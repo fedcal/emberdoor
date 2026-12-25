@@ -1,0 +1,20 @@
+{
+  "format": "register.1",
+  "id": "accounting-periods",
+  "title": "Accounting periods",
+  "purpose": "Into which stretches of time are the books cut, so that one can be closed and left alone?",
+  "boundary": "A clean check says each period has a first and a last day in the right order. Which periods are closed is in the register journal-seals.",
+  "requirements": ["REQ-CONS-FIN-019"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "first": { "type": "date", "about": "The first day of the period. The name of the period, for example 2026-01, is the id.", "required": true },
+    "last": { "type": "date", "about": "The last day of the period.", "required": true }
+  },
+  "rules": [
+    { "id": "ends-before-it-starts", "kind": "compare", "field": "last", "is": ">=", "than": { "field": "first" }, "why": "A period cannot end before its first day." }
+  ],
+  "example": [
+    { "id": "2026-01", "first": "2026-01-01", "last": "2026-01-31" },
+    { "id": "2026-02", "first": "2026-02-01", "last": "2026-02-28" }
+  ]
+}

@@ -13,6 +13,8 @@ Version 0.3.6 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apac
 - Agents push, publish, deploy or post on your behalf and afterwards you cannot say which of those actions happened.
 - The fleet has grown past what anyone launches and nobody can say which role files are still true.
 - Decisions carry an expected result but are never reviewed against it.
+- A choice between directions is about to be made on a feeling, or recurring work stalls and nobody can say where.
+- Two reports give two values for the same metric and nobody can say which export each came from.
 
 ## Not for
 
@@ -70,8 +72,11 @@ Declared input → output: `docs/adr + parked items -> measured outcomes and dis
 | Invocation | What it does | Input → output |
 |---|---|---|
 | `/emberdoor-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | Audit an existing fleet of agent role definitions (a project's .claude/agents tree or any agents directory) and return measured drift instead of impressions - roster against disk, dormancy consistency, falsifiable triggers, discarded frontmatter keys, template completeness, rules with no runner, uniform tool grants and the share of role text that will rot, each with its sample size. | agent definitions + parked items -> measured drift report |
+| `/emberdoor-business:compute-metrics [<metric name>] [--root <project>]` | Keep one definition per business metric and compute its value from the raw CSV export, never from memory or a typed figure. | metric registry + CSV export -> value with window, row count and file hash |
 | `/emberdoor-business:design-role-fleet [--wave <id>] [--functions <file>]` | Turn a project's real business functions into the smallest set of agent roles, each with a declared write perimeter, a named escalation target and, when dormant, a falsifiable trigger built from a verify clause. | work inventory -> plan.v1 (roles, perimeters, dormancy) |
+| `/emberdoor-business:frame-strategy "<question>" \| <case-id> [--check]` | Lay out a strategic choice as options a named person can compare - one question, "carry on as today" plus real alternatives, criteria and weights fixed before any score, a source behind each score - then record what the person chose, what result to expect and the day to read it. | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `/emberdoor-business:grade-evidence <claims.json>` | Grade the evidence behind business claims on the A to E scale (A observed or verifiably measured, B first-hand account, C stated intent, D opinion, E supposition), exclude synthetic or model-generated input from grading altogether, and report UNKNOWN wherever no valid evidence exists, each with the observation that would raise its grade. | claims.json -> grade table with UNKNOWN and exclusions |
+| `/emberdoor-business:map-process "<process>" \| <process-id> [--check]` | Map one piece of recurring work step by step - who does it, what each step leaves behind, minutes of work and minutes of waiting, each marked measured or estimated - name the waste in it, and say whether it needs a runbook. | a recurring task as people describe it -> processes and process-steps, checked |
 | `/emberdoor-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | Run the recurring review of business decisions whose reviewOn date has passed - take each overdue item from review-due.mjs, measure its expectedResult with the command the decision named, then close it, renew it with a dated reason, or open a superseding decision. | docs/adr + parked items -> measured outcomes and dispositions |
 <!-- gen:skills:end -->
 
@@ -90,7 +95,7 @@ Declared input → output: `docs/adr + parked items -> measured outcomes and dis
 ## Configuration
 
 <!-- gen:config:start -->
-emberdoor-business has no configuration file of its own. It reads `business.actionLedger`, `business.actionClasses`, `business.authorisation` from the project config under `.emberdoor/`. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
+emberdoor-business has no configuration file of its own. It reads `business.actionLedger`, `business.actionClasses`, `business.authorisation`, `business.strategyMinOptions`, `business.processRunbookAbove` from the project config under `.emberdoor/`. `business.strategyMinOptions` and `business.processRunbookAbove` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits
@@ -98,6 +103,7 @@ emberdoor-business has no configuration file of its own. It reads `business.acti
 - The hook reads the command text, not its effect. `./deploy.sh` is routine until you add it to `business.actionClasses`.
 - The ledger under `.emberdoor/audit/` is not gitignored by `emberdoor init`, so it is committed unless you ignore it. Credentials are masked in the usual shapes; a value with nothing beside it that says what it is stays. Rows written by earlier versions may hold one: the [plugin page](https://emberdoor.federicocalo.dev/en/plugins/business/#credentials-in-the-ledger) says how to check.
 - `evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right.
+- `compute-metrics` adds, averages and divides CSV columns. It does not filter the window, join exports or judge whether an export is complete.
 
 ## Documentation
 

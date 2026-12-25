@@ -1,0 +1,136 @@
+{
+  "format": "register.1",
+  "id": "critical-activities",
+  "title": "Critical activities and recovery",
+  "purpose": "What must keep running, how fast must it come back, and when did we last try?",
+  "boundary": "A clean check says each activity has a recovery objective, its dependencies and a recent exercise. It does not say you would recover in time.",
+  "requirements": [
+    "REQ-CONS-FIN-029"
+  ],
+  "settings": {
+    "exerciseInterval": {
+      "key": "risk.exerciseIntervalDays",
+      "type": "number",
+      "ask": "After how many days must a recovery exercise be repeated?"
+    }
+  },
+  "fields": {
+    "activity": {
+      "type": "text",
+      "about": "What the business cannot do without.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who brings it back.",
+      "required": true
+    },
+    "backWithinHours": {
+      "type": "number",
+      "about": "The recovery objective: hours until it must work again.",
+      "required": true,
+      "min": 0
+    },
+    "objectiveSetBy": {
+      "type": "person",
+      "about": "Who chose that number.",
+      "required": true
+    },
+    "dependsOn": {
+      "type": "list",
+      "about": "The people, suppliers, systems and places it needs.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "text"
+      }
+    },
+    "fallback": {
+      "type": "text",
+      "about": "What people do while it is down.",
+      "required": true
+    },
+    "lastExercise": {
+      "type": "date",
+      "about": "The day you last tried to bring it back for real.",
+      "notFuture": true
+    },
+    "hoursTaken": {
+      "type": "number",
+      "about": "How long it took that day.",
+      "min": 0
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "The record of that exercise."
+    }
+  },
+  "rules": [
+    {
+      "id": "never-exercised",
+      "kind": "need",
+      "when": {
+        "lastExercise": {
+          "filled": false
+        }
+      },
+      "fields": [
+        "lastExercise"
+      ],
+      "why": "Nobody has tried to bring it back yet."
+    },
+    {
+      "id": "exercise-too-old",
+      "kind": "age",
+      "field": "lastExercise",
+      "max": {
+        "setting": "exerciseInterval"
+      },
+      "unit": "days",
+      "why": "The last exercise is older than the limit you chose."
+    },
+    {
+      "id": "exercise-without-record",
+      "kind": "need",
+      "when": {
+        "lastExercise": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "hoursTaken",
+        "evidence"
+      ],
+      "why": "An exercise is worth what it wrote down."
+    },
+    {
+      "id": "slower-than-the-objective",
+      "kind": "compare",
+      "field": "hoursTaken",
+      "is": "<=",
+      "than": {
+        "field": "backWithinHours"
+      },
+      "why": "Last time it took longer than the objective allows."
+    }
+  ],
+  "exampleOn": "2026-12-24",
+  "example": [
+    {
+      "id": "act-orders",
+      "activity": "Taking orders on the web shop",
+      "owner": "Ada Example",
+      "backWithinHours": 8,
+      "objectiveSetBy": "Ada Example",
+      "dependsOn": [
+        "Hosting provider",
+        "Payment provider",
+        "The nightly backup"
+      ],
+      "fallback": "Orders by phone, written on paper",
+      "lastExercise": "2026-11-05",
+      "hoursTaken": 5,
+      "evidence": "continuity/exercise-2026-11-05.md"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads.",
+  "namespace": "security",
+  "keys": {
+    "alertQueue": {
+      "type": "object",
+      "readBy": [
+        "registers/alert-queue.json"
+      ],
+      "description": "maxOpenAgeHours: how many hours an alert may stay without a disposition. maxFalsePositives: how many false positives one rule may give with no change recorded. escalationMaxHours: how long an escalation may wait for an incident record or a closing. None has a default."
+    },
+    "vulnerabilityLists": {
+      "type": "object",
+      "readBy": [
+        "scripts/triage-vulnerabilities.mjs"
+      ],
+      "description": "maxKevAgeDays and maxEpssAgeDays: how old a saved list may be, by the date written inside it. Each is 7 when you write nothing."
+    },
+    "incidents": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-incident.mjs"
+      ],
+      "description": "maxTimelineGapMinutes: how long the timeline of an incident may say nothing. regimes: which notification rules could concern you, from gdpr, nis2 and sec, or none. businessHolidays: the file of days the SEC is closed, needed only when a period is in business days. None has a default."
+    }
+  }
+}

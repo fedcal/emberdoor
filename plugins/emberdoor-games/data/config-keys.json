@@ -1,0 +1,10 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "games",
+  "keys": {
+    "engine": { "type": "string", "readBy": ["scripts/run-game.mjs"], "description": "Path of the Godot binary. No default." },
+    "run": { "type": "object", "readBy": ["scripts/run-game.mjs"], "description": "frames (required), endMarker (required), scene, fps, timeoutSeconds, allowedErrors: [{line, reason}]." },
+    "tests": { "type": "object", "readBy": ["scripts/run-game.mjs"], "description": "runner: gut or gdunit4; dir, for example res://test. Without it the installed addon is used." },
+    "assets": { "type": "object", "readBy": ["scripts/check-assets.mjs"], "description": "refusedLicences (required, may be []), exclude: [{path, reason}], otherTypes: [], builtPaths: [{path, reason}]." }
+  }
+}

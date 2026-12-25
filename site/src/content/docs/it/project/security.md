@@ -81,7 +81,7 @@ lette il 2026-12-24.
 
 ## Release corrente e tempi di risposta
 
-La release corrente è la 0.3.6 (`version` in `plugins/emberdoor-core/.claude-plugin/plugin.json`; tutti e quindici i plugin la condividono). Le correzioni di sicurezza arrivano solo nell'ultima versione rilasciata; non esiste un ramo con supporto a lungo termine. `SECURITY.md` indica questi obiettivi, che definisce onesti e non uno SLA contrattuale:
+La release corrente è la 0.3.6 (`version` in `plugins/emberdoor-core/.claude-plugin/plugin.json`; tutti i plugin la condividono). Le correzioni di sicurezza arrivano solo nell'ultima versione rilasciata; non esiste un ramo con supporto a lungo termine. `SECURITY.md` indica questi obiettivi, che definisce onesti e non uno SLA contrattuale:
 
 | Fase | Obiettivo |
 |---|---|

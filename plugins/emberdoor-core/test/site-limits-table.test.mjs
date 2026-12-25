@@ -31,3 +31,9 @@ describe('start/limits rule table', () => {
     assert.throws(() => fillRegion('no markers', 'x'), /markers/);
   });
 });
+
+test('a tool pattern with a space inside its brackets stays one entry in the generated catalogue', async () => {
+  const { list } = await import('../../../site/scripts/lib/catalog.mjs');
+  assert.deepEqual(list('Read, Edit Bash(emberdoor notice *) Bash(git log:*),Write'), ['Read', 'Edit', 'Bash(emberdoor notice *)', 'Bash(git log:*)', 'Write']);
+  assert.deepEqual([list(''), list(undefined), list(['a'])], [[], [], ['a']]);
+});

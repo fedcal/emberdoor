@@ -148,9 +148,9 @@ If a sub-agent produced part of the work with `isolation: worktree`, it may have
 
 ### 3. Lockstep bump, in `$REL`
 
-All fifteen plugins and the marketplace move to `VERSION` in one commit.
+All thirty plugins and the marketplace move to `VERSION` in one commit.
 
-1. `version` in each of the 15 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
+1. `version` in each of the 30 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
    lists them (skip the `emberdoor-core` dependency lines, which hold a range).
 2. **Only at a minor bump:** rewrite the 14 `"version": "^X.Y.0"` ranges in the verticals'
@@ -209,9 +209,9 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "15 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "30 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
-- Site: `npm run gen` runs 26 generators; `gen:check` ends clean; the build ends with "Complete!". The
+- Site: `npm run gen` runs 31 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
 
 Generators read review dates from git history, and the bump edits generator inputs such as
@@ -354,7 +354,7 @@ Expected: four jobs, all `success`:
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
-| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the fifteen plugins on the same commit |
+| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty plugins on the same commit |
 | GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
@@ -502,7 +502,7 @@ Stop, and do not go on, unless the stated condition holds.
    or pending row (18 pass + 2 skipping at 0.3.0). A watch that ended is not that table.
 4. **Before the tag (step 9):** `Validate` is `success` on the merge commit, and the site URLs of step 8
    return 200.
-5. **Before announcing:** the four `Release` jobs are `success` and 15 per-plugin tags exist.
+5. **Before announcing:** the four `Release` jobs are `success` and 30 per-plugin tags exist.
 
 ## Rollback
 
@@ -694,7 +694,7 @@ A release is done when every box holds:
       and the raw `marketplace.json` on `main` shows `X.Y.Z`.
 - [ ] The annotated tag `vX.Y.Z` is on `origin/main`'s merge commit.
 - [ ] `release.yml` ran four jobs, all `success`.
-- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 15 tags, each on the commit of `vX.Y.Z`.
+- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 30 tags, each on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
 - [ ] The roadmap sync was applied with `DRIFT ... : 0`; a dry run says "Nothing to change".

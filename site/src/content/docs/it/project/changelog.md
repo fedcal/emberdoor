@@ -45,10 +45,87 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   the Limits page lists the known stacks that have no pack
   ([how-to](https://emberdoor.federicocalo.dev/en/how-to/check-a-stack/)).
 - `pack.v3`, the contract for packs with no legal text, and the setting `stacks.packs`. `pack.v2` is unchanged.
+- `emberdoor-standards`: finds files that cite a withdrawn edition of a standard, with a dated list of
+  standards and EU acts.
+- **Metric registry** in `emberdoor-business` (first slice of M106): one definition per metric, checked
+  as a register, and a value computed from a CSV export or reported as not measured, never 0.
+- **Registers with a check** (`emberdoor register`). A plugin describes a list as data in
+  `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
+  One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
+  with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
+  empty, and so is anything it did not read: a file with a strange name, a glob that matches nothing, an
+  empty register another one must cover, one id described by two plugins. The first two registers are the
+  obligations calendar and `sign-offs`, both in `emberdoor-core`.
+- **Fourteen incubating departments**, each a plugin that is off until you enable it and is not part of the
+  `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
+  no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
+  or a web page is asked for.
+  - `emberdoor-risk`: enterprise risks, obligations and their controls, business continuity.
+  - `emberdoor-assurance`: audit plan, control tests, the file for an examination.
+  - `emberdoor-security`: the alert queue and its escalations; the written permission for an active security test,
+    compared by code with each planned test (window, hours, activity, targets, fingerprint of the signed document);
+    reported vulnerabilities of hosts, system packages and edge devices split into reachable, not determined and
+    not reachable with evidence, against saved copies of the KEV and EPSS lists; the record of an incident, checked
+    for gaps in the timeline, evidence without a fingerprint, broken chains of hands and notification periods
+    (GDPR, NIS2, SEC Form 8-K) missed or judged by nobody.
+  - `emberdoor-infra`: a backup register in which only a restore somebody tried counts, and a check that says what
+    is missing on an Ubuntu or Debian host from output a person saved. A container port meant to be public is
+    accepted only by a row with a person, a reason and an end date that has not passed. It connects to no host,
+    and was tried on invented output only.
+  - `emberdoor-service`: service definitions and the readiness review.
+  - `emberdoor-platforms`: vendor platform profile and customisation register.
+  - `emberdoor-people`: what a plan needs, who can show it, what is missing. It never rates a person.
+  - `emberdoor-accounting`: a double-entry journal checked to the last cent, final entries and closed periods in
+    which a later change is found while the last seal is kept somewhere else, a trial balance and reconciliations that
+    tie out. No country's rules ship yet.
+  - `emberdoor-tax`: facts, dated texts, dates and questions for the adviser. It gives no tax advice.
+  - `emberdoor-deals`: the data room for a sale, a purchase or a funding round.
+  - `emberdoor-sales`: prices and offers checked against the floor you set. It sets no price.
+  - `emberdoor-support`: satisfaction figures from raw answers, with their base.
+  - `emberdoor-marketing`: checks for posts, images and videos before a person publishes them.
+  - `emberdoor-games`: checks for a Godot game. Its trial workflow with the engine runs only by hand and is off.
+- **A limit that is a business decision has no default.** A price floor, the number of answers, weekly hours,
+  audit thresholds and the alert queue limits (`security.alertQueue.escalationMaxHours`,
+  `security.alertQueue.maxFalsePositives`) answer 2, could not measure, until you set them. When a run has
+  both findings and something it could not measure, these checks exit 2; the page of the check or of the registers says so.
+- **Registers that name people** are listed in the reference, with the `.gitignore` lines that keep them out
+  of git. Emberdoor does not edit your ignore file.
+- **What waits for you** (`emberdoor decisions`, `emberdoor decide`). Questions addressed to the user and
+  proposed decisions are read from the blackboard. An answer is recorded only from a terminal, where its
+  id is typed back. When an agent runs the command, the new gate `person-decision` asks you and shows the
+  question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an installed
+  agent. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
+  An edit of `.emberdoor/decisions.jsonl` is asked, and a shell command that writes it is denied. This is a
+  guard, not a lock: a program under your account can pass it, and the record does not show it afterwards.
+- **Signatures bound to the document** (`emberdoor signoff check`, skill `request-sign-off`). A signature
+  holds for the full SHA-256 of the file, the question, its author and the reader it was meant for: when one
+  of them changes, the document waits again.
+- **Notices for reserved professional acts** (`emberdoor notice`). A register of 19 acts with the notice each
+  one carries and the phrases that would claim it. Finding no phrase does not make a text safe to rely on.
+- **The department directory** (`emberdoor departments`): which departments exist or are planned, who each one
+  is for, and which are on in this project.
 
 ### Changed
 
 - `emberdoor scan` also stops after 10,000 folders, as it does after 5,000 files, and says so in the report.
+
+### Fixed
+
+- **Legal packs: 79 of 147 controls reworded** after software read official texts on 24 December 2026: who is
+  bound, from which day, with which exceptions, in which article. EU 19, Italy 13, global standards 12, United
+  States and Canada 14, United Kingdom, Brazil, India, Japan, Australia and China 21. For 58 controls the mark
+  `unverifiedCitation` is gone; 19 keep it, because at least one text was not opened. No qualified person has
+  confirmed the packs: `lastReviewed` stays `null`. This is not legal advice.
+- **Five of those controls are shown to different projects.** The one on the AgID accessibility guidelines is
+  also shown for web and mobile products on the Italian market, and the one on digital preservation for every
+  project on that market. The two OWASP ASVS controls on input checks and on secrets are shown for web, API and
+  mobile products only, no longer for example for a project that is just a command line tool. The one on Section
+  508, which binds US federal agencies, is shown to public bodies and to suppliers of those agencies on the US
+  market, no longer to every product with public sector users.
+- **A duty that starts later is no longer a gap.** The compliance scan reports it as "applies from" its day, in
+  a section of its own.
+- Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
+  `emberdoor.mjs`.
 
 ## [0.3.6] — 2026-12-25
 

@@ -1,0 +1,8 @@
+{
+  "register": "account-reconciliations",
+  "rows": [
+    { "id": "jan-bank", "period": "2026-01", "account": "1000", "statement": "documents/bank-january.txt", "balanceOn": "2026-01-31", "statementBalance": "5000.00", "openItems": "-120.50", "openItemsList": "documents/open-items.txt", "preparedBy": "Ada Example", "preparedOn": "2026-02-02" },
+    { "id": "jan-customers", "period": "2026-01", "account": "1100", "statement": "documents/invoice-1.txt", "balanceOn": "2026-01-31", "statementBalance": "0.30", "preparedBy": "Ada Example", "preparedOn": "2026-02-02" },
+    { "id": "jan-capital", "period": "2026-01", "account": "3000", "statement": "documents/deed.txt", "balanceOn": "2026-01-31", "statementBalance": "-5000.00", "preparedBy": "Ada Example", "preparedOn": "2026-02-02" }
+  ]
+}

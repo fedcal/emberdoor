@@ -34,7 +34,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `pack.v2` | a jurisdiction, tax or standard pack file in a plugin's `packs/`, read by the kernel loader `lib/packs.mjs`; `pack.v1` (no `schema` key) stays loadable |
 | `pack.v3` | a stack pack in a plugin's `packs/`: how to recognise a technology, its checks and static tools, and what only a reader can judge; run by `emberdoor stacks check` |
 | `strike.v1` | the trace of one opt-in "Scan wide, strike narrow" pass (M13 pilot, off by default); written with `blackboard_write` under `<agent>.strike` because one agent keeps one file per wave; cross-field rules in `lib/strike.mjs` `strikeProblems()` |
-| `tenant.v1` | the delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor delivery check`; never emitted by an agent |
+| `tenant.v1` | the delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor.mjs delivery check`; never emitted by an agent |
 | `environment.v1` | one environment inside `tenant.v1`; never a file of its own |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.

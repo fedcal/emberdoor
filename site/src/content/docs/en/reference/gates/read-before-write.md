@@ -2,7 +2,7 @@
 title: read-before-write
 description: "Asks you to confirm the first write to an existing file this session has not read."
 sidebar:
-  order: 16
+  order: 17
 last_reviewed: "2026-12-25"
 ---
 

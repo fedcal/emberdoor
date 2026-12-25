@@ -144,8 +144,8 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 25 of 192 | 13% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
-| **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
+| **Revision 2e milestones** (§5.14, M92–M110) | 27 of 192 | 14% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
+| **Revision 2g milestones** (§5.15, M111–M134) | 2 of 138 | 1% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 3 of 26 | 12% | added by revision 2j (D100 to D102); three boxes of the inventory of M137 are ticked; when the rest starts is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
@@ -158,13 +158,13 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
 | Phase 2 · Business departments | 0 of 80 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
-| Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
+| Phase 3 · Security and infrastructure | 7 of 40 | 18% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 112 of 1106 | 10% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. |
+| **All of §5** | 123 of 1108 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. |
 
 
 ---
@@ -4009,7 +4009,9 @@ steps detected in runbooks moving from **0** to all fixture cases.
 **Exit criteria:**
 
 - [ ] A fixture runbook that reimages before collecting memory exits 1.
-- [ ] The calculator emits three separate deadlines with their units for a GDPR-and-NIS2 case.
+- [x] The calculator emits three separate deadlines with their units for a GDPR-and-NIS2 case. **Met:**
+      `plugins/emberdoor-security/test/incident.test.mjs`, "GDPR and NIS2 run side by side, each with its
+      own periods and units".
 - [ ] Removing the holiday calendar makes the SEC computation exit 2.
 - [ ] Added by revision 2e: regulatory clocks beyond the three regimes above are pack data with
       `source` and `checkedOn`, each value read at S1 by `evidence-verifier` before it ships; no
@@ -4044,9 +4046,10 @@ checks never require it.
 
 **Exit criteria:**
 
-- [ ] The `50-cloud-init.conf` fixture reports `PasswordAuthentication yes` as effective.
-- [ ] A compose file publishing `0.0.0.0:5432` on a ufw host exits 1.
-- [ ] Missing exports exit 2.
+- [x] The `50-cloud-init.conf` fixture reports `PasswordAuthentication yes` as effective.
+- [x] A compose file publishing `0.0.0.0:5432` on a ufw host exits 1.
+- [x] Missing exports exit 2.
+- [ ] The check is tried on the output of one real host.
 
 **Agents:** `container-engineer`, `security-architect`, and a new incubating infra agent.
 
@@ -4125,9 +4128,10 @@ It links to NIS2 Art. 21(2)(c) and DORA Art. 12 controls.
 
 **Exit criteria:**
 
-- [ ] A fixture with only "succeeded" logs exits 1.
-- [ ] One with a restore test, an offline copy and a delivered-alert proof exits 0.
-- [ ] A missing record exits 2.
+- [x] A fixture with only "succeeded" logs exits 1.
+- [x] One with a restore test, an offline copy and a delivered-alert proof exits 0.
+- [x] A missing record exits 2.
+- [ ] One real restore is recorded in the register, with its record.
 
 **Agents:** `sre-planner`, `database-architect`, `security-architect`.
 
@@ -7875,12 +7879,12 @@ single-file rendering of artefacts under the zero-dependency rule: REQ-K410B-002
 
 - [ ] A profile field past its `expires` is reported by the existing `review-due` sweep and is not
       used silently.
-- [ ] A fixture with two checks naming one metric with different definitions exits 1.
+- [x] A fixture with two checks naming one metric with different definitions exits 1.
 - [ ] A sensitive profile field raises a question before an outward connector call (M17).
 - [ ] A rendered artefact opens from a single file with the network disabled.
 - [ ] Added by revision 2l: a check that reads a connected source stops when the account is not the one
       the profile names, and exits 2 when the source cannot say which account it is (REQ-CMP-006).
-- [ ] Added by revision 2l: an empty or truncated field gives `not measured`, never 0, and a rate whose
+- [x] Added by revision 2l: an empty or truncated field gives `not measured`, never 0, and a rate whose
       two sets differ exits 1 (REQ-CMP-008).
 
 **Owner.** Agents. **If not met:** M24–M32 define metrics per check, and the inconsistency is a
@@ -8438,7 +8442,7 @@ among them.
 
 **Exit criteria:**
 
-- [ ] The operating model adds **no required field** to any published message contract: a test pins the hashes of `handoff.v2` and the other contracts it uses (REQ-CONS-ORG-008).
+- [x] The operating model adds **no required field** to any published message contract: a test pins the hashes of `handoff.v2` and the other contracts it uses (REQ-CONS-ORG-008).
 - [ ] A check **(new)** reports addressees that resolve to nothing, parked handoffs overdue per mandate at session start, replies recognised from their producer, and signals raised inside a mandate that were not dispositioned before it closes (REQ-CONS-ORG-009 to -012; REQ-CONS-FIN-011; REQ-CONS-STRAT-007; REQ-CONS-TECH-091).
 - [ ] Protocol conformance is printed with its sample size, never as a bare percentage (REQ-CONS-ORG-034).
 - [ ] `emberdoor mandate check <id>` **(new)**, the command the analysis names for it, prints the state of each required sign-off from the matrix; a reviewer that took part in the work does not count, and a sign-off counts only when a hook observed its producer (REQ-CONS-ORG-013, -014, -015, -046; REQ-CONS-FIN-007).
@@ -8911,7 +8915,9 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] An audit file check, a control-test check and an audit plan check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-014).
+- [x] An audit file check, a control-test check and an audit plan check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-014).
+      Shipped as three registers read by `emberdoor register check` (`audit-requests`, `control-tests`, `audit-units`), not as
+      the three scripts the requirement names; its six criteria are tests in `plugins/emberdoor-assurance/test/registers.test.mjs`.
 - [ ] The assurance role agents and skills ship with their reason and signal, and their gates keep preparer and reviewer separate (REQ-CONS-FIN-015, -016).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
@@ -12028,7 +12034,7 @@ are questions, and neither is the other. Always write the letter.
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
 | Q149 | What is the name of the data-engineering plugin (D86)? Plugin names are never renamed. | M115, §3.3 | No name is offered here; the maintainer's word |
-| Q150 | What is the name of the tax plugin (D99)? Plugin names are never renamed. | M123, §3.3 | No name is offered here; the maintainer's word |
+| Q150 | What is the name of the tax plugin (D99)? Plugin names are never renamed. | M123, §3.3 | **`emberdoor-tax`**, decided by the coordinating agent on 2026-12-24 at the integration of the department streams. The maintainer can object until the first release that carries it |
 | Q151 | What is the new name of M34's signed authorization for offensive work, now that "engagement" names the firm's work record (D94)? | M34, §4.6, M110 | No name is offered here; decide before either contract is published |
 | Q152 | M135 and M136 are added by revision 2i with no start. Do they start now, as D39 starts everything else, or after the milestones they depend on (M95, M101, M111)? | M135, M136, §5.14.1 | The register reconciliation of M135 now; anything paid, outward or unattended after M95 and M111 |
 | Q153 | D53 names eleven departments in its build order. Where do enterprise platforms (M118), people and change (M120), operations and sustainability (M121), risk (M125), deals (M126), customer experience (M130) and research (M131) sit? | §5.14.1, M118 to M131 | Each with the service line D41 puts it in |

@@ -41,6 +41,9 @@ Recognised: the `data-proof-slot` attribute, `[empty: ...]`, `[proof needed: ...
 - How strong the evidence behind a business decision is: `grade-evidence` of emberdoor-business, if installed.
 - Whether a claim may lawfully be made: a lawyer. This check gives no legal opinion.
 
+For the claims of a social post, `emberdoor-marketing:prepare-post` checks them in the post package, and it is stricter:
+each source needs an address or an existing file, and the day it was checked. A row accepted here may be refused there.
+
 ## Step 1 — Run it
 
 ```bash

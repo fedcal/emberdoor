@@ -1,0 +1,31 @@
+{
+  "format": "register.1",
+  "id": "public-ports",
+  "title": "Container ports meant to be public",
+  "purpose": "Which container ports did a person decide to leave open to everybody, why, and until when?",
+  "boundary": "A clean check says each row names a person, a reason and an end date that has not passed. It does not say the port is safe, or that every open port has a row.",
+  "requirements": ["REQ-CONS-ORG-021"],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "host": { "type": "text", "about": "The name of the host, as host.txt in its export gives it.", "required": true },
+    "containers": { "type": "list", "of": { "type": "text" }, "about": "The container, and the compose service if there is one, each written as the finding names it.", "required": true, "min": 1 },
+    "port": { "type": "text", "about": "The published port, or the range, as the finding gives it: 443. It counts for TCP and UDP.", "required": true, "pattern": "\\d+(-\\d+)?" },
+    "decidedBy": { "type": "person", "about": "Who decided that everybody may reach it.", "required": true },
+    "reason": { "type": "text", "about": "Why it has to be public.", "required": true },
+    "expiresOn": { "type": "date", "about": "The last day the exception counts. After it the port is a finding again.", "required": true }
+  },
+  "rules": [
+    { "id": "exception-ended", "kind": "due", "field": "expiresOn", "permission": true, "why": "The exception has ended: decide again, or close the port." }
+  ],
+  "example": [
+    {
+      "id": "shop-https",
+      "host": "shop-1",
+      "containers": ["shop-web-1", "web"],
+      "port": "443",
+      "decidedBy": "Ada Example",
+      "reason": "The shop is a public web site",
+      "expiresOn": "2027-06-30"
+    }
+  ]
+}

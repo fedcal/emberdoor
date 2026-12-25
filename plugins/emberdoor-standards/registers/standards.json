@@ -1,0 +1,38 @@
+{
+  "format": "register.1",
+  "id": "standards",
+  "title": "Standards catalogue",
+  "purpose": "Which standards and acts do we refer to, in which edition, and when did somebody last read that on the publisher's page?",
+  "boundary": "A clean check says each entry has a source read on a known day and is not due to be read again. It does not say the list is complete, that a standard applies to you, or that you meet one.",
+  "requirements": ["REQ-CTX-012"],
+  "regulated": ["legal-advice"],
+  "fields": {
+    "designation": { "type": "text", "about": "The number or name alone, without the edition, for example ISO/IEC 27001.", "required": true },
+    "edition": { "type": "text", "about": "The edition, as the publisher writes it: a year, a version or a revision.", "required": true },
+    "title": { "type": "text", "about": "The title, as the publisher writes it. Never the text of a clause.", "required": true },
+    "kind": { "type": "choice", "about": "A standard or another published document, or a law.", "required": true, "values": ["standard", "law"] },
+    "publisher": { "type": "text", "about": "Who publishes it.", "required": true },
+    "domains": { "type": "list", "about": "What it is about.", "required": true, "min": 1, "of": { "type": "choice", "values": ["software", "information-security", "assurance", "cloud", "security-operations", "continuity-and-risk", "service-management", "quality-and-audit", "ai", "data", "accessibility", "mobile", "finance", "sales", "marketing", "support", "people", "procurement", "law-and-contracts", "integrity", "product", "strategy", "operations", "sustainability", "eu-acts"] } },
+    "status": { "type": "choice", "about": "current: the newest edition. newer-exists: there is a newer edition and the publisher has not withdrawn this one. withdrawn: the publisher says so.", "required": true, "values": ["current", "newer-exists", "withdrawn"] },
+    "replacedBy": { "type": "ref", "to": "standards", "about": "The entry of the edition that came after this one." },
+    "official": { "type": "link", "about": "The publisher's page of this edition.", "required": true },
+    "source": { "type": "source", "about": "What was read to fill this row, and the day it was read.", "required": true },
+    "expires": { "type": "date", "about": "The day after which this row must be read again.", "required": true },
+    "watch": { "type": "text", "about": "What the publisher has announced: a revision, an amendment, a draft." },
+    "citedAs": { "type": "list", "about": "How this edition is written in documents, for example ISO/IEC 27001:2022. The search looks for these words.", "of": { "type": "text" } },
+    "legalLinks": { "type": "list", "about": "For a law: the controls that hold it, as pack#control. This list never repeats what a control says.", "of": { "type": "text", "pattern": "[a-z][a-z0-9-]*#[a-z][a-z0-9-]*" } }
+  },
+  "rules": [
+    { "id": "not-read-again-in-time", "kind": "due", "field": "expires", "why": "The day to read the publisher's page again has passed, so the edition and the status may no longer be true." },
+    { "id": "same-edition-twice", "kind": "unique", "fields": ["designation", "edition"], "why": "Two rows for one edition can disagree." },
+    { "id": "two-current-editions", "kind": "count", "by": ["designation"], "when": { "status": "current" }, "max": 1, "why": "Only one edition can be the newest." },
+    { "id": "newer-edition-not-named", "kind": "need", "when": { "status": "newer-exists" }, "fields": ["replacedBy"], "why": "The entry says that a newer edition exists: name it." },
+    { "id": "withdrawn-but-not-searchable", "kind": "need", "when": { "status": "withdrawn" }, "fields": ["citedAs"], "why": "Without the words people write, nobody can find who still cites it." },
+    { "id": "law-without-control", "kind": "need", "when": { "kind": "law" }, "fields": ["legalLinks"], "why": "A law is held by a jurisdiction pack; this list only points at it." }
+  ],
+  "exampleOn": "2026-12-24",
+  "example": [
+    { "id": "example-1-2024", "designation": "EXAMPLE 1", "edition": "2024", "title": "Example standard", "kind": "standard", "publisher": "Example Publisher", "domains": ["software"], "status": "current", "official": "https://example.com/standards/1", "source": { "title": "Publisher's page", "url": "https://example.com/standards/1", "checkedOn": "2026-12-24" }, "expires": "2027-03-24", "citedAs": ["EXAMPLE 1:2024"] },
+    { "id": "example-1-2015", "designation": "EXAMPLE 1", "edition": "2015", "title": "Example standard", "kind": "standard", "publisher": "Example Publisher", "domains": ["software"], "status": "withdrawn", "replacedBy": "example-1-2024", "official": "https://example.com/standards/1-2015", "source": { "title": "Publisher's page", "url": "https://example.com/standards/1-2015", "checkedOn": "2026-12-24" }, "expires": "2027-03-24", "citedAs": ["EXAMPLE 1:2015"] }
+  ]
+}

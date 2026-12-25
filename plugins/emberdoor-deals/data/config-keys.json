@@ -1,0 +1,11 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "deals",
+  "keys": {
+    "dataRoomFiles": {
+      "type": "array",
+      "readBy": ["registers/data-room.json"],
+      "description": "Globs for the folder others will open, for example data-room/**. A file there that no row names is a finding. No default: without it the check cannot say that nothing extra is in the room."
+    }
+  }
+}

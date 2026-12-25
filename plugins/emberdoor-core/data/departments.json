@@ -1,0 +1,473 @@
+{
+  "schema": "departments.v1",
+  "checkedOn": "2026-12-24",
+  "_comment": "One row per department. \"planned\" needs no edit when the plugin appears: emberdoor departments reads its real state from the plugin manifest, and \"shipped\" is written at the release. The data-engineering plugin (ROADMAP Q149) has no row until it has a name.",
+  "lines": {
+    "firm": "The firm's own functions",
+    "technology": "Technology and engineering",
+    "strategy": "Strategy and management",
+    "finance": "Finance, legal and compliance",
+    "market": "Market and customers",
+    "people": "People",
+    "industries": "Industries"
+  },
+  "departments": [
+    {
+      "id": "emberdoor-core",
+      "line": "firm",
+      "owner": "Emberdoor itself",
+      "status": "shipped",
+      "emits": [
+        "fact.v1",
+        "handoff.v2"
+      ],
+      "accepts": [
+        "plan.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-dev",
+      "line": "technology",
+      "owner": "application engineer",
+      "status": "shipped",
+      "emits": [
+        "adr.v1",
+        "fact.v1",
+        "finding.v1",
+        "handoff.v1",
+        "plan.v1",
+        "requirement.v1",
+        "review.v1",
+        "risk.v1"
+      ],
+      "accepts": [
+        "adr.v1",
+        "plan.v1",
+        "requirement.v1",
+        "risk.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-quality",
+      "line": "technology",
+      "owner": "QA or reliability engineer",
+      "status": "shipped",
+      "emits": [
+        "finding.v1",
+        "plan.v1",
+        "review.v1"
+      ],
+      "accepts": [
+        "finding.v1",
+        "plan.v1",
+        "requirement.v1",
+        "risk.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-ops",
+      "line": "technology",
+      "owner": "delivery engineer",
+      "status": "shipped",
+      "emits": [
+        "adr.v1",
+        "finding.v1",
+        "handoff.v1",
+        "plan.v1",
+        "review.v1",
+        "risk.v1"
+      ],
+      "accepts": [
+        "plan.v1",
+        "requirement.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-ai",
+      "line": "technology",
+      "owner": "AI engineer",
+      "status": "shipped",
+      "emits": [
+        "adr.v1",
+        "finding.v1",
+        "plan.v1",
+        "review.v1"
+      ],
+      "accepts": [
+        "plan.v1",
+        "requirement.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-data",
+      "line": "technology",
+      "owner": "data scientist",
+      "status": "shipped",
+      "emits": [
+        "finding.v1",
+        "review.v1"
+      ],
+      "accepts": [
+        "plan.v1",
+        "requirement.v1",
+        "review.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-pmo",
+      "line": "strategy",
+      "owner": "project or product manager",
+      "status": "shipped",
+      "emits": [
+        "estimate.v1",
+        "fact.v1",
+        "handoff.v1",
+        "plan.v1",
+        "requirement.v1",
+        "review.v1",
+        "risk.v1"
+      ],
+      "accepts": [
+        "estimate.v1",
+        "finding.v1",
+        "handoff.v1",
+        "plan.v1",
+        "requirement.v1",
+        "review.v1",
+        "risk.v1",
+        "tracker-item.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-business",
+      "line": "strategy",
+      "owner": "founder, CEO or COO",
+      "status": "shipped",
+      "emits": [
+        "adr.v1",
+        "finding.v1",
+        "plan.v1"
+      ],
+      "accepts": [
+        "adr.v1",
+        "finding.v1",
+        "plan.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-research",
+      "line": "strategy",
+      "owner": "researcher",
+      "status": "shipped",
+      "emits": [
+        "adr.v1",
+        "fact.v1",
+        "finding.v1",
+        "handoff.v1",
+        "plan.v1",
+        "review.v1"
+      ],
+      "accepts": [
+        "adr.v1",
+        "fact.v1",
+        "finding.v1",
+        "plan.v1",
+        "requirement.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-economics",
+      "line": "finance",
+      "owner": "CFO or controller",
+      "status": "shipped",
+      "emits": [
+        "compliance-check.v1",
+        "estimate.v1",
+        "finding.v1",
+        "risk.v1"
+      ],
+      "accepts": [
+        "estimate.v1",
+        "plan.v1",
+        "requirement.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-legal",
+      "line": "finance",
+      "owner": "legal counsel or data protection officer",
+      "status": "shipped",
+      "emits": [
+        "compliance-check.v1",
+        "finding.v1",
+        "handoff.v1",
+        "risk.v1"
+      ],
+      "accepts": [
+        "compliance-check.v1",
+        "finding.v1",
+        "handoff.v1",
+        "pack.v2",
+        "requirement.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-growth",
+      "line": "market",
+      "owner": "founder or maintainer",
+      "status": "shipped",
+      "emits": [
+        "adr.v1",
+        "fact.v1",
+        "finding.v1",
+        "handoff.v1",
+        "plan.v1",
+        "review.v1",
+        "risk.v1"
+      ],
+      "accepts": [
+        "adr.v1",
+        "estimate.v1",
+        "plan.v1",
+        "requirement.v1",
+        "review.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-oss",
+      "line": "market",
+      "owner": "open source maintainer",
+      "status": "shipped",
+      "emits": [
+        "adr.v1",
+        "fact.v1",
+        "finding.v1",
+        "handoff.v1",
+        "plan.v1",
+        "review.v1",
+        "risk.v1"
+      ],
+      "accepts": [
+        "finding.v1",
+        "handoff.v1",
+        "requirement.v1",
+        "review.v1"
+      ]
+    },
+    {
+      "id": "emberdoor-accounting",
+      "line": "finance",
+      "owner": "accountant or controller",
+      "status": "planned",
+      "milestone": "M18",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-marketing",
+      "line": "market",
+      "owner": "marketing manager",
+      "status": "planned",
+      "milestone": "M25",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-sales",
+      "line": "market",
+      "owner": "head of sales",
+      "status": "planned",
+      "milestone": "M24",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-support",
+      "line": "market",
+      "owner": "head of support",
+      "status": "planned",
+      "milestone": "M27",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-people",
+      "line": "people",
+      "owner": "people operations",
+      "status": "planned",
+      "milestone": "M28",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-procurement",
+      "line": "finance",
+      "owner": "procurement manager",
+      "status": "planned",
+      "milestone": "M29",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-security",
+      "line": "technology",
+      "owner": "security team",
+      "status": "planned",
+      "milestone": "M34",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-infra",
+      "line": "technology",
+      "owner": "system administrator",
+      "status": "planned",
+      "milestone": "M40",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-mobile",
+      "line": "technology",
+      "owner": "mobile lead",
+      "status": "planned",
+      "milestone": "M51",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-standards",
+      "line": "finance",
+      "owner": "quality or information security manager",
+      "status": "planned",
+      "milestone": "M55",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-office",
+      "line": "firm",
+      "owner": "the person watching a session",
+      "status": "planned",
+      "milestone": "M66",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-graph",
+      "line": "technology",
+      "owner": "any developer who must orient",
+      "status": "planned",
+      "milestone": "M107",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-delivery",
+      "line": "technology",
+      "owner": "delivery engineer",
+      "status": "planned",
+      "milestone": "M152",
+      "emits": [],
+      "accepts": ["tenant.v1", "environment.v1"]
+    },
+    {
+      "id": "emberdoor-workflow",
+      "line": "technology",
+      "owner": "any developer taking a change to a merge",
+      "status": "planned",
+      "milestone": "M93",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-service",
+      "line": "technology",
+      "owner": "service manager",
+      "status": "planned",
+      "milestone": "M117",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-platforms",
+      "line": "technology",
+      "owner": "enterprise platform owner",
+      "status": "planned",
+      "milestone": "M118",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-sustainability",
+      "line": "strategy",
+      "owner": "sustainability lead",
+      "status": "planned",
+      "milestone": "M121",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-assurance",
+      "line": "finance",
+      "owner": "internal audit",
+      "status": "planned",
+      "milestone": "M124",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-risk",
+      "line": "finance",
+      "owner": "risk manager",
+      "status": "planned",
+      "milestone": "M125",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-tax",
+      "line": "finance",
+      "owner": "whoever answers for tax, with the tax adviser",
+      "status": "planned",
+      "milestone": "M123",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-deals",
+      "line": "finance",
+      "owner": "deal lead",
+      "status": "planned",
+      "milestone": "M126",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-games",
+      "line": "industries",
+      "owner": "game developer",
+      "status": "shipped",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-industry",
+      "line": "industries",
+      "owner": "the person accountable for a regulated product's evidence",
+      "status": "planned",
+      "milestone": "M132",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "emberdoor-robotics",
+      "line": "industries",
+      "owner": "robotics engineer",
+      "status": "planned",
+      "milestone": "M134",
+      "emits": [],
+      "accepts": []
+    }
+  ]
+}

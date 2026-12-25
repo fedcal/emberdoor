@@ -13,9 +13,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse, placeOf, markdownToMarkup, readableText } from './read-page.mjs';
 import { claimsOf, slotsOf, LANGUAGES } from './claims.mjs';
+import { startedDirectly } from '../../../lib/entry.mjs';
 
 const EXTENSIONS = new Set(['.html', '.htm', '.md', '.mdx', '.markdown', '.astro', '.vue', '.svelte', '.jsx', '.tsx', '.njk', '.liquid', '.hbs', '.php', '.erb']);
 const MARKDOWN = new Set(['.md', '.mdx', '.markdown']);
@@ -151,7 +151,4 @@ export function main(args, { log = console.log, cwd = process.cwd() } = {}) {
   }
 }
 
-const isMain = () => {
-  try { return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href; } catch { return fileURLToPath(import.meta.url) === process.argv[1]; }
-};
-if (isMain()) process.exitCode = main(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));

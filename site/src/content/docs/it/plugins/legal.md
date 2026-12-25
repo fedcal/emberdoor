@@ -9,8 +9,9 @@ last_reviewed: "2026-12-08"
 :::caution[Valutazione tecnica automatica. Non è consulenza legale.]
 Un pacchetto di giurisdizione è una checklist leggibile da una macchina, scritta da ingegneri. Non è
 un enunciato di legge, non è esaustivo e non sostituisce un avvocato qualificato o un responsabile
-della protezione dei dati. Ogni pacchetto in questo repository ha `lastReviewed: null`: nessuno ne ha
-confermato i controlli sui testi ufficiali, e il motore è tenuto a dichiararlo in ogni report.
+della protezione dei dati. Ogni pacchetto in questo repository ha `lastReviewed: null`: nessuna persona
+qualificata ne ha confermato i controlli sui testi ufficiali. Un software ha letto una parte di quei testi,
+come dicono le tabelle qui sotto. Il motore è tenuto a dichiararlo in ogni report.
 :::
 
 `emberdoor-legal` separa i **dati** dal **ragionamento**. I controlli stanno in pacchetti JSON; il
@@ -78,6 +79,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 |---|---|---|
 | `accessibility-statement` | `/emberdoor-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/emberdoor-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
 | `compliance-scan` | `/emberdoor-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/emberdoor-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
+| `entity-register` | `/emberdoor-legal:entity-register [entity name]` | `/emberdoor-legal:entity-register "Example S.r.l."` |
 | `licence-audit` | `/emberdoor-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/emberdoor-legal:licence-audit --conveyance saas --fail-on copyleft` |
 | `privacy-review` | `/emberdoor-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/emberdoor-legal:privacy-review src --flow deletion` |
 
@@ -85,6 +87,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 |---|---|---|
 | `accessibility-statement` | Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice. | audit evidence -> conformance claim + accessibility statement draft |
 | `compliance-scan` | Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice. | project + packs/*.json -> compliance-check.v1[] + gap report |
+| `entity-register` | Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice. | register extracts + official pages read today -> legal-entities.json and rows of obligations.json, checked |
 | `licence-audit` | Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice. | lockfiles + artefact -> SBOM + licence inventory + conflicts + NOTICE draft |
 | `privacy-review` | Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice. | codebase -> store inventory + data flow map + compliance-check.v1[] |
 
@@ -92,6 +95,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 |---|---|---|---|---|---|---|
 | `accessibility-statement` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:accessibility-compliance-analyst` | sì |
 | `compliance-scan` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:compliance-engine` | sì |
+| `entity-register` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
 | `licence-audit` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:licence-analyst` | sì |
 | `privacy-review` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:privacy-engineer` | sì |
 
@@ -112,6 +116,24 @@ pubblicato. `--packs` prende id di pack (`eu,it,global-baseline`), `--profile` u
 `accessibility-statement --audit-existing` valuta una dichiarazione già esistente invece di redigerne una;
 `licence-audit --notice-only` produce solo l'output di attribuzione e NOTICE. Gli argument hint esatti sono nella tabella Skill qui sopra.
 
+## Le società e le loro scadenze di legge
+
+Skill `/emberdoor-legal:entity-register`, elenco `legal-entities` in `.emberdoor/registers/`. Una riga per ogni
+società o ente: forma, numero di registrazione, cariche, indirizzo, fine dell'esercizio e la visura da cui vengono.
+Ognuna rimanda alle sue righe nell'unico calendario degli obblighi, che arriva con `emberdoor-core`.
+
+```bash
+emberdoor.mjs register check legal-entities
+emberdoor.mjs register check obligations
+```
+
+**0** tutte le regole sono rispettate, **1** manca qualcosa o una data è passata, **2** non è stato possibile
+misurare, per esempio perché il calendario non c'è. Il controllo non si accorge di un Paese che nessun pacchetto copre:
+te lo dice la skill. Emberdoor non contiene date di deposito. Ogni data viene da una pagina ufficiale letta quel giorno e
+aspetta la conferma di chi ha la carica o di un consulente. Nulla viene depositato o firmato.
+
+Per `register check`, quando valgono entrambi vince il 2 sull'1. Per `emberdoor.mjs packs check` è il contrario: un controllo fallito dà 1, anche se un altro non si è potuto misurare.
+
 ## Pacchetti di giurisdizione
 
 Sono distribuiti cinque pack, 147 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
@@ -124,9 +146,83 @@ provvedimenti del Garante, la Legge 4/2004 (Stanca) e le linee guida AgID sull'a
 dell'Amministrazione Digitale (D.Lgs. 82/2005), il Codice dei contratti pubblici (D.Lgs. 36/2023) e il recepimento
 italiano della NIS2 vigilato dall'ACN.
 
+### Obblighi UE: chi, da quando, tranne
+
+Un obbligo con una data di inizio futura non è applicabile prima di quella data, e fino ad allora nulla di ciò che manca è
+una lacuna: la scansione lo riporta come «si applica da» quel giorno, separato dalle lacune. `pack.v1` non ha un campo per la data di inizio, perciò ogni controllo la dice in `requirement`. Un software ha
+letto questi articoli nei testi ufficiali il 2026-12-24, perciò i loro controlli non hanno più `unverifiedCitation`; la
+EN 301 549 lo mantiene, perché le sue clausole non sono state lette. Non è consulenza legale.
+
+| Obbligo | Chi | Da quando | Principali eccezioni e limiti |
+|---|---|---|---|
+| AI Act, pratiche vietate (art. 5) | chiunque immetta sul mercato, metta in servizio o usi il sistema | 2 febbraio 2025; lettere b bis) e b ter), nel testo inglese (ba) e (bb), 2 dicembre 2026 (art. 113) | le eccezioni scritte nell'art. 5 |
+| AI Act, alfabetizzazione in materia di IA (art. 4) | fornitori e deployer | 2 febbraio 2025 (art. 113) | sistemi open source, salvo che siano ad alto rischio o ricadano negli art. 5 o 50 (art. 2, par. 12) |
+| AI Act, sistemi ad alto rischio (art. 6, da 9 a 15, 18, 19) | soprattutto i fornitori | dal 2 dicembre 2027 per l'allegato III, dal 2 agosto 2028 per l'allegato I (art. 113) | allegato I, sezione B (art. 2, par. 2); art. 6, par. 3; sistemi già sul mercato, salvo modifiche significative della progettazione, ed entro il 2 agosto 2030 quelli per le autorità pubbliche (art. 111, par. 2) |
+| AI Act, trasparenza (art. 50) | fornitori per i par. 1 e 2, deployer per i par. 3 e 4 | 2 agosto 2026; marcatura per i sistemi precedenti 2 dicembre 2026 (art. 111, par. 4) | assistenza all'editing, testi sotto responsabilità editoriale, usi autorizzati dalla legge contro i reati |
+| AI Act, modelli per finalità generali (art. 53, 55) | fornitori del modello | 2 agosto 2025; modelli precedenti entro il 2 agosto 2027 (art. 111, par. 3) | modelli open source senza rischio sistemico: l'art. 53, par. 1, lettere a) e b), non li vincola; le lettere c) e d) sì (art. 53, par. 2) |
+| NIS2, misure e notifiche (art. 20, 21, 23) | soggetti essenziali e importanti, per lo più medi o più grandi (art. 2) | tramite la legge nazionale, che gli Stati membri dovevano applicare dal 18 ottobre 2024 (art. 41) | notifiche: 24 e 72 ore da quando si viene a conoscenza dell'incidente, relazione finale un mese dopo la notifica; prestatori di servizi fiduciari 24 ore (art. 23, par. 4) |
+| DORA (art. da 5 a 16, da 24 a 30) | entità finanziarie (art. 2) | 17 gennaio 2025 (art. 64) | quadro semplificato (art. 16); le microimprese fanno i test senza un programma (art. 25, par. 3); diritti di audit e strategie di uscita solo per funzioni essenziali o importanti (art. 30, par. 3) |
+| Cyber Resilience Act, segnalazioni (art. 14) | fabbricanti | 11 settembre 2026, compresi i prodotti precedenti (art. 69, par. 3, e art. 71) | senza indebito ritardo, ed entro 24 e 72 ore da quando se ne viene a conoscenza; relazione finale 14 giorni dopo una misura correttiva o di attenuazione, o un mese dopo la notifica dell'incidente |
+| Cyber Resilience Act, altri obblighi (art. 13, allegato I) | fabbricanti | dall'11 dicembre 2027 (art. 71) | prodotti precedenti, salvo modifica sostanziale (art. 69, par. 2); software fuori da un'attività commerciale (art. 3, punto 22); prodotti esclusi dall'art. 2, par. da 2 a 4, 6 e 7 |
+| European Accessibility Act (art. 4, 7, 13) | operatori dei prodotti elencati, e dei servizi elencati forniti ai consumatori (art. 2) | tramite la legge nazionale, dopo il 28 giugno 2025 (art. 2, 31) | microimprese che forniscono servizi (art. 4, par. 5); modifica sostanziale e onere sproporzionato (art. 14); periodi transitori (art. 32) |
+| Direttiva sull'accessibilità del web (art. 4, 7) | enti pubblici; la procedura di attuazione spetta allo Stato membro (art. 9, par. 1) | tramite la legge nazionale: siti nuovi 23 settembre 2019, altri siti 23 settembre 2020, app 23 giugno 2021 (art. 12, par. 3) | art. 1, par. da 3 a 5; onere sproporzionato (art. 5) |
+| EN 301 549 | chi vi è tenuto da un contratto, una gara o una legge nazionale | nessuna data propria | volontaria; la versione citata nella Gazzetta ufficiale (V3.2.1) dà una presunzione ai sensi della direttiva sull'accessibilità del web (art. 6, par. 1) |
+
+### Obblighi italiani e standard globali: chi, da quando, tranne
+
+Un software ha letto i testi qui indicati il 2026-12-24, e le note delle fonti in ciascun pack dicono quali parti. I due
+controlli sulla ISO/IEC 27701:2025 mantengono `unverifiedCitation` e dicono «non verificato: il testo è a pagamento»; ciò
+che controllano è nostro, non il contenuto di una clausola. Non è consulenza legale.
+
+| Obbligo o standard | Chi | Da quando | Principali eccezioni e limiti |
+|---|---|---|---|
+| Garante, cookie (10 giugno 2021) | chi gestisce un sito che usa strumenti di tracciamento | in vigore | nessuna nuova richiesta di consenso, salvo i casi indicati, come dopo sei mesi |
+| Garante, amministratori di sistema (27 novembre 2008) | titolari del trattamento | trattato ancora come linea guida, nei limiti di compatibilità con il GDPR | trattamenti per ordinarie finalità amministrative e contabili |
+| Garante, log della posta dei dipendenti (6 giugno 2024) | datori di lavoro | documento di indirizzo, non vincolante | 21 giorni come orientamento; di più con condizioni particolari documentate |
+| Legge 300/1970, art. 4, controllo a distanza | datori di lavoro | in vigore | strumenti di lavoro e registrazione degli accessi senza accordo (comma 2), ma con l'informazione (comma 3) |
+| Legge 4/2004 e linee guida AgID, accessibilità | enti pubblici, gli altri soggetti dell'art. 3, comma 1, e i privati sopra i 500 milioni di euro di fatturato medio | in vigore; dichiarazione rivista entro il 23 settembre di ogni anno | dal 28 giugno 2025 regole tecniche, dichiarazione e clausole contrattuali non valgono per chi eroga i servizi soggetti al D.Lgs. 82/2022 (art. 25, comma 3); onere sproporzionato (art. 3-ter) |
+| AgID, acquisizione e riuso di software (9 maggio 2019) | pubbliche amministrazioni, non i loro fornitori | in vigore | ordine e sicurezza pubblica, difesa nazionale, consultazioni elettorali (CAD art. 69) |
+| CAD art. 50-ter, interoperabilità | soggetti a cui si applica il CAD | in vigore | i sistemi già attivi possono restare (art. 50-ter, comma 7) |
+| Contratti pubblici (D.Lgs. 36/2023; Legge 136/2010) | concorrenti e appaltatori | in vigore | controllare l'esecuzione spetta alla stazione appaltante |
+| ACN, cloud per la pubblica amministrazione (27 giugno 2024) | pubbliche amministrazioni; i fornitori privati si qualificano | in vigore | dati nell'UE, con eccezioni documentate |
+| NIS2 in Italia (D.Lgs. 138/2024) | soggetti essenziali e importanti | soggetti elencati per la prima volta nel 2026: notifiche dal 1° gennaio 2027 e misure entro il 31 luglio 2027; registrazione, o aggiornamento se i dati sono cambiati, dal 1° gennaio al 28 febbraio di ogni anno | fuori dal decreto: art. 3, comma 15; senza misure né notifiche, ma con la registrazione: art. 3, comma 14, e art. 32, comma 3, che chiede comunque un livello di sicurezza coerente |
+| AgID, conservazione digitale (maggio 2021) | chi deve conservare documenti e li tiene in formato digitale, privati compresi | in vigore | il servizio di conservazione esterno è facoltativo |
+| OWASP ASVS 5.0.0 | chi lo sceglie o lo accetta in un contratto | nessuna data propria | applicazioni e servizi web; ciò che chiede dipende dal livello |
+| WCAG 2.2 livello AA | chi vi è tenuto da una legge o da un contratto | nessuna data propria | la ISO/IEC 40500:2025 è la versione di ottobre 2023; le eccezioni sono in ciascun criterio |
+| CISA, elementi minimi di un SBOM (2026) | nessuno, di per sé | indicazioni volontarie | un contratto o una legge possono chiedere un SBOM |
+| SLSA v1.2, Build L2 | chi lo sceglie | nessuna data propria | una firma senza provenienza non raggiunge alcun livello di build |
+
+### Altri paesi: chi, da quando, tranne
+
+La stessa lettura ha riguardato 35 controlli dei due pack degli altri paesi. Sedici mantengono `unverifiedCitation`,
+perché si basano su almeno un testo che non è stato aperto, e un passo di ciascun controllo dice quale. Dieci sono nelle
+righe segnate con \*. Sei non hanno una riga: la legge 25 del Québec, i trasferimenti dal Regno Unito, la
+discriminazione per disabilità in Australia e, in Cina, consenso, valutazione d'impatto e sicurezza dei dati.
+I testi brasiliani, giapponesi e cinesi sono stati letti nella loro lingua: le parole usate nei pack sono nostre.
+
+| Obbligo | Chi | Da quando | Principali eccezioni e limiti |
+|---|---|---|---|
+| USA, Colorado SB26-189, decisioni automatizzate | sviluppatori e utilizzatori del sistema | decisioni prese dal 1° gennaio 2027 | sostituisce da quel giorno il testo del 2024, partito il 30 giugno 2026; non è stato accertato se al 24 dicembre 2026 quel testo venisse fatto rispettare; assicuratori e soggetti HIPAA (6-1-1708) |
+| USA, regola web dell'ADA Title II \* | amministrazioni statali e locali | dal 26 aprile 2027, o dal 26 aprile 2028 per gli enti con meno di 50.000 abitanti e i distretti speciali | 28 CFR 35.201 e 35.204; il Title III non parla di web |
+| USA, Section 508 | agenzie federali, non enti statali e locali | in vigore | onere eccessivo, sistemi precedenti non modificati, sistemi di sicurezza nazionale |
+| USA, conservazione dei documenti di revisione | revisori di chi emette titoli («issuer»), quotato o no | in vigore, sette anni | non fissa un periodo generale di conservazione per chi emette i titoli |
+| USA, Safeguards Rule della FTC | istituti finanziari sotto la giurisdizione della FTC | in vigore | meno di 5.000 consumatori: niente valutazione scritta del rischio, piano per gli incidenti e relazione al consiglio |
+| USA, chiamate, messaggi ed email commerciali | mittenti | in vigore | consenso preventivo per compositori automatici e voci artificiali o preregistrate, non per ogni chiamata |
+| USA, leggi statali su privacy, salute, biometria e violazioni \* | chi rientra nel campo di applicazione di ciascuno stato, che non è sempre un numero di persone | stato per stato | gli obblighi cambiano: lo Utah non prevede ricorso né valutazioni, il Texas non chiede un consenso biometrico scritto |
+| New York City, Local Law 144 \* | datori di lavoro e agenzie per l'impiego | in vigore; modifiche successive non accertate | solo gli strumenti che assistono in modo sostanziale o sostituiscono la decisione |
+| Canada, accessibilità digitale federale \* | soggetti a regolazione federale | dal 5 dicembre 2027 per le pagine web del settore pubblico federale e per la formazione di chi sviluppa, mantiene o acquista tecnologie informatiche; dal 5 dicembre 2028 per le pagine web dei privati e per nuove app e nuovi documenti destinati al pubblico | privati sotto i 100 dipendenti (web e formazione) o i 500 (nuove app e documenti); emittenti, telecomunicazioni e trasporti (pagine web pubbliche, app e documenti); consigli delle bande (First Nations) fino al 31 dicembre 2033; pagine web né create né aggiornate da quelle date in poi |
+| Regno Unito, Data (Use and Access) Act 2025 | titolari e responsabili | 5 febbraio 2026; reclami al titolare dal 19 giugno 2026 | il registro dei trattamenti (art. 30) non è cambiato |
+| Regno Unito, PECR | chi salva o legge informazioni su un dispositivo, o invia marketing diretto | Schedule A1 dal 5 febbraio 2026 | stretta necessità, trasmissione, statistiche, aspetto, assistenza di emergenza |
+| Brasile, LGPD \* | titolari del trattamento; le misure di sicurezza anche i responsabili (art. 46) | in vigore | i piccoli operatori possono offrire un canale di contatto invece dell'encarregado |
+| India, Digital Personal Data Protection Act | Data Fiduciary | dal 13 maggio 2027, la lettura che il governo dà di un termine di diciotto mesi | sezione 17; obblighi ulteriori solo per i soggetti notificati dal governo |
+| Giappone, APPI \* | chi tratta informazioni personali | in vigore; sanzioni modificate dalla legge 56 del 2026 dal 17 gennaio 2027; le altre sue modifiche partono in una data stabilita dal governo, al più tardi il 16 luglio 2028 | eccezioni elencate al consenso; paesi designati come equivalenti |
+| Australia, decisioni automatizzate nell'informativa | soggetti agli APP | 10 dicembre 2026 | molte imprese con fatturato fino a 3 milioni di dollari australiani |
+| Australia, comunicazione all'estero | soggetti agli APP | in vigore | APP 8.2 e 8.3 |
+| Cina, PIPL, invio all'estero \* | chi tratta i dati | in vigore, alleggerito dal 22 marzo 2024 | contratto, gestione del personale, emergenza, meno di 100.000 persone senza dati sensibili; non per i dati importanti |
+
 ### Formato del pacchetto
 
-I pacchetti sono letti dal loader del kernel in `emberdoor-core` (`emberdoor packs`), quindi qualunque
+I pacchetti sono letti dal loader del kernel in `emberdoor-core` (`emberdoor.mjs packs`), quindi qualunque
 plugin abilitato può distribuirne. Due formati si caricano fianco a fianco (ADR-0003): `pack.v1`,
 il formato di un file di pack senza marcatore `schema` (non esiste un file JSON Schema `pack.v1`; lo definiscono il loader e `packs/PACK-FORMAT.md`), e `pack.v2` (`packs/PACK-FORMAT.v2.md`), che aggiunge `kind` (`jurisdiction`, `tax`,
 `standard`), una catena `parent`, `subdivisions`, edizioni, forza normativa (`guidance` non produce mai
@@ -142,7 +238,7 @@ valore di aliquota viene mai distribuito. I cinque pacchetti distribuiti sono an
 | `name` | etichetta leggibile |
 | `scope` | a chi si applica **e** che cosa esclude deliberatamente |
 | `lastReviewed` | `null` in questo repository; un fork che verifica sui testi ufficiali imposta la data e riempie `sources` |
-| `sources` | punti di partenza per chi verifica, `{ instrument, url, checkedOn }`; `checkedOn` registra che l'URL era raggiungibile, non che un controllo sia stato verificato |
+| `sources` | punti di partenza per chi verifica, `{ instrument, url, checkedOn, note }`; `checkedOn` è il giorno in cui l'URL è stato aperto, e una `note` nomina i controlli e le parti lette da un software quel giorno; nessuno dei due è la conferma di una persona qualificata |
 | `verificationRequired` | frase di avvertimento obbligatoria, presente in ogni pacchetto |
 
 | Campo del controllo | Obbligatorio | Note |
@@ -154,7 +250,7 @@ valore di aliquota viene mai distribuito. I cinque pacchetti distribuiti sono an
 | `appliesWhen` | sì | predicato: `always`, `allOf`, `anyOf`, `noneOf` |
 | `evidenceHints` | sì | almeno due, ciascuna con prefisso `code:` `doc:` `cmd:` `config:` `ask:` |
 | `severity` | sì | `critical` \| `high` \| `medium` \| `low` — esposizione se non affrontato, non sforzo |
-| `unverifiedCitation` | no | `true` quando la citazione non è stata confermata sul testo ufficiale |
+| `unverifiedCitation` | no | `true` quando almeno un testo citato dal controllo non è stato aperto e confrontato |
 
 ### Come vengono trattate le incognite
 
@@ -167,7 +263,10 @@ tre valori possibili: `true`, `false` e `"unknown"`. Ciò che manca dal profilo 
    profilo mancante. Non viene mai scartato in silenzio.
 2. Se il predicato è decidibilmente falso, il controllo viene emesso come `not-applicable` con il
    fatto che lo ha deciso.
-3. Altrimenti viene valutato sulle evidenze.
+3. Se ogni obbligo del controllo inizia dopo oggi, il controllo viene emesso come `not-applicable` con una
+   motivazione che comincia con «Applies from» e il giorno. Il report lo elenca a parte, per giorno, e non fra le lacune.
+   `emberdoor packs show` non lo decide: dice `in-scope` e aggiunge `scope only; from` con il giorno.
+4. Altrimenti viene valutato sulle evidenze.
 
 "Unknown" non viene mai ridotto a "false". Quella riduzione è il modo più comune in cui uno
 strumento di conformità automatico produce una risposta sbagliata con sicurezza.
@@ -193,8 +292,8 @@ sanzione. Se non sei certo, nomina soltanto lo strumento e imposta `unverifiedCi
 
 ## Limiti
 
-- Ogni pacchetto qui distribuito è **non verificato**: `lastReviewed` è `null`. Gli array `sources`
-  dicono dove controllare, non che qualcuno l'abbia fatto. Le citazioni possono essere errate o superate, e il motore lo dichiara in ogni report.
+- Considera ogni pacchetto qui distribuito **non verificato**: `lastReviewed` è `null`. Gli array `sources`
+  dicono dove controllare; una `note` dice quali parti ha letto un software, e `checkedOn` in quale giorno. Le citazioni possono essere errate o superate, e il motore lo dichiara in ogni report.
 - La copertura è disomogenea per scelta. I pacchetti europeo e di base globale sono i più
   approfonditi; APAC e America Latina sono raggruppati in un solo pacchetto di 26 controlli e non
   sono esaustivi.

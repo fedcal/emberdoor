@@ -59,6 +59,9 @@ describe('safe-write', () => {
     for (const file of ['lib/safe-write.mjs', 'lib/safe-git.mjs', 'scripts/win-spawn.mjs']) {
       assert.equal(fs.readFileSync(path.join(CORE, '..', 'emberdoor-workflow', file), 'utf8'), fs.readFileSync(path.join(CORE, file), 'utf8'), file);
     }
+    for (const file of ['lib/safe-git.mjs', 'scripts/win-spawn.mjs']) {
+      assert.equal(fs.readFileSync(path.join(CORE, '..', 'emberdoor-people', file), 'utf8'), fs.readFileSync(path.join(CORE, file), 'utf8'), file);
+    }
   });
 
   for (const [name, write] of Object.entries(writers)) {

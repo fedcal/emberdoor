@@ -1347,6 +1347,24 @@ describe('fanout.mjs --dry-run', () => {
     assert.equal(results.failures, 0);
     assert.deepEqual(results.results, [{ item: 'a b', dryRun: true }, { item: 'c', dryRun: true }]);
   });
+
+  test('a printed command gives a shell the same arguments, whatever the item holds', (t) => {
+    const shells = [['sh'], ['dash'], ['bash', '--noprofile', '--norc'], ['zsh', '-f']]
+      .filter(([name]) => process.platform !== 'win32' && !spawnSync(name, ['-c', ':']).error);
+    if (!shells.length) return t.skip('no such shell here');
+    const items = ['a $(echo ran) b', 'a `echo ran` b', 'a;echo', '$HOME', 'it\'s "x"\\', '=ls', '*', '~', 'end\\', 'two\nlines', "''", 'x!y z'];
+    for (const item of items) {
+      const dir = makeProject();
+      itemsFile(dir, [item]);
+      const r = runFanout(dir, ['--items', 'items.json', '--prompt', '{{item}}', '--out', path.join(dir, 'out.json'), '--dry-run'], noClaudeDir);
+      const line = r.stderr.match(/\[dry-run\] (claude .*?)\nfanout: wrote/s)[1];
+      for (const [name, ...options] of shells) {
+        const s = spawnSync(name, [...options, '-c', `claude() { printf '%s\\0' "$@"; }\n${line}`], { cwd: dir, encoding: 'utf8', timeout: 5000 });
+        assert.deepEqual([s.status, s.stdout.split('\0').slice(0, 2)], [0, ['-p', item]], `${name}: ${line} ${s.stderr}`);
+      }
+    }
+    return undefined;
+  });
 });
 
 describe('fanout.mjs --dry-run, pasted into a shell', () => {

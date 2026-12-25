@@ -3,10 +3,10 @@ title: emberdoor-research
 description: Domain research, technology evaluation, claim verification and documentation engineering.
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 5 agents and 5 skills. Four of the five agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
+`emberdoor-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 5 agents and 7 skills. Four of the five agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
 
 ## Enable it
 
@@ -65,7 +65,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `api-reference` | `/emberdoor-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | `/emberdoor-research:api-reference --audit --source openapi` |
 | `docs-site` | `/emberdoor-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/emberdoor-research:docs-site --audit --path docs/` |
 | `evaluate-technology` | `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/emberdoor-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
+| `report-survey` | `/emberdoor-research:report-survey [study file]` | `/emberdoor-research:report-survey study.json` |
 | `research-domain` | `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/emberdoor-research:research-domain "freight invoicing" --jurisdiction IT` |
+| `technology-roadmap` | `/emberdoor-research:technology-roadmap` (no arguments) | `/emberdoor-research:technology-roadmap` |
 | `write-readme` | `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | `/emberdoor-research:write-readme README.md --audit` |
 
 | Skill | Use it when | Input → output |
@@ -73,7 +75,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `api-reference` | Use when reference material is hand-written, drifting, incomplete, or when a public API has no machine-readable contract. Enforces the rule that reference is generated and never hand-maintained. Not for tutorials, how-to guides or explanation pages. | source of truth -> generated reference + review.v1 |
 | `docs-site` | Use when a project has scattered markdown, a wiki nobody trusts, or a docs site with no owner and no build gates. Produces a plan.v1 with machine-checkable gates, or a review.v1 when auditing. Not for writing page prose and not for generating API reference. | repository -> plan.v1 \| review.v1 |
 | `evaluate-technology` | Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
+| `report-survey` | Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (emberdoor-support report-experience). | raw responses and study -> figures with n and base |
 | `research-domain` | Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product. | research question -> domain brief + fact.v1[] |
+| `technology-roadmap` | Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan. | accepted ADRs -> technology-roadmap register |
 | `write-readme` | Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference. | repository -> README.md + review.v1 |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -81,7 +85,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `api-reference` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `docs-site` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evaluate-technology` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` |  | no |
+| `report-survey` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 | `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-research:domain-researcher` | yes |
+| `technology-roadmap` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `write-readme` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -116,6 +122,23 @@ To check only the Markdown sources, run the script the skill ships, `skills/docs
 7. Emit an `adr.v1` through `blackboard_write` (agent `tech-scout`) to `.emberdoor/blackboard/<wave>/tech-scout.json`. Gate 7: the artifact validates, losing options are present and a line `Strongest argument against:` exists.
 
 It refuses to recommend when the only argument for the leader is adoption or familiarity, when the project's own licence is unknown, when fewer than two structurally different candidates exist, when every score above 3 is unevidenced, or when the requirement has no measurable acceptance criterion. It reports the blocker instead.
+
+## Survey reporting (incubating slice)
+
+```bash
+node plugins/emberdoor-research/scripts/report-survey.mjs --study study.json [--check report.md]
+```
+
+The study names a CSV of responses with an `origin` column (`human` or `synthetic`) and the closed
+questions. Each percentage is printed with its n and base; synthetic rows never enter a figure; a
+base under `research.survey.minBase` (no default) is suppressed and the run answers 2; a sample that is not a probability
+sample is described as the people who answered, not the population. With `--check`, a percentage in
+your text that no computation gives exits 1.
+
+Limits: no weighting, no margin of error, no multiple-choice questions. A suppressed group can
+sometimes be worked out from the total and the other groups. A typed percentage that happens to
+equal another figure passes. The research brief, the questionnaire check and the study data sheet
+are not built.
 
 ## Hooks
 

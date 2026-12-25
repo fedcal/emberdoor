@@ -442,7 +442,9 @@ describe('emberdoor-config-write has no override, as the write gate\'s switchboa
 
   test('enforcement: warn asks, and an override does not turn the ask into silence', async () => {
     const out = await shell(root({ config: { enforcement: 'warn' }, overrides: EVERY_OVERRIDE }), 'echo x > .emberdoor/config.json');
-    assert.equal(`${out.decision}/${out.rule}`, 'ask/emberdoor-config-write', out.reason);
+    assert.equal(out.decision, 'ask', out.reason);
+    // One question: the rule that was softened, and the protected write of the same command.
+    assert.match(out.reason, /gate `emberdoor-config-write` blocked[\s\S]*gate `protected-path`:/);
     assert.doesNotMatch(out.reason, /add an override/);
   });
 

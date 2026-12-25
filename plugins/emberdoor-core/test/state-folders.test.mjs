@@ -383,6 +383,7 @@ describe('the plugins that carry their own copy of the lookup', () => {
     path.join(sibling('research'), 'skills', 'docs-site', 'scripts', 'lib'),
     path.join(sibling('workflow'), 'lib'),
     path.join(sibling('delivery'), 'lib'),
+    ...['deals', 'economics', 'games', 'marketing', 'people', 'research', 'sales', 'support'].map((p) => path.join(sibling(p), 'lib')),
   ];
 
   test('the copies are byte-identical', () => {

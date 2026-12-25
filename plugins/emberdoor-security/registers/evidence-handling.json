@@ -1,0 +1,81 @@
+{
+  "format": "register.1",
+  "id": "evidence-handling",
+  "title": "Evidence handling",
+  "purpose": "Who had each item of evidence, from when, and what did they do with it?",
+  "boundary": "A clean check says every item has a recorded hand and the last one is known. It does not say that nobody else touched it.",
+  "requirements": [
+    "REQ-K410B-025"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "evidence": {
+      "type": "ref",
+      "about": "The item.",
+      "required": true,
+      "to": "incident-evidence"
+    },
+    "at": {
+      "type": "time",
+      "about": "When, with its zone.",
+      "required": true,
+      "notFuture": true
+    },
+    "by": {
+      "type": "person",
+      "about": "Who had it and did this.",
+      "required": true
+    },
+    "action": {
+      "type": "choice",
+      "about": "What was done. The first entry of every item is stored.",
+      "required": true,
+      "values": [
+        "stored",
+        "copied",
+        "examined",
+        "handed-over",
+        "destroyed"
+      ]
+    },
+    "to": {
+      "type": "person",
+      "about": "For handed-over: who has it from now on."
+    },
+    "why": {
+      "type": "text",
+      "about": "The reason, for example analysis on a copy.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "item-nobody-handled",
+      "kind": "covered",
+      "register": "incident-evidence",
+      "field": "evidence",
+      "why": "An item with no entry has no known holder."
+    },
+    {
+      "id": "handed-to-nobody",
+      "kind": "need",
+      "when": {
+        "action": "handed-over"
+      },
+      "fields": [
+        "to"
+      ],
+      "why": "A handover has two people."
+    }
+  ],
+  "example": [
+    {
+      "id": "h-1",
+      "evidence": "ev-1",
+      "at": "2026-12-23T08:55:00Z",
+      "by": "Grace Example",
+      "action": "stored",
+      "why": "original on the encrypted disk, a copy in the project"
+    }
+  ]
+}

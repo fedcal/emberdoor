@@ -1,7 +1,7 @@
 ---
 name: check-delivery
-description: Write or review the delivery file of a project (.emberdoor/delivery.json) and run `emberdoor delivery check` on it - which parts of the way to production are configured, what is missing, what the user's platform does not enforce and what costs money on their accounts. Use when a project is about to get its first environments, when nobody can say whether the approval of production is enforced, or before a release. Do not use it to deploy, to approve, to write a pipeline or to change a platform's settings.
-allowed-tools: Read Grep Glob Bash Write Edit
+description: Write or review the delivery file of a project (.emberdoor/delivery.json) and run `emberdoor.mjs delivery check` on it - which parts of the way to production are configured, what is missing, what the user's platform does not enforce and what costs money on their accounts. Use when a project is about to get its first environments, when nobody can say whether the approval of production is enforced, or before a release. Do not use it to deploy, to approve, to write a pipeline or to change a platform's settings.
+allowed-tools: Read Grep Glob
 user-invocable: true
 argument-hint: "[--online]"
 model: sonnet
@@ -43,7 +43,7 @@ one file and reports what is missing. It deploys nothing, approves nothing and c
 5. **Run the check** and read the exit code:
 
    ```bash
-   emberdoor delivery check
+   emberdoor.mjs delivery check
    ```
 
    | Exit | Meaning |
@@ -69,4 +69,4 @@ one file and reports what is missing. It deploys nothing, approves nothing and c
 ## Output
 
 The report above, and `.emberdoor/delivery.json` when the user confirmed it. For a machine, use
-`emberdoor delivery check --json`; `${CLAUDE_PLUGIN_ROOT}/references/json-output.md` describes it.
+`emberdoor.mjs delivery check --json`; `${CLAUDE_PLUGIN_ROOT}/references/json-output.md` describes it.
