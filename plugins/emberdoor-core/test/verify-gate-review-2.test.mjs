@@ -74,6 +74,20 @@ describe('H1 (#235): a run that outlived the limit has no exit code', () => {
   });
 });
 
+/**
+ * Runs a row that names `$HOME` with a home of its own. A tool folder under the home counts only where homes are
+ * kept (`toolDirs` in data/stacks.json), and the HOME of the machine may be elsewhere, as in a temporary folder.
+ */
+function withOwnHome(line, run) {
+  if (!line.includes('$HOME')) return run();
+  const before = process.env.HOME;
+  process.env.HOME = '/home/dev';
+  try { return run(); } finally {
+    if (before === undefined) delete process.env.HOME;
+    else process.env.HOME = before;
+  }
+}
+
 describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
   for (const row of ROWS.refused) {
     test(`${row.finding} proves nothing: ${JSON.stringify(row.command)}${row.output ? ` -> ${JSON.stringify(row.output).slice(0, 50)}` : ''}`, () => {
@@ -97,7 +111,7 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
       const line = `${row.prefix ?? ''}${row.command}`;
       const root = project();
       // A pass in a directory backs the edits made there; a part of the tests does not back "all tests pass" (third review, M2 and M5).
-      const r = row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? codeFor(line))), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {});
+      const r = withOwnHome(line, () => (row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? codeFor(line))), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {})));
       assert.equal(r.backed, true, r.reason ?? r.warning ?? '');
       assert.equal(r.refused, false);
     });
@@ -202,7 +216,9 @@ describe('N2 (#262): one place, however it is spelled', () => {
       }
     } finally { fs.unlinkSync(link); }
   });
-  test('/var and /private/var are one place', { skip: process.platform !== 'darwin' }, () => {
+  // Without TMPDIR the temporary folder is under /private/tmp, which has no second name under /var.
+  const noVarName = process.platform !== 'darwin' || !fs.realpathSync(os.tmpdir()).startsWith('/private/var/');
+  test('/var and /private/var are one place', { skip: noVarName && 'the temporary folder is not under /private/var' }, () => {
     const real = project();
     const short = real.replace(/^\/private\/var\//, '/var/');
     assert.notEqual(short, real);
