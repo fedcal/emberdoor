@@ -262,10 +262,10 @@ export function withSubst(t) {
   return t.replace(/\$\{[^{}$]*\}?|\$[A-Za-z_]\w*|\$[0-9@*#?$!-]|\$(?=￾)|`[^`]*`?/g, SUBST);
 }
 
-export const toPosix = (p) => String(p).replace(/\\/g, '/');
+export const toPosix = (p) => { const s = String(p); return s.includes('\\') ? s.replaceAll('\\', '/') : s; };
 export const isAbsolute = (t) => path.posix.isAbsolute(t) || /^[A-Za-z]:\//.test(t);
 
-export const commandName = (w) => path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, '');
+export const commandName = (w) => (/^[a-z0-9_-]+$/.test(w) ? String(w) : path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, ''));
 export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(w);
 
 /**

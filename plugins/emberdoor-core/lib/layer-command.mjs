@@ -99,9 +99,9 @@ function layerContext({ cwd, scope, governing }) {
   const hasLocal = governing.some((d) => STATE_DIRS.some((state) => fs.existsSync(path.join(d, state, LOCAL_FILE))));
   // What the gated files are on disk: anything else with a plain name is none of them (plainPlace below).
   const gatedIds = new Set([...places, ...governing.flatMap((d) => STATE_DIRS.flatMap((state) => ['', ...SWITCHBOARD_FILE_NAMES].map((f) => path.join(d, state, f))))].map(identity).filter(Boolean));
-  const ctx = { personal, hasLocal, all, files, governing, places, kept, gatedIds, folders: new Map(), start, roots: [...roots], work: { lookups: 0, comparisons: 0 }, seen: new Map() };
+  const ctx = { personal, hasLocal, all, files, governing, places, kept, gatedIds, folders: new Map(), start, roots: [...roots], work: { lookups: 0, comparisons: 0 }, seen: new Map(), told: new WeakMap() };
   // What a command that merely names a file is judged against: the personal files alone.
-  ctx.own = all ? { ...ctx, all: false, files: [LOCAL_FILE], seen: new Map() } : ctx;
+  ctx.own = all ? { ...ctx, all: false, files: [LOCAL_FILE], seen: new Map(), told: new WeakMap() } : ctx;
   return ctx;
 }
 
@@ -284,8 +284,21 @@ function* pathsIn(form) {
   }
 }
 
+// A word the shell leaves as it is: what it says depends on the directories and on nothing else.
+const AS_TYPED = /^[\w./+,-]+$/;
+/** `ask()`, once for each key and set of directories: a long command says the same few things over and over. */
+function told(memory, dirs, key, ask) {
+  step(1);
+  if (!memory.has(dirs)) memory.set(dirs, new Map());
+  const known = memory.get(dirs);
+  const full = `${dirs.size} ${key}`; // the set of the directories visited grows
+  if (!known.has(full)) known.set(full, ask());
+  return known.get(full);
+}
+
 /** "file", "dir" or null: the strongest reading of a word as a path, from any of the directories. */
-function touches(word, dirs, env) {
+const touches = (word, dirs, env) => (AS_TYPED.test(word) ? told(env.ctx.told, dirs, `touches ${word}`, () => touchesNow(word, dirs, env)) : touchesNow(word, dirs, env));
+function touchesNow(word, dirs, env) {
   let found = null;
   for (const form of formsOf(word, dirs, env)) {
     for (const p of pathsIn(form)) {
@@ -320,7 +333,9 @@ const bodyMentions = (inputs, dirs, env) => inputs.some((w) => w.startsWith(BODY
 const printsNames = (name, inputs, dirs, env) => (name === 'cat' || name === 'tee') && inputs.some((w) => w.startsWith(BODY_MARK)) && handed(inputs, env).some((l) => !/\s/.test(l) && touches(l, dirs, env));
 
 /** Does a word quote a layer's name inside a longer text: code, a message, a nested command? */
-function mentions(word, dirs, env, program = null) {
+const mentions = (word, dirs, env, program = null) => (AS_TYPED.test(word)
+  ? told(env.ctx.told, dirs, `mentions ${program} ${word}`, () => mentionsNow(word, dirs, env, program)) : mentionsNow(word, dirs, env, program));
+function mentionsNow(word, dirs, env, program) {
   for (const raw of [String(word), ...formsOf(word, dirs, env)]) {
     const text = program && !SHELL_PROGRAMS.has(program) ? withoutPropertyAccess(raw) : raw;
     for (const token of text.replaceAll(QUOTED_GT, ' ').split(/[\s'"`,;()=+<>|&]+/)) {
@@ -367,6 +382,12 @@ function unwrap(words, pwsh) {
   }
   return { words: words.slice(i), prefix, dir, wrapped };
 }
+
+/** parse() of a segment, and unwrap() of its words: taken apart once, read by several steps. Neither is changed. */
+const taken = new WeakMap();
+const parsed = (ws) => { if (!taken.has(ws)) taken.set(ws, parse(ws)); return taken.get(ws); };
+const bare = [new WeakMap(), new WeakMap()];
+const proper = (ws, pwsh) => { const known = bare[Number(Boolean(pwsh))]; if (!known.has(ws)) known.set(ws, unwrap(parsed(ws).words, pwsh)); return known.get(ws); };
 
 const SYSTEM_BIN = /^(?:\/(?:usr\/(?:local\/)?)?s?bin\/|\/opt\/homebrew\/bin\/)?[^/]*$/;
 /** `NAME=value` in front of a command: can it make a reader run or write something else? */
@@ -455,7 +476,7 @@ function walkDirectories(segments, meta, from, env, text, pwsh) {
     const before = i ? meta[i - 1].end : '';
     if (before !== '&&') { base = cur; sure = before !== '||'; }
     out.push(cur);
-    const { words } = unwrap(parse(ws).words, pwsh);
+    const { words } = proper(ws, pwsh);
     const name = commandName(words[0] ?? '');
     const back = name === 'popd' || name === 'pop-location' || (CD.has(name) && words.slice(1).includes('-'));
     if (back) cur = capped(new Set([...cur, ...env.visited]));
@@ -549,8 +570,8 @@ function copiesElsewhere(words, action, dirs, env) {
 /** One command of the text: `{ deny }`, and whether it hands a layer's name to the next one. */
 function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   const { ctx } = env;
-  const raw = parse(ws);
-  const inner = unwrap(raw.words, pwsh);
+  const raw = parsed(ws);
+  const inner = proper(ws, pwsh);
   let here = dirs;
   if (inner.dir !== null) here = new Set(formsOf(inner.dir, dirs, env).flatMap((f) => [...dirs].map((d) => under(d, toPosix(f)))));
   const typed = inner.words[0] ?? '';
@@ -611,7 +632,7 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
 
 /** The commands a word holds as text: the string of `sh -c`, the words of `eval`, the programs `rsync` starts. */
 function nestedCommands(ws, pwsh) {
-  const { words } = unwrap(parse(ws).words, pwsh);
+  const { words } = proper(ws, pwsh);
   const name = commandName(words[0] ?? '');
   if (name === 'eval') return [words.slice(1).join(' ').replaceAll(QUOTED_GT, '>')];
   if (name === 'rsync') return words.flatMap((w, i) => {
@@ -629,7 +650,7 @@ const RUNS_TEXT = (name, word) => SHELL_PROGRAMS.has(name) || ['eval', 'source',
 /** A heredoc body is data unless something in the command could run it; an unquoted one still runs its `$(…)`. */
 function bodiesWrite(bodies, segments, dirs, ctx, { depth, vars }) {
   if (!bodies.length) return false;
-  const runs = segments.some((ws) => { const { words } = unwrap(parse(ws).words, false); return RUNS_TEXT(commandName(words[0] ?? ''), words[0] ?? ''); });
+  const runs = segments.some((ws) => { const { words } = proper(ws, false); return RUNS_TEXT(commandName(words[0] ?? ''), words[0] ?? ''); });
   return bodies.some(({ body, expands }) => {
     if (runs && judge(body, dirs, ctx, { pwsh: false, depth: depth + 1, vars })) return true;
     const run = expands ? quotedSubstitutions(`"${body.replace(/"/g, ' ')}"`) ?? [] : [];
@@ -673,24 +694,30 @@ function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
     if (bodies === null) return true;
     // What git says about the tree holds when git runs only if nothing else of the text runs first.
     env.lone = depth === 0 && !heredocs.length && !bodies.length && !dqSubst
-      && segments.filter((ws) => !CD.has(commandName(parse(ws).words[0] ?? ''))).length === 1;
+      && segments.filter((ws) => !CD.has(commandName(parsed(ws).words[0] ?? ''))).length === 1;
     for (const body of bodies) if (judge(body, env.visited, ctx, { pwsh, depth: depth + 1, vars: env.vars })) return true;
     // A name handed on, by a variable or a substitution, reaches every command of the text.
     const flowsOut = (ws, at) => {
-      const seg = parse(ws);
-      const { words } = unwrap(seg.words, pwsh);
+      const seg = parsed(ws);
+      const { words } = proper(ws, pwsh);
       const all = [...words.slice(1), ...handed(seg.inputs, env)];
       return (producesNames(commandName(words[0] ?? ''), words.slice(1)) && all.some((w) => touches(w, at, env) || mentions(w, at, env)))
         || printsNames(commandName(words[0] ?? ''), seg.inputs, at, env);
     };
-    env.nameFlow = env.cuts || segments.some((ws, i) => flowsOut(ws, places[i]))
+    const memory = new WeakMap(); // of this reading alone: its variables and heredocs are the same for every segment
+    env.nameFlow = env.cuts || segments.some((ws, i) => told(memory, places[i], `flows ${JSON.stringify(ws)}`, () => flowsOut(ws, places[i])))
       || bodies.some((body) => quoteReadings(body).some((r) => tokenize(body, { ...r, names: true }).segments.some((ws) => flowsOut(ws, env.visited))));
     let piped = false;
     let group = [];
     for (let i = 0; i < segments.length; i += 1) {
       const joined = i > 0 && (meta[i - 1].end === '|' || (pwsh && ['(', ')', '|'].includes(meta[i - 1].end)));
       if (!joined) { piped = false; group = []; }
-      const verdict = judgeSegment(segments[i], places[i], env, { piped, pwsh, afterParen: meta[i].pre.includes(')') });
+      const how = { piped, pwsh, afterParen: meta[i].pre.includes(')') };
+      const same = `judged ${env.nameFlow} ${piped} ${how.afterParen} ${JSON.stringify(segments[i])}`;
+      const verdict = told(memory, places[i], same, () => {
+        const said = judgeSegment(segments[i], places[i], env, how);
+        return said.deny || !nestedCommands(segments[i], pwsh).some((c) => judge(c, places[i], ctx, { pwsh: false, depth: depth + 1, vars: env.vars })) ? said : { deny: true };
+      });
       if (verdict.deny) return true;
       group.push(i);
       // In PowerShell a parenthesis is an argument: the command around it receives the name too.
@@ -698,7 +725,6 @@ function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
         for (const j of group.slice(0, -1)) if (judgeSegment(segments[j], places[j], env, { piped: true, pwsh, afterParen: false }).deny) return true;
       }
       piped = piped || Boolean(verdict.flows);
-      if (nestedCommands(segments[i], pwsh).some((c) => judge(c, places[i], ctx, { pwsh: false, depth: depth + 1, vars: env.vars }))) return true;
     }
     return false;
   });
