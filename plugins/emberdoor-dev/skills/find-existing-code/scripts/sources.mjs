@@ -1,10 +1,10 @@
 // Emberdoor: which files of a repository are its own source code, what is left out, and what could not be read.
 // Every file that git lists ends in one of four places: read, not code, left out on purpose, or NOT SEARCHED.
 // Apache-2.0. Node >= 22, standard library only.
-import { spawnSync } from 'node:child_process';
 import { closeSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { runGitWhole } from '../../../lib/safe-git.mjs';
 
 const words = (s) => new Set(s.split(' '));
 /** Languages the scripts read. The tests hold one definition of each. */
@@ -54,11 +54,16 @@ function walk(root, closed, dir = '') {
 
 /** Tracked and new files, as git sees them; a plain walk where there is no git. `closed` are folders nobody could open. */
 function listFiles(root) {
-  const r = spawnSync('git', ['-C', root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, LC_ALL: 'C' } });
   const closed = [];
-  if (r.status !== 0) return { files: walk(root, closed), closed };
-  for (const m of String(r.stderr).matchAll(/could not open directory '([^']+)'/g)) closed.push(m[1]);
-  return { files: [...new Set(r.stdout.split('\0').filter(Boolean))], closed };
+  let listed;
+  try {
+    listed = runGitWhole(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { timeoutMs: 60_000, maxBuffer: 256 * 1024 * 1024 });
+  } catch { return { files: walk(root, closed), closed }; }
+  for (const line of listed.warnings) {
+    const m = /could not open directory '([^']+)'/.exec(line);
+    if (m) closed.push(m[1]);
+  }
+  return { files: [...new Set(listed.output.toString('utf8').split('\0').filter(Boolean))], closed };
 }
 
 /** `src/legacy`, `*.sh` or `src/**` as a test on a path with forward slashes. */
