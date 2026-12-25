@@ -64,7 +64,7 @@ import { secondFolder } from './state-folder-rules.mjs';
 import { filledIn, once, shapesOf, surelyKnown, valuesOf, withValues } from './shell-values.mjs';
 import { heldTarget, withUnknown } from './held-names.mjs';
 import { stateFiles, walkedCommands } from './walked-files.mjs';
-import { canEndAsStateFile, folderView, possibleStateFiles, withOutputs } from './state-names.mjs';
+import { canEndAsStateFile, datesKnown, folderView, possibleStateFiles, withDates, withOutputs } from './state-names.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -587,10 +587,11 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   // A file under a state folder whose name is not known is the tenant file, or a settings file, when it can be.
   const view = folderView(() => found.made.flatMap(([word, from]) => found.where(word, from)));
   if (!isAlwaysAsked(verdict.protected?.hit)) {
+    const dated = dialect === 'bash' && datesKnown(typed);
     for (const [word, from] of new Map(found.open.map((o) => [`${o[0]} ${o[1]}`, o])).values()) {
       const dir = from === null ? ctx.fallback : isAbsolute(from) ? from : path.posix.join(ctx.fallback, from || '.');
       const home = (s) => (s === '~' || s.startsWith('~/') ? `${toPosix(os.homedir())}${s.slice(1)}` : s);
-      const n = spellings(word, dialect).flatMap((s) => possibleStateFiles(home(s), dir, ctx.fallback, view)).map(namesOf).find((x) => isAlwaysAsked(globOf(x)) || ALWAYS_PROTECTED.includes(globOf(x)));
+      const n = spellings(word, dialect).map((s) => (dated ? withDates(home(s), dir) : home(s))).flatMap((s) => possibleStateFiles(s, dir, ctx.fallback, view)).map(namesOf).find((x) => isAlwaysAsked(globOf(x)) || ALWAYS_PROTECTED.includes(globOf(x)));
       if (n) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit: globOf(n), possible: true }; break; }
     }
   }
