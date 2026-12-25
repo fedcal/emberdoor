@@ -5,7 +5,6 @@ import { isJiraPlace } from '../../src/core/tasks/jira-task.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
-
 import { EVERY_PART, ON } from '../../src/parts/index.mjs';
 import { commands } from '../../src/parts/taskImport/computer.mjs';
 import { ANSWERS } from '../allowed/index.mjs';
