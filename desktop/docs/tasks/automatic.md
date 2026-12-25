@@ -41,6 +41,7 @@ const { by } = await tasks.writes.send(preview.id);   // 'rule' when nobody was 
 ```
 
 - `because` is a name and never a yes. The service answers, not the part.
+- **After a `state` that is `done`, read who has the task once more, and tell the person when it is not who it was or could not be read.** `taskTake` does it (`holdersAfter`), by a rule and by a press. Nothing is undone.
 - **Tell the person each time `by` is `rule`,** also when a later change fails. The history has it too.
 - Everything else is as in [writes.md](writes.md): the preview, the second reading, one call once, the reading back.
 - **Each change with a reason waits for a fetch of the main branch,** also in a project without rules, unless the person asked to be asked or the task stopped. How long that takes was not measured. A change without a reason does not wait. One of `state` waits for a reading of the task as well, when the group switched the rule on.
@@ -76,4 +77,4 @@ The approved E-30 and the contract do not agree, so nothing was drawn. The maint
 ## What is not proven
 
 - Nothing was sent to the real GitHub, and no real main branch was fetched for this slice: the platform and the branch of its tests are invented.
-- Somebody can take the task between the reading of who has it and the sending. The second reading before a card is sent compares its state, not its people.
+- Somebody can take the task between the reading of who has it and the sending. The second reading before a card is sent compares its state, not its people. The card is moved then, and the person is told right after, by the third reading. Somebody who takes it later still is seen at the next reading of the task.
