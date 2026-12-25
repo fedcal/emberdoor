@@ -10715,7 +10715,7 @@ with no steps.
 - [x] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1. **Met:** `site/scripts/gen-integrations.mjs --check`, one of the generators of `gen:check`.
 - [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused. **Met:** that command.
 - [ ] *Script, `node scripts/trials/integration-guides.mjs` **(new)**.* In a temporary folder it tries every step that needs no account: files, commands, addresses, tool names against the gate. It prints each step it did not try and why. It exits 1 on a step that fails and 2 when it could try none of a guide.
-- [ ] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303).
+- [x] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303). **Met:** that command and `plugins/emberdoor-core/test/integration-guides.test.mjs`; the tool is one named by its `mcp__` name.
 - [ ] *Account.* Each guide of the pilot has been followed to its end on a real account, with the date and what was wrong in it.
 - [ ] *Person.* Someone who has never used Emberdoor follows one guide with no help, and every place where they stopped is an issue or a correction.
 
