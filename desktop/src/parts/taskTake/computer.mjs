@@ -180,7 +180,8 @@ async function holderMoved(reader, id, expected) {
  */
 async function holdersAfter(given, reader, id, expected) {
   const answer = await reader.read(id).catch(() => null);
-  const now = answer?.state === 'ok' ? answer.value.fields.assignees.read : null;
+  // Also of a reading in part: on Jira that is a task whose comments did not all come.
+  const now = answer?.value?.fields.assignees.read ?? null;
   if (now === null) return { holders: null };
   if (isSamePeople(now, expected)) return {};
   const { names = {} } = answer.value;

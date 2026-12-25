@@ -246,6 +246,14 @@ describe('taking a task in the app', () => {
     const beside = passing(() => ({ state: 'ok', value: task({ assignees: ['7', '9'] }) }));
     await beside.run('read');
     assert.deepEqual((await beside.run('take')).holders, ['7', '9'], 'somebody beside the person counts too');
+    // Jira says so of a task with more comments than it gives: who has the task is known all the same.
+    const inPart = (assignees) => passing(() => ({ state: 'partial', reason: 'too-large', value: { ...task({ assignees }), names: { 9: 'bob' } } }));
+    const other = inPart(['9']);
+    await other.run('read');
+    assert.deepEqual([(await other.run('take')).holders, other.records.get(task().id).fields.assignees.read], [['bob'], ['9']], 'a reading in part has the people');
+    const same = inPart(['7']);
+    await same.run('read');
+    assert.deepEqual(await same.run('take'), { outcome: 'done', done: ['state'], alone: [] }, 'nothing changed, and nothing is said');
     const nobody = passing(() => ({ state: 'ok', value: task({ assignees: [] }) }));
     await nobody.run('read');
     assert.deepEqual((await nobody.run('take')).holders, []);
