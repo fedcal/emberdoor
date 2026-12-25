@@ -118,14 +118,26 @@ export function leftOut(states, map, others) {
   return states.filter((state) => !taken.has(state));
 }
 
-/** What the window sends, only for steps that exist and states that the platform has; else null. Empty is "no state". */
-export function chosenOf(sent, states) {
+/** An issue outside a board has one of these, or `closed:` and a reason. */
+const ISSUE_STATES = Object.freeze(['open', 'closed']);
+
+/**
+ * The states that are only read, never written: those that tasks have and the board does not, and without options those
+ * of an issue. `held` are the states of the tasks that are kept.
+ */
+export const extraStates = (options, held) => [...new Set([...(options ? [] : ISSUE_STATES), ...[...held].sort().filter((state) => !options?.includes(state))])];
+
+/**
+ * What the window sends, only for steps that exist and states that there are; else null. Empty is "no state". A step is
+ * written as one of `states`; `extra` can only be given a meaning.
+ */
+export function chosenOf(sent, states, extra = []) {
   const { map = {}, others = {} } = isRecord(sent) ? sent : { map: null };
   if (!isRecord(map) || !isRecord(others)) return null;
   const given = (object) => Object.entries(object).filter(([, value]) => value !== '');
-  const [steps, extra] = [given(map), given(others)];
-  const good = steps.every(([step, state]) => isStep(step) && states.includes(state)) && extra.every(([state, step]) => states.includes(state) && isStep(step));
-  return good ? { map: Object.fromEntries(steps), others: Object.fromEntries(extra) } : null;
+  const [steps, meant] = [given(map), given(others)];
+  const good = steps.every(([step, state]) => isStep(step) && states.includes(state)) && meant.every(([state, step]) => (states.includes(state) || extra.includes(state)) && isStep(step));
+  return good ? { map: Object.fromEntries(steps), others: Object.fromEntries(meant) } : null;
 }
 
 /** One key of the object `name` for each value, and none besides them. */
