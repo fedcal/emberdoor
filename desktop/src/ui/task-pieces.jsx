@@ -72,7 +72,7 @@ export function PageState({ id, kind, title, children, kept, actions, level = 3 
   const { tone, role } = PAGE_STATES[kind];
   return (
     <View role={role} style={[styles.stack, styles.well]}>
-      {tone ? <Mark tone={tone} /> : <ActivityIndicator animating={moves} hidesWhenStopped={false} color={colour('text-muted')} />}
+      {tone ? <Mark tone={tone} /> : <View aria-hidden><ActivityIndicator animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}
       <Heading level={level} id={`${id}-title`}>{title}</Heading>
       {children && asWords(children)}
       {kept && <Words quiet>{kept}</Words>}
@@ -115,19 +115,33 @@ export function Line({ title, under, end }) {
   );
 }
 
-/** Columns and rows, the first cell of a row naming it. In a narrow window each row is a small card that names its values. */
+/** A column needs the room of a step and a half, and the first one, which names the row, twice that. */
+export const tooNarrow = (width, columns) => standsUpright(width, (columns + 1) * 1.5);
+
+/** Columns and rows, the first cell of a row naming it. Where they have no room each row is a small card that names its values. */
 function Grid({ label, columns, rows }) {
   const { styles, widthClass } = useInterface();
-  if (widthClass === 'narrow') {
-    return <List kind="lines" items={rows.map(({ key, cells }) => ({ key, content: <Facts pairs={cells.map((cell, i) => [columns[i], cell])} /> }))} />;
+  const [width, setWidth] = useState(null);
+  const measured = ({ nativeEvent }) => setWidth(nativeEvent.layout.width);
+  if (width === null ? widthClass === 'narrow' : tooNarrow(width, columns.length)) {
+    return (
+      <View onLayout={measured} style={styles.stack}>
+        <List kind="lines" items={rows.map(({ key, cells }) => ({ key, content: <Facts pairs={cells.map((cell, i) => [columns[i], cell])} /> }))} />
+      </View>
+    );
   }
   const row = (key, roleOf, cells, strong) => (
     <View key={key} role="row" style={styles.tableRow}>
-      {cells.map((cell, i) => <View key={columns[i]} role={roleOf(i)} style={[styles.cell, i === 0 && styles.wideCell]}>{asWords(cell, { strong })}</View>)}
+      {cells.map((cell, i) => (
+        <View key={columns[i]} role={roleOf(i)} style={[styles.cell, i === 0 && styles.wideCell]}>
+          {/* A mark or a link is as wide as its words, not as its column. */}
+          <View style={styles.stack}>{asWords(cell, { strong })}</View>
+        </View>
+      ))}
     </View>
   );
   return (
-    <View role="table" aria-label={label} style={styles.table}>
+    <View role="table" aria-label={label} onLayout={measured} style={styles.table}>
       <View role="rowgroup">{row('head', () => 'columnheader', columns, true)}</View>
       <View role="rowgroup">{rows.map(({ key, cells }) => row(key, (i) => (i === 0 ? 'rowheader' : 'cell'), cells, false))}</View>
     </View>
@@ -180,11 +194,11 @@ export function ByWhom({ id, title, items, details }) {
   );
 }
 
-const moment = ({ key, when, title, text, tone = 'neutral' }) => ({
+const moment = (styles) => ({ key, when, title, text, tone = 'neutral' }) => ({
   key,
   content: (
     <>
-      <Badge tone={tone}>{when}</Badge>
+      <View style={[styles.row, styles.tight]}><Mark tone={tone} /><Words quiet small>{when}</Words></View>
       <Words strong>{title}</Words>
       {text && <Words>{text}</Words>}
     </>
@@ -193,12 +207,13 @@ const moment = ({ key, when, title, text, tone = 'neutral' }) => ({
 
 /** Facts in the order of time, given oldest first and shown newest first. `first` are seen at once, `earlier` names the rest. */
 export function Timeline({ id = 'timeline', items, first, earlier, none }) {
+  const { styles } = useInterface();
   if (items.length === 0) return <Words quiet>{none}</Words>;
   const newest = [...items].reverse();
   return (
     <>
-      <List kind="lines" items={newest.slice(0, first).map(moment)} />
-      {newest.length > first && <Disclosure id={`${id}-earlier`} title={earlier}><List kind="lines" items={newest.slice(first).map(moment)} /></Disclosure>}
+      <List kind="lines" items={newest.slice(0, first).map(moment(styles))} />
+      {newest.length > first && <Disclosure id={`${id}-earlier`} title={earlier}><List kind="lines" items={newest.slice(first).map(moment(styles))} /></Disclosure>}
     </>
   );
 }

@@ -76,7 +76,7 @@ test('each state of a page has its own sign, title and words, and a failure is a
   const drawn = Object.fromEntries(['loading', 'empty', 'error', 'offline', 'unknown'].map((kind) => [kind, draw('PageState', { id: kind, kind, title: `The ${kind}`, kept: 'Nothing changed.', children: 'Why it is so.' })]));
   for (const [kind, page] of Object.entries(drawn)) assert.match(wordsOf(page), new RegExp(`The ${kind}\\nWhy it is so\\.\\nNothing changed\\.`), kind);
   assert.match(drawn.loading, /role="status"/);
-  assert.match(drawn.loading, /role="progressbar"/);
+  assert.match(drawn.loading, /aria-hidden="true"[^>]*><div[^>]*role="progressbar"/, 'the turning sign has no name of its own: the title says what is being waited for');
   assert.match(drawn.error, /role="alert"/);
   assert.match(drawn.offline, /role="alert"/);
   for (const kind of ['empty', 'unknown']) assert.doesNotMatch(drawn[kind], /role="(?:alert|status)"/);
@@ -119,6 +119,10 @@ test('a line has its title, a sentence under it and what can be done at its end'
   const page = draw('Line', { title: HOSTILE, under: 'Stopped this morning.', end: 'Open' });
   assert.match(wordsOf(page), /Stopped this morning\.\nOpen/);
   assert.doesNotMatch(page, /<img/);
+});
+
+test('a table gives way to cards as soon as a column would be too thin for a mark and its words', () => {
+  assert.deepEqual([[580, 4], [700, 4], [580, 3], [500, 3]].map(([width, columns]) => ui.tooNarrow(width, columns)), [true, false, false, true]);
 });
 
 const WRITE = {
