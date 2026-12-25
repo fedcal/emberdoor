@@ -59,6 +59,8 @@ The drawing has the main lines only; *After* in each slice is what counts.
 flowchart LR
   F1 --> F2 --> T1 & T2 & T4 & T6 & W1
   F1 --> F4
+  F1 --> F5 --> T1 & T2 & T4 & T6
+  F3 --> K4
   F3 --> F4
   T5 --> T6 --> T7 --> T8
   F4 --> T3 & T8 & D7
@@ -73,8 +75,8 @@ flowchart LR
 
 | Wave | Slices | What a person can do after it |
 |---|---|---|
-| **0, can start now** | F1, F3, T5, C1, J1, G1, K3, K4 | nothing yet; no two of them touch a file in common |
-| **1** | F2, then F4 | see an empty task page in a build of a developer |
+| **0, can start now** | F1, F3, T5, C1, J1, G1, K3 | nothing yet; no two of them touch a file in common |
+| **1** | F2, F4, F5, K4 | see an empty task page in a build of a developer |
 | **2** | T1, T2, T4, T6, W1, C0 | **make a task on this computer, import from GitHub, read a task and the project's documents** |
 | **3** | T3, T7, T8, W2, W3, W4 | **match the states, write and approve an analysis, take a task, create it on GitHub**. Useful without Claude and without Jira |
 | **4** | J2, D7, K1, K2 | the same with Jira |
@@ -85,6 +87,10 @@ Slices of one wave can go side by side as soon as the ones named under *After* a
 
 **Shared files.** What everybody would otherwise edit is prepared once by F1 and F2: the list of parts, the lists of allowed writers and of answers in the tests, the threat model, the wiring of the services, the dialog, the stand-in for `gh`. F2 leaves each part of section 5 as an empty folder that is already on the list, with a stub for its
 service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks/<slice>.md`. A slice that needs a shared file changed asks the owner of that file.
+The same holds for how things look: F5 makes the pieces, and a screen uses them.
+
+**Shared files of the plugins.** A new contract or skill also changes the list in the skill `contracts`, `contracts.test.mjs` with its file of hashes, the server's list, the counts in the README files, the changelog and the generated pages of the site. So F3, K4, K1 and K2 go **one at a time** in that part, in the order in which they are ready.
+F3 adds all the contracts of the first waves at once. J1 and K3 add no contract, agent, skill or command.
 
 ## 5. Slices
 
@@ -98,25 +104,33 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 - **Outcome:** a package built with the switches off is the same app as before; the shared lists of the tests are split by part.
 - **Covers:** none by itself
 - **Owns:** `src/data/switches.json`, `src/core/switches.mjs`, `src/parts/index.mjs`, `src/parts/task-parts.mjs`, `src/parts/engine-parts.mjs`, `scripts/package.mjs`, `scripts/check-package.mjs`, `scripts/window.mjs`, `scripts/release/guard.mjs`, `test/unit/switches.test.mjs`, `test/unit/boundaries.test.mjs`, `test/unit/native.test.mjs`, `test/allowed/`, `docs/threat-model.md`
-- **Contracts:** adds the format of `switches.json`; a developer's own choice is a file that git ignores and that packaging refuses
+- **Contracts:** adds the format of `switches.json`; a developer's own choice is a file that git ignores and that packaging refuses. The two lists of parts are left empty: F2 adds the lines together with the folders, which a test compares
 - **Proof:** with both off, no command, news, text or file of these parts in the package; with `engine` on and no answer recorded, the release check fails; a variable or an argument changes nothing in a packaged app
 - **After:** nothing · **Needs:** nothing · **Size:** M
 
 #### F2. The task page's frame and the step
 - **Outcome:** a page with the strip of steps and one main button, filled by parts that do not know each other.
 - **Covers:** 192
-- **Owns:** `src/core/part.mjs`, `src/core/tasks/task.mjs`, `src/core/tasks/step-of.mjs`, `src/core/tasks/steps.mjs`, `src/main/main.mjs`, `src/main/wiring.mjs`, `src/main/commands.mjs`, `src/main/confirm.mjs`, `src/services/tasks/index.mjs`, `src/parts/task/`, `docs/add-a-part.md`, `test/tasks/platform.mjs`, `test/e2e/stand-in-gh.mjs`, `test/unit/step-of.test.mjs`, and the empty folder of every part below
+- **Owns:** `src/core/part.mjs`, `src/core/tasks/task.mjs`, `src/core/tasks/step-of.mjs`, `src/core/tasks/steps.mjs`, `src/main/main.mjs`, `src/main/wiring.mjs`, `src/main/commands.mjs`, `src/main/confirm.mjs`, `src/services/tasks/index.mjs`, `src/parts/task/`, `docs/add-a-part.md`, `test/tasks/platform.mjs`, `test/e2e/stand-in-gh.mjs`, `test/unit/step-of.test.mjs`, and the empty folder of every part below with its line in the lists of F1
 - **Contracts:** interface 1 (1.1 and 1.3) as code; the names of interface 2; **one** dialog that takes a title, lines and the word of its button, so that no later slice edits `confirm.mjs`; a stand-in for `gh` that reads its answers from one file for each slice, `test/e2e/gh/<part>.mjs`
 - **Proof:** a table with one row for each step and for each pair of facts that disagree; no state of the framework without a step; one action or none; the function that writes an approval reaches one service only
 - **After:** F1 · **Needs:** nothing · **Size:** L
 
-#### F3. The two contracts
-- **Outcome:** `approval.v1` and `task-rules.v1` exist, marked as incubating.
+#### F3. The contracts
+- **Outcome:** `approval.v1`, `task-rules.v1` and `handoff.v3` exist, marked as incubating.
 - **Covers:** none by itself
-- **Owns:** `/plugins/emberdoor-core/schemas/approval.v1.schema.json`, `/plugins/emberdoor-core/schemas/task-rules.v1.schema.json`, `/plugins/emberdoor-core/test/task-contracts.test.mjs`
-- **Contracts:** adds both, from interface 1.2. No published schema is edited
+- **Owns:** `/plugins/emberdoor-core/schemas/approval.v1.schema.json`, `/plugins/emberdoor-core/schemas/task-rules.v1.schema.json`, `/plugins/emberdoor-core/schemas/handoff.v3.schema.json`, `/plugins/emberdoor-core/test/task-contracts.test.mjs`
+- **Contracts:** adds the first two from interface 1.2, and `handoff.v3`, which is v2 with an optional `task` (the key) and `round` (a number from 1). v1 and v2 stay valid. No published schema is edited
 - **Proof:** the examples pass, each forbidden thing fails: an unknown field, a name for a person, an `automatic.production`
 - **After:** nothing · **Needs:** the pages that the site generates from the schemas, renewed in the same commit · **Size:** S
+
+#### F5. The pieces of the screens
+- **Outcome:** every piece that the approved screens use more than once exists, so that no screen adds a style.
+- **Covers:** none by itself
+- **Owns:** `src/ui/kit.jsx`, `src/ui/controls.jsx`, `src/ui/surfaces.jsx`, `src/ui/difference.jsx`, `src/ui/theme-styles.mjs`, `src/ui/layout.mjs`, `src/ui/task-pieces.jsx`, `src/ui/theme/index.mjs`, `test/unit/task-pieces.test.mjs`
+- **Contracts:** the strip of steps, the before and after of a write, the row of a task, the mark "agent", "not known" and "not enforced", a list to tick. A slice with a drawing of its own (a document, the room) has one style file of its own in `src/ui/theme/`
+- **Proof:** each piece in light and dark, with contrast measured, by keyboard, at the largest letter size, in both languages; the rule that screens hold no style still passes
+- **After:** F1 · **Needs:** nothing · **Size:** M
 
 #### F4. Files of the project, read from the main branch and written with a difference
 - **Outcome:** one reader and one writer for `.emberdoor/tasks.json` and `.emberdoor/tracker.json`.
@@ -134,7 +148,7 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 - **Owns:** `src/parts/tasks/`, `src/services/tasks/store.mjs`, `src/core/tasks/order.mjs`, `test/unit/tasks-list.test.mjs`, `test/e2e/tasks-list.test.mjs`
 - **Contracts:** the record of 1.1
 - **Proof:** a local task carries its mark and the sentence that the group does not see it; the order holds with 5,000 tasks; a damaged record hides only itself and is named
-- **After:** F2 · **Needs:** nothing · **Size:** M
+- **After:** F2, F5 · **Needs:** nothing · **Size:** M
 
 #### T2. Import from GitHub
 - **Outcome:** I choose a Project or the issues of a repository, see what will come, and import without writing anything there.
@@ -142,7 +156,7 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 - **Owns:** `src/parts/taskImport/`, `src/core/tasks/github-paths.mjs`, `src/core/tasks/github-task.mjs`, `src/computer/tasks/github-read.mjs`, `test/unit/github-import.test.mjs`, `test/e2e/github-import.test.mjs`
 - **Contracts:** `TaskPlatform` of interface 2.1, for GitHub
 - **Proof:** every call is a `GET` from a closed list; a read cut in the middle says how far it got and goes on from there; new, present, duplicate and unread add up to the total; the usual filter is open items touched in the last 90 days
-- **After:** F2 · **Needs:** nothing · **Size:** L
+- **After:** F2, F5 · **Needs:** nothing · **Size:** L
 
 #### T3. Match the steps to the platform's states
 - **Outcome:** I say once which state of the platform each step is.
@@ -158,7 +172,7 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 - **Owns:** `src/parts/taskFacts/`, `src/core/tasks/suspect-text.mjs`, `test/unit/task-facts.test.mjs`, `test/unit/suspect-text.test.mjs`
 - **Contracts:** 1.1, read only
 - **Proof:** what is not known says so; the published cases for hidden orders are marked, and a list of honest sentences is not; hidden characters are visible. The ten seconds are measured with people in X1, not claimed before
-- **After:** F2 · **Needs:** nothing · **Size:** M
+- **After:** F2, F5 · **Needs:** nothing · **Size:** M
 
 #### T5. The reader, as pure logic
 - **Outcome:** a Markdown or HTML text becomes a safe tree with a table of contents.
@@ -171,10 +185,10 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 #### T6. Documents of the project, read in the app
 - **Outcome:** I open the project's documents, and see which are old or have to be brought up to date.
 - **Covers:** 208, 219, part of 203 · screen E-18
-- **Owns:** `src/parts/documents/`, `src/ui/document.jsx`, `src/computer/tasks/document-files.mjs`, `test/unit/documents-part.test.mjs`, `test/e2e/documents.test.mjs`
+- **Owns:** `src/parts/documents/`, `src/ui/document.jsx`, `src/ui/theme/document.mjs`, `src/computer/tasks/document-files.mjs`, `test/unit/documents-part.test.mjs`, `test/e2e/documents.test.mjs`
 - **Contracts:** the tree of T5
 - **Proof:** no request leaves the app while a hostile document is open; only files that git knows, inside the project, up to a size; a link shows its address first
-- **After:** F2, T5 · **Needs:** nothing · **Size:** M
+- **After:** F2, F5, T5 · **Needs:** nothing · **Size:** M
 
 #### T7. The analysis as a document, written by hand
 - **Outcome:** I write or correct the analysis of a task, and each save is a version on its own branch.
@@ -332,7 +346,7 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 - **Owns:** `src/parts/engineCheck/`, `src/core/engine/readiness.mjs`, `src/computer/engine/check.mjs`, `test/unit/engine-check.test.mjs`
 - **Contracts:** `check` of interface 3
 - **Proof:** no model is started; of `claude auth status` only the exit code is used; each piece missing alone; tasks, documents and approvals are said to work without it
-- **After:** F2, C1 · **Needs:** Claude Code installed, no model · **Size:** M
+- **After:** F2, F5, C1 · **Needs:** Claude Code installed, no model · **Size:** M
 
 #### C3. The adapter for Claude Code
 - **Outcome:** the real program behind interface 3, first without questions, then with the question tool.
@@ -361,10 +375,10 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 #### K4. A handoff says which task it belongs to
 - **Outcome:** documents between agents carry the task, are kept with it, and a rejected one is on record.
 - **Covers:** part of 251, 257, 258 and 269
-- **Owns:** `/plugins/emberdoor-core/schemas/handoff.v3.schema.json`, `/plugins/emberdoor-core/lib/task-trace.mjs`, `/plugins/emberdoor-core/test/task-trace.test.mjs`
-- **Contracts:** adds `handoff.v3`; v1 and v2 stay valid and readable
+- **Owns:** `/plugins/emberdoor-core/lib/task-trace.mjs`, `/plugins/emberdoor-core/test/task-trace.test.mjs`
+- **Contracts:** writes `handoff.v3`; v1 and v2 stay readable
 - **Proof:** two worktrees of one task end up in one place; each round is kept; which gate stopped what is counted by task
-- **After:** nothing · **Needs:** nothing · **Size:** M
+- **After:** F3 · **Needs:** nothing · **Size:** M
 
 #### C2. Ask for the analysis and follow it
 - **Outcome:** I start the analysis with a depth, see what it will read, answer its questions, and can stop it.
@@ -417,10 +431,10 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 #### C9. The workspace
 - **Outcome:** I see who works on my task, as figures or as a list, and every movement comes from an event.
 - **Covers:** 250, 251, 252, 253 · screen E-31
-- **Owns:** `src/parts/workspace/`, `src/ui/room.jsx`, `src/core/engine/places.mjs`, `test/unit/workspace.test.mjs`, `test/e2e/workspace.test.mjs`
+- **Owns:** `src/parts/workspace/`, `src/ui/room.jsx`, `src/ui/figures.jsx`, `src/ui/theme/room.mjs`, `src/core/engine/places.mjs`, `test/unit/workspace.test.mjs`, `test/e2e/workspace.test.mjs`
 - **Contracts:** events of interface 3; the figures of G1
 - **Proof:** no event, no movement; the list says the same as the picture; 6 and 40 workers, by keyboard, with reduced motion; security in a room of its own; each figure has the word "agent"
-- **After:** C1, F2, K3, K4 · **Needs:** new graphics (G1); Claude for X2 · **Size:** L
+- **After:** C1, F2, F5, G1, K3, K4 · **Needs:** new graphics (G1); Claude for X2 · **Size:** L
 
 #### C10. One worker, and the path of a document
 - **Outcome:** I open a worker or follow a document from desk to desk.
@@ -449,8 +463,8 @@ service. A slice replaces its own stub, and adds its page to `desktop/docs/tasks
 #### G1. The figures
 - **Outcome:** drawn human figures for the trades and their states, in the colours of the app.
 - **Covers:** part of 250
-- **Owns:** `/brand/source/figures/`, `src/ui/figures.jsx`, `test/unit/figures.test.mjs`
-- **Contracts:** adds a name for each figure and state: working, waiting, raised hand, ended, not known
+- **Owns:** `/brand/source/figures/`
+- **Contracts:** adds a name for each figure and state, which C9 draws: working, waiting, raised hand, ended, not known
 - **Proof:** readable in light and dark and without colour; no likeness of a real person; no photograph; the size of all of them has a limit
 - **After:** nothing · **Needs:** new graphics, **approved by the maintainer before any release** · **Size:** M
 

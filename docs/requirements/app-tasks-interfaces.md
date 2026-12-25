@@ -242,17 +242,20 @@ function stepOf(facts: TaskFacts): {
 
 | Step | States of the framework it covers | Main button |
 |---|---|---|
-| `to-do` | `planned`, or a task that nobody took | take |
+| `to-do` | `planned`, with or without a person | take, then start the analysis |
 | `in-analysis` | `in_analysis` *(new)* | write or read the draft |
 | `analysis-ready` | `analysis_ready` *(new)* | approve |
-| `in-development` | `assigned`, `in_development`, `in_verification`, `dev_queued`, `in_functional_test` | see the result |
+| `in-development` | `assigned`, `in_development`, `in_verification`, `dev_queued`, `in_functional_test`; release `rejected`, after a no | see the result |
 | `ready-to-merge` | `mergeable` | merge |
-| `merged` | `merged`; release `cut` | publish for the trial |
+| `merged` | `merged`; release `cut`, and `superseded` or `rolled_back`, after which the task waits for another release | publish for the trial |
 | `to-try` | release `in_acceptance` | try |
-| `ready-for-production` | release `accepted`, `awaiting_approval` | approve production |
-| `going-out` | release `deploying`, `verifying` | none: waits for the platform |
-| `done` | `delivered` | none |
-| `stopped`, `cancelled` | `blocked`, `cancelled` | resume, or none |
+| `ready-for-production` | release `accepted`, `awaiting_approval`, `approval_expired` | approve production |
+| `going-out` | release `deploying`, `verifying`, `rolling_back` | none: waits for the platform |
+| `done` | `delivered`, `replaced` (said as such); release `live` | none |
+| `stopped` | `blocked`; release `rollback_failed`, which needs a person at once | resume; for the release, open the platform |
+| `cancelled` | `cancelled` | none |
+
+A task `in_release` has no step of its own: it takes that of its release. The names are those of `lib/states.mjs` on the delivery branch at `5d139178`, all of them.
 
 When two facts disagree the *earlier* step is shown with the reason. A state this table does not know gives `not-known`, with the native word beside it. Example: a task in development whose text changed after the approval.
 

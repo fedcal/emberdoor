@@ -159,7 +159,7 @@ flowchart LR
 | 1, "Approval" | Emberdoor reads it | the app may send it to the forge as the person. What counts is still what the forge answers |
 | 3, "Acceptance" | the merge, on the main branch | the merge, on the development branch |
 | 4, before `mergeable` | deployed and tested in development first | needed only where the project has an environment that is filled before the merge. Otherwise the checks of the pull request are enough |
-| 4, "Analysis is the work between `planned` and `assigned`" | no state | two states, `in_analysis` and `analysis_ready`, between `assigned` and `in_development`; development needs an approved analysis |
+| 4, "Analysis is the work between `planned` and `assigned`" | no state | the same place, now with two states, `in_analysis` and `analysis_ready`. In a project that has `.emberdoor/tasks.json`, `assigned` needs an approved analysis as well as an assignee. Taking a task before that sets the person on the tracker and does not start development |
 | 4, "branch with the key exists" | starts development | the branch of an analysis carries the key too, and must not count |
 | 5, acceptance | on the platform, or manual | also by an answer given in the app, which is a fact the engine reads. It is `stated` |
 | 7, "one long-lived code branch" | the main one | two, where the project says so |

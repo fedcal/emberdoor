@@ -192,7 +192,7 @@ Figures walk only between two such facts. Texts of the conversation stay in memo
 | An answer given after a long time: a stdio server's call is ended after 30 minutes with neither an answer nor a sign of progress (S10) | the tool sends progress while the person thinks | the trial |
 | Writing to one worker | the message goes to the whole team, and the page says so | — |
 | Stopping one worker | not offered; the team can be stopped | the trial |
-| An interrupt on Windows, where Node.js cannot send that signal gently | the input is closed first, then the process is ended | a Windows machine |
+| An interrupt on Windows, where a signal sent by Node.js ends the program at once (S11) | the input is closed first, then the process is ended | a Windows machine |
 | Whether a phase resumed in a new process keeps the name of each worker | each phase shows its own workers | the trial |
 | What a worker in the background does after Stop: a run may wait up to 10 minutes for such work (S1) | the app does not wait: after the two times of section 3 the process is ended | the trial |
 
@@ -267,3 +267,4 @@ Read on 2026-12-25.
 | S8 | what a project's files do in a folder never trusted | <https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder> |
 | S9 | the latest version | <https://code.claude.com/docs/en/changelog> |
 | S10 | the time a call of a tool may take | <https://code.claude.com/docs/en/env-vars> |
+| S11 | signals on Windows | <https://nodejs.org/api/child_process.html#subprocesskillsignal> |
