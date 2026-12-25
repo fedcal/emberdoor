@@ -228,12 +228,14 @@ test('without the program, with one that says no version, and for the port', { s
   assert.equal((await refused.check.look({ folder: refused.project })).list.reason, 'odd');
 });
 
-test('the page and the port ask in turn: one check for both never asks Claude Code twice at the same time', { skip: UNIX }, async (t) => {
+test('the page and the port ask in turn: one check for both never asks Claude Code twice at the same time, and for the sign-in once', { skip: UNIX }, async (t) => {
   const { check, asked, project } = await computerWith(t, { auth: '/bin/sleep 0.3; exit 0' });
   const [seen, pieces] = await Promise.all([check.look({ folder: project }), check.check(project)]);
   assert.deepEqual([seen.signedIn.state, pieces.signedIn], ['yes', 'ok']);
   const once = ['--version', 'auth status', 'plugin list --json'];
-  assert.deepEqual((await asked()).map((line) => line.split('|')[1]), [...once, ...once]);
+  assert.deepEqual((await asked()).map((line) => line.split('|')[1]), [...once, '--version', 'plugin list --json']);
+  await check.check(project);
+  assert.deepEqual((await asked()).slice(-3).map((line) => line.split('|')[1]), once, 'who asks later is told what is true then');
   const broken = createEngineCheck({ describe: async () => { throw new Error('no shell'); } });
   for (let i = 0; i < 2; i += 1) await assert.rejects(broken.look({ folder: null }), /no shell/, 'one that failed does not stop the next');
 });

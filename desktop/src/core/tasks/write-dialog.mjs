@@ -14,7 +14,7 @@ const WIDTH = 190;
 export const PLATFORM_NAMES = Object.freeze({ github: 'GitHub', jira: 'Jira' });
 /** Every `what` of a call and every name of its `more` that the texts have a word for. A slice that adds one adds its line here and there. */
 export const WHATS = Object.freeze(['state', 'status', 'assignees', 'title', 'text', 'labels', 'comment', 'issue', 'project', 'branch', 'commit']);
-export const MORES = Object.freeze(['text', 'kind', 'message', 'author', 'commits', 'files']);
+export const MORES = Object.freeze(['text', 'kind', 'assignee', 'message', 'author', 'commits', 'files']);
 
 const say = (name, values) => [`confirm.task.write.${name}`, values];
 const lengthOf = (text) => [...text].length;
@@ -55,12 +55,14 @@ function changeOf({ what, before, after }) {
 /** Characters that are not seen are drawn as a mark by the dialog. A line end and a tab are not among them here. */
 const hides = (text) => text !== null && hidesSomething(text.replace(/[\r\n\t]/g, ' '));
 
-export function dialogOf({ account, change: { kind, place, target }, calls, done }) {
+/** `isFirst`: after this yes the same goes by itself, by a rule of the group. */
+export function dialogOf({ account, change: { kind, place, target }, calls, done }, { isFirst = false } = {}) {
   const said = calls.flatMap(({ more = [], ...call }) => [changeOf(call), ...more.map(({ name, value }) => saidOf(`more.${name}`, null, value))]);
   const values = calls.flatMap(({ before, after, more = [] }) => [before, after, ...more.map(({ value }) => value)]);
   const top = [
     say('account', { account, platform: PLATFORM_NAMES[providerOf(place)] }),
     target === null ? say('place', { place }) : say('target', { place, target: target.startsWith(`${providerOf(place)}:`) ? target.slice(target.indexOf('#') + 1) : target }),
+    ...(isFirst ? [say('first-rule')] : []),
     ...(done > 0 ? [say('rest', { done })] : []),
     ...(values.some(hides) ? [say('hidden')] : []),
   ];

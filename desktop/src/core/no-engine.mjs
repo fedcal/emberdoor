@@ -18,5 +18,5 @@ export const engine = Object.freeze({
   subscribe: () => nothing,
 });
 
-/** No task has a run, and that never changes. */
-export const runs = Object.freeze({ of: () => null, watch: () => nothing });
+/** No task has a run, nobody takes a seat, and that never changes. */
+export const runs = Object.freeze({ of: () => null, watch: () => nothing, seats: () => nothing });

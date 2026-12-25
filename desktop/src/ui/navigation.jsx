@@ -83,8 +83,8 @@ function Strip() {
   const chosen = useRef(false);
   const close = () => setOpen(false);
   const go = (view) => { chosen.current = true; close(); session.show(view); };
-  /** What closes gives the focus back to the button that opened it. When a page was chosen it belongs to its title. */
-  const closed = () => { if (chosen.current) session.moveTo('title'); chosen.current = false; };
+  /** What closes gives the focus back to the button that opened it. When a page was chosen it belongs where that page took it. */
+  const closed = () => { if (chosen.current) session.moveTo(session.getState().focus?.id ?? 'title'); chosen.current = false; };
   return (
     <View role="banner" style={styles.strip}>
       <Brand />

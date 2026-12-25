@@ -6,11 +6,21 @@ import { CommandError } from '../../core/command-error.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { plain } from '../../core/plain.mjs';
 import { isClean } from '../../core/tasks/analysis.mjs';
-import { joinedAnalyses, movedSince, renamed } from './joining.mjs';
+import { joinedAnalyses, renamed } from './joining.mjs';
 import { partsOf, withPart, withPiece, writersOf } from './pieces.mjs';
 
 const MOST_SAID = 160;
 const wholeOf = (part) => part?.pieces.map(({ text }) => text).join('\n\n') ?? '';
+
+/** What came in the meantime, or null: `newer` with who saved it and what it changes, `gone`, or `other-language`. */
+export function movedSince({ found, draft: { language, base, text } }) {
+  if (found.state !== 'found') return base ? { kind: 'gone' } : null;
+  if (found.commit === base?.commit) return null;
+  if (found.language !== language) return { kind: 'other-language' };
+  const { number, by, at } = found.versions.at(-1);
+  const { changed, conflicts, renumbered } = joinedAnalyses({ language, base: base?.text ?? null, mine: text, theirs: found.text, versions: found.versions.map((one) => one.text ?? '') });
+  return { kind: 'newer', number, by, at, changed: changed.filter((id) => !/^(?:before:|end$)/.test(id)), conflicts, renumbered };
+}
 
 /** `stamp` names the text. A piece that is not in the version from which the person began is theirs. */
 export function viewOf(now, sha) {

@@ -1,7 +1,7 @@
 /**
  * New tasks on GitHub (slice W3): one that is typed, one that was only on this computer, and the parts of one that is divided.
  * All of them go the same way. **Each is a task of this computer first**, under a key of its own, so that an answer that never
- * comes leaves something in the list, and nobody can take it for another one. It goes through `tasks.writes`, which shows, asks,
+ * comes leaves something in the list, and nobody can take it for another one. It goes through the `writes` of the tasks, which shows, asks,
  * sends once and reads back, and as soon as it has a number it takes the key of GitHub (place.mjs).
  *
  * When nothing has left the computer, nothing that the person did not ask for stays: a task that was made for the sending goes away.
@@ -42,11 +42,11 @@ async function unfinished({ store, history }, writes) {
 /** The task that a request names, and what is asked of it. */
 async function wanted(given, request) {
   const folder = given.project.seen(request);
-  const { board = null, kind = null } = request;
+  const { board = null, kind = null, assignee = null } = request;
   const isBoard = board === null || (isWord(board?.id) && (board.status === null || isWord(board.status)));
-  if (!isBoard || (kind !== null && !isWord(kind))) throw new CommandError('unexpected');
+  if (!isBoard || [kind, assignee].some((one) => one !== null && !isWord(one))) throw new CommandError('unexpected');
   const place = await repositoryOf(given, folder);
-  return { folder, choice: { place, board: board && { id: board.id, status: board.status }, kind } };
+  return { folder, choice: { place, board: board && { id: board.id, status: board.status }, kind, assignee } };
 }
 
 /** What is divided and its parts. `isThere` says whether the parts can be made in the place where the task is. */

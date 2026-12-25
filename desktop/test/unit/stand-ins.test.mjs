@@ -64,7 +64,7 @@ test('the platform in memory answers as interface 2.1 says, with records that ar
   const platform = createStandInPlatform({ tasks: TASKS });
   for (const task of TASKS) assert.deepEqual(problemsOf(task), []);
   assert.deepEqual(await platform.read(ONE.id), { state: 'ok', value: ONE, at: ONE.readAt });
-  assert.deepEqual(await platform.read('github:example/orders#99'), { state: 'not-read', reason: 'not-found-or-no-right' });
+  assert.deepEqual(await platform.read('github:example/orders#99'), { state: 'not-read', reason: 'not-found-or-no-right', notShown: true });
   assert.deepEqual((await platform.places()).value.map(({ id }) => id), ['example/orders']);
   const { value } = await platform.abilities('example/orders');
   assert.deepEqual([value.account.provider, value.can.merge], ['github', true]);

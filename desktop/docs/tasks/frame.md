@@ -42,10 +42,11 @@ export default definePart({ id: 'taskImport', place: 'page', from: 'tasks', word
 
 ## The record of a task
 
-`problemsOf` in `src/core/tasks/task.mjs` says what is wrong in one. Two things in it may be absent:
+`problemsOf` in `src/core/tasks/task.mjs` says what is wrong in one. Three things in it may be absent:
 
 - `fields.kind`, the platform's own word. Of a task that is only here it is one of `LOCAL_KINDS`, which the app translates. Without it the page says "not known". No approval is about it.
 - `names`, `{ [account id]: name }`, only for the ids in `assignees` and in the authors of `comments`. **A name for any other id makes the whole record a damaged one,** so make the names again each time the people change. Say what a person is called with `sayPeople` of `src/core/tasks/people.mjs`: the account where no name is known, and beside a name that two of them have. A name proves nothing, because anybody can choose theirs, and it stays on this computer: never in a file of the project nor in what is sent. Compare, send and approve by id only.
+- `notFoundSince`, since when the platform does not show the task ([read-again.md](read-again.md)). Only the part `taskSync` writes it.
 
 ## Give a fact to the step
 

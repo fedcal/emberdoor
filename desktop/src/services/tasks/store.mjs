@@ -10,6 +10,7 @@
  *                 `without` are ids of tasks that are only here and go away when the others are written: one that has moved to a
  *                 platform takes the place of its old self in one step, and the list never misses it. When any is refused, none goes
  *   forget()      deletes all of this project that has a name here, with what was left beside it
+ *   folders(), copyFrom(from, to), dropCopied(from, to)   for a folder that was renamed or moved: store-folders.mjs
  *
  * The files say nothing of which task they have, and a damaged one cannot say it either. So their names are in a list of
  * their own, one for each project, which is written first: a task is never on the disk without being named. While they are
@@ -19,6 +20,7 @@
 import { CommandError } from '../../core/command-error.mjs';
 import { problemsOf, TASK_FORMAT, withOwnNames } from '../../core/tasks/task.mjs';
 import { createRecords, NewerFormat } from '../records.mjs';
+import { createFolders } from './store-folders.mjs';
 
 const LISTS = 'task-lists';
 const LIST_FORMAT = 1;
@@ -105,7 +107,7 @@ function createFiles(dataStore, digest) {
   return { lists, recordsOf, writtenOf, read, remove };
 }
 
-/** `write(folder, tasks)`: the list is written before and after new names, and after when one was left open. Otherwise not at all. */
+/** `write(folder, tasks, without)`: the list is written before and after new names, and after when one was left open. Otherwise not at all. */
 function writerOf({ lists, recordsOf, writtenOf }, dataStore) {
   /** The ids of those that were written, and what stopped it, or null. */
   async function writeRecords(folder, tasks) {
@@ -119,7 +121,7 @@ function writerOf({ lists, recordsOf, writtenOf }, dataStore) {
     return { done, error: null };
   }
 
-  return async function write(folder, tasks, without) {
+  return async function write(folder, tasks, without = []) {
     const { isOpen, ...before } = await writtenOf(folder);
     const had = new Set(before.tasks.map(({ id }) => id));
     const fresh = tasks.filter(({ id }) => !had.has(id));
@@ -145,6 +147,7 @@ export function createStore({ dataStore, project, digest }) {
   const write = writerOf(files, dataStore);
   const inTurn = oneByOne();
   return Object.freeze({
+    ...createFolders({ dataStore, lists: files.lists, listed: LISTS, isKnown: ({ format, value }) => format === LIST_FORMAT && isList(value), files, write, inTurn }),
     async entries() {
       const folder = project.folder();
       const { tasks, whole } = folder ? await writtenOf(folder) : NONE;

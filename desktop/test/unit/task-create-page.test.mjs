@@ -52,8 +52,10 @@ async function after1(answer, language) {
 
 describe('the window', { skip: !ON.tasks && 'the page is there only with the switch tasks' }, () => {
   test('with one board it is chosen with its first status, and without a repository a task stays here', async () => {
-    assert.deepEqual((await open()).view().choice, { where: 'there', board: 'PVT_1', status: 'To do', kind: null });
+    assert.deepEqual((await open()).view().choice, { where: 'there', board: 'PVT_1', status: 'To do', kind: null, assignee: null });
     const two = { ...WAYS, boards: { ...WAYS.boards, all: [...WAYS.boards.all, { ...WAYS.boards.all[0], id: 'PVT_2', statuses: ['New'] }] } };
+    const other = { ...two, boards: { ...two.boards, all: two.boards.all.map((board, i) => ({ ...board, isOwn: i === 1 })) } };
+    assert.equal((await open({ 'taskCreate.ways': other })).view().choice.board, 'PVT_2', 'the only one of this repository');
     const { session, view } = await open({ 'taskCreate.ways': two });
     assert.equal(view().choice.board, null, 'of two the person chooses');
     session.chooseCreate({ board: 'PVT_2' });
@@ -71,7 +73,7 @@ describe('the window', { skip: !ON.tasks && 'the page is there only with the swi
     typed(session);
     assert.equal(session.isUnsaved(), true);
     await session.previewCreate();
-    assert.deepEqual(given('taskCreate.prepare'), [{ project: PROJECT, id: null, draft: DRAFT, board: { id: 'PVT_1', status: 'To do' }, kind: null }]);
+    assert.deepEqual(given('taskCreate.prepare'), [{ project: PROJECT, id: null, draft: DRAFT, board: { id: 'PVT_1', status: 'To do' }, kind: null, assignee: null }]);
     assert.deepEqual(given('taskCreate.send'), []);
     await session.sendCreate();
     assert.deepEqual(given('taskCreate.send'), [{ project: PROJECT, previewId: 'p-LOCAL-t22222' }]);
@@ -140,7 +142,7 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
   before(async () => { bundled = await bundleScreens(); });
   after(() => bundled?.remove());
   async function drawn({ session, ask }) {
-    const page = await bundled.draw(session, ask);
+    const page = bundled.drawing.draw(session, ask);
     assert.deepEqual(textsOutsideText(page), []);
     assert.deepEqual(Object.keys(TEXTS.en).filter((key) => /^task(s|Create)?\./.test(key) && page.includes(`>${key}<`)), []);
     assert.doesNotMatch(page.replace(/gh auth[^<]*/g, ''), />[^<]*\{[a-z]+\}[^<]*</, 'a place that nobody filled');
@@ -148,9 +150,10 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
   }
 
   test('the form says where it goes, that nothing is created yet, and what cannot be sent', async () => {
-    assert.match(await drawn(await open()), /GitHub, example\/orders[\s\S]*Title[\s\S]*Board[\s\S]*Type[\s\S]*Nobody has it at first[\s\S]*Nothing is created yet/);
+    assert.match(await drawn(await open()), /GitHub, example\/orders[\s\S]*Title[\s\S]*Board[\s\S]*Type[\s\S]*Who has it[\s\S]*Nobody for now[\s\S]*Nothing is created yet/);
     assert.match(await drawn(await open({}, 'it')), /Dove nasce[\s\S]*Bacheca[\s\S]*Ancora non viene creato nulla/);
     for (const [kinds, words] of [[{ state: 'none' }, /has no types on GitHub/], [{ state: 'not-allowed' }, /only from who may write/], [{ state: 'not-read', reason: 'no-network' }, /types could not be read[\s\S]*No answer came/]]) assert.match(await drawn(await open({ 'taskCreate.ways': { ...WAYS, kinds } })), words);
+    for (const [people, words] of [[{ state: 'none' }, /says nobody who can have it/], [{ state: 'not-allowed' }, /person only from who may write/], [{ state: 'not-read', reason: 'no-network' }, /people could not be read[\s\S]*No answer came/], [{ ...WAYS.people, isWhole: false }, /more people than the app reads/]]) assert.match(await drawn(await open({ 'taskCreate.ways': { ...WAYS, people } })), words);
     assert.match(await drawn(await open({ 'taskCreate.ways': { ...WAYS, boards: { state: 'not-read', reason: 'no-right' } } })), /boards could not be read/);
     assert.match(await drawn(await open({ 'taskCreate.ways': { state: 'no', reason: 'not-signed-in' } })), /GitHub could not be read[\s\S]*Nobody is signed in/);
   });
@@ -164,6 +167,18 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     typed(one.session);
     await one.session.previewCreate();
     assert.match(await drawn(one), /as maria[\s\S]*Title: Mark who did not come[\s\S]*Text: Whole text\n\n- \[ \] The day shows it[\s\S]*Board: Orders[\s\S]*Status: To do[\s\S]*Type: none is sent[\s\S]*Who has it: nobody for now[\s\S]*takes 3 steps/);
+  });
+  test('the preview has the type and the person, by the name that is sent', async () => {
+    const [first, ...rest] = planned(DRAFT.title);
+    const whole = [{ ...first, more: [...first.more, { name: 'kind', value: 'Bug' }, { name: 'assignee', value: 'anna' }] }, ...rest];
+    const one = await open({ 'taskCreate.prepare': ready(undefined, undefined, { calls: whole }) });
+    typed(one.session);
+    one.session.chooseCreate({ assignee: '11' });
+    await one.session.previewCreate();
+    assert.equal(one.given('taskCreate.prepare')[0].assignee, '11');
+    const page = await drawn(one);
+    assert.match(page, /Type: Bug[\s\S]*Who has it: anna/);
+    assert.doesNotMatch(page, /none is sent|nobody for now/i);
   });
   test('each end says what is there: all, a part, or that nobody knows', async () => {
     assert.match(await drawn(await after1(DONE)), /Created: task #74[\s\S]*LOCAL-t22222, only on this computer/);

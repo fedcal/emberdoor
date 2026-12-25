@@ -179,7 +179,17 @@ test('nothing is started through a shell, and the window never parses HTML', () 
 });
 
 test('the app listens on no port and answers no link', () => {
-  for (const file of sources(path.join(APP, 'src'))) assert.doesNotMatch(readFileSync(file, 'utf8'), /setAsDefaultProtocolClient|open-url|createServer|(?<!emberdoor)\.listen\(/, file);
+  const [LINK, SERVES] = [/setAsDefaultProtocolClient|open-url/, /createServer|(?<!emberdoor)\.listen\(/];
+  // The question tool of the engine is heard on a socket in a folder of this person: it gets a path, and never a port or a host.
+  const SOCKET = path.join(APP, 'src', 'computer', 'engine', 'claude', 'channel.mjs');
+  for (const file of sources(path.join(APP, 'src'))) {
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, LINK, file);
+    if (file !== SOCKET) assert.doesNotMatch(text, SERVES, file);
+  }
+  const text = withoutComments(readFileSync(SOCKET, 'utf8'));
+  assert.deepEqual([text.match(/createServer\(|\.listen\(/g), text.match(/\.listen\([^)]*/g)], [['createServer(', '.listen('], ['.listen({ path: at, readableAll: false, writableAll: false }, resolve']]);
+  assert.doesNotMatch(text, /\b(?:port|host)\b\s*[:,]|node:https?/);
 });
 
 /** The window is left to the build of the window, which refuses what a switch holds: `ui` is not in the package. */

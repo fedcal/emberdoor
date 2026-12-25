@@ -11,8 +11,8 @@
 import { CommandError } from '../../core/command-error.mjs';
 import { branchOf, LANGUAGES, pathOf, SECTIONS, skeletonOf } from '../../core/tasks/analysis.mjs';
 import { isSuspect, readOutside, visibleLine } from '../../core/tasks/suspect-text.mjs';
+import { movedSince } from './drafting.mjs';
 import { formOf, isBlank, withAct, withField } from './forms.mjs';
-import { movedSince } from './joining.mjs';
 import { gapsOf } from './page.mjs';
 import { partsOf } from './pieces.mjs';
 

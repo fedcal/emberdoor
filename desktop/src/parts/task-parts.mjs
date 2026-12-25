@@ -8,6 +8,7 @@ import production from './production/part.mjs';
 import result from './result/part.mjs';
 import task from './task/part.mjs';
 import taskBack from './taskBack/part.mjs';
+import taskCopy from './taskCopy/part.mjs';
 import taskCreate from './taskCreate/part.mjs';
 import taskFacts from './taskFacts/part.mjs';
 import taskHistory from './taskHistory/part.mjs';
@@ -24,5 +25,5 @@ import trial from './trial/part.mjs';
 /** In the order of the navigation, for those that are a page. */
 export default Object.freeze([
   tasks, task, taskImport, taskStates, taskFacts, documents, analysis, analysisWrite, analysisApproval, taskTake, taskCreate, taskSync, taskRules, jira,
-  result, taskMerge, taskPublish, trial, production, taskHistory, taskBack,
+  result, taskMerge, taskPublish, trial, production, taskHistory, taskBack, taskCopy,
 ]);

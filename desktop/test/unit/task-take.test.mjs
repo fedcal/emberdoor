@@ -55,13 +55,22 @@ describe('what taking a task changes', () => {
     assert.deepEqual(['to-do', 'in-analysis', 'ready-to-merge', 'stopped', 'done', 'cancelled'].map(isOpenWork), [false, true, true, false, false, false]);
     assert.deepEqual([overLimit(1, 2), overLimit(2, 2), overLimit(9, null)], [false, true, false]);
   });
-  test('the item of a board is kept by the id that a write can name', () => {
-    const item = { id: 5, node_id: 'PVTI_a', content_type: 'Issue', content: { number: 1, repository_url: 'https://api.github.com/repos/example/orders' } };
-    assert.equal(sortItem(item, { repository: 'example/orders' }).projectItem, 'PVTI_a');
+  /**
+   * The shape of an item as https://docs.github.com/en/rest/projects/items gives it: `id` a number, `node_id` a string. The
+   * write takes "the node ID of the item" (docs, using the API to manage Projects), whose example is the one used here.
+   */
+  test('the item of a board is kept by the node id, which is what the write of a state names', () => {
+    const item = { id: 17, node_id: 'PVTI_lADOANN5s84ACbL0zgBVd94', content_type: 'Issue', content: { number: 1, repository_url: 'https://api.github.com/repos/example/orders' } };
+    const { projectItem } = sortItem(item, { repository: 'example/orders' });
+    assert.equal(projectItem, item.node_id);
+    const [, state] = takeOf({ task: task({ projectItem }), me: ME, maps }).changes;
+    assert.equal(state.with.item, item.node_id);
+    assert.ok(isGithubChange(state));
   });
 });
 
-function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {}, me = ME } = {}) {
+const PROJECT = { seen: () => '/work/orders', folder: () => '/work/orders' };
+function app({ tasks = [task()], fresh, card, limit = null, results = {}, prepared = {}, me = ME, refuses = false, disk = false } = {}) {
   const records = new Map(tasks.map((one) => [one.id, structuredClone(one)]));
   const log = { prepared: [], sent: [], history: [], told: [] };
   const givers = new Map();
@@ -75,8 +84,7 @@ function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {
     look: async (writeId) => ({ outcome: 'done', writeId }),
   };
   const given = {
-    project: { seen: () => '/work/orders', folder: () => '/work/orders' },
-    tell: (name) => log.told.push(name),
+    project: PROJECT, tell: (name) => log.told.push(name),
     tasks: {
       writes,
       history: { add: async (id, entry) => log.history.push([id, entry]) },
@@ -87,7 +95,12 @@ function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {
       store: {
         entries: async () => ({ tasks: [...records.values()].map(({ id, key }) => ({ id, key })), whole: true }),
         read: async (id) => records.get(id) ?? null,
-        save: async (some) => some.forEach((one) => records.set(one.id, one)),
+        save: async (some) => {
+          if (disk) throw new Error('ENOSPC');
+          if (refuses) return { repaired: [], refused: some.map(({ id, key }) => ({ id, key, problems: ['title'] })) };
+          some.forEach((one) => records.set(one.id, one));
+          return { repaired: [], refused: [] };
+        },
       },
     },
   };
@@ -99,6 +112,7 @@ function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {
     mainBranchFile: {
       read: async (folder, name) => ({ state: 'read', text: JSON.stringify(name === 'tracker.json' ? { stepStates: { 'in-analysis': 'In Progress' } } : {}) }),
     },
+    card: async (one) => (card ? card(one) : { ok: true, value: records.get(one.id).fields.state.read }),
     rulesOf: () => ({ wasRead: true, limits: { openTasksEach: limit } }),
     delivery: { text: async () => null },
   };
@@ -167,11 +181,75 @@ describe('taking a task in the app', () => {
     await host.run('take');
     assert.deepEqual(problemsOf(host.records.get(theirs.id)), []);
   });
+  test('a card moved since the import is read again, shown, and planned from', async () => {
+    const host = app({ card: () => ({ ok: true, value: 'Review' }) });
+    const view = await host.run('read');
+    assert.deepEqual([view.state, view.moved, host.log.prepared[1].with.from], ['ready', { from: 'Todo', to: 'Review' }, 'Review']);
+  });
+  test('a card kept by its number, as an earlier import did, asks for a new import and reads nothing', async () => {
+    let asked = 0;
+    const host = app({ tasks: [task({ projectItem: '17' })], card: () => { asked += 1; return { ok: true, value: 'Todo' }; } });
+    assert.deepEqual([(await host.run('read')).state, asked, host.log.prepared], ['old-card', 0, []]);
+  });
+  test('when the platform already has everything that was planned, the task is mine and nothing is offered', async () => {
+    const no = { state: 'refused', reason: 'already-so' };
+    const host = app({ prepared: { assignee: no, state: no } });
+    const view = await host.run('read');
+    assert.deepEqual([view.state, view.rows, (await host.run('take')).outcome], ['mine', undefined, 'stale']);
+  });
+  test('a card that cannot be read stops the take, and nothing is planned', async () => {
+    const host = app({ card: () => ({ ok: false, reason: 'no-network' }) });
+    const view = await host.run('read');
+    assert.deepEqual([view.state, view.reason, host.log.prepared], ['unread', 'no-network', []]);
+  });
+  test('when only the state is left, who has it is read again, and a change stops it', async () => {
+    let holder = '7';
+    const host = app({ fresh: () => ({ state: 'ok', value: task({ assignees: [holder] }) }), tasks: [task({ assignees: ['7'] })] });
+    assert.deepEqual((await host.run('read')).rows.map(({ what }) => what), ['state']);
+    holder = '9';
+    const answer = await host.run('take');
+    assert.deepEqual([answer.outcome, answer.detail, answer.left, host.log.sent], ['refused', 'changed-by-another', ['state'], []]);
+  });
+  test('when who has it cannot be read again, the state is not written', async () => {
+    let down = false;
+    const host = app({ fresh: () => (down ? { state: 'not-read', reason: 'no-network' } : { state: 'ok', value: task({ assignees: ['7'] }) }), tasks: [task({ assignees: ['7'] })] });
+    await host.run('read');
+    down = true;
+    assert.deepEqual([(await host.run('take')).reason, host.log.sent], ['no-network', []]);
+  });
+  test('a no to the second question tells what was written and what was not', async () => {
+    const host = app({ results: { state: { outcome: 'cancelled' } } });
+    await host.run('read');
+    const answer = await host.run('take');
+    assert.deepEqual([answer.outcome, answer.done, answer.left], ['cancelled', ['assignee'], ['state']]);
+  });
+  test('what was shown is sent once, and only for its own task', async () => {
+    const host = app();
+    await host.run('read');
+    assert.equal((await host.run('take', { id: 'github:example/orders#2' })).outcome, 'stale');
+    await host.run('take');
+    assert.equal((await host.run('take')).outcome, 'stale');
+    assert.equal(host.log.sent.length, 2);
+  });
   test('a task of this computer changes only here, counts, and sends nothing', async () => {
     const host = app({ tasks: [local()], me: null });
     assert.equal((await host.run('read')).state, 'local');
     assert.equal((await host.run('take')).outcome, 'done');
     assert.deepEqual([host.records.get(local().id).fields.state.read, host.log.prepared, host.log.sent], ['in_analysis', [], []]);
+  });
+  test('a record that is refused, or a full disk, is said after the first change, and the second is not sent', async () => {
+    for (const failing of [{ refuses: true }, { disk: true }]) {
+      const host = app(failing);
+      await host.run('read');
+      await assert.rejects(host.run('take'), /take-not-kept/);
+      assert.deepEqual([host.log.sent, host.log.told], [['assignee'], []]);
+    }
+  });
+  test('a task that was said to be gone, and was found to take it, is not gone any more', async () => {
+    const host = app({ tasks: [{ ...task(), notFoundSince: '2026-12-25T10:00:00Z' }] });
+    await host.run('read');
+    await host.run('take');
+    assert.equal(Object.hasOwn(host.records.get(task().id), 'notFoundSince'), false);
   });
   test('a write that cannot be prepared is said, and nothing is sent', async () => {
     const host = app({ prepared: { state: { state: 'no', reason: 'no-right', detail: 'project-scope' } } });

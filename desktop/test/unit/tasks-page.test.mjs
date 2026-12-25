@@ -1,78 +1,11 @@
 /** The page of the tasks (slice T1): what a person reads and presses there, whether or not the switches are on. The tasks are invented. */
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { rolldown } from 'rolldown';
-import { definePart } from '../../src/core/part.mjs';
-import { defaultPreferences } from '../../src/core/preferences.mjs';
-import { createSession } from '../../src/core/session.mjs';
-import { TEXTS } from '../../src/locales/index.mjs';
 import configPart from '../../src/parts/config/part.mjs';
 import projectPart from '../../src/parts/project/part.mjs';
-import taskPart from '../../src/parts/task/part.mjs';
 import taskStatesPart from '../../src/parts/taskStates/part.mjs';
 import tasksPart from '../../src/parts/tasks/part.mjs';
-import allowed from '../allowed/tasks.mjs';
-
-const at = (name) => fileURLToPath(new URL(name, import.meta.url));
-const PROJECT = { name: 'orders', path: '/work/orders' };
-const READ = allowed.answers['tasks.read'];
-const NOTHING = { rows: [], broken: [], whole: true };
-let directory;
-let ui;
-
-before(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), 'tasks-page-'));
-  const input = path.join(directory, 'entry.jsx');
-  await writeFile(input, `export { default as TasksScreen } from ${JSON.stringify(at('../../src/parts/tasks/screen.jsx'))};
-export { lookFor } from ${JSON.stringify(at('../../src/ui/theme.mjs'))};
-export { mount } from ${JSON.stringify(at('../native/mounted.mjs'))};`);
-  // The kit has the frame of the page too, which is not drawn here: it needs these to be there, and calls none of them.
-  const mounted = path.join(directory, 'mounted.mjs');
-  await writeFile(mounted, `export * from ${JSON.stringify(at('../native/mounted.mjs'))};
-export const [useEffect, useRef, useWindowDimensions] = ['useEffect', 'useRef', 'useWindowDimensions'].map((name) => () => { throw new Error(name); });`);
-  const bundle = await rolldown({ input, platform: 'node', resolve: { alias: { 'react/jsx-runtime': mounted, react: mounted, 'react-native': mounted }, modules: [at('../../node_modules')] }, onLog: () => {} });
-  await bundle.write({ file: path.join(directory, 'out.mjs'), format: 'esm', codeSplitting: false });
-  await bundle.close();
-  ui = await import(pathToFileURL(path.join(directory, 'out.mjs')).href);
-});
-after(() => rm(directory, { recursive: true, force: true }));
-
-/** Strict: a key that is not there, or a place that nobody filled, is an error. */
-const speak = (language) => (key, values = {}) => {
-  const texts = { ...TEXTS[language], ...taskPart.words[language], ...tasksPart.words[language] };
-  if (!Object.hasOwn(texts, key)) throw new Error(`no text: ${key}`);
-  const said = texts[key].replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all));
-  if (/\{\w+\}/.test(said) && !/^\{app\}$/.test(texts[key])) throw new Error(`${key} was not given ${/\{\w+\}/.exec(said)[0]}`);
-  return said;
-};
-const otherPage = (id) => definePart({ id, place: 'page', from: 'tasks', screen: async () => ({}) });
-
-/** The page with a real session. `answers` can be changed while it is open. */
-async function page({ answers = {}, language = 'en', more = [], project = PROJECT, state = {} } = {}) {
-  const replies = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '1', project }, 'tasks.read': READ, 'tasks.create': { key: 'LOCAL-t33333' }, 'task.read': { task: null }, ...answers };
-  const asked = [];
-  const ask = async (command, input) => { asked.push([command, input]); const reply = await replies[command]; return reply?.error ? { ok: false, error: reply.error } : { ok: true, data: reply }; };
-  const news = {};
-  const parts = [tasksPart, taskPart, ...more];
-  const session = createSession({ ask, listen: (name, hear) => { news[name] = [...(news[name] ?? []), hear]; }, parts: [definePart({ id: 'app', commands: ['app.state'] }), ...parts] });
-  await session.start();
-  const look = ui.lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion: false } });
-  const platform = { semantics: (given) => given, Radio: 'Radio', Select: 'Select', Icon: 'Icon', monospace: 'monospace', focus() {} };
-  const value = { ...look, platform, t: speak(language), session, parts, get state() { return { example: false, ...session.getState(), ...state }; } };
-  const screen = ui.mount(ui.TasksScreen, {}, value);
-  const byId = (id) => screen.find((node) => node.props?.id === id)[0];
-  const ids = screen.find((node) => node.props?.id).map((node) => node.props.id);
-  assert.equal(new Set(ids).size, ids.length, `an id that is there twice: ${ids}`);
-  const words = () => screen.find((node) => node.text !== undefined).map(({ text }) => text).join('\n');
-  const button = (text) => screen.find((node) => node.type === 'Pressable' && node.children.some((child) => child.children?.some((one) => one.text === text)))[0];
-  return { session, screen, asked, replies, news, byId, words, button, type: (id, text) => byId(id).props.onChangeText(text) };
-}
-const primaries = ({ screen }) => ['open-first', 'import-tasks', 'create-task', 'save-task', 'to-tasks', 'read-tasks'].filter((id) => screen.find((node) => node.props?.id === id && JSON.stringify(node.props.style?.({})).includes(JSON.stringify(primaryLook()))).length > 0);
-const primaryLook = () => ui.lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion: false } }).styles.primary;
+import { NOTHING, PROJECT, READ, otherPage, page, primaries } from '../tasks/list-page.mjs';
 
 test('what waits for me is on top with the one main button, and it opens the task', async () => {
   const one = await page();
@@ -161,6 +94,71 @@ test('5,000 tasks are drawn a part at a time, and the page says how many are in 
   more().props.onPress();
   assert.equal(session.getState().focus.id, 'column-done-10');
   assert.ok(byId('column-done-10'));
+});
+
+test('coming back from a task lands on it, where it was opened from; when it is not there any more, on the title', async () => {
+  const one = await page();
+  const focus = () => one.session.getState().focus.id;
+  const back = async (press) => { await press(); assert.equal(one.session.getState().view, 'task'); await one.session.show('tasks'); return focus(); };
+  const asBefore = async () => { one.replies['tasks.read'] = READ; await one.session.readTasks(); };
+  const inList = (i) => () => one.byId(`tasks-row-${i}`).props.onPress();
+  assert.equal(await back(inList(3)), 'tasks-row-3');
+  assert.equal(await back(() => one.byId('open-first').props.onPress()), 'open-first');
+  assert.equal(await back(() => one.byId('open-others-0').props.onPress()), 'open-others-0');
+  // It went up in the list, or away from the ones that wait, while it was open.
+  assert.equal(await back(async () => { await inList(3)(); one.replies['tasks.read'] = { ...READ, rows: READ.rows.slice(2) }; }), 'tasks-row-1');
+  await asBefore();
+  assert.equal(await back(async () => { await one.byId('open-first').props.onPress(); one.replies['tasks.read'] = { ...READ, rows: READ.rows.map((row, i) => (i === 0 ? { ...row, waitsFor: 'nobody' } : row)) }; }), 'tasks-row-0');
+  await asBefore();
+  assert.equal(await back(async () => { await inList(4)(); one.replies['tasks.read'] = { ...READ, rows: READ.rows.slice(0, 4) }; }), 'title', 'it is gone');
+  await asBefore();
+  one.session.lookAtTasks('columns');
+  assert.equal(await back(() => one.byId('column-done-0').props.onPress()), 'column-done-0');
+  await one.byId('column-done-0').props.onPress();
+  one.session.filterTasks({ text: 'bookings' });
+  await one.session.show('tasks');
+  assert.equal(focus(), 'title', 'the filter hides it');
+  assert.equal(await back(() => one.session.openTask(READ.rows[0].id).then(() => one.session.show('task'))), 'column-analysis-ready-0', 'one that another page opened');
+});
+
+test('only who comes from the page of the task lands on it, and who has gone on meanwhile is left there', async () => {
+  const one = await page({ more: [taskStatesPart], answers: { 'taskStates.read': { state: 'no-platform' } } });
+  const focus = () => one.session.getState().focus.id;
+  await one.byId('tasks-row-3').props.onPress();
+  await one.session.show('taskStates');
+  await one.session.show('tasks');
+  assert.equal(focus(), 'title');
+  await one.byId('tasks-row-3').props.onPress();
+  let answer;
+  one.replies['tasks.read'] = new Promise((resolve) => { answer = resolve; });
+  const coming = one.session.show('tasks');
+  assert.equal(focus(), 'tasks-row-3', 'at once, on the list of before');
+  one.session.moveTo('tasks-text');
+  answer({ ...READ, rows: READ.rows.slice(2) });
+  await coming;
+  assert.equal(focus(), 'tasks-text');
+  one.replies['tasks.read'] = READ;
+  await one.session.show('tasks');
+  await one.byId('tasks-row-3').props.onPress();
+  await one.session.show('tasks');
+  one.byId('create-task').props.onPress();
+  await one.session.show('task');
+  await one.session.show('tasks');
+  assert.equal(focus(), 'title', 'the form is in the place of the list');
+});
+
+test('a task far down a long list is drawn again for who comes back to it', async () => {
+  const rows = Array.from({ length: 200 }, (_, i) => ({ ...READ.rows[4], id: `github:example/orders#${i}`, key: String(i) }));
+  const one = await page({ answers: { 'tasks.read': { ...NOTHING, rows } } });
+  await one.session.openTask(rows[120].id);
+  await one.session.show('task');
+  await one.session.show('tasks');
+  assert.equal(one.session.getState().focus.id, 'tasks-row-120');
+  assert.ok(one.byId('tasks-row-120'));
+  assert.equal(one.byId('tasks-row-121'), undefined);
+  one.screen.find((node) => node.props?.['aria-label'] === 'Show more: All')[0].props.onPress();
+  assert.equal(one.session.getState().focus.id, 'tasks-row-121');
+  assert.ok(one.byId('tasks-row-121'));
 });
 
 test('no tasks, a first reading, one that fails and a list of before each say what they are', async () => {
@@ -310,4 +308,38 @@ test('what comes from outside is shown without what cannot be seen', async () =>
   const [first] = READ.rows;
   const { words } = await page({ answers: { 'tasks.read': { ...NOTHING, rows: [{ ...first, title: 'Export\u202Elive', others: ['x\u200Bz'] }, { ...READ.rows[3], native: 'Boh\u0007', why: ['task.why.unmapped', { state: 'Boh\u0007' }] }], broken: [{ key: 'A\u202EB', newer: false }] } } });
   assert.doesNotMatch(words(), /[\u202E\u200B\u0007]/);
+});
+
+test('a folder that is gone and may be this project is asked about above the list, and only the question of the system answers', async () => {
+  const former = { folder: '/work/orders\u202e-before', sign: 'disk', count: 3, local: 2, own: 1, both: 1 };
+  for (const [language, title, sign, own] of [['en', 'Is it the same project as before?', /For the disk it is this same folder/, /already has tasks of its own: 1/], ['it', 'È lo stesso progetto di prima?', /Per il disco è proprio questa cartella/, /ha già attività sue: 1/]]) {
+    const { words } = await page({ language, answers: { 'tasks.former': former } });
+    assert.ok(words().startsWith(title), language);
+    for (const said of [sign, own, /In both folders: 1|In tutte e due le cartelle: 1/, /3[\s\S]*2/]) assert.match(words(), said);
+    assert.doesNotMatch(words(), /\u202e/, 'a name that turns the text around is shown as it is written');
+  }
+  const one = await page({ answers: { 'tasks.former': former, 'tasks.read': NOTHING, 'tasks.bring': { outcome: 'cancelled' }, 'tasks.refuse': { outcome: 'refused' } } });
+  assert.ok(one.byId('bring-tasks') && one.byId('create-task'), 'also when there is no task here yet');
+  assert.equal(tasksPart.count(one.session.getState()), 1, 'Home and the menu say that something waits');
+  await one.byId('bring-tasks').props.onPress();
+  assert.deepEqual(one.asked.filter(([name]) => name === 'tasks.bring'), [['tasks.bring', { project: PROJECT.path, from: former.folder }]]);
+  assert.equal(one.session.getState().status.key, 'tasks.former.later');
+  assert.ok(one.byId('bring-tasks'), 'a no to the dialog is no answer');
+  one.replies['tasks.bring'] = { outcome: 'brought', count: 2, stays: ['72'] };
+  Object.assign(one.replies, { 'tasks.former': null, 'tasks.read': READ });
+  await one.byId('bring-tasks').props.onPress();
+  const now = one.session.getState();
+  assert.deepEqual([now.status.key, now.status.values, now.focus.id, now.former, now.tasks.rows.length], ['tasks.former.brought.stays', { count: 2, left: 1, keys: '72' }, 'title', null, READ.rows.length]);
+  assert.equal(one.byId('bring-tasks'), undefined);
+  const no = await page({ answers: { 'tasks.former': { ...former, sign: 'name', own: 0 }, 'tasks.refuse': { outcome: 'refused' } } });
+  assert.match(no.words(), /does not make it certain/);
+  no.replies['tasks.former'] = null;
+  await no.byId('refuse-former').props.onPress();
+  assert.deepEqual([no.session.getState().status.key, no.byId('refuse-former')], ['tasks.former.refused', undefined]);
+});
+
+test('when the question about the folder cannot be read the page is the one of always', async () => {
+  const one = await page({ answers: { 'tasks.former': { error: 'unexpected' } } });
+  assert.equal(one.byId('bring-tasks'), undefined);
+  assert.ok(one.byId('open-first'));
 });

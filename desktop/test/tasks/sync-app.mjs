@@ -44,15 +44,18 @@ export async function opened({ steps = [{ what: 'title', after: 'B' }], goes, va
   const { writes, writer, history, said } = writesApp({ memory, answer, steps, goes, values });
   const stand = createStandInPlatform({ tasks });
   const net = { on: true, reads: 0, during: () => {} };
-  const platform = { ...stand, async read(id) { net.reads += 1; const found = net.on ? await stand.read(id) : notRead('no-network'); await net.during(); return found; } };
+  const platform = { ...stand, async read(id) { net.reads += 1; const found = net.on ? net.answer ?? await stand.read(id) : notRead('no-network'); await net.during(); return found; } };
   const clock = { at: Date.parse('2026-12-25T11:50:00Z') };
   const { waiting, again, minute } = createMinutes(clock);
   const told = [];
   const given = testHost({ project, tasks: { store, writes, history }, tell: (name) => told.push(name), askToConfirm: async (dialog) => { said.dialogs.push(dialog); return said.answer; } });
-  const run = commands(given, { platforms: { github: platform }, again, now: () => new Date(clock.at) });
+  const start = () => commands(given, { platforms: { github: platform }, again, now: () => new Date(clock.at) });
+  const run = start();
   await store.save(tasks);
   return {
-    run, store, writer, history, said, net, waiting, told, memory, close, minute,
+    run, store, stand, writer, history, said, net, waiting, told, memory, close, minute,
+    /** The app was closed and opened again: only what is on the disk is known. */
+    restarted: () => { const fresh = start(); return (name, more = {}) => fresh[`taskSync.${name}`]({ project: PROJECT, id: TASK, ...more }); },
     call: (name, more = {}) => run[`taskSync.${name}`]({ project: PROJECT, id: TASK, ...more }),
     here: async (name, value) => store.save([written(await store.read(TASK), name, value)]),
     there: (name, value) => stand.change(TASK, { [name]: { read: value } }),

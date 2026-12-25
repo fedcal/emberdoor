@@ -223,7 +223,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### A1. An analysis from nothing, in fields
 - **Outcome:** I write a whole analysis by hand, without AI and without Markdown, and I am told what is missing.
-- **Covers:** 276 to 281, and it completes the "written by hand" of 207, 209, 210 and 213 · screens E-40 to E-45
+- **Covers:** 276 to 281 · screens E-40 to E-45
 - **Owns:** `src/parts/analysisWrite/`, `src/parts/analysis/` (`forms.mjs`, `joining.mjs`, `writing.mjs`, `by-hand.jsx`, `writing-words.mjs`), `src/core/tasks/analysis-phrases.mjs`, `test/unit/analysis-forms.test.mjs`, `test/unit/analysis-joining.test.mjs`, `test/unit/analysis-writing.test.mjs`, `test/unit/analysis-write-page.test.mjs`, `test/e2e/analysis-write.test.mjs`
 - **Contracts:** the document, the draft and the branch are those of T7. Adds `held` to the draft, and the commands `analysis.form` and `analysis.fill`
 - **Proof:** a field that is written changes nothing else of the document; words that it cannot take are kept, also after a restart, and no version is made; the conditions of the platform come in only when asked for, as they were shown; two people who add a condition at once keep both, and a number of a version is not given again; an incomplete analysis is saved and cannot be approved; a version that arrived meanwhile is not written over
@@ -519,6 +519,7 @@ Neither is run by an agent by itself. Until X2 the engine asks nobody and refuse
 ## 6. Requirements
 
 The ids are those of the approved screens. This table is their only public copy, one sentence each. A slice may cover a part; the last one named completes it.
+The drawing of E-40 to E-45 has no ids: 276 to 281 were numbered here on 2026-12-25, and their sentences wait for the maintainer.
 
 | REQ-DESK | In one sentence | Slices |
 |---|---|---|

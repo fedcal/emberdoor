@@ -8,10 +8,10 @@ import { useInterface } from '../../ui/platform.mjs';
 const TONES = { stopped: 'danger', done: 'success', cancelled: 'neutral', 'to-do': 'neutral', 'not-recognised': 'unmeasured', 'not-known': 'unmeasured' };
 export const isHere = ({ provider }) => provider === 'local';
 
-/** Opens the page of a task, which is another part. */
-export function useOpenTask() {
+/** Opens the page of a task, which is another part. `where` is the part of this page that it is opened from. */
+export function useOpenTask(where) {
   const { session } = useInterface();
-  return async ({ id }) => { await session.openTask(id); await session.show('task'); };
+  return async ({ id }) => { session.leaveTasksAt(id, where); await session.openTask(id); await session.show('task'); };
 }
 
 /** What each account in these rows is called. A name that reads like a word of the filter has its account beside it. */
@@ -50,7 +50,7 @@ export function HereMark() {
 /** The name, that opens the task, and under it where it is from. One that is only here says so in words. `id` is for the keyboard to be taken there. */
 export function TaskName({ row, id }) {
   const { t } = useInterface();
-  const open = useOpenTask();
+  const open = useOpenTask('all');
   const { nameOf } = useTaskWords();
   const marks = [isHere(row) && <HereMark key="here" />, row.toSend && <Badge key="send" tone="warning" data={{ mark: 'to-send' }}>{t('tasks.to-send')}</Badge>].filter(Boolean);
   return (

@@ -16,6 +16,7 @@ import { KINDS } from '../../src/parts/analysisWrite/fields.mjs';
 import writePart from '../../src/parts/analysisWrite/part.mjs';
 import documentsPart from '../../src/parts/documents/part.mjs';
 import taskPart from '../../src/parts/task/part.mjs';
+import { ANSWERS } from '../allowed/index.mjs';
 import { desk, FOLDER } from '../tasks/analysis-desk.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 
@@ -27,6 +28,7 @@ before(async () => {
   const input = path.join(directory, 'entry.jsx');
   await writeFile(input, `export { default as Panel } from ${JSON.stringify(at('../../src/parts/analysis/screen.jsx'))};
 export { default as Page } from ${JSON.stringify(at('../../src/parts/analysisWrite/screen.jsx'))};
+export { default as Task } from ${JSON.stringify(at('../../src/parts/task/screen.jsx'))};
 export { lookFor } from ${JSON.stringify(at('../../src/ui/theme.mjs'))};
 export { mount } from ${JSON.stringify(at('../native/mounted.mjs'))};`);
   const mounted = path.join(directory, 'mounted.mjs');
@@ -53,12 +55,12 @@ const speak = (language) => (key, values = {}) => {
   return said;
 };
 
-async function open({ language = 'en', tab, inPanel = false, ...more } = {}) {
+async function open({ language = 'en', tab, inPanel = false, step = null, parts = [taskPart, analysisPart, writePart], ...more } = {}) {
   const d = desk({ language, ...more });
   const requests = [];
   const ask = async (command, input) => {
     if (command === 'app.state') return { ok: true, data: { settings: defaultPreferences(language), person: 'marta', version: '1', project: { name: 'orders', path: FOLDER } } };
-    if (command === 'task.read') return { ok: true, data: { task: null } };
+    if (command === 'task.read') return { ok: true, data: step ? { ...ANSWERS['task.read'], step } : { task: null } };
     requests.push(command);
     return d.ask(command, input);
   };
@@ -68,7 +70,7 @@ async function open({ language = 'en', tab, inPanel = false, ...more } = {}) {
   await session.readAnalysis(d.id);
   const look = ui.lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion: false } });
   const platform = { semantics: (given) => given, Radio: 'Radio', Select: 'Select', Icon: 'Icon', monospace: 'monospace', focus() {} };
-  const value = { ...look, platform, t: speak(language), session, get state() { return session.getState(); } };
+  const value = { ...look, platform, parts, screens: {}, t: speak(language), session, get state() { return session.getState(); } };
   const draw = (Screen, props) => {
     const screen = ui.mount(Screen, props, value);
     const byId = (id) => screen.find((node) => node.props?.id === id)[0];
@@ -83,7 +85,7 @@ async function open({ language = 'en', tab, inPanel = false, ...more } = {}) {
   const panel = draw(ui.Panel, { taskId: d.id });
   if (!inPanel) { await session.writeAnalysis(tab); await session.show('analysisWrite'); }
   const page = draw(ui.Page, {});
-  return { ...page, panel, d, session, requests, status: () => session.getState().status?.key, focus: () => session.getState().focus.id, settled: () => until(() => !session.isUnsaved()) };
+  return { ...page, panel, task: () => draw(ui.Task, {}), d, session, requests, status: () => session.getState().status?.key, focus: () => session.getState().focus.id, settled: () => until(() => !session.isUnsaved()) };
 }
 const until = async (is) => { for (let i = 0; i < 200 && !is(); i += 1) await new Promise((go) => { setTimeout(go, 20); }); assert.ok(is()); };
 
@@ -96,6 +98,26 @@ describe('E-40, the way in', () => {
       await s.panel.press('write-analysis');
       assert.equal(s.session.getState().view, 'analysisWrite');
     }
+  });
+
+  const TO_WRITE = { step: 'to-do', at: 'to-do', waitsFor: 'me', action: 'analysisRun', why: ['task.why.planned', {}], lapsed: null, missing: [], notValid: 0 };
+  test('until the app can ask the AI, the main button of the task opens the page on a new analysis', async () => {
+    for (const [language, said] of [['en', /Write the analysis yourself/], ['it', /Scrivi tu l’analisi/]]) {
+      const s = await open({ language, inPanel: true, step: TO_WRITE });
+      const task = s.task();
+      assert.match(task.words(), said);
+      await task.press('next');
+      assert.equal(s.session.getState().view, 'analysisWrite');
+      assert.ok(s.requests.includes('analysis.form'));
+      assert.equal(s.value('write-part-goal'), '');
+    }
+  });
+
+  test('the main button does not lead to a page that is not in the app', async () => {
+    const without = await open({ inPanel: true, step: TO_WRITE, parts: [taskPart, analysisPart] });
+    const task = without.task();
+    assert.equal(task.byId('next'), undefined);
+    assert.match(task.words(), /not in the app yet/);
   });
 
   test('a draft of one says how far it is, and goes on where the person was', async () => {
