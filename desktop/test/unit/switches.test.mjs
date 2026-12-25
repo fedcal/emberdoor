@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +82,7 @@ test('the package has no file of a switch that is off, and its lists are empty',
   assert.deepEqual(of({ tasks: true, engine: false }), [true, true, false, false, true, true, true, true]);
   assert.deepEqual(of(ON), inside.map(() => true));
   assert.equal(isShipped('/src/core/tasks/order.mjs'), false, 'as committed');
-  const src = await realpath(await temporary(t));
+  const src = await temporary(t);
   for (const name of SWITCHES) await put(src, LIST_FILES[name], `import a from './${name}/part.mjs';\nexport default [a];\n`);
   await emptyLists(src, { tasks: true, engine: false });
   assert.match(await readFile(path.join(src, LIST_FILES.tasks), 'utf8'), /import a/);
@@ -105,12 +105,15 @@ test('git ignores the developer’s choice', () => {
 });
 
 test('the window has nothing of a switch that is off', async (t) => {
-  const src = await realpath(await temporary(t));
+  const folder = await temporary(t);
+  const src = path.join(folder, 'linked');
+  await mkdir(path.join(folder, 'real'));
+  await symlink(path.join(folder, 'real'), src, 'junction');
   await put(src, 'data/switches.json', JSON.stringify(OFF));
   await put(src, LIST_FILES.tasks, "import tasks from './tasks/part.mjs';\nexport default [tasks];\n");
   await put(src, LIST_FILES.engine, EMPTY_LIST);
   await put(src, 'parts/tasks/part.mjs', "export default 'words-of-the-task-pages';\n");
-  await put(src, 'main.mjs', "import on from './data/switches.json' with { type: 'json' };\nimport tasks from './parts/task-parts.mjs';\nconsole.log(on.tasks, tasks);\n");
+  await put(src, 'main.mjs', "import on from './data/switches.json' with { type: 'json' };\nimport tasks from './parts/task-parts.mjs';\nimport runs from './parts/engine-parts.mjs';\nconsole.log(on.tasks, tasks, runs);\n");
   const built = async (on) => {
     const bundle = await rolldown({ input: path.join(src, 'main.mjs'), plugins: [switched(src, on)] });
     const { output: [chunk] } = await bundle.generate({ format: 'esm' });
@@ -123,6 +126,8 @@ test('the window has nothing of a switch that is off', async (t) => {
   const on = await built({ tasks: true, engine: false });
   assert.match(on.code, /words-of-the-task-pages/);
   assert.deepEqual(leftInside(src, on.modules, { tasks: false, engine: false }, IDS), ['/src/parts/tasks/part.mjs'], 'and the build would stop');
+  await put(src, 'other.mjs', 'console.log(1);\n');
+  await assert.rejects(async () => (await rolldown({ input: path.join(src, 'other.mjs'), plugins: [switched(src, { tasks: false, engine: false })] })).generate(), /not built in/);
 });
 
 /** A checkout with these switches, and a machine that finds nothing else wrong with the release. */

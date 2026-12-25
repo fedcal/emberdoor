@@ -4,7 +4,7 @@
  * react-native-web standing in for react-native. `packagesInside` lists what ended up in it, which is
  * what the notices have to cover.
  */
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
@@ -27,17 +27,31 @@ function onLog(level, log) {
 
 /**
  * The switches are built into the window: the list of one that is off is read as empty, so nothing of its parts gets
- * in, and the file of the switches as what holds in this build.
+ * in, and the file of the switches as what holds in this build. The bundler names a file by its real path, so `src`
+ * is taken by that one too; a file that was to be replaced and was not asked for stops the build.
  */
-export function switched(src, on) {
+export function switched(folder, on) {
+  const src = realpathSync(folder);
   const read = new Map(SWITCHES.filter((name) => !on[name]).map((name) => [path.join(src, LIST_FILES[name]), { code: EMPTY_LIST }]));
   read.set(path.join(src, 'data', 'switches.json'), { code: JSON.stringify({ format: 1, ...on }), moduleType: 'json' });
-  return { name: 'switches', load: (id) => read.get(id) ?? null };
+  const served = new Set();
+  return {
+    name: 'switches',
+    load(id) {
+      if (!read.has(id)) return null;
+      served.add(id);
+      return read.get(id);
+    },
+    buildEnd(error) {
+      const missed = [...read.keys()].filter((file) => !served.has(file));
+      if (!error && missed.length > 0) this.error(`the switches were not built in: nothing asked for ${missed.join(', ')}`);
+    },
+  };
 }
 
 /** The files under `src` that are in the script although a switch that is off holds them. */
 export const leftInside = (src, modules, on, ids) => Object.entries(modules).filter(([, one]) => one.renderedLength > 0)
-  .map(([file]) => `/src/${path.relative(src, file).split(path.sep).join('/')}`).filter((file) => isLeftOut(file, on, ids));
+  .map(([file]) => `/src/${path.relative(realpathSync(src), file).split(path.sep).join('/')}`).filter((file) => isLeftOut(file, on, ids));
 
 export async function buildWindow(on = ON) {
   const src = path.join(APP, 'src');

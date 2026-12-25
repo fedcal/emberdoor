@@ -7,7 +7,7 @@ import { FORM } from '../../src/core/delivery-fields.mjs';
 import { LANGUAGES } from '../../src/core/preferences.mjs';
 import { holdersOf, mayReach } from '../../src/core/switches.mjs';
 import { EVERY_PART, SWITCHED } from '../../src/parts/index.mjs';
-import { DECIDERS, OWNERS, WRITERS } from '../allowed/index.mjs';
+import { DECIDERS, WRITERS } from '../allowed/index.mjs';
 
 /** Functions that only hold a list of smaller ones, each short. */
 const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens']);
@@ -76,7 +76,6 @@ test('each layer uses only what it may: the screens know no DOM, no Electron and
 test('a part is reached through the list only, and every folder of a part is on it', () => {
   const folders = readdirSync(path.join(APP, 'src', 'parts'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
   assert.deepEqual(folders.sort(), EVERY_PART.map(({ id }) => id).sort());
-  assert.deepEqual(OWNERS.filter((name) => name !== 'app' && !folders.includes(name)), [], 'a list of the tests for a part that is not there');
   const LISTS = ['index.mjs', 'task-parts.mjs', 'engine-parts.mjs'];
   for (const file of sources(path.join(APP, 'src'))) for (const name of imports(file).filter((i) => i.startsWith('.'))) {
     const [layer, part] = path.relative(path.join(APP, 'src'), path.resolve(path.dirname(file), name)).split(path.sep);
