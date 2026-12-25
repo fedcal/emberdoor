@@ -58,7 +58,7 @@ Una riga `FAIL` è un fallimento; `CNM` significa could-not-measure; `note` è u
 | `${n} rule files load beside Emberdoor; every agent they name is installed` | Informativa. |
 | `name-collision: could-not-measure — ${e.message}` | Non è stato possibile leggere un plugin installato o le tue cartelle `.claude`, quindi non tutti i nomi in comune sono stati confrontati. Un plugin senza la sua cartella conta come non letto. Il motivo segue il trattino: reinstalla quel plugin o toglilo con `/plugin`, poi riesegui `emberdoor doctor`. |
 | `name-collision: could-not-measure — ${blind.join('; ')}` | Non è stato possibile leggere un plugin installato o le tue cartelle `.claude`, quindi non tutti i nomi in comune sono stati confrontati. Un plugin senza la sua cartella conta come non letto. Il motivo segue il trattino: reinstalla quel plugin o toglilo con `/plugin`, poi riesegui `emberdoor doctor`. |
-| `no other installed skill, command or agent has the name of a Emberdoor one (built-in commands are not compared)` | Informativa. Quando un nome è in comune, una riga `name-collision` dice dove si trova l'altro: chiama quello di Emberdoor con il nome completo, per esempio `/emberdoor-core:memory`. |
+| `no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)` | Informativa. Quando un nome è in comune, una riga `name-collision` dice dove si trova l'altro: chiama quello di Emberdoor con il nome completo, per esempio `/emberdoor-core:memory`. |
 | `every blackboard artifact validates against its contract (${scan.checked} checked)` | Un artefatto non soddisfa il suo schema. Esegui `emberdoor validate <schema-id> <file>` per vedere le violazioni riga per riga. |
 
 ## Problemi di configurazione
