@@ -7,10 +7,10 @@
  */
 import { createElement, useState } from 'react';
 
-const ROLES = new Set(['article', 'banner', 'button', 'cell', 'columnheader', 'contentinfo', 'definition', 'form', 'group', 'heading', 'img', 'link', 'list', 'listitem', 'main', 'navigation', 'radio', 'radiogroup', 'region', 'row', 'rowgroup', 'rowheader', 'status', 'table', 'term']);
+const ROLES = new Set(['alert', 'article', 'banner', 'button', 'cell', 'checkbox', 'columnheader', 'contentinfo', 'definition', 'form', 'group', 'heading', 'img', 'link', 'list', 'listitem', 'main', 'navigation', 'progressbar', 'radio', 'radiogroup', 'region', 'row', 'rowgroup', 'rowheader', 'status', 'table', 'term']);
 const SHARED = ['children', 'id', 'role', 'style', 'aria-label', 'aria-labelledby', 'aria-hidden', 'accessibilityLanguage'];
 const PROPS = {
-  View: [...SHARED, 'aria-live', 'aria-busy', 'tabIndex', 'onLayout'],
+  View: [...SHARED, 'aria-live', 'aria-busy', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'tabIndex', 'onLayout'],
   ScrollView: [...SHARED, 'contentContainerStyle', 'aria-busy', 'tabIndex'],
   Text: [...SHARED, 'onPress'],
   Pressable: [...SHARED, 'aria-checked', 'aria-expanded', 'disabled', 'onPress', 'onHoverIn', 'onHoverOut', 'onFocus', 'onBlur'],

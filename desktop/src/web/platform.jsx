@@ -12,7 +12,7 @@ const semantics = ({ level, describedBy, invalid, required, current, controls, l
   'aria-describedby': describedBy,
   'aria-invalid': invalid || undefined,
   'aria-required': required || undefined,
-  'aria-current': current ? 'page' : undefined,
+  'aria-current': current === true ? 'page' : current || undefined,
   'aria-controls': controls,
   'aria-busy': working || undefined,
   'aria-disabled': working || unavailable || undefined,
