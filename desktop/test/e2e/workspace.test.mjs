@@ -59,10 +59,10 @@ describe('the workspace', { skip }, () => {
     await tell([desk('desk-1', DEVELOPER, 'working', { at: now(1000), fresh: true })]);
     assert.ok(await moving() > 0);
     await s.page.locator('#workspace-motion').press('Enter');
-    await s.page.locator('[data-motion=none]').waitFor();
+    await s.page.locator('main [data-motion=none]').waitFor();
     assert.equal(await moving(), 0);
     await s.page.locator('#workspace-motion').press('Enter');
-    await s.page.locator('[data-motion=none]').waitFor({ state: 'detached' });
+    await s.page.locator('main [data-motion=none]').waitFor({ state: 'detached' });
     assert.equal(await moving(), 0);
   });
 
