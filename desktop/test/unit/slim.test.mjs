@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { commandsOf } from '../../src/core/part.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
 import en from '../../src/locales/en.mjs';
-import { PARTS } from '../../src/parts/index.mjs';
+import { ON, PARTS } from '../../src/parts/index.mjs';
 import { inDialogs, slimCode, slimDown } from '../../scripts/slim.mjs';
 
 const SOURCE = fileURLToPath(new URL('../../src/', import.meta.url));
@@ -43,6 +43,8 @@ test('the copy that is packed says the same in the dialogs, in both languages, a
     await cp(SOURCE, copy, { recursive: true, filter: (file) => !/\.jsx$/.test(file) });
     await writeFile(path.join(copy, 'data', 'guides.json'), '{"_README":"for who writes","schema":"s"}');
     await writeFile(path.join(copy, 'data', 'contributors.json'), '{}');
+    // The switches of this run: a copy finds no choice of a developer beside it.
+    await writeFile(path.join(copy, 'data', 'switches.json'), JSON.stringify({ format: 1, ...ON }));
     await slimDown(copy);
     // Under another name: Node.js keeps what it has loaded once, and would give the texts from before.
     await rename(copy, folder);

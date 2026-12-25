@@ -5,6 +5,7 @@ import { loadScreens } from '../../src/core/part.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { strictTranslator } from '../strict-texts.mjs';
 import { App } from '../../src/ui/app.jsx';
+import { drawTask as drawTaskOn } from './task.jsx';
 
 /** What the person asked the system for. A test changes it, to draw every look. */
 export const less = { contrast: false, transparency: false, motion: false };
@@ -33,4 +34,6 @@ const screens = await loadScreens(PARTS);
 export const draw = (session, ask) => renderToStaticMarkup(<App session={session} platform={nativePlatform(ask)} parts={PARTS} screens={screens} translate={strictTranslator} />);
 export const drawRaw = (children) => renderToStaticMarkup(createElement(View, null, children));
 export { nativePlatform };
+export { said } from './task.jsx';
+export const drawTask = (given) => drawTaskOn({ platform: nativePlatform(() => {}), ...given });
 export const drawWrong = (props) => renderToStaticMarkup(createElement(View, props));

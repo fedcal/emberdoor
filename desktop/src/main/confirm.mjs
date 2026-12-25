@@ -42,7 +42,31 @@ export function createAskToWrite({ dialog, window, translate }) {
   };
 }
 
-/** The dialog that takes a decision: drawn by the operating system, with Cancel as the default. */
+/** As many lines as leave the buttons in sight. Whoever has more says how many more there are. */
+const MOST_LINES = 20;
+
+/**
+ * The dialog of the tasks, for every one of their parts: `{ title, lines, button }`, where the title, each line and the word of
+ * the button are `[key, values]`. The keys begin with `confirm.` and the name of the part: only those texts are beside
+ * the main process in a package (scripts/slim.mjs). The values may come from outside, so each one is cleaned. A dialog that
+ * cannot say everything it was given is not shown at all.
+ */
+export function createAskToConfirm({ dialog, window, translate }) {
+  return async function askToConfirm({ title, lines = [], button }) {
+    const t = translate();
+    const say = ([key, values = {}]) => {
+      const said = t(key, plainAll(values));
+      if (!key.startsWith('confirm.') || said === key || [...t(key).matchAll(/\{(\w+)\}/g)].some(([, name]) => !Object.hasOwn(values, name))) throw new Error(`a dialog cannot say ${key}`);
+      return said;
+    };
+    if (lines.length > MOST_LINES) throw new Error(`a dialog has at most ${MOST_LINES} lines`);
+    const [message, word, detail] = [say(title), say(button), lines.map(say).join('\n')];
+    const { response } = await dialog.showMessageBox(window(), { type: 'warning', title: message, message, detail, buttons: [t('confirm.cancel'), word], defaultId: 0, cancelId: 0, noLink: true });
+    return response === 1;
+  };
+}
+
+/** The dialog that takes a decision:drawn by the operating system, with Cancel as the default. */
 export function createAskPerson({ dialog, window, translate }) {
   return async function askPerson({ promotion, decision, person, demo }) {
     const t = translate();

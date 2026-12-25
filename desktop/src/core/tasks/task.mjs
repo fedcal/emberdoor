@@ -1,0 +1,86 @@
+/**
+ * The reading copy of a task (interface 1.1 in docs/requirements/app-tasks-interfaces.md): what the app keeps of it
+ * in its own data. All its texts come from outside, so whoever draws one cleans it first (src/core/plain.mjs).
+ */
+export const PROVIDERS = Object.freeze(['github', 'jira', 'local']);
+/** The format of the record, for `createRecords`. */
+export const TASK_FORMAT = 1;
+export const MOST_COMMENTS = 500;
+const LONGEST = 256 * 1024;
+
+/** Also the folder of the task in docs/tasks and the name of its branches: nothing that git or Windows reads in another way. */
+const KEY = /^(?!.*\.\.)(?!.*\.(?:lock)?$)(?!head$)(?!(?:con|prn|aux|nul|(?:com|lpt)[0-9])(?:\.|$))[a-z0-9][a-z0-9._-]{0,62}$/i;
+const LOCAL_KEY = /^LOCAL-t[2-9b-df-hjkmnp-tv-xz]{5}$/;
+const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+/** `$` alone would let a line end after it. */
+const isWhole = (pattern, text) => typeof text === 'string' && !text.includes('\n') && pattern.test(text);
+export const isTaskKey = (key) => isWhole(KEY, key);
+export const isLocalKey = (key) => isWhole(LOCAL_KEY, key);
+export const isTime = (at) => isWhole(TIME, at) && !Number.isNaN(Date.parse(at));
+
+/** Two readings of one item give the same id. */
+export const idOf = ({ provider, place, sourceId }) => `${provider}:${place}#${sourceId}`;
+
+const same = (one, other) => JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
+const isChanged = (field) => Object.hasOwn(field, 'mine') && !same(field.mine, field.read);
+/** The platform changed under the person's value: they choose, field by field. */
+export const isInConflict = (field) => isChanged(field) && !same(field.base, field.read);
+/** The person's value, not there yet. Nothing sends it without a press. */
+export const isToSend = (field) => isChanged(field) && same(field.base, field.read);
+export const shownOf = (field) => (Object.hasOwn(field, 'mine') ? field.mine : field.read);
+
+/** What an approval is about, as the text whose SHA-256 is `taskNow` (interface 1.3). */
+export const textToHash = ({ fields: { title, text, conditions } }) => JSON.stringify([title.read, text.read, conditions ? conditions.read : []]);
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+/** In bytes, as the disk counts them. No TextEncoder: every platform has this. */
+const bytesOf = (text) => encodeURIComponent(text.toWellFormed()).replace(/%[0-9A-F]{2}/g, 'x').length;
+const isText = (value) => typeof value === 'string' && value.length <= LONGEST && bytesOf(value) <= LONGEST;
+const isTexts = (value) => Array.isArray(value) && value.every((one) => typeof one === 'string') && isText(value.join(''));
+const SINGLE = ['title', 'text', 'state', 'priority', 'milestone'];
+const SEVERAL = ['assignees', 'labels', 'conditions'];
+const ALWAYS = ['title', 'text', 'state', 'assignees'];
+
+function isField(name, field) {
+  const fits = SINGLE.includes(name) ? isText : SEVERAL.includes(name) ? isTexts : () => false;
+  const names = isObject(field) ? Object.keys(field) : [];
+  return names.includes('read') && names.includes('base') === names.includes('mine') && names.every((one) => ['read', 'base', 'mine'].includes(one) && (field[one] === null || fits(field[one])));
+}
+
+function isPage(url) {
+  if (typeof url !== 'string' || !URL.canParse(url)) return false;
+  const { protocol, username, password } = new URL(url);
+  return protocol === 'https:' && username === '' && password === '';
+}
+
+const isComment = (one) => isObject(one) && Object.keys(one).sort().join() === 'at,author,id,text' && isText(one.id) && isText(one.author) && isText(one.text) && isTime(one.at);
+
+/** Each name of a record, and whether its value may be there. `local` is a task that is only on this computer. */
+const SOURCE = {
+  provider: (value) => PROVIDERS.includes(value),
+  place: (value, local) => (local ? value === '' : isText(value) && value !== ''),
+  sourceId: (value) => isText(value) && value !== '',
+  projectItem: (value, local) => value === null || (!local && isText(value)),
+  url: (value, local) => (local ? value === null : isPage(value)),
+};
+const RECORD = {
+  key: (value, local) => (local ? isLocalKey(value) : isTaskKey(value)),
+  comments: (value) => Array.isArray(value) && value.length <= MOST_COMMENTS && value.every(isComment),
+  unread: (value) => Array.isArray(value) && value.every((one) => isText(one) && one !== ''),
+  readAt: (value, local) => (local ? value === null : isTime(value)),
+};
+
+const wrongIn = (value, rules, local, before = '') => [...new Set([...Object.keys(rules), ...Object.keys(value)])].filter((name) => !Object.hasOwn(rules, name) || !rules[name](value[name], local)).map((name) => `${before}${name}`);
+
+/** The names of what is wrong in a record, or an empty list. A damaged one hides only itself, and is named. */
+export function problemsOf(task) {
+  if (!isObject(task)) return ['task'];
+  const { id, source, fields, ...rest } = task;
+  if (!isObject(source)) return ['source'];
+  if (!isObject(fields)) return ['fields'];
+  const local = source.provider === 'local';
+  const inSource = wrongIn(source, SOURCE, local, 'source.');
+  const names = [...new Set([...ALWAYS, ...Object.keys(fields)])];
+  const inFields = names.filter((name) => !isField(name, fields[name])).map((name) => `fields.${name}`);
+  return [...(inSource.length === 0 && id !== idOf(source) ? ['id'] : []), ...inSource, ...inFields, ...wrongIn(rest, RECORD, local)];
+}

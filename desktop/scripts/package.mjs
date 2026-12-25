@@ -7,14 +7,14 @@
 import { flipFuses, FuseV1Options, FuseVersion } from '@electron/fuses';
 import { packager } from '@electron/packager';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readGuides } from '../src/core/guides.mjs';
 import { APP as APP_IDENTITY, COPYRIGHT } from '../src/core/identity.mjs';
-import { EMPTY_LIST, idsOf, isLeftOut, LIST_FILES, readSwitches, SWITCHES } from '../src/core/switches.mjs';
+import { EMPTY_LIST, holdersOf, idsOf, isLeftOut, LIST_FILES, readSwitches, SWITCHES } from '../src/core/switches.mjs';
 import { SWITCHED } from '../src/parts/index.mjs';
 import { systemIcon } from './icons.mjs';
 import { waitsForAnswer } from './release/guard.mjs';
@@ -33,7 +33,18 @@ export const COMMITTED = committedIn(APP);
 export const shippedWith = (on, ids) => (file) => !isLeftOut(file, on, ids) && SHIPPED.test(file) && !IN_THE_WINDOW.has(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
 export const isShipped = shippedWith(COMMITTED, idsOf(SWITCHED));
 
-/** `src` is the copy that is packed: the list of a switch that is off names folders that are not in it. */
+/** Every file of src, as its path in the package would be. */
+export const filesOfSrc = () => readdirSync(path.join(APP, 'src'), { recursive: true, withFileTypes: true }).filter((one) => one.isFile())
+  .map((one) => `/${path.relative(APP, path.join(one.parentPath, one.name)).split(path.sep).join('/')}`).sort();
+/** Said when a package is made: which files a switch that is off kept out of it, by name. */
+export function leftOut(files, on = COMMITTED, ids = idsOf(SWITCHED)) {
+  return SWITCHES.filter((name) => !on[name]).flatMap((name) => {
+    const held = files.filter((file) => holdersOf(file, ids).find((one) => !on[one]) === name);
+    return held.length === 0 ? [] : [`the switch ${name} is off and leaves out ${held.length} files:`, ...held.map((file) => `  ${file}`)];
+  });
+}
+
+/** `src` is the copy that is packed:the list of a switch that is off names folders that are not in it. */
 export async function emptyLists(src, on) {
   await Promise.all(SWITCHES.filter((name) => !on[name]).map((name) => writeFile(path.join(src, LIST_FILES[name]), EMPTY_LIST)));
 }
@@ -171,7 +182,7 @@ async function build() {
   await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: false });
   if (TARGET.platform === 'darwin') signAgain(directory);
   for (const [from, to] of PAPERS) await cp(path.join(APP, from), path.join(directory, to));
-  console.log(`built ${path.relative(APP, directory)}, unsigned`);
+  console.log([...leftOut(filesOfSrc()), `built ${path.relative(APP, directory)}, unsigned`].join('\n'));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await build();
