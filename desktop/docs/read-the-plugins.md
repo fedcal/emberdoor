@@ -58,11 +58,17 @@ The page says "not known" and why. It never shows an empty list instead.
 | It does not say its version | time, an error, no number | `silent` | look again |
 | An npm installation on Windows with no program of its own | `claude.cmd` alone | `cannot-ask` | update Claude Code |
 | It ends with an error | its code is not 0 | `refused`. **An older version can be the cause:** no document says from which version the command exists, so the page gives the version that was found and does not guess | update it, or run the command |
-| It takes more than 10 seconds | the clock; it is stopped | `timeout` | look again |
-| It prints more than 1 MiB | the limit of `run.mjs` | `too-much` | run the command |
+| It takes more than 10 seconds, or an earlier command of it is still going then | the clock; only the waiting ends | `timeout` | look again |
+| It prints more than 1 MiB | the limit of `run.mjs`; the rest is read and dropped | `too-much` | run the command |
 | It cannot be started | the system refuses | `failed` | run the command |
 | Another form: no array, or no entry with the documented fields | checked field by field | `odd` | update Claude Code or this app |
-| Another project is opened, or the window closes, meanwhile | the open project says so | none: the program is stopped, the answer dropped | the page asks again for the new project |
+| Another project is opened, or the window closes, meanwhile | the open project says so | none: the waiting ends, the answer is dropped | the page asks again for the new project |
+
+**Claude Code is never cut off.** Its changelog names sign-outs after a short command ended in the middle of a renewal, so for `--version` and
+`plugin list` only the waiting ends, and no signal is sent. Home, the checks and this page share one rule in `run.mjs`: while one command of
+Claude Code is going, no second one starts; it waits for its turn within its own 10 seconds. One that never ends therefore gives "not known" until it is
+stopped by hand. When the app closes it does not wait: on macOS and Linux the program goes on alone and can save what it has to, but what it prints
+then has no reader. On Windows it ends with the app; this was read, not tried.
 
 Asking twice changes nothing. More than five times in a minute is refused, with `error.too-often`. A `claude` inside the open project is not
 started, unless the project is the home folder or above it.

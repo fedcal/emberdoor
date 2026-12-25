@@ -67,9 +67,9 @@ test('the pages of the interface have no entry, whichever of them is there alrea
     assert.ok(!VIEWS.includes(id) && !MORE_VIEWS.includes(id), id);
     if (part.place === null) assert.equal(part.screen, null, `${id} is empty until its slice fills it`);
     else assert.deepEqual([part.place, part.from], ['page', from], id);
+    for (const words of Object.values(part.words)) assert.ok(!Object.hasOwn(words, `${id}.view`), `${id}: a word of the menu is left`);
   }
   assert.equal(taskPart.place, 'page');
-  assert.ok(!Object.keys(taskPart.words.en).includes('task.view'), 'no word of the menu is left');
 });
 
 test('every page is on one list only, and what it is reached from is on the lists too', () => {

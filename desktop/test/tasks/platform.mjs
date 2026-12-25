@@ -5,9 +5,12 @@
  *   refuse   { read: 'no-network' }: a call that always answers that it could not, with that reason
  *   late     no answer leaves until `answerNow()`
  *   twice    each page of a list is announced twice
+ *   outside  ids of tasks that the choice `recent` does not take: an import still receives them
  *
- * `onPage` of a list gets `{ tasks, read }`, the tasks of that page and how many were read so far, and is waited for. When it
- * fails the reading stops, and `list` rejects.
+ * `onPage` of a list is called after each page and waited for, with `{ tasks, read, entries, from }`: the tasks of that page,
+ * how many this reading has so far, what each thing received is (`{ key, kind, task }`), and where that page begins, which
+ * `filter.from` takes to go on from there. When it fails the reading stops, and `list` rejects. `filter.known` and
+ * `filter.since` are taken and written down in `asked`; here nothing is old enough for them to change the answer.
  *
  * `change(id, fields)` is what somebody else does between two readings. `asked` has every call, in order.
  */
@@ -25,7 +28,7 @@ export function taskFrom({ sourceId = '70', provider = 'github', place = PLACE, 
   return { id: idOf(source), key: sourceId, source, fields, ...(names && { names }), comments: [], unread: [], readAt: AT };
 }
 
-export function createStandInPlatform({ id = 'github', tasks = [], account = { provider: id, accountId: '583231' }, can = {}, refuse = {}, late = false, twice = false } = {}) {
+export function createStandInPlatform({ id = 'github', tasks = [], account = { provider: id, accountId: '583231' }, can = {}, refuse = {}, outside = [], late = false, twice = false } = {}) {
   for (const reason of Object.values(refuse)) notRead(reason);
   let known = new Map(tasks.map((task) => [task.id, structuredClone(task)]));
   const asked = [];
@@ -36,20 +39,31 @@ export function createStandInPlatform({ id = 'github', tasks = [], account = { p
     return refuse[name] ? notRead(refuse[name]) : structuredClone(await act());
   };
   const inPlace = (place) => [...known.values()].filter(({ source }) => source.place === place);
-  async function pagesOf(place, onPage, stop) {
+  const isChosen = (task, much) => much === 'all' || !outside.includes(task.id);
+  async function pagesOf(place, { much = 'recent', from = null }, onPage, stop) {
     const all = inPlace(place);
-    for (let end = PAGE; ; end += PAGE) {
-      const read = all.slice(0, end);
-      for (let times = twice ? 2 : 1; times > 0; times -= 1) await onPage({ tasks: structuredClone(all.slice(end - PAGE, end)), read: read.length });
-      if (stop.aborted) return partial(read, AT, 'stopped');
-      if (end >= all.length) return readOk(read, AT);
+    const first = from?.offset ?? 0;
+    const restOf = (received, next) => ({ received: received.length, duplicates: 0, drafts: 0, leftOut: 0, outside: received.filter((task) => !isChosen(task, much)).length, unseen: 0, next, until: null });
+    for (let offset = first; ; offset += PAGE) {
+      const page = all.slice(offset, offset + PAGE);
+      const received = all.slice(first, offset + PAGE);
+      const chosen = (some) => some.filter((task) => isChosen(task, much));
+      const entries = page.map((task) => ({ key: task.key, kind: isChosen(task, much) ? 'task' : 'outside', task }));
+      for (let times = twice ? 2 : 1; times > 0; times -= 1) await onPage(structuredClone({ tasks: chosen(page), read: chosen(received).length, entries, from: { offset } }));
+      if (stop.aborted) return { ...partial(chosen(received), AT, 'stopped'), rest: restOf(received, { offset }) };
+      if (offset + PAGE >= all.length) return { ...readOk(chosen(received), AT), rest: restOf(received, null) };
     }
   }
+  const countOf = (place, much) => inPlace(place).filter((task) => isChosen(task, much)).length;
   return Object.freeze({
     id,
     abilities: (place) => answer('abilities', [place], () => readOk({ account, can: { ...Object.fromEntries(CHANGE_KINDS.map((kind) => [kind, true])), ...can } }, AT)),
-    places: () => answer('places', [], () => readOk([...new Set([...known.values()].map(({ source }) => source.place))].map((place) => ({ id: place, name: place })), AT)),
-    list: (place, filter, onPage, stop) => answer('list', [place, filter], () => pagesOf(place, onPage, stop)),
+    places: () => answer('places', [], () => readOk([...new Set([...known.values()].map(({ source }) => source.place))].map((place) => ({ id: place, name: place, kind: id === 'jira' ? 'jira-project' : 'issues' })), AT)),
+    async count(place) {
+      const { recent = null, all = null } = await answer('count', [place], () => ({ recent: countOf(place, 'recent'), all: countOf(place, 'all') }));
+      return { recent, all };
+    },
+    list: (place, filter, onPage, stop) => answer('list', [place, filter], () => pagesOf(place, filter, onPage, stop)),
     read: (task) => answer('read', [task], () => (known.has(task) ? readOk(known.get(task), AT) : notRead('not-found-or-no-right'))),
     asked,
     /** Lets go of everything that waits. */

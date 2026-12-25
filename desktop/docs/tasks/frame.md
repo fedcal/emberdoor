@@ -23,7 +23,7 @@ export default definePart({
 - If your part is an `action` in that file, it also has the text `<id>.next`, the word of the main button. The button brings the person to your panel, and nothing happens before they have read it.
 - **No `primary` in a panel.** The main button is the page's, and a test looks for it.
 - To open a task: `await session.openTask(id); await session.show('task');`. When something about a task has changed, call `tell('task')` in `computer.mjs`, and the page asks again.
-- With no task open, the page has one button, `leave-task`, to the project. When the list of the tasks is there, T1 turns it to the list.
+- With no task open, the page has one button, `leave-task`, to the [list of the tasks](list.md).
 - With the switches on, also run `test/e2e/window.test.mjs`: it goes through every page with the keyboard, small and at 200%.
 - Answers for the drawing tests go in `test/allowed/<id>.mjs`.
 
@@ -90,7 +90,7 @@ and production need the delivery record: the first of those slices to be built g
 
 ## Test against a platform
 
-- `test/tasks/platform.mjs` is a platform in memory. It can refuse, be late, announce a page twice, and change a value between two readings. `taskFrom({ … })` makes a whole record, also with `kind` and `names`. `onPage` of its `list` gets `{ tasks, read }`, the tasks of that page and how many were read so far, and is waited for; when it fails, `list` rejects.
+- `test/tasks/platform.mjs` is a platform in memory. It can refuse, be late, announce a page twice, and change a value between two readings. `taskFrom({ … })` makes a whole record, also with `kind` and `names`. `onPage` of its `list` gets one object, `{ tasks, read, entries, from }` (interface 2.1), and is waited for; when it fails, `list` rejects. `outside` names tasks that the usual choice does not take, and `count(place)` says how many each choice has.
 - `test/e2e/stand-in-gh.mjs` is a `gh`. Its answers are in `test/e2e/gh/<part>.mjs`, one file for each slice. Give the path last and the method with `--method`. `gh.txt` has the arguments of each call, `gh-sent.txt` what was sent.
 
 `npm run test:switches` runs the unit tests with both switches off, with `tasks` alone and with both. It makes `out/switches.json` and
