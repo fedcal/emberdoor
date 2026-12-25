@@ -2,7 +2,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readdir, realpath, rename, rm, symlink, truncate, unlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, symlink, truncate, unlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -125,6 +125,13 @@ test('a file is read up to a size, and what is no file, is gone or may not be re
   assert.deepEqual(await text(project, 'docs/a.md'), { state: 'unreadable' });
   execFileSync('mkfifo', [path.join(project, 'docs', 'pipe.md')]);
   assert.deepEqual(await text(project, 'docs/pipe.md'), { state: 'no-file' }, 'and nobody waits for who writes in it');
+});
+
+test('a document is opened only to read it: the list of what can change a file says so of this one', async () => {
+  const source = await readFile(new URL('../../src/computer/tasks/document-files.mjs', import.meta.url), 'utf8');
+  assert.match(source, /import \{ lstat, open \} from 'node:fs\/promises';/);
+  assert.deepEqual(source.match(/\bopen\([^)]*/g), ['open(at, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0']);
+  assert.doesNotMatch(source, /O_(?:WRONLY|RDWR|CREAT|TRUNC|APPEND)|\.(?:write|writeFile|appendFile|truncate|createWriteStream|chmod|utimes)\(/);
 });
 
 test('the history has the last commit of each file, and names that it does not know are not there', async () => {
