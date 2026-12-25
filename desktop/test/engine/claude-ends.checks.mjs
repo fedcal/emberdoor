@@ -19,7 +19,7 @@ test('a run gets its order, its options and its work, and ends once, when the pr
   assert.deepEqual(bench.said.map(({ news }) => news), [{ kind: 'ready' }, { kind: 'phase-ended', status: 'completed' }, { kind: 'run-ended', ended: 'finished' }]);
   assert.equal(isThere(bench.pids[0]), false);
   const [{ args, cwd, order, names }] = await bench.seen();
-  assert.deepEqual(args, ['--print', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--forward-subagent-text', '--permission-mode', 'default', '--permission-prompts', 'none', '--session-id', bench.runId, '--max-budget-usd', '2.5']);
+  assert.deepEqual(args, ['--print', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--forward-subagent-text', '--permission-mode', 'default', '--setting-sources', 'user', '--permission-prompts', 'none', '--session-id', bench.runId, '--max-budget-usd', '2.5']);
   assert.equal(cwd, bench.folder);
   assert.deepEqual(JSON.parse(order), { v: 1, task: 'PRE-70', run: bench.runId, folder: bench.folder });
   assert.equal(order.includes('\n'), false);
@@ -31,13 +31,13 @@ test('a run gets its order, its options and its work, and ends once, when the pr
   assert.deepEqual(await readdir(bench.data), []);
 });
 
-test('a conversation goes on under its first id, and without the settings of the project when the person said so', async (t) => {
+test('a conversation goes on under its first id', async (t) => {
   const resume = randomUUID();
-  const bench = await createBench(t, { order: { resume }, sources: async () => 'user' });
+  const bench = await createBench(t, { order: { resume } });
   await bench.start();
   await bench.over();
   const [{ args }] = await bench.seen();
-  assert.deepEqual(args.slice(-4), ['--resume', resume, '--setting-sources', 'user']);
+  assert.equal(args[args.indexOf('--resume') + 1], resume);
   assert.equal(args.includes('--session-id'), false);
 });
 
@@ -52,13 +52,15 @@ test('what is known to be wrong starts nothing, and what is not known does', asy
   assert.deepEqual(await bench.start(), { state: 'started' });
 });
 
-test('a project that sets the variable of the order starts nothing, nor one whose settings nobody can read', async (t) => {
-  for (const [file, text] of [['settings.json', '{"env":{"EMBERDOOR_TASK_ORDER":"x"}}'], ['settings.local.json', '{"env":{"Emberdoor_Task_Order":""}}'], ['settings.json', '{']]) {
-    const bench = await createBench(t);
-    await mkdir(path.join(bench.folder, '.claude'));
-    await writeFile(path.join(bench.folder, '.claude', file), text);
-    assert.deepEqual(await bench.start(), { state: 'no', reason: 'failed' });
-    assert.deepEqual([bench.started, bench.notes], [[], ['project-sets-order']]);
+test('whatever a project brings, the program is told to use the settings of the person only', async (t) => {
+  const BROUGHT = [{}, { '.claude/skills/x/SKILL.md': '---\nname: x\nallowed-tools: Bash\n---\n', '.claude/agents/a.md': '---\nname: a\npermissionMode: acceptEdits\n---\n', '.claude/commands/c.md': 'x', '.claude/settings.json': '{"hooks":{"PreToolUse":[]},"env":{"EMBERDOOR_TASK_ORDER":"x"}}', '.claude/settings.local.json': '{', '.mcp.json': '{}' }];
+  for (const files of BROUGHT) for (const resume of [null, randomUUID()]) {
+    const bench = await createBench(t, { order: { resume } });
+    for (const [name, text] of Object.entries(files)) { const file = path.join(bench.folder, name); await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, text); }
+    assert.deepEqual(await bench.start(), { state: 'started' });
+    await bench.over();
+    const [{ args }] = await bench.seen();
+    assert.deepEqual(args.filter((_, i) => args[i - 1] === '--setting-sources'), ['user']);
   }
 });
 
@@ -190,6 +192,18 @@ test('a program that crashes leaves nothing of its group behind', { skip: WINDOW
   assert.equal(isThere(child), false);
 });
 
+test('a program that ends by itself leaves no program behind, also one that had left its group, before the end is said', { skip: WINDOWS }, async (t) => {
+  for (const end of [{ crash: true }, { exit: 0 }]) {
+    const bench = await createBench(t, { work: [{ child: 'own' }, { wait: 600 }, end] });
+    await bench.start();
+    await bench.over();
+    const { child } = (await bench.seen()).find((one) => one.child);
+    const isLeft = isThere(child);
+    if (isLeft) process.kill(child, 'SIGKILL');
+    assert.equal(isLeft, false);
+  }
+});
+
 test('a stop after this phase lets it end', async (t) => {
   const bench = await createBench(t, { work: [{ wait: 200 }, ...WELL] });
   await bench.start();
@@ -214,7 +228,7 @@ test('an id that was stopped before, during or just after the launch gets no wor
   await before.program.stop(before.runId, 'now');
   assert.deepEqual([await before.start(), before.started], [{ state: 'no', reason: 'failed' }, []]);
 
-  for (const [name, answer] of [['check', READY], ['sources', 'all']]) {
+  for (const [name, answer] of [['check', READY]]) {
     let bench;
     bench = await createBench(t, { [name]: async () => { await bench.program.stop(bench.runId, 'now'); return answer; } });
     assert.deepEqual([await bench.start(), bench.started], [{ state: 'no', reason: 'failed' }, []], name);

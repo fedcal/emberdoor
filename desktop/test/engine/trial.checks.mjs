@@ -19,14 +19,14 @@ const UNIX = process.platform === 'win32' && 'the program that stands for Claude
 const agent = { say: { type: 'system', subtype: 'task_started', task_id: 't1', tool_use_id: 'c1', subagent_type: 'emberdoor-pmo:requirements-analyst', task_type: 'local_agent' } };
 
 /** One part, with a computer on which the only `claude` is a script that says that somebody is signed in. */
-async function play(t, part, work, { installPath = KERNEL, answers = [] } = {}) {
+async function play(t, part, work, { installPath = KERNEL, answers = [], scope = 'user' } = {}) {
   const own = await realpath(await mkdtemp(path.join(os.tmpdir(), 'engine-play-')));
   const [bin, scenario] = [path.join(own, 'bin'), path.join(own, 'scenario.json')];
   await mkdir(bin);
   await writeFile(path.join(bin, 'claude'), '#!/bin/sh\n[ "$*" = "auth status" ]\n');
   await chmod(path.join(bin, 'claude'), 0o755);
   await writeFile(scenario, JSON.stringify({ seen: path.join(own, 'seen.jsonl'), first: [first({ slash_commands: [`${HERE.plugin}:analyse-task`] })], work }));
-  const list = [{ id: `${HERE.plugin}@${HERE.marketplace}`, version: '0.3.6', scope: 'user', enabled: true, installPath }];
+  const list = [HERE.plugin, 'emberdoor-pmo'].map((name) => ({ id: `${name}@${HERE.marketplace}`, version: '0.3.6', scope, enabled: true, installPath }));
   const describe = async () => ({
     env: { HOME: own, PATH: process.env.PATH }, home: own, platform: process.platform, searchPath: [bin, path.dirname(process.execPath), process.env.PATH].join(path.delimiter), pluginsDirectory: path.dirname(KERNEL),
     run: async (_program, args) => ({ code: 0, reason: null, stdout: args[0] === '--version' ? '24.1.358' : JSON.stringify(list) }),
@@ -76,7 +76,9 @@ test('a stop says how long it took, and a plugin without the skill starts nothin
   const stop = said.find((one) => one.stop);
   assert.deepEqual([stop.stop, stop.afterMs < 9_000], ['stopped', true]);
   const old = await play(t, 'closed', [], { installPath: path.join(KERNEL, 'lib') });
-  assert.deepEqual([old.home, old.started, /Update it first/.test(old.last.stopped)], [null, [], true]);
+  assert.deepEqual([old.home, old.started, /Update it first/.test(old.last.stopped.join())], [null, [], true]);
+  const elsewhere = await play(t, 'closed', [], { scope: 'local' });
+  assert.deepEqual([elsewhere.home, elsewhere.started, elsewhere.last.stopped.length], [null, [], 2]);
 });
 
 test('lines that are no JSON or have nothing of it show nothing, and never something else', () => {

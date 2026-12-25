@@ -3,7 +3,7 @@
  * starts it, with their account and at their cost, and never a test or an agent. docs/engine.md says what it has to show.
  *
  *   node scripts/engine-trial.mjs                  says what each part does, and starts nothing
- *   node scripts/engine-trial.mjs first --start    a session that is given no work: no model is asked
+ *   node scripts/engine-trial.mjs first --start    a session that is given no work
  *   node scripts/engine-trial.mjs closed --start   the smallest phase, with the questions off as in the app today
  *   node scripts/engine-trial.mjs asks --start     the same, and each question comes to this terminal
  *   node scripts/engine-trial.mjs stop --start     the same as `closed`, and a stop after the first agent has begun
@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -20,22 +20,22 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createEngineCheck } from '../src/computer/engine/check.mjs';
 import { argumentsOf, factsOf, ORDER_VARIABLE, orderText, skillOf } from '../src/computer/engine/claude/options.mjs';
-import { readProject } from '../src/computer/engine/claude/project.mjs';
 import * as files from '../src/computer/files.mjs';
-import { locateClaude, locateEmberdoor } from '../src/computer/locate.mjs';
+import { askForPlugins, locateClaude } from '../src/computer/locate.mjs';
 import { run, spawnAlone } from '../src/computer/run.mjs';
 import { createWorkbench } from '../src/computer/workbench.mjs';
 import { PRODUCT } from '../src/core/identity.mjs';
 import { createPort } from '../src/main/engine.mjs';
 
 export const PARTS = Object.freeze({
-  first: 'a session that is given no work. No model is asked',
+  first: 'a session that is given no work. By the documentation no model is asked. Nobody has tried it',
   closed: 'the smallest phase, with the questions off, as in the app today',
   asks: 'the same phase, and each question comes to this terminal. Say yes to one and no to another',
   stop: 'the same phase, stopped when the first agent has begun',
 });
 /** The most that one part may cost, by the program's own estimate. */
 export const MOST_USD = 2;
+const LEAST_USD = 0.01;
 const FIRST_MS = 20_000;
 const [KEY, TEXT] = ['TRIAL-1', 'docs/tasks/TRIAL-1/text.md'];
 const later = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -80,7 +80,7 @@ async function firstMessage({ describe, start, home, say, firstMs }) {
   const runId = randomUUID();
   const machine = await describe({ project: order.folder });
   const { program } = await locateClaude(machine);
-  const child = start(program, argumentsOf({ runId, order, sources: 'all', config: null }), { cwd: order.folder, env: { ...machine.env, [ORDER_VARIABLE]: orderText({ runId, order }) } });
+  const child = start(program, argumentsOf({ runId, order: { ...order, limitUsd: LEAST_USD }, config: null }), { cwd: order.folder, env: { ...machine.env, [ORDER_VARIABLE]: orderText({ runId, order }) } });
   let text = '';
   child.stdout.setEncoding('utf8').on('data', (more) => { text += more; });
   const gone = new Promise((resolve) => { child.once('exit', resolve); });
@@ -106,8 +106,7 @@ async function askHere({ port, ask, say }, { id, about }) {
 }
 
 async function phase({ part, describe, start, home, resume, ask, say }) {
-  const read = async (folder) => readProject({ folder, main: path.join(home, 'main') });
-  const { program, port } = createPort({ describe, directory: path.join(home, 'processes'), engineCheck: createEngineCheck({ describe }), sources: async () => 'all', read, approved: async () => false, asks: part === 'asks', start });
+  const { program, port } = createPort({ describe, directory: path.join(home, 'processes'), engineCheck: createEngineCheck({ describe }), approved: async () => false, asks: part === 'asks', start });
   const over = Promise.withResolvers();
   let asked = Promise.resolve();
   let stopping = false;
@@ -128,12 +127,26 @@ async function phase({ part, describe, start, home, resume, ask, say }) {
   await program.close();
 }
 
-/** The plugin that is installed has to have the skill and the reader of the handoffs. Null when it does, or what to do. */
+/** The files of the plugin that a phase needs, with a text that has to be in one. */
+const NEEDED = Object.freeze([[['skills', skillOf('draft').split(':')[1], 'SKILL.md']], [['scripts', 'task-trace.mjs']], [['.mcp.json'], ORDER_VARIABLE]]);
+/** With the settings of the person only, a plugin that is on for one project does not load. */
+const LOADS = Object.freeze(['user', 'managed']);
+
+/** What is not there for this trial, before anything is spent: a sentence for each. */
 async function lacking(describe, folder) {
   const machine = await describe({ project: folder });
-  const { cli } = await locateEmberdoor(machine, await locateClaude(machine), folder);
-  const has = cli && await files.resolveInside(machine.pluginsDirectory, path.join(path.dirname(cli), '..', 'skills', skillOf('draft').split(':')[1], 'SKILL.md'));
-  return has ? null : `The plugin ${PRODUCT.plugin} that Claude Code uses here is not installed, or is older than this trial. Update it first.`;
+  const { program } = await locateClaude(machine);
+  const { list } = program ? await askForPlugins(machine, program, folder) : { list: null };
+  if (!list) return ['Claude Code was not found, or did not say which plugins it has.'];
+  const isOn = (name) => list.find((one) => String(one?.id).split('@')[0] === name && one.enabled === true && LOADS.includes(one.scope));
+  const names = [PRODUCT.plugin, PRODUCT.plugin.replace('core', 'pmo')];
+  const missing = names.filter((name) => !isOn(name)).map((name) => `The plugin ${name} is not installed and switched on for you in every project (scope user).`);
+  const core = isOn(names[0]);
+  for (const [parts, text] of core ? NEEDED : []) {
+    const file = await files.resolveInside(machine.pluginsDirectory, path.join(core.installPath, ...parts));
+    if (!file || (text && !(await readFile(file, 'utf8')).includes(text))) missing.push(`The plugin ${names[0]} is older than this trial: ${parts.join('/')} is missing or old. Update it first.`);
+  }
+  return missing;
 }
 
 /** `start`, `describe` and `ask` are given by a test, which never starts the real program. */
@@ -141,7 +154,7 @@ export async function trial({ part, resume = null, home: earlier = null, describ
   const home = earlier ?? await makeProject();
   const folder = path.join(home, 'work');
   const wanting = await lacking(describe, folder);
-  if (wanting) { say({ stopped: wanting }); return null; }
+  if (wanting.length > 0) { say({ stopped: wanting }); return null; }
   let text = '';
   const kept = path.join(home, `said-${part}-${Date.now()}.jsonl`);
   const file = createWriteStream(kept);

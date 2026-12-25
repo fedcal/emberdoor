@@ -11,9 +11,6 @@ export const MODE = 'default';
 /** The server of the question tool, and the tool. The program writes the two together as below. */
 export const ASK = Object.freeze({ server: 'emberdoor-app', tool: 'ask' });
 const ASK_NAME = `mcp__${ASK.server}__${ASK.tool}`;
-/** With the project's settings, or with those of the person only. */
-export const SOURCES = Object.freeze(['all', 'user']);
-
 const SESSION = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** The conversation of a run has the id of the run, so whoever goes on with it later needs to keep nothing else. */
 export const isSession = (id) => SESSION.test(id);
@@ -21,15 +18,17 @@ export const isSession = (id) => SESSION.test(id);
 /**
  * The arguments, written out each time. `config` is the file of the question tool, or null: then what would need a yes is
  * refused. `--mcp-config` takes every word until the next option, so an option comes after it.
+ *
+ * `--setting-sources user` leaves out what the project brings: its settings with their hooks, `.mcp.json`, skills, commands,
+ * agents and instructions (docs/engine.md has the pages). Without a screen the program would use them and ask nobody.
  */
-export function argumentsOf({ runId, order: { resume, limitUsd }, sources, config }) {
+export function argumentsOf({ runId, order: { resume, limitUsd }, config }) {
   return [
     '--print', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--forward-subagent-text',
-    '--permission-mode', MODE,
+    '--permission-mode', MODE, '--setting-sources', 'user',
     ...(config === null ? ['--permission-prompts', 'none'] : ['--mcp-config', config, '--permission-prompt-tool', ASK_NAME]),
     ...(resume === null ? ['--session-id', runId] : ['--resume', resume]),
     ...(limitUsd === null ? [] : ['--max-budget-usd', String(limitUsd)]),
-    ...(sources === 'user' ? ['--setting-sources', 'user'] : []),
   ];
 }
 

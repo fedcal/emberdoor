@@ -180,7 +180,7 @@ test('each new handoff of this run is told once, one that is not valid as such, 
   const handoffs = createHandoffs({ readerFor: project.readerFor, note: (name) => notes.push(name) });
   const writes = (id) => ({ say: { type: 'assistant', parent_tool_use_id: null, message: { content: [{ type: 'tool_use', id, name: 'mcp__plugin_emberdoor-core_emberdoor__blackboard_write', input: {} }] } } });
   const wrote = (id) => ({ say: { type: 'user', parent_tool_use_id: null, message: { content: [{ type: 'tool_result', tool_use_id: id }] } } });
-  const bench = await createBench(t, { handoffs, order: { folder: project.folder }, project: async () => ({ setsOrder: [], files: [] }), work: [writes('c1'), { wait: 400 }, wrote('c1'), { wait: 1_500 }, result(), { leave: true }] });
+  const bench = await createBench(t, { handoffs, order: { folder: project.folder }, work: [writes('c1'), { wait: 400 }, wrote('c1'), { wait: 1_500 }, result(), { leave: true }] });
   assert.deepEqual(await bench.start(), { state: 'started' });
   await project.hand(2, { run: bench.runId });
   await project.hand(3, { run: EARLIER });

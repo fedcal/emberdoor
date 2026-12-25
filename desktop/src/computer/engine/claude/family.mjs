@@ -28,11 +28,15 @@ export async function bornOf(pid) {
   return (await everybody())?.find((one) => one.pid === pid)?.born ?? null;
 }
 
-/** All that `pid` has started, and what those have started, without itself: `[{ pid, born }]`. */
-export async function startedBy(pid) {
+/**
+ * All that `pid` has started, and what those have started, without itself: `[{ pid, born }]`. `seen` are those that were found
+ * before: one that lost who started it still counts with what it starts. `pid` is null when that program is gone.
+ */
+export async function startedBy(pid, seen = []) {
   const all = await everybody() ?? [];
+  const there = seen.filter((one) => all.some((other) => other.pid === one.pid && other.born === one.born)).map((one) => one.pid);
   const found = new Map();
-  for (let from = [pid]; from.length > 0;) {
+  for (let from = [pid, ...there]; from.length > 0;) {
     const next = all.filter((one) => from.includes(one.parent) && !found.has(one.pid) && one.pid !== pid);
     next.forEach((one) => found.set(one.pid, one));
     from = next.map((one) => one.pid);

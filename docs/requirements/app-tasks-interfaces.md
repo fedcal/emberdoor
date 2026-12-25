@@ -288,7 +288,7 @@ interface TaskFacts {
   mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
   analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
   // Every file, in the order of their numbers, judged by the service `approvals` (below). `written: false`: a withdrawal that is only on this computer so far, always last
-  // `file`: its path in the repository, as an order names it. A withdrawal that is not written yet has none
+  // `file`: its path from the folder of the project, as an order names it. A withdrawal that is not written yet has none
   approvals: { file?: string, approval: Approval, valid: boolean, written?: false }[] | null;
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
   delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
@@ -850,7 +850,7 @@ type Say = (news: News, about?: Omit<Question, 'print'>) => void;
 
 /** What the port asks the app, each just before it is needed. */
 interface EngineLooks {
-  /** From the facts of the task: the last valid yes holds now, and `order.approval` is its file. Any other file is `not-approved`. */
+  /** The last valid yes holds now, `order.approval` is its file, and `order.folder` has that same answer and the analysis with the digest that it names. Anything else is `not-approved`. */
   approved(order: PhaseOrder): Promise<boolean>;
   /** What there is already of the result of this phase, asked before the start: another text whenever a commit, a document or a handoff is another. */
   resultsNow(order: PhaseOrder): Promise<string>;
