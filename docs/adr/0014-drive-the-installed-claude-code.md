@@ -267,4 +267,4 @@ Read on 2026-12-25.
 | S8 | what a project's files do in a folder never trusted | <https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder> |
 | S9 | the latest version | <https://code.claude.com/docs/en/changelog> |
 | S10 | the time a call of a tool may take | <https://code.claude.com/docs/en/env-vars> |
-| S11 | signals on Windows | <https://nodejs.org/api/child_process.html#subprocesskillsignal> |
+| S11 | signals on Windows, under `subprocess.kill` | <https://nodejs.org/api/child_process.html> |
