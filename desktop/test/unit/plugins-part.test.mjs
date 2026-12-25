@@ -36,6 +36,12 @@ test('one question, the official one, in the folder of the project or at home wh
   }
 });
 
+test('Claude Code is never cut off: each short command of it may come to its end', async () => {
+  const { started, plugins } = computer();
+  await plugins.read({ folder: null });
+  assert.deepEqual(started.map(({ args, toEnd }) => [args[0], toEnd]), [['--version', true], ['plugin', true]]);
+});
+
 test('a program that was installed meanwhile is looked for again', async () => {
   const { looked, plugins } = computer();
   await plugins.read({ folder: null });

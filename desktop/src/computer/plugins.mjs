@@ -19,7 +19,7 @@ export function createPlugins({ describe, now = () => new Date().toISOString() }
   return Object.freeze({
     /**
      * `folder` is the open project, or null: then it is asked at home. What is on depends on the folder. When `signal` is
-     * raised, the login shell and Claude Code are stopped, and nothing else is started.
+     * raised, the login shell is stopped, Claude Code comes to its end with nobody waiting, and nothing else is started.
      */
     async read({ folder, signal }) {
       const machine = { ...await describe({ again: true, project: folder, signal }), signal };
