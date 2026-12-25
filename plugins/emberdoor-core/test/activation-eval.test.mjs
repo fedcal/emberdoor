@@ -14,7 +14,8 @@ import { coverage, finished, firedAssets, inventory, loadCases, matchAssets, off
 
 const RUN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'evals', 'activation', 'run.mjs');
 // Frozen: a changed case is cases.v2.jsonl, or two runs cannot be compared.
-const CASES_SHA256 = 'fadc808862b4fa97cfc557c039241511e669ffe4d8d3a6d9409eabcf5f4bc1c7';
+// Pinned again when the product was renamed: only the product name differs from the first freeze, and no run had used the set.
+const CASES_SHA256 = '286569881e314a27f7a522d8e4c5a00f2396cdc35eda23dc8c7567622b6ca553';
 const cases = loadCases(CASES);
 const temps = [];
 after(() => temps.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));

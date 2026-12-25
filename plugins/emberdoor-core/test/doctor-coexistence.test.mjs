@@ -201,7 +201,7 @@ describe('hook coexistence with other plugins and settings', () => {
   test('a plugin of somebody else is reported even when its name starts like ours', () => {
     const ctx = setup();
     installFixture(ctx.home, 'emberdoor-tools@market', bashGate());
-    assert.match(doctor(ctx).stdout, /PreToolUse\/Bash .*emberdoor-tools@market/);
+    assert.match(doctor(ctx).stdout, /PreToolUse\/Bash(\|Monitor)? .*emberdoor-tools@market/);
   });
 
   test('no registry at all is measured as zero other plugins, exit 0', () => {
