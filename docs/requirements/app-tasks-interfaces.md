@@ -933,7 +933,7 @@ interface TaskEngine {
   /** The events of every run, and `holds-changed`, which is of no run. */
   subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
-type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'running' | 'may-still-run' | 'declined' | 'failed';
+type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'platform-not-read' | 'running' | 'may-still-run' | 'declined' | 'failed';
 /** Null only for what an earlier start of the app has left and could not be read (3.9). `runId` is never null: then the port gives a name. */
 type Hold = { folder: string | null, taskId: string | null, phase: string | null, runId: string, since: string | null, state: 'running' | 'may-still-run' };
 
@@ -969,8 +969,9 @@ type Say = (news: News, about?: Omit<Question, 'print'>) => void;
 
 /** What the port asks the app, each just before it is needed. */
 interface EngineLooks {
-  /** The last valid yes holds now, `order.approval` is its file, and `order.folder` has that same answer and the analysis with the digest that it names. Anything else is `not-approved`. */
-  approved(order: PhaseOrder): Promise<boolean>;
+  /** The last valid yes holds now, `order.approval` is its file, and `order.folder` has that same answer and the analysis with the digest that it names. Anything else is `not-approved`.
+   *  Before that the platform is asked for the answers of the task. Without its answer it is `platform-not-read`, and nothing starts: a colleague may have taken the yes back. */
+  approved(order: PhaseOrder): Promise<boolean | 'platform-not-read'>;
   /** What there is already of the result of this phase, asked before the start: another text whenever a commit, a document or a handoff is another. */
   resultsNow(order: PhaseOrder): Promise<string>;
   /** `before` is what `resultsNow` said. What was there already is 'missing', however good it is, and so is what does not name `runId` (3.5). */

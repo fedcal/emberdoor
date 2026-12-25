@@ -3,6 +3,8 @@
  * take it back. This service alone is given `approvalFiles.write`, and hands it on to nobody.
  *
  *   of(task)                   every answer of this task as the step takes it (interface 1.3): `{ file, approval, valid }`. It throws when nobody can say
+ *   latest(taskId)             asks the platform for the answers that others gave or took back, before a phase starts: 'ok', or why nobody can say.
+ *                              A task that is only here, or that is not here any more, needs no question
  *   look(task)                 all that the page shows: see approval-look.mjs
  *   approve(task, seen)        a yes to the version that was seen, and to no other
  *   withdraw(task, { reason }) takes one's own yes back. It holds the app at once, also when it cannot be written yet
@@ -98,6 +100,11 @@ export function createApprovals({ approvalFiles, ...ports }) {
     return [...all.map(({ name, approval, valid }) => ({ file: `${folderOf(task.key)}/approvals/${name}`, approval, valid })), ...waits];
   }
 
+  async function latest(id) {
+    const task = await ports.tasks.store.read(id);
+    return !task || isLocal(task) ? 'ok' : ports.analysisBranch.latest(project.need(), task.key);
+  }
+
   const { put, putInRecord } = createSending({ ...ports, write, now });
-  return { of, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, put, createTrialAnswer({ ...ports, now, looking }, putInRecord)) };
+  return { of, latest, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, put, createTrialAnswer({ ...ports, now, looking }, putInRecord)) };
 }

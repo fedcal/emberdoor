@@ -78,6 +78,9 @@ task and the run.
 3. For a phase that needs it, whether the approval holds now (`approved.mjs`): the last valid answer is a yes to the analysis and the text
    of now, and the order names the file of that answer. The folder of the order has to have that same answer, and the analysis with the digest
    that it names (`approved-files.mjs`). Anything else is `not-approved`.
+   Before that the platform is asked for the branch of the analysis and the main one (`tasks.approvals.latest`), so that a yes which a colleague took
+   back stops the phase without a `git fetch`. When it does not answer, nothing starts, and the reason is `platform-not-read`: the page that starts phases has
+   to say so. A run that goes on is not stopped. The phases that make the analysis need no approval, and ask nothing.
 4. The first message: another mode is `mode`. Without the plugin that has the gates, or when the program lists its commands and the skill of the
    phase is not one of them, it is `plugins-missing`. The work is given after that.
 

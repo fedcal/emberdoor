@@ -33,7 +33,7 @@ describe('a yes', () => {
     const { file } = (await world.of()).at(-1);
     const [digest, answer] = [createDigest(), world.there.at(-1)];
     assert.equal(file, `${FOLDER}/1.json`);
-    const holds = (approval, documents = [digest.sha256(world.versions[0].text)]) => createApproved(world.facts, async () => ({ documents, approval: answer }))({ taskId: world.task.id, folder: '/w', approval });
+    const holds = (approval, documents = [digest.sha256(world.versions[0].text)]) => createApproved(world.facts, async () => ({ documents, approval: answer }), (id) => world.services().approvals.latest(id))({ taskId: world.task.id, folder: '/w', approval });
     assert.deepEqual([await holds(file), await holds(`${FOLDER}/2.json`), await holds(file, [digest.sha256('another')])], [true, false, false]);
     // A valid yes to something else after it does not take its place.
     world.add({ subject: { kind: 'trial', id: '0.3.6', version: 1, commit: 'a'.repeat(40) } });
@@ -225,6 +225,17 @@ describe('a withdrawal', () => {
     assert.deepEqual([(await world.look()).waits, world.there.length], [{ reason: 'I read it wrong' }, 1], 'the others do not see it');
     assert.equal((await world.approve()).reason, 'withdrawal-waits');
     assert.deepEqual([await world.finish(), world.there.length, (await world.look()).waits], [{ outcome: 'done' }, 2, null]);
+  });
+
+  test('one that arrived without this clone hearing of it is found on the platform, and not written twice', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    world.outcome = 'cancelled';
+    await world.withdraw();
+    const [, mine] = [...world.made.values()];
+    world.outcome = 'done';
+    world.onLatest = () => { world.there = [world.there[0], mine]; };
+    assert.deepEqual([await world.finish(), world.there.length, (await world.look()).waits, world.dialogs.length], [{ outcome: 'done' }, 2, null, 2]);
   });
 
   test('without a network and with nothing held, nobody guesses', async () => {

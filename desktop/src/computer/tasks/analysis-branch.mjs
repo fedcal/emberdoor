@@ -5,10 +5,11 @@
  *   save(project, version)        one more version, as a commit on that branch of this computer. Nothing leaves it
  *   sent(project, { key, commit, author })   the platform showed this commit on the branch: this clone notes it, as `git push` does.
  *                               `author` can be null, and git then signs the note as it does its own
+ *   latest(project, key)        asks the platform for the branch of the task and the main one, and notes where they are: see latest-branches.mjs
  *   author(project)               the name and the address that the person gave to git, or null when there is none. It throws when git does not say
  *
- * What is read is what git has here: the branch of this computer, or the one that was last fetched when that is further on. The
- * app does not fetch it. When there is no branch any more, after a merge, the main branch is looked at. Found or absent, `hasPlatform`
+ * What is read is what git has here: the branch of this computer, or the one that was last fetched when that is further on. Only
+ * `latest` asks the platform. When there is no branch any more, after a merge, the main branch is looked at. Found or absent, `hasPlatform`
  * says whether the project has one, and `fetched` when git fetched last from it, or null when nobody knows (last-fetch.mjs).
  *
  * `no-repository` only when git said so. Without git it is `no-git`, without an answer in time `git-silent`, and `git-refused` for all
@@ -28,6 +29,7 @@ import { branchOf, fileIn, folderOf, LANGUAGES, pathOf } from '../../core/tasks/
 import { LARGEST } from '../../core/tasks/document/read.mjs';
 import { createDigest } from './digest.mjs';
 import { createGitObjects } from './git-objects.mjs';
+import { createBringing } from './latest-branches.mjs';
 import { createOwnGit, HOOKS_OFF, isNoRepository, no, whyNotMove } from './git-own.mjs';
 import { lastFetch } from './last-fetch.mjs';
 import { ownWriter } from './program.mjs';
@@ -186,6 +188,10 @@ const bringUp = (git, project, { key, here, there, author }) => git.inOwn(projec
 });
 const signedBy = ({ name, email }) => ({ GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email });
 
+/** Counts what this app did to the branches. More than one of these adapters is there, and what one of them did the others see at once. */
+let moves = 0;
+const moved = () => { moves += 1; };
+
 /** What is there now, with as few questions to git as can be. */
 function createLook({ git, asked, now }) {
   const parts = { git, texts: createTexts(), digest: createDigest() };
@@ -198,7 +204,7 @@ function createLook({ git, asked, now }) {
   }
   /** Those who ask together, or just after, get the same answer. */
   function known(project) {
-    if (last?.project !== project || now() - last.at > FRESH_MS) last = { project, at: now(), found: look(project) };
+    if (last?.project !== project || last.moves !== moves || now() - last.at > FRESH_MS) last = { project, moves, at: now(), found: look(project) };
     return last.found;
   }
   /** The last answer about each task, which holds as long as its branches and the main one are where they were. */
@@ -222,7 +228,7 @@ function createLook({ git, asked, now }) {
     }
     return answers.get(id).answer;
   }
-  return { known, read, forget: () => { last = null; } };
+  return { known, read, forget: moved };
 }
 
 function createWriting({ git, objects, known, read, forget }) {
@@ -278,6 +284,8 @@ export function createBranchWork(given, { startProgram, now = () => performance.
 /** `startProgram` is for the tests. */
 export function createAnalysisBranch(given, options) {
   const { asked, read, save, sent } = createBranchWork(given, options);
+  const bring = createBringing(given, options);
+  const latest = async (...one) => { try { return await bring(...one); } finally { moved(); } };
 
   /** The value, or null when git says that there is none: it ends with 1 then. */
   async function setting(project, name) {
@@ -288,9 +296,10 @@ export function createAnalysisBranch(given, options) {
 
   return Object.freeze({
     read,
-    // Both change the project of a person: under the example they are refused, whoever asks.
+    // These change the project of a person: under the example they are refused, whoever asks.
     save: (...one) => given.project.changing(save)(...one),
     sent: (...one) => given.project.changing(sent)(...one),
+    latest: (...one) => given.project.changing(latest)(...one),
     async author(project) {
       const [name, email] = [await setting(project, 'user.name'), await setting(project, 'user.email')];
       return name && email ? { name, email } : null;

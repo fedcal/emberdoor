@@ -59,7 +59,7 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
   const branch = createBranch({ describe });
   const firstRun = createFirstRun({ mainOf: branch.mainOf, dataStore, askToConfirm });
   const directory = () => path.join(electron.app.getPath('userData'), 'engine-processes');
-  const { program, port } = createPort({ describe, directory, engineCheck, approved: createApproved((id) => tasks.facts.read(id), readApproved), asks, start });
+  const { program, port } = createPort({ describe, directory, engineCheck, approved: createApproved((id) => tasks.facts.read(id), readApproved, (id) => tasks.approvals.latest(id)), asks, start });
   onQuit(program.close);
 
   const now = () => timeOf(Date.now());

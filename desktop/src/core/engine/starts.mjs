@@ -17,7 +17,7 @@
 import { holdsChanged, isName, readLeft, readOrder, readRelease, timeOf } from './events.mjs';
 import { answerOf, branchOf, createRun, inTime, LONGEST_STOP_MS } from './run.mjs';
 
-export const REASONS = Object.freeze(['switched-off', 'program-missing', 'too-old', 'signed-out', 'plugins-missing', 'mode', 'not-approved', 'running', 'may-still-run', 'declined', 'failed']);
+export const REASONS = Object.freeze(['switched-off', 'program-missing', 'too-old', 'signed-out', 'plugins-missing', 'mode', 'not-approved', 'platform-not-read', 'running', 'may-still-run', 'declined', 'failed']);
 /** The program can need this long to start; nobody is asked anything in this time. */
 export const LONGEST_START_MS = 10 * 60_000;
 /** These may not change the branch, and an analysis nothing but its own folder, which `branchNow` leaves out for it. */
@@ -170,8 +170,8 @@ async function lookBefore(given, order) {
   const branch = stays ? await branchOf(given, order) : null;
   // Without it nobody could say at the end that the branch is the same.
   if (stays && branch === null) return { reason: 'failed' };
-  const isApproved = BEFORE_APPROVAL.includes(order.phase) || (order.approval !== null && (await answerOf(given, () => given.approved(order))) === true);
-  if (!isApproved) return { reason: 'not-approved' };
+  const approved = BEFORE_APPROVAL.includes(order.phase) || (order.approval !== null && await answerOf(given, () => given.approved(order)));
+  if (approved !== true) return { reason: approved === 'platform-not-read' ? approved : 'not-approved' };
   const results = await answerOf(given, () => given.resultsNow(order));
   // Without them nobody could tell the result of this run from an older one.
   return typeof results === 'string' ? { before: Object.freeze({ branch, results }) } : { reason: 'failed' };

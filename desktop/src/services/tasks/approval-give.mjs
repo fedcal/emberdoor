@@ -128,6 +128,8 @@ function createWriting({ analysisBranch, tasks, waiting, looking }, put) {
 
 function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking, ...ports }, put) {
   const { write, openOf, settled } = createWriting({ ...ports, tasks, waiting, looking }, put);
+  /** So that it goes after what others did, and what arrived is found. Without an answer `write` stops by itself. */
+  const ask = async (folder, task) => { if (!isLocal(task)) await ports.analysisBranch.latest(folder, task.key).catch(() => null); };
   return {
     async withdraw(task, { reason }) {
       const folder = looking.folder();
@@ -143,6 +145,7 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
       const at = now();
       const text = fileOf({ ...yes, answer: 'withdrawn', at: timeOf(at), reason: why }, at.getTime());
       await waiting.keep(folder, task.id, { text });
+      await ask(folder, task);
       return write(folder, task, { text });
     },
     /** Looks first, and writes again only what is proven not to be there. */
@@ -152,6 +155,7 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
       if (found === 'unknown') return { outcome: found };
       const held = await waiting.read(folder, task.id);
       if (!held) return found === 'done' ? { outcome: found } : refused('did-not-arrive');
+      await ask(folder, task);
       const files = await filesOf(folder, task.key);
       if ((isLocal(task) ? files.here : files.there)?.some(({ number, text }) => number !== null && text === held.text)) { await waiting.remove(folder, task.id); return { outcome: 'done' }; }
       return write(folder, task, held);

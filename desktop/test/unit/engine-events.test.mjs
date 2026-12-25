@@ -269,6 +269,8 @@ test('a phase starts only with an approval that holds, once for a task, and each
     const it = await started({ approved });
     assert.deepEqual([it.answer, it.calls], [no('not-approved'), []]);
   }
+  const silent = await started({ approved: async () => 'platform-not-read' });
+  assert.deepEqual([silent.answer, silent.calls], [no('platform-not-read'), []]);
   assert.deepEqual((await started({}, { ...ORDER, approval: null })).answer, no('not-approved'));
   assert.equal((await started({ approved: async () => false }, { ...ORDER, phase: 'analysis', approval: null })).answer.state, 'started');
   for (const reason of REASONS) assert.deepEqual((await started({ refuses: reason })).answer, no(reason));

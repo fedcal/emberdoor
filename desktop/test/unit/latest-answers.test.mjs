@@ -1,0 +1,87 @@
+/** Before a phase that needs an approval, the platform is asked for the answers of that task: what a colleague took back is seen without a `git fetch`. */
+import { after, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { rm, writeFile } from 'node:fs/promises';
+import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
+import { createApprovalFiles } from '../../src/computer/tasks/approval-files.mjs';
+import { createApproved } from '../../src/services/engine/approved.mjs';
+import { repository } from '../tasks/analysis-repo.mjs';
+import { whole } from '../tasks/analysis-text.mjs';
+
+const PATH = 'docs/tasks/70/analysis.md';
+const FOLDER = 'docs/tasks/70/approvals';
+const TIP = 'refs/remotes/origin/analysis/70';
+
+describe('the branches of a task on the platform', { skip: process.platform === 'win32' && 'not tried on Windows' }, () => {
+  const made = [];
+  after(() => Promise.all(made.map((one) => one.done())));
+  /** A clone that knows version and yes, and a colleague who sends more to the platform without this clone hearing of it. */
+  async function open(given) {
+    const s = await repository(given);
+    made.push(s);
+    const first = await s.commit('analysis/70', { [PATH]: whole(), [`${FOLDER}/1.json`]: 'yes' });
+    s.git('push', '-q', 'origin', 'analysis/70');
+    s.git('fetch', '-q');
+    const options = { protocols: 'file' };
+    const [branch, files] = [createAnalysisBranch(s.given, options), createApprovalFiles(s.given)];
+    const tell = async (name, change) => {
+      const [before, tracked] = [s.git('rev-parse', `refs/heads/${name}`), s.git('for-each-ref', '--format=%(refname) %(objectname)', 'refs/remotes')];
+      const commit = await s.commit(name, change);
+      s.git('push', '-q', 'origin', `${commit}:refs/heads/${name}`);
+      s.git('update-ref', `refs/heads/${name}`, before);
+      for (const line of tracked.split('\n')) if (!line.includes('/HEAD ')) s.git('update-ref', ...line.split(' '));
+      return commit;
+    };
+    return { ...s, first, branch, files, tell, latest: () => branch.latest(s.folder, '70'), names: async () => (await files.read(s.folder, '70')).there.map(({ name }) => name) };
+  }
+
+  test('a withdrawal of a colleague is there afterwards, at once, and nothing else of the clone moved', async () => {
+    const s = await open();
+    assert.deepEqual(await s.names(), ['1.json']);
+    const [state, local] = [await s.state(), s.git('rev-parse', 'refs/heads/analysis/70')];
+    const commit = await s.tell('analysis/70', { [`${FOLDER}/2.json`]: 'withdrawn' });
+    assert.deepEqual(await s.names(), ['1.json'], 'this clone does not know');
+    assert.equal(await s.latest(), 'ok');
+    assert.deepEqual([await s.names(), s.git('rev-parse', TIP)], [['1.json', '2.json'], commit]);
+    assert.deepEqual([await s.state(), s.git('rev-parse', 'refs/heads/analysis/70')], [state, local]);
+    assert.equal(await s.latest(), 'ok', 'and when nothing changed');
+  });
+
+  test('after the merge the answers of the main branch count, also when the branch is gone there', async () => {
+    const s = await open();
+    await s.tell('main', { [PATH]: whole(), [`${FOLDER}/1.json`]: 'yes', [`${FOLDER}/2.json`]: 'withdrawn' });
+    s.git('--git-dir', s.remote, 'update-ref', '-d', 'refs/heads/analysis/70');
+    assert.equal(await s.latest(), 'ok');
+    assert.deepEqual([await s.names(), s.refs()], [['1.json', '2.json'], ['refs/heads/analysis/70']]);
+  });
+
+  test('a branch that is gone there with its answers is no approval, and is not forgotten here', async () => {
+    const s = await open();
+    s.git('--git-dir', s.remote, 'update-ref', '-d', 'refs/heads/analysis/70');
+    assert.deepEqual([await s.latest(), s.git('rev-parse', TIP)], ['gone', s.first]);
+  });
+
+  test('without an answer of the platform nothing is known, and nothing moves', async () => {
+    const s = await open();
+    await s.tell('analysis/70', { [`${FOLDER}/2.json`]: 'withdrawn' });
+    assert.equal(await createAnalysisBranch(s.given).latest(s.folder, '70'), 'not-fetched', 'an address that is a folder is not asked');
+    await rm(s.remote, { recursive: true });
+    assert.deepEqual([await s.latest(), s.git('rev-parse', TIP)], ['not-fetched', s.first]);
+    assert.equal(await s.branch.latest(s.home, '70'), 'no-repository');
+  });
+
+  test('a clone without its past can ask too', async () => {
+    const s = await open();
+    await s.tell('analysis/70', { [`${FOLDER}/2.json`]: 'withdrawn' });
+    await writeFile(`${s.top}/.git/shallow`, `${s.first}\n`);
+    assert.deepEqual([await s.latest(), await s.names()], ['ok', ['1.json', '2.json']]);
+  });
+});
+
+test('a phase asks first, and starts nothing when the platform does not answer', async () => {
+  const asked = [];
+  const holds = (state) => createApproved(async () => { asked.push('facts'); return null; }, async () => ({}), async (id) => { asked.push(id); return state; })({ taskId: 't', folder: '/w', approval: 'x' });
+  assert.deepEqual([await holds('ok'), asked], [false, ['t', 'facts']], 'the answers are read after it');
+  asked.length = 0;
+  assert.deepEqual([await holds('not-fetched'), await holds('gone'), asked], ['platform-not-read', false, ['t', 't']]);
+});

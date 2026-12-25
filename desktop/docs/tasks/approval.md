@@ -11,7 +11,7 @@ a withdrawal is one more file. The order is that of the numbers, so 10 comes aft
 - **Only a number is the name of an answer.** `x.json` and `01.json` count for nothing, whatever they say, and the page names them.
 - **What cannot be read after the yes that holds may be a withdrawal, so nobody knows** (`standing` in `may-approve.mjs`): `of` throws, no step goes on, and the page names the file. A later answer settles it, and so does a yes that has lapsed.
 
-- **For a task of a platform only the answers on the platform count**, as this computer last saw its branch, or the main branch after the merge. The app does not fetch the branch: a colleague's answer is seen after a `git fetch`.
+- **For a task of a platform only the answers on the platform count**, as this computer last saw its branch, or the main branch after the merge. `tasks.approvals.latest(taskId)` asks the platform for both (`computer/tasks/latest-branches.mjs`): the engine does before each phase that needs a yes, and a withdrawal before it is written. **In between the page shows what was last seen**, so a colleague's answer can come later there. A slice that publishes or goes to production has to ask first as well.
 - For a task that is only here, the answer is a commit on the branch of this computer. When that branch is open in a folder it is refused as `branch-in-use`, with the `folder` (see [the analysis](analysis.md#versions-on-the-branch-of-the-task)). Those in the repository of this computer count, and only for somebody who works alone.
 - It is *stated*: whoever can write in the repository can write or change such a file. The page and the dialog say so.
 
