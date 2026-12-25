@@ -139,7 +139,7 @@ Valori e note sono riportati dal file di dati, in inglese. Gli elenchi di strume
 
 `stripe` · Stripe · proposto · verificato alla fonte · usato da M18, M27 · da rileggere entro il 2027-03-25
 
-- **Server:** `official`: Stripe MCP, https://mcp.stripe.com (fonte [1](https://docs.stripe.com/mcp), letto il 2026-12-25)
+- **Server:** `official`: Stripe MCP, https://mcp.stripe.com. Some tools are labelled public or private preview. (fonte [1](https://docs.stripe.com/mcp), letto il 2026-12-25)
 - **Accesso:** OAuth, or an agent API key as a bearer token; full-access secret keys are refused from 2027-01-11 (fonte [1](https://docs.stripe.com/mcp), letto il 2026-12-25)
 - **Strumenti di lettura:** `stripe_api_search`, `stripe_api_details`, `stripe_api_read`, `get_stripe_account_info`, `stripe_analytics`, `stripe_directory_search`, `get_balance_summary`, `search_stripe_documentation`, `stripe_implementation_planner` (fonte [1](https://docs.stripe.com/mcp), letto il 2026-12-25)
 - **Strumenti che agiscono:** `stripe_api_write`, `atlas_company_formation`, `convert_currency`, `send_money`, `setup_recipient`, `transfer_money`, `send_stripe_feedback`. Stripe asks for human confirmation on some actions, among them refunds and money movement. (fonte [1](https://docs.stripe.com/mcp), letto il 2026-12-25)
@@ -187,17 +187,17 @@ Valori e note sono riportati dal file di dati, in inglese. Gli elenchi di strume
 
 `zendesk` · Zendesk · proposto · non contato come verificato · usato da M27 · da rileggere entro il 2027-03-25
 
-- **Server:** `official`: Zendesk MCP Server. Announced as early access for summer 2026. Its general availability was not found; the MCP client Zendesk ships is a different product. (fonte [1](https://www.zendesk.com/newsroom/articles/relate-2026/), letto il 2026-12-25)
-- **Accesso:** `unknown`. How does the Zendesk MCP server authenticate? (cercato in: <https://www.zendesk.com/newsroom/articles/relate-2026/>, support.zendesk.com (web search); 2026-12-25)
-- **Strumenti di lettura:** `unknown`. Which tools does the server expose? (cercato in: <https://www.zendesk.com/newsroom/articles/relate-2026/>, support.zendesk.com (web search); 2026-12-25)
-- **Strumenti che agiscono:** `unknown`. Which tools write? (cercato in: <https://www.zendesk.com/newsroom/articles/relate-2026/>, support.zendesk.com (web search); 2026-12-25)
+- **Server:** `official`: Zendesk MCP Server. In early access by enrolment from 2026-11-10, reached through Zendesk Bridge; not generally available. The MCP client Zendesk ships is a different product. (fonte [1](https://www.zendesk.com/newsroom/articles/relate-2026/) [2](https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP), letto il 2026-12-25)
+- **Accesso:** OAuth 2.1, with an identity of the agent (fonte [1](https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP), letto il 2026-12-25)
+- **Strumenti di lettura:** `unknown`. Which tools does the server expose? The page counts more than 400 tools and names none. (cercato in: <https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP>, <https://www.zendesk.com/newsroom/articles/relate-2026/>; 2026-12-25)
+- **Strumenti che agiscono:** `unknown`. Which tools write? The page counts more than 400 tools and names none. (cercato in: <https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP>, <https://www.zendesk.com/newsroom/articles/relate-2026/>; 2026-12-25)
 - **Senza ritorno:** `unknown`. Which tools cannot be undone? (cercato in: <https://www.zendesk.com/newsroom/articles/relate-2026/>; 2026-12-25)
-- **Credenziali:** `unknown`. Where does the credential live? (cercato in: <https://www.zendesk.com/newsroom/articles/relate-2026/>, <https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/>; 2026-12-25)
+- **Credenziali:** `unknown`. Where does the credential live? (cercato in: <https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP>, <https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/>; 2026-12-25)
 - **Dati personali:** yes. Tickets and customer data, including those of end users. (fonte [1](https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/) [2](https://www.zendesk.com/newsroom/articles/relate-2026/), letto il 2026-12-25)
 - **Condizioni:** Zendesk API licence: only what the customer function needs; no bulk export, background collection, persistent copies or model training. (fonte [1](https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/), letto il 2026-12-25)
 - **Licenza:** `unknown`. Under what licence is the server offered? (cercato in: <https://www.zendesk.com/newsroom/articles/relate-2026/>; 2026-12-25)
-- **Prezzo:** `unknown`. Does the server cost anything? (cercato in: <https://www.zendesk.com/newsroom/articles/relate-2026/>; 2026-12-25)
-- **Nota sulla privacy** (`privacy-engineer`, 2026-12-25): The announcement says the server exposes tickets, knowledge and customer data; tools and fields are not published. Assume ticket text, requester identity and attachments until shown otherwise. Store counts and outcomes only. Zendesk's API licence bars persistent copies and asks prompt deletion.
+- **Prezzo:** Free during the early access; pricing at general availability is not set. (fonte [1](https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP), letto il 2026-12-25)
+- **Nota sulla privacy** (`privacy-engineer`, 2026-12-25): The announcement says the server exposes tickets, knowledge and customer data; tool names and fields are not published. Assume ticket text, requester identity and attachments until shown otherwise. Store counts and outcomes only. Zendesk's API licence bars persistent copies and asks prompt deletion.
 
 ### QuickBooks Online
 
@@ -211,7 +211,7 @@ Valori e note sono riportati dal file di dati, in inglese. Gli elenchi di strume
 - **Credenziali:** `environment-or-file`, `QUICKBOOKS_CLIENT_ID`, `QUICKBOOKS_CLIENT_SECRET`, `QUICKBOOKS_REFRESH_TOKEN`, `QUICKBOOKS_REALM_ID`, `QUICKBOOKS_TOKEN_STORE_PATH`, a .env file holding the refresh token. By default the server writes the token into a .env file in its own folder; set QUICKBOOKS_TOKEN_STORE_PATH to a path outside any repository. (fonte [1](https://github.com/intuit/quickbooks-online-mcp-server), letto il 2026-12-25)
 - **Dati personali:** yes. Customers, employees and financial records. (fonte [1](https://github.com/intuit/quickbooks-online-mcp-server), letto il 2026-12-25)
 - **Condizioni:** `unknown`. Which terms govern automated access? (cercato in: <https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services>; 2026-12-25)
-- **Licenza:** MIT (fonte [1](https://github.com/intuit/quickbooks-online-mcp-server), letto il 2026-12-25)
+- **Licenza:** `unknown`. Which licence applies? The LICENSE file is Apache-2.0 and the README says MIT. (cercato in: <https://github.com/intuit/quickbooks-online-mcp-server/blob/HEAD/LICENSE>, <https://github.com/intuit/quickbooks-online-mcp-server>; 2026-12-25)
 - **Prezzo:** `unknown`. Does use of the QuickBooks API cost anything? (cercato in: <https://github.com/intuit/quickbooks-online-mcp-server>, <https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services>; 2026-12-25)
 - **Nota sulla privacy** (`privacy-engineer`, 2026-12-25): The server documents reads of customers, vendors, employees, time activities, attachments, invoices and ledger reports; fields are not documented and reports may name people. Only writes can be switched off. Store counts, control totals and outcomes, never names, lines or attachments; do not call employee or time reads.
 

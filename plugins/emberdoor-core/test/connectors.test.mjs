@@ -65,8 +65,8 @@ describe('the catalogue', () => {
   });
   test('an entry with an unknown server, auth or terms cannot be counted as verified', () => {
     const doc = clone();
-    entry(doc, 'zendesk').verified = true;
-    finds(doc, /zendesk: "verified" must be false/);
+    entry(doc, 'google-merchant-center').verified = true;
+    finds(doc, /google-merchant-center: "verified" must be false/);
   });
   test('every entry has expires, and a personal-data entry has the privacy note', () => {
     const doc = clone();

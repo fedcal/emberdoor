@@ -2995,32 +2995,44 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
 
 **Exit criteria:**
 
-- [ ] Each of the four requested entries has every field filled, with `source` and `checkedOn`, or
+- [x] Each of the four requested entries has every field filled, with `source` and `checkedOn`, or
       set to `unknown` with the sources searched, the search's `checkedOn` and the open question.
       `node --test plugins/emberdoor-core/test/connectors.test.mjs` **(new)** fails on a missing
       `checkedOn`, on a value with no `source`, on an `unknown` with no `searched[]` list, and on a
       proposed entry counted as requested.
-- [ ] The same test runs every `outwardTools` name through the M17 `outward-tools.json` matcher and
+- [x] The same test runs every `outwardTools` name through the M17 `outward-tools.json` matcher and
       fails on any name that would not be gated. Every name that publishes a Play release, changes a
       staged rollout, submits an App Store review or releases a version is listed in `irreversible`.
 - [ ] `emberdoor doctor`, on a fixture MCP configuration with one mapped server, prints that connector
       as `configured` and the other three as `absent`. With no readable MCP configuration it prints
       `could-not-measure`, not `absent`.
-- [ ] `node plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)**, which the
+- [x] `node plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)**, which the
       `secret-hygiene` skill calls, exits 1 on a fixture repository that holds a `.p8` file or a JSON
       file with a `private_key` field, 0 on a clean fixture and 2 when the path cannot be read. Every
       `credentials` location in the catalogue is outside the repository.
-- [ ] Each of the GA4 and Search Console entries, and every other entry whose `personalData` is not
+- [x] Each of the GA4 and Search Console entries, and every other entry whose `personalData` is not
       `none`, holds a `privacyNote` field with `reviewedBy: privacy-engineer` and a `checkedOn`
       date. The `connectors.test.mjs` test fails when it is missing.
-- [ ] A fixture consumer check with no connector and no dated export exits 2. With a dated export
+- [x] A fixture consumer check with no connector and no dated export exits 2. With a dated export
       it exits 0 or 1 and records `tier: 0`.
-- [ ] The local `analytics-mcp` observation appears in the GA4 entry with provenance `unknown`,
+- [x] The local `analytics-mcp` observation appears in the GA4 entry with provenance `unknown`,
       unless the research established it with a source.
-- [ ] Added by revision 2i (D56): HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe
+- [x] Added by revision 2i (D56): HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe
       and Bing Webmaster Tools each have a catalogue entry that answers the research questions of
       §4.13 at the source, with `checkedOn` and `expires`; an entry whose server, scopes or terms
       could not be verified says so and is not counted as verified.
+
+**Progress (2026-12-25, branch work/m70-connectors).** Seven of the eight boxes are ticked on `connectors.test.mjs`,
+`connector-credentials.test.mjs` and `check-connectors.mjs`. Facts were read at the pages named in
+`data/connectors.json` on 2026-12-25; `evidence-verifier` confirmed the eleven official or community claims, and the
+notes are `privacy-engineer`'s. Seven entries count as verified; Merchant Center, Bing, Zendesk and QuickBooks say
+what was not established. Read tool lists are partial where the entry says so. The second test of the box on
+`outwardTools` fails on fixtures, so it does not rest on empty lists. The gate now asks for `fetch_data_source`, and
+for `fetch_url` on a server named for Bing. Open: the `doctor` box. `doctor` prints `configured`, `absent` and
+`could-not-measure` from the server names alone, and section 4.13 defines `configured` as present **and healthy**:
+health would mean starting a server of the user's, which `doctor` does not do. A maintainer decision is needed:
+accept "named" as the meaning, or ask for an opt-in probe. Also not done: the six platforms of revision 2o (in no
+box of this milestone).
 
 **Agents:** `integration-architect`, `evidence-verifier` (read-only), `privacy-engineer`
 (read-only), `supply-chain-guardian` (connector provenance).
@@ -11827,7 +11839,7 @@ whether to act. The evidence column names the research claim that makes the link
 | 16. Adopt a standard (`adopts.*`) | ○ | ○ | ● | ○ |  | ○ | ○ | ○ | ● | ● | ● | ● | standards apply by adoption or contract (research-04 G2) |
 | 17. Model line-up change (an alias re-pointed, a model retired, effort support changed) |  | ○ |  |  |  |  |  |  | ○ | ○ | ○ |  | measured baseline in §4.12 (81 agents declare `model:`); the runtime behaviour is a spike (M68) |
 | 18. Measured token spend crosses a budget, or the usage source changes |  | ○ |  |  |  |  |  |  |  | ○ | ○ |  | §4.12 baseline (0 usage event kinds today); spike pending (M69) |
-| 19. A connector's API, scopes or terms of service change |  |  | ○ | ○ | ○ |  |  | ○ | ○ |  | ○ |  | catalogue entries carry `checkedOn` and `expires` (M70); nothing about any server is verified yet |
+| 19. A connector's API, scopes or terms of service change |  |  | ○ | ○ | ○ |  |  | ○ | ○ |  | ○ |  | catalogue entries carry `checkedOn` and `expires` (M70); each says what was not established |
 | 20. A catalogued standard publishes a new edition or enters revision |  | ○ |  |  |  | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ISO 19011:2018 withdrawn for 2026 (R2c-19011); six requested standards with a new edition since 2024 (research-04 §2); M81 |
 | 21. An internal audit or a management review raises a nonconformity | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | I7–I9 of the integrated management system (M72); the owner is the owner of the audited area |
 

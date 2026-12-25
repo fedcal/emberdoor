@@ -1,6 +1,6 @@
 {
  "schema": "connectors.v1",
- "_README": "The connector catalogue (ROADMAP M70, section 4.13). Data, not code: lib/connectors.mjs holds its rules, scripts/check-connectors.mjs runs them (0 clean, 1 violations, 2 could not measure). Every researched field is a value with its sources and date, or \"unknown\" with what was searched and the open question. Facts are what the pages said on checkedOn, not a measurement: no server was installed, started or signed in to. Tool names are bare, as the server names them. Past \"expires\" an entry is read again at the source.",
+ "_README": "The connector catalogue (ROADMAP M70, section 4.13). Data, not code: lib/connectors.mjs holds its rules, scripts/check-connectors.mjs runs them (0 clean, 1 violations, 2 could not measure). Every researched field is a value with its sources and date, or \"unknown\" with what was searched and the open question. Facts are what the pages said on checkedOn, not a measurement: no server was installed, started or signed in to. Tool names are bare, as the server names them. Past \"expires\" an entry is read again at the source. serverNames are the names doctor matches, some from the provider and some only the common short name: a match says nothing about who publishes the server.",
  "checkedOn": "2026-12-25",
  "connectors": [
   {
@@ -853,7 +853,8 @@
      "https://docs.stripe.com/mcp"
     ],
     "checkedOn": "2026-12-25",
-    "name": "Stripe MCP, https://mcp.stripe.com"
+    "name": "Stripe MCP, https://mcp.stripe.com",
+    "note": "Some tools are labelled public or private preview."
    },
    "auth": {
     "value": "OAuth, or an agent API key as a bearer token; full-access secret keys are refused from 2027-01-11",
@@ -1307,38 +1308,37 @@
    "server": {
     "value": "official",
     "source": [
-     "https://www.zendesk.com/newsroom/articles/relate-2026/"
+     "https://www.zendesk.com/newsroom/articles/relate-2026/",
+     "https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP"
     ],
     "checkedOn": "2026-12-25",
-    "note": "Announced as early access for summer 2026. Its general availability was not found; the MCP client Zendesk ships is a different product.",
+    "note": "In early access by enrolment from 2026-11-10, reached through Zendesk Bridge; not generally available. The MCP client Zendesk ships is a different product.",
     "name": "Zendesk MCP Server"
    },
    "auth": {
-    "value": "unknown",
-    "searched": [
-     "https://www.zendesk.com/newsroom/articles/relate-2026/",
-     "support.zendesk.com (web search)"
+    "value": "OAuth 2.1, with an identity of the agent",
+    "source": [
+     "https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP"
     ],
-    "checkedOn": "2026-12-25",
-    "question": "How does the Zendesk MCP server authenticate?"
+    "checkedOn": "2026-12-25"
    },
    "readTools": {
     "value": "unknown",
     "searched": [
-     "https://www.zendesk.com/newsroom/articles/relate-2026/",
-     "support.zendesk.com (web search)"
+     "https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP",
+     "https://www.zendesk.com/newsroom/articles/relate-2026/"
     ],
     "checkedOn": "2026-12-25",
-    "question": "Which tools does the server expose?"
+    "question": "Which tools does the server expose? The page counts more than 400 tools and names none."
    },
    "outwardTools": {
     "value": "unknown",
     "searched": [
-     "https://www.zendesk.com/newsroom/articles/relate-2026/",
-     "support.zendesk.com (web search)"
+     "https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP",
+     "https://www.zendesk.com/newsroom/articles/relate-2026/"
     ],
     "checkedOn": "2026-12-25",
-    "question": "Which tools write?"
+    "question": "Which tools write? The page counts more than 400 tools and names none."
    },
    "irreversible": {
     "value": "unknown",
@@ -1351,7 +1351,7 @@
    "credentials": {
     "value": "unknown",
     "searched": [
-     "https://www.zendesk.com/newsroom/articles/relate-2026/",
+     "https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP",
      "https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"
     ],
     "checkedOn": "2026-12-25",
@@ -1382,17 +1382,16 @@
     "question": "Under what licence is the server offered?"
    },
    "price": {
-    "value": "unknown",
-    "searched": [
-     "https://www.zendesk.com/newsroom/articles/relate-2026/"
+    "value": "Free during the early access; pricing at general availability is not set.",
+    "source": [
+     "https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP"
     ],
-    "checkedOn": "2026-12-25",
-    "question": "Does the server cost anything?"
+    "checkedOn": "2026-12-25"
    },
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "The announcement says the server exposes tickets, knowledge and customer data; tools and fields are not published. Assume ticket text, requester identity and attachments until shown otherwise. Store counts and outcomes only. Zendesk's API licence bars persistent copies and asks prompt deletion."
+    "note": "The announcement says the server exposes tickets, knowledge and customer data; tool names and fields are not published. Assume ticket text, requester identity and attachments until shown otherwise. Store counts and outcomes only. Zendesk's API licence bars persistent copies and asks prompt deletion."
    }
   },
   {
@@ -1509,11 +1508,13 @@
     "question": "Which terms govern automated access?"
    },
    "licence": {
-    "value": "MIT",
-    "source": [
+    "value": "unknown",
+    "searched": [
+     "https://github.com/intuit/quickbooks-online-mcp-server/blob/HEAD/LICENSE",
      "https://github.com/intuit/quickbooks-online-mcp-server"
     ],
-    "checkedOn": "2026-12-25"
+    "checkedOn": "2026-12-25",
+    "question": "Which licence applies? The LICENSE file is Apache-2.0 and the README says MIT."
    },
    "price": {
     "value": "unknown",
