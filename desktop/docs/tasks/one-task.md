@@ -40,7 +40,8 @@ Draw the result as the child of a text, never as anything that reads HTML or Mar
 It says what was measured, and never "safe" or "dangerous". A text with no mark is not proven to be anything, and the page says so once.
 
 - **Hidden characters** are marked wherever they are, except where they do their work: in an emoji, in a flag, in the spelling of a language, and
-  beside a letter that runs from the right.
+  beside a letter that runs from the right. A soft hyphen, a vertical tab or a form feed that stands alone is shown by its number and is no mark:
+  they come along from a document. The search for sentences leaves them out like the others, so an order that they cut is found.
 - **Sentences** are marked for several words together. The rules know some forms in English and Italian. Typing errors, codes such as base64 and
   other languages are not recognised, and `test/unit/suspect-text.test.mjs` lists the published attacks that are missed.
 - **The words of a mark name an AI assistant only when the sentence does.** A name such as Claude has a rule of its own, `named`, because

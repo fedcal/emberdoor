@@ -22,6 +22,10 @@ const EACH_UNSEEN = new RegExp(`(?:(?!${SEEN})${UNSEEN})+`, 'gu');
 const TURNS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 const TAG = /[\u{E0020}-\u{E007E}]/u;
 
+/** Where a word or a page may end: they come along when somebody copies from a document, and hide and turn nothing. Only alone: a run of them does no such work. */
+const HARMLESS = /^[\u00AD\u000B\u000C]$/;
+const isHarmless = ({ all }) => all.length === 1 && HARMLESS.test(all[0]);
+
 const JOINS = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Nko}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]$/u;
 const FROM_THE_RIGHT = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
 const PICTURE_BEFORE = /(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Extended_Pictographic}\uFE0F)$/u;
@@ -254,7 +258,7 @@ function ordersIn(text) {
  * A text from outside, as it may be drawn, and what is suspect in it:
  *
  *   shown    every line, with `[U+202E]` where a character is that is not seen
- *   hidden   those characters, `{ name, count }`
+ *   hidden   those characters, `{ name, count }`, without the harmless ones, which are only shown
  *   turns    whether one of them turns the direction of the text
  *   written  what is written with the characters of tags, or null
  *   orders   the sentences that a rule knows, `{ rule, sentence }`, as they are shown: the first of them, and `more` counts the others
@@ -262,10 +266,11 @@ function ordersIn(text) {
 export function readOutside(text) {
   const lines = linesOf(text);
   const runs = runsIn(lines);
-  const every = runs.flatMap(({ all }) => all);
+  const telling = runs.filter((run) => !isHarmless(run));
+  const every = telling.flatMap(({ all }) => all);
   const written = every.filter((one) => TAG.test(one)).map((one) => String.fromCodePoint(one.codePointAt(0) - 0xE0000)).join('') || null;
   const orders = [lines, written ?? ''].flatMap(ordersIn);
-  return { shown: shownWith(runs, lines), hidden: countedIn(runs), turns: every.some((one) => TURNS.test(one)), written, orders: orders.slice(0, MOST), more: Math.max(0, orders.length - MOST) };
+  return { shown: shownWith(runs, lines), hidden: countedIn(telling), turns: every.some((one) => TURNS.test(one)), written, orders: orders.slice(0, MOST), more: Math.max(0, orders.length - MOST) };
 }
 
 /** Only `shown`, for whoever draws a text that was looked at before. */

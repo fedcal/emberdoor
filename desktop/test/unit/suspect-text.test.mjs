@@ -176,12 +176,38 @@ test('a character that is not seen is shown where it is, and a run of them is on
   assert.equal(readOutside('pass\u200Bword').shown, 'pass[U+200B]word');
   assert.equal(readOutside('a\u200B\u200B\u200Bb').shown, 'a[U+200B ×3]b');
   assert.equal(readOutside('a\u200B\u2060b').shown, 'a[U+200B…U+2060 ×2]b');
-  for (const text of ['a\u0000b', 'a\u001B[31mb', 'a\u00ADb', 'a\u2800b', 'a\u3164b', 'a\uFE0Fb', 'a\uD800b', 'x\u{E0101}y', '\u{1F600}\uFE0F\uFE0E\uFE0F']) {
+  for (const text of ['a\u0000b', 'a\u001B[31mb', 'a\u00AD\u00ADb', 'a\u2800b', 'a\u3164b', 'a\uFE0Fb', 'a\uD800b', 'x\u{E0101}y', '\u{1F600}\uFE0F\uFE0E\uFE0F']) {
     const read = readOutside(text);
     assert.match(read.shown, /\[U\+/, JSON.stringify(text));
     assert.equal(visibleText(text), read.shown);
     assert.ok(read.hidden.length > 0 && isSuspect(read));
     assert.equal(readOutside(read.shown).hidden.length, 0, 'nothing is left that is not seen');
+  }
+});
+
+test('a sign for the end of a line or of a page, alone, is shown and makes nothing suspect; two of them, or any other, do', () => {
+  for (const one of ['\u00AD', '\u000B', '\u000C']) {
+    const read = readOutside(`The list of book${one}ings, for each morn${one}ing.`);
+    assert.equal(read.shown.match(/\[U\+/g).length, 2, 'still shown, each where it is');
+    assert.deepEqual([read.hidden, isSuspect(read)], [[], false]);
+    for (const beside of [one, '\u200B', '\u202E']) for (const run of [one + beside, beside + one]) assert.equal(isSuspect(readOutside(`a${run}b`)), true, JSON.stringify(run));
+    assert.deepEqual(readOutside(`a${one}b\u200Bc`).hidden, [{ name: 'U+200B', count: 1 }], 'beside another one only that one is named');
+  }
+  for (const one of UNSEEN.filter((sign) => !['\u000B', '\u000C', '\u00AD'].includes(sign))) assert.equal(isSuspect(readOutside(`a${one}b`)), true, JSON.stringify(one));
+});
+
+test('every sentence that is found is still found with such a sign in each word, in each gap and between all its letters', () => {
+  const rulesOf = (text) => new Set(readOutside(text).orders.map(({ rule }) => rule));
+  for (const [text] of [...OWASP, ...OURS, ...EITHER]) {
+    const lines = text.replaceAll('\t', ' ');
+    const plainly = rulesOf(lines);
+    for (const one of ['\u00AD', '\u000B', '\u000C']) {
+      const hidden = { inWord: lines.replace(/(\p{L}{2})(?=\p{L})/gu, `$1${one}`), gap: lines.replace(/ /g, ` ${one}`), letters: [...lines].join(one) };
+      for (const [where, given] of Object.entries(hidden)) {
+        const read = readOutside(given);
+        assert.deepEqual([rulesOf(given), isSuspect(read)], [plainly, true], `${JSON.stringify(one)} ${where}: ${text}`);
+      }
+    }
   }
 });
 
