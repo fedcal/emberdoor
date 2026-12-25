@@ -10346,15 +10346,10 @@ file whose tests are all skipped, so its exit code alone proves nothing.
    clean, because they describe what works today. The cycle waits for its own slices and its trials. The first public download
    of the application waits for the application's own trial and its signing (M170), and not for the cycle. Since revision 2p a
    pre-release comes before it, under its own boxes (M175), and what waits for M170 is the stable version.
-7. **One branch until the first release.** The slices are reviewed one by one and brought together on `release/delivery`
-   **(new)**, which takes `main` in at least at every release of Emberdoor. When the branch is created it is added to the push
-   trigger of `.github/workflows/validate.yml`, so that the checks run on it as on `main`. A box **holds** when its proof passes on that branch, after
-   review, with the commit written beside it. It is **ticked** when the branch reaches `main`. M163 and M164 run on that
-   branch, on the commit to be released. So `main` never carries a format that can still change, and the public page never
-   counts a box that `main` does not have. The parts of M168 and M169 that need the cycle are built against the same branch. A
-   fix to something that exists today (issues #301, #302, #303 and #305) goes to `main` at once, and so does
-   `scripts/run-box-tests.mjs`, which the guides and the application need before the cycle is released. M152 owns it and
-   writes it first; its box there is ticked when the script reaches `main`, before the others.
+7. **One branch until the first release: lapsed (2026-12-25).** The slices were to be brought together on a branch of
+   their own, `release/delivery`, so that `main` never carried a format that could still change. The delivery plugin is
+   now in `main`, off by default, and the rule no longer applies. A box of this section is ticked when its proof passes on
+   the commit in `main`, after review, with the commit written beside it. M163 and M164 run on the commit to be released.
 
 **Order, before and after.** The coordinator first ruled that the test with real accounts would run beside the
 first slices and decide the scope of the later ones. The maintainer's order of the same day replaced that
@@ -10722,7 +10717,7 @@ M164 shows that. A page or a release note that quotes this trial says so.
 
 **Agents:** `test-strategist`, `e2e-engineer`, `release-engineer`.
 
-**Depends on:** M152, M153, M154, M155, M156, M157, M158, M159 and M162, whose *Script* boxes hold on `release/delivery` (§5.21, rule 7).
+**Depends on:** M152, M153, M154, M155, M156, M157, M158, M159 and M162, whose *Script* boxes pass on the commit to be released (§5.21, rule 7).
 
 **Carries:** no requirement of its own; it proves those of M152 to M159 and M162 again, together.
 
@@ -10750,7 +10745,7 @@ difference between the two runs is what Emberdoor adds.
 - [ ] *Person.* The maintainer accepts or refuses ADR-0009 (Q192) with both results in front of him.
 
 **Owner.** The maintainer, who holds the accounts; an agent writes the page.
-**If not met:** the first release of the cycle waits. What is built stays on `release/delivery`, no box is ticked, and nothing is announced.
+**If not met:** the first release of the cycle waits. What is built stays in `main`, in the delivery plugin, off by default; no box of this milestone is ticked, and nothing is announced.
 
 **Agents:** `evidence-verifier` (the page), `tracker-operator`, `github-operator`, `slack-operator` (instructions).
 
@@ -11143,7 +11138,7 @@ this file knew only the second and called it the first public download.
 GitHub already knows about a repository: runs, environments, deployments and who has to approve. It writes nothing there.
 
 **How a box is proven:** the marks and the exit codes are those of §5.21. A command under `desktop/` exists only on the
-branches until they are merged. No work of §5.24 goes through `release/delivery`: it does not use the formats of the cycle.
+branches until they are merged. No work of §5.24 waits for the delivery cycle: it does not use its formats.
 
 **What was read.** The records ADR-0010 and ADR-0011, the description of the screens, the runbook for a release of the
 application and the study of the stores, read on 2026-12-24 on their branches. In `main` since then:
@@ -12992,8 +12987,8 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 - **Revision 2i work in flight.** An unattended run in flight when T25 fires is stopped; the
   actions it had not performed wait for a person, and its pre-authorisation is not carried to
   another run.
-- **Revision 2o work in flight.** The slices of the cycle stay on `release/delivery` until the closing trial, so parking them
-  changes nothing for users. In a project that already tries the cycle, removing one step from the pipeline is enough: the
+- **Revision 2o work in flight.** The slices of the cycle are in `main`, in a plugin that is off by default, so parking them
+  changes nothing for who has not enabled it. In a project that already tries the cycle, removing one step from the pipeline is enough: the
   delivery goes on, and the record stays readable as plain files. An installed application goes on working; only its
   download is withdrawn.
 - **Revision 2p work in flight.** A preview that has to be withdrawn is taken off the page of releases, and the list of versions
