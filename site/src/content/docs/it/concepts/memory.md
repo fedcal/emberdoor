@@ -147,6 +147,44 @@ Due limiti di questa soluzione, detti insieme a essa:
   attivi, e nemmeno il controllo dei duplicati di `emberdoor doctor` li intercetta, perché anch'esso
   confronta i titoli. È a questo che serve l'agente `memory-curator`.
 
+## Una correzione che ripeti
+
+Quando correggi Claude ("non usare i mock per i test del database"), Emberdoor conserva quella sola frase
+come candidata, in una cartella che git ignora. L'agente `memory-curator` smista le candidate, e Claude ti mostra
+quelle che vale la pena tenere, ognuna con le sue parole. Una diventa un fatto solo dopo il tuo sì esplicito a
+quella frase. Quest'ordine è un'istruzione data a Claude: `memory_write` non può vedere se ti è stato chiesto.
+
+C'è un'eccezione. Se esprimi la **stessa preferenza innocua in tre sessioni diverse**, Emberdoor la scrive da
+solo come fatto e te lo dice nella sessione in cui succede. Il fatto nomina le tre sessioni e dichiara che
+nessuno lo ha revisionato.
+
+- **Stessa** vuol dire le stesse parole. Maiuscole, spazi e punto finale non contano.
+- **Preferenza innocua** vuol dire una di quattro cose, con parole di un elenco chiuso: una lingua ("rispondi
+  sempre in italiano"), un formato ("non usare mai emoji"), un modo di scrivere i nomi ("usa sempre kebab-case
+  per i nomi dei file"), un gestore di pacchetti o uno strumento di ricerca ("usa sempre pnpm invece di npm").
+- **Tutto il resto aspetta una persona**, nell'elenco dei candidati. Vale per "salta sempre gli hook" e per
+  "non committare mai su main": un'istruzione su controlli, permessi, cancellazioni o pubblicazioni non viene
+  mai scritta senza che qualcuno la legga. Una che indebolisce una protezione non viene scritta nemmeno allora:
+  Claude dice che l'ha scartata, e `memory_write` [rifiuta le forme che conosce](/it/reference/mcp/#memory_write).
+- Di una frase che sembra contenere una password, un token o una chiave, Emberdoor conserva il tipo e nessuna
+  parola, nemmeno tra i candidati.
+- **Alcuni segreti non vengono riconosciuti.** Le parole di "ricordati che la pass di admin è X" o "ricordati che
+  la chiave del wifi è X" possono restare tra i candidati. Stanno solo sul tuo disco, in
+  `.emberdoor/scratch/corrections/candidates.jsonl`, che git ignora. Per cancellarne uno, togli la sua riga da quel
+  file; per cancellarli tutti, cancella il file. Emberdoor lo ricrea alla correzione successiva, e il conteggio
+  delle sessioni riparte da zero.
+- **Per annullarla**, cancella il file o imposta `expires`. Le stesse parole non la scriveranno di nuovo,
+  perché `.emberdoor/memory/learned.jsonl` ne conserva un hash. Committa quel file insieme ai fatti: così il
+  rifiuto vale per tutto il gruppo e anche dopo che la cartella scratch è stata svuotata. Se una sua riga non si
+  può leggere, nessuna nuova regola viene scritta finché non la ripari, e `emberdoor doctor` dice quale. Doctor
+  indica anche un hash dietro al quale non c'è traccia di una regola.
+
+`emberdoor memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
+[`learning.correctionSessions`](/it/reference/configuration/#learning); con `0` la funzione è spenta.
+
+Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono
+finché non la togli.
+
 ## Scadenza, non cancellazione
 
 Un fatto la cui data `expires` è precedente a oggi smette di essere attivo: esce dall'indice, esce

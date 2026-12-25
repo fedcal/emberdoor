@@ -26,7 +26,7 @@ import {
 } from '../lib/install-record.mjs';
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
-import { coexistenceChecks } from '../lib/doctor-checks.mjs';
+import { coexistenceChecks, refusalChecks } from '../lib/doctor-checks.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
 import { verifyProfileCheck } from '../lib/stacks.mjs';
 import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
@@ -34,6 +34,7 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 // Node 22 is the oldest LTS line CI runs (site: start/installation).
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
+import { mayBecomeRule } from '../lib/harmless.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
@@ -336,6 +337,8 @@ async function doctor() {
       detail.filter(Boolean).join('\n         '));
   }
 
+  checks.push(...refusalChecks(ROOT));
+
   // M07: hook integrity, MCP health, hook coexistence, rule files (lib/doctor-checks.mjs).
   checks.push(...await coexistenceChecks({
     pluginRoot: path.resolve(HERE, '..'), projectRoot: ROOT, home: os.homedir(), enabled: enabledPluginNames(), cfg,
@@ -498,8 +501,16 @@ function memory([sub = 'index', ...args]) {
   if (sub === 'candidates') {
     const list = listCandidates(ROOT);
     if (!list.length) return console.log('0 candidates pending.');
-    console.log(`${list.length} candidates pending (review with the memory-curator agent; never auto-written):`);
-    list.forEach((c, i) => console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}`));
+    const need = config(ROOT).learning.correctionSessions;
+    console.log(`${list.length} candidates pending (review with the memory-curator agent):`);
+    list.forEach((c, i) => {
+      const n = (c.sessions || []).length;
+      const count = !need ? '' : mayBecomeRule(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: a person decides]';
+      console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}${count}`);
+    });
+    console.log(need
+      ? `\nA preference of language, format, naming or tool ("always use pnpm") given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
+      : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
     return;
   }
   console.error('Usage: emberdoor memory [index|search <query>|prune|candidates]');

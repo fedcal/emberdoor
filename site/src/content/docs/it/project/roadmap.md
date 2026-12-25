@@ -49,7 +49,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span> | 3 | 26 | 12% | 3 / 26 |
 | <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span> | 0 | 10 | 0% | 0 / 10 |
 | <span lang="en">5.19 Revision 2l milestone: proof that a passing run means something (M140)</span> | 0 | 5 | 0% | 0 / 5 |
-| <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 0 | 50 | 0% | 0 / 50 |
+| <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 3 | 51 | 6% | 3 / 51 |
 | <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span> | 0 | 85 | 0% | 0 / 85 |
 | <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)</span> | 0 | 51 | 0% | 0 / 51 |
 | <span lang="en">5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)</span> | 0 | 5 | 0% | 0 / 5 |
@@ -350,7 +350,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span>
 
-7 milestone; 0 caselle su 50 spuntate.
+7 milestone; 3 caselle su 51 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |

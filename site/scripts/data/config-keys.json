@@ -44,6 +44,11 @@
     "en": "`maxFacts` (positive number) caps `memory_search` hits and, as `min(5, maxFacts)`, the facts the `UserPromptSubmit` hook injects. `minScore` (number >= 0, default `1`) filters `memory_search` hits. `promptMinScore` (number >= 0, default `3`) is the score a fact needs before the hook injects it.",
     "it": "`maxFacts` (numero positivo) limita i risultati di `memory_search` e, come `min(5, maxFacts)`, i fatti che l'hook `UserPromptSubmit` inietta. `minScore` (numero >= 0, predefinito `1`) filtra i risultati di `memory_search`. `promptMinScore` (numero >= 0, predefinito `3`) è il punteggio che un fatto deve raggiungere perché l'hook lo inietti."
   },
+  "learning": {
+    "type": "object { correctionSessions }",
+    "en": "In how many different sessions the same harmless preference (language, format, naming, tool) must be stated before it is written to memory without a review. `0` = never.",
+    "it": "In quante sessioni diverse va espressa la stessa preferenza innocua (lingua, formato, nomi, strumento) prima che venga scritta in memoria senza revisione. `0` = mai."
+  },
   "tokenBudgets": {
     "type": "object",
     "en": "Per-workflow token budgets. An entry with `mode: \"stop\"` is rejected with a message.",

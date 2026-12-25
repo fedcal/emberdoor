@@ -192,9 +192,16 @@ describe('hook coexistence with other plugins and settings', () => {
 
   test('other Emberdoor plugins in the registry are not reported against Emberdoor', () => {
     const ctx = setup();
-    installFixture(ctx.home, 'emberdoor-growth@emberdoor', bashGate());
+    const manifest = JSON.parse(fs.readFileSync(path.join(CORE, '..', 'emberdoor-growth', '.claude-plugin', 'plugin.json'), 'utf8'));
+    installFixture(ctx.home, 'emberdoor-growth@emberdoor', bashGate(), { '.claude-plugin/plugin.json': manifest });
     const r = doctor(ctx);
     assert.doesNotMatch(r.stdout, /emberdoor-growth@emberdoor/);
+  });
+
+  test('a plugin of somebody else is reported even when its name starts like ours', () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'emberdoor-tools@market', bashGate());
+    assert.match(doctor(ctx).stdout, /PreToolUse\/Bash .*emberdoor-tools@market/);
   });
 
   test('no registry at all is measured as zero other plugins, exit 0', () => {
@@ -252,5 +259,113 @@ describe('rule files beside Emberdoor', () => {
   test('no rule files: ok, and says where it looked', () => {
     const r = doctor(setup());
     assert.match(r.stdout, /ok\s+no rule files found/);
+  });
+});
+
+describe('shared names (M103, REQ-ECCS-001)', () => {
+  const skill = (name) => `---\nname: ${name}\ndescription: x\n---\n`;
+  const lines = (r) => r.stdout.split('\n').filter((l) => l.includes('name-collision'));
+
+  test('a user skill named like an Emberdoor skill is one name-collision line, and doctor still exits 0', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'skills', 'token-budget', 'SKILL.md'), skill('token-budget'));
+    const r = doctor(ctx);
+    assert.equal(r.status, 0, r.stdout);
+    assert.equal(lines(r).length, 1, r.stdout);
+    assert.match(lines(r)[0], /^ note\s+name-collision: "token-budget" is emberdoor-core:token-budget \(skill\) and also something else/);
+    assert.match(r.stdout, /your own skill .*token-budget.*SKILL\.md/);
+    assert.match(r.stdout, /Use the full name, emberdoor-core:token-budget/);
+  });
+  test('a command, a project agent and another plugin sharing one name are still one line', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'commands', 'memory.md'), 'Do it.');
+    write(path.join(ctx.project, '.claude', 'agents', 'm.md'), skill('memory'));
+    installFixture(ctx.home, 'other@market', {}, { 'skills/memory/SKILL.md': skill('memory') });
+    const r = doctor(ctx);
+    assert.equal(lines(r).length, 1, r.stdout);
+    assert.match(lines(r)[0], /3 other things/);
+    assert.match(r.stdout, /other:memory \(skill\)/);
+  });
+  test('a plugin list that cannot be read is could-not-measure, and what was found elsewhere is still said', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'plugins', 'installed_plugins.json'), '{"version": 2, "plugins": ');
+    const r = doctor(ctx);
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /CNM\s+name-collision: could-not-measure — .*does not parse/);
+    assert.doesNotMatch(r.stdout, /no other installed skill, command or agent/);
+    write(path.join(ctx.home, '.claude', 'skills', 'memory', 'SKILL.md'), skill('memory'));
+    assert.match(doctor(ctx).stdout, /note\s+name-collision: "memory"/);
+  });
+  const blind = (ctx, id) => {
+    const r = doctor(ctx);
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, new RegExp(`CNM\\s+name-collision: could-not-measure[^\\n]*${id}`));
+    assert.match(r.stdout, new RegExp(`CNM\\s+hook coexistence: could-not-measure[^\\n]*${id}`));
+    assert.doesNotMatch(r.stdout, /no other installed skill, command or agent|no hook event overlaps/);
+  };
+  test('an installed plugin whose folder is missing is could-not-measure, for names and for hooks', () => {
+    const ctx = setup();
+    fs.rmSync(installFixture(ctx.home, 'gone@market', {}), { recursive: true });
+    blind(ctx, 'gone@market');
+  });
+  test('so is one that may not be opened, itself or the folder above it', { skip: process.getuid?.() === 0 || process.platform === 'win32' }, () => {
+    for (const above of [false, true]) {
+      const ctx = setup();
+      const dir = installFixture(ctx.home, 'shut@market', {}, { 'skills/memory/SKILL.md': skill('memory') });
+      const box = tmp('doctor-box-'); fs.renameSync(dir, path.join(box, 'p'));
+      const registry = path.join(ctx.home, '.claude', 'plugins', 'installed_plugins.json');
+      write(registry, { version: 2, plugins: { 'shut@market': [{ scope: 'user', installPath: path.join(box, 'p') }] } });
+      const shut = above ? box : path.join(box, 'p');
+      fs.chmodSync(shut, 0);
+      try { blind(ctx, 'shut@market'); } finally { fs.chmodSync(shut, 0o755); }
+    }
+  });
+  test('so is a registry record that does not say where the plugin is', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'plugins', 'installed_plugins.json'), { version: 2, plugins: { 'lost@market': [{ scope: 'user' }] } });
+    blind(ctx, 'lost@market');
+  });
+  test("somebody else's plugin with the very name of ours is compared", () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'emberdoor-core@elsewhere', {}, { 'skills/memory/SKILL.md': skill('memory') });
+    assert.match(doctor(ctx).stdout, /name-collision: "memory"/);
+  });
+  test('a plugin of somebody else is compared even when its name starts like ours', () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'emberdoor-tools@market', {}, { 'skills/memory/SKILL.md': skill('memory') });
+    assert.match(doctor(ctx).stdout, /emberdoor-tools:memory \(skill\)/);
+  });
+  test('the other plugins of Emberdoor are not', () => {
+    const ctx = setup();
+    const manifest = JSON.parse(fs.readFileSync(path.join(CORE, '..', 'emberdoor-growth', '.claude-plugin', 'plugin.json'), 'utf8'));
+    installFixture(ctx.home, 'emberdoor-growth@emberdoor', {}, { '.claude-plugin/plugin.json': manifest, 'skills/memory/SKILL.md': skill('memory') });
+    assert.match(doctor(ctx).stdout, /no other installed skill, command or agent/);
+  });
+  test('folders that a manifest declares are read too, and one that cannot be read is could-not-measure', () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'moved@market', {}, {
+      '.claude-plugin/plugin.json': { name: 'moved', version: '1.0.0', skills: './abilities', commands: ['./cmd/token-budget.md'] },
+      'abilities/memory/SKILL.md': skill('memory'), 'cmd/token-budget.md': 'Do it.',
+    });
+    const r = doctor(ctx);
+    assert.equal(lines(r).length, 2, r.stdout);
+    installFixture(ctx.home, 'moved@market', {}, { '.claude-plugin/plugin.json': { name: 'moved', version: '1.0.0', skills: './nowhere' } });
+    const blind = doctor(ctx);
+    assert.equal(blind.status, 2, blind.stdout);
+    assert.match(blind.stdout, /CNM\s+name-collision: could-not-measure[^\n]*moved@market/);
+  });
+  test('a name is read from the front matter only, not from the text', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'commands', 'deploy.md'), '# Deploy\n\nname: memory\n');
+    write(path.join(ctx.home, '.claude', 'commands', 'ship.md'), '---\ndescription: x\n---\n\nname: memory\n');
+    write(path.join(ctx.home, '.claude', 'agents', 'a.md'), 'Text.\nname: memory-curator\n');
+    assert.equal(lines(doctor(ctx)).length, 0);
+  });
+  test('with nothing in common the line is ok and says what was not compared', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'skills', 'my-own', 'SKILL.md'), skill('my-own'));
+    const r = doctor(ctx);
+    assert.equal(lines(r).length, 0);
+    assert.match(r.stdout, /ok\s+no other installed skill, command or agent has the name of an Emberdoor one \(built-in commands are not compared\)/);
   });
 });

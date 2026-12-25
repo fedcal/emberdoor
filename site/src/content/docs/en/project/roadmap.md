@@ -49,7 +49,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 3 | 26 | 12% | 3 / 26 |
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 0 | 10 | 0% | 0 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
-| 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 50 | 0% | 0 / 50 |
+| 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 3 | 51 | 6% | 3 / 51 |
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
 | 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 51 | 0% | 0 / 51 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
@@ -350,7 +350,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)
 
-7 milestones; 0 of 50 milestone boxes ticked.
+7 milestones; 3 of 51 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |

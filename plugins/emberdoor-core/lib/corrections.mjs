@@ -5,14 +5,16 @@
  * `.emberdoor/scratch/corrections/candidates.jsonl`, which is gitignored (by the project's .gitignore
  * and by a `*` .gitignore written beside it, in case the project's lacks the entry). Each sentence
  * is capped and the file is capped. The userinfo of any URL (`scheme://user:pass@host`) is redacted
- * before a sentence is judged or stored; a sentence that still looks like it carries a credential
- * (lib/secrets.mjs shapes, or the broader heuristics below) is dropped. Nothing here
- * writes a fact: only the `memory-curator` agent turns a candidate into one, through `memory_write`.
+ * before a sentence is judged or stored; of a sentence that still looks like it carries a credential
+ * (`secretKind`) only the kind is kept, "password" or "API key", and none of its words. The ids of the
+ * sessions that said it are kept with it. Nothing here writes a fact: the `memory-curator` agent turns a
+ * candidate into one after the person's yes, through `memory_write`, and lib/learning.mjs does so for a harmless preference
+ * repeated in enough distinct sessions (D72).
  *
  * MATCHING RULES (English and Italian). A sentence counts only if it is a statement (not a question),
  * is 12..MAX_SENTENCE_CHARS long, sits outside code fences and `>` quotes, comes from a prompt of at
  * most MAX_PROMPT_CHARS (longer prompts are pasted material, not corrections), and begins with or
- * contains one of the anchored cues in RULES. See skills/memory/SKILL.md for the table.
+ * contains one of the anchored cues below. See skills/memory/SKILL.md for the table.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,8 +28,15 @@ export const MAX_PER_PROMPT = 3;
 export const MAX_CANDIDATES = 50;
 const MIN_SENTENCE_CHARS = 12;
 
+// "Usa sempre ..." is an instruction and "funziona sempre male" is a remark: Italian needs the verbs.
+const IT_VERB = `(?:usa|fai|scrivi|metti|esegui|lancia|controlla|verifica|rispondi|chiedi|aggiungi|aggiorna|crea|cancella|elimina|rimuovi|modifica|cambia|tocca|committa
+  |pubblica|unisci|testa|prova|formatta|leggi|tieni|lascia|preferisci|segui|mostra|spiega|passa|installa|importa|chiama|nomina|traduci|documenta|cita|genera|salva|ignora
+  |apri|chiudi|riavvia|rivedi|disattiva|disabilita|salta|accedi)`.replace(/\s+/g, '');
+
 // Anchored at the start of a sentence unless the cue is a fixed phrase that is unambiguous anywhere.
 const START = [
+  /^(please,?\s+)?(always|never)\s+(?!the\b|a\b|an\b)\S+\s+\S+/i,
+  new RegExp(`^(per (favore|piacere),?\\s+)?((${IT_VERB}|${IT_VERB}[mctv]i)\\s+sempre|non\\s+\\S+[aei]re\\s+mai|(mai|sempre)\\s+\\S+[aei]re)\\s+\\S+`, 'i'),
   /^(no|nope)\b[\s,.!:-]+(?!problem\b|worries\b|thanks\b)\S/i,
   /^(that'?s|that is|this is|it'?s|it is) (not|wrong|incorrect)\b/i,
   /^(don'?t|do not|never|stop)\s+\S+\s+\S+/i,
@@ -66,10 +75,41 @@ const SECRET = [
   /:\/\/\S*:\S*@/,
 ];
 
-/** True when `s` still looks like it carries a credential after URL userinfo was redacted. */
-function looksSecret(s) {
-  return SECRET.some((r) => r.test(s)) || SECRETS.some(({ re }) => re.test(s));
+// The names under which people say a secret in a sentence. `\w` stops at an accent, hence no `\b` after one.
+const NAMED_SECRETS = [
+  ['password', 'passwords?|passwd|pwd|pass ?phrases?|passcodes?|parol[ae] d\'ordine'],
+  ['PIN', '(?<=\\b(?:the|a|my|your|our|with|as|il|un|mio|tuo|con|come)\\s)pin|pin(?=\\s+(?:(?:is|code|è)\\s+)?\\d{3,})'],
+  ['API key', '(?:api|access|private|secret|license)[ _-]?keys?|chiav[ei]\\s+(?:api|privat[ae]|segret[ae]|di accesso)'],
+  ['token', '(?<!\\b(?:design|css|colou?r|spacing)\\s)tokens?(?!\\s+(?:budgets?|counts?|limits?|usage|costs?)\\b)'],
+  ['credential', 'secrets?|credentials?|segret[oi]|credenzial[ei]|(?<!\\b(?:status|error|exit|http|response)\\s)(?:key|code|codice|chiave)(?!\\s+v?\\d+\\.\\d+\\.\\d)(?=\\s+\\S*\\d{3})'],
+].map(([kind, names]) => [kind, names, new RegExp(`\\b(?:${names})(?!\\w)`, 'iu')]);
+// After its name, a word of this list says that no value follows: "never print the password in the logs".
+const NO_VALUE = `(?:in|into|for|from|on|onto|at|of|and|or|nor|when|where|while|that|which|who|if|unless|by|anywhere|ever|again|here|there|directly|to\\s+(?:the|a|any|anyone|git|disk)
+  |nei|nel|nella|nelle|negli|per|da|dai|del|della|su|sui|sulla|e|o|né|quando|dove|che|se|mai|di nuovo|qui)`.replace(/\n\s*/g, '');
+const holdsValue = (s, names) => [
+  `\\b(?:${names})["'\`]?(?!\\w)\\s+(?!${NO_VALUE}(?![\\p{L}\\p{N}]))[^\\s.!]`, // "the password hunter2", "the password to X"
+  `\\b(?:as|for|come|per)\\s+(?:(?:the|a|an|my|your|our|la|il|lo|una?)\\s+)?(?:${names})(?!\\w)`, // "hunter2 as the password"
+  `\\b(?:${names})(?!\\w).*\\s(?:is|was|è|era|=)\\s+\\S`, // "the password for staging is X"
+].some((r) => new RegExp(r, 'iu').test(s)) || /["'`“‘]\S+["'`”’]|\p{L}\d|\d\p{L}|\d{3,}/u.test(s);
+const LOGIN = /\b(?:log(?:ging)?\s?in|sign(?:ing)?\s?in|authenticate|acced\w+|autentic\w+)\s+(?:\S+\s+){0,3}?(?:with|as|con|come)\s+\S/i;
+
+/**
+ * The kind of secret a sentence seems to hold, or null. Read after the userinfo of URLs was redacted. It errs
+ * on the side of "yes": words lost cost little, a stored password a lot.
+ */
+export function secretKind(s) {
+  const named = NAMED_SECRETS.find(([, , re]) => re.test(s));
+  const known = SECRETS.find(({ re }) => re.test(s));
+  if (known) return known.label;
+  if (SECRET.some((r) => r.test(s))) return named?.[0] ?? (/pass|pwd/i.test(s) ? 'password' : 'credential');
+  if (named && holdsValue(s, named[1])) return named[0];
+  return LOGIN.test(s) ? 'login' : null;
 }
+
+/** What is kept of such a sentence. The kinds are a closed list, so nobody's words can stand in it. */
+const withheld = (kind) => `[words not kept: the sentence held ${/^[aeio]/i.test(kind) ? 'an' : 'a'} ${kind}]`;
+const WITHHELD = new Set([...SECRETS.map((x) => x.label), ...NAMED_SECRETS.map(([kind]) => kind), 'login'].map(withheld));
+const storable = (s) => { const kind = WITHHELD.has(s) ? null : secretKind(s); return kind ? withheld(kind) : s; };
 
 function splitSentences(text) {
   return text
@@ -92,15 +132,22 @@ export function extractCorrections(prompt) {
     if (s.length < MIN_SENTENCE_CHARS || s.length > MAX_SENTENCE_CHARS) continue;
     if (s.endsWith('?')) continue;
     if (/^["'“‘`]/.test(s)) continue;
-    if (looksSecret(s)) continue;
     if (!START.some((r) => r.test(s)) && !ANYWHERE.some((r) => r.test(s))) continue;
-    if (!out.includes(s)) out.push(s);
+    const kept = storable(s);
+    if (!out.includes(kept)) out.push(kept);
     if (out.length >= MAX_PER_PROMPT) break;
   }
   return out;
 }
 
 const storeFile = (root) => path.join(paths(root).scratch, 'corrections', 'candidates.jsonl');
+
+/** The same correction said again: case, spacing, apostrophes and the final stop do not count. */
+export function correctionKey(sentence) {
+  return String(sentence).normalize('NFC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!\s]+$/, '').toLowerCase();
+}
+
+const SESSION_ID = /^[\w-]{1,64}$/;
 
 export function listCandidates(root) {
   try {
@@ -115,20 +162,42 @@ export function pendingCount(root) {
 }
 
 /**
- * Append new sentences (deduplicated, newest kept when over the cap). Returns the count stored.
- * The store is the sink, so it redacts and screens again rather than trusting its caller.
+ * Append new sentences (deduplicated, newest kept when over the cap) and add `session` to the ones
+ * already there. Returns the count of new ones. The store is the sink, so it redacts and screens
+ * again rather than trusting its caller. Without a usable session id the sentence is stored and
+ * counts for no session.
  */
-export function recordCorrections(root, sentences, now = new Date()) {
+export function recordCorrections(root, sentences, now = new Date(), session = null) {
   const existing = listCandidates(root);
-  const known = new Set(existing.map((c) => c.sentence));
-  const clean = [...new Set(sentences.map((s) => redactUrlCredentials(String(s)).slice(0, MAX_SENTENCE_CHARS)))]
-    .filter((s) => s && !looksSecret(s));
-  const fresh = clean.filter((s) => !known.has(s)).map((sentence) => ({ at: now.toISOString(), sentence }));
-  if (!fresh.length) return 0;
-  const all = [...existing, ...fresh].slice(-MAX_CANDIDATES);
+  const at = now.toISOString();
+  const seen = SESSION_ID.test(String(session ?? '')) ? [{ id: session, at }] : [];
+  const clean = new Map(sentences.map((s) => storable(redactUrlCredentials(String(s))).slice(0, MAX_SENTENCE_CHARS))
+    .filter(Boolean).reverse().map((s) => [correctionKey(s), s]));
+  if (!clean.size) return 0;
+  const known = new Set(existing.map((c) => correctionKey(c.sentence)));
+  const updated = existing.map((c) => {
+    const sessions = Array.isArray(c.sessions) ? c.sessions : [];
+    const again = clean.has(correctionKey(c.sentence)) && seen.length && !sessions.some((s) => s.id === session);
+    return again ? { ...c, sessions: [...sessions, ...seen] } : c;
+  });
+  const fresh = [...clean].filter(([key]) => !known.has(key)).reverse().map(([, sentence]) => ({ at, sentence, sessions: seen }));
+  if (!fresh.length && updated.every((c, i) => c === existing[i])) return 0;
+  saveCandidates(root, [...updated, ...fresh].slice(-MAX_CANDIDATES));
+  return fresh.length;
+}
+
+/** Drop the candidates whose correctionKey is listed: a rule now says the same. */
+export function removeCandidates(root, keys) {
+  const gone = new Set(keys);
+  const existing = listCandidates(root);
+  const left = existing.filter((c) => !gone.has(correctionKey(c.sentence)));
+  if (left.length !== existing.length) saveCandidates(root, left);
+}
+
+function saveCandidates(root, all) {
   const file = storeFile(root);
   const ignore = path.join(paths(root).scratch, '.gitignore');
   if (!fs.existsSync(ignore)) safeWrite(root, ignore, '*\n');
-  safeWrite(root, file, all.map((c) => JSON.stringify(c)).join('\n') + '\n');
-  return fresh.length;
+  // Another session may be reading: safeWrite gives it the old list or the new one, never half of it.
+  safeWrite(root, file, all.map((c) => `${JSON.stringify(c)}\n`).join(''));
 }

@@ -158,7 +158,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2j milestones** (§5.17, M137–M138) | 3 of 26 | 12% | added by revision 2j (D100 to D102); three boxes of the inventory of M137 are ticked; when the rest starts is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
-| **Revision 2n milestones** (§5.20, M145–M151) | 0 of 50 | 0% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
+| **Revision 2n milestones** (§5.20, M145–M151) | 3 of 51 | 6% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
 | **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 0 of 85 | 0% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
 | **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 51 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; part of M165, M166 and M167 is built on branches that are not merged |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
@@ -6795,8 +6795,11 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
       `superpowers:test-driven-development`, naming the file and the line **(new rule)**.
 - [x] The allowed-sites list **(new)** is pinned by a test that fails if it grows, and its length is
       printed by `node scripts/validate-assets.mjs`.
-- [ ] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
-      fallback files are deleted. **This box waits on M93.**
+- [x] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
+      fallback files are deleted. It did not have to wait for M93: `AUTHORING.md` §7 lets an asset state
+      the rule inline, and each asset that cited a fallback file now does (test:
+      `plugins/emberdoor-core/test/independence.test.mjs`). The four steps for settling a role fleet's
+      intent stay with the one skill that uses them, as `references/settle-intent.md`.
 - [x] **The name rule (D33).** No Emberdoor asset invokes or requires superpowers:
       `grep -rn -i 'superpowers' plugins/` prints nothing. In `README.md`, `README.it.md`,
       `CONTRIBUTING.md`, `NOTICE`, `evals/` and `site/src/content/docs` the name appears in three
@@ -7802,15 +7805,17 @@ ledger (the usage ledger is withdrawn by D52, revision 2i: no usage is measured)
 
 **Exit criteria:**
 
-- [ ] The activation runner's dry run prints runs, the interval width it can reach and a cost
-      envelope from `pricing.json` (or `UNPRICED`), and spawns nothing without `--execute`.
+- [x] The activation runner's dry run prints runs, the interval width it can reach and a cost
+      envelope from `pricing.json` (or `UNPRICED`), and spawns nothing without `--execute`
+      (`evals/activation/run.mjs`; `plugins/emberdoor-core/test/activation-eval.test.mjs`).
 - [ ] A run file under `evals/runs/` holds, per showcase asset, the activation rate with a Wilson
       interval, the Claude Code version and the date, and the register page is generated from it.
 - [ ] `node scripts/validate-assets.mjs` exits 1 on a fixture with two Emberdoor skills sharing the
       configured number of trigger phrases, naming both files and the phrases, and on a
       description whose only "when" clause is a generic phrase.
-- [ ] `emberdoor doctor` reports a fixture user skill named like an Emberdoor skill as one
-      `name-collision` line and still exits 0 (a report, not a gate, for third-party assets).
+- [x] `emberdoor doctor` reports a fixture user skill named like an Emberdoor skill as one
+      `name-collision` line and still exits 0 (a report, not a gate, for third-party assets)
+      (`plugins/emberdoor-core/test/doctor-coexistence.test.mjs`).
 - [ ] A fixture asset with a `lastVerified` past the configured age fails or warns per the setting,
       and a suppression past its expiry is ignored.
 - [ ] `validate-assets` rejects a fixture with a bidirectional-override character, a personal
@@ -10034,8 +10039,11 @@ published package.
 
 **Exit criteria:**
 
-- [ ] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050, -051).
-- [ ] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052).
+- [x] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050)
+      (`plugins/emberdoor-dev/test/find-existing-code.test.mjs`; code whose form is not recognised is named with its place, also exit 2).
+- [ ] Where the inventory of M137 or the graph of M107 exists, the index of what can be reused is built from it and not from a second walk, and after a file changed it says that it is out of date (REQ-CRAFT-051).
+- [x] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052)
+      (`plugins/emberdoor-dev/test/find-existing-code.test.mjs`).
 - [ ] On six written cases, three to extract and three to leave, the skill gives the expected answer with its reason (REQ-CRAFT-053, -054).
 - [ ] The interface template is filled for one component in two frameworks with no term from either (REQ-CRAFT-055).
 - [ ] The path to a shared library states versions, owner, changelog and deprecation at each step (REQ-CRAFT-056).
@@ -10067,7 +10075,8 @@ through `write-adr`, with a fitness check.
 **Exit criteria:**
 
 - [ ] Asked for a pattern with no forces, the chooser gives none and asks for them (REQ-CRAFT-060).
-- [ ] A catalogue check fails when a family is empty or an entry lacks its force, cost, when not to use it, simpler first step, warning signs or source (REQ-CRAFT-061, -062).
+- [x] A catalogue check fails when a family is empty or an entry lacks its force, cost, when not to use it, simpler first step, warning signs or source (REQ-CRAFT-061, -062)
+      (`plugins/emberdoor-dev/test/choose-pattern.test.mjs`).
 - [ ] On a fixture in two languages, a repository, an observer and a state machine are listed with `path:line` and marked as a reading (REQ-CRAFT-063).
 - [ ] "No pattern" is among the options every time, and a pattern with one implementation and no second one named is refused (REQ-CRAFT-064).
 - [ ] An accepted choice that is hard to undo has an ADR and one command that was seen to fail when the code stops following it (REQ-CRAFT-065, -066).

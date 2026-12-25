@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { factProblem } from '../lib/fact-guard.mjs';
 import { readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { checkoutInfo, highestFactNumber } from '../lib/worktrees.mjs';
 import {
@@ -194,6 +195,8 @@ const handlers = {
         );
       }
     }
+    const problem = factProblem(args);
+    if (problem) return text(`Refused: ${problem}. Nothing was written.`, true);
     const checkout = checkoutInfo(ROOT);
     const seen = checkout.others.map((w) => ({ ...w, highest: highestFactNumber(w.path) }));
     const idFloor = seen.reduce((max, w) => Math.max(max, w.highest), 0);

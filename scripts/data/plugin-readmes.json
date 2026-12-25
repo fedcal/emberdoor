@@ -61,7 +61,8 @@
       "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
       "A site or page is about to be built and nobody has written down what is different about this business, or which fonts it may use.",
       "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable.",
-      "A page is about to be called done and nobody has checked it at phone, tablet and desktop widths."
+      "A page is about to be called done and nobody has checked it at phone, tablet and desktop widths.",
+      "You are about to write a helper or a component and want to know what already does the job, or which pattern fits, if any."
     ],
     "notFor": [
       "Running CI or deploying. That is `emberdoor-ops`.",
