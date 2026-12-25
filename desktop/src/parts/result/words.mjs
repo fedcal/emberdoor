@@ -1,6 +1,12 @@
 /** The texts of the result of a task. */
 export default {
   en: {
+    'result.outcome.there': 'Its test is there, and the checks of this commit are green',
+    'result.from.there': 'No check names this test, so it is not proven. Commit {commit}.',
+    'result.else': 'Something that the analysis does not speak of?',
+    'result.else.say': 'It does not go in unsaid. Change the analysis and approve it again, or make another task for it: the app does not link the two.',
+    'result.else.analysis': 'Go to the analysis',
+    'result.else.task': 'Create another task',
     'result.test.code': 'Test of the code: {name}',
     'result.test.product': 'Test in the product: {name}',
     'result.by-hand.code': 'Code, by hand: {name}',
@@ -45,6 +51,12 @@ export default {
     'result.unreadable': 'The branch could not be read. Nothing is said of the conditions.',
   },
   it: {
+    'result.outcome.there': 'La sua prova c\'è, e i controlli di questo commit sono verdi',
+    'result.from.there': 'Nessun controllo nomina questa prova, quindi non è provata. Commit {commit}.',
+    'result.else': 'Qualcosa di cui l\'analisi non parla?',
+    'result.else.say': 'Non entra di nascosto. Cambia l\'analisi e approvala di nuovo, oppure crea un\'altra attività: l\'app non le collega.',
+    'result.else.analysis': 'Vai all\'analisi',
+    'result.else.task': 'Crea un\'altra attività',
     'result.test.code': 'Prova del codice: {name}',
     'result.test.product': 'Prova nel prodotto: {name}',
     'result.by-hand.code': 'Codice, a mano: {name}',

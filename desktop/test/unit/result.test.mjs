@@ -10,7 +10,7 @@ const condition = (id) => ({ id, text: `Words of ${id}`, code: 'a unit test', pr
 const unit = { of: 'code', kind: 'test', file: 'test/a.test.mjs', name: 'adds', command: 'node --test' };
 const byHand = { of: 'product', kind: 'by-hand', name: 'look at the page' };
 const none = { of: 'product', kind: 'none', reason: 'cannot be tried' };
-const facts = (more = {}) => ({ conditions: [condition('C1'), condition('C2')], claims: {}, has: () => true, checks: 'green', changed: [], listed: [], team: [], names: {}, ...more });
+const facts = (more = {}) => ({ conditions: [condition('C1'), condition('C2')], claims: {}, has: () => true, passes: () => null, checks: 'green', changed: [], listed: [], team: [], names: {}, ...more });
 const first = (claim, more = {}) => resultOf(facts({ claims: { C1: claim }, ...more })).conditions[0];
 
 describe('a condition', () => {
@@ -19,8 +19,13 @@ describe('a condition', () => {
     assert.equal(first([none]).outcome, 'not-proven');
     assert.equal(first([unit, none]).outcome, 'not-proven');
   });
-  test('it is proven only when the named test is in the project at the commit and a check of that commit is green', () => {
-    assert.equal(first([unit]).outcome, 'proven');
+  test('it is proven only when a check gives the result of that very test', () => {
+    assert.equal(first([unit], { passes: () => true }).outcome, 'proven');
+    assert.equal(first([unit, { ...unit, name: 'other' }], { passes: ({ name }) => name === 'adds' }).outcome, 'there');
+    assert.equal(first([unit, byHand], { passes: () => true }).outcome, 'by-hand');
+  });
+  test('green checks of the commit and the test in it are said as that, and are not "proven"', () => {
+    assert.equal(first([unit]).outcome, 'there');
     assert.equal(first([unit], { checks: 'none' }).outcome, 'said');
     assert.equal(first([unit], { has: () => false }).outcome, 'test-missing');
     assert.equal(first([unit], { has: () => null }).outcome, 'not-proven');

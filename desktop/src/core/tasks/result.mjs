@@ -1,11 +1,12 @@
 /**
  * The result of a task, condition by condition (screen E-21). Pure: every fact is given to it.
  *
- *   resultOf({ conditions, claims, has, checks, changed, listed, team, names }) -> { conditions, files, stoodIn }
+ *   resultOf({ conditions, claims, has, passes, checks, changed, listed, team, names }) -> { conditions, files, stoodIn }
  *
  *   conditions  those of the analysis, `{ id, text }`
  *   claims      what the file of the proofs says (proofs.mjs): `{ C1: [{ of, kind, name, file, reason }] }`
  *   has(test)   whether the named test is in the project at the commit shown: true, false, or null when not read
+ *   passes(test)  true only when a check gave the result of that very test, and it passed
  *   checks      what ran on that very commit: `green`, `red`, or `none`
  *   changed     the files that changed, or null when they were not read
  *   listed      the files that the analysis names, or null when it names none
@@ -14,8 +15,11 @@
  * The file of the proofs alone never makes a condition proven. There is no total and no overall answer.
  */
 
-/** `proven`, `said` (no result), `test-missing`, `by-hand`, `failed` or `not-proven`. Red wins over all. */
-function outcomeOf(proofs, has, checks) {
+/**
+ * `proven`, `there` (the test is in the commit and its checks are green, but none names it), `said` (no result),
+ * `test-missing`, `by-hand`, `failed` or `not-proven`. Red wins over all.
+ */
+function outcomeOf(proofs, { has, passes, checks }) {
   const tests = proofs.filter(({ kind }) => kind === 'test');
   const byHand = proofs.some(({ kind }) => kind === 'by-hand');
   if (tests.length === 0 && !byHand) return 'not-proven';
@@ -25,11 +29,12 @@ function outcomeOf(proofs, has, checks) {
   // One of the two proofs of the analysis that has nothing leaves the condition without proof.
   if (there.includes(null) || proofs.some(({ kind }) => kind === 'none')) return 'not-proven';
   if (byHand) return 'by-hand';
-  return checks === 'green' ? 'proven' : 'said';
+  if (checks !== 'green') return 'said';
+  return tests.every((test) => passes(test) === true) ? 'proven' : 'there';
 }
 
-function conditionOf({ id, text }, proofs, { has, checks }) {
-  return { id, text, outcome: outcomeOf(proofs, has, checks), proofs: proofs.map(({ of, kind, name = null, file = null, reason = null }) => ({ of, kind, name, file, reason })) };
+function conditionOf({ id, text }, proofs, seen) {
+  return { id, text, outcome: outcomeOf(proofs, seen), proofs: proofs.map(({ of, kind, name = null, file = null, reason = null }) => ({ of, kind, name, file, reason })) };
 }
 
 function filesOf(changed, listed) {
@@ -47,9 +52,9 @@ function stoodInOf(team, names) {
   return { state: 'read', entries };
 }
 
-export function resultOf({ conditions, claims, has, checks, changed, listed, team, names }) {
+export function resultOf({ conditions, claims, has, passes, checks, changed, listed, team, names }) {
   return {
-    conditions: conditions.map((one) => conditionOf(one, Object.hasOwn(claims, one.id) ? claims[one.id] : [], { has, checks })),
+    conditions: conditions.map((one) => conditionOf(one, Object.hasOwn(claims, one.id) ? claims[one.id] : [], { has, passes, checks })),
     files: filesOf(changed, listed),
     stoodIn: stoodInOf(team, names),
   };

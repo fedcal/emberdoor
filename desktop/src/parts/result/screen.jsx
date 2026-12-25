@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { Button, Message, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Message, Row, Words } from '../../ui/kit.jsx';
+import { hasPage } from '../../core/tasks/page.mjs';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line } from '../../ui/task-pieces.jsx';
 
 const STOPPED = Object.freeze({ gone: 'result.gone', 'no-analysis': 'result.no-analysis', absent: 'result.no-branch', 'no-repository': 'result.no-repository', unreadable: 'result.unreadable' });
 const PROOFS_SAID = Object.freeze({ absent: 'result.proofs.absent', damaged: 'result.proofs.damaged', old: 'result.proofs.old' });
+/** Each outcome has a sign of its own: only a test with its result is drawn as proven. */
+const TONES = Object.freeze({ proven: 'success', there: 'info', said: 'unmeasured', 'by-hand': 'warning', failed: 'danger', 'test-missing': 'unmeasured', 'not-proven': 'unmeasured' });
 const CHECKS = Object.freeze({ green: 'result.checks.green', red: 'result.checks.red', none: 'result.checks.none' });
 
 /** One condition: what may be said of it, which tests are named for it, and where that comes from. */
@@ -16,7 +19,7 @@ function Condition({ one, commit }) {
       title={`${one.id}. ${one.text}`}
       under={(
         <View>
-          <Words strong>{t(`result.outcome.${one.outcome}`)}</Words>
+          <Row><Badge tone={TONES[one.outcome]}>{t(`result.outcome.${one.outcome}`)}</Badge></Row>
           <Words quiet>{t(`result.from.${one.outcome}`, { commit })}</Words>
           {one.proofs.map((proof) => (
             <Words key={`${proof.of} ${proof.file} ${proof.name}`} quiet small>
@@ -38,6 +41,22 @@ function StoodIn({ stoodIn }) {
   ));
 }
 
+/** A thing that the analysis does not speak of does not go in unsaid (E-22): the analysis changes, or it is another task. */
+function SomethingElse() {
+  const { t, session, parts } = useInterface();
+  const create = () => { session.beginTask(); return session.show('taskCreate'); };
+  return (
+    <>
+      <Words strong>{t('result.else')}</Words>
+      <Words quiet>{t('result.else.say')}</Words>
+      <Row>
+        <Button id="change-analysis" onPress={() => session.moveTo('panel-analysis')}>{t('result.else.analysis')}</Button>
+        {hasPage(parts, 'taskCreate') && <Button id="another-task" onPress={create}>{t('result.else.task')}</Button>}
+      </Row>
+    </>
+  );
+}
+
 function Read({ view }) {
   const { t } = useInterface();
   return (
@@ -50,6 +69,7 @@ function Read({ view }) {
       <Words strong>{t('result.files')}</Words>
       <Words quiet>{t(view.files === 'not-read' ? 'result.files.not-read' : 'result.files.no-list')}</Words>
       {view.changed.map((file) => <Words key={file} small>{file}</Words>)}
+      <SomethingElse />
     </>
   );
 }
