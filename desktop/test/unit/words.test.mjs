@@ -5,7 +5,8 @@ import { PAGE_IDS } from '../../src/core/about.mjs';
 import { LANGUAGES, CHOICES } from '../../src/core/preferences.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { languageName, TEXTS, translator } from '../../src/locales/index.mjs';
-import { PARTS } from '../../src/parts/index.mjs';
+import { idsOf, isLeftOut } from '../../src/core/switches.mjs';
+import { ON, PARTS, SWITCHED } from '../../src/parts/index.mjs';
 
 const { en, it } = TEXTS;
 
@@ -28,7 +29,8 @@ const beginnings = () => [...new Set([...Object.keys(en).map((key) => key.split(
 /** Every fixed key in the code, and the keys built from the values a field, a code or a state can have. */
 test('every key the app uses exists', () => {
   const inside = (folder) => readdirSync(new URL(`../../src/${folder}/`, import.meta.url), { recursive: true }).map((f) => `${folder}/${f.replaceAll('\\', '/')}`).filter((f) => /\.(?:mjs|jsx)$/.test(f) && !f.endsWith('/words.mjs'));
-  const files = [...inside('ui'), ...inside('parts'), ...inside('main'), 'core/session.mjs'];
+  // What a switch that is off holds has its texts with it, and is looked at when the switch is on.
+  const files = [...inside('ui'), ...inside('parts'), ...inside('main'), 'core/session.mjs'].filter((f) => !isLeftOut(`/src/${f}`, ON, idsOf(SWITCHED)));
   // Every text in the code that begins as a key does. The list of beginnings is made from the parts and their texts.
   const KEY = new RegExp(`['"\`]((?:${beginnings().join('|')})\\.[a-zA-Z.-]*[a-zA-Z])['"\`]`, 'g');
   const fixed = files.flatMap((f) => [...read(f).matchAll(KEY)].map((m) => m[1]));

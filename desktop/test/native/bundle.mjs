@@ -4,12 +4,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
+import { switched } from '../../scripts/window.mjs';
+import { ON } from '../../src/parts/index.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
 
 export async function bundleScreens() {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-native-'));
-  const bundle = await rolldown({ input: at('./entry.jsx'), platform: 'node', resolve: { alias: { 'react-native': at('./react-native.mjs') } }, onLog: () => {} });
+  const bundle = await rolldown({ input: at('./entry.jsx'), platform: 'node', resolve: { alias: { 'react-native': at('./react-native.mjs') } }, plugins: [switched(at('../../src'), ON)], onLog: () => {} });
   await bundle.write({ file: path.join(directory, 'entry.mjs'), format: 'esm', codeSplitting: false });
   await bundle.close();
   return { drawing: await import(pathToFileURL(path.join(directory, 'entry.mjs')).href), remove: () => rm(directory, { recursive: true, force: true }) };
