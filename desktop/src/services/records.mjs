@@ -5,6 +5,7 @@
  *
  *   read(collection, id?)            -> { state: 'absent' | 'found' | 'damaged', content, aside }. `aside` is true when there is
  *                                    no document, and `content` is the last one that was left beside it
+ *   readAll(collection, ids)         -> a Map from each id to what `read` says of it. For as many as can be open at once
  *   write(collection, id, content, { keep })   whole or not at all. What was there stays beside it when it
  *                                    was damaged, or when `keep` asks for it. When it fails nothing has changed
  *   remove(collection, id?)          with everything that was left beside it
@@ -23,17 +24,9 @@ export const losesFrom = (stored, next) => isObject(stored) && Object.entries(st
 
 const formatOf = (content) => (Number.isInteger(content?.format) ? content.format : 1);
 
-/**
- * `migrations[n]` makes a document of format n + 1 out of one of format n. `isWhole(value)` is false when
- * saving would lose something of the value that is there.
- */
-export function createRecords(store, { collection, format, migrations = {}, isWhole = () => true }) {
-  /** Something beside the value that this app did not put there, and would not write again. */
-  const more = ({ content }) => Object.keys(content).some((key) => !['format', 'id', 'value'].includes(key));
-  /** Each document as this app read or wrote it last, to notice what another program changed. */
-  const seen = new Map();
-
-  function read({ state, content }) {
+/** What a stored document is for this app: brought forward to `format`, step by step, or the reason why it cannot be used. */
+function readerOf({ format, migrations }) {
+  return function read({ state, content }) {
     if (state !== 'found') return { state, value: null, migrated: false };
     const from = formatOf(content);
     if (from > format) return { state: 'newer', value: null, migrated: false };
@@ -44,7 +37,19 @@ export function createRecords(store, { collection, format, migrations = {}, isWh
     } catch {
       return { state: 'damaged', value: null, migrated: false };
     }
-  }
+  };
+}
+
+/**
+ * `migrations[n]` makes a document of format n + 1 out of one of format n. `isWhole(value)` is false when
+ * saving would lose something of the value that is there.
+ */
+export function createRecords(store, { collection, format, migrations = {}, isWhole = () => true }) {
+  const read = readerOf({ format, migrations });
+  /** Something beside the value that this app did not put there, and would not write again. */
+  const more = ({ content }) => Object.keys(content).some((key) => !['format', 'id', 'value'].includes(key));
+  /** Each document as this app read or wrote it last, to notice what another program changed. */
+  const seen = new Map();
 
   /** `{ state: 'absent' | 'found' | 'damaged' | 'newer', value, migrated }`, and `aside` when the document is gone and this is the one left beside it. */
   async function load(id) {
@@ -53,9 +58,7 @@ export function createRecords(store, { collection, format, migrations = {}, isWh
     return { ...read(stored), ...(stored.aside ? { aside: true } : {}) };
   }
 
-  /** `{ kept }`: whether a copy of the old document was left beside the new one. */
-  async function save(id, value) {
-    const stored = await store.read(collection, id);
+  async function put(id, value, stored) {
     const old = read(stored);
     const changed = JSON.stringify(stored.content) !== seen.get(id);
     if (old.state === 'newer') throw new NewerFormat(collection);
@@ -66,5 +69,23 @@ export function createRecords(store, { collection, format, migrations = {}, isWh
     return { kept };
   }
 
-  return { load, save };
+  /** `{ kept }`: whether a copy of the old document was left beside the new one. */
+  const save = async (id, value) => put(id, value, await store.read(collection, id));
+
+  /**
+   * Several side by side: `[{ id, value, replaces }]`, as many as can be open at once. `replaces` says that the value takes the
+   * place of whatever is there, so a change of another program is not kept. `{ written, error }`: the ids of those that
+   * were written, and the first error, or null.
+   */
+  async function saveAll(entries) {
+    const stored = await store.readAll(collection, entries.map(({ id }) => id));
+    const ended = await Promise.allSettled(entries.map(({ id, value, replaces = false }) => {
+      if (replaces) seen.set(id, JSON.stringify(stored.get(id).content));
+      return put(id, value, stored.get(id));
+    }));
+    const written = entries.filter((_, i) => ended[i].status === 'fulfilled').map(({ id }) => id);
+    return { written, error: ended.find(({ status }) => status === 'rejected')?.reason ?? null };
+  }
+
+  return { load, save, saveAll };
 }

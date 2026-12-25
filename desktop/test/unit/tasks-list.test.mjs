@@ -144,6 +144,8 @@ test('a task that is only here has the record of the interface, and says what is
   assert.deepEqual(problemsIn(DRAFT), {});
   assert.deepEqual(problemsIn({ ...DRAFT, title: '  ', first: '' }), { title: 'missing', first: 'missing' });
   assert.deepEqual(problemsIn({ ...DRAFT, title: 'Pay\u202Eme', second: 'a\u0007' }), { title: 'hidden', second: 'hidden' });
+  assert.deepEqual(problemsIn({ ...DRAFT, text: 'They change every year.\n\nAsk in July.' }), {}, 'why it is needed has lines');
+  assert.deepEqual(problemsIn({ ...DRAFT, title: 'Two\nlines', text: 'a\n\u200Bb' }), { title: 'hidden', text: 'hidden' });
 });
 
 test('what is saved is read again, in its own project only', async () => {
@@ -202,6 +204,77 @@ test('a task that could not be written is not in the list, and those before it a
   assert.deepEqual((await store.entries()).tasks.map(({ key }) => key), ['LOCAL-t22222']);
 });
 
+test('one that was never written is not called damaged, also when the disk was full to the end or the app was stopped', async () => {
+  const memory = createMemoryStore();
+  const { write } = memory.store;
+  const { store } = opened({ memory });
+  await store.save([local('LOCAL-t22222')]);
+  let left = 1;
+  memory.store.write = async (...given) => { if (left === 0) throw new Error('ENOSPC'); left -= 1; return write(...given); };
+  await assert.rejects(store.save([local('LOCAL-t33333')]), /ENOSPC/);
+  memory.store.write = write;
+  const after = opened({ memory });
+  assert.deepEqual((await after.store.entries()).tasks.map(({ key }) => key), ['LOCAL-t22222']);
+  assert.equal(await after.store.read('local:#LOCAL-t33333'), null);
+  const { rows, broken } = await commands(after.given)['tasks.read']({ project: PROJECT });
+  assert.deepEqual([rows.length, broken], [1, []]);
+  // Stopped after some of them: those that are there are shown, and the next save forgets the others.
+  let written = 0;
+  memory.store.write = (collection, id, ...rest) => { written += 1; return written > 21 ? new Promise(() => {}) : write(collection, id, ...rest); };
+  const many = Array.from({ length: 60 }, (_, i) => taskFrom({ sourceId: String(i + 1) }));
+  after.store.save(many);
+  await new Promise((go) => { setTimeout(go, 50); });
+  assert.equal((await after.store.entries()).tasks.length, 21, 'while it goes on, those that are not there yet are not damaged');
+  memory.store.write = write;
+  const next = opened({ memory });
+  assert.equal((await next.store.entries()).tasks.length, 21);
+  await next.store.save([local('LOCAL-t44444')]);
+  assert.deepEqual([(await next.store.entries()).tasks.length, (await commands(next.given)['tasks.read']({ project: PROJECT })).broken], [22, []]);
+});
+
+test('one that was written and then lost is damaged, and one written when the list could not be closed is there', async () => {
+  const memory = createMemoryStore();
+  const { write } = memory.store;
+  const { store } = opened({ memory });
+  let left = 2;
+  memory.store.write = async (...given) => { if (left === 0) throw new Error('ENOSPC'); left -= 1; return write(...given); };
+  await store.save([local('LOCAL-t22222')]);
+  memory.store.write = write;
+  const after = opened({ memory });
+  assert.equal((await after.store.read('local:#LOCAL-t22222')).key, 'LOCAL-t22222');
+  const places = await placesOf(memory, () => after.store.save([local('LOCAL-t33333')]));
+  const { collection } = places.find(({ id }) => id === 'local:#LOCAL-t33333');
+  for (const key of ['LOCAL-t22222', 'LOCAL-t33333']) await memory.lose(collection, `local:#${key}`);
+  assert.deepEqual((await commands(after.given)['tasks.read']({ project: PROJECT })).broken.map(({ key }) => key), ['LOCAL-t22222', 'LOCAL-t33333']);
+});
+
+test('saving the same ones again closes a list that was left open, so one that is lost later is named', async () => {
+  const memory = createMemoryStore();
+  const { write } = memory.store;
+  let left = 3;
+  memory.store.write = async (...given) => { if (left === 0) throw new Error('ENOSPC'); left -= 1; return write(...given); };
+  const both = ['70', '71'].map((sourceId) => taskFrom({ sourceId }));
+  await opened({ memory }).store.save(both);
+  memory.store.write = write;
+  const after = opened({ memory });
+  const places = await placesOf(memory, () => after.store.save(both));
+  await memory.lose(places.find(({ id }) => id === both[0].id).collection, both[0].id);
+  const { rows, broken } = await commands(after.given)['tasks.read']({ project: PROJECT });
+  assert.deepEqual([rows.map(({ key }) => key), broken], [['71'], [{ key: '70', newer: false }]]);
+});
+
+test('a page of an import looks at the folder once for each batch, and writes the list twice', async () => {
+  const memory = createMemoryStore();
+  const { store } = opened({ memory });
+  const count = { read: 0, readAll: 0, lists: 0 };
+  for (const name of ['read', 'readAll']) { const real = memory.store[name]; memory.store[name] = (...given) => { if (given[0] !== 'task-lists') count[name] += 1; return real(...given); }; }
+  memory.store.subscribe(({ collection }) => { if (collection === 'task-lists') count.lists += 1; });
+  await store.save(Array.from({ length: 100 }, (_, i) => taskFrom({ sourceId: String(i + 1) })));
+  assert.deepEqual(count, { read: 0, readAll: 2, lists: 2 });
+  await store.save(Array.from({ length: 100 }, (_, i) => taskFrom({ sourceId: String(i + 1), title: 'Again' })));
+  assert.deepEqual(count, { read: 0, readAll: 4, lists: 2 }, 'the names are the same');
+});
+
 test('a damaged record hides only itself and is named', async () => {
   const one = opened();
   const written = await placesOf(one.memory, () => one.store.save([local('LOCAL-t22222'), local('LOCAL-t33333'), local('LOCAL-t44444'), local('LOCAL-t55555'), local('LOCAL-t66666')]));
@@ -256,6 +329,9 @@ test('creating one writes it, with a key drawn at random and drawn again when it
   const { 'tasks.create': create } = commands({ ...given, draw: () => draws.shift() });
   assert.deepEqual(await create({ project: folder, draft: DRAFT }), { key: 'LOCAL-t44444' }, 'one is among its own, one is a folder of an analysis');
   assert.equal((await store.read('local:#LOCAL-t44444')).fields.title.read, DRAFT.title);
+  const { 'tasks.create': lines } = commands({ ...given, draw: () => '55555' });
+  await lines({ project: folder, draft: { ...DRAFT, text: 'They change.\nAsk in July.' } });
+  assert.equal((await store.read('local:#LOCAL-t55555')).fields.text.read, 'They change.\nAsk in July.');
   const { 'tasks.create': stuck } = commands({ ...given, draw: () => '22222' });
   await assert.rejects(stuck({ project: folder, draft: DRAFT }), /no free key/);
   const { 'tasks.create': real } = commands(given);

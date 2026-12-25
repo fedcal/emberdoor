@@ -1,6 +1,6 @@
 import { definePart } from '../../core/part.mjs';
 import { NO_FILTER, waitsForMe } from '../../core/tasks/order.mjs';
-import { EMPTY_DRAFT, isCreating, problemsIn } from './new-task.mjs';
+import { EMPTY_DRAFT, isCreating, isTyped, problemsIn } from './new-task.mjs';
 import words from './words.mjs';
 
 /**
@@ -44,7 +44,7 @@ const actions = (kit) => ({
   leaveNewTask() { const { newTask } = kit.get(); kit.change({ newTask: newTask?.made ? null : { ...newTask, open: false } }); kit.moveTo('title'); },
   typeTask(name, value) {
     const { newTask } = kit.get();
-    kit.change({ newTask: { ...newTask, draft: { ...newTask.draft, [name]: value }, problems: { ...newTask.problems, [name]: null } } });
+    kit.change({ newTask: { ...newTask, draft: { ...newTask.draft, [name]: value }, problems: { ...newTask.problems, [name]: null } }, leaving: false });
   },
   async createTask() {
     const { project, newTask } = kit.get();
@@ -72,6 +72,7 @@ export default definePart({
   heading: (state) => (isCreating(state) && !state.example ? { title: ['tasks.new.title'], lead: ['tasks.new.lead'] } : { title: ['tasks.title'], lead: ['tasks.lead'] }),
   /** Only what is known to wait. Until the list was read the page says so. */
   count: ({ tasks }) => (tasks?.rows ?? []).filter(waitsForMe).length,
+  unsaved: isTyped,
   commands: ['tasks.read', 'tasks.create'],
   perProject: { tasks: null, tasksLook: LOOK, newTask: null },
   onProject: load,

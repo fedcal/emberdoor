@@ -108,10 +108,14 @@ export function createSession({ ask, listen = () => {}, parts }) {
     return settling;
   }
 
+  /** Whether something that was typed would be lost, in any part. */
+  const isUnsaved = () => parts.some((part) => part.unsaved(state));
+
   const kit = Object.freeze({
     get: () => state, change, say, confirm, goOn, moveTo, request, act, open, openProject,
     /** Until an operation that may be going on has ended. */
     settled: (command) => running.get(command)?.answer,
+    isUnsaved,
   });
 
   return Object.freeze(joinOnce('action', [{
@@ -138,6 +142,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
     /** The button that closes the notice goes away with it, so the keyboard goes back to the page. */
     closeNotice() { goOn(); change({ status: null }); moveTo('page'); },
     moveTo,
+    isUnsaved,
     changeSetting,
   }, ...parts.map((part) => part.actions(kit))]));
 }

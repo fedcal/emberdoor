@@ -16,7 +16,7 @@ const PROPS = {
   Pressable: [...SHARED, 'aria-checked', 'aria-expanded', 'disabled', 'onPress', 'onHoverIn', 'onHoverOut', 'onFocus', 'onBlur'],
   Modal: ['children', 'visible', 'transparent', 'animationType', 'onRequestClose', 'onDismiss'], // `onDismiss` is called on iOS and by the web, so nothing may depend on it alone.
   ActivityIndicator: [...SHARED, 'animating', 'color', 'size', 'hidesWhenStopped'],
-  TextInput: [...SHARED, 'value', 'onChangeText', 'onSubmitEditing', 'submitBehavior', 'autoComplete', 'autoCapitalize', 'autoCorrect', 'spellCheck'],
+  TextInput: [...SHARED, 'value', 'multiline', 'onChangeText', 'onSubmitEditing', 'submitBehavior', 'autoComplete', 'autoCapitalize', 'autoCorrect', 'spellCheck'],
 };
 const BOX = ['alignItems', 'alignSelf', 'backgroundColor', 'borderBottomColor', 'borderBottomWidth', 'borderColor', 'borderLeftColor', 'borderLeftWidth', 'borderRadius', 'borderRightColor', 'borderRightWidth', 'borderStyle', 'borderTopColor', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderTopWidth', 'borderWidth', 'bottom', 'boxShadow', 'columnGap', 'flex', 'flexBasis', 'flexDirection', 'flexGrow', 'flexShrink', 'flexWrap', 'gap', 'height', 'justifyContent', 'left', 'marginRight', 'marginTop', 'maxWidth', 'minHeight', 'minWidth', 'overflow', 'padding', 'paddingBottom', 'paddingHorizontal', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingVertical', 'pointerEvents', 'position', 'right', 'rowGap', 'top', 'transform', 'width', 'zIndex'];
 const TEXT = [...BOX, 'color', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'letterSpacing', 'lineHeight', 'textAlign', 'textDecorationLine'];

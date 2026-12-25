@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { isWorking } from '../core/session.mjs';
-import { CONTROL } from './look.mjs';
+import { CONTROL, SPACE, TYPE } from './look.mjs';
 import { useInterface } from './platform.mjs';
 import { Icon, Mark, Words } from './text.jsx';
 
@@ -71,15 +71,19 @@ const described = (name, hint, problem) => [hint && `${name}-hint`, problem && `
 /** `within` is the id of a heading that is read before the label: which item of a list the field belongs to. */
 const labelled = (name, within) => (within ? `${within} ${name}-label` : `${name}-label`);
 
-export function Field({ name, within, label, hint, problem, required, value, onChange, onSubmit }) {
+/** React Native has a number of rows on Android only, so the lines are a height, with the space above and below them. */
+const heightOf = (lines) => lines * TYPE.body.line + 2 * SPACE.tight;
+
+/** `lines` is how many are in sight, for a text that has more than one: there Enter starts another line and sends nothing. */
+export function Field({ name, within, label, hint, problem, required, lines, value, onChange, onSubmit }) {
   const { platform, styles } = useInterface();
   return (
     <View style={styles.field}>
       <Words id={`${name}-label`} label onPress={() => platform.focus(name)}>{label}</Words>
       {hint && <Words id={`${name}-hint`} quiet small>{hint}</Words>}
-      <TextInput id={name} aria-labelledby={labelled(name, within)} value={value} onChangeText={onChange} onSubmitEditing={onSubmit} submitBehavior="submit"
+      <TextInput id={name} aria-labelledby={labelled(name, within)} value={value} onChangeText={onChange} onSubmitEditing={onSubmit} submitBehavior={lines ? 'newline' : 'submit'} multiline={Boolean(lines)}
         autoComplete="off" autoCapitalize="none" autoCorrect={false} spellCheck={false} {...platform.semantics({ describedBy: described(name, hint, problem), invalid: Boolean(problem), required })}
-        style={[styles.input, problem && styles.wrong]} />
+        style={[styles.input, lines && { minHeight: heightOf(lines) }, problem && styles.wrong]} />
       {problem && <Problem id={`${name}-error`}>{problem}</Problem>}
     </View>
   );

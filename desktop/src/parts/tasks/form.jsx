@@ -4,8 +4,8 @@ import { Button, Facts, Field, Message, Panel, Panels, Row, Section, Words } fro
 import { useInterface } from '../../ui/platform.mjs';
 import { HereMark } from './row.jsx';
 
-/** The field, the text that names it, and whether it needs one. */
-const FIELDS = [['title', 'name', true], ['text', 'why', false], ['first', 'first', true], ['second', 'second', false]];
+/** The field, the text that names it, whether it needs one, and how many lines are in sight. */
+const FIELDS = [['title', 'name', true], ['text', 'why', false, 3], ['first', 'first', true], ['second', 'second', false]];
 
 /** Read before it is created, and again after: that nobody else sees it. */
 function Unseen() {
@@ -13,11 +13,11 @@ function Unseen() {
   return <Message id="task-unseen" tone="warning" body={<><Words strong>{t('tasks.unseen')}</Words><Words>{t('tasks.unseen.explain')}</Words></>} />;
 }
 
-function Typed({ field: [name, word, required], newTask: { draft, problems } }) {
+function Typed({ field: [name, word, required, lines], newTask: { draft, problems } }) {
   const { t, session } = useInterface();
   const problem = problems[name];
   return (
-    <Field name={`new-${name}`} label={t(`tasks.new.${word}`)} hint={required ? t(`tasks.new.${word}.hint`) : undefined} required={required} value={draft[name]}
+    <Field name={`new-${name}`} label={t(`tasks.new.${word}`)} hint={required ? t(`tasks.new.${word}.hint`) : undefined} required={required} lines={lines} value={draft[name]}
       problem={problem && t(problem === 'missing' ? `tasks.new.${word}.missing` : 'tasks.new.hidden')} onChange={(value) => session.typeTask(name, value)} />
   );
 }

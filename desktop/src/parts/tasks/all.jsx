@@ -25,6 +25,13 @@ function Filter({ rows, filter }) {
   );
 }
 
+/** How many of a long list are drawn. More of them take the keyboard to the first new one, because the button may go away. */
+function useShown(step, prefix) {
+  const { session } = useInterface();
+  const [most, setMost] = useState(step);
+  return { most, idOf: (i) => `${prefix}-${i}`, onMore() { setMost(most + step); session.moveTo(`${prefix}-${most}`); } };
+}
+
 /** How many are drawn, and the way to more of them. `name` is where, for who hears only the button. */
 function More({ shown, all, name, onMore }) {
   const { t } = useInterface();
@@ -35,12 +42,12 @@ function More({ shown, all, name, onMore }) {
 function AsList({ rows }) {
   const { t } = useInterface();
   const { peopleOf } = useTaskWords();
-  const [most, setMost] = useState(IN_LIST);
-  const cells = (row) => [<TaskName row={row} />, <StepBadge row={row} />, peopleOf(row), <TaskWhy row={row} />];
+  const { most, idOf, onMore } = useShown(IN_LIST, 'tasks-row');
+  const cells = (row, i) => [<TaskName id={idOf(i)} row={row} />, <StepBadge row={row} />, peopleOf(row), <TaskWhy row={row} />];
   return (
     <>
-      <TaskList label={t('tasks.all')} columns={['task', 'step'].map((name) => t(`tasks.column.${name}`)).concat(t('tasks.who'), t('tasks.column.why'))} rows={rows.slice(0, most).map((row) => ({ key: row.id, cells: cells(row) }))} />
-      <More shown={Math.min(most, rows.length)} all={rows.length} name={t('tasks.all')} onMore={() => setMost(most + IN_LIST)} />
+      <TaskList label={t('tasks.all')} columns={['task', 'step'].map((name) => t(`tasks.column.${name}`)).concat(t('tasks.who'), t('tasks.column.why'))} rows={rows.slice(0, most).map((row, i) => ({ key: row.id, cells: cells(row, i) }))} />
+      <More shown={Math.min(most, rows.length)} all={rows.length} name={t('tasks.all')} onMore={onMore} />
     </>
   );
 }
@@ -48,13 +55,13 @@ function AsList({ rows }) {
 function Column({ id, rows }) {
   const { t } = useInterface();
   const { placeOf } = useTaskWords();
-  const [most, setMost] = useState(IN_COLUMN);
+  const { most, idOf, onMore } = useShown(IN_COLUMN, `column-${id}`);
   const name = placeOf(id);
   return (
     <Frame well card role="group" labelledBy={`column-${id}`} data={{ column: id }}>
       <Heading level={3} id={`column-${id}`}>{t('tasks.column', { name, count: rows.length })}</Heading>
-      {rows.length === 0 ? <Words quiet>{t('tasks.column.none')}</Words> : <List kind="lines" items={rows.slice(0, most).map((row) => ({ key: row.id, content: <TaskName row={row} /> }))} />}
-      <More shown={Math.min(most, rows.length)} all={rows.length} name={name} onMore={() => setMost(most + IN_COLUMN)} />
+      {rows.length === 0 ? <Words quiet>{t('tasks.column.none')}</Words> : <List kind="lines" items={rows.slice(0, most).map((row, i) => ({ key: row.id, content: <TaskName id={idOf(i)} row={row} /> }))} />}
+      <More shown={Math.min(most, rows.length)} all={rows.length} name={name} onMore={onMore} />
     </Frame>
   );
 }
