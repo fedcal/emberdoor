@@ -4,20 +4,14 @@
  */
 import { markOf, withoutMark } from '../../core/byte-order-mark.mjs';
 import { visible } from '../../core/plain.mjs';
-import { movedNumbers, readAnalysis } from '../../core/tasks/analysis.mjs';
+import { judged } from '../../core/tasks/analysis-version.mjs';
 import { readDocument } from '../../core/tasks/document/read.mjs';
 import { partsOf, writersOf } from './pieces.mjs';
 
+export { judged };
+
 /** What is drawn at once: more of it holds the window for longer than a person waits. */
 const HEAVIEST = 12_000;
-
-/** What a version says and lacks. A number that became another condition is a gap like the others: the proofs would be of something else. */
-export function judged({ language, versions, text }) {
-  const now = readAnalysis(text, { language });
-  if (!now.ok) return now;
-  const before = versions.map((one) => (one.text === null ? null : readAnalysis(one.text, { language }))).filter((one) => one?.ok).map(({ conditions }) => conditions);
-  return { ...now, missing: [...now.missing, ...movedNumbers(before, now.conditions).map((id) => `number-moved:${id}`)] };
-}
 
 const node = (one) => (one.type === 'link' && one.kind !== 'heading' ? { ...one, kind: 'refused', differs: false } : one);
 const unlinked = (blocks) => blocks.map((block) => ({

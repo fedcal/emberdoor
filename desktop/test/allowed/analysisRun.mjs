@@ -1,2 +1,2 @@
-/** The text of a task goes to the agents as a file in the folder where they work, and never as a sentence of the order. */
-export default { writers: ['computer/engine/task-text.mjs'] };
+/** The text of a task goes to the agents as a file in the folder where they work. When the pages are drawn no analysis was asked for. */
+export default { writers: ['computer/engine/task-text.mjs'], answers: { 'analysisRun.read': { run: null, room: null, questions: [], chapters: null }, 'analysisRun.ask': { orders: [], hasText: true, comments: 0, reading: { state: 'ok', commit: '0a1b2c3d', documents: 1, memory: 0, others: 2 }, engine: { program: 'ok', signedIn: 'ok', plugins: 'ok' }, step: 'analysis', hasAnalysis: false, byDepth: { short: [], full: [], deep: [] }, where: { branch: 'analysis/70', files: ['docs/tasks/70/analysis.md'] } } } };

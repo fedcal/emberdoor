@@ -3,7 +3,7 @@
  * leave there. The files are never saved in the project: a version of an analysis is only its document.
  *
  *   write(folder, key, { text, note })   the materials of the order (interface 3.2). Files of an earlier start make room
- *   document(folder, key)                `{ language, text }` of the analysis that is on the disk, or null
+ *   read(folder, key)                    `{ language, text }` of the analysis that is on the disk, or null
  *   put(folder, key, language, text)     another text in the place of that document
  *
  * A project can hold a link in place of any folder, so whatever leads out of the folder is refused, and a file is put in its
@@ -47,7 +47,7 @@ export function createTaskText() {
       if (names.includes(NOTE)) await put(folder, `${folderOf(key)}/${NOTE}`, note);
       return names.map((name) => ({ what: `${folderOf(key)}/${name}`, outside: name === TEXT }));
     },
-    async document(folder, key) {
+    async read(folder, key) {
       const at = path.join(folder, folderOf(key));
       if (!await resolveInside(folder, at)) return null;
       const { state, path: file, language } = fileIn(key, await readdir(at));

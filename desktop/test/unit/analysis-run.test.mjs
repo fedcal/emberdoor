@@ -132,7 +132,7 @@ test('the text is written in the folder of the task and never through a link tha
 
   await symlink(outside, path.join(tree, 'docs/tasks/PRE-71'));
   await assert.rejects(texts.write(tree, 'PRE-71', { text: 'x', note: '' }), { message: 'analysisRun-link' });
-  assert.deepEqual(await texts.document(tree, 'PRE-71'), null);
+  assert.deepEqual(await texts.read(tree, 'PRE-71'), null);
   await writeFile(path.join(tree, 'docs/tasks/PRE-70/analysis.md'), whole());
-  assert.deepEqual(await texts.document(tree, 'PRE-70'), { language: 'en', text: whole() });
+  assert.deepEqual(await texts.read(tree, 'PRE-70'), { language: 'en', text: whole() });
 });

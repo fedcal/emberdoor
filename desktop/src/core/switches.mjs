@@ -16,7 +16,7 @@ export const LIST_FILES = Object.freeze({ tasks: 'parts/task-parts.mjs', engine:
 /** Screens and styles of one switch whose names do not say so. A new one of their kind is added here. */
 export const HELD_FILES = Object.freeze({
   tasks: Object.freeze(['ui/task-pieces.jsx', 'ui/document.jsx', 'ui/theme/document.mjs']),
-  engine: Object.freeze(['ui/room.jsx', 'ui/figures.jsx', 'ui/theme/room.mjs']),
+  engine: Object.freeze(['ui/question.jsx', 'ui/room.jsx', 'ui/figures.jsx', 'ui/theme/room.mjs']),
 });
 /** What a list file says in a build that leaves its parts out. */
 export const EMPTY_LIST = 'export default Object.freeze([]);\n';
