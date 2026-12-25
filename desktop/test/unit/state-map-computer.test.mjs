@@ -99,6 +99,14 @@ describe('saving', () => {
     await writeFile(path.join(host.folder, '.emberdoor', 'tracker.json'), json({ stepStates: { done: 'Todo' } }));
     assert.equal((await host.run('preview', choice)).outcome, 'changed');
   });
+  test('a file of the folder that changed after the difference was shown', async () => {
+    const host = await app({ file: json({ stepStates: { done: 'Done' } }) });
+    await host.run('read', {});
+    const shown = await host.run('preview', choice);
+    await writeFile(path.join(host.folder, '.emberdoor', 'tracker.json'), json({ stepStates: { done: 'Todo' } }));
+    const answer = await host.run('save', { id: shown.id });
+    assert.deepEqual([answer.outcome, answer.where, answer.lines.length > 0], ['changed', 'folder', true]);
+  });
   test('what the board does not have is refused', async () => {
     const host = await app();
     await host.run('read', {});

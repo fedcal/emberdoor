@@ -141,7 +141,8 @@ function replaced(text, name, values) {
 export function nextText(before, { map, others }) {
   const noOthers = Object.keys(others).length === 0;
   if (before === null) return `${JSON.stringify({ provider: 'github', [MAP_KEY]: map, ...(!noOthers && { [OTHERS_KEY]: others }) }, null, 2)}\n`;
-  const ours = valueOf(readText(before).root).provider === 'github' ? before : setAt(before, ['provider'], 'github');
+  // A provider that is there already was written for another tool, which reads it first: it stays.
+  const ours = valueOf(readText(before).root).provider === undefined ? setAt(before, ['provider'], 'github') : before;
   const next = replaced(replaced(ours, MAP_KEY, map), OTHERS_KEY, others);
   return noOthers && valueOf(readText(next).root)[OTHERS_KEY] ? removeAt(next, [OTHERS_KEY]) : next;
 }

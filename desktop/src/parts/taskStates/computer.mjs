@@ -118,11 +118,12 @@ function createPage(given, adapters) {
     if (seen?.folder !== folder) return { outcome: 'stale' };
     const other = await moved(folder);
     if (other) return other;
-    const { outcome } = await projectFileWriter.confirm(folder, id, ({ file, added, removed }) => ({
+    const answer = await projectFileWriter.confirm(folder, id, ({ file, added, removed }) => ({
       title: ['confirm.taskStates.title'], button: ['confirm.taskStates.write'],
       lines: [['confirm.taskStates.file', { file }], ['confirm.taskStates.size', { added, removed }], ['confirm.taskStates.platform']],
     }));
-    return { outcome };
+    if (answer.outcome !== 'changed') return { outcome: answer.outcome };
+    return { outcome: 'changed', where: 'folder', lines: linesOf(seen.working, (await projectFileWriter.read(folder, TRACKER_NAME)).text) };
   }
 
   return { read: limited(read, SELDOM), preview, save };

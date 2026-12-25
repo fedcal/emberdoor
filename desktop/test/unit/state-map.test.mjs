@@ -82,6 +82,9 @@ describe('what the page proposes and writes', () => {
   test('a new file, ended by a new line', () => {
     assert.equal(nextText(null, { map: { 'to-do': 'Todo' }, others: {} }), '{\n  "provider": "github",\n  "stepStates": {\n    "to-do": "Todo"\n  }\n}\n');
   });
+  test('the provider that another tool wrote stays', () => {
+    assert.match(nextText('{\n  "provider": "jira"\n}\n', { map: { done: 'Done' }, others: {} }), /"provider": "jira"/);
+  });
   test('what else is in the file stays as it is', () => {
     const before = '{\n  // ours\n  "provider": "github",\n  "stateMap": { "Todo": "ready" },\n  "stepStates": { "to-do": "Todo", "done": "Done" }\n}\n';
     const next = nextText(before, { map: { 'to-do': 'New', merged: 'Done' }, others: { Boh: 'stopped' } });
