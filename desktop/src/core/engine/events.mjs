@@ -12,7 +12,10 @@ export const QUIET_AFTER_MS = 60_000;
 
 export const KINDS = Object.freeze(['ready', 'worker-started', 'worker-busy', 'worker-ended', 'question', 'question-closed', 'handoff', 'waiting-for-service', 'quiet', 'phase-ended', 'run-ended']);
 export const STATUSES = Object.freeze(['completed', 'failed', 'stopped', 'not-known']);
-export const ABOUT = Object.freeze(['permission', 'choice']);
+const WORST_LAST = Object.freeze(['completed', 'not-known', 'stopped', 'failed']);
+/** Of two things said of one end, the one that must not be forgotten: a later `completed` changes nothing. */
+export const worse = (one, other) => (WORST_LAST.indexOf(one) > WORST_LAST.indexOf(other) ? one : other);
+export const ABOUT =Object.freeze(['permission', 'choice']);
 export const ENDINGS = Object.freeze(['finished', 'stopped', 'limit', 'signed-out', 'no-network', 'program-ended', 'plugins-missing', 'mode', 'refused']);
 
 /** The interface has one list of fields for all kinds. Which of them a kind needs, and which it may have, is said here. */

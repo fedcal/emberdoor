@@ -8,7 +8,7 @@
  *   the run:    going | waiting (for the service) | asking | not-known | ended
  *   a worker:   working | waiting | asking | not-known | ended, and then `status` says how
  */
-import { isSilent, readEvent } from './events.mjs';
+import { isSilent, readEvent, worse } from './events.mjs';
 
 /** More than any run has: beyond it the ones that ended make room first, and `leftOut` counts them. */
 export const MOST_WORKERS = 200;
@@ -63,6 +63,17 @@ function handOver(room, { handoff, worker, at }) {
   return { handoffs: Object.freeze(atMost([...room.handoffs.filter(({ file }) => file !== one.file), one], MOST_HANDOFFS)) };
 }
 
+/**
+ * The port tells the end of a phase once, when nobody works any more. These two hold for events that come another way:
+ * the worst that was said stays, and a phase is not completed while somebody works or when something came after it.
+ */
+function endOf(room, status) {
+  const isWorking = room.workers.some(({ state }) => state === 'working' || state === 'waiting');
+  const said = status === 'completed' && isWorking ? 'not-known' : status;
+  return room.phase === null ? said : worse(room.phase, said);
+}
+const doubted = ({ phase }) => (phase === 'completed' ? 'not-known' : phase);
+
 /** What each kind changes. The run is `going` whenever something is heard, unless it is said otherwise here. */
 const CHANGES = Object.freeze({
   ready: () => ({}),
@@ -74,7 +85,7 @@ const CHANGES = Object.freeze({
   handoff: handOver,
   'waiting-for-service': (room, event) => (event.worker ? withWorker(room, event, { state: 'waiting' }) : { state: 'waiting' }),
   quiet: (room, { worker }) => ({ ...(worker ? { workers: Object.freeze(room.workers.map((one) => (one.id === worker.id ? unknown(one) : one))) } : unsure(room)), heardAt: room.heardAt }),
-  'phase-ended': (_room, { status }) => ({ phase: status }),
+  'phase-ended': (room, { status }) => ({ phase: endOf(room, status) }),
   // With the run gone nobody will say how the others ended, and nobody can be answered.
   'run-ended': (room, { ended }) => ({ ...unsure(room), state: 'ended', ended, phase: room.phase ?? 'not-known', questions: NONE }),
 });
@@ -86,11 +97,12 @@ const CHANGES = Object.freeze({
 export function enter(room, raw) {
   if (room.ended !== null) return room;
   const event = readEvent(raw);
-  if (event === null) return Object.freeze({ ...room, ...unsure(room) });
+  if (event === null) return Object.freeze({ ...room, ...unsure(room), phase: doubted(room) });
   if ((room.runId !== null && event.runId !== room.runId) || event.seq <= room.seq) return room;
   const missed = event.seq - room.seq - 1;
-  const before = missed > 0 ? { ...room, ...unsure(room), lost: room.lost + missed } : room;
-  const heard = event.kind === 'quiet' ? {} : { state: 'going' };
+  const before = missed > 0 ? { ...room, ...unsure(room), phase: doubted(room), lost: room.lost + missed } : room;
+  const isLast = ['quiet', 'phase-ended', 'run-ended'].includes(event.kind);
+  const heard = { ...(event.kind === 'quiet' ? {} : { state: 'going' }), ...(isLast ? {} : { phase: doubted(room) }) };
   return Object.freeze({ ...before, ...heard, runId: event.runId, taskId: event.taskId, seq: event.seq, heardAt: event.at, ...CHANGES[event.kind](before, event) });
 }
 

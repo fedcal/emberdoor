@@ -2,7 +2,8 @@
  * Whole runs for the stand-in to replay: written by hand, with invented names, never recorded from a real one.
  *
  * A run is a list of `{ after, news }`: the milliseconds since the one before, and what the program says. A question
- * stops the replay until it is answered; with `no`, a person who refuses gets that list in place of the rest.
+ * stops the replay until every hand that is up was answered, but for what is marked `meanwhile`; with `no`, a person who
+ * refuses gets that list in place of the rest.
  * A run whose list ends without `run-ended` is one that says nothing more.
  */
 const step = (after, kind, more = {}) => Object.freeze({ after, news: Object.freeze({ kind, ...more }) });
@@ -43,6 +44,28 @@ export const CRASH = Object.freeze([step(500, 'ready'), start(ANALYST), uses(ANA
 
 /** The program is there and says nothing more. */
 export const SILENCE = Object.freeze([step(500, 'ready'), start(ANALYST), uses(ANALYST, 'Bash')]);
+
+const TESTER = worker('t-3', 'emberdoor-quality:test-strategist');
+const meanwhile = (one) => Object.freeze({ ...one, meanwhile: true });
+const wants = (one, id) => step(500, 'question', { worker: { id: one.id }, tool: 'Bash', question: { id, about: 'permission' } });
+const RESULT = step(500, 'phase-ended', { status: 'completed' });
+
+/**
+ * Closer to how Claude Code works, by its public pages (code.claude.com/docs/en/sub-agents and agent-sdk/typescript, read
+ * on 2026-12-25), and still written by hand: workers go on in the background after the answer that started them, so the run
+ * has a result before they end, and another after each report; two of them ask at the same time; the end of one is told
+ * twice; and one that had ended is resumed under the same id. Only the last result is the end of the phase.
+ */
+export const UNTIDY = Object.freeze([
+  step(500, 'ready'), start(ANALYST), start(ARCHITECT, 10), start(TESTER, 10), RESULT,
+  uses(ANALYST, 'Read'), uses(TESTER, 'Grep', 100),
+  wants(ANALYST, 'q-1'), meanwhile(uses(TESTER, 'Read')), meanwhile(wants(ARCHITECT, 'q-2')), meanwhile(uses(TESTER, 'Grep')),
+  uses(ARCHITECT, 'Bash'), ends(ANALYST, 'completed'), ends(ANALYST, 'completed', 5), RESULT,
+  ends(TESTER, 'completed'), start(ANALYST), uses(ANALYST, 'Edit'), RESULT,
+  ends(ARCHITECT, 'completed'), ends(ANALYST, 'completed'),
+  step(200, 'handoff', { worker: { id: ANALYST.id }, handoff: { file: HANDOFF, valid: true } }), RESULT,
+  step(100, 'run-ended', { ended: 'finished' }),
+]);
 
 /** The gates of Emberdoor did not load: the run is over before anybody sat down. */
 export const NO_GATES = Object.freeze([step(500, 'run-ended', { ended: 'plugins-missing' })]);

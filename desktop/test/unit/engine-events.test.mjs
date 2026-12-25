@@ -7,8 +7,10 @@ import { createEngine, ENGINE_PARTS, PHASES, readOrder, REASONS, switchedOff } f
 import { emptyRoom, enter, seen } from '../../src/core/engine/room.mjs';
 import { inKernel } from '../repository.mjs';
 import { handClock, OPENING } from '../engine/clock.mjs';
-import { ANALYSIS, ANALYST, ARCHITECT, CRASH, crowd, HANDOFF, NO_GATES, QUESTIONS, SILENCE } from '../engine/runs.mjs';
+import { ANALYSIS, ANALYST, ARCHITECT, CRASH, crowd, HANDOFF, NO_GATES, QUESTIONS, SILENCE, UNTIDY } from '../engine/runs.mjs';
 import { createStandIn, ORDER } from '../engine/stand-in.mjs';
+import { LONG, started } from '../engine/started.mjs';
+import '../engine/ends.checks.mjs';
 
 const DOC = readFileSync(new URL('../../../docs/requirements/app-tasks-interfaces.md', import.meta.url), 'utf8');
 const block = (label) => new RegExp(`\`\`\`json ${label}\\n([\\s\\S]*?)\\n\`\`\``).exec(DOC)[1];
@@ -18,17 +20,6 @@ const { validate } = await import(inKernel('lib/emberdoor.mjs').href);
 const breaks = (schema, value) => JSON.stringify([validate(schema, value)].flat().map((e) => e?.errors ?? e).flat());
 const NOTHING_WRONG = breaks({ type: 'string' }, 'x');
 
-/** A started stand-in, with every event it told and the room made of them. */
-async function started(given = {}, order = ORDER) {
-  const it = createStandIn(given);
-  const events = [];
-  it.engine.subscribe((event) => events.push(event));
-  const answer = await it.engine.start(order);
-  const room = () => events.reduce(enter, emptyRoom());
-  const now = () => seen(room(), it.clock.now());
-  return { ...it, events, answer, room, now, kinds: () => events.map(({ kind }) => kind), person: (id) => now().workers.find((w) => w.id === id) };
-}
-const LONG = 10 * 60_000;
 const base = { v: 1, runId: 'r-1', taskId: ORDER.taskId, at: '2026-12-25T10:00:00Z' };
 const event = (seq, kind, more = {}) => ({ ...base, seq, kind, ...more });
 const roomOf = (...events) => events.reduce(enter, emptyRoom());
@@ -55,7 +46,7 @@ test('the closed lists are those of the interface, and its example is an event',
 
 test('every event of every run is one that the interface accepts', async () => {
   assert.notEqual(breaks(EVENT_SCHEMA, { ...EXAMPLE, text: 'x' }), NOTHING_WRONG, 'the validator does find a mistake');
-  for (const run of [ANALYSIS, QUESTIONS, CRASH, SILENCE, NO_GATES]) {
+  for (const run of [ANALYSIS, QUESTIONS, UNTIDY, CRASH, SILENCE, NO_GATES]) {
     const it = await started({ run });
     await it.clock.advance(LONG);
     for (const id of ['q-1', 'q-2']) { await it.engine.answer(id, id === 'q-1' ? { allow: true } : { choices: { 'Which one': 'the first' } }).catch(() => {}); await it.clock.advance(LONG); }
@@ -149,7 +140,7 @@ test('a phase that may not change the branch fails when the branch is another at
     await it.clock.advance(LONG);
     return it.answer.state === 'started' ? it.now().phase : it.answer.reason;
   };
-  const stopped = [{ after: 1, news: { kind: 'phase-ended', status: 'stopped' } }];
+  const stopped = [{ after: 1, news: { kind: 'phase-ended', status: 'stopped' } }, { after: 1, news: { kind: 'run-ended', ended: 'stopped' } }];
   for (const phase of PHASES) {
     const isFixed = fixed.includes(phase);
     assert.equal(await ends(phase, 'a', 'a'), 'completed', phase);
@@ -287,7 +278,7 @@ test('a check says only what is on its list, and with the engine off nothing sta
   assert.deepEqual(await createStandIn({ ready: null }).engine.check('/p'), { program: 'not-known', signedIn: 'not-known', plugins: 'not-known', version: null });
   const off = switchedOff();
   assert.deepEqual([Object.keys(off), Object.keys(createStandIn().engine)], [ENGINE_PARTS, ENGINE_PARTS]);
-  assert.deepEqual([await off.start(ORDER), await off.answer('q', { allow: true }), await off.tell('r', 'x'), await off.stop('r', 'now'), off.subscribe(() => {})()], [{ state: 'no', reason: 'switched-off' }, 'too-late', 'over', undefined, undefined]);
+  assert.deepEqual([await off.start(ORDER), await off.answer('q', { allow: true }), await off.tell('r', 'x'), await off.stop('r', 'now'), off.subscribe(() => {})()], [{ state: 'no', reason: 'switched-off' }, 'too-late', 'over', 'over', undefined]);
 });
 
 test('a listener that fails, or has gone, does not stop the others', async () => {

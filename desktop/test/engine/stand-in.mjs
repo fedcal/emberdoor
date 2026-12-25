@@ -26,35 +26,35 @@ const STOPPED = Object.freeze({ kind: 'run-ended', ended: 'stopped' });
 function player({ run, say, clock, onOver }) {
   let left = run;
   let played = 0;
-  let waits = null;
   let stopping = false;
-  let cancel = () => {};
-  const last = (news) => { cancel(); left = []; waits = null; onOver(); say(news); };
+  let cancel = null;
+  /** The hands that are up, by the id of the question. */
+  const up = new Map();
+  const pause = () => { cancel?.(); cancel = null; };
+  const last = (news) => { pause(); left = []; up.clear(); onOver(); say(news); };
 
   function play({ news, no }) {
     if (news?.kind === 'run-ended' && news.ended) return last(news);
-    if (news?.kind === 'question') waits = { question: news.question, no };
+    if (news?.kind === 'question' && news.question?.id) up.set(news.question.id, { question: news.question, no });
     say(news);
-    if (news?.kind === 'phase-ended' && stopping) return last(STOPPED);
-    return waits ?? next();
+    return news?.kind === 'phase-ended' && stopping ? last(STOPPED) : next();
   }
   function next() {
     const one = left[played];
-    if (one) cancel = clock.after(one.after, () => { played += 1; play(one); });
+    if (one && cancel === null && (up.size === 0 || one.meanwhile)) cancel = clock.after(one.after, () => { cancel = null; played += 1; play(one); });
   }
   return {
     next,
-    waitsFor: (id) => waits?.question?.id === id,
-    answer({ allow }) {
-      const { question, no } = waits;
-      waits = null;
-      if (allow === false && no) { left = no; played = 0; }
+    waitsFor: (id) => up.has(id),
+    answer(id, { allow }) {
+      const { question, no } = up.get(id);
+      up.delete(id);
+      if (allow === false && no) { pause(); left = no; played = 0; }
       say({ kind: 'question-closed', question });
       next();
     },
     stop(when) {
       if (when === 'after-this-phase') { stopping = true; return; }
-      cancel();
       say({ kind: 'phase-ended', status: 'stopped' });
       last(STOPPED);
     },
@@ -78,7 +78,7 @@ function replaying({ run, refuses, ready, clock, calls }) {
     async answer(questionId, reply) {
       noted('answer', questionId, reply);
       const one = [...open.values()].find((each) => each.waitsFor(questionId));
-      one?.answer(reply);
+      one?.answer(questionId, reply);
       return one ? 'taken' : 'too-late';
     },
     async tell(runId, text) { noted('tell', runId, text); return open.has(runId) ? 'taken' : 'over'; },
