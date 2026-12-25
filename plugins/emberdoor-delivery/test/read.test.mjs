@@ -284,10 +284,12 @@ describe('read only', () => {
     }
   });
 
-  test('reconcile still reads no real platform: with this reader present, nothing can be written', async () => {
+  test('the reader and the adapter that fills the record are two, and neither can write to the platform', async () => {
     const { ADAPTERS } = await import('../lib/adapters/index.mjs');
-    assert.deepEqual(Object.keys(ADAPTERS.facts), []);
-    assert.deepEqual(Object.keys(ADAPTERS.reader), ['github']);
+    assert.deepEqual([Object.keys(ADAPTERS.facts), Object.keys(ADAPTERS.reader)], [['github'], ['github']]);
+    assert.notEqual(ADAPTERS.facts.github, ADAPTERS.reader.github);
+    assert.equal(ADAPTERS.facts.github.READ_ONLY, true);
+    for (const { github: module } of [ADAPTERS.facts, ADAPTERS.reader]) assert.equal(module.writeCheck, undefined);
   });
 });
 
