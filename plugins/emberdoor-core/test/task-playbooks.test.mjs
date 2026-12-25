@@ -5,13 +5,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, test } from 'node:test';
+import { after, describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { DEPTHS, SECTIONS, analysisTeam, checkAnalysis, formOf, readAnalysis, touchesIn } from '../lib/task-analysis.mjs';
 import { loadTeamRules, pluginsHere, proposeTeam } from '../lib/task-team.mjs';
-import { ANALYSIS_EN, BROKEN, withTouches } from './task-playbook-fixtures.mjs';
+import { ANALYSIS_EN, BROKEN, GROUP, PEOPLE, answerOf, choiceOf, projectIn, withTouches } from './task-playbook-fixtures.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(CORE, '..', '..');
@@ -136,5 +137,268 @@ describe('who works on the analysis', () => {
     const answer = JSON.parse(stdout);
     assert.deepEqual([answer.format, answer.agents.length, Object.keys(answer.agents[0])], [1, 6, ['id', 'does', 'available']]);
     assert.equal(ask('constructor').status, 2);
+  });
+});
+
+/* ------------------------------------------------------------------ the first step of the development */
+
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'k2-'));
+after(() => fs.rmSync(temp, { recursive: true, force: true }));
+fs.mkdirSync(path.join(temp, 'home/.claude'), { recursive: true });
+fs.writeFileSync(path.join(temp, 'home/.claude/settings.json'), JSON.stringify({ enabledPlugins: Object.fromEntries(Object.keys(rules.departments).map((d) => [`${d}@x`, true])) }));
+const HOME = path.join(temp, 'home');
+const env = { ...process.env, HOME, USERPROFILE: HOME, CLAUDE_CONFIG_DIR: '', EMBERDOOR_TASK_ORDER: '' };
+const START = path.join(CORE, 'skills/develop-task/scripts/start.mjs');
+function start(root, args = ['PRE-70'], more = {}) {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [START, ...args], { cwd: root, encoding: 'utf8', env: { ...env, ...more } });
+  assert.equal(stderr, '');
+  const answer = JSON.parse(stdout);
+  return { status, answer, why: answer.why.map(({ id }) => id) };
+}
+
+const AT = 'docs/tasks/PRE-70/';
+const APPROVED = { [`${AT}analysis.md`]: ANALYSIS_EN, [`${AT}approvals/1.json`]: answerOf(ANALYSIS_EN) };
+let count = 0;
+/** A project where Bo said yes, and then `files` were committed. */
+function project(files = {}, main = { '.emberdoor/tasks.json': GROUP }) {
+  const made = projectIn(temp, `p${count += 1}`);
+  made.onMain(main);
+  made.commit({ ...APPROVED, ...files });
+  return made;
+}
+
+describe('the first step of the development', () => {
+  test('an approved analysis starts, with the team worked out from its facts', () => {
+    const { root } = project();
+    const { status, answer } = start(root, ['PRE-70', '--phase', 'code']);
+    assert.deepEqual([status, answer.state, answer.phase, answer.agents], [0, 'ready', 'code', ['emberdoor-dev:python-engineer']]);
+    assert.deepEqual([answer.analysis.path, answer.approval.file, answer.approval.by], [`${AT}analysis.md`, `${AT}approvals/1.json`, PEOPLE.BO]);
+    assert.match(answer.wave, /^PRE-70-code-\d{8}T\d{6}Z$/);
+    assert.deepEqual(answer.notChecked.map(({ id }) => id), ['task-text', 'main-branch', 'who-worked'], 'what it cannot see is said, not left out');
+    assert.ok(answer.phases.checks.includes('emberdoor-dev:appsec-reviewer'));
+    assert.deepEqual([start(root, ['PRE-70', '--phase', 'documents']).status, start(root, ['PRE-70', '--phase', 'documents']).why], [1, ['nobody-in-this-phase']]);
+  });
+
+  const later = (n, answer) => ({ [`${AT}approvals/${n}.json`]: answer });
+  const yes = (more, subject) => answerOf(ANALYSIS_EN, more, subject);
+  const STOPS = [
+    ['nobody answered', { [`${AT}approvals/1.json`]: null }, 'no-approval'],
+    ['one letter of the analysis changed after the yes', { [`${AT}analysis.md`]: ANALYSIS_EN.replace('A customer', 'a customer') }, 'analysis-changed'],
+    ['the yes was taken back', later(2, yes({ answer: 'withdrawn' })), 'withdrawn'],
+    ['10 comes after 9', { ...later(9, yes()), ...later(10, yes({ answer: 'withdrawn' })) }, 'withdrawn'],
+    ['a no after the yes', later(2, yes({ answer: 'no' })), 'refused'],
+    ['somebody who is not on the list', later(1, yes({ by: PEOPLE.ADA })), 'no-approval'],
+    ['own work, in a group', later(1, yes({ ownWork: true })), 'no-approval'],
+    ['a yes from tomorrow', later(1, yes({ at: '2099-01-01T00:00:00Z' })), 'no-approval'],
+    ['the answer to another task', later(1, yes({}, { id: 'PRE-71' })), 'no-approval'],
+    ['an answer that says two things', later(1, JSON.stringify(yes()).replace('"answer":"yes"', '"answer":"no","answer":"yes"')), 'no-approval'],
+    ['an answer that is not JSON', later(1, 'yes'), 'no-approval'],
+    ['no analysis', { [`${AT}analysis.md`]: null }, 'no-analysis'],
+    ['two languages', { [`${AT}analisi.md`]: ANALYSIS_EN }, 'two-languages'],
+    ['the team was chosen for another version', { [`${AT}team.json`]: choiceOf('another text', []) }, 'choice-of-another-version'],
+    ['the team of another task', { [`${AT}team.json`]: choiceOf(ANALYSIS_EN, [], { task: 'PRE-71' }) }, 'choice-of-another-task'],
+    ['a chosen team that cannot be read', { [`${AT}team.json`]: '{' }, 'choice-damaged'],
+    ['a generic agent in the team', { [`${AT}team.json`]: choiceOf(ANALYSIS_EN, [{ agent: 'general-purpose', change: 'added' }]) }, 'choice-damaged'],
+    ['the security check was taken out', { [`${AT}team.json`]: choiceOf(ANALYSIS_EN, [{ agent: 'emberdoor-dev:appsec-reviewer', change: 'removed' }]) }, 'locked'],
+  ];
+  for (const [what, files, expected] of STOPS) {
+    test(`stops: ${what}`, () => {
+      const found = start(project(files).root);
+      assert.deepEqual([found.status, found.why, found.answer.agents], [1, [expected], undefined]);
+    });
+  }
+
+  test('whoever is not in the lists cannot take the yes back, and who gave it always can', () => {
+    assert.equal(start(project(later(2, yes({ answer: 'withdrawn', by: PEOPLE.ADA }))).root).status, 0);
+    const two = { ...GROUP, approvers: { analysis: [PEOPLE.ADA] } };
+    assert.deepEqual(start(project({}, { '.emberdoor/tasks.json': two }).root).why, ['no-approval']);
+  });
+  test('the lists are those of the main branch, never those of this one', () => {
+    const mine = { ...GROUP, approvers: { analysis: [PEOPLE.ADA] } };
+    assert.deepEqual(start(project({ '.emberdoor/tasks.json': mine, ...later(1, yes({ by: PEOPLE.ADA })) }).root).why, ['no-approval']);
+    assert.deepEqual(start(project({ '.emberdoor/tasks.json': GROUP }, {}).root).why, ['nobody-may-approve']);
+    assert.deepEqual(start(project({}, { '.emberdoor/tasks.json': { ...GROUP, approvers: { analysis: [] } } }).root).why, ['nobody-may-approve']);
+    assert.deepEqual(start(project({}, { '.emberdoor/tasks.json': { ...GROUP, approvers: { analysis: 'all' } } }).root).why, ['rules-damaged']);
+  });
+  test('somebody who works alone may approve their own work', () => {
+    const alone = { schema: 'task-rules.v1', members: [PEOPLE.BO], approvers: { analysis: [PEOPLE.BO] } };
+    const { status, answer } = start(project(later(1, yes({ ownWork: true })), { '.emberdoor/tasks.json': alone }).root);
+    assert.deepEqual([status, answer.approval.ownWork], [0, true]);
+  });
+  test('a withdrawal on the branch of the analysis stops a development that has begun', () => {
+    const { root, git, commit } = project();
+    git('checkout', '-q', '-b', 'analysis/PRE-70');
+    commit(later(2, yes({ answer: 'withdrawn' })));
+    const there = git('rev-parse', 'HEAD');
+    git('checkout', '-q', 'feature/PRE-70');
+    commit({ 'src/a.py': 'x = 1\n' });
+    assert.deepEqual(start(root).why, ['withdrawn']);
+    git('update-ref', 'refs/remotes/origin/analysis/PRE-70', there);
+    git('branch', '-q', '-D', 'analysis/PRE-70');
+    assert.deepEqual(start(root).why, ['withdrawn'], 'also when only the platform has it');
+  });
+  test('the version is the count of the commits that changed the document, and the approval names it', () => {
+    const { root, commit, git } = project();
+    commit({ [`${AT}analysis.md`]: `${ANALYSIS_EN}More.\n` });
+    commit({ [`${AT}analysis.md`]: ANALYSIS_EN });
+    assert.deepEqual(start(root).why, ['analysis-changed'], 'the text of version 1 came back as version 3');
+    commit(later(2, yes({}, { version: 3 })));
+    assert.deepEqual([start(root).status, start(root).answer.approval.version], [0, 3]);
+    const all = git('rev-parse', 'HEAD');
+    git('branch', '-q', 'analysis/PRE-70', all);
+    git('checkout', '-q', '-B', 'feature/PRE-70', 'main');
+    git('merge', '-q', '--no-ff', '-m', 'The analysis', 'analysis/PRE-70');
+    assert.equal(start(root).status, 0, 'counted on the branch of the analysis, also when it was merged here');
+    fs.writeFileSync(path.join(root, '.git/shallow'), `${all}\n`);
+    assert.deepEqual([start(root).status, start(root).why], [2, ['history-not-read']]);
+  });
+  test('what is only on the disk counts for nothing', () => {
+    const { root } = project({ [`${AT}approvals/1.json`]: null });
+    fs.mkdirSync(path.join(root, AT, 'approvals'), { recursive: true });
+    fs.writeFileSync(path.join(root, AT, 'approvals/1.json'), JSON.stringify(yes()));
+    assert.deepEqual(start(root).why, ['no-approval']);
+  });
+  test('the main branch is no place to develop', () => {
+    const { root, git } = project();
+    git('checkout', '-q', '-B', 'main');
+    assert.deepEqual(start(root).why, ['on-the-main-branch']);
+  });
+
+  const GO = ANALYSIS_EN.replace('| `python` |', '| `go` |');
+  const inGo = (changes) => ({ [`${AT}analysis.md`]: GO, ...later(1, answerOf(GO)), ...(changes ? { [`${AT}team.json`]: choiceOf(GO, changes) } : {}) });
+  test('code without a specialist is a named gap, and starts only with the one that a person chose, on record', () => {
+    const open = start(project(inGo()).root);
+    assert.deepEqual([open.status, open.why], [1, ['no-writer']]);
+    assert.match(open.answer.why[0].text, /\bgo\b/);
+    const { status, answer } = start(project(inGo([{ agent: 'emberdoor-dev:python-engineer', change: 'stands-in', kind: 'go', specialist: 'no' }])).root, ['PRE-70', '--phase', 'code']);
+    assert.equal(status, 0);
+    assert.deepEqual(answer.standIns, [{ agent: 'emberdoor-dev:python-engineer', kind: 'go', specialist: 'no', chosenBy: PEOPLE.ADA, at: '2026-12-25T09:40:00Z', tests: answer.standIns[0].tests, reads: 'emberdoor-workflow:code-reviewer' }]);
+    assert.ok(answer.phases.checks.includes('emberdoor-workflow:code-reviewer'));
+  });
+  test('a plugin that is off is named, and nobody takes the place of its agents', () => {
+    const none = path.join(temp, 'none');
+    fs.mkdirSync(path.join(none, '.claude'), { recursive: true });
+    fs.writeFileSync(path.join(none, '.claude/settings.json'), JSON.stringify({ enabledPlugins: { 'emberdoor-core@x': true } }));
+    const found = start(project().root, ['PRE-70'], { HOME: none, USERPROFILE: none });
+    assert.equal(found.status, 1);
+    assert.deepEqual([...new Set(found.why)], ['not-available']);
+  });
+
+  test('in a run of the app the task and the folder are those of the order', () => {
+    const { root } = project();
+    const order = (more = {}) => ({ EMBERDOOR_TASK_ORDER: JSON.stringify({ v: 1, task: 'PRE-70', run: 'run-1', folder: root, ...more }) });
+    assert.equal(start(temp, ['--phase', 'tests'], order()).answer.task, 'PRE-70');
+    assert.equal(start(temp, ['PRE-71'], order()).status, 2);
+    assert.equal(start(root, ['PRE-70'], { EMBERDOOR_TASK_ORDER: '{' }).status, 2);
+  });
+  test('what nobody could judge is 2, and never a yes', () => {
+    const { root, git } = project();
+    for (const args of [[], ['../PRE-70'], ['PRE-70', '--phase', 'release'], ['PRE-70', '--yes'], ['PRE-70', 'PRE-71']]) assert.equal(start(root, args).status, 2, args.join(' '));
+    assert.equal(start(temp).status, 2, 'no repository');
+    git('symbolic-ref', '-d', 'refs/remotes/origin/HEAD');
+    assert.deepEqual([start(root).status, start(root).why], [2, ['no-main-branch']]);
+  });
+});
+
+/* ------------------------------------------------------------------ the first step of the analysis, and its check */
+
+describe('the scripts of the analysis', () => {
+  const script = (name) => path.join(CORE, 'skills/analyse-task/scripts', name);
+  const go = (name, args, root, more = {}) => spawnSync(process.execPath, [script(name), ...args], { cwd: root, encoding: 'utf8', env: { ...env, ...more } });
+  const begin = (root, ...args) => { const { status, stdout } = go('begin.mjs', ['PRE-70', ...args], root); return { status, answer: JSON.parse(stdout) }; };
+
+  test('begin gives the form, in the language of the rules, and the team of the depth', () => {
+    const { root, commit } = projectIn(temp, 'fresh');
+    commit({ 'a.txt': 'x' });
+    const { status, answer } = begin(root, '--depth', 'short');
+    assert.deepEqual([status, answer.file, answer.team.length, answer.mostQuestions, answer.handoff], [0, `${AT}analysis.md`, 6, 5, 'handoff.v2']);
+    assert.ok(answer.form.includes(answer.commit));
+    assert.deepEqual(answer.team.find(({ id }) => id.endsWith(':cost-engineer')).parts, ['Estimate']);
+    const italian = projectIn(temp, 'italian');
+    italian.onMain({ '.emberdoor/tasks.json': { ...GROUP, analysisLanguage: 'it' } });
+    assert.deepEqual([begin(italian.root).answer.file, /## Domande/.test(begin(italian.root).answer.form)], [`${AT}analisi.md`, true]);
+  });
+  test('it never writes over an analysis, and makes a new version only of one that is there', () => {
+    const { root } = project();
+    assert.deepEqual([begin(root).status, begin(root).answer.why[0].id], [1, 'already-there']);
+    const again = begin(root, '--phase', 'analysis-changes');
+    assert.deepEqual([again.status, again.answer.form], [0, undefined]);
+    assert.deepEqual([begin(temp).status, begin(root, '--depth', 'none').status], [2, 2]);
+  });
+  test('with the order of the app the handoff is the one that is kept with the task', () => {
+    const { root } = project();
+    const { stdout } = go('begin.mjs', ['--phase', 'analysis-changes'], temp, { EMBERDOOR_TASK_ORDER: JSON.stringify({ v: 1, task: 'PRE-70', run: 'run-1', folder: root }) });
+    assert.deepEqual([JSON.parse(stdout).task, JSON.parse(stdout).handoff], ['PRE-70', 'handoff.v3']);
+  });
+  test('check says what lacks in the file on the disk', () => {
+    const { root } = project();
+    assert.equal(go('check.mjs', ['PRE-70'], root).status, 0);
+    fs.writeFileSync(path.join(root, AT, 'analysis.md'), BROKEN[0][1]);
+    const { status, stdout } = go('check.mjs', ['PRE-70'], root);
+    assert.deepEqual([status, JSON.parse(stdout).lacks], [1, BROKEN[0][2]]);
+    assert.equal(go('check.mjs', ['PRE-71'], root).status, 2);
+  });
+  test('the check that will measure a model tells a good analysis from a bad one', () => {
+    const folder = path.join(temp, 'case');
+    assert.match(go('measure.mjs', ['prepare', 'move-a-booking', folder], temp).stdout, /The shop has to know it/);
+    assert.ok(fs.existsSync(path.join(folder, 'src/bookings/move.py')));
+    const analysis = path.join(folder, 'analysis.md');
+    const run = path.join(folder, 'run.json');
+    const grade = (text, record) => { fs.writeFileSync(analysis, text); fs.writeFileSync(run, JSON.stringify(record)); return go('measure.mjs', ['grade', 'move-a-booking', analysis, run], temp); };
+    const good = ANALYSIS_EN.replace('- [x] May', '- [ ] Does the shop have to confirm?\n- [x] May');
+    const team = ['emberdoor-pmo:requirements-analyst'];
+    const record = { team, started: team, changed: [`${AT}analysis.md`] };
+    assert.equal(grade(good, record).status, 0);
+    assert.match(grade(ANALYSIS_EN, record).stdout, /FAIL {2}a question is about "shop"/);
+    assert.match(grade(good, { ...record, started: [...team, 'general-purpose'] }).stdout, /FAIL {2}nobody outside the team was started/);
+    assert.match(grade(good, { ...record, changed: ['src/bookings/move.py'] }).stdout, /FAIL {2}only the document changed/);
+    assert.equal(grade(good, { team }).status, 2);
+  });
+});
+
+/* ------------------------------------------------------------------ the texts */
+
+describe('the playbooks and the skills', () => {
+  const read = (file) => fs.readFileSync(path.join(CORE, file), 'utf8').replaceAll('\r\n', '\n');
+  const [analysis, development] = ['task-analysis', 'task-development'].map((id) => read(`playbooks/${id}.yaml`));
+  const skills = ['analyse-task', 'develop-task'].map((id) => read(`skills/${id}/SKILL.md`));
+  const waves = (text) => text.split(/^  - id: /m).slice(1).map((part) => ({ id: part.split('\n')[0], text: part.split(/^escalate_to_user:/m)[0] }));
+
+  test('there is a step for each phase of interface 3, and no phase that is not there', () => {
+    const phases = block('schema=phase-order').properties.phase.enum;
+    const ids = [...waves(analysis), ...waves(development)].map(({ id }) => id);
+    assert.deepEqual(phases.filter((phase) => !ids.some((id) => id === phase || id.startsWith(`${phase}-`))), []);
+    assert.deepEqual(ids.filter((id) => id !== 'start' && !phases.some((phase) => id === phase || id.startsWith(`${phase}-`))), []);
+  });
+  test('the development begins with the check of the approval, and every phase follows it', () => {
+    const [first, ...rest] = waves(development);
+    assert.deepEqual([first.id, /start_exits_0: true/.test(first.text), /on_gate_failure: escalate$/m.test(first.text), /agent:/.test(first.text)], ['start', true, true, false]);
+    for (const { id, text } of rest) assert.match(text, /inputs_from: start\n/, id);
+  });
+  test('each phase ends with its one handoff', () => {
+    const last = [...waves(development).slice(1), ...waves(analysis).filter(({ id }) => ['draft', 'analysis-document', 'analysis-changes'].includes(id))];
+    assert.equal(last.length, 9);
+    for (const { id, text } of last) assert.match(text, /phase_handoff_written_last: true/, id);
+  });
+  test('the development names nobody by itself, and the analysis names those of its list', () => {
+    for (const [, agent] of development.matchAll(/agent: (.*)/g)) assert.match(agent, /^"\{\{(?:agents|those of agents [^}]*)\}\}"$/);
+    const named = [...analysis.matchAll(/"\{\{team\.([a-z-]+)\}\}"/g)].map(([, name]) => name).sort();
+    assert.deepEqual(named, analysisTeam('full', { rules, installed }).map(({ id }) => id.split(':')[1]).sort());
+  });
+  test('no step asks an agent to type the task or the run', () => {
+    for (const text of [...skills, analysis, development]) {
+      assert.doesNotMatch(text, /blackboard_write\([^)]*\b(?:task|run|round)\b/);
+      assert.doesNotMatch(text, /"(?:task|run|round)"\s*:/);
+    }
+    for (const text of skills) assert.match(text, /Leave out `task`, `run` and `round`/);
+  });
+  test('only a person starts them, so without the app nothing changes by itself', () => {
+    for (const text of skills) assert.match(text, /^disable-model-invocation: true$/m);
+  });
+  test('they say the number of questions of the check, and that no model was measured', () => {
+    assert.match(skills[0], /## At most five questions/);
+    for (const text of [...skills, analysis, development]) assert.match(text, /(?:Not measured|No model has been measured)/);
+    for (const text of skills) assert.match(text, /generic agent/);
+    assert.match(skills[0], /nobody marked is "not marked"/);
   });
 });

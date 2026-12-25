@@ -1,4 +1,8 @@
 // An invented analysis that has everything, and what it looks like when something lacks. Read by task-playbooks.test.mjs.
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const ROWS = [
   '| `code` | `yes` | C1, C2; `src/bookings/move.py` | `python` |',
@@ -88,3 +92,44 @@ export const BROKEN = [
   ['a question without an answer', ANALYSIS_EN.replace('- [x] May', '- [ ] May'), ['open-question:1']],
   ['a question outside the list', part('Questions', 'Which shop?'), ['open-question:1']],
 ];
+
+/* ------------------------------------------------------------------ an invented project, in git */
+
+export const digestOf = (text) => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+const [ADA, BO] = ['583231', '9919'].map((accountId) => ({ provider: 'github', accountId }));
+export const PEOPLE = { ADA, BO };
+
+/** The rules of a group in which only Bo approves. */
+export const GROUP = { schema: 'task-rules.v1', members: [ADA, BO], approvers: { analysis: [BO] } };
+export const answerOf = (text, more = {}, subject = {}) => ({
+  schema: 'approval.v1', subject: { kind: 'analysis', id: 'PRE-70', version: 1, document: digestOf(text), task: digestOf('the text of the task'), ...subject },
+  answer: 'yes', by: BO, ownWork: false, at: '2026-12-25T09:30:00Z', enforcement: 'stated', ...more,
+});
+export const choiceOf = (text, changes, more = {}) => ({ schema: 'task-team.v1', task: 'PRE-70', analysis: digestOf(text), changes: changes.map((one) => ({ by: ADA, at: '2026-12-25T09:40:00Z', ...one })), ...more });
+
+const said = (r) => { if (r.status !== 0) throw new Error(r.stderr); return r.stdout.trim(); };
+export function projectIn(parent, name) {
+  const root = path.join(parent, name);
+  fs.mkdirSync(root, { recursive: true });
+  const git = (...args) => said(spawnSync('git', ['-c', 'user.name=Example', '-c', 'user.email=example@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], { cwd: root, encoding: 'utf8' }));
+  const commit = (files) => {
+    for (const [file, content] of Object.entries(files)) {
+      const at = path.join(root, file);
+      if (content === null) { fs.rmSync(at, { force: true }); continue; }
+      fs.mkdirSync(path.dirname(at), { recursive: true });
+      fs.writeFileSync(at, typeof content === 'string' ? content : JSON.stringify(content));
+    }
+    git('add', '-A');
+    git('commit', '-q', '--allow-empty', '-m', 'A step');
+    return git('rev-parse', 'HEAD');
+  };
+  /** The main branch of the platform, as this clone fetched it, with these rules. */
+  const onMain = (files) => {
+    git('checkout', '-q', '-B', 'main');
+    git('update-ref', 'refs/remotes/origin/main', commit({ 'README.md': 'An example.\n', ...files }));
+    git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
+    git('checkout', '-q', '-B', 'feature/PRE-70');
+  };
+  git('init', '-q');
+  return { root, git, commit, onMain };
+}
