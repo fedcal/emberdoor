@@ -154,6 +154,21 @@ for (const how of ['the stop button', 'the setting of the computer']) {
   });
 }
 
+test('a person can turn the movement on where the computer asks for less, and a stop still counts more', async () => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const choose = (motion) => page.evaluate(async (chosen) => {
+    document.documentElement.dataset.motion = chosen;
+    await frames(2);
+    const old = moving();
+    draw(kit.desk({ ...worker, state: 'delivered', fresh: true, since: ago(0) }), kit.desk({ ...worker, key: 'b', state: 'working', live: true, since: ago(0) }), kit.sheet({ from: 'a', to: 'b', since: ago(0) }));
+    return { old, moving: moving(), sheet: room.querySelector('.fg-sheet').getAnimations().length };
+  }, motion);
+  assert.deepEqual(await choose(''), { old: 0, moving: 0, sheet: 0 });
+  const on = await choose('on');
+  assert.deepEqual([on.old, on.moving > 5, on.sheet], [0, true, 1]);
+  assert.deepEqual(await choose('none'), { old: 0, moving: 0, sheet: 0 });
+});
+
 test('a sheet flies once for its news, and never waits for longer than a few seconds', async () => {
   const found = await page.evaluate(() => {
     const desks = [kit.desk({ ...worker, state: 'delivered' }), kit.desk({ ...worker, key: 'b', state: 'waiting' })];
