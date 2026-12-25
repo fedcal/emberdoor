@@ -296,7 +296,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
         continue;
       }
       const where = typeof file === 'string' ? places?.place(file, dir) : null;
-      events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? fileName(file) : null, at, checkout: where?.checkout ?? '', rel: where?.rel ?? null });
+      events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? fileName(file) : null, at, checkout: where?.checkout ?? '', rel: where?.rel ?? null, ...(where?.shown && where.shown !== where.rel ? { shown: where.shown } : {}) });
       continue;
     }
     if (handsOver(call.name, result) && result?.block?.is_error !== true) {
@@ -315,7 +315,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     }
     for (const part of parts) {
       if (part.type === 'change') events.push({ type: 'change', command: part.command, at, checkout: part.checkout });
-      else if (part.type === 'write') events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, checkout: part.checkout ?? null, rel: part.rel ?? null, ...(part.soft ? { soft: true } : {}), ...(part.placeless ? { placeless: true } : {}) });
+      else if (part.type === 'write') events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, checkout: part.checkout ?? null, rel: part.rel ?? null, ...(part.shown ? { shown: part.shown } : {}), ...(part.soft ? { soft: true } : {}), ...(part.placeless ? { placeless: true } : {}) });
       else events.push(runEvent(part, end, at, data));
     }
   }

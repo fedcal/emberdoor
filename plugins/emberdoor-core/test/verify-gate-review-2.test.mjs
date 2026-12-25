@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, codeFor, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, OTHER_WORDS, NEUTRAL, SILENT } from './gate-harness.mjs';
 import { commandEvents, loadStacks, ignoredTarget } from '../lib/stacks.mjs';
+import { projectPlaces } from '../lib/project-paths.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROWS = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'verify-gate', 'review2-commands.json'), 'utf8'));
@@ -224,6 +225,16 @@ describe('N2 (#262): one place, however it is spelled', () => {
     const where = (line) => commandEvents(line, { data, root: 'C:\\proj' }).map((e) => e.maskedBy ?? e.type);
     for (const line of ['cd C:/proj && npm test', 'cd c:/proj && npm test', 'cd "C:\\proj" && npm test', 'cd /c/proj/web && npm test']) assert.deepEqual(where(line), ['verify'], line);
     for (const line of ['cd C:/other && npm test', 'cd D:/proj && npm test']) assert.deepEqual(where(line), ['elsewhere'], line);
+  });
+  test('Windows: a directory that is not there is not the project, and a name is shown as it was written', (t) => {
+    // As Windows answers: `C:` alone is the directory the process is in, here the project.
+    const there = new Map([['c:', 'C:\\Proj'], ['c:/', 'C:\\'], ['c:/proj', 'C:\\Proj'], ['c:/proj/server', 'C:\\Proj\\Server']]);
+    t.mock.method(fs.realpathSync, 'native', (p) => { const real = there.get(String(p).toLowerCase()); if (!real) throw new Error('ENOENT'); return real; });
+    const { place } = projectPlaces('C:\\proj');
+    for (const file of ['C:\\another\\src\\a.js', '/c/another/src/a.js', 'C:\\a.js', 'D:\\proj\\a.js']) assert.equal(place(file).inside, false, file);
+    assert.deepEqual(place('c:\\PROJ\\server\\Main.java'), { inside: true, state: false, rel: 'server/main.java', shown: 'Server/Main.java', checkout: '' });
+    assert.equal(place('C:\\proj\\new\\A.js').shown, 'new/A.js');
+    assert.equal(place('C:\\proj\\.Emberdoor\\x.json').state, true);
   });
   test('honest twin: a file of another project is not this one\'s, and the metric says edits were left out', () => {
     const root = project();

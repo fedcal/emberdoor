@@ -384,7 +384,7 @@ export function commandEvents(line, ctx = {}) {
       const unplaced = !unknown && !isNonCode(w, data) && (IN_UNKNOWN_DIR.test(w) || (NAME_ONLY.test(w) && !loops(w)) || (cwd === null && !isAbsolute(toPosix(w))));
       // `src/*.js` names no one file, and still says that code of this project was edited.
       const placeless = w === UNKNOWN_FILE || (typeof w === 'string' && COMPLETED.test(w) && !placedCode(w, cwd));
-      const where = placeless || unplaced ? { checkout: null } : w === UNKNOWN_HERE ? { checkout: checkoutOf(cwd), rel: `${relative(cwd)}/` } : { checkout: at?.checkout ?? '', rel };
+      const where = placeless || unplaced ? { checkout: null } : w === UNKNOWN_HERE ? { checkout: checkoutOf(cwd), rel: `${relative(cwd)}/` } : { checkout: at?.checkout ?? '', rel, ...(at?.shown && at.shown !== rel ? { shown: at.shown } : {}) };
       events.push({ type: 'write', file, ...where, ...(soft || unplaced ? { soft: true } : {}), ...(placeless ? { placeless: true } : {}) });
     }
   };

@@ -186,7 +186,8 @@ describe('M2 (#239): code edits the gate did not see', () => {
   for (const line of shellEdits) {
     test(`an edit: ${line}`, () => {
       const root = project();
-      stop(root, NEUTRAL, [user('fix it'), sh(line.replace('{ROOT}', root))]);
+      // Git Bash writes `C:\\p` as `/c/p`: no line can put a drive after `/tmp/..`.
+      stop(root, NEUTRAL, [user('fix it'), sh(line.replace('{ROOT}', root.replace(/^([A-Za-z]):/, '/$1').replaceAll('\\', '/')))]);
       assert.equal(unproved(root), true);
     });
   }
