@@ -16,8 +16,9 @@ const look = (kit, use = () => {}) => kit.act('engineCheck.look', { project: kit
 /** The first sentence of the page. It never says that everything is good while something is not known. */
 function leadOf({ engineCheck }) {
   if (!engineCheck) return ['engineCheck.lead'];
-  const { kind, todo, proven } = readinessOf(engineCheck.facts);
+  const { kind, todo, proven, rows } = readinessOf(engineCheck.facts);
   if (kind !== 'checked') return ['engineCheck.lead.no-answer'];
+  if (todo === 'update' && rows.some(({ id, state }) => id === 'version' && state === 'too-old')) return ['engineCheck.lead.too-old'];
   return [todo === 'go-on' && !proven ? 'engineCheck.lead.unproven' : `engineCheck.lead.${todo}`];
 }
 
@@ -26,6 +27,7 @@ function leadOf({ engineCheck }) {
  * asked when the page is first shown and when the person asks, never when the app starts, and it starts no model.
  */
 export default definePart({
+  // Until slice F6 is joined, no other place is known. Then it is `place: 'page', from: 'workspace'`, without `icon` (docs/tasks/c0.md).
   id: 'engineCheck', place: 'main', words, screen: () => import('./screen.jsx'),
   icon: 'M10 3h4v4M10 3v4M5 7h14v11H5zM8 18v3M16 18v3M9 11h6v4H9z',
   heading: (state) => ({ title: ['engineCheck.title'], lead: leadOf(state) }),

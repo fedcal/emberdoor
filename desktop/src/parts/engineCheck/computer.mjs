@@ -1,5 +1,5 @@
 import os from 'node:os';
-import { createEngineCheck, GUIDE } from '../../computer/engine/check.mjs';
+import { GUIDE } from '../../computer/engine/check.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plainAll } from '../../core/plain.mjs';
@@ -7,8 +7,9 @@ import { plainAll } from '../../core/plain.mjs';
 /** Each time starts the login shell and Claude Code three times. */
 const SELDOM = { most: 5, within: 60_000 };
 
-export function commands({ project, workbench, openListed, openClaude, engineCheck = createEngineCheck({ describe: (about) => workbench.describe(about) }) }) {
-  const look = limited(engineCheck.look, SELDOM);
+/** `engineCheck` is the one check of the app, made by main/engine.mjs. This part makes none. */
+export function commands({ project, openListed, openClaude, engineCheck }) {
+  const look = limited((about) => engineCheck.look(about), SELDOM);
   return {
     /** For the project that the page shows, or for none. Nothing that the window says goes into a command. */
     'engineCheck.look': async (request) => {

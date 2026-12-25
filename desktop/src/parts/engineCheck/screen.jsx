@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { readinessOf } from '../../core/engine/readiness.mjs';
-import { inPlace } from '../../core/part.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Button, Code, Disclosure, Link, List, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Disclosure, Frame, Link, List, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line, PageState } from '../../ui/task-pieces.jsx';
 
@@ -21,19 +20,31 @@ function CheckAgain({ id = 'check-engine', primary }) {
   return <Button id={id} primary={primary} starts="engineCheck.look" onPress={session.checkEngine}>{t('engineCheck.again')}</Button>;
 }
 
-/** Where a person who has nothing to put right goes on: their task, the list of the tasks, or the first page. */
-function useWayOn() {
+/** Where a person came from and goes on: their task, the list of the tasks, or the first page. A page can be there without an entry in the menu. */
+function useWayBack() {
   const { session, state, parts } = useInterface();
-  const pages = inPlace(parts, 'main');
-  const place = state.task && pages.includes('task') ? 'task' : pages.includes('tasks') ? 'tasks' : 'project';
+  const isThere = (id) => parts.some((part) => part.id === id && part.screen);
+  const place = state.task && isThere('task') ? 'task' : isThere('tasks') ? 'tasks' : 'project';
   return [`engineCheck.do.go-on.${place}`, () => session.show(place)];
+}
+
+/** The foot of the page. `back` is false where the main button already goes there. */
+function Ways({ back = true }) {
+  const { t, session } = useInterface();
+  const [name, goBack] = useWayBack();
+  return (
+    <Row>
+      {back && <Link id="engine-back" onPress={goBack}>{t(name)}</Link>}
+      <Link id="engine-plugins" onPress={() => session.show('plugins')}>{t('engineCheck.all-plugins')}</Link>
+    </Row>
+  );
 }
 
 /** The one main button, with what it does said before it is pressed. What is wrong after it is named, and has no button. */
 function Next({ found: { todo, then } }) {
   const { t, session } = useInterface();
   const [shown, setShown] = useState(false);
-  const [on, goOn] = useWayOn();
+  const [on, goOn] = useWayBack();
   const show = () => setShown(true);
   const act = {
     install: session.openEngineGuide, update: show, 'sign-in': () => { show(); return session.signInToEngine(); },
@@ -41,9 +52,9 @@ function Next({ found: { todo, then } }) {
   }[todo] ?? (() => session.show('plugins'));
   const starts = { install: 'engineCheck.guide', 'sign-in': 'engineCheck.signIn', 'check-again': 'engineCheck.look' }[todo];
   return (
-    <Section id="engine-step" calls={todo !== 'go-on'} title={t('engineCheck.next')}>
-      <Words>{t(`engineCheck.say.${todo}`)}</Words>
-      <Button id="engine-next" primary starts={starts} onPress={act}>{t(todo === 'go-on' ? on : `engineCheck.do.${todo}`)}</Button>
+    <Frame role="region" labelledBy="engine-step" calls={todo !== 'go-on'} space="tight">
+      <Line title={<Words id="engine-step" quiet small>{t('engineCheck.next')}</Words>} under={<Words>{t(`engineCheck.say.${todo}`)}</Words>}
+        end={<Row><Button id="engine-next" primary starts={starts} onPress={act}>{t(todo === 'go-on' ? on : `engineCheck.do.${todo}`)}</Button></Row>} />
       {then.length > 0 && <Words quiet>{t('engineCheck.then', { names: then.map((id) => t(`engineCheck.${id}`)).join(', ') })}</Words>}
       {shown && COMMANDS[todo] && (
         <Stack space="tight" id="engine-command">
@@ -53,7 +64,7 @@ function Next({ found: { todo, then } }) {
           <Words quiet>{t('engineCheck.command.then')}</Words>
         </Stack>
       )}
-    </Section>
+    </Frame>
   );
 }
 
@@ -66,8 +77,8 @@ function SixChecks({ facts, found }) {
   return (
     <Section id="engine-checks" title={t('engineCheck.six')}>
       <List kind="lines" items={found.rows.map(line)} />
-      <Words quiet small>{t(facts.inProject ? 'engineCheck.at.project' : 'engineCheck.at.home', { time: time(facts.at) })}</Words>
-      {found.todo !== 'check-again' && <CheckAgain />}
+      <Line title={<Words quiet small>{t(facts.inProject ? 'engineCheck.at.project' : 'engineCheck.at.home', { time: time(facts.at) })}</Words>}
+        end={found.todo !== 'check-again' && <Row><CheckAgain /></Row>} />
       <Disclosure id="engine-asked" title={t('engineCheck.asked')}>
         <Stack space="tight"><Words>{t('engineCheck.asked.explain')}</Words>{ASKED.map((run) => <Code key={run} framed>{run}</Code>)}<Words quiet>{t('engineCheck.asked.key')}</Words></Stack>
       </Disclosure>
@@ -90,6 +101,12 @@ function Unprotected({ found: { unprotected } }) {
   );
 }
 
+/** When nothing is known of the engine: what never needs it. */
+function WorksMeanwhile() {
+  const { t } = useInterface();
+  return <Section id="engine-works" title={t('engineCheck.meanwhile')}><Points keys={['engineCheck.meanwhile.tasks', 'engineCheck.meanwhile.read', 'engineCheck.meanwhile.merge']} /></Section>;
+}
+
 /** What works with no engine at all. `missing` is for a computer without the program. */
 function WorksAnyway({ missing }) {
   const { t } = useInterface();
@@ -108,7 +125,7 @@ function Waits() {
 
 /** Those that are on, by name. Whether they look at the same moments as ours is said by the checks of the first page, and is not known here. */
 function Others({ facts: { list } }) {
-  const { t, session } = useInterface();
+  const { t } = useInterface();
   const on = list.plugins.filter(({ ours, state }) => !ours && state === 'on');
   if (on.length === 0) return null;
   const more = on.length - NAMED;
@@ -120,7 +137,6 @@ function Others({ facts: { list } }) {
       <Row><Badge tone="unmeasured">{t('engineCheck.state.not-known')}</Badge></Row>
       <Words>{t('engineCheck.others.moments')}</Words>
       <Words quiet small>{t('engineCheck.others.no-wins')}</Words>
-      <Link id="engine-plugins" onPress={() => session.show('plugins')}>{t('engineCheck.others.all')}</Link>
     </Section>
   );
 }
@@ -135,8 +151,8 @@ function NoAnswer({ check: { facts, before }, kind }) {
         {t(`engineCheck.${kind}.explain`)}
       </PageState>
       <Words quiet small>{t('engineCheck.at', { time: time(facts.at) })}</Words>
-      <WorksAnyway />
-      <Waits />
+      <WorksMeanwhile />
+      <Ways />
     </>
   );
 }
@@ -144,18 +160,21 @@ function NoAnswer({ check: { facts, before }, kind }) {
 export default function EngineCheckScreen() {
   const { t, state } = useInterface();
   const { engineCheck: check } = state;
-  if (!check) return isWorking(state, 'engineCheck.look') ? <PageState id="engine-loading" level={2} kind="loading" title={t('engineCheck.looking')} /> : <CheckAgain primary />;
+  if (!check) return isWorking(state, 'engineCheck.look') ? <PageState id="engine-loading" level={2} kind="loading" title={t('engineCheck.looking')} /> : <><Row><CheckAgain primary /></Row><Ways /></>;
   const { facts } = check;
   const found = readinessOf(facts);
   if (found.kind !== 'checked') return <NoAnswer check={check} kind={found.kind} />;
   return (
-    <Panels>
-      {/* Another thing to do is another step: what was opened for the one before is closed. */}
-      <Panel as="main"><Next key={found.todo} found={found} /><SixChecks facts={facts} found={found} /><Unprotected found={found} /></Panel>
-      <Panel as="side">
-        {found.todo !== 'go-on' && <><WorksAnyway missing={facts.claude.state === 'absent'} /><Waits /></>}
-        <Others facts={facts} />
-      </Panel>
-    </Panels>
+    <>
+      <Panels>
+        {/* Another thing to do is another step: what was opened for the one before is closed. */}
+        <Panel as="main"><Next key={found.todo} found={found} /><SixChecks facts={facts} found={found} /><Unprotected found={found} /></Panel>
+        <Panel as="side">
+          {found.todo !== 'go-on' && <><WorksAnyway missing={facts.claude.state === 'absent'} /><Waits /></>}
+          <Others facts={facts} />
+        </Panel>
+      </Panels>
+      <Ways back={found.todo !== 'go-on'} />
+    </>
   );
 }

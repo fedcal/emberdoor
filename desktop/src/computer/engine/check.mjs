@@ -53,16 +53,30 @@ async function askList(machine, program, folder) {
   return found ? { state: 'read', reason: null, ...found } : noList('odd');
 }
 
-/** `describe` answers what the workbench knows of this computer. */
+/** One after the other, also when the one before failed. */
+function createTurns() {
+  let last = Promise.resolve();
+  return (ask) => {
+    const mine = last.then(ask);
+    last = mine.catch(() => {});
+    return mine;
+  };
+}
+
+/**
+ * The check of the whole app: main/engine.mjs makes the only one and gives it to the page and to the port, so that both say
+ * the same and never ask Claude Code at the same time. `describe` answers what the workbench knows of this computer.
+ */
 export function createEngineCheck({ describe, now = () => new Date().toISOString(), signInMs = SIGN_IN_MS }) {
   const askSignIn = createSignIn(signInMs);
+  const inTurn = createTurns();
 
   /**
    * The facts of core/engine/readiness.mjs, without a folder of this computer. `folder` is the open project, or null. One
    * after the other: two programs that renew the same sign-in together get in each other's way. When `signal` is raised
    * nothing more is started.
    */
-  async function look({ folder, signal }) {
+  async function ask({ folder, signal }) {
     const machine = await describe({ again: true, project: folder, signal });
     const { state, version = null, reason = null, program = null } = await locateClaude(machine);
     const about = { at: now(), inProject: folder !== null, claude: { state, version, reason, canAsk: Boolean(program) } };
@@ -74,6 +88,7 @@ export function createEngineCheck({ describe, now = () => new Date().toISOString
     return { ...about, signedIn, list: stop ? noList('not-asked') : await askList(machine, program, folder ?? machine.home) };
   }
 
+  const look = (about) => inTurn(() => ask(about));
   return Object.freeze({
     look,
     /** `check` of an `EngineProgram` (interface 3 of docs/requirements/app-tasks-interfaces.md). */

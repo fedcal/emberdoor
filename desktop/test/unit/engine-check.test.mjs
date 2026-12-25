@@ -16,8 +16,11 @@ import { ANSWERS_SIGN_IN, CHECKS, FIRST_WITH_RUNS, piecesOf, PROTECTIONS, readin
 import { FIRST_GOOD } from '../../src/core/emberdoor-version.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { readPlugins } from '../../src/core/plugin-list.mjs';
+import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
+import { definePart } from '../../src/core/part.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
+import { assemble } from '../../src/main/wiring.mjs';
 import { commands as makeCommands } from '../../src/parts/engineCheck/computer.mjs';
 import { ON, PARTS } from '../../src/parts/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
@@ -26,6 +29,7 @@ import { inKernel } from '../repository.mjs';
 
 const NOW = '2026-12-25T10:24:00.000Z';
 const CORE = `${PRODUCT.plugin}@${PRODUCT.marketplace}`;
+const OPS = `${PRODUCT.command}-ops@${PRODUCT.marketplace}`;
 const entry = (id, more = {}) => ({ id, version: FIRST_GOOD, scope: 'user', enabled: true, installPath: '/x', ...more });
 const listOf = (entries) => ({ state: 'read', reason: null, ...readPlugins(entries, () => false) });
 /** Everything in its place, as far as anybody can know it. */
@@ -35,12 +39,14 @@ const ABSENT = facts({ claude: { state: 'absent', reason: null, version: null, c
 const SIGNED_OUT = { signedIn: { state: 'no', reason: null } };
 const states = (given, options) => Object.fromEntries(readinessOf(given, options).rows.map(({ id, state }) => [id, state]));
 
-test('with nothing to fix, the version still reads "not known" and the whole is never called ready', () => {
+test('with nothing to fix, the version reads "not known" from the last floor on, and too old below it', () => {
   assert.equal(FIRST_WITH_RUNS, null, 'the trial with the real program has not found it: whoever sets it changes this test too');
   assert.deepEqual(states(facts()), { program: 'ok', version: 'not-known', signIn: 'ok', core: 'ok', departments: 'ok', others: 'seen' });
   const { todo, proven } = readinessOf(facts());
   assert.deepEqual([todo, proven], ['go-on', false]);
-  for (const version of ['0.0.1', '2.1.290', '2.1.337', '2.1.358', '99.0.0']) assert.equal(states(facts(claude({ version }))).version, 'not-known', version);
+  const both = (version) => [states(facts(claude({ version }))).version, piecesOf(facts(claude({ version }))).program];
+  for (const version of ['2.1.337', '2.1.358', '99.0.0']) assert.deepEqual(both(version), ['not-known', 'not-known'], version);
+  for (const version of ['0.0.1', '2.1.290', '2.1.336']) assert.deepEqual(both(version), ['too-old', 'too-old'], version);
 });
 
 test('once the first version is known, below it is too old, and from it on it is fine', () => {
@@ -49,7 +55,8 @@ test('once the first version is known, below it is too old, and from it on it is
   assert.equal(readinessOf(facts(claude({ version: '2.1.339' })), known).todo, 'update');
   assert.equal(states(facts(claude({ version: '2.1.340' })), known).version, 'ok');
   assert.equal(readinessOf(facts(claude({ version: '2.1.340' })), known).proven, true);
-  assert.equal(states(facts(claude({ version: '2.1.300' })), { firstWithRuns: '2.1.292' }).version, 'not-known', 'a protection that does not hold is not fine');
+  const { state, values } = readinessOf(facts(claude({ version: '2.1.300' })), { firstWithRuns: '2.1.292' }).rows[1];
+  assert.deepEqual([state, values.needed], ['too-old', '2.1.337'], 'a protection that does not hold is not fine, and the later of the two is what is needed');
   assert.deepEqual(piecesOf(facts(claude({ version: '2.1.339' })), known), { program: 'too-old', signedIn: 'ok', plugins: 'ok', version: '2.1.339' });
 });
 
@@ -63,14 +70,17 @@ const ALONE = [
   ['our plugin from somebody else', facts({ list: listOf([entry(`${PRODUCT.plugin}@somebody-else`)]) }), 'core', 'missing', 'add'],
   ['switched off', facts({ list: listOf([entry(CORE, { enabled: false })]) }), 'core', 'missing', 'turn-on'],
   ['only for another folder', facts({ list: listOf([entry(CORE, { enabled: false, scope: 'project', projectPath: '/other' })]) }), 'core', 'missing', 'add'],
-  ['on or off is not said', facts({ list: listOf([entry(CORE, { enabled: undefined })]) }), 'core', 'not-known', 'check-again'],
+  ['on or off is not said', facts({ list: listOf([entry(CORE, { enabled: undefined })]) }), 'core', 'not-known', 'look-at-plugins'],
   ['a plugin that did not load well', facts({ list: listOf([entry(CORE, { errors: ['x'] })]) }), 'core', 'not-known', 'look-at-plugins'],
   ['an old plugin', facts({ list: listOf([entry(CORE, { version: '0.3.4' })]) }), 'departments', 'too-old', 'renew'],
   ['the plugin under its earlier name', facts({ list: listOf([entry(`${FORMER.plugin}@${FORMER.marketplace}`, { version: '0.3.4' })]) }), 'departments', 'too-old', 'renew'],
-  ['one old department', facts({ list: listOf([entry(CORE), entry(`${PRODUCT.command}-ops@${PRODUCT.marketplace}`, { version: '0.3.1' })]) }), 'departments', 'too-old', 'renew'],
+  ['one old department', facts({ list: listOf([entry(CORE), entry(OPS, { version: '0.3.1' })]) }), 'departments', 'too-old', 'renew'],
   ['a version of the plugin that is not written', facts({ list: listOf([entry(CORE, { version: 'unknown' })]) }), 'departments', 'not-known', 'look-at-plugins'],
   ['no list', facts({ list: { state: 'unknown', reason: 'timeout', plugins: [], unreadable: 0 } }), 'core', 'not-known', 'check-again'],
   ['a list that could not be read whole', facts({ list: listOf([entry('notes@tools'), { id: 'odd' }]) }), 'core', 'not-known', 'look-at-plugins'],
+  ['a department that may be on', facts({ list: listOf([entry(CORE), entry(OPS, { enabled: undefined })]) }), 'departments', 'not-known', 'look-at-plugins'],
+  ['a department that did not load well', facts({ list: listOf([entry(CORE), entry(OPS, { errors: ['x'] })]) }), 'departments', 'not-known', 'look-at-plugins'],
+  ['the Coordination, and a row that cannot be read', facts({ list: listOf([entry(CORE), { id: 'odd' }]) }), 'departments', 'not-known', 'look-at-plugins'],
 ];
 test('each piece alone: which row says it, and the one thing to do', () => {
   for (const [name, given, row, state, todo] of ALONE) {
@@ -79,6 +89,20 @@ test('each piece alone: which row says it, and the one thing to do', () => {
     assert.deepEqual([states(given)[row], found.todo], [state, todo], name);
     assert.equal(found.proven, false, name);
   }
+});
+
+test('what is not known about a plugin is never "ok" for the port, and never counted as off or as none', () => {
+  assert.deepEqual(ALONE.slice(-3).map(([, given]) => piecesOf(given).plugins), ['not-known', 'not-known', 'not-known']);
+  const others = (...entries) => { const { state, why, values } = readinessOf(facts({ list: listOf([entry(CORE), ...entries]) })).rows.at(-1); return [state, why, values]; };
+  const [on, off, unsaid] = [entry('a@tools'), entry('b@tools', { enabled: false }), entry('c@tools', { enabled: undefined })];
+  assert.deepEqual(others(on, off), ['seen', 'count', { on: 1, off: 1 }]);
+  assert.deepEqual(others(on, off, unsaid), ['seen', 'some-unsaid', { on: 1, off: 1, unsaid: 1 }]);
+  assert.deepEqual(others(), ['seen', 'none', {}]);
+  assert.deepEqual(others(on, { id: 'odd' }), ['not-known', 'unreadable', { count: 1 }]);
+  assert.deepEqual(others({ id: 'odd' }), ['not-known', 'unreadable', { count: 0 }]);
+  const departments = (...entries) => states(facts({ list: listOf([entry(CORE), ...entries]) })).departments;
+  assert.equal(departments(entry(OPS, { enabled: false, errors: ['x'] })), 'ok', 'one that is off changes nothing');
+  assert.equal(departments(entry(OPS, { version: '0.3.1' }), { id: 'odd' }), 'too-old', 'what is known to be wrong comes first');
 });
 
 test('what could not be asked is said as such, and nothing that was not asked is missing', () => {
@@ -204,6 +228,29 @@ test('without the program, with one that says no version, and for the port', { s
   assert.equal((await refused.check.look({ folder: refused.project })).list.reason, 'odd');
 });
 
+test('the page and the port ask in turn: one check for both never asks Claude Code twice at the same time', { skip: UNIX }, async (t) => {
+  const { check, asked, project } = await computerWith(t, { auth: '/bin/sleep 0.3; exit 0' });
+  const [seen, pieces] = await Promise.all([check.look({ folder: project }), check.check(project)]);
+  assert.deepEqual([seen.signedIn.state, pieces.signedIn], ['yes', 'ok']);
+  const once = ['--version', 'auth status', 'plugin list --json'];
+  assert.deepEqual((await asked()).map((line) => line.split('|')[1]), [...once, ...once]);
+  const broken = createEngineCheck({ describe: async () => { throw new Error('no shell'); } });
+  for (let i = 0; i < 2; i += 1) await assert.rejects(broken.look({ folder: null }), /no shell/, 'one that failed does not stop the next');
+});
+
+test('the app makes one check, in the engine, and gives it to the page, which makes none', async () => {
+  let given;
+  const probe = definePart({ id: 'probe', commands: ['probe.read'] });
+  const src = new URL('../../src/', import.meta.url);
+  const load = async (file) => (file === 'parts/probe/computer.mjs' ? { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } : import(new URL(file, src).href));
+  const wire = (on) => assemble({ ...testHost(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
+  await wire({ tasks: true, engine: true });
+  assert.deepEqual(Object.keys(given.engineCheck ?? {}).sort(), ['check', 'look']);
+  await wire({ tasks: true, engine: false });
+  assert.equal(given.engineCheck, undefined);
+  assert.doesNotMatch(await readFile(new URL('parts/engineCheck/computer.mjs', src), 'utf8'), /createEngineCheck/);
+});
+
 test('the commands: only for the project of the page, a guide of ours, and the sign-in in the program’s own window', async () => {
   const opened = [];
   const given = testHost({ project: { folder: () => '/work/payments', left: () => new AbortController().signal }, openListed: async (page) => { opened.push(page); }, openClaude: async (folder) => { opened.push(folder); return { outcome: 'opened' }; } });
@@ -264,7 +311,7 @@ test('every state of the page, in both languages: one main button, and never "re
 });
 
 test('tasks, documents and approvals are said to work without it, and what waits is named', { skip: OFF }, async () => {
-  for (const given of [ABSENT, facts(SIGNED_OUT), facts(claude({ state: 'unknown', reason: 'timeout', version: null }))]) {
+  for (const given of [ABSENT, facts(SIGNED_OUT)]) {
     assert.match(wordsOf(await page(given)), /Works all the same[\s\S]*tasks[\s\S]*approve an analysis[\s\S]*Merge, publish and try/);
   }
   assert.match(wordsOf(await page(ABSENT)), /Write an analysis by hand[\s\S]*Waits[\s\S]*“Analyse”[\s\S]*“Start the development”/);
@@ -273,7 +320,7 @@ test('tasks, documents and approvals are said to work without it, and what waits
 
 test('the old version: what does not hold and what is not proven, with the command to copy', { skip: OFF }, async () => {
   const words = wordsOf(await page(facts(claude({ version: '2.1.336' }))));
-  assert.match(words, /2\.1\.336[\s\S]*Not known/);
+  assert.match(words, /Claude Code is too old: some protections do not hold\.[\s\S]*2\.1\.336\. At least 2\.1\.337 is needed\n✕\nTo put right/);
   assert.match(words, /What is not protected[\s\S]*Below 2\.1\.337 nobody has proven/);
   assert.doesNotMatch(words, /Below 2\.1\.(?:295|332)/);
 });
@@ -282,6 +329,18 @@ test('a second thing is named and has no button; an answer that did not come is 
   assert.match(wordsOf(await page(facts({ ...SIGNED_OUT, list: listOf([]) }))), /Sign in with Claude Code[\s\S]*After this: .*Coordination/);
   const silent = wordsOf(await page(facts(claude({ state: 'unknown', reason: 'timeout', version: null }))));
   assert.match(silent, /Not known[\s\S]*10 seconds[\s\S]*does not mean that it is missing/);
+  assert.match(silent, /What works all the same\n•\nThe tasks from Jira and GitHub\n•\nReading documents and analyses\n•\nMerging and publishing\n/);
+  assert.doesNotMatch(silent, /Waits/);
+});
+
+test('from every state there is one way back and one way to all the plugins, whatever the menu has', { skip: OFF }, async () => {
+  const silent = facts(claude({ state: 'unknown', reason: 'timeout', version: null }));
+  for (const given of [facts(), facts(SIGNED_OUT), ABSENT, silent, 'unexpected']) {
+    const words = wordsOf(await page(given, { state: { task: { id: 'a', state: 'read' } } }));
+    for (const way of ['Back to the task', 'All the plugins']) assert.equal(words.split(way).length, 2, `${way}: ${JSON.stringify(given).slice(0, 90)}`);
+  }
+  const source = await readFile(new URL('../../src/parts/engineCheck/screen.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /inPlace|'main'/, 'the page of a task will have no entry in the menu, and is still there');
 });
 
 test('the plugins of others are named, and whether they look at the same moments is not known', { skip: OFF }, async () => {

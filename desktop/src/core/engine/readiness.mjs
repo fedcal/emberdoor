@@ -15,7 +15,7 @@ import { compareVersions, isVersion } from '../update/version.mjs';
 /**
  * The first version of Claude Code that says which run of a worker an event is of (`run_id`, ADR-0014). Null: nobody has
  * found it. The documentation gives it for the Agent SDK only, and the trial X2 settles it for the program. Until then no
- * version is called good enough, and none too old.
+ * version is called good enough, and only what is below the last floor of the protections is too old.
  */
 export const FIRST_WITH_RUNS = null;
 
@@ -48,14 +48,14 @@ function programRow({ state, canAsk }) {
   return canAsk ? row('ok', 'found') : row('not-known', 'cannot-ask');
 }
 
-/** Good only when both are known: the first version that can do the work, and that every protection holds. */
-function versionRow({ state, version }, unprotected, first) {
+/** Too old is what is below either floor: that of the protections, or the first version that can do the work. Good needs both known. */
+function versionRow({ state, version }, first) {
   if (state !== 'found') return LATER;
   if (!isVersion(version)) return row('not-known', 'odd', { version: version ?? '' });
   const last = PROTECTIONS.at(-1).floor;
-  if (first !== null && isBefore(version, first)) return row('too-old', 'too-old', { version, needed: first });
-  if (unprotected.length > 0) return row('not-known', 'unprotected', { version, needed: last });
-  return first === null ? row('not-known', 'unproven', { version }) : row('ok', 'enough', { version, needed: first });
+  const needed = first !== null && isBefore(last, first) ? first : last;
+  if (isBefore(version, needed)) return row('too-old', 'too-old', { version, needed });
+  return first === null ? row('not-known', 'unproven', { version }) : row('ok', 'enough', { version, needed });
 }
 
 function signInRow({ state, reason }) {
@@ -82,34 +82,49 @@ function coreRow({ state, plugins, unreadable }) {
 /** Claude Code writes the commit after the three numbers of a plugin that it follows. */
 const numbersOf = (version) => /^(\d{1,6}\.\d{1,6}\.\d{1,6})(?:-[0-9a-f]{4,40})?$/.exec(version ?? '')?.[1] ?? null;
 
-function departmentsRow({ state, plugins }) {
+/** What is not known about ours: one that may be on, one that is on and did not load well, or a row that could be one of them. */
+function doubtAbout(ours, unreadable) {
+  if (ours.some(({ state }) => state === 'unknown')) return 'not-said';
+  if (ours.some(({ state, broken }) => state === 'on' && broken)) return 'broken';
+  return unreadable > 0 ? 'unreadable' : null;
+}
+
+/** What is known to be wrong comes before what is not known. */
+function departmentsRow({ state, plugins, unreadable }) {
   if (state !== 'read') return row('not-known', 'no-list');
   const core = coreOf(plugins);
-  const used = plugins.filter((plugin) => plugin.ours && (plugin === core || plugin.state === 'on'));
-  if (used.length === 0) return LATER;
+  const ours = plugins.filter((plugin) => plugin.ours);
+  const used = ours.filter((plugin) => plugin === core || plugin.state === 'on');
   const versions = used.map(({ version }) => numbersOf(version));
   const known = versions.filter(Boolean).toSorted(compareVersions);
   const values = { version: known[0], last: known.at(-1), needed: FIRST_GOOD };
   if (known.some((version) => !isNewEnough(version))) return row('too-old', 'too-old', values);
+  const doubt = doubtAbout(ours, unreadable);
+  if (doubt) return row('not-known', doubt);
+  if (used.length === 0) return LATER;
   if (known.length < versions.length) return row('not-known', 'not-written');
   return row('ok', known[0] === known.at(-1) ? 'same' : 'different', values);
 }
 
-function othersRow({ state, plugins }) {
+/** Nothing is judged here, and nothing is guessed: one that may be on is counted apart, and with a row that cannot be read no count is whole. */
+function othersRow({ state, plugins, unreadable }) {
   if (state !== 'read') return row('not-known', 'no-list');
   const others = plugins.filter(({ ours }) => !ours);
-  const on = others.filter((plugin) => plugin.state === 'on').length;
-  return others.length === 0 ? row('seen', 'none') : row('seen', 'count', { on, off: others.length - on });
+  if (unreadable > 0) return row('not-known', 'unreadable', { count: others.length });
+  if (others.length === 0) return row('seen', 'none');
+  const [on, unsaid] = ['on', 'unknown'].map((which) => others.filter((plugin) => plugin.state === which).length);
+  const off = others.length - on - unsaid;
+  return unsaid > 0 ? row('seen', 'some-unsaid', { on, off, unsaid }) : row('seen', 'count', { on, off });
 }
 
 /** What puts a row right that is wrong, by its reason or by its name. */
 const REMEDY = { absent: 'install', version: 'update', signIn: 'sign-in', none: 'add', elsewhere: 'add', off: 'turn-on', departments: 'renew' };
 /** Not wrong for certain, and an update is what helps. */
-const UPDATED = ['unprotected', 'cannot-ask', 'odd'];
+const UPDATED = ['cannot-ask', 'odd'];
 /** What the page of the plugins explains better than another look. */
-const EXPLAINED = ['broken', 'unreadable', 'not-written'];
+const EXPLAINED = ['not-said', 'broken', 'unreadable', 'not-written'];
 
-/** The one thing to do. A version without the protections is not called too old, and there is still something to do about it. */
+/** The one thing to do. */
 function firstThing(rows) {
   const wrong = rows.find(({ state, why }) => WRONG.includes(state) || UPDATED.includes(why));
   if (wrong) return UPDATED.includes(wrong.why) ? 'update' : REMEDY[wrong.why] ?? REMEDY[wrong.id];
@@ -130,9 +145,9 @@ export function readinessOf(facts, { firstWithRuns = FIRST_WITH_RUNS } = {}) {
   const unprotected = PROTECTIONS.filter(({ floor }) => isBefore(claude.version, floor));
   const asked = claude.state === 'found' && list.reason !== 'not-asked';
   const ofList = (make) => (asked ? make(list) : LATER);
-  const made = [programRow(claude), versionRow(claude, unprotected, firstWithRuns), signInRow(signedIn), ofList(coreRow), ofList(departmentsRow), ofList(othersRow)];
+  const made = [programRow(claude), versionRow(claude, firstWithRuns), signInRow(signedIn), ofList(coreRow), ofList(departmentsRow), ofList(othersRow)];
   const rows = CHECKS.map((id, i) => ({ id, ...made[i] }));
-  const wrong = rows.filter(({ state, why }) => WRONG.includes(state) || why === 'unprotected');
+  const wrong = rows.filter(({ state }) => WRONG.includes(state));
   return {
     kind: kindOf(claude), rows, unprotected, todo: firstThing(rows), then: wrong.slice(1).map(({ id }) => id),
     proven: rows.every(({ state }) => state === 'ok' || state === 'seen'),
