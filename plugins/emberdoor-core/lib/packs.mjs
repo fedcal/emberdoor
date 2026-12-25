@@ -18,7 +18,8 @@
  *
  * Identity is (kind, id): a tax pack "it" and a jurisdiction pack "it" coexist, and `parent`
  * resolves inside the same kind. A pack.v1 file is kind jurisdiction with no parent; its controls
- * are carried unchanged, so its control count is the one on disk.
+ * are carried unchanged, so its control count is the one on disk. A pack.v3 file of kind stack has no
+ * controls: it carries `stack`, which lib/stack-packs/ reads and `stacks` runs.
  */
 
 import fs from 'node:fs';
@@ -66,7 +67,8 @@ function normalize(doc, format, { plugin, root, file }) {
     format, kind, id: header.id, key, plugin, pluginRoot: root, file, header: { ...header },
     parent: format === 'pack.v2' ? header.parent ?? null : null,
     appliesWhen: format === 'pack.v2' ? header.appliesWhen ?? null : null,
-    controls: doc.controls.map((c) => normalizeControl(c, origin)),
+    ...(doc.stack ? { stack: doc.stack, boundary: doc.boundary } : {}),
+    controls: (doc.controls ?? []).map((c) => normalizeControl(c, origin)),
     subdivisions: (doc.subdivisions ?? []).map((s) => ({
       id: s.id, name: s.name, appliesWhen: s.appliesWhen, controls: s.controls.map((c) => normalizeControl(c, origin, s.id)),
     })),

@@ -3,7 +3,7 @@
  * The loader (lib/packs.mjs) and scripts/validate-assets.mjs both call packProblems(), so the
  * two can never disagree about what a valid pack is.
  *
- *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2', or null (unknown: rejected).
+ *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2', 'pack.v3', or null (rejected).
  *   packProblems(doc, {file})      [{ level: 'error' | 'unverified' | 'warning', message }]. An error
  *                                  rejects the pack. 'unverified' loads it with the item labelled
  *                                  [UNVERIFIED] (a crosswalk without source and sourceDate);
@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 import { validate, loadSchema } from './emberdoor.mjs';
 import { specProblem } from './check-kinds.mjs';
+import { stackProblems } from './stack-packs/rules.mjs';
 
 export const UNVERIFIED = '[UNVERIFIED]';
 export const V1_THEMES = Object.freeze(['governance', 'privacy', 'security', 'ai', 'accessibility', 'licensing', 'records', 'resilience', 'consumer']);
@@ -61,11 +62,13 @@ const CHECK_ID_MAX = 80;
 
 let v2Schema = null;
 const schemaV2 = () => (v2Schema ??= loadSchema('pack.v2', SCHEMA_DIR));
+let v3Schema = null;
+const schemaV3 = () => (v3Schema ??= loadSchema('pack.v3', SCHEMA_DIR));
 
 export function packFormat(doc) {
   if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) return null;
   if (!('schema' in doc)) return 'pack.v1';
-  return doc.schema === 'pack.v2' ? 'pack.v2' : null;
+  return ['pack.v2', 'pack.v3'].includes(doc.schema) ? doc.schema : null;
 }
 
 export function predicateFacts(pred) {
@@ -200,13 +203,29 @@ function v2Problems(doc, id) {
   return out;
 }
 
+/**
+ * pack.v3: the schema, then the rules of its kind. A script or a page a stack pack names is looked for in
+ * the plugin that holds the file, so it needs `file`. The schema describes the industry kind too, and
+ * nothing here reads one yet: such a pack is refused rather than loaded and ignored.
+ */
+function v3Problems(doc, id, file) {
+  const { schema, dir } = schemaV3();
+  const shape = validate(schema, doc, { schemaDir: dir });
+  if (shape.length) return shape.map((message) => ({ level: 'error', message }));
+  const problems = doc.pack.kind === 'stack'
+    ? stackProblems(doc, { id, pluginRoot: file ? path.dirname(path.dirname(path.resolve(file))) : null })
+    : [`no reader for a pack of kind "${doc.pack.kind}" is in this version`];
+  return problems.map((message) => ({ level: 'error', message }));
+}
+
 /** Every problem with one pack document. `file` (optional) supplies the id the filename implies. */
 export function packProblems(doc, { file = null } = {}) {
   const id = file ? path.basename(file, '.json') : null;
   const format = packFormat(doc);
   if (format === null) {
     const said = doc && typeof doc === 'object' ? JSON.stringify(doc.schema) : typeof doc;
-    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key) and pack.v2` }];
+    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2 and pack.v3` }];
   }
+  if (format === 'pack.v3') return v3Problems(doc, id, file);
   return format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
 }

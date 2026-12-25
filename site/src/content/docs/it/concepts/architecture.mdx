@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventidue schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventitré schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
 | Verticale | gli altri quattordici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
@@ -104,7 +104,7 @@ e gli altri quattro per lavorare.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Ventidue contratti JSON Schema 2020-12, versionati nel nome del file
+  - schemas/ Ventitré contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -122,7 +122,7 @@ che ottieni da `emberdoor memory search` a riga di comando e quella che un agent
 Il kernel ha **zero dipendenze a runtime**. Tutto è libreria standard di Node — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. In nessun punto dell'uso di Emberdoor esiste un passo
 `npm install`, incluso il validatore JSON Schema, che implementa solo il
-sottoinsieme di parole chiave usato dai ventuno contratti.
+sottoinsieme di parole chiave usato dai ventitré contratti.
 
 ## Il repository
 

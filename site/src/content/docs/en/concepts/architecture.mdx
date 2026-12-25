@@ -20,7 +20,7 @@ kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-two contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
+| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-three contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
 | Vertical | the other fourteen | Agents and skills in one domain. No schemas and no state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
@@ -103,7 +103,7 @@ four exist for work.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Twenty-two JSON Schema 2020-12 contracts, versioned by filename
+  - schemas/ Twenty-three JSON Schema 2020-12 contracts, versioned by filename
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -120,7 +120,7 @@ answer you get from `emberdoor memory search` on the command line and the answer
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-two
+Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-three
 contracts use.
 
 ## The repository

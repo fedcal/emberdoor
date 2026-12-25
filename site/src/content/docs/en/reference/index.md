@@ -3,7 +3,7 @@ title: "Reference"
 description: "Every reference page of the Emberdoor site with what it covers: gates, hooks, contracts, configuration, command line, agents and skills."
 sidebar:
   order: 0
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Reference pages describe what Emberdoor does and nothing else. Most are generated from the code, so they cannot drift from it; the tutorial and how-to pages are under [Docs](/en/start/).
@@ -17,7 +17,7 @@ Reference pages describe what Emberdoor does and nothing else. Most are generate
 | [Environment variables](/en/reference/environment/) | Every environment variable Emberdoor's code reads, who sets it, and which ones you can use. |
 | [Hooks and gates](/en/reference/hooks/) | Every Emberdoor hook — event, matcher, what it blocks, the exact message it returns and the documented override path. |
 | [Profiles reference](/en/reference/profiles/) | Every Emberdoor profile and scale, generated from profiles/*.json: plugin set, enforcement, index budget, protected paths and permissions. |
-| [Contract schemas](/en/reference/contracts/) | The twenty-two versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each. |
+| [Contract schemas](/en/reference/contracts/) | The twenty-three versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each. |
 | [Authoring assets](/en/reference/authoring/) | The authoring contract in full, generated from AUTHORING.md, with the checks that scripts/validate-assets.mjs enforces and the rules it does not. |
 | [Compatibility](/en/reference/compatibility/) | Which Claude Code version Emberdoor targets, which plugin schema fields it depends on, and how to check your setup. |
 | [Shared parsers](/en/reference/parsers/) | The standard-library parsers in emberdoor-core/lib/parse that domain checks share, their result convention and what each one refuses to guess. |
