@@ -209,6 +209,7 @@ test('F1: a call that cannot be read with certainty shows no answer, says so, an
     `: ${other}; ${call}`, `echo x; ${call}`, `${call} | head -3`, `${call} --reason "not emberdoor decide"`, `cd decide-notes && ${call}`,
     `printf %d 'a[$(emberdoor decide ${other} --choose reject)]'; ${call}`, `test -v 'a[$(emberdoor decide ${other} --choose reject)]'; ${call}`,
     `[ 'a[$(emberdoor decide ${other} --choose reject)]' -eq 0 ]; ${call}`, `cp x bin/emberdoor; bin/${call}`,
+    `> bin/emberdoor <<'EOF'\nx\nEOF\nbin/${call}`,
   ]) {
     const { decision, reason } = bash(root, c);
     assert.equal(decision, 'ask', c);
