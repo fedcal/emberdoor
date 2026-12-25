@@ -265,6 +265,116 @@ When two facts disagree the *earlier* step is shown with the reason. A state thi
 
 **How a slice draws a step.** `definePart` gains one place, `task`. Such a part has `panel: { steps: Step[], order: number }` in place of an icon and a heading, its screen gets `{ taskId }`, and the task page shows it in those steps. `action` is the id of a part. A part is never told about another one.
 
+### 1.4 What a task touches, and its team
+
+**The facts are part of the analysis,** in a table with a mark above it, so the person who approves the analysis approves them too, and a change to them lapses the approval. T7 owns the format. The one list of areas and kinds of code is
+`plugins/emberdoor-core/data/task-team.json` (K3): 16 areas.
+
+```markdown
+<!-- emberdoor:touches -->
+| Area | Answer | Where | Made with |
+|---|---|---|---|
+| `code` | `yes` | C1, C3; `backend/src/main/java/bookings` | `spring-boot` |
+| `customer-data` | `yes` | Risks | |
+| `new-personal-data` | `no` | What changes: no new field is kept | |
+| `licences` | `not-known` | | |
+```
+
+Ids and answers are the same in every language; the app shows them in the person's own.
+
+```ts
+/** What both readers of the table return, and what the rule of K3 takes. An area that is absent is not known. */
+interface TeamFacts { touches: Record<Area, { answer: 'yes' | 'no' | 'not-known', point: string | null, kinds?: string[] }> }   // point is "Where", kinds is "Made with"
+```
+
+| Who writes it | How |
+|---|---|
+| A person, in T7 | sixteen rows that all begin as `not-known`. Nothing is ticked beforehand, least of all a `no` |
+| The analysis of an agent, in K2 | the requirements analyst fills the table; the security architect answers `customer-data`, `new-personal-data` and `access` |
+
+**What counts as evidence**
+
+- `yes` names a condition (`C1`), a section of the analysis or a path of the repository. The text of the task alone is not evidence: it comes from outside, and a sentence in it marked as an order is never the reason for an answer.
+- `no` means that somebody looked. For `code` and `customer-data`, whose `no` lets the test writer or the security check go, *Where* must say what was looked at; without it the answer counts as not known. "I found nothing" with no place is not a `no`.
+- **Not known** is: `not-known`, an absent row, any other word, the same row twice, no table, two tables, or an analysis that cannot be read. It never lets anybody go, and it is shown. `customer-data: no` beside `new-personal-data: yes` is also not known: the two disagree.
+- `kinds` are what the changed code is made with, one for each piece, the most precise name only: `spring-boot`, not also `java`. The file that shows it is in *Where*. `code: yes` without a kind means that who writes it is not known.
+
+**Nobody trusts a saved proposal.** The caller works it out again from the facts each time: C11 to draw it, C5 to show the button and once more just before it starts, and the development playbook of K2 as its first step. All read the table from the bytes whose digest is in the approval.
+A proposal from an analysis that is not approved may be looked at and starts nothing. The two readers (T7 in the app, K2 in the plugin) are held together by one file of cases, `plugins/emberdoor-core/test/fixtures/task-touches.json`.
+
+**How the app asks.** It imports nothing from a plugin, so K3 has a program, `plugins/emberdoor-core/scripts/task-team.mjs`, run with the person's Node.js by its full path: one JSON object in, one out, no option from the window.
+
+```ts
+type TeamQuestion = { ask: 'proposal', facts: TeamFacts, choice: TeamChoice | null } | { ask: 'analysis-team', depth: 'short' | 'full' | 'deep' };
+type TeamAnswer = { format: 1, proposal: Proposal, change: Change | null, check: Check } | { format: 1, agents: { id: string, does: string, available: string }[] } | { format: 1, problem: string };
+```
+
+The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. Until K2 has written the list for the analysis, that question answers with a `problem`.
+When the program is missing or answers something else, the page says that no team can be proposed.
+
+**What is saved is only the person's choice,** `docs/tasks/<key>/team.json`, written with `commit` of interface 2. No file means the team as proposed. Who may push can write this file, so it is checked again like a stranger's: who cannot be removed is still there, every name is a shipped agent, every gap is covered. `task-team.v1` is made by K2, with accounts under the same rules as in `approval.v1`:
+
+```json schema=task-team.v1
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "task", "analysis", "changes"],
+  "properties": {
+    "schema": { "const": "task-team.v1" },
+    "task": { "type": "string", "maxLength": 63, "description": "The key, with the same form as in approval.v1" },
+    "analysis": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "The version the choice was made for. With another one the choice is shown and has to be confirmed again" },
+    "changes": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "change", "by", "at"],
+        "properties": {
+          "agent": { "type": "string", "pattern": "^emberdoor-[a-z-]{1,40}:[a-z][a-z0-9-]{0,62}$" },
+          "change": { "enum": ["added", "removed", "stands-in"] },
+          "kind": { "type": ["string", "null"], "maxLength": 41, "description": "stands-in only: the code that has no writer; null when the analysis does not say what it is" },
+          "specialist": { "enum": ["no", "not-known"], "description": "stands-in only: no when the kind is named, not-known when it is null. There is no yes" },
+          "by": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "accountId"],
+            "properties": { "provider": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" }, "accountId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$" } }
+          },
+          "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" }
+        }
+      }
+    }
+  }
+}
+```
+
+```json example=task-team.v1
+{
+  "schema": "task-team.v1",
+  "task": "PRE-70",
+  "analysis": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+  "changes": [
+    { "agent": "emberdoor-dev:python-engineer", "change": "stands-in", "kind": "go", "specialist": "no", "by": { "provider": "github", "accountId": "583231" }, "at": "2026-12-25T09:40:00Z" },
+    { "agent": "emberdoor-legal:privacy-engineer", "change": "added", "by": { "provider": "github", "accountId": "583231" }, "at": "2026-12-25T09:41:00Z" }
+  ]
+}
+```
+
+**Code that nobody shipped can write.** When no shipped agent writes a kind of code:
+
+1. It stays a gap with its name, and the work does not start by itself.
+2. A person may knowingly give it to another **shipped** agent. The app suggests nobody and chooses nobody; it says that this agent is not the specialist, and which code is meant.
+3. The record says who chose, when, for which code, and that the agent is not the specialist. The page of the team, the brief, the result and the history repeat it. The gap is covered and not gone.
+4. **A generic agent is never proposed or accepted,** in no field and by nobody: only a name in the table of departments is.
+5. Who stands in writes that code, so the same agent cannot be among those who check it.
+
+A writer who *is* shipped but switched off or not installed is another case: named, with the way to switch the department on, and nobody stands in. When the analysis does not say what is touched, the page says that no team can be proposed, and offers to go back to the analysis or to start from
+the base group: who writes the tests, who writes the code (an open place that the person fills, with `kind: null`), and the security check, which stays.
+
+**Words.** The plugin is English and gives ids. The Italian and the English that the app shows are C11's, in `src/parts/team/words.mjs`: `team.rule.<id>` with `.why`, `.unknown`, `.lock` and `.loses`, `team.area.<id>`, `team.gap.<id>`, and one for each department in `src/parts/departments/words.mjs`. The app never
+takes a sentence apart. An id it does not know, from a newer plugin, is shown with the plugin's own sentence, marked as English. A test reads `task-team.json` and fails when an id has no text. An id never changes its meaning: another rule gets another id.
+
 ## 2. A platform, and one write on it
 
 ### 2.1 Reading
@@ -399,7 +509,7 @@ type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out
   "required": ["taskId", "phase", "folder", "team", "materials"],
   "properties": {
     "taskId": { "type": "string" },
-    "phase": { "enum": ["draft", "analysis", "analysis-changes", "tests", "code", "checks", "documents", "changes"] },
+    "phase": { "enum": ["draft", "analysis", "analysis-changes", "tests", "code", "documents", "checks", "changes", "prepare-release"] },
     "folder": { "type": "string", "description": "The worktree of the task, made by the app. Never the folder where the person works" },
     "team": { "type": "array", "items": { "type": "string" }, "description": "Names of agents of the plugins" },
     "materials": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["what", "outside"], "properties": { "what": { "type": "string" }, "outside": { "type": "boolean", "description": "true: written by somebody else. The adapter marks it as data" } } } },
@@ -437,7 +547,7 @@ type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out
   "taskId": "jira:example.atlassian.net/PRE#PRE-70",
   "phase": "code",
   "folder": "/Users/example/work/orders-pre-70",
-  "team": ["emberdoor-dev:spring-engineer", "emberdoor-quality:test-strategist"],
+  "team": ["emberdoor-dev:spring-engineer", "emberdoor-research:technical-writer"],
   "materials": [{ "what": "docs/tasks/PRE-70/analisi.md", "outside": false }, { "what": "text of the task", "outside": true }],
   "approval": "docs/tasks/PRE-70/approvals/1.json",
   "resume": null,
@@ -448,6 +558,25 @@ type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out
 ```json example=engine-event
 { "v": 1, "runId": "r-3", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "seq": 14, "at": "2026-12-25T10:12:03Z", "kind": "question", "worker": { "id": "t-2", "agent": "emberdoor-dev:spring-engineer", "parent": null }, "question": { "id": "q-1", "about": "permission" } }
 ```
+
+**The phases, and who is in each.** This table is the list; the stages of the rule of K3 use these words and no others.
+
+| Phase | Team | May change the branch |
+|---|---|---|
+| `draft` | the requirements analyst; to split a task, the backlog manager | no |
+| `analysis`, `analysis-changes` | the list of K2 for the depth that was chosen, below | the analysis only |
+| `tests` | the stage `tests` | yes |
+| `code` | the stages `code` and `documents`, side by side | yes |
+| `documents` | the stage `documents`, only when the team has nobody in `code` | yes |
+| `checks` | the stage `checks` | **no** |
+| `changes` | those in `tests`, `code` and `documents` whom the notes concern. `checks` runs again afterwards | yes |
+| `prepare-release` | the stage `prepare-release`: the notes of the version and the way back | **no** |
+
+- **There is no phase called "release".** Nothing goes out from a phase: a person merges, publishes and approves (slices D1 to D4). `prepare-release` comes after the checks and before the merge. The checked commit must stay as it is, so its result is a handoff kept with the task and not a file of the branch:
+  D1 offers it as text for the pull request, and D4 shows the way back. A change log that the project keeps in the repository belongs to `documents`. Whoever judges a *public text* works in `checks`, while it can still be corrected.
+- For a phase that may not change the branch, the port compares the commit and the files before and after. A difference ends the phase as `failed`.
+- **The team of an analysis does not come from the rule of K3,** which needs an analysis to read. K2 has a list for each depth in `plugins/emberdoor-core/data/task-analysis-team.json`, given by the same program (`ask: 'analysis-team'`), so C2 can show it before the start. `full` and `deep`: context broker, requirements analyst, solution
+  architect, UX architect, security architect, test strategist, cost engineer, technical writer. `short`: the same without the solution architect and the UX architect; security is in all three. One that is not available is named, its part of the document says "not looked at", and nobody takes its place.
 
 - **An event has no text of the conversation, no path outside the repository and no input of a tool.** What a question is about is asked for by its id, held in memory, and gone when it is answered.
 - `quiet` is sent by the port itself after 60 seconds without news. No screen decides that a worker is still busy.
