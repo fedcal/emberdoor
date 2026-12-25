@@ -1,9 +1,11 @@
 /**
  * What may be told about a run: the event of interface 3 (docs/requirements/app-tasks-interfaces.md), and the only
- * reader of it. The other things that pass through the port are read here too: an order, what a question is about and
- * the reply. Each reader gives a frozen copy, or null. An event holds names, times and results. It has no place for a text of the conversation, a path
- * outside the project or what a tool was given: a value that could be one is not cut or cleaned, the whole event is
- * refused, and so is one with a field that is not on the list.
+ * reader of it. The other things that pass through the port are read here too: an order, what a question is about, the
+ * reply, a hold and what frees one. Each reader gives a frozen copy, or null.
+ *
+ * An event holds names, times and results. It has no place for a text of the conversation, a path outside the project or
+ * what a tool was given: a value that could be one is not cut or cleaned, the whole event is refused, and so is one with
+ * a field that is not on the list.
  *
  * What a question is about is a text, so it is never in an event: `readQuestion` reads it, and the port keeps it.
  *
@@ -20,10 +22,11 @@ const WORST_LAST = Object.freeze(['completed', 'not-known', 'stopped', 'failed']
 export const worse = (one, other) => (WORST_LAST.indexOf(one) > WORST_LAST.indexOf(other) ? one : other);
 export const ABOUT = Object.freeze(['permission', 'choice']);
 /** Why a phase has failed, or why nobody knows how it ended. Only the port says it. */
-export const CAUSES = Object.freeze(['branch-changed', 'program-failed', 'cut-short', 'not-told', 'work-not-over', 'no-result', 'result-invalid', 'blocked', 'could-not-check']);
+export const CAUSES = Object.freeze(['branch-changed', 'program-failed', 'cut-short', 'not-told', 'news-lost', 'work-not-over', 'no-result', 'result-invalid', 'blocked', 'could-not-check']);
 /** The most characters that are kept of what a question is about: a first value, to be measured. */
 export const LONGEST_QUESTION = 20_000;
-export const ENDINGS = Object.freeze(['finished', 'stopped', 'limit', 'signed-out', 'no-network', 'program-ended', 'plugins-missing', 'mode', 'refused']);
+/** The last is said by the port only: a person released the folder, and nobody knows whether the program is gone. */
+export const ENDINGS = Object.freeze(['finished', 'stopped', 'limit', 'signed-out', 'no-network', 'program-ended', 'plugins-missing', 'mode', 'refused', 'given-up']);
 
 /** The interface has one list of fields for all kinds. Which of them a kind needs, and which it may have, is said here. */
 const FIELDS = Object.freeze({
@@ -127,53 +130,80 @@ function keeper() {
 
 const sameKeys = (value, keys) => isObject(value) && Object.keys(value).toSorted().join() === keys.toSorted().join();
 const isText = (value) => typeof value === 'string';
-/** Something that can be seen: not only spaces of any width, or the braille sign without dots. */
-const isVisible = (value) => isText(value) && /[^\s\u2800]/u.test(value);
-const isLine = (value) => sameKeys(value, ['name', 'text']) && isVisible(value.name) && isText(value.text);
+/** What a person can see of a text: spaces of any width are one, and the braille sign without dots is a space too. */
+const EVERY_HIDDEN = new RegExp(HIDDEN, 'gu');
+const visibleOf = (text) => text.replace(/[\s\u2800]/gu, ' ').replace(EVERY_HIDDEN, '').replace(/ +/g, ' ').trim();
+const areDifferent = (list) => new Set(list).size === list.length;
+const isLine = (value) => sameKeys(value, ['name', 'text']) && isText(value.name) && isText(value.text);
 /** At least one, each right and with a key of its own. */
-const areKeyed = (list, isRight) => Array.isArray(list) && list.length > 0 && list.every((one) => isRight(one) && isName(one.key)) && new Set(list.map(({ key }) => key)).size === list.length;
-const isOption = (value) => sameKeys(value, ['key', 'label', 'more']) && isVisible(value.label) && isText(value.more);
-const isAsk = (value) => sameKeys(value, ['key', 'text', 'several', 'options']) && isVisible(value.text) && typeof value.several === 'boolean' && areKeyed(value.options, isOption);
+const areKeyed = (list, isRight) => Array.isArray(list) && list.length > 0 && list.every((one) => isRight(one) && isName(one.key)) && areDifferent(list.map(({ key }) => key));
+const isOption = (value) => sameKeys(value, ['key', 'label', 'more']) && isText(value.label) && isText(value.more);
+const isAsk = (value) => sameKeys(value, ['key', 'text', 'several', 'options']) && isText(value.text) && typeof value.several === 'boolean' && areKeyed(value.options, isOption);
+
+/** Every label can be seen, and no two of them look the same, with the codes or without: who chooses must know what. */
+function canChoose({ text, options }) {
+  const labels = options.map(({ label }) => visibleOf(label));
+  const drawn = options.map(({ label }) => visibleOf(Array.from(label, shown).join('')));
+  return visibleOf(text) !== '' && !labels.includes('') && areDifferent(labels) && areDifferent(drawn);
+}
+
+/** `list` as `read` gives it, one after the other until there is no more room. */
+function rowsOf(list, read, wasCut) {
+  const rows = [];
+  for (const one of list) {
+    if (wasCut()) break;
+    rows.push(Object.freeze(read(one)));
+  }
+  return Object.freeze(rows);
+}
 
 function readPermission(raw, tool) {
   const isRight = sameKeys(raw, ['about', 'tool', 'lines', 'whole']) && raw.about === 'permission' && isTool(raw.tool) && Array.isArray(raw.lines) && raw.lines.every(isLine);
   if (!isRight) return Object.freeze({ about: 'permission', tool, lines: Object.freeze([]), whole: false });
   const { keep, wasCut } = keeper();
-  const lines = [];
-  for (const { name, text } of raw.lines) {
-    if (wasCut()) break;
-    lines.push(Object.freeze({ name: keep(name), text: keep(text) }));
-  }
-  // A line that shows nothing was not shown: who has nothing to say in it has to say that, as in "(empty)".
-  const isShown = lines.length > 0 && lines.every(({ text }) => isVisible(text));
-  return Object.freeze({ about: 'permission', tool: raw.tool, lines: Object.freeze(lines), whole: raw.whole === true && isShown && !wasCut() });
+  const lines = rowsOf(raw.lines, ({ name, text }) => ({ name: keep(name), text: keep(text) }), wasCut);
+  const isShown = raw.tool === tool && raw.lines.some(({ text }) => visibleOf(text) !== '');
+  return Object.freeze({ about: 'permission', tool: raw.tool, lines, whole: raw.whole === true && isShown && !wasCut() });
 }
 
 function readChoice(raw) {
-  const isRight = sameKeys(raw, ['about', 'asks']) && raw.about === 'choice' && areKeyed(raw.asks, isAsk);
+  const isRight = sameKeys(raw, ['about', 'asks', 'whole']) && raw.about === 'choice' && areKeyed(raw.asks, isAsk);
+  if (!isRight) return Object.freeze({ about: 'choice', asks: Object.freeze([]), whole: false });
   const { keep, wasCut } = keeper();
-  const optionOf = ({ key, label, more }) => Object.freeze({ key, label: keep(label), more: keep(more) });
-  const asks = isRight ? raw.asks.map(({ key, text, several, options }) => Object.freeze({ key, text: keep(text), several, options: Object.freeze(options.map(optionOf)) })) : [];
-  return Object.freeze({ about: 'choice', asks: Object.freeze(wasCut() ? [] : asks) });
+  const optionOf = ({ key, label, more }) => ({ key, label: keep(label), more: keep(more) });
+  const asks = rowsOf(raw.asks, ({ key, text, several, options }) => ({ key, text: keep(text), several, options: rowsOf(options, optionOf, wasCut) }), wasCut);
+  return Object.freeze({ about: 'choice', asks, whole: raw.whole === true && raw.asks.every(canChoose) && !wasCut() });
 }
 
 /**
- * What a question is about, as data that a page can draw. `news` is the question, `raw` what came beside it.
- * What was cut or could not be read takes only a no: a permission then has `whole: false`, and a choice, which has no
- * such field, has nothing to choose.
+ * What a question is about, as data that a page can draw. `news` is the question, `raw` what came beside it. `whole` is
+ * false, and only a no is taken, when something was cut or could not be read, when there is nothing to see in it, and
+ * when it says something else than its event.
  */
 export const readQuestion = ({ question, tool = '' }, raw) => (question.about === 'permission' ? readPermission(raw, tool) : readChoice(raw));
+
+/** One text for one value, whatever the order of its fields: as `canonical` in plugins/emberdoor-core/lib/integrity.mjs. */
+export function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (isObject(value)) return `{${Object.keys(value).toSorted().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
+  return JSON.stringify(value);
+}
 
 /** The keys of one ask, all of them offered: one, or with `several` any number from one. */
 const areChosen = ({ several, options }, keys) => Array.isArray(keys) && keys.length > 0 && (several || keys.length === 1)
   && new Set(keys).size === keys.length && keys.every((one) => options.some(({ key }) => key === one));
 
-/** The reply as it goes to the program, or null when it does not fit what was asked. A no always fits. */
-export function readReply(about, raw) {
-  if (sameKeys(raw, ['allow']) && (raw.allow === false || (raw.allow === true && about.whole === true))) return Object.freeze({ allow: raw.allow });
-  const { asks = [] } = about;
-  const isRight = asks.length > 0 && sameKeys(raw, ['choices']) && sameKeys(raw.choices, asks.map(({ key }) => key)) && asks.every((ask) => areChosen(ask, raw.choices[ask.key]));
-  return isRight ? Object.freeze({ choices: Object.freeze(Object.fromEntries(asks.map(({ key }) => [key, Object.freeze([...raw.choices[key]])]))) }) : null;
+/**
+ * The reply as it goes to the program, or null when it does not fit `question`, or null. A no always fits. Anything else
+ * needs a question that is whole, and its print: it says which text the answer belongs to.
+ */
+export function readReply(question, raw) {
+  if (sameKeys(raw, ['allow']) && raw.allow === false) return Object.freeze({ allow: false });
+  if (!question.whole || !isObject(raw) || raw.shown !== question.print) return null;
+  const { asks, print: shown } = question;
+  if (!asks) return sameKeys(raw, ['allow', 'shown']) && raw.allow === true ? Object.freeze({ allow: true, shown }) : null;
+  const isRight = sameKeys(raw, ['choices', 'shown']) && sameKeys(raw.choices, asks.map(({ key }) => key)) && asks.every((ask) => areChosen(ask, raw.choices[ask.key]));
+  return isRight ? Object.freeze({ choices: Object.freeze(Object.fromEntries(asks.map(({ key }) => [key, Object.freeze([...raw.choices[key]])]))), shown }) : null;
 }
 
 export const PIECES = Object.freeze(['ok', 'missing', 'too-old', 'not-known']);
@@ -184,7 +214,19 @@ export function readCheck(raw) {
   return Object.freeze({ program: piece('program'), signedIn: piece('signedIn'), plugins: piece('plugins'), version });
 }
 
-export const PHASES =Object.freeze(['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']);
+/** A run that holds a folder, as a program names one that an earlier start of the app has left, or null. */
+export function readHold(raw) {
+  if (!sameKeys(raw, ['folder', 'taskId', 'phase', 'runId', 'since'])) return null;
+  const { folder, taskId, phase, runId, since } = raw;
+  return isFullPath(folder) && isTaskId(taskId) && isName(phase) && isName(runId) && isTime(since) ? Object.freeze({ folder, taskId, phase, runId, since }) : null;
+}
+/** The run that a person frees a folder from, with who and when, or null. */
+export function readRelease(raw) {
+  const isRight = sameKeys(raw, ['runId', 'by', 'at']) && isName(raw.runId) && isText(raw.by) && visibleOf(raw.by) !== '' && isTime(raw.at);
+  return isRight ? raw.runId : null;
+}
+
+export const PHASES = Object.freeze(['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']);
 const LEAST_USD = 0.01;
 const ORDER_NEEDS = ['taskId', 'phase', 'folder', 'team', 'materials'];
 const isMaterial = (value) => sameKeys(value, ['what', 'outside']) && isText(value.what) && typeof value.outside === 'boolean';

@@ -13,6 +13,8 @@ export const engine = Object.freeze({
   answer: async () => 'too-late',
   tell: async () => 'over',
   stop: async () => 'over',
+  holds: () => Object.freeze([]),
+  release: async () => 'free',
   subscribe: () => nothing,
 });
 

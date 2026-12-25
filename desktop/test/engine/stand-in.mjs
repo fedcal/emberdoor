@@ -7,9 +7,18 @@
  *
  * Nothing happens until the clock moves. It never starts a program, reads a file or waits for real time.
  */
+import { createHash } from 'node:crypto';
 import { createEngine } from '../../src/core/engine/port.mjs';
 import { handClock } from './clock.mjs';
 import { ANALYSIS, TEAM } from './runs.mjs';
+
+/** What `createEngine` asks for as `print`. */
+export const print = (text) => createHash('sha256').update(text).digest('hex');
+/** Answers as a page does: it reads the question, and gives back the print that came with it. `yes` is one of YES. */
+export async function agree(engine, id, yes) {
+  const question = await engine.question(id);
+  return engine.answer(id, { ...yes, shown: question?.print });
+}
 
 /** An order that is right: the example of the interface, with an approval that holds and the team of the runs. */
 export const ORDER = Object.freeze({
@@ -61,7 +70,7 @@ function player({ run, say, clock, onOver }) {
 }
 
 /** The other side of the port, as src/computer/engine/ will have it. `calls` is what it was asked, in order. */
-function replaying({ run, refuses, ready, clock, calls }) {
+function replaying({ run, refuses, ready, left, clock, calls }) {
   const open = new Map();
   const noted = (name, ...given) => calls.push(Object.freeze([name, ...given]));
   return {
@@ -82,20 +91,26 @@ function replaying({ run, refuses, ready, clock, calls }) {
     },
     async tell(runId, text) { noted('tell', runId, text); return open.has(runId) ? 'taken' : 'over'; },
     async stop(runId, when) { noted('stop', runId, when); open.get(runId)?.stop(when); },
+    async left() { return left; },
+    async forget(runId) { noted('forget', runId); },
   };
 }
 
 /**
  * `run` what is replayed; `ready` what `check` answers; `refuses` a reason, for a start that does not happen;
- * `approved`, `delivered` and `branchNow` stand for what the app gives to the port to look with.
+ * `left` the holds of an earlier start of the app; `approved`, `resultsNow`, `delivered` and `branchNow` stand for what the
+ * app gives to the port to look with.
  * Gives back the engine, its clock, `calls`, and `notes`, the names of what the port could not use.
  */
-export function createStandIn({ run = ANALYSIS, ready = READY, refuses = null, approved = async () => true, delivered = async () => 'passed', branchNow = async () => 'commit-1', clock = handClock() } = {}) {
+export function createStandIn({
+  run = ANALYSIS, ready = READY, refuses = null, left = [], clock = handClock(),
+  approved = async () => true, resultsNow = async () => 'none', delivered = async () => 'passed', branchNow = async () => 'commit-1',
+} = {}) {
   const calls = [];
   const notes = [];
   let made = 0;
-  const program = replaying({ run, refuses, ready, clock, calls });
+  const program = replaying({ run, refuses, ready, left, clock, calls });
   const newId = () => { made += 1; return `r-${made}`; };
-  const engine = createEngine({ program, clock, newId, approved, delivered, branchNow, note: (name) => notes.push(name) });
+  const engine = createEngine({ program, clock, newId, print, approved, resultsNow, delivered, branchNow, note: (name) => notes.push(name) });
   return Object.freeze({ engine, clock, calls, notes });
 }

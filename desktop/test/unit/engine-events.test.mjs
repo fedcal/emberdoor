@@ -9,7 +9,7 @@ import { inKernel } from '../repository.mjs';
 import { byNow, withProgram } from '../engine/by-hand.mjs';
 import { OPENING } from '../engine/clock.mjs';
 import { ANALYSIS, ANALYST, ARCHITECT, CRASH, crowd, HANDOFF, NO_GATES, PERMISSION, QUESTIONS, SILENCE, UNTIDY, YES } from '../engine/runs.mjs';
-import { createStandIn, ORDER } from '../engine/stand-in.mjs';
+import { agree, createStandIn, ORDER } from '../engine/stand-in.mjs';
 import { LONG, started } from '../engine/started.mjs';
 import '../engine/ends.checks.mjs';
 import '../engine/holds.checks.mjs';
@@ -55,7 +55,7 @@ test('every event of every run is one that the interface accepts', async () => {
   for (const run of [ANALYSIS, QUESTIONS, UNTIDY, CRASH, SILENCE, NO_GATES]) {
     const it = await started({ run });
     await it.clock.advance(LONG);
-    for (const { id, about } of [...it.now().questions, { id: 'q-2', about: run === QUESTIONS ? 'choice' : 'permission' }]) { await it.engine.answer(id, YES[about]); await it.clock.advance(LONG); }
+    for (const { id, about } of [...it.now().questions, { id: 'q-2', about: run === QUESTIONS ? 'choice' : 'permission' }]) { await agree(it.engine, id, YES[about]); await it.clock.advance(LONG); }
     assert.ok(it.events.length > 0);
     for (const one of it.events) { assert.equal(breaks(EVENT_SCHEMA, one), NOTHING_WRONG, JSON.stringify(one)); assert.deepEqual(readEvent(one), one); assert.ok(Object.isFrozen(one)); }
     assert.deepEqual(it.events.map(({ seq }) => seq), it.events.map((_, i) => i + 1));
@@ -167,14 +167,15 @@ test('a raised hand stays up as long as nobody answers, and one answer is taken'
   const it = await started({ run: QUESTIONS });
   await it.clock.advance(LONG);
   assert.deepEqual([it.person('t-1').state, it.now().state, it.now().questions.map(({ id, about, worker }) => [id, about, worker])], ['asking', 'asking', [['q-1', 'permission', 't-1']]]);
-  for (const wrong of [{}, null, { allow: 'yes' }, { allow: true, always: true }, YES.choice]) await assert.rejects(it.engine.answer('q-1', wrong), TypeError);
-  assert.deepEqual(await Promise.all([it.engine.answer('q-1', { allow: true }), it.engine.answer('q-1', { allow: false })]), ['taken', 'too-late']);
+  const { print: shown } = await it.engine.question('q-1');
+  for (const wrong of [{}, null, { shown }, { allow: 'yes', shown }, { allow: true, always: true, shown }, { ...YES.choice, shown }]) await assert.rejects(it.engine.answer('q-1', wrong), TypeError);
+  assert.deepEqual(await Promise.all([it.engine.answer('q-1', { allow: true, shown }), it.engine.answer('q-1', { allow: false })]), ['taken', 'too-late']);
   assert.deepEqual([it.person('t-1').state, it.now().questions], ['not-known', []], 'nobody has heard of it since');
   await it.clock.advance(2_500);
   assert.equal(it.person('t-1').state, 'working');
   await it.clock.advance(1_500);
-  await assert.rejects(it.engine.answer('q-2', { allow: true }), TypeError, 'a yes is not a choice');
-  assert.equal(await it.engine.answer('q-2', YES.choice), 'taken');
+  await assert.rejects(agree(it.engine, 'q-2', YES.permission), TypeError, 'a yes is not a choice');
+  assert.equal(await agree(it.engine, 'q-2', YES.choice), 'taken');
   await it.clock.advance(LONG);
   assert.deepEqual([it.now().phase, it.now().ended, await it.engine.answer('q-9', { allow: true })], ['completed', 'finished', 'too-late']);
   assert.deepEqual(it.calls.filter(([name]) => name === 'answer').map(([, id]) => id), ['q-1', 'q-2'], 'what is refused here never reaches the program');
@@ -286,10 +287,11 @@ test('an event that a listener causes is told after the one that caused it, to e
 test('the id of a question is used once', async () => {
   const it = withProgram({ answer: async () => 'taken' });
   await it.engine.start(ORDER);
-  for (let i = 0; i < 2; i += 1) it.say({ kind: 'question', worker: ANALYST, question: { id: 'q-1', about: 'permission' } }, PERMISSION);
+  const asked = { kind: 'question', worker: ANALYST, tool: 'Bash', question: { id: 'q-1', about: 'permission' } };
+  for (let i = 0; i < 2; i += 1) it.say(asked, PERMISSION);
   assert.deepEqual([it.notes, it.events.length], [['news-refused'], 1]);
-  await it.engine.answer('q-1', { allow: true });
-  it.say({ kind: 'question', worker: ANALYST, question: { id: 'q-1', about: 'permission' } }, PERMISSION);
+  await agree(it.engine, 'q-1', YES.permission);
+  it.say(asked, PERMISSION);
   assert.deepEqual([it.events.length, await byNow(it.engine.answer('q-1', { allow: true }))], [2, 'too-late'], 'the answer to the first can never fit another');
 });
 

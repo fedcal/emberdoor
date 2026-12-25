@@ -2,7 +2,7 @@
  * One run, from the first news to the last event (port.mjs says what holds for it), and what starts.mjs needs too: how
  * long each call may take.
  */
-import { isSilent, QUIET_AFTER_MS, readNews, readQuestion, timeOf, VERSION, worse } from './events.mjs';
+import { canonical, isSilent, QUIET_AFTER_MS, readNews, readQuestion, readReply, timeOf, VERSION, worse } from './events.mjs';
 
 /** A check that never answers must not hold a run for ever. */
 export const LONGEST_CHECK_MS = 60_000;
@@ -48,21 +48,24 @@ function listenFor(clock, onSilence) {
 }
 
 /**
- * The questions of one run. An id is used once: the answer to an earlier question can never fit a later one. `text` is
- * what it is about, kept here only and only until there is an answer: null when the question is not open.
+ * The questions of one run. An id is used once: the answer to an earlier question can never fit a later one. `shown` is
+ * what it is about, kept here only and only until there is an answer: null when the question is not open. Until somebody
+ * has read it nobody can say yes to it.
  */
 function createQuestions() {
   const asked = new Map();
-  const change = (id, more) => asked.set(id, { ...asked.get(id), text: null, ...more });
-  const textOf = (id) => asked.get(id)?.text ?? null;
+  const change = (id, more) => asked.set(id, { ...asked.get(id), shown: null, ...more });
+  const isOpen = (id) => (asked.get(id)?.shown ?? null) !== null;
   return {
-    textOf,
-    isOpen: (id) => textOf(id) !== null,
-    areUp: () => [...asked.values()].some(({ text }) => text !== null),
+    isOpen,
+    read(id) { const { shown } = asked.get(id); change(id, { shown, wasRead: true }); return shown; },
+    /** The reply as it goes to the program, or null when it does not fit. */
+    replyTo(id, raw) { const { shown, wasRead } = asked.get(id); return readReply(wasRead ? shown : { ...shown, whole: false }, raw); },
+    areUp: () => [...asked.values()].some(({ shown }) => shown !== null),
     has: (id) => asked.has(id),
     isClosed: (id) => asked.get(id)?.closed !== false,
     aboutOf: (id) => asked.get(id)?.about,
-    ask: ({ id, about }, worker, text) => asked.set(id, { about, worker: worker?.id, text, closed: false }),
+    ask: ({ id, about }, worker, shown) => asked.set(id, { about, worker: worker?.id, shown, wasRead: false, closed: false }),
     answered: (id) => change(id),
     close: (id) => change(id, { closed: true }),
     closeOf(worker) { for (const [id, one] of asked) if (one.worker === worker) change(id, { closed: true }); },
@@ -81,20 +84,22 @@ const FAILED_BY = Object.freeze(['branch-changed', 'program-failed', ...Object.v
 
 /**
  * Why a phase did not end well, or null: the rows of the table of the interface, in its order, and the first that is true
- * decides. `before` is how the branch was, or null when the phase may change it. `claim` is what the program said.
+ * decides. `before` is how it was before the start: the branch, or null when the phase may change it, and the results that
+ * were there already. `claim` is what the program said.
  */
-async function causeOf({ given, order, before }, claim, ended) {
-  const after = before === null ? null : await branchOf(given, order);
-  if (after !== before && after !== null) return 'branch-changed';
-  const { said, isWorkOver } = claim.now();
+async function causeOf({ given, order, before: { branch, results } }, claim, ended) {
+  const after = branch === null ? null : await branchOf(given, order);
+  if (after !== branch && after !== null) return 'branch-changed';
+  const { said, hasLost, isWorkOver } = claim.now();
   if (said === 'failed') return 'program-failed';
   if (said === 'stopped') return 'stopped';
   if (ended !== 'finished' && ended !== 'stopped') return 'cut-short';
   if (said !== 'completed') return 'not-told';
+  if (hasLost) return 'news-lost';
   if (!isWorkOver) return 'work-not-over';
-  const result = await answerOf(given, () => given.delivered(order));
+  const result = await answerOf(given, () => given.delivered(order, results));
   if (Object.hasOwn(NO_RESULT, String(result))) return NO_RESULT[result];
-  return result === 'passed' && after === before ? null : 'could-not-check';
+  return result === 'passed' && after === branch ? null : 'could-not-check';
 }
 /** The one `phase-ended` of a run. A phase that was stopped needs no cause: somebody wanted it. */
 function endingOf(cause) {
@@ -118,7 +123,7 @@ function createClaim() {
       if (kind === 'worker-ended') atWork.delete(worker.id);
       else if (worker && kind !== 'handoff' && kind !== 'question-closed') atWork.add(worker.id);
     },
-    now: () => ({ said, isWorkOver: isLast && !hasLost && atWork.size === 0 }),
+    now: () => ({ said, hasLost, isWorkOver: isLast && atWork.size === 0 }),
   };
 }
 
@@ -132,13 +137,13 @@ function createVoice({ runId, order, given: { clock }, tell, questions }) {
   const send = (news) => { seq += 1; tell(stamped(news)); };
   const silence = listenFor(clock, (who) => isOver || send(who === ALL ? { kind: 'quiet' } : { kind: 'quiet', worker: Object.freeze({ id: who, run: runOf.get(who) }) }));
 
-  function follow({ kind, worker, question }, text) {
+  function follow({ kind, worker, question }, about) {
     if (worker) {
       if (runOf.get(worker.id) < worker.run) questions.closeOf(worker.id);
       runOf.set(worker.id, worker.run);
     }
-    if (kind === 'question') questions.ask(question, worker, text);
-    // The person answered: that says nothing of who is at work.
+    if (kind === 'question') questions.ask(question, worker, about);
+    //The person answered: that says nothing of who is at work.
     if (kind === 'question-closed') { questions.close(question.id); return; }
     if (kind === 'worker-ended') { questions.closeOf(worker.id); silence.forget(worker.id); }
     silence.hear(ALL);
@@ -147,11 +152,28 @@ function createVoice({ runId, order, given: { clock }, tell, questions }) {
   return {
     send,
     isEarlier: (worker) => worker !== undefined && runOf.get(worker.id) > worker.run,
-    publish(news, text) { follow(news, text); send(news); },
+    publish(news, about) { follow(news, about); send(news); },
     leaveOut() { seq += 1; },
     hear: () => silence.hear(ALL),
     end() { isOver = true; silence.end(); },
   };
+}
+
+/** What a program may say. Only the port says that nobody was heard, and that a person gave a run up. */
+function heardFrom(raw) {
+  const news = readNews(raw);
+  return news?.kind === 'quiet' || news?.ended === 'given-up' ? null : news;
+}
+
+/** What a question is about, with its print: which text an answer belongs to. Without one there is nothing to say yes to. */
+function printed({ print, note }, news, raw) {
+  const about = readQuestion(news, raw);
+  try {
+    const made = print(canonical({ ...about, id: news.question.id }));
+    if (typeof made === 'string' && /^[0-9a-f]{64}$/.test(made)) return Object.freeze({ ...about, print: made });
+  } catch { /* noted below, as one that is no print */ }
+  note('check-failed');
+  return Object.freeze({ ...about, whole: false, print: '' });
 }
 
 /** What a program says before its start has answered, in order. The end of the run is kept beyond the most. */
@@ -161,7 +183,7 @@ function createHeld() {
   return {
     keep(raw, about) {
       if (first.length < MOST_HELD) first.push([raw, about]);
-      else if (end === null && readNews(raw)?.kind === 'run-ended') end = raw;
+      else if (end === null && heardFrom(raw)?.kind === 'run-ended') end = raw;
       else if (end === null) beyond += 1;
     },
     say(take, leaveOut) {
@@ -180,48 +202,67 @@ function named(news, { team }, note) {
   return Object.freeze({ ...news, worker: Object.freeze({ ...news.worker, agent: null }) });
 }
 
-/** One run, from the order to the last event. `take` is what the program says things with, `onGone` frees its task. */
-export function createRun({ runId, order, before, given, tell, isAsked, onGone }) {
+/** How a run ends: what is looked at, and the two events that are the last. `drop` ends one of which nothing was told. */
+function createEnding({ given, order, before, claim, questions, voice, onGone, onOver }) {
+  /** `gone` when the program said its last word, `over` when that was told, or when nothing more will be. */
+  let [isGone, isOver] = [false, false];
+  const drop = () => { isOver = true; questions.end(); voice.end(); };
+  function tellEnd(cause, ended) {
+    voice.send(endingOf(cause));
+    drop();
+    onOver();
+    voice.send({ kind: 'run-ended', ended });
+  }
+  /** The program is gone: only now can nothing change any more, so only now is it looked at how the phase ended. */
+  async function endRun(ended) {
+    isGone = true;
+    onGone();
+    questions.end();
+    tellEnd(await causeOf({ given, order, before }, claim, ended), ended);
+  }
+  return {
+    drop,
+    endRun,
+    /** A stop has settled, so the program is gone, also when it does not say so. */
+    stopped() { if (!isGone && !isOver) { claim.says('stopped', false); endRun('stopped'); } },
+    /** A person released the folder: nobody knows whether the program is gone, and nothing is looked at. */
+    giveUp: () => tellEnd('cut-short', 'given-up'),
+    isGone: () => isGone,
+    isOver: () => isOver,
+  };
+}
+
+/**
+ * One run, from the order to the last event. `take` is what the program says things with. `onGone` is told that nothing
+ * is left of the program, and `onOver`, just before the last event, that nothing is left to look at either.
+ */
+export function createRun({ runId, order, before, given, tell, isAsked, onGone, onOver }) {
   const { note } = given;
   const [questions, claim] = [createQuestions(), createClaim()];
   const voice = createVoice({ runId, order, given, tell, questions });
-  /** `gone` when the program said its last word, `over` when that was told. */
-  let [isGone, isOver] = [false, false];
-  const { promise: gone, resolve: leave } = Promise.withResolvers();
+  const { drop, endRun, stopped, giveUp, isGone, isOver } = createEnding({ given, order, before, claim, questions, voice, onGone, onOver });
   let held = createHeld();
 
   const leaveOut = () => { claim.loses(); voice.leaveOut(); note('news-refused'); };
-  const drop = () => { isOver = true; held = null; questions.end(); voice.end(); };
-  /** The program is gone: only now can nothing change any more, so only now is it looked at how the phase ended. */
-  async function endRun(news) {
-    isGone = true;
-    leave();
-    questions.end();
-    const ending = endingOf(await causeOf({ given, order, before }, claim, news.ended));
-    voice.send(ending);
-    drop();
-    onGone();
-    voice.send(news);
-  }
   function take(raw, about) {
-    const news = readNews(raw);
+    const news = heardFrom(raw);
     // Before the start has answered, and of a run that was given up, one thing counts at once: that its program is gone.
-    if ((held || isOver) && news?.kind === 'run-ended') onGone();
-    if (isGone || isOver) { note('news-too-late'); return; }
+    if (news?.kind === 'run-ended' && isOver()) onOver(); else if (news?.kind === 'run-ended') onGone();
+    if (isGone() || isOver()) { note('news-too-late'); return; }
     if (held) { held.keep(raw, about); return; }
-    // Only the port says that nobody was heard, and an id that was used is not a new question.
-    if (news === null || news.kind === 'quiet' || (news.kind === 'question' && isAsked(news.question.id))) leaveOut();
+    // An id that was used is not a new question.
+    if (news === null || (news.kind === 'question' && isAsked(news.question.id))) leaveOut();
     else if (voice.isEarlier(news.worker)) note('earlier-run');
     else if (news.kind === 'question-closed' && questions.isClosed(news.question.id)) note('question-unknown');
-    else if (news.kind === 'phase-ended') { claim.says(news.status, questions.areUp()); voice.hear(); } else if (news.kind === 'run-ended') endRun(news);
+    else if (news.kind === 'phase-ended') { claim.says(news.status, questions.areUp()); voice.hear(); } else if (news.kind === 'run-ended') endRun(news.ended);
     else {
       claim.follow(news);
-      voice.publish(named(news, order, note), news.kind === 'question' ? readQuestion(news, about) : null);
+      voice.publish(named(news, order, note), news.kind === 'question' ? printed(given, news, about) : null);
     }
   }
   /** An answer was given, or came too late: the hand goes down, also when the program does not say so. */
   function lower(id) {
-    if (!isOver && !questions.isClosed(id)) voice.publish({ kind: 'question-closed', question: Object.freeze({ id, about: questions.aboutOf(id) }) });
+    if (!isOver() &&!questions.isClosed(id)) voice.publish({ kind: 'question-closed', question: Object.freeze({ id, about: questions.aboutOf(id) }) });
   }
   function open() {
     const early = held;
@@ -229,5 +270,5 @@ export function createRun({ runId, order, before, given, tell, isAsked, onGone }
     voice.hear();
     early.say(take, leaveOut);
   }
-  return { questions, take, lower, drop, open, gone, isGone: () => isGone };
+  return { questions, take, lower, drop() { held = null; drop(); }, open, stopped, giveUp, isGone };
 }

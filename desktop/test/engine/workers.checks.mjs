@@ -14,7 +14,7 @@ const left = (run, status = 'completed') => ({ kind: 'worker-ended', worker: of(
 const starts = (run) => ({ kind: 'worker-started', worker: { ...ANALYST, run } });
 const DONE = { kind: 'phase-ended', status: 'completed' };
 const OVER = { kind: 'run-ended', ended: 'finished' };
-const asks = (id, run) => [{ kind: 'question', worker: of(run), question: { id, about: 'permission' } }, PERMISSION];
+const asks = (id, run) => [{ kind: 'question', worker: of(run), tool: 'Bash', question: { id, about: 'permission' } }, PERMISSION];
 
 async function playing(...news) {
   const it = withProgram({ answer: async () => 'taken' });
@@ -92,7 +92,7 @@ test('a silence is said of the run that is not heard', async () => {
 
 test('the end of a worker closes only the questions of its own run', async () => {
   const it = await playing(starts(1), asks('q-1', 1), starts(2), asks('q-2', 2), left(1));
-  assert.deepEqual([await it.engine.question('q-1'), await it.engine.question('q-2')], [null, PERMISSION]);
+  assert.deepEqual([await it.engine.question('q-1'), (await it.engine.question('q-2')).lines], [null, PERMISSION.lines]);
   assert.deepEqual(it.room().questions.map(({ id }) => id), ['q-2']);
   it.say(left(2));
   assert.deepEqual([await it.engine.question('q-2'), it.room().questions], [null, []]);

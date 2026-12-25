@@ -38,13 +38,13 @@ export const ANALYSIS = Object.freeze([
 
 export const PERMISSION = Object.freeze({ about: 'permission', tool: 'Bash', lines: [{ name: 'command', text: 'npm test' }], whole: true });
 export const CHOICE = Object.freeze({
-  about: 'choice',
+  about: 'choice', whole: true,
   asks: [
     { key: 'a', text: 'Which export?', several: false, options: [{ key: 'csv', label: 'CSV', more: 'One line for each booking' }, { key: 'pdf', label: 'PDF', more: '' }] },
     { key: 'b', text: 'Which months?', several: true, options: [{ key: 'now', label: 'This one', more: '' }, { key: 'last', label: 'The last one', more: '' }] },
   ],
 });
-/** An answer that fits each of them. */
+/** An answer that fits each of them, when it goes with the print of the question (`agree` in stand-in.mjs). */
 export const YES = Object.freeze({ permission: { allow: true }, choice: { choices: { a: ['csv'], b: ['now', 'last'] } } });
 
 const asks = (one, id, about, after = 1_000) => Object.freeze({ ...step(after, 'question', { ...who(one), tool: about === PERMISSION ? 'Bash' : 'AskUserQuestion', question: { id, about: about.about } }), about });
