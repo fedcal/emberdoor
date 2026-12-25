@@ -8,12 +8,12 @@
     "revised": "2026-12-25"
   },
   "tests": {
-    "passed": 9179,
+    "passed": 10119,
     "failed": 0,
     "date": "2026-12-25",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 283
+    "seconds": 311
   },
   "gates": 22,
   "pluginCount": 31,
