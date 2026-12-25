@@ -72,8 +72,7 @@ describe('what taking a task changes', () => {
 const PROJECT = { seen: () => '/work/orders', folder: () => '/work/orders' };
 function app({ tasks = [task()], fresh, card, limit = null, results = {}, prepared = {}, me = ME, refuses = false, disk = false } = {}) {
   const records = new Map(tasks.map((one) => [one.id, structuredClone(one)]));
-  const log = { prepared: [], sent: [], history: [], told: [] };
-  const givers = new Map();
+  const [log, givers] = [{ prepared: [], sent: [], history: [], told: [] }, new Map()];
   const writes = {
     prepare: async (change) => {
       if (prepared[change.kind]) return prepared[change.kind];

@@ -53,7 +53,7 @@ function app(answers, { memory = createMemoryStore(), seen = () => {}, after = (
   };
   const store = createStore({ dataStore: memory.store, project, digest: createDigest() });
   const watched = { ...store, save: async (tasks) => { const kept = await store.save(tasks); after(tasks, other); return kept; } };
-  const delivery = { read: async () => ({ state: 'found', repository: REPO }) };
+  const delivery = { read: async () => ({ state: 'found', repository: REPO }), text: async () => null };
   const given = testHost({ project, delivery, tasks: { store: watched }, tell: () => {} });
   const platform = () => own ?? createGithubRead({ project, delivery, env: {}, workbench: { describe: async () => ({}) } }, { find: async () => start, now: () => NOW });
   return { run: commands(given, { platform }), store, memory, asked, other };

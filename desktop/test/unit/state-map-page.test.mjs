@@ -78,7 +78,7 @@ describe('the screen E-03', { skip: !ON.tasks && 'the screens are built only wit
     test(`each step has a field, the proposal is marked, in ${language}`, async () => {
       const tree = await drawn({}, language);
       for (const step of ['to-do', 'analysis-ready', 'cancelled']) assert.ok(tree.includes(`id="state-${step}"`), step);
-      assert.ok(tree.includes(said(language, 'taskStates.from.proposal')));
+      for (const key of ['from.proposal', 'know.local', 'know.closed', 'know.nothing']) assert.ok(tree.includes(said(language, `taskStates.${key}`)), key);
     });
   }
   test('a state without a step is listed with how many tasks have it, and the other file of the folder is said', async () => {
@@ -107,6 +107,13 @@ describe('the screen E-03', { skip: !ON.tasks && 'the screens are built only wit
   ]) {
     test(name, async () => assert.ok((await drawn({ 'taskStates.read': reply })).includes(said('en', key))));
   }
+  test('states of Jira, found one by one: the page says that there may be others, and never speaks of a board', async () => {
+    const found = { ...PAGE, provider: 'jira', isFound: true, boards: [], board: null };
+    const tree = await drawn({ 'taskStates.read': { ...found, partly: 'key-refused' } });
+    for (const key of ['taskStates.found', 'taskStates.partly', 'taskStates.same.found', 'taskStates.know.nothing.found']) assert.ok(tree.includes(said('en', key)), key);
+    assert.doesNotMatch(tree, /board|GitHub|\{\w+\}/i);
+    assert.ok((await drawn({ 'taskStates.read': { ...found, options: [], choice: { map: {}, others: {} } } }, 'it')).includes(said('it', 'taskStates.found.none')));
+  });
   test('a disagreement with the delivery file is said', async () => {
     const tree = await drawn({ 'taskStates.read': { ...PAGE, disagreements: [{ state: 'Done', delivery: 'cancelled', steps: ['done'] }] } });
     assert.match(tree, /delivery file/);

@@ -64,7 +64,7 @@ describe('a yes', () => {
       assert.deepEqual(await world.approve(), { outcome: 'unknown' });
       world.looked = 'done';
       change(world);
-      assert.deepEqual([await world.finish(), world.here], [{ outcome: 'done' }, []]);
+      assert.deepEqual([await world.finish(), world.here, world.sent.length], [{ outcome: 'done' }, [], world.isNoted ? 1 : 0]);
     }
     const world = approvalsWorld({ unread: { isNoted: false } });
     assert.deepEqual([await world.approve(), world.here], [{ outcome: 'done' }, []]);

@@ -40,10 +40,10 @@ function setup({ memory = createMemoryStore(), github = createGithub(), reposito
   const letters = '23456789bcdf';
   let count = 0;
   const all = commands({
-    ...given, tasks: { store, history, writes }, tell: (name) => said.told.push(name), issueWords: (number) => ({ conditions: 'It is done when', partOf: number && `Part of #${number}` }),
-    delivery: { read: async () => (repository ? { state: 'found', repository } : { state: 'absent' }) }, openListed: async (page) => { said.opened.push(page); return page; },
-  }, { places: createGithubPlaces(given, { startProgram: github.startProgram, now }), platform, draw: () => { count += 1; return `${letters[count % 12]}${letters[Math.floor(count / 12)]}222`; } });
-  const run = (name, more = {}) => all[`taskCreate.${name}`]({ project: open, ...more });
+    ...given, tasks: { store, history, writes }, tell: (name) => said.told.push(name), issueWords: (number) => ({ conditions: 'It is done when', partOf: number && `Part of ${number}` }),
+    delivery: { read: async () => (repository ? { state: 'found', repository } : { state: 'absent' }), text: async () => null }, openListed: async (page) => { said.opened.push(page); return page; },
+  }, { places: createGithubPlaces(given, { startProgram: github.startProgram, now }), platforms: { github: platform }, draw: () => { count += 1; return `${letters[count % 12]}${letters[Math.floor(count / 12)]}222`; } });
+  const run = (name, more = {}) => all[`taskCreate.${name}`]({ project: open, provider: 'github', ...more });
   const keys = async () => (await store.entries()).tasks.map(({ key }) => key).toSorted();
   return {
     github, memory, said, store, history, writes, run, keys, again: () => setup({ memory, github, repository }),
@@ -255,6 +255,6 @@ test('what the window makes up is refused, and only an issue of this repository 
   await s.run('page', { number: '74/../../x' });
   assert.deepEqual(s.said.opened, [`https://github.com/${PLACE}/issues/74`, null]);
   const nowhere = setup({ repository: null });
-  assert.deepEqual([await nowhere.run('ways'), await nowhere.run('prepare', { draft: DRAFT })], [{ state: 'no-platform' }, { state: 'no-platform' }]);
-  assert.equal((await s.run('ways')).kinds.state, 'read');
+  assert.deepEqual([await nowhere.run('ways'), await nowhere.run('prepare', { draft: DRAFT })], [{ ways: [] }, { state: 'no-platform' }]);
+  assert.equal((await s.run('ways')).ways[0].kinds.state, 'read');
 });

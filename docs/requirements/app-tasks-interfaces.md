@@ -675,9 +675,10 @@ type Rest = { received: number, duplicates: number, drafts: number, leftOut: num
 type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
 /**
  * `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list.
+ * `detail` (added on 2026-12-25 with J2): from a closed list of the adapter; the app has a sentence for each. For Jira it tells apart the program that is missing, the name of the key that is missing and the key that is refused.
  * `notShown`: only from `read(id)`, with `not-found-or-no-right`. The platform was asked for this very task, in a place that the account can read, and does not show it.
  */
-type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason, notShown?: true };
+type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason, detail?: string, notShown?: true };
 type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-right' | 'too-many-requests' | 'unexpected-answer' | 'stopped' | 'too-large' | 'program-missing';
 ```
 
