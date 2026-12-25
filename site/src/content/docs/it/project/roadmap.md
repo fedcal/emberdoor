@@ -2,17 +2,17 @@
 title: "Roadmap"
 description: "Che cosa Emberdoor prevede di costruire, in quale ordine e quanti criteri di uscita sono soddisfatti, generata da ROADMAP.md a ogni build."
 editUrl: "https://github.com/fedcal/emberdoor/edit/main/ROADMAP.md"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) a ogni build, quindi non può restare indietro rispetto al file. La roadmap è stata rivista l'ultima volta il 2026-12-24. Ogni cifra qui sotto è ricontata dalle caselle del file durante la build, e la build fallisce se la tabella in cima al file non coincide con il riconteggio.
+Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) a ogni build, quindi non può restare indietro rispetto al file. La roadmap è stata rivista l'ultima volta il 2026-12-25. Ogni cifra qui sotto è ricontata dalle caselle del file durante la build, e la build fallisce se la tabella in cima al file non coincide con il riconteggio.
 
 ## Come leggere questa roadmap
 
 1. Emberdoor ha un solo maintainer, e questa pagina mostra che cosa il maintainer prevede di costruire.
-2. Una milestone è un risultato consegnabile con un id come `M82`; fasi e tracce raggruppano le milestone (oggi 182 milestone).
+2. Una milestone è un risultato consegnabile con un id come `M82`; fasi e tracce raggruppano le milestone (oggi 190 milestone).
 3. Una milestone elenca i criteri di uscita come caselle. Una casella è spuntata solo quando il lavoro è unito su `main`.
 4. Una milestone è completata quando ogni sua casella è spuntata.
 5. Un obiettivo come `0.3.4` è il rilascio in cui si prevede che la milestone esca. Indica un ordine, non una data.
@@ -20,14 +20,14 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ### Che cosa significano id, obiettivi e caselle
 
-- **Gli id delle milestone** (M01–M140, M145–M186) sono stabili: un id non viene mai rinumerato né riusato. Una milestone che decade passa a «Non ora» con il suo motivo. Gli id che iniziano con E e V indicano elementi di evidenza e test di validazione, non milestone.
+- **Gli id delle milestone** (M01–M140, M145–M194) sono stabili: un id non viene mai rinumerato né riusato. Una milestone che decade passa a «Non ora» con il suo motivo. Gli id che iniziano con E e V indicano elementi di evidenza e test di validazione, non milestone.
 - **Gli obiettivi** sono numeri di versione (il minore riparte dopo la patch 10 e una versione non indica più una fase), un ordinale per il Track V, oppure «unassigned» con la decisione che ordina la milestone. Ogni milestone raggiunta è un rilascio di patch, quindi una correzione non pianificata sposta gli obiettivi successivi. Cita una milestone con il suo id.
 - **Le caselle** sono righe che iniziano con `- [x]` (soddisfatta, con la cifra o l'output del comando che l'ha soddisfatta) o `- [ ]` (non soddisfatta). Una casella soddisfatta in parte dice quale parte è fatta.
 - **Lo stato** in questa pagina deriva solo dalle caselle e dai titoli di una milestone: completata, in corso con il conteggio, non iniziata, oppure riservata finché la milestone non ha ancora criteri.
 
 ## Progresso
 
-103 caselle dei criteri di uscita su 1106 sono spuntate (9%).
+123 caselle dei criteri di uscita su 1170 sono spuntate (11%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -36,17 +36,17 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
 | <span lang="en">5.3 Phase 1: Foundation</span> | 66 | 111 | 59% | 66 / 104 |
 | <span lang="en">5.4 Phase 2: Business departments</span> | 0 | 80 | 0% | 0 / 74 |
-| <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 0 | 38 | 0% | 0 / 33 |
-| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 2 | 29 | 7% | 2 / 23 |
+| <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 7 | 40 | 18% | 7 / 35 |
+| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 4 | 29 | 14% | 4 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 0 | 61 | 0% | 0 / 53 |
 | <span lang="en">5.8 Phase 6: Stabilisation</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0)</span> | 1 | 9 | 11% | — |
 | <span lang="en">5.10 1.0.0: Declare stability</span> | 0 | 6 | 0% | — |
 | <span lang="en">5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)</span> | 8 | 93 | 9% | 8 / 88 |
-| <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span> | 21 | 192 | 11% | 21 / 192 |
-| <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 0 | 138 | 0% | 0 / 138 |
+| <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span> | 27 | 193 | 14% | 27 / 193 |
+| <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 2 | 138 | 1% | 2 / 138 |
 | <span lang="en">5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136)</span> | 0 | 10 | 0% | 0 / 10 |
-| <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span> | 0 | 26 | 0% | 0 / 26 |
+| <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span> | 3 | 26 | 12% | 3 / 26 |
 | <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span> | 0 | 10 | 0% | 0 / 10 |
 | <span lang="en">5.19 Revision 2l milestone: proof that a passing run means something (M140)</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 0 | 50 | 0% | 0 / 50 |
@@ -56,17 +56,18 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178)</span> | 0 | 36 | 0% | 0 / 36 |
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
-| **Tutta la sezione 5** | **103** | **1106** | **9%** | **97 / 1049** |
+| <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 0 | 61 | 0% | 0 / 61 |
+| **Tutta la sezione 5** | **123** | **1170** | **11%** | **117 / 1113** |
 
 ## In lavorazione adesso
 
-156 milestone su 182 sono lavoro in corso. La tabella «start-now» di ROADMAP.md (sezione 5.14.1) è l'unico posto che lo dice; se una milestone è finita si legge dalle sue caselle, non da quella tabella.
+164 milestone su 190 sono lavoro in corso. La tabella «start-now» di ROADMAP.md (sezione 5.14.1) è l'unico posto che lo dice; se una milestone è finita si legge dalle sue caselle, non da quella tabella.
 
 | Ordine | Milestone | Numero |
 | --- | --- | --- |
-| lavoro in corso | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148–M150, M152–M159, M162, M165–M169, M172–M176, M179–M181, M184–M186 | 156 |
-| più avanti, con un proprio gate o trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M177, M178, M182, M183 | 15 |
-| ordine ancora da decidere (domanda aperta) | M135–M140, M145–M147, M151 | 10 |
+| lavoro in corso | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148–M150, M152–M159, M162, M165–M169, M172–M177, M179–M181, M184–M193 | 164 |
+| più avanti, con un proprio gate o trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M178, M182, M183 | 14 |
+| ordine ancora da decidere (domanda aperta) | M135–M140, M145–M147, M151, M194 | 11 |
 | dopo la misura dei token di M107 | M108 | 1 |
 
 ### Che cosa ordina il lavoro in corso
@@ -81,18 +82,25 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">D126, D128</span> | M169 |
 | <span lang="en">D128, D129</span> | M167 |
 | <span lang="en">D128, D132, D133</span> | M165 |
+| <span lang="en">D128, D162</span> | M193 |
 | <span lang="en">D130</span> | M172 |
 | <span lang="en">D135</span> | M174 |
 | <span lang="en">D135, D136</span> | M173 |
+| <span lang="en">D140, D152, D165</span> | M177 |
 | <span lang="en">D143</span> | M180 |
 | <span lang="en">D143, D144</span> | M176 |
 | <span lang="en">D145</span> | M179 |
 | <span lang="en">D146, D150</span> | M175 |
+| <span lang="en">D157, D158, D162</span> | M191 |
+| <span lang="en">D157, D162</span> | M187 |
+| <span lang="en">D157, D162, D163</span> | M190 |
+| <span lang="en">D158, D162, D164, D165</span> | M192 |
 | <span lang="en">D26, D28</span> | M93 |
 | <span lang="en">D26, D28, D33</span> | M92 |
 | <span lang="en">D26, D29, D34</span> | M95 |
 | <span lang="en">D32, D92</span> | M109 |
 | <span lang="en">D120, D148</span> | M149, M150 |
+| <span lang="en">D157, D162, D165</span> | M188, M189 |
 | <span lang="en">D26</span> | M94, M100 |
 | <span lang="en">D123, D132, D134</span> | M157–M159 |
 | <span lang="en">D123, D132</span> | M152–M155 |
@@ -107,7 +115,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ## Milestone
 
-182 milestone (M01–M140, M145–M186), raggruppate per la sezione di ROADMAP.md che le contiene. Il link alle issue cerca su GitHub le issue il cui titolo inizia con l'id; una milestone senza risultati non è ancora stata sincronizzata. Il link alla sezione apre la milestone in ROADMAP.md.
+190 milestone (M01–M140, M145–M194), raggruppate per la sezione di ROADMAP.md che le contiene. Il link alle issue cerca su GitHub le issue il cui titolo inizia con l'id; una milestone senza risultati non è ancora stata sincronizzata. Il link alla sezione apre la milestone in ROADMAP.md.
 
 ### <span lang="en">5.3 Phase 1: Foundation</span>
 
@@ -164,7 +172,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.5 Phase 3: Security and infrastructure</span>
 
-10 milestone; 0 caselle su 33 spuntate.
+10 milestone; 7 caselle su 35 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -173,21 +181,21 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m36"></a>**M36** | <span lang="en">Red-team depth</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.5.10`</span> | [M35](#m35) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M36+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m36--red-team-depth--target-0510) |
 | <a id="m37"></a>**M37** | <span lang="en">Vulnerability triage</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.0`</span> | [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M37+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m37--vulnerability-triage--target-060) |
 | <a id="m38"></a>**M38** | <span lang="en">Detection engineering</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">`0.6.1`</span> | [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M38+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m38--detection-engineering--target-061) |
-| <a id="m39"></a>**M39** | <span lang="en">Incident response and DFIR</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">`0.6.2`</span> | [M10](#m10), [M01](#m01) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M39+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m39--incident-response-and-dfir--target-062) |
-| <a id="m40"></a>**M40** | <span lang="en">Linux host hardening</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.3`</span> | [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M40+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m40--linux-host-hardening--target-063) |
+| <a id="m39"></a>**M39** | <span lang="en">Incident response and DFIR</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">`0.6.2`</span> | [M10](#m10), [M01](#m01) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M39+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m39--incident-response-and-dfir--target-062) |
+| <a id="m40"></a>**M40** | <span lang="en">Linux host hardening</span> | in corso, 3 di 4 | lavoro in corso | <span lang="en">`0.6.3`</span> | [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M40+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m40--linux-host-hardening--target-063) |
 | <a id="m41"></a>**M41** | <span lang="en">Windows Server and AD</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.4`</span> | [M40](#m40) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M41+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m41--windows-server-and-ad--target-064) |
 | <a id="m42"></a>**M42** | <span lang="en">VPS first boot</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.5`</span> | [M40](#m40) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M42+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m42--vps-first-boot--target-065) |
-| <a id="m43"></a>**M43** | <span lang="en">Backup and recovery evidence</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.6`</span> | [M41](#m41) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M43+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m43--backup-and-recovery-evidence--target-066) |
+| <a id="m43"></a>**M43** | <span lang="en">Backup and recovery evidence</span> | in corso, 3 di 4 | lavoro in corso | <span lang="en">`0.6.6`</span> | [M41](#m41) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M43+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m43--backup-and-recovery-evidence--target-066) |
 
 ### <span lang="en">5.6 Phase 4: Stacks and mobile</span>
 
-11 milestone; 2 caselle su 23 spuntate.
+11 milestone; 4 caselle su 23 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m44"></a>**M44** | <span lang="en">Stack lifecycle data</span> | in corso, 2 di 3 | lavoro in corso | <span lang="en">`0.6.7`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
 | <a id="m45"></a>**M45** | <span lang="en">React and Next.js</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.8`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M45+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m45--react-and-nextjs--target-068) |
-| <a id="m46"></a>**M46** | <span lang="en">Node and TypeScript</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.9`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
+| <a id="m46"></a>**M46** | <span lang="en">Node and TypeScript</span> | completata | lavoro in corso | <span lang="en">`0.6.9`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
 | <a id="m47"></a>**M47** | <span lang="en">Go</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.10`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m47--go--target-0610) |
 | <a id="m48"></a>**M48** | <span lang="en">.NET and C#</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.7.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M48+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m48--net-and-c--target-070) |
 | <a id="m49"></a>**M49** | <span lang="en">JVM beyond Spring</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.7.1`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M49+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m49--jvm-beyond-spring--target-071) |
@@ -251,12 +259,12 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span>
 
-19 milestone; 21 caselle su 192 spuntate.
+19 milestone; 27 caselle su 193 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m92"></a>**M92** | <span lang="en">Independence from superpowers</span> | in corso, 6 di 8 | lavoro in corso | <span lang="en">unassigned (D26: starts now) · P0</span> | [M93](#m93), [M92](#m92) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M92+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m92--independence-from-superpowers--target-unassigned-d26-starts-now--p0) |
-| <a id="m93"></a>**M93** | <span lang="en">Emberdoor-owned discipline pipeline</span> | non iniziata, 0 di 16 | lavoro in corso | <span lang="en">unassigned (D26: starts now) · P0</span> | [M82](#m82), [M68](#m68), [M16](#m16), [M100](#m100) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M93+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m93--emberdoor-owned-discipline-pipeline--target-unassigned-d26-starts-now--p0) |
+| <a id="m93"></a>**M93** | <span lang="en">Emberdoor-owned discipline pipeline</span> | non iniziata, 0 di 17 | lavoro in corso | <span lang="en">unassigned (D26: starts now) · P0</span> | [M82](#m82), [M68](#m68), [M16](#m16), [M100](#m100) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M93+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m93--emberdoor-owned-discipline-pipeline--target-unassigned-d26-starts-now--p0) |
 | <a id="m94"></a>**M94** | <span lang="en">Verification receipts and the stack-aware completion gate</span> | in corso, 3 di 8 | lavoro in corso | <span lang="en">unassigned (D26: starts now) · P0</span> | [M82](#m82), [M11](#m11), [M83](#m83) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M94+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m94--verification-receipts-and-the-stack-aware-completion-gate--target-unassigned-d26-starts-now--p0) |
 | <a id="m95"></a>**M95** | <span lang="en">Every protection and setting visibly true: preflight, configuration for teams, hook registry</span> | in corso, 1 di 16 | lavoro in corso | <span lang="en">unassigned (D26: starts now) · P0</span> | [M82](#m82), [M06](#m06), [M07](#m07), [M97](#m97) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M95+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m95--every-protection-and-setting-visibly-true-preflight-configuration-for-teams-hook-registry--target-unassigned-d26-starts-now--p0) |
 | <a id="m96"></a>**M96** | <span lang="en">Agent-surface scanner in code (`emberdoor scan`)</span> | in corso, 5 di 12 | lavoro in corso | <span lang="en">unassigned (D31: starts now)</span> | [M82](#m82), [M63](#m63), [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M96+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m96--agent-surface-scanner-in-code-emberdoor-scan--target-unassigned-d31-starts-now) |
@@ -267,9 +275,9 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m101"></a>**M101** | <span lang="en">Orchestration that stops safely: budgets, checkpoints, stop reasons, salvage</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D31: starts now)</span> | [M69](#m69), [M100](#m100) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M101+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m101--orchestration-that-stops-safely-budgets-checkpoints-stop-reasons-salvage--target-unassigned-d31-starts-now) |
 | <a id="m102"></a>**M102** | <span lang="en">Learning within the one memory model, and memory that stays fast</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D31: starts now)</span> | [M09](#m09), [M69](#m69), [M100](#m100) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M102+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m102--learning-within-the-one-memory-model-and-memory-that-stays-fast--target-unassigned-d31-starts-now) |
 | <a id="m103"></a>**M103** | <span lang="en">Catalogue quality gates: activation testing, collisions, freshness</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">unassigned (D31: starts now)</span> | [M84](#m84), [M88](#m88), [M104](#m104), [M105](#m105) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M103+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m103--catalogue-quality-gates-activation-testing-collisions-freshness--target-unassigned-d31-starts-now) |
-| <a id="m104"></a>**M104** | <span lang="en">Stack packs as data</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D39: starts now)</span> | [M12](#m12), [M44](#m44), [M94](#m94), [M93](#m93), [M103](#m103) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M104+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m104--stack-packs-as-data--target-unassigned-d39-starts-now) |
+| <a id="m104"></a>**M104** | <span lang="en">Stack packs as data</span> | in corso, 4 di 6 | lavoro in corso | <span lang="en">unassigned (D39: starts now)</span> | [M12](#m12), [M44](#m44), [M94](#m94), [M93](#m93), [M103](#m103) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M104+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m104--stack-packs-as-data--target-unassigned-d39-starts-now) |
 | <a id="m105"></a>**M105** | <span lang="en">Pilot harness, and the portability decision</span> | non iniziata, 0 di 4 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (not started: D54, Claude Code only for now)</span> | [M103](#m103), [M96](#m96) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M105+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m105--pilot-harness-and-the-portability-decision--target-unassigned-not-started-d54-claude-code-only-for-now) |
-| <a id="m106"></a>**M106** | <span lang="en">Business shared context: organisation profile, metric registry, readable artefacts</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D39: starts now; opens Phase 2)</span> | [M16](#m16), [M17](#m17), [M24](#m24), [M27](#m27), [M31](#m31), [M32](#m32) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M106+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m106--business-shared-context-organisation-profile-metric-registry-readable-artefacts--target-unassigned-d39-starts-now-opens-phase-2) |
+| <a id="m106"></a>**M106** | <span lang="en">Business shared context: organisation profile, metric registry, readable artefacts</span> | in corso, 2 di 6 | lavoro in corso | <span lang="en">unassigned (D39: starts now; opens Phase 2)</span> | [M16](#m16), [M17](#m17), [M24](#m24), [M27](#m27), [M31](#m31), [M32](#m32) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M106+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m106--business-shared-context-organisation-profile-metric-registry-readable-artefacts--target-unassigned-d39-starts-now-opens-phase-2) |
 | <a id="m107"></a>**M107** | <span lang="en">Project graph, the walking skeleton (`emberdoor-graph`)</span> | non iniziata, 0 di 16 | lavoro in corso | <span lang="en">unassigned (D31: starts now)</span> | [M04](#m04), [M06](#m06), [M07](#m07), [M10](#m10), [M11](#m11), [M69](#m69), [M95](#m95), [M82](#m82) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M107+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m107--project-graph-the-walking-skeleton-emberdoor-graph--target-unassigned-d31-starts-now) |
 | <a id="m108"></a>**M108** | <span lang="en">Project graph: depth, consumers and outputs</span> | non iniziata, 0 di 14 | dopo la misura dei token di M107 | <span lang="en">unassigned (D31: after M107's token measurement)</span> | [M107](#m107), [M82](#m82), [M95](#m95), [M100](#m100), [M93](#m93), [M13](#m13), [M14](#m14), [M66](#m66), [M15](#m15) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M108+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m108--project-graph-depth-consumers-and-outputs--target-unassigned-d31-after-m107s-token-measurement) |
 | <a id="m109"></a>**M109** | <span lang="en">Project graph: the rest of the source's surface, with consented sending</span> | non iniziata, 0 di 18 | lavoro in corso | <span lang="en">unassigned (D92: starts with M107 and M108)</span> | [M107](#m107), [M108](#m108), [M95](#m95), [M17](#m17), [M100](#m100), [M102](#m102), [M105](#m105) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M109+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m109--project-graph-the-rest-of-the-sources-surface-with-consented-sending--target-unassigned-d92-starts-with-m107-and-m108) |
@@ -277,11 +285,11 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span>
 
-24 milestone; 0 caselle su 138 spuntate.
+24 milestone; 2 caselle su 138 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m111"></a>**M111** | <span lang="en">The firm layer: cross-department protocol, review chains and the human-decision queue</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M110](#m110), [M82](#m82), [M93](#m93), [M94](#m94), [M95](#m95), [M101](#m101), [M103](#m103), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M111+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m111--the-firm-layer-cross-department-protocol-review-chains-and-the-human-decision-queue--target-unassigned-d38-d39-starts-now) |
+| <a id="m111"></a>**M111** | <span lang="en">The firm layer: cross-department protocol, review chains and the human-decision queue</span> | in corso, 1 di 7 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M110](#m110), [M82](#m82), [M93](#m93), [M94](#m94), [M95](#m95), [M101](#m101), [M103](#m103), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M111+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m111--the-firm-layer-cross-department-protocol-review-chains-and-the-human-decision-queue--target-unassigned-d38-d39-starts-now) |
 | <a id="m112"></a>**M112** | <span lang="en">The firm layer: the professional boundary (reserved acts, claims gate, notices)</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M110](#m110), [M82](#m82), [M93](#m93), [M94](#m94), [M95](#m95), [M101](#m101), [M103](#m103), [M100](#m100), [M80](#m80) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M112+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m112--the-firm-layer-the-professional-boundary-reserved-acts-claims-gate-notices--target-unassigned-d38-d39-starts-now) |
 | <a id="m113"></a>**M113** | <span lang="en">The firm layer: evidence-bound work (`workpaper.v1`, evidence pack, evidence index)</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M110](#m110), [M112](#m112), [M82](#m82), [M93](#m93), [M94](#m94), [M95](#m95), [M101](#m101), [M103](#m103), [M63](#m63) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M113+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m113--the-firm-layer-evidence-bound-work-workpaperv1-evidence-pack-evidence-index--target-unassigned-d38-d39-starts-now) |
 | <a id="m114"></a>**M114** | <span lang="en">The firm layer: obligations calendar, closure and knowledge capture</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M110](#m110), [M111](#m111), [M82](#m82), [M93](#m93), [M94](#m94), [M95](#m95), [M101](#m101), [M103](#m103), [M102](#m102), [M88](#m88) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M114+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m114--the-firm-layer-obligations-calendar-closure-and-knowledge-capture--target-unassigned-d38-d39-starts-now) |
@@ -294,7 +302,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m121"></a>**M121** | <span lang="en">Department: operations, supply chain and sustainability</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M29](#m29), [M33](#m33), [M61](#m61), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M121+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m121--department-operations-supply-chain-and-sustainability--target-unassigned-d38-d39-starts-now) |
 | <a id="m122"></a>**M122** | <span lang="en">Department: finance, accounting and grants</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M18](#m18), [M23](#m23), [M112](#m112), [M113](#m113), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M122+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m122--department-finance-accounting-and-grants--target-unassigned-d38-d39-starts-now) |
 | <a id="m123"></a>**M123** | <span lang="en">Department: tax</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M19](#m19), [M112](#m112), [M113](#m113), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M123+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m123--department-tax--target-unassigned-d38-d39-starts-now) |
-| <a id="m124"></a>**M124** | <span lang="en">Department: assurance and internal audit</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M72](#m72), [M80](#m80), [M111](#m111), [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M124+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m124--department-assurance-and-internal-audit--target-unassigned-d38-d39-starts-now) |
+| <a id="m124"></a>**M124** | <span lang="en">Department: assurance and internal audit</span> | in corso, 1 di 3 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M72](#m72), [M80](#m80), [M111](#m111), [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M124+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m124--department-assurance-and-internal-audit--target-unassigned-d38-d39-starts-now) |
 | <a id="m125"></a>**M125** | <span lang="en">Department: risk, regulatory compliance, forensic and quantitative models</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M59](#m59), [M111](#m111), [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M125+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m125--department-risk-regulatory-compliance-forensic-and-quantitative-models--target-unassigned-d38-d39-starts-now) |
 | <a id="m126"></a>**M126** | <span lang="en">Department: deals and transactions</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M126+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m126--department-deals-and-transactions--target-unassigned-d38-d39-starts-now) |
 | <a id="m127"></a>**M127** | <span lang="en">Department: legal services</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M30](#m30), [M112](#m112), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M127+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m127--department-legal-services--target-unassigned-d38-d39-starts-now) |
@@ -317,11 +325,11 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span>
 
-2 milestone; 0 caselle su 26 spuntate.
+2 milestone; 3 caselle su 26 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m137"></a>**M137** | <span lang="en">Adopting an existing repository, the first slice: the whole context, and the common conversion</span> | non iniziata, 0 di 17 | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (D100, D101, D102; order: Q155)</span> | [M94](#m94), [M10](#m10), [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M137+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m137--adopting-an-existing-repository-the-first-slice-the-whole-context-and-the-common-conversion--target-unassigned-d100-d101-d102-order-q155) |
+| <a id="m137"></a>**M137** | <span lang="en">Adopting an existing repository, the first slice: the whole context, and the common conversion</span> | in corso, 3 di 17 | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (D100, D101, D102; order: Q155)</span> | [M94](#m94), [M10](#m10), [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M137+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m137--adopting-an-existing-repository-the-first-slice-the-whole-context-and-the-common-conversion--target-unassigned-d100-d101-d102-order-q155) |
 | <a id="m138"></a>**M138** | <span lang="en">Adopting an existing repository, the rest: git history, more formats, structure</span> | non iniziata, 0 di 9 | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (D100, D101, D102; order: Q155)</span> | [M137](#m137), [M100](#m100) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M138+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m138--adopting-an-existing-repository-the-rest-git-history-more-formats-structure--target-unassigned-d100-d101-d102-order-q155) |
 
 ### <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span>
@@ -406,7 +414,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m175"></a>**M175** | <span lang="en">The first public preview of the application</span> | non iniziata, 0 di 12 | lavoro in corso | <span lang="en">unassigned (D146, D150)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M175+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m175--the-first-public-preview-of-the-application--target-unassigned-d146-d150) |
 | <a id="m176"></a>**M176** | <span lang="en">A window that fits the person: size, zoom, spacing, menus, footer</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D143, D144)</span> | [M165](#m165), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M176+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m176--a-window-that-fits-the-person-size-zoom-spacing-menus-footer--target-unassigned-d143-d144) |
-| <a id="m177"></a>**M177** | <span lang="en">The office of agents, and a conversation with them</span> | non iniziata, 0 di 9 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D140, D152)</span> | [M165](#m165), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M177+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m177--the-office-of-agents-and-a-conversation-with-them--target-unassigned-d140-d152) |
+| <a id="m177"></a>**M177** | <span lang="en">The office of agents, and a conversation with them</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D140, D152)</span> | [M165](#m165), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M177+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m177--the-office-of-agents-and-a-conversation-with-them--target-unassigned-d140-d152) |
 | <a id="m178"></a>**M178** | <span lang="en">In the stores that can take the application</span> | non iniziata, 0 di 8 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D138, D141)</span> | [M165](#m165) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M178+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m178--in-the-stores-that-can-take-the-application--target-unassigned-d138-d141) |
 
 ### <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span>
@@ -431,9 +439,24 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m185"></a>**M185** | <span lang="en">One page that says where Emberdoor works, and where it only advises</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D142, D148)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M185+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m185--one-page-that-says-where-emberdoor-works-and-where-it-only-advises--target-unassigned-d142-d148) |
 | <a id="m186"></a>**M186** | <span lang="en">What an office file still holds, before it is sent</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D142, D148)</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M186+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m186--what-an-office-file-still-holds-before-it-is-sent--target-unassigned-d142-d148) |
 
+### <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span>
+
+8 milestone; 0 caselle su 61 spuntate.
+
+| Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="m187"></a>**M187** | <span lang="en">Take a task, or create one, and its state follows the work</span> | non iniziata, 0 di 10 | lavoro in corso | <span lang="en">unassigned (D157, D162, D164)</span> | [M167](#m167), [M168](#m168), [M153](#m153) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M187+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m187--take-a-task-or-create-one-and-its-state-follows-the-work--target-unassigned-d157-d162-d164) |
+| <a id="m188"></a>**M188** | <span lang="en">The analysis of a task is a document that a person reads, corrects and approves</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D157, D159, D162, D163, D165)</span> | [M187](#m187), [M191](#m191) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M188+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m188--the-analysis-of-a-task-is-a-document-that-a-person-reads-corrects-and-approves--target-unassigned-d157-d159-d162-d163-d165) |
+| <a id="m189"></a>**M189** | <span lang="en">From an approved analysis to a result that shows its proof</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">unassigned (D157, D159, D162, D165)</span> | [M188](#m188), [M191](#m191), [M177](#m177), [M94](#m94) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M189+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m189--from-an-approved-analysis-to-a-result-that-shows-its-proof--target-unassigned-d157-d159-d162-d165) |
+| <a id="m190"></a>**M190** | <span lang="en">Merge, publish, try it, and close the task</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D157, D162, D163)</span> | [M189](#m189), [M169](#m169), [M154](#m154), [M155](#m155), [M156](#m156) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M190+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m190--merge-publish-try-it-and-close-the-task--target-unassigned-d157-d162-d163) |
+| <a id="m191"></a>**M191** | <span lang="en">The framework carries one task from its text to its result</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D157, D158, D162)</span> | [M93](#m93), [M94](#m94), [M110](#m110), [M153](#m153) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M191+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m191--the-framework-carries-one-task-from-its-text-to-its-result--target-unassigned-d157-d158-d162) |
+| <a id="m192"></a>**M192** | <span lang="en">The workspace: the agents as workers, each movement a real event</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">unassigned (D158, D159, D162, D164, D165)</span> | [M177](#m177), [M191](#m191), [M66](#m66), [M171](#m171), [M110](#m110) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M192+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m192--the-workspace-the-agents-as-workers-each-movement-a-real-event--target-unassigned-d158-d159-d162-d164-d165) |
+| <a id="m193"></a>**M193** | <span lang="en">The page of the plugins: see them, switch them, update them, install them</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D128, D162)</span> | [M165](#m165) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M193+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m193--the-page-of-the-plugins-see-them-switch-them-update-them-install-them--target-unassigned-d128-d162) |
+| <a id="m194"></a>**M194** | <span lang="en">An agent for TypeScript in general</span> | non iniziata, 0 di 4 | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (order: Q225)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M194+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m194--an-agent-for-typescript-in-general--target-unassigned-order-q225) |
+
 ## Non ora
 
-59 voci non sono pianificate ora di proposito, ciascuna con il suo motivo e la condizione che la riapre, come le registra la sezione 9 di ROADMAP.md. Una riga superata lo dice nel proprio testo.
+62 voci non sono pianificate ora di proposito, ciascuna con il suo motivo e la condizione che la riapre, come le registra la sezione 9 di ROADMAP.md. Una riga superata lo dice nel proprio testo.
 
 | Voce | Non ora perché | Da rivedere quando |
 | --- | --- | --- |
@@ -496,7 +519,10 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <span lang="en">Games for the web, Unity and Unreal (revision 2p)</span> | <span lang="en">**insufficient evidence of value**; for Unity and Unreal, their terms were not read by a lawyer</span> | <span lang="en">M184 has been used on one real game and a user names the engine</span> |
 | <span lang="en">Checking a PDF; filling office templates; matching the numbers of a document with their sources (revision 2p)</span> | <span lang="en">**blocked by unresolved dependency**: a program outside the kernel for the first; M106, M111 and M113 for the others</span> | <span lang="en">M186 has been used on real files and those milestones are closed</span> |
 | <span lang="en">A screen with the costs of a project in the application (revision 2p)</span> | <span lang="en">**insufficient evidence of value**: the platforms give no common figure, and the application meters nothing (D122)</span> | <span lang="en">a user of the preview asks for it, and one platform's figure can be read</span> |
+| <span lang="en">Tasks from trackers other than Jira and GitHub, in the application (revision 2q)</span> | <span lang="en">**insufficient evidence of value**: D157 names these two</span> | <span lang="en">M187 has been used on a real project and a user names another tracker</span> |
+| <span lang="en">A step of the journey that goes on with the application closed (revision 2q)</span> | <span lang="en">**deliberately deferred trade**: what must go on without it runs in the user's CI (§5.21)</span> | <span lang="en">a user of M190 names a step that waited for the application to be opened</span> |
+| <span lang="en">Creating a missing state or column on Jira or on a GitHub project from the application (revision 2q)</span> | <span lang="en">**deliberately deferred trade**: it changes the board of a whole team (part of the advice accepted with D162); the application says what to add and where</span> | <span lang="en">a user of M187 asks for it, and M157 has prepared a board on a real account</span> |
 
 ## Domande aperte
 
-97 domande sono aperte. Ciascuna è formulata come domanda, con la milestone che blocca; nessuna ha risposta finché non risponde il maintainer. Sono elencate nella [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+103 domande sono aperte. Ciascuna è formulata come domanda, con la milestone che blocca; nessuna ha risposta finché non risponde il maintainer. Sono elencate nella [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

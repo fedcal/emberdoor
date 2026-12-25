@@ -1,0 +1,23 @@
+{
+  "format": "register.1",
+  "id": "skill-holders",
+  "title": "Who can do the work",
+  "purpose": "Which people and which agents does the plan count on, and do the people know they are listed?",
+  "boundary": "A clean check says each person listed was told, and that the list is no longer than you allowed. It does not rate anybody, and it never says who to hire, keep or let go.",
+  "requirements": ["REQ-CONS-STRAT-031", "REQ-CONS-STRAT-013"],
+  "settings": {
+    "maxPeople": { "key": "people.maxPeople", "type": "number", "ask": "How many people may these registers name before someone must review them for privacy and employment law?" }
+  },
+  "fields": {
+    "kind": { "type": "choice", "about": "A human, or an agent.", "required": true, "values": ["person", "agent"] },
+    "toldOn": { "type": "date", "about": "The day the person saw what is written about them here.", "notFuture": true }
+  },
+  "rules": [
+    { "id": "person-not-told", "kind": "need", "when": { "kind": "person" }, "fields": ["toldOn"], "why": "People see what is written about them before it is used." },
+    { "id": "ask-for-a-review", "kind": "count", "when": { "kind": "person" }, "max": { "setting": "maxPeople" }, "why": "This many people make it a staff record. Stop, and have it reviewed for privacy and employment law first." }
+  ],
+  "example": [
+    { "id": "ae", "kind": "person", "toldOn": "2026-12-01", "notes": "Initials are enough. This is the only file that lists people." },
+    { "id": "database-architect", "kind": "agent" }
+  ]
+}

@@ -5,7 +5,7 @@ name: Release
 # checked, repeatable step instead of a list of commands someone remembers:
 #
 #   verify       the tag, the manifests and CHANGELOG.md agree; the tagged commit is on main and green
-#   plugin-tags  the thirteen `<plugin>--vX.Y.Z` tags that dependency ranges resolve against
+#   plugin-tags  one `<plugin>--vX.Y.Z` tag per plugin, the tags that dependency ranges resolve against
 #   release      the GitHub release, with notes cut from that version's CHANGELOG section only
 #   smoke        a clean Claude Code install of the tag, and a read-back of the installed versions
 #

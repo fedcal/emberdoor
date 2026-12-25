@@ -73,6 +73,7 @@ All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what th
 | `handoff` | `/emberdoor-core:handoff` (no arguments) | `/emberdoor-core:handoff` |
 | `memory` | `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | `/emberdoor-core:memory recall retry policy` |
 | `orchestrate` | `/emberdoor-core:orchestrate [playbook] [goal]` | `/emberdoor-core:orchestrate feature-delivery "add CSV export to the orders page"` |
+| `request-sign-off` | `/emberdoor-core:request-sign-off <file>` | `/emberdoor-core:request-sign-off docs/terms.md` |
 | `runbook` | `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | `/emberdoor-core:runbook get publish-release` |
 | `token-budget` | `/emberdoor-core:token-budget [report \| plan \| audit]` | `/emberdoor-core:token-budget report` |
 
@@ -81,10 +82,11 @@ All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what th
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
-| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
+| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
 | `orchestrate` | Use when a task needs several specialists working in parallel with gates between stages, or when the user asks to orchestrate, fan out, or run a full cycle. | goal -> plan.v1 -> handoff.v2 per wave |
+| `request-sign-off` | Use when terms, a tax or legal draft or any outward text is ready, or when someone asks who approved a document. Not for code review. | document -> .emberdoor/registers/sign-offs.json row |
 | `runbook` | Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat. | procedure -> .emberdoor/runbooks/<slug>.md |
 | `token-budget` | Use when a session feels expensive, before starting long work, or when the user asks about cost, token usage or context pressure. | project -> token report |
 
@@ -97,6 +99,7 @@ All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what th
 | `handoff` | `haiku` | `low` | you or Claude | all tools |  | no |
 | `memory` | inherited | inherited | you or Claude | all tools |  | no |
 | `orchestrate` | inherited | inherited | you or Claude | all tools |  | no |
+| `request-sign-off` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Bash(emberdoor.mjs notice list)`, `Bash(emberdoor.mjs notice check *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `Bash(emberdoor.mjs signoff check *)`, `Bash(emberdoor.mjs decisions)`; Disallowed tools: `Bash(emberdoor decide *)`, `Bash(emberdoor.mjs decide *)` |  | no |
 | `runbook` | inherited | inherited | you or Claude | all tools |  | no |
 | `token-budget` | `haiku` | `low` | you or Claude | all tools |  | no |
 
@@ -136,8 +139,8 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ### Contracts
 
-Twenty-two JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
-`compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
+Twenty-three JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+`compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
 `plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1` and `receipt.v1`. The
 `context-broker` and `emberdoor-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/en/reference/contracts/).

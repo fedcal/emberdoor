@@ -1,6 +1,6 @@
 ---
 title: Architettura
-description: Un kernel e tredici verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
+description: Un kernel e 29 verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,20 +8,20 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor è un solo marketplace con quindici plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri quattordici possiedono agenti e skill, e nessuno stato.
+Emberdoor è un solo marketplace con 30 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
+e tutto il meccanismo. Gli altri 29 verticali possiedono il proprio ambito, e nessuno stato del kernel.
 
 ## Kernel e verticali
 
 La separazione non è ordine organizzativo. Esiste perché un verticale possa essere scritto da chi
-non ha mai letto il kernel e interoperare comunque con gli altri tredici: il verticale produce JSON che
+non ha mai letto il kernel e interoperare comunque con gli altri verticali: il verticale produce JSON che
 soddisfa uno schema del kernel, lo scrive dove il kernel se lo aspetta ed è soggetto ai gate del
 kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventidue schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
-| Verticale | gli altri quattordici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventitré schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
+| Verticale | gli altri 29 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
 
@@ -51,21 +51,36 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 
 | Plugin | Agenti | Skill | Ambito |
 |---|---|---|---|
-| `emberdoor-core` | 4 | 8 | Orchestrazione, curatela della memoria, brokeraggio del contesto, scrittura di runbook — più il meccanismo su cui gira tutto il resto |
-| `emberdoor-research` | 5 | 5 | Ricerca di dominio, valutazione tecnologica, verifica delle evidenze, ingegneria della documentazione |
+| `emberdoor-core` | 4 | 10 | Orchestrazione, curatela della memoria, brokeraggio del contesto, scrittura di runbook — più il meccanismo su cui gira tutto il resto |
+| `emberdoor-research` | 5 | 7 | Ricerca di dominio, valutazione tecnologica, verifica delle evidenze, ingegneria della documentazione |
 | `emberdoor-ai` | 4 | 4 | Pipeline di retrieval misurate su set di query etichettate, suite di valutazione LLM, architettura di agenti e strumenti, prompt engineering |
 | `emberdoor-data` | 4 | 4 | Analisi esplorativa che arriva a un verdetto, baseline prima dei modelli, valutazione oltre l'accuratezza, MLOps dal notebook alla produzione |
-| `emberdoor-dev` | 19 | 19 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
+| `emberdoor-dev` | 19 | 23 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
 | `emberdoor-quality` | 6 | 5 | Strategia di test, contract ed E2E testing, performance, observability, pratica SRE |
 | `emberdoor-workflow` | 1 | 7 | Design prima del codice, piani con passi di test, test-first, debug fino alla causa, revisione con disposizioni, chiusura del branch |
 | `emberdoor-ops` | 6 | 5 | GitHub Actions, container, Kubernetes, Terraform, target cloud e PaaS, release engineering |
 | `emberdoor-pmo` | 10 | 12 | Roadmap, backlog, requisiti, rischi, operazioni su GitHub, rendicontazione della delivery |
-| `emberdoor-business` | 3 | 4 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
-| `emberdoor-economics` | 5 | 5 | Ingegneria dei costi di progetto, FinOps, controllo della spesa AI, business case, finanziamenti |
-| `emberdoor-legal` | 5 | 4 | Motore di compliance più cinque pacchetti di giurisdizione: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
-| `emberdoor-growth` | 6 | 6 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
+| `emberdoor-business` | 3 | 7 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
+| `emberdoor-economics` | 5 | 6 | Ingegneria dei costi di progetto, FinOps, controllo della spesa AI, business case, finanziamenti |
+| `emberdoor-legal` | 5 | 5 | Motore di compliance più cinque pacchetti di giurisdizione: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
+| `emberdoor-growth` | 6 | 7 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
 | `emberdoor-oss` | 4 | 5 | Governance, processo RFC, triage delle issue, versionamento semantico, advisory di sicurezza, comunicazione dei rilasci |
 | `emberdoor-delivery` | 0 | 1 | In incubazione: un controllo della consegna che le piattaforme dell'utente eseguono |
+| `emberdoor-security` | 0 | 4 | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. |
+| `emberdoor-infra` | 0 | 2 | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. |
+| `emberdoor-standards` | 0 | 1 | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. |
+| `emberdoor-service` | 0 | 1 | Gestione dei servizi: definizioni di servizio e revisione di prontezza. |
+| `emberdoor-platforms` | 0 | 1 | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. |
+| `emberdoor-people` | 0 | 1 | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |
+| `emberdoor-tax` | 0 | 1 | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. |
+| `emberdoor-deals` | 0 | 1 | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. |
+| `emberdoor-accounting` | 0 | 2 | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. |
+| `emberdoor-assurance` | 0 | 3 | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. |
+| `emberdoor-risk` | 0 | 3 | Rischi, obblighi e continuità dell'intera attività. |
+| `emberdoor-sales` | 0 | 1 | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. |
+| `emberdoor-support` | 0 | 1 | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. |
+| `emberdoor-marketing` | 0 | 3 | Controlli su post, immagini e video prima che una persona li pubblichi. |
+| `emberdoor-games` | 0 | 1 | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. |
 
 <Aside type="note" title="Ogni plugin installato ha un costo">
 Le descrizioni di agenti e skill restano residenti perché Claude possa instradare le richieste. Il
@@ -104,7 +119,7 @@ e gli altri quattro per lavorare.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Ventidue contratti JSON Schema 2020-12, versionati nel nome del file
+  - schemas/ Ventitré contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -122,14 +137,14 @@ che ottieni da `emberdoor memory search` a riga di comando e quella che un agent
 Il kernel ha **zero dipendenze a runtime**. Tutto è libreria standard di Node — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. In nessun punto dell'uso di Emberdoor esiste un passo
 `npm install`, incluso il validatore JSON Schema, che implementa solo il
-sottoinsieme di parole chiave usato dai ventuno contratti.
+sottoinsieme di parole chiave usato dai ventitré contratti.
 
 ## Il repository
 
 <FileTree>
 
 - .claude-plugin/
-  - marketplace.json Le quindici voci di plugin; ogni `source` porta il percorso completo
+  - marketplace.json Una voce per plugin; ogni `source` porta il percorso completo
 - plugins/ Una directory per plugin
   - emberdoor-core/
     - profiles/ angular-spring-enterprise, oss-library, pa-italia, startup-mvp, full
@@ -140,7 +155,7 @@ sottoinsieme di parole chiave usato dai ventuno contratti.
 
 </FileTree>
 
-`AUTHORING.md` è il pezzo che fa comportare quindici plugin come un unico sistema. Fissa il frontmatter
+`AUTHORING.md` è il pezzo che fa comportare i plugin come un unico sistema. Fissa il frontmatter
 di agenti e skill, la tabella di routing di modello ed effort, l'elenco dei livelli di memoria, la
 dichiarazione dei contratti di I/O che ogni agente deve riportare alla lettera e la regola per cui
 uno schema `vN` pubblicato non si modifica mai. `scripts/validate-assets.mjs` gira in CI, quindi un

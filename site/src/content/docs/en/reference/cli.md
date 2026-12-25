@@ -54,6 +54,7 @@ emberdoor — Emberdoor for Claude Code
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
+  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
@@ -78,11 +79,34 @@ emberdoor — Emberdoor for Claude Code
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  emberdoor register list        every register the enabled plugins describe, and which this project keeps
+  emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
+  emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  emberdoor notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  emberdoor decide <id>           record your own answer; refused where there is no terminal
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  emberdoor signoff check [file]  was each document put forward signed by a person, as it is now?
+  emberdoor departments           the departments, and which are on in this project [--json]
+  emberdoor document check <file> what a Word, Excel or PowerPoint file leaves behind for its reader
+                                (exit 0 nothing found, review it; 1 found; 2 could-not-measure)
   emberdoor eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
+                                of environment variables; --budget <tokens> makes a reading list of files git
+                                tracks (exit 0 everything was read, 2 something could not be read whole)
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
+                                changed, 2 no git, none usable or not complete)
+  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
+  emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
+  emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
+                                1 findings, 2 could-not-measure) [--at <dir>] [--timeout seconds] [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)
@@ -120,6 +144,7 @@ Existing files are never overwritten, so re-running it repairs rather than reset
 
 ```
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 ```
 
@@ -195,6 +220,7 @@ $ emberdoor doctor
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is recorded as `completed`, never as `verified`; only a phrase such as "all tests pass" is refused
          declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .emberdoor/config.json (or a whole stack under "verify": { "stacks": [...] })
+ note  inventory: none; `emberdoor inventory build` records what is in this repository
  note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   nothing under .emberdoor is a link Emberdoor would have to write through
@@ -205,7 +231,7 @@ $ emberdoor doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (emberdoor-core: 100 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 104 files, 20 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -238,6 +264,21 @@ unreadable, nothing to scan was found, or the command could not run, a usage err
 files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
 The scanner is a first slice (M96): no `doctor --security`, no tested SARIF schema validation, no run on
 Windows, and its exit-code box awaits an independent review. See [Scan your agent configuration](/en/how-to/scan-agent-surface/).
+
+## `emberdoor inventory`
+
+Records what is in a repository, offline: one entry for each file, its modules and entry points, and the
+names of environment variables. It makes no hash of a file: it keeps the id git gave to a committed file that nobody changed and that can be on the reading list.
+
+| Command | Does | Exit |
+|---|---|---|
+| `inventory build [--budget <tokens>]` | writes `.emberdoor/inventory/inventory.json`, which git ignores; with a budget it also makes a reading list | 0 everything was read, 2 something could not be read whole or no inventory was made |
+| `inventory status [--all]` | names each file changed, added or removed since the build; `--all` also names every file it could not compare | 0 no file git can compare changed, 1 out of date, 2 no git, none usable or not complete |
+| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | prints what was found | 0 printed, 2 none usable, or printed and not complete |
+
+A usage error exits 2. `build` needs a project where `emberdoor init` has run, and does not create one.
+This is a first slice (M137): existing documents are listed and not converted, and public interfaces are
+not measured. See [Inventory an existing repository](/en/how-to/inventory-a-repository/).
 
 ## `emberdoor memory`
 
@@ -537,12 +578,77 @@ enabled plugin. This is how `compliance-engine` reads packs.
 | Command | What it does |
 |---|---|
 | `emberdoor packs [list] [--json]` | every loaded pack (`kind/id`, format, plugin, control count, parent) and every load problem |
-| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | one resolved pack as JSON: parent data merged, inherited and subdivision controls listed, each control with `allowedStatuses` and, with a profile, its `applicability` |
+| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | one resolved pack as JSON: parent data merged, inherited and subdivision controls listed, each control with `allowedStatuses` and, with a profile, its `applicability`. `in-scope` means that the profile matches; when a duty starts on a later day, `applicability.start` says so, for example `scope only; from 2027-12-02` |
 | `emberdoor packs check <ref> [--control <id>]` | runs the controls' `checks[]` through the check runner and prints `check-result.v1` JSON |
 
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
 measure (no pack, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
+
+## `emberdoor stacks`
+
+Says which stacks a repository uses and runs the pack for one, with the tools the project already has. It
+downloads nothing. [How to check a Node.js project](/en/how-to/check-a-stack/) explains the answers.
+
+| Command | What it does |
+|---|---|
+| `emberdoor stacks [list]` | the stacks found, the files that show it, and the pack for each |
+| `emberdoor stacks show <pack>` | what the pack runs in this project, and what it leaves to a reader |
+| `emberdoor stacks check [<pack>]` | runs it; without a name, the packs listed in `stacks.packs` of the configuration |
+
+All three accept `--at <dir>`, `--json` and `--plugins-dir <dir>`; `check` also accepts `--timeout <seconds>`. Exit
+codes of `check`: `0` nothing found, `1` at least one finding, `2` something could not be measured, no pack chosen
+included. `list` exits `1` when a pack could not be loaded.
+
+## `emberdoor register`
+
+Checks the lists a project keeps. The format, the fields and the rules are on
+[Registers](/en/reference/registers/).
+
+| Command | What it does |
+|---|---|
+| `emberdoor register [list]` | every register the enabled plugins describe, and which of them this project keeps |
+| `emberdoor register show <id>` | its fields and rules in plain words |
+| `emberdoor register example <id> [--csv]` | a starting file, or the header of a spreadsheet |
+| `emberdoor register check [<id>] [--file <path>] [--on YYYY-MM-DD] [--json]` | checks one register, or every register this project keeps |
+
+Exit codes: `0` clean, `1` findings, `2` could not measure. An empty or missing register is `2`.
+
+## `emberdoor decisions`, `emberdoor decide` and `emberdoor signoff`
+
+What waits for a person, the person's own answer, and the documents they signed. The steps are on
+[Answer what waits for you](/en/how-to/answer-what-waits/).
+
+| Command | Exit codes |
+|---|---|
+| `emberdoor decisions [--json]` | `0` nothing waits, `1` something waits, `2` something could not be read, and it is named |
+| `emberdoor decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]` | `0` recorded, `1` not confirmed, `2` refused: an unknown id, a missing answer, the name of an agent, no terminal, or a shell opened by Claude Code |
+| `emberdoor signoff check [<file>]` | `0` every document is signed as it is now, `1` one is not, `2` nothing was put forward or a record could not be read |
+
+## `emberdoor notice`
+
+Finds sentences that claim an act reserved to a profession, and stamps the notice that such work carries.
+
+| Command | What it does |
+|---|---|
+| `emberdoor notice [list] [--json]` | the reserved acts, who may perform them, and the notice for each |
+| `emberdoor notice check <file> [--acts <id,...>] [--json]` | `1` when a listed phrase is found or a notice is missing |
+| `emberdoor notice stamp <file> --acts <id,...>` | adds the notices, once |
+
+Exit code `0` of `check` means that no listed phrase was found. It is not a review.
+
+## `emberdoor departments`
+
+Prints the departments by line of work, each with its owner and whether its plugin is on, installed or
+planned. `--json` prints it for a program; `--plugins-dir <dir>` checks a source tree instead. A project
+adds its own in `.emberdoor/departments.json`:
+
+```json
+{ "departments": [{ "id": "night-shift", "owner": "Ada Example", "line": "people" }] }
+```
+
+Exit codes: `0` clean, `1` a problem, such as a row that redefines one of Emberdoor's departments, `2` an
+unreadable file.
 
 ## `emberdoor eol`
 
@@ -696,7 +802,7 @@ With no argument, lists the profiles found in `profiles/` with the id padded to 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All fifteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
+  full                       Every stable plugin and emberdoor-workflow; the other incubating ones are enabled one by one. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.
@@ -761,7 +867,7 @@ reached through a symlink, a variable, a glob or an escape, and the CLI does not
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | all fifteen | `gate`, with `indexTokenBudget: 6000` |
+| `full` | every stable plugin and `emberdoor-workflow` | `gate`, with `indexTokenBudget: 6000` |
 
 ## Captured output
 
@@ -773,11 +879,13 @@ Every block below is produced by `site/scripts/gen-cli.mjs`, which runs the CLI 
 ```text
 $ emberdoor init
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 [exit 0]
 
 $ emberdoor init
 Repaired Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 [exit 0]
 ```
@@ -851,7 +959,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

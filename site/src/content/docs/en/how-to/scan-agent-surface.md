@@ -27,6 +27,8 @@ the plugins you enabled. Every finding names its layer, file and line, and says 
 | 1 | At least one finding at or above the threshold, even if something else could not be read |
 | 2 | Nothing at or above the threshold, but something was skipped, unreadable or out of reach, and is named; or there was no agent configuration to read; or the scan could not run |
 
+When a run has both findings and something it could not measure, it exits 1.
+
 `--scope user` or `--scope project` narrows the run. `--fail-on medium` lowers the threshold, which is
 `high` by default. A heuristic rule never changes the exit code.
 

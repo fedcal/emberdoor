@@ -5,7 +5,7 @@
 // named `<plugin-name>--v<version>` on the repository that hosts the plugin (Claude Code docs,
 // https://code.claude.com/docs/en/plugins/dependencies, retrieved 2026-12-07). This marketplace
 // uses relative-path sources, so those tags live in this repository, next to the `vX.Y.Z` tag.
-// `vX.Y.Z` itself is not this script's job; the fifteen `<plugin>--vX.Y.Z` tags are.
+// `vX.Y.Z` itself is not this script's job; the `<plugin>--vX.Y.Z` tags, one per plugin, are.
 //
 // Usage:
 //   node scripts/release-tags.mjs --check [--tag vX.Y.Z] [--commit <sha>]
@@ -17,8 +17,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { onlyStubs, pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
+import { startedDirectly } from './lib/entry.mjs';
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const MARKETPLACE = '.claude-plugin/marketplace.json';
@@ -259,4 +260,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main();
+if (startedDirectly(import.meta.url)) main();

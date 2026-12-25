@@ -169,6 +169,8 @@ number came from. It does not check arithmetic (that is `emberdoor-economics`), 
 (that is `emberdoor-legal`), cannot audit an outreach list for consent, and does not tell a claim
 from a quotation of one. A silent run means "nothing obvious", never "substantiated".
 
+`check-claims.mjs`: when a run has both findings and something it could not measure, it exits 1.
+
 ## Limits
 
 - `emberdoor doctor` type-checks `growth.claimGuard` (declared in `data/config-keys.json`) only while `emberdoor-growth` is

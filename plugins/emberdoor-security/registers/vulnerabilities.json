@@ -1,0 +1,401 @@
+{
+  "format": "register.1",
+  "id": "vulnerabilities",
+  "title": "Vulnerability triage",
+  "purpose": "Which reported vulnerabilities can be reached on our machines, which cannot and how do we know, and who does what by when?",
+  "boundary": "A clean check says each reported vulnerability has an answer with evidence, or a person and a day for finding it. It does not say the answer is correct, that the report was complete, or that a machine has no other vulnerability.",
+  "requirements": [
+    "REQ-CONS-TECH-050"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "vulnerability": {
+      "type": "text",
+      "about": "Its public identifier, for example a CVE number. Only a CVE number can be looked up in the saved lists.",
+      "required": true,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9:._-]*"
+    },
+    "asset": {
+      "type": "text",
+      "about": "The machine or device it was reported on.",
+      "required": true
+    },
+    "class": {
+      "type": "choice",
+      "about": "What it is in: the host itself, a package of the operating system, or a device at the edge of the network. Dependencies of your code are triaged elsewhere.",
+      "required": true,
+      "values": [
+        "host",
+        "os-package",
+        "edge-device"
+      ]
+    },
+    "component": {
+      "type": "text",
+      "about": "The package, service or firmware, with the version found.",
+      "required": true
+    },
+    "reportedBy": {
+      "type": "evidence",
+      "about": "The saved report or advisory that names it.",
+      "required": true
+    },
+    "reachability": {
+      "type": "choice",
+      "about": "Can somebody reach the vulnerable part on this machine? When nobody has looked, it is not-determined.",
+      "required": true,
+      "values": [
+        "reachable",
+        "not-reachable",
+        "not-determined"
+      ]
+    },
+    "reachabilityEvidence": {
+      "type": "evidence",
+      "about": "What shows it: a saved configuration, a package list, a rule set, or a command and its output."
+    },
+    "reachabilityCheckedOn": {
+      "type": "date",
+      "about": "The day somebody looked.",
+      "notFuture": true
+    },
+    "notReachableBecause": {
+      "type": "choice",
+      "about": "The reason, in the words of the OpenVEX specification.",
+      "values": [
+        "component_not_present",
+        "vulnerable_code_not_present",
+        "vulnerable_code_not_in_execute_path",
+        "vulnerable_code_cannot_be_controlled_by_adversary",
+        "inline_mitigations_already_exist"
+      ]
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "The day you look again. A changed setting can make it reachable."
+    },
+    "publiclyExposed": {
+      "type": "boolean",
+      "about": "Can somebody who has not signed in reach this asset over a public network?"
+    },
+    "automatable": {
+      "type": "choice",
+      "about": "Can an attacker automate every step? Copy it from the published assessment.",
+      "values": [
+        "yes",
+        "no",
+        "not-determined"
+      ]
+    },
+    "technicalImpact": {
+      "type": "choice",
+      "about": "What control does it give over the asset? Copy it from the published assessment.",
+      "values": [
+        "partial",
+        "total",
+        "not-determined"
+      ]
+    },
+    "cvssScore": {
+      "type": "number",
+      "about": "The published CVSS score. It describes the vulnerability, not your risk.",
+      "min": 0,
+      "max": 10
+    },
+    "cvssVersion": {
+      "type": "choice",
+      "about": "The version of CVSS the score uses.",
+      "values": [
+        "2.0",
+        "3.0",
+        "3.1",
+        "4.0"
+      ]
+    },
+    "cvssNomenclature": {
+      "type": "choice",
+      "about": "Which metrics the score holds: B base, T threat, E environmental. Left empty, the score is reported as CVSS-B.",
+      "values": [
+        "CVSS-B",
+        "CVSS-BT",
+        "CVSS-BE",
+        "CVSS-BTE"
+      ]
+    },
+    "ssvc": {
+      "type": "choice",
+      "about": "The SSVC outcome, when somebody walked the CISA decision tree.",
+      "values": [
+        "track",
+        "track-star",
+        "attend",
+        "act"
+      ]
+    },
+    "whatCouldHappen": {
+      "type": "text",
+      "about": "The harm on this asset, in one sentence. Not how it is done."
+    },
+    "severity": {
+      "type": "choice",
+      "about": "How serious it is here. A person decides it.",
+      "values": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "severityBecause": {
+      "type": "list",
+      "about": "What the severity rests on. A CVSS score is not in the list on purpose.",
+      "min": 1,
+      "of": {
+        "type": "choice",
+        "values": [
+          "known-exploited",
+          "exploitation-likely",
+          "publicly-exposed",
+          "technical-impact",
+          "important-asset",
+          "personal-data",
+          "hard-to-reach",
+          "control-in-place"
+        ]
+      }
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "fixed",
+        "mitigated",
+        "accepted",
+        "not-affected"
+      ]
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who does the next step: finds out, or fixes."
+    },
+    "due": {
+      "type": "date",
+      "about": "The day the next step is done."
+    },
+    "doneEvidence": {
+      "type": "evidence",
+      "about": "What shows it was fixed or mitigated: a package list after the update, a change, a saved configuration."
+    },
+    "acceptedBy": {
+      "type": "person",
+      "about": "Who decided to live with it."
+    },
+    "acceptedUntil": {
+      "type": "date",
+      "about": "The day that decision ends."
+    }
+  },
+  "rules": [
+    {
+      "id": "answer-without-evidence",
+      "kind": "need",
+      "when": {
+        "reachability": [
+          "reachable",
+          "not-reachable"
+        ]
+      },
+      "fields": [
+        "reachabilityEvidence",
+        "reachabilityCheckedOn"
+      ],
+      "why": "Without evidence it is an opinion: write not-determined."
+    },
+    {
+      "id": "unreachable-without-reason",
+      "kind": "need",
+      "when": {
+        "reachability": "not-reachable"
+      },
+      "fields": [
+        "notReachableBecause",
+        "reviewBy"
+      ],
+      "why": "Not reachable needs a reason and a day to look again."
+    },
+    {
+      "id": "unreachable-review-overdue",
+      "kind": "due",
+      "field": "reviewBy",
+      "when": {
+        "reachability": "not-reachable",
+        "state": [
+          "open",
+          "accepted",
+          "not-affected"
+        ]
+      },
+      "why": "The day to look again has passed, so the old answer no longer counts."
+    },
+    {
+      "id": "reachable-without-factors",
+      "kind": "need",
+      "when": {
+        "reachability": "reachable"
+      },
+      "fields": [
+        "publiclyExposed",
+        "automatable",
+        "technicalImpact",
+        "whatCouldHappen",
+        "severity"
+      ],
+      "why": "What can be reached is put in order by exposure, exploitation and harm."
+    },
+    {
+      "id": "severity-without-reason",
+      "kind": "need",
+      "when": {
+        "severity": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "severityBecause"
+      ],
+      "why": "A severity says what it rests on, and a CVSS score alone is not enough."
+    },
+    {
+      "id": "nobody-has-it",
+      "kind": "need",
+      "when": {
+        "state": "open",
+        "reachability": [
+          "reachable",
+          "not-determined"
+        ]
+      },
+      "fields": [
+        "owner",
+        "due"
+      ],
+      "why": "Somebody fixes it, or finds out, by a day."
+    },
+    {
+      "id": "overdue",
+      "kind": "due",
+      "field": "due",
+      "when": {
+        "state": "open"
+      },
+      "why": "The day for the next step has passed."
+    },
+    {
+      "id": "not-affected-without-answer",
+      "kind": "forbid",
+      "when": {
+        "state": "not-affected",
+        "reachability": {
+          "not": "not-reachable"
+        }
+      },
+      "why": "Only what was shown to be out of reach can be set aside."
+    },
+    {
+      "id": "done-without-evidence",
+      "kind": "need",
+      "when": {
+        "state": [
+          "fixed",
+          "mitigated"
+        ]
+      },
+      "fields": [
+        "doneEvidence"
+      ],
+      "why": "Done means there is something to show."
+    },
+    {
+      "id": "accepted-by-nobody",
+      "kind": "need",
+      "when": {
+        "state": "accepted"
+      },
+      "fields": [
+        "acceptedBy",
+        "acceptedUntil",
+        "notes"
+      ],
+      "why": "Living with it is a person's decision, with a reason and an end."
+    },
+    {
+      "id": "acceptance-ended",
+      "kind": "due",
+      "field": "acceptedUntil",
+      "when": {
+        "state": "accepted"
+      },
+      "permission": true,
+      "why": "The decision to live with it has run out."
+    },
+    {
+      "id": "reported-twice",
+      "kind": "unique",
+      "fields": [
+        "vulnerability",
+        "asset",
+        "component"
+      ],
+      "why": "Two rows for one problem can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "vuln-1",
+      "vulnerability": "CVE-2099-0001",
+      "asset": "edge firewall",
+      "class": "edge-device",
+      "component": "example-os 1.2",
+      "reportedBy": "https://example.com/advisories/1",
+      "reachability": "reachable",
+      "reachabilityEvidence": "security/exports/firewall-config.txt",
+      "reachabilityCheckedOn": "2026-12-24",
+      "publiclyExposed": true,
+      "automatable": "yes",
+      "technicalImpact": "total",
+      "cvssScore": 9.1,
+      "cvssVersion": "4.0",
+      "cvssNomenclature": "CVSS-B",
+      "whatCouldHappen": "Somebody outside could take control of the firewall and read the traffic behind it.",
+      "severity": "critical",
+      "severityBecause": [
+        "publicly-exposed",
+        "technical-impact"
+      ],
+      "state": "open",
+      "owner": "Grace Example",
+      "due": "2099-01-02"
+    },
+    {
+      "id": "vuln-2",
+      "vulnerability": "CVE-2099-0002",
+      "asset": "web host",
+      "class": "os-package",
+      "component": "example-lib 3.4",
+      "reportedBy": "security/exports/host-report.json",
+      "reachability": "not-reachable",
+      "notReachableBecause": "vulnerable_code_not_in_execute_path",
+      "reachabilityEvidence": {
+        "command": "systemctl is-enabled example",
+        "output": "disabled",
+        "on": "2026-12-24"
+      },
+      "reachabilityCheckedOn": "2026-12-24",
+      "reviewBy": "2099-03-01",
+      "state": "not-affected"
+    }
+  ]
+}

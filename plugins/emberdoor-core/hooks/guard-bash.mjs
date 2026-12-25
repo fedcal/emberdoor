@@ -42,6 +42,11 @@
  * piped onward, or written to a file the same call can run, is judged in full, as is anything
  * that module cannot classify. The shell-write rules above still read the FULL command: where
  * a data heredoc writes, and what secret its body holds, are judged as before.
+ *
+ * A person's decision (REQ-CONS-ORG-020). `emberdoor decide` records what a person decided, so a
+ * command that runs it ESCALATES under the gate id `person-decision`, with the question and the
+ * chosen answer in the reason (lib/decide-call.mjs). No override and no enforcement level softens
+ * it, and it is asked together with a protected write in the same command, never instead of it.
  */
 import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric, idText,
@@ -58,6 +63,8 @@ import { stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
+import { decideCall, decideReason } from '../lib/decide-call.mjs';
+import { onlyCommits } from '../lib/only-reads.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -191,7 +198,7 @@ const RULES = [
     test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd })
       || writeVerdicts.some((v) => v.held && isSwitchboardFile(v.held.name)),
     // Harmless commands are refused too, and stay so: test/fixtures/known-false-alarms.json (issue #272).
-    why: 'This command writes Emberdoor\'s own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
+    why: 'This command writes Emberdoor\'s own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person\'s own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
   },
   {
     id: 'rm-recursive-force',
@@ -330,6 +337,7 @@ startBudget((past) => {
   recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
   decide('PreToolUse', 'deny',
     `Emberdoor gate \`guard-bash\` denied this command without checking all of it: it is too large to judge ${past === 'time' ? 'in the time a gate has' : 'as one command'}.\n` +
+    (past === 'time' ? 'A machine or a disk that is very slow just now does this to a short command too: run it again.\n' : '') +
     'Split it: run its parts in separate calls, with fewer files, variables or nested commands in each. Or write the commands to a script file, read it, and run the script instead.\n' +
     'This limit has no override: an override would let through a command no rule has read.');
 });
@@ -377,13 +385,13 @@ if (second) {
   decide('PreToolUse', 'deny', secondFolderReason(second));
 }
 
-/** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */
-function escalateProtectedWrite() {
+/** The protected write to ask about, or null: judged as guard-write judges a Write. */
+function protectedQuestion() {
   // An override covers all but the files that are always asked, written by name or held. What was not judged whole
   // is asked all the same: nothing says which file the override would let through.
   const covered = Boolean(policyOverride(policy, 'protected-path'));
   const left = [protectedWrite, heldWrite].filter((w) => w && (!covered || noOverride(w.hit)));
-  if (!left.length && !uncheckedWrite) return;
+  if (!left.length && !uncheckedWrite) return null;
   const asked = strictest(left);
   const always = noOverride(asked?.hit);
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(asked === protectedWrite && asked && { file: asked.rel }), ...skillFields });
@@ -394,11 +402,31 @@ function escalateProtectedWrite() {
     : asked && (always || !uncheckedWrite)
       ? `This shell command writes to a file whose name cannot be told before it runs, and it holds the name of a protected one: \`${asked.name}\`. Write the file's name out in the command, or confirm that it is another file.`
       : UNCHECKED_WRITE;
-  if (!fromSkill) decide('PreToolUse', 'ask', `Emberdoor gate \`protected-path\`: ${why}`);
-  decide('PreToolUse', 'deny',
-    `Emberdoor gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}${always || uncheckedWrite ? '' : `\n\n${overrideHint('protected-path')}`}`);
+  return { gate: 'protected-path', why, wayOut: always || uncheckedWrite ? null : overrideHint('protected-path') };
 }
-const finish = () => { escalateProtectedWrite(); noOpinion(); };
+
+/**
+ * The decision of a person this command would record, or null. Naming the command is not running it,
+ * and for bash that is proven for one form of commit only (lib/only-reads.mjs): in doubt, ask.
+ */
+function personQuestion() {
+  const call = tool === POWERSHELL ? decideCall(text, null) : decideCall(full);
+  if (!call || (tool !== POWERSHELL && onlyCommits(full))) return null;
+  recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
+  return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
+}
+
+/** Everything a person must be asked about this command, in one question; ends the run when there is something. */
+function escalate(first = null) {
+  const questions = [personQuestion(), protectedQuestion()].filter(Boolean);
+  const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
+  if (first) asked.unshift(first);
+  if (!asked.length) return;
+  if (!fromSkill) decide('PreToolUse', 'ask', asked.join('\n\n'));
+  decide('PreToolUse', 'deny', questions.map((q) =>
+    `Emberdoor gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}${q.wayOut ? `\n\n${q.wayOut}` : ''}`).join('\n\n'));
+}
+const finish = () => { escalate(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));
@@ -423,7 +451,8 @@ for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
   recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
   const warn = cfg.enforcement === 'warn';
   const reason = blockReason(rule, fromSkill, skill, warn);
-  if (warn && !fromSkill) decide('PreToolUse', 'ask', reason);
+  // Softened to a question: whatever else the command does is asked in the same one.
+  if (warn && !fromSkill) escalate(reason);
   decide('PreToolUse', 'deny', reason);
 }
 finish();

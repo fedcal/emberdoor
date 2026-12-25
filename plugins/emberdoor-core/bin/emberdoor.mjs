@@ -42,10 +42,17 @@ import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
+import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { registerCommand } from '../lib/registers-cli.mjs';
+import { noticeCommand } from '../lib/notice-cli.mjs';
+import { decideCommand, decisionsCommand, signoffCommand } from '../lib/decisions-cli.mjs';
+import { departmentsCommand } from '../lib/departments.mjs';
+import { recordsCommand } from '../lib/records-cli.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
+import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -91,10 +98,20 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   eol: (args) => { process.exitCode = eolCommand(args, { root: ROOT }); },
+  stacks: async (args) => { process.exitCode = await stacksCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  register: (args) => { process.exitCode = registerCommand(args, { root: ROOT }); },
+  departments: (args) => { process.exitCode = departmentsCommand(args, { root: ROOT }); },
+  decisions: (args) => { process.exitCode = decisionsCommand(args, { root: ROOT }); },
+  signoff: (args) => { process.exitCode = signoffCommand(args, { root: ROOT }); },
+  decide: async (args) => { process.exitCode = await decideCommand(args, { root: ROOT }); },
+  notice: (args) => { process.exitCode = noticeCommand(args, { root: process.cwd() }); },
+  document: async (args) => { process.exitCode = await (await import('../lib/documents/cli.mjs')).documentCommand(args, { root: ROOT }); },
+  records: (args) => { process.exitCode = recordsCommand(args, { root: ROOT }); },
   transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
+  inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   validateCmd,
   profile,
@@ -163,6 +180,7 @@ function init() {
 
   buildIndex(ROOT);
   console.log(`${created ? 'Initialised' : 'Repaired'} Emberdoor state in ${path.relative(process.cwd(), P.base) || path.basename(P.base)}`);
+  for (const line of proposeStacks(ROOT)) console.log(line);
   console.log('Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.');
 }
 
@@ -246,6 +264,8 @@ async function doctor() {
   // M94: what "verified" means here. No recognised stack and no verify.profiles is
   // could-not-measure (exit 2), never a clean line: the completion gate would have no command to ask for.
   checks.push(verifyProfileCheck(ROOT, gateCfg));
+  // M137: whether this project has a record of its own files.
+  checks.push(inventoryCheck(ROOT));
 
   // M16 / M68: the active scale, what it drives, and every model override in effect.
   checks.push(...scaleChecks(cfg));
@@ -1117,6 +1137,7 @@ function help() {
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
+  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
@@ -1141,11 +1162,34 @@ function help() {
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  emberdoor register list        every register the enabled plugins describe, and which this project keeps
+  emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
+  emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  emberdoor notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  emberdoor decide <id>           record your own answer; refused where there is no terminal
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  emberdoor signoff check [file]  was each document put forward signed by a person, as it is now?
+  emberdoor departments           the departments, and which are on in this project [--json]
+  emberdoor document check <file> what a Word, Excel or PowerPoint file leaves behind for its reader
+                                (exit 0 nothing found, review it; 1 found; 2 could-not-measure)
   emberdoor eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
+                                of environment variables; --budget <tokens> makes a reading list of files git
+                                tracks (exit 0 everything was read, 2 something could not be read whole)
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
+                                changed, 2 no git, none usable or not complete)
+  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
+  emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
+  emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
+                                1 findings, 2 could-not-measure) [--at <dir>] [--timeout seconds] [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)

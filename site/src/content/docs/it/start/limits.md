@@ -39,6 +39,7 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 | [`git-push-force`](/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-reset-hard-remote`](/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`history-rewrite`](/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`person-decision`](/it/reference/gates/person-decision/) | `guard-bash.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
 | [`protected-path`](/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` | `overrides.json` | `protectedPaths: []` |
 | [`read-before-write`](/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` | `overrides.json` | `readBeforeWrite: false` |
 | [`rm-recursive-force`](/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
@@ -68,6 +69,41 @@ Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop
 | `"claims"` | anche un messaggio che dice che test, build o controlli sono passati, quando la registrazione lo contraddice o non contiene nulla; subagenti compresi | 6 |
 
 `verify.warnings: true` mostra ciò che dice la ricevuta, a te e, per un subagente, all'agente che lo ha avviato. È sperimentale, con la cifra qui sopra: circa 1 avviso su 4 era giusto.
+
+## Stack senza pacchetto
+
+Un pacchetto di stack contiene i controlli per una tecnologia. `emberdoor init` propone i pacchetti che corrispondono a un
+repository, e [`emberdoor stacks check`](/it/how-to/check-a-stack/) ne esegue uno quando lo nomini.
+
+<!-- gen:stacks:start -->
+
+Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.json`. "Nessun pacchetto" significa che lo stack è riconosciuto e nominato, e che nessun controllo suo viene eseguito: possono comunque esistere agenti che lo conoscono. "Non riconosciuto" significa che nemmeno `init` lo nomina.
+
+1 dei 19 stack conosciuti ha un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
+
+| Stack | Pacchetto | Plugin | Previsto in |
+|---|---|---|---|
+| Node.js and TypeScript | `node-typescript` | `emberdoor-dev` | distribuito |
+| .NET and C# | nessun pacchetto |  | M48 |
+| Android | nessun pacchetto |  | M51 |
+| Angular | nessun pacchetto |  | non previsto |
+| C and C++ | nessun pacchetto |  | M104 |
+| Dart and Flutter | nessun pacchetto |  | M53 |
+| Deno | nessun pacchetto |  | non previsto |
+| Django | nessun pacchetto |  | M104 |
+| Elixir | nessun pacchetto |  | non previsto |
+| Go | nessun pacchetto |  | M47 |
+| Java and the JVM | nessun pacchetto |  | M49 |
+| PHP | nessun pacchetto |  | M104 |
+| Python | nessun pacchetto |  | M50 |
+| React Native | nessun pacchetto |  | M53 |
+| React and Next.js | nessun pacchetto |  | M45 |
+| Ruby and Rails | nessun pacchetto |  | M104 |
+| Rust | nessun pacchetto |  | M104 |
+| Swift and iOS | nessun pacchetto |  | M52 |
+| Vue and Nuxt | nessun pacchetto |  | M104 |
+
+<!-- gen:stacks:end -->
 
 ## Che cosa il gate di completamento non dimostra
 
@@ -213,6 +249,29 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
   regole più recenti ne sono stati colti 16 su 70.
 
 L'elenco completo è nella [pagina sull'analisi](/it/how-to/scan-agent-surface/#che-cosa-non-vede).
+
+## Che cosa `emberdoor inventory` non fa
+
+[`emberdoor inventory`](/it/how-to/inventory-a-repository/) registra i file di un repository. Non li
+comprende.
+
+- I documenti esistenti sono elencati e non convertiti.
+- Conserva nomi di variabili, non valori. In un file insolito un pezzo di valore può ancora essere preso per un
+  nome.
+- Il suo elenco di lettura lascia fuori i file d'ambiente, i file il cui nome è in un elenco fisso di file di
+  credenziali e quelli in cui lo scanner di segreti trova qualcosa. Ogni altro nome non viene riconosciuto. Una password in un file sorgente tracciato, in una forma che lo
+  scanner non conosce, non viene riconosciuta, e ogni agente che apre quel file la legge. Lo stesso vale per un file
+  `.env` che un agente apre da sé.
+- Può non vedere una modifica dentro un file senza identificativo di git: uno che non è nel commit così com'è, o che
+  non può stare nell'elenco di lettura, come `.env`. `status --all` indica questi file. Senza git non può dire se è
+  aggiornato.
+- Non guarda dentro immagini, audio, video, caratteri tipografici e archivi.
+- Dice "not complete" (non completo) ed esce con 2 quando qualcosa non è stato letto per intero, come un testo
+  oltre 4.000.000 di byte.
+- Le letture di una variabile sono testo confrontato: i due elenchi delle differenze indicano dove
+  guardare, non sono una prova.
+- Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.
+- Non è mai stato eseguito su Windows.
 
 ## Che cosa Emberdoor non è
 

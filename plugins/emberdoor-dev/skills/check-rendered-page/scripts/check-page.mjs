@@ -20,10 +20,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findBrowser, launch } from './browser.mjs';
 import { measure, localFile, LOCAL_ORIGIN } from './page.mjs';
 import { judgeWidth, verdict, clean } from './judge.mjs';
+import { startedDirectly } from '../../../lib/entry.mjs';
 
 const USAGE = "usage: check-page.mjs <http(s) URL | built.html> [--root <folder>] [--base /path/] [--out <folder>] [--widths 390,820,1440] [--allow 'selector=reason'] [--still-loading 'reason'] [--browser <path>] [--timeout <seconds>]";
 const NAMED = [['phone', 390, 844, true], ['tablet', 820, 1180, true], ['desktop', 1440, 900, false]];
@@ -151,7 +151,4 @@ export async function main(args, { log = console.log, error = console.error, bro
   }
 }
 
-const isMain = () => {
-  try { return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href; } catch { return fileURLToPath(import.meta.url) === process.argv[1]; }
-};
-if (isMain()) process.exitCode = await main(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

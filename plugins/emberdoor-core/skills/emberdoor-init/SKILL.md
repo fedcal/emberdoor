@@ -1,6 +1,6 @@
 ---
 name: emberdoor-init
-description: Bootstrap Emberdoor in a project — create the .emberdoor state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here.
+description: Bootstrap Emberdoor in a project — create the .emberdoor state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here.
 disable-model-invocation: true
 argument-hint: "[profile]"
 metadata:
@@ -43,6 +43,11 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" init
 
 This creates `.emberdoor/{memory/facts,runbooks,blackboard,metrics,scratch}`, a default
 `config.json`, and appends the scratch directory to `.gitignore`.
+
+It ends with the stacks it recognised, the files that show each, and the pack of checks for it. Show
+that list to the user as printed. Nothing is switched on: add a pack to `"stacks": { "packs": [...] }`
+in `.emberdoor/config.json` only after the user says yes, and say that `emberdoor stacks check` runs the
+project's own compiler and linter. "No pack yet" is an answer too: report it, do not fill the gap.
 
 ### 3. Choose enforcement level
 

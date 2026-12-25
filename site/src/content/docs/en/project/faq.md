@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 ## Is Emberdoor ready for production?
 
-Not yet. Emberdoor is at 0.3.6, which is pre-1.0, and its interfaces can change between releases. One maintainer builds it, no external users are evidenced, and the outcome evaluation has not run, so nothing shows that it improves the work. The gates are a seatbelt, not a sandbox or a certified control. Read [Limits](/en/start/limits/) and [About Emberdoor](/en/project/) before you rely on it.
+Not yet. Emberdoor is at 0.3.7, which is pre-1.0, and its interfaces can change between releases. One maintainer builds it, no external users are evidenced, and the outcome evaluation has not run, so nothing shows that it improves the work. The gates are a seatbelt, not a sandbox or a certified control. Read [Limits](/en/start/limits/) and [About Emberdoor](/en/project/) before you rely on it.
 
 ## What happens if the maintainer stops?
 
@@ -31,7 +31,7 @@ No. Emberdoor is self-contained: test-first, debugging, design, planning, review
 Because agents and documentation have different readers.
 
 Rule 1 of the authoring contract is *English only in every asset* — agents, skills, hooks,
-commands, workflows, code comments. Fifteen plugins written by different authors have to behave like
+commands, workflows, code comments. Plugins written by different authors have to behave like
 one system, and a mixed-language corpus of agent descriptions makes routing worse: the
 `description` field is the retrieval key that decides which agent Claude delegates to.
 

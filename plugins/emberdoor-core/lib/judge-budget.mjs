@@ -4,8 +4,9 @@
  *
  * Every loop that grows with the command calls step() with what it is about to do, about one step for each
  * character or word it reads. A gate starts the count with startBudget(); without it step() does nothing, so the
- * readers can be used where there is no limit to keep. The clock is asked only after CLOCK_EVERY steps: a short
- * command is never refused because the machine is slow. Node standard library only.
+ * readers can be used where there is no limit to keep. The clock is asked after CLOCK_EVERY steps and at each question
+ * to the disk, whose length no step says: a short command that asks the disk nothing is never refused because the
+ * machine is slow, and one that does ask is, after DISK_MS. Node standard library only.
  */
 
 /**
@@ -19,6 +20,8 @@
 export const MAX_STEPS = 12_000_000;
 /** From the start of the process, which is what the hook's own limit counts from: 15 s in hooks/hooks.json. */
 export const MAX_MS = 5000;
+/** The same, at a question to the disk: later, so that ordinary work on a slow disk is still answered. */
+export const DISK_MS = 10_000;
 const CLOCK_EVERY = 100_000;
 
 let budget = null;
@@ -26,10 +29,10 @@ let spent = 0; // by the last judgement, kept after its end
 
 /**
  * @param {(past: 'steps'|'time') => void} refuse gives the answer of the gate and ends the process
- * @param {{ maxSteps?: number, maxMs?: number, now?: () => number }} [limits]
+ * @param {{ maxSteps?: number, maxMs?: number, diskMs?: number, now?: () => number }} [limits]
  */
-export function startBudget(refuse, { maxSteps = MAX_STEPS, maxMs = MAX_MS, now = () => performance.now() } = {}) {
-  budget = { refuse, maxSteps, maxMs, now, used: 0, clockAt: CLOCK_EVERY };
+export function startBudget(refuse, { maxSteps = MAX_STEPS, maxMs = MAX_MS, diskMs = DISK_MS, now = () => performance.now() } = {}) {
+  budget = { refuse, maxSteps, maxMs, diskMs, now, used: 0, clockAt: CLOCK_EVERY };
   spent = 0;
 }
 export function stopBudget() {
@@ -42,7 +45,13 @@ export const stepsUsed = () => spent;
 
 /** A question to the disk takes as long as reading this many characters, and longer where a scanner watches the files. */
 const DISK_STEPS = 200;
-export const stepDisk = (count = 1) => step(count * DISK_STEPS);
+export function stepDisk(count = 1) {
+  step(count * DISK_STEPS);
+  if (budget && budget.now() > budget.diskMs) refuseTooLarge('time');
+}
+
+/** The milliseconds left to a judgement, for what is not counted in steps: a program the gate starts. */
+export const timeLeft = () => (budget ? budget.maxMs - budget.now() : MAX_MS - performance.now());
 
 /** `past`: the caller has met a limit of its own. */
 export function refuseTooLarge(past = 'steps') {

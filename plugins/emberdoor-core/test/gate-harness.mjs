@@ -27,8 +27,8 @@ import { contractProblems } from '../lib/contract-rules.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const HOOKS = path.join(HERE, '..', 'hooks');
 const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
-/** What one hook run may take (the subprocess budget of these tests). */
-export const BUDGET_MS = 3000;
+/** Ends a hook that never ends. No test of speed: a slow machine needs seconds to start one. Under the 25 s of hooks.json. */
+export const BUDGET_MS = 20_000;
 export const SILENT = '(Bash completed with no output)';
 export const CLAIM = 'Done — all the tests pass.';
 const LISTED = [[/\ball tests pass\b/gi, 'all the tests pass'], [/\btests are passing\b/gi, 'tests are all passing'], [/\bbuild (?:is )?(green|passing)\b/gi, 'build is now $1'],

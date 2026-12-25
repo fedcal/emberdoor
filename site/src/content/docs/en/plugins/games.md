@@ -1,0 +1,124 @@
+---
+title: emberdoor-games
+description: "Checks for a Godot game: a run judged by what the engine prints and not by its exit code, and a source and a licence for every asset."
+sidebar:
+  order: 15
+last_reviewed: "2026-12-24"
+---
+
+`emberdoor-games` is **incubating** and off by default. It does not teach how to write a game. It answers
+whether a Godot 4 project really ran and really was tested, and whether each asset is accounted for.
+
+:::caution
+The run check has been tried against a stand-in engine only. It has **never been run against Godot**.
+The messages it recognises were read in the source of Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 on
+2026-12-24. The asset check reads files only and needs no engine.
+:::
+
+Each check ends the same way: **0** what was checked is clean, **1** there are defects, **2**
+something could not be measured. The skill is `emberdoor-games:verify-game`.
+
+## A game run that can be believed
+
+```bash
+node <plugin>/scripts/run-game.mjs my-game
+```
+
+It asks the engine for its version, imports the project, runs it without a window for the number of
+frames you chose, then runs the tests with GUT or gdUnit4 if the addon is in the project. A script
+error gives 1 even when the engine ends with exit code 0. These give 2 and never 0: no engine,
+another major version, a time limit reached, a runner that found no test or printed no summary, and
+a run whose end marker is missing. When a run has both a defect and something not measured, the result is 2
+and the defect is still printed.
+
+You choose, in `.emberdoor/config.json`:
+
+```json
+{ "games": {
+    "engine": "/path/to/godot",
+    "run": { "frames": 600, "endMarker": "GAME REACHED END" }
+} }
+```
+
+The **end marker** is a line your game prints when it has reached the point you care about. There is
+no default: whether Godot prints a line of its own when it stops at the requested frame has not been
+established.
+
+**The first run needs a person.** Opening a project runs its code. In your own terminal:
+
+```bash
+node <plugin>/scripts/run-game.mjs my-game --allow-this-project
+```
+
+The answer is kept in your home folder, for that project and that engine path. It is a record of your
+decision, not a sandbox. The engine is given a temporary home folder and few environment variables;
+that this keeps your saved games out of reach has not been measured on a real engine. The import
+rewrites files in the project, and the result lists them.
+
+## Every asset has a right to be there
+
+```bash
+node <plugin>/scripts/check-assets.mjs my-game --credits CREDITS.md
+```
+
+Each image, sound, font, model and video needs an author, a licence and, in the register, a source.
+Declarations are read from `.emberdoor/registers/asset-rights.json` or `.csv` (the rights register of
+`emberdoor-marketing`) and from [REUSE](https://reuse.software/spec-3.3/) files (`name.ext.license`,
+`REUSE.toml`). It also reports a licence you refused, a `res://` path that does not exist or differs
+in capital letters, and answers 2 for a file type it does not know.
+
+In a register row, `licence.title` counts as the licence only when it is an SPDX identifier such as
+`CC-BY-4.0`. With any other title, the identifier has to be in a `.license` file. Identifiers are checked
+against the SPDX list that ships with the plugin, so a word such as `unknown` or `NOASSERTION` is a defect; an
+end date that is not written `YYYY-MM-DD` answers 2.
+
+The credits page is written only when the answer is 0. Whether AI made an asset is `yes`, `no` or
+`not stated`, for the person who answers a store's questionnaire.
+
+## What it does not do
+
+It plays no level, looks at no picture, says nothing about fun, fairness or accessibility, installs
+no engine or test addon, and publishes nothing. A clean result does not mean the game is correct or
+that a declared licence is true. This is not legal advice.
+
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-games@emberdoor
+/plugin enable emberdoor-games@emberdoor
+```
+<!-- gen:enable:end -->
+
+## Agents
+
+<!-- gen:agents:start -->
+This plugin has no agents.
+<!-- gen:agents:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `verify-game` | `/emberdoor-games:verify-game [Godot project folder]` | `/emberdoor-games:verify-game ./my-game` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `verify-game` | Check a Godot 4 game before saying it works or releasing it. One check starts it without a window and reads the log instead of the exit code, so that a script error, a lost resource, an empty test run, an early end or a hang is not reported as success. The other asks that every image, sound, font and model has an author, a source and a licence, finds res:// paths that are missing or differ in capital letters, and writes the credits page. Godot only; not for Unity, Unreal or web games, and it does not judge whether a game is good. | Godot project folder -> run result and asset result (0/1/2), credits page |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `verify-game` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->

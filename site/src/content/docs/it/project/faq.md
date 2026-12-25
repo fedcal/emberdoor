@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 ## Emberdoor è pronto per la produzione?
 
-Non ancora. Emberdoor è alla 0.3.6, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
+Non ancora. Emberdoor è alla 0.3.7, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
 
 ## Che cosa succede se il maintainer si ferma?
 
@@ -31,7 +31,7 @@ No. Emberdoor è autosufficiente: test-first, debugging, progettazione, pianific
 Perché agenti e documentazione hanno lettori diversi.
 
 La regola 1 del contratto di authoring è *solo inglese in ogni asset* — agenti, skill, hook,
-comandi, workflow, commenti nel codice. Quindici plugin scritti da autori diversi devono comportarsi
+comandi, workflow, commenti nel codice. Plugin scritti da autori diversi devono comportarsi
 come un solo sistema, e un corpus di descrizioni di agenti in lingue miste peggiora
 l'instradamento: il campo `description` è la chiave di recupero che decide a quale agente Claude
 delega.

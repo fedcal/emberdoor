@@ -39,7 +39,7 @@ claude plugin update emberdoor-dev@emberdoor     # un comando per ogni plugin in
 ```
 
 Claude Code installa una nuova copia **solo se è cambiata la `version` nel `plugin.json`** di quel
-plugin. Emberdoor porta tutti e quindici i plugin al numero di release a ogni release, quindi ogni
+plugin. Emberdoor porta tutti i 30 plugin al numero di release a ogni release, quindi ogni
 plugin installato ha una versione nuova dopo ciascuna. Se il comando risponde
 `... is already at the latest version`, la versione più recente ce l'hai già.
 
@@ -73,7 +73,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.6
+claude plugin marketplace add fedcal/emberdoor#v0.3.7
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -91,7 +91,7 @@ con percorso relativo, quindi quei tag stanno in `fedcal/emberdoor`, accanto al 
 | Tag | Significato |
 |---|---|
 | `vX.Y.Z` | La release dell'intero repository. È l'identità di una release; non si sposta mai. |
-| `emberdoor-core--vX.Y.Z` (e uno per plugin, quindici in tutto) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
+| `emberdoor-core--vX.Y.Z` (e uno per ciascuno dei 30 plugin) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
 
 Che cosa dice la documentazione che succede, e perché i tag contano:
 
@@ -133,13 +133,13 @@ La cattura qui sotto gira su un progetto temporaneo installato con `--mode local
 <!-- gen:repair -->
 ```text
 $ emberdoor repair
-Emberdoor repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Emberdoor repair (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   Install matches its record.
 $ echo $?
 0
 
 $ emberdoor repair
-Emberdoor repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Emberdoor repair (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   restore .claude/skills/emberdoor-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -147,7 +147,7 @@ $ echo $?
 1
 
 $ emberdoor repair --apply
-Emberdoor repair (apply), 16 recorded file(s), mode local
+Emberdoor repair (apply), 17 recorded file(s), mode local
   restore .claude/skills/emberdoor-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -156,7 +156,7 @@ $ echo $?
 1
 
 $ emberdoor uninstall
-Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   remove .claude/agents/context-broker.md
   remove .claude/agents/emberdoor-orchestrator.md
   remove .claude/agents/memory-curator.md
@@ -171,6 +171,7 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 16 recor
   remove .claude/skills/memory/SKILL.md
   remove .claude/skills/orchestrate/references/playbook-format.md
   remove .claude/skills/orchestrate/SKILL.md
+  remove .claude/skills/request-sign-off/SKILL.md
   remove .claude/skills/token-budget/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook

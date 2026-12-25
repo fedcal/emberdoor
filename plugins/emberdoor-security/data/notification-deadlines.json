@@ -1,0 +1,155 @@
+{
+  "_comment": "Periods for telling somebody about an incident, each copied from the page in its source on the day in checkedOn. Data, not advice: whether a rule applies is judged by a person. National law may set another period: the incident-notices register takes it in dueBy with its own source. A null period means the text gives no number. plausibleDays is ours and not of any law: a notice dated before its start, or more days after it than this, is taken for a slip of the pen and answers could-not-measure. It stays below a year, because the likeliest slip is exactly one year.",
+  "reviewBy": "2027-06-24",
+  "plausibleDays": 300,
+  "regimes": [
+    {
+      "id": "gdpr",
+      "name": "GDPR, Regulation (EU) 2016/679",
+      "about": "personal data",
+      "source": {
+        "title": "Regulation (EU) 2016/679, Articles 33 and 34, Publications Office of the European Union",
+        "url": "http://publications.europa.eu/resource/celex/32016R0679",
+        "checkedOn": "2026-12-24"
+      }
+    },
+    {
+      "id": "nis2",
+      "name": "NIS2, Directive (EU) 2022/2555",
+      "about": "essential and important entities, a significant incident",
+      "note": "A directive: the national law that applies it decides, and was not read. For a trust service provider the text sets 24 hours for the notification too: write that in dueBy.",
+      "source": {
+        "title": "Directive (EU) 2022/2555, Article 23(4), Publications Office of the European Union",
+        "url": "http://publications.europa.eu/resource/celex/32022L2555",
+        "checkedOn": "2026-12-24"
+      }
+    },
+    {
+      "id": "sec",
+      "name": "SEC Form 8-K, Item 1.05",
+      "about": "companies that report to the United States Securities and Exchange Commission, a material incident",
+      "note": "The day is counted on the clock of the Commission, and ends at 17:30 there: a form sent later gets the date of the next business day. A company west of that clock may count an earlier day for its own decision. The Attorney General can delay the disclosure: Item 1.05 says how.",
+      "timeZone": "America/New_York",
+      "dayEndsAt": "17:30",
+      "zoneSource": {
+        "title": "Determine the Status of My Filing, U.S. Securities and Exchange Commission",
+        "url": "https://www.sec.gov/submit-filings/filer-support-resources/how-do-i-guides/determine-status-my-filing",
+        "checkedOn": "2026-12-24"
+      },
+      "source": {
+        "title": "Form 8-K, General Instruction B.1 and Item 1.05, U.S. Securities and Exchange Commission",
+        "url": "https://www.sec.gov/files/form8-k.pdf",
+        "checkedOn": "2026-12-24"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "gdpr-authority",
+      "regime": "gdpr",
+      "what": "notify the personal data breach",
+      "to": "the competent supervisory authority",
+      "clock": "aware",
+      "period": {
+        "amount": 72,
+        "unit": "hours"
+      },
+      "quoted": "without undue delay and, where feasible, not later than 72 hours after having become aware of it",
+      "clause": "Article 33(1)"
+    },
+    {
+      "id": "gdpr-data-subjects",
+      "regime": "gdpr",
+      "what": "tell the people concerned, when the risk to them is likely to be high",
+      "to": "the people whose data it is",
+      "clock": "aware",
+      "period": null,
+      "quoted": "the controller shall communicate the personal data breach to the data subject without undue delay",
+      "clause": "Article 34(1)"
+    },
+    {
+      "id": "gdpr-controller",
+      "regime": "gdpr",
+      "what": "tell the controller, when you process the data for somebody else",
+      "to": "the controller",
+      "clock": "aware",
+      "period": null,
+      "quoted": "The processor shall notify the controller without undue delay after becoming aware of a personal data breach",
+      "clause": "Article 33(2)"
+    },
+    {
+      "id": "nis2-early-warning",
+      "regime": "nis2",
+      "what": "early warning",
+      "to": "the CSIRT or the competent authority",
+      "clock": "aware",
+      "period": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "quoted": "without undue delay and in any event within 24 hours of becoming aware of the significant incident",
+      "clause": "Article 23(4)(a)"
+    },
+    {
+      "id": "nis2-notification",
+      "regime": "nis2",
+      "what": "incident notification",
+      "to": "the CSIRT or the competent authority",
+      "clock": "aware",
+      "period": {
+        "amount": 72,
+        "unit": "hours"
+      },
+      "quoted": "without undue delay and in any event within 72 hours of becoming aware of the significant incident",
+      "clause": "Article 23(4)(b)"
+    },
+    {
+      "id": "nis2-progress-report",
+      "regime": "nis2",
+      "what": "progress report, when the incident is still going on",
+      "to": "the CSIRT or the competent authority",
+      "clock": "sent:nis2-notification",
+      "onlyWhileHandling": true,
+      "period": {
+        "amount": 1,
+        "unit": "months"
+      },
+      "quoted": "in the event of an ongoing incident at the time of the submission of the final report referred to in point (d), Member States shall ensure that entities concerned provide a progress report at that time",
+      "clause": "Article 23(4)(e)"
+    },
+    {
+      "id": "nis2-final-report",
+      "regime": "nis2",
+      "what": "final report",
+      "to": "the CSIRT or the competent authority",
+      "clock": "sent:nis2-notification",
+      "period": {
+        "amount": 1,
+        "unit": "months"
+      },
+      "quoted": "a final report not later than one month after the submission of the incident notification under point (b)",
+      "clause": "Article 23(4)(d)",
+      "afterHandling": {
+        "period": {
+          "amount": 1,
+          "unit": "months"
+        },
+        "quoted": "and a final report within one month of their handling of the incident",
+        "clause": "Article 23(4)(e)"
+      }
+    },
+    {
+      "id": "sec-8k",
+      "regime": "sec",
+      "what": "file Form 8-K, Item 1.05",
+      "to": "the U.S. Securities and Exchange Commission",
+      "clock": "determined",
+      "period": {
+        "amount": 4,
+        "unit": "business-days"
+      },
+      "quoted": "within four business days after the registrant determines that it has experienced a material cybersecurity incident",
+      "clause": "General Instruction B.1"
+    }
+  ]
+}

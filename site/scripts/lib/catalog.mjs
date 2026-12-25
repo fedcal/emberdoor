@@ -60,7 +60,8 @@ export function parseFrontmatter(text) {
   return { data, body: m[2] };
 }
 
-const list = (v) => (Array.isArray(v) ? v : String(v ?? '').split(/[,\s]+/).filter(Boolean));
+// A separator inside brackets belongs to the pattern: `Bash(emberdoor notice *)` is one entry.
+export const list = (v) => (Array.isArray(v) ? v : String(v ?? '').match(/(?:[^,\s(]|\([^)]*\)?)+/g) ?? []);
 
 // ---- agents ------------------------------------------------------------------------------
 

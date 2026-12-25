@@ -1,0 +1,121 @@
+---
+title: emberdoor-marketing
+description: "Checks for what leaves a project to be looked at: a post package, an image set and a finished video. It publishes and generates nothing."
+sidebar:
+  order: 14
+last_reviewed: "2026-12-24"
+---
+
+`emberdoor-marketing` is **incubating** and off by default. It checks files that leave a project to be
+looked at. It does not publish, schedule or send anything, and it contains no generator of images,
+video or voice.
+
+Every check ends the same way: **0** the checks that ran passed, **1** there are defects, **2**
+something could not be measured. A setting of the wrong type, an option nobody knows, a file that cannot be
+understood or an SVG element the check does not read is in the last group. When there are both, the result is **2** and the
+defects are still printed. Each run prints what it does not cover. A clean run does not mean
+that a piece is lawful, true or good. This is not legal or professional advice.
+
+## A post a person can publish
+
+Skill `prepare-post`. A post is a folder with `post.json`, one text per channel, its media and the
+rows that say you may use them.
+
+```bash
+node <plugin>/scripts/check-post.mjs post-folder
+```
+
+It checks the length per channel against a dated row, the type, weight, size and duration of each
+file, alternative text, a source for each number, rating or attributed quotation, placeholders left
+in the text, who pays, how each file was made, the rights row of each file, and an approval tied to
+the exact content. When everything passes it writes `publish/<channel>.txt`, ready to paste.
+
+Channel limits live in `data/channels.json`, each with the page it was read on and the day. A row
+older than 90 days answers 2 and prints the page to read again. Rows exist for LinkedIn, X, Mastodon
+and, for the title only, TikTok. Other channels answer 2.
+
+## A set of images
+
+Skill `design-image-set`. One SVG per format, then:
+
+```bash
+node <plugin>/scripts/check-image-set.mjs folder
+```
+
+It reads the source, not the pixels: size, text size on a phone, contrast over a declared solid
+plate, safe area, rights of embedded pictures and fonts, figures with a source, and whether each
+export is of the present source. It cannot tell whether text fits its box.
+
+## A finished video
+
+Skill `prepare-video`, for a video made with any tool.
+
+```bash
+node <plugin>/scripts/check-subtitles.mjs talk.srt --script script.txt
+node <plugin>/scripts/check-video.mjs video-folder
+```
+
+It checks duration, size and ratio from the MP4 or MOV index, subtitles (present, overlapping, too
+fast, too long, numbers that differ from the approved script), rights and consent for each scene,
+disclosures, and loudness if you set a target and already have `ffmpeg`. Subtitle limits have an
+English starting value only: for another language set your own, or the answer is 2.
+
+## Rights of each asset
+
+The `asset-rights` register holds one row per picture, font, track or clip: where it comes from, the
+licence and the day you read it, commercial use, permitted channels, expiry. The same rows serve a
+game build or a document.
+
+## What it does not do
+
+It reaches no network. It does not verify that a declaration in a file is true, that a consent exists
+or that a name is the person who approved. Image sizes and limits of Instagram, YouTube, Threads,
+Bluesky and Pinterest are not recorded yet.
+
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-marketing@emberdoor
+/plugin enable emberdoor-marketing@emberdoor
+```
+<!-- gen:enable:end -->
+
+## Agents
+
+<!-- gen:agents:start -->
+This plugin has no agents.
+<!-- gen:agents:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `design-image-set` | `/emberdoor-marketing:design-image-set [image set folder]` | `/emberdoor-marketing:design-image-set social/release-card` |
+| `prepare-post` | `/emberdoor-marketing:prepare-post [package folder]` | `/emberdoor-marketing:prepare-post social/post-2027-01-12` |
+| `prepare-video` | `/emberdoor-marketing:prepare-video [video folder or subtitle file]` | `/emberdoor-marketing:prepare-video social/demo-video` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `design-image-set` | Use when images leave the project to be looked at. It calls no image generator. Not for interface design (emberdoor-dev), a logo or brand direction, video, or print colour. | message and formats -> SVG sources, exports, measurements |
+| `prepare-post` | Use for a release announcement, a LinkedIn, X or Mastodon post, or a post with a video or images, and before publishing text someone else drafted. It publishes, sends and schedules nothing. Not for launch timing (emberdoor-growth plan-launch), a publishing cadence (build-audience) or making images and video. | brief and sources -> post package, checked |
+| `prepare-video` | Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set). | brief and finished file -> script, storyboard, subtitles, delivery checks |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `design-image-set` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `prepare-post` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `prepare-video` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->

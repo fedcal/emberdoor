@@ -1,0 +1,59 @@
+{
+  "_comment": "What check-host.mjs asks of a host. Each rule rests on a page somebody read on checkedOn. The evaluator of each id is in lib/host-rules.mjs, and how to fix it is under the same id in skills/audit-linux-host/references/fixes.md. The order is the order to fix them in: the way in first.",
+  "rules": [
+    {
+      "id": "ssh-password-login",
+      "title": "Nobody logs in over SSH with a password",
+      "why": "A password can be guessed from anywhere the port is open. A key cannot.",
+      "source": { "title": "Mozilla, OpenSSH guidelines", "url": "https://infosec.mozilla.org/guidelines/openssh", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "ssh-root-login",
+      "title": "Root does not log in with everything allowed",
+      "why": "The default of OpenSSH, prohibit-password, already refuses root a password. The value yes takes that away.",
+      "source": { "title": "OpenBSD manual, sshd_config, PermitRootLogin", "url": "https://man.openbsd.org/sshd_config", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "ssh-empty-passwords",
+      "title": "An account without a password cannot log in",
+      "why": "OpenSSH refuses empty passwords unless somebody turns them on.",
+      "source": { "title": "OpenBSD manual, sshd_config, PermitEmptyPasswords", "url": "https://man.openbsd.org/sshd_config", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "firewall-lets-ssh-in",
+      "title": "The firewall lets in the port SSH really uses",
+      "why": "Fix this before any other firewall rule. The first ufw rule that matches wins. If none lets the SSH port in, the next login fails, or fails as soon as the firewall is turned on.",
+      "source": { "title": "Ubuntu manual, ufw(8), rule order and REMOTE MANAGEMENT", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "firewall-closed-by-default",
+      "title": "What no rule names is closed to the outside",
+      "why": "With incoming traffic allowed by default, every new service is open the moment it starts.",
+      "source": { "title": "Ubuntu manual, ufw(8)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "firewall-on",
+      "title": "The firewall is on",
+      "why": "On Ubuntu ufw is installed and off until somebody turns it on.",
+      "source": { "title": "Ubuntu Server documentation, Firewall", "url": "https://ubuntu.com/server/docs/how-to/security/firewalls/", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "docker-behind-the-firewall",
+      "title": "No container port is published past the firewall",
+      "why": "Docker routes packets to a published port before the ufw rules are applied, so ufw can say closed while the port is open.",
+      "source": { "title": "Docker documentation, Packet filtering and firewalls", "url": "https://docs.docker.com/engine/network/packet-filtering-firewalls/", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "security-updates-automatic",
+      "title": "Security updates install themselves",
+      "why": "unattended-upgrades does it when it is installed, switched on and pointed at the security archive. All three are needed.",
+      "source": { "title": "Ubuntu Server documentation, Automatic updates", "url": "https://ubuntu.com/server/docs/how-to/software/automatic-updates/", "checkedOn": "2026-12-24" }
+    },
+    {
+      "id": "reboot-pending",
+      "title": "No installed update is waiting for a restart",
+      "why": "A package asks for a restart by creating /run/reboot-required. Until then the update is not fully applied.",
+      "source": { "title": "Debian Policy, section 9.12", "url": "https://www.debian.org/doc/debian-policy/ch-opersys.html", "checkedOn": "2026-12-24" }
+    }
+  ]
+}

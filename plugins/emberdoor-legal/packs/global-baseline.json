@@ -21,9 +21,16 @@
         "checkedOn": "2026-08-27"
       },
       {
-        "instrument": "W3C — WCAG 2.2",
+        "instrument": "W3C — WCAG 2.2, Recommendation of 12 December 2024",
         "url": "https://www.w3.org/TR/WCAG22/",
-        "checkedOn": "2026-08-27"
+        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: the thirteen success criteria they name.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "W3C — overview of WCAG 2, on its ISO edition",
+        "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
+        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: ISO/IEC 40500:2025 is the same as the October 2023 version of WCAG 2.2, and W3C expects the December 2024 version as ISO/IEC 40500:2026. Whether that edition is out was not established.",
+        "checkedOn": "2026-12-24"
       },
       {
         "instrument": "OWASP Application Security Verification Standard",
@@ -31,17 +38,36 @@
         "checkedOn": "2026-08-27"
       },
       {
-        "instrument": "OWASP ASVS 5.0.0 (released 2025-05-30)",
-        "url": "https://asvs.owasp.org/",
-        "note": "Version and date taken from a research sweep of 2026-11-29, not re-read when this entry was added. No checkedOn: the URL was not re-checked."
+        "instrument": "OWASP ASVS 5.0.0",
+        "url": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+        "note": "Read by software for gbl-asvs-authn-session, gbl-asvs-access-control, gbl-asvs-validation-encoding, gbl-asvs-secrets-config: chapters V1, V2, V6, V7, V8, V13 and V15, the requirements 3.3.1 to 3.3.4, 11.4.2, 12.2.1 and 14.2.1, and the chapter on scope and levels, which covers web applications and services.",
+        "checkedOn": "2026-12-24"
       },
       {
         "instrument": "ISO/IEC 40500:2025 (W3C WCAG 2.2)",
         "url": "https://www.iso.org/standard/91029.html",
         "note": "Edition read in the ISO catalogue on 2026-11-29 by a research sweep, not re-read when this entry was added. ISO/IEC 40500:2012 (WCAG 2.0) is withdrawn. No checkedOn: the URL was not re-checked."
+      },
+      {
+        "instrument": "ISO/IEC 27701:2025, edition 2.0",
+        "url": "https://webstore.iec.ch/en/publication/110123",
+        "note": "Read by software for gbl-iso27701-role, gbl-iso27701-minimisation: the public page only, with title, edition, date and intended readers (PII controllers and processors). The clauses are sold and were not read, so both controls keep unverifiedCitation.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "CISA and partners — 2026 Minimum Elements for a Software Bill of Materials",
+        "url": "https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf",
+        "note": "Read by software for gbl-sbom-generate: scope, component data, frequency and data formats. The document replaces the 2021 minimum elements and says that it creates no new requirements.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "SLSA v1.2 — Build track",
+        "url": "https://slsa.dev/spec/v1.2/build-track-basics",
+        "note": "Read by software for gbl-supplychain-provenance: Build L0 to L3.",
+        "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Standards are revised and clause numbering changes between editions (ISO/IEC 27001:2013 to :2022 renumbered Annex A entirely; OWASP ASVS 5.0 renumbered chapters relative to 4.0.x). lastReviewed is null: no control in this pack has been confirmed against the current official text. Confirm every control against the edition your organisation is actually certified or contracted against, and have a qualified professional confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Standards are revised and clause numbering changes between editions (ISO/IEC 27001:2022, which replaced ISO/IEC 27001:2013, renumbered Annex A entirely; OWASP ASVS 5.0 renumbered chapters relative to 4.0.x). lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the parts listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites a text that was not opened. None of this is legal advice. Confirm every control against the edition your organisation is actually certified or contracted against, and have a qualified professional confirm anything consequential."
   },
   "controls": [
     {
@@ -282,8 +308,8 @@
     {
       "controlId": "gbl-iso27701-role",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27701 (Privacy Information Management System)",
-      "requirement": "The organisation determines and documents its role for each processing activity (PII controller, PII processor, or both) and applies the corresponding set of PIMS controls.",
+      "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the organisation's role (PII controller, PII processor or both) is documented for each processing activity.",
       "appliesWhen": {
         "allOf": [
           "data.personal"
@@ -292,7 +318,8 @@
       "evidenceHints": [
         "doc: a statement of role per processing activity",
         "doc: customer-facing contracts that assign controller/processor roles",
-        "ask: are there activities where the organisation is a controller over its own customers' end users"
+        "ask: are there activities where the organisation is a controller over its own customers' end users",
+        "ask: which edition is the organisation certified or contracted against, and what does its text say; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
       "unverifiedCitation": true
@@ -300,8 +327,8 @@
     {
       "controlId": "gbl-iso27701-minimisation",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27701 (PIMS) — collection limitation and data minimisation",
-      "requirement": "Collection of personally identifiable information is limited to what is relevant, proportional and necessary for the identified purposes, and purposes are documented before collection.",
+      "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each field of personal data collected serves a purpose that is documented.",
       "appliesWhen": {
         "allOf": [
           "data.personal"
@@ -310,7 +337,8 @@
       "evidenceHints": [
         "code: request/response DTOs and form fields, checked field by field against a stated purpose",
         "code: analytics and telemetry payloads, which are the usual source of over-collection",
-        "ask: which fields could be removed without breaking a stated purpose"
+        "ask: which fields could be removed without breaking a stated purpose",
+        "ask: which edition is the organisation certified or contracted against, and what does its text say on this; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
       "unverifiedCitation": true
@@ -475,8 +503,8 @@
     {
       "controlId": "gbl-asvs-authn-session",
       "theme": "security",
-      "instrument": "OWASP ASVS 5.0.0 — authentication and session management chapters",
-      "requirement": "Authentication verifies credentials securely, protects against credential stuffing and brute force, and sessions are generated, transmitted, rotated and terminated safely.",
+      "instrument": "OWASP ASVS 5.0.0 V6 Authentication and V7 Session Management, with 3.3, 11.4.2, 12.2.1 and 14.2.1",
+      "requirement": "Authentication verifies credentials securely, protects against credential stuffing and brute force, and sessions are generated, transmitted, rotated and terminated safely. From Level 2 it also asks for multi-factor authentication (6.3.3), approved password hashing (11.4.2) and session timeouts (7.3).",
       "appliesWhen": {
         "anyOf": [
           "product.web-ui",
@@ -487,16 +515,16 @@
       "evidenceHints": [
         "code: password hashing algorithm and parameters, session cookie flags, token lifetimes",
         "code: logout and session invalidation paths, including on password change",
-        "config: rate limiting on authentication endpoints"
+        "config: rate limiting on authentication endpoints",
+        "ask: which ASVS level has the organisation chosen for this application"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "gbl-asvs-access-control",
       "theme": "security",
-      "instrument": "OWASP ASVS 5.0.0 — access control chapter",
-      "requirement": "Access control decisions are enforced server-side on every request, deny by default, and object-level authorisation prevents users from reaching records belonging to others.",
+      "instrument": "OWASP ASVS 5.0.0 V8 Authorization, 8.2 and 8.3",
+      "requirement": "Access to functions and to specific data is limited to consumers with explicit permission for them (8.2.1, 8.2.2; for single fields from Level 2, 8.2.3), and the rules are enforced at a trusted service layer, not by client-side code (8.3.1).",
       "appliesWhen": {
         "anyOf": [
           "product.web-ui",
@@ -509,51 +537,53 @@
         "code: multi-tenant queries, checking the tenant filter is not optional",
         "cmd: tests that assert a 403/404 for a foreign resource id"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "gbl-asvs-validation-encoding",
       "theme": "security",
-      "instrument": "OWASP ASVS 5.0.0 — validation, sanitisation and encoding chapter",
-      "requirement": "Untrusted input is validated at the trust boundary with positive (allow-list) schemas, and output is encoded for its destination context to prevent injection.",
+      "instrument": "OWASP ASVS 5.0.0 V1 Encoding and Sanitization (1.2) and V2 Validation and Business Logic (2.2)",
+      "requirement": "Input is validated at a trusted service layer against an allow list or an expected structure (2.2.1, 2.2.2), and output is encoded for its context (1.2.1 to 1.2.3). Database queries and operating system commands are parameterised or otherwise protected from injection (1.2.4, 1.2.5).",
       "appliesWhen": {
         "anyOf": [
           "product.web-ui",
           "product.api-only",
-          "product.mobile-app",
-          "product.cli"
+          "product.mobile-app"
         ]
       },
       "evidenceHints": [
-        "code: schema validation at controller/handler entry points",
+        "code: schema validation at controller/handler entry points; at Level 1 it may cover only input used for business or security decisions, from Level 2 all input",
         "code: string-concatenated SQL, shell commands or template rendering",
         "config: Content-Security-Policy header for browser surfaces"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "gbl-asvs-secrets-config",
       "theme": "security",
-      "instrument": "OWASP ASVS 5.0.0 — configuration and secret management chapters",
-      "requirement": "Secrets are not embedded in source code or images, configuration is hardened for production, and dependencies are inventoried and kept current.",
+      "instrument": "OWASP ASVS 5.0.0 V13 Configuration (13.3, 13.4) and V15 Secure Coding and Architecture (15.1, 15.2)",
+      "requirement": "At Level 1, third-party components stay within the documented time frames for updates and for fixing vulnerabilities (15.1.1, 15.2.1). From Level 2, backend secrets are kept in a secrets management solution and out of source code and build artefacts (13.3.1), debug modes are off in production (13.4.2) and third-party libraries are inventoried (15.1.2).",
       "appliesWhen": {
-        "always": true
+        "anyOf": [
+          "product.web-ui",
+          "product.api-only",
+          "product.mobile-app"
+        ]
       },
       "evidenceHints": [
         "cmd: secret scan across the working tree and git history",
         "config: how secrets reach the runtime (environment, vault, mounted file)",
-        "config: debug flags, stack traces and verbose errors disabled in production"
+        "config: debug flags, stack traces and verbose errors disabled in production",
+        "doc: the time frames set for updating and fixing third-party components",
+        "ask: which ASVS level has the organisation chosen for this application"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "gbl-wcag22-perceivable",
       "theme": "accessibility",
-      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 1.1.1 Non-text Content, 1.3.1 Info and Relationships, 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast",
-      "requirement": "Non-text content has text alternatives, structure and relationships are programmatically determinable, and text and interface component contrast meet the AA thresholds.",
+      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 1.1.1 Non-text Content, 1.3.1 Info and Relationships, 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast",
+      "requirement": "Non-text content has a text alternative or, when purely decorative, can be ignored by assistive technology; structure and relationships are programmatically determinable or available in text. Text and interface components meet the AA contrast ratios, with the exceptions listed in the criteria.",
       "appliesWhen": {
         "anyOf": [
           "product.web-ui",
@@ -561,18 +591,17 @@
         ]
       },
       "evidenceHints": [
-        "code: img/icon components without alt text or accessible names",
+        "code: img/icon components without alt text or accessible names, unless hidden from assistive technology because they are decorative",
         "code: headings, lists, tables and landmarks used semantically rather than visually",
         "cmd: automated contrast audit output, plus the manual checks automation cannot perform"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "gbl-wcag22-operable",
       "theme": "accessibility",
-      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 2.1.1 Keyboard, 2.4.7 Focus Visible, 2.4.11 Focus Not Obscured (Minimum)",
-      "requirement": "All functionality is operable by keyboard without traps, the keyboard focus indicator is visible, and the focused component is not entirely hidden by author-created content.",
+      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 2.1.1 Keyboard, 2.1.2 No Keyboard Trap, 2.4.7 Focus Visible, 2.4.11 Focus Not Obscured (Minimum)",
+      "requirement": "All functionality works from a keyboard, except where it depends on the path of the user's movement, and keyboard focus can always be moved away from a component. The focus indicator is visible and the focused component is not entirely hidden by author-created content.",
       "appliesWhen": {
         "anyOf": [
           "product.web-ui",
@@ -584,14 +613,13 @@
         "code: sticky headers, cookie banners and toasts that can cover the focused element",
         "cmd: keyboard-only walkthrough of the primary user journey, recorded"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "gbl-wcag22-input",
       "theme": "accessibility",
-      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.3.7 Redundant Entry, 3.3.8 Accessible Authentication (Minimum)",
-      "requirement": "Dragging has a single-pointer alternative, pointer targets meet the minimum size, previously entered information is not required to be re-entered, and authentication does not depend on a cognitive function test without an alternative.",
+      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.3.7 Redundant Entry, 3.3.8 Accessible Authentication (Minimum)",
+      "requirement": "Dragging has a single-pointer alternative unless it is essential, and pointer targets are at least 24 by 24 CSS pixels or meet a listed exception. Information already given in the same process is filled in or selectable, with the exceptions of 3.3.7, and a login step based on a cognitive function test offers another method, a helping mechanism or another listed option.",
       "appliesWhen": {
         "anyOf": [
           "product.web-ui",
@@ -600,17 +628,16 @@
       },
       "evidenceHints": [
         "code: drag-and-drop interactions, sliders and reorderable lists",
-        "code: login flows using puzzles or transcription, and whether paste is blocked on password fields",
+        "code: login flows using puzzles or transcription, and whether password managers and paste work on password fields, which 3.3.8 accepts as a mechanism",
         "code: multi-step forms that re-ask for data already supplied"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "gbl-wcag22-robust",
       "theme": "accessibility",
-      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 4.1.2 Name, Role, Value and SC 4.1.3 Status Messages",
-      "requirement": "Custom interface components expose a correct name, role and state to assistive technology, and status messages are announced without receiving focus.",
+      "instrument": "WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 4.1.2 Name, Role, Value and SC 4.1.3 Status Messages",
+      "requirement": "All interface components, form fields and links included, expose their name and role, and their states, values and changes, to assistive technology. Status messages can be presented by assistive technology without receiving focus.",
       "appliesWhen": {
         "anyOf": [
           "product.web-ui",
@@ -622,14 +649,13 @@
         "code: live regions for async results, validation summaries and toasts",
         "cmd: screen reader pass on the primary journey (note: SC 4.1.1 Parsing is obsolete in WCAG 2.2)"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "gbl-sbom-generate",
       "theme": "licensing",
-      "instrument": "SBOM formats: SPDX (ISO/IEC 5962:2021) and CycloneDX",
-      "requirement": "A software bill of materials is generated automatically as part of the build for each released artefact, in a machine-readable standard format, and includes component name, version, supplier and licence.",
+      "instrument": "CISA and partners — 2026 Minimum Elements for a Software Bill of Materials (voluntary guidance)",
+      "requirement": "As this voluntary guidance describes, each released version has a software bill of materials in a widely used machine-readable format such as SPDX or CycloneDX, giving each component's name, version, producer and licence, or stating that an item is unknown. The guidance creates no new requirement: a contract or a law may.",
       "appliesWhen": {
         "anyOf": [
           "supplychain.distributes-software",
@@ -640,10 +666,10 @@
       "evidenceHints": [
         "config: an SBOM generation step in the CI pipeline",
         "cmd: syft, cdxgen, or the native SBOM output of the package manager",
-        "doc: where SBOMs are stored and for how long"
+        "doc: where SBOMs are stored and for how long",
+        "ask: which contract or law, if any, asks for an SBOM here"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "gbl-sbom-retain",
@@ -716,8 +742,8 @@
     {
       "controlId": "gbl-supplychain-provenance",
       "theme": "licensing",
-      "instrument": "Build provenance and artefact integrity (SLSA-style provenance, signed releases)",
-      "requirement": "Released artefacts are built from an identified source revision by an auditable build process, and are signed or accompanied by verifiable provenance so consumers can detect substitution.",
+      "instrument": "SLSA v1.2 Build track, Build L2 — signed provenance from a hosted build platform",
+      "requirement": "Released artefacts are built by a consistent process on a hosted build platform that generates and signs provenance stating who built them, how, and from which top-level inputs, so that consumers can verify it.",
       "appliesWhen": {
         "anyOf": [
           "supplychain.distributes-software",
@@ -727,11 +753,10 @@
       },
       "evidenceHints": [
         "config: release pipeline definition, including whether builds are reproducible from a tagged commit",
-        "cmd: verify the signature or attestation on the latest published artefact",
+        "cmd: verify the provenance of the latest published artefact; a signature without provenance does not reach any SLSA build level",
         "ask: can a consumer verify the artefact without trusting the download channel"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     }
   ]
 }

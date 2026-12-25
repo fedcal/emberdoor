@@ -44,7 +44,7 @@ const LOOSE = {
   scale: 'solo', runtime: { unsupported: 'warn' }, hookTiming: true, diagnose: { maxFieldChars: 2000, export: true },
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
   verify: { gate: 'phrase', refuse: 'phrases', unrecognised: 'silent', subagents: false, profiles: { test: ['true'] }, claims: { done: ['test', 'lint'] }, stacks: [{ id: 'mine', markers: ['x'], recognise: { test: ['true'] } }] },
-  tdd: { level: 'off', failFirst: false },
+  tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
 };
 const STRICT = {
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, verifyOnStop: true, protectedPaths: ['only/here/**'],
@@ -53,7 +53,7 @@ const STRICT = {
   scale: 'enterprise', runtime: { unsupported: 'block' }, hookTiming: false, diagnose: { maxFieldChars: 100, export: false },
   connectors: { gate: true, toolClasses: { irreversible: ['^mcp__chat__'], outward: ['^mcp__notes__'] } },
   verify: { gate: 'receipt', refuse: 'claims', unrecognised: 'claim', subagents: true, profiles: { test: ['npm test'] }, claims: { done: ['test'] } },
-  tdd: { level: 'warn', failFirst: true },
+  tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
 };
 const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn' };
 
@@ -118,6 +118,8 @@ const AT_LEAST = {
     && ['read', 'local'].every((c) => subset(classes(pair, c), classes(one, c)))
     && ['outward', 'irreversible'].every((c) => subset(classes(one, c), classes(pair, c))),
   runtime: notLowerIn('unsupported', 'warn', 'block'),
+  // A pack runs the project's own tools: only one that each folder names.
+  stacks: (pair, one) => subset(pair?.packs, one?.packs),
   // Recording and printing: the pair never records or prints more than one folder allows.
   hookTiming: (pair, one) => one !== false || pair === false,
   diagnose: (pair, one) => (pair?.export !== true || one?.export === true)
@@ -381,6 +383,7 @@ describe('the plugins that carry their own copy of the lookup', () => {
     path.join(sibling('research'), 'skills', 'docs-site', 'scripts', 'lib'),
     path.join(sibling('workflow'), 'lib'),
     path.join(sibling('delivery'), 'lib'),
+    ...['deals', 'economics', 'games', 'marketing', 'people', 'research', 'sales', 'support'].map((p) => path.join(sibling(p), 'lib')),
   ];
 
   test('the copies are byte-identical', () => {

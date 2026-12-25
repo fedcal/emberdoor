@@ -324,6 +324,12 @@ const CONFIG_RULES = {
     check: validTdd,
     expected: 'an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks)',
   },
+  // M104: the stack packs this project chose. Absent means none: a pack that matches is proposed, never run.
+  stacks: {
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'packs') && Array.isArray(v.packs)
+      && v.packs.every((id) => typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(id)),
+    expected: 'an object of the form { "packs": ["<pack id>", ...] }',
+  },
 };
 
 /** The top-level settings the kernel owns. A plugin declaration cannot claim one (lib/plugin-config.mjs). */

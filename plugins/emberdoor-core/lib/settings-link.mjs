@@ -11,8 +11,8 @@ import path from 'node:path';
 
 import { STATE_DIRS } from './names.mjs';
 
-/** The files that switch the gates on and off. */
-export const SETTINGS_FILES = Object.freeze(['config.json', 'overrides.json', 'approvals.json']);
+/** The files that switch the gates on and off, and the one that holds what a person decided. */
+export const SETTINGS_FILES = Object.freeze(['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl']);
 
 const lookAt = (file) => { stepDisk(); try { return fs.statSync(file, { bigint: true }); } catch { return null; } };
 

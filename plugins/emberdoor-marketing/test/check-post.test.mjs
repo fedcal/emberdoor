@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, test } from 'node:test';
+import { findClaims } from '../lib/claims.mjs';
+import { createReport } from '../lib/report.mjs';
+import { checkRights } from '../lib/rights.mjs';
+import { COUNTERS } from '../lib/text.mjs';
+import { checkPost, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
+
+const expect = (r, code, ...patterns) => {
+  assert.equal(r.code, code, r.out + r.err);
+  for (const p of patterns) assert.match(r.out, p);
+};
+const withMedia = (extra) => (p) => ({ ...p, media: [{ ...p.media[0], ...extra }] });
+const withPost = (extra) => (p) => ({ ...p, posts: [{ ...p.posts[0], ...extra }] });
+
+describe('a ready package', () => {
+  test('exit 0, writes the text to paste, prints what is not covered', () => {
+    const dir = postPackage();
+    expect(checkPost(dir), 0, /Not covered:/, /does not prove who approved/);
+    assert.equal(fs.readFileSync(path.join(dir, 'publish/linkedin.txt'), 'utf8'), 'We wrote a check. Try it.\n');
+  });
+  test('a later defect removes the file written before', () => {
+    const dir = postPackage();
+    checkPost(dir);
+    put(dir, 'text/linkedin.txt', 'Changed [LINK]');
+    expect(checkPost(dir), 1);
+    assert.equal(fs.existsSync(path.join(dir, 'publish/linkedin.txt')), false);
+  });
+  test('no post.json is exit 2', () => expect(checkPost(tmp()), 2, /post\.json/));
+});
+
+describe('text length', () => {
+  test('over the limit names channel, limit, length and date read', () => {
+    expect(checkPost(postPackage({ text: 'a'.repeat(3001) })), 1, /linkedin text is 3001 .*limit of 3000 by 1; read 2026-12-24/);
+  });
+  test('X counts a link as 23 and an emoji as 2', () => {
+    const text = `go https://example.com/a/very/long/path/that/would/be/more 🙂 example.org`;
+    assert.equal(COUNTERS['x-weighted'](text), 'go '.length + 23 + 1 + 2 + 1 + 23);
+    assert.equal(COUNTERS['x-weighted']('👨‍👩‍👧'), 2);
+    expect(checkPost(postPackage({ text: `${'a'.repeat(260)} https://example.com`, change: withPost({ channel: 'x' }) })), 1, /x text is 284 \(x-weighted\)/);
+  });
+  test('TikTok counts UTF-16 units', () => {
+    assert.equal(COUNTERS.utf16('https://example.com 🙂'), 22);
+    const dir = postPackage({ text: '🙂'.repeat(1101), change: withPost({ channel: 'tiktok', media: [] }), approve: false });
+    expect(checkPost(dir), 1, /tiktok text is 2202 \(utf16\)/);
+  });
+  test('Mastodon counts a link as 23 and drops the domain of a mention', () => {
+    assert.equal(COUNTERS.mastodon('hi @ada@example.social https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaa'), 'hi @ada '.length + 23);
+  });
+});
+
+describe('dated limits', () => {
+  test('a row older than the configured days exits 2 with the page to read', () => {
+    expect(checkPost(postPackage(), '2027-03-25'), 2, /UNMEASURED {2}linkedin text\.max: read on 2026-12-24, more than 90 days.*linkedin\.com\/help/);
+  });
+  test('marketing.limitMaxAgeDays changes it', () => {
+    const dir = postPackage();
+    put(dir, '.emberdoor/config.json', { marketing: { limitMaxAgeDays: 400 } });
+    expect(checkPost(dir, '2027-03-25'), 0);
+  });
+  test('a channel with no row exits 2', () => {
+    expect(checkPost(postPackage({ change: withPost({ channel: 'threads' }) })), 2, /UNMEASURED {2}threads text\.max: no dated row/);
+  });
+  test('no limit is a literal in the code', () => {
+    const rows = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/channels.json'), 'utf8')).rows;
+    const values = rows.map((r) => r.value).filter((v) => typeof v === 'number' && v >= 100);
+    for (const dir of ['lib', 'scripts']) {
+      for (const f of fs.readdirSync(path.join(PLUGIN, dir))) {
+        const code = fs.readFileSync(path.join(PLUGIN, dir, f), 'utf8');
+        for (const v of values) assert.doesNotMatch(code, new RegExp(`(?<![\\w.])${v}(?![\\w.])`), `${f} holds the limit ${v}`);
+      }
+    }
+  });
+});
+
+describe('media', () => {
+  test('missing file', () => expect(checkPost(postPackage({ change: withMedia({ file: 'media/no.png' }), approve: false })), 1, /does not exist/));
+  test('a file outside the folder', () => expect(checkPost(postPackage({ change: withMedia({ file: '../x.png' }), approve: false })), 1, /outside the package/));
+  test('wrong extension', () => {
+    const dir = postPackage({ change: withMedia({ file: 'media/pic.jpg' }), files: { 'media/pic.jpg': png(10, 10) }, rows: [row('r1', 'media/pic.jpg')] });
+    expect(checkPost(dir), 1, /is a png file under another extension/);
+  });
+  test('a type the channel does not take', () => {
+    const webp = Buffer.alloc(30);
+    webp.write('RIFF', 0, 'latin1');
+    webp.write('WEBPVP8X', 8, 'latin1');
+    const dir = postPackage({ change: withMedia({ file: 'media/a.webp' }), files: { 'media/a.webp': webp }, rows: [row('r1', 'media/a.webp')] });
+    expect(checkPost(dir), 2, /linkedin does not take webp.*Images API/);
+  });
+  test('too many pixels', () => expect(checkPost(postPackage({ files: { 'media/pic.png': png(8000, 8000) } })), 2, /64000000 pixels.*does not say it applies/));
+  test('video ratio and duration outside the rows', () => {
+    const dir = postPackage({
+      change: withMedia({ file: 'media/v.mp4' }), files: { 'media/v.mp4': mp4({ seconds: 1000, width: 300, height: 1350 }) }, rows: [row('r1', 'media/v.mp4')],
+    });
+    expect(checkPost(dir), 1, /1000 seconds/, /0\.222 width\/height/);
+  });
+  test('sound without a subtitle file', () => {
+    const dir = postPackage({ change: withMedia({ file: 'media/v.mp4' }), files: { 'media/v.mp4': mp4({ audio: true }), 'x': 'x'.repeat(10) }, rows: [row('r1', 'media/v.mp4')] });
+    expect(checkPost(dir), 1, /sound and no subtitle file/);
+  });
+  test('a damaged header exits 2', () => {
+    const dir = postPackage({ files: { 'media/pic.png': png(10, 10).subarray(0, 12) } });
+    expect(checkPost(dir), 2, /PNG header is damaged/);
+  });
+  test('an unknown type exits 2', () => expect(checkPost(postPackage({ files: { 'media/pic.png': 'not a picture' } })), 2, /not a PNG/));
+  test('an image without alternative text, or with the file name', () => {
+    expect(checkPost(postPackage({ change: withMedia({ alt: '' }) })), 1, /without alternative text/);
+    expect(checkPost(postPackage({ change: withMedia({ alt: 'pic.png' }) })), 1, /is the file name/);
+  });
+});
+
+describe('claims', () => {
+  test('a number with no row, in English and in Italian', () => {
+    expect(checkPost(postPackage({ text: 'It cut review time by 40%.' })), 1, /number "40%" has no row/);
+    expect(checkPost(postPackage({ text: 'Ha ridotto i tempi del 40 per cento.' })), 1, /"40 per cento" has no row/);
+  });
+  test('rating, vague quantity and attributed quotation', () => {
+    assert.deepEqual(findClaims('Rated 4.8/5 by thousands of users').map((c) => c.kind), ['rating', 'vague quantity']);
+    assert.deepEqual(findClaims('«Ci ha cambiato il lavoro di ogni giorno» — Ada Rossi').map((c) => c.kind), ['quotation']);
+    assert.deepEqual(findClaims('Ada says "it saved our release process"').map((c) => c.kind), ['quotation']);
+  });
+  test('quoted words that nobody is said to have spoken are not a claim', () => {
+    assert.deepEqual(findClaims('Scrivere «non fare mai push forzati» nelle istruzioni non lo impedisce, anche se la conclusione è «non mi serve».'), []);
+  });
+  test('licence names, versions, dates and list numbers are not claims', () => {
+    assert.deepEqual(findClaims('1. Apache-2.0, ES2022, MP4\n2. version 0.3.4 and v2 on 2027-01-10, 10 gennaio 2027, January 10, 2027 #ai2027 https://example.com/a/12'), []);
+  });
+  test('a claim row with a source read covers the number', () => {
+    const claim = { text: 'by 40%', source: { url: 'https://example.com/m', checkedOn: ON } };
+    expect(checkPost(postPackage({ text: 'It cut review time by 40%.', change: (p) => ({ ...p, claims: [claim] }) })), 0);
+  });
+  test('a claim row without a source, or with a missing file, is a defect', () => {
+    const claims = [{ text: 'a', source: {} }, { text: 'b', source: { path: 'nope.md', checkedOn: ON } }];
+    expect(checkPost(postPackage({ change: (p) => ({ ...p, claims }) })), 1, /no source/, /nope\.md does not exist/);
+  });
+  test('unfilled placeholders', () => expect(checkPost(postPackage({ text: 'Preview: [LINK] [A] {{name}} TODO' })), 1, /\[LINK\]/, /\[A\]/, /\{\{name\}\}/, /TODO/));
+});
+
+describe('who pays and how it was made', () => {
+  const paid = (p) => ({ ...p, paid: 'yes' });
+  test('paid without wording at the start', () => expect(checkPost(postPackage({ text: 'Look at this. ADV', change: paid })), 1, /does not open with accepted wording/));
+  test('paid with wording passes', () => expect(checkPost(postPackage({ text: 'ADV Look at this.', change: paid })), 0));
+  test('"in collaborazione con" alone names the AGCOM answer', () => {
+    expect(checkPost(postPackage({ text: 'In collaborazione con Example: guarda.', change: paid })), 1, /AGCOM does not accept "in collaborazione con"/);
+  });
+  test('unknown payer exits 2', () => expect(checkPost(postPackage({ change: (p) => ({ ...p, paid: 'unknown' }) })), 2, /who pays is not known/));
+  test('madeWith missing exits 2', () => expect(checkPost(postPackage({ change: withMedia({ madeWith: undefined }) })), 2, /"madeWith" must be/));
+  for (const channel of ['youtube', 'tiktok']) {
+    test(`realistic AI content with no label planned for ${channel}`, () => {
+      const change = (p) => withPost({ channel })(withMedia({ madeWith: 'ai-generated', realistic: true })(p));
+      expect(checkPost(postPackage({ change, approve: false })), 2, new RegExp(`no label planned for ${channel}.*asks creators`));
+    });
+  }
+});
+
+describe('rights', () => {
+  const rows = (extra) => [row('r1', 'media/pic.png', extra)];
+  test('no row', () => expect(checkPost(postPackage({ rows: [] })), 1, /is not in the asset-rights register/));
+  test('expired is found; still running passes', () => {
+    expect(checkPost(postPackage({ rows: rows({ expires: '2026-12-23' }) })), 1, /expired on 2026-12-23/);
+    expect(checkPost(postPackage({ rows: rows({ expires: '2099-01-01' }) })), 0);
+  });
+  test('what has ended stays ended for a day in the past; a day to come must be covered too', () => {
+    const judged = (expires, on) => {
+      const report = createReport();
+      checkRights(report, 'x', { rights: { rows: [{ ...row('r1', 'media/pic.png'), expires }] }, ref: 'r1', file: 'media/pic.png', use: 'social', commercial: true, on });
+      return report.findings.length;
+    };
+    assert.deepEqual([judged('2026-03-01', '2026-02-01'), judged('2098-01-01', '2026-02-01'), judged('2098-01-01', '2098-01-01'), judged('2098-01-01', '2098-01-02')], [1, 0, 0, 1]);
+  });
+  test('non-commercial licence in a commercial post', () => {
+    const extra = { origin: 'licensed', licence: { title: 'CC BY-NC', url: 'https://example.com', checkedOn: ON }, commercialUse: 'not-allowed' };
+    expect(checkPost(postPackage({ rows: rows(extra) })), 1, /non-commercial licence/);
+  });
+  test('channel not permitted', () => expect(checkPost(postPackage({ rows: rows({ channels: ['print'] }) })), 1, /do not include "social"/));
+});
+
+describe('approval', () => {
+  test('an approval dated after today is not one, whatever --on says; another day than today is said', () => {
+    const dir = postPackage();
+    const pack = JSON.parse(fs.readFileSync(path.join(dir, 'post.json'), 'utf8'));
+    put(dir, 'post.json', { ...pack, approval: { ...pack.approval, on: '2098-01-01' } });
+    const r = checkPost(dir, '2099-01-01');
+    assert.match(r.out, /approval\.on is missing or in the future/);
+    assert.match(r.out, /this answer is about 2099-01-01, not about today/);
+  });
+  test('not approved', () => expect(checkPost(postPackage({ approve: false })), 1, /nobody has approved/));
+  test('one character changed after approval', () => {
+    const dir = postPackage();
+    put(dir, 'text/linkedin.txt', 'We wrote a check. Try it!');
+    expect(checkPost(dir), 1, /changed after it was approved/);
+  });
+  test('a media byte or a rights row changed after approval', () => {
+    const dir = postPackage();
+    put(dir, 'media/pic.png', png(1201, 627));
+    expect(checkPost(dir), 1, /changed after it was approved/);
+    const other = postPackage();
+    put(other, 'asset-rights.json', { rows: [row('r1', 'media/pic.png', { holder: 'Someone else' })] });
+    expect(checkPost(other), 1, /changed after it was approved/);
+  });
+  test('a subtitle file or a claim source changed after approval', () => {
+    const change = (p) => ({
+      ...p,
+      media: [{ ...p.media[0], file: 'media/v.mp4', subtitles: ['media/v.srt'] }],
+      claims: [{ text: 'by 40%', source: { path: 'm.md', checkedOn: ON } }],
+    });
+    const make = () => postPackage({ change, text: 'by 40%', files: { 'media/v.mp4': mp4(), 'media/v.srt': 'a', 'm.md': '40' }, rows: [row('r1', 'media/v.mp4')] });
+    const dir = make();
+    expect(checkPost(dir), 0);
+    put(dir, 'media/v.srt', 'b');
+    expect(checkPost(dir), 1, /changed after it was approved/);
+    const other = make();
+    put(other, 'm.md', '41');
+    expect(checkPost(other), 1, /changed after it was approved/);
+  });
+  test('an approver who is not on the list', () => {
+    const dir = postPackage();
+    put(dir, '.emberdoor/config.json', { marketing: { approvers: ['Someone'] } });
+    expect(checkPost(dir), 1, /not in marketing\.approvers/);
+  });
+});
+
+describe('nothing is published', () => {
+  test('the skill denies every connector tool', () => {
+    const skill = fs.readFileSync(path.join(PLUGIN, 'skills/prepare-post/SKILL.md'), 'utf8');
+    assert.match(skill, /^disallowed-tools: mcp__\*$/m);
+    assert.doesNotMatch(/^allowed-tools: (.*)$/m.exec(skill)[1], /mcp__/);
+  });
+  test('the code reaches no network and starts no program from the post check', () => {
+    for (const f of ['scripts/check-post.mjs', 'lib/channels.mjs', 'lib/claims.mjs', 'lib/rights.mjs', 'lib/media.mjs', 'lib/report.mjs']) {
+      assert.doesNotMatch(fs.readFileSync(path.join(PLUGIN, f), 'utf8'), /node:(https?|net|dgram|child_process)|\bfetch\(/, f);
+    }
+  });
+  test('a missing argument is exit 2', () => assert.equal(run('check-post.mjs', []).code, 2));
+});

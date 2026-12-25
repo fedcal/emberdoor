@@ -12,11 +12,11 @@ Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory
 
 | Pack | Plugin | Formato | Controlli | Parent | Ultima revisione | Fonti |
 |---|---|---|---|---|---|---|
-| `eu` | emberdoor-legal | pack.v1 | 39 |  | non impostata | 8 |
-| `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | non impostata | 7 |
-| `it` | emberdoor-legal | pack.v1 | 16 |  | non impostata | 2 |
-| `north-america` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 4 |
-| `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 5 |
+| `eu` | emberdoor-legal | pack.v1 | 39 |  | non impostata | 18 |
+| `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | non impostata | 11 |
+| `it` | emberdoor-legal | pack.v1 | 16 |  | non impostata | 25 |
+| `north-america` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 33 |
+| `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 33 |
 
 ## eu
 
@@ -49,24 +49,24 @@ Controlli per severità: critical 21, high 15, medium 3, low 0. Temi: `accessibi
 | `eu-gdpr-44-49-transfers` | privacy | critical | GDPR Chapter V (Art. 44 to 49) — transfers of personal data to third countries | tutti di `data.personal`; almeno uno di `transfers.outside-eea`, `transfers.to-us`, `transfers.to-china`, `deployment.multi-region` |
 | `eu-eprivacy-terminal-access` | privacy | critical | ePrivacy Directive 2002/58/EC Art. 5(3) as transposed nationally — storing or accessing information on terminal equipment | almeno uno di `product.web-ui`, `product.mobile-app` |
 | `eu-aiact-prohibited` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 5 — prohibited AI practices | almeno uno di `product.ai-system`, `product.genai-feature`, `product.biometric-identification` |
-| `eu-aiact-classification` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — risk classification and role determination | almeno uno di `product.ai-system`, `product.genai-feature` |
-| `eu-aiact-risk-management` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — risk management system for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
-| `eu-aiact-data-governance` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — data and data governance for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
-| `eu-aiact-technical-documentation` | ai | high | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — technical documentation and record-keeping for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
-| `eu-aiact-human-oversight` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — human oversight, accuracy, robustness and cybersecurity for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
+| `eu-aiact-classification` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 2, 6 and 25 — risk classification and role determination | almeno uno di `product.ai-system`, `product.genai-feature` |
+| `eu-aiact-risk-management` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 9 — risk management system for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
+| `eu-aiact-data-governance` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 10 — data and data governance for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
+| `eu-aiact-technical-documentation` | ai | high | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 11, 12, 18 and 19 — technical documentation and record-keeping for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
+| `eu-aiact-human-oversight` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 14 and 15 — human oversight, accuracy, robustness and cybersecurity for high-risk AI | almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
 | `eu-aiact-transparency-users` | ai | high | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 50 — transparency obligations for certain AI systems | almeno uno di `product.genai-feature`, `product.ai-system` |
-| `eu-aiact-gpai` | ai | high | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — obligations of providers of general-purpose AI models | almeno uno di `supplychain.ships-model-weights` |
+| `eu-aiact-gpai` | ai | high | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 53 and 55 — obligations of providers of general-purpose AI models | almeno uno di `supplychain.ships-model-weights` |
 | `eu-aiact-literacy` | ai | medium | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 4 — AI literacy | almeno uno di `product.ai-system`, `product.genai-feature` |
 | `eu-nis2-risk-measures` | security | critical | NIS2 Directive (EU) 2022/2555 Art. 21 — cybersecurity risk-management measures | tutti di `markets.eu`; almeno uno di `sector.energy`, `sector.transport`, `sector.health`, `sector.water`, `sector.digital-infrastructure`, `sector.public`, `sector.telecom`, `sector.manufacturing` |
 | `eu-nis2-incident-reporting` | resilience | critical | NIS2 Directive (EU) 2022/2555 Art. 23 — reporting obligations | tutti di `markets.eu`; almeno uno di `sector.energy`, `sector.transport`, `sector.health`, `sector.water`, `sector.digital-infrastructure`, `sector.public`, `sector.telecom`, `sector.manufacturing` |
-| `eu-dora-ict-risk` | resilience | critical | DORA (Regulation (EU) 2022/2554) — ICT risk management framework | tutti di `markets.eu`; almeno uno di `sector.finance`, `sector.insurance`, `org.financial-entity` |
-| `eu-dora-third-party` | governance | high | DORA (Regulation (EU) 2022/2554) — management of ICT third-party risk and register of information | tutti di `markets.eu`; almeno uno di `sector.finance`, `sector.insurance`, `org.financial-entity` |
-| `eu-dora-resilience-testing` | resilience | high | DORA (Regulation (EU) 2022/2554) — digital operational resilience testing | tutti di `markets.eu`; almeno uno di `sector.finance`, `sector.insurance`, `org.financial-entity` |
-| `eu-cra-essential-requirements` | security | critical | Cyber Resilience Act (Regulation (EU) 2024/2847) — essential cybersecurity requirements for products with digital elements | tutti di `markets.eu`; almeno uno di `product.connected-device`, `product.binary-distributed`, `supplychain.distributes-software` |
-| `eu-cra-vulnerability-handling` | security | critical | Cyber Resilience Act (Regulation (EU) 2024/2847) — vulnerability handling and reporting | tutti di `markets.eu`; almeno uno di `product.connected-device`, `product.binary-distributed`, `supplychain.distributes-software` |
-| `eu-eaa-accessibility` | accessibility | high | European Accessibility Act (Directive (EU) 2019/882) as transposed nationally | tutti di `markets.eu`; almeno uno di `product.web-ui`, `product.mobile-app` |
-| `eu-en301549-conformance` | accessibility | high | EN 301 549 — accessibility requirements for ICT products and services (harmonised standard) | tutti di `markets.eu`; almeno uno di `product.web-ui`, `product.mobile-app`, `product.desktop-app`, `org.sells-to-eu-public-sector` |
-| `eu-wad-public-sector` | accessibility | high | Web Accessibility Directive (EU) 2016/2102 — public sector websites and mobile applications | tutti di `markets.eu`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `eu-dora-ict-risk` | resilience | critical | DORA (Regulation (EU) 2022/2554) Art. 5 to 16 — ICT risk management framework | tutti di `markets.eu`; almeno uno di `sector.finance`, `sector.insurance`, `org.financial-entity` |
+| `eu-dora-third-party` | governance | high | DORA (Regulation (EU) 2022/2554) Art. 28 to 30 — management of ICT third-party risk and register of information | tutti di `markets.eu`; almeno uno di `sector.finance`, `sector.insurance`, `org.financial-entity` |
+| `eu-dora-resilience-testing` | resilience | high | DORA (Regulation (EU) 2022/2554) Art. 24 to 27 — digital operational resilience testing | tutti di `markets.eu`; almeno uno di `sector.finance`, `sector.insurance`, `org.financial-entity` |
+| `eu-cra-essential-requirements` | security | critical | Cyber Resilience Act (Regulation (EU) 2024/2847) Art. 13 and Annex I, Part I — essential cybersecurity requirements for products with digital elements | tutti di `markets.eu`; almeno uno di `product.connected-device`, `product.binary-distributed`, `supplychain.distributes-software` |
+| `eu-cra-vulnerability-handling` | security | critical | Cyber Resilience Act (Regulation (EU) 2024/2847) Art. 13, Art. 14 and Annex I, Part II — vulnerability handling and reporting | tutti di `markets.eu`; almeno uno di `product.connected-device`, `product.binary-distributed`, `supplychain.distributes-software` |
+| `eu-eaa-accessibility` | accessibility | high | European Accessibility Act (Directive (EU) 2019/882) Art. 2, 4, 7, 13 and 14 as transposed nationally | tutti di `markets.eu`; almeno uno di `product.web-ui`, `product.mobile-app` |
+| `eu-en301549-conformance` | accessibility | high | EN 301 549 — accessibility requirements for ICT products and services | tutti di `markets.eu`; almeno uno di `product.web-ui`, `product.mobile-app`, `product.desktop-app`, `org.sells-to-eu-public-sector` |
+| `eu-wad-public-sector` | accessibility | high | Web Accessibility Directive (EU) 2016/2102 Art. 4, 5, 7, 9 and 12 — public sector websites and mobile applications | tutti di `markets.eu`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
 
 ## global-baseline
 
@@ -93,8 +93,8 @@ Controlli per severità: critical 4, high 21, medium 14, low 1. Temi: `accessibi
 | `gbl-iso27001-a8-24-crypto` | security | high | ISO/IEC 27001:2022 Annex A 8.24 (Use of cryptography) | sempre |
 | `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (Secure development life cycle, application security requirements, secure coding) | sempre |
 | `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (Separation of environments, change management) | sempre |
-| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701 (Privacy Information Management System) | tutti di `data.personal` |
-| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701 (PIMS) — collection limitation and data minimisation | tutti di `data.personal` |
+| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | tutti di `data.personal` |
+| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | tutti di `data.personal` |
 | `gbl-soc2-cc-governance` | governance | medium | SOC 2 Trust Services Criteria — Common Criteria (control environment, risk assessment, monitoring) | almeno uno di `deployment.saas`, `org.processor`, `users.business` |
 | `gbl-soc2-cc6-logical-access` | security | high | SOC 2 Trust Services Criteria — logical and physical access controls | almeno uno di `deployment.saas`, `org.processor`, `users.business` |
 | `gbl-soc2-availability` | resilience | medium | SOC 2 Trust Services Criteria — Availability | almeno uno di `deployment.saas` |
@@ -104,20 +104,20 @@ Controlli per severità: critical 4, high 21, medium 14, low 1. Temi: `accessibi
 | `gbl-nistairmf-map` | ai | high | NIST AI Risk Management Framework 1.0 — MAP function | almeno uno di `product.ai-system`, `product.genai-feature` |
 | `gbl-nistairmf-measure` | ai | high | NIST AI Risk Management Framework 1.0 — MEASURE function | almeno uno di `product.ai-system`, `product.genai-feature` |
 | `gbl-nistairmf-manage` | ai | high | NIST AI Risk Management Framework 1.0 — MANAGE function | almeno uno di `product.ai-system`, `product.genai-feature` |
-| `gbl-asvs-authn-session` | security | critical | OWASP ASVS 5.0.0 — authentication and session management chapters | almeno uno di `product.web-ui`, `product.api-only`, `product.mobile-app` |
-| `gbl-asvs-access-control` | security | critical | OWASP ASVS 5.0.0 — access control chapter | almeno uno di `product.web-ui`, `product.api-only`, `product.mobile-app` |
-| `gbl-asvs-validation-encoding` | security | critical | OWASP ASVS 5.0.0 — validation, sanitisation and encoding chapter | almeno uno di `product.web-ui`, `product.api-only`, `product.mobile-app`, `product.cli` |
-| `gbl-asvs-secrets-config` | security | critical | OWASP ASVS 5.0.0 — configuration and secret management chapters | sempre |
-| `gbl-wcag22-perceivable` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 1.1.1 Non-text Content, 1.3.1 Info and Relationships, 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast | almeno uno di `product.web-ui`, `product.mobile-app` |
-| `gbl-wcag22-operable` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 2.1.1 Keyboard, 2.4.7 Focus Visible, 2.4.11 Focus Not Obscured (Minimum) | almeno uno di `product.web-ui`, `product.mobile-app` |
-| `gbl-wcag22-input` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.3.7 Redundant Entry, 3.3.8 Accessible Authentication (Minimum) | almeno uno di `product.web-ui`, `product.mobile-app` |
-| `gbl-wcag22-robust` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is W3C WCAG 2.2) — SC 4.1.2 Name, Role, Value and SC 4.1.3 Status Messages | almeno uno di `product.web-ui`, `product.mobile-app` |
-| `gbl-sbom-generate` | licensing | medium | SBOM formats: SPDX (ISO/IEC 5962:2021) and CycloneDX | almeno uno di `supplychain.distributes-software`, `supplychain.third-party-oss`, `product.binary-distributed` |
+| `gbl-asvs-authn-session` | security | critical | OWASP ASVS 5.0.0 V6 Authentication and V7 Session Management, with 3.3, 11.4.2, 12.2.1 and 14.2.1 | almeno uno di `product.web-ui`, `product.api-only`, `product.mobile-app` |
+| `gbl-asvs-access-control` | security | critical | OWASP ASVS 5.0.0 V8 Authorization, 8.2 and 8.3 | almeno uno di `product.web-ui`, `product.api-only`, `product.mobile-app` |
+| `gbl-asvs-validation-encoding` | security | critical | OWASP ASVS 5.0.0 V1 Encoding and Sanitization (1.2) and V2 Validation and Business Logic (2.2) | almeno uno di `product.web-ui`, `product.api-only`, `product.mobile-app` |
+| `gbl-asvs-secrets-config` | security | critical | OWASP ASVS 5.0.0 V13 Configuration (13.3, 13.4) and V15 Secure Coding and Architecture (15.1, 15.2) | almeno uno di `product.web-ui`, `product.api-only`, `product.mobile-app` |
+| `gbl-wcag22-perceivable` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 1.1.1 Non-text Content, 1.3.1 Info and Relationships, 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast | almeno uno di `product.web-ui`, `product.mobile-app` |
+| `gbl-wcag22-operable` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 2.1.1 Keyboard, 2.1.2 No Keyboard Trap, 2.4.7 Focus Visible, 2.4.11 Focus Not Obscured (Minimum) | almeno uno di `product.web-ui`, `product.mobile-app` |
+| `gbl-wcag22-input` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.3.7 Redundant Entry, 3.3.8 Accessible Authentication (Minimum) | almeno uno di `product.web-ui`, `product.mobile-app` |
+| `gbl-wcag22-robust` | accessibility | high | WCAG 2.2 Level AA (ISO/IEC 40500:2025 is the October 2023 version of WCAG 2.2) — SC 4.1.2 Name, Role, Value and SC 4.1.3 Status Messages | almeno uno di `product.web-ui`, `product.mobile-app` |
+| `gbl-sbom-generate` | licensing | medium | CISA and partners — 2026 Minimum Elements for a Software Bill of Materials (voluntary guidance) | almeno uno di `supplychain.distributes-software`, `supplychain.third-party-oss`, `product.binary-distributed` |
 | `gbl-sbom-retain` | licensing | medium | SBOM retention and disclosure practice | almeno uno di `supplychain.distributes-software`, `product.binary-distributed`, `product.connected-device` |
 | `gbl-licence-declared` | licensing | medium | Open-source licence hygiene — declared project licence and SPDX identifiers | sempre |
 | `gbl-licence-inventory-notice` | licensing | high | Open-source licence hygiene — third-party inventory, attribution and NOTICE | tutti di `supplychain.third-party-oss` |
 | `gbl-licence-contributor-ip` | licensing | medium | Contributor IP provenance — CLA or DCO | tutti di `supplychain.accepts-external-contributions` |
-| `gbl-supplychain-provenance` | licensing | medium | Build provenance and artefact integrity (SLSA-style provenance, signed releases) | almeno uno di `supplychain.distributes-software`, `product.binary-distributed`, `supplychain.ships-model-weights` |
+| `gbl-supplychain-provenance` | licensing | medium | SLSA v1.2 Build track, Build L2 — signed provenance from a hosted build platform | almeno uno di `supplychain.distributes-software`, `product.binary-distributed`, `supplychain.ships-model-weights` |
 
 ## it
 
@@ -130,21 +130,21 @@ Controlli per severità: critical 1, high 10, medium 5, low 0. Temi: `accessibil
 | Controllo | Tema | Severità | Strumento normativo | Si applica quando |
 |---|---|---|---|---|
 | `it-codice-privacy-national-rules` | privacy | high | Codice in materia di protezione dei dati personali (D.Lgs. 196/2003, as amended by D.Lgs. 101/2018) | tutti di `data.personal`, `markets.it` |
-| `it-garante-cookie-guidance` | privacy | high | Garante per la protezione dei dati personali — guidelines on cookies and other tracking tools | tutti di `markets.it`; almeno uno di `product.web-ui`, `product.mobile-app` |
-| `it-garante-sysadmin-logs` | security | high | Garante — measure on system administrators (amministratori di sistema) | tutti di `markets.it`, `data.personal` |
+| `it-garante-cookie-guidance` | privacy | high | Garante per la protezione dei dati personali — guidelines on cookies and other tracking tools, 10 June 2021 (docweb 9677876), par. 6 to 8 | tutti di `markets.it`; almeno uno di `product.web-ui`, `product.mobile-app` |
+| `it-garante-sysadmin-logs` | security | high | Garante — measure on system administrators (amministratori di sistema), 27 November 2008, amended 25 June 2009 (docweb 1577499), point 4 | tutti di `markets.it`, `data.personal` |
 | `it-worker-monitoring` | privacy | high | Statuto dei lavoratori (L. 300/1970) Art. 4 — remote monitoring of workers, read with the Codice privacy | tutti di `markets.it`; almeno uno di `data.employee`, `users.employee` |
-| `it-garante-email-metadata` | privacy | medium | Garante — guidance on the retention of employee email metadata | tutti di `markets.it`; almeno uno di `data.employee`, `users.employee` |
-| `it-stanca-accessibility` | accessibility | high | Legge 9 gennaio 2004, n. 4 (Legge Stanca), as amended | tutti di `markets.it`; almeno uno di `product.web-ui`, `product.mobile-app`, `org.public-body`, `org.sells-to-eu-public-sector` |
-| `it-agid-accessibility-guidelines` | accessibility | high | AgID — Linee guida sull'accessibilità degli strumenti informatici | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
-| `it-accessibility-feedback-channel` | accessibility | medium | Legge 9 gennaio 2004, n. 4 and AgID guidelines — feedback and enforcement route | tutti di `markets.it`; almeno uno di `product.web-ui`, `product.mobile-app` |
+| `it-garante-email-metadata` | privacy | medium | Garante — guidance no. 364 of 6 June 2024 on the metadata of employee email (docweb 10026277), par. 3 | tutti di `markets.it`; almeno uno di `data.employee`, `users.employee` |
+| `it-stanca-accessibility` | accessibility | high | Legge 9 gennaio 2004, n. 4 (Legge Stanca) Art. 3, 3-ter, 3-quater and 4; D.Lgs. 82/2022 Art. 25(3) | tutti di `markets.it`; almeno uno di `product.web-ui`, `product.mobile-app`, `org.public-body`, `org.sells-to-eu-public-sector` |
+| `it-agid-accessibility-guidelines` | accessibility | high | AgID — Linee guida sull'accessibilità degli strumenti informatici: public administrations, 21 December 2022; entities of L. 4/2004 Art. 3(1-bis), 26 April 2022 | tutti di `markets.it`; almeno uno di `product.web-ui`, `product.mobile-app`, `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `it-accessibility-feedback-channel` | accessibility | medium | Legge 9 gennaio 2004, n. 4 Art. 3-quater(2) and 3-quinquies; D.Lgs. 82/2022 Art. 25(3) — feedback and enforcement route | tutti di `markets.it`; almeno uno di `product.web-ui`, `product.mobile-app` |
 | `it-cad-comparative-assessment` | governance | high | Codice dell'Amministrazione Digitale (D.Lgs. 82/2005) Art. 68 — comparative assessment of solutions | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
 | `it-cad-reuse-open-source` | licensing | high | Codice dell'Amministrazione Digitale (D.Lgs. 82/2005) Art. 69 — reuse of solutions and open standards | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
-| `it-agid-software-acquisition-guidelines` | governance | medium | AgID — Linee guida su acquisizione e riuso di software per le pubbliche amministrazioni | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
-| `it-agid-interoperability` | governance | medium | AgID — interoperability guidelines for public administration (ModI) and the national digital data platform | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
-| `it-public-procurement-documentation` | records | high | Codice dei contratti pubblici (D.Lgs. 36/2023) — documentation duties in public procurement | tutti di `markets.it`; almeno uno di `org.sells-to-eu-public-sector`, `users.public-sector`, `org.public-body` |
-| `it-agid-cloud-qualification` | governance | high | ACN and AgID — qualification of cloud services and classification of public administration data | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
-| `it-nis2-transposition` | security | critical | Italian transposition of the NIS2 Directive, supervised by ACN | tutti di `markets.it`; almeno uno di `sector.energy`, `sector.transport`, `sector.health`, `sector.water`, `sector.digital-infrastructure`, `sector.public`, `sector.telecom`, `sector.manufacturing` |
-| `it-digital-preservation` | records | medium | AgID — Linee guida sulla formazione, gestione e conservazione dei documenti informatici | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `it-agid-software-acquisition-guidelines` | governance | medium | AgID — Linee guida su acquisizione e riuso di software per le pubbliche amministrazioni, 9 May 2019, ch. 2 and 3 (CAD Art. 68, 69) | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `it-agid-interoperability` | governance | medium | Codice dell'Amministrazione Digitale (D.Lgs. 82/2005) Art. 50-ter — national digital data platform; AgID guidelines on technical interoperability (ModI), v1.2 of 29 November 2023 | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `it-public-procurement-documentation` | records | high | Codice dei contratti pubblici (D.Lgs. 36/2023) Art. 52, 91, 108(4), 115 and 116; L. 136/2010 Art. 3 | tutti di `markets.it`; almeno uno di `org.sells-to-eu-public-sector`, `users.public-sector`, `org.public-body` |
+| `it-agid-cloud-qualification` | governance | high | ACN — regulation on digital infrastructure and cloud services for public administrations, decree 21007/24 of 27 June 2024; D.L. 179/2012 Art. 33-septies | tutti di `markets.it`; almeno uno di `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `it-nis2-transposition` | security | critical | D.Lgs. 138/2024 (transposition of the NIS2 Directive) Art. 7, 23, 24, 25 and 31, with ACN determinations 379907/2025 and 127434/2026 | tutti di `markets.it`; almeno uno di `sector.energy`, `sector.transport`, `sector.health`, `sector.water`, `sector.digital-infrastructure`, `sector.public`, `sector.telecom`, `sector.manufacturing` |
+| `it-digital-preservation` | records | medium | AgID — Linee guida sulla formazione, gestione e conservazione dei documenti informatici, May 2021 (CAD Art. 34, 43, 44, 71) | tutti di `markets.it` |
 
 ## north-america
 
@@ -160,28 +160,28 @@ Controlli per severità: critical 9, high 15, medium 2, low 0. Temi: `accessibil
 | `na-ccpa-consumer-rights` | privacy | high | CCPA/CPRA — consumer rights to know, delete, correct, and to limit use of sensitive personal information | tutti di `data.personal`; almeno uno di `markets.us-ca`, `markets.us` |
 | `na-ccpa-opt-out-signals` | privacy | critical | CCPA/CPRA — opt-out of sale and sharing, and opt-out preference signals | tutti di `data.personal`; almeno uno di `product.ad-tech`, `markets.us-ca` |
 | `na-ccpa-service-provider-contracts` | governance | high | CCPA/CPRA — contracts with service providers, contractors and third parties | tutti di `data.personal`; almeno uno di `markets.us-ca`, `markets.us` |
-| `na-state-privacy-patchwork` | privacy | high | US state comprehensive privacy laws (Virginia, Colorado, Connecticut, Utah, Texas, Oregon and others) | tutti di `data.personal`, `markets.us` |
-| `na-state-health-data` | privacy | high | State consumer health data laws (for example Washington My Health My Data Act) | tutti di `markets.us`; almeno uno di `data.health`, `data.location` |
-| `na-biometric-statutes` | privacy | critical | State biometric privacy statutes (for example the Illinois Biometric Information Privacy Act and the Texas biometric statute) | tutti di `markets.us`; almeno uno di `data.biometric`, `product.biometric-identification` |
+| `na-state-privacy-patchwork` | privacy | high | US state comprehensive privacy laws (Virginia Code § 59.1-576 to 580, Conn. Gen. Stat. § 42-515 to 526, Tex. Bus. & Com. Code ch. 541, Utah Code ch. 13-61; also Colorado, Oregon and others) | tutti di `data.personal`, `markets.us` |
+| `na-state-health-data` | privacy | high | State consumer health data laws (for example the Washington My Health My Data Act, RCW 19.373) | tutti di `markets.us`; almeno uno di `data.health`, `data.location` |
+| `na-biometric-statutes` | privacy | critical | State biometric privacy statutes (Tex. Bus. & Com. Code § 503.001; Washington RCW 19.375; Illinois Biometric Information Privacy Act, read only through court opinions) | tutti di `markets.us`; almeno uno di `data.biometric`, `product.biometric-identification` |
 | `na-coppa-children` | privacy | critical | Children's Online Privacy Protection Act and its implementing rule | tutti di `markets.us`; almeno uno di `data.children`, `users.minors` |
 | `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | tutti di `markets.us`; almeno uno di `data.health`, `sector.health` |
 | `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | tutti di `markets.us`; almeno uno di `data.health`, `sector.health` |
-| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR Part 164, Subpart D) | tutti di `markets.us`; almeno uno di `data.health`, `sector.health` |
-| `na-glba-safeguards` | security | critical | Gramm-Leach-Bliley Act — Safeguards Rule | tutti di `markets.us`; almeno uno di `sector.finance`, `data.financial`, `product.payments` |
+| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | tutti di `markets.us`; almeno uno di `data.health`, `sector.health` |
+| `na-glba-safeguards` | security | critical | Gramm-Leach-Bliley Act — FTC Safeguards Rule (16 CFR 314.1, 314.4 and 314.6) | tutti di `markets.us`; almeno uno di `sector.finance`, `data.financial`, `product.payments` |
 | `na-sox-itgc` | governance | high | Sarbanes-Oxley Act Sections 302 and 404 — internal control over financial reporting and IT general controls | tutti di `org.us-public-company` |
-| `na-sox-records-retention` | records | high | Sarbanes-Oxley Act — records retention and integrity | tutti di `org.us-public-company` |
-| `na-state-breach-notification` | resilience | critical | State data breach notification statutes (all fifty states, plus territories) | tutti di `data.personal`, `markets.us` |
+| `na-sox-records-retention` | records | high | 18 U.S.C. 1519 and 1520, 15 U.S.C. 7213 and 17 CFR 210.2-06 — destruction of records and retention of audit records (Sarbanes-Oxley Act) | tutti di `org.us-public-company` |
+| `na-state-breach-notification` | resilience | critical | State data breach notification statutes (all fifty states, plus territories; for example Fla. Stat. § 501.171, N.Y. Gen. Bus. Law § 899-aa, Tex. Bus. & Com. Code § 521.053) | tutti di `data.personal`, `markets.us` |
 | `na-ftc-section5-ai-claims` | ai | critical | FTC Act Section 5 — unfair or deceptive acts or practices, as applied to AI and automated systems | tutti di `markets.us`; almeno uno di `product.ai-system`, `product.genai-feature` |
 | `na-ftc-section5-data-claims` | privacy | high | FTC Act Section 5 — privacy and security representations | tutti di `markets.us` |
-| `na-ada-title-iii-web` | accessibility | high | Americans with Disabilities Act, Titles II and III, as applied to web and mobile services | tutti di `markets.us`; almeno uno di `product.web-ui`, `product.mobile-app` |
-| `na-section-508` | accessibility | high | Section 508 of the Rehabilitation Act and the Revised 508 Standards (36 CFR Part 1194) | tutti di `markets.us`; almeno uno di `org.sells-to-us-federal`, `users.public-sector` |
-| `na-nyc-ll144-aedt` | ai | high | New York City Local Law 144 — automated employment decision tools | tutti di `markets.us`; almeno uno di `product.automated-employment-decisions` |
-| `na-state-ai-discrimination` | ai | high | State legislation on algorithmic discrimination in consequential decisions (for example the Colorado AI Act) | tutti di `markets.us`; almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring` |
-| `na-marketing-communications` | consumer | medium | CAN-SPAM Act and the Telephone Consumer Protection Act | tutti di `markets.us`; almeno uno di `product.marketing-email`, `users.consumer` |
+| `na-ada-title-iii-web` | accessibility | high | Americans with Disabilities Act, Title II (28 CFR 35.200 to 35.204) and Title III (42 U.S.C. 12182), as applied to web and mobile services | tutti di `markets.us`; almeno uno di `product.web-ui`, `product.mobile-app` |
+| `na-section-508` | accessibility | high | Section 508 of the Rehabilitation Act (29 U.S.C. 794d) and the Revised 508 Standards (36 CFR Part 1194, E202 and E205) | tutti di `markets.us`; almeno uno di `org.sells-to-us-federal`, `org.public-body` |
+| `na-nyc-ll144-aedt` | ai | high | New York City Local Law 144 of 2021 (Admin. Code § 20-870 to 20-874) — automated employment decision tools | tutti di `markets.us`; almeno uno di `product.automated-employment-decisions` |
+| `na-state-ai-discrimination` | ai | high | Colorado SB26-189 (C.R.S. 6-1-1701 to 6-1-1709) — automated decision-making technology in consequential decisions, as an example of state legislation | tutti di `markets.us`; almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring` |
+| `na-marketing-communications` | consumer | medium | CAN-SPAM Act (15 U.S.C. 7704) and Telephone Consumer Protection Act (47 U.S.C. 227; 47 CFR 64.1200) | tutti di `markets.us`; almeno uno di `product.marketing-email`, `users.consumer` |
 | `ca-pipeda-principles` | privacy | high | Canada — Personal Information Protection and Electronic Documents Act (PIPEDA), Schedule 1 fair information principles | tutti di `data.personal`, `markets.canada` |
 | `ca-pipeda-breach` | resilience | high | Canada — PIPEDA breach of security safeguards: reporting, notification and record-keeping | tutti di `data.personal`, `markets.canada` |
-| `ca-quebec-law25` | privacy | high | Quebec — Act to modernize legislative provisions as regards the protection of personal information (Law 25) | tutti di `data.personal`, `markets.canada` |
-| `ca-accessibility` | accessibility | medium | Canada — Accessible Canada Act and provincial accessibility legislation (for example the Accessibility for Ontarians with Disabilities Act) | tutti di `markets.canada`; almeno uno di `product.web-ui`, `product.mobile-app` |
+| `ca-quebec-law25` | privacy | high | Quebec — Act to modernize legislative provisions as regards the protection of personal information (Law 25, S.Q. 2021, c. 25) | tutti di `data.personal`, `markets.canada` |
+| `ca-accessibility` | accessibility | medium | Canada — Accessible Canada Act and Regulations (SOR/2021-241, SOR/2025-255), and provincial legislation (for example Ontario Regulation 191/11, section 14) | tutti di `markets.canada`; almeno uno di `product.web-ui`, `product.mobile-app` |
 
 ## uk-apac-latam
 
@@ -194,29 +194,29 @@ Controlli per severità: critical 2, high 21, medium 3, low 0. Temi: `accessibil
 | Controllo | Tema | Severità | Strumento normativo | Si applica quando |
 |---|---|---|---|---|
 | `uk-gdpr-core` | privacy | high | UK GDPR read with the Data Protection Act 2018 | tutti di `data.personal`, `markets.uk` |
-| `uk-gdpr-reform` | privacy | medium | United Kingdom — data protection reform legislation amending the UK GDPR and DPA 2018 | tutti di `data.personal`, `markets.uk` |
-| `uk-pecr-cookies` | privacy | high | United Kingdom — Privacy and Electronic Communications Regulations (PECR) | tutti di `markets.uk`; almeno uno di `product.web-ui`, `product.mobile-app`, `product.marketing-email` |
-| `uk-international-transfers` | privacy | high | United Kingdom — restricted transfers, the International Data Transfer Agreement and the UK Addendum | tutti di `data.personal`, `markets.uk`; almeno uno di `transfers.outside-eea`, `transfers.to-us`, `deployment.multi-region` |
+| `uk-gdpr-reform` | privacy | medium | United Kingdom — Data (Use and Access) Act 2025 (c. 18), amending the UK GDPR and the DPA 2018 | tutti di `data.personal`, `markets.uk` |
+| `uk-pecr-cookies` | privacy | high | United Kingdom — Privacy and Electronic Communications Regulations 2003 (PECR), regulations 6 and 22 and Schedule A1 | tutti di `markets.uk`; almeno uno di `product.web-ui`, `product.mobile-app`, `product.marketing-email` |
+| `uk-international-transfers` | privacy | high | United Kingdom — restricted transfers (UK GDPR Art. 44A, 45A and 46), the International Data Transfer Agreement and the UK Addendum | tutti di `data.personal`, `markets.uk`; almeno uno di `transfers.outside-eea`, `transfers.to-us`, `deployment.multi-region` |
 | `uk-public-sector-accessibility` | accessibility | high | United Kingdom — Public Sector Bodies (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018 | tutti di `markets.uk`; almeno uno di `org.public-body`, `users.public-sector` |
 | `br-lgpd-legal-bases` | privacy | high | Brazil — Lei Geral de Proteção de Dados Pessoais (Lei 13.709/2018) | tutti di `data.personal`, `markets.brazil` |
-| `br-lgpd-rights-and-dpo` | privacy | high | Brazil — LGPD data subject rights and the encarregado (data protection officer) | tutti di `data.personal`, `markets.brazil` |
-| `br-lgpd-security-and-incidents` | resilience | high | Brazil — LGPD security measures, incident communication and ANPD supervision | tutti di `data.personal`, `markets.brazil` |
-| `br-lgpd-transfers` | privacy | high | Brazil — LGPD international transfer of personal data | tutti di `data.personal`, `markets.brazil` |
-| `in-dpdp-notice-consent` | privacy | high | India — Digital Personal Data Protection Act, 2023 and its implementing rules | tutti di `data.personal`, `markets.india` |
-| `in-dpdp-fiduciary-duties` | privacy | high | India — DPDP Act obligations of a Data Fiduciary, including Significant Data Fiduciary duties | tutti di `data.personal`, `markets.india` |
-| `in-dpdp-children` | privacy | high | India — DPDP Act processing of personal data of children | tutti di `markets.india`; almeno uno di `data.children`, `users.minors` |
-| `in-dpdp-breach` | resilience | high | India — DPDP Act personal data breach intimation | tutti di `data.personal`, `markets.india` |
-| `jp-appi-purpose-and-consent` | privacy | high | Japan — Act on the Protection of Personal Information (APPI) | tutti di `data.personal`, `markets.japan` |
-| `jp-appi-third-party-and-transfers` | privacy | high | Japan — APPI provision to third parties and cross-border transfer | tutti di `data.personal`, `markets.japan` |
-| `jp-appi-incident-report` | resilience | high | Japan — APPI reporting of leakage and notification to individuals | tutti di `data.personal`, `markets.japan` |
+| `br-lgpd-rights-and-dpo` | privacy | high | Brazil — LGPD Art. 18, 20 and 41 (data subject rights and the encarregado, or data protection officer) and Resolution CD/ANPD 2/2022 | tutti di `data.personal`, `markets.brazil` |
+| `br-lgpd-security-and-incidents` | resilience | high | Brazil — LGPD Art. 46 and 48 (security measures and incident communication) and Resolution CD/ANPD 15/2024 | tutti di `data.personal`, `markets.brazil` |
+| `br-lgpd-transfers` | privacy | high | Brazil — LGPD Art. 33 (international transfer of personal data) and Resolution CD/ANPD 19/2024 | tutti di `data.personal`, `markets.brazil` |
+| `in-dpdp-notice-consent` | privacy | high | India — Digital Personal Data Protection Act, 2023, sections 4, 5 and 7, and Rules, 2025, rule 3 | tutti di `data.personal`, `markets.india` |
+| `in-dpdp-fiduciary-duties` | privacy | high | India — Digital Personal Data Protection Act, 2023, sections 8, 10 and 17 (duties of a Data Fiduciary), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 8 | tutti di `data.personal`, `markets.india` |
+| `in-dpdp-children` | privacy | high | India — Digital Personal Data Protection Act, 2023, section 9 (personal data of children), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 12 and Fourth Schedule | tutti di `markets.india`; almeno uno di `data.children`, `users.minors` |
+| `in-dpdp-breach` | resilience | high | India — Digital Personal Data Protection Act, 2023, section 8(6) (personal data breach), and Rules, 2025, rule 7 | tutti di `data.personal`, `markets.india` |
+| `jp-appi-purpose-and-consent` | privacy | high | Japan — Act on the Protection of Personal Information (APPI), Art. 17, 18, 20(2), 21 and 22 | tutti di `data.personal`, `markets.japan` |
+| `jp-appi-third-party-and-transfers` | privacy | high | Japan — APPI Art. 27 to 30 (provision to third parties and cross-border transfer) and Commission rules Art. 15 | tutti di `data.personal`, `markets.japan` |
+| `jp-appi-incident-report` | resilience | high | Japan — APPI Art. 26 (leakage: report and notice to individuals) and Commission rules Art. 7, 8 and 10 | tutti di `data.personal`, `markets.japan` |
 | `au-privacy-app-handling` | privacy | high | Australia — Privacy Act 1988 and the Australian Privacy Principles | tutti di `data.personal`, `markets.australia` |
-| `au-privacy-cross-border` | privacy | high | Australia — Australian Privacy Principles, cross-border disclosure of personal information | tutti di `data.personal`, `markets.australia`; almeno uno di `deployment.multi-region`, `transfers.outside-eea`, `transfers.to-us` |
-| `au-notifiable-breaches` | resilience | high | Australia — Notifiable Data Breaches scheme under the Privacy Act 1988 | tutti di `data.personal`, `markets.australia` |
-| `au-privacy-reform-automated-decisions` | ai | medium | Australia — Privacy Act amendments concerning transparency of automated decisions | tutti di `markets.australia`; almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring` |
-| `au-disability-discrimination-web` | accessibility | medium | Australia — Disability Discrimination Act 1992 as applied to online services | tutti di `markets.australia`; almeno uno di `product.web-ui`, `product.mobile-app` |
-| `cn-pipl-consent-and-basis` | privacy | critical | China — Personal Information Protection Law (PIPL) | tutti di `data.personal`, `markets.china` |
-| `cn-pipl-cross-border` | privacy | critical | China — PIPL cross-border provision of personal information | tutti di `data.personal`, `markets.china` |
-| `cn-pipl-impact-assessment` | privacy | high | China — PIPL personal information protection impact assessment | tutti di `data.personal`, `markets.china` |
-| `cn-data-security-classification` | security | high | China — Data Security Law and Cybersecurity Law | tutti di `markets.china` |
+| `au-privacy-cross-border` | privacy | high | Australia — Privacy Act 1988, APP 8.1 to 8.3 and section 16C (cross-border disclosure of personal information) | tutti di `data.personal`, `markets.australia`; almeno uno di `deployment.multi-region`, `transfers.outside-eea`, `transfers.to-us` |
+| `au-notifiable-breaches` | resilience | high | Australia — Notifiable Data Breaches scheme, Privacy Act 1988 sections 26WE to 26WL | tutti di `data.personal`, `markets.australia` |
+| `au-privacy-reform-automated-decisions` | ai | medium | Australia — Privacy Act 1988, APP 1.7 to 1.9 (transparency of automated decisions), added by Act 128 of 2024 | tutti di `markets.australia`; almeno uno di `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring` |
+| `au-disability-discrimination-web` | accessibility | medium | Australia — Disability Discrimination Act 1992, sections 5, 6, 24 and 29A, as applied to online services | tutti di `markets.australia`; almeno uno di `product.web-ui`, `product.mobile-app` |
+| `cn-pipl-consent-and-basis` | privacy | critical | China — Personal Information Protection Law (PIPL), Art. 13, 23, 25, 26, 29 and 39 | tutti di `data.personal`, `markets.china` |
+| `cn-pipl-cross-border` | privacy | critical | China — PIPL Art. 38 to 40 and 55 (cross-border provision) and the Provisions of 22 March 2024, Art. 3 to 8 | tutti di `data.personal`, `markets.china` |
+| `cn-pipl-impact-assessment` | privacy | high | China — PIPL Art. 55 and 56 (personal information protection impact assessment) | tutti di `data.personal`, `markets.china` |
+| `cn-data-security-classification` | security | high | China — Data Security Law Art. 21, 27, 30 and 31, Network Data Security Management Regulation, and Cybersecurity Law as amended from 1 January 2026 | tutti di `markets.china` |
 | `apac-latam-unlisted-jurisdictions` | governance | high | Jurisdictions not covered by any loaded pack | almeno uno di `markets.other` |
 

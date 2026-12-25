@@ -23,7 +23,7 @@ Per chi scrive, parla o fa un video su Emberdoor. Ogni testo di questa pagina si
 
 ### In 150 parole
 
-> Scrivere «mai push forzati» nelle istruzioni di un agente è un consiglio, non una regola. Emberdoor è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Nega i comandi distruttivi che riconosce, blocca i segreti nei formati che conosce, rifiuta la risposta che dichiara in inglese che i test passano se in quel turno nessun test, build o lint è riuscito, e controlla i passaggi di consegne tra agenti. La sua app desktop è una prima versione, non ancora scaricabile: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se Emberdoor migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.
+> Scrivere «mai push forzati» nelle istruzioni di un agente è un consiglio, non una regola. Emberdoor è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Nega i comandi distruttivi che riconosce, blocca i segreti nei formati che conosce, rifiuta la risposta con una di poche frasi inglesi, come “all tests pass”, se nel turno nessun test, build o lint è riuscito, e controlla i passaggi di consegne tra agenti. La sua app desktop è una prima versione, non ancora scaricabile: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se Emberdoor migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.
 
 ## Scarica il kit
 
@@ -46,11 +46,11 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 
 | Dato | Valore | Data | Fonte |
 | --- | --- | --- | --- |
-| Ultima versione del framework | 0.3.6, prima della 1.0 | 25 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Ultima versione del framework | 0.3.7, prima della 1.0 | 25 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licenza | Apache-2.0 | 25 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
-| Plugin | 15 | 25 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
-| Controlli su ciò che fa l’agente | 21 | 25 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
-| Test automatici | 7652 superati, 0 falliti, su macOS | 25 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
+| Plugin | 30 | 25 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
+| Controlli su ciò che fa l’agente | 22 | 25 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
+| Test automatici | 9128 superati, 0 falliti, su macOS | 25 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | App desktop | Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
 

@@ -1,0 +1,21 @@
+{
+  "format": "register.1",
+  "id": "chart-of-accounts",
+  "title": "Chart of accounts",
+  "purpose": "Which accounts exist, and what does each one hold?",
+  "boundary": "A clean check says every account has a code, a name and a kind. It does not say the chart fits your business or a law.",
+  "requirements": ["REQ-CONS-FIN-017"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "name": { "type": "text", "about": "The name of the account, as your accounting program or your accountant writes it. Its code is the id.", "required": true },
+    "kind": { "type": "choice", "about": "What it holds. Asset, liability and equity accounts stay open from year to year and need a reconciliation.", "required": true, "values": ["asset", "liability", "equity", "income", "expense"] }
+  },
+  "rules": [
+    { "id": "same-name-twice", "kind": "unique", "fields": ["name"], "why": "Two accounts with one name get each other's entries." }
+  ],
+  "example": [
+    { "id": "1000", "name": "Bank", "kind": "asset" },
+    { "id": "3000", "name": "Owner's capital", "kind": "equity" },
+    { "id": "4000", "name": "Sales", "kind": "income" }
+  ]
+}

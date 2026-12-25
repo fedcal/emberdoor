@@ -1,0 +1,22 @@
+{
+  "format": "register.1",
+  "id": "price-book",
+  "title": "Price book",
+  "purpose": "What does each product cost today, in which currency, and how low may an offer take it?",
+  "boundary": "A clean check says each product has one price per currency and no floor above it. It does not say the price is right.",
+  "requirements": ["REQ-CONS-MKT-021", "REQ-CONS-MKT-022"],
+  "fields": {
+    "product": { "type": "text", "about": "The product code, written the same way as in the shop export.", "required": true },
+    "price": { "type": "number", "about": "The list price a customer pays with no offer.", "required": true, "min": 0 },
+    "currency": { "type": "text", "about": "Three capital letters, for example EUR.", "required": true, "pattern": "[A-Z]{3}" },
+    "floor": { "type": "number", "about": "The lowest price any offer may reach. Leave out to use the rule in config.", "min": 0 },
+    "setBy": { "type": "person", "about": "Who set this price.", "required": true }
+  },
+  "rules": [
+    { "id": "two-prices", "kind": "unique", "fields": ["product", "currency"], "why": "One product has one current price in one currency." },
+    { "id": "floor-above-price", "kind": "compare", "field": "floor", "is": "<=", "than": { "field": "price" }, "why": "A floor above the list price cannot be kept." }
+  ],
+  "example": [
+    { "id": "mug", "product": "MUG-1", "price": 20, "currency": "EUR", "floor": 12, "setBy": "Ada Example" }
+  ]
+}

@@ -20,11 +20,11 @@ Emberdoor è un framework costruito su Claude. Riproduce i reparti tecnici, econ
 </div>
 
 
-Versione 0.3.6, pre-1.0, un solo maintainer.
+Versione 0.3.7, pre-1.0, un solo maintainer.
 
 ## I reparti
 
-Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin tranne `emberdoor-delivery` e `emberdoor-workflow`, che sono in incubazione, è stabile nel suo manifest, che descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
+Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin è stabile o in incubazione nel suo manifest; stabile descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
 
 - **Kernel:** `emberdoor-core`, i gate, i contratti tra agenti, la memoria governata e il comando `emberdoor`.
 - **Tecnici:** `emberdoor-dev` (ingegneria), `emberdoor-quality` (test, prestazioni, affidabilità), `emberdoor-workflow` (dal design al branch chiuso; in incubazione), `emberdoor-ops` (pipeline, container, cloud, rilasci), `emberdoor-delivery` (in incubazione: un controllo della strada verso la produzione), `emberdoor-ai` (sistemi LLM), `emberdoor-data` (data science).
@@ -55,9 +55,9 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 | Le nove regole Bash, da [`rm-recursive-force`](https://emberdoor.federicocalo.dev/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://emberdoor.federicocalo.dev/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://emberdoor.federicocalo.dev/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
-| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (ventidue schemi) | Se un artefatto valido è vero |
+| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (ventitré schemi) | Se un artefatto valido è vero |
 
-Tutti i 21 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
+Tutti i 22 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 
 ## Installazione
 
@@ -89,6 +89,7 @@ Output reale:
 
 ```text
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 Emberdoor gate `git-push-force` blocked this command.
 Force push rewrites shared history. Use --force-with-lease, and never on the default branch.
@@ -116,19 +117,19 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Quindici plugin, 82 agenti, 99 skill e ventidue schemi di contratto. `emberdoor-core` è il kernel: gate, contratti, memoria governata, server MCP e CLI. Gli altri sono reparti, elencati nella [pagina Plugin](https://emberdoor.federicocalo.dev/it/plugins/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+30 plugin (13 stabili e 17 in incubazione), 82 agenti, 134 skill e ventitré schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
+ls -d plugins/*/.claude-plugin | wc -l # 30 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 99 skills
-ls plugins/emberdoor-core/schemas | wc -l # 22 schemas
-node --test 'plugins/*/test/*.test.mjs' # 7652 tests, 0 failures
+ls -d plugins/*/skills/* | wc -l        # 134 skills
+ls plugins/emberdoor-core/schemas | wc -l # 23 schemas
+node --test 'plugins/*/test/*.test.mjs' # 9128 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 169 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 205 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Requisiti
 

@@ -37,6 +37,7 @@ Generated from the pages under [Gates](/en/reference/gates/). A rule with an ove
 | [`git-push-force`](/en/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-reset-hard-remote`](/en/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`history-rewrite`](/en/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
+| [`person-decision`](/en/reference/gates/person-decision/) | `guard-bash.mjs` | ask at `gate` and at `warn` | none | `enforcement: "off"` |
 | [`protected-path`](/en/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` | `overrides.json` | `protectedPaths: []` |
 | [`read-before-write`](/en/reference/gates/read-before-write/) | `guard-write.mjs` | ask at `gate` and at `warn` | `overrides.json` | `readBeforeWrite: false` |
 | [`rm-recursive-force`](/en/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
@@ -66,6 +67,41 @@ The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops re
 | `"claims"` | also a message that says tests, a build or checks passed, when the record contradicts it or holds nothing; subagents included | 6 |
 
 `verify.warnings: true` shows what the receipt says, to you and, for a subagent, to the agent that started it. It is experimental, with the figure above: about 1 warning in 4 was right.
+
+## Stacks with no pack
+
+A stack pack holds the checks for one technology. `emberdoor init` proposes the packs that match a repository, and
+[`emberdoor stacks check`](/en/how-to/check-a-stack/) runs one when you name it.
+
+<!-- gen:stacks:start -->
+
+Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
+
+1 of 19 known stacks has a pack. A stack that is not in this table is not recognised at all.
+
+| Stack | Pack | Plugin | Planned in |
+|---|---|---|---|
+| Node.js and TypeScript | `node-typescript` | `emberdoor-dev` | shipped |
+| .NET and C# | no pack |  | M48 |
+| Android | no pack |  | M51 |
+| Angular | no pack |  | not planned |
+| C and C++ | no pack |  | M104 |
+| Dart and Flutter | no pack |  | M53 |
+| Deno | no pack |  | not planned |
+| Django | no pack |  | M104 |
+| Elixir | no pack |  | not planned |
+| Go | no pack |  | M47 |
+| Java and the JVM | no pack |  | M49 |
+| PHP | no pack |  | M104 |
+| Python | no pack |  | M50 |
+| React Native | no pack |  | M53 |
+| React and Next.js | no pack |  | M45 |
+| Ruby and Rails | no pack |  | M104 |
+| Rust | no pack |  | M104 |
+| Swift and iOS | no pack |  | M52 |
+| Vue and Nuxt | no pack |  | M104 |
+
+<!-- gen:stacks:end -->
 
 ## What the completion gate does not prove
 
@@ -201,6 +237,24 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
   reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 
 The full list is on [the scan page](/en/how-to/scan-agent-surface/#what-it-does-not-see).
+
+## What `emberdoor inventory` does not do
+
+[`emberdoor inventory`](/en/how-to/inventory-a-repository/) records the files of a repository. It
+does not understand them.
+
+- Existing documents are listed and not converted.
+- It stores names of variables, not values. In an unusual file a piece of a value can still be taken for a name.
+- Its reading list leaves out environment files, files whose name is on a fixed list of credential files, and files
+  in which the secret scanner finds something. Any other name is not recognised. A password in a tracked source file, in a form the scanner does not know, is not
+  recognised, and any agent that opens that file reads it. The same goes for a `.env` file an agent opens itself.
+- It can miss a change inside a file with no id of git: one that is not committed as it is, or that cannot be on the
+  reading list, such as `.env`. `status --all` names these files. With no git it cannot tell whether it is fresh.
+- It does not look inside pictures, sound, video, fonts and archives.
+- It says "not complete" and exits 2 when something could not be read whole, such as a text over 4,000,000 bytes.
+- Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
+- Public interfaces are not measured, and commands are read from `package.json` only.
+- It has not been run on Windows.
 
 ## What Emberdoor is not
 

@@ -43,7 +43,7 @@ describe('a last part that is known only when the shell runs', () => {
   test('a name or a value that a builtin takes from an unknown word', async () => {
     const gives = ['export $(cat n)', 'readonly $(cat n)', 'local $(cat n)', 'declare "$(cat n)"', 'typeset -g "X$(cat n)"', 'export "$V"', 'export "$N=e"', 'declare -x `cat n`', 'printf -vX %s "$V"', 'printf -v "$N" %s "$V"', 'printf -v"$N" %s "$V"', 'read $N', 'read -r "$N" < n', 'read -raX < n', 'read -aX < n', 'read -p "$V" $N', 'read X<<<"$V"', 'read -r Y "${N}" <<< "$V"', 'mapfile -t "$N" < n'];
     assert.deepEqual(await others(gives.map((g) => `X=a; ${g}; echo x > S/d$X`), STOPPED), []);
-    assert.deepEqual(await others(['export Y', 'export Y=b', 'export Y="$(cat n)"', 'read -r Y < "$N"', 'read -p "$V" Y', 'read -t $V -r Y', 'printf %s "$V"', 'printf -v Y %s "$V"', 'declare -a Y', 'export Y > "$N.log"'].map((g) => `X=a; ${g}; echo x > S/d$X`), ['none']), []);
+    assert.deepEqual(await others(['export Y', 'export Y=b', 'export Y="$(cat n)"', 'read -r Y < "$N"', 'read -p "$V" Y', 'read -t $V -r Y', 'printf %s "$V"', 'printf -v Y %s "$V"', 'declare -a Y', 'export Y > "$N.log"'].map((g) => `X=a; ${g}; echo x > S/del$X`), ['none']), []);
   });
   test('a folder in between that can be nothing, or can lead back', async () => {
     assert.deepEqual(await others(['echo x > S/$D/delivery.json', 'echo x > S/$D/d$X', 'echo x > S/scratch/$X', 'cp a "S/memory/$(cat n)"', 'cd S/scratch && echo x > $X'], STOPPED), []);
@@ -79,8 +79,12 @@ describe('a last part that is known only when the shell runs', () => {
   test('in PowerShell', async () => {
     assert.deepEqual(await others(['Set-Content -Path S/d$X -Value x', '"x" | Out-File "S/d$X"'], STOPPED, { shell: 'powershell' }), []);
   });
+  // `decisions.jsonl` is a settings file too, and those are refused by their first letters, whatever the value is.
+  test('a start of the name of decisions.jsonl is refused like one of a settings file', async () => {
+    assert.deepEqual(await others(['echo x > S/d$X', 'X=ay.txt; echo x > S/d$X'], ['deny/emberdoor-config-write']), []);
+  });
   test('the reason names the file it can be, and offers no override', async () => {
-    for (const a of await answers(['echo x > S/d$X'], { event: 'PreSkillShellCommand' })) {
+    for (const a of await answers(['echo x > S/del$X'], { event: 'PreSkillShellCommand' })) {
       assert.equal(a.said, 'deny/protected-path');
       assert.ok(a.reason.includes(`${a.state}/delivery.json`), a.reason);
       assert.doesNotMatch(a.reason, /overrides\.json/);
@@ -88,9 +92,13 @@ describe('a last part that is known only when the shell runs', () => {
   });
 });
 
+test('a file of metrics whose name is computed is asked', async () => {
+  assert.deepEqual(await others(['echo x >> S/metrics/$(date +%F).jsonl', 'echo x > "S/metrics/$(date +%F).json"'], ASKED), []);
+});
+
 describe('a last part that is known, or that can be no such file', () => {
   test('passes', async () => {
-    assert.deepEqual(await others(['X=ay.txt; echo x > S/d$X', 'for f in ay.txt ow.md; do echo x > S/d$f; done', 'X=a; echo x > S/scratch/$X', 'for f in a b; do echo x > S/scratch/$f; done', 'X=a.md; echo x > "S/scratch/${X%.md}"',
+    assert.deepEqual(await others(['X=ay.txt; echo x > S/del$X', 'for f in ay.txt ow.md; do echo x > S/del$f; done', 'X=a; echo x > S/scratch/$X', 'for f in a b; do echo x > S/scratch/$f; done', 'X=a.md; echo x > "S/scratch/${X%.md}"',
       'echo x > S/scratch/$X.md', 'echo x > "S/scratch/$(date +%F).log"', 'echo x > S/scratch/$(date +%F).log', 'echo x > S/scratch/n-$X', 'cd S/scratch; F=a/$(date +%F-%H%M).html; cp page.html $F; echo $PWD/$F', 'cd S/scratch; for s in a b; do echo "$s $(grep -o "\\], *\\[[^]]*<b>\\|\', \'<b>" x/$s.js | wc -l) $(ls -l x/$s.js | awk \'{print $8}\')"; done', 'F=$(date +%F).md; G=n-$F; echo x > "S/scratch/$G"', 'F=$(cat n)-$(cat m); echo x > S/scratch/$F', 'F="a-$(date +%F).md"; echo x > S/scratch/$F', 'echo x > S/runbooks/$X.md', 'echo x > S/scratch/a.txt', 'rm S/scratch/*.log', 'cat S/d$X', 'echo x > docs/d$X', 'echo x > "$X"', 'cat S/delivery.json > $X.txt'], ['none']), []);
   });
 });

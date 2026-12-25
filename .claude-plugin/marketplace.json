@@ -5,8 +5,8 @@
     "url": "https://federicocalo.dev"
   },
   "metadata": {
-    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow.",
-    "version": "0.3.6"
+    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, standards, infra, service, platforms, people, accounting, tax, deals, sales, support, marketing, games).",
+    "version": "0.3.7"
   },
   "plugins": [
     {
@@ -153,6 +153,39 @@
       ]
     },
     {
+      "name": "emberdoor-accounting",
+      "source": "./plugins/emberdoor-accounting",
+      "description": "[incubating] Check bookkeeping before the accountant sees it: balanced entries, closed periods, accounts that tie out.",
+      "category": "business",
+      "tags": [
+        "accounting",
+        "bookkeeping",
+        "double-entry"
+      ]
+    },
+    {
+      "name": "emberdoor-tax",
+      "source": "./plugins/emberdoor-tax",
+      "description": "[incubating] Go to the tax adviser with facts, dated official texts, dates and questions. Gives no tax advice.",
+      "category": "business",
+      "tags": [
+        "tax",
+        "deadlines",
+        "adviser"
+      ]
+    },
+    {
+      "name": "emberdoor-deals",
+      "source": "./plugins/emberdoor-deals",
+      "description": "[incubating] Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",
+      "category": "business",
+      "tags": [
+        "data-room",
+        "due-diligence",
+        "transactions"
+      ]
+    },
+    {
       "name": "emberdoor-legal",
       "source": "./plugins/emberdoor-legal",
       "description": "Compliance engine with pluggable jurisdiction packs: global baseline, EU/Italy, North America, UK/APAC/LATAM, plus OSS licensing and IP.",
@@ -181,6 +214,89 @@
       ]
     },
     {
+      "name": "emberdoor-people",
+      "source": "./plugins/emberdoor-people",
+      "description": "[incubating] Which skills a plan needs, who holds them and what is missing. It never rates a person or advises on hiring.",
+      "category": "management",
+      "tags": [
+        "people",
+        "skills-gap",
+        "capacity"
+      ]
+    },
+    {
+      "name": "emberdoor-assurance",
+      "source": "./plugins/emberdoor-assurance",
+      "description": "[incubating] Prepares work for an examination: the requested files, the control tests, the audit plan. It gives no opinion.",
+      "category": "governance",
+      "tags": [
+        "audit",
+        "internal-audit",
+        "controls",
+        "evidence"
+      ]
+    },
+    {
+      "name": "emberdoor-risk",
+      "source": "./plugins/emberdoor-risk",
+      "description": "[incubating] Risks, obligations and continuity of the whole business, as records with an owner and a date a check can read.",
+      "category": "governance",
+      "tags": [
+        "risk",
+        "obligations",
+        "continuity",
+        "register"
+      ]
+    },
+    {
+      "name": "emberdoor-sales",
+      "source": "./plugins/emberdoor-sales",
+      "description": "[incubating] Checks a price list, its promotions and a shop's product export against the floor you set. It sets no price, states no legality and contacts nobody.",
+      "category": "sales",
+      "tags": [
+        "pricing",
+        "promotions",
+        "catalogue"
+      ]
+    },
+    {
+      "name": "emberdoor-support",
+      "source": "./plugins/emberdoor-support",
+      "description": "[incubating] Satisfaction figures computed from raw answers, each with its number of answers, period and response rate, and withheld below the minimum you set. It speaks to no customer.",
+      "category": "support",
+      "tags": [
+        "customer-experience",
+        "satisfaction",
+        "support"
+      ]
+    },
+    {
+      "name": "emberdoor-marketing",
+      "source": "./plugins/emberdoor-marketing",
+      "description": "[incubating] Checks for what leaves a project to be looked at: a post package, an image set, a finished video. Publishes nothing.",
+      "category": "marketing",
+      "tags": [
+        "marketing",
+        "social",
+        "video",
+        "licences",
+        "disclosure"
+      ]
+    },
+    {
+      "name": "emberdoor-games",
+      "source": "./plugins/emberdoor-games",
+      "description": "[incubating] Checks for a Godot game: a run read from its log, not its exit code, and a source and licence for every asset.",
+      "category": "games",
+      "tags": [
+        "games",
+        "godot",
+        "testing",
+        "assets",
+        "licences"
+      ]
+    },
+    {
       "name": "emberdoor-oss",
       "source": "./plugins/emberdoor-oss",
       "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",
@@ -191,6 +307,59 @@
         "rfc",
         "triage",
         "semver"
+      ]
+    },
+    {
+      "name": "emberdoor-security",
+      "source": "./plugins/emberdoor-security",
+      "description": "[incubating] Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test.",
+      "category": "security",
+      "tags": [
+        "security-operations",
+        "alert-triage"
+      ]
+    },
+    {
+      "name": "emberdoor-infra",
+      "source": "./plugins/emberdoor-infra",
+      "description": "[incubating] Backups proven by a restore somebody really tried, and a read-only check of a Linux host from saved output.",
+      "category": "infrastructure",
+      "tags": [
+        "backup",
+        "restore-test",
+        "linux",
+        "hardening"
+      ]
+    },
+    {
+      "name": "emberdoor-service",
+      "source": "./plugins/emberdoor-service",
+      "description": "[incubating] Service management: what each running service promises, and a readiness review before it is declared in service.",
+      "category": "service",
+      "tags": [
+        "service-management",
+        "readiness-review"
+      ]
+    },
+    {
+      "name": "emberdoor-platforms",
+      "source": "./plugins/emberdoor-platforms",
+      "description": "[incubating] Vendor platforms: which ones a project touches, whose tenants they are, and every customisation with its upgrade impact.",
+      "category": "platforms",
+      "tags": [
+        "enterprise-platforms",
+        "customisations"
+      ]
+    },
+    {
+      "name": "emberdoor-standards",
+      "source": "./plugins/emberdoor-standards",
+      "description": "[incubating] A dated list of standards and EU acts, and a search for files that still cite a withdrawn edition.",
+      "category": "governance",
+      "tags": [
+        "standards",
+        "editions",
+        "register"
       ]
     },
     {

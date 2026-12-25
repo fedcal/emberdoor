@@ -12,7 +12,7 @@ stretta che funziona. Per scoprire quale gate è scattato cerca il messaggio in
 
 Prerequisiti: un progetto con `.emberdoor/` (esegui `emberdoor init`) e un editor di testo. Ogni modifica
 qui sotto la fai tu. La regola `emberdoor-config-write` impedisce a Claude di scrivere
-`.emberdoor/config.json`, `overrides.json` e `approvals.json` tramite Bash, e il gate di scrittura ti
+`.emberdoor/config.json`, `overrides.json`, `approvals.json` e `decisions.jsonl` tramite Bash, e il gate di scrittura ti
 passa come richiesta una Edit su questi file.
 
 ## Scegli un'opzione
@@ -37,7 +37,8 @@ Gli id sovrascrivibili sono otto delle nove regole Bash (`rm-recursive-force`,
 `emberdoor-config-write`, non ha override: protegge lo stesso `overrides.json`, quindi una voce che
 la nomina non ha alcun effetto. Il rilevamento dei
 segreti, il controllo di completamento, il firewall dei subagenti e il gate dei connettori non hanno
-un id di override.
+un id di override. Un altro tipo di id non è di un gate: `old-edition:<id>` tiene di proposito una citazione
+nella ricerca di [emberdoor-standards](/it/plugins/standards/#tenere-una-citazione-di-proposito).
 
 1. Apri `.emberdoor/overrides.json` nel tuo editor. Crealo se non esiste.
 2. Aggiungi una voce con l'id del messaggio di blocco. In pratica servono tutti e tre i campi:

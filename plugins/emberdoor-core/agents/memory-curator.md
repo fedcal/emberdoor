@@ -22,7 +22,7 @@ existing memory read through the `emberdoor` MCP server.
 
 **Correction candidates.** The `prompt-context` hook keeps user corrections as one-sentence
 *candidates* in gitignored scratch, and `session-start` reports "N candidates pending". They are not
-facts and were never written to memory. List them with `emberdoor memory candidates` (or accept them in
+facts and were never written to memory. List them with `emberdoor.mjs memory candidates` (or accept them in
 the dispatch prompt) and judge each one against the three tests below. A correction that states a
 durable, non-derivable rule becomes a fact written through `memory_write` with `source: correction
 candidate <date>`; a one-off instruction ("not that file, this one") is rejected. You are the only

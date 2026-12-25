@@ -1,0 +1,172 @@
+// The run check against a stand-in engine. It proves the logic of this plugin, not Godot's behaviour.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, test } from 'node:test';
+import { askAndRecord, isAllowed } from '../lib/consent.mjs';
+import { BANNER, GUT_OK, MARKER, RUN, game, script, tempDir } from './helpers.mjs';
+
+const check = (g, args = []) => script(RUN, [g.root, ...args], { home: g.home });
+const is = (r, code, reason) => {
+  assert.equal(r.code, code, r.out + r.err);
+  if (reason) assert.match(r.out, reason);
+};
+const out = (text, extra = {}) => ({ out: `${BANNER}${text}`, ...extra });
+
+describe('a healthy run', () => {
+  test('exit 0, four engine calls, tests counted, limits printed', () => {
+    const g = game();
+    const r = check(g);
+    is(r, 0, /gut: 3 passed, 0 failed/);
+    assert.match(r.out, /Not looked at: whether the game is right/);
+    assert.deepEqual(g.calls().map((c) => c.step), ['version', 'import', 'run', 'tests']);
+    const run = g.calls()[2].args;
+    assert.equal(run[run.indexOf('--quit-after') + 1], '60');
+    assert.ok(run.includes('--headless'));
+  });
+
+  test('the engine gets a temporary home and none of the other variables', () => {
+    const g = game();
+    script(RUN, [g.root], { home: g.home, env: { SOME_TOKEN: 'x' } });
+    for (const c of g.calls()) {
+      assert.notEqual(c.home, g.home);
+      assert.ok(!c.keys.includes('SOME_TOKEN'));
+    }
+    assert.ok(!fs.existsSync(g.calls()[0].home), 'the temporary home is removed');
+  });
+
+  test('gdUnit4 is counted from its overall summary', () => {
+    const g = game({
+      files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' },
+      config: { tests: { runner: 'gdunit4' } },
+      scenario: { tests: out('Overall Summary: 4 test cases | 0 errors | 0 failures | 0 flaky | 1 skipped | 2 orphans |\n', { code: 101 }) },
+    });
+    is(check(g), 0, /gdunit4: 3 passed, 0 failed/);
+    assert.ok(g.calls()[3].args.includes('--ignoreHeadlessMode'));
+  });
+});
+
+describe('the six faults of GM-1, each with exit code 0 from the engine unless it says otherwise', () => {
+  test('1. an error while the game runs', () => {
+    const g = game({ scenario: { run: out(`${MARKER}\n`, { err: "SCRIPT ERROR: Invalid call. Nonexistent function 'jump' in base 'Nil'.\n   at: _process (res://main.gd:7)\n" }) } });
+    is(check(g), 1, /DEFECT {6}run: SCRIPT ERROR: Invalid call/);
+  });
+  test('2. a scene that loses a part', () => {
+    const g = game({ scenario: { run: out(`${MARKER}\n`, { err: 'ERROR: Failed loading resource: res://enemy.tscn.\n   at: _load (core/io/resource_loader.cpp:1)\n' }) } });
+    is(check(g), 1, /Failed loading resource: res:\/\/enemy\.tscn/);
+  });
+  test('3. an import that failed', () => {
+    const g = game({ scenario: { import: { err: 'ERROR: Error importing res://icon.png.\n', code: 1 } } });
+    const r = check(g);
+    is(r, 2, /import did not finish \(exit 1\)/); // a defect, and the run was not measured: 2 wins
+    assert.deepEqual(g.calls().map((c) => c.step), ['version', 'import'], 'nothing is run after a failed import');
+  });
+  test('4. no test found, by GUT and by gdUnit4', () => {
+    const gut = game({ scenario: { tests: out('Nothing was run.\n') } });
+    is(check(gut), 2, /found no test to run \(exit 0\)/);
+    const zero = game({ scenario: { tests: out('Totals\n------\nScripts            none\nTests              none\nPassing Tests      none\n') } });
+    is(check(zero), 2, /found no test/);
+    const unit = game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner: 'gdunit4' } }, scenario: { tests: out('No test cases found, abort test run!\nExit code: 0\n') } });
+    is(check(unit), 2, /gdunit4 found no test to run/);
+  });
+  test('5. a run that ends early', () => {
+    const g = game({ scenario: { run: out('loading\n') } });
+    is(check(g), 2, /end marker "GAME REACHED END" was not printed/);
+  });
+  test('6. a run that hangs', () => {
+    const g = game({ scenario: { run: { hang: true } }, config: { run: { timeoutSeconds: 3 } } });
+    is(check(g), 2, /run: not finished after 3 seconds/);
+  });
+});
+
+describe('what could not be measured is never clean and never a defect', () => {
+  test('no engine', () => {
+    const g = game({ config: { engine: '' } });
+    is(check(g), 2, /where is the Godot binary/);
+  });
+  test('a wrong path', () => {
+    const g = game();
+    is(check(g, ['--engine', path.join(g.bin, 'nothing')]), 2, /no engine at /);
+  });
+  test('an engine of another major version', () => {
+    const g = game({ scenario: { version: { out: '3.6.stable.official.abc\n' } } });
+    is(check(g), 2, /the engine is 3\.6; the project needs 4/);
+    assert.equal(g.calls().length, 1);
+  });
+  test('a time limit reached during the import', () => {
+    const g = game({ scenario: { import: { hang: true } }, config: { run: { timeoutSeconds: 3 } } });
+    is(check(g), 2, /import: not finished after 3 seconds/);
+  });
+  test('no end marker chosen, no duration chosen: it asks, and starts nothing', () => {
+    const g = game({ config: { run: { frames: undefined, endMarker: undefined } } });
+    const r = check(g);
+    is(r, 2, /games\.run\.frames: how many frames/);
+    assert.match(r.out, /games\.run\.endMarker/);
+    assert.equal(g.calls().length, 0);
+  });
+  test('an accepted line without a reason', () => {
+    const g = game({ config: { run: { allowedErrors: [{ line: 'x' }] } } });
+    is(check(g), 2, /both written/);
+  });
+  test('no test addon, unless only the run is asked about', () => {
+    const g = game();
+    fs.rmSync(path.join(g.root, 'addons'), { recursive: true });
+    is(check(g), 2, /no test found: neither GUT nor gdUnit4/);
+    is(check(g, ['--run-only']), 0, /TESTS: not asked for\. Nothing was tested\./);
+  });
+  test('a runner that prints no summary', () => {
+    is(check(game({ scenario: { tests: out('') } })), 2, /nothing shows that tests ran/);
+  });
+  test('not a Godot project, and an unknown option', () => {
+    is(script(RUN, [tempDir()]), 2, /no project\.godot/);
+    const g = game();
+    is(check(g, ['--yes']), 2, /unknown option --yes/);
+  });
+});
+
+describe('defects the exit code hides', () => {
+  test('a failing test', () => {
+    const g = game({ scenario: { tests: out('Totals\n------\nTests                 3\nPassing Tests         2\nFailing Tests         1\n') } });
+    is(check(g), 1, /1 test\(s\) failed/);
+  });
+  test('errors counted by GUT while every test passes', () => {
+    const g = game({ scenario: { tests: out(GUT_OK.replace('Scripts', 'Errors                1\n\nScripts')) } });
+    is(check(g), 1, /gut counted 1 error/);
+  });
+  test('a test script that does not parse, while the others pass', () => {
+    const g = game({ scenario: { tests: out(GUT_OK, { err: 'SCRIPT ERROR: Parse Error: Unexpected token.\n' }) } });
+    is(check(g), 1, /Parse Error/);
+  });
+  test('an accepted line is not a defect', () => {
+    const g = game({
+      scenario: { run: out(`${MARKER}\n`, { err: 'ERROR: Condition "p_size < 0" is true.\n' }) },
+      config: { run: { allowedErrors: [{ line: 'p_size < 0', reason: 'engine message, harmless here' }] } },
+    });
+    is(check(g), 0);
+  });
+  test('files of the project that the engine changes are listed', () => {
+    const g = game({ scenario: { import: { writes: { 'icon.png.import': '[remap]\n', 'project.godot': '[application]\n' } } } });
+    const r = check(g);
+    is(r, 0, /created by this run: icon\.png\.import/);
+    assert.match(r.out, /changed by this run: project\.godot/);
+  });
+});
+
+describe('the first run', () => {
+  test('with no person it is denied and the engine is never started', () => {
+    const g = game({ allow: false });
+    is(check(g), 2, /not allowed yet: opening a project runs its code/);
+    is(check(g, ['--allow-this-project']), 2, /no person at a terminal/);
+    assert.equal(g.calls().length, 0);
+  });
+  test('a person who types yes is recorded for this project and this engine only', async () => {
+    const g = game({ allow: false });
+    const no = await askAndRecord({ project: g.root, engine: g.engine, interactive: true, ask: async () => 'y', home: g.home });
+    assert.equal(no.allowed, false);
+    const yes = await askAndRecord({ project: g.root, engine: g.engine, interactive: true, ask: async () => 'yes', home: g.home });
+    assert.equal(yes.allowed, true);
+    assert.ok(isAllowed(g.root, g.engine, g.home));
+    assert.ok(!isAllowed(g.root, path.join(g.bin, 'scenario.json'), g.home), 'another engine asks again');
+    is(check(g), 0);
+  });
+});
