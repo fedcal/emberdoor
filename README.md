@@ -41,13 +41,13 @@ Each plugin is a department with its own agents and skills; all share the kernel
 - Anyone who needs Cursor, Codex, Gemini CLI or Copilot. Emberdoor targets Claude Code only.
 - Anyone who needs a sandbox or a certified control. Hooks are a seatbelt: use a container or a VM.
 - Anyone who needs more than one maintainer behind a tool. Emberdoor has one.
-- Anyone who wants proof that sessions give better results. The outcome evaluation is designed and has not been run.
+- Anyone who wants proof that sessions produce better work. The outcome evaluation is designed and has not been run.
 
 Emberdoor also does not turn the text of your `CLAUDE.md` into rules: it enforces its own gates, listed next.
 
 ## The gates
 
-Rules applied, not suggested: this is how the work of the departments is checked. Gates deny, and contracts between agents are validated.
+Rules applied, not suggested: this is how the work of the departments is guaranteed. Gates deny, contracts between agents are validated, and memory is governed.
 
 | Gate | Fires when | Does not catch |
 |---|---|---|
@@ -165,4 +165,4 @@ Pre-1.0 and maintained by one person; the interfaces can still change between re
 
 Created by [federicocalo.dev](https://federicocalo.dev/en/).
 
-Emberdoor is an independent open source project. It has no affiliation with Anthropic, which neither endorses nor sponsors it.
+Emberdoor is an independent open source project. It is not affiliated with, endorsed by, or sponsored by Anthropic.

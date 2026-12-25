@@ -47,7 +47,7 @@ Emberdoor inoltre non trasforma il testo del tuo `CLAUDE.md` in regole: fa rispe
 
 ## I gate
 
-Regole applicate, non suggerite: così è controllato il lavoro dei reparti. I gate negano e i contratti tra agenti sono validati.
+Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gate negano, i contratti tra agenti sono validati e la memoria è governata.
 
 | Gate | Scatta quando | Non rileva |
 |---|---|---|
