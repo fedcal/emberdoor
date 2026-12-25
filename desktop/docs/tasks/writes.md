@@ -4,6 +4,7 @@ For every slice that changes something on GitHub or Jira. This is slice W1 of [t
 [interface 2.2](../../../docs/requirements/app-tasks-interfaces.md). The service is `tasks.writes`, and no other file calls an adapter that writes.
 
 `prepare` reads and says what would change. `send` asks the person in a dialog, reads again, sends each call once and reads it back.
+The dialog is left out only for a change that names a rule in `because`, and only when the group and the person agreed to that rule: [automatic.md](automatic.md).
 
 | Outcome of a call | What is proven |
 |---|---|

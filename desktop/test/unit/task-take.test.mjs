@@ -131,6 +131,20 @@ describe('taking a task in the app', () => {
     assert.deepEqual([kept.fields.assignees.read, kept.fields.state.read], [['7'], 'In Progress']);
     assert.ok(host.log.told.includes('tasks'));
   });
+  test('each change names the rule of taking, and what went by itself is told', async () => {
+    const byRule = (id) => ({ outcome: 'done', writeId: `w-${id}`, by: 'rule' });
+    const host = app({ results: { state: byRule('state') } });
+    await host.run('read');
+    assert.deepEqual(host.log.prepared.map(({ because }) => because), ['taking', 'taking']);
+    assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['assignee', 'state'], alone: ['state'] });
+    const half = app({ results: { assignee: byRule('assignee'), state: { outcome: 'refused', writeId: 'w', calls: [{ what: 'state', outcome: 'refused', reason: 'no-right' }] } } });
+    await half.run('read');
+    const answer = await half.run('take');
+    assert.deepEqual([answer.outcome, answer.done, answer.alone], ['refused', ['assignee'], ['assignee']]);
+    const pressed = app();
+    await pressed.run('read');
+    assert.deepEqual((await pressed.run('take')).alone, []);
+  });
   test('who has it is read again from the platform before anything is planned', async () => {
     const host = app({ fresh: () => ({ state: 'ok', value: task({ assignees: ['9'] }) }) });
     assert.deepEqual([(await host.run('read')).state, host.log.prepared], ['taken', []]);
@@ -226,7 +240,7 @@ describe('taking a task in the app', () => {
   test('somebody else has it by the time the state was written: it is said, and noted', async () => {
     const host = passing(() => ({ state: 'ok', value: { ...task({ assignees: ['9'] }), names: { 9: 'bob' } } }));
     await host.run('read');
-    assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['state'], holders: ['bob'] });
+    assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['state'], alone: [], holders: ['bob'] });
     const kept = host.records.get(task().id);
     assert.deepEqual([kept.fields.state.read, kept.fields.assignees.read, kept.names, problemsOf(kept)], ['In Progress', ['9'], { 9: 'bob' }, []]);
     const beside = passing(() => ({ state: 'ok', value: task({ assignees: ['7', '9'] }) }));
@@ -236,17 +250,23 @@ describe('taking a task in the app', () => {
     await nobody.run('read');
     assert.deepEqual((await nobody.run('take')).holders, []);
   });
+  test('a state that a rule let go, on a task that somebody else has by then: the answer says both', async () => {
+    const byRule = { outcome: 'done', writeId: 'w', by: 'rule' };
+    const host = passing(() => ({ state: 'ok', value: { ...task({ assignees: ['9'] }), names: { 9: 'bob' } } }), { results: { state: byRule } });
+    await host.run('read');
+    assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['state'], alone: ['state'], holders: ['bob'] });
+  });
   test('who has it after the state was written could not be read: it is said, and nothing is noted', async () => {
     const lost = { ...task(), fields: { ...task().fields, assignees: { read: null } } };
     for (const after of [() => ({ state: 'not-read', reason: 'no-network' }), () => ({ state: 'ok', value: lost }), () => { throw new Error('later'); }]) {
       const host = passing(after);
       await host.run('read');
-      assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['state'], holders: null });
+      assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['state'], alone: [], holders: null });
       assert.deepEqual(host.records.get(task().id).fields.assignees.read, ['7']);
     }
     const same = app();
     await same.run('read');
-    assert.deepEqual(await same.run('take'), { outcome: 'done', done: ['assignee', 'state'] }, 'nothing is said when nothing changed');
+    assert.deepEqual(await same.run('take'), { outcome: 'done', done: ['assignee', 'state'], alone: [] }, 'nothing is said when nothing changed');
   });
   test('a no to the second question tells what was written and what was not', async () => {
     const host = app({ results: { state: { outcome: 'cancelled' } } });

@@ -61,18 +61,14 @@ Only this service gives its answer to `writes` (`giveRules`, once, when the app 
 
 **Without a `tasks.json` none is made.** The file has to say who is in the group and who approves, and nobody chose that here.
 
-## Open choices: there is no page yet
+## The pages
 
-The approved E-30 and the contract do not agree, so nothing was drawn. The maintainer chooses:
+Approved on 25 December 2026, drawn again after the first E-30 did not agree with the contract.
 
-1. **Eleven rows or four names.** E-30 has a choice for eight steps. The contract has none for asking for the analysis, starting the development, merging, deleting the branch, publishing and sending back, and three of these may never go by a rule (`NEVER_BY_RULE`).
-2. **Three words or two.** E-30 has "by hand", "ask me" and "by itself". The contract has the last two.
-3. **What `analysisReady`, `merged` and `done` are about.** Each is the name of a step of the app, so the likely meaning is that the state on the platform follows at that step, and for `done` that the task is closed.
-4. **Where a person is stricter.** E-30 draws one choice for the project, and not one for the group beside one of the person.
-5. **The file.** The dialog of E-30 names `.emberdoor/delivery.json`. The contract and F4 have `tasks.json`.
-6. **A project without `tasks.json`:** who writes the first one, with the members and the approvers.
-
-**Until there is a page, nobody can ask to be asked in the app.** So a part that names a rule waits for the page.
+- **E-30** (`src/parts/taskRules/`), reached from the list of the tasks: the four names, the choice of the group beside that of the person, what never has a choice, and what stopped. For the three names that let nothing go the page says so, and "now for you" says "ask me first" whatever the group chose. Matching what those three do to what the page says they will do is open until their parts send a reason.
+- **E-46 and E-47** (`src/parts/taskApprovers/`), reached from E-30 and from the panel of the approval when nobody may approve. They write the first `tasks.json`, or change only `members` and `approvers.analysis` of the one that is there. An account of the file that GitHub did not name stays in sight and stays written until the person takes its tick away.
+- The people are those that `GET repos/{owner}/{repo}/collaborators` names with `permissions.push`. GitHub answers it only to somebody who may write, so for everybody else who they are is not known, and nothing is written.
+- No new file is written while the main branch has one that the folder does not have: the other rules of the group would be lost at the merge.
 
 ## What is not proven
 

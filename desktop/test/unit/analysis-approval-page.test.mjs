@@ -67,7 +67,7 @@ async function page(world = approvalsWorld(), { language = 'en' } = {}) {
   await session.start();
   await session.readApproval(world.task.id);
   const platform = { semantics: (given) => given, Radio: 'Radio', Select: 'Select', Icon: 'Icon', monospace: 'monospace', focus() {} };
-  const value = { ...ui.lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion: false } }), platform, t: speak(language), session, get state() { return session.getState(); } };
+  const value = { ...ui.lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion: false } }), platform, t: speak(language), session, parts: [{ id: 'taskApprovers', place: 'page' }], get state() { return session.getState(); } };
   const screen = ui.mount(ui.Screen, { taskId: world.task.id }, value);
   const byId = (id) => screen.find((node) => node.props?.id === id)[0];
   const words = () => {
@@ -121,6 +121,12 @@ describe('before a yes', () => {
         assert.deepEqual([s.byId('approve-analysis').props.disabled, s.byId('approve-analysis').props.describedBy, Boolean(s.byId('approval-why'))], [true, 'approval-why', true]);
       }
     }
+  });
+
+  test('when nobody may approve, the way to write who does is beside the reason', async () => {
+    const s = await page(approvalsWorld({ approvers: [] }));
+    assert.ok(s.byId('write-approvers'));
+    assert.equal((await page()).byId('write-approvers'), undefined);
   });
 
   test('when git does not say who the person is the page says that, before a yes and when theirs cannot be judged', async () => {
