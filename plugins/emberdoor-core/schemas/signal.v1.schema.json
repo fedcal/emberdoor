@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/signal.v1.schema.json",
+  "title": "Signal",
+  "description": "A consequence for another domain that an agent noticed while doing its own work: a question for the owner of that domain, never a verdict. Written with blackboard_write as a list under the agent name \"<agent>.signals\", at most 3 for one agent in one wave. The agent that runs the wave gives each one a disposition; without one it is pending, and `emberdoor doctor` names it. The rules that tie two fields together (an observed signal has evidence, a signal by analogy is never dispatched as it is, what each outcome needs) and those of the list are in lib/signals.mjs, because the validator subset has no conditionals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "producedBy",
+    "id",
+    "domain",
+    "suggestedOwner",
+    "claim",
+    "basis",
+    "evidence",
+    "asksFor",
+    "urgency",
+    "trigger"
+  ],
+  "properties": {
+    "schema": {
+      "const": "signal.v1"
+    },
+    "producedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "the name blackboard_write was called with: \"<agent>.signals\""
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+      "description": "unique in its list; it stays the same when the disposition is added"
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,79}$",
+      "description": "the domain that is touched, not the sender's own: legal, pricing, support"
+    },
+    "suggestedOwner": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,79}(:[a-z0-9][a-z0-9-]{0,79})?$",
+      "description": "the plugin or agent that should answer, for example emberdoor-legal. The agent that runs the wave decides"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "the fact that was seen, with no ruling on it"
+    },
+    "basis": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "inferred",
+        "analogy"
+      ],
+      "description": "observed: seen in this project, with evidence. inferred: follows from something seen. analogy: it resembles a case elsewhere, so it becomes a finding with a failure scenario or it is discarded"
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "where the owner can look; empty only when the basis is not observed",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "command",
+              "url",
+              "standard",
+              "measurement"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 600
+          }
+        }
+      }
+    },
+    "asksFor": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 300,
+      "pattern": "\\?$",
+      "description": "what the owner is asked, as a question that ends with a question mark"
+    },
+    "urgency": {
+      "type": "string",
+      "enum": [
+        "blocking",
+        "before-release",
+        "informational"
+      ]
+    },
+    "trigger": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "what in the sender's own work exposed this; a signal with nothing here is free association"
+    },
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "by"
+      ],
+      "description": "what became of it, added by the agent that runs the wave; absent while the signal is pending",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "dispatched",
+            "finding",
+            "discarded"
+          ],
+          "description": "dispatched: sent to an owner (needs to). finding: turned into a finding.v1 (needs ref). discarded: nobody will act on it (needs reason)"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "who decided; never the sender"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,79}(:[a-z0-9][a-z0-9-]{0,79})?$",
+          "description": "the plugin or agent it was sent to"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "the finding it became: its blackboard file, with the id"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

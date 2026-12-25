@@ -2720,13 +2720,24 @@ moving from **0 to all**.
 
 - [ ] A fixture wave emits 3 signals. The orchestrator dispositions all 3, and `doctor` reports 0
       pending.
-- [ ] A fixture pricing manifest that lists `support/macros/refunds.md` without changing it makes
-      `check-change-impact` exit 1. A dated waiver makes it exit 0.
-- [ ] A 4th signal from one agent run is rejected.
+- [x] A fixture pricing manifest that lists `support/macros/refunds.md` without changing it makes
+      `check-change-impact` exit 1. A dated waiver makes it exit 0. **Met:**
+      `node --test plugins/emberdoor-core/test/change-impact.test.mjs` runs the script on real git
+      repositories for exits 0, 1 and 2 (2026-12-25).
+- [x] A 4th signal from one agent run is rejected. **Met:** `blackboard_write` refuses a list of four, and
+      a fourth sent on its own, which would erase the first three; one run is one agent name in one wave
+      (`plugins/emberdoor-core/test/signals.test.mjs`, 2026-12-25; through the real MCP server, not a live session).
 
 **Agents:** `emberdoor-orchestrator`, `solution-architect`, `integration-architect`.
 
 **Depends on:** M11 and M14. The routing reads `strike.v1` step 8.
+
+**State (2026-12-25).** Built: both contracts, the limit of 3, the routing step in `emberdoor-orchestrator` and
+in the `orchestrate` skill, the gate in both playbooks, the `doctor` line, `data/change-links.json` and the check
+(`plugins/emberdoor-core/scripts/check-change-impact.mjs`, also `emberdoor impact check`). The first box stays open:
+in `signals.test.mjs` three signals of a fixture wave go from 3 pending to 0, but the test makes the calls the
+orchestrator is told to make. No orchestrator agent has run, because that needs a model run.
+The check names a department the matrix proposes and the manifest leaves out, and does not fail on it.
 
 #### M16 · Scale profiles · target `0.3.7`
 
@@ -3662,7 +3673,9 @@ version it came from. This is measured by support statements that cite a source 
 **Exit criteria:**
 
 - [ ] A macro stating a refund period without a `policy: <file>@<version>` reference exits 1.
-- [ ] A policy change makes the referencing macros fail `check-change-impact`.
+- [x] A policy change makes the referencing macros fail `check-change-impact`. **Met:** the check finds the files
+      that cite the changed policy as `policy: <file>@<version>`, listed in the manifest or not
+      (`plugins/emberdoor-core/test/change-impact.test.mjs`, 2026-12-25). That a macro must have the reference is the box above.
 - [ ] An SLA fixture across a public holiday computes the breach correctly. A missing calendar
       exits 2.
 - [ ] Added by revision 2e: customer health and retention signals with declared weights, and a
@@ -3865,7 +3878,8 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
       > 0 for each.
 - [ ] An end-to-end fixture **pricing change** passes `check-change-impact` only when the
       accounting price list, the sales price book, the marketing pages, the legal terms and the
-      support macros have all changed, or carry dated waivers (§6, row 1).
+      support macros have all changed, or carry dated waivers (§6, row 1). The check exists since
+      2026-12-25 (M15). Open: nothing yet obliges a manifest to list all five, and a manifest that leaves one out passes.
 - [ ] No check in any Phase 2 plugin ships a rate, threshold or deadline literal. A validator rule
       **(new)** enforces this.
 - [ ] Every vertical's `emberdoor-core` range reads the current minor. (On `v0.3.7`, 2026-12-25:

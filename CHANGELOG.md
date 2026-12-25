@@ -48,6 +48,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
   memory index reaches the model unfiltered. A test counts the limits and their links in both languages.
 - **`evals/rule-enforcement/`** (M83): 32 rules as people write them in `CLAUDE.md`, labelled and frozen, and a runner that counts
   how many completion claims the gate refuses. No session has been run, so there is no enforcement rate yet.
+- **One change, followed through the departments** (M15): `emberdoor impact check` reads a `change-impact.v1` manifest
+  and says whether every file it lists changed on this branch or carries a waiver with an owner and a last day. When a
+  policy changed, it also asks for each file that cites it as `policy: <file>@<version>`. Exit 0 yes, 1 one did not, 2 could
+  not be measured. It compares commits and does not judge the text. `emberdoor impact links` shows which departments a change
+  touches ([how-to](https://emberdoor.federicocalo.dev/en/how-to/trace-a-change/)).
+- **Signals between domains** (M15): an agent that notices a consequence for another domain asks its owner, with at most
+  3 `signal.v1` in one wave; a fourth is refused. The orchestrator and both playbooks now answer each one before the next wave,
+  and `emberdoor doctor` names those still pending. Tested on invented waves, not in a run with a model.
 
 ### Changed
 
@@ -69,6 +77,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **`emberdoor tokens` counted no plugin in a marketplace install.** It printed `~0 tokens` for the plugin surface, because it
   looked for the sister plugins inside the version directory. It now also counts names and `when_to_use`, and descriptions
   written over several lines.
+- `emberdoor doctor` and `emberdoor validate` accept an artifact that is a list, as `blackboard_write` writes it. Before, a valid list was reported as an error.
 
 ## [0.3.7] — 2026-12-25
 

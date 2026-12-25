@@ -98,6 +98,10 @@ emberdoor — Emberdoor for Claude Code
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
+                                carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
+                                [--base <branch or commit>] [--on YYYY-MM-DD]
+  emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
   emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
@@ -192,6 +196,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 | i runbook documentano il rollback | un runbook che parla di deploy, migrazione, rilascio, cancellazione o drop non ha una sezione `## Rollback` |
 | nessun override di gate scaduto ancora nel file | un override in `.emberdoor/overrides.json` ha una data `expires` passata, o nessuna nella forma `YYYY-MM-DD` |
 | ogni artefatto della blackboard valida sul suo contratto | un artefatto non è analizzabile, ha uno `schema` sconosciuto o mancante, oppure fallisce la validazione |
+| segnali (M15) | mai: una riga `note` indica ogni `signal.v1` della blackboard senza `disposition`; `CNM` quando un file di segnali non si può leggere |
 | integrità degli hook | uno script di hook, una voce di `hooks.json` o un file di libreria che importa differisce dallo SHA-256 in `hooks/integrity.json` del plugin (`node scripts/hook-integrity.mjs --write` lo rigenera dopo una modifica rivista); `CNM` quando nessun manifest è leggibile |
 | salute dei server MCP | un server MCP dichiarato parte ma non risponde a `tools/list` (`FAIL`); `CNM` quando non si riesce a interrogarlo |
 | coesistenza degli hook | non fallisce mai: una `note` elenca gli eventi che anche un altro plugin o livello di impostazioni gestisce. Ognuno viene eseguito; la nota è l'elenco. Un plugin con la cartella mancante o chiusa è `CNM` |
@@ -295,6 +300,17 @@ Un errore d'uso esce con 2. `build` richiede un progetto in cui è già stato es
 lo crea. È una prima parte (M137): i documenti esistenti sono elencati e non convertiti, e le interfacce
 pubbliche non sono misurate. Vedi
 [Fai l'inventario di un repository esistente](/it/how-to/inventory-a-repository/).
+
+## `emberdoor impact`
+
+Confronta un manifesto `change-impact.v1` con i commit di questo ramo. Legge git e non scrive nulla.
+
+| Comando | Che cosa fa | Uscita |
+|---|---|---|
+| `impact check <manifesto> [--base <ramo o commit>] [--on AAAA-MM-GG]` | dice se ogni file elencato nel manifesto è cambiato su questo ramo o ha una deroga | 0 sì, 1 uno non è cambiato, 2 non misurabile |
+| `impact links [<evento>]` | elenca le modifiche che la matrice conosce, oppure i reparti toccati da una di esse | 0 mostrato, 2 evento sconosciuto |
+
+Vedi [Segui una modifica nei reparti](/it/how-to/trace-a-change/).
 
 ## `emberdoor memory`
 
@@ -989,7 +1005,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

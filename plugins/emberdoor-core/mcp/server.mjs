@@ -18,7 +18,8 @@ import {
   searchFacts, writeFact, buildIndex, activeFacts,
   listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret,
 } from '../lib/emberdoor.mjs';
-import { contractProblems } from '../lib/contract-rules.mjs';
+import { artifactProblems } from '../lib/contract-rules.mjs';
+import { signalWriteProblems } from '../lib/signals.mjs';
 import { safeWrite, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -104,7 +105,7 @@ const TOOLS = [
   {
     name: 'contract_validate',
     description:
-      'Validate a JSON artifact against an Emberdoor contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1, design.v1, plan.v2, debug.v1, review.v2). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
+      'Validate a JSON artifact against an Emberdoor contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1, design.v1, plan.v2, debug.v1, review.v2, signal.v1, change-impact.v1). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
     annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
@@ -295,7 +296,7 @@ const handlers = {
       enveloped = true;
     }
     if (!payload) return text('Provide either `data` or `path`.', true);
-    const errors = validateArtifact(loaded, payload);
+    const errors = [...(enveloped ? nameProblems(schema, agent, payload, null) : []), ...artifactProblems(schema, loaded, payload)];
     const note = enveloped ? ` (with the envelope blackboard_write would inject for agent "${brief(agent)}")` : '';
     if (!errors.length) return text(`VALID against ${schema}${note}.`);
     const envelopeOnly = !enveloped && !filePath && errors.every((e) => /missing required property "(schema|producedBy)"$/.test(e));
@@ -319,12 +320,12 @@ const handlers = {
     // overwrote the id the artifact was actually validated against.
     const payload = envelope(data, schema, agent);
     refuseSecret(ROOT, 'blackboard_write', 'this artifact', payload); // before the contract, whose errors quote values
-    const errors = validateArtifact(loaded, payload);
+    // sanitize() keeps the name in the blackboard; safeWrite refuses any link on the way.
+    const file = path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`);
+    const errors = [...nameProblems(schema, agent, payload, file), ...artifactProblems(schema, loaded, payload)];
     if (errors.length) {
       return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
     }
-    // sanitize() keeps the name in the blackboard; safeWrite refuses any link on the way.
-    const file = path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`);
     const body = JSON.stringify(payload, null, 2);
     safeWrite(ROOT, file, body + '\n');
     const cfg = config(ROOT);
@@ -442,12 +443,10 @@ function envelope(data, schema, agent) {
     ? data.map((item) => ({ ...item, schema, producedBy: agent }))
     : { ...data, schema, producedBy: agent };
 }
-/** Validate one artifact, or each item of a list artifact with its index in the pointer. */
-function validateArtifact(loaded, payload) {
-  const check = (doc) => [...validate(loaded.schema, doc, { schemaDir: loaded.dir }), ...contractProblems(doc?.schema, doc)];
-  if (!Array.isArray(payload)) return check(payload);
-  return payload.flatMap((item, i) =>
-    check(item).map((e) => e.replace(/^#/, `#/${i}`)));
+/** Signals have a name of their own, and a write may not lose one that is already in `file` (lib/signals.mjs). */
+function nameProblems(schema, agent, payload, file) {
+  if (schema !== 'signal.v1') return [];
+  return signalWriteProblems(agent, payload, file && fs.existsSync(file) ? readInside(ROOT, file) : null);
 }
 /** One summary line for a blackboard file. Never throws, never echoes file bytes. */
 function summarizeArtifact(file, raw) {

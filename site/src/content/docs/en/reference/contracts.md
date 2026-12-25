@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-three versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The twenty-five versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-three contracts
+## The twenty-five contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -52,6 +52,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
 | `tenant.v1` | The delivery file of a project | a person; read by `emberdoor-delivery` |
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |
+| `signal.v1` | A consequence for another domain, as a question for its owner | any agent of a wave, through `blackboard_write` under `<agent>.signals`; the orchestrator adds the `disposition` |
+| `change-impact.v1` | The files each department must change because of one deliberate change | a person or an agent; read by `emberdoor impact check` |
 
 ---
 
@@ -657,6 +659,59 @@ reported by `emberdoor delivery check`, and not refused here.
 }
 ```
 
+## `signal.v1`
+
+What an agent noticed for a domain that is not its own. It is a question for the owner of that domain, never a verdict, so
+`asksFor` ends with a question mark and there is no severity. `trigger` says what in the sender's own work exposed it.
+
+An agent writes its signals as one list, under the agent name `<agent>.signals`, and `blackboard_write` refuses:
+
+- a fourth signal for the same agent in the same wave;
+- a list that leaves out a signal already sent, which would erase it;
+- a signal with `basis: "observed"` and no evidence.
+
+`disposition` is absent while a signal is pending. The agent that runs the wave adds it: `dispatched` (needs `to`), `finding`
+(needs `ref`) or `discarded` (needs `reason`). The sender cannot do it for its own signal, and a signal with `basis: "analogy"`
+cannot be `dispatched`. `emberdoor doctor` names the pending ones. These rules live in `lib/signals.mjs`.
+
+```json
+{
+  "schema": "signal.v1",
+  "producedBy": "spring-engineer.signals",
+  "id": "SIG-1",
+  "domain": "legal",
+  "suggestedOwner": "emberdoor-legal",
+  "claim": "The customer export now contains the date of birth.",
+  "basis": "observed",
+  "evidence": [{ "kind": "file", "ref": "src/export/CustomerExport.java:42" }],
+  "asksFor": "Does the record of processing cover the date of birth?",
+  "urgency": "before-release",
+  "trigger": "Adding the column to the export query.",
+  "disposition": { "outcome": "dispatched", "by": "emberdoor-orchestrator", "to": "privacy-engineer" }
+}
+```
+
+## `change-impact.v1`
+
+The files that each department must change because of one deliberate change: a price, a new market, a refund policy. A path starts
+from the project folder and names one file. A `waiver` lets a file stay as it is until a date, and has an owner and a reason.
+`change.event` is a row of `emberdoor impact links`. `change.files` are the files where the change itself is made: when one of them
+changed, every file that cites it as `policy: <file>@<version>` is asked for too.
+See [Trace a change through the departments](/en/how-to/trace-a-change/).
+
+```json
+{
+  "schema": "change-impact.v1",
+  "producedBy": "requirements-analyst",
+  "id": "CHG-7",
+  "change": { "event": "refund-policy-change", "summary": "Refunds within 30 days, not 14.", "files": ["policies/refunds.md"] },
+  "departments": [
+    { "department": "support", "artefacts": [{ "path": "support/macros/refunds.md" }] },
+    { "department": "legal", "artefacts": [{ "path": "legal/terms.md", "waiver": { "owner": "Jane Doe", "reason": "The new terms are with the lawyer.", "until": "2027-01-31" } }] }
+  ]
+}
+```
+
 ## Adding a contract
 
 1. Add `<noun>.v<major>.schema.json` to `plugins/emberdoor-core/schemas/`, JSON Schema 2020-12, with
@@ -676,6 +731,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | Contract | File | Required fields | Fields |
 |---|---|---|---|
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
+| `change-impact.v1` | `schemas/change-impact.v1.schema.json` | `schema`, `producedBy`, `id`, `change`, `departments` | 5 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
@@ -695,6 +751,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
+| `signal.v1` | `schemas/signal.v1.schema.json` | `schema`, `producedBy`, `id`, `domain`, `suggestedOwner`, `claim`, `basis`, `evidence`, `asksFor`, `urgency`, `trigger` | 12 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
@@ -720,6 +777,18 @@ additional properties rejected.
 | `decision` | `string` | yes | — |
 | `consequences` | `object` | no | — |
 | `supersedes` | `integer\|null` | no | — |
+
+### `change-impact.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "change-impact.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–120 |
+| `id` | `string` | yes | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$` |
+| `change` | `object` | yes | — |
+| `departments` | `array<object>` | yes | items 1–50 |
 
 ### `check-result.v1` fields
 
@@ -1092,6 +1161,25 @@ additional properties rejected.
 | `reviewBy` | `string` | no | format date |
 | `status` | `string` | yes | `open` \| `mitigating` \| `accepted` \| `closed` |
 
+### `signal.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "signal.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–120 |
+| `id` | `string` | yes | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$` |
+| `domain` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,79}$` |
+| `suggestedOwner` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,79}(:[a-z0-9][a-z0-9-]{0,79})?$` |
+| `claim` | `string` | yes | length 1–300 |
+| `basis` | `string` | yes | `observed` \| `inferred` \| `analogy` |
+| `evidence` | `array<object>` | yes | items 0–10 |
+| `asksFor` | `string` | yes | pattern `\?$`; length 2–300 |
+| `urgency` | `string` | yes | `blocking` \| `before-release` \| `informational` |
+| `trigger` | `string` | yes | length 1–300 |
+| `disposition` | `object` | no | — |
+
 ### `strike.v1` fields
 
 additional properties rejected.
@@ -1184,6 +1272,6 @@ A malformed `date`, `date-time` or `uri` is therefore rejected with `is not a va
 
 - `plan.v1.gate` and `review.v1.metrics` are free-form objects. Their contents are conventions between agents,
   not validated structure.
-- Cross-field rules are not expressible. `strike.v1` keeps its own in `lib/strike.mjs` `strikeProblems()`.
+- Cross-field rules are not expressible. `strike.v1` keeps its own in `lib/strike.mjs` `strikeProblems()`, `signal.v1` in `lib/signals.mjs`.
 - `emberdoor validate` exits `1` both for an invalid artifact and for a file it cannot read; the message
   (`INVALID against <id>:` or `Cannot read <path>: ...`) tells them apart.

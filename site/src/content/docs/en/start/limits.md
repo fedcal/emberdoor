@@ -284,6 +284,14 @@ does not understand them.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 - It has not been run on Windows.
 
+## What `emberdoor impact check` and signals do not do
+
+- [`emberdoor impact check`](/en/how-to/trace-a-change/) says that a file changed, not that it changed in the right way.
+- It compares commits. An edit that is not committed does not count.
+- It names a department the manifest leaves out, and exits 0 all the same.
+- It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
+- An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
+
 ## Asked for and declined
 
 These were proposed as requirements and are not planned. The [requirements register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md) records each one.
