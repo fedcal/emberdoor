@@ -9,6 +9,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { parseJsonc } from '../scripts/node-typescript/project.mjs';
 import { cleanUp, cli, npmTool, project, snapshot, tree } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -207,4 +208,27 @@ test('a project with nothing wrong exits 0, and says what is left to a reader', 
   const r = cli(root, ['stacks', 'check', 'node-typescript', '--plugins-dir', PLUGINS]);
   assert.equal(r.code, 0, r.out + r.err);
   assert.match(r.out, /Not looked at by any tool, 6 to read/);
+});
+
+describe('reading tsconfig.json, which may hold comments and trailing commas', () => {
+  test('comments and trailing commas are left out, and a comment or a string that never ends is an error', () => {
+    assert.deepEqual(parseJsonc('{ "a": [1, /* b **//* c */ // d\n ], "e": "/* f", /**/ }'), { a: [1], e: '/* f' });
+    for (const text of ['{ "a": 1 } /* g', '{ "a": 1 } /*/', '{ "a": "h }']) assert.throws(() => parseJsonc(text), SyntaxError, text);
+  });
+
+  test('the time to read a text grows no faster than the text', () => {
+    const cost = (text) => {
+      const from = process.cpuUsage();
+      try { parseJsonc(text); } catch (e) { assert.ok(e instanceof SyntaxError, String(e)); }
+      return process.cpuUsage(from).user;
+    };
+    // A short ladder first, so that a fast growing reader fails here and does not run for hours.
+    const comments = (n) => `[1,${'/*a*//*b*/'.repeat(n)}x`;
+    const base = cost(comments(8));
+    for (let n = 10; n <= 26; n += 2) assert.ok(cost(comments(n)) < 8 * base + 100_000, `${n} pairs of comments`);
+    for (const shape of [comments, (n) => `[${'/*x'.repeat(n)}`, (n) => `["${'\\"'.repeat(n)}`, (n) => ',/*x'.repeat(n)]) {
+      const [small, large] = [cost(shape(20_000)), cost(shape(80_000))];
+      assert.ok(large < 8 * small + 100_000, `${shape(1)}: ${small} then ${large} microseconds`);
+    }
+  });
 });

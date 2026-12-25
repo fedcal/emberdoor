@@ -12,7 +12,7 @@ const asList = (v) => (v === undefined ? [] : [].concat(v).filter((x) => typeof 
 /** The tags of a .license file or of a comment header. */
 export function parseTags(text) {
   const clean = text.replace(/REUSE-IgnoreStart[\s\S]*?REUSE-IgnoreEnd/g, '');
-  const all = (re) => [...clean.matchAll(re)].map((m) => m[1].replace(/\s*(?:-->|\*\/)\s*$/, '').trim()).filter(Boolean);
+  const all = (re) => [...clean.matchAll(re)].map((m) => m[1].replace(/(?:--!?>|\*\/)[\s\S]*$/, '').trim()).filter(Boolean);
   return {
     authors: [...all(/SPDX-FileCopyrightText:[ \t]*([^\n]+)/g), ...all(/^\W*Copyright[ \t]+((?:\(c\)|©)?[^\n]*\d{4}[^\n]*)/gim)],
     licences: all(/SPDX-License-Identifier:[ \t]*([^\n]+)/g),

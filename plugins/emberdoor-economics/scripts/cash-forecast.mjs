@@ -24,7 +24,7 @@ import { buildForecast, checkForecast, decimalsOf, planProblems } from '../lib/c
 const MAX_WEEKS = 520;
 const args = parseArgs(process.argv.slice(2), ['root', 'plan', 'weeks', 'out'], ['help']);
 
-const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+const cell = (s) => String(s).replace(/[\\|]/g, '\\$&').replace(/\s+/g, ' ');
 function asTable(f, figures, notes) {
   const c = f.currency;
   const { lowest, margin } = figures;

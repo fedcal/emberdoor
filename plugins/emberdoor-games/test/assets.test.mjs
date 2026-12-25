@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
+import { credits } from '../lib/assets.mjs';
+import { parseTags } from '../lib/reuse.mjs';
 import { parseReuseToml } from '../lib/toml.mjs';
 import { ASSETS, script, tempDir, write } from './helpers.mjs';
 
@@ -158,4 +160,18 @@ test('a defect and something not measured in one run: 2, and the defect is still
   const r = run(project({ files: { 'sound/step.wav': 'w', 'art/thing.xyz': 'x' } }));
   is(r, 2, /DEFECT {6}sound\/step\.wav/);
   assert.match(r.out, /UNMEASURED {2}art\/thing\.xyz/);
+});
+
+test('a value of a comment ends where the comment ends, in each way a comment is closed', () => {
+  for (const end of [' -->', ' --!>', ' */', ' -->\r', ' --><svg xmlns="http://www.w3.org/2000/svg"/>']) {
+    const tags = parseTags(`<!-- SPDX-License-Identifier: CC0-1.0${end}\n`);
+    assert.deepEqual(tags.licences, ['CC0-1.0'], end);
+  }
+});
+
+test('a backslash, a bar or a line break in a value stays inside its cell of the credits', () => {
+  const page = credits([{ file: 'a.png', author: 'A \\| B\\', licence: 'CC0-1.0', source: 'one\r\ntwo', attribution: '', ai: 'no' }]);
+  const row = page.split('\n').find((l) => l.startsWith('| a.png'));
+  assert.equal(row.replace(/\\./g, '').split('|').length - 1, 7, row);
+  assert.ok(row.includes('| one two |') && !row.includes('\r'), JSON.stringify(row));
 });

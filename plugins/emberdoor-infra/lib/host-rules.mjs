@@ -13,7 +13,7 @@ const finding = (message) => [{ status: 'finding', message }];
 function securityArchive(exported) {
   const lines = exported.lines('os-release.txt') ?? [];
   const value = (key) => lines.map((l) => new RegExp(`^${key}="?([a-z0-9.]+)"?$`).exec(l)?.[1]).find(Boolean);
-  const names = ['\\$\\{distro_codename\\}', value('VERSION_CODENAME')?.replace(/\./g, '\\.')].filter(Boolean);
+  const names = ['\\$\\{distro_codename\\}', value('VERSION_CODENAME')?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')].filter(Boolean);
   const debian = value('ID') === 'debian' ? '|label=Debian-Security\\b' : '';
   return new RegExp(`(?<![-\\w])(${names.join('|')})-security\\b${debian}`);
 }

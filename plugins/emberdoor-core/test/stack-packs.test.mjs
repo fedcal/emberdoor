@@ -130,7 +130,7 @@ describe('detection', () => {
 
   test('every listed stack is recognised by one marker file of the marker data', () => {
     for (const { id, markers } of loadStacks().stacks) {
-      const name = markers[0].replace('*', 'x');
+      const name = markers[0].replaceAll('*', 'x');
       const known = knownStacks().filter((s) => !s.detect?.evidence && s.detect?.stacks.includes(id)).map((s) => s.id);
       assert.deepEqual(findStacks(project({ [name]: '' })).found.map((f) => f.id).filter((f) => known.includes(f)), known, id);
     }

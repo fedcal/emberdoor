@@ -38,9 +38,12 @@ function parsed(file, parse) {
 export const readJson = (file) => parsed(file, JSON.parse);
 export const readJsonc = (file) => parsed(file, parseJsonc);
 
-/** Strings, comments and trailing commas, whichever starts first. A comment becomes spaces, so lines keep their number. */
-const TOKEN = /"(?:[^"\\]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\/|,(?=(?:\s|\/\/[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)*[}\]])/g;
-const plain = (text) => text.replace(TOKEN, (t) => (t[0] === '"' ? t : t.replace(/[^\n]/g, ' ')));
+/** Strings, comments and trailing commas, whichever starts first. A comment becomes spaces, so lines keep their number.
+ *  A string or a block comment that never ends is taken to the end of the text in one step, and left as it is.
+ *  Between a comma and its bracket each comment can be read in one way only, so the time grows with the text. */
+const TOKEN = /"(?:[^"\\]|\\.)*"?|\/\/[^\n]*|\/\*(?:[\s\S]*?\*\/|[\s\S]*$)|,(?=(?:\s|\/\/[^\n]*(?:\n|$)|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/)*[}\]])/g;
+const kept = (t) => t[0] === '"' || (t.startsWith('/*') && !/^\/\*[\s\S]*\*\/$/.test(t));
+const plain = (text) => text.replace(TOKEN, (t) => (kept(t) ? t : t.replace(/[^\n]/g, ' ')));
 
 export const parseJsonc = (text) => JSON.parse(plain(text));
 
