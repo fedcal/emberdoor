@@ -6297,8 +6297,9 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
       each with its milestone, and never described as if they existed (D93, revision 2i).
 - [ ] "Rules applied, not suggested" appears as the proof, linked to its evidence, and carries
       the conditional wording of §5.13.1 until M82 and M83 pass.
-- [ ] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
-      counts gate passes.
+- [x] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
+      counts gate passes. **Met:** at `v0.3.7` it prints "30 plugins", the number of entries in
+      `.claude-plugin/marketplace.json`, and "counts gate: clean (177 figures in 294 files)", exit 0.
 - [ ] Added by revision 2e: the first screen names the nearest three alternatives and says what
       each does better, and a "Compared with" page includes the swarm-orchestration alternative
       the external review named, with the line that a reader who wants swarm scale should use it
