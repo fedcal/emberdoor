@@ -39,7 +39,7 @@ describe('a new one', () => {
     const view = await d.fill(await d.form(), { 'part:goal': 'Why.' });
     d.branch.answer('git-refused');
     const next = await d.fill(view, { 'part:risks': 'One.' });
-    assert.deepEqual([wordsOf(next, 'risks'), next.moved?.kind, next.number], ['One.', 'not-known', null]);
+    assert.deepEqual([wordsOf(next, 'risks'), next.moved?.kind, next.number], ['One.', 'not-read', null]);
     assert.deepEqual(await d.ask('analysis.fill', { stamp: next.stamp, changes: [], act: { do: 'add-condition' } }), { ok: false, error: 'analysis-versions-not-read' });
     const other = desk();
     other.branch.answer('no-repository');
@@ -115,14 +115,39 @@ describe('a version of somebody else', () => {
     const theirs = desk();
     await theirs.fill(await theirs.fill(await theirs.form(), {}, { do: 'add-condition' }), { 'condition:C1:what': 'Theirs', 'part:goal': 'Their goal.' });
     d.branch.add((await theirs.drafts.read(theirs.id)).draft.text);
-    assert.equal((await d.form()).moved.number, 1);
+    const { moved } = await d.form();
+    assert.deepEqual([moved.number, moved.renumbered], [1, [{ from: 'C1', to: 'C2' }]]);
     assert.equal((await d.ask('analysis.save')).data?.outcome, 'refused');
     assert.equal(d.branch.count(), 1);
-    const joined = await d.must('analysis.join', { stamp: view.stamp, choices: {} });
+    const joined = await d.must('analysis.join', { stamp: view.stamp, choices: {}, seen: moved.commit });
     assert.equal(joined.moved, null);
     const after = await d.form();
     assert.deepEqual([after.conditions.rows.map(({ id, what }) => [id, what]), wordsOf(after, 'risks'), wordsOf(after, 'goal'), after.isNew], [[['C1', 'Theirs'], ['C2', 'Mine']], 'My risk.', 'Their goal.', false]);
     assert.equal((await d.must('analysis.save')).number, 2);
+  });
+
+  test('and one more before the two are joined: nothing is joined, and words that are held follow their condition only afterwards', async () => {
+    const d = desk();
+    const one = await d.fill(await d.form(), {}, { do: 'add-condition' });
+    const view = await d.fill(one, { 'condition:C1:what': 'Mine', 'condition:C1:code': 'A <!-- note' });
+    assert.deepEqual(Object.keys(view.held), ['condition:C1:code']);
+    d.branch.add(whole({ risks: 'First.' }));
+    const { moved } = await d.form();
+    d.branch.add(whole({ risks: 'Second.' }));
+    const same = await d.must('analysis.join', { stamp: view.stamp, choices: {}, seen: moved.commit });
+    assert.deepEqual([same.stamp, same.moved.number], [view.stamp, 2]);
+    assert.deepEqual(Object.keys((await d.form()).held), ['condition:C1:code']);
+    await d.must('analysis.join', { stamp: view.stamp, choices: {}, seen: same.moved.commit });
+    const after = await d.form();
+    assert.deepEqual([after.conditions.rows.map(({ id }) => id), Object.keys(after.held), wordsOf(after, 'risks')], [['C1', 'C2', 'C3'], ['condition:C3:code'], 'Second.']);
+    assert.deepEqual(await d.ask('analysis.save'), { ok: false, error: 'analysis-held' });
+  });
+
+  test('a file that begins with the mark of the byte order is written in fields and keeps it', async () => {
+    const d = desk({ texts: [`\ufeff${whole()}`] });
+    const next = await d.fill(await d.form(), { 'part:risks': 'Mine.', 'condition:C1:code': 'Better' });
+    assert.deepEqual([wordsOf(next, 'risks'), next.held, (await d.must('analysis.save')).outcome], ['Mine.', {}, 'saved']);
+    assert.ok(d.branch.last().startsWith('\ufeff# Move'));
   });
 });
 

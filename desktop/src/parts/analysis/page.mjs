@@ -2,6 +2,7 @@
  * What the window gets of an analysis that is read (E-13): the document laid out, what it lacks, and who wrote it. It has no address
  * that can be pressed: an analysis is read here, and a link shows where it would lead.
  */
+import { markOf, withoutMark } from '../../core/byte-order-mark.mjs';
 import { visible } from '../../core/plain.mjs';
 import { movedNumbers, readAnalysis } from '../../core/tasks/analysis.mjs';
 import { readDocument } from '../../core/tasks/document/read.mjs';
@@ -48,7 +49,7 @@ export function pageOf(text) {
   if (text.trim() === '') return { state: 'empty' };
   const read = readDocument(text);
   const reason = read.ok ? JSON.stringify(read.blocks).split('"type"').length > HEAVIEST && 'heavy' : read.reason;
-  if (reason) return { state: 'plain', reason, text: text.split(/\r\n?|\n/).map(visible).join('\n') };
+  if (reason) return { state: 'plain', reason, hasMark: markOf(text) !== '', text: withoutMark(text).split(/\r\n?|\n/).map(visible).join('\n') };
   const lineOf = (place) => (place === undefined ? null : text.slice(0, place).split(/\r\n?|\n/).length);
   const omitted = read.left.omitted.map(({ from, to, ...piece }) => ({ ...piece, line: lineOf(from) }));
   return { state: 'read', blocks: unlinked(read.blocks), contents: read.contents, left: { ...read.left, omitted }, warning: read.warning ?? null };

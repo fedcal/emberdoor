@@ -76,7 +76,7 @@ function formView({ kept, found, draft }, { task, sha }) {
     stamp: isKept || base ? sha(text) : `${NEW}${language}`,
     where: { branch: branchOf(task.key), file: pathOf(task.key, language) },
     number: isRead(found) ? (found.versions?.length ?? 0) + 1 : null,
-    moved: isRead(found) ? movedSince({ found, draft }) : { kind: 'not-known' },
+    moved: movedSince({ found, draft }),
     held: Object.fromEntries(Object.entries(held).map(([field, words]) => [field, { text: words, reason: withField(text, language, field, words).reason ?? null }])),
     parts: form.parts.map((part) => ({ ...part, isInFile: part.id !== 'proofs' && (part.words === null || locked.includes(part.id)) })),
     conditions, questions: form.questions,

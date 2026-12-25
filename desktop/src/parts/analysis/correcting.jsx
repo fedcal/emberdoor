@@ -90,14 +90,14 @@ function Conflict({ conflict: { id, mine, theirs }, by, language, choices }) {
 function Moved({ edit: { view: { moved, language }, choices, field } }) {
   const { t, session, state: { settings } } = useInterface();
   if (!moved) return null;
-  if (moved.kind !== 'newer') return <Message id="analysis-moved" tone="warning">{t(`analysis.moved.${moved.kind}`)}</Message>;
+  if (moved.kind !== 'newer') return <Message id="analysis-moved" focusable tone="warning">{t(`analysis.moved.${moved.kind}`)}</Message>;
   const { number, at, changed, conflicts, renumbered } = moved;
   const by = visible(moved.by);
   const isChosen = conflicts.every(({ id }) => choices[id]);
   const others = changed.map((id) => titleOf(t, language, id)).join(', ');
   return (
     <Stack>
-      <Message id="analysis-moved" tone="warning" body={<><Words strong>{t('analysis.moved', { number, by, at: when(at, settings.language) })}</Words>{others && <Words>{t('analysis.moved.changes', { parts: others })}</Words>}<Words>{t(conflicts.length > 0 ? 'analysis.moved.both' : 'analysis.moved.safe')}</Words>{renumbered.map(({ from, to }) => <Words key={from}>{t('analysis.moved.renumbered', { from, to })}</Words>)}</>} />
+      <Message id="analysis-moved" role="group" labelledBy="analysis-moved-title" focusable tone="warning" body={<><Words id="analysis-moved-title" strong>{t('analysis.moved', { number, by, at: when(at, settings.language) })}</Words>{others && <Words>{t('analysis.moved.changes', { parts: others })}</Words>}<Words>{t(conflicts.length > 0 ? 'analysis.moved.both' : 'analysis.moved.safe')}</Words>{renumbered.map(({ from, to }) => <Words key={from}>{t('analysis.moved.renumbered', { from, to })}</Words>)}</>} />
       {conflicts.map((conflict) => <Conflict key={conflict.id} conflict={conflict} by={by} language={language} choices={choices} />)}
       {field !== null && <Words quiet>{t('error.analysis-still-typing')}</Words>}
       {!isChosen && <Words quiet>{t('error.analysis-choose')}</Words>}

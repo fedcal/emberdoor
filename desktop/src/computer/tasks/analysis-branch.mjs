@@ -3,11 +3,16 @@
  *
  *   read(project, key)            what is there: `{ state: 'found', … }` as below, `{ state: 'absent' }`, or why nobody can say
  *   save(project, version)        one more version, as a commit on that branch of this computer. Nothing leaves it
- *   sent(project, { key, commit, author })   the platform showed this commit on the branch: this clone notes it, as `git push` does
- *   author(project)               the name and the address that the person gave to git, or null
+ *   sent(project, { key, commit, author })   the platform showed this commit on the branch: this clone notes it, as `git push` does.
+ *                               `author` can be null, and git then signs the note as it does its own
+ *   author(project)               the name and the address that the person gave to git, or null when there is none. It throws when git does not say
  *
  * What is read is what git has here: the branch of this computer, or the one that was last fetched when that is further on. The
- * app does not fetch it. When there is no branch any more, after a merge, the main branch is looked at.
+ * app does not fetch it. When there is no branch any more, after a merge, the main branch is looked at. Found or absent, `hasPlatform`
+ * says whether the project has one, and `fetched` when git fetched last from it, or null when nobody knows (last-fetch.mjs).
+ *
+ * `no-repository` only when git said so. Without git it is `no-git`, without an answer in time `git-silent`, and `git-refused` for all
+ * else: none of them says that there is no analysis.
  *
  * Found: `language`, `path`, `commit` of the last version, `text`, `document` (the digest of the bytes that git has), `versions`, the
  * oldest first, each `{ number, commit, by, email, at, text }`, `relation` to the platform's branch (`only-here`, `same`, `ahead`, `behind`,
@@ -17,11 +22,14 @@
  * When a part of the history is not here, nobody knows the number: that is `history-not-read`, and never a smaller number.
  */
 import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { CommandError } from '../../core/command-error.mjs';
 import { branchOf, fileIn, folderOf, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
 import { LARGEST } from '../../core/tasks/document/read.mjs';
 import { createDigest } from './digest.mjs';
 import { createGitObjects } from './git-objects.mjs';
-import { createOwnGit, HOOKS_OFF, no } from './git-own.mjs';
+import { createOwnGit, HOOKS_OFF, isNoRepository, no } from './git-own.mjs';
+import { lastFetch } from './last-fetch.mjs';
 import { ownWriter } from './program.mjs';
 
 const ASK_MS = 10_000;
@@ -41,6 +49,12 @@ const stop = (state) => { throw new Stop(state); };
 const named = (refs, start) => new Map(refs.filter(([name]) => name.startsWith(start)).map(([name, commit]) => [name.slice(start.length), commit]));
 const linesOf = (text) => text.split('\n').filter(Boolean);
 const idOf = (bytes, length) => createHash(length === 64 ? 'sha256' : 'sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+
+/** Why git gave nothing to read, or null when it did. */
+const troubleOf = (answer) => (answer.code === 0 ? null : answer.program === null ? 'no-git' : answer.code === null ? 'git-silent' : isNoRepository(answer) ? 'no-repository' : 'git-refused');
+/** For what is only read: an answer that did not come is never taken for a no. */
+const answered = (run) => async (...given) => { const answer = await run(...given); return answer.code === null ? stop('git-silent') : answer; };
+const reading = (git, project, work) => answerOf(() => git.inOwn(project, ({ own, theirs, ...more }) => work({ ...more, own: answered(own), theirs: answered(theirs) })));
 
 /** Whether git ended well; `inOwn` turns any other end into an answer of its own. */
 async function answerOf(work) {
@@ -70,11 +84,13 @@ async function onMain(ask, main, prefix) {
   return new Set(names.map((name) => name.slice(`${prefix}docs/tasks/`.length).split('/')).filter(([key, file, more]) => more === undefined && LANGUAGES.some((language) => key && file && fileIn('x', [file]).language === language)).map(([key]) => key));
 }
 
-const branches = (git, project, prefix) => answerOf(() => git.inOwn(project, async ({ ask, theirs, askTheirs }) => {
+const branches = (git, project, { prefix, fetches }) => reading(git, project, async ({ ask, theirs, askTheirs }) => {
   const refs = linesOf(await askTheirs(['for-each-ref', '--format=%(refname) %(objectname)', HERE, REMOTE])).map((line) => line.split(' '));
   const { main, hasRemote } = await startOf(theirs, refs);
-  return { state: 'ok', prefix, main, hasRemote, here: named(refs, HERE), there: named(refs, THERE), onMain: await onMain(ask, main, prefix) };
-}));
+  const { code, stdout: address } = await theirs(['remote', 'get-url', 'origin']);
+  const platform = { hasPlatform: hasRemote || code === 0, fetched: code === 0 ? await lastFetch(fetches, address.trim()) : null };
+  return { state: 'ok', prefix, main, hasRemote, platform, here: named(refs, HERE), there: named(refs, THERE), onMain: await onMain(ask, main, prefix) };
+});
 
 async function relationOf(own, here, there) {
   if (!there) return 'only-here';
@@ -145,7 +161,7 @@ async function unsentOf(ask, { here, there, relation }, { main, hasRemote }) {
   return linesOf(await ask(['rev-list', '--first-parent', '--reverse', `${there ?? main}..${here}`]));
 }
 
-const readOne = ({ git, texts, digest }, project, key, known) => answerOf(() => git.inOwn(project, async ({ own, ask }) => {
+const readOne = ({ git, texts, digest }, project, key, known) => reading(git, project, async ({ own, ask }) => {
   const at = await tipOf(own, known, key);
   const file = at && await fileAt(ask, { tip: at.tip, key, prefix: known.prefix });
   if (!file) return { state: 'absent', here: at?.here ?? null, there: at?.there ?? null, relation: at?.relation ?? 'only-here' };
@@ -157,7 +173,7 @@ const readOne = ({ git, texts, digest }, project, key, known) => answerOf(() => 
     state: 'found', language: file.language, path: file.path, commit: versions.at(-1).commit, text, document: digest.sha256(text), versions,
     relation, isMerged, unsent: await unsentOf(ask, at, known), here, there, start: known.main,
   };
-}));
+});
 
 /* ------------------------------------------------------------------ writing */
 
@@ -174,8 +190,10 @@ function createLook({ git, asked, now }) {
   const parts = { git, texts: createTexts(), digest: createDigest() };
   let last = null;
   async function look(project) {
-    const prefix = await asked(project, ['rev-parse', '--show-prefix']);
-    return prefix === null ? { state: 'no-repository' } : branches(git, project, prefix);
+    const { trouble, stdout } = await asked(project, ['rev-parse', '--show-prefix', '--path-format=absolute', '--git-path', 'FETCH_HEAD', '--git-common-dir']);
+    if (trouble) return { state: trouble };
+    const [prefix, fetched, common] = stdout.split('\n');
+    return branches(git, project, { prefix, fetches: [fetched, path.join(common, 'FETCH_HEAD')] });
   }
   /** Those who ask together, or just after, get the same answer. */
   function known(project) {
@@ -187,6 +205,10 @@ function createLook({ git, asked, now }) {
   async function read(project, key) {
     const found = await known(project);
     if (found.state !== 'ok') return found;
+    const answer = await readIn(project, key, found);
+    return ['found', 'absent'].includes(answer.state) ? { ...answer, ...found.platform } : answer;
+  }
+  async function readIn(project, key, found) {
     const [here, there] = [found.here.get(key) ?? null, found.there.get(key) ?? null];
     if (!here && !there && !found.onMain.has(key)) return { state: 'absent', here, there, relation: 'only-here' };
     const [id, places] = [JSON.stringify([project, key]), [here, there, found.main].join()];
@@ -232,7 +254,7 @@ function createWriting({ git, objects, known, read, forget }) {
 
   async function sent(project, { key, commit, author }) {
     const { there = null } = await read(project, key);
-    const noted = await git.inOwn(project, ({ theirs }) => theirs(['update-ref', '--no-deref', `${THERE}${key}`, commit, there ?? '0'.repeat(commit.length)], { env: signedBy(author) }));
+    const noted = await git.inOwn(project, ({ theirs }) => theirs(['update-ref', '--no-deref', `${THERE}${key}`, commit, there ?? '0'.repeat(commit.length)], author ? { env: signedBy(author) } : {}));
     forget();
     return noted.code === 0;
   }
@@ -243,7 +265,10 @@ function createWriting({ git, objects, known, read, forget }) {
 export function createBranchWork(given, { startProgram, now = () => performance.now() } = {}) {
   const git = createOwnGit(given, startProgram);
   const person = ownWriter('git', given, startProgram);
-  const asked = async (project, args) => { const { code, stdout } = await person.start([...HOOKS_OFF, '-C', project, ...args], { timeoutMs: ASK_MS, env: { GIT_OPTIONAL_LOCKS: '0' } }); return code === 0 ? stdout.replace(/\n$/, '') : null; };
+  const asked = async (project, args) => {
+    const answer = await person.start([...HOOKS_OFF, '-C', project, ...args], { timeoutMs: ASK_MS, env: { GIT_OPTIONAL_LOCKS: '0', LC_ALL: 'C' } });
+    return { code: answer.code, trouble: troubleOf(answer), stdout: answer.stdout.replace(/\n$/, '') };
+  };
   const look = createLook({ git, asked, now });
   return { git, asked, ...look, ...createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look }) };
 }
@@ -252,14 +277,21 @@ export function createBranchWork(given, { startProgram, now = () => performance.
 export function createAnalysisBranch(given, options) {
   const { asked, read, save, sent } = createBranchWork(given, options);
 
+  /** The value, or null when git says that there is none: it ends with 1 then. */
+  async function setting(project, name) {
+    const { code, trouble, stdout } = await asked(project, ['config', '--get', name]);
+    if (trouble && code !== 1) throw new CommandError(`analysis-${trouble}`);
+    return stdout.trim() || null;
+  }
+
   return Object.freeze({
     read,
     // Both change the project of a person: under the example they are refused, whoever asks.
     save: (...one) => given.project.changing(save)(...one),
     sent: (...one) => given.project.changing(sent)(...one),
     async author(project) {
-      const [name, email] = [await asked(project, ['config', '--get', 'user.name']), await asked(project, ['config', '--get', 'user.email'])];
-      return name?.trim() && email?.trim() ? { name: name.trim(), email: email.trim() } : null;
+      const [name, email] = [await setting(project, 'user.name'), await setting(project, 'user.email')];
+      return name && email ? { name, email } : null;
     },
   });
 }

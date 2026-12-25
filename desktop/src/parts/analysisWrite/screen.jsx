@@ -75,7 +75,7 @@ function Meanwhile({ now: { id, view: { moved, isTyping, isDamaged } } }) {
     <>
       {isDamaged && <Message id="write-damaged" tone="warning">{t('analysis.damaged')}</Message>}
       {isNewer && <Message id="write-moved" tone="warning" body={<><Words strong>{t('analysis.moved', { number: moved.number, by: visible(moved.by), at: when(moved.at, language) })}</Words><Words>{t('analysisWrite.moved.explain')}</Words>{go('join-versions', 'analysisWrite.moved.join')}</>} />}
-      {moved && !isNewer && <Message id="write-moved" tone="warning">{t(moved.kind === 'not-known' ? 'analysisWrite.moved.not-known' : `analysis.moved.${moved.kind}`)}</Message>}
+      {moved && !isNewer && <Message id="write-moved" tone="warning">{t(`analysis.moved.${moved.kind}`)}</Message>}
       {isTyping && !isNewer && <Message id="write-typing" tone="info" body={<><Words>{t('analysisWrite.typing')}</Words>{go('finish-paragraph', 'analysisWrite.typing.go')}</>} />}
     </>
   );

@@ -8,6 +8,7 @@
  *   joined({ language, base, mine, theirs, choices })   what two people changed, put together part by part
  *   writersOf(versions, language)                who wrote a piece as it is now
  */
+import { markOf, withoutMark } from '../../core/byte-order-mark.mjs';
 import { readAnalysis, SECTIONS } from '../../core/tasks/analysis.mjs';
 import { linesOf as readLines } from '../../core/tasks/document/lines.mjs';
 import { cellsOf } from '../../core/tasks/document/table.mjs';
@@ -100,9 +101,10 @@ export function withPiece(text, language, field, words) {
 }
 
 export function withPart(text, from, language, id) {
-  const [now, before] = [text, from].map((one) => ({ text: one, part: placedIn(one, language)?.find((part) => part.id === id) }));
+  // The mark of the byte order is of the file and of no part: the text keeps its own.
+  const [now, before] = [text, from].map(withoutMark).map((one) => ({ text: one, part: placedIn(one, language)?.find((part) => part.id === id) }));
   if (!now.part || !before.part) return refused('no-piece');
-  return { ok: true, text: text.slice(0, now.part.from) + from.slice(before.part.from, before.part.to) + text.slice(now.part.to) };
+  return { ok: true, text: markOf(text) + now.text.slice(0, now.part.from) + before.text.slice(before.part.from, before.part.to) + now.text.slice(now.part.to) };
 }
 
 /* ------------------------------------------------------------------ two people */
@@ -119,9 +121,11 @@ function rowOf(text, language) {
 /**
  * `{ text, changed, conflicts }`. `changed` are the parts that the others changed, `conflicts` those that both changed, each with the two
  * texts. `text` is null until `choices` says `mine` or `theirs` for every one of them. When the parts are not the same ones, all of the
- * document is one conflict, `all`.
+ * document is one conflict, `all`. The mark of the byte order is no choice: when one of the two put it there or took it away, so it is.
  */
-export function joined({ language, base, mine, theirs, choices = {} }) {
+export function joined({ language, choices = {}, ...given }) {
+  const mark = markOf(markOf(given.mine) === markOf(given.base) ? given.theirs : given.mine);
+  const [base, mine, theirs] = [given.base, given.mine, given.theirs].map(withoutMark);
   const rows = [base, mine, theirs].map((text) => rowOf(text, language));
   const areAlike = rows.every((row) => row && same(row.map(({ id }) => id), rows[0].map(({ id }) => id)));
   const [old, own, other] = areAlike ? rows : [base, mine, theirs].map((text) => [{ id: 'all', text }]);
@@ -132,7 +136,7 @@ export function joined({ language, base, mine, theirs, choices = {} }) {
     return { id, isBoth: true, mine: ours, theirs: others, text: { mine: ours, theirs: others }[choices[id]] ?? null };
   });
   const conflicts = all.filter(({ isBoth }) => isBoth).map(({ id, mine: ours, theirs: others }) => ({ id, mine: ours, theirs: others }));
-  return { text: all.some(({ text }) => text === null) ? null : all.map(({ text }) => text).join(''), changed: all.filter(({ isNew }) => isNew).map(({ id }) => id), conflicts };
+  return { text: all.some(({ text }) => text === null) ? null : mark + all.map(({ text }) => text).join(''), changed: all.filter(({ isNew }) => isNew).map(({ id }) => id), conflicts };
 }
 
 /* ------------------------------------------------------------------ who wrote it */

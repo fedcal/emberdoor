@@ -11,6 +11,7 @@
  * Who approves relies on `missing` and `open`, so what is not understood counts as missing, never as done. The words of the
  * document come from outside: they are compared with closed lists, and decide nothing else.
  */
+import { withoutMark } from '../byte-order-mark.mjs';
 import { hidesSomething, plain } from '../plain.mjs';
 import { linesOf } from './document/lines.mjs';
 import { markdown } from './document/markdown.mjs';
@@ -362,3 +363,5 @@ export function fileIn(key, names) {
 
 /** Whether a text that a person wrote can be kept: what is not seen would be approved by nobody. Tabs and line ends are seen. */
 export const isClean = (text) => text.isWellFormed() && !hidesSomething(text.replace(/[\t\r\n]/g, ' '));
+/** The same of a whole file, which can begin with the mark of the byte order. */
+export const isCleanFile = (text) => isClean(withoutMark(text));
