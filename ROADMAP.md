@@ -4101,7 +4101,8 @@ exports moving from **0 to 3**.
 **Exit criteria:**
 
 - [x] A UTF-16LE-with-BOM `.inf` fixture parses. **Met:** `plugins/emberdoor-core/test/parse-tabular.test.mjs`,
-      "UTF-16LE with BOM, as secedit writes it" (the M10 parser; released in `0.3.7`).
+      "UTF-16LE with BOM, as secedit writes it" (the M10 parser,
+      on bytes the test builds, not on a saved export; released in `0.3.7`).
 - [ ] A setting that deviates without a documented exception exits 1, and with one exits 0.
 - [ ] A legacy LAPS indicator exits 1.
 
@@ -6111,7 +6112,7 @@ positioning.md §5.
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
       non-zero naming the file (REQ-BENCH-E-006). **Met:** `plugins/emberdoor-core/test/usage.test.mjs`,
       "a transcript whose content mentions resourceMetrics is read as a transcript" and "OTLP metrics
-      with no claude_code.token.usage point: exit 2 naming the file, not \"Recorded 0\"".
+      with no claude_code.token.usage point: exit 2 naming the file, not "Recorded 0"".
 - [ ] Added by revision 2e: usage is attributed per subagent: `emberdoor tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
 - [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
@@ -6298,8 +6299,9 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
 - [ ] "Rules applied, not suggested" appears as the proof, linked to its evidence, and carries
       the conditional wording of §5.13.1 until M82 and M83 pass.
 - [x] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
-      counts gate passes. **Met:** at `v0.3.7` it prints "30 plugins", the number of entries in
-      `.claude-plugin/marketplace.json`, and "counts gate: clean (177 figures in 294 files)", exit 0.
+      counts gate passes. **Met:** `scripts/validate-assets.mjs` fails on a plugin folder that
+      `marketplace.json` does not list ("plugin exists on disk but is not listed in marketplace.json") and
+      on an entry that resolves to no plugin; at `v0.3.7` it counts 30 and the counts gate is clean.
 - [ ] Added by revision 2e: the first screen names the nearest three alternatives and says what
       each does better, and a "Compared with" page includes the swarm-orchestration alternative
       the external review named, with the line that a reader who wants swarm scale should use it
