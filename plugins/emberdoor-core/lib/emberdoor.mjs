@@ -715,6 +715,12 @@ function withFactLock(root, p, fn) {
   }
 }
 
+/** Whether the write gate looks for credentials in this project. */
+export function scansSecrets(root) {
+  const cfg = gatePolicy(root)?.cfg ?? config(root);
+  return cfg.enforcement !== 'off' && Boolean(cfg.secretScan);
+}
+
 /**
  * Throw when `value` holds what looks like a credential, exactly as the write gate would refuse it
  * in a file. Every string in `value` and every name of a field is read (textsOf).

@@ -8,7 +8,8 @@
  * It is narrower than `secretKind` of lib/corrections.mjs: losing a candidate costs little, while a refused
  * fact is a decision nobody finds again. No fact of this repository may be refused, and a test says so.
  */
-import { SECRETS, redactUrlCredentials } from './secrets.mjs';
+import { redactUrlCredentials } from './secrets.mjs';
+import { findSecret } from './write-rules.mjs';
 
 const NAMES = "passwords?|passwd|pwd|pass ?phrases?|pass ?codes?|pins?|(?:api|access|private|secret)[ _-]?keys?|(?:api |auth |access |deploy )?tokens?|secrets?|credentials?|chiav[ei] (?:api|privat[ae]|segret[ae])|credenzial[ei]";
 // A value looks made up: letters and digits together, or a longer number.
@@ -21,7 +22,7 @@ const HOLDS = [
 ];
 
 function secretIn(sentence) {
-  const known = SECRETS.find(({ re }) => re.test(sentence));
+  const known = findSecret(sentence); // the documented examples pass, as in the write gate
   if (known) return known.label;
   if (redactUrlCredentials(sentence) !== sentence) return 'URL with a password';
   return HOLDS.map((re) => re.exec(sentence)?.[1]).find(Boolean)?.toLowerCase() ?? null;
@@ -46,11 +47,11 @@ const sentences = (text) => String(text ?? '').split(/(?<=[.!?;])\s+|\n+/)
   .map((s) => s.replace(/[*_]{2}|^[\s>#*-]+/g, '').replace(/’/g, "'").replace(/^\p{Lu}[\p{L} ]{1,30}:\s+/u, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
 
 /** Why this fact may not be stored, or null. A secret is named by its kind and never repeated. */
-export function factProblem({ title, body, tags, source }) {
+export function factProblem({ title, body, tags, source }, { secrets = true } = {}) {
   const all = [title, body, source, ...(Array.isArray(tags) ? tags : [])].flatMap(sentences);
   // The label may be the name of the secret itself ("Password: hunter2"), so whole lines are read too.
   const lines = [title, body].flatMap((t) => String(t ?? '').split('\n'));
-  const kind = [...all, ...lines].map(secretIn).find(Boolean);
+  const kind = secrets ? [...all, ...lines].map(secretIn).find(Boolean) : null;
   if (kind) return `the text seems to hold a ${kind}. Its words are not repeated here. Facts are committed: write where the secret is kept, not the secret`;
   const weak = all.find((s) => WEAKENS.some((re) => re.test(s)));
   return weak ? `"${weak.slice(0, 160)}" would weaken a protection, and later sessions follow a fact. A person who wants this changes the setting or the permission rule that governs it` : null;

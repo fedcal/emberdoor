@@ -16,7 +16,7 @@ import { checkoutInfo, highestFactNumber } from '../lib/worktrees.mjs';
 import {
   resolveProjectRoot, projectRoot, paths, config,
   searchFacts, writeFact, buildIndex, activeFacts,
-  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret,
+  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret, scansSecrets,
 } from '../lib/emberdoor.mjs';
 import { artifactProblems } from '../lib/contract-rules.mjs';
 import { signalWriteProblems } from '../lib/signals.mjs';
@@ -197,7 +197,7 @@ const handlers = {
         );
       }
     }
-    const problem = factProblem(args);
+    const problem = factProblem(args, { secrets: scansSecrets(ROOT) }); // off with secretScan, as the write gate
     if (problem) return text(`Refused: ${problem}. Nothing was written.`, true);
     const checkout = checkoutInfo(ROOT);
     const seen = checkout.others.map((w) => ({ ...w, highest: highestFactNumber(w.path) }));
