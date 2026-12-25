@@ -20,3 +20,8 @@ function checked(reason) {
 export const readOk = (value, at) => ({ state: 'ok', value, at });
 export const partial = (value, at, reason) => ({ state: 'partial', value, at, reason: checked(reason) });
 export const notRead = (reason) => ({ state: 'not-read', reason: checked(reason) });
+/**
+ * The platform was asked for this very task, in a place that this account can read, and does not show it. The reason alone is
+ * also that of a project without a repository, or of a place that nobody could look into.
+ */
+export const notShown = () => ({ ...notRead('not-found-or-no-right'), notShown: true });

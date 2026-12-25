@@ -18,10 +18,10 @@ function Characters({ found: { hidden, turns, written } }) {
   );
 }
 
-function Finding({ place, index, side, by, at, found, platform }) {
+function Finding({ call, place, index, side, by, at, found, platform }) {
   const { t, state: { settings: { language } } } = useInterface();
   const { orders, more } = found;
-  const where = t(`taskFacts.suspect.in.${place}`, { number: index + 1, author: visibleLine(by ?? ''), time: at ? when(at, language) : '' });
+  const where = t(`taskFacts.suspect.in.${place}`, { number: index + 1, author: by === null ? '' : call(by), time: at ? when(at, language) : '' });
   return (
     <Stack space="close">
       <Words quiet small>{side ? t(`taskFacts.side.${side}`, { where, platform }) : where}</Words>
@@ -37,10 +37,10 @@ export function SuspectMark() {
   return <Badge tone="warning">{t('taskFacts.suspect.mark')}</Badge>;
 }
 
-/** `places` are those of `placesIn` that this piece of the page has. The first piece that has some also says what a mark means, once for the page. */
-export function Suspect({ id, places, all, platform }) {
+/** `places` are those of `placesIn` that this piece of the page has, `call` what an account is called. The first piece that has some also says what a mark means, once for the page. */
+export function Suspect({ id, places, all, platform, call }) {
   const { t } = useInterface();
   if (places.length === 0) return null;
-  const items = places.map((one) => ({ key: `${one.place}-${one.side}-${one.index}`, content: <Finding {...one} platform={platform} /> }));
+  const items = places.map((one) => ({ key: `${one.place}-${one.side}-${one.index}`, content: <Finding {...one} platform={platform} call={call} /> }));
   return <Message id={`suspect-${id}`} tone="warning" body={<><Words strong>{t('taskFacts.suspect')}</Words><List items={items} />{places[0] === all[0] && <Words quiet small>{t('taskFacts.suspect.explain')}</Words>}</>} />;
 }

@@ -1,7 +1,8 @@
 /** The way of a new task to GitHub: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
 import { CommandError } from '../../core/command-error.mjs';
 import { createChange, numberOf, placedBy } from '../../core/tasks/create.mjs';
-import { idNow, placeAgain, placeOne, saveWhole } from './place.mjs';
+import { allKept } from '../../core/tasks/task.mjs';
+import { idNow, placeAgain, placeOne } from './place.mjs';
 
 const MOST_PREVIEWS = 50;
 const cut = (map, most) => { for (const key of [...map.keys()].slice(0, -most)) map.delete(key); };
@@ -17,7 +18,7 @@ function createKeeping({ store, history }) {
     async save(group) {
       if (group.isSaved) return;
       if (group.of) for (const { id } of group.records) await history.add(id, { what: 'part-of', id: 'part-of', of: group.of });
-      await kept(() => saveWhole(store, group.records));
+      await kept(async () => allKept(await store.save(group.records)));
       group.isSaved = true;
     },
     async drop(group) {
@@ -53,17 +54,16 @@ export async function after(id, place, result, guarded) {
 
 /** Everything that prepares and sends. `sending` has the ids that are on their way now. */
 export function createRoad(given, platform) {
-  const { project, tasks: { store, history, writes }, tell, translate } = given;
+  const { project, tasks: { store, history, writes }, tell, issueWords } = given;
   const [previews, sending, keeping] = [new Map(), new Set(), createKeeping({ store, history })];
   const news = () => { tell('tasks'); tell('task'); };
   const withGuard = () => { const left = project.left(); return { store, history, platform, guard: () => { if (left.aborted) throw new CommandError('other-project'); } }; };
 
   /** Which task it is a part of, when that one is on the same platform. Anything else says nothing to who reads it there. */
   async function wordsFor(place, of) {
-    const t = translate();
     const whole = of ? await idNow(history, of.id) : '';
     const number = whole.startsWith(`github:${place}#`) ? whole.slice(whole.indexOf('#') + 1) : null;
-    return { conditions: t('confirm.taskCreate.body.conditions'), partOf: number && t('confirm.taskCreate.body.part-of', { key: `#${number}` }) };
+    return issueWords(number);
   }
   const partOf = async (id) => (await history.read(id)).entries.find(({ what }) => what === 'part-of')?.of ?? null;
 

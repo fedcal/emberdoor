@@ -4,6 +4,7 @@
  *
  * The rule under all of them: `not-sent` and `done` are said only with a proof. Everything else is `unknown`.
  */
+import { canBeByRule } from './automatic.mjs';
 import { CALL_OUTCOMES, CHANGE_KINDS, REASONS } from './platform.mjs';
 
 /** Nobody can make these happen by themselves, whatever a file of the project says. */
@@ -38,8 +39,9 @@ export function whyNotChange(change, about) {
   const good = isAbout(about) && hasOnly(change, NAMES) && CHANGE_KINDS.includes(kind) && provider !== null && isTarget(target, provider, place) && isObject(withWhat) && typeof because === 'string';
   if (!good) return 'bad-change';
   if (because === '') return null;
-  // Slice D7 brings the rules. Until then a reason that nobody can check opens nothing.
-  return NEVER_BY_RULE.includes(kind) ? 'never-by-rule' : 'no-rule';
+  // The name of a rule is not a yes: the service of the rules says each time whether it goes by itself.
+  if (NEVER_BY_RULE.includes(kind)) return 'never-by-rule';
+  return canBeByRule({ kind, because }) ? null : 'no-rule';
 }
 
 /** The task it is for: said by who asks, or the target when that is the id of a task. Null for a new one. */

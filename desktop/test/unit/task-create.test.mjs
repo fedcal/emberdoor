@@ -9,7 +9,7 @@ import { freeKeys } from '../../src/computer/tasks/local-key.mjs';
 import { bodyOf, carriedLines, createChange, isDraft, localTask, movedLine, numberOf, placedBy, placedRecord, problemsIn } from '../../src/core/tasks/create.mjs';
 import { conditionsFor, fitted, isSplit, MOST_PARTS, moved, named, newSplit, partsOf, problemsOfSplit, withoutPart, withPart } from '../../src/core/tasks/split.mjs';
 import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
-import { problemsOf } from '../../src/core/tasks/task.mjs';
+import { allKept, problemsOf } from '../../src/core/tasks/task.mjs';
 import { createStore } from '../../src/services/tasks/store.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
@@ -121,8 +121,19 @@ test('a task that moved takes the place of its old self: the list has one of the
   assert.equal(await store.read(LOCAL.id), null);
   assert.equal((await store.read(there.id)).key, '72');
   await assert.rejects(store.save([], { without: [there.id] }), /only a task of this computer/);
-  await assert.rejects(store.save([{ ...there, key: '' }], { without: [other.id] }), /task-not-written/);
+  assert.equal((await store.save([{ ...there, key: '' }], { without: [other.id] })).refused.length, 1);
   assert.ok(await store.read(other.id), 'when the new one is refused the old one stays');
   await store.save([], { without: [other.id, 'local:#LOCAL-tzzzzz'] });
   assert.deepEqual((await store.entries()).tasks.map(({ key }) => key), ['72']);
+});
+
+test('when the record of the moved task is refused, its old self stays', async () => {
+  const project = { folder: () => '/work/orders', need: () => '/work/orders' };
+  const store = createStore({ dataStore: createMemoryStore().store, project, digest: createDigest() });
+  await store.save([LOCAL]);
+  const wrong = { ...placedRecord(LOCAL, { place: PLACE, number: '72', calls: MADE, at: AT }), title: 7 };
+  const answer = await store.save([wrong], { without: [LOCAL.id] });
+  assert.equal(answer.refused.length, 1);
+  assert.throws(() => allKept(answer), /not the record of a task/);
+  assert.deepEqual((await store.entries()).tasks.map(({ key }) => key), [LOCAL.key]);
 });

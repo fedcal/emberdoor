@@ -1,5 +1,5 @@
 /** Who sits in the workspace when the pages are drawn. Tasks and documents are invented. */
-const desk = (id, agent, state, more = {}) => ({ id, key: id, taskId: 'github:example/orders#70', agent, state, status: null, document: null, at: '2026-12-25T10:24:00Z', walk: null, fresh: false, left: false, ...more });
+const desk = (id, agent, state, more = {}) => ({ id, key: id, taskId: 'github:example/orders#70', agent, state, status: null, tool: null, caller: null, document: null, at: '2026-12-25T10:24:00Z', walk: null, fresh: false, left: false, ...more });
 export default {
   answers: {
     'workspace.read': {

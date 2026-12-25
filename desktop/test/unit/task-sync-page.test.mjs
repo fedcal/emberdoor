@@ -168,7 +168,14 @@ test('a task that is no longer found is never said to be deleted, and an answer 
   await app.store.save([taskFrom({ ...START, sourceId: '99' })]);
   const { session, look } = await page(app, { id });
   await session.readSync();
-  assert.match(look(), /id="sync-gone-title"[\s\S]*may have been moved or removed[\s\S]*id="sync-read"/);
+  const gone = /id="sync-gone-title"[\s\S]*did not show it\. It may have been moved or removed[\s\S]*id="sync-read"/;
+  assert.match(look(), gone);
+  // The app is opened again: the record says it, and nobody has asked the platform yet.
+  const later = await page({ ...app, run: { 'taskSync.state': (request) => app.restarted()('state', request) } }, { id });
+  await later.session.loadSync();
+  assert.equal(later.state().view.last, null);
+  assert.match(later.look(), gone);
+  assert.doesNotMatch(later.look(), /id="sync-(?:same|copy)"/);
   for (const language of ['en', 'it']) assert.ok(REASONS.every((reason) => taskPart.words[language][`task.write.reason.${reason}`]));
 });
 

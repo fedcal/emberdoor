@@ -45,6 +45,7 @@ interface Task {
   comments: { id: string, author: string, at: string, text: string }[];   // at most 500
   unread: string[];      // what could not be read, by name: an attachment, a page of comments. Never silently absent
   readAt: string | null; // null for local
+  notFoundSince?: string; // since when the platform, asked for this very task, does not show it. Never for local
 }
 /** `read`: the last value read, spelled as on the platform, at most 256 KiB. `base`: what `read` was when the person changed it here. `mine`: their value, not sent yet. */
 type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
@@ -72,6 +73,7 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 
 - A field is **in conflict** when `mine` is there, `base` differs from `read`, and `mine` does too: the same change on both sides leaves nothing to choose. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
 - **`mine: null` means that the person emptied the value**, as `''` and `[]` do: it is a value of theirs, in conflict or to be sent like any other. When they changed nothing, `mine` is absent. `read: null` is something else: nobody knows the value (1.3).
+- **`notFoundSince` is written only by `read(id)` of that task,** when it answers `notShown: true` (2.1), and the first time stays. Any reading that has the task takes it away. It never says that the task was deleted: it may have been moved, or be out of sight of this account. The copy and what the person wrote stay.
 - `mine` without a conflict is *to be sent*. Nothing sends it without a press (REQ-DESK-199).
 - A task on this computer only has `provider: "local"`, a key such as `LOCAL-t7kq4m` (`^LOCAL-t[2-9b-df-hjkmnp-tv-xz]{5}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
   The `t` is what tells it apart: a Jira key is a project key, a hyphen and a number, so `LOCAL-1` belongs to a Jira project called `LOCAL`; a GitHub issue has a number alone.
@@ -85,6 +87,25 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 - **A task that is only here is seen by nobody else until it is sent (REQ-DESK-272).** Its analysis, its team and its approval are commits in the repository on this computer, and the app pushes none of them. Where another person has to approve, the task is sent to Jira or GitHub first: until then the answer of T8 is `send-first`, with the button that sends it (W3), and no approval can be asked for.
   When the app cannot tell whether the person works alone, it counts as a group. Who works alone may approve here, as for any task.
 - **Sending** gives the task the key of its platform. Its analysis goes into the folder of that key, on a new branch that is pushed, so the group sees it from then on. An approval given under the local key does not count for the new one; the history keeps both keys. While the answer of the platform is not known, the task stays only here and nothing is pushed.
+
+**A project whose folder was renamed or moved.** The store keeps the tasks by folder, so three calls of it are about other folders than the one that is open. Only the service that asks "Is it the same project as before?"
+(`desktop/src/services/tasks/former.mjs`) moves tasks with them, and only after a yes in a dialog of the system. `folders` is for reading, for whoever needs it.
+
+```ts
+interface StoreOfOtherFolders {                    // part of `tasks.store`, desktop/src/services/tasks/store-folders.mjs
+  // Every project that has a list which can be read, whichever is open. `whole` is false when the list was damaged once.
+  folders(): Promise<{ folder: string, tasks: { id: string, key: string }[], whole: boolean }[]>;
+  // Copies, and deletes nothing. `brought`: how many came. `stays`: the keys of those that could not, below.
+  copyFrom(from: string, to: string): Promise<{ brought: number, stays: string[] }>;
+  // Deletes in `from` only what `to` has as well.
+  dropCopied(from: string, to: string): Promise<void>;
+}
+```
+
+- `copyFrom` always goes first, to its end. When it fails, what was written is in the list of `to` and nothing is gone from `from`; calling it again brings the rest. `dropCopied` compares again by itself, and can be stopped and called again.
+- **A task that is in both:** the one of `to` stays, unless only the one of `from` has changes that were not sent. It `stays` in `from` when both have some, when it is a local task that differs, and when one of the two cannot be read.
+- The brought ones go before those that `to` had: the order of the list is the order in which tasks were created, and the page shows the newest local ones first.
+- The two that move are the only calls that throw for the disk: the page then says that nothing was deleted.
 
 ### 1.2 Two contracts that the framework reads too
 
@@ -327,13 +348,14 @@ No action is offered on a fact that is absent or was not read (review of F2). Th
 
 | Action | Has to be there | May be absent, but not unread |
 |---|---|---|
-| take, start again after a stop | | the delivery record |
+| take | | the delivery record |
+| start again after a stop | | the approvals, the delivery record |
 | write or read the analysis | | the analysis, the delivery record |
 | approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | the delivery record, the run |
 | bring the two sides together | | the analysis, the approvals, the delivery record, the platform's step, the run |
 | merge | the delivery record | the analysis, the approvals, the platform's step, the run. An answer to an analysis that is not there counts as an analysis not read |
-| publish for the trial | the delivery record | the run |
-| try, production | the delivery record | |
+| publish for the trial | the delivery record | the approvals, the run |
+| try, production | the delivery record | the approvals: one that could not be read may be a withdrawal |
 
 So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
 
@@ -365,6 +387,8 @@ Every page has a way back of its own.
 | `taskImport` (E-02, E-04) | `tasks` | the button "Import" of E-01, which is the main one when there is no task yet | E-01. Without a platform it leads to the Connections |
 | `taskStates` (E-03) | `tasks` | E-01, where states without a step are counted | E-01 |
 | `engineCheck` (E-37) | `workspace` | a page where a piece is missing: the import from Jira (E-02), the draft (E-06), the start of the development (E-19), the team and the departments (E-34, E-35); and the link "Check the engine" of E-31 and E-35 | the task that is open (E-08), or E-01; the departments (E-35) |
+| `worker` (E-32) | `workspace` | a desk or a row of E-31 | E-31 |
+| `handoffs` (E-33) | `workspace` | the link "All the passages" of E-31 and E-32; what a worker delivered (E-32) | E-31 |
 
 Until the first of those is built, no page leads to E-37. That is no reason for an entry: the engine is not published before them, and the tests open the page by its id.
 
@@ -414,7 +438,7 @@ type TeamQuestion = { ask: 'proposal', facts: TeamFacts, choice: TeamChoice | nu
 type TeamAnswer = { format: 1, proposal: Proposal, change: Change | null, check: Check } | { format: 1, agents: { id: string, does: string, available: string }[] } | { format: 1, problem: string };
 ```
 
-The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. Until K2 has written the list for the analysis, that question answers with a `problem`.
+The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. `analysis-team` ends with 0 also when somebody of the list is not available: `available` says it for each.
 When the program is missing or answers something else, the page says that no team can be proposed.
 
 Its exit code follows the rule of the repository, so a caller that looks only at the code starts nothing by mistake:
@@ -529,8 +553,11 @@ type Entry = { key: string | null, kind: 'task' | 'outside' | 'duplicates' | 'dr
 type Cursor = object;   // only the adapter that made it can read it
 type Rest = { received: number, duplicates: number, drafts: number, leftOut: number, outside: number, unseen: number, next: Cursor | null, until: string | null, moved?: true };
 type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
-/** `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list. */
-type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason };
+/**
+ * `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list.
+ * `notShown`: only from `read(id)`, with `not-found-or-no-right`. The platform was asked for this very task, in a place that the account can read, and does not show it.
+ */
+type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason, notShown?: true };
 type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-right' | 'too-many-requests' | 'unexpected-answer' | 'stopped' | 'too-large' | 'program-missing';
 ```
 
@@ -698,7 +725,8 @@ Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The only other `done` is that of `itIsThis`, which has `saidBy` and no `readBack`; no adapter can answer it. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task and have different titles. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
-- **Until D7 there is no rule:** a change with a `because` is refused, with the detail `no-rule`. D7 adds the way to ask for one, and changes this line.
+- **`because` is the name of a rule, and never a yes** (D7). The names are the four of `automatic` in `task-rules.v1`. Only `taking` lets something go, for `assignee` and `state` (REQ-DESK-195): what the other three are about is not decided. Any other name, or another kind, is refused with `no-rule`, and what only a person does with `never-by-rule`.
+  When it is sent, the service `automatic` fetches the rules from the main branch and says whether it goes without the dialog. Then `by` is `rule`. In every other case the dialog asks as for a press, and `by` is `press`. The rest of the path is the same: the second reading, one call once, the reading back and the history.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. For a comment and a new task W1 holds this for every platform: a `not-sent` of a look becomes `unknown`, `not-seen`.

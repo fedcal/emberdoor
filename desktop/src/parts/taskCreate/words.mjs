@@ -168,8 +168,6 @@ export default {
     'taskCreate.gone.explain': 'It may have got its number on GitHub in the meantime. The list has it.',
     'taskCreate.there': 'There already',
     'taskCreate.there.not-over': 'Not over',
-    'confirm.taskCreate.body.conditions': 'It is done when',
-    'confirm.taskCreate.body.part-of': 'Part of {key}',
   },
   it: {
     'log.taskCreate.ways': 'Chiesto a GitHub dove può andare un’attività nuova',
@@ -339,7 +337,5 @@ export default {
     'taskCreate.gone.explain': 'Forse nel frattempo ha preso il suo numero su GitHub. La trovi nell’elenco.',
     'taskCreate.there': 'Ci sono già',
     'taskCreate.there.not-over': 'Non finita',
-    'confirm.taskCreate.body.conditions': 'È fatta quando',
-    'confirm.taskCreate.body.part-of': 'Parte di {key}',
   },
 };

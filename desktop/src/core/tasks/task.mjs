@@ -74,6 +74,8 @@ const RECORD = {
   comments: (value) => Array.isArray(value) && value.length <= MOST_COMMENTS && value.every(isComment),
   unread: (value) => Array.isArray(value) && value.every((one) => isText(one) && one !== ''),
   readAt: (value, local) => (local ? value === null : isTime(value)),
+  /** Absent in most records: since when the platform, asked for this very task, does not show it. */
+  notFoundSince: (value, local) => value === undefined || (!local && isTime(value)),
 };
 
 const wrongIn = (value, rules, local, before = '') => [...new Set([...Object.keys(rules), ...Object.keys(value)])].filter((name) => !Object.hasOwn(rules, name) || !rules[name](value[name], local)).map((name) => `${before}${name}`);
@@ -110,4 +112,11 @@ function problemsBeforeNames(task) {
   const names = [...new Set([...ALWAYS, ...Object.keys(fields)])];
   const inFields = names.filter((name) => !isField(name, fields[name], local)).map((name) => `fields.${name}`);
   return [...(inSource.length === 0 && id !== idOf(source) ? ['id'] : []), ...inSource, ...inFields, ...wrongIn(rest, RECORD, local)];
+}
+
+/** For who saves records that must all be kept: `answer` is what the store's `save` said, and one refused stops the work there. */
+export function allKept(answer) {
+  const [first] = answer?.refused ?? [];
+  if (first) throw new Error(`not the record of a task: ${first.problems.join(', ')}`);
+  return answer;
 }

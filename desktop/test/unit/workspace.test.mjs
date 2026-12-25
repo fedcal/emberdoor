@@ -98,6 +98,21 @@ test('after its end a worker takes no more news of that run, but for the documen
   assert.equal(enter(old, { ...tell('worker-started', starts('t-1', DEVELOPER)), at: at(30) }), old, 'and nothing of an earlier run once another one is there');
 });
 
+test('that late document is taken once for each run of a worker, and one that is not valid does not use it up', () => {
+  const tell = run('r-1');
+  const other = { handoff: { file: 'docs/tasks/PRE-70/second.md', valid: true } };
+  const ended = after([tell('worker-started', starts('t-1', DEVELOPER)), tell('worker-ended', { ...who(), status: 'completed' })]);
+  const refused = after([tell('handoff', { ...who(), handoff: { file: DOCUMENT, valid: false } })], ended);
+  assert.deepEqual([one(refused), shownOf(refused).last], [one(ended), shownOf(ended).last]);
+  const given = after([tell('handoff', { ...who(), ...VALID })], refused);
+  assert.equal(one(given).document, DOCUMENT);
+  const second = after([tell('handoff', { ...who(), ...other })], given);
+  assert.deepEqual([one(second), shownOf(second).last], [one(given), shownOf(given).last], 'nor is it said that it has just happened');
+  const again = after([tell('worker-started', starts('t-1', DEVELOPER, 2)), tell('worker-ended', { ...who('t-1', 2), status: 'completed' })], second);
+  assert.equal(enter(again, tell('handoff', { ...who(), ...other })).tasks[TASK].desks[0].document, null, 'a document of the first run is not of the second');
+  assert.equal(one(after([tell('handoff', { ...who('t-1', 2), ...other })], again), 12).document, other.handoff.file);
+});
+
 test('a document is delivered only when it is valid, and it stays with the desk until the next start', () => {
   const tell = run('r-1');
   const works = after([tell('worker-started', starts('t-1', DEVELOPER))]);
@@ -148,6 +163,16 @@ test('a movement belongs to the news that brought it: later news of the same des
   assert.deepEqual([busy.walk, busy.fresh, busy.at], [null, false, at(2)]);
   const other = after([tell('worker-started', starts('t-2', WRITER))], started);
   assert.deepEqual(desksAt(other).map(({ at: time }) => time), [at(1), at(3)], 'news of one desk is not news of another');
+});
+
+test('a desk says which tool its worker used last, while that is true, and who called it, when an event says it', () => {
+  const tell = run('r-1');
+  const works = after([tell('worker-started', starts('t-1', WRITER)), tell('worker-started', { worker: { id: 't-2', run: 1, agent: DEVELOPER, parent: 't-1' } }), tell('worker-busy', { ...who('t-2'), tool: 'Edit' })]);
+  const of = (places, second) => desksAt(places, second).map(({ tool, caller }) => [tool, caller]);
+  assert.deepEqual(of(works), [[null, null], ['Edit', WRITER]]);
+  assert.deepEqual(of(works, 70)[1], [null, WRITER], 'after a minute without news it does nothing that is known');
+  const waits = after([tell('waiting-for-service', who('t-2'))], works);
+  assert.deepEqual(of(waits)[1], [null, WRITER]);
 });
 
 test('opened again, the app has the same desks without a movement', () => {

@@ -33,17 +33,28 @@ const codeOf = (program, args, options) => new Promise((resolve) => {
 /**
  * Nobody waits longer than `ms`, and the program goes on to its end: it may be renewing the sign-in, and one that is cut
  * off there can sign the person out (changelog of Claude Code, 2.1.301 and 2.1.317). While it goes on no second one starts.
+ *
+ * `before()` counts those that have started. One that began after somebody asked is as new as their own would be, so who
+ * waited for their turn meanwhile gets its answer: the page and a start that ask together start one.
  */
 function createSignIn(ms) {
   let going = null;
-  return async (machine, program) => {
+  let started = 0;
+  let last = null;
+  async function askOnce(machine, program, before) {
+    if (last !== null && last.number > before && last.program === program) return last.said;
+    if (going === null) started += 1;
+    const number = started;
     going ??= codeOf(program, ['auth', 'status'], { cwd: machine.home, env: machine.env }).finally(() => { going = null; });
     let timer;
     const late = new Promise((resolve) => { timer = setTimeout(resolve, ms, LATE); });
     const code = await Promise.race([going, late]);
     clearTimeout(timer);
-    return Object.hasOwn(SAID, code) ? { state: SAID[code], reason: null } : { state: 'not-known', reason: code === LATE ? LATE : 'no-answer' };
-  };
+    if (!Object.hasOwn(SAID, code)) return { state: 'not-known', reason: code === LATE ? LATE : 'no-answer' };
+    last = { number, program, said: { state: SAID[code], reason: null } };
+    return last.said;
+  }
+  return { ask: askOnce, before: () => started };
 }
 
 async function askList(machine, program, folder) {
@@ -68,7 +79,7 @@ function createTurns() {
  * the same and never ask Claude Code at the same time. `describe` answers what the workbench knows of this computer.
  */
 export function createEngineCheck({ describe, now = () => new Date().toISOString(), signInMs = SIGN_IN_MS }) {
-  const askSignIn = createSignIn(signInMs);
+  const signIn = createSignIn(signInMs);
   const inTurn = createTurns();
 
   /**
@@ -76,19 +87,19 @@ export function createEngineCheck({ describe, now = () => new Date().toISOString
    * after the other: two programs that renew the same sign-in together get in each other's way. When `signal` is raised
    * nothing more is started.
    */
-  async function ask({ folder, signal }) {
+  async function ask({ folder, signal }, before) {
     const machine = await describe({ again: true, project: folder, signal });
     const { state, version = null, reason = null, program = null } = await locateClaude(machine);
     const about = { at: now(), inProject: folder !== null, claude: { state, version, reason, canAsk: Boolean(program) } };
     const mayAsk = state === 'found' && program !== null && mayAskSignIn(version) && !signal?.aborted;
     if (!mayAsk) return { ...about, signedIn: { state: 'not-known', reason: 'not-asked' }, list: noList('not-asked') };
     // Outside the project: its settings can name a program that gives a key, and a project can come from anyone.
-    const signedIn = await askSignIn(machine, program);
+    const signedIn = await signIn.ask(machine, program, before);
     const stop = signal?.aborted || signedIn.reason === LATE;
     return { ...about, signedIn, list: stop ? noList('not-asked') : await askList(machine, program, folder ?? machine.home) };
   }
 
-  const look = (about) => inTurn(() => ask(about));
+  const look = (about) => { const before = signIn.before(); return inTurn(() => ask(about, before)); };
   return Object.freeze({
     look,
     /** `check` of an `EngineProgram` (interface 3 of docs/requirements/app-tasks-interfaces.md). */

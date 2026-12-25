@@ -24,7 +24,7 @@ const isOpen = (fd) => { try { fstatSync(fd); return true; } catch { return fals
  * cannot close them there, so each has the empty device in its place. The numbers that are free are left alone: the
  * system may use one to say that the program could not be started.
  */
-function spawnAlone(file, args, options) {
+export function spawnAlone(file, args, options) {
   if (process.platform !== 'linux') return spawn(file, args, options);
   let empty = null;
   try {

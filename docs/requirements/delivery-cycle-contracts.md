@@ -11,6 +11,7 @@ schema is edited (fact-0003).
 | Proposal | Slice | Nearest contract | Why that one is not enough |
 |---|---|---|---|
 | `tenant.v1` | M152 | `.emberdoor/tracker.json` (named in prose, no schema, no reader); the *engagement* of M110 | the first holds a provider and a state map only, and is absorbed. The engagement says who asked for the work and who accepts it; it may point to a tenant by id |
+| `tenant.v2` | M153 | `tenant.v1` | closed (`additionalProperties: false`), and it has no place for what people say of the record: `reconciliations` and `confirmations`, nor for the order of ADR-0013: `branches` and `oneEnvironment`. Everything else is the same, and `tenant.v1` stays valid |
 | `environment.v1` | M152 | none | a part of `tenant.v1` with its own id, so that a promotion can point to it |
 | `delivery-step.v1` | M153 | `.emberdoor/audit/actions.jsonl` (fact-0013) | the audit file records what a session did on one machine. A step is one transition, shared, in order |
 | `promotion.v1` | M154 | `receipt.v1` (`wave1/m94`), `check-result.v1` | the receipt has no digest, environment or approval. Check results are referenced, not copied |
@@ -80,7 +81,11 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 | `chat` | what the user connected with the vendor's app. Emberdoor holds no chat credential and calls no chat; the check prints the subscription to use |
 | `components` | at least one. `stack` is an id of `data/stacks.json` (M94), or `custom` with its own `verify` command |
 | `endToEnd` | a command as a list of arguments, or `{ "skip": true, "reason": "…" }` |
-| `approvers` | who is expected to approve. Where it lists somebody, an approval that was only stated counts only from one of them. The platform stops a merge or a deployment, this file does not: the check compares it with the platform's reviewers and reports a difference |
+| `approvers` | inside each environment: who may approve there. An approval that was only stated counts only from one of them, and where the list is missing, empty or cannot be read nobody may approve, whatever the platform enforced. The platform stops a merge or a deployment, this file does not: the check compares it with the platform's reviewers and reports a difference |
+| `reconciliations` | only in `tenant.v2`: requests to compute a state again because a fact arrived late: `subject`, `late` (each `ref` and `at`), `upTo` (the hash of the last recorded step), `by`, `at`, `reason`. A request names no state. Once the step is recorded it may leave the file: later runs read it in the commit that the step names |
+| `confirmations` | only in `tenant.v2`: what a person says of a task whose lines another task wrote again: `task`, `release` (`id` and `commit`), `laterCommits` (all of them), `meaning` (`still-there`, or `replaced` with `replacedBy`), `by`, `at`, `reason`. It answers for that release and those commits only, and never for a missing merge or a result. Once the step is recorded it may leave the file |
+| `branches` | only in `tenant.v2`: `development`, the branch that work is merged into before it is tried, never the default one; `mergeInto`, the branches a person may merge into from the app, where empty or missing means none |
+| `oneEnvironment` | only in `tenant.v2`, and only `true`: production is the only environment. Publishing needs its approval, the trial follows, and a yes ends the release |
 | `limits` | `modelUsdPerRun` is passed to Claude Code. With no value, a headless paid run does not start. CI limits are set on the platform |
 | `tasks.overlap` | `warn` or `refuse`. M101's default for agents working in parallel is `refuse`; between people it is `warn`, because the source-tree rule already protects the merge |
 
@@ -154,10 +159,13 @@ One file of the record. The state names are those of ADR-0009, sections 4 and 5.
 }
 ```
 
-`subject.kind` is `task`, `release` or `environment`. `actor.kind` is `engine` or `person`; a person
-has an `accountId`. `previous` is the hash of the step before, `null` for `seq` 1. `cause.ref` names the
-fact on the platform that holds it. For a rehearsal and for the end of a halt, which only the record holds, it names the CI run that did it,
-and the promotion check reads that run (REQ-DELIV-040).
+`subject.kind` is `task` or `release`. `actor.kind` is `engine`: no person writes a step. `actor.tenantFileCommit` is required: the step
+is judged with the delivery file of that commit. `previous` is the hash of the step before, `null` for `seq` 1. `cause.ref` names the
+fact on the platform that holds it. A rehearsal, the end of a halt and the entries of an `environment` come with later milestones: for the first two, which only the record holds,
+the entry will name the CI run that did it, and the promotion check will read that run (REQ-DELIV-040).
+
+A step whose `cause.kind` is `reconciled` computes the state again because facts arrived late. Its evidence names each of them, with its own `at`,
+and an entry of kind `reconciled` with the last step that still counts, as `step/<seq>`, and the account that the request names. `to` is the state of that step.
 
 ## promotion.v1
 

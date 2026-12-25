@@ -40,7 +40,7 @@ function setup({ memory = createMemoryStore(), github = createGithub(), reposito
   const letters = '23456789bcdf';
   let count = 0;
   const all = commands({
-    ...given, tasks: { store, history, writes }, tell: (name) => said.told.push(name), translate: () => (key, { key: number } = {}) => (number ? `Part of ${number}` : 'It is done when'),
+    ...given, tasks: { store, history, writes }, tell: (name) => said.told.push(name), issueWords: (number) => ({ conditions: 'It is done when', partOf: number && `Part of #${number}` }),
     delivery: { read: async () => (repository ? { state: 'found', repository } : { state: 'absent' }) }, openListed: async (page) => { said.opened.push(page); return page; },
   }, { places: createGithubPlaces(given, { startProgram: github.startProgram, now }), platform, draw: () => { count += 1; return `${letters[count % 12]}${letters[Math.floor(count / 12)]}222`; } });
   const run = (name, more = {}) => all[`taskCreate.${name}`]({ project: open, ...more });

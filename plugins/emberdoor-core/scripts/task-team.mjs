@@ -8,11 +8,13 @@
  * One JSON object on standard input, one on standard output, and no arguments. It looks by itself at which plugins are
  * there. It writes nothing and starts nothing.
  *
- * Exit 0: the team is ready (`check.state` is `ok`). Exit 1: a good answer, and the team is not ready; `check` says why.
+ * Exit 0: the team is ready (`check.state` is `ok`), or the list of who works on an analysis was given.
+ * Exit 1: a good answer, and the team is not ready; `check` says why.
  * Exit 2: it could not be judged, and the answer is `{ "format": 1, "problem": "..." }`.
  *
  * Not read: settings managed by an organisation, and those given to one session with --settings.
  */
+import { analysisTeam } from '../lib/task-analysis.mjs';
 import { changeTeam, checkTeam, loadTeamRules, pluginsHere, proposeTeam, refusedChoice } from '../lib/task-team.mjs';
 
 const MAX_BYTES = 1024 * 1024;
@@ -40,11 +42,11 @@ function changeFrom(proposal, saved) {
   return choice ? changeTeam(proposal, choice) : refusedChoice(proposal);
 }
 
-/** `{ format, proposal, change, check }`, or `{ format, problem }`. A refused choice never starts as the proposal. */
+/** `{ format, proposal, change, check }`, `{ format, agents }` or `{ format, problem }`. A refused choice never starts as the proposal. */
 function answerQuestion(question, options) {
   const problem = (text) => ({ format: 1, problem: text });
   const ask = own(question, 'ask');
-  if (ask === 'analysis-team') return problem('The team of an analysis is not in this version yet.');
+  if (ask === 'analysis-team') return { format: 1, agents: analysisTeam(own(question, 'depth'), options) };
   if (ask !== 'proposal') return problem('The question is not one of: proposal, analysis-team.');
   if (own(question, 'choice') === undefined) return problem('The question has no choice. null means that nobody changed the team.');
   const proposal = proposeTeam(question.facts, options);
@@ -76,6 +78,7 @@ async function main() {
 
 function exitCodeOf(answer) {
   if (Object.hasOwn(answer, 'problem')) return 2;
+  if (Object.hasOwn(answer, 'agents')) return 0;
   return answer.check.state === 'ok' ? 0 : 1;
 }
 

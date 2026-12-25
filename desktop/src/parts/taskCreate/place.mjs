@@ -6,18 +6,11 @@
  * again from the start: `placeAll` does so for a task whose history has a number and that is still here, because the app
  * was closed in between or a file could not be written.
  */
-import { CommandError } from '../../core/command-error.mjs';
 import { carriedLines, isOnlyHere, movedLine, numberOf, placedBy, placedRecord } from '../../core/tasks/create.mjs';
-import { idOf } from '../../core/tasks/task.mjs';
+import { allKept, idOf } from '../../core/tasks/task.mjs';
 
 /** A reading that found nothing and one that failed are the same here: what is not proven is said to be not known. */
 const readFrom = (platform, id) => platform.read(id).then((answer) => (answer.state === 'ok' || answer.state === 'partial' ? answer.value : null), () => null);
-
-/** The store refuses a record that is not whole and says so. Here each one matters: without it nobody would know what was sent. */
-export async function saveWhole(store, tasks) {
-  const { refused } = await store.save(tasks);
-  if (refused.length > 0) throw new CommandError('task-not-written');
-}
 
 /** Where a task is now: under its own id, or under the one that it got on the platform. */
 export async function idNow(history, id) {
@@ -47,7 +40,7 @@ export async function placeOne(local, made, { store, history, platform, guard })
   for (const line of [movedLine(local), ...carriedLines(entries, local)]) await history.add(task.id, line);
   await tellWhole(history, entries, local, task);
   guard();
-  await store.save([task], { without: [local.id] });
+  allKept(await store.save([task], { without: [local.id] }));
   // The old history stays: it is where a write that is not over is still told. It is not worth losing the task for this line.
   await history.add(local.id, { what: 'moved-to', id: 'moved-to', to: { id: task.id, key: task.key } }).catch(() => {});
   return task;
@@ -61,7 +54,7 @@ export async function placeAgain(from, made, { store, history, platform, guard }
   const read = await readFrom(platform, id);
   const next = placedRecord(task, { ...made, number: task.key, read: read ?? task, before: task });
   guard();
-  await saveWhole(store, [next]);
+  allKept(await store.save([next]));
   const { entries } = await history.read(from);
   for (const line of carriedLines(entries.filter(({ what }) => what !== 'moved-to'), { id: from })) await history.add(id, line);
   return next;

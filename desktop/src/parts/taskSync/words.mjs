@@ -8,8 +8,8 @@ const FIELDS = {
 };
 /** What a call writes: the names of `WHATS` and `MORES` in src/core/tasks/write-dialog.mjs. */
 const CALLS = {
-  en: { state: 'State', status: 'Status in the Project', assignees: 'Who has it', title: 'Title', text: 'Text', labels: 'Labels', comment: 'Comment', issue: 'New task', create: 'New task', project: 'Place in the Project', branch: 'Branch', commit: 'Commit of the branch', kind: 'Type', assignee: 'Who has it', message: 'Message', author: 'Author', commits: 'Number of commits', files: 'Changed lines' },
-  it: { state: 'Stato', status: 'Stato nel Project', assignees: 'Chi la segue', title: 'Titolo', text: 'Testo', labels: 'Etichette', comment: 'Commento', issue: 'Nuova attività', create: 'Nuova attività', project: 'Posto nel Project', branch: 'Ramo', commit: 'Commit del ramo', kind: 'Tipo', assignee: 'Chi la segue', message: 'Messaggio', author: 'Autore', commits: 'Numero di commit', files: 'Righe cambiate' },
+  en: { state: 'State', status: 'Status in the Project', assignees: 'Who has it', assignee: 'Given to', title: 'Title', kind: 'Type', text: 'Text', labels: 'Labels', comment: 'Comment', issue: 'New task', create: 'New task', project: 'Place in the Project', branch: 'Branch', commit: 'Commit of the branch', message: 'Message', author: 'Author', commits: 'Number of commits', files: 'Changed lines' },
+  it: { state: 'Stato', status: 'Stato nel Project', assignees: 'Chi la segue', assignee: 'Data a', title: 'Titolo', kind: 'Tipo', text: 'Testo', labels: 'Etichette', comment: 'Commento', issue: 'Nuova attività', create: 'Nuova attività', project: 'Posto nel Project', branch: 'Ramo', commit: 'Commit del ramo', message: 'Messaggio', author: 'Autore', commits: 'Numero di commit', files: 'Righe cambiate' },
 };
 const named = (group, names, after = '') => Object.fromEntries(Object.entries(names).map(([id, name]) => [`${group}.${id}`, `${name}${after}`]));
 
@@ -49,7 +49,8 @@ const en = {
   'taskSync.back': 'There is an answer from {platform} again. Nothing was sent: what waits here waits for you.',
   'taskSync.not-read': 'Not read again on {time}.',
   'taskSync.gone': 'No longer found on {platform}',
-  'taskSync.gone.explain': '{platform} does not show this task. It may have been moved or removed, or your account may no longer see it: the app cannot tell which.',
+  'taskSync.gone.since': 'The app asked for it on {time}, and {platform} did not show it.',
+  'taskSync.gone.explain': 'It may have been moved or removed, or your account may no longer see it: the app cannot tell which.',
   'taskSync.gone.kept': 'The copy of {time} stays here, and so does what you wrote.',
   'taskSync.board': 'Reading again takes the task by itself. Its state in the Project is the one of the last import.',
   'taskSync.said.read': 'The task was read again.',
@@ -198,7 +199,8 @@ const it = {
   'taskSync.back': '{platform} risponde di nuovo. Non è stato inviato nulla: quello che aspetta qui aspetta te.',
   'taskSync.not-read': 'Non riletta il {time}.',
   'taskSync.gone': 'Non si trova più su {platform}',
-  'taskSync.gone.explain': '{platform} non mostra questa attività. Può essere stata spostata o tolta, oppure il tuo account non può più vederla: l’app non sa dire quale.',
+  'taskSync.gone.since': 'L’app l’ha chiesta il {time}, e {platform} non l’ha mostrata.',
+  'taskSync.gone.explain': 'Può essere stata spostata o tolta, oppure il tuo account non può più vederla: l’app non sa dire quale.',
   'taskSync.gone.kept': 'La copia del {time} resta qui, e anche quello che hai scritto.',
   'taskSync.board': 'La rilettura prende l’attività da sola. Il suo stato nel Project è quello dell’ultima importazione.',
   'taskSync.said.read': 'L’attività è stata riletta.',

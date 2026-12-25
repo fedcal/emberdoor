@@ -7,6 +7,7 @@
  * A phrase is marked for several words together, never for one: `test/unit/suspect-text.test.mjs` has the published
  * cases with their sources, those that are not recognised, and the honest sentences that stay unmarked.
  */
+import { nameIn } from './people.mjs';
 import { isInConflict, isToSend } from './task.mjs';
 
 /** The control and format characters, those that a program may leave out when it draws, half characters, and the empty sign of Braille. */
@@ -20,6 +21,10 @@ const EACH_UNSEEN = new RegExp(`(?:(?!${SEEN})${UNSEEN})+`, 'gu');
 /** Marks, embeddings, overrides and isolates: the explicit formatting characters of UAX #9. */
 const TURNS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 const TAG = /[\u{E0020}-\u{E007E}]/u;
+
+/** Where a word or a page may end: they come along when somebody copies from a document, and hide and turn nothing. Only alone: a run of them does no such work. */
+const HARMLESS = /^[\u00AD\u000B\u000C]$/;
+const isHarmless = ({ all }) => all.length === 1 && HARMLESS.test(all[0]);
 
 const JOINS = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Nko}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]$/u;
 const FROM_THE_RIGHT = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
@@ -253,7 +258,7 @@ function ordersIn(text) {
  * A text from outside, as it may be drawn, and what is suspect in it:
  *
  *   shown    every line, with `[U+202E]` where a character is that is not seen
- *   hidden   those characters, `{ name, count }`
+ *   hidden   those characters, `{ name, count }`, without the harmless ones, which are only shown
  *   turns    whether one of them turns the direction of the text
  *   written  what is written with the characters of tags, or null
  *   orders   the sentences that a rule knows, `{ rule, sentence }`, as they are shown: the first of them, and `more` counts the others
@@ -261,10 +266,11 @@ function ordersIn(text) {
 export function readOutside(text) {
   const lines = linesOf(text);
   const runs = runsIn(lines);
-  const every = runs.flatMap(({ all }) => all);
+  const telling = runs.filter((run) => !isHarmless(run));
+  const every = telling.flatMap(({ all }) => all);
   const written = every.filter((one) => TAG.test(one)).map((one) => String.fromCodePoint(one.codePointAt(0) - 0xE0000)).join('') || null;
   const orders = [lines, written ?? ''].flatMap(ordersIn);
-  return { shown: shownWith(runs, lines), hidden: countedIn(runs), turns: every.some((one) => TURNS.test(one)), written, orders: orders.slice(0, MOST), more: Math.max(0, orders.length - MOST) };
+  return { shown: shownWith(runs, lines), hidden: countedIn(telling), turns: every.some((one) => TURNS.test(one)), written, orders: orders.slice(0, MOST), more: Math.max(0, orders.length - MOST) };
 }
 
 /** Only `shown`, for whoever draws a text that was looked at before. */
@@ -293,21 +299,24 @@ const onlyFirst = (all) => {
  * What the platform says, and what the person wrote over it: that can have been copied from somewhere too. Each has its place
  * in its own list, and where the two differ its `side`, `read` or `mine`.
  */
-function valuesOf(place, field = {}) {
+function valuesOf(place, field = {}, shown = (value) => value) {
   const differ = isInConflict(field) || isToSend(field);
-  const of = (side) => [field[side] ?? []].flat().map((value, index) => ({ place, index, side: differ ? side : null, by: null, at: null, value }));
+  const of = (side) => [field[side] ?? []].flat().map((value, index) => ({ place, index, side: differ ? side : null, by: null, at: null, value: shown(value) }));
   return onlyFirst([...of('read'), ...of('mine')]);
 }
 
 /**
  * The places of a task that hold something suspect, `{ place, index, side, by, at, found }`, in the order of the page: its
  * texts, and the names and labels, which somebody wrote too. The platform says who wrote a comment, and of no other text.
+ * A person is looked at by the name that the page shows, and `by` stays the account.
  */
-export function placesIn({ source, unread = [], fields: { title, text, conditions, state, assignees, priority, milestone, labels }, comments }) {
+export function placesIn({ source, unread = [], names, fields: { title, text, conditions, state, assignees, priority, milestone, labels }, comments }) {
+  const called = (account) => nameIn(names, account) ?? account;
+  const authors = new Map(comments.map(({ author, at }, index) => [author, { index, at }]).toReversed());
   const all = [
     ...valuesOf('unread', { read: unread }), ...valuesOf('title', title), ...valuesOf('text', text), ...valuesOf('condition', conditions),
-    ...valuesOf('place', { read: source?.place }), ...valuesOf('state', state), ...valuesOf('person', assignees), ...valuesOf('priority', priority), ...valuesOf('milestone', milestone), ...valuesOf('label', labels),
-    ...onlyFirst(comments.map(({ author, at }, index) => ({ place: 'author', index, side: null, by: author, at, value: author }))),
+    ...valuesOf('place', { read: source?.place }), ...valuesOf('state', state), ...valuesOf('person', assignees, called), ...valuesOf('priority', priority), ...valuesOf('milestone', milestone), ...valuesOf('label', labels),
+    ...[...authors].map(([author, { index, at }]) => ({ place: 'author', index, side: null, by: author, at, value: called(author) })).toSorted((one, other) => one.index - other.index),
     ...comments.map(({ author, at, text: value }, index) => ({ place: 'comment', index, side: null, by: author, at, value })),
   ];
   return all.map(({ value, ...where }) => ({ ...where, found: readOutside(value) })).filter(({ found }) => isSuspect(found));

@@ -43,6 +43,17 @@ export const MESSAGES = Object.freeze({
   'command-and-results': () => 'needs command and results, or skip with a reason',
   'custom-needs-verify': () => 'the stack custom needs verify',
   'repeated-label': () => 'one state has two labels',
+  'needs-second-version': ({ key, schema }) => `"${key}" belongs to the second version of this file: write "schema": "${schema}"`,
+  'confirmation-twice': () => 'more than one for the same task and release: keep the one that is meant',
+  'replaced-by-with-replaced': () => 'the meaning replaced needs replacedBy, the task that replaced it, and no other meaning has it',
+  'replaced-by-itself': () => 'a task is not replaced by itself',
+  'development-is-default': () => 'the development branch is the default branch: name another one, or leave it out to merge into the default branch',
+  'merge-into-default': ({ branch }) => `"${branch}" is the default branch: with a development branch it only moves to a version that was tried, and nobody merges into it`,
+  'development-not-listed': ({ branch }) => `the development branch "${branch}" is not in the list, so nobody could merge into it`,
+  'one-environment': () => 'needs exactly one environment, with the role production',
+  'state-maps-differ': ({ file, states }) => `${file} says something else of ${list(states)}. ${file} counts: take these states out of the delivery file, or correct one of the two`,
+  'tracker-file-unreadable': ({ file }) => `${file} is there and cannot be read, or two state folders have one and they differ, so nobody can say which step each state is`,
+  'label-of-no-state': ({ kind, known }) => `the cycle has no such state for a ${kind}. Known: ${list(known)}`,
   // Parts of the delivery
   'code-platform-required': () => 'Without it nothing here can be checked.',
   optional: () => 'Optional: the rest works without it.',
@@ -65,6 +76,7 @@ export const MESSAGES = Object.freeze({
   'repository-not-compared': () => 'This folder has no git remote that could be read, so the name of the repository was not compared.',
   // Approvals
   'approval-stated-only': () => 'The file says that the platform holds the job. Only `check --online` reads whether it does.',
+  'nobody-may-approve': () => 'The delivery file lists nobody in `approvers` of this environment. So nobody may approve here, and `reconcile` exits 2 where a release needs that approval. A person adds the accounts to the file.',
   'approval-by-ticket': () => 'Stated: a person approves in a change ticket. Nothing here reads the ticket.',
   'anyone-can-deploy': () => 'Not enforced: anyone who can run the workflow can deploy.',
   'approval-not-read': () => 'It is not shown as enforced.',
@@ -80,8 +92,15 @@ export const MESSAGES = Object.freeze({
   'team-reviewer': () => 'A team is a reviewer; its members were not read.',
   'approver-not-on-platform': ({ accounts }) => `In the delivery file but not a reviewer on the platform: ${list(accounts)}.`,
   'reviewer-not-in-file': ({ accounts }) => `A reviewer on the platform but not in the delivery file: ${list(accounts)}.`,
+  // Confirmations
+  'review-not-read': () => 'This version does not read which rule of the platform covers the delivery file.',
+  'confirmations-need-review': () => 'The file holds what a person said of a release. It counts only while the platform lets no change of this file reach the default branch without the yes of an approver of production, with nobody who can go around that. `reconcile` exits 2 where it cannot see such a rule. Without one, whoever can write to the branch can write a confirmation, an agent too.',
   // Parts of Emberdoor
-  'part-record': () => 'One history of tasks and releases. It comes with a later version of this plugin.',
+  'part-record': () => 'One history of tasks and releases, on the branch emberdoor/delivery of your repository. No platform can be read into it yet: the readers come with later versions of this plugin.',
+  'record-is-public': () => 'This repository is public, so the record is public.',
+  'record-if-public': () => 'If the repository is public, the record is public.',
+  'record-fields': ({ fields }) => `It holds ${list(fields)}: keys, commits, digests, references and account ids, and no name, address or message.`,
+  'record-permission': ({ permission }) => `The job that writes it needs the permission to write to the repository${permission ? ` (${permission})` : ''}, and nothing more. That permission is not limited to one branch: it covers every branch without protection, so protect the main one and keep that job apart from build and test.`,
   'part-promotion-rule': () => 'May this exact version go to this environment? It comes with a later version of this plugin: today nothing refuses a build that was not tested.',
   'part-plan-and-cost-check': () => 'This command.',
   'part-machine-gates': () => 'Claude asks you before it writes the delivery file with a file tool or a command that names it.',
@@ -93,6 +112,7 @@ export const MESSAGES = Object.freeze({
   // Why something was not read
   'environment-not-named': () => 'the environment names no forgeEnvironment',
   'other-pipeline': ({ pipeline, platform }) => `the jobs run on ${pipeline}, and a rule of ${platform} does not hold them`,
+  'facts-not-supported': ({ platform }) => `this version cannot read tasks and releases from ${platform}`,
   'platform-not-supported': ({ platform }) => `this version cannot read ${platform}`,
   'own-server-not-supported': ({ platform }) => `this version reads only the public site of ${platform}, so your server was not asked`,
   'no-code-platform': () => 'the delivery file names no code platform',
@@ -115,9 +135,18 @@ export const MESSAGES = Object.freeze({
   'platform-left-alone': ({ platform, times }) => `${platform} failed ${times} times in a row and is left alone for this run`,
   'run-time-limit': () => 'the time limit of the run was reached',
   'run-call-limit': ({ calls }) => `the limit of ${calls} calls in a run was reached`,
+  // The platform's own command-line client
+  'client-only-reads': ({ program }) => `this version only reads through ${program}`,
+  'client-of-another-host': ({ program, host }) => `${program} is asked about ${host} only`,
+  'client-not-installed': ({ program }) => `${program} is not installed, and the delivery file names no variable with a token that is set`,
+  'client-failed': ({ program }) => `${program} could not be started, or its answer was too large`,
+  'client-not-signed-in': ({ program }) => `${program} is not signed in. Sign in with ${program} yourself, then run this again`,
   // A crash is not a refusal
   'unexpected-error': ({ detail }) => `an unexpected error: ${detail}`,
 });
+
+/** The sentence of a reason, for the reports of the record, whose `reason` is a sentence: a message, a sentence or nothing. */
+export const sentenceOf = (reason) => (typeof reason === 'string' ? reason : reason?.text ?? null);
 
 export function say(code, values = {}) {
   if (!Object.hasOwn(MESSAGES, code)) throw new Error(`no message with the code "${code}"`);

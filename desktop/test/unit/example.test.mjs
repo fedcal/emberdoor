@@ -111,6 +111,9 @@ const WRITERS = {
   'computer/tasks/git-own.mjs': 'a temporary folder of its own',
   'computer/tasks/project-file-writer.mjs': 'the project', 'computer/tasks/main-branch-file.mjs': 'a temporary folder of its own',
   'computer/tasks/document-files.mjs': 'nowhere: it opens a document only to read it',
+  'computer/engine/claude/marks.mjs': 'the data of the app',
+  // The program that carries a question to the person, and the local socket it speaks through. Both go when the run ends.
+  'computer/engine/claude/channel.mjs': 'a temporary folder of its own', 'computer/engine/claude/questions.mjs': 'the temporary folder of the channel',
 };
 test('nothing else in the app can change a file', async () => {
   const source = fileURLToPath(new URL('../../src/', import.meta.url));
