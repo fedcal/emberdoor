@@ -42,6 +42,16 @@ describe('the window of "I work on this"', { skip: !ON.tasks }, () => {
     assert.equal(session.getState().status.key, 'taskTake.said.done');
     assert.equal(view().why, 'urgent');
   });
+  test('who has it changed while the state was written: that is told, and not that the task is theirs', async () => {
+    for (const [holders, key, values] of [[['bob', 'eve'], 'taskTake.said.holder', { who: 'bob, eve' }], [[], 'taskTake.said.nobody', undefined], [null, 'taskTake.said.holder-unread', undefined]]) {
+      const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['assignee', 'state'], holders } });
+      await session.readTake(ID);
+      await session.take();
+      const { status } = session.getState();
+      assert.deepEqual([status.key, status.values, status.beside], [key, values, undefined]);
+      for (const language of ['en', 'it']) assert.ok(TEXTS[language][key], `${key} in ${language}`);
+    }
+  });
   test('a half done take stays said after the new reading', async () => {
     const half = { outcome: 'refused', done: ['assignee'], failed: 'state', reason: 'no-right', detail: null };
     const { session, view } = await open({ 'taskTake.take': half });

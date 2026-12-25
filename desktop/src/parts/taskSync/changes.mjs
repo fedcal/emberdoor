@@ -1,7 +1,10 @@
 /**
  * What a person changed here, as the changes that the service of the writes takes (interface 2.2). Only what is to be sent: a field in
- * conflict waits for a choice. Pure. A field that no change can carry stays here, and the page says so.
+ * conflict waits for a choice. Pure. A field that no change can carry stays here, and the page says so. So does a value that the
+ * service would refuse, such as an empty title or one that nobody knows (null): it does not stop the others.
  */
+import { isGithubChange } from '../../core/tasks/github-write-paths.mjs';
+import { isJiraChange } from '../../core/tasks/jira-task.mjs';
 import { namesAt } from '../../core/tasks/merge-fields.mjs';
 
 /** The kind of change that carries each field, on each platform. The others have none: the platform has no such field, or nothing writes it yet. */
@@ -24,25 +27,34 @@ function moveOf({ read, mine }, item) {
 
 /** Another reason for an issue that is closed already: the service would answer that it is closed, and write nothing. */
 const isOnlyReason = ({ source: { projectItem }, fields }, name) => name === 'state' && projectItem === null && [fields.state.read, fields.state.mine].every((value) => value?.split(':')[0] === 'closed');
-export const canBeSent = (task, name) => Object.hasOwn(KINDS[task.source.provider] ?? {}, name) && !isOnlyReason(task, name) && !isTooMany(task, name);
+const fromTo = ({ read, mine }) => ({ from: read, to: mine });
+const oneOf = ({ read, mine }) => ({ from: read[0] ?? null, to: mine[0] ?? null });
+const WHAT = Object.freeze({
+  fields: ({ fields }, names) => ({ kind: 'fields', with: Object.fromEntries(names.map((name) => [name, fromTo(fields[name])])) }),
+  assignee: (task) => ({ kind: 'assignee', with: (isOnJira(task) ? oneOf : fromTo)(task.fields.assignees) }),
+  state: (task) => (isOnJira(task) ? { kind: 'state', with: fromTo(task.fields.state) } : moveOf(task.fields.state, task.source.projectItem)),
+});
+const changeOf = (task, kind, names) => ({ place: task.source.place, target: task.id, because: '', ...WHAT[kind](task, names) });
+
+/** Whether the service would take this value. A state of Jira has no step yet, so there only the name of the state is looked at. */
+function isTaken(task, name) {
+  const kind = KINDS[task.source.provider][name];
+  if (isOnJira(task) && kind === 'state') return task.fields.state.mine !== '';
+  return (isOnJira(task) ? isJiraChange : isGithubChange)(changeOf(task, kind, [name]));
+}
+/** Whether the platform has a change for this field, and the service would take it with this value. */
+export const canBeSent = (task, name) => Object.hasOwn(KINDS[task.source.provider] ?? {}, name) && task.fields[name].mine !== null
+  && !isOnlyReason(task, name) && !isTooMany(task, name) && isTaken(task, name);
 
 /**
  * `[{ change, values }]`: `values` are those of the person, by the name of the field, as they are now. A state of Jira has no step yet:
  * which ones there are is known only to Jira, and is asked just before the preview.
  */
 export function changesOf(task) {
-  const { id, source: { provider, place, projectItem }, fields } = task;
   const names = namesAt(task, 'to-send').filter((name) => canBeSent(task, name));
-  const of = (kind) => names.filter((name) => KINDS[provider][name] === kind);
-  const valuesOf = (some) => Object.fromEntries(some.map((name) => [name, fields[name].mine]));
-  const fromTo = ({ read, mine }) => ({ from: read, to: mine });
-  const oneOf = ({ read, mine }) => ({ from: read[0] ?? null, to: mine[0] ?? null });
-  const all = [
-    { of: of('fields'), what: () => ({ kind: 'fields', with: Object.fromEntries(of('fields').map((name) => [name, fromTo(fields[name])])) }) },
-    { of: of('assignee'), what: () => ({ kind: 'assignee', with: isOnJira(task) ? oneOf(fields.assignees) : fromTo(fields.assignees) }) },
-    { of: of('state'), what: () => (isOnJira(task) ? { kind: 'state', with: fromTo(fields.state) } : moveOf(fields.state, projectItem)) },
-  ];
-  return all.filter(({ of: some }) => some.length > 0).map(({ of: some, what }) => ({ change: { place, target: id, because: '', ...what() }, values: valuesOf(some) }));
+  const kinds = KINDS[task.source.provider] ?? {};
+  return Object.keys(WHAT).map((kind) => [kind, names.filter((name) => kinds[name] === kind)]).filter(([, some]) => some.length > 0)
+    .map(([kind, some]) => ({ change: changeOf(task, kind, some), values: Object.fromEntries(some.map((name) => [name, task.fields[name].mine])) }));
 }
 
 /** The name of a call, and of the field that it writes. */

@@ -2,8 +2,11 @@ import { definePart } from '../../core/part.mjs';
 import { STEPS } from '../../core/tasks/steps.mjs';
 import words from './words.mjs';
 
-/** What the window knows of each task that was opened, by its id: `picks` are choices that are not saved yet. */
-export const EMPTY = Object.freeze({ view: null, picks: Object.freeze({}), prepared: null, result: null, asked: null });
+/**
+ * What the window knows of each task that was opened, by its id: `picks` are choices that are not saved yet, and `left` has what a
+ * person typed for a conflict that ended before it was saved, `{ [field]: text }`. It stays until the person puts it away.
+ */
+export const EMPTY = Object.freeze({ view: null, picks: Object.freeze({}), left: Object.freeze({}), prepared: null, result: null, asked: null });
 export const syncOf = ({ taskSync }, id) => taskSync[id] ?? EMPTY;
 
 /** Whether a conflict has its choice. A text of one's own with nothing in it is none yet. */
@@ -14,9 +17,14 @@ export const movedIn = ({ view, picks }) => (view?.conflicts ?? []).filter(({ na
 
 const put = (kit, id, more) => kit.change({ taskSync: { ...kit.get().taskSync, [id]: { ...syncOf(kit.get(), id), ...more } } });
 const isOpen = (kit, project, id) => kit.get().project === project && kit.get().task?.id === id;
-/** A choice about what is no longer a conflict is nothing any more. */
-const stillThere = (picks, { conflicts = [] }) => Object.fromEntries(Object.entries(picks).filter(([name]) => conflicts.some((one) => one.name === name)));
-const take = (kit, id, view, more = {}) => put(kit, id, { view, picks: stillThere(syncOf(kit.get(), id).picks, view), ...more });
+/** A choice about what is no longer a conflict is nothing any more, but its words are. A view without conflicts could not look: it ends none. */
+function stillThere({ picks, left }, { conflicts }) {
+  if (!conflicts) return { picks, left };
+  const [there, over] = [true, false].map((wanted) => Object.entries(picks).filter(([name]) => conflicts.some((one) => one.name === name) === wanted));
+  const words = over.filter(([, { isTyped, own }]) => isTyped && own.trim()).map(([name, { own }]) => [name, own]);
+  return { picks: Object.fromEntries(there), left: { ...left, ...Object.fromEntries(words) } };
+}
+const take = (kit, id, view, more = {}) => put(kit, id, { view, ...stillThere(syncOf(kit.get(), id), view), ...more });
 
 async function load(kit) {
   const { project, task } = kit.get();
@@ -55,7 +63,13 @@ const actions = (kit) => ({
   loadSync: () => load(kit),
   readSync: () => act(kit, 'taskSync.read', {}, (view, id) => { take(kit, id, view, { prepared: null, result: null, asked: null }); kit.say(view.last?.state === 'not-read' ? 'taskSync.said.not-read' : 'taskSync.said.read'); }, 'taskSync.reading'),
   pickSync: (name, keep) => pick(kit, name, { keep }),
-  typeSync: (name, own) => pick(kit, name, { own }),
+  typeSync: (name, own) => pick(kit, name, { own, isTyped: true }),
+  putAwaySync(name) {
+    const { id } = kit.get().task;
+    const { [name]: _, ...left } = syncOf(kit.get(), id).left;
+    put(kit, id, { left });
+    kit.moveTo('panel-taskSync');
+  },
   /** The person looked at the new values: their choices are about those now, and can still be changed. */
   seeSync() {
     const { id } = kit.get().task;
@@ -97,7 +111,7 @@ export default definePart({
   commands: ['taskSync.state', 'taskSync.read', 'taskSync.choose', 'taskSync.drop', 'taskSync.prepare', 'taskSync.send', 'taskSync.look', 'taskSync.letGo'],
   perProject: { taskSync: {} },
   /** Choices are typed and thought about: they are not lost without a question. */
-  unsaved: ({ taskSync }) => Object.values(taskSync).some(({ picks }) => Object.values(picks).some(({ keep }) => keep)),
+  unsaved: ({ taskSync }) => Object.values(taskSync).some(({ picks, left }) => Object.keys(left).length > 0 || Object.values(picks).some(({ keep }) => keep)),
   // The screen asks each time that the page has read the task, so only what comes by itself is news here.
   onNews: { taskSync: load },
   actions,

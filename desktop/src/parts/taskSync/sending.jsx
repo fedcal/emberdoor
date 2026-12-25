@@ -2,18 +2,20 @@
 import { visibleLine, visibleText } from '../../core/tasks/suspect-text.mjs';
 import { Badge, Button, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { Line, Sign, WriteReview } from '../../ui/task-pieces.jsx';
-import { useSync, Value } from './values.jsx';
+import { differFrom, SameBeginning, useSync, Value } from './values.jsx';
 
 /** One change that is only here. `why` says what keeps it here, when something does. */
 function Waiting({ change: { name, mine, read, seen }, reason }) {
   const { session, field, say } = useSync();
   const id = `sync-waiting-${name}`;
+  const from = differFrom(mine, read);
   return (
     <Stack space="close">
       <Line title={field(name)} end={<Row><Badge tone={reason ? 'neutral' : 'warning'}>{say('waiting.mark')}</Badge></Row>} />
-      <Value id={id} name={name} value={mine} what={field(name)} />
+      <SameBeginning id={id} values={[mine, read]} from={from} />
+      <Value id={id} name={name} value={mine} from={from} what={field(name)} />
       <Words quiet small>{say('conflict.theirs')}</Words>
-      <Value id={`${id}-there`} name={name} value={read} what={`${field(name)}, ${say('conflict.theirs')}`} />
+      <Value id={`${id}-there`} name={name} value={read} from={from} what={`${field(name)}, ${say('conflict.theirs')}`} />
       {reason && <Words>{reason}</Words>}
       <Row><Button id={`${id}-drop`} starts="taskSync.drop" name={say('drop.name', { name: field(name) })} onPress={() => session.dropSync(name, seen)}>{say('drop')}</Button></Row>
     </Stack>
