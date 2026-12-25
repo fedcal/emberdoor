@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-tax",
   "displayName": "Emberdoor Tax",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Go to the tax adviser with facts, dated official texts, dates and questions. Gives no tax advice.",
   "author": {
     "name": "Federico Calò",

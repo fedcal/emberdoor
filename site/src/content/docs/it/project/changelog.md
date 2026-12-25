@@ -19,6 +19,13 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.8] — 2026-12-25
+
+### Security
+
+- The checks for credentials recognise more written forms and more field names. They are stricter, so a write can be
+  refused more often.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added

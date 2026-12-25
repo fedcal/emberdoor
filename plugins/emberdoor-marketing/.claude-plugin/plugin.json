@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-marketing",
   "displayName": "Emberdoor Marketing",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Checks for what leaves a project to be looked at: a post package, an image set, a finished video. Publishes nothing.",
   "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
   "homepage": "https://emberdoor.federicocalo.dev",
