@@ -357,11 +357,12 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 #### C3. The adapter for Claude Code
 - **Outcome:** the real program behind interface 3, first without questions, then with the question tool.
 - **Covers:** 223, 252, part of 226 and 227
-- **Owns:** `src/computer/engine/claude/`, `src/main/engine.mjs`, `src/services/engine/runs.mjs`, `test/unit/claude-adapter.test.mjs`, `docs/engine.md`
-- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014
+- **Owns:** `src/computer/engine/claude/`, `src/main/engine.mjs`, `src/services/engine/runs.mjs`, `src/core/engine/starts.mjs`, `src/core/engine/run.mjs`, `test/unit/claude-adapter.test.mjs`, `test/unit/engine-release.test.mjs`, `docs/engine.md`
+- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Adds `release`, `held`, `not-gone` and `given-up` to the port, with their lines in the files of C1 once that is merged
 - **Proof:** against a stand-in program: wrong mode, plugin not loaded, stop in time, an answer with a used mark; the real program only in X2.
   **Ends:** a process that is killed, that crashes, that closes its output and stays, or that never says a first word: each time `run-ended` is said once, after the process is gone, and the task can be started again; a stop settles within 9 seconds also when the program ignores both signals. **Runs:** two runs of one worker with a late end; commands and `ambient` tasks are not workers. **Names:** tools and ids come only from the program's own fields for them, never from a description; a tool's name that is too long is left out.
-  **Links:** a handoff is `valid: true` only when its real path, with every link followed, is in the folder of the handoffs of that task; a link that leads out of the project, for the file or for a folder above it, is refused
+  **Links:** a handoff is `valid: true` only when its real path, with every link followed, is in the folder of the handoffs of that task; a link that leads out of the project, for the file or for a folder above it, is refused.
+  **Questions:** a permission for a tool without an input has one line; a command of several lines arrives with all of them, in order. **A program that does not leave:** the task stays held when the stop fails or does not settle; it is freed when the program goes, or after a yes in the dialog, and by nothing else; a no, a closed dialog or time free nothing; after a crash of the app a process that is still there holds its task, and none is ended by its number
 - **After:** C0, C1, T8 · **Needs:** Claude, for X2 only · **Size:** L
 
 #### K2. The framework analyses one task, and develops from an approved analysis
@@ -391,10 +392,10 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 #### C2. Ask for the analysis and follow it
 - **Outcome:** I start the analysis with a depth, see what it will read, answer its questions, and can stop it.
 - **Covers:** 200, 201, 202, 203, 204, 205, 206 · screens E-11, E-12
-- **Owns:** `src/parts/analysisRun/`, `src/core/engine/analysis-run.mjs`, `src/computer/engine/worktree.mjs`, `test/unit/analysis-run.test.mjs`, `test/unit/worktree.test.mjs`
-- **Contracts:** interface 3, phase `analysis`; asks the program of K3 for the team of the chosen depth (1.4); makes the worktree of a task, which C5 and C8 use too
-- **Proof:** an existing branch or folder is never overwritten, and the person's working folder is untouched; the security check is in every depth; a repository that cannot be read: no start; a marked sentence left out is written in the document; questions that block are told from those that do not; stopped: what exists is kept as a draft
-- **After:** C1, K2, T7 · **Needs:** Claude · **Size:** L
+- **Owns:** `src/parts/analysisRun/`, `src/parts/runHeld/`, `src/core/engine/analysis-run.mjs`, `src/computer/engine/worktree.mjs`, `test/unit/analysis-run.test.mjs`, `test/unit/worktree.test.mjs`
+- **Contracts:** interface 3, phase `analysis`; asks the program of K3 for the team of the chosen depth (1.4); makes the worktree of a task, which C5 and C8 use too. `runHeld` is the panel of a task whose program may still be there, in every step, with `held` and `release`; its screen is new and is approved before the code
+- **Proof:** a held task says what may be running and where, offers one way out, and starts nothing before it is free; a question that is not whole offers only a no; an existing branch or folder is never overwritten, and the person's working folder is untouched; the security check is in every depth; a repository that cannot be read: no start; a marked sentence left out is written in the document; questions that block are told from those that do not; stopped: what exists is kept as a draft
+- **After:** C1, C3, K2, T7 · **Needs:** Claude · **Size:** L
 
 #### C4. Remarks, and the new version
 - **Outcome:** I say point by point what is wrong, and see what was done about each.
@@ -433,7 +434,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Covers:** 188, 189, 190 · screens E-06, E-07
 - **Owns:** `src/parts/taskDraft/`, `src/core/engine/draft.mjs`, `test/unit/task-draft.test.mjs`
 - **Contracts:** phase `draft`, in a worktree of C2 that may not change; creates with W3
-- **Proof:** what the person said and what was proposed are told apart in each field; at most five questions; nothing on the platform before the person's yes; a draft that changed a file fails and is not offered; worktree and key are given up when it is not kept
+- **Proof:** what the person said and what was proposed are told apart in each field; at most five questions, and one that is not whole offers only a no; nothing on the platform before the person's yes; a draft that changed a file fails and is not offered; worktree and key are given up when it is not kept
 - **After:** C2, C3, W3 · **Needs:** Claude · **Size:** M
 
 #### C9. The workspace
@@ -465,7 +466,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Covers:** 264, 265, 266, 269 · screens E-36, E-38
 - **Owns:** `src/parts/talk/`, `src/parts/trace/`, `src/core/engine/trace.mjs`, `test/unit/talk.test.mjs`, `test/unit/trace.test.mjs`
 - **Contracts:** `tell`, `answer` and `stop` of interface 3; the trace of K4
-- **Proof:** a message that changes what was approved says so before it is sent; one request at a time; "stop this one" is not offered while it is not documented; the trace is saved only after being shown
+- **Proof:** a message that changes what was approved says so before it is sent; one request at a time, and one that is not whole offers only a no; "stop this one" is not offered while it is not documented; the trace is saved only after being shown
 - **After:** C6, C9, K4 · **Needs:** Claude · **Size:** L
 
 #### G1. The figures
