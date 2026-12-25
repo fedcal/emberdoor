@@ -1,57 +1,11 @@
 /** Sending a new task to GitHub, one of this computer, and the parts of a divided one, against an invented GitHub (slice W3). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDigest } from '../../src/computer/tasks/digest.mjs';
-import { createGithubPlaces } from '../../src/computer/tasks/github-places.mjs';
-import { createGithubWrite } from '../../src/computer/tasks/github-write.mjs';
-import { CommandError } from '../../src/core/command-error.mjs';
-import { localTask } from '../../src/core/tasks/create.mjs';
 import { taskOfIssue } from '../../src/core/tasks/github-task.mjs';
 import { moved, named, newSplit } from '../../src/core/tasks/split.mjs';
 import { problemsOf } from '../../src/core/tasks/task.mjs';
-import { commands } from '../../src/parts/taskCreate/computer.mjs';
-import { createHistory } from '../../src/services/tasks/history.mjs';
-import { createStore } from '../../src/services/tasks/store.mjs';
-import { createWrites } from '../../src/services/tasks/writes.mjs';
-import { createMemoryStore } from '../memory-store.mjs';
-import { createGithub, givenOf, PLACE } from '../tasks/github.mjs';
-
-const PROJECT = '/work/orders';
-const DRAFT = { title: 'Mark who did not come', text: 'On paper today.', first: 'The day shows it', second: 'It can be searched' };
-const BOARD = { id: 'PVT_1', status: 'To do' };
-const MINE = localTask('LOCAL-t7kq4m', DRAFT);
-
-/** An app over an invented GitHub. `again()` is the same computer after the app was started anew. */
-function setup({ memory = createMemoryStore(), github = createGithub(), repository = PLACE } = {}) {
-  const now = () => new Date(github.clock.at);
-  const said = { answers: [], dialogs: 0, told: [], opened: [], during: () => {} };
-  let open = PROJECT;
-  let leave = new AbortController();
-  const project = {
-    folder: () => open, need: () => open, left: () => leave.signal, changing: (act) => act,
-    seen(request) { if (request?.project !== open) throw new CommandError('other-project'); return open; },
-  };
-  const given = { ...givenOf(), project };
-  const history = createHistory({ dataStore: memory.store, now });
-  const store = createStore({ dataStore: memory.store, project, digest: createDigest() });
-  const askToConfirm = async () => { said.dialogs += 1; await said.during(said.dialogs); return said.answers.length > 0 ? said.answers.shift() : true; };
-  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: createGithubWrite(given, { startProgram: github.startProgram, now, wait: async () => {} }), project, tasks: { history, store }, now, uptime: () => said.uptime ?? 0 });
-  const platform = { read: async (id) => { const issue = github.issues.get(Number(id.split('#')[1])); if (said.cannotRead) throw new Error('no'); return { state: 'ok', value: taskOfIssue({ ...issue, html_url: `https://github.com/${PLACE}/issues/${issue.number}`, comments: 0 }, { repository: PLACE, at: github.at() }) }; } };
-  const letters = '23456789bcdf';
-  let count = 0;
-  const all = commands({
-    ...given, tasks: { store, history, writes }, tell: (name) => said.told.push(name), issueWords: (number) => ({ conditions: 'It is done when', partOf: number && `Part of #${number}` }),
-    delivery: { read: async () => (repository ? { state: 'found', repository } : { state: 'absent' }) }, openListed: async (page) => { said.opened.push(page); return page; },
-  }, { places: createGithubPlaces(given, { startProgram: github.startProgram, now }), platform, draw: () => { count += 1; return `${letters[count % 12]}${letters[Math.floor(count / 12)]}222`; } });
-  const run = (name, more = {}) => all[`taskCreate.${name}`]({ project: open, ...more });
-  const keys = async () => (await store.entries()).tasks.map(({ key }) => key).toSorted();
-  return {
-    github, memory, said, store, history, writes, run, keys, again: () => setup({ memory, github, repository }),
-    openOther() { leave.abort(); leave = new AbortController(); open = '/work/other'; },
-    async press(more = {}) { const answer = await run('prepare', { draft: DRAFT, ...more }); return answer.state === 'ready' ? run('send', { previewId: answer.preview.id }) : answer; },
-  };
-}
-const issues = ({ github }) => github.sent.filter(([method, path]) => method === 'POST' && path.endsWith('/issues'));
+import { BOARD, DRAFT, issues, MINE, PROJECT, setup } from '../tasks/create-app.mjs';
+import { PLACE } from '../tasks/github.mjs';
 
 test('a board can take a task without a status, and then none is sent', async () => {
   const s = setup();

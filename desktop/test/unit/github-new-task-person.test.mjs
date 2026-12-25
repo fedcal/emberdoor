@@ -45,7 +45,7 @@ test('nobody is an answer: nothing is said of it, and none is sent', async () =>
 test('one that GitHub dropped without a word is never done, and its number is kept', async () => {
   const s = setup((github) => { github.drops = true; });
   const answer = await s.send(make(ANNA));
-  assert.deepEqual([answer.outcome, answer.detail, answer.made], ['unknown', 'read-back-differs', '74']);
+  assert.deepEqual([answer.outcome, answer.detail, answer.made], ['unknown', 'person-differs', '74']);
 });
 
 test('a person who cannot have it, or a right that is missing, stops it before anybody is asked', async () => {

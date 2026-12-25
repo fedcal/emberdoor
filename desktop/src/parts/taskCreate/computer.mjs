@@ -58,9 +58,16 @@ async function wholeOf({ tasks }, { id, split, typed = '' }, isThere) {
   return { task, parts: partsOf(split, conditions) };
 }
 
+const fresh = (records, of = null) => ({ records, of, isSaved: false, isOut: false });
+/** The page can still be about a task that has just taken its number: it is told which one. */
+async function movedOn(road, id) {
+  const made = id.startsWith('local:') ? await road.already(id, road.withGuard()) : null;
+  if (!made) throw new CommandError('unexpected');
+  return { state: 'no', reason: 'not-allowed', detail: 'made-already', ...made };
+}
+
 function preparing(given, road, draw) {
   const { project, tasks } = given;
-  const fresh = (records, of = null) => ({ records, of, isSaved: false, isOut: false });
   const recordsFor = async (folder, parts) => {
     const keys = await freeKeys(folder, tasks.store, { count: parts.length, draw });
     project.need();
@@ -77,8 +84,10 @@ function preparing(given, road, draw) {
         const record = localTask(key, { ...request.draft, kind: null });
         return road.prepare(folder, record, fresh([record]), choice);
       }
-      const record = await tasks.store.read(String(request.id));
-      if (!record || !isOnlyHere(record)) throw new CommandError('unexpected');
+      const id = String(request.id);
+      const record = await tasks.store.read(id);
+      if (!record) return movedOn(road, id);
+      if (!isOnlyHere(record)) throw new CommandError('unexpected');
       return road.prepare(folder, record, { ...fresh([]), isSaved: true, isOut: true }, choice);
     },
     /** All the parts are read and shown together; each is sent with a yes of its own. */
