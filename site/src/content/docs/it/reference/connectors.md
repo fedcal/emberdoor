@@ -1,6 +1,6 @@
 ---
 title: Catalogo dei connettori
-description: I connettori di piattaforma che Emberdoor conosce, cosa può leggere e modificare ciascuno, cosa non è stato accertato e come funzionano i controlli senza di essi.
+description: I connettori di piattaforma che Emberdoor conosce, cosa può leggere e modificare ciascuno, che cosa non è accertato e come funzionano i controlli senza.
 sidebar:
   order: 10
 last_reviewed: "2026-12-25"
