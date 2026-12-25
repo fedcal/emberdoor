@@ -1,6 +1,6 @@
 ---
 title: Fai l'inventario di un repository esistente
-description: Registra ogni file di un repository che hai già, i moduli, i punti di ingresso e i nomi delle variabili d'ambiente, e crea l'elenco dei file che un agente dovrebbe leggere per primi.
+description: Registra file, moduli, punti di ingresso e nomi delle variabili d'ambiente di un repository, ed elenca che cosa un agente dovrebbe leggere per primo.
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"

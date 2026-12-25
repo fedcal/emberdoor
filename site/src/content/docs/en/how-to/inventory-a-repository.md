@@ -1,6 +1,6 @@
 ---
 title: Inventory an existing repository
-description: Record every file of a repository you already have, its modules and entry points, and the names of its environment variables, and make a list of the files an agent should read first.
+description: Record the files, modules, entry points and environment variable names of an existing repository, and list what an agent should read first.
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"

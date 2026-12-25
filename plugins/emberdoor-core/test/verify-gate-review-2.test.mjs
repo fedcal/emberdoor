@@ -202,9 +202,9 @@ describe('N2 (#262): one place, however it is spelled', () => {
       }
     } finally { fs.unlinkSync(link); }
   });
-  test('/var and /private/var are one place', { skip: process.platform !== 'darwin' }, () => {
+  test('a temporary folder with and without /private is one place', { skip: process.platform !== 'darwin' }, () => {
     const real = project();
-    const short = real.replace(/^\/private\/var\//, '/var/');
+    const short = real.replace(/^\/private\/(var|tmp)\//, '/$1/');
     assert.notEqual(short, real);
     assert.equal(stop(real, NEUTRAL, [user('x'), edit(path.join(short, 'src', 'a.js'))]).unproved, true);
   });
