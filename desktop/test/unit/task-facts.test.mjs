@@ -174,6 +174,13 @@ test('the panel is on the page at every step, above the others, with no main but
   assert.equal(taskFacts.panel.order, 0);
 });
 
+test('each piece is a card of its own, with a heading under the title of the page', async () => {
+  const { markup } = await page({ ...taskFrom({ text: 'a', conditions: ['b'] }), comments: [comment('1', 'c')] });
+  assert.equal(taskFacts.panel.cards, true);
+  assert.doesNotMatch(markup, /What is known of it/);
+  for (const id of ['text', 'conditions', 'later', 'where', 'comments']) assert.match(markup, new RegExp(`id="task-${id}" role="heading"`), id);
+});
+
 test('text, conditions, where it is, who has it and comments are all there, as text', async () => {
   const task = { ...taskFrom({ text: 'First line\nsecond <img src="https://evil.example/x.png"> [here](https://evil.example)', state: 'In Progress', assignees: ['583231'], conditions: ['One line for each booking', 'It opens in a sheet'], labels: ['desk'], priority: 'High', milestone: 'January' }), comments: [comment('1', 'The older one'), comment('2', 'The newer one')], unread: ['attachment: layout.png'] };
   const { markup } = await page(task);

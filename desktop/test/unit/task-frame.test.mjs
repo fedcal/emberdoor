@@ -73,6 +73,17 @@ test('two panels fill the page, each under its own heading, and the one main but
   assert.equal(primary(markup), 1);
 });
 
+test('a panel of cards has no sheet and no title around it, and the others keep theirs', async () => {
+  const cards = panel('facts', STEPS, 0);
+  const { markup } = await page({ parts: [definePart({ ...cards, panel: { ...cards.panel, cards: true } }), panel('result', STEPS, 2)] });
+  assert.equal(markup.match(/panel of github:example\/orders#70/g).length, 2);
+  assert.doesNotMatch(markup, /panel-facts|About facts/);
+  assert.match(markup, /id="panel-result"[\s\S]*About result/);
+  assert.throws(() => panel('one', STEPS, 0, { panel: { steps: STEPS, order: 0, cards: 'yes' } }), /the part one/);
+  // The main button brings the keyboard to the title of a panel, so one that it leads to has a title.
+  for (const { id, panel: at } of Object.values(SWITCHED).flat().filter(({ place }) => place === 'task')) assert.ok(!at.cards || !ACTIONS.includes(id), id);
+});
+
 test('without an action, or without the part that has it, there is no main button and the page says why', async () => {
   const step = (action, waitsFor) => ({ step: 'to-try', at: 'to-try', waitsFor, action, why: ['task.why.to-try', {}], lapsed: null });
   const none = await page({ answer: { step: step(null, 'platform') } });

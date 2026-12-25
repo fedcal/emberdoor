@@ -5,7 +5,7 @@ import { sayPeople } from '../../core/tasks/people.mjs';
 import { placesIn, visibleLine, visibleText } from '../../core/tasks/suspect-text.mjs';
 import { accountsOf } from '../../core/tasks/task.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Row, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Code, Facts, Link, List, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { cutAt, LongText, Sign, Timeline } from '../../ui/task-pieces.jsx';
 import { laterOf, oldestFirst, valueOf } from './facts.mjs';
@@ -22,9 +22,9 @@ function useTask() {
   return { task, step, unread, platform, call: sayPeople(t, visibleLine, accountsOf(task), task.names), isLocal: task.source.provider === 'local', time: (at) => when(at, language), say: (key, values) => t(`taskFacts.${key}`, { platform, ...values }) };
 }
 
-/** A piece with a name of its own. */
+/** A card with a name of its own. */
 function Piece({ id, title, children }) {
-  return <Frame well role="group" labelledBy={`task-${id}`}><Heading level={3} id={`task-${id}`}>{title}</Heading>{children}</Frame>;
+  return <Section id={`task-${id}`} title={title}>{children}</Section>;
 }
 
 const Unknown = () => <Sign sign="not-known">{useTask().say('unknown')}</Sign>;

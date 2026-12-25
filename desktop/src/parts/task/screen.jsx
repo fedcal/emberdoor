@@ -78,7 +78,11 @@ function OpenTask({ read }) {
     <>
       <Top task={read.task} />
       <Where read={read} panels={panels} />
-      {panels.map(({ id }) => { const Drawn = screens[id]; return <Section key={id} focusable id={`panel-${id}`} title={t(`${id}.title`)}><Drawn taskId={read.id} /></Section>; })}
+      {panels.map(({ id, panel }) => {
+        const Drawn = screens[id];
+        if (panel.cards) return <Drawn key={id} taskId={read.id} />;
+        return <Section key={id} focusable id={`panel-${id}`} title={t(`${id}.title`)}><Drawn taskId={read.id} /></Section>;
+      })}
     </>
   );
 }

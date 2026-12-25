@@ -20,6 +20,7 @@ export default definePart({
 
 - The page puts your screen under a heading of its own, the text `<id>.title`, and gives it `{ taskId }`. The page has read the task already: `state.task` is `{ id, state, task, step, unread }`.
 - `steps` are names of `src/core/tasks/steps.mjs`, and a test refuses others. A low `order` is near the top.
+- `panel: { …, cards: true }` is for a screen made of cards, each a `Section` with its heading: the page then puts no sheet and no title around them. The main button cannot lead to such a panel, and a test refuses it.
 - If your part is an `action` in that file, it also has the text `<id>.next`, the word of the main button. The button brings the person to your panel, and nothing happens before they have read it.
 - **No `primary` in a panel.** The main button is the page's, and a test looks for it.
 - To open a task: `await session.openTask(id); await session.show('task');`. When something about a task has changed, call `tell('task')` in `computer.mjs`, and the page asks again.
