@@ -14,6 +14,8 @@ import { createGithubProduction } from './github-production.mjs';
 import { createGithubRead } from './github-read.mjs';
 import { createGithubWrite } from './github-write.mjs';
 import { createJiraProgram } from './jira-program.mjs';
+import { createMainBranchFile } from './main-branch-file.mjs';
+import { createProjectFileWriter } from './project-file-writer.mjs';
 import { createRecordBranch } from './record-branch.mjs';
 
 export const createAdapters = (given) => Object.freeze({
@@ -29,4 +31,6 @@ export const createAdapters = (given) => Object.freeze({
   approvalFiles: createApprovalFiles(given),
   recordBranch: createRecordBranch(given),
   deliveryProgram: createDeliveryProgram(given),
+  mainBranchFile: createMainBranchFile(given),
+  projectFileWriter: createProjectFileWriter(given),
 });

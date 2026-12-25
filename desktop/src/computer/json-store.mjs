@@ -11,13 +11,38 @@ import { writeJson } from './files.mjs';
 
 const missing = (error) => error.code === 'ENOENT';
 
-/** The old documents that were left beside `file`, the last one first. */
-async function keptOf(file) {
-  const [directory, start] = [path.dirname(file), `${path.basename(file)}.`];
+/** The names of all that was left beside a document of `directory`. */
+async function keptIn(directory) {
   const names = await readdir(directory).catch((error) => { if (missing(error)) return []; throw error; });
-  const files = names.filter((name) => name.startsWith(start) && name.endsWith('.kept')).map((name) => path.join(directory, name));
+  return names.filter((name) => name.endsWith('.kept'));
+}
+
+/** The old documents that were left beside `file`, the last one first. */
+async function keptOf(file, names = keptIn(path.dirname(file))) {
+  const start = `${path.basename(file)}.`;
+  const files = (await names).filter((name) => name.startsWith(start)).map((name) => path.join(path.dirname(file), name));
   const dated = await Promise.all(files.map(async (name) => ({ name, at: (await stat(name)).mtimeMs })));
   return dated.toSorted((a, b) => b.at - a.at).map(({ name }) => name);
+}
+
+async function readDocument(file) {
+  let text;
+  try { text = await readFile(file, 'utf8'); } catch (error) {
+    return { state: missing(error) ? 'absent' : 'damaged', content: null };
+  }
+  try {
+    const content = parseJson(text);
+    if (typeof content === 'object' && content !== null) return { state: 'found', content };
+  } catch { /* reported below */ }
+  return { state: 'damaged', content: null };
+}
+
+async function readStored(file, names) {
+  const here = await readDocument(file);
+  const [kept] = here.state === 'absent' ? await keptOf(file, names?.()) : [];
+  if (!kept) return here;
+  const old = await readDocument(kept);
+  return old.state === 'found' ? { ...old, aside: true } : old;
 }
 
 export function createJsonStore(directory, { disk } = {}) {
@@ -25,26 +50,13 @@ export function createJsonStore(directory, { disk } = {}) {
   const tell = (change) => { for (const listener of listeners) listener(change); };
   const fileOf = (collection, id) => (id === undefined ? path.join(directory, `${collection}.json`) : path.join(directory, collection, `${createHash('sha256').update(id).digest('hex').slice(0, 32)}.json`));
 
-  async function readDocument(file) {
-    let text;
-    try { text = await readFile(file, 'utf8'); } catch (error) {
-      return { state: missing(error) ? 'absent' : 'damaged', content: null };
-    }
-    try {
-      const content = parseJson(text);
-      if (typeof content === 'object' && content !== null) return { state: 'found', content };
-    } catch { /* reported below */ }
-    return { state: 'damaged', content: null };
-  }
-
   return {
-    async read(collection, id) {
-      const file = fileOf(collection, id);
-      const here = await readDocument(file);
-      const [kept] = here.state === 'absent' ? await keptOf(file) : [];
-      if (!kept) return here;
-      const old = await readDocument(kept);
-      return old.state === 'found' ? { ...old, aside: true } : old;
+    read: (collection, id) => readStored(fileOf(collection, id)),
+    /** The folder is looked at once, however many are not there: with thousands of files that is most of the time. */
+    async readAll(collection, ids) {
+      let names;
+      const once = () => (names ??= keptIn(path.join(directory, collection)));
+      return new Map(await Promise.all(ids.map(async (id) => [id, await readStored(fileOf(collection, id), once)])));
     },
     async write(collection, id, content, { keep = false } = {}) {
       const file = fileOf(collection, id);

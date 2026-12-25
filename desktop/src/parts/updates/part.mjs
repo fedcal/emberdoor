@@ -22,7 +22,7 @@ export default definePart({
         return kit.act('updates.settings', { enabled, channel, ...next }, use);
       },
       /** Refused while something is going on or is not saved: then the reason is on the page. */
-      restartToUpdate: () => kit.act('updates.restart', { unsaved: Boolean(kit.get().unsaved) }, ({ refused }) => kit.change({ updateRefused: refused })),
+      restartToUpdate: () => kit.act('updates.restart', { unsaved: kit.isUnsaved() }, ({ refused }) => kit.change({ updateRefused: refused })),
       showUpdate: () => kit.act('updates.show'),
       openUpdatePage: () => kit.act('updates.page'),
     };
