@@ -1,0 +1,25 @@
+// Payments. Ask Ada before you change the environments.
+{
+  "schema": "tenant.v1",
+  "tenant": "payments",
+  "x-owner": "platform team",
+  "forge": { "provider": "github", "repository": "example/payments", "credentials": { "token": "FORGE_TOKEN" } },
+  "tracker": {
+    "provider": "jira",
+    "site": "https://example.atlassian.net",
+    "project": "PAY",
+    "credentials": { "user": "JIRA_EMAIL", "token": "JIRA_READ_TOKEN" }, // read only
+    "stateMap": { "To Do": "ready", "Done": "done" }
+  },
+  "chat": [{ "provider": "slack", "channel": "#pay-deploys", "connectedBy": "github-app" }],
+  "components": [
+    { "id": "api", "path": "backend", "stack": "maven", "artifact": { "kind": "container", "name": "ghcr.io/example/pay-api" }, "results": [{ "kind": "unit", "format": "junit-xml", "glob": "target/*.xml" }] }
+  ],
+  /* the live one first:
+     it is the one people look for */
+  "environments": [
+    { "schema": "environment.v1", "id": "live", "role": "production", "order": 2, "url": "https://pay.example.com", "approval": "platform", "approvers": [{ "provider": "github", "accountId": "1002" }], "commands": { "deploy": ["deploy.sh"] } }, // paged at night
+    { "schema": "environment.v1", "id": "dev", "role": "development", "order": 1, "x-note": "reset on Mondays" }
+  ],
+  "limits": { "modelUsdPerRun": 5.00, "confirmPaidCi": true }
+}

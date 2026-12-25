@@ -1,0 +1,726 @@
+{
+  "generatedBy": "emberdoor design-palette, seed #a8481c, strategy conventional",
+  "pairs": [
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-muted",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-muted",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-muted",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-muted",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-subtle",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-subtle",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-subtle",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-subtle",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-link",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-link",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-link",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-link",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-success",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-success",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-success",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-success",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-warning",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-warning",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-warning",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-warning",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-danger",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-danger",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-danger",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-danger",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-info",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-info",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-info",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-info",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-neutral",
+      "background": "--color-surface-default",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-neutral",
+      "background": "--color-surface-sunken",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-neutral",
+      "background": "--color-surface-raised",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-neutral",
+      "background": "--color-surface-overlay",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-border-strong",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-strong",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-strong",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-strong",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-focus-ring",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-focus-ring",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-focus-ring",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-focus-ring",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-hover",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-hover",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-hover",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-hover",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-active",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-active",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-active",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-action-primary-active",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-selected",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-selected",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-selected",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-selected",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-success",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-success",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-success",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-success",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-success",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-success",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-success",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-success",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-warning",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-warning",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-warning",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-warning",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-warning",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-warning",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-warning",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-warning",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-danger",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-danger",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-danger",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-danger",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-danger",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-danger",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-danger",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-danger",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-info",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-info",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-info",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-info",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-info",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-info",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-info",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-info",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-neutral",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-neutral",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-neutral",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-surface-neutral",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-neutral",
+      "background": "--color-surface-default",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-neutral",
+      "background": "--color-surface-sunken",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-neutral",
+      "background": "--color-surface-raised",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-border-neutral",
+      "background": "--color-surface-overlay",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-text-on-accent",
+      "background": "--color-action-primary",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-on-accent",
+      "background": "--color-action-primary-hover",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-on-accent",
+      "background": "--color-action-primary-active",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-selected",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-success-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-warning-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-danger-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-info-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-default",
+      "background": "--color-surface-neutral-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-border-selected",
+      "background": "--color-surface-selected",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-text-on-success",
+      "background": "--color-surface-success",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-success",
+      "background": "--color-surface-success-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-border-success",
+      "background": "--color-surface-success-subtle",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-text-on-warning",
+      "background": "--color-surface-warning",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-warning",
+      "background": "--color-surface-warning-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-border-warning",
+      "background": "--color-surface-warning-subtle",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-text-on-danger",
+      "background": "--color-surface-danger",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-danger",
+      "background": "--color-surface-danger-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-border-danger",
+      "background": "--color-surface-danger-subtle",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-text-on-info",
+      "background": "--color-surface-info",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-info",
+      "background": "--color-surface-info-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-border-info",
+      "background": "--color-surface-info-subtle",
+      "kind": "non-text"
+    },
+    {
+      "foreground": "--color-text-on-neutral",
+      "background": "--color-surface-neutral",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-text-neutral",
+      "background": "--color-surface-neutral-subtle",
+      "kind": "text"
+    },
+    {
+      "foreground": "--color-border-neutral",
+      "background": "--color-surface-neutral-subtle",
+      "kind": "non-text"
+    }
+  ],
+  "themeThresholds": {
+    "hc": {
+      "text": 7,
+      "non-text": 4.5
+    },
+    "(prefers-contrast: more)": {
+      "text": 7,
+      "non-text": 4.5
+    },
+    "hc-dark": {
+      "text": 7,
+      "non-text": 4.5
+    },
+    "(prefers-contrast: more) and (prefers-color-scheme: dark)": {
+      "text": 7,
+      "non-text": 4.5
+    }
+  },
+  "separation": {
+    "min": 0.08,
+    "role": "solid"
+  },
+  "states": {
+    "success": {
+      "solid": "--color-surface-success",
+      "onSolid": "--color-text-on-success",
+      "text": "--color-text-success",
+      "subtle": "--color-surface-success-subtle",
+      "border": "--color-border-success",
+      "cue": {
+        "icon": "check",
+        "shape": "circle",
+        "label": "Success"
+      }
+    },
+    "warning": {
+      "solid": "--color-surface-warning",
+      "onSolid": "--color-text-on-warning",
+      "text": "--color-text-warning",
+      "subtle": "--color-surface-warning-subtle",
+      "border": "--color-border-warning",
+      "cue": {
+        "icon": "exclamation",
+        "shape": "triangle",
+        "label": "Warning"
+      }
+    },
+    "error": {
+      "solid": "--color-surface-danger",
+      "onSolid": "--color-text-on-danger",
+      "text": "--color-text-danger",
+      "subtle": "--color-surface-danger-subtle",
+      "border": "--color-border-danger",
+      "cue": {
+        "icon": "cross",
+        "shape": "octagon",
+        "label": "Error"
+      }
+    },
+    "information": {
+      "solid": "--color-surface-info",
+      "onSolid": "--color-text-on-info",
+      "text": "--color-text-info",
+      "subtle": "--color-surface-info-subtle",
+      "border": "--color-border-info",
+      "cue": {
+        "icon": "letter-i",
+        "shape": "circle",
+        "label": "Information"
+      }
+    },
+    "neutral": {
+      "solid": "--color-surface-neutral",
+      "onSolid": "--color-text-on-neutral",
+      "text": "--color-text-neutral",
+      "subtle": "--color-surface-neutral-subtle",
+      "border": "--color-border-neutral",
+      "cue": {
+        "icon": "dash",
+        "shape": "square",
+        "label": "Note"
+      }
+    }
+  },
+  "exempt": [
+    {
+      "foreground": "--color-text-disabled",
+      "background": "--color-action-disabled",
+      "why": "inactive control, WCAG 2.2 SC 1.4.3"
+    },
+    {
+      "foreground": "--color-border-default",
+      "background": "--color-surface-default",
+      "why": "decorative divider; use border-strong for the edge of a control"
+    }
+  ]
+}

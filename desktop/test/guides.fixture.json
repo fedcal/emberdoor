@@ -1,0 +1,365 @@
+{
+  "schema": "integrations.v1",
+  "_README": "A fixture for the tests of the desktop app, in the shape of plugins/emberdoor-core/data/integrations.json. Not a guide.",
+  "fixture": true,
+  "languages": [
+    "en",
+    "it"
+  ],
+  "checkedOn": "2026-12-24",
+  "sources": {
+    "example-page": {
+      "url": "https://example.com/",
+      "title": "Example page",
+      "read": "2026-12-24"
+    }
+  },
+  "common": {
+    "costs": {
+      "en": "Example text: costs.",
+      "it": "Testo di esempio: costi."
+    },
+    "leaves": [
+      {
+        "en": "Example text: what leaves the computer.",
+        "it": "Testo di esempio: che cosa esce dal computer."
+      }
+    ],
+    "secrets": [
+      {
+        "en": "Example text: where secrets are kept.",
+        "it": "Testo di esempio: dove si tengono i segreti."
+      }
+    ],
+    "secretSources": [
+      "example-page"
+    ],
+    "gate": {
+      "intro": {
+        "en": "Example text: what is asked first.",
+        "it": "Testo di esempio: che cosa viene chiesto prima."
+      },
+      "limits": [
+        {
+          "en": "Example text: a limit.",
+          "it": "Testo di esempio: un limite."
+        }
+      ],
+      "examples": [
+        {
+          "tool": "mcp__example__read",
+          "class": "read"
+        }
+      ]
+    },
+    "plugins": {
+      "intro": {
+        "en": "Example text: which plugins.",
+        "it": "Testo di esempio: quali plugin."
+      },
+      "see": {
+        "en": "Example text: how to see them.",
+        "it": "Testo di esempio: come vederli."
+      },
+      "check": "example list"
+    },
+    "glossary": [
+      {
+        "en": "Example text: a word.",
+        "it": "Testo di esempio: una parola."
+      }
+    ]
+  },
+  "existingProject": {
+    "title": {
+      "en": "Example: Emberdoor in an existing project",
+      "it": "Esempio: Emberdoor in un progetto esistente"
+    },
+    "intro": {
+      "en": "Example text: introduction.",
+      "it": "Testo di esempio: introduzione."
+    },
+    "prerequisites": [
+      {
+        "en": "Example text: what is needed.",
+        "it": "Testo di esempio: che cosa serve."
+      }
+    ],
+    "steps": [
+      {
+        "text": {
+          "en": "Example text: step 1.",
+          "it": "Testo di esempio: passo 1."
+        },
+        "commands": [
+          {
+            "run": "example --step 1",
+            "where": "terminal"
+          }
+        ],
+        "sources": [
+          "example-page"
+        ]
+      },
+      {
+        "text": {
+          "en": "Example text: step 2.",
+          "it": "Testo di esempio: passo 2."
+        },
+        "commands": [
+          {
+            "run": "example --step 2",
+            "where": "terminal"
+          }
+        ],
+        "sources": [
+          "example-page"
+        ]
+      }
+    ],
+    "verify": {
+      "prompt": {
+        "en": "Example text: what to ask.",
+        "it": "Testo di esempio: che cosa chiedere."
+      },
+      "expect": {
+        "en": "Example text: what to expect.",
+        "it": "Testo di esempio: che cosa aspettarsi."
+      }
+    },
+    "remove": [
+      {
+        "text": {
+          "en": "Example text: step 1.",
+          "it": "Testo di esempio: passo 1."
+        },
+        "commands": [
+          {
+            "run": "example --step 1",
+            "where": "terminal"
+          }
+        ],
+        "sources": [
+          "example-page"
+        ]
+      }
+    ],
+    "unverified": [
+      {
+        "en": "Example text: not verified.",
+        "it": "Testo di esempio: non verificato."
+      }
+    ],
+    "sources": [
+      "example-page"
+    ]
+  },
+  "platforms": [
+    {
+      "id": "example",
+      "name": "Example platform",
+      "summary": {
+        "en": "Example text: summary.",
+        "it": "Testo di esempio: riassunto."
+      },
+      "assets": [
+        "example"
+      ],
+      "connects": [
+        {
+          "kind": "CLI",
+          "text": {
+            "en": "Example text: how it connects.",
+            "it": "Testo di esempio: come si collega."
+          }
+        }
+      ],
+      "can": [
+        {
+          "en": "Example text: what it can do.",
+          "it": "Testo di esempio: che cosa può fare."
+        }
+      ],
+      "cannot": [
+        {
+          "en": "Example text: what it cannot do.",
+          "it": "Testo di esempio: che cosa non può fare."
+        }
+      ],
+      "prerequisites": [
+        {
+          "en": "Example text: what is needed.",
+          "it": "Testo di esempio: che cosa serve."
+        }
+      ],
+      "permissions": [
+        {
+          "name": "example:read",
+          "why": {
+            "en": "Example text: why.",
+            "it": "Testo di esempio: perché."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "text": {
+            "en": "Example text: step 1, on macOS and Linux.",
+            "it": "Testo di esempio: passo 1, su macOS e Linux."
+          },
+          "commands": [
+            {
+              "run": "export EXAMPLE=YOUR-VALUE",
+              "where": "terminal",
+              "os": "unix"
+            }
+          ],
+          "sources": [
+            "example-page"
+          ]
+        },
+        {
+          "text": {
+            "en": "Example text: step 1, on Windows.",
+            "it": "Testo di esempio: passo 1, su Windows."
+          },
+          "commands": [
+            {
+              "run": "$env:EXAMPLE = \"YOUR-VALUE\"",
+              "where": "powershell",
+              "os": "windows"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Example text: check here.",
+            "it": "Testo di esempio: controlla qui."
+          },
+          "check": true
+        }
+      ],
+      "verify": {
+        "commands": [
+          {
+            "run": "example status \"$EXAMPLE\"",
+            "where": "terminal",
+            "os": "unix"
+          },
+          {
+            "run": "example status \"$env:EXAMPLE\"",
+            "where": "powershell",
+            "os": "windows"
+          }
+        ],
+        "expect": {
+          "en": "Example text: what to expect.",
+          "it": "Testo di esempio: che cosa aspettarsi."
+        },
+        "sources": [
+          "example-page"
+        ]
+      },
+      "disconnect": [
+        {
+          "text": {
+            "en": "Example text: step 1.",
+            "it": "Testo di esempio: passo 1."
+          },
+          "commands": [
+            {
+              "run": "example --step 1",
+              "where": "terminal"
+            }
+          ],
+          "sources": [
+            "example-page"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "text": {
+            "en": "Example text: needs a paid plan.",
+            "it": "Testo di esempio: richiede un piano a pagamento."
+          },
+          "unprotected": {
+            "en": "Example text: not enforced without it.",
+            "it": "Testo di esempio: non garantito senza."
+          },
+          "sources": [
+            "example-page"
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "symptom": {
+            "en": "Example text: a problem.",
+            "it": "Testo di esempio: un problema."
+          },
+          "fix": {
+            "en": "Example text: its solution.",
+            "it": "Testo di esempio: la soluzione."
+          },
+          "sources": [
+            "example-page"
+          ]
+        }
+      ],
+      "sources": [
+        "example-page"
+      ],
+      "unverified": [
+        {
+          "en": "Example text: not verified.",
+          "it": "Testo di esempio: non verificato."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "example-one",
+          "commands": [
+            {
+              "run": "/example install one",
+              "where": "claude"
+            },
+            {
+              "run": "/example reload",
+              "where": "claude"
+            }
+          ]
+        },
+        {
+          "name": "example-two",
+          "commands": [
+            {
+              "run": "/example install two",
+              "where": "claude"
+            },
+            {
+              "run": "/example reload",
+              "where": "claude"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unavailable": [
+    {
+      "id": "example-later",
+      "name": {
+        "en": "Example, later",
+        "it": "Esempio, più avanti"
+      },
+      "reason": {
+        "en": "Example text: why it is not available.",
+        "it": "Testo di esempio: perché non è disponibile."
+      }
+    }
+  ],
+  "placeholders": [
+    "YOUR-VALUE"
+  ]
+}

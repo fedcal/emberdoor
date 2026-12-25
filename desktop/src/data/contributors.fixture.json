@@ -1,0 +1,47 @@
+{
+  "schema": "contributors.v1",
+  "_README": "Invented people, for the tests and for a build of the desktop app without the shared file. The names of the accounts are longer than GitHub allows, so they are nobody's.",
+  "fixture": true,
+  "creator": {
+    "name": "example.com",
+    "url": "https://example.com",
+    "github": "invented-person-one-who-is-not-on-github-at-all"
+  },
+  "kinds": {
+    "code": {
+      "en": "code",
+      "it": "codice"
+    },
+    "documentation": {
+      "en": "documentation",
+      "it": "documentazione"
+    }
+  },
+  "people": [
+    {
+      "github": "invented-person-one-who-is-not-on-github-at-all",
+      "profile": "https://github.com/invented-person-one-who-is-not-on-github-at-all",
+      "link": "https://example.com",
+      "contributions": [
+        "code",
+        "documentation"
+      ],
+      "since": "2026-01-01"
+    },
+    {
+      "github": "invented-person-two-who-is-not-on-github-at-all",
+      "profile": "https://github.com/invented-person-two-who-is-not-on-github-at-all",
+      "name": "Example Person",
+      "contributions": [
+        "documentation"
+      ],
+      "since": "2026-02-01"
+    }
+  ],
+  "automations": [
+    {
+      "github": "invented-robot-that-is-not-on-github-at-all[bot]",
+      "profile": "https://github.com/apps/invented-robot-that-is-not-on-github-at-all"
+    }
+  ]
+}
