@@ -127,6 +127,11 @@ export const STRICTEST = Object.freeze({
   memoryRetrieval,
   tokenBudgets,
   overheadBudget,
+  // A lesson written with no review: never, if any vote says so; else after the most sessions asked.
+  learning: (cfgs) => {
+    const n = cfgs.map((c) => c.learning.correctionSessions);
+    return { correctionSessions: n.includes(0) ? 0 : Math.max(...n) };
+  },
   scale,
   lateral: (cfgs) => ({ enabled: cfgs.some((c) => c.lateral?.enabled === true) }),
   lateralStrike: highest('lateralStrike', ['off', 'warn', 'block']),

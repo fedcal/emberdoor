@@ -49,7 +49,6 @@
   "planned": [
     { "slug": "procurement", "milestone": "M29" },
     { "slug": "mobile", "milestone": "M51" },
-    { "slug": "office", "milestone": "M66" },
     { "slug": "graph", "milestone": "M107" },
     { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
     { "slug": "sustainability", "milestone": "M121" },
