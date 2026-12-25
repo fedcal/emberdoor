@@ -11,7 +11,7 @@ last_reviewed: "2026-12-08"
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
-livelli di memoria, i ventinove schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
+livelli di memoria, i trenta schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
 senza un controllo a sostegno e bloccano i ritorni sovradimensionati dei subagent, il server MCP che rende
 economico il recupero della memoria, e la riga di comando `emberdoor`.
 
@@ -145,10 +145,10 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ### Contratti
 
-Ventinove file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Trenta file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
 `plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `delivery-step.v1`,
-`receipt.v1` e, in incubazione, `handoff.v3`, `approval.v1`, `task-rules.v1` e `task-team.v1`. Gli agenti
+`receipt.v1` e, in incubazione, `handoff.v3`, `approval.v1`, `task-rules.v1`, `task-team.v1` e `task-proofs.v1`. Gli agenti
 `context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/it/reference/contracts/).
