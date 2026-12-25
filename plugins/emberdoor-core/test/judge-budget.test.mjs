@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stepDisk, stopBudget } from '../lib/judge-budget.mjs';
+import { DISK_MS, MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stepDisk, stopBudget } from '../lib/judge-budget.mjs';
 import * as call from '../lib/decide-call.mjs';
 import { queue } from '../lib/decisions.mjs';
 import { ON, cleanUp, project } from './helpers/decision-project.mjs';
@@ -84,12 +84,12 @@ test('ordinary long commands pass, with less than half the steps there are', asy
   }
 });
 
-test('a gate whose time is over refuses a long command and one that asks the disk, and judges a short one that does not', async () => {
+test('a gate whose time is over refuses a long command and still judges a short one', async () => {
   const late = `data:text/javascript,${encodeURIComponent(`const now = performance.now.bind(performance); performance.now = () => now() + ${MAX_MS};`)}`;
   const askLate = (command) => askHook('guard-bash.mjs', { tool_name: 'Bash', tool_input: { command } }, ROOT, { flags: ['--import', late] });
   assert.match(await askLate(many('ls docs/a#; ', 60_000)), /too large to judge in the time a gate has/);
   assert.equal(await askLate('ls docs'), '');
-  assert.match(await askLate(WRITE), /too large to judge in the time a gate has\.\n[\s\S]*very slow just now[\s\S]*Split it/);
+  assert.match(await askLate(WRITE), /config-write/, 'past 5 s a question to the disk is still answered');
 });
 
 test('patterns in a folder of many files are answered in time', async () => {
@@ -160,16 +160,19 @@ describe('what is not counted in steps', () => {
   afterEach(() => stopBudget());
   const refusals = (now, work) => {
     const seen = [];
-    startBudget((past) => seen.push(past), { now, maxMs: 100 });
+    startBudget((past) => seen.push(past), { now, maxMs: 100, diskMs: 200 });
     try { work(); } catch (err) { assert.match(err.message, /too large to judge/); }
     return seen;
   };
 
   test('F6: the clock is asked at each question to the disk, within the one budget', () => {
     let at = 0;
-    assert.deepEqual(refusals(() => at, () => { stepDisk(); at = 101; step(1); }), [], 'a step that asks nothing does not ask the clock');
+    assert.deepEqual(refusals(() => at, () => { stepDisk(); at = 201; step(1); }), [], 'a step that asks nothing does not ask the clock');
     at = 0;
-    assert.deepEqual(refusals(() => at, () => { stepDisk(); at = 101; stepDisk(); }), ['time']);
+    assert.deepEqual(refusals(() => at, () => { stepDisk(); at = 200; stepDisk(); }), [], 'past the time of the steps, not yet past that of the disk');
+    at = 0;
+    assert.deepEqual(refusals(() => at, () => { stepDisk(); at = 201; stepDisk(); }), ['time']);
+    assert.ok(DISK_MS === 10_000 && DISK_MS > MAX_MS && DISK_MS < HOOK_MS);
   });
 
   test('F6: on a disk that takes 100 ms a question, the gate refuses soon after its time is over', async () => {
@@ -200,10 +203,5 @@ describe('what is not counted in steps', () => {
     assert.match(late, /records the decision of a person[\s\S]*could not be read in time[\s\S]*answer: sign/);
     startBudget(() => {}, { now: () => 0, maxMs: 60_000 });
     assert.match(call.decideReason({ id, choice: 'sign' }, root), /May we publish/);
-  });
-
-  test('F5: the words after each -exec of find are counted in the budget', async () => {
-    const command = `grep "emberdoor decide" docs; find . ${'-exec grep x {} \\; '.repeat(2500)}`;
-    assert.match((await askWithWork(command)).said, /too large to judge as one command/);
   });
 });

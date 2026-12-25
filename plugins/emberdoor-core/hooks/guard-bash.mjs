@@ -64,7 +64,7 @@ import { commandRulesText } from '../lib/heredoc-data.mjs';
 import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
-import { onlyReads } from '../lib/only-reads.mjs';
+import { onlyCommits } from '../lib/only-reads.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -407,11 +407,11 @@ function protectedQuestion() {
 
 /**
  * The decision of a person this command would record, or null. Naming the command is not running it,
- * and for bash that is judged on every command the call starts (lib/only-reads.mjs): in doubt, ask.
+ * and for bash that is proven for one form of commit only (lib/only-reads.mjs): in doubt, ask.
  */
 function personQuestion() {
-  const call = decideCall(text, tool === POWERSHELL ? null : full);
-  if (!call || (tool === POWERSHELL ? mentionOnly : onlyReads(full))) return null;
+  const call = tool === POWERSHELL ? decideCall(text, null) : decideCall(full);
+  if (!call || (tool !== POWERSHELL && onlyCommits(full))) return null;
   recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
 }

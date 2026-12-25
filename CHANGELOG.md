@@ -83,7 +83,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   id is typed back. When an agent runs the command, the new gate `person-decision` asks you and shows the
   question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an installed
   agent. The answer is shown only when the one call is written out in full; otherwise the gate says it is not
-  shown, and asks. The command refuses an option written twice and a second id. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
+  shown, and asks. The command refuses an option written twice and a second id. A mention of the
+  command raises no question only as the quoted message of a `git commit`, alone or followed by `&& git push`
+  with at most a remote and a branch. Every other mention is asked, a search for the words
+  too. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
   An edit of `.emberdoor/decisions.jsonl` is asked, and a shell command that writes it is denied. This is a
   guard, not a lock: a program under your account can pass it, and the record does not show it afterwards.
 - **Signatures bound to the document** (`emberdoor signoff check`, skill `request-sign-off`). A signature
@@ -121,9 +124,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
   `emberdoor.mjs`.
 - The shell gate's time limit now covers its questions to the disk.
-- **A file of `metrics/` named after the date** (`.emberdoor/metrics/$(date +%F).jsonl`) is no longer asked about
-  where the call shows that the name can only be a date. Any other name under a state folder that is known only
-  when the shell runs is asked about, as a cost of protecting the files there.
 
 ## [0.3.6] — 2026-12-25
 
