@@ -487,7 +487,7 @@ interface PlatformWrites {
   /** The way out when `look` cannot tell: the person looked on the platform and says so in a dialog. Sends nothing. null: a list that cannot be read. */
   letGo(writeId: string | null): Promise<'let-go' | 'cancelled' | 'too-early' | 'still-running' | 'not-there'>;
 }
-type Prepared = { state: 'ready', preview: Preview } | { state: 'no', reason: Reason | 'already-so' | 'changed' | 'not-allowed', detail?: string };
+type Prepared = { state: 'ready', preview: Preview } | { state: 'no', reason: Reason | 'already-so' | 'changed' | 'not-allowed', detail?: string, writeId?: string };  // writeId: the write to look at first, with the detail one-is-unknown
 interface Preview {
   id: string; writeId: string; task: string | null;
   account: string;                  // the one that will write, as in the dialog
@@ -510,7 +510,7 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
     "kind": { "enum": ["state", "assignee", "create", "comment", "fields", "close", "branch", "commit", "pull-request", "review-request", "merge", "delete-branch", "start-deployment", "answer-deployment", "move-main"] },
     "place": { "type": "string", "maxLength": 200 },
     "target": { "type": ["string", "null"], "maxLength": 300, "description": "The id of a task, a branch, a pull request or a run. null for create" },
-    "with": { "type": "object", "description": "By kind, checked by the adapter against a closed list: merge has { head, base, method }, move-main has { commit, expected }" },
+    "with": { "type": "object", "description": "By kind, checked by the adapter against a closed list: merge has { head, base, method }, move-main has { commit, expected } and the main branch as target, start-deployment and answer-deployment name their { environment }. Without base, environment or target the change is refused: nobody could tell what it holds" },
     "because": { "type": "string", "maxLength": 100, "description": "A step of an automatic rule, or empty for a press" }
   }
 }
