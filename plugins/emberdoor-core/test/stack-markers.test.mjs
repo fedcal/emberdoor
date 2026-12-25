@@ -12,7 +12,8 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { detectStacks, loadStacks, verifyProfile, verifyProfileCheck } from '../lib/stacks.mjs';
+import { detectStacks, loadStacks, markerOf, verifyProfile, verifyProfileCheck } from '../lib/stacks.mjs';
+import { stackFinder } from '../lib/inventory/stack-seam.mjs';
 import { project, user, edit, sh, stop, cleanUp, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
 
 after(cleanUp);
@@ -129,5 +130,37 @@ describe('C and C++', () => {
     assert.equal(turn(two, 'one/a.c', 'cd one/build && ctest', PASSED).state, 'verified');
     assert.notEqual(turn(two, 'two/a.c', 'cd one/build && ctest', PASSED).state, 'verified');
     assert.notEqual(turn(two, 'one/a.c', 'cd two && ctest', PASSED).state, 'verified');
+  });
+});
+
+describe('one detector for the gate, the inventory and the stack packs', () => {
+  const ids = (stacks) => stacks.map((s) => s.id);
+  test('a folder on disk and a list of its names get the same answer, for each marker', () => {
+    const finder = stackFinder();
+    for (const marker of data.stacks.flatMap((s) => s.markers)) {
+      const names = ['README.md', marker.replace('*', 'x')];
+      const root = project({ files: Object.fromEntries(names.map((n) => [n, ''])) });
+      const onDisk = detectStacks(root, data);
+      assert.ok(onDisk.length, marker);
+      assert.deepEqual(ids(detectStacks(null, data, names)), ids(onDisk), marker);
+      assert.deepEqual(finder(names), onDisk.map((s) => ({ id: s.id, file: names[1] })), marker);
+    }
+  });
+  test('names that only look like a marker are none, and a list that is given is the only one asked', () => {
+    const names = ['package.json.bak', 'my-package.json', 'csproj', 'GO.MOD'];
+    assert.deepEqual(ids(detectStacks(null, data, names)), []);
+    const root = project({ files: { 'go.mod': 'module x\n' } });
+    assert.deepEqual(ids(detectStacks(root, data, ['Cargo.toml'])), ['rust']);
+    assert.deepEqual(ids(detectStacks(path.join(root, 'none'), data)), []);
+  });
+  test('the file that shows a stack is the first marker of the data, then the first by name', () => {
+    const stack = { id: 'x', markers: ['a.toml', '*.sln'] };
+    assert.equal(markerOf(stack, ['z.sln', 'b.sln', 'a.toml']), 'a.toml');
+    assert.equal(markerOf(stack, ['z.sln', 'b.sln']), 'b.sln');
+    assert.equal(markerOf(stack, ['sln']), undefined);
+  });
+  test('a stack the project declares is found from a list too', () => {
+    const found = stackFinder({ verify: { stacks: [{ id: 'zig', markers: ['build.zig'], profile: { test: 'zig build test' } }] } });
+    assert.deepEqual(found(['build.zig']), [{ id: 'zig', file: 'build.zig' }]);
   });
 });

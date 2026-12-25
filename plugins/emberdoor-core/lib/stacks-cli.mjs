@@ -29,7 +29,8 @@ import { config } from './emberdoor.mjs';
 import { loadEnabledPacks } from './packs.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
 import { clean } from './eol/files.mjs';
-import { COMMAND, detectStacks, projectDirs, proposal, settingFor } from './stack-packs/detect.mjs';
+import { stateName } from './state-folders.mjs';
+import { COMMAND, findStacks, projectDirs, proposal, settingFor } from './stack-packs/detect.mjs';
 import { projectFiles } from './stack-packs/evidence.mjs';
 import { recognise, stackFolders } from './stack-packs/recognise.mjs';
 import { runPack, verifyCommands } from './stack-packs/run.mjs';
@@ -61,7 +62,7 @@ export function stackPacks({ root, pluginsDir = null }) {
 export function proposeStacks(root, options = {}) {
   try {
     const { packs, plugins } = stackPacks({ root, ...options });
-    return proposal(detectStacks(root, { packs, plugins }));
+    return proposal(findStacks(root, { packs, plugins }), stateName(root));
   } catch (e) {
     return [`Stacks: not looked for (${clean(e.message, 200)}).`];
   }
@@ -89,11 +90,11 @@ function options(argv, root) {
 /* ---------------------------------------------------------------- list */
 
 function list(o, { packs, plugins, problems }) {
-  const result = detectStacks(o.at, { packs, plugins });
+  const result = findStacks(o.at, { packs, plugins });
   const chosen = config(o.top).stacks?.packs ?? [];
   if (o.json) return { exitCode: problems.length ? 1 : 0, text: JSON.stringify({ ...result, chosen, problems }, null, 2) };
   const now = chosen.length ? [`Chosen for this project: ${chosen.join(', ')}`] : [];
-  return { exitCode: problems.length ? 1 : 0, text: [...proposal(result), ...now, ...problems.map((p) => `pack not loaded: ${p}`)].join('\n') };
+  return { exitCode: problems.length ? 1 : 0, text: [...proposal(result, stateName(o.top)), ...now, ...problems.map((p) => `pack not loaded: ${p}`)].join('\n') };
 }
 
 /* ---------------------------------------------------------------- show */
@@ -143,14 +144,14 @@ function notHere(o, pack) {
   const { found } = recognise(pack.stack.detect, o.at, files, stackFolders(o.at, files));
   const dirs = projectDirs(found).map((d) => path.posix.join(o.rel.split(path.sep).join('/'), d));
   if (found.length && !dirs.length) return null;
-  return dirs.length ?`${pack.id}: nothing in ${o.rel}, but there is in ${dirs.join(', ')}: run it with --at ${dirs[0]}` : `${pack.id}: nothing in ${o.rel} shows this stack`;
+  return dirs.length ? `${pack.id}: nothing in ${o.rel}, but there is in ${dirs.join(', ')}: run it with --at ${dirs[0]}` : `${pack.id}: nothing in ${o.rel} shows this stack`;
 }
 
 function chosenPacks(o, { packs, problems }) {
   const ids = o.ref ? [o.ref] : config(o.top).stacks?.packs ?? [];
   if (!ids.length) {
-    const found = detectStacks(o.at, { packs }).found.filter((f) => f.pack?.state === 'ready').map((f) => f.pack.id);
-    throw new Error(`no pack is chosen for this project. ${found.length ? `Name one (${found.join(', ')}), or add ${settingFor(found)} to .emberdoor/config.json` : 'None of the enabled packs matches it'}`);
+    const found = findStacks(o.at, { packs }).found.filter((f) => f.pack?.state === 'ready').map((f) => f.pack.id);
+    throw new Error(`no pack is chosen for this project. ${found.length ? `Name one (${found.join(', ')}), or add ${settingFor(found)} to ${stateName(o.top)}/config.json` : 'None of the enabled packs matches it'}`);
   }
   return ids.map((id) => {
     const pack = packs.find((p) => p.id === id);

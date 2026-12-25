@@ -3,7 +3,9 @@
  * REQ-ECCA-005, REQ-ECCS-011).
  *
  *   loadStacks()                 the data, with its command patterns compiled
- *   detectStacks(root, data)     the stacks whose marker files sit at the project root
+ *   detectStacks(root, data)     the stacks whose marker files sit at the project root; with a third
+ *                                argument, the names of the files of any folder, read from no disk
+ *   markerOf(stack, names)       the file among those names that shows the stack
  *   verifyProfile(root, cfg)     the project's test, build, lint and typecheck commands:
  *                                detected from the data, replaced kind by kind by `verify.profiles`
  *   commandEvents(line, ctx)     what a shell line ran, in order: verification commands by kind,
@@ -139,13 +141,20 @@ function holds(root, when) {
   return false;
 }
 
-/** The stacks of data/stacks.json whose marker sits at `root`, in data order. */
-export function detectStacks(root, data = loadStacks()) {
-  let names;
-  try { names = fs.readdirSync(root); } catch { return []; }
-  const present = new Set(names);
-  const marked = (m) => (m.startsWith('*.') ? names.some((n) => n.endsWith(m.slice(1))) : present.has(m));
-  return data.stacks.filter((s) => s.markers.some(marked));
+const namesIn = (root) => { try { return fs.readdirSync(root); } catch { return []; } };
+
+/** The file among `names` that shows the stack: the first marker of the data that one has, first by name; or undefined. */
+export function markerOf(stack, names) {
+  const shows = (m) => (m.startsWith('*.') ? names.filter((n) => n.endsWith(m.slice(1))).sort()[0] : names.find((n) => n === m));
+  return stack.markers.map(shows).find((n) => n !== undefined);
+}
+
+/**
+ * The stacks of data/stacks.json whose marker sits at `root`, in data order. A caller that has a list of
+ * files of its own, such as the one of git, gives the `names` of a folder, and nothing is read.
+ */
+export function detectStacks(root, data = loadStacks(), names = namesIn(root)) {
+  return data.stacks.filter((s) => markerOf(s, names) !== undefined);
 }
 
 function stackCommands(root, stack) {

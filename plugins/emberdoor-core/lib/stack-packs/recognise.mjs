@@ -44,12 +44,11 @@ function namesByFolder(files) {
 
 export function stackFolders(root, files) {
   const stacksOf = stackFinder();
-  const nameOf = (marker, names) => (marker.startsWith('*.') ? names.find((n) => n.endsWith(marker.slice(1))) : marker);
   return [...namesByFolder(files)].flatMap(([dir, listed]) => {
     if (!stacksOf(listed).length) return [];
     // Git also lists a file that was deleted and not committed, and a link: neither is evidence.
     const names = listed.filter((name) => isPresent(root, join(dir, name)));
-    const stacks = stacksOf(names).map(({ id, marker }) => ({ id, file: join(dir, nameOf(marker, names)) }));
+    const stacks = stacksOf(names).map(({ id, file }) => ({ id, file: join(dir, file) }));
     return stacks.length ? [{ dir, stacks }] : [];
   }).sort((a, b) => depth(a.dir) - depth(b.dir) || (a.dir < b.dir ? -1 : 1));
 }

@@ -74,7 +74,7 @@
     "lib/shell-writes.mjs": "5e703f6241596473f31b02c005275e31334049ce2a68771391d84fbd93787b27",
     "lib/shown-command.mjs": "43efc310e46f9448acb4a5839f2e7c5a134518c5f30c332b1529169b0bedcc28",
     "lib/stack-data.mjs": "946057525368e312edc09a2c2bec7c8cd23b34dc896b7e85ab3eacbcd34aa511",
-    "lib/stacks.mjs": "783e5e2574863b2f3dc43be932aaa57ac13b028c7930f097b60ac64e97d7965a",
+    "lib/stacks.mjs": "9d373e3574d365a0cd01b25ddad57c2b580a77b663d77e9a7a1aa41c1f2f4538",
     "lib/state-folder-rules.mjs": "4893fa35ce80ab7942bd750918329e25a5036127e5413559588b19467d0ad1b7",
     "lib/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28",
     "lib/strictest.mjs": "023032b6a861829da0c1373ff910ca6b818b6deef66a27f4e9894f075ecc618a",

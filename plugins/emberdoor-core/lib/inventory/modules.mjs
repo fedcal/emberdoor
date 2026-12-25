@@ -106,7 +106,7 @@ export function findModules({ entries, manifests, stacksIn, rules }) {
   const modules = new Map();
   for (const dir of [...byDir.keys()].sort()) {
     const stacks = stacksIn(byDir.get(dir));
-    if (stacks.length) modules.set(dir, { path: dir || '.', name: null, stacks: stacks.map((s) => ({ id: s.id, path: markerPath(dir, s.marker, byDir.get(dir)), line: 1, basis: 'matched' })), entryPoints: [], missingEntryPoints: [], tests: [], commands: [], notMeasured: [] });
+    if (stacks.length) modules.set(dir, { path: dir || '.', name: null, stacks: stacks.map((s) => ({ id: s.id, path: join(dir, s.file), line: 1, basis: 'matched' })), entryPoints: [], missingEntryPoints: [], tests: [], commands: [], notMeasured: [] });
   }
   const problems = [];
   const ownerOf = (rel) => { for (let dir = parentOf(rel); ; dir = parentOf(dir)) { if (modules.has(dir)) return dir; if (dir === '') return null; } };
@@ -147,9 +147,4 @@ export function findModules({ entries, manifests, stacksIn, rules }) {
     }
   }
   return { modules: [...modules.values()], problems };
-}
-
-function markerPath(dir, marker, names) {
-  const name = marker.startsWith('*.') ? names.filter((n) => n.endsWith(marker.slice(1))).sort()[0] : marker;
-  return dir ? `${dir}/${name}` : name;
 }
