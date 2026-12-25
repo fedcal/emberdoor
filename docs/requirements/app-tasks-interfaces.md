@@ -838,7 +838,7 @@ type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before
 
 **Who has a new task (W3, 2026-12-25).** `assignee` follows the same rules, because GitHub drops it in the same way: only for an account that may push, and only a person that the platform says can be assigned (`cannot-be-assigned`). The preview shows the name of the account, that name is what is sent, and the task is `done` only when the account is among those who have it. Other people that a rule of the repository added change nothing.
 
-A branch is written only when its name carries the key of the task, and never when it is the default one.
+A branch is written only when its name carries the key of the task, and never when it is the default one. **One exception, for the kind `commit` alone:** the branch of the delivery record, `emberdoor/delivery`, when it is there already and the commit adds one new file, `decisions/<release>/<n>.json`. Anything else there is `not-an-answer`.
 
 Rules that W1 proves once, for everybody:
 

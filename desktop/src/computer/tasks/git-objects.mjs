@@ -84,7 +84,13 @@ async function whyNotNext(own, from, tip) {
   return code === 0 && stdout.trim() === `${tip} ${from}` ? null : no('not-allowed', 'not-one-commit');
 }
 
-/** What the one commit after `from` has: who made it and wrote it, what it says, and every changed line. */
+/** `{ status, mode, path }` of each file that is another, with the letter of git: `A` for a new one. */
+function changesOf(raw) {
+  const parts = raw.split('\0').filter(Boolean);
+  return Array.from({ length: parts.length / 2 }, (_, i) => { const [, mode, , , status] = parts[2 * i].split(' '); return { status, mode, path: parts[2 * i + 1] }; });
+}
+
+/** What the one commit after `from` has: who made it and wrote it, what it says, every changed line, and which files. */
 const between = (git, { project, from, commit: tip }) => git.inOwn(project, async ({ own, ask }) => {
   const wrong = await whyNotNext(own, from, tip);
   if (wrong) return wrong;
@@ -92,7 +98,8 @@ const between = (git, { project, from, commit: tip }) => git.inOwn(project, asyn
   const plain = ['--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--text'];
   const difference = await ask(['-c', 'core.quotePath=false', 'diff-tree', '-r', '-p', '--full-index', ...plain, from, tip]);
   if (difference.length > MOST_TEXT) return no('too-large');
-  return { ok: true, commits: 1, authors: [...new Set(people.trim().split('\n'))].join('\n'), message: message.trim(), difference: difference.trimEnd() };
+  const changes = changesOf(await ask(['diff-tree', '-r', '-z', '--raw', '--no-abbrev', '--no-renames', from, tip]));
+  return { ok: true, commits: 1, changes, authors: [...new Set(people.trim().split('\n'))].join('\n'), message: message.trim(), difference: difference.trimEnd() };
 });
 
 /** What git printed for our one reference: `!` with a reason is a no, and the other marks a yes. */

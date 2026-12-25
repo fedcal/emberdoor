@@ -112,6 +112,12 @@ export function isGithubChange({ kind, place, target, with: given }) {
   return isWhole && (kind !== 'commit' || (given.expected === null) !== (given.base === null));
 }
 
+/** The branch of the delivery record, of every task (RECORD_BRANCH in plugins/emberdoor-delivery/lib/record-git.mjs). */
+export const RECORD_BRANCH = 'emberdoor/delivery';
+const ANSWER = matches(/^decisions\/(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{0,62}\/[1-9]\d{0,5}\.json$/);
+/** The only thing that the app puts in the record: one new file, the answer of a person to a trial (ADR-0013, section 3). */
+export const isOneAnswer = (changes) => changes.length === 1 && changes[0].status === 'A' && changes[0].mode === '100644' && ANSWER(changes[0].path);
+
 /** Whether the name of a branch is one of this task: one of its parts is the key, or begins with the key and a hyphen (T31). */
 export function carriesKey(branch, task) {
   const key = task.slice(task.indexOf('#') + 1);
