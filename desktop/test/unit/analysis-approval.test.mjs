@@ -3,6 +3,7 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { createApprovalFiles } from '../../src/computer/tasks/approval-files.mjs';
+import { dialogOf } from '../../src/core/tasks/write-dialog.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
@@ -341,4 +342,21 @@ describe('a withdrawal', () => {
     const world = approvalsWorld({ store: { ...store.store, read: async (collection, ...more) => (collection === 'approval-withdrawals' ? { state: 'damaged', content: null, aside: false } : store.store.read(collection, ...more)) } });
     await assert.rejects(world.of(), /approvals-not-read/);
   });
+});
+
+test('the question about sending shows the whole file: the version, both fingerprints, who, when and the reason', async () => {
+  const world = approvalsWorld();
+  await world.approve();
+  await world.withdraw('x'.repeat(200));
+  assert.equal(world.here.length, 2);
+  for (const [i, text] of world.here.entries()) {
+    const file = `docs/tasks/70/approvals/${i + 1}.json`;
+    const lines = text.trimEnd().split('\n');
+    const files = [`diff --git a/${file} b/${file}`, 'new file mode 100644', `index ${'0'.repeat(40)}..${'1'.repeat(40)}`, '--- /dev/null', `+++ b/${file}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((line) => `+${line}`)].join('\n');
+    const more = [['message', 'Approve'], ['author', 'Marta Riva <marta@example.invalid>'], ['commits', '1'], ['files', files]].map(([name, value]) => ({ name, value }));
+    const said = dialogOf({ account: 'marta', change: { kind: 'commit', place: 'example/orders', target: 'analysis/70' }, calls: [{ what: 'commit', before: '2'.repeat(40), after: '3'.repeat(40), more }], done: 0 }).lines;
+    assert.ok(said.length <= 20);
+    assert.deepEqual(said.filter(([key]) => key.endsWith('.cut')), []);
+    assert.ok(said.filter(([key]) => key.endsWith('.line')).map(([, line]) => line.text).join('').endsWith(lines.map((line) => `+${line}`).join('')));
+  }
 });
