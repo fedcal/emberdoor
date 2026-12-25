@@ -188,6 +188,14 @@ export function walkedCommands(segments, meta, ctx) {
   if (!segments.some((ws) => ws.some((w) => A_WALK.test(w)))) return out;
   const state = { cwd: ctx.cwd, cdMentionedEmberdoor: false };
   const run = (i, words, file) => { if (!out.at.has(i)) out.at.set(i, []); out.at.get(i).push({ words, file, cwd: state.cwd }); };
+  // `C:\a\b`: on Windows, and in PowerShell, a backslash is also what stands between two folders.
+  const windows = ctx.dialect === 'powershell' || process.platform === 'win32';
+  /** The folders to walk, as the program receives them (`as`, for the words `typed`) and with their backslashes as slashes. */
+  const bothSpellings = (roots, typed, as) => {
+    if (!windows) return new Set(roots);
+    const slashed = new Map(typed.flatMap((w, k) => (w.includes('\\') ? [[as[k], received(toPosix(w))]] : [])));
+    return new Set(roots.flatMap((r) => (slashed.has(r) ? [r, slashed.get(r)] : [r])));
+  };
   const give = (name, files) => { if (NAME.test(name) && files.length) out.names.set(name, [...new Set([...(out.names.get(name) ?? []), ...files])]); };
 
   /** The files below a folder for which `reached(parts, options)` gives an answer, each with it. */
@@ -215,12 +223,13 @@ export function walkedCommands(segments, meta, ctx) {
       const ways = Math.max(1, ...filled.map((f) => f.length));
       const listed = [];
       for (let way = 0; way < ways; way += 1) {
-        const args = typed.map((a, k) => received(filled[k][way] ?? filled[k][0] ?? a));
+        const given = typed.map((a, k) => filled[k][way] ?? filled[k][0] ?? a);
+        const args = given.map(received);
         const { roots, at } = splitFind(args);
         const words = args.slice(at);
         if (acts) for (const file of findWritesTo(words)) run(i, ['tee', file]);
         if (!lists && !findActs(words)) continue;
-        for (const root of new Set(roots)) {
+        for (const root of bothSpellings(roots, given, args)) {
           for (const { file, did, shown } of reach(root, (parts, how) => { const did = findReaches(words, root, parts, how); return did && (lists || did.deleted || did.started.length) ? did : null; })) {
             if (acts && did.deleted) run(i, ['rm', file]);
             if (acts) for (const [a, b] of did.started) run(i, typed.slice(at + a, at + b).map((w) => w.replaceAll('{}', file)), file);
@@ -232,10 +241,11 @@ export function walkedCommands(segments, meta, ctx) {
     }
     const git = seg.name === 'git' ? gitParts(seg.args, state) : null;
     const cut = FDS.has(seg.name) ? seg.args.findIndex((a) => /^(?:-x|-X|--exec|--exec-batch)$/.test(a)) : -1;
-    const own = (cut === -1 ? seg.args : seg.args.slice(0, cut)).map(received);
+    const typed = cut === -1 ? seg.args : seg.args.slice(0, cut);
+    const own = typed.map(received);
     const list = CHILDREN.has(seg.name) && ctx.dialect === 'powershell' ? children(own) : listing(seg.name, own, git);
     if (!list || (cut === -1 && !lists)) return [];
-    const found = list.roots.flatMap((root) => reach(root, (parts) => (parts.length && list.holds(parts) ? {} : null))).filter(({ file }) => file.includes(UNSEEN) || there(file));
+    const found = [...bothSpellings(list.roots, typed, own)].flatMap((root) => reach(root, (parts) => (parts.length && list.holds(parts) ? {} : null))).filter(({ file }) => file.includes(UNSEEN) || there(file));
     if (cut === -1) return found;
     const inner = seg.args.slice(cut + 1).filter((w) => w !== '\\;' && w !== ';');
     if (acts) for (const { file } of found) run(i, inner.some((w) => w.includes('{')) ? inner.map((w) => w.replaceAll('{}', file)) : [...inner, file], file);

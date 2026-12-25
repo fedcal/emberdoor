@@ -98,7 +98,7 @@
     "lib/tree-change.mjs": "46d522d476d9bcb322d314ffd5b92bb41851db4d6a22f6ae53f17f5ea2c1aae9",
     "lib/usage.mjs": "0f6adb645eff5e857d6be9506a71cac254e8543025f8eec0c4d30aea9a43527d",
     "lib/verify-phrase.mjs": "3da3348b9080fdf4ae5172433d87c0d20fe9f795a4ac6390946c61402c326e39",
-    "lib/walked-files.mjs": "025b371b9fe53849d42e55720e76b3a14af86c00f78be9f684c7a3671b140beb",
+    "lib/walked-files.mjs": "71d4685989f5aac49c0065d940743d6473034869350e8a00dbcf749d4dff85e5",
     "lib/write-rules.mjs": "b6ebe72ba081ddad3fdf1e84c97258fbccab9a3f7ee3d28c5772a47e134bf310",
     "profiles/scales.json": "5329347eb953bcce5fe71b8e05ba03739bbc68c0dc9dea5bb6b3ece9fd1768f1",
     "scripts/win-spawn.mjs": "03f69efd5b0c3d7a22acbc852c7943b728ca74bb363c52f221fc1475e6943a59"
