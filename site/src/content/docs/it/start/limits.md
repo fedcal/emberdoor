@@ -271,7 +271,7 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
   dell'agente.
 - La prima parte non è finita (M96): il criterio sui codici di uscita attende una revisione indipendente;
   il SARIF non è convalidato con uno schema versionato; l'analisi di Emberdoor stesso in CI non è bloccante;
-  nulla è mai girato su Windows; `emberdoor doctor --security` non esiste. Non c'è un tasso generale di
+  `emberdoor doctor --security` non esiste. Non c'è un tasso generale di
   rilevamento o di falsi positivi: l'unica misura sono i campioni di un revisore, e di quelli scritti per le
   regole più recenti ne sono stati colti 16 su 70.
 
@@ -298,7 +298,6 @@ comprende.
 - Le letture di una variabile sono testo confrontato: i due elenchi delle differenze indicano dove
   guardare, non sono una prova.
 - Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.
-- Non è mai stato eseguito su Windows.
 
 ## Che cosa la provenienza non dimostra
 
