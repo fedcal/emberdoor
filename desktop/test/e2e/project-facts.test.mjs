@@ -40,10 +40,15 @@ describe('a project that has a delivery file', () => {
     assert.deepEqual(await s.page.locator('[data-environment]').evaluateAll((all) => all.map((e) => e.dataset.environment)), ['sviluppo', 'collaudo', 'produzione']);
     assert.deepEqual([await s.page.locator('article').count(), await s.page.locator('[data-demo]').count()], [0, 0]);
     assert.doesNotMatch(await s.page.locator('main').innerText(), /PAY-|Dario/);
-    await s.page.locator('#open-runs').click();
-    await s.page.locator('#open-produzione').click();
+    // The first page is still on its way when the second is asked for: both are opened all the same.
+    const release = await s.holdOpening();
+    const asked = await s.opening(async () => {
+      await s.page.locator('#open-runs').click();
+      await s.page.locator('#open-produzione').click();
+      await release();
+    }, 2);
+    assert.deepEqual(asked, ['https://github.com/acme/room-booking/actions', 'https://rooms.example.com']);
     await s.page.locator('#status', { hasText: 'Opened' }).waitFor();
-    assert.deepEqual((await s.opened()).slice(-2), ['https://github.com/acme/room-booking/actions', 'https://rooms.example.com']);
   });
 
   test('the example takes the place of the project, and opening a project closes it', async () => {
@@ -111,9 +116,7 @@ describe('a project that has a delivery file', () => {
     await s.page.locator('[id="forge.defaultBranch"]').waitFor();
     assert.equal(await s.page.evaluate(() => document.activeElement.id), 'forge.defaultBranch', 'it leads to the field that is missing');
     await s.page.locator('#view-project').click();
-    await s.page.locator('#open-deployments').click();
-    await s.page.locator('#status', { hasText: 'Opened' }).waitFor();
-    assert.equal((await s.opened()).at(-1), 'https://github.com/acme/room-booking/deployments');
+    assert.deepEqual(await s.opening(() => s.page.locator('#open-deployments').click()), ['https://github.com/acme/room-booking/deployments']);
     assert.match(await s.page.locator('#foot').innerText(), /Project file read at \d/);
   });
 

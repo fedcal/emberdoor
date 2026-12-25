@@ -35,18 +35,26 @@ export async function failing(commands, wrong, options) {
   return out;
 }
 
-/** Loaded into the hook: at its end it writes the processor time it used, in ms. */
-const TELLS_TIME = `data:text/javascript,${encodeURIComponent("import fs from 'node:fs'; process.on('exit', () => { const { user, system } = process.cpuUsage(); fs.writeFileSync(process.env.GATE_TEST_TIME, String((user + system) / 1000)); });")}`;
-let timed = 0;
+const BUDGET = new URL('../lib/judge-budget.mjs', import.meta.url).href;
+/** Loaded into the hook: at its end it writes the processor time it used and its time on the clock, in ms, and its steps. */
+const TELLS_WORK = `data:text/javascript,${encodeURIComponent(`import fs from 'node:fs'; import { stepsUsed } from '${BUDGET}'; process.on('exit', () => { const { user, system } = process.cpuUsage(); fs.writeFileSync(process.env.GATE_TEST_WORK, JSON.stringify({ took: (user + system) / 1000, clock: performance.now(), steps: stepsUsed() })); });`)}`;
+/** Loaded into the hook: its clock stands still, so only the steps can end a judgement, however slow the machine is. */
+export const NO_CLOCK = `data:text/javascript,${encodeURIComponent('performance.now = () => 0;')}`;
+let asked = 0;
+
+/** The answer to a command and the work it took: `took` ms of processor time, `clock` ms since the hook started, `steps`. */
+export async function askWithWork(command, { tool = 'Bash', load = [] } = {}) {
+  const file = path.join(ROOT, `docs/work-${asked += 1}`);
+  const said = await askHook('guard-bash.mjs', { tool_name: tool, tool_input: { command } }, ROOT, { flags: [...load, TELLS_WORK].flatMap((m) => ['--import', m]), env: { GATE_TEST_WORK: file } });
+  return { said, ...JSON.parse(fs.readFileSync(file, 'utf8')) };
+}
 
 /**
  * The answer to a long command, and whether the hook used less than `limit` ms of processor time: the clock says how
  * busy the machine is as well.
  */
 export async function askInTime(command, limit, { tool = 'Bash' } = {}) {
-  const file = path.join(ROOT, `docs/time-${timed += 1}`);
-  const said = await askHook('guard-bash.mjs', { tool_name: tool, tool_input: { command } }, ROOT, { flags: ['--import', TELLS_TIME], env: { GATE_TEST_TIME: file } });
-  const took = Number(fs.readFileSync(file, 'utf8'));
+  const { said, took } = await askWithWork(command, { tool });
   return { said, ok: took > 0 && took <= limit, took };
 }
 

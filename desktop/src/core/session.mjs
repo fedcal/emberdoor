@@ -62,27 +62,34 @@ export function createSession({ ask, listen = () => {}, parts }) {
 
   /** What is still going on, or nothing. */
   const waiting = () => { const last = [...running.values()].at(-1); return last ? { key: last.working, waiting: true } : null; };
-  const names = () => ({ working: [...running.keys()], busy: running.size > 0 });
+  const names = () => ({ working: [...new Set([...running.values()].map((one) => one.command))], busy: running.size > 0 });
 
   /**
    * Asks for one thing, says that it is working, then uses the answer or says what went wrong. Different
    * operations go on side by side; the same one twice does not. The answer to a command of a part that keeps
-   * something for each project is dropped when that project is no longer open.
+   * something for each project is dropped when that project is no longer open. `one` says what counts as the
+   * same operation, and is the command unless the caller says more.
    */
-  async function act(command, input, use = () => {}, working = 'app.working') {
-    if (running.has(command)) { say('error.busy'); return; }
+  async function act(command, input, use = () => {}, working = 'app.working', one = command) {
+    if (running.has(one)) { say('error.busy'); return; }
     goOn();
     const { project } = state;
     const answer = request(command, input);
-    running.set(command, { answer, working });
+    running.set(one, { command, answer, working });
     change({ ...names(), status: waiting() });
     const reply = await answer;
-    running.delete(command);
+    running.delete(one);
     const gone = aboutProject.has(command) && state.project !== project;
     const status = state.status?.waiting ? waiting() : state.status;
     change({ ...names(), status: reply.ok || gone ? status : said(`error.${reply.error}`) });
     if (reply.ok && !gone) await use(reply.data);
   }
+
+  /**
+   * Opens one of the pages that a list names. Another page asked for meanwhile waits for its turn and is opened
+   * too; the same page twice is the same operation.
+   */
+  const open = (command, id, use) => act(command, { id }, use, 'app.working', `${command} ${id}`);
 
   /** Everything known about a project. The only way in, for one just chosen and for one that was open already. */
   async function openProject(project) {
@@ -102,7 +109,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
   }
 
   const kit = Object.freeze({
-    get: () => state, change, say, confirm, goOn, moveTo, request, act, openProject,
+    get: () => state, change, say, confirm, goOn, moveTo, request, act, open, openProject,
     /** Until an operation that may be going on has ended. */
     settled: (command) => running.get(command)?.answer,
   });

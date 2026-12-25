@@ -58,8 +58,8 @@ describe('a project, from opening it to a decision', () => {
     assert.equal(await platform.getAttribute('data-connection'), 'unchecked');
     assert.equal(await s.page.locator('#toggle-emberdoor').evaluate((e) => e === document.activeElement), true, 'focus stayed on the button');
     assert.equal(await s.page.locator('main input').count(), 0, 'no field asks for a value');
-    await s.page.locator('[id^=link-emberdoor-]').first().click();
-    assert.match((await s.opened()).at(-1), /^https:\/\//);
+    const [guide] = await s.opening(() => s.page.locator('[id^=link-emberdoor-]').first().click());
+    assert.match(guide, /^https:\/\//);
     await platform.locator('[aria-expanded]').click();
     for (const part of ['steps', 'permissions', 'check', 'disconnect', 'paid', 'missing']) await platform.locator(`[data-part=${part}]`).waitFor();
     assert.ok((await s.page.locator('[data-unavailable]').count()) > 0);
@@ -83,11 +83,9 @@ describe('a project, from opening it to a decision', () => {
   });
 
   test('the app says who made it, that it is independent, and whose software it contains, with no network', async () => {
-    await s.page.locator('#author').click();
-    assert.equal((await s.opened()).at(-1), 'https://federicocalo.dev/en/');
+    assert.deepEqual(await s.opening(() => s.page.locator('#author').click()), ['https://federicocalo.dev/en/']);
     await s.page.locator('#view-about').click();
-    await s.page.locator('#about-problem', { hasText: 'Report a problem' }).click();
-    assert.equal((await s.opened()).at(-1), 'https://github.com/fedcal/emberdoor/issues/new/choose');
+    assert.deepEqual(await s.opening(() => s.page.locator('#about-problem', { hasText: 'Report a problem' }).click()), ['https://github.com/fedcal/emberdoor/issues/new/choose']);
     assert.match(await s.page.locator('main').innerText(), /not affiliated with Anthropic or endorsed by it[\s\S]*Apache License 2\.0/);
     await s.page.locator('#toggle-notices').click();
     await s.page.getByText('Permission is hereby granted').waitFor();

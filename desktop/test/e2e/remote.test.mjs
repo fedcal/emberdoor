@@ -50,13 +50,11 @@ describe('reading a project from its platform', { skip: NO_STAND_IN }, () => {
     assert.equal(await s.page.locator('#view-approvals').innerText().then((words) => /1/.test(words)), true, 'the navigation has the number');
     await s.page.locator('#see-decisions').click();
     await s.page.locator('[data-turn=mine]').waitFor();
-    await s.page.locator('[data-turn=mine] [role=button], [data-turn=mine] button').first().click();
+    const decision = await s.opening(() => s.page.locator('[data-turn=mine] [role=button], [data-turn=mine] button').first().click());
+    assert.deepEqual(decision, ['https://github.com/acme/room-booking/actions/runs/701'], 'the decision is taken there');
     await said('Opened');
-    assert.equal((await s.opened()).at(-1), 'https://github.com/acme/room-booking/actions/runs/701', 'the decision is taken there');
     await goTo(s.page, 'cycle');
-    await s.page.locator('#open-release').click();
-    await s.app.evaluate(async () => { while (globalThis.opened.length < 2) await new Promise((go) => { setTimeout(go, 20); }); });
-    assert.equal((await s.opened()).at(-1), 'https://github.com/acme/room-booking/releases/tag/v1.4.0');
+    assert.deepEqual(await s.opening(() => s.page.locator('#open-release').click()), ['https://github.com/acme/room-booking/releases/tag/v1.4.0']);
   });
 
   test('no WCAG 2.2 AA problem that a program can find, and nothing wider than the page, also at the least size and 200%', async () => {

@@ -49,7 +49,7 @@ describe('the updater in the app', { skip: process.platform === 'win32' && 'the 
     assert.ok(said.includes(new URL(feedBase).hostname), said);
     assert.match(said, /development copy/);
     assert.equal(await s.page.locator('#updates-check').count(), 0);
-    await s.page.locator('#updates-page').click();
-    assert.match((await s.opened()).at(-1), /^https:\/\/github\.com\/.+\/releases/);
+    const [page] = await s.opening(() => s.page.locator('#updates-page').click());
+    assert.match(page, /^https:\/\/github\.com\/.+\/releases/);
   });
 });

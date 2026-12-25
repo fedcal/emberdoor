@@ -16,14 +16,14 @@
  * is given a whole folder, as `rm -r` and `git checkout -- .` are.
  * Node standard library only; asks the disk only which state folders are there.
  */
-import { step } from './judge-budget.mjs';
+import { step, stepDisk } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CD, QUOTED_GT, SUBST, changeDirectory, globCouldBe, gitParts, parse, quoteReadings, toPosix, tokenize } from './switchboard-write.mjs';
 import { foldName } from './fold-name.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { ALWAYS_ASKED, ALWAYS_PROTECTED } from './write-rules.mjs';
-import { filledIn } from './shell-values.mjs';
+import { filledIn, once } from './shell-values.mjs';
 import { withUnknown } from './held-names.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { findActs, findReaches, findWritesTo, splitFind } from './find-tests.mjs';
@@ -55,8 +55,9 @@ const HOME_OR_HERE = [[/^\$(?:PWD\b|\{PWD\}|\(pwd\))(?=\/|$)/, '.'], [/^\$(?:HOM
 /** The word as the program receives it, what is not known in it as SUBST. */
 const received = (word) => withUnknown(HOME_OR_HERE.reduce((w, [name, folder]) => w.replace(name, folder), String(word))
   .replaceAll(QUOTED_GT, '>').replace(/\\(.)/g, '$1'));
-const real = (p) => { try { return toPosix(fs.realpathSync.native(p)); } catch { return p; } };
-const isFolder = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
+const real = (p) => { stepDisk(); try { return toPosix(fs.realpathSync.native(p)); } catch { return p; } };
+const there = (p) => { stepDisk(); return fs.existsSync(p); };
+const isFolder = (p) => { stepDisk(); try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 
 /**
  * The files of the state folders one command can reach, looked up once.
@@ -68,6 +69,7 @@ export function stateFiles(bases) {
   const looked = new Map();
   let left = MAX_FOLDERS;
   return {
+    real: once(real),
     known: () => (known ??= inFolders([...new Set(bases)].flatMap((base) => STATE_DIRS.map((dir) => `${real(base)}/${dir}`)).filter(isFolder))),
     /** Those of the projects below `folder`. With too many folders to look into, one that stands for them all. */
     below(folder) {
@@ -76,10 +78,12 @@ export function stateFiles(bases) {
       const open = [folder];
       for (let i = 0; i < open.length; i += 1) {
         step(open[i].length);
+        stepDisk();
         left -= 1;
         if (left < 0 || found.length > MAX_PROJECTS) { found.push(`${folder.replace(/\/$/, '')}${UNSEEN}${STATE_DIRS.at(-1)}`); break; }
         let entries = [];
         try { entries = fs.readdirSync(open[i], { withFileTypes: true }); } catch { /* not there, or not to be read */ }
+        step(entries.length);
         for (const e of entries.filter((x) => x.isDirectory() && !NOT_LOOKED_INTO.has(x.name))) {
           const at = `${open[i].replace(/\/$/, '')}/${e.name}`;
           (STATE_DIRS.includes(foldName(e.name)) ? found : open).push(at);
@@ -184,11 +188,19 @@ export function walkedCommands(segments, meta, ctx) {
   if (!segments.some((ws) => ws.some((w) => A_WALK.test(w)))) return out;
   const state = { cwd: ctx.cwd, cdMentionedEmberdoor: false };
   const run = (i, words, file) => { if (!out.at.has(i)) out.at.set(i, []); out.at.get(i).push({ words, file, cwd: state.cwd }); };
+  // `C:\a\b`: on Windows, and in PowerShell, a backslash is also what stands between two folders.
+  const windows = ctx.dialect === 'powershell' || process.platform === 'win32';
+  /** The folders to walk, as the program receives them (`as`, for the words `typed`) and with their backslashes as slashes. */
+  const bothSpellings = (roots, typed, as) => {
+    if (!windows) return new Set(roots);
+    const slashed = new Map(typed.flatMap((w, k) => (w.includes('\\') ? [[as[k], received(toPosix(w))]] : [])));
+    return new Set(roots.flatMap((r) => (slashed.has(r) ? [r, slashed.get(r)] : [r])));
+  };
   const give = (name, files) => { if (NAME.test(name) && files.length) out.names.set(name, [...new Set([...(out.names.get(name) ?? []), ...files])]); };
 
   /** The files below a folder for which `reached(parts, options)` gives an answer, each with it. */
   const reach = (root, reached) => ctx.where(root, state.cwd).flatMap((folder) => {
-    const from = real(folder);
+    const from = ctx.files.real(folder);
     const among = (files) => files.flatMap((file) => {
       const parts = partsBelow(from, file);
       const did = parts && reached(parts, { anyPath: file.includes(UNSEEN) });
@@ -211,12 +223,13 @@ export function walkedCommands(segments, meta, ctx) {
       const ways = Math.max(1, ...filled.map((f) => f.length));
       const listed = [];
       for (let way = 0; way < ways; way += 1) {
-        const args = typed.map((a, k) => received(filled[k][way] ?? filled[k][0] ?? a));
+        const given = typed.map((a, k) => filled[k][way] ?? filled[k][0] ?? a);
+        const args = given.map(received);
         const { roots, at } = splitFind(args);
         const words = args.slice(at);
         if (acts) for (const file of findWritesTo(words)) run(i, ['tee', file]);
         if (!lists && !findActs(words)) continue;
-        for (const root of new Set(roots)) {
+        for (const root of bothSpellings(roots, given, args)) {
           for (const { file, did, shown } of reach(root, (parts, how) => { const did = findReaches(words, root, parts, how); return did && (lists || did.deleted || did.started.length) ? did : null; })) {
             if (acts && did.deleted) run(i, ['rm', file]);
             if (acts) for (const [a, b] of did.started) run(i, typed.slice(at + a, at + b).map((w) => w.replaceAll('{}', file)), file);
@@ -228,13 +241,14 @@ export function walkedCommands(segments, meta, ctx) {
     }
     const git = seg.name === 'git' ? gitParts(seg.args, state) : null;
     const cut = FDS.has(seg.name) ? seg.args.findIndex((a) => /^(?:-x|-X|--exec|--exec-batch)$/.test(a)) : -1;
-    const own = (cut === -1 ? seg.args : seg.args.slice(0, cut)).map(received);
+    const typed = cut === -1 ? seg.args : seg.args.slice(0, cut);
+    const own = typed.map(received);
     const list = CHILDREN.has(seg.name) && ctx.dialect === 'powershell' ? children(own) : listing(seg.name, own, git);
     if (!list || (cut === -1 && !lists)) return [];
-    const there = list.roots.flatMap((root) => reach(root, (parts) => (parts.length && list.holds(parts) ? {} : null))).filter(({ file }) => file.includes(UNSEEN) || fs.existsSync(file));
-    if (cut === -1) return there;
+    const found = [...bothSpellings(list.roots, typed, own)].flatMap((root) => reach(root, (parts) => (parts.length && list.holds(parts) ? {} : null))).filter(({ file }) => file.includes(UNSEEN) || there(file));
+    if (cut === -1) return found;
     const inner = seg.args.slice(cut + 1).filter((w) => w !== '\\;' && w !== ';');
-    if (acts) for (const { file } of there) run(i, inner.some((w) => w.includes('{')) ? inner.map((w) => w.replaceAll('{}', file)) : [...inner, file], file);
+    if (acts) for (const { file } of found) run(i, inner.some((w) => w.includes('{')) ? inner.map((w) => w.replaceAll('{}', file)) : [...inner, file], file);
     return [];
   };
 

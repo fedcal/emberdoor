@@ -136,6 +136,22 @@ test('operations go on side by side: a save during the checks saves, and neither
   assert.deepEqual([state().status.key, state().busy], ['doctor.passed', false]);
 });
 
+test('a second page is opened while the first is on its way, and the same one twice is not', async () => {
+  let finish;
+  const { session, asked, state } = setup({ 'delivery.open': () => new Promise((resolve) => { finish = resolve; }) });
+  const turn = () => new Promise(setImmediate);
+  const first = session.openDeliveryPage('runs');
+  const second = session.openDeliveryPage('environment.production');
+  await session.openDeliveryPage('runs');
+  assert.deepEqual([state().status.key, asked.length], ['error.busy', 1], 'the second waits for the first, and the repeat is refused');
+  finish({});
+  await turn();
+  assert.deepEqual([asked.length, state().busy], [2, true]);
+  finish({});
+  await Promise.all([first, second]);
+  assert.deepEqual([asked, state().status.key, state().busy], [['delivery.open', 'delivery.open'], 'delivery.opened', false]);
+});
+
 test('that the file was written stays in sight beside the result of checks that end just after it', async () => {
   let finish;
   const { session, state } = setup({ 'project.doctor': () => new Promise((resolve) => { finish = resolve; }) });

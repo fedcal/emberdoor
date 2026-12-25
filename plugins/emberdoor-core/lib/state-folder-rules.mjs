@@ -11,7 +11,7 @@
  * exist these functions say nothing and the other rules decide.
  * Node standard library only.
  */
-import { step } from './judge-budget.mjs';
+import { step, stepDisk } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { foldName } from './fold-name.mjs';
@@ -31,7 +31,9 @@ export function secondFolder(target) {
     // Where the disk ignores letter case, `.X` and `.x` are one folder (write-rules.mjs).
     const named = FOLD_CASE ? foldName(other) : other;
     const level = path.dirname(at);
-    if (STATE_DIRS.includes(named) && !fs.existsSync(at) && hasState(level)) return { own: stateName(level), other };
+    if (!STATE_DIRS.includes(named)) continue;
+    stepDisk();
+    if (!fs.existsSync(at) && hasState(level)) return { own: stateName(level), other };
   }
   return null;
 }

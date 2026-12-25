@@ -40,6 +40,6 @@ export default definePart({
       if (outcome === 'decided') kit.confirm(SAID.decided);
       else kit.say(SAID[outcome] ?? `approvals.refused.${reason}`);
     }),
-    openPlatform: (id) => kit.act('cycle.openPlatform', { id }, () => kit.say('approvals.opened')),
+    openPlatform: (id) => kit.open('cycle.openPlatform', id, () => kit.say('approvals.opened')),
   }),
 });

@@ -47,7 +47,7 @@
  * protected file, because the source glob's basename is expanded against the destination.
  * Node standard library only.
  */
-import { step } from './judge-budget.mjs';
+import { step, stepDisk } from './judge-budget.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -55,7 +55,8 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
-import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedGlob, isAlwaysAsked } from './write-rules.mjs';
+import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
+import { newPlaces } from './real-place.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
@@ -202,6 +203,7 @@ function inlineScripts(name, args, operands) {
 
 function isDirectory(target, cwd) {
   if (cwd === null || target.includes('$') || target.includes(SUBST)) return false;
+  stepDisk();
   try { return fs.statSync(path.resolve(cwd || '.', target)).isDirectory(); } catch { return false; }
 }
 
@@ -380,18 +382,27 @@ function placesAfter(state, before) {
 
 /* ------------------------------------------------------------------ resolution */
 
-function listDir(dir, budget) {
+/** What is in a folder, read from the disk once for one command; null past the budget, which counts every look. */
+function listDir(dir, { budget, listed }) {
   step(dir.length);
   budget.dirs -= 1;
   if (budget.dirs < 0) return null;
-  try { return fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; }
+  if (!listed.has(dir)) listed.set(dir, entriesOf(dir));
+  return listed.get(dir);
+}
+function entriesOf(dir) {
+  stepDisk();
+  let entries = [];
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { /* not there, or not to be read */ }
+  step(entries.length);
+  return entries;
 }
 
 /** `dirs` and every directory below them, breadth first, or null past the budget. */
-function descend(dirs, budget) {
+function descend(dirs, ctx) {
   const all = [...dirs];
   for (let i = 0; i < all.length; i += 1) {
-    const entries = listDir(all[i], budget);
+    const entries = listDir(all[i], ctx);
     if (entries === null || all.length > MAX_GLOB_RESULTS) return null;
     for (const e of entries) if (e.isDirectory()) all.push(path.posix.join(all[i], e.name));
   }
@@ -403,16 +414,16 @@ function descend(dirs, budget) {
  * when nothing matches (the shell then passes it through literally); null past the budget.
  * `**` is walked recursively, which is what zsh and bash's globstar do.
  */
-function expandOnDisk(pattern, budget) {
+function expandOnDisk(pattern, ctx) {
   const parts = pattern.split('/');
   let found = [parts[0] === '' ? '/' : `${parts[0]}/`];
   for (const part of parts.slice(1)) {
     if (!part) continue;
     if (!GLOB_CHARS.test(part)) { found = found.map((f) => path.posix.join(f, part)); continue; }
-    if (part === '**') { found = descend(found, budget); if (found === null) return null; continue; }
+    if (part === '**') { found = descend(found, ctx); if (found === null) return null; continue; }
     const next = [];
     for (const dir of found) {
-      const entries = listDir(dir, budget);
+      const entries = listDir(dir, ctx);
       if (entries === null) return null;
       for (const e of entries) if (globCouldBe(part, e.name)) next.push(path.posix.join(dir, e.name));
       if (next.length > MAX_GLOB_RESULTS) return null;
@@ -455,7 +466,7 @@ function resolveSpelling(spelling, cwd, ctx) {
   for (const e of expanded) {
     step(dir.length + e.length);
     const abs = path.posix.normalize(isAbsolute(e) ? e : path.posix.join(dir, e));
-    const onDisk = GLOB_CHARS.test(abs) ? expandOnDisk(abs, ctx.budget) : [abs];
+    const onDisk = GLOB_CHARS.test(abs) ? expandOnDisk(abs, ctx) : [abs];
     if (onDisk === null) return { overflow: true };
     files.push(...onDisk);
   }
@@ -523,7 +534,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   // and `<<` are a here-string, and the lines below it commands.
   const pwsh = dialect === 'powershell';
   const readings = shellReadings(typed, { pwsh });
-  const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
+  const ctx = { dialect, fallback: toPosix(policy.root), listed: new Map(), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
   const filledCtx = { ...ctx, budget: { targets: MAX_FILLED_TARGETS, dirs: MAX_GLOB_DIRS } };
   const folders = { ...ctx, budget: { targets: MAX_FILLED_TARGETS, dirs: MAX_GLOB_DIRS } };
   const foldersOf = once((key) => {
@@ -543,8 +554,10 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const judged = new Set();
   const known = new Map();
   // A file is looked up on the disk once, however many writes name it. The key is the name as it is spelled.
-  const namesOf = once((file) => writeNames({ policy, stateRoot, cwd: stateRoot, file }));
-  const globOf = once(({ names }) => protectedGlob(policy.cfg.protectedPaths, names));
+  const seen = newPlaces();
+  const namesOf = once((file) => writeNames({ policy, stateRoot, cwd: stateRoot, file, seen }));
+  const protectedBy = protectedFinder(policy.cfg.protectedPaths);
+  const globOf = once(({ names }) => protectedBy(names));
   for (const group of found.groups) {
     const key = JSON.stringify([group.targets, group.contents]);
     if (judged.has(key)) continue;
@@ -583,7 +596,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   }
   if (dialect === 'bash') {
     const names = (name) => [path.posix.normalize(name), path.posix.basename(name)];
-    const held = heldTarget([...new Set(found.notKnown)], [...readings, ...found.scripts], (name) => protectedGlob(policy.cfg.protectedPaths, names(name)));
+    const held = heldTarget([...new Set(found.notKnown)], [...readings, ...found.scripts], (name) => protectedBy(names(name)));
     if (held?.name) verdict.held = held;
     verdict.unchecked ||= held?.name === null;
   }

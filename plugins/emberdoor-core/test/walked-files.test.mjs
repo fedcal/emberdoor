@@ -10,6 +10,7 @@ import path from 'node:path';
 
 import { makeRoot, mapLimit, overrideFor, runShell, outcome } from './shell-corpus.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
+import { ROOT, STATE, askHook } from './shell-gate-fixture.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 
 const roots = [];
@@ -52,6 +53,15 @@ describe('a walk that can reach the tenant file, and deletes or writes it, is as
       'find . -name delivery.json | while read -r f; do rm "$f"; done', 'while read -r f; do rm "$f"; done < <(find . -name delivery.json)', 'for f in $(find . -name delivery.json); do rm "$f"; done', 'rm $(find . -name delivery.json)', 'rm "$(find . -name delivery.json)"', 'rm `find . -name delivery.json`',
       'F=$(find . -name delivery.json); echo x > "$F"', 'F="$(find . -name delivery.json)"; echo x > "$F"', 'grep -rl tenant . | xargs sed -i s/a/b/', "grep -rl --include='*.json' tenant . | xargs sed -i s/a/b/", 'rg -l --hidden tenant | xargs sed -i s/a/b/',
       'git ls-files | xargs sed -i s/a/b/', 'git grep -l tenant | xargs sed -i s/a/b/', "fd -H delivery.json -x rm", "fd --hidden delivery -X rm {}", "find . -name delivery.json | xargs sh -c 'rm \"$@\"' _", 'mapfile -t A < <(find . -name delivery.json); rm "${A[@]}"'], ASKED), []);
+  });
+  test('a folder written with backslashes, on Windows and in PowerShell', async () => {
+    fs.writeFileSync(path.join(ROOT, STATE, 'delivery.json'), '{}');
+    const windows = { flags: ['--import', `data:text/javascript,${encodeURIComponent("Object.defineProperty(process, 'platform', { value: 'win32' });")}`] };
+    const slashes = ROOT.replace(/[\\/]/g, '\\');
+    const says = (tool_name, command, options) => askHook('guard-bash.mjs', { tool_name, tool_input: { command } }, ROOT, options);
+    for (const c of [`find ${slashes} -name delivery.json -delete`, `find "${slashes}" -name delivery.json -delete`, `find '${slashes}' -type f | xargs rm`, `grep -rl x "${slashes}" | xargs sed -i s/a/b/`]) assert.match(await says('Bash', c, windows), /"permissionDecision":"ask"/, c);
+    assert.match(await says('PowerShell', `Get-ChildItem -Recurse ${slashes} -Filter delivery.json | Remove-Item`), /"permissionDecision":"ask"/);
+    assert.equal(await says('Bash', `find "${slashes}\\docs" -name '*.log' -delete`, windows), '');
   });
   test('in PowerShell', async () => {
     assert.deepEqual(await others(['Get-ChildItem -Recurse -Force -Filter delivery.json | Remove-Item', "gci . -r -Include '*.json' | ForEach-Object { Remove-Item $_ }", 'Get-ChildItem -Recurse -File | Clear-Content'], ASKED, { shell: 'powershell' }), []);
