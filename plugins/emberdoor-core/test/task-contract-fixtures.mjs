@@ -5,7 +5,7 @@ const without = (obj, key) => Object.fromEntries(Object.entries(obj).filter(([k]
 const sha = (letter) => `sha256:${letter.repeat(64)}`;
 
 /** The form proposed for the key of a task that lives only on this computer. */
-export const LOCAL_KEY = 'LOCAL-t1';
+export const LOCAL_KEY = 'LOCAL-t7kq4m';
 
 export const ANALYSIS = {
   schema: 'approval.v1',
@@ -45,6 +45,9 @@ export const TASK_EXAMPLES = [
   ['approval.v1', 'an analysis of a GitHub issue', { ...ANALYSIS, subject: { ...ANALYSIS.subject, id: '70' } }],
   ['approval.v1', 'an analysis of a local task', { ...ANALYSIS, subject: { ...ANALYSIS.subject, id: LOCAL_KEY } }],
   ['task-rules.v1', 'only what is required', { schema: 'task-rules.v1', members: [], approvers: { analysis: [] } }],
+  ['approval.v1', 'a trial of a commit of 64 characters', { ...TRIAL, subject: { ...TRIAL.subject, commit: 'b'.repeat(64) } }],
+  ['approval.v1', 'the last day of February in a leap year', { ...ANALYSIS, at: '2028-02-29T23:59:59Z' }],
+  ['approval.v1', 'an account of a platform whose ids are not known here', { ...ANALYSIS, by: { provider: 'forge-x', accountId: 'ada' } }],
   ['task-rules.v1', 'an account of Jira', { ...RULES, members: [{ provider: 'jira', accountId: '712020:0a1b-2c3d' }] }],
   ['handoff.v3', 'no task and no round, as in v2', without(without(HANDOFF, 'task'), 'round')],
   ['handoff.v3', 'a local task', { ...HANDOFF, task: LOCAL_KEY }],
@@ -53,6 +56,11 @@ export const TASK_EXAMPLES = [
 const by = (person) => (d) => ({ ...d, by: person });
 const subject = (more) => (d) => ({ ...d, subject: { ...d.subject, ...more } });
 const approvers = (list) => (d) => ({ ...d, approvers: { analysis: list } });
+
+/** Keys that cannot safely be a folder or a branch: refused by git, or reserved by git or by Windows. */
+export const UNSAFE_KEYS = ['a..b', 'PRE-70.', 'PRE-70.lock', 'PRE-70.LOCK', 'HEAD', 'head', 'CON', 'nul', 'com1', 'LPT9.txt', 'aux.md', '.git', '-rf', 'a/b', 'a b', ''];
+/** Keys that only look like them. */
+export const SAFE_KEYS = ['PRE-70', '70', LOCAL_KEY, '2026.12.1', 'v1.2.0-rc.1', 'CONSOLE-1', 'CON-12', 'COM-1', 'HEAD-3', 'NULL-2', 'a.lock.b', 'a_b'];
 
 export const TASK_INVALID = {
   'approval.v1': [
@@ -67,6 +75,8 @@ export const TASK_INVALID = {
     ['version zero', subject({ version: 0 }), '#/subject/version: below minimum 1'],
     ['a version in words', subject({ version: 'latest' }), '#/subject/version: expected integer'],
     ['a shortened digest', subject({ document: 'sha256:2c26b46b' }), '#/subject/document: does not match'],
+    ['a commit of 50 characters', subject({ commit: 'a'.repeat(50) }), '#/subject/commit: does not match'],
+    ['a shortened commit', subject({ commit: 'abcdef1' }), '#/subject/commit: does not match'],
     ['the name of a branch as the commit', subject({ commit: 'main' }), '#/subject/commit: does not match'],
     ['production as a subject', subject({ kind: 'production' }), '#/subject/kind: must be one of'],
     ['an id that leaves its folder', subject({ id: '../PRE-70' }), '#/subject/id: does not match'],
@@ -112,4 +122,15 @@ export const APPROVAL_RULES = [
   ['an analysis that names a commit', { ...ANALYSIS, subject: { ...ANALYSIS.subject, commit: 'a'.repeat(40) } }, '#/subject/commit: '],
   ['a trial that names a document', { ...TRIAL, subject: { ...TRIAL.subject, document: sha('b') } }, '#/subject/document: '],
   ['an analysis with the points of a trial', { ...ANALYSIS, points: TRIAL.points }, '#/points: '],
+  ...['2026-99-99T99:99:99Z', '2026-02-30T10:00:00Z', '2027-02-29T10:00:00Z', '2026-12-25T24:00:00Z', '2026-12-25T10:60:00Z']
+    .map((at) => [`the impossible time ${at}`, { ...ANALYSIS, at }, '#/at: ']),
+  ...[['github', 'ada'], ['github', 'Ada.Example'], ['github', '0583231'], ['gitlab', 'ada'], ['jira', 'unknown']]
+    .map(([provider, accountId]) => [`the ${provider} account "${accountId}"`, { ...ANALYSIS, by: { provider, accountId } }, '#/by/accountId: ']),
+];
+
+/** The same for task-rules.v1. */
+export const LIST_RULES = [
+  ['a login among the members', { ...RULES, members: [RULES.members[0], { provider: 'github', accountId: 'ada' }] }, '#/members/1/accountId: '],
+  ['a login among the approvers', { ...RULES, approvers: { analysis: [{ provider: 'github', accountId: 'Ada.Example' }] } }, '#/approvers/analysis/0/accountId: '],
+  ['a login of GitLab among the approvers', { ...RULES, approvers: { analysis: [{ provider: 'gitlab', accountId: 'ada' }] } }, '#/approvers/analysis/0/accountId: '],
 ];

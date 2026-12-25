@@ -708,10 +708,13 @@ repository può scriverne una. L'approvazione della produzione qui non ha una fo
 **Obbligatori:** `schema`, `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement`. Che cosa indica la versione precisa dipende da
 `kind`: un'analisi (`analysis`) richiede `document` e `task`, una prova (`trial`) richiede `commit`, e nessuna delle due può avere un campo
 dell'altra. Il validatore non implementa parole chiave condizionali, quindi la regola sta in
-`plugins/emberdoor-core/lib/contract-rules.mjs`; la applicano `emberdoor validate`, `contract_validate` e l'hook `PostToolUse`. `by` è l'id di
-un account. Un nome con uno spazio e un indirizzo e-mail vengono rifiutati; un nome di una sola parola non si distingue da un id.
+`plugins/emberdoor-core/lib/contract-rules.mjs`; la applicano `emberdoor validate`, `contract_validate` e l'hook `PostToolUse`. Lo stesso file
+rifiuta un orario che non esiste e un account di `github` o `gitlab` il cui id non è un numero. Per una piattaforma che non conosce, un nome
+di una sola parola non si distingue da un id.
 
-Un'attività che vive solo su un computer ha la chiave `LOCAL-t1`. Una chiave di Jira finisce con un numero da solo e una issue di GitHub
+Valido non vuol dire approvato: il contratto non sa chi è nell'elenco degli approvatori.
+
+Un'attività che vive solo su un computer ha una chiave come `LOCAL-t7kq4m`. Una chiave di Jira finisce con un numero da solo e una issue di GitHub
 è un numero, quindi nessuna delle due può avere quella forma.
 
 ```json
@@ -1092,7 +1095,7 @@ proprietà aggiuntive rifiutate.
 | `openQuestions` | `array<string>` | no | — |
 | `blockedBy` | `array<string>` | no | — |
 | `tokensSpent` | `integer` | no | — |
-| `task` | `string` | no | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$` |
+| `task` | `string` | no | pattern `^(?!.*\.\.)(?!.*\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]\|[Pp][Rr][Nn]\|[Aa][Uu][Xx]\|[Nn][Uu][Ll]\|(?:[Cc][Oo][Mm]\|[Ll][Pp][Tt])[0-9])(?:\.\|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$` |
 | `round` | `integer` | no | 1–∞ |
 
 ### `pack.v2` campi

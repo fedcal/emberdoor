@@ -127,8 +127,8 @@
     },
     "task": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$",
-      "description": "Key of the task this work belongs to. PRE-70 for Jira, 70 for an issue of GitHub, LOCAL-t1 for a task that lives only on one computer: a key of Jira ends in a number alone, so none can be LOCAL-t1"
+      "pattern": "^(?!.*\\.\\.)(?!.*\\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|(?:[Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])(?:\\.|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$",
+      "description": "Key of the task this work belongs to. PRE-70 for Jira, 70 for an issue of GitHub, LOCAL-t7kq4m for a task that lives only on one computer: a key of Jira ends in a number alone, so none has this form. It is a folder and a branch, so what git refuses and what Windows reserves is refused"
     },
     "round": {
       "type": "integer",

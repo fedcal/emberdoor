@@ -1,12 +1,13 @@
 /** The contracts of the desktop app's tasks (docs/requirements/app-tasks-plan.md, slice F3): approval.v1, task-rules.v1, handoff.v3. */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
-import { APPROVAL_RULES, HANDOFF, LOCAL_KEY, RULES, TASK_EXAMPLES, TASK_INVALID, TASK_VALID } from './task-contract-fixtures.mjs';
+import { APPROVAL_RULES, HANDOFF, LIST_RULES, LOCAL_KEY, RULES, SAFE_KEYS, TASK_EXAMPLES, TASK_INVALID, TASK_VALID, UNSAFE_KEYS } from './task-contract-fixtures.mjs';
 
 const SCHEMA_DIR = fileURLToPath(new URL('../schemas/', import.meta.url));
 const INTERFACES = fs.readFileSync(new URL('../../../docs/requirements/app-tasks-interfaces.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
@@ -26,6 +27,7 @@ function block(label) {
   assert.ok(found, `no block "${label}" in app-tasks-interfaces.md`);
   return JSON.parse(found);
 }
+const keyFields = () => [schemaOf('approval.v1').properties.subject.properties.id, schemaOf('handoff.v3').properties.task];
 const NOTES = new Set(['$schema', '$id', 'title', 'description']);
 /** A schema without what is only text. `inProperties`: the keys are names of fields, and one may be called "title". */
 function bare(node, inProperties = false) {
@@ -54,17 +56,21 @@ for (const id of IDS) {
   });
 }
 
-describe('what an approval names', () => {
-  for (const [what, doc, expected] of APPROVAL_RULES) {
+describe('what the rules refuse and the schema alone does not', () => {
+  for (const [what, doc, expected] of [...APPROVAL_RULES, ...LIST_RULES]) {
     test(`refused: ${what}`, () => {
-      assert.deepEqual(validate(schemaOf('approval.v1'), doc), [], 'the schema alone accepts it: the rule is needed');
-      const errors = contractProblems('approval.v1', doc);
+      assert.deepEqual(validate(schemaOf(doc.schema), doc), [], 'the schema alone accepts it: the rule is needed');
+      const errors = contractProblems(doc.schema, doc);
       assert.equal(errors.length, 1, errors.join('; '));
       assert.ok(errors[0].startsWith(expected), errors[0]);
     });
   }
-  test('the rule answers for a document of any shape', () => {
-    for (const doc of [null, 'yes', [], {}, { subject: null }, { subject: [] }, { subject: { kind: 'other' } }, { subject: { kind: 'constructor' } }]) {
+  test('the rules answer for a document of any shape', () => {
+    for (const doc of [{ members: null, approvers: null }, { members: [null, 'ada', []], approvers: { analysis: 'ada' } }, { members: 'ada', approvers: [] }]) {
+      assert.deepEqual(contractProblems('task-rules.v1', doc), []);
+    }
+    for (const doc of [{ by: null, at: 5 }, { by: { provider: 'constructor', accountId: 'a' } }, { by: { provider: 'github', accountId: 583231 } },
+      null, 'yes', [], {}, { subject: null }, { subject: [] }, { subject: { kind: 'other' } }, { subject: { kind: 'constructor' } }]) {
       assert.ok(Array.isArray(contractProblems('approval.v1', doc)));
     }
   });
@@ -91,11 +97,23 @@ test('the key of a local task is valid, and is never a key of Jira or a number o
   const taken = [/^[A-Z][A-Z0-9_]*-[0-9]+$/i, /^#?[0-9]+$/];
   for (const re of taken) assert.doesNotMatch(LOCAL_KEY, re);
   assert.match('LOCAL-1', taken[0], 'LOCAL-1 is a key of a Jira project called LOCAL, so the prefix alone is not enough');
-  const patterns = [schemaOf('approval.v1').properties.subject.properties.id, schemaOf('handoff.v3').properties.task];
-  for (const p of patterns) {
-    for (const key of [LOCAL_KEY, 'PRE-70', '70']) assert.match(key, new RegExp(p.pattern));
-    assert.match(p.description, /LOCAL-t1/);
+  for (const p of keyFields()) assert.ok(p.description.includes(LOCAL_KEY));
+  const form = /`(\^LOCAL-t[^`]+\$)`/.exec(INTERFACES)?.[1];
+  assert.ok(form, 'the interface document gives the form of a local key');
+  assert.match(LOCAL_KEY, new RegExp(form));
+  assert.doesNotMatch('LOCAL-t1', new RegExp(form), 'a plain number would be the same on two computers');
+});
+
+test('a key that is not safe as a folder or a branch is refused, and one that only looks like it is not', () => {
+  for (const { pattern } of keyFields()) {
+    for (const key of UNSAFE_KEYS) assert.doesNotMatch(key, new RegExp(pattern));
+    for (const key of SAFE_KEYS) assert.match(key, new RegExp(pattern));
+    assert.ok(INTERFACES.includes(`// ${pattern}\n`), 'the key of 1.1 has the same form');
   }
+});
+
+test('git agrees that every accepted key can be a branch', () => {
+  for (const key of SAFE_KEYS) assert.equal(spawnSync('git', ['check-ref-format', '--branch', key]).status, 0, key);
 });
 
 test('handoff.v3 is v2 with an optional task and round, and nothing else', () => {

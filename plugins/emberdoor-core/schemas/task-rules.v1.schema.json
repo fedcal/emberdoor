@@ -32,7 +32,7 @@
           "accountId": {
             "type": "string",
             "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
-            "description": "The id that the platform gives the account, never a name or an e-mail address. The pattern refuses a space and an @; it cannot tell a one-word name from an id, so who writes the file takes the id from the platform"
+            "description": "The id that the platform gives the account, never a name or an e-mail address. The pattern refuses a space and an @; lib/contract-rules.mjs also refuses what is not a number for github and gitlab. For another platform a one-word name cannot be told from an id"
           }
         }
       },
@@ -63,7 +63,7 @@
               "accountId": {
                 "type": "string",
                 "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
-                "description": "The id that the platform gives the account, never a name or an e-mail address. The pattern refuses a space and an @; it cannot tell a one-word name from an id, so who writes the file takes the id from the platform"
+                "description": "The id that the platform gives the account, never a name or an e-mail address. The pattern refuses a space and an @; lib/contract-rules.mjs also refuses what is not a number for github and gitlab. For another platform a one-word name cannot be told from an id"
               }
             }
           },

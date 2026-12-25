@@ -695,10 +695,12 @@ An approval of production has no form here, because the forge holds it.
 **Required:** `schema`, `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement`. What names the exact version depends on `kind`: an
 `analysis` needs `document` and `task`, a `trial` needs `commit`, and neither may carry a field of the other. The validator implements no
 conditional keyword, so this rule lives in `plugins/emberdoor-core/lib/contract-rules.mjs`; `emberdoor validate`, `contract_validate` and
-the `PostToolUse` hook apply it. `by` is the id of an account. A name with a space and an e-mail address are refused; a one-word name
-cannot be told from an id.
+the `PostToolUse` hook apply it. The same file refuses a time that does not exist, and an account of `github` or `gitlab` whose id is not a
+number. For a platform it does not know, a one-word name cannot be told from an id.
 
-A task that lives only on one computer has the key `LOCAL-t1`. A Jira key ends in a number alone, and a GitHub issue is a number, so
+Valid does not mean approved: the contract does not know who is on the list of approvers.
+
+A task that lives only on one computer has a key such as `LOCAL-t7kq4m`. A Jira key ends in a number alone, and a GitHub issue is a number, so
 neither can have that form.
 
 ```json
@@ -1078,7 +1080,7 @@ additional properties rejected.
 | `openQuestions` | `array<string>` | no | — |
 | `blockedBy` | `array<string>` | no | — |
 | `tokensSpent` | `integer` | no | — |
-| `task` | `string` | no | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$` |
+| `task` | `string` | no | pattern `^(?!.*\.\.)(?!.*\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]\|[Pp][Rr][Nn]\|[Aa][Uu][Xx]\|[Nn][Uu][Ll]\|(?:[Cc][Oo][Mm]\|[Ll][Pp][Tt])[0-9])(?:\.\|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$` |
 | `round` | `integer` | no | 1–∞ |
 
 ### `pack.v2` fields

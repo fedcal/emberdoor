@@ -37,7 +37,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `tenant.v1` | the delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor.mjs delivery check`; never emitted by an agent |
 | `environment.v1` | one environment inside `tenant.v1`; never a file of its own |
 | `handoff.v3` | incubating: `handoff.v2` with an optional `task` (the key) and `round` (from 1); keep using v2 unless the work belongs to a task of the app |
-| `approval.v1` | incubating: a person's answer about one exact version of an analysis or a trial; never emitted by an agent; which fields name the version is checked in `lib/contract-rules.mjs` |
+| `approval.v1` | incubating: a person's answer about one exact version of an analysis or a trial; never emitted by an agent; the version, the time and the account id are also checked in `lib/contract-rules.mjs`. Valid does not mean approved |
 | `task-rules.v1` | incubating: `.emberdoor/tasks.json`, written by a person; an empty or missing list of approvers means nobody, never anybody |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
