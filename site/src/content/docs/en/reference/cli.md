@@ -49,6 +49,8 @@ emberdoor — Emberdoor for Claude Code
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
+  emberdoor tokens --budget       what Emberdoor itself adds to a session and to a prompt, against the ceilings of
+                                overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
   emberdoor connectors credentials [path]
                                   fail on a .p8 file or a JSON private_key field

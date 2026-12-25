@@ -54,6 +54,11 @@
     "en": "Per-workflow token budgets. An entry with `mode: \"stop\"` is rejected with a message.",
     "it": "Budget di token per workflow. Una voce con `mode: \"stop\"` viene rifiutata con un messaggio."
   },
+  "overheadBudget": {
+    "type": "object { eagerTokens, recallTokens }",
+    "en": "Ceilings of `emberdoor tokens --budget`: `eagerTokens` (default `5000`) for what Emberdoor adds once per session, `recallTokens` (default `150`) for what it adds to a prompt no recorded fact answers. No hook reads it: it changes the exit code of that command and nothing else.",
+    "it": "Tetti di `emberdoor tokens --budget`: `eagerTokens` (predefinito `5000`) per ciò che Emberdoor aggiunge una volta per sessione, `recallTokens` (predefinito `150`) per ciò che aggiunge a un prompt a cui nessun fatto registrato risponde. Nessun hook la legge: cambia solo il codice di uscita di quel comando."
+  },
   "lateral": {
     "type": "{ \"enabled\": boolean }",
     "en": "Opt in to the \"Scan wide, strike narrow\" card injected into pilot subagents.",

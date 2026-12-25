@@ -131,6 +131,10 @@ node --test 'plugins/*/test/*.test.mjs' # 9128 tests, 0 failures
 
 Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 205 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
+## Quanto costa in token
+
+`emberdoor tokens --budget` stampa quanto aggiunge Emberdoor stesso. Il 2026-12-25, con **tutti i 30 plugin** abilitati, nomi, descrizioni e testo di avvio fanno circa 28.300 token per sessione, oltre il tetto di 5.000 che il progetto si è dato. Con il solo `emberdoor-core` sono circa 1.370: abilita solo i plugin che usi. Un prompt che non riguarda nessun fatto registrato ne aggiunge circa altri 127 (media di 20 prompt fissi sui 44 fatti di questo repository; tetto 150). Sono stime a quattro caratteri per token; i token fatturati di una sessione reale non sono stati misurati. Il [costo di ogni plugin](https://emberdoor.federicocalo.dev/it/concepts/token-economy/#quanto-aggiunge-emberdoor-stesso-rispetto-a-un-budget) è accanto alla stima di Claude Code.
+
 ## Requisiti
 
 - Claude Code **2.1.358**, la versione più recente su cui Emberdoor è stato controllato (2026-12-24: solo validazione dei manifest e lettura). Il contratto degli hook è stato letto dal binario l'ultima volta sulla 2.1.332. Sono state controllate solo le versioni 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 e 2.1.358, quindi non si dichiara alcuna versione minima. I comandi che le skill iniettano durante il caricamento (`PreSkillShellCommand`) richiedono la 2.1.332 o successiva; le versioni precedenti li eseguono senza gate, e `emberdoor doctor` e l'avvio della sessione lo dicono (il preflight di compatibilità).

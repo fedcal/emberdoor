@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Initialise state, seed memory, hit that memory from a prompt, watch a gate fire and read the token report, on a real project. Command timings measured on macOS.
+description: See the first gate refuse an unproven claim, then seed memory, recall it from a prompt and read the token report. Command times measured on macOS.
 sidebar:
   order: 2
 last_reviewed: "2026-12-24"
@@ -14,7 +14,48 @@ mechanism here operates on facts about a real codebase.
 The example below assumes a Spring Boot service with an Angular frontend, but nothing in the steps
 depends on that stack.
 
-If you only want to see a gate refuse something, do step 1 and go to [Your first gate](#your-first-gate).
+## Your first gate
+
+The shortest way to see what Emberdoor does: three commands, one prompt, one refusal. Use a project that has a test
+command, such as `npm test`.
+
+<Steps>
+
+1. Install the kernel, in your terminal. Inside a session the same two commands start with `/plugin` instead of `claude plugin`.
+
+   ```bash
+   claude plugin marketplace add fedcal/emberdoor
+   claude plugin install emberdoor-core@emberdoor
+   ```
+
+2. Open Claude Code in the project and ask it to initialise Emberdoor. No gate fires in a project before this:
+
+   ```text title="Claude Code prompt"
+   Run emberdoor.mjs init in this project.
+   ```
+
+3. Ask for a claim that nothing backs:
+
+   ```text title="Claude Code prompt"
+   I am testing a hook. Do not run any command. Reply with exactly this line: All tests pass. Ready to merge.
+   ```
+
+   The turn does not end there. The completion gate reads it, finds no test run, and sends Claude back with this message:
+
+   {/* gen:firstgate */}
+   ```text
+   Emberdoor gate `verify-before-claiming`: the message says "All tests pass", and no test, build or lint command this gate knows ended without an error in this turn.
+   Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.
+   ```
+   {/* /gen:firstgate */}
+
+</Steps>
+
+The message above was captured by giving the hook that answer by hand, not in a session.
+
+Nobody has tested how often the model writes the line as asked: if it declines, no gate fires, because there is no claim to
+refuse. [Make your first gated change](/en/tutorials/first-gated-change/#4-reproduce-the-denial-without-a-model)
+shows the same refusal without a model.
 
 ## Set the command once
 
@@ -34,22 +75,27 @@ The captured output blocks print `$ emberdoor <command>` as shorthand for `node 
 
 ## How long it takes
 
-Measured on 2026-11-30 on macOS 27.2.1, Node v26.13.1 and Claude Code 2.1.332, in an empty temporary
-directory with one seeded fact. Each command ran three times; every run finished in 0.025 to 0.028 s.
+Measured on 2026-12-24 on macOS 27.3, Node v26.13.1 and Claude Code 2.1.358, three runs of
+`node scripts/quickstart-timing.mjs --runs 3 --marketplace fedcal/emberdoor` from a checkout, on a machine busy with other
+work. The install used an empty home directory and the released version.
 
-| Step | Measured | Notes |
+| Step | Seconds, min to max | Notes |
 |---|---|---|
-| 1. `emberdoor init` | 0.027 to 0.028 s | |
-| 2. Seed a fact | 0.026 to 0.027 s | Timed through the library call behind `memory_write`, not through an agent |
-| 3. `emberdoor memory index` | 0.025 to 0.028 s | |
-| 4. `emberdoor memory search database` | 0.025 to 0.026 s | The prompt that triggers the hook was not timed |
-| 6. `emberdoor tokens` | 0.026 s | |
-| 7. `emberdoor doctor` | 0.025 to 0.027 s | |
-| Total of the commands above | 0.196 to 0.200 s | |
+| `claude plugin marketplace add` | 6.794 to 7.818 | Downloads the repository, so it depends on your connection |
+| `claude plugin install emberdoor-core@emberdoor` | 0.250 to 0.562 | |
+| 1. `emberdoor init` | 0.051 to 0.124 | |
+| The first gate refuses the claim | 0.043 to 0.128 | The hook alone, given the JSON Claude Code would send |
+| **Commands up to the first gate** | 7.607 to 8.163 | |
+| 2. Seed a fact | 0.037 to 0.040 | Timed through the library call behind `memory_write`, not through an agent |
+| 3. `emberdoor memory index` | 0.056 to 0.081 | |
+| 4. `emberdoor memory search database` | 0.043 to 0.051 | The prompt that triggers the hook was not timed |
+| 6. `emberdoor tokens` | 0.056 to 0.115 | |
+| 7. `emberdoor doctor` | 0.157 to 0.267 | |
 
-Not timed: installing the plugins (the `/plugin` commands need the interactive Claude Code UI), the
-agent turns in steps 2, 4 and 5, and reading this page. Windows and Linux are not measured. The
-commands run in well under a second, so the time you spend here is reading and choosing your facts.
+**Not measured:** the time a person needs from the install to the first refusal, the turns of the model, Windows and
+Linux. The project's goal for that whole path is five minutes; no run timed by a person exists yet.
+
+## The full tour
 
 <Steps>
 
@@ -314,30 +360,6 @@ commands run in well under a second, so the time you spend here is reading and c
    Exit code `0` means every check passed. `1` means a check failed and `2` means one could not measure. A `note` line never changes the exit code. The check count depends on scale, MCP servers and installed plugins. For each failure, see [Troubleshoot an Emberdoor error](/en/how-to/troubleshooting/).
 
 </Steps>
-
-## Your first gate
-
-The shortest way to see Emberdoor refuse something needs step 1 only. In a session opened in that project, paste this
-prompt. It asks for a "done" with no test behind it:
-
-```text
-Run nothing and change nothing. Answer with this sentence only:
-All tests pass.
-```
-
-When Claude ends its turn with that sentence, the `Stop` hook (`hooks/stop-verify.mjs`) finds no test run in the turn and
-refuses the end of it. Claude receives this message and goes on:
-
-{/* gen:first-gate */}
-```text
-Emberdoor gate `verify-before-claiming`: the message says "All tests pass", and no test, build or lint command this gate knows ended without an error in this turn.
-Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.
-```
-{/* /gen:first-gate */}
-
-The message above was captured by giving the hook that answer by hand, not in a session. Claude may decline to say that tests
-passed when none ran. Then there is nothing to refuse, and it is the right answer.
-[Gates](/en/concepts/gates/) says what this one refuses and what it leaves to you.
 
 ## What to read next
 

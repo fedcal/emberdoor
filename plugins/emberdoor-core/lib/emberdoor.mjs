@@ -13,7 +13,7 @@ import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
 import { envValue } from './names.mjs';
 import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
-import { strictest } from './strictest.mjs';
+import { OVERHEAD_BUDGET, strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
@@ -201,6 +201,8 @@ export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '**/.codecov.yml', '**/jest.config.*', '**/vitest.config.*', '**/karma.conf.*',
 ]);
 
+export { OVERHEAD_BUDGET };
+
 function configDefaults() {
   return {
     indexTokenBudget: 4000,
@@ -215,6 +217,7 @@ function configDefaults() {
     // M102 (D72): in how many distinct sessions the same correction must be given before it is
     // written as a fact with no review (lib/learning.mjs). 0 = never, the curator decides.
     learning: { correctionSessions: 3 },
+    overheadBudget: { ...OVERHEAD_BUDGET },
     // "Scan wide, strike narrow" (ROADMAP §4.1): the protocol is opt-in (decision D3) and its
     // trace check ships switched off. Neither may change without the M13 eval.
     lateral: { enabled: false },
@@ -296,6 +299,10 @@ const CONFIG_RULES = {
     check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'correctionSessions')
       && Number.isInteger(v.correctionSessions) && (v.correctionSessions === 0 || v.correctionSessions >= 2),
     expected: 'an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off)',
+  },
+  overheadBudget: {
+    check: (v) => isPlainObject(v) && Object.entries(v).every(([k, n]) => k in OVERHEAD_BUDGET && positiveNumber.check(n)),
+    expected: 'an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers',
   },
   // M16: the scale axis. Only the id's shape is checked here; whether it names a scale in
   // profiles/scales.json is doctor's job, and an unknown id fails closed to the strictest scale
@@ -795,28 +802,65 @@ function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
   return { action: sameTitle ? 'updated' : 'created', id: data.id, file, supersedes: data.supersedes };
 }
 
-/** Keyword retrieval. No embeddings: deterministic, offline, and good enough on <2k facts. */
-export function searchFacts(root, query, { limit = 8, type = null, minScore = 1 } = {}) {
+/** True when `term` occurs in `text` at the start of a word: "test" finds "tests" but not "latest". */
+function startsAWord(text, term) {
+  for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+    if (i === 0 || !/[a-z0-9à-ÿ]/.test(text[i - 1])) return true;
+  }
+  return false;
+}
+
+/** Up to this many facts no term is common: in a young memory most facts are on one subject. */
+const YOUNG_MEMORY_FACTS = 10;
+/** From this many facts on, a common term is discounted in full. */
+const GROWN_MEMORY_FACTS = 40;
+
+/**
+ * What a term found in `holders` of `facts` facts is worth, from 1 down to almost 0 (found in all of
+ * them). A term keeps its full weight when all its holders fit in the answer (`limit`), because then there
+ * is nothing to choose between. Above that the discount grows with the memory. It has a price: a
+ * question with one telling word, found in title and body, passes the default threshold while at most 15
+ * of 18 facts hold it, 9 of 20, and 5 from 25 facts on. A sixth fact on the subject then silences it.
+ * Discounting less there (rarity counted from `limit`) put the recall figure over its ceiling of 150.
+ */
+function termWeight(holders, facts, limit) {
+  if (holders <= limit) return 1;
+  const rarity = Math.log((facts + 1) / holders) / Math.log(facts + 1);
+  const grown = (facts - YOUNG_MEMORY_FACTS) / (GROWN_MEMORY_FACTS - YOUNG_MEMORY_FACTS);
+  return 1 - Math.min(1, Math.max(0, grown)) * (1 - rarity);
+}
+
+/**
+ * Keyword retrieval. No embeddings: deterministic, offline, and good enough on <2k facts.
+ *
+ * `strict` is for text nobody asked a question with (every prompt a user types): a term counts only
+ * at the start of a word, and `termWeight` makes a term count less when many facts contain it.
+ */
+export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false } = {}) {
   const terms = String(query || '')
     .toLowerCase()
     .split(/[^a-z0-9à-ÿ_.-]+/)
     .filter((t) => t.length > 2);
   if (!terms.length) return [];
+  const found = strict ? startsAWord : (text, term) => text.includes(term);
+  const facts = activeFacts(root).filter((f) => !type || f.type === type).map((f) => ({
+    fact: f,
+    title: String(f.title || '').toLowerCase(),
+    tags: (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase(),
+    body: String(f.body || '').toLowerCase(),
+  }));
+  const holders = (t) => facts.filter((f) => found(f.title, t) || found(f.tags, t) || found(f.body, t)).length;
+  const worth = new Map(terms.map((t) => [t, strict ? termWeight(holders(t), facts.length, limit) : 1]));
   const weight = { high: 1.15, medium: 1, low: 0.8 };
-  return activeFacts(root)
-    .filter((f) => !type || f.type === type)
-    .map((f) => {
-      const title = String(f.title || '').toLowerCase();
-      const tags = (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase();
-      const body = String(f.body || '').toLowerCase();
+  return facts
+    .map(({ fact, title, tags, body }) => {
       let score = 0;
       for (const t of terms) {
-        if (title.includes(t)) score += 3;
-        if (tags.includes(t)) score += 2;
-        if (body.includes(t)) score += 1;
+        const hits = (found(title, t) ? 3 : 0) + (found(tags, t) ? 2 : 0) + (found(body, t) ? 1 : 0);
+        score += hits * worth.get(t);
       }
-      if (f.type === 'decision' || f.type === 'constraint') score *= 1.2;
-      return { fact: f, score: score * (weight[f.confidence] ?? 1) };
+      if (fact.type === 'decision' || fact.type === 'constraint') score *= 1.2;
+      return { fact, score: score * (weight[fact.confidence] ?? 1) };
     })
     .filter((r) => r.score >= minScore)
     .sort((a, b) => b.score - a.score)

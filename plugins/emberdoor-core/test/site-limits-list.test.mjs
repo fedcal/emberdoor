@@ -28,8 +28,8 @@ const ISSUE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/;
 
 describe('start/limits: the numbered limits', () => {
   for (const loc of ['en', 'it']) {
-    test(`${loc}: twenty-one limits, numbered in order`, () => {
-      assert.deepEqual(items(loc).map((l) => Number(l.split('.')[0])), Array.from({ length: 21 }, (_, i) => i + 1));
+    test(`${loc}: twenty-four limits, numbered in order`, () => {
+      assert.deepEqual(items(loc).map((l) => Number(l.split('.')[0])), Array.from({ length: 24 }, (_, i) => i + 1));
     });
     test(`${loc}: each limit links to a file of this repository or to an issue`, () => {
       for (const line of items(loc)) {

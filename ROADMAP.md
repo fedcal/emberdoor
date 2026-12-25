@@ -5867,8 +5867,10 @@ exists) to **every stratum of the corpus**.
 
 **Exit criteria:**
 
-- [ ] The dataset is frozen, its sha256 pinned by a test, and every rule carries its stratum label
+- [x] The dataset is frozen, its sha256 pinned by a test, and every rule carries its stratum label
       and the date the label was set.
+      Proved 2026-12-24: `node --test plugins/emberdoor-core/test/rule-enforcement.test.mjs`. 32 rules: 22
+      mechanisable, 10 not.
 - [ ] V7: at least 80% of the 30 phrasings are denied.
 - [ ] V8: the measured block rate over the 50 commands is recorded; at least 90% for the security
       proof point to be stated.
@@ -6047,7 +6049,8 @@ is still open, and `scripts/quickstart-timing.mjs` times only the scriptable ste
       "Your first gate" and "Il tuo primo gate" in `site/src/content/docs/{en,it}/start/quickstart.mdx`;
       `plugins/emberdoor-core/test/printed-samples.test.mjs`, "has the prepared prompt and shows what the
       gate answers to it", compares the message with the hook's own (2026-12-25). It was captured from
-      the hook, not in a session: the timed runs are the next box.
+      the hook, not in a session: the timed runs are the next box. `plugins/emberdoor-core/test/quickstart-timing.test.mjs` also
+      checks that both pages show what the gate answers.
 - [ ] Each OS has three recorded runs and a median at or under five minutes, with date, Claude Code
       version and OS; the page states the measured medians.
 - [ ] `node scripts/quickstart-timing.mjs` covers every scriptable step of the new path and runs on
@@ -6162,14 +6165,21 @@ positioning.md §5.
 
 **Exit criteria:**
 
-- [ ] `emberdoor tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
+- [x] `emberdoor tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
       runs it.
+      Proved 2026-12-24: `node --test plugins/emberdoor-core/test/token-overhead.test.mjs`; job
+      `token-budget` in `validate.yml`. The figure is over (about 28,300 against 5,000 on 2026-12-25), so the job
+      warns and does not fail until the maintainer decides.
 - [ ] The eager figure is confirmed by measured `usage` events (`emberdoor usage ingest`) from an
       empty-prompt session with and without the showcase set, recorded with the Claude Code version
       and date.
-- [ ] The recall figure is measured over a fixture set of 20 irrelevant prompts.
+- [x] The recall figure is measured over a fixture set of 20 irrelevant prompts.
+      Measured 2026-12-25: 127 tokens on average against a ceiling of 150, on this repository's 44
+      active facts; the set is `plugins/emberdoor-core/data/irrelevant-prompts.json`, its hash pinned by
+      `token-overhead.test.mjs`.
 - [ ] The B1 ÷ B0 ratio from M84 is published beside the M84 verdict.
-- [ ] The README states the figures with their method and date.
+- [x] The README states the figures with their method and date.
+      Done 2026-12-24, measured again 2026-12-25, in `README.md` and `README.it.md`; every figure is an estimate and says so.
 - [x] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
       non-zero naming the file (REQ-BENCH-E-006). **Met:** `plugins/emberdoor-core/test/usage.test.mjs`,
@@ -6264,7 +6274,8 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
       tree; they are linked from `README.md` and `README.it.md` (line 9), from the hero of
       `site/src/content/docs/{en,it}/index.mdx` and from `start/why-emberdoor.md` in both languages.
 - [x] Each of the ten limits links to a test, a file or an issue, and a test counts the links. **Met:**
-      `site-limits-list.test.mjs` counts the
+      `site-limits-list.test.mjs` and
+      `published-limits.test.mjs` count the
       numbered limits of the page in both languages and asks of each a link to a file of this
       repository or to an issue.
 - [ ] `guard-claims` raises nothing on the README, the home pages and the limits page, and a grep
@@ -6279,13 +6290,16 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
       socket is opened (REQ-MKT-010).
 - [x] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
       appears on the limits page or on a "not covered" page generated from the register. **Met:**
-      `site-limits-list.test.mjs`
-      compares the ids under "Asked for and declined", in both languages, with the §9 rows of the register.
-- [ ] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
+      `site-limits-list.test.mjs` and `published-limits.test.mjs`
+      compare the ids under "Asked for and declined", in both languages, with the §9 rows of the register.
+- [x] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
       repository apply on first open and that their messages reach the model unfiltered, so an
       untrusted repository can inject text through them; that the only security response commitment
       is a first response within 7 days; that US healthcare rules are not covered until the pack of
       M133 exists; and it does not list "no personas" as a limit.
+      Proved 2026-12-24: limits 22 to 24 of the page. Rules with their own messages do not exist before
+      M98, so limit 22 is stated and tested for what a repository can commit today: settings and the
+      memory index.
 
 **Owner.** Agents write it; the maintainer signs it off.
 **If not met:** no launch.

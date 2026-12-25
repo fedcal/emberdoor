@@ -3,7 +3,7 @@ title: FAQ
 description: Straight answers about production readiness, the maintainer, data, paid versions, cost, language, affiliation, partial installs and turning gates off.
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 ## Is Emberdoor ready for production?
@@ -16,7 +16,7 @@ There is no succession plan. Emberdoor has one maintainer, and the roadmap rates
 
 ## Does Emberdoor send any data?
 
-No. Emberdoor has no telemetry. On 2026-12-08 a search of the hooks, CLI, MCP server and scripts for `node:http`, `node:https`, `node:net` and `fetch(` found no network client. What Emberdoor records stays on your machine, in `.emberdoor/metrics/events.jsonl`. This covers Emberdoor's own code only: Claude Code, and any tool or connector you ask an agent to use, have their own network behaviour.
+No telemetry: Emberdoor sends its records nowhere. Its plugins reach the network only when a person asks: `jira-read.mjs` reads Jira, `emberdoor delivery check --online` reads GitHub, the latency probe sends requests to the address you give it, and the page check opens in your browser the address you give it. [A test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) lists the scripts that use the network. What Emberdoor records stays on your machine, in `.emberdoor/metrics/events.jsonl` and `.emberdoor/audit/`. This covers Emberdoor's own code only: Claude Code, and any tool or connector you ask an agent to use, have their own network behaviour.
 
 ## Is there a paid version?
 

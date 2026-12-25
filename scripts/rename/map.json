@@ -28,7 +28,9 @@
   "releasedPlugins": ["ai", "business", "core", "data", "dev", "economics", "growth", "legal", "ops", "oss", "pmo", "quality", "research", "workflow"],
   "historyPaths": [
     "^evals/perf/results/",
-    "^evals/lateral-strike/dataset\\."
+    "^evals/lateral-strike/dataset\\.",
+    "^evals/recall/(?:holdout|relevant)\\.v1\\.json$",
+    "^plugins/[a-z]+-core/data/irrelevant-prompts\\.json$"
   ],
   "historySections": [
     { "path": "^CHANGELOG\\.md$", "from": "^## \\[\\d" },

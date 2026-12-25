@@ -121,6 +121,14 @@ jobs:
         # One leg per OS is enough: the newest supported line.
         if: matrix.node == needs.node-lts.outputs.newest
         run: node scripts/quickstart-timing.mjs --runs 3
+      - name: Time the install commands too, from this checkout and without an account
+        # Reported, not gating: the step above is the gate. Never run on Linux or Windows before
+        # 2026-12-24, so a failure here must be read, not hidden behind a red matrix.
+        if: matrix.node == needs.node-lts.outputs.newest
+        continue-on-error: true
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.352
+          node scripts/quickstart-timing.mjs --runs 3 --marketplace "$GITHUB_WORKSPACE"
 
   tests-complete:
     name: Unit tests pass on every OS and Node line
@@ -171,6 +179,29 @@ jobs:
             claude plugin validate "$dir" --strict || fail=1
           done
           exit $fail
+
+  token-budget:
+    name: Emberdoor's own token overhead against its budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Measure the eager and recall figures (ROADMAP M88)
+        # Exit 1 (over a ceiling) is a warning for now: the eager figure was already over its ceiling
+        # when this job was added. Exit 2 (could not measure) fails the job. To make it a gate, delete
+        # the `1)` line.
+        run: |
+          set +e
+          node plugins/emberdoor-core/bin/emberdoor.mjs tokens --budget | tee -a "$GITHUB_STEP_SUMMARY"
+          code=${PIPESTATUS[0]}
+          case "$code" in
+            0) ;;
+            1) echo "::warning::Emberdoor's own token overhead is over its budget; see the job summary" ;;
+            *) echo "::error::emberdoor tokens --budget ended with exit $code"; exit "$code" ;;
+          esac
 
   contracts:
     name: Contract schemas are self-consistent
