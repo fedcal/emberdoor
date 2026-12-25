@@ -117,11 +117,12 @@ async function lookAt(given, used, folder, { id, takeOver }) {
   if (!['ready', 'local'].includes(planned.state)) return none(view);
   const writes = await preparedOf(tasks.writes, planned.changes);
   if (!writes.made) return none({ ...view, state: 'refused', ...writes });
+  // The platform had already all of it when the change was prepared.
+  if (planned.changes.length > 0 && writes.made.length === 0) return none({ ...view, state: 'mine' });
   const [open, limit] = [await openWork(tasks, me, id), await limitOf(used, folder)];
   const rows = writes.made.flatMap(({ preview }) => preview.calls.map(({ what, before, after }) => ({ what, before: plain(before ?? ''), after: plain(after ?? '') })));
-  const account = writes.made[0] ? plain(writes.made[0].preview.account) : null;
   return {
-    view: { ...view, rows, open, ...limit, over: open !== null && overLimit(open.length, limit.limit), account },
+    view: { ...view, rows, open, ...limit, over: open !== null && overLimit(open.length, limit.limit), account: writes.made[0] ? plain(writes.made[0].preview.account) : null },
     plan: { id, task: fresh.task, made: writes.made },
   };
 }

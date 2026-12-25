@@ -186,6 +186,12 @@ describe('taking a task in the app', () => {
     const host = app({ tasks: [task({ projectItem: '17' })], card: () => { asked += 1; return { ok: true, value: 'Todo' }; } });
     assert.deepEqual([(await host.run('read')).state, asked, host.log.prepared], ['old-card', 0, []]);
   });
+  test('when the platform already has everything that was planned, the task is mine and nothing is offered', async () => {
+    const no = { state: 'refused', reason: 'already-so' };
+    const host = app({ prepared: { assignee: no, state: no } });
+    const view = await host.run('read');
+    assert.deepEqual([view.state, view.rows, (await host.run('take')).outcome], ['mine', undefined, 'stale']);
+  });
   test('a card that cannot be read stops the take, and nothing is planned', async () => {
     const host = app({ card: () => ({ ok: false, reason: 'no-network' }) });
     const view = await host.run('read');
