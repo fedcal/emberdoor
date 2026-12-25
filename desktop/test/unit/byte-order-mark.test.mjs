@@ -87,6 +87,7 @@ describe('correcting', () => {
 test('a text that cannot be laid out says that the mark is there, and does not draw it', async () => {
   const long = Array.from({ length: 4000 }, (_, i) => `- a **b** c${i}`).join('\n');
   assert.equal(pageOf(MARK).state, 'empty');
+  assert.deepEqual(pageOf(TWO), pageOf(withoutMark(TWO)), 'one that is laid out is the same page, and counts no hidden sign');
   for (const [language, words] of [['en', /The file begins with a byte order mark/], ['it', /Il file comincia con un segno/]]) {
     const s = await page({ texts: [MARK + long], language });
     assert.match(s.words(), words);

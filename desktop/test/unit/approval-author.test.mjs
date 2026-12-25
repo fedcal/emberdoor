@@ -64,7 +64,7 @@ describe('a yes', () => {
       assert.deepEqual(await world.approve(), { outcome: 'unknown' });
       world.looked = 'done';
       change(world);
-      assert.deepEqual([await world.finish(), world.here.length], [{ outcome: 'done' }, 1]);
+      assert.deepEqual([await world.finish(), world.here.length, world.sent.length], [{ outcome: 'done' }, 1, world.isNoted ? 1 : 0]);
     }
     const world = approvalsWorld({ unread: { isNoted: false } });
     assert.deepEqual([await world.approve(), world.here.length], [{ outcome: 'done' }, 1], 'its commit is not taken away again');
