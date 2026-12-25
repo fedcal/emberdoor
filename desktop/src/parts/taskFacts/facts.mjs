@@ -41,13 +41,5 @@ export function laterOf(step, unread = []) {
   return COMES.filter(([, from]) => LINE.indexOf(at) < LINE.indexOf(from)).map(([name]) => name);
 }
 
-/** The page of a task on its platform, as the browser will ask for it, or null. */
-export function pageOf(task) {
-  const url = task?.source.url;
-  if (typeof url !== 'string' || !URL.canParse(url)) return null;
-  const { protocol, username, password, href, host } = new URL(url);
-  return protocol === 'https:' && !username && !password ? { address: href, host } : null;
-}
-
 /** The oldest first, as `Timeline` takes them. Each keeps its place in the record, by which `placesIn` names it. */
 export const oldestFirst = (comments) => comments.map((comment, index) => ({ ...comment, index })).toSorted((one, other) => Date.parse(one.at) - Date.parse(other.at) || one.index - other.index);

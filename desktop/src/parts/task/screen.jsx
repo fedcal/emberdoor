@@ -1,6 +1,10 @@
 import { plainAll } from '../../core/plain.mjs';
-import { canBePlaced, hasPage, isPlaced, panelsAt, stripOf } from '../../core/tasks/page.mjs';
-import { Badge, Button, CycleLine, ExampleNote, Message, OpenProject, Panel, Panels, Reading, Section, Words } from '../../ui/kit.jsx';
+import { canBePlaced, hasPage, isPlaced, pageOf, panelsAt, PLATFORMS, stripOf } from '../../core/tasks/page.mjs';
+import { sayPeople } from '../../core/tasks/people.mjs';
+import { visibleLine } from '../../core/tasks/suspect-text.mjs';
+import { isInConflict, isToSend } from '../../core/tasks/task.mjs';
+import { when } from '../../core/when.mjs';
+import { Badge, Button, CycleLine, ExampleNote, Link, Message, OpenProject, Panel, Panels, Reading, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const TONES = { me: 'warning', 'someone-else': 'info', platform: 'info', engine: 'info', nobody: 'success', 'not-known': 'unmeasured' };
@@ -45,11 +49,34 @@ function Where({ read, panels }) {
   );
 }
 
+/** Who has it, in one sentence. Where the person changed that, the panel of the facts has both values. */
+function whoHas(t, { names, fields: { assignees } }) {
+  if (isToSend(assignees) || isInConflict(assignees)) return t('task.who.changed');
+  const people = assignees.read;
+  if (people === null) return t('task.who.not-known');
+  if (people.length === 0) return t('task.who.nobody');
+  return t('task.who', { names: people.map(sayPeople(t, visibleLine, people, names)).join(', ') });
+}
+
+/** Under the title: who has it, when it was read, and the way to its page. The panel of the facts opens that page. */
+function Top({ task }) {
+  const { t, session, state: { settings: { language } } } = useInterface();
+  if (task.source.provider === 'local') return null;
+  const page = pageOf(task);
+  return (
+    <Stack space="close">
+      <Words>{t('task.who.read', { who: whoHas(t, task), time: when(task.readAt, language) })}</Words>
+      {page && session.openTaskPage && <Row><Link id="open-task-page" onPress={session.openTaskPage}>{t('task.open-page', { platform: PLATFORMS[task.source.provider] })}</Link><Words quiet small>{t('task.open-page.where', { host: page.host })}</Words></Row>}
+    </Stack>
+  );
+}
+
 function OpenTask({ read }) {
   const { t, parts, screens } = useInterface();
   const panels = panelsAt(parts, read.step.step);
   return (
     <>
+      <Top task={read.task} />
       <Where read={read} panels={panels} />
       {panels.map(({ id }) => { const Drawn = screens[id]; return <Section key={id} focusable id={`panel-${id}`} title={t(`${id}.title`)}><Drawn taskId={read.id} /></Section>; })}
     </>

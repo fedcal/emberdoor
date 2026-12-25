@@ -10,10 +10,11 @@ import { createCommands } from '../../src/main/commands.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
+import { pageOf } from '../../src/core/tasks/page.mjs';
 import { STEPS } from '../../src/core/tasks/steps.mjs';
 import { idOf, problemsOf } from '../../src/core/tasks/task.mjs';
 import { commands } from '../../src/parts/taskFacts/computer.mjs';
-import { laterOf, pageOf, valueOf } from '../../src/parts/taskFacts/facts.mjs';
+import { laterOf, valueOf } from '../../src/parts/taskFacts/facts.mjs';
 import taskFacts from '../../src/parts/taskFacts/part.mjs';
 import words from '../../src/parts/taskFacts/words.mjs';
 import taskPart from '../../src/parts/task/part.mjs';
@@ -184,9 +185,23 @@ test('text, conditions, where it is, who has it and comments are all there, as t
   assert.doesNotMatch(markup, /Suspect/, 'no finding, no word about it');
 });
 
+test('who has it, when it was read and the way to its page are at the top, once', async () => {
+  const task = taskFrom({ text: 'a', assignees: ['1001'], names: { 1001: 'Marta Riva' } });
+  const { markup } = await page(task);
+  assert.match(markup, /id="title"[\s\S]*Marta Riva has it\. Read [\s\S]*id="open-task-page"[\s\S]*Open on GitHub[\s\S]*example\.com[\s\S]*id="where"/);
+  for (const once of ['Marta Riva', 'id="open-task-page"']) assert.equal(markup.split(once).length, 2, once);
+  assert.match((await page(task, { language: 'it' })).markup, /La segue Marta Riva\. Letta [\s\S]*Apri su GitHub/);
+  assert.match((await page(taskFrom({ text: 'a' }))).markup, /Nobody has it\. Read [\s\S]*id="where"/);
+  assert.match((await page(taskFrom({ text: 'a', assignees: null }))).markup, /Who has it is not known\. Read [\s\S]*id="where"/);
+  // Two values, so the top gives neither as the one that holds: both are in the card.
+  const changed = { ...task, names: { 1001: 'Marta Riva' }, fields: { ...task.fields, assignees: { read: ['1001'], base: ['1001'], mine: ['1002'] } } };
+  assert.match((await page(changed)).markup, /Who has it was changed here, and not sent yet\. Read [\s\S]*id="task-where"[\s\S]*Account 1002[\s\S]*not sent yet[\s\S]*Marta Riva/);
+});
+
 test('what is not known says so, and what is not there is said in another way', async () => {
   const unknown = await page(taskFrom({ text: null, state: null, assignees: null, conditions: null }));
-  assert.equal(unknown.markup.match(/Not known/g).length >= 4, true);
+  assert.equal(unknown.markup.match(/Not known/g).length >= 3, true);
+  assert.match(unknown.markup, /Who has it is not known/);
   const empty = await page(taskFrom({ text: '', assignees: [], conditions: [] }));
   assert.match(empty.markup, /Nobody wrote what is needed[\s\S]*Nobody wrote how to tell that it is done/);
   assert.match(empty.markup, /Nobody has it/);

@@ -26,3 +26,14 @@ export function stripOf({ step, at, waitsFor }) {
   };
   return STATIONS.map(({ id }, i) => ({ id, state: stateOf(i) }));
 }
+
+/** The names of the platforms, the same in every language. */
+export const PLATFORMS = Object.freeze({ github: 'GitHub', jira: 'Jira' });
+
+/** The page of a task on its platform, as the browser will ask for it, or null. */
+export function pageOf(task) {
+  const url = task?.source.url;
+  if (typeof url !== 'string' || !URL.canParse(url)) return null;
+  const { protocol, username, password, href, host } = new URL(url);
+  return protocol === 'https:' && !username && !password ? { address: href, host } : null;
+}

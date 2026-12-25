@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { plain } from '../../core/plain.mjs';
+import { pageOf, PLATFORMS } from '../../core/tasks/page.mjs';
 import { sayPeople } from '../../core/tasks/people.mjs';
 import { placesIn, visibleLine, visibleText } from '../../core/tasks/suspect-text.mjs';
 import { accountsOf } from '../../core/tasks/task.mjs';
@@ -7,11 +8,9 @@ import { when } from '../../core/when.mjs';
 import { Badge, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Row, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { cutAt, LongText, Sign, Timeline } from '../../ui/task-pieces.jsx';
-import { laterOf, oldestFirst, pageOf, valueOf } from './facts.mjs';
+import { laterOf, oldestFirst, valueOf } from './facts.mjs';
 import { Suspect, SuspectMark } from './suspect.jsx';
 
-/** The names of the platforms, the same in every language. */
-const PLATFORMS = Object.freeze({ github: 'GitHub', jira: 'Jira' });
 /** The newest comments, seen without asking, and how much of a long one. */
 const FIRST = 2;
 const LONG = 600;
@@ -142,22 +141,21 @@ function OpenPage({ id, word }) {
 /** The names and labels of this piece. */
 const SHORT = ['place', 'state', 'person', 'priority', 'milestone', 'label'];
 
+/** Who has it, when it was read and the way to its page are at the top of the page. Here is who only where the two sides differ. */
 function Where({ places }) {
-  const { task: { source, fields, readAt }, task, platform, call, time, say } = useTask();
+  const { task: { source, fields }, task, platform, call, say } = useTask();
   const page = pageOf(task);
   const more = ['priority', 'milestone', 'labels'].filter((name) => fields[name]).map((name) => [say(`where.${name}`), <Short key={name} field={fields[name]} empty="where.empty" />]);
   return (
     <Piece id="where" title={say('where')}>
-      <Suspect id="where" platform={platform} all={places} places={places.filter(({ place }) => SHORT.includes(place))} />
+      <Suspect id="where" platform={platform} call={call} all={places} places={places.filter(({ place }) => SHORT.includes(place))} />
       <Facts pairs={[
         [say('where.place'), say('where.place.value', { place: visibleLine(source.place) })],
         [say('where.state'), <Short key="state" field={fields.state} empty="where.empty" />],
-        [say('where.people'), <Short key="people" field={fields.assignees} show={call} empty="where.people.empty" />],
+        ...(valueOf(fields.assignees).change ? [[say('where.people'), <Short key="people" field={fields.assignees} show={call} empty="where.people.empty" />]] : []),
         ...more,
-        [say('where.read'), time(readAt)],
         ...(page ? [[say('where.address'), <Code key="address">{page.address}</Code>]] : []),
       ]} />
-      <OpenPage id="open-task-page" word="open" />
     </Piece>
   );
 }

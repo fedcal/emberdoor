@@ -6,7 +6,7 @@ that somebody outside the app wrote. The page around the panel is in [frame.md](
 ## What the panel says
 
 The panel is on the page at every step, above the others. It reads the record of the task and changes nothing. Its one command, `taskFacts.open`,
-opens the page of the task in the browser: the window sends only which project and which task, and the address comes from the record.
+opens the page of the task in the browser, from the top of the page and from the comments: the window sends only which project and which task, and the address comes from the record.
 
 A field is one of five things, by `valueOf` in `src/parts/taskFacts/facts.mjs`:
 
