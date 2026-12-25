@@ -115,7 +115,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 13 verticals' `emberdoor-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the 14 verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -148,12 +148,12 @@ If a sub-agent produced part of the work with `isolation: worktree`, it may have
 
 ### 3. Lockstep bump, in `$REL`
 
-All fourteen plugins and the marketplace move to `VERSION` in one commit.
+All fifteen plugins and the marketplace move to `VERSION` in one commit.
 
-1. `version` in each of the 14 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
+1. `version` in each of the 15 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
    lists them (skip the `emberdoor-core` dependency lines, which hold a range).
-2. **Only at a minor bump:** rewrite the 13 `"version": "^X.Y.0"` ranges in the verticals'
+2. **Only at a minor bump:** rewrite the 14 `"version": "^X.Y.0"` ranges in the verticals'
    `plugin.json`, and the places that print the range: `AUTHORING.md` (the manifest example),
    `site/src/content/docs/{en,it}/concepts/architecture.mdx`, `reference/authoring.md`,
    `reference/compatibility.md`, `start/updating.md`, `project/faq.md`, `project/releasing.md`, and the
@@ -209,7 +209,7 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "14 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "15 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs 26 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
@@ -225,9 +225,13 @@ The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner h
 
 ```bash
 BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"
-(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin" sh -c \
+(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
   "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
+
+`/sbin` is on that `PATH` because macOS keeps `sha256sum` there, and the deploy template tests need it, as
+on a runner. `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
+where a macOS account or runner keeps it.
 
 Expected: exit 0, `fail 0`. Exit 2 means `claude` is still reachable and nothing was measured. A test
 that fails only here depends on your machine: fix the test or the code. (This wrapper was tried on
@@ -350,14 +354,14 @@ Expected: four jobs, all `success`:
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
-| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the fourteen plugins on the same commit |
+| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the fifteen plugins on the same commit |
 | GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
 
 ```bash
-git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 14
+git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 15
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
@@ -498,7 +502,7 @@ Stop, and do not go on, unless the stated condition holds.
    or pending row (18 pass + 2 skipping at 0.3.0). A watch that ended is not that table.
 4. **Before the tag (step 9):** `Validate` is `success` on the merge commit, and the site URLs of step 8
    return 200.
-5. **Before announcing:** the four `Release` jobs are `success` and 14 per-plugin tags exist.
+5. **Before announcing:** the four `Release` jobs are `success` and 15 per-plugin tags exist.
 
 ## Rollback
 
@@ -690,7 +694,7 @@ A release is done when every box holds:
       and the raw `marketplace.json` on `main` shows `X.Y.Z`.
 - [ ] The annotated tag `vX.Y.Z` is on `origin/main`'s merge commit.
 - [ ] `release.yml` ran four jobs, all `success`.
-- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 14 tags, each on the commit of `vX.Y.Z`.
+- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 15 tags, each on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
 - [ ] The roadmap sync was applied with `DRIFT ... : 0`; a dry run says "Nothing to change".
@@ -703,6 +707,8 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-25 - Preparing 0.3.6: the bare-environment wrapper gets `/sbin` and `TMPDIR` (9 tests failed only
+  because the wrapper lacked them or put `HOME` in a temporary folder); fifteen plugins and tags.
 - 2026-12-24 - Revised after releasing 0.3.5 (release pull request #376, fix #378, tag on `8f2d671f`,
   `Validate` green on it, four `Release` jobs green, 14 plugin tags, roadmap sync with no writes, board
   with nothing to change); `lastVerified` set to that day. The date covers the tag, the `Release`
