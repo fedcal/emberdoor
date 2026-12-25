@@ -61,14 +61,16 @@ A row that is not known does not stop the approval: it is shown, and lets nobody
 - **A version is a commit that changed the file**, and its number is a count. So one that somebody made by hand is a version too, with their name. The file has no number in it: the approval has the digest of its bytes, which is what counts.
 - A new branch begins at the main one, as this clone knows it (`refs/remotes/origin/HEAD`), or at what is open here when the project has no platform. It never begins at the branch that somebody is working on while there is a platform.
 - `save` is refused when the last version is not the one that the person had before them (`other-version`), when the branch is open in a folder (`branch-in-use`), when the two branches have parted (`apart`), and when a number stands for another condition (`number-moved`).
-- **The app does not fetch the branch.** What a colleague sent is seen after a `git fetch` of the person. When the platform's branch is further on, that one is read, and the next version goes on from it.
+- **The app does not fetch the branch.** What a colleague sent is seen after a `git fetch` of the person. So the page says when that was, in every state of a task that can be on a platform, and with no analysis it says that none is known *on this computer*.
+  The time is that of `FETCH_HEAD`, and only when all the branches of `origin` were asked for (`src/computer/tasks/last-fetch.mjs`). After a clone, a fetch of one branch, a fetch from another repository or one that failed it is "not known". It is also not known when the only branch of the platform is the one that is open: git writes the same then as for a fetch of that branch alone. When the platform's branch is further on, that one is read, and the next version goes on from it.
 - When a part of the history is missing, as in a clone with `--depth`, the version is not known: `history-not-read`.
 - The message of the commit has `Task-Text:`, the digest of the text of the task that was read when it was saved.
 
 **A save sends nothing.** Sending is `tasks.writes` with the kind `commit`, one version at a time. A task that is only on this computer is refused before anything is prepared.
 After `done` the clone notes where the platform's branch is, as `git push` does.
 
-The fact `analysis` of the step is null with no analysis and in a folder that is no repository. It throws when there is one that cannot be read, two languages included. Many tasks ask together: they share one look at the branches for two seconds, and
+The fact `analysis` of the step is null with no analysis and in a folder that is no repository. It throws when there is one that cannot be read, two languages included, and when git did not say:
+`no-git`, `git-silent` (no answer in time) and `git-refused`. `no-repository` is only what git itself said. `author` throws in the same three cases, and is null only when git has no name. Many tasks ask together: they share one look at the branches for two seconds, and
 the answer about one task is kept as long as its branches do not move.
 
 ## The draft

@@ -90,3 +90,19 @@ test('a choice does not stay for a version that arrives while a paragraph is not
   assert.match(s.words(), /A third text\./);
   assert.deepEqual(s.session.getState().analysisEdit.choices, {});
 });
+
+test('the same holds after the corrections went on from another version, and were then put back', async () => {
+  const s = await page({ texts: [TWO] });
+  const correct = async (id, text) => { await s.press(`analysis-piece-${id}-open`); s.type(`analysis-piece-${id}`, text); await s.press('keep-piece'); };
+  await s.press('correct-analysis');
+  await correct('risks-0', 'Mine.');
+  s.branch.add(whole({ risks: 'One.\n\nTwo.', estimate: 'Longer.' }));
+  await s.press('leave-correcting');
+  await s.press('correct-analysis');
+  await s.press('join-analysis');
+  await s.press('analysis-back-risks');
+  s.branch.add(whole({ risks: 'One.\n\nTwo.', estimate: 'Longer still.' }));
+  await correct('risks-1', 'Another one.');
+  assert.equal(s.byId('analysis-piece-risks-1'), undefined, 'the paragraph is kept');
+  assert.match(s.words(), /saved version 3[\s\S]*Another one\.[\s\S]*Parts that you changed: 1\./);
+});

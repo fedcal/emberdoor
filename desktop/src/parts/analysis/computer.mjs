@@ -1,6 +1,6 @@
 /**
  * The analysis of the open task: read from its branch, kept as a draft while it is corrected, and saved as a version. A save is a
- * commit on this computer. Sending it is another step, with its own preview and its own yes (`tasks.writes`), and a task that is only
+ * commit on this computer. Sending it is another step, with its own preview and its own yes (the service of the writes), and a task that is only
  * on this computer never gets there.
  */
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
@@ -72,7 +72,10 @@ function createSending({ tasks, delivery, branch, authorOf, tell }) {
       needsPlatform(task);
       const result = await tasks.writes.send(preview);
       // What the platform showed is noted here, so that the next one goes on from it. When that fails the page only looks behind.
-      if (result.outcome === 'done') await branch.sent(folder, { key: task.key, commit: result.calls[0].after, author: await authorOf(folder) });
+      if (result.outcome === 'done') {
+        const author = await authorOf(folder).catch(() => null);
+        if (author) await branch.sent(folder, { key: task.key, commit: result.calls[0].after, author });
+      }
       tell('task');
       return result;
     },
@@ -98,7 +101,8 @@ export function commands(given, { branch = createAnalysisBranch(given), now = ()
   async function read({ folder, task }, { version }) {
     const [found, { state, at }] = [await branch.read(folder, task.key), await tasks.drafts.read(task.id)];
     const shown = found.state === 'found' ? shownOf(found, version) : { state: found.state };
-    return { ...shown, where: { branch: branchOf(task.key), files: LANGUAGES.map((language) => pathOf(task.key, language)) }, isLocal: isLocal(task), draft: { state, at } };
+    const { hasPlatform = false, fetched = null } = found;
+    return { ...shown, platform: hasPlatform && !isLocal(task) ? { fetched } : null, where: { branch: branchOf(task.key), files: LANGUAGES.map((language) => pathOf(task.key, language)) }, isLocal: isLocal(task), draft: { state, at } };
   }
 
   return {
