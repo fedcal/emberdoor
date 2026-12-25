@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 25 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 26 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 

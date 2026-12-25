@@ -7,6 +7,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`design-controls` (`emberdoor-dev`): the details of dropdowns, buttons, labels and messages.** Numbered rules
+  with their sources, a reference in plain HTML, CSS and JavaScript with every state in light and dark, and
+  `check-controls.mjs`, which finds on a built page fields without a visible label, vague buttons, rival main
+  actions, missing states and small targets, and says what it did not check. The agents and skills that write
+  or review interfaces point to it.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added
@@ -369,11 +377,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
-- **`design-controls` (`emberdoor-dev`): the details of dropdowns, buttons, labels and messages.** Numbered rules
-  with their sources, a reference in plain HTML, CSS and JavaScript with every state in light and dark, and
-  `check-controls.mjs`, which finds on a built page fields without a visible label, vague buttons, rival main
-  actions, missing states and small targets, and says what it did not check. The agents and skills that write
-  or review interfaces point to it.
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
   one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
   GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
