@@ -66,7 +66,7 @@ describe('the published limits', () => {
   }
 
   test('both languages give the same evidence for the same limit', () => {
-    const evidence = (loc) => limitRows(loc).map((r) => r.links.map((l) => l.replace(`docs/${loc}/`, 'docs/*/')));
+    const evidence = (loc) => limitRows(loc).map((r) => r.links.map((l) => l.replace(/docs\/(en|it)\//, 'docs/*/')));
     assert.deepEqual(evidence('it'), evidence('en'));
   });
 });

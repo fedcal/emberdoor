@@ -47,7 +47,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **`emberdoor tokens --budget`: what Emberdoor itself adds to a session, against a ceiling** (M88). Exit 0 within, 1 over,
   2 when a figure could not be measured; `--enabled` counts only your enabled plugins; the ceilings are `overheadBudget`
   in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With all 31 plugins the
-  per-session figure is about 29,100 tokens (2026-12-25), **over** the ceiling, so in CI being over is a warning for now.
+  per-session figure is about 30,600 tokens (2026-12-25), **over** the ceiling, so in CI being over is a warning for now.
 - **"Your first gate" on the quickstart page** (M85): three commands and one prompt that make the completion gate refuse a
   claim, with its real message. `scripts/quickstart-timing.mjs` times that path too, and with `--marketplace` the two install
   commands: 7.6 to 8.2 s of commands on macOS, three runs, 2026-12-24. Windows, Linux and a person's own time: not measured.
