@@ -173,12 +173,15 @@ const MOST_LINES = 5_000;
 /** The ends of the lines as something that is seen, so that a difference in them is one. */
 const withEnds = (text) => `${text.replaceAll('\r\n', '\uE000\n')}${text.endsWith('\n') ? '' : '\uE001'}`;
 const sizeOf = ({ added, removed }) => added + removed;
+const hasWindowsEnds = (text) => text.includes('\r\n');
+const hasPlainEnds = (text) => /(?<!\r)\n/.test(text);
 
 /** Whether `next` changes the end of a line, which the difference does not show. A new file has the plain ones. */
 function changesUnseen(before, next, shown) {
   if (before === '') return next.includes('\r') || !next.endsWith('\n');
-  const strange = (end) => next.match(end) && !before.match(end);
-  return Boolean(strange(/\r\n/)) || Boolean(strange(/(?<!\r)\n/) && before.includes('\n')) || sizeOf(changesIn(withEnds(before), withEnds(next))) !== sizeOf(shown);
+  if (hasWindowsEnds(next) && !hasWindowsEnds(before)) return true;
+  if (hasPlainEnds(next) && !hasPlainEnds(before) && hasWindowsEnds(before)) return true;
+  return sizeOf(changesIn(withEnds(before), withEnds(next))) !== sizeOf(shown);
 }
 
 /** A text that shows one thing and holds another is not offered at all. A mark at the start stays when it was there. */

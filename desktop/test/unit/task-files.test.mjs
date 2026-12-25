@@ -3,12 +3,13 @@ import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import * as disk from '../../src/computer/files.mjs';
 import { run } from '../../src/computer/run.mjs';
 import { createMainBranchFile } from '../../src/computer/tasks/main-branch-file.mjs';
+import { createProjectFileWriter } from '../../src/computer/tasks/project-file-writer.mjs';
 import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { approvalIn, changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
@@ -287,4 +288,100 @@ test('git that is not here, does not end or answers something else gives no text
   for (const at of ['rev-parse', 'symbolic-ref', 'ls-tree', 'cat-file']) assert.equal((await having({ run: (program, args, options) => (args.includes(at) ? ended : run(program, args, options)) })).state, 'unreadable', at);
   const other = async (program, args, options) => { const said = await run(program, args, options); return args.includes('blob') ? { ...said, stdout: said.stdout.replace('9919', '6666') } : said; };
   assert.equal((await having({ run: other })).state, 'unreadable', 'a text that is not the one with that id');
+});
+
+const NEW_MAP = MAP.replace('PRE', 'ORD');
+/** A project of a person, and a writer whose dialog answers `yes` after it did `meanwhile`. `asked` is what it was given. */
+async function writing(files, { yes = true, meanwhile = () => {}, ...hooks } = {}) {
+  const [project, asked] = [place('written'), []];
+  await mkdir(project);
+  await put(project, files);
+  const it = createProjectFileWriter({ askToConfirm: async (question) => { asked.push(question); await meanwhile({ project, it }); return yes; } }, hooks);
+  return { project, asked, it, file: path.join(project, PRODUCT.folder, TRACKER), now: () => readFile(path.join(project, PRODUCT.folder, TRACKER), 'utf8') };
+}
+const say = (facts) => ({ title: ['confirm.x', facts], lines: [], button: ['confirm.x.write', {}] });
+const MAPPED = { [inState(TRACKER)]: MAP };
+
+test('what was shown is what is written, once, after a yes in the dialog that names the file', async () => {
+  const { project, asked, it, file, now } = await writing(MAPPED);
+  const { text: before, problem, folder, other } = await it.read(project, TRACKER);
+  assert.deepEqual([before, problem, folder, other], [MAP, null, PRODUCT.folder, null]);
+  const { id, ...shown } = await it.propose(project, TRACKER, { before, next: NEW_MAP });
+  assert.deepEqual(shown, { outcome: 'shown', folder, other: null, ...changeOf(TRACKER, MAP, NEW_MAP).difference });
+  assert.deepEqual([await now(), asked], [MAP, []], 'nothing is written or asked before');
+  assert.deepEqual(await it.confirm(project, id, say), { outcome: 'written', code: null });
+  assert.deepEqual([await now(), await readdir(path.dirname(file))], [NEW_MAP, [TRACKER]]);
+  assert.deepEqual(asked, [say({ file, creates: false, added: 1, removed: 1 })]);
+  assert.equal((await it.confirm(project, id, say)).outcome, 'not-shown', 'a second time it is not there any more');
+});
+
+test('a new file gets the folder of the state, and the one that the project has is used', async () => {
+  const none = await writing({});
+  const { id, creates } = await none.it.propose(none.project, TASKS, { before: null, next: GOOD });
+  assert.deepEqual([creates, await none.it.confirm(none.project, id, say)], [true, { outcome: 'written', code: null }]);
+  assert.equal(await readFile(path.join(none.project, inState(TASKS)), 'utf8'), GOOD);
+  const earlier = await writing({ [`${FORMER.folder}/config.json`]: '{}', [inState(TRACKER)]: MAP });
+  assert.deepEqual(await earlier.it.read(earlier.project, TRACKER), { text: null, problem: null, folder: FORMER.folder, other: PRODUCT.folder });
+});
+
+/** What is not written: how it is asked, what happens while the dialog is open or just before the end, and the answer. */
+const LEFT = [
+  ['a no', { yes: false }, 'cancelled', MAP],
+  ['an answer that is not a yes', { yes: 'no' }, 'cancelled', MAP],
+  ['the file changed while the dialog was open', { meanwhile: ({ project }) => put(project, { [inState(TRACKER)]: '{}' }) }, 'changed', '{}'],
+  ['the file changed while the new one was written', { beforeReplacing: ({ file }) => writeFile(file, '{}') }, 'changed', '{}'],
+  ['another folder keeps the state by now', { meanwhile: ({ project }) => put(project, { [`${FORMER.folder}/config.json`]: '{}' }) }, 'changed', MAP],
+  ['another difference was asked for meanwhile', { meanwhile: ({ project, it }) => it.propose(project, TRACKER, { before: MAP, next: MAP.replace('PRE', 'OTHER') }) }, 'not-shown', MAP],
+  ['the disk is full', { beforeReplacing: () => { throw Object.assign(new Error('no'), { code: 'ENOSPC' }); } }, 'failed', MAP, 'ENOSPC'],
+  ['the system says no', { beforeReplacing: () => { throw Object.assign(new Error('no'), { code: 'EACCES' }); } }, 'no-right', MAP, 'EACCES'],
+  ['another program holds it', { disk: { platform: 'win32', pause: () => {}, rename: () => { throw Object.assign(new Error('no'), { code: 'EBUSY' }); } } }, 'in-use', MAP],
+];
+
+test('nothing is written after a no, over a file that changed, or in part', async () => {
+  for (const [what, how, outcome, after, code = null] of LEFT) {
+    const { project, it, file, now } = await writing(MAPPED, how);
+    const { id } = await it.propose(project, TRACKER, { before: MAP, next: NEW_MAP });
+    assert.deepEqual(await it.confirm(project, id, say), { outcome, code }, what);
+    assert.deepEqual([await now(), await readdir(path.dirname(file))], [after, [TRACKER]], what);
+  }
+});
+
+test('without a difference that is still the last one shown, for this project, nobody is asked', async () => {
+  const { project, asked, it, now } = await writing(MAPPED);
+  assert.deepEqual(await it.propose(project, TRACKER, { before: '{}', next: NEW_MAP }), { outcome: 'changed' }, 'it was made from another text');
+  assert.deepEqual(await it.propose(project, TRACKER, { before: MAP, next: MAP }), { outcome: 'nothing' });
+  assert.deepEqual(await it.propose(project, TRACKER, { before: MAP, next: '[]\n' }), { outcome: 'wrong', problems: changeOf(TRACKER, MAP, '[]\n').problems });
+  assert.equal((await it.propose(project, TRACKER, { before: MAP, next: json({ a: 'x'.repeat(256 * 1024) }) })).problems[0].code, 'size');
+  for (const id of [undefined, null, 0, 1]) assert.equal((await it.confirm(project, id, say)).outcome, 'not-shown');
+  const { id } = await it.propose(project, TRACKER, { before: MAP, next: NEW_MAP });
+  assert.equal((await it.confirm(root, id, say)).outcome, 'not-shown');
+  await put(project, { [inState(TRACKER)]: '{}' });
+  assert.equal((await it.confirm(project, id, say)).outcome, 'changed', 'and a file that changed already needs no question');
+  assert.deepEqual([asked, await now()], [[], '{}']);
+  await assert.rejects(it.read(project, 'delivery.json'), /no such file/);
+  await assert.rejects(it.propose(project, '../x', { before: null, next: MAP }), /no such file/);
+});
+
+test('a link is neither read nor written, and what cannot be read has a name', { skip: process.platform === 'win32' && 'links need a right there' }, async () => {
+  const outside = place('outside');
+  await put(outside, { [TRACKER]: MAP });
+  for (const [what, files, problem] of [
+    ['a link out of the project', { [inState(TRACKER)]: { leadsTo: path.join(outside, TRACKER) } }, 'link'],
+    ['a link to nothing', { [inState(TRACKER)]: { leadsTo: path.join(outside, 'none') } }, 'link'],
+    ['a folder that is a link', { [PRODUCT.folder]: { leadsTo: outside } }, 'link'],
+    ['a folder with the name of the file', { [`${inState(TRACKER)}/x`]: '' }, 'link'],
+    ['too long', { [inState(TRACKER)]: 'x'.repeat(256 * 1024 + 1) }, 'size'],
+    ['not UTF-8', { [inState(TRACKER)]: Buffer.from([0xff]) }, 'text'],
+  ]) {
+    const { project, it } = await writing(files);
+    assert.deepEqual([(await it.read(project, TRACKER)).text, (await it.read(project, TRACKER)).problem], [null, problem], what);
+    for (const before of [null, MAP]) assert.deepEqual(await it.propose(project, TRACKER, { before, next: NEW_MAP }), { outcome: 'unreadable', problem }, what);
+  }
+  assert.deepEqual([await readdir(outside), await readFile(path.join(outside, TRACKER), 'utf8')], [[TRACKER], MAP]);
+  const { it } = await writing({});
+  assert.equal((await it.read(path.join(root, 'nothing'), TRACKER)).problem, 'gone');
+  const swapped = await writing(MAPPED, { meanwhile: async ({ project }) => { await rm(path.join(project, PRODUCT.folder), { recursive: true }); await symlink(outside, path.join(project, PRODUCT.folder)); } });
+  const { id } = await swapped.it.propose(swapped.project, TRACKER, { before: MAP, next: NEW_MAP });
+  assert.equal((await swapped.it.confirm(swapped.project, id, say)).outcome, 'changed', 'a folder that became a link while the dialog was open');
+  assert.equal(await readFile(path.join(outside, TRACKER), 'utf8'), MAP);
 });
