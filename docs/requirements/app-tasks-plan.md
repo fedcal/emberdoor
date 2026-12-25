@@ -143,9 +143,9 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** a page can be there without an entry in the menu, and the record of a task has its kind and the names of its people.
 - **Covers:** none by itself
 - **Owns:** `src/ui/navigation.jsx`, `test/unit/inner-pages.test.mjs`
-- **Contracts:** 1.1 and 1.3 as settled on 2026-12-25, in the files of F2, which nobody else has open: `task.mjs` accepts `kind` and `names`; `part.mjs` has the place `page` with `from`; the part `task` takes it; `step-of.mjs` knows a withdrawal with `written: false`. In `src/parts/index.mjs` a list of these pages, which the tests that go through every page use too. `desktop/docs/tasks/frame.md` and `docs/add-a-part.md` say it
-- **Proof:** with both switches on the menu gains `tasks` and `workspace` and nothing else; every page with `from` names a part that exists, and its entry is the marked one; a name for an id that the record does not have is refused; a withdrawal that is not written leaves no action but that of T8, in every step
-- **After:** F2, F5 · **Needs:** nothing · **Size:** S
+- **Contracts:** 1.1 and 1.3 as settled on 2026-12-25, in the files of F2, which nobody else has open: `task.mjs` accepts `kind` and `names`; `part.mjs` has the place `page` with `from`; the part `task` takes it; `step-of.mjs` knows a withdrawal with `written: false`. In `src/parts/index.mjs` a list of these pages, which the tests that go through every page use too (`native`, `name`, `window`, `app`). The platform in memory, `test/tasks/platform.mjs`, gives `onPage` the tasks and waits for it (2.1). `desktop/docs/tasks/frame.md` and `docs/add-a-part.md` say it
+- **Proof:** with both switches on `task`, `taskImport`, `taskStates` and `engineCheck` have no entry; every `from` names a part on the lists, and its entry is the marked one when it has a page; a name for an id that the record does not have is refused; a withdrawal that is not written leaves no action but that of T8, in every step
+- **After:** F2, F5 · **Needs:** nothing · **Size:** M
 
 #### F4. Files of the project, read from the main branch and written with a difference
 - **Outcome:** one reader and one writer for `.emberdoor/tasks.json` and `.emberdoor/tracker.json`.
@@ -362,7 +362,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** six checks, the one thing to do, and what works without it.
 - **Covers:** 267, 268 · screen E-37
 - **Owns:** `src/parts/engineCheck/`, `src/core/engine/readiness.mjs`, `src/computer/engine/check.mjs`, `test/unit/engine-check.test.mjs`
-- **Contracts:** `check` of interface 3. `too-old` is what is below the first version with the run of a worker (`run_id`, ADR-0014); until X2 has found it, the version reads "not known" and never "fine", and a start is allowed (3.1). The page is given the one check of the app and makes none; it is reached from the pages in 1.3, not from the menu
+- **Contracts:** `check` of interface 3. `too-old` is what is below the last floor of the protections (3.1), or below the first version with the run of a worker (`run_id`, ADR-0014); until X2 has found it, the version reads "not known" and never "fine", and a start is allowed (3.1). The page is given the one check of the app and makes none; it is reached from the pages in 1.3, not from the menu
 - **Proof:** no model is started; of `claude auth status` only the exit code is used; each piece missing alone; tasks, documents and approvals are said to work without it
 - **After:** F2, F5, F6, C1 · **Needs:** Claude Code installed, no model · **Size:** M
 

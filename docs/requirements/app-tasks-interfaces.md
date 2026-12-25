@@ -167,7 +167,7 @@ The kernel's validator has no conditions, so these rules are code, in `plugins/e
 
 - `validate()` applies the schema alone and gives no error for a file that breaks one of these rules. The framework's own entrances apply both: `emberdoor validate`, `contract_validate`, `blackboard_write`, and the hook, which looks only under `blackboard/` and
   so never at `docs/tasks/` or `.emberdoor/tasks.json`. The app cannot import from a plugin, so it writes the rules again and runs the cases of `APPROVAL_RULES` and `LIST_RULES` (`plugins/emberdoor-core/test/task-contract-fixtures.mjs`) against its own reader.
-- **An answer dated more than 5 minutes ahead of this computer is a problem.** The reader is given the time of now (`approvalIn(text, now)`). A yes with it does not count and is among the `notValid`, with a sentence about the two clocks; it counts once that time has come. A no or a withdrawal with it is shown with the same sentence and **still stops**:
+- **An answer dated more than 5 minutes ahead of this computer is a problem.** The reader is given the time of now (`approvalIn(text, now)`). A yes with it does not count and is among the `notValid`, with a sentence about the two clocks; it counts once that time has come. A no or a withdrawal with it is shown with the same sentence and **still stops**, so `of` gives it `valid: true` when nothing else is wrong with it:
   a wrong clock must not keep a yes alive. This is a rule of the app and not of the contract, because the same file passes later: it is not in `contract-rules.mjs`.
 - **Answers are never ordered by `at`,** which each computer writes by its own clock. The order is the number in the name of the file, `approvals/<n>.json`, compared as a number: 10 comes after 9. When the number is taken by the time the file is sent, T8 reads again and takes the next one, and never writes over a file.
 - **Valid does not mean approved.** An `approval.v1` is valid whoever answered: the contract does not know the list. Whether the account is among the approvers on the main branch, whether it is their own work, whether the digests are those of now, and
@@ -346,7 +346,7 @@ A phase that is at work ends as for any approval that lapsed (REQ-DESK-218).
 The canonical JSON of `taskNow` is `JSON.stringify([title, text, conditions])` of the values in `read`: `null` for one that was not read, and an empty list for a platform that has no conditions.
 
 **How a slice draws a step.** `definePart` gains one place, `task`. Such a part has `panel: { steps: Step[], order: number }` in place of an icon and a heading, its screen gets `{ taskId }`, and the task page shows it in those steps. `action` is the id of a part. A part is never told about another one.
-**A page is not an entry in the menu.** The menu has a word for each place where a person goes to look for something, not one for each slice. Of the parts of this plan only `tasks` (E-01) and `workspace` (E-31) have one, with `place: 'main'`. The other pages have `place: 'page'` and `from`, the id of the part whose entry stays marked while they are shown; they have no icon and no word in the menu.
+**A page is not an entry in the menu.** The menu has a word for each place where a person goes to look for something, not one for each slice. `tasks` (E-01) and `workspace` (E-31) have one, with `place: 'main'`; a slice gets another only where the approved map draws its page under another entry, as the documents of the project (E-18, T6) under Memory. The other pages have `place: 'page'` and `from`, the id of the part whose entry stays marked while they are shown (a part on the lists, also when it is still empty: then nothing is marked); they have no icon and no word in the menu.
 Every page has a way back of its own.
 
 | Page | `from` | Reached from | Back to |
@@ -500,6 +500,7 @@ type Place = { id: string, name: string, kind: 'project' | 'issues' | 'jira-proj
 /** `recent`: open, and touched in the last 90 days. `from`: the `next` of an earlier answer, for the same place and `much`. Whoever keeps it does not look into it. */
 type Filter = { much: 'recent' | 'all', from?: Cursor | null };
 /** What became of everything received. `next`: where to go on from, null at the end. `until`: when a limit of the platform ends. */
+type Cursor = object;   // only the adapter that made it can read it
 type Rest = { received: number, duplicates: number, drafts: number, leftOut: number, outside: number, unseen: number, next: Cursor | null, until: string | null };
 type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
 /** `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list. */
@@ -601,7 +602,7 @@ interface PlatformWrites {
 Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
-- After `unknown` nothing is sent until `look` has found out. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- After `unknown` nothing is sent **for that task and that item** until `look` has found out or the person has let it go ("What an `unknown` write holds", below). Resuming sends only the calls that are `not-sent`, or that `look` found not done.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
 - W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
@@ -714,7 +715,8 @@ interface EngineLooks {
 
 **What `check` forbids.** Only what is known to be wrong. C3 answers `start` with `too-old` when `program` is `too-old`, and with `program-missing`, `signed-out` or `plugins-missing` when that piece is `missing`.
 
-- **`not-known` does not forbid a start.** Until X2 finds the first version that names the run of a worker, `program` is `not-known` for every version, and a rule that waited for it would forbid all. The page says in words that it is not known, before the person starts, and never "fine".
+- **A version below the last floor of the protections is `too-old`** (2.1.337, `data/runtime-support.json` of the plugin). It is known that a protection does not hold there, or that nobody has proven it, and the approved screen E-37 calls it too old and lets the work of the agents wait. In C0's rows it was `not-known`.
+- **`not-known` does not forbid a start.** Until X2 finds the first version that names the run of a worker, `program` is `not-known` for every version from that floor on, and a rule that waited for it would forbid all. The page says in words that it is not known, before the person starts, and never "fine".
 - What was not known is then seen in the run: a program that is not signed in, or did not load the plugins, says so before it gets work and the run is refused; events that lack a worker's run make the end `not-known` (`news-lost`, 3.5).
 - **One check for the whole app.** `main/engine.mjs` makes one `createEngineCheck` and gives it to the page of C0 and to `EngineProgram.check`. So both say the same, and two of them never ask Claude Code at the same time. Nobody else makes one.
 
