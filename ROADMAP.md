@@ -2345,9 +2345,10 @@ lines from **1 to 3** (22, 24 and 26 as read on 2026-11-29).
 
 **Exit criteria:**
 
-- [ ] `gh run list --workflow validate.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'`
+- [x] `gh run list --workflow validate.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'`
       returns `success` for a run that contains **9** test jobs (3 operating systems × 3 Node
-      lines).
+      lines). (Run `51811327265` on the `v0.3.7` commit `4da9f8a5`, 2026-12-25: `success`, nine
+      `Unit tests` jobs, all `success`.)
 - [x] `grep -rn 'runs-on' .github/workflows/validate.yml` shows the matrix expression, not a single
       `ubuntu-latest` for the test job.
 - [x] The documented floor in `README.md`, `AUTHORING.md` and `compatibility.md` equals the oldest
@@ -2380,7 +2381,9 @@ routes from **2 (skill-injected commands and `mcp__*` tools) to 1**. M17 closes 
       an expression evaluator. It asserts `deny` on both events, exit 0 and empty stderr.
 - [x] The test fails if any `Bash` gate lacks its `PowerShell` twin.
 - [x] The ledger test asserts one `skill-injection` row per injected command.
-- [ ] The Windows legs of M04 run these tests.
+- [x] The Windows legs of M04 run these tests. (`validate.yml` runs every
+      `plugins/*/test/*.test.mjs` on the three Windows legs, `powershell-gate.test.mjs` and
+      `skill-shell-command.test.mjs` among them; run `51811327265`, 2026-12-25.)
 
 **Agents:** `appsec-reviewer` (rule review), `test-strategist`, `agent-architect` (hook design
 review).
@@ -2502,7 +2505,8 @@ and documentation in the reference pages.
 - [x] The sshd fixture includes the `50-cloud-init.conf` drop-in case, and asserts that
       first-value-wins makes `PasswordAuthentication yes` effective (research-02 FM1).
 - [x] Line and branch coverage of `lib/parse/` are ≥ 95% and ≥ 85%.
-- [ ] The full matrix is green.
+- [x] The full matrix is green. (Run `51811327265` on `v0.3.7`, 2026-12-25: nine of nine test
+      jobs `success`.)
 
 **Agents:** `test-strategist`, `protocol-engineer` (CIDR and URL extraction), `appsec-reviewer`
 (parser robustness against hostile input).
@@ -3089,8 +3093,10 @@ intake each leave the record the controls ask for. This is measured in two ways:
 - [ ] `node plugins/emberdoor-standards/scripts/evidence-index.mjs --period 2026-01-01..2026-12-31`
       lists, for each F03 control, every merged pull request in the period with its approval
       record; a test compares the count with a fixture forge export.
-- [ ] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
+- [x] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
       false`, and `node scripts/validate-assets.mjs` exits 0.
+      (`plugins/emberdoor-standards/.claude-plugin/plugin.json`; validator run on `v0.3.7`,
+      2026-12-25, exit 0.)
 
 **Agents:** `compliance-engine`, `supply-chain-guardian`, `pipeline-engineer`, `release-engineer`,
 `requirements-analyst`, `solution-architect`, `sre-planner`, `appsec-reviewer`.
@@ -3104,8 +3110,10 @@ intake each leave the record the controls ask for. This is measured in two ways:
       section.
 - [ ] The full CI matrix is green on `main` at the release commit.
 - [ ] `node scripts/validate-assets.mjs` exits 0, its tally matches every document (M02 gate), and
-      every plugin has a status marker.
-- [ ] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor).
+      every plugin has a status marker. (On `v0.3.7`, 2026-12-25: exit 0; a missing marker or a
+      wrong count makes the same script fail. To be run again when the gate closes.)
+- [ ] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor). (On `v0.3.7`, 2026-12-25: every
+      vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] `flow-analyst` has published the first measured cycle-time distribution over the Phase 1
       patches. Phase 2 estimates are stated as ranges derived from it, with a p80 value.
 - [ ] The risk register (§7) is re-scored with the `risk-review` skill, and its movement is stated.
@@ -3312,11 +3320,15 @@ or M20 has read the official source.
 
 **Exit criteria:**
 
-- [ ] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
-- [ ] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
-      reason.
-- [ ] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
+- [x] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
+      (`check-journal.mjs` in `plugins/emberdoor-accounting/test/journal.test.mjs`; `check-close.mjs`,
+      `check-invoice-intents.mjs` and `seal-journal.mjs` in `test/close.test.mjs`; run `51811327265`
+      on `v0.3.7`, 2026-12-25, nine of nine test jobs `success`.)
+- [x] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
+      reason. (6/13 on `v0.3.7`, 2026-12-25; the seven uncovered tasks each carry a `reason`.)
+- [x] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
       literal. Any hit must sit in a test fixture, or be marked as a tolerance read from config.
+      (No output on `v0.3.7`, 2026-12-25; `test/close.test.mjs` asserts the same.)
 
 **Agents:** `domain-modeler`, `requirements-analyst`, `test-strategist`, `cost-engineer` (consumer
 review).
@@ -3804,7 +3816,10 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
 
 - [ ] The brief exists.
 - [ ] An ADR records the decision.
-- [ ] Either a register check with fixtures ships, or a §9 entry records the reason.
+- [x] Either a register check with fixtures ships, or a §9 entry records the reason. (The check
+      ships: the `processes` and `process-steps` registers of `emberdoor-business`, skill
+      `map-process`; `plugins/emberdoor-business/test/process-registers.test.mjs`, 10 of 10,
+      2026-12-25.)
 - [ ] Added by revision 2e: a change-communication consistency check (REQ-K410B-024).
 
 **Agents:** `domain-researcher`, `fleet-architect`, `runbook-author`.
@@ -3823,7 +3838,8 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
       support macros have all changed, or carry dated waivers (§6, row 1).
 - [ ] No check in any Phase 2 plugin ships a rate, threshold or deadline literal. A validator rule
       **(new)** enforces this.
-- [ ] Every vertical's `emberdoor-core` range reads the current minor.
+- [ ] Every vertical's `emberdoor-core` range reads the current minor. (On `v0.3.7`, 2026-12-25:
+      every vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] Each Phase 2 plugin has an open Track E practitioner-review row.
 
 ### 5.5 Phase 3: Security and infrastructure
