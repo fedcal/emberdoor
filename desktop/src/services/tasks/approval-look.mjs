@@ -8,8 +8,8 @@
 import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { branchOf, folderOf, readAnalysis, touchesIn } from '../../core/tasks/analysis.mjs';
-import { lettingGo, mayApprove } from '../../core/tasks/may-approve.mjs';
-import { RULES_NAME, taskRulesOf } from '../../core/tasks/rules.mjs';
+import { isAuthorUnknown, lettingGo, mayApprove, standing } from '../../core/tasks/may-approve.mjs';
+import { approvalIn, RULES_NAME, taskRulesOf } from '../../core/tasks/rules.mjs';
 import { answerOn, lackingFor } from '../../core/tasks/step-of.mjs';
 import { APPROVE } from '../../core/tasks/steps.mjs';
 
@@ -40,7 +40,7 @@ export function whyNotYes({ facts, found, right, isHeld }) {
   if (!analysis) return 'analysis-not-read';
   const { last, lapsed, answers } = answerOn(facts);
   const rows = [
-    [analysis.blocking > 0, 'open-question'], [analysis.missing.length > 0, 'incomplete'], [!right.may, right.reason], [approvals === null, 'approvals-not-read'],
+    [analysis.blocking > 0, 'open-question'], [analysis.missing.length > 0, 'incomplete'], [analysis.approvable !== true, 'not-certain'], [!right.may, right.reason], [approvals === null, 'approvals-not-read'],
     [isHeld, 'withdrawal-waits'], [lackingFor(APPROVE, facts, answers).length > 0, 'facts-not-read'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
   ];
   return rows.find(([is]) => is)?.[1] ?? whyNotAfter(task, found);
@@ -90,6 +90,26 @@ async function emailOf(analysisBranch, folder) {
   } catch { return { email: null, whyNoEmail: 'author-not-read' }; }
 }
 
+/** Every file of the answers, judged (`standing` in core/tasks/may-approve.mjs). `isRead` is false when nobody can judge them. */
+const createAnswers = ({ filesOf, now }, judging) => async function answersIn(folder, task) {
+  const files = await filesOf(folder, task.key);
+  const there = (isLocal(task) ? files.here : files.there) ?? [];
+  if (there.length === 0) return { isRead: files.state === 'ok', all: [], strange: [], unclear: [] };
+  const given = await judging(folder, task);
+  const read = there.map((file) => ({ ...file, ...(file.text === null ? { approval: null, problems: [] } : approvalIn(file.text, { now: now().getTime() })) }));
+  // Of an answer of this person nobody can say whether it is to their own work, when git does not say who they are.
+  const isOwn = isAuthorUnknown(given) && read.some(({ approval }) => isSame(approval?.by, given.me));
+  return { isRead: files.state === 'ok' && given.rules.wasRead && !isOwn, ...standing(given, read) };
+};
+
+/** The last yes of this person that is on the branch, also when nobody can be asked who they are. */
+const createOwnYes = ({ filesOf, waiting }) => async function ownYes(folder, task, last) {
+  const [yes, files] = [await waiting.yes(folder, task.id), await filesOf(folder, task.key)];
+  const there = (isLocal(task) ? files.here : files.there) ?? [];
+  if (!yes || (last ? last.answer !== 'yes' : false) || there.at(-1)?.text !== yes.text) return null;
+  return JSON.parse(yes.text);
+};
+
 export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile, githubRead, delivery, project, tasks, waiting, now }) {
   const rulesOf = shared(async (folder) => taskRulesOf(await mainBranchFile.read(folder, RULES_NAME)), now, (rules) => rules.wasRead);
   /** The account on the forge, for a task of any platform: only those count for an approval. */
@@ -105,13 +125,9 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
     return { rules, me, ...author, work: found.versions ?? [], task };
   }
 
-  /** The last yes of this person that is on the branch, also when nobody can be asked who they are. */
-  async function ownYes(folder, task, last) {
-    const [yes, files] = [await waiting.yes(folder, task.id), await filesOf(folder, task.key)];
-    const there = (isLocal(task) ? files.here : files.there) ?? [];
-    if (!yes || (last ? last.answer !== 'yes' : false) || there.at(-1)?.text !== yes.text) return null;
-    return JSON.parse(yes.text);
-  }
+  const answersIn = createAnswers({ filesOf, now }, judging);
+
+  const ownYes = createOwnYes({ filesOf, waiting });
 
   const shown = (of) => ({
     async look(task) {
@@ -122,6 +138,7 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
       const { last, lapsed, notValid } = answerOn(facts);
       const own = await ownYes(folder, task, last);
       const yes = await waiting.yes(folder, task.id);
+      const { strange, unclear } = await answersIn(folder, task);
       const right = mayApprove(given);
       const person = (account) => ({ name: nameIn(task, account), account: account.accountId, isMe: isSame(account, given.me) });
       return {
@@ -129,7 +146,7 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
         stop: whyNotYes({ facts, found, right, isHeld: Boolean(held) }),
         gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, letting: lettingGo(touchesIn(found.text).touches),
         right, me: given.me && person(given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,
-        isRead: facts.approvals !== null && (!held || given.rules.wasRead), notValid, lapsed,
+        isRead: facts.approvals !== null && (!held || given.rules.wasRead), notValid, strange, unclear, lapsed,
         last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, reason: last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),
@@ -138,5 +155,5 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
       };
     },
   });
-  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, shown, ownYes };
+  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, answersIn, shown, ownYes };
 }

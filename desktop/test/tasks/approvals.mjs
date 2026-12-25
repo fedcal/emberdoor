@@ -50,7 +50,7 @@ function portsOf(world, { store, isLocal }) {
       sent: async (_, { commit }) => { if (world.isNoted === false) throw new Error('not noted'); world.sent.push(commit); world.there = [...world.there, world.made.get(commit)]; },
     },
     approvalFiles: {
-      read: async () => ({ state: 'ok', there: listed(world.there), here: listed(world.here) }),
+      read: async () => ({ state: 'ok', there: [...world.strange, ...listed(world.there)], here: isLocal ? [...world.strange, ...listed(world.here)] : listed(world.here) }),
       /** On the branch of this computer only for a task that is only here; of another one there is just a commit. */
       write: async (_, { make, isLocal: isHere, record, text }) => {
         if (record) { world.records.push({ ...record, text }); return { ok: true, commit: id(50 + world.records.length) }; }
@@ -71,7 +71,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   const isLocal = task.source.provider === 'local';
   const world = {
     task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
-    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], records: [], trial: null, trialFails: false, made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
+    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], strange: [], records: [], trial: null, trialFails: false, made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
     outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
   };
   const ports = portsOf(world, { store, isLocal });
@@ -79,7 +79,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   let service = null;
   const tasks = { store: { read: async () => task }, writes };
   tasks.facts = createFacts({ ...ports, tasks, approvalsOf: (one) => service.of(one) });
-  tasks.facts.give('analysis', async () => { const { open, missing } = readAnalysis(latest(world).text, { language: 'en' }); return { version: world.versions.length, document: digest.sha256(latest(world).text), blocking: open.length, missing }; });
+  tasks.facts.give('analysis', async () => { const { open, missing, approvable } = readAnalysis(latest(world).text, { language: 'en' }); return { approvable, version: world.versions.length, document: digest.sha256(latest(world).text), blocking: open.length, missing }; });
   tasks.facts.give('delivery', async () => { if (world.delivery === 'unread') throw new Error('unread'); return world.delivery && { state: world.delivery, since: NOW }; });
   tasks.facts.give('me', async () => world.me);
   /** The app starts again: what is on the disk stays. */

@@ -62,8 +62,9 @@ export default function ApprovalScreen({ taskId }) {
       {answer?.outcome === 'refused' && <Message id="approval-refused" tone="warning" body={<><Words strong>{t('analysisApproval.refused')}</Words><Reason answer={answer} /></>} />}
       {data.isUnknown && <Unknown />}
       {data.waits && <Waiting data={data} answer={answer} />}
-      {!data.isRead && <PageState id="approval-unread" kind="unknown" title={t('analysisApproval.stop.approvals-not-read')} actions={again(session, taskId, t)}>{data.waits ? null : t(NO_AUTHOR.includes(data.right.reason) ? `analysisApproval.stop.${data.right.reason}` : 'analysisApproval.unread.explain')}</PageState>}
+      {!data.isRead && <PageState id="approval-unread" kind="unknown" title={t('analysisApproval.stop.approvals-not-read')} actions={again(session, taskId, t)}>{data.waits ? null : data.unclear.length > 0 ? t('analysisApproval.unclear', { names: data.unclear.map(visible).join(', '), folder: data.folder }) : t(NO_AUTHOR.includes(data.right.reason) ? `analysisApproval.stop.${data.right.reason}` : 'analysisApproval.unread.explain')}</PageState>}
       {data.notValid > 0 && <Message id="approval-not-valid" tone="neutral">{t('analysisApproval.not-valid', { count: data.notValid })}</Message>}
+      {data.strange.length > 0 && <Message id="approval-strange" tone="neutral">{t('analysisApproval.strange', { names: data.strange.map(visible).join(', '), folder: data.folder })}</Message>}
       <Answer data={data} answer={answer} />
     </Stack>
   );

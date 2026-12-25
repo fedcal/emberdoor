@@ -3,7 +3,7 @@
  * services/tasks/approval-*.mjs; a reason that is not here is one of `task.write.reason.*`.
  */
 export const OWN_REASONS = Object.freeze([
-  'analysis-not-read', 'open-question', 'incomplete', 'rules-not-read', 'rules-damaged', 'nobody', 'account-not-known', 'send-first', 'not-on-the-list', 'own-work', 'approvals-not-read',
+  'analysis-not-read', 'open-question', 'incomplete', 'not-certain', 'rules-not-read', 'rules-damaged', 'nobody', 'account-not-known', 'send-first', 'not-on-the-list', 'own-work', 'approvals-not-read',
   'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'branch-in-use', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'author-not-read', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive',
 ]);
 
@@ -19,6 +19,8 @@ export default {
     'analysisApproval.nothing.explain': 'An answer is always for one version of the analysis.',
     'analysisApproval.unread.explain': 'Until they are read, nobody knows whether this analysis is approved, and the app lets no step go on. It takes the network, because the list of who may approve is read from the main branch of the platform each time.',
     'analysisApproval.not-valid': 'Answers in the repository that do not count: {count}. They are of somebody who may not approve, have a time in the future, or are not in their form.',
+    'analysisApproval.strange': 'In the folder {folder} there are files that count for nothing, because an answer has a number for its name, such as 1.json: {names}. If one of them takes a yes back, take it back here.',
+    'analysisApproval.unclear': 'After the yes there is a file that cannot be read, and it may take the yes back: {names}, in the folder {folder} of the branch. The app lets no step go on until somebody corrects it, or takes it away, with git.',
     'analysisApproval.version': 'Version {version} of the analysis',
     'analysisApproval.read-again': 'Read the analysis',
     'analysisApproval.more': 'Show all of it',
@@ -117,6 +119,7 @@ export default {
     'analysisApproval.stop.analysis-not-read': 'The analysis cannot be read.',
     'analysisApproval.stop.open-question': 'A question that blocks is still open. Answer it in the analysis first.',
     'analysisApproval.stop.incomplete': 'Something is missing in the analysis. It says there what.',
+    'analysisApproval.stop.not-certain': 'A link of this document is written so that elsewhere it may lead to another place. Nobody can approve what the others may read differently. Correct the link in the file of the analysis first.',
     'analysisApproval.stop.rules-not-read': 'The list of who may approve was not read from the main branch of the platform, and an older copy does not count. It takes the network.',
     'analysisApproval.stop.rules-damaged': 'The file with who may approve is not in its form. Correct tasks.json on the main branch first.',
     'analysisApproval.stop.nobody': 'The project does not say who may approve. Write it in tasks.json, on the main branch, under “approvers”.',
@@ -193,6 +196,8 @@ export default {
     'analysisApproval.nothing.explain': 'Una risposta vale sempre per una versione dell’analisi.',
     'analysisApproval.unread.explain': 'Finché non si leggono, nessuno sa se questa analisi è approvata, e l’app non lascia andare avanti nessun passo. Serve la rete, perché l’elenco di chi può approvare si legge ogni volta dal ramo principale della piattaforma.',
     'analysisApproval.not-valid': 'Risposte nel repository che non valgono: {count}. Sono di chi non può approvare, hanno un’ora nel futuro, o non hanno la forma giusta.',
+    'analysisApproval.strange': 'Nella cartella {folder} ci sono file che non contano nulla, perché una risposta ha per nome un numero, come 1.json: {names}. Se uno di questi ritira un sì, ritiralo da qui.',
+    'analysisApproval.unclear': 'Dopo il sì c’è un file che non si riesce a leggere, e potrebbe ritirarlo: {names}, nella cartella {folder} del ramo. L’app non fa andare avanti nessun passo finché qualcuno non lo corregge, o lo toglie, con git.',
     'analysisApproval.version': 'Versione {version} dell’analisi',
     'analysisApproval.read-again': 'Leggi l’analisi',
     'analysisApproval.more': 'Mostra tutto',
@@ -291,6 +296,7 @@ export default {
     'analysisApproval.stop.analysis-not-read': 'L’analisi non si riesce a leggere.',
     'analysisApproval.stop.open-question': 'Una domanda che blocca è ancora aperta. Prima rispondi nell’analisi.',
     'analysisApproval.stop.incomplete': 'Nell’analisi manca qualcosa. Lì c’è scritto che cosa.',
+    'analysisApproval.stop.not-certain': 'Un collegamento di questo documento è scritto in modo che altrove può portare in un altro posto. Nessuno può approvare ciò che gli altri possono leggere in modo diverso. Prima correggi il collegamento nel file dell’analisi.',
     'analysisApproval.stop.rules-not-read': 'L’elenco di chi può approvare non è stato letto dal ramo principale della piattaforma, e una copia vecchia non vale. Serve la rete.',
     'analysisApproval.stop.rules-damaged': 'Il file con chi può approvare non ha la forma giusta. Prima correggi tasks.json sul ramo principale.',
     'analysisApproval.stop.nobody': 'Il progetto non dice chi può approvare. Scrivilo in tasks.json, sul ramo principale, sotto «approvers».',

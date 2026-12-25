@@ -286,7 +286,8 @@ The person in Jira and on GitHub is one person with two accounts. Until a projec
 interface TaskFacts {
   task: Task;                                   // 1.1
   mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
-  analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
+  analysis: { version: number, document: Sha, blocking: number, missing: string[], approvable?: boolean } | null;
+  // `approvable`: whether the reader is certain of what it shows (its answer of the same name). No yes is given unless it is `true`; the step does not look at it
   // Every file, in the order of their numbers, judged by the service `approvals` (below). `written: false`: a withdrawal that is only on this computer so far, always last
   // `file`: its path from the folder of the project, as an order names it. A withdrawal that is not written yet has none
   approvals: { file?: string, approval: Approval, valid: boolean, written?: false }[] | null;

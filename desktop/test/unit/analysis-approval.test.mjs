@@ -1,106 +1,15 @@
-/** The answers to an analysis: their files, on a real repository with its platform beside it, and the service that judges and gives them. */
-import { after, before, describe, test } from 'node:test';
+/** The service that judges the answers to an analysis and gives them. Their files are in approval-files.test.mjs. */
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
-import { createApprovalFiles } from '../../src/computer/tasks/approval-files.mjs';
 import { dialogOf } from '../../src/core/tasks/write-dialog.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 import { createApproved } from '../../src/services/engine/approved.mjs';
 import { createDigest } from '../../src/computer/tasks/digest.mjs';
-import { repository } from '../tasks/analysis-repo.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 import { approvalsWorld, LUCA, MARTA, NOW, withTable } from '../tasks/approvals.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
 
-const PATH = 'docs/tasks/70/analysis.md';
 const FOLDER = 'docs/tasks/70/approvals';
-const AUTHOR = { name: 'Marta Riva', email: 'marta@example.invalid' };
-const AT = '2026-12-25T10:00:00Z';
-
-describe('the files of the answers', () => {
-  let repo;
-  let files;
-  let branch;
-  /** On the branch of this computer, as for a task that is only here. */
-  const one = (seen, text = '{}\n') => ({ key: '70', isLocal: true, seen, make: (number) => text.replace('N', String(number)), message: 'Answer', author: AUTHOR, at: AT });
-  before(async () => { repo = await repository(); });
-  after(() => repo.done());
-  const fresh = () => { files = createApprovalFiles(repo.given); branch = createAnalysisBranch(repo.given); };
-
-  test('there is none without a branch, and in a folder that is no repository', async () => {
-    fresh();
-    assert.deepEqual(await files.read(repo.folder, '70'), { state: 'ok', there: [], here: [] });
-    assert.deepEqual(await files.read(repo.home, '70'), { state: 'ok', there: [], here: [] });
-  });
-
-  test('10 comes after 9, a name without a number comes first, and what is no plain file has no text', async () => {
-    await repo.commit('analysis/70', { [PATH]: whole(), [`${FOLDER}/9.json`]: 'nine', [`${FOLDER}/10.json`]: 'ten', [`${FOLDER}/2.json`]: 'two', [`${FOLDER}/notes.txt`]: 'x', [`${FOLDER}/01.json`]: 'y', [`${FOLDER}/11.json/deep`]: 'z', [`${FOLDER}/3.json`]: 'a'.repeat(70_000) });
-    fresh();
-    const { here, there } = await files.read(repo.folder, '70');
-    assert.deepEqual(here.map(({ number, name, text }) => [number, name, text]), [[null, '01.json', 'y'], [null, 'notes.txt', 'x'], [2, '2.json', 'two'], [3, '3.json', null], [9, '9.json', 'nine'], [10, '10.json', 'ten'], [11, '11.json', null]]);
-    assert.deepEqual(there, []);
-  });
-
-  test('a new one takes the next number, is one commit, and changes neither the version nor what is open here', async () => {
-    fresh();
-    const [state, { commit }] = [await repo.state(), await branch.read(repo.folder, '70')];
-    const made = await files.write(repo.folder, one(commit, 'number N\n'));
-    assert.deepEqual([made.ok, made.number], [true, 12], 'the place of a folder is taken');
-    assert.equal(repo.git('show', `analysis/70:${FOLDER}/12.json`), 'number 12');
-    assert.deepEqual(await repo.state(), state);
-    fresh();
-    assert.deepEqual([(await branch.read(repo.folder, '70')).versions.length, (await branch.read(repo.folder, '70')).commit], [1, commit]);
-    const other = await files.write(repo.folder, one('f'.repeat(40)));
-    assert.deepEqual([other.ok, other.detail], [false, 'other-version'], 'only beside the version that was read');
-  });
-
-  test('for the platform it goes on from what the platform has, moves no branch, and works beside a folder where somebody has it open', async () => {
-    const other = await repository();
-    try {
-      const old = await other.commit('analysis/70', { [PATH]: whole({ risks: 'Old.' }) });
-      const version = await other.commit('analysis/70', { [PATH]: whole() });
-      other.git('push', '-q', 'origin', 'analysis/70');
-      other.git('fetch', '-q');
-      other.git('update-ref', 'refs/heads/analysis/70', old);
-      other.git('worktree', 'add', '-q', `${other.home}/open`, 'analysis/70');
-      const inOpen = () => [other.git('-C', `${other.home}/open`, 'status', '--porcelain'), other.git('-C', `${other.home}/open`, 'rev-parse', '--symbolic-full-name', 'HEAD')];
-      const before = [other.git('for-each-ref'), await other.state(), inOpen()];
-      const answers = createApprovalFiles(other.given);
-      const made = await answers.write(other.folder, { ...one(version, 'number N\n'), isLocal: false });
-      assert.deepEqual([made.ok, made.number, other.git('rev-parse', `${made.commit}^`), other.git('show', `${made.commit}:${FOLDER}/1.json`)], [true, 1, version, 'number 1']);
-      assert.deepEqual([other.git('for-each-ref'), await other.state(), inOpen()], before, 'as long as it is not sent, it is nowhere');
-      assert.deepEqual((await createApprovalFiles(other.given).read(other.folder, '70')), { state: 'ok', there: [], here: [] });
-      assert.deepEqual(before.at(-1), ['', 'refs/heads/analysis/70']);
-    } finally { await other.done(); }
-  });
-
-  test('for the platform it is never put after a version that the platform does not have', async () => {
-    const other = await repository();
-    try {
-      const version = await other.commit('analysis/70', { [PATH]: whole() });
-      const made = await createApprovalFiles(other.given).write(other.folder, { ...one(version), isLocal: false });
-      assert.deepEqual([made.ok, made.detail], [false, 'not-sent']);
-    } finally { await other.done(); }
-  });
-
-  test('after the merge they are read on the main branch, and a withdrawal still finds its place: a new branch that starts there', async () => {
-    const other = await repository();
-    try {
-      await other.commit('main', { [PATH]: whole(), [`${FOLDER}/1.json`]: 'one' });
-      other.git('push', '-q', 'origin', 'main');
-      other.git('fetch', '-q');
-      assert.deepEqual((await createApprovalFiles(other.given).read(other.folder, '70')).there, [{ number: 1, name: '1.json', text: 'one' }]);
-      const { commit, isMerged, unsent, there, start } = await createAnalysisBranch(other.given).read(other.folder, '70');
-      const answers = createApprovalFiles(other.given);
-      const made = await answers.write(other.folder, { ...one(commit, 'two'), isLocal: false });
-      assert.deepEqual([isMerged, unsent, there, made.ok, made.number, other.git('rev-parse', `${made.commit}^`)], [true, [], null, true, 2, start]);
-      other.git('push', '-q', 'origin', `${made.commit}:refs/heads/analysis/70`);
-      other.git('fetch', '-q');
-      const after = await createApprovalFiles(other.given).read(other.folder, '70');
-      assert.deepEqual(after.there.map(({ text }) => text), ['one', 'two']);
-    } finally { await other.done(); }
-  });
-});
 
 const last = (world) => JSON.parse(world.there.at(-1));
 const keysOf = ({ title, lines, button }) => [title, ...lines, button].map(([key]) => key.replace('confirm.analysisApproval.', ''));
@@ -148,7 +57,7 @@ describe('a yes', () => {
 
   test('is not asked for when something stops it', async () => {
     const rows = [
-      ['a question that is open', { text: whole({ questions: '- [ ] And then?' }) }, {}, 'open-question'], ['a part that is missing', { text: whole({ risks: null }) }, {}, 'incomplete'],
+      ['a question that is open', { text: whole({ questions: '- [ ] And then?' }) }, {}, 'open-question'], ['a document that can be read in two ways', { text: whole({ risks: 'See [the old time][x].\n\n[x]: #goal\n[x]: #risks' }) }, {}, 'not-certain'], ['a part that is missing', { text: whole({ risks: null }) }, {}, 'incomplete'],
       ['a version that others do not see', {}, { unsent: ['x'] }, 'not-sent'], ['two branches that parted', {}, { relation: 'apart', unsent: null }, 'apart'], ['after the merge', {}, { isMerged: true }, 'merged'],
       ['the text changed on the platform', {}, { platformTask: taskFrom({ text: 'Another.' }) }, 'task-changed'], ['the platform does not answer', {}, { platformTask: null }, 'task-not-read'],
       ['their own work, in a group', { writer: 'marta@example.invalid' }, {}, 'own-work'], ['nobody is on the list', { approvers: [] }, {}, 'nobody'], ['a task only here, in a group', { task: LOCAL() }, {}, 'send-first'],

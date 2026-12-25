@@ -78,6 +78,23 @@ export function judged(given, { approval, problems }) {
   return !isLocal(task) && !approval.ownWork && !isOwnWork(given, approval.by, approval.subject.version);
 }
 
+/** A file that is not in its form, unless it says yes of itself: it may be somebody who takes something back. */
+const mayStop = ({ approval, problems }) => (!approval || problems.some(({ code }) => code !== 'future')) && approval?.answer !== 'yes';
+
+/**
+ * All the files of a folder, `{ number, name, approval, problems }` in the order of their numbers, judged: `{ all, strange, unclear }`. A name that
+ * is not a number is never an answer: `strange` has those. `unclear` names what cannot be read after the yes that holds now: one of
+ * them may be a withdrawal, so nobody knows whether that yes still counts.
+ */
+export function standing(given, files) {
+  const all = files.map((file) => ({ ...file, valid: file.number !== null && judged(given, file) }));
+  const isAbout = ({ kind, id }) => kind === 'analysis' && id === given.task.key;
+  const at = all.findLastIndex(({ valid, approval }) => valid && isAbout(approval.subject));
+  const holds = all[at]?.approval.answer === 'yes' && all[at].approval.subject.version === given.work.length;
+  const named = (list) => list.map(({ name }) => name);
+  return { all, strange: named(all.filter(({ number }) => number === null)), unclear: holds ? named(all.slice(at + 1).filter((file) => file.number !== null && mayStop(file))) : [] };
+}
+
 /** A `no` in one of these two sends somebody away: who writes the tests, and the security check (interface 1.4). */
 const LETS_GO = Object.freeze(['code', 'customer-data']);
 export const lettingGo = (touches) => LETS_GO.filter((area) => touches[area]?.answer === 'no').map((area) => ({ area, point: touches[area].point }));

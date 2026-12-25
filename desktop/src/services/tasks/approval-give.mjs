@@ -153,7 +153,7 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
       const held = await waiting.read(folder, task.id);
       if (!held) return found === 'done' ? { outcome: found } : refused('did-not-arrive');
       const files = await filesOf(folder, task.key);
-      if ((isLocal(task) ? files.here : files.there)?.some(({ text }) => text === held.text)) { await waiting.remove(folder, task.id); return { outcome: 'done' }; }
+      if ((isLocal(task) ? files.here : files.there)?.some(({ number, text }) => number !== null && text === held.text)) { await waiting.remove(folder, task.id); return { outcome: 'done' }; }
       return write(folder, task, held);
     },
     /** Only what never left this computer. */

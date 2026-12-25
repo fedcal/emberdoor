@@ -8,6 +8,9 @@ Which steps a yes opens is in [the frame](frame.md); the form of the file, `appr
 One file for each answer, `docs/tasks/<key>/approvals/<number>.json`, on the branch of the analysis. Nothing is ever changed or deleted:
 a withdrawal is one more file. The order is that of the numbers, so 10 comes after 9, and the last one counts. A broken file keeps its number.
 
+- **Only a number is the name of an answer.** `x.json` and `01.json` count for nothing, whatever they say, and the page names them.
+- **What cannot be read after the yes that holds may be a withdrawal, so nobody knows** (`standing` in `may-approve.mjs`): `of` throws, no step goes on, and the page names the file. A later answer settles it, and so does a yes that has lapsed.
+
 - **For a task of a platform only the answers on the platform count**, as this computer last saw its branch, or the main branch after the merge. The app does not fetch the branch: a colleague's answer is seen after a `git fetch`.
 - For a task that is only here, the answer is a commit on the branch of this computer. When that branch is open in a folder it is refused as `branch-in-use`, with the `folder` (see [the analysis](analysis.md#versions-on-the-branch-of-the-task)). Those in the repository of this computer count, and only for somebody who works alone.
 - It is *stated*: whoever can write in the repository can write or change such a file. The page and the dialog say so.
@@ -36,7 +39,7 @@ again; an older copy never counts.
 `tasks.approvals.approve(task, { version, document, taskNow })` takes what the person had on the page. Everything is read again before the
 dialog and after it, and a difference stops it. `whyNotYes` in `services/tasks/approval-look.mjs` is the one question that the page and the press share.
 
-1. The analysis is whole, no question blocks, and every version is on the platform.
+1. The analysis is whole, no question blocks, and every version is on the platform. The reader is certain of what it shows (`approvable`): a link whose address is defined twice may lead elsewhere for somebody else, and then the answer is `not-certain`.
 2. The text of the task is read again on GitHub. The app cannot do that for Jira yet: the last reading counts, and the page says from when it is.
 3. The dialog says the version, the fingerprint, whose yes it is, and each no of the analysis that lets the tests or the security check go.
 4. The file is one commit. For a task of a platform it is sent at once, with the second dialog that every write has (`tasks.writes`).

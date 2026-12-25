@@ -218,8 +218,8 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     await s.draft(whole({ questions: '- [ ] And the shop?', risks: '' }));
     assert.deepEqual(await s.say('analysis.save'), { outcome: 'saved', number: 1 });
     assert.equal((await s.drafts.read(s.task.id)).state, 'absent');
-    const { version, document, blocking, missing } = await s.fact();
-    assert.deepEqual([version, blocking, missing, /^sha256:[a-f0-9]{64}$/.test(document)], [1, 1, ['section:risks'], true]);
+    const { version, document, blocking, missing, approvable } = await s.fact();
+    assert.deepEqual([approvable, version, blocking, missing, /^sha256:[a-f0-9]{64}$/.test(document)], [true, 1, 1, ['section:risks'], true]);
     assert.match(s.git('log', '-1', '--format=%B%an', 'analysis/70'), /^Analysis of 70, version 1\n\nTask-Text: sha256:0{64}\n+Marta Riva$/);
     assert.deepEqual(s.told, ['task']);
   });

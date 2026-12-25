@@ -155,6 +155,19 @@ describe('before a yes', () => {
     assert.deepEqual([s.status(), s.byId('approval-refused'), s.world.here], ['analysisApproval.said.cancelled', undefined, []]);
   });
 
+  test('a file that is no answer, and one that may take the yes back, are named', async () => {
+    for (const [language, strange, unclear] of [['en', /files that count for nothing[^\n]*: notes\.txt\./, /may take the yes back: 2\.json, in the folder/], ['it', /file che non contano nulla[^\n]*: notes\.txt\./, /potrebbe ritirarlo: 2\.json, nella cartella/]]) {
+      const world = approvalsWorld();
+      await world.approve();
+      world.strange = [{ number: null, name: 'notes.txt', text: 'x' }];
+      assert.match((await page(world, { language })).words(), strange);
+      world.there = [...world.there, null];
+      const s = await page(world, { language });
+      assert.match(s.words(), unclear);
+      assert.equal(s.byId('approve-analysis'), undefined);
+    }
+  });
+
   test('for a task that is only here, a branch that is open in a folder is named', async () => {
     for (const [language, words] of [['en', /open in this folder: \/work\/beside\./], ['it', /aperto in questa cartella: \/work\/beside\./]]) {
       const s = await page(approvalsWorld({ task: taskFrom({ provider: 'local', place: '', sourceId: 'LOCAL-t7kq2m' }), members: [], writer: 'marta@example.invalid' }), { language });

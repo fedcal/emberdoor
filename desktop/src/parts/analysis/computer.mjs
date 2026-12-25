@@ -23,7 +23,7 @@ export async function factOf(branch, folder, task) {
   const { versions } = found;
   const said = judged({ ...found, versions: versions.slice(0, -1) });
   if (!said.ok) throw new CommandError('analysis-unreadable');
-  return { version: versions.length, document: found.document, blocking: said.open.length, missing: said.missing };
+  return { version: versions.length, document: found.document, blocking: said.open.length, missing: said.missing, approvable: said.approvable === true };
 }
 
 const isLocal = ({ source }) => source.provider === 'local';
