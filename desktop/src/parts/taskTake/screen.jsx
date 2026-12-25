@@ -4,7 +4,7 @@ import { useInterface } from '../../ui/platform.mjs';
 import { WriteReview } from '../../ui/task-pieces.jsx';
 
 const COLUMNS = ['what', 'before', 'after'];
-const WARNED = Object.freeze({ 'no-map': 'taskTake.no-map', 'map-unread': 'taskTake.map-unread', 'no-me': 'taskTake.no-me', 'holder-unread': 'taskTake.holder-unread', gone: 'taskTake.gone' });
+const WARNED = Object.freeze({ 'no-map': 'taskTake.no-map', 'map-unread': 'taskTake.map-unread', 'no-me': 'taskTake.no-me', 'holder-unread': 'taskTake.holder-unread', gone: 'taskTake.gone', 'old-card': 'taskTake.old-card', 'not-offered': 'taskTake.not-offered', 'needs-fields': 'taskTake.needs-fields' });
 
 /** Why something was not read or written, in the words of the one path for writing. */
 function Why({ reason, detail }) {
@@ -13,21 +13,30 @@ function Why({ reason, detail }) {
   return <><Words>{t(`task.write.reason.${reason}`)}</Words>{detail && <Words quiet>{t(`task.write.detail.${detail}`)}</Words>}</>;
 }
 
+/** What was written and what was not, when a press ended after the first thing. */
+function Half({ answer: { outcome, done, left } }) {
+  const { t } = useInterface();
+  const named = (kinds) => kinds.map((kind) => t(`taskTake.kind.${kind}`)).join(', ');
+  return <Message id="take-half" tone="warning">{t(outcome === 'unknown' ? 'taskTake.half.unknown' : 'taskTake.half', { done: named(done), left: named(left) })}</Message>;
+}
+
 /** What the last press came to, when it did not end well. */
 function Answer({ answer }) {
   const { t, session } = useInterface();
-  if (!answer || ['done', 'cancelled', 'why'].includes(answer.outcome)) return null;
+  if (!answer || ['done', 'why', 'stale'].includes(answer.outcome)) return null;
+  const half = answer.done?.length > 0;
+  if (answer.outcome === 'cancelled') return half ? <Half answer={answer} /> : null;
   if (answer.outcome === 'unknown') {
     return (
       <>
-        <Message id="take-unknown" tone="unmeasured">{t('taskTake.outcome.unknown')}</Message>
+        {half ? <Half answer={answer} /> : <Message id="take-unknown" tone="unmeasured">{t('taskTake.outcome.unknown')}</Message>}
         {answer.writeId && <Button id="look-take" onPress={() => session.lookTake(answer.writeId)}>{t('taskTake.look')}</Button>}
       </>
     );
   }
   return (
     <>
-      <Message id="take-failed" tone="warning">{t(answer.done?.length > 0 ? 'taskTake.half' : 'taskTake.refused')}</Message>
+      {half ? <Half answer={answer} /> : <Message id="take-failed" tone="warning">{t('taskTake.refused')}</Message>}
       <Why reason={answer.reason} detail={answer.detail} />
     </>
   );
@@ -58,6 +67,7 @@ function Ready({ view, why, answer }) {
   const half = answer?.done?.length > 0;
   return (
     <>
+      {view.moved && <Message id="take-moved" tone="info">{t(view.moved.isState ? 'taskTake.moved.state' : 'taskTake.moved', view.moved)}</Message>}
       {view.state === 'local'
         ? <><Words strong>{t('taskTake.local')}</Words><Words>{t('taskTake.local.say')}</Words></>
         : <WriteReview id="take-review" title={t('taskTake.changes')} columns={COLUMNS.map((one) => t(`taskTake.column.${one}`))} rows={rows} note={t('taskTake.as', { account: view.account })} unknown={t('taskTake.unknown')} blank={t('taskTake.nothing')} />}
@@ -87,7 +97,7 @@ function Body({ taskId, view, why, answer }) {
   if (view.state === 'taken') return <Taken view={view} taskId={taskId} />;
   if (view.state === 'mine') return <><Words strong>{t('taskTake.mine')}</Words><Words>{t('taskTake.mine.say')}</Words></>;
   if (view.state === 'failed') return <Message id="take-error" tone="warning">{t(`error.${view.error}`)}</Message>;
-  if (view.state === 'unread') return <><Message id="take-unread" tone="unmeasured">{t('taskTake.holder-unread')}</Message><Why reason={view.reason} /></>;
+  if (view.state === 'unread') return <><Message id="take-unread" tone="unmeasured">{t('taskTake.holder-unread')}</Message><Why reason={view.reason} detail={view.detail} /></>;
   if (view.state === 'refused') {
     return (
       <>
@@ -100,7 +110,7 @@ function Body({ taskId, view, why, answer }) {
   return (
     <>
       <Message id="take-stopped" tone="warning">{t(WARNED[view.state])}</Message>
-      {view.state === 'no-map' && <Button id="match" onPress={() => session.show('taskStates')}>{t('taskTake.match')}</Button>}
+      {['no-map', 'not-offered'].includes(view.state) && <Button id="match" onPress={() => session.show('taskStates')}>{t('taskTake.match')}</Button>}
     </>
   );
 }

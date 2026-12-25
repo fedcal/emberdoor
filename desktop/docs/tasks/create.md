@@ -1,4 +1,4 @@
-# Creating a task, sending one to GitHub, dividing one
+# Creating a task, sending one to GitHub or Jira, dividing one
 
 Slice W3 of [the plan](../../../docs/requirements/app-tasks-plan.md), screens E-05 and E-07. Whatever is sent goes through `tasks.writes`: read [writes.md](writes.md) first.
 
@@ -36,6 +36,16 @@ is still under its old key. It is asked when a project is opened and when the pa
 - **The boards** are those linked to the repository, then the others of its owner. When only one of the repository can be written on, it is chosen, and the person can change it.
 - A part says "Part of #68" in its text. GitHub puts a line about it on the task that is divided, which stays open and as it is.
 
+## What Jira gets
+
+The road is the same, and the page offers each platform that the project names, the one where it keeps its tasks first (`platforms.mjs`). What differs:
+
+- **The type is needed**, and Jira says which there are. With more than one the person chooses.
+- The conditions are plain lines under a heading, without the signs of Markdown.
+- There is no board, and the task is given to nobody: the program takes a type, a title and a text. The page says so.
+- The parts of a task of Jira are made on Jira, with "Part of PRE-70" in the text.
+- A file that names a site and no project is not enough: nothing is guessed.
+
 ## Dividing
 
 What was typed to divide a task stays while the app is open, for each task by itself, until its parts are there (`kept` in the view). Closing the app or the project asks first.
@@ -46,4 +56,4 @@ The parts of a task of this computer stay here. Those of a task of GitHub are sh
 ## Not done here
 
 - An analysis in `docs/tasks/LOCAL-…` does not move with its task: T7 has to write it first. The page names the folder.
-- Nothing was tried on a real GitHub. Whether it changes a text that it is given, such as its line ends, is not known: if it does, every new task ends as "Created as #74", to check.
+- Nothing was tried on a real GitHub or Jira. Whether GitHub changes a text that it is given, such as its line ends, is not known: if it does, every new task ends as "Created as #74", to check.

@@ -55,6 +55,9 @@ export function readMap(text) {
   return isMap(map) && isOthers(others) ? { state: 'read', map, others } : none('damaged');
 }
 
+/** The platform that the text of a tracker.json names, or null. Two platforms can have states of the same name. */
+export const providerIn = (text) => parsed(text)?.provider ?? null;
+
 /** `{ state of the platform: neutral word }` of the text of a delivery file; empty when there is none to read. */
 export function deliveryMapIn(text) {
   const map = text === null ? null : parsed(text)?.tracker?.stateMap;
@@ -157,12 +160,12 @@ function replaced(text, name, values) {
   return Object.entries(values).reduce((so, [key, value]) => (before[key] === value ? so : setAt(so, [name, key], value)), without);
 }
 
-/** The text of tracker.json with this choice. `before` is one that `readMap` does not call damaged, or null. */
-export function nextText(before, { map, others }) {
+/** The text of tracker.json with this choice. `before` is one that `readMap` does not call damaged, or null; `provider` is the platform of the states. */
+export function nextText(before, { map, others }, provider = 'github') {
   const noOthers = Object.keys(others).length === 0;
-  if (before === null) return `${JSON.stringify({ provider: 'github', [MAP_KEY]: map, ...(!noOthers && { [OTHERS_KEY]: others }) }, null, 2)}\n`;
+  if (before === null) return `${JSON.stringify({ provider, [MAP_KEY]: map, ...(!noOthers && { [OTHERS_KEY]: others }) }, null, 2)}\n`;
   // A provider that is there already was written for another tool, which reads it first: it stays.
-  const ours = valueOf(readText(before).root).provider === undefined ? setAt(before, ['provider'], 'github') : before;
+  const ours = valueOf(readText(before).root).provider === undefined ? setAt(before, ['provider'], provider) : before;
   const next = replaced(replaced(ours, MAP_KEY, map), OTHERS_KEY, others);
   return noOthers && valueOf(readText(next).root)[OTHERS_KEY] ? removeAt(next, [OTHERS_KEY]) : next;
 }

@@ -123,6 +123,8 @@ test('a task that moved takes the place of its old self: the list has one of the
   assert.equal(await store.read(LOCAL.id), null);
   assert.equal((await store.read(there.id)).key, '72');
   await assert.rejects(store.save([], { without: [there.id] }), /only a task of this computer/);
+  assert.equal((await store.save([{ ...there, key: '' }], { without: [other.id] })).refused.length, 1);
+  assert.ok(await store.read(other.id), 'when the new one is refused the old one stays');
   await store.save([], { without: [other.id, 'local:#LOCAL-tzzzzz'] });
   assert.deepEqual((await store.entries()).tasks.map(({ key }) => key), ['72']);
 });

@@ -10,7 +10,7 @@ The contract has four names: `taking`, `analysisReady`, `merged` and `done`. **O
 - `assignee`, only for the person themselves, and only when nobody has the task;
 - `state`, on a board, only out of a state that the group matched to "to do", and only to the one that it matched to "in analysis" ([state-map.md](state-map.md)). The person must have the task, and nobody else beside them.
 
-So these ask: a card without a state, one in any other column, a state that says "to do" beside another step, and a task that somebody else has, also together with the person.
+So these ask: a card without a state, one in any other column, a state that says "to do" beside another step, and a task that somebody else has, also together with the person. **On Jira every change asks**: neither rule knows the form of its changes yet.
 
 The other three are read and written, and let nothing go: no document says what they are about. A change that names one is refused with `no-rule`. When it is decided, their kinds go into `KINDS` of `src/core/tasks/automatic.mjs`.
 
@@ -24,7 +24,7 @@ All of these, or the dialog asks:
 1. The person did not ask to be asked. They can only be stricter than the group.
 2. The last one that went by itself for this task ended well.
 3. The group says `alone-and-tell`, in the file that was fetched from the main branch for this very change. An older copy is never used. When the remote does not answer, it asks.
-4. For `state`, the matching is that of `tracker.json`, out of the same fetch. A copy that was fetched before does not count, and neither does the delivery file of the working folder.
+4. For `state`, the matching is that of `tracker.json`, out of the same fetch. A copy that was fetched before does not count, and neither does the delivery file of the working folder. Its `provider` must be the platform of the task: two platforms can have states of the same name.
 5. For `state`, the platform said just now who has the task. When it does not answer, it asks.
 6. A first change of the same kind was agreed in the dialog, in this folder, for the same place and with the same account. That dialog says what follows from the yes.
 

@@ -20,7 +20,7 @@ describe('GitHub made it, and the person asks again', () => {
     assert.deepEqual(await later.keys(), ['LOCAL-t7kq4m']);
     const answer = await later.press({ id: MINE.id });
     await isOnce(later, answer);
-    assert.deepEqual([answer.state, answer.detail, answer.placed?.key, await later.keys(), later.said.dialogs], ['no', 'made-already', '74', ['74'], 0]);
+    assert.deepEqual([answer.state, answer.detail, answer.provider, answer.placed?.key, await later.keys(), later.said.dialogs], ['no', 'made-already', 'github', '74', ['74'], 0]);
   });
 
   test('its file can never be written: every new try gives the number and makes nothing', async () => {

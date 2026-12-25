@@ -52,7 +52,7 @@ one saves here, one sends. The rule of [writes.md](writes.md) comes first: the w
 - Who changed a field on the platform, and when: the app does not read that history.
 - Why a task is no longer shown. It may have been moved or deleted, or the account may not see it any more. The copy stays, and the list does not mark it.
 - The state in a Project: a task is read again by itself, without its board.
-- Jira is not read yet (J2). The page says so.
+- A task of Jira is read again, and what was changed here cannot be sent there yet. The page says so.
 
 ## Tests
 

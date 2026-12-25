@@ -16,7 +16,8 @@
 import { CommandError } from '../../core/command-error.mjs';
 import { ASK, asksHere, howOf, isKept, NAMES, NOTHING_KEPT, strictest, STRICT, withAgreed, withMine, withoutStopped, withStopped } from '../../core/tasks/automatic.mjs';
 import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
-import { mapsOf } from '../../core/tasks/state-map.mjs';
+import { mapsOf, providerIn } from '../../core/tasks/state-map.mjs';
+import { providerOf } from '../../core/tasks/write-rules.mjs';
 import { createRecords } from '../records.mjs';
 
 export const COLLECTION = 'task-automatic';
@@ -45,9 +46,11 @@ function createKept(dataStore) {
 const stopsOf = (kept) => Object.entries(kept?.stopped ?? {}).flatMap(([name, tasks]) => Object.entries(tasks).map(([task, one]) => ({ name, task, ...one })));
 
 /** The rules and the states of the group, both out of one fetch. The delivery file is that of this computer and not the group's, so it is not asked. */
-async function groupNow(mainBranchFile, folder) {
-  const found = await mainBranchFile.latest(folder, [RULES_NAME, TRACKER_NAME]);
-  return { rules: taskRulesOf(found[RULES_NAME]), maps: mapsOf({ found: found[TRACKER_NAME], delivery: null }) };
+async function groupNow(mainBranchFile, folder, place) {
+  const { [RULES_NAME]: rules, [TRACKER_NAME]: tracker } = await mainBranchFile.latest(folder, [RULES_NAME, TRACKER_NAME]);
+  // A map of another platform, or of nobody knows which, matches nothing here, whatever its states are called.
+  const isOfHere = providerIn(tracker.text) === providerOf(place);
+  return { rules: taskRulesOf(rules), maps: mapsOf({ found: isOfHere ? tracker : { state: 'absent' }, delivery: null }) };
 }
 
 /** Who has the task on the platform, or null when it did not say. */
@@ -79,8 +82,8 @@ export function createAutomatic({ dataStore, project, mainBranchFile, githubRead
     const folder = project.folder();
     // Who is asked anyway does not wait for the remote.
     if (!folder || asksHere(await kept.read(folder), asked.change.because, asked.task)) return ASKS;
-    const { change: { because, kind, target }, task } = asked;
-    const { rules, maps } = await groupNow(mainBranchFile, folder);
+    const { change: { because, kind, target, place }, task } = asked;
+    const { rules, maps } = await groupNow(mainBranchFile, folder, place);
     // The platform is not asked for a rule that nobody switched on.
     if (strictest(rules, NOTHING_KEPT)[because] === ASK) return ASKS;
     const people = kind === 'state' ? await peopleNow(githubRead, target) : null;

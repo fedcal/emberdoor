@@ -21,6 +21,7 @@ waves:
     gate:
       every_condition_has_a_test_or_a_written_reason: true
       new_tests_were_seen_failing: true
+      proofs_exits_0: true
       phase_handoff_written_last: true
     on_gate_failure: redispatch_once_then_escalate
 
@@ -33,6 +34,7 @@ waves:
       tests_of_the_phase_before_pass_unchanged: true
       project_test_command_passes: true
       changed_files_are_those_of_the_analysis_or_named: true
+      proofs_exits_0: true
       phase_handoff_written_last: true
     on_gate_failure: redispatch_once_then_escalate
 
@@ -43,6 +45,7 @@ waves:
       - agent: "{{agents}}"
     gate:
       documents_of_the_analysis_are_updated: true
+      proofs_exits_0: true
       phase_handoff_written_last: true
     on_gate_failure: redispatch_once_then_escalate
 
@@ -65,6 +68,7 @@ waves:
       - agent: "{{those of agents whom the notes concern}}"
     gate:
       every_note_has_an_answer: true
+      proofs_exits_0: true
       project_test_command_passes: true
       phase_handoff_written_last: true
     on_gate_failure: redispatch_once_then_escalate

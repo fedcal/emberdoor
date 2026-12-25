@@ -70,6 +70,8 @@ describe('it goes by itself only when everybody agreed', () => {
     assert.equal(of({ ...TAKE, with: { from: [], to: ['7', '9'] } }), 'ask');
     assert.equal(of({ ...TO_ANALYSIS, with: { ...TO_ANALYSIS.with, to: 'Done' } }), 'ask', 'not the state of that step');
     for (const given of [{ from: 'open', to: 'closed' }, { from: 'Todo', to: 'In Progress' }]) assert.equal(of({ ...TO_ANALYSIS, with: { item: null, ...given } }), 'ask', 'it is not a card of a board');
+    const onJira = { place: 'example.atlassian.net/PRE', target: 'jira:example.atlassian.net/PRE#PRE-70', because: 'taking' };
+    for (const change of [{ ...onJira, kind: 'assignee', with: { from: null, to: '7' } }, { ...onJira, kind: 'state', with: { transition: '11', from: 'Todo', to: 'In Progress' } }]) assert.equal(of(change), 'ask', 'on Jira every change asks');
     assert.equal(how({ maps: mapped({ stepStates: { 'to-do': 'Todo' } }) }), 'ask', 'no state is matched to the step');
     assert.equal(how({ task: null }), 'ask');
   });
@@ -194,6 +196,7 @@ describe('the one path for writing, with a rule', () => {
     await it.press();
     const maps = [
       [null, 'the main branch has none by now'], ['not JSON', 'it cannot be read'],
+      [{ ...MAP, provider: 'jira' }, 'they are the states of Jira, with the same names'], [{ ...MAP, provider: undefined }, 'nobody says of which platform they are'],
       [{ ...MAP, stepStates: { ...MAP.stepStates, 'to-do': 'Ready' } }, 'the group matched another state to "to do"'],
       [{ ...MAP, stepStates: { ...MAP.stepStates, 'in-analysis': 'Analysis' } }, 'and another one to "in analysis"'],
     ];

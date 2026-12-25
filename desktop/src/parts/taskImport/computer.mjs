@@ -1,14 +1,16 @@
 /**
- * Importing from GitHub: reads with computer/tasks/github-read.mjs, which only asks, and keeps each page as it arrives
+ * Importing from GitHub and from Jira: reads with an adapter of computer/tasks, which only asks, and keeps each page as it arrives
  * in the records of the tasks (slice T1). Where a reading stopped is kept in memory: the next one goes on from there,
  * and its numbers are added to the same ones.
  */
 import { createGithubRead } from '../../computer/tasks/github-read.mjs';
+import { createJiraProgram } from '../../computer/tasks/jira-program.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
-import { plain } from '../../core/plain.mjs';
+import { whyNotRead } from '../../core/tasks/jira-task.mjs';
 import { NewerFormat } from '../../services/records.mjs';
 import { keptOf, keptPage } from './keep.mjs';
+import { platformOf, prefixOf, sourceOf, waysOf } from './platforms.mjs';
 import { emptyTally, tallied, withRest } from './tally.mjs';
 
 /** A reading can make many calls, and they count for the person: a page that asks again and again is stopped. */
@@ -17,7 +19,6 @@ const SELDOM = { most: 5, within: 60_000 };
 const canKeep = (store) => ['entries', 'read', 'save'].every((name) => typeof store?.[name] === 'function');
 const failed = (reason) => ({ ended: 'failed', reason, until: null, counts: null, open: null, canResume: false });
 const guardOf = (left) => () => { if (left.aborted) throw new CommandError('other-project'); };
-const repositoryOf = (place) => place.split('/projects/')[0];
 
 /** The records with `found`, which tells a record that cannot be read from one that is not there. */
 function recordsOf(store) {
@@ -36,7 +37,7 @@ function outcomeOf(run, ended, reason, until, moved = false) {
   const { counts, damaged, noComments, open } = run.tally;
   return {
     ended, reason, until, moved, at: run.at, counts, damaged, noComments: noComments.size, open,
-    canResume: run.next !== null, source: run.choice.place.includes('/projects/') ? 'project' : 'issues',
+    canResume: run.next !== null, source: sourceOf(run.choice.place), provider: platformOf(run.choice.place),
   };
 }
 
@@ -44,7 +45,7 @@ function outcomeOf(run, ended, reason, until, moved = false) {
  * One reading of the list, the first of a run or one that goes on. Each page is kept before the next is asked for, so
  * what arrived is here also when the reading ends badly. Answers the run as it is now, and what to say of it.
  */
-async function readOnce(run, { platform, store, signal, left, progress }) {
+async function readOnce(run, { platforms, store, signal, left, progress }) {
   const guard = guardOf(left);
   const keys = { earlier: run.tally.keys, now: new Set() };
   let now = run;
@@ -66,7 +67,7 @@ async function readOnce(run, { platform, store, signal, left, progress }) {
   try {
     guard();
     const filter = { much: run.choice.much, from: run.next, since: run.since, known: run.known };
-    answer = await platform.list(run.choice.place, filter, onPage, signal);
+    answer = await platforms[platformOf(run.choice.place)].list(run.choice.place, filter, onPage, signal);
   } catch (error) {
     guard();
     if (!unkept) throw error;
@@ -74,7 +75,7 @@ async function readOnce(run, { platform, store, signal, left, progress }) {
     return { run: stopped, outcome: outcomeOf(stopped, 'part', 'not-kept', null) };
   }
   guard();
-  if (answer.state === 'not-read') return { run, outcome: run.next ? outcomeOf(run, 'part', answer.reason, null) : failed(answer.reason) };
+  if (answer.state === 'not-read') return { run, outcome: run.next ? outcomeOf(run, 'part', whyNotRead(answer), null) : { ...failed(whyNotRead(answer)), provider: platformOf(run.choice.place) } };
   // One that never called `onPage` gives its tasks only here.
   if (!paged) await keep(entriesOf(answer.value));
   if (bare || !paged) now = { ...now, tally: withRest(now.tally, answer.rest) };
@@ -82,14 +83,14 @@ async function readOnce(run, { platform, store, signal, left, progress }) {
   // A list that changed while it was read is never said to be finished.
   const moved = Boolean(answer.rest?.moved);
   const ended = answer.state === 'ok' && !moved ? 'done' : 'part';
-  return { run: now, outcome: outcomeOf(now, ended, answer.reason ?? null, answer.rest?.until ?? null, moved) };
+  return { run: now, outcome: outcomeOf(now, ended, answer.reason ? whyNotRead(answer) : null, answer.rest?.until ?? null, moved) };
 }
 
 /**
  * The reading that goes on and the run it belongs to, which stays until another one starts: it says where to go on from.
  * One reading at a time. The stop of the person, or another project, ends it.
  */
-function createImporter({ project, tasks, tell }, platform) {
+function createImporter({ project, tasks, tell }, platforms) {
   let run = null;
   let last = null;
   let [going, read] = [null, 0];
@@ -108,7 +109,7 @@ function createImporter({ project, tasks, tell }, platform) {
     const progress = (count) => { read = count; tell('taskImport'); tell('tasks'); };
     read = from.tally.counts.new + from.tally.counts.present;
     try {
-      const ended = await readOnce(from, { platform, store: recordsOf(tasks.store), signal, left, progress });
+      const ended = await readOnce(from, { platforms, store: recordsOf(tasks.store), signal, left, progress });
       ({ run, outcome: last } = ended);
       return last;
     } finally { tell('task'); }
@@ -117,7 +118,7 @@ function createImporter({ project, tasks, tell }, platform) {
   return Object.freeze({
     start: (folder, choice) => alone(async (left, signal) => {
       run = null;
-      const kept = await keptOf(recordsOf(tasks.store), repositoryOf(choice.place), guardOf(left));
+      const kept = await keptOf(recordsOf(tasks.store), prefixOf(choice.place), guardOf(left));
       return reading({ folder, choice, ...kept, next: null, at: null, tally: emptyTally() }, left, signal);
     }),
     async resume(folder) {
@@ -130,26 +131,15 @@ function createImporter({ project, tasks, tell }, platform) {
   });
 }
 
-/** Nothing is asked when there is nowhere to keep what would come, or no repository to ask about. */
-async function waysOf(folder, { tasks, delivery }, { places, count }) {
-  if (!canKeep(tasks.store)) return { state: 'no-store' };
-  const { state, repository } = await delivery.read(folder);
-  if (state !== 'found' || !repository) return { state: 'no-platform' };
-  const answer = await places();
-  if (answer.state === 'not-read') return { state: 'failed', reason: answer.reason };
-  const issues = answer.value.find(({ kind }) => kind === 'issues');
-  return {
-    state: 'read', repository: plain(repository), at: answer.at, reason: answer.reason ?? null,
-    many: issues && count ? await count(issues.id) : { recent: null, all: null },
-    places: answer.value.map(({ id, name, kind }) => ({ id, name: plain(name), kind })),
+/** `platform` and `jira` are for the tests. */
+export function commands(given, { platform = createGithubRead, jira = createJiraProgram } = {}) {
+  const { project, tasks, delivery } = given;
+  const platforms = { github: platform(given), jira: jira(given) };
+  const asks = {
+    github: { places: limited(platforms.github.places, SELDOM), count: platforms.github.count },
+    jira: { places: limited(platforms.jira.places, SELDOM) },
   };
-}
-
-export function commands(given, { platform: platformOf = createGithubRead } = {}) {
-  const { project, tasks } = given;
-  const platform = platformOf(given);
-  const asks = { places: limited(platform.places, SELDOM), count: platform.count };
-  const importer = createImporter(given, platform);
+  const importer = createImporter(given, platforms);
   const start = limited(async (folder, { place, much }) => {
     if (!canKeep(tasks.store)) return failed('no-store');
     if (typeof place !== 'string' || !['recent', 'all'].includes(much)) throw new CommandError('unexpected');
@@ -159,7 +149,8 @@ export function commands(given, { platform: platformOf = createGithubRead } = {}
   return {
     'taskImport.ways': async (request) => {
       const folder = project.seen(request);
-      const ways = await waysOf(folder, given, asks);
+      // Nothing is asked when there is nowhere to keep what would come.
+      const ways = canKeep(tasks.store) ? await waysOf(folder, delivery, asks) : { state: 'no-store' };
       return ways.state === 'read' ? { ...ways, last: importer.lastOf(folder) } : ways;
     },
     'taskImport.start': async (request) => start(project.seen(request), request),

@@ -1,6 +1,7 @@
 /**
  * One program that this app has started, from its launch until nothing of it is left. `gone` is kept only then: when the
- * program itself has ended, and with it its group and every program that it was seen to have started.
+ * program itself has ended, and with it its group and every program that it was seen to have started. It is looked at each
+ * second for that, because it can end by itself, and afterwards nobody can say who had started what.
  *
  * How it is ended (https://code.claude.com/docs/en/headless, "Stop a run with SIGTERM"):
  *   at once          SIGINT, which ends the turn, and its input is closed
@@ -22,6 +23,8 @@ export const TIMES = Object.freeze({
   /** What it wrote just before it ended is still read. */
   drainMs: 500,
   lookMs: 25,
+  /** Between one look at what it has started and the next, while it runs. */
+  everyMs: 1_000,
 });
 const WINDOWS = process.platform === 'win32';
 const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -29,14 +32,30 @@ const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 /** Windows has no group that a signal reaches. The program of the system is named by its full path. */
 const endTree = (pid) => run(path.win32.join(process.env.SYSTEMROOT ?? 'C:\\Windows', 'System32', 'taskkill.exe'), ['/PID', String(pid), '/T', '/F'], { cwd: path.win32.parse(process.cwd()).root, env: {}, timeoutMs: 5_000 });
 
-/** What the program has started, as far as it was seen. Those that left its group are found by who started them. */
-function createFamily(pid, { lookMs }) {
+/**
+ * What the program has started, as far as it was seen: it is looked at while it runs, until `ended` is kept. Those that left
+ * its group are found by who started them.
+ */
+function createFamily(pid, ended, { lookMs, everyMs }) {
   let seen = [];
+  async function add(from) {
+    const now = await startedBy(from, seen);
+    seen = [...seen.filter((one) => !now.some((other) => other.pid === one.pid && other.born === one.born)), ...now];
+  }
+  async function watch() {
+    let isOver = false;
+    ended.then(() => { isOver = true; });
+    while (!isOver) { await add(pid); await Promise.race([ended, pause(everyMs)]); }
+  }
+  const watching = watch();
   return {
-    async look() { const now = await startedBy(pid); seen = [...seen.filter((one) => !now.some((other) => other.pid === one.pid && other.born === one.born)), ...now]; },
+    look: () => add(pid),
     /** Ends all that is left, and waits until it is. The program itself has ended. */
     async endLeft() {
+      await watching;
       for (let wait = lookMs; ; wait = Math.min(2 * wait, 1_000)) {
+        // Its own number says nothing any more: it can belong to another program by now.
+        await add(null);
         const left = await stillThere(seen);
         if (left.length === 0 && !isGroupThere(pid)) return;
         if (isGroupThere(pid)) endGroup(pid);
@@ -73,10 +92,10 @@ export function launch({ program, args, cwd, env, onLine, times = TIMES, start =
   child.stdin.on('error', () => {});
   if (child.pid === undefined) return null;
   const { pid } = child;
-  const family = createFamily(pid, times);
   const silent = listen(child, onLine);
   let hasEnded = false;
   const ended = new Promise((resolve) => { child.once('exit', (code) => { hasEnded = true; resolve(code); }); });
+  const family = createFamily(pid, ended, times);
   const gone = ended.then(async (code) => {
     await family.endLeft();
     await Promise.race([silent, pause(times.drainMs)]);

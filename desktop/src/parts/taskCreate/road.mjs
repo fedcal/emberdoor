@@ -1,7 +1,7 @@
-/** The way of a new task to GitHub: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
+/** The way of a new task to a platform: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
 import { CommandError } from '../../core/command-error.mjs';
-import { createChange, numberOf, placedBy } from '../../core/tasks/create.mjs';
-import { allKept } from '../../core/tasks/task.mjs';
+import { createChange, numberOf, placedBy, shownKey, sourceAt } from '../../core/tasks/create.mjs';
+import { allKept, idOf } from '../../core/tasks/task.mjs';
 import { idNow, placeAgain, placeOne } from './place.mjs';
 
 /** What the writes say of a task that was made before (services/tasks/write-keeper.mjs). */
@@ -34,7 +34,7 @@ function createKeeping({ store, history }) {
 }
 
 /**
- * What became of the task after something was heard of its write: `{ id, key }` of the one on GitHub, or null while it has no
+ * What became of the task after something was heard of its write: `{ id, key }` of the one on the platform, or null while it has no
  * number. When the number is there and a file could not be written, `notKept`: the next `open` does it again, and sends nothing.
  * It never throws: what was sent is told whatever happens to the files here.
  */
@@ -55,16 +55,16 @@ export async function after(id, place, result, guarded) {
 }
 
 /** What puts a task under its number: `sending` has the ids that are on their way now, and nobody else moves those. */
-function createPlacing({ project, tasks: { store, history, writes }, tell }, platform) {
+function createPlacing({ project, tasks: { store, history, writes } = {}, tell }, platforms) {
   const sending = new Set();
   const news = () => { tell('tasks'); tell('task'); };
   return {
     sending,
     news,
-    withGuard() { const left = project.left(); return { store, history, platform, guard: () => { if (left.aborted) throw new CommandError('other-project'); } }; },
+    withGuard() { const left = project.left(); return { store, history, platforms, guard: () => { if (left.aborted) throw new CommandError('other-project'); } }; },
     /**
-     * Of a task that GitHub has already, by an earlier write: `{ already, placed, notKept }`, with its number, or null. The app could not
-     * put it under that number then, and does it now. It only reads GitHub.
+     * Of a task that a platform has already, by an earlier write: `{ already, provider, placed, notKept }`, with its number and the platform
+     * that gave it, or null. The app could not put it under that number then, and does it now. It only reads the platform.
      */
     async already(id, guarded) {
       const { entries } = await history.read(id);
@@ -73,22 +73,23 @@ function createPlacing({ project, tasks: { store, history, writes }, tell }, pla
       if (!made) return null;
       const now = sending.has(id) ? { placed: null } : await after(id, made.place, made, guarded);
       if (now.placed) news();
-      return { already: numberOf(made), ...now };
+      return { already: numberOf(made), provider: sourceAt(made.place).provider, ...now };
     },
   };
 }
 
 /** Everything that prepares and sends. */
-export function createRoad(given, platform) {
-  const { tasks: { store, history, writes }, issueWords } = given;
-  const [previews, keeping, placing] = [new Map(), createKeeping({ store, history }), createPlacing(given, platform)];
+export function createRoad(given, platforms) {
+  // Without the services, as in a test of the app without its tasks, the commands are there and none can be used.
+  const { tasks: { store, history, writes } = {}, issueWords } = given;
+  const [previews, keeping, placing] = [new Map(), createKeeping({ store, history }), createPlacing(given, platforms)];
   const { sending, news, withGuard, already } = placing;
 
   /** Which task it is a part of, when that one is on the same platform. Anything else says nothing to who reads it there. */
   async function wordsFor(place, of) {
     const whole = of ? await idNow(history, of.id) : '';
-    const number = whole.startsWith(`github:${place}#`) ? whole.slice(whole.indexOf('#') + 1) : null;
-    return issueWords(number);
+    const number = whole.slice(whole.indexOf('#') + 1);
+    return issueWords(whole === idOf(sourceAt(place, number)) ? shownKey(number) : null);
   }
   const partOf = async (id) => (await history.read(id)).entries.find(({ what }) => what === 'part-of')?.of ?? null;
 
@@ -101,7 +102,7 @@ export function createRoad(given, platform) {
     if (answer.state !== 'ready') return answer;
     previews.set(answer.preview.id, { folder, group, id: record.id, place });
     cut(previews, MOST_PREVIEWS);
-    return { state: 'ready', id: record.id, key: record.key, preview: answer.preview };
+    return { state: 'ready', id: record.id, key: record.key, provider: sourceAt(place).provider, preview: answer.preview };
   }
 
   return {

@@ -209,6 +209,6 @@ test('what the window makes up is refused, and only an issue of this repository 
   await s.run('page', { number: '74/../../x' });
   assert.deepEqual(s.said.opened, [`https://github.com/${PLACE}/issues/74`, null]);
   const nowhere = setup({ repository: null });
-  assert.deepEqual([await nowhere.run('ways'), await nowhere.run('prepare', { draft: DRAFT })], [{ state: 'no-platform' }, { state: 'no-platform' }]);
-  assert.equal((await s.run('ways')).kinds.state, 'read');
+  assert.deepEqual([await nowhere.run('ways'), await nowhere.run('prepare', { draft: DRAFT })], [{ ways: [] }, { state: 'no-platform' }]);
+  assert.equal((await s.run('ways')).ways[0].kinds.state, 'read');
 });

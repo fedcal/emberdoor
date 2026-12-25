@@ -13,7 +13,7 @@ export const RULES = Object.freeze({
   schema: 'task-rules.v1', members: [{ provider: 'github', accountId: '7' }], approvers: { analysis: [{ provider: 'github', accountId: '9' }] }, automatic: { taking: 'alone-and-tell' },
 });
 /** What the group matched: two states say "to do", and one says it beside another step. */
-export const MAP = Object.freeze({ stepStates: { 'to-do': 'Todo', 'in-analysis': 'In Progress', done: 'Done', stopped: 'On Hold' }, otherStates: { Backlog: 'to-do', 'On Hold': 'to-do' } });
+export const MAP = Object.freeze({ provider: 'github', stepStates: { 'to-do': 'Todo', 'in-analysis': 'In Progress', done: 'Done', stopped: 'On Hold' }, otherStates: { Backlog: 'to-do', 'On Hold': 'to-do' } });
 export const MOVE =Object.freeze({ kind: 'state', place: PLACE, target: TASK, with: { item: 'PVTI_a', from: 'Todo', to: 'In Progress' } });
 export const TO_ANALYSIS = Object.freeze({ ...MOVE, because: 'taking' });
 export const TAKE = Object.freeze({ kind: 'assignee', place: PLACE, target: TASK, with: { from: [], to: ['7'] }, because: 'taking' });
