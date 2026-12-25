@@ -514,6 +514,124 @@ the base group: who writes the tests, who writes the code (an open place that th
 **Words.** The plugin is English and gives ids. The Italian and the English that the app shows are C11's, in `src/parts/team/words.mjs`: `team.rule.<id>` with `.why`, `.unknown`, `.lock` and `.loses`, `team.area.<id>`, `team.gap.<id>`, and one for each department in `src/parts/departments/words.mjs`. The app never
 takes a sentence apart. An id it does not know, from a newer plugin, is shown with the plugin's own sentence, marked as English. A test reads `task-team.json` and fails when an id has no text. An id never changes its meaning: another rule gets another id.
 
+### 1.5 The proofs of the conditions
+
+Slice K6. The analysis says which proofs are planned; `docs/tasks/<key>/proofs.json` says where they are, so that R1 can put a condition next to its proof. The phase of `develop-task` that writes the tests writes the file (`documents` for a task without code), and `code` and `changes`
+correct it when a test moves. It is committed with the work, so each commit has its own.
+
+**The file never says that something passed.** It has no field for a result. A result comes only from a check that ran on that very commit. What an agent writes in `name` and `reason` is shown as the words of an agent.
+
+```json schema=task-proofs.v1
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "producedBy", "task", "analysis", "conditions"],
+  "properties": {
+    "schema": { "const": "task-proofs.v1" },
+    "producedBy": { "type": "string", "minLength": 1, "maxLength": 100, "description": "The skill or the agent that wrote it" },
+    "task": { "type": "string", "maxLength": 63, "description": "The key, with the same form as in approval.v1" },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "document"],
+      "description": "The version whose conditions these are, with the words of approval.v1",
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "document": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "The digest of its bytes" }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 999,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "proofs"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^C[1-9][0-9]{0,2}$" },
+          "proofs": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["of", "kind"],
+              "properties": {
+                "of": { "enum": ["code", "product"], "description": "Which of the two proofs of the analysis: that of the code, or that in the product" },
+                "kind": { "enum": ["test", "by-hand", "none"] },
+                "file": { "type": "string", "minLength": 1, "maxLength": 400, "description": "From the top of the repository, with /. The file of the test; for by-hand, the file with the steps, when there is one" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 300, "description": "test: the name of that one test, letter for letter as it stands in the file. by-hand: what a person does" },
+                "command": { "type": "string", "minLength": 1, "maxLength": 500, "description": "test only: the command that runs it. Nothing starts it from here" },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "none only: why there is no proof" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+```json example=task-proofs.v1
+{
+  "schema": "task-proofs.v1",
+  "producedBy": "develop-task",
+  "task": "PRE-70",
+  "analysis": { "version": 2, "document": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae" },
+  "conditions": [
+    { "id": "C1", "proofs": [
+      { "of": "code", "kind": "test", "file": "test/bookings/test_move.py", "name": "test_move_to_free_time", "command": "python -m pytest test/bookings/test_move.py" },
+      { "of": "product", "kind": "by-hand", "name": "Move a booking to tomorrow" }
+    ] },
+    { "id": "C2", "proofs": [
+      { "of": "code", "kind": "test", "file": "test/bookings/test_move.py", "name": "test_move_to_taken_time", "command": "python -m pytest test/bookings/test_move.py" },
+      { "of": "product", "kind": "none", "reason": "Two people at once cannot be tried by hand" }
+    ] }
+  ]
+}
+```
+
+What the schema cannot say is in `lib/contract-rules.mjs`, so every place that checks a contract refuses it:
+
+| Rule | |
+|---|---|
+| a condition is there once | an id that comes twice is refused |
+| both proofs are spoken of | each condition has at least one with `of: code` and one with `of: product` |
+| `test` | has `file`, `name` and `command`, and no `reason` |
+| `by-hand` | has `name`, may have `file`, and has neither `command` nor `reason` |
+| `none` | has only `reason`, which says more than "none", and is the only one for its `of` |
+| a path stays inside the project | no `/` at the start, no `\`, no `:`, no part that is empty, `.`, `..` or `.git` |
+| what is not seen is refused | no control or invisible character in `file`, `name`, `command` and `reason` |
+
+**The program that compares it** knows the analysis, which the rules do not. R1 runs it with the person's Node.js by its full path, in the folder of the project, as the program of 1.4:
+
+`node plugins/emberdoor-core/skills/develop-task/scripts/proofs.mjs <key> [--commit <the whole id>]`
+
+Without `--commit` it is the commit that is open there. It reads what git stores at that commit, never the disk. It writes nothing, and it never starts a `command`. One JSON object comes out:
+
+```ts
+type ProofsAnswer = {
+  format: 1, state: 'complete' | 'lacking' | 'not-judged', task?: string, commit?: string, file?: string,
+  analysis?: { path: string, document: string, version: number | null },   // as they are at that commit. null: not known
+  problems: { id: string, text: string, condition?: string, of?: 'code' | 'product' }[],
+  conditions: { id: string, proofs: (Proof & { state: 'found' | 'not-found' | 'not-known' | 'by-hand' | 'none' })[] }[],   // those of the analysis, in its order
+  notChecked: { id: string, text: string }[],
+};
+```
+
+| Exit | `state` | |
+|---|---|---|
+| 0 | `complete` | every condition of that version is there once, no other is, and every test that is named is in its file |
+| 1 | `lacking` | `problems` says what |
+| 2 | `not-judged` | git, the commit or a file could not be read. It is never taken for a yes |
+
+- The ids in `problems`: `no-proofs`, `proofs-damaged`, `proofs-of-another-task`, `proofs-of-another-version`, `no-analysis`, `two-languages`, `other-name`, `not-a-plain-file`, `analysis-not-text`, `analysis-without-conditions`, `condition-missing`, `not-in-the-analysis`, `no-such-file`, `no-such-test`, `file-not-read` and `could-not-judge`. With the first four, `conditions` has every id of the analysis with no proofs: those are "not proven".
+- **`found` means that the name stands in that file at that commit, as a whole name. It is no result.** A test that is skipped, commented out or empty is found too. R1 says "proven" only when a check that ran on the same commit gives the result of that test, and otherwise "not proven", with the proof that is named.
+- `notChecked` always has `result`. It has `version` when the branch of the analysis is gone or its history is not whole: the digest then says alone which version it is. When the branch is there, the number is compared too.
+
 ## 2. A platform, and one write on it
 
 ### 2.1 Reading
