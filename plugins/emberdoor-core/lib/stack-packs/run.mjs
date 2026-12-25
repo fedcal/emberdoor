@@ -93,6 +93,11 @@ function printed(stdout) {
   } catch { return { findings: [], unknown: [] }; }
 }
 
+/** A script has answered when it printed its object: without it, its 0 or 1 is not a result. */
+const answered = (stdout) => {
+  try { return Array.isArray(JSON.parse(stdout)?.findings); } catch { return false; }
+};
+
 /** Where an in-process check found text it did not want: its evidence holds "file:line". */
 const placesIn = (result) => result.evidence.filter((e) => e.kind === 'file').map((e) => {
   const m = /^(.*):(\d+)$/.exec(e.ref);
@@ -105,7 +110,7 @@ async function check(pack, item, { at, timeoutMs }) {
   let stdout = '';
   const { id, title, severity, needs, failureMode, remedy, source, ...spec } = item;
   const result = await runCheck({ ...spec, plugin: pack.plugin, checkId: `${pack.id}-${id}` }, {
-    pluginDir: pack.pluginRoot, cwd: at, producedBy: PRODUCED_BY, onStdout: (t) => { stdout = t; }, ...(timeoutMs ? { timeoutMs } : {}),
+    pluginDir: pack.pluginRoot, cwd: at, producedBy: PRODUCED_BY, onStdout: (t) => { stdout = t; }, finished: answered, ...(timeoutMs ? { timeoutMs } : {}),
   });
   const said = item.kind === 'script' ? printed(stdout) : { findings: result.status === 'fail' ? placesIn(result) : [], unknown: [] };
   const status = STATUS[result.status];

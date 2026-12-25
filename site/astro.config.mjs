@@ -128,6 +128,7 @@ export default defineConfig({
                 { slug: 'project/contributing' },
                 { slug: 'project/contributors' },
                 { slug: 'project/security' },
+                { slug: 'project/app-privacy' },
               ],
             },
             {

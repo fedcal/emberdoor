@@ -174,14 +174,14 @@ test('a dry run rehearses manifest and signature with a key of its own, and offe
   assert.deepEqual((await readdir(folder)).filter((name) => name.endsWith('.json') || name.endsWith('.sig')), []);
 });
 
-test('with too few keys pinned a release has no manifest and its notes say so; with two it has', async (t) => {
+test('with too few keys pinned a release has no manifest and its notes are the approved text alone; with two it has', async (t) => {
   const folder = await temporary(t);
   await writeFile(path.join(folder, debOf('0.1.0-beta.1')), 'bytes');
   const notesOut = path.join(await temporary(t), 'notes.md');
   const keys = [1, 2].map(() => generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).toString('base64'));
   for (const few of [[], keys.slice(1)]) {
     assert.equal((await assemble({ version: '0.1.0-beta.1', folder, releasing: true, keys: few, notesOut })).manifest, false);
-    assert.match(await readFile(notesOut, 'utf8'), /does not tell you about newer versions/);
+    assert.equal(await readFile(notesOut, 'utf8'), `${readNotes('0.1.0-beta.1').en}\n`);
     assert.equal(existsSync(path.join(folder, 'beta.json')), false);
   }
   assert.equal((await assemble({ version: '0.1.0-beta.1', folder, releasing: true, keys, notesOut })).manifest, true);

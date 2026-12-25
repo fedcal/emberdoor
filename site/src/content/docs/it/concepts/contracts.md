@@ -72,7 +72,7 @@ Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 | `review.v2` | La revisione di un intervallo di commit, con ciò che non è stato giudicato e una disposizione per ogni finding; `review.v1` resta valido | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 | `tenant.v1` | Il file di consegna di un progetto, `.emberdoor/delivery.json`, scritto da una persona e letto da `emberdoor-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | Un ambiente dentro `tenant.v1`: il ruolo, l'ordine, i comandi e l'approvazione che usa (niente `producedBy`) | `id`, `role`, `order` |
-| `handoff.v3` | In incubazione. `handoff.v2` con `task` (la chiave) e `round` (da 1) facoltativi; v1 e v2 restano validi | `to`, `wave`, `status`, `artifacts`, `summary` |
+| `handoff.v3` | In incubazione. `handoff.v2` con `task` (la chiave), `run` (l'id dell'esecuzione dell'app) e `round` (da 1) facoltativi; v1 e v2 restano validi | `to`, `wave`, `status`, `artifacts`, `summary` |
 | `approval.v1` | In incubazione. La risposta di una persona su una versione precisa di un'analisi o di una prova, un file per ogni risposta (niente `producedBy`) | `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement` |
 | `task-rules.v1` | In incubazione. Le regole di un gruppo per le sue attività, `.emberdoor/tasks.json`; un elenco di approvatori vuoto o mancante vuol dire nessuno (niente `producedBy`) | `members`, `approvers` |
 

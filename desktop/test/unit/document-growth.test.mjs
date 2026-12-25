@@ -16,7 +16,7 @@ const SHAPES = {
   'open tags': repeated('<a "'), 'long tag': repeated('<a b '), 'bare addresses': repeated('www.(((( '), 'trailing signs': (size) => `http://a.it/${')'.repeat(size - 12)}`,
   'open fence': (size) => `\`\`\`\n${'x\n'.repeat((size - 4) / 2)}`, 'rules that are not': (size) => `${'- '.repeat((size - 1) / 2)}x`, entities: repeated('&#'),
   'one heading': repeated('# a\n'), 'tags of html': repeated('<ul><li><blockquote><table><tr><td>a'), 'closing tags': repeated('</ul></li></table>'),
-  spaces: (size) => `a${' '.repeat(size - 2)}b`, definitions: repeated('[a]: b\n'),
+  spaces: (size) => `a${' '.repeat(size - 2)}b`, definitions: repeated('[a]: b\n'), 'definitions that are not read': repeated('[a]:\nb [a]\n\n'), 'footnotes that never end': repeated('[^1]: [^'), 'addresses side by side': repeated('"https://a.b'), 'references in addresses': repeated('[a](b&c;) '),
   'elements in one line': repeated('<svg></svg>'), 'closers that never end': (size) => `x ${'<script>'.repeat(size / 8 - 2)}</script`,
   'one row of many cells': (size) => `<table><tr>${'<td>a'.repeat(size / 5 - 3)}`,'headings with names that meet': repeated('# a-1\n# a\n# a\n'),
   'lines after a quote': repeated('> # h\nb\n'), 'paragraphs that go on': repeated('> a\nb\n'), 'the same deep down': repeated(`${'> '.repeat(15)}a\nb\n`), 'lines after an item': repeated('- # a\nb\n'),

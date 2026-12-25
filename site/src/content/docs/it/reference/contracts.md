@@ -675,8 +675,8 @@ viene segnalato da `emberdoor delivery check`, e non rifiutato qui.
 
 ## `handoff.v3`
 
-In incubazione: può cambiare fino alla prima versione dell'app desktop che ha le pagine delle attività. È `handoff.v2` con due campi
-facoltativi per il lavoro che appartiene a un'attività: `task`, la chiave dell'attività, e `round`, un numero da 1 che dice per quale volta
+In incubazione: può cambiare fino alla prima versione dell'app desktop che ha le pagine delle attività. È `handoff.v2` con tre campi
+facoltativi per il lavoro che appartiene a un'attività: `task`, la chiave dell'attività, `run`, l'id dell'esecuzione dell'app in cui è stato fatto, e `round`, un numero da 1 che dice per quale volta
 il lavoro va al destinatario. `handoff.v1` e `handoff.v2` restano validi, e per ora il lavoro nuovo continua a usare la v2.
 
 ```json
@@ -810,7 +810,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
-| `handoff.v3` | `schemas/handoff.v3.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 19 |
+| `handoff.v3` | `schemas/handoff.v3.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 20 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `pack.v3` | `schemas/pack.v3.schema.json` | `schema`, `pack`, `boundary` | 9 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
@@ -1096,6 +1096,7 @@ proprietà aggiuntive rifiutate.
 | `blockedBy` | `array<string>` | no | — |
 | `tokensSpent` | `integer` | no | — |
 | `task` | `string` | no | pattern `^(?!.*\.\.)(?!.*\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]\|[Pp][Rr][Nn]\|[Aa][Uu][Xx]\|[Nn][Uu][Ll]\|(?:[Cc][Oo][Mm]\|[Ll][Pp][Tt])[0-9])(?:\.\|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$` |
+| `run` | `string` | no | — |
 | `round` | `integer` | no | 1–∞ |
 
 ### `pack.v2` campi
