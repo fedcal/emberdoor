@@ -39,7 +39,9 @@ interface Task {
   fields: {
     title: Field<string>; text: Field<string>; state: Field<string>; assignees: Field<string[]>;   // always there
     priority?: Field<string>; milestone?: Field<string>; labels?: Field<string[]>; conditions?: Field<string[]>;
+    kind?: Field<string>;         // story, bug: the platform's own word. Of a local task 'story' | 'task' | 'bug', which the app translates
   };
+  names?: Record<string, string>; // account id -> the name people see, only for the ids in `assignees` and `comments`
   comments: { id: string, author: string, at: string, text: string }[];   // at most 500
   unread: string[];      // what could not be read, by name: an attachment, a page of comments. Never silently absent
   readAt: string | null; // null for local
@@ -74,6 +76,9 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
   without vowels, so that they form no word, and without `0`, `1`, `l` and `y`; no server and no name of a computer is needed. That is 14,348,907 keys: with 100 local tasks in a project the chance that any two are the same is about 1 in 2,900.
   To close what is left, the app draws again when the key is already among its own tasks, in `docs/tasks/` or in a branch it knows. A branch with a local key goes out only with a merge that a person who works alone starts. That push must create it: if the platform already has the name, it is refused and the page says so.
 - The source of a task is told by `provider`, never by its key.
+- **`kind`** is absent when the platform has none or it was not read, and the page then says "not known". It is not in `taskNow` (1.3): a story that becomes a bug lapses no approval. In a record: `"kind": { "read": "Story" }` among the fields, `"names": { "5b10a2844c20165700ede21g": "Maria Bianchi" }` beside them. F6 puts both in the example above together with the code, because a test reads it.
+- **`names` is only for the eye, and only on this computer.** It comes with the answers that the platform gives anyway: no call is made for a name. Everything is compared, sent and approved by account id. An id without a name is shown as it is, marked as the number of an account. When two ids of one task have the same name, both show the id beside it.
+  A name goes away with the copy of its task (`forget` of the store), and a new reading replaces them all. It is never written in a file of the project: not in an approval, an analysis, a team, a commit or the order to an agent.
 - **A task that is only here is seen by nobody else until it is sent (REQ-DESK-272).** Its analysis, its team and its approval are commits in the repository on this computer, and the app pushes none of them. Where another person has to approve, the task is sent to Jira or GitHub first: until then the answer of T8 is `send-first`, with the button that sends it (W3), and no approval can be asked for.
   When the app cannot tell whether the person works alone, it counts as a group. Who works alone may approve here, as for any task.
 - **Sending** gives the task the key of its platform. Its analysis goes into the folder of that key, on a new branch that is pushed, so the group sees it from then on. An approval given under the local key does not count for the new one; the history keeps both keys. While the answer of the platform is not known, the task stays only here and nothing is pushed.
@@ -162,6 +167,9 @@ The kernel's validator has no conditions, so these rules are code, in `plugins/e
 
 - `validate()` applies the schema alone and gives no error for a file that breaks one of these rules. The framework's own entrances apply both: `emberdoor validate`, `contract_validate`, `blackboard_write`, and the hook, which looks only under `blackboard/` and
   so never at `docs/tasks/` or `.emberdoor/tasks.json`. The app cannot import from a plugin, so it writes the rules again and runs the cases of `APPROVAL_RULES` and `LIST_RULES` (`plugins/emberdoor-core/test/task-contract-fixtures.mjs`) against its own reader.
+- **An answer dated more than 5 minutes ahead of this computer is a problem.** The reader is given the time of now (`approvalIn(text, now)`). A yes with it does not count and is among the `notValid`, with a sentence about the two clocks; it counts once that time has come. A no or a withdrawal with it is shown with the same sentence and **still stops**, so `of` gives it `valid: true` when nothing else is wrong with it:
+  a wrong clock must not keep a yes alive. This is a rule of the app and not of the contract, because the same file passes later: it is not in `contract-rules.mjs`.
+- **Answers are never ordered by `at`,** which each computer writes by its own clock. The order is the number in the name of the file, `approvals/<n>.json`, compared as a number: 10 comes after 9. When the number is taken by the time the file is sent, T8 reads again and takes the next one, and never writes over a file.
 - **Valid does not mean approved.** An `approval.v1` is valid whoever answered: the contract does not know the list. Whether the account is among the approvers on the main branch, whether it is their own work, whether the digests are those of now, and
   whether a later file withdrew it, are decided by T8. Until all four are checked the answer counts for nothing.
 
@@ -248,11 +256,12 @@ interface TaskFacts {
   task: Task;                                   // 1.1
   mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
   analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
-  approvals: { approval: Approval, valid: boolean }[] | null; // every file, oldest first, judged by the service `approvals` (below)
+  // Every file, in the order of their numbers, judged by the service `approvals` (below). `written: false`: a withdrawal that is only on this computer so far, always last
+  approvals: { approval: Approval, valid: boolean, written?: false }[] | null;
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
   delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
   run: { phase: string, waiting: number } | null;    // from interface 3; always null while the engine is switched off
-  me: Account | null;
+  me: Account | null;                           // on the platform of this task. Null until somebody gives it (below)
   unread: string[];                             // the facts that are null because nobody could read them
 }
 
@@ -323,11 +332,32 @@ their own work in a group. When the rules could not be read it throws: then the 
 It is counted in `notValid`, and so is a file that is not an approval at all, which `of` gives as it was read; the page says "Not valid" and how many. One exception: **who said yes can always take it back**, for the version they said yes to, also when they could not say yes now.
 `stepOf` sees to it whatever `valid` says, and T8 offers it.
 
+**A withdrawal that could not be written holds the app's own steps** (no network, a refusal, an answer that nobody knows). T8 keeps it in the app's data and gives it as the last answer, with `written: false`, until it is in the repository, and on the platform if the yes was there. Until then the app starts nothing for that task: no development, no next phase, no merge, no publication, no production, no step of D7.
+A phase that is at work ends as for any approval that lapsed (REQ-DESK-218).
+
+- `lapsed` is `withdrawn` at once. Before the merge the main button is `analysisApproval`, whose panel offers to write it again. From `merged` on `action` is null and `missing` has `withdrawal`; the panel of T8 is there in those steps too, as long as one waits.
+- The page says that the others do not see it yet, and that their computers can go on. The app cannot hold what somebody does on the platform.
+- Who withdrew can drop it in a dialog, as long as nothing was sent. After an answer that nobody knows, `look` comes first. If T8 cannot read whether one waits, `of` throws, and no action is offered.
+
+**Who gives `me`.** One reader, given by the part that knows the account: `taskTake` (W2), which asks `abilities(place)` (2.1) of the platform of the task, once for each place. Until W2 is there, and whenever it cannot be read, no task of a platform is "mine": the list says for how many it is not known, and never puts them among those of others. A task that is only here is always mine.
+
 - `waitsFor` is `me` when this account may be the one: who may approve is said by the panel, not here. For what the assignee does, it is `me` for an assignee and for a task that nobody has.
 
 The canonical JSON of `taskNow` is `JSON.stringify([title, text, conditions])` of the values in `read`: `null` for one that was not read, and an empty list for a platform that has no conditions.
 
 **How a slice draws a step.** `definePart` gains one place, `task`. Such a part has `panel: { steps: Step[], order: number }` in place of an icon and a heading, its screen gets `{ taskId }`, and the task page shows it in those steps. `action` is the id of a part. A part is never told about another one.
+**A page is not an entry in the menu.** The menu has a word for each place where a person goes to look for something, not one for each slice. `tasks` (E-01) and `workspace` (E-31) have one, with `place: 'main'`; a slice gets another only where the approved map draws its page under another entry, as the documents of the project (E-18, T6) under Memory. The other pages have `place: 'page'` and `from`, the id of the part whose entry stays marked while they are shown (a part on the lists, also when it is still empty: then nothing is marked); they have no icon and no word in the menu.
+Every page has a way back of its own.
+
+| Page | `from` | Reached from | Back to |
+|---|---|---|---|
+| `task` (E-08) | `tasks` | a row of E-01; the task opened by E-02 | E-01 |
+| `taskImport` (E-02, E-04) | `tasks` | the button "Import" of E-01, which is the main one when there is no task yet | E-01. Without a platform it leads to the Connections |
+| `taskStates` (E-03) | `tasks` | E-01, where states without a step are counted | E-01 |
+| `engineCheck` (E-37) | `workspace` | a page where a piece is missing: the import from Jira (E-02), the draft (E-06), the start of the development (E-19), the team and the departments (E-34, E-35); and the link "Check the engine" of E-31 and E-35 | the task that is open (E-08), or E-01; the departments (E-35) |
+
+Until the first of those is built, no page leads to E-37. That is no reason for an entry: the engine is not published before them, and the tests open the page by its id.
+
 The page gives each panel its heading, `<id>.title`. A part that is an `action` has the word of the main button too, `<id>.next`; the button brings the person to the panel. `desktop/docs/add-a-part.md` has the rest.
 
 ### 1.4 What a task touches, and its team
@@ -461,13 +491,29 @@ interface TaskPlatform {
   /** What this account can do here, asked before a button is drawn. A missing right is a sentence, not a failed press. */
   abilities(place: string): Promise<Read<{ account: Account, can: Record<ChangeKind, boolean | 'not-known'> }>>;
   places(): Promise<Read<Place[]>>;                                    // what can be imported from
-  list(place: string, filter: Filter, onPage: (n: number) => void, stop: AbortSignal): Promise<Read<Task[]>>;
+  /** `onPage` gets the tasks of each page and is waited for. When it fails, the reading stops and `list` rejects. */
+  list(place: string, filter: Filter, onPage: (page: { tasks: Task[], read: number }) => Promise<void>, stop: AbortSignal): Promise<Listed>;
   read(id: string): Promise<Read<Task>>;                               // directly, never through a search that lags
 }
+/** `id` is what `list` takes. The page says the kind in words: two boards and a repository can have one name. */
+type Place = { id: string, name: string, kind: 'project' | 'issues' | 'jira-project' };
+/** `recent`: open, and touched in the last 90 days. `from`: the `next` of an earlier answer, for the same place and `much`. Whoever keeps it does not look into it. */
+type Filter = { much: 'recent' | 'all', from?: Cursor | null };
+/** What became of everything received. `next`: where to go on from, null at the end. `until`: when a limit of the platform ends. */
+type Cursor = object;   // only the adapter that made it can read it
+type Rest = { received: number, duplicates: number, drafts: number, leftOut: number, outside: number, unseen: number, next: Cursor | null, until: string | null };
+type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
 /** `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list. */
 type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason };
 type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-right' | 'too-many-requests' | 'unexpected-answer' | 'stopped' | 'too-large' | 'program-missing';
 ```
+
+**What is read is kept page by page,** in the one store of the tasks, that of T1 (`services/tasks/store.mjs`): `entries()` gives `{ tasks: [{ id, key }], whole }`, `read(id)` one record, `save(tasks)` takes a list of whole records. The import saves in `onPage`, so what was read before a stop, a crash or a lost network is there.
+
+- A task that is there already is read first, and what the person changed in it stays (`mine`, `base`).
+- One that is there and cannot be read (`task-damaged`) is left as it is and counted as not read. It does not stop the others.
+- `received` is the sum of the new, those already present, and the five other counts. `drafts` of a Project are counted and not imported: they have no number to call them by.
+- The import tells `tasks` after each page that it kept, so the list grows while the import goes on.
 
 ### 2.2 Writing: one path
 
@@ -556,13 +602,23 @@ interface PlatformWrites {
 Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
-- After `unknown` nothing is sent until `look` has found out. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- **Until D7 there is no rule:** a change with a `because` is refused, with the detail `no-rule`. D7 adds the way to ask for one, and changes this line.
+- `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
 - W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
 - Approving an analysis and answering a trial are **not** kinds. They go through the service of approvals, which alone holds the function that writes an `approval.v1`, and uses `commit` underneath.
 - **git runs nothing of the project.** A commit is made without the working folder: objects written directly, the reference sent with its expected old value, hooks and filters of the repository switched off. A project that refuses unsigned commits refuses these, and the page says so.
+
+**What an `unknown` write holds.** Only its task and its item on the platform; everything else goes on. If it held the whole app, one card that does not answer would stop the work on every other task.
+
+- The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) is an item too, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
+- A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task can go side by side.
+- What is held is refused by `prepare`, and again by `send` and `resume`, with the detail `one-is-unknown`, and the page names the write that has to be looked at. Reading is never held.
+- It ends with `look` or with `letGo`. No time ends it.
+- **One case still stops everything:** the list of the open writes cannot be read. Then nobody knows which tasks and items are held (`list-not-read`).
 
 The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is changed once, by F2: it then reads its answers from one file for each slice.
 
@@ -658,6 +714,13 @@ interface EngineLooks {
   branchNow(order: PhaseOrder): Promise<string>;
 }
 ```
+
+**What `check` forbids.** Only what is known to be wrong. C3 answers `start` with `too-old` when `program` is `too-old`, and with `program-missing`, `signed-out` or `plugins-missing` when that piece is `missing`.
+
+- **A version below the last floor of the protections is `too-old`** (2.1.337, `data/runtime-support.json` of the plugin). It is known that a protection does not hold there, or that nobody has proven it, and the approved screen E-37 calls it too old and lets the work of the agents wait. In C0's rows it was `not-known`.
+- **`not-known` does not forbid a start.** Until X2 finds the first version that names the run of a worker, `program` is `not-known` for every version from that floor on, and a rule that waited for it would forbid all. The page says in words that it is not known, before the person starts, and never "fine".
+- What was not known is then seen in the run: a program that is not signed in, or did not load the plugins, says so before it gets work and the run is refused; events that lack a worker's run make the end `not-known` (`news-lost`, 3.5).
+- **One check for the whole app.** `main/engine.mjs` makes one `createEngineCheck` and gives it to the page of C0 and to `EngineProgram.check`. So both say the same, and two of them never ask Claude Code at the same time. Nobody else makes one.
 
 ### 3.2 The order and the event
 
