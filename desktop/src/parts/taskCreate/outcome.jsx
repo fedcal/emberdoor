@@ -1,5 +1,6 @@
 /** What became of what was sent: created, created in part, or nobody knows. Nothing here sends: what is left is shown again first. */
 import { plain } from '../../core/plain.mjs';
+import { shownKey } from '../../core/tasks/create.mjs';
 import { visibleLine } from '../../core/tasks/suspect-text.mjs';
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Facts, Frame, Heading, Link, List, Message, Row, Section, Words } from '../../ui/kit.jsx';
@@ -7,6 +8,7 @@ import { useInterface } from '../../ui/platform.mjs';
 import { Line } from '../../ui/task-pieces.jsx';
 import { Unseen } from './form.jsx';
 import { isDone, isOpen, isOut } from './flow.mjs';
+import { useSay } from './say.jsx';
 
 /** The sentences of a reason and of its detail, from the closed lists of the writes. */
 export function Why({ call: { state, reason, detail } }) {
@@ -16,7 +18,7 @@ export function Why({ call: { state, reason, detail } }) {
 }
 
 const TONES = { done: 'success', refused: 'danger', 'not-sent': 'neutral', unknown: 'unmeasured' };
-const CALLS = { issue: 'issue', project: 'project', status: 'status' };
+const CALLS = { issue: 'issue', create: 'issue', project: 'project', status: 'status' };
 
 function Calls({ calls }) {
   const { t } = useInterface();
@@ -29,21 +31,21 @@ function Calls({ calls }) {
 }
 
 /** Those that look the same. The app never says that one of them is it: the person looks. */
-function Candidates({ writeId, calls }) {
-  const { t, session } = useInterface();
+function Candidates({ provider, writeId, calls }) {
+  const { t, session } = useSay(provider);
   const numbers = calls.flatMap(({ candidates = [] }) => candidates);
   if (numbers.length === 0) return null;
   const lineOf = (number) => (
-    <Line title={<Row><Link id={`candidate-${number}`} onPress={() => session.openCreated(number)}>{t('taskCreate.open-page', { key: number })}</Link></Row>}
-      end={<Row><Button id={`this-${number}`} name={t('taskCreate.this.name', { number })} starts="taskCreate.itIsThis" onPress={() => session.itIsThisOne(writeId, number)}>{t('taskCreate.this')}</Button></Row>} />
+    <Line title={<Row><Link id={`candidate-${number}`} onPress={() => session.openCreated(provider, number)}>{t('taskCreate.open-page', { key: shownKey(number) })}</Link></Row>}
+      end={<Row><Button id={`this-${number}`} name={t('taskCreate.this.name', { number: shownKey(number) })} starts="taskCreate.itIsThis" onPress={() => session.itIsThisOne(writeId, number)}>{t('taskCreate.this')}</Button></Row>} />
   );
   return <><Words>{t('taskCreate.candidates')}</Words><List kind="lines" items={numbers.map((number) => ({ key: number, content: lineOf(number) }))} /></>;
 }
 
 /** One write that is not over. `primary` where it is what the page is about. */
 export function Unfinished({ item, primary = false }) {
-  const { t, session } = useInterface();
-  const { key, title, result } = item;
+  const { key, title, provider, result } = item;
+  const { t, session } = useSay(provider);
   const { writeId, outcome, calls, historyNotRead } = result;
   const isPart = outcome === 'partly';
   return (
@@ -53,7 +55,7 @@ export function Unfinished({ item, primary = false }) {
       <Words>{t(isPart ? 'taskCreate.half.explain' : 'taskCreate.unknown.explain', { count: calls.length })}</Words>
       <Calls calls={calls} />
       {item.looked && !isPart && <Message tone="unmeasured">{t('taskCreate.looked.unknown')}</Message>}
-      <Candidates writeId={writeId} calls={calls} />
+      <Candidates provider={provider} writeId={writeId} calls={calls} />
       {historyNotRead && <Message tone="unmeasured">{t('task.write.history-not-read')}</Message>}
       <Words quiet>{t(isPart ? 'taskCreate.half.again' : 'taskCreate.unknown.again')}</Words>
       <Row>
@@ -70,27 +72,27 @@ function Next({ children, primary }) {
   return <Section id="task-next" title={t('tasks.next')}>{children}<Row><Button id="to-tasks" primary={primary} onPress={() => session.show('tasks')}>{t('tasks.new.to-list')}</Button></Row></Section>;
 }
 
-function Made({ item: { title, key, placed, notKept, result } }) {
-  const { t, state: { settings: { language } }, session } = useInterface();
+function Made({ item: { title, key, provider, placed, notKept, result } }) {
+  const { t, state: { settings: { language } }, session } = useSay(provider);
   const number = placed?.key ?? notKept?.key;
   const [issue, board, status] = result.calls;
   return (
     <>
-      {issue.saidBy ? <Message id="said-by-person" tone="info">{t('taskCreate.done.said', { key: number })}</Message> : <Message tone="success">{t('taskCreate.done', { key: number, time: when(result.at, language) })}</Message>}
+      {issue.saidBy ? <Message id="said-by-person" tone="info">{t('taskCreate.done.said', { key: shownKey(number) })}</Message> : <Message tone="success">{t('taskCreate.done', { key: shownKey(number), time: when(result.at, language) })}</Message>}
       <Facts pairs={[
         [t('tasks.new.name'), visibleLine(title)], [t('taskCreate.done.before'), t('taskCreate.done.before.say', { key: plain(key) })],
         ...(board ? [[t('taskCreate.field.board'), visibleLine(board.after)]] : []), ...(status ? [[t('taskCreate.field.status'), visibleLine(status.after)]] : []),
         [t('taskCreate.done.history'), t('taskCreate.done.history.say')],
       ]} />
       {notKept && <Message id="not-kept" tone="warning">{t('taskCreate.done.not-kept')}</Message>}
-      <Row><Link id={`open-${number}`} onPress={() => session.openCreated(number)}>{t('taskCreate.open-page', { key: number })}</Link></Row>
+      <Row><Link id={`open-${number}`} onPress={() => session.openCreated(provider, number)}>{t('taskCreate.open-page', { key: shownKey(number) })}</Link></Row>
     </>
   );
 }
 
-/** Still only here: nothing of it is on GitHub, or a look has found that it is not there. */
-function Missing({ item: { title, key, result } }) {
-  const { t } = useInterface();
+/** Still only here: nothing of it is on the platform, or a look has found that it is not there. */
+function Missing({ item: { title, key, provider, result } }) {
+  const { t } = useSay(provider);
   const call = result?.calls.find(({ outcome }) => outcome === 'refused' || outcome === 'not-sent');
   return <><Line title={t('taskCreate.named', { key: plain(key), title: visibleLine(title) })} under={t('taskCreate.missing')} end={<Row><Badge tone="danger" data={{ call: 'missing' }}>{t('taskCreate.call.missing')}</Badge></Row>} />{call && <Why call={call} />}</>;
 }

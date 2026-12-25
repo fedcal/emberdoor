@@ -23,8 +23,9 @@ export function isJiraPlace(place) {
   const [site, project, ...more] = String(place).split('/');
   return more.length === 0 && isWhole(SITE, site) && isProjectKey(project);
 }
+export const isJiraKey = (key) => isWhole(KEY, key);
 /** Whether this is the key of a task of the project of `place`. */
-export const isKeyIn = (place, key) => isWhole(KEY, key) && KEY.exec(key)[1] === place.split('/')[1];
+export const isKeyIn = (place, key) => isJiraKey(key) && KEY.exec(key)[1] === place.split('/')[1];
 
 /* ---------------------------------------------------------------- where: from the file of the project */
 
