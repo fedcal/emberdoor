@@ -10,6 +10,8 @@
  *   rest/projects/projects  GET /orgs/{org}/projectsV2, /users/{username}/projectsV2: per_page, after
  *   rest/projects/fields    GET .../projectsV2/{project_number}/fields
  *   rest/projects/items     GET .../projectsV2/{project_number}/items: fields, per_page, after
+ *   rest/repos/repos        GET /repos/{owner}/{repo}: owner.login, owner.type
+ *   rest/users/users        GET /user: id, login
  *   rest/using-the-rest-api/using-pagination-in-the-rest-api   the Link header, rel="next"
  *   apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps  read:project, project, X-OAuth-Scopes
  *
@@ -47,7 +49,7 @@ export function pathsOf(repository) {
       return `${at}/issues?${filter}&sort=created&direction=asc&per_page=${cursor.size}${page}`;
     },
     comments: (number, page) => `${at}/issues/${number}/comments?per_page=${PER_PAGE}&page=${page}`,
-    boards: (type, owner) => `${ownerPath(type, owner)}?per_page=${PER_PAGE}`,
+    boards: (type, owner, after = null) => `${ownerPath(type, owner)}?per_page=${PER_PAGE}${afterPart({ after })}`,
     fields: (type, owner, board) => `${ownerPath(type, owner)}/${board}/fields?per_page=${PER_PAGE}`,
     items: (type, owner, board, status, cursor) => `${ownerPath(type, owner)}/${board}/items?per_page=${cursor.size}${status ? `&fields=${status}` : ''}${afterPart(cursor)}`,
   });

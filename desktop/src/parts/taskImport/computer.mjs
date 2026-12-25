@@ -17,7 +17,9 @@ const canKeep = (store) => typeof store?.list === 'function' && typeof store.sav
 const failed = (reason) => ({ ended: 'failed', reason, until: null, counts: null, open: null, canResume: false });
 
 /** The counts of the readings so far with those of one more. A task that an earlier one had is a copy, not a new one. */
-function countedWith(run, tasks, rest) {
+function countedWith(run, tasks, given) {
+  // `rest` is what this adapter adds to interface 2.1: without it, what came is all that is known.
+  const rest = given ?? { received: tasks.length, drafts: 0, leftOut: 0, outside: 0, unseen: 0, duplicates: 0 };
   const fresh = tasks.filter(({ id }) => !run.seen.has(id));
   const present = fresh.filter(({ id }) => run.before.has(id)).length;
   const counts = { ...run.counts, new: run.counts.new + fresh.length - present, present: run.counts.present + present };
@@ -58,8 +60,8 @@ function createImporter({ project, tasks, tell }, platform) {
     const known = new Map((await tasks.store.list()).map((task) => [task.id, task]));
     await keep(tasks.store, known, fresh);
     const open = from.open ?? fresh.find(({ id }) => !from.before.has(id))?.id ?? null;
-    run = { ...from, counts, open, next: answer.rest.next, seen: new Set([...from.seen, ...fresh.map(({ id }) => id)]) };
-    last = outcomeOf(run, answer.state === 'ok' ? 'done' : 'part', answer.reason ?? null, answer.rest.until);
+    run = { ...from, counts, open, next: answer.rest?.next ?? null, seen: new Set([...from.seen, ...fresh.map(({ id }) => id)]) };
+    last = outcomeOf(run, answer.state === 'ok' ? 'done' : 'part', answer.reason ?? null, answer.rest?.until ?? null);
     tell('task');
     return last;
   }

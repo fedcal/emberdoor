@@ -4,12 +4,16 @@
  */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
+import { PRODUCT } from '../../src/core/identity.mjs';
 import { ON } from '../../src/parts/index.mjs';
 import { ANSWERS } from '../allowed/index.mjs';
+import { deliveryText } from '../named-there.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
+import { answerAsPlatform } from './stand-in-gh.mjs';
 
 const COUNTS = { new: 2, present: 8, drafts: 2, leftOut: 3, outside: 1, unseen: 2, duplicates: 0, received: 18 };
 const PART = { ended: 'part', reason: 'too-many-requests', until: '2026-12-25T11:05:00Z', counts: COUNTS, open: 'github:example/orders#70', canResume: true, source: 'project' };
@@ -32,6 +36,9 @@ describe('importing from GitHub', { skip: !ON.tasks && 'the switch tasks is off'
   }
   before(async () => {
     s = await launch({ claude: false });
+    await mkdir(path.join(s.project, PRODUCT.folder), { recursive: true });
+    await writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), deliveryText());
+    await answerAsPlatform(s);
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
   });

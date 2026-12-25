@@ -121,7 +121,8 @@ function Counts({ counts }) {
           </Frame>
         ))}
       </Tiles>
-      {counts.new === 0 && <Message tone="success">{t('taskImport.nothing-new')}</Message>}
+      {counts.new === 0 && counts.present > 0 && <Message tone="success">{t('taskImport.nothing-new')}</Message>}
+      {counts.new + counts.present === 0 && <Message id="nothing-taken" tone="warning">{t('taskImport.nothing-taken')}</Message>}
     </Section>
   );
 }

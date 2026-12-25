@@ -19,6 +19,8 @@ const MOST_CALLS = 1200;
 /** Comments cost a call for each task that has them. After these, the others are said to be not read. */
 const MOST_COMMENT_CALLS = 500;
 const COMMENT_PAGES = 5;
+/** Of 100 boards each. */
+const BOARD_PAGES = 5;
 const TOO_LONG = 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER';
 const NOTHING = Object.freeze({ received: 0, drafts: 0, leftOut: 0, outside: 0, unseen: 0, duplicates: 0 });
 
@@ -82,13 +84,14 @@ async function sortPage(entries, { toTask, comments, seen }) {
 const added = (one, other) => Object.fromEntries(Object.keys(NOTHING).map((name) => [name, one[name] + other[name]]));
 
 /** Reads page after page from `first`, until there is no other one or the platform, the person or a limit stops it. */
-async function readPages({ ask, path, first, toTask, comments, onPage, at }) {
+async function readPages({ ask, path, first, resumed, toTask, comments, onPage, at }) {
   const tasks = [];
   const seen = new Set();
   let counts = NOTHING;
   let cursor = first;
   let pages = 0;
-  const cut = (reason, until) => (pages === 0 ? notRead(reason) : { ...partial(tasks, at, reason), rest: { ...counts, next: cursor, until } });
+  // A reading that goes on and is refused at once still says from when it can.
+  const cut = (reason, until) => (pages === 0 && !resumed ? notRead(reason) : { ...partial(tasks, at, reason), rest: { ...counts, next: cursor, until } });
   for (;;) {
     const answer = await ask(path(cursor));
     if (answer.large) {
@@ -117,17 +120,33 @@ async function ownerOf(ask, paths) {
 /** Why boards were not read: a token without the scope is told apart, so that the person can add it. */
 const boardsReason = (answer) => (scopesMayRead(answer.headers['x-oauth-scopes']) === false ? 'no-right' : answer.reason);
 
+const areBoards = (body) => Array.isArray(body) && body.every((one) => isAccountId(one?.number) && typeof one.title === 'string');
+
+/** Every board of the owner, page after page. `reason` says why they are not all there; those that were read stay. */
+async function readBoards(ask, paths, owner) {
+  const boards = [];
+  let after = null;
+  let scopes;
+  for (let page = 1; page <= BOARD_PAGES; page += 1) {
+    const answer = await ask(paths.boards(owner.type, owner.login, after), areBoards);
+    if (answer.reason) return { boards, reason: boardsReason(answer) };
+    boards.push(...answer.body);
+    scopes = answer.headers['x-oauth-scopes'];
+    after = cursorOf(answer.headers.link, { offset: 0, size: 1, since: null })?.after ?? null;
+    // A token without the scope can be given an empty list: that is not "there is no board".
+    if (!after) return { boards, reason: boards.length === 0 && scopesMayRead(scopes) === false ? 'no-right' : null };
+  }
+  return { boards, reason: 'too-large' };
+}
+
 async function readPlaces({ ask, repository, at }) {
   const paths = pathsOf(repository);
   const owner = await ownerOf(ask, paths);
   if (owner.reason) return notRead(owner.reason);
-  const own = { id: repository, name: repository, kind: 'issues' };
-  const answer = await ask(paths.boards(owner.type, owner.login), (body) => Array.isArray(body) && body.every((one) => isAccountId(one?.number) && typeof one.title === 'string'));
-  if (answer.reason) return partial([own], at, boardsReason(answer));
-  // A token without the scope can be given an empty list: that is not "there is no board".
-  if (answer.body.length === 0 && scopesMayRead(answer.headers['x-oauth-scopes']) === false) return partial([own], at, 'no-right');
-  const boards = answer.body.filter(({ state }) => state !== 'closed').map(({ number, title }) => ({ id: `${repository}/projects/${number}`, name: title, kind: 'project' }));
-  return readOk([own, ...boards], at);
+  const { boards, reason } = await readBoards(ask, paths, owner);
+  const open = boards.filter(({ state }) => state !== 'closed').map(({ number, title }) => ({ id: `${repository}/projects/${number}`, name: title, kind: 'project' }));
+  const places = [{ id: repository, name: repository, kind: 'issues' }, ...open];
+  return reason ? partial(places, at, reason) : readOk(places, at);
 }
 
 /** How the items of a board are read: who owns it, and which of its fields is the status. */
@@ -170,7 +189,7 @@ async function readList({ ask, repository, board }, { much, from, onPage, at, no
   const list = board ? await boardList({ ask, repository, board, much, at, now }) : issueList({ repository, much, at });
   if (list.reason) return notRead(list.reason);
   const first = from ?? { offset: 0, size: SIZES[0], since: !board && much === 'recent' ? sinceOf(now) : null };
-  return readPages({ ...list, ask, first, onPage, at, comments: createCommentReader({ ask, paths: pathsOf(repository) }) });
+  return readPages({ ...list, ask, first, resumed: from !== null, onPage, at, comments: createCommentReader({ ask, paths: pathsOf(repository) }) });
 }
 
 /** One issue, asked for directly: a search can lag. */

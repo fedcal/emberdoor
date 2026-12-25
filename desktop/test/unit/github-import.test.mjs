@@ -154,6 +154,12 @@ describe('reading the issues of a repository', () => {
     assert.equal(paths().filter((path) => path === open()).length, 1, 'nothing already read is asked again');
   });
 
+  test('going on too early is refused at once, and still says from when it can', async () => {
+    const { platform } = standIn({ [open({ after: 'abc' })]: printed(429, {}, { 'Retry-After': '60' }) });
+    const answer = await read(platform, { from: { offset: 0, size: 50, since: '2026-09-26T12:00:00Z', after: 'abc' } });
+    assert.deepEqual([answer.state, answer.value, answer.rest.until, answer.rest.next.after], ['partial', [], '2026-12-25T12:01:00.000Z', 'abc']);
+  });
+
   test('stopping keeps what had arrived', async () => {
     const stop = new AbortController();
     const { platform, paths } = standIn({ [open()]: printed(200, [issue(1)], link('page=2')) }, { signal: () => stop.abort() });
@@ -216,6 +222,13 @@ describe('boards', () => {
     assert.equal(state, 'ok');
     assert.deepEqual(value.map(({ id, name, kind }) => [id, name, kind]), [[REPO, REPO, 'issues'], [BOARD, 'Shop work', 'project']]);
     assert.deepEqual(paths(), ['repos/acme/room-booking', 'orgs/acme/projectsV2?per_page=100']);
+  });
+
+  test('the boards of every page are offered', async () => {
+    const next = { Link: '<https://api.github.com/organizations/1/projectsV2?per_page=100&after=b2s%3D>; rel="next"' };
+    const { platform } = standIn({ [PATHS.repository]: printed(200, ORG), [BOARDS]: printed(200, [{ number: 3, title: 'One' }], next), [PATHS.boards('Organization', 'acme', 'b2s=')]: printed(200, [{ number: 9, title: 'Two' }]) });
+    const { state, value } = await platform.places();
+    assert.deepEqual([state, value.map(({ name }) => name)], ['ok', [REPO, 'One', 'Two']]);
   });
 
   test('a token without the scope is told apart from a board that is not there', async () => {
@@ -327,6 +340,15 @@ describe('the import', () => {
     gone = left;
     await assert.rejects(run['taskImport.start'](ISSUES), /other-project/);
     assert.deepEqual(await store.list(), []);
+  });
+
+  test('a platform that says nothing more than interface 2.1 is counted by what came', async () => {
+    const store = memoryStore();
+    const task = taskOfIssue(issue(1), { repository: REPO, at: AT });
+    const host = testHost({ project: { seen: () => '/work/x', left: () => new AbortController().signal }, tasks: { store }, tell: () => {} });
+    const run = commands(host, { platform: () => ({ places: async () => null, list: async () => ({ state: 'ok', value: [task], at: AT }) }) });
+    const answer = await run['taskImport.start'](ISSUES);
+    assert.deepEqual([answer.ended, answer.counts.new, answer.counts.received, answer.canResume], ['done', 1, 1, false]);
   });
 
   test('without a place to keep tasks, or without a repository in the configuration, the page says so and nothing is asked', async () => {

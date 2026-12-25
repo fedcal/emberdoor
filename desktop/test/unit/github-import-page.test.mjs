@@ -21,7 +21,7 @@ async function open(answers = {}, language = 'en') {
   const ask = async (command, input) => {
     asked.push([command, input]);
     const reply = replies[command];
-    const data = typeof reply === 'function' ? reply() : reply;
+    const data = typeof reply === 'function' ? await reply() : reply;
     return data?.error ? { ok: false, error: data.error } : { ok: true, data: command === 'settings.change' ? input : data };
   };
   const session = createSession({ ask, parts: EVERY_PART });
@@ -37,6 +37,14 @@ describe('the window', () => {
     const { view, sent } = await open();
     assert.deepEqual(view().choice, { place: 'example/orders', much: 'recent' });
     assert.deepEqual(sent('taskImport.ways'), [{ project: '/work/orders' }]);
+  });
+  test('asks what there is once, and again only when the person asks', async () => {
+    const { session, sent } = await open();
+    await session.show('project');
+    await session.show('taskImport');
+    assert.equal(sent('taskImport.ways').length, 1);
+    await session.askImportWays();
+    assert.equal(sent('taskImport.ways').length, 2);
   });
   test('sends the choice and nothing else, and keeps what arrived', async () => {
     const { session, sent, view } = await open({ 'taskImport.start': OUTCOME });
@@ -88,6 +96,19 @@ describe('the screens E-02 and E-04', { skip: !ON.tasks && 'the screens are buil
     for (const [ways, words] of [[{ state: 'no-platform' }, /No platform is connected/], [{ state: 'no-store' }, /cannot keep tasks yet/], [{ state: 'failed', reason: 'program-missing' }, /not on this computer[\s\S]*|not on this computer/]]) {
       assert.match(await drawn({ 'taskImport.ways': ways }), words, ways.state);
     }
+  });
+  test('while it reads, the page says how many and can be stopped, with no percentage', async () => {
+    let finish;
+    const reply = new Promise((resolve) => { finish = resolve; });
+    let going;
+    const page = await drawn({ 'taskImport.start': () => reply }, 'en', (session) => { going = session.startImport(); });
+    assert.match(page, /Import going on[\s\S]*Tasks read: 0[\s\S]*id="stop-import"/);
+    assert.doesNotMatch(page, /progressbar|Tasks read: \d+ (of|%)/);
+    finish(OUTCOME);
+    await going;
+  });
+  test('a choice that takes nothing says how to widen it', async () => {
+    assert.match(await arrived({ ...OUTCOME, open: null, counts: { ...COUNTS, new: 0, present: 0 } }), /No task was taken/);
   });
   test('the numbers that arrived are all there, and add up', async () => {
     const page = await arrived(OUTCOME);

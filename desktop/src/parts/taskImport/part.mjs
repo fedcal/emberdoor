@@ -51,7 +51,8 @@ export default definePart({
     : { title: ['taskImport.title'], lead: ['taskImport.lead'] }),
   commands: ['taskImport.ways', 'taskImport.start', 'taskImport.resume', 'taskImport.stop', 'taskImport.state'],
   perProject: { taskImport: null },
-  onShow: load,
+  // What was read stays: a reading of the ways counts for the person, so the page asks for it once.
+  onShow: (kit) => (kit.get().taskImport?.ways?.state === 'read' ? undefined : load(kit)),
   onNews: { taskImport: progress },
   actions: (kit) => ({
     askImportWays: () => load(kit),
