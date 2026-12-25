@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { sortItem } from '../../src/core/tasks/github-task.mjs';
+import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
 import { mapsOf } from '../../src/core/tasks/state-map.mjs';
 import { problemsOf } from '../../src/core/tasks/task.mjs';
 import { isOpenWork, overLimit, takeOf } from '../../src/core/tasks/take.mjs';
@@ -22,6 +23,9 @@ describe('what taking a task changes', () => {
     assert.deepEqual([plan.state, plan.changes.map(({ kind }) => kind)], ['ready', ['assignee', 'state']]);
     assert.deepEqual(plan.changes[0], { kind: 'assignee', place: 'example/orders', target: 'github:example/orders#1', with: { from: [], to: ['7'] } });
     assert.deepEqual(plan.changes[1].with, { item: 'PVTI_a', from: 'Todo', to: 'In Progress' });
+  });
+  test('each change has the closed form that the one path for writing asks for', () => {
+    for (const change of takeOf({ task: task({ assignees: ['9'] }), me: ME, maps, takeOver: true }).changes) assert.ok(isGithubChange(change), change.kind);
   });
   test('an item without a status had none before, and an issue outside a board keeps its state', () => {
     assert.equal(takeOf({ task: task({ state: 'open' }), me: ME, maps }).changes[1].with.from, null);
