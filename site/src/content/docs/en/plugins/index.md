@@ -3,7 +3,7 @@ title: "Plugins"
 description: "Every Emberdoor plugin presented as the department it is, grouped by kind, with its status, default enablement and the agents and skills it ships."
 sidebar:
   order: 0
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Emberdoor ships 30 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
@@ -22,7 +22,7 @@ Build, test, ship and run the software.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`emberdoor-dev`](/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 19 | 23 |
+| [`emberdoor-dev`](/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 20 | 23 |
 | [`emberdoor-quality`](/en/plugins/quality/) | Test strategy, contract and end-to-end testing, performance, observability and reliability. | stable | no | 6 | 5 |
 | [`emberdoor-workflow`](/en/plugins/workflow/) | Engineering habits for any stack: design, planning, test-first work, debugging, review and finishing a branch. | incubating | no | 1 | 7 |
 | [`emberdoor-ops`](/en/plugins/ops/) | Delivery and deploy: pipelines, containers, Kubernetes, Terraform, cloud and releases. | stable | no | 6 | 5 |

@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-123 of 1170 exit-criteria boxes are ticked (11%).
+125 of 1170 exit-criteria boxes are ticked (11%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -56,8 +56,8 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 0 | 36 | 0% | 0 / 36 |
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
-| 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 61 | 0% | 0 / 61 |
-| **All of section 5** | **123** | **1170** | **11%** | **117 / 1113** |
+| 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 2 | 61 | 3% | 2 / 61 |
+| **All of section 5** | **125** | **1170** | **11%** | **119 / 1113** |
 
 ## Being worked on now
 
@@ -441,7 +441,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)
 
-8 milestones; 0 of 61 milestone boxes ticked.
+8 milestones; 2 of 61 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -452,7 +452,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m191"></a>**M191** | The framework carries one task from its text to its result | not started, 0 of 7 | current work | unassigned (D157, D158, D162) | [M93](#m93), [M94](#m94), [M110](#m110), [M153](#m153) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M191+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m191--the-framework-carries-one-task-from-its-text-to-its-result--target-unassigned-d157-d158-d162) |
 | <a id="m192"></a>**M192** | The workspace: the agents as workers, each movement a real event | not started, 0 of 8 | current work | unassigned (D158, D159, D162, D164, D165) | [M177](#m177), [M191](#m191), [M66](#m66), [M171](#m171), [M110](#m110) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M192+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m192--the-workspace-the-agents-as-workers-each-movement-a-real-event--target-unassigned-d158-d159-d162-d164-d165) |
 | <a id="m193"></a>**M193** | The page of the plugins: see them, switch them, update them, install them | not started, 0 of 6 | current work | unassigned (D128, D162) | [M165](#m165) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M193+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m193--the-page-of-the-plugins-see-them-switch-them-update-them-install-them--target-unassigned-d128-d162) |
-| <a id="m194"></a>**M194** | An agent for TypeScript in general | not started, 0 of 4 | order is an open question | unassigned (order: Q225) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M194+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m194--an-agent-for-typescript-in-general--target-unassigned-order-q225) |
+| <a id="m194"></a>**M194** | An agent for TypeScript in general | in progress, 2 of 4 | order is an open question | unassigned (order: Q225) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M194+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m194--an-agent-for-typescript-in-general--target-unassigned-order-q225) |
 
 ## Not now
 
