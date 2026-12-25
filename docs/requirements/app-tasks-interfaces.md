@@ -324,7 +324,7 @@ interface TeamFacts { touches: Record<Area, { answer: 'yes' | 'no' | 'not-known'
 
 - `yes` names a condition (`C1`), a section of the analysis or a path of the repository. The text of the task alone is not evidence: it comes from outside, and a sentence in it marked as an order is never the reason for an answer.
 - `no` means that somebody looked. For `code` and `customer-data`, whose `no` lets the test writer or the security check go, *Where* must say what was looked at; without it the answer counts as not known. "I found nothing" with no place is not a `no`.
-- **Not known** is: `not-known`, an absent row, any other word, the same row twice, no table, two tables, or an analysis that cannot be read. It never lets anybody go, and it is shown. `customer-data: no` beside `new-personal-data: yes` is also not known: the two disagree.
+- **Not known** is: `not-known`, an absent row, any other word, the same row twice, no table, two tables, or an analysis that cannot be read. It never lets anybody go, and it is shown. A row whose name has a character that is not a plain letter, digit, `-`, `_` or space (one that is not seen, for example) could be about any area, so beside it a `no` for `code` or `customer-data` is not known. `customer-data: no` beside `new-personal-data: yes` is also not known: the two disagree.
 - `kinds` are what the changed code is made with, one for each piece, the most precise name only: `spring-boot`, not also `java`. The file that shows it is in *Where*. `code: yes` without a kind means that who writes it is not known.
 
 **Nobody trusts a saved proposal.** The caller works it out again from the facts each time: C11 to draw it, C5 to show the button and once more just before it starts, and the development playbook of K2 as its first step. All read the table from the bytes whose digest is in the approval.
@@ -339,6 +339,14 @@ type TeamAnswer = { format: 1, proposal: Proposal, change: Change | null, check:
 
 The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. Until K2 has written the list for the analysis, that question answers with a `problem`.
 When the program is missing or answers something else, the page says that no team can be proposed.
+
+Its exit code follows the rule of the repository, so a caller that looks only at the code starts nothing by mistake:
+
+| Code | Means |
+|---|---|
+| 0 | the team is ready: `check.state` is `ok` |
+| 1 | the answer is good and the team is not ready; `check` says why |
+| 2 | it could not be judged: the answer is a `problem` |
 
 **What is saved is only the person's choice,** `docs/tasks/<key>/team.json`, written with `commit` of interface 2. No file means the team as proposed. Who may push can write this file, so it is checked again like a stranger's: who cannot be removed is still there, every name is a shipped agent, every gap is covered. `task-team.v1` is made by K2, with accounts under the same rules as in `approval.v1`:
 
@@ -395,7 +403,9 @@ When the program is missing or answers something else, the page says that no tea
 2. A person may knowingly give it to another **shipped** agent. The app suggests nobody and chooses nobody; it says that this agent is not the specialist, and which code is meant.
 3. The record says who chose, when, for which code, and that the agent is not the specialist. The page of the team, the brief, the result and the history repeat it. The gap is covered and not gone.
 4. **A generic agent is never proposed or accepted,** in no field and by nobody: only a name in the table of departments is.
-5. Who stands in writes that code, so the same agent cannot be among those who check it.
+5. Who stands in writes that code, so the same agent cannot be among those who check it, and an agent without the tools to edit files is refused.
+6. The tests of that code have an owner, named in `check.covered[].tests`: whoever tests all the code that changes (the `e2e-engineer`, when a journey is touched), or else the one who stands in.
+7. `code-reviewer` joins the team as a second reader, with the id `stand-in-is-read-by-another` in `change.called`. A person can remove it, as for a specialist who writes the tests too; then `check.covered[].reads` is `null`.
 
 A writer who *is* shipped but switched off or not installed is another case: named, with the way to switch the department on, and nobody stands in. When the analysis does not say what is touched, the page says that no team can be proposed, and offers to go back to the analysis or to start from
 the base group: who writes the tests, who writes the code (an open place that the person fills, with `kind: null`), and the security check, which stays.
