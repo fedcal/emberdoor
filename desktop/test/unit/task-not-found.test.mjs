@@ -74,7 +74,7 @@ describe('GitHub says that it does not show a task only when that very task was 
     const found = await read({ [PATHS.issue(7)]: issue() });
     assert.deepEqual([found.state, found.asked], ['ok', [PATHS.issue(7)]]);
     const renamed = await read({ [PATHS.issue(7)]: issue({ repository_url: 'https://api.github.com/repos/acme/rooms' }), [PATHS.repository]: printed(200, { full_name: 'acme/rooms', has_issues: true }) });
-    assert.equal(renamed.state, 'ok');
+    assert.deepEqual([renamed.state, renamed.value.id], ['ok', `github:${REPO}#7`]);
   });
 });
 
