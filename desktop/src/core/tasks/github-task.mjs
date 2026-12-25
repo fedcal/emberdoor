@@ -97,7 +97,7 @@ function readInto(name, before, read) {
 /**
  * A new record for a task that is there already: only what was read changes, and `base` and `mine` stay, so nothing the
  * person wrote is lost. A reading of the issue alone does not know the board, so what the board said stays too. A kind
- * that GitHub no longer gives goes away.
+ * that GitHub no longer gives goes away, and so does `notFoundSince`: the task was found.
  */
 export function keptWith(before, fresh) {
   const boardOnly = fresh.source.projectItem === null && before.source.projectItem !== null;

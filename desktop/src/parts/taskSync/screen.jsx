@@ -34,19 +34,24 @@ function Offline() {
   );
 }
 
-/** The platform answered, and not with the task. Why it does not show it is not known, so nothing here says that it was deleted. */
+/** The platform was asked for this task and does not show it. Why is not known, so nothing here says that it was deleted. */
+function Gone() {
+  const { view: { notFoundSince, readAt }, time, say } = useSync();
+  return <PageState id="sync-gone" kind="unknown" title={say('gone')} kept={say('gone.kept', { time: time(readAt) })}>{`${say('gone.since', { time: time(notFoundSince) })} ${say('gone.explain')}`}</PageState>;
+}
+
 function NotRead() {
   const { view: { last, readAt }, time, why, say } = useSync();
-  const isGone = last.reason === 'not-found-or-no-right';
-  if (isGone) return <PageState id="sync-gone" kind="unknown" title={say('gone')} kept={say('gone.kept', { time: time(readAt) })} actions={<Again />}>{say('gone.explain')}</PageState>;
   return <PageState id="sync-not-read" kind="error" title={say('not-read', { time: time(last.at) })} kept={say('copy', { time: time(readAt) })} actions={<Again />}>{why(last)}</PageState>;
 }
 
-/** What is known of the copy that is on the page: how old it is, and what the last reading found. */
+/** What is known of the copy that is on the page: how old it is, and what the last reading found. That the task is gone is in its record. */
 function Copy() {
-  const { view: { last, readAt, silentSince, conflicts, toSend, unknown, onBoard }, time, say } = useSync();
+  const { view: { last, readAt, notFoundSince, silentSince, conflicts, toSend, unknown, onBoard }, time, say } = useSync();
   if (silentSince) return <Offline />;
-  if (last?.state === 'not-read') return <NotRead />;
+  // When the last answer was that it is not shown, `Gone` has said all of it.
+  if (last?.state === 'not-read' && !(notFoundSince && last.reason === 'not-found-or-no-right')) return <NotRead />;
+  if (notFoundSince) return <Again />;
   const isSame = last && last.changed.length === 0;
   const isAlike = conflicts.length + toSend.length + unknown.length === 0;
   return (
@@ -74,7 +79,8 @@ function ChangedThere() {
 }
 
 function Read() {
-  return <Stack><Copy /><OpenWrites /><Conflicts /><Result /><Review /><ToSend /><ChangedThere /></Stack>;
+  const { view: { notFoundSince } } = useSync();
+  return <Stack>{notFoundSince && <Gone />}<Copy /><OpenWrites /><Conflicts /><Result /><Review /><ToSend /><ChangedThere /></Stack>;
 }
 
 export default function TaskSync({ taskId }) {

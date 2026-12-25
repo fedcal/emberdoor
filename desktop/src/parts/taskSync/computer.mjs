@@ -12,6 +12,7 @@ import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { arrived, changedThere, chosen, dropped, namesAt } from '../../core/tasks/merge-fields.mjs';
 import { keptWith } from '../../core/tasks/github-task.mjs';
+import { notRead } from '../../core/tasks/platform.mjs';
 import { createAgain } from './again.mjs';
 import { canBeSent, changesOf, valuesDone } from './changes.mjs';
 
@@ -41,7 +42,14 @@ function createKeeping({ project, tasks }) {
       await tasks.history.add(task.id, { what: 'choice', id: `choice-${seenOf(task, one.field)}`, ...one }).catch((cause) => { throw new CommandError('sync-not-kept', { cause }); });
     }
   }
-  return { read, save, tell };
+  /** Writes since when the task is not found, the first time only, and answers whether it did. An import that found it meanwhile is right. */
+  async function lost(request, start, at) {
+    const task = await read(request.id);
+    if (task.notFoundSince || task.readAt !== start.readAt) return false;
+    await save(request, { ...task, notFoundSince: at });
+    return true;
+  }
+  return { read, save, tell, lost };
 }
 
 /** Reads one task from its platform, and remembers how it went while the app is open. */
@@ -63,13 +71,17 @@ function createReader({ given, platforms, keeping, again, now }) {
 
   /** The answer of the platform. What it said is in the record by then, beside what the person wrote. */
   async function read(request) {
-    const { source: { provider } } = await keeping.read(request.id);
+    const start = await keeping.read(request.id);
+    const { provider } = start.source;
     const platform = platforms[provider];
     if (!platform) throw new CommandError('unexpected');
     const left = project.left();
-    const answer = await platform.read(request.id);
+    const given = await platform.read(request.id);
+    // A record of another task would take the place of that one.
+    const answer = given.state === 'ok' && given.value.id !== request.id ? notRead('unexpected-answer') : given;
     project.seen(request);
     if (answer.state === 'not-read') {
+      if (answer.notShown && await keeping.lost(request, start, time())) tell('task');
       noted(request, provider, answer, []);
       if (answer.reason === 'no-network') again.later(() => read(request).then(() => tell('taskSync'), () => {}), left);
       return answer;
@@ -88,10 +100,10 @@ function createReader({ given, platforms, keeping, again, now }) {
 
 /** What the page shows, all of it from one reading of the record. */
 function viewOf(task) {
-  const { source: { provider, projectItem }, fields, names = {}, readAt } = task;
+  const { source: { provider, projectItem }, fields, names = {}, readAt, notFoundSince = null } = task;
   const side = (name) => ({ name, base: fields[name].base ?? null, mine: fields[name].mine, read: fields[name].read, seen: seenOf(task, name) });
   return {
-    state: 'read', provider, readAt, names, onBoard: projectItem !== null,
+    state: 'read', provider, readAt, notFoundSince, names, onBoard: projectItem !== null,
     conflicts: namesAt(task, 'conflict').map(side), unknown: namesAt(task, 'not-known').map(side),
     toSend: namesAt(task, 'to-send').map((name) => ({ ...side(name), canBeSent: canBeSent(task, name) })),
   };

@@ -27,7 +27,17 @@ This is the panel `taskSync`, slice W4, screen E-10. Records are in [list.md](li
 3. What was not chosen goes to the history of the task. **When it cannot be written there, nothing changes.**
 4. The record is saved. What is left to send is shown whole, and is sent only after another press and the dialog.
 
-The approved drawing saves and writes with one press. Here there are two, because a write has to be shown to its last character before it is sent.
+**A difference from the drawing of E-10, decided on 25 December 2026.** The drawing saves the choices and writes them with one press. The app needs two:
+one saves here, one sends. The rule of [writes.md](writes.md) comes first: the whole of a write is shown before anything is written.
+
+## A task that is no longer found
+
+`notFoundSince` in the record is the time when the platform first did not show the task. It is there after a restart too, and it is optional: a record without it is as whole as before.
+
+- **Only a reading of that very task writes it**, when the platform answered `notShown: true` (interface 2.1). For GitHub that means: the issue is not there, was deleted, or was moved to another repository, and the repository itself can be read under the same name. An account that sees nothing of the repository, no network, a project with another repository, and an import in which the task does not come prove nothing.
+- Any reading that has the task takes it away, an import too: `keptWith` starts from the new record.
+- The first time stays. The copy stays too, with what the person wrote.
+- The answer for an issue that was moved is another issue, with another number. It never takes the place of this one.
 
 ## Without a network
 
@@ -38,7 +48,7 @@ The approved drawing saves and writes with one press. Here there are two, becaus
 ## What the page does not know, and says
 
 - Who changed a field on the platform, and when: the app does not read that history.
-- Why a task is no longer shown. It may have been moved or deleted, or the account may not see it any more. The copy stays, and nothing marks it in the list.
+- Why a task is no longer shown. It may have been moved or deleted, or the account may not see it any more. The copy stays, and the list does not mark it.
 - The state in a Project: a task is read again by itself, without its board.
 - Jira is not read yet (J2). The page says so.
 
