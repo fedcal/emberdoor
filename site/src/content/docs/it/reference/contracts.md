@@ -872,7 +872,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `task-rules.v1` | `schemas/task-rules.v1.schema.json` | `schema`, `members`, `approvers` | 6 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
-| `tenant.v2` | `schemas/tenant.v2.schema.json` | `schema`, `tenant`, `components`, `environments` | 16 |
+| `tenant.v2` | `schemas/tenant.v2.schema.json` | `schema`, `tenant`, `components`, `environments` | 18 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -1404,6 +1404,8 @@ proprietà aggiuntive rifiutate.
 | `tasks` | `object` | no | — |
 | `stateLabels` | `array<object>` | no | items 0–60 |
 | `extra` | `object` | no | — |
+| `branches` | `object` | no | — |
+| `oneEnvironment` | `const true` | no | — |
 | `reconciliations` | `array<object>` | no | items 0–200 |
 | `confirmations` | `array<object>` | no | items 0–200 |
 
