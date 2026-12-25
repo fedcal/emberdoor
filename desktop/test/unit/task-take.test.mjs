@@ -81,8 +81,7 @@ function app({ tasks = [task()], fresh, card, limit = null, results = {}, prepar
     },
     send: async (id) => { log.sent.push(id); return results[id] ?? { outcome: 'done', writeId: `w-${id}` }; },
     look: async (writeId) => ({ outcome: 'done', writeId }),
-  };
-  const given = {
+  }; const given = {
     project: { seen: () => '/work/orders', folder: () => '/work/orders' },
     tell: (name) => log.told.push(name),
     tasks: {

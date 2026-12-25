@@ -1,56 +1,42 @@
 /**
  * The result of a task, condition by condition (screen E-21). Pure: every fact is given to it.
  *
- *   resultOf({ conditions, proofs, runs, head, changed, listed, team, names }) ->
- *     { conditions, groups, unrecognised, files, stoodIn }
+ *   resultOf({ conditions, claims, has, checks, changed, listed, team, names }) -> { conditions, files, stoodIn }
  *
- *   conditions  those of the approved analysis, `{ id, text }`
- *   proofs      `{ C1: a run that proves it, or { said: who worked } }`; a condition without one is not proven
- *   runs        `{ kind, where: 'computer'|'github', status: 'pass'|'fail'|'could-not-measure', ran, skipped, commit }`
- *   head        the commit of the branch, or null when it was not read
+ *   conditions  those of the analysis, `{ id, text }`
+ *   claims      what the file of the proofs says (proofs.mjs): `{ C1: [{ of, kind, name, file, reason }] }`
+ *   has(test)   whether the named test is in the project at the commit shown: true, false, or null when not read
+ *   checks      what ran on that very commit: `green`, `red`, or `none`
  *   changed     the files that changed, or null when they were not read
  *   listed      the files that the analysis names, or null when it names none
  *   team        the changes of task-team.v1, or null when they were not read
  *
- * There is no total and no overall answer: code, functional and checks say three different things.
+ * The file of the proofs alone never makes a condition proven. There is no total and no overall answer.
  */
 
-export const KINDS = Object.freeze(['code', 'functional', 'checks']);
-
-/** `done` only for a pass that ran something, on the commit that the branch has now. */
-function outcomeOf(run, head) {
-  if (run.status === 'fail') return 'failed';
-  if (run.status !== 'pass' || !(run.ran > 0)) return 'not-run';
-  if (!head || !run.commit) return 'not-proven';
-  return run.commit === head ? 'done' : 'earlier';
+/** `proven`, `said` (no result), `test-missing`, `by-hand`, `failed` or `not-proven`. Red wins over all. */
+function outcomeOf(proofs, has, checks) {
+  const tests = proofs.filter(({ kind }) => kind === 'test');
+  const byHand = proofs.some(({ kind }) => kind === 'by-hand');
+  if (tests.length === 0 && !byHand) return 'not-proven';
+  if (checks === 'red') return 'failed';
+  const there = tests.map(has);
+  if (there.includes(false)) return 'test-missing';
+  // One of the two proofs of the analysis that has nothing leaves the condition without proof.
+  if (there.includes(null) || proofs.some(({ kind }) => kind === 'none')) return 'not-proven';
+  if (byHand) return 'by-hand';
+  return checks === 'green' ? 'proven' : 'said';
 }
 
-function conditionOf({ id, text }, proof, head) {
-  if (!proof) return { id, text, outcome: 'not-proven', proof: null };
-  if (proof.said) return { id, text, outcome: 'said', proof };
-  return { id, text, outcome: outcomeOf(proof, head), proof };
-}
-
-/** The outcome of several runs of one place is the worst of them. */
-const WORST = Object.freeze(['failed', 'not-run', 'not-proven', 'earlier', 'done']);
-const worstOf = (runs, head) => WORST.find((one) => runs.some((run) => outcomeOf(run, head) === one));
-/** A group has no run at all (`not-done`), or one that says nothing (`not-proven`). */
-const SAID = Object.freeze({ done: 'passed', failed: 'failed', earlier: 'earlier', 'not-run': 'not-proven', 'not-proven': 'not-proven' });
-
-function groupOf(kind, runs, head) {
-  const mine = runs.filter((run) => run.kind === kind);
-  if (mine.length === 0) return { kind, outcome: 'not-done', where: null, differs: false, runs: [] };
-  const [github, computer] = ['github', 'computer'].map((where) => mine.filter((run) => run.where === where));
-  const counted = github.length > 0 ? github : computer;
-  const differs = github.length > 0 && computer.length > 0 && worstOf(github, head) !== worstOf(computer, head);
-  return { kind, outcome: SAID[worstOf(counted, head)], where: counted[0].where, differs, runs: counted };
+function conditionOf({ id, text }, proofs, { has, checks }) {
+  return { id, text, outcome: outcomeOf(proofs, has, checks), proofs: proofs.map(({ of, kind, name = null, file = null, reason = null }) => ({ of, kind, name, file, reason })) };
 }
 
 function filesOf(changed, listed) {
-  const none = (state) => ({ state, outside: [], unchanged: [] });
+  const none = (state) => ({ state, changed: changed ?? [], outside: [], unchanged: [] });
   if (changed === null) return none('not-read');
   if (listed === null) return none('no-list');
-  return { state: 'compared', outside: changed.filter((file) => !listed.includes(file)), unchanged: listed.filter((file) => !changed.includes(file)) };
+  return { state: 'compared', changed, outside: changed.filter((file) => !listed.includes(file)), unchanged: listed.filter((file) => !changed.includes(file)) };
 }
 
 /** Who chose is a name only when one is known for that account. */
@@ -61,11 +47,9 @@ function stoodInOf(team, names) {
   return { state: 'read', entries };
 }
 
-export function resultOf({ conditions, proofs, runs, head, changed, listed, team, names }) {
+export function resultOf({ conditions, claims, has, checks, changed, listed, team, names }) {
   return {
-    conditions: conditions.map((one) => conditionOf(one, Object.hasOwn(proofs, one.id) ? proofs[one.id] : null, head)),
-    groups: KINDS.map((kind) => groupOf(kind, runs, head)),
-    unrecognised: [...new Set(runs.map(({ kind }) => kind).filter((kind) => !KINDS.includes(kind)))],
+    conditions: conditions.map((one) => conditionOf(one, Object.hasOwn(claims, one.id) ? claims[one.id] : [], { has, checks })),
     files: filesOf(changed, listed),
     stoodIn: stoodInOf(team, names),
   };

@@ -2,64 +2,49 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDeliveryProgram } from '../../src/computer/tasks/delivery-program.mjs';
+import { readProofs } from '../../src/core/tasks/proofs.mjs';
 import { resultOf } from '../../src/core/tasks/result.mjs';
 
 const HEAD = 'b'.repeat(40);
-const OLD = 'a'.repeat(40);
 const condition = (id) => ({ id, text: `Words of ${id}`, code: 'a unit test', product: 'on the page' });
-const run = (more = {}) => ({ kind: 'code', where: 'computer', status: 'pass', ran: 12, skipped: 0, commit: HEAD, ...more });
-const facts = (more = {}) => ({ conditions: [condition('C1'), condition('C2')], proofs: {}, runs: [], head: HEAD, changed: [], listed: [], team: [], names: {}, ...more });
-const first = (proof) => resultOf(facts({ proofs: { C1: proof } })).conditions[0].outcome;
+const unit = { of: 'code', kind: 'test', file: 'test/a.test.mjs', name: 'adds', command: 'node --test' };
+const byHand = { of: 'product', kind: 'by-hand', name: 'look at the page' };
+const none = { of: 'product', kind: 'none', reason: 'cannot be tried' };
+const facts = (more = {}) => ({ conditions: [condition('C1'), condition('C2')], claims: {}, has: () => true, checks: 'green', changed: [], listed: [], team: [], names: {}, ...more });
+const first = (claim, more = {}) => resultOf(facts({ claims: { C1: claim }, ...more })).conditions[0];
 
 describe('a condition', () => {
-  test('every one is listed, and one that nothing proves is not proven, however green the runs are', () => {
-    const { conditions } = resultOf(facts({ runs: [run(), run({ kind: 'functional' })] }));
-    assert.deepEqual(conditions.map(({ id, outcome }) => [id, outcome]), [['C1', 'not-proven'], ['C2', 'not-proven']]);
+  test('every one is listed, and one that nothing proves is not proven, however green the checks are', () => {
+    assert.deepEqual(resultOf(facts()).conditions.map(({ id, outcome }) => [id, outcome]), [['C1', 'not-proven'], ['C2', 'not-proven']]);
+    assert.equal(first([none]).outcome, 'not-proven');
+    assert.equal(first([unit, none]).outcome, 'not-proven');
   });
-  test('it is done only by a run that passed, ran something, on the commit of the branch', () => {
-    assert.equal(first(run()), 'done');
-    assert.equal(first(run({ ran: 0 })), 'not-run');
-    assert.equal(first(run({ status: 'could-not-measure' })), 'not-run');
-    assert.equal(first(run({ status: 'fail' })), 'failed');
-    assert.equal(first(run({ commit: OLD })), 'earlier');
-    assert.equal(first(run({ commit: null })), 'not-proven');
-    assert.equal(resultOf(facts({ head: null, proofs: { C1: run({ commit: null }) } })).conditions[0].outcome, 'not-proven');
+  test('it is proven only when the named test is in the project at the commit and a check of that commit is green', () => {
+    assert.equal(first([unit]).outcome, 'proven');
+    assert.equal(first([unit], { checks: 'none' }).outcome, 'said');
+    assert.equal(first([unit], { has: () => false }).outcome, 'test-missing');
+    assert.equal(first([unit], { has: () => null }).outcome, 'not-proven');
+    assert.equal(first([unit, { ...unit, name: 'other' }], { has: ({ name }) => name === 'adds' }).outcome, 'test-missing');
   });
-  test('what somebody only said is said, and never done', () => {
-    assert.equal(first({ said: 'developer' }), 'said');
+  test('red wins over all', () => {
+    assert.equal(first([unit], { checks: 'red', has: () => false }).outcome, 'failed');
+    assert.equal(first([byHand], { checks: 'red' }).outcome, 'failed');
   });
-});
-
-describe('the three groups', () => {
-  test('code, functional and checks stay apart: no total and no overall answer', () => {
-    const result = resultOf(facts({ runs: [run(), run({ kind: 'functional', status: 'fail' })] }));
-    assert.deepEqual(result.groups.map(({ kind, outcome }) => [kind, outcome]), [['code', 'passed'], ['functional', 'failed'], ['checks', 'not-done']]);
-    assert.deepEqual(Object.keys(result).sort(), ['conditions', 'files', 'groups', 'stoodIn', 'unrecognised']);
+  test('what is looked at by hand says so, also with green checks', () => {
+    assert.equal(first([byHand]).outcome, 'by-hand');
+    assert.equal(first([unit, byHand]).outcome, 'by-hand');
   });
-  test('zero tests is not a pass', () => {
-    assert.equal(resultOf(facts({ runs: [run({ ran: 0 })] })).groups[0].outcome, 'not-proven');
-    assert.equal(resultOf(facts({ runs: [run({ commit: OLD })] })).groups[0].outcome, 'earlier');
-  });
-  test('GitHub wins over this computer, and the difference is said', () => {
-    const [code] = resultOf(facts({ runs: [run(), run({ where: 'github', status: 'fail' })] })).groups;
-    assert.deepEqual([code.outcome, code.where, code.differs], ['failed', 'github', true]);
-    assert.equal(resultOf(facts({ runs: [run(), run({ where: 'github' })] })).groups[0].differs, false);
-  });
-  test('a failed run is not hidden by another of the same place that passed', () => {
-    assert.equal(resultOf(facts({ runs: [run({ status: 'fail' }), run()] })).groups[0].outcome, 'failed');
-  });
-  test('a kind of test that nobody knows is kept apart, and counted in no group', () => {
-    const result = resultOf(facts({ runs: [run({ kind: 'smoke' })] }));
-    assert.deepEqual([result.unrecognised, result.groups.map(({ outcome }) => outcome)], [['smoke'], ['not-done', 'not-done', 'not-done']]);
+  test('there is no total and no overall answer', () => {
+    assert.deepEqual(Object.keys(resultOf(facts())).sort(), ['conditions', 'files', 'stoodIn']);
   });
 });
 
 describe('the files', () => {
   test('a file outside the analysis is named, and a planned one that did not change is said', () => {
-    assert.deepEqual(resultOf(facts({ changed: ['a.js', 'b.js'], listed: ['a.js', 'c.js'] })).files, { state: 'compared', outside: ['b.js'], unchanged: ['c.js'] });
+    assert.deepEqual(resultOf(facts({ changed: ['a.js', 'b.js'], listed: ['a.js', 'c.js'] })).files, { state: 'compared', changed: ['a.js', 'b.js'], outside: ['b.js'], unchanged: ['c.js'] });
   });
   test('an analysis that lists no file cannot be compared, and changes that were not read are not none', () => {
-    assert.equal(resultOf(facts({ changed: ['a.js'], listed: null })).files.state, 'no-list');
+    assert.deepEqual([resultOf(facts({ changed: ['a.js'], listed: null })).files.state, resultOf(facts({ changed: ['a.js'], listed: null })).files.changed], ['no-list', ['a.js']]);
     assert.equal(resultOf(facts({ changed: null, listed: ['a.js'] })).files.state, 'not-read');
   });
 });
@@ -73,6 +58,23 @@ describe('who stood in', () => {
   });
   test('a team that was not read is not "nobody stood in"', () => {
     assert.deepEqual(resultOf(facts({ team: null })).stoodIn, { state: 'not-read', entries: [] });
+  });
+});
+
+describe('the file of the proofs', () => {
+  const analysis = { version: 1, document: 'sha256:x' };
+  const file = { schema: 'task-proofs.v1', producedBy: 'develop-task', task: '70', analysis, conditions: [{ id: 'C1', proofs: [unit, byHand] }] };
+  const read = (value) => readProofs(typeof value === 'string' ? value : JSON.stringify(value), '70');
+  test('it is read by condition', () => {
+    assert.deepEqual(read(file), { state: 'read', document: 'sha256:x', claims: { C1: [unit, byHand] } });
+    assert.equal(readProofs(null, '70').state, 'absent');
+  });
+  test('one that is not of this task, or not of this shape, proves nothing', () => {
+    const with_ = (proofs) => ({ ...file, conditions: [{ id: 'C1', proofs }] });
+    for (const bad of ['{', { ...file, task: '71' }, { ...file, schema: 'task-proofs.v2' }, { ...file, conditions: [] }, { ...file, conditions: [file.conditions[0], file.conditions[0]] },
+      with_([unit]), with_([{ ...unit, file: '../x' }, byHand]), with_([{ ...unit, name: '' }, byHand])]) {
+      assert.deepEqual(read(bad), { state: 'damaged', document: null, claims: {} }, JSON.stringify(bad));
+    }
   });
 });
 
