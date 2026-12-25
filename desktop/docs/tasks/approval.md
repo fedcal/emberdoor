@@ -27,6 +27,8 @@ again; an older copy never counts.
 
 - **What is not known counts against the approval.** The group is made of everybody in the rules, everybody who made a version, and who has the task. An address that nobody can match is another person. An assignee on Jira is never compared with an account of GitHub, so there the answer is `not-known`.
 - Own work is told by the address that git signs with here, and by the numbered address that GitHub gives to who keeps theirs private.
+- **When git does not say who the person is, nobody knows whether it is their own work.** Then somebody on the list may not approve (`author-not-read` when git did not answer, `no-author` when it has no name), unless every version has a numbered address, which says who made it.
+  An answer of theirs that is there already cannot be judged either: `of` throws, as for a list that was not read. The answers of the others do not depend on it.
 - Without a repository on the platform there is no list, so nobody can approve.
 
 ## Giving a yes
@@ -38,20 +40,21 @@ dialog and after it, and a difference stops it. `whyNotYes` in `services/tasks/a
 2. The text of the task is read again on GitHub. The app cannot do that for Jira yet: the last reading counts, and the page says from when it is.
 3. The dialog says the version, the fingerprint, whose yes it is, and each no of the analysis that lets the tests or the security check go.
 4. The file is one commit. For a task of a platform it is sent at once, with the second dialog that every write has (`tasks.writes`).
+   That dialog shows the whole file, because no page does: `written` in `approval-give.mjs` keeps it in a few lines, and a line more would be left out.
 
 What comes back is `{ outcome, reason?, detail? }`: `done`, `cancelled`, `refused`, `unknown`, and for a withdrawal `waits`. **A yes is on the platform
 or nowhere**: after a no or a refusal its commit is taken away here too. After `unknown` the commit stays, and `finish` looks first: when it
-did not arrive, its commit goes away then, and the person can answer again.
+did not arrive, its commit goes away then, and the person can answer again. What arrived is `done` also when this clone cannot note it: then the page says that something was not sent until the next `git fetch`.
 
 ## It lapses, and it is taken back
 
 One changed letter of the analysis or of the text of the task ends it (`answerOn` in `core/tasks/step-of.mjs`); a label or a person does not. The page
-shows the lines before and after. For the task it needs the words of then, which are only on the computer of who gave the yes.
+shows the lines before and after, and says in words when a [byte order mark](analysis.md#versions-on-the-branch-of-the-task) came or went. For the task it needs the words of then, which are only on the computer of who gave the yes.
 
 A withdrawal needs a reason of 200 characters at most, which is what the dialog shows whole. It is written in the data of the app first
 (`approval-withdrawals`), so it holds every step at once, also without a network and after a restart. Then it is sent. Until it arrives the page says
-that the others do not see it. While the rules cannot be read either, `of` throws, so the step has no `lapsed` but its approvals are not read, which
-holds the same steps. `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
+that the others do not see it. While the rules cannot be read either, `of` gives the withdrawal alone, because nobody can judge the other answers: `lapsed` is `withdrawn` at once.
+`finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
 
 ## For who builds on it
 
@@ -59,3 +62,4 @@ holds the same steps. `finish` tries again, without a new question for the withd
 - The function that writes the file stays inside `services/tasks/approvals.mjs`. The rest of the service gets `put`, which is called only after a dialog.
 - `test/tasks/approvals.mjs` is a branch, a platform and a dialog in memory, with the real rules, facts and steps.
 - Not here: the state of the task on the platform (W2, W4), sending a local task (W3), a no from the page, and telling somebody that it is their turn.
+- `test/e2e/analysis-approval.test.mjs` is the way of a yes in the real app, hidden, with the switch `tasks` on. `gh` is a stand-in, and so is the platform of git (`stand-in-git.mjs`): a folder.

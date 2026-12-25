@@ -123,6 +123,24 @@ describe('before a yes', () => {
     }
   });
 
+  test('when git does not say who the person is the page says that, before a yes and when theirs cannot be judged', async () => {
+    const silent = () => { throw new CommandError('analysis-git-silent'); };
+    for (const [author, en, it] of [[silent, /git did not say what your name is/, /git non ha detto come ti chiami/], [() => null, /git does not know your name/, /git non conosce il tuo nome/]]) {
+      for (const [language, words] of [['en', en], ['it', it]]) {
+        const world = approvalsWorld({ writer: 'marta@example.invalid', unread: { author } });
+        const s = await page(world, { language });
+        assert.match(s.words(), words);
+        assert.equal(s.byId('approve-analysis').props.disabled, true);
+        world.add({});
+        await s.read();
+        assert.match(s.words(), /The answers that are there cannot be read|Le risposte che ci sono non si riescono a leggere/);
+        assert.match(s.words(), words);
+        assert.equal(s.byId('approve-analysis'), undefined);
+        assert.doesNotMatch(s.words(), /It takes the network|Serve la rete/);
+      }
+    }
+  });
+
   test('what stops it at the press is said, and nothing is written', async () => {
     const s = await page();
     s.world.platformTask = taskFrom({ text: 'Another.' });
@@ -194,11 +212,23 @@ describe('after a yes', () => {
     assert.equal(s.byId('approve-analysis').props.disabled, true);
     Object.assign(s.world, { me: null, rules: { state: 'not-fetched' }, now: new Date('2026-12-25T10:05:00Z') });
     await s.read();
-    assert.match(s.words(), /the others do not see it yet[\s\S]*The answers that are there cannot be read/, 'without a network too');
+    assert.match(s.words(), /the others do not see it yet[\s\S]*The answers that are there cannot be read[\s\S]*The approval no longer counts[\s\S]*It was taken back/, 'without a network too');
     assert.ok(s.byId('write-withdrawal'));
     Object.assign(s.world, { me: MARTA, rules: approvalsWorld().rules, now: new Date('2026-12-25T10:10:00Z') });
     await s.press('drop-withdrawal');
     assert.match(s.words(), /Version 1 is approved/);
+  });
+
+  test('without a network one that waits is said as taken back, and never as something that nobody knows', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    Object.assign(world, { rules: { ...world.rules, state: 'not-fetched', text: null }, me: null });
+    await world.withdraw();
+    world.now = new Date(world.now.getTime() + 11_000);
+    const s = await page(world);
+    assert.match(s.words(), /You took the yes back[\s\S]*The answers that are there cannot be read\.[\s\S]*It was taken back\./);
+    assert.doesNotMatch(s.words(), /nobody knows whether/);
+    assert.ok(s.byId('read-approval'));
   });
 
   test('another person sees the yes and cannot take it back', async () => {
@@ -222,6 +252,17 @@ describe('after a yes', () => {
     const elsewhere = approvalsWorld();
     elsewhere.add({ subject: { ...JSON.parse(s.world.there[0]).subject, version: 1, task: `sha256:${'c'.repeat(64)}` } });
     assert.match((await page(elsewhere)).words(), /The words of then are not on this computer/);
+  });
+
+  test('a byte order mark that came is said in words', async () => {
+    for (const [language, words] of [['en', /The analysis changed after the yes[\s\S]*now begins with a byte order mark/], ['it', /adesso comincia con un segno/]]) {
+      const s = await page(approvalsWorld(), { language });
+      await s.press('approve-analysis');
+      s.world.save(`\ufeff${s.world.versions[0].text}`);
+      await s.read();
+      assert.match(s.words(), words);
+      assert.doesNotMatch(s.words(), /[\ufeff\ufffd]/);
+    }
   });
 
   test('a no and the answers that do not count are said', async () => {
