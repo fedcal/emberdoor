@@ -2,7 +2,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, readAnalysis, SECTIONS, skeletonOf, touchesIn, touchesTable } from '../../src/core/tasks/analysis.mjs';
-import { formOf, isBlank, NOTHING_TO_SAY, withAct, withField } from '../../src/parts/analysis/forms.mjs';
+import { NOTHING_TO_SAY } from '../../src/core/tasks/analysis-phrases.mjs';
+import { formOf, isBlank, withAct, withField } from '../../src/parts/analysis/forms.mjs';
 import { CONDITIONS, whole } from '../tasks/analysis-text.mjs';
 
 const blank = (language = 'en') => skeletonOf({ language, title: 'Move a booking' });

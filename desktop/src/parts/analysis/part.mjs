@@ -1,7 +1,11 @@
-import { definePart } from '../../core/part.mjs';
+import { definePart, joinOnce } from '../../core/part.mjs';
 import { HALTS, LINE } from '../../core/tasks/steps.mjs';
 import { correcting } from './correcting.mjs';
-import words from './words.mjs';
+import ownWords from './words.mjs';
+import writingWords from './writing-words.mjs';
+
+const wordsIn = (language) => joinOnce('text', [ownWords[language], writingWords[language]]);
+const words = { en: wordsIn('en'), it: wordsIn('it') };
 
 /** The place of a heading in the window: the words of a document make its id, so it never is one of the app's own. */
 export const placeOf = (id) => `text-${id}`;
@@ -56,8 +60,8 @@ const actions = (kit) => {
  */
 export default definePart({
   id: 'analysis', place: 'task', panel: { steps: [...LINE, ...HALTS], order: 20 }, words, screen: () => import('./screen.jsx'),
-  commands: ['analysis.read', 'analysis.edit', 'analysis.type', 'analysis.keep', 'analysis.back', 'analysis.join', 'analysis.discard', 'analysis.save', 'analysis.prepare', 'analysis.send'],
-  quiet: ['analysis.read', 'analysis.type'],
+  commands: ['analysis.read', 'analysis.edit', 'analysis.form', 'analysis.fill', 'analysis.type', 'analysis.keep', 'analysis.back', 'analysis.join', 'analysis.discard', 'analysis.save', 'analysis.prepare', 'analysis.send'],
+  quiet: ['analysis.read', 'analysis.form', 'analysis.fill', 'analysis.type'],
   perProject: { analysis: null, analysisEdit: null, analysisSend: null },
   /** For half a second after a letter, and for as long as it cannot be saved. */
   unsaved: ({ analysisEdit }) => Boolean(analysisEdit?.dirty),

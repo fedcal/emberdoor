@@ -5,6 +5,7 @@
 import { visible } from '../../core/plain.mjs';
 import { movedNumbers, readAnalysis } from '../../core/tasks/analysis.mjs';
 import { readDocument } from '../../core/tasks/document/read.mjs';
+import { formOf } from './forms.mjs';
 import { partsOf, writersOf } from './pieces.mjs';
 
 /** What is drawn at once: more of it holds the window for longer than a person waits. */
@@ -16,6 +17,22 @@ export function judged({ language, versions, text }) {
   if (!now.ok) return now;
   const before = versions.map((one) => (one.text === null ? null : readAnalysis(one.text, { language }))).filter((one) => one?.ok).map(({ conditions }) => conditions);
   return { ...now, missing: [...now.missing, ...movedNumbers(before, now.conditions).map((id) => `number-moved:${id}`)] };
+}
+
+/** The same gaps for a person: a row that has its number and no words yet is said by its number, and what nobody could approve is one too. */
+function saidGaps({ missing, approvable }, text, language) {
+  const rows = formOf(text, language)?.conditions.rows ?? [];
+  const said = missing.map((gap) => { const row = gap.startsWith('no-number:') && rows[Number(gap.slice(10)) - 1]; return row ? [`no-words:${row.id}`, ...(row.code ? [] : [`code-proof:${row.id}`]), ...(row.product ? [] : [`product-proof:${row.id}`])] : [gap]; }).flat();
+  return approvable ? said : [...said, 'shown-otherwise:'];
+}
+
+/** What still lacks before somebody can approve it, for each of the three tabs: a question that is open is one of the text. */
+export function gapsOf({ language, versions, text }) {
+  const said = judged({ language, versions, text });
+  if (!said.ok) return { text: [], conditions: [], questions: [] };
+  const all = saidGaps(said, text, language);
+  const isOfText = (gap) => /^(?:section|section-twice|shown-otherwise):/.test(gap) && !gap.endsWith(':proofs');
+  return { text: all.filter(isOfText), conditions: all.filter((gap) => !isOfText(gap)), questions: said.open };
 }
 
 const node = (one) => (one.type === 'link' && one.kind !== 'heading' ? { ...one, kind: 'refused', differs: false } : one);
@@ -47,10 +64,10 @@ function namesIn(parts, versions, language) {
   return parts.filter(({ pieces }) => pieces.length > 0).map(({ id, title, pieces }) => ({ id, title, names: [...new Set(pieces.map(({ text }) => writer(id, text)?.by ?? null))] }));
 }
 
-const lacksOf = (said) => {
+const lacksOf = (said, text, language) => {
   if (!said.ok) return { isWhole: false, missing: [], open: [], touches: null };
   const { problem, touches, doubts } = said.touches;
-  return { isWhole: true, missing: said.missing, open: said.open, touches: { problem, count: Object.keys(touches).length, unknown: Object.values(touches).filter(({ answer }) => answer === 'not-known').length, doubts: Object.keys(doubts) } };
+  return { isWhole: true, missing: saidGaps(said, text, language), open: said.open, touches: { problem, count: Object.keys(touches).length, unknown: Object.values(touches).filter(({ answer }) => answer === 'not-known').length, doubts: Object.keys(doubts) } };
 };
 
 /** One version of an analysis that was found, by its number, or the last one. */
@@ -62,7 +79,7 @@ export function shownOf({ language, path, versions, relation, isMerged, unsent }
   return {
     state: 'found', language, file: path, number, last: versions.length, relation, isMerged, unsent: unsent?.length ?? null,
     versions: versions.map((one) => ({ number: one.number, by: one.by, at: one.at, commit: one.commit.slice(0, 8) })),
-    page: pageOf(text), ...lacksOf(text === null ? { ok: false } : judged({ language, versions: upTo.slice(0, -1), text })),
+    page: pageOf(text), ...lacksOf(text === null ? { ok: false } : judged({ language, versions: upTo.slice(0, -1), text }), text, language),
     brief: { outcome: firstOf(parts, 'outcome'), estimate: firstOf(parts, 'estimate'), unknown: firstOf(parts, 'unknown') },
     writers: parts ? namesIn(parts, upTo, language) : [],
   };

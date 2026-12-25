@@ -1,6 +1,7 @@
 /** The parts that the switch `tasks` holds (src/core/switches.mjs): one import and one name for each folder. */
 import analysis from './analysis/part.mjs';
 import analysisApproval from './analysisApproval/part.mjs';
+import analysisWrite from './analysisWrite/part.mjs';
 import documents from './documents/part.mjs';
 import jira from './jira/part.mjs';
 import production from './production/part.mjs';
@@ -22,6 +23,6 @@ import trial from './trial/part.mjs';
 
 /** In the order of the navigation, for those that are a page. */
 export default Object.freeze([
-  tasks, task, taskImport, taskStates, taskFacts, documents, analysis, analysisApproval, taskTake, taskCreate, taskSync, taskRules, jira,
+  tasks, task, taskImport, taskStates, taskFacts, documents, analysis, analysisWrite, analysisApproval, taskTake, taskCreate, taskSync, taskRules, jira,
   result, taskMerge, taskPublish, trial, production, taskHistory, taskBack,
 ]);

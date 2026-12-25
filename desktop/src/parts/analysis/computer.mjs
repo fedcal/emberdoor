@@ -10,6 +10,7 @@ import { limited } from '../../core/limit.mjs';
 import { branchOf, isClean, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
 import { createDrafting } from './drafting.mjs';
 import { judged, shownOf } from './page.mjs';
+import { createWriting, progressOf } from './writing.mjs';
 
 /** More than a person saves or sends, and too few for a page that asks without end. */
 const SELDOM = { most: 20, within: 60_000 };
@@ -35,6 +36,7 @@ function createSave({ tasks, branch, authorOf, now, tell }) {
     const { state, draft } = await tasks.drafts.read(task.id);
     if (state !== 'found') throw new CommandError('analysis-no-draft');
     if (draft.typing) throw new CommandError('analysis-still-typing');
+    if (draft.held) throw new CommandError('analysis-held');
     if (!isClean(draft.text)) throw new CommandError('analysis-hidden-signs');
     const [author, before, { taskNow }] = [await authorOf(folder), await branch.read(folder, task.key), await tasks.facts.read(task.id)];
     const versions = before.versions ?? [];
@@ -82,7 +84,9 @@ function createSending({ tasks, delivery, branch, authorOf, tell }) {
 export function commands(given, { branch = createAnalysisBranch(given), now = () => new Date() } = {}) {
   const { project, tasks, delivery, tell, askToConfirm } = given;
   const authorOf = async (folder) => { const author = await branch.author(folder); if (!author) throw new CommandError('analysis-no-author'); return author; };
-  const drafting = createDrafting({ drafts: tasks.drafts, branch, askToConfirm, sha: createDigest().sha256 });
+  const own = { drafts: tasks.drafts, branch, askToConfirm, sha: createDigest().sha256 };
+  const drafting = createDrafting(own);
+  const writing = createWriting({ ...own, inTurn: drafting.inTurn });
   const save = createSave({ tasks, branch, authorOf, now, tell });
   const sending = createSending({ tasks, delivery, branch, authorOf, tell });
   tasks.facts.give('analysis', (task) => factOf(branch, project.folder(), task));
@@ -96,14 +100,16 @@ export function commands(given, { branch = createAnalysisBranch(given), now = ()
     return act({ folder, task, stamp: request.stamp }, request);
   };
   async function read({ folder, task }, { version }) {
-    const [found, { state, at }] = [await branch.read(folder, task.key), await tasks.drafts.read(task.id)];
+    const [found, { state, at, draft }] = [await branch.read(folder, task.key), await tasks.drafts.read(task.id)];
     const shown = found.state === 'found' ? shownOf(found, version) : { state: found.state };
-    return { ...shown, where: { branch: branchOf(task.key), files: LANGUAGES.map((language) => pathOf(task.key, language)) }, isLocal: isLocal(task), draft: { state, at } };
+    return { ...shown, where: { branch: branchOf(task.key), files: LANGUAGES.map((language) => pathOf(task.key, language)) }, isLocal: isLocal(task), draft: { state, at, ...progressOf(draft) } };
   }
 
   return {
     'analysis.read': about(read),
     'analysis.edit': about(drafting.open),
+    'analysis.form': about((task, { language }) => writing.form(task, { language })),
+    'analysis.fill': about((task, { changes, act = null }) => writing.fill(task, { changes, act })),
     'analysis.type': about((task, { field, text }) => drafting.type(task, { field: String(field), text: text === null ? null : String(text) })),
     'analysis.keep': about((task, { field, text }) => drafting.keep(task, { field: String(field), text: String(text) })),
     'analysis.back': about((task, { part }) => drafting.putBack(task, { part: String(part) })),

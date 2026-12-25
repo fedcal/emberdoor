@@ -18,8 +18,12 @@ function Next({ read: { task, step }, panels }) {
   if (canBePlaced(step, task) && hasPage(parts, 'taskStates')) return <Button id="next" primary onPress={() => session.show('taskStates')}>{t('task.next.choose')}</Button>;
   if (missing.length > 0) return <Message id="missing" tone="unmeasured">{t('task.next.needs', { names: namesOf(t, missing) })}</Message>;
   if (!action) return <Words quiet>{t(waitsFor === 'not-known' ? 'task.next.not-known' : 'task.next.none')}</Words>;
-  if (!panels.some(({ id }) => id === action)) return <Words quiet>{t('task.next.missing')}</Words>;
-  return <Button id="next" primary onPress={() => session.moveTo(`panel-${action}`)}>{t(`${action}.next`)}</Button>;
+  const hasPanel = panels.some(({ id }) => id === action);
+  // Until the app can ask the AI for one, the next thing to do is to write it.
+  const isToWrite = !hasPanel && action === 'analysisRun' && hasPage(parts, 'analysisWrite');
+  if (!hasPanel && !isToWrite) return <Words quiet>{t('task.next.missing')}</Words>;
+  const write = async () => { if (await session.writeAnalysis()) await session.show('analysisWrite'); };
+  return <Button id="next" primary onPress={isToWrite ? write : () => session.moveTo(`panel-${action}`)}>{t(isToWrite ? 'task.next.write' : `${action}.next`)}</Button>;
 }
 
 /** Its seven places. Where nobody knows the step none is drawn: "not yet" would say something that nobody knows. */

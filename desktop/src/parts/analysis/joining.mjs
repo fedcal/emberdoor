@@ -26,6 +26,22 @@ function renumber({ base, mine, theirs }, versions) {
   return { moves, rows: mine.map((row) => { const move = moves.find(({ from }) => from === row.id); return move ? { ...row, id: move.to } : row; }) };
 }
 
+/** Words that were typed in the fields of a condition go with it to its new number. */
+export const renamed = (held, renumbered) => Object.fromEntries(Object.entries(held).map(([field, text]) => {
+  const move = renumbered.find(({ from }) => field.startsWith(`condition:${from}:`));
+  return [move ? field.replace(`:${move.from}:`, `:${move.to}:`) : field, text];
+}));
+
+/** What came in the meantime, or null: `newer` with who saved it and what it changes, `gone`, or `other-language`. */
+export function movedSince({ found, draft: { language, base, text } }) {
+  if (found.state !== 'found') return base ? { kind: 'gone' } : null;
+  if (found.commit === base?.commit) return null;
+  if (found.language !== language) return { kind: 'other-language' };
+  const { number, by, at } = found.versions.at(-1);
+  const { changed, conflicts, renumbered } = joinedAnalyses({ language, base: base?.text ?? null, mine: text, theirs: found.text, versions: found.versions.map((one) => one.text ?? '') });
+  return { kind: 'newer', number, by, at, changed: changed.filter((id) => !/^(?:before:|end$)/.test(id)), conflicts, renumbered };
+}
+
 /** All the conditions of both. Of one that both changed, that of `whose`; one that somebody took away and somebody else changed is such a one too. */
 function merged({ base, mine, theirs }, whose) {
   const ids = [...new Set([...theirs, ...mine].map(({ id }) => id))];

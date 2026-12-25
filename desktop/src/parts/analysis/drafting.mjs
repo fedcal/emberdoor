@@ -6,20 +6,11 @@ import { CommandError } from '../../core/command-error.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { plain } from '../../core/plain.mjs';
 import { isClean } from '../../core/tasks/analysis.mjs';
-import { joined, partsOf, withPart, withPiece, writersOf } from './pieces.mjs';
+import { joinedAnalyses, movedSince, renamed } from './joining.mjs';
+import { partsOf, withPart, withPiece, writersOf } from './pieces.mjs';
 
 const MOST_SAID = 160;
 const wholeOf = (part) => part?.pieces.map(({ text }) => text).join('\n\n') ?? '';
-
-/** What came in the meantime, or null: `newer` with who saved it and what it changes, `gone`, or `other-language`. */
-function movedSince({ found, draft: { language, base, text } }) {
-  if (found.state !== 'found') return base ? { kind: 'gone' } : null;
-  if (found.commit === base?.commit) return null;
-  if (found.language !== language) return { kind: 'other-language' };
-  const { number, by, at } = found.versions.at(-1);
-  const { changed, conflicts } = joined({ language, base: base?.text ?? '', mine: text, theirs: found.text });
-  return { kind: 'newer', number, by, at, changed: changed.filter((id) => !/^(?:before:|end$)/.test(id)), conflicts };
-}
 
 /** `stamp` names the text. A piece that is not in the version from which the person began is theirs. */
 export function viewOf(now, sha) {
@@ -62,7 +53,7 @@ function createKeeper({ drafts, branch, sha }) {
     if (sha(now.draft.text) !== stamp) throw new CommandError('analysis-changed');
     const draft = await make(now.draft, now);
     if (draft === now.draft) return now;
-    const isNothing = draft.typing === null && draft.text === draft.base?.text;
+    const isNothing = draft.typing === null && !draft.held && draft.text === draft.base?.text;
     if (isNothing) { await drafts.remove(task.id); return { ...now, state: 'absent', at: null, draft }; }
     return { ...now, state: 'found', draft, at: await drafts.save(task.id, draft) };
   });
@@ -106,9 +97,9 @@ export function createDrafting({ drafts, branch, askToConfirm, sha }) {
       return viewOf(await change(about, (draft, { found }) => {
         if (draft.typing) throw new CommandError('analysis-still-typing');
         if (found.state !== 'found' || found.language !== draft.language) throw new CommandError('analysis-cannot-join');
-        const { text } = joined({ language: draft.language, base: draft.base?.text ?? '', mine: draft.text, theirs: found.text, choices });
+        const { text, renumbered } = joinedAnalyses({ language: draft.language, base: draft.base?.text ?? null, mine: draft.text, theirs: found.text, versions: found.versions.map((one) => one.text ?? ''), choices });
         if (text === null) throw new CommandError('analysis-choose');
-        return { ...draft, base: { commit: found.commit, text: found.text }, text };
+        return { ...draft, base: { commit: found.commit, text: found.text }, text, ...(draft.held && { held: renamed(draft.held, renumbered) }) };
       }), sha);
     },
     async discard({ task }) {
