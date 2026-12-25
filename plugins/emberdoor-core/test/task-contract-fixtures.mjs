@@ -1,5 +1,5 @@
 // Instances for the contracts of the desktop app's tasks, in the format of contracts.test.mjs. The first example of
-// approval.v1, task-rules.v1 and task-team.v1 is the one of docs/requirements/app-tasks-interfaces.md (1.2, 1.4); task-contracts.test.mjs compares them.
+// approval.v1, task-rules.v1, task-team.v1 and task-proofs.v1 is the one of docs/requirements/app-tasks-interfaces.md (1.2, 1.4, 1.5); task-contracts.test.mjs compares them.
 
 const without = (obj, key) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== key));
 const sha = (letter) => `sha256:${letter.repeat(64)}`;
@@ -47,7 +47,20 @@ export const CHOICE = {
 /** The choice with something else in its first change, the one that stands in. */
 const standing = (more) => ({ ...CHOICE, changes: [{ ...CHOICE.changes[0], ...more }] });
 
-export const TASK_VALID = { 'approval.v1': ANALYSIS, 'task-rules.v1': RULES, 'handoff.v3': HANDOFF, 'task-team.v1': CHOICE };
+const testOf = (name) => ({ of: 'code', kind: 'test', file: 'test/bookings/test_move.py', name, command: 'python -m pytest test/bookings/test_move.py' });
+export const PROOFS = {
+  schema: 'task-proofs.v1', producedBy: 'develop-task', task: 'PRE-70', analysis: { version: 2, document: ANALYSIS.subject.document },
+  conditions: [
+    { id: 'C1', proofs: [testOf('test_move_to_free_time'), { of: 'product', kind: 'by-hand', name: 'Move a booking to tomorrow' }] },
+    { id: 'C2', proofs: [testOf('test_move_to_taken_time'), { of: 'product', kind: 'none', reason: 'Two people at once cannot be tried by hand' }] },
+  ],
+};
+const [TEST, BY_HAND] = PROOFS.conditions[0].proofs;
+const NONE = PROOFS.conditions[1].proofs[1];
+/** The file with these proofs under its first condition, and no other condition. */
+const proving = (...proofs) => ({ ...PROOFS, conditions: [{ id: 'C1', proofs }] });
+
+export const TASK_VALID = { 'approval.v1': ANALYSIS, 'task-rules.v1': RULES, 'handoff.v3': HANDOFF, 'task-team.v1': CHOICE, 'task-proofs.v1': PROOFS };
 
 /** Every other instance that has to pass, by what it shows. */
 export const TASK_EXAMPLES = [
@@ -65,6 +78,9 @@ export const TASK_EXAMPLES = [
   ['task-team.v1', 'nothing changed', { ...CHOICE, changes: [] }],
   ['task-team.v1', 'somebody who writes code that the analysis does not name', standing({ kind: null, specialist: 'not-known' })],
   ['handoff.v3', 'the run it was written in', { ...HANDOFF, run: 'run-1' }],
+  ['task-proofs.v1', 'two tests for one proof, and the steps of a proof by hand in a file', proving(TEST, { ...TEST, name: 'another' }, { ...BY_HAND, file: 'docs/try/move.md' })],
+  ['task-proofs.v1', 'a test in the product, and a name with spaces and quotes', proving(TEST, { ...TEST, of: 'product', name: 'moves a "booking"' })],
+  ['task-proofs.v1', 'names of files that only look unsafe', proving({ ...TEST, file: 'test/..a/.github/x...py' }, BY_HAND)],
 ];
 
 const by = (person) => (d) => ({ ...d, by: person });
@@ -77,6 +93,16 @@ export const UNSAFE_KEYS = ['a..b', 'PRE-70.', 'PRE-70.lock', 'PRE-70.LOCK', 'HE
 export const SAFE_KEYS = ['PRE-70', '70', LOCAL_KEY, '2026.12.1', 'v1.2.0-rc.1', 'CONSOLE-1', 'CON-12', 'COM-1', 'HEAD-3', 'NULL-2', 'a.lock.b', 'a_b'];
 
 export const TASK_INVALID = {
+  'task-proofs.v1': [
+    ['a proof that says it passed', () => proving({ ...TEST, result: 'passed' }, BY_HAND), 'unexpected property "result"'],
+    ['a condition that says it passed', (d) => ({ ...d, conditions: [{ ...d.conditions[0], status: 'passed' }] }), 'unexpected property "status"'],
+    ['a file that says it passed', (d) => ({ ...d, passed: true }), 'unexpected property "passed"'],
+    ['a kind called passed', () => proving({ ...TEST, kind: 'passed' }, BY_HAND), '#/conditions/0/proofs/0/kind: must be one of'],
+    ['no digest of the analysis', (d) => ({ ...d, analysis: { version: 2 } }), 'missing required property "document"'],
+    ['no number of the version', (d) => ({ ...d, analysis: without(d.analysis, 'version') }), 'missing required property "version"'],
+    ['an id that is no condition', (d) => ({ ...d, conditions: [{ ...d.conditions[0], id: 'C01' }] }), '#/conditions/0/id: does not match'],
+    ['no condition', (d) => ({ ...d, conditions: [] }), '#/conditions: needs at least 1'],
+  ],
   'task-team.v1': [
     ['a generic agent', () => standing({ agent: 'general-purpose' }), '#/changes/0/agent: does not match'],
     ['an agent without its plugin', () => standing({ agent: 'python-engineer' }), '#/changes/0/agent: does not match'],
@@ -161,6 +187,27 @@ export const CHOICE_RULES = [
   ['an agent that is only added, with a kind of code', { ...CHOICE, changes: [{ ...CHOICE.changes[1], kind: 'go' }] }, '#/changes/0/kind: '],
   ['a login as who chose', standing({ by: { provider: 'github', accountId: 'ada' } }), '#/changes/0/by/accountId: '],
   ['an impossible time', standing({ at: '2026-02-30T10:00:00Z' }), '#/changes/0/at: '],
+];
+
+/** The same for task-proofs.v1. */
+const FIRST = '#/conditions/0/proofs/0';
+export const PROOF_RULES = [
+  ['a key that leaves its folder', { ...PROOFS, task: '../PRE-70' }, '#/task: '],
+  ['a condition that is there twice', { ...PROOFS, conditions: [PROOFS.conditions[0], PROOFS.conditions[0]] }, '#/conditions/1/id: '],
+  ['nothing about the proof in the product', proving(TEST, { ...TEST, name: 'another' }), '#/conditions/0/proofs: '],
+  ['nothing about the proof of the code', proving(BY_HAND, { ...BY_HAND, name: 'Another' }), '#/conditions/0/proofs: '],
+  ...['file', 'name', 'command'].map((field) => [`a test without its ${field}`, proving(without(TEST, field), BY_HAND), `${FIRST}/${field}: `]),
+  ['a test with a reason', proving({ ...TEST, reason: 'It is slow' }, BY_HAND), `${FIRST}/reason: `],
+  ['a proof by hand that does not say what a person does', proving(without(BY_HAND, 'name'), TEST), `${FIRST}/name: `],
+  ['a proof by hand with a command', proving({ ...BY_HAND, command: 'make' }, TEST), `${FIRST}/command: `],
+  ['no proof and no reason', proving(without(NONE, 'reason'), TEST), `${FIRST}/reason: `],
+  ...['None', 'n/a', 'Nessuna.', 'TODO', '...'].map((reason) => [`the reason "${reason}"`, proving({ ...NONE, reason }, TEST), `${FIRST}/reason: `]),
+  ['no proof, with the name of a test', proving({ ...NONE, name: 'test_a' }, TEST), `${FIRST}/name: `],
+  ['no proof beside a proof of the same', proving(NONE, BY_HAND, TEST), FIRST],
+  ...['../a.py', 'a/../../b.py', '/etc/passwd', 'C:/a.py', 'a\\b.py', './a.py', 'a//b.py', 'a/', '.git/config', 'a/.GIT/x', 'a\u202e.py', 'a\n.py']
+    .map((file) => [`the path ${JSON.stringify(file)}`, proving({ ...TEST, file }, BY_HAND), `${FIRST}/file: `]),
+  ['the path of a proof by hand that leaves the project', proving({ ...BY_HAND, file: '../a.md' }, TEST), `${FIRST}/file: `],
+  ['a command with a character that nobody sees', proving({ ...TEST, command: 'make\u200b test' }, BY_HAND), `${FIRST}/command: `],
 ];
 
 /** The same for task-rules.v1. */

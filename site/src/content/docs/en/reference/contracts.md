@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-nine versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The thirty versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-nine contracts
+## The thirty contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -57,6 +57,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `approval.v1` | Incubating. A person's answer about one exact version of an analysis or a trial | a person, in the desktop app; nothing writes it yet |
 | `task-rules.v1` | Incubating. The rules of a group for its tasks | a person; read by the skills `analyse-task` and `develop-task` |
 | `task-team.v1` | Incubating. What a person changed in the team proposed for a task | a person; read by the skill `develop-task` |
+| `task-proofs.v1` | Incubating. Where the proofs of each condition of a task are | the skill `develop-task`; read by its `scripts/proofs.mjs` |
 
 ---
 
@@ -843,6 +844,66 @@ kind is null. There is no yes. The choice belongs to one version of the analysis
 }
 ```
 
+## `task-proofs.v1`
+
+Incubating, like `handoff.v3`. Where the proofs of each condition of an analysis are, `docs/tasks/<key>/proofs.json`, committed with the
+work. **Required:** `schema`, `producedBy`, `task`, `analysis`, `conditions`.
+
+Every condition is there once and speaks of both proofs, that of the `code` and that in the `product`. A `test` has its file, its name and
+its command; `by-hand` says what a person does; `none` says why. A path that leaves the project is refused. **There is no field for a
+result:** only a check that ran on the same commit gives one.
+
+`skills/develop-task/scripts/proofs.mjs <key> [--commit <id>]` compares the file with the analysis and the files of a commit. It ends
+with 0 when nothing lacks, 1 when something does, and 2 when nobody could judge. It finds the name of a test, and never runs it.
+
+```json
+{
+  "schema": "task-proofs.v1",
+  "producedBy": "develop-task",
+  "task": "PRE-70",
+  "analysis": {
+    "version": 2,
+    "document": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+  },
+  "conditions": [
+    {
+      "id": "C1",
+      "proofs": [
+        {
+          "of": "code",
+          "kind": "test",
+          "file": "test/bookings/test_move.py",
+          "name": "test_move_to_free_time",
+          "command": "python -m pytest test/bookings/test_move.py"
+        },
+        {
+          "of": "product",
+          "kind": "by-hand",
+          "name": "Move a booking to tomorrow"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "proofs": [
+        {
+          "of": "code",
+          "kind": "test",
+          "file": "test/bookings/test_move.py",
+          "name": "test_move_to_taken_time",
+          "command": "python -m pytest test/bookings/test_move.py"
+        },
+        {
+          "of": "product",
+          "kind": "none",
+          "reason": "Two people at once cannot be tried by hand"
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## Adding a contract
 
 1. Add `<noun>.v<major>.schema.json` to `plugins/emberdoor-core/schemas/`, JSON Schema 2020-12, with
@@ -885,6 +946,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
+| `task-proofs.v1` | `schemas/task-proofs.v1.schema.json` | `schema`, `producedBy`, `task`, `analysis`, `conditions` | 5 |
 | `task-rules.v1` | `schemas/task-rules.v1.schema.json` | `schema`, `members`, `approvers` | 6 |
 | `task-team.v1` | `schemas/task-team.v1.schema.json` | `schema`, `task`, `analysis`, `changes` | 4 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
@@ -1365,6 +1427,18 @@ additional properties rejected.
 | `rejected` | `array<object>` | no | items 0–6 |
 | `invertChecks` | `array<object>` | no | items 0–5 |
 | `reScans` | `integer` | no | 0–1 |
+
+### `task-proofs.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "task-proofs.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–100 |
+| `task` | `string` | yes | length 0–63 |
+| `analysis` | `object` | yes | — |
+| `conditions` | `array<object>` | yes | items 1–999 |
 
 ### `task-rules.v1` fields
 

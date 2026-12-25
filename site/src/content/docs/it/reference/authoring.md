@@ -825,7 +825,7 @@ Schemas live in `plugins/emberdoor-core/schemas/*.schema.json` (JSON Schema 2020
 versioned by filename: `finding.v1`, `adr.v1`, `plan.v1`, `requirement.v1`, `risk.v1`,
 `estimate.v1`, `compliance-check.v1`, `review.v1`, `handoff.v1`, `handoff.v2`, `fact.v1`, `tracker-item.v1`,
 `check-result.v1`, `pack.v2`, `pack.v3`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`,
-and, incubating, `handoff.v3`, `approval.v1`, `task-rules.v1`, `delivery-step.v1`, `task-team.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
+and, incubating, `handoff.v3`, `approval.v1`, `task-rules.v1`, `delivery-step.v1`, `task-team.v1`, `task-proofs.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
 by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the kernel loader (`lib/packs.mjs`).
 `pack.v3` is the same for a pack with no legal text, today a stack pack: its rules are in
 `plugins/emberdoor-dev/packs/STACK-PACK.md`.
@@ -840,7 +840,8 @@ release that ships them.
 `handoff.v2` supersedes `handoff.v1` (addressee, `awaiting-reply`); new work uses v2 and `v1` stays
 valid until nothing references it.
 An incubating contract says so at the start of its `description`. `handoff.v3` is v2 with an optional `task`, `run` and `round`. `approval.v1`,
-`task-rules.v1` and `task-team.v1` belong to the tasks of the desktop app: a person writes them and no agent emits them. All four can change until the first
+`task-rules.v1` and `task-team.v1` belong to the tasks of the desktop app: a person writes them and no agent emits them. `task-proofs.v1` says
+where the proofs of each condition are; the skill `develop-task` writes it, and it has no field for a result. All five can change until the first
 release of the app that has the task pages; `docs/requirements/app-tasks-interfaces.md` is changed first.
 
 Breaking a schema means adding `*.v2`, never editing `*.v1`.

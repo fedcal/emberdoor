@@ -64,6 +64,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   parts and at most five questions, and `develop-task` does one phase of the work from it. Its first step stops without a person's approval
   of these very bytes, and when code has no writer. A person can choose one, who is on record as not the specialist in `task-team.v1`, a new
   contract, incubating. No model has been measured on them; the check that will do it ships with `analyse-task`.
+- `develop-task` leaves `docs/tasks/<key>/proofs.json` with the work: for each condition of the analysis its tests, what a person tries by hand,
+  or why there is no proof. The contract is `task-proofs.v1`, incubating, and has no field for a result. `scripts/proofs.mjs` of the skill
+  compares the file with the analysis and the files of a commit; it finds the name of a test and never runs it.
 
 ## [0.3.7] — 2026-12-25
 
