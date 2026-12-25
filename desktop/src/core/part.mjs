@@ -4,10 +4,12 @@
  *
  *   id           the name of the folder
  *   place        where its screen is drawn: a page of its own in the navigation (`main`) or at the foot
- *                (`more`), a piece of the About page (`about`), a piece of the foot (`foot`), or null
+ *                (`more`), a piece of the About page (`about`), a piece of the foot (`foot`), a panel of the page of a
+ *                task (`task`), or null
  *   screen       () => import('./screen.jsx'), whose default is a component
  *   icon         the path of a line drawing on a grid of 24, for the navigation: every page has one
- *   heading      (state) => { title, lead }, each `[key, values]`: the words at the top of its page. Without it the
+ *   panel        { steps, order }, only for the place `task`: the steps of a task that it is drawn at, and how far down
+ *   heading      (state) =>{ title, lead }, each `[key, values]`: the words at the top of its page. Without it the
  *                title is the text `<id>.title`, and there is no lead
  *   count        (state) => how many things wait for this person. The navigation shows it, and more than none lights
  *                the copper light. What the app has not asked about is not a zero: the page has to say so
@@ -22,18 +24,20 @@
  *   onShow       (kit) => its page is shown
  *   onNews       { name: (kit) => ask again }: what the computer's side can say has changed
  */
-export const PLACES = Object.freeze(['main', 'more', 'about', 'foot']);
+export const PLACES = Object.freeze(['main', 'more', 'about', 'foot', 'task']);
 const NAME = /^[a-z][a-zA-Z]*$/;
-const EMPTY = Object.freeze({ place: null, screen: null, icon: null, heading: null, count: () => 0, words: { en: {}, it: {} }, commands: [], quiet: [], state: {}, perProject: {}, actions: () => ({}), onNews: {} });
+const isPanel = (panel) => Array.isArray(panel?.steps) && panel.steps.length > 0 && Number.isInteger(panel.order);
+const EMPTY = Object.freeze({ place: null, screen: null, icon: null, panel: null,heading: null, count: () => 0, words: { en: {}, it: {} }, commands: [], quiet: [], state: {}, perProject: {}, actions: () => ({}), onNews: {} });
 
 export function definePart(given) {
   const part = { ...EMPTY, ...given };
-  const { id, place, screen, icon, commands, quiet } = part;
+  const { id, place, screen, icon, panel, commands, quiet } = part;
   const wrong = [
     !NAME.test(id ?? '') && 'its name',
     (place === null) !== (screen === null) && 'a screen needs a place, and a place a screen',
     place !== null && !PLACES.includes(place) && `the place ${place}`,
     (icon !== null) !== (place === 'main' || place === 'more') && 'a page needs an icon, and only a page has one',
+    (place === 'task' ? !isPanel(panel) : panel !== null) && 'a panel of a task says its steps and its order, and nothing else does',
     quiet.some((name) => !commands.includes(name)) && 'a quiet command that it does not have',
   ].filter(Boolean);
   if (wrong.length > 0) throw new Error(`the part ${id}: ${wrong.join('; ')}`);
