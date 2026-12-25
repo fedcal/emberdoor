@@ -66,7 +66,7 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 }
 ```
 
-- A field is **in conflict** when `mine` is there and `base` differs from `read`. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
+- A field is **in conflict** when `mine` is there, `base` differs from `read`, and `mine` does too: the same change on both sides leaves nothing to choose. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
 - `mine` without a conflict is *to be sent*. Nothing sends it without a press (REQ-DESK-199).
 - A task on this computer only has `provider: "local"`, a key such as `LOCAL-t7kq4m` (`^LOCAL-t[2-9b-df-hjkmnp-tv-xz]{5}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
   The `t` is what tells it apart: a Jira key is a project key, a hyphen and a number, so `LOCAL-1` belongs to a Jira project called `LOCAL`; a GitHub issue has a number alone.
@@ -243,16 +243,17 @@ The person in Jira and on GitHub is one person with two accounts. Until a projec
 ### 1.3 The step
 
 ```ts
-/** Everything the step depends on, already read. A fact that could not be read is `null`, never a guess. */
+/** Everything the step depends on, already read. A fact that is not there, or could not be read, is `null`, never a guess. */
 interface TaskFacts {
   task: Task;                                   // 1.1
-  mapped: string | null;                        // the framework's word for the platform's state; null: the state is not mapped
+  mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
   analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
-  approvals: Approval[] | null;                 // every file, oldest first
+  approvals: { approval: Approval, valid: boolean }[] | null; // every file, oldest first, judged by the service `approvals` (below)
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
-  delivery: { state: string, since: string } | null; // from the delivery record. null: no record, or not read
+  delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
   run: { phase: string, waiting: number } | null;    // from interface 3; always null while the engine is switched off
   me: Account | null;
+  unread: string[];                             // the facts that are null because nobody could read them
 }
 
 type Step = 'to-do' | 'in-analysis' | 'analysis-ready' | 'in-development' | 'ready-to-merge' | 'merged'
@@ -261,10 +262,13 @@ type Step = 'to-do' | 'in-analysis' | 'analysis-ready' | 'in-development' | 'rea
 /** Pure, in desktop/src/core/tasks/step-of.mjs. One main button: `action` is one id or null. */
 function stepOf(facts: TaskFacts): {
   step: Step;
+  at: Step | null;                              // where it is on the line: the step itself, or for `stopped` and `cancelled` where it was, if a fact says so
   waitsFor: 'me' | 'someone-else' | 'platform' | 'engine' | 'nobody' | 'not-known';
   action: string | null;                        // the id of a panel (below)
+  missing: string[];                            // the facts without which no action is offered; then `action` is null, and the page names them in its place
   why: [key: string, values: object];           // a text of the app
   lapsed: 'analysis-changed' | 'task-changed' | 'withdrawn' | null;
+  notValid: number;                             // how many answers to this analysis do not count, broken files too
 };
 ```
 
@@ -283,15 +287,48 @@ function stepOf(facts: TaskFacts): {
 | `stopped` | `blocked`; release `rollback_failed`, which needs a person at once | resume; for the release, open the platform |
 | `cancelled` | `cancelled` | none |
 
-A task `in_release` has no step of its own: it takes that of its release. The names are those of `lib/states.mjs` on the delivery branch at `5d139178`, all of them.
+A task `in_release` has no step of its own: it takes that of its release. When the release could not be read it stays at `merged`, and `waitsFor` is `not-known`. The names are those of `lib/states.mjs` on the delivery branch at `5d139178`, all of them.
 
 When two facts disagree the *earlier* step is shown with the reason. A state this table does not know gives `not-known`, with the native word beside it. Example: a task in development whose text changed after the approval.
 
 ```json example-result=stepOf
-{ "step": "analysis-ready", "waitsFor": "me", "action": "analysisApproval", "why": ["task.why.lapsed", { "version": 2 }], "lapsed": "task-changed" }
+{ "step": "analysis-ready", "at": "analysis-ready", "waitsFor": "me", "action": "analysisApproval", "missing": [], "why": ["task.why.lapsed", { "version": 2 }], "lapsed": "task-changed", "notValid": 0 }
 ```
 
+What counts as a disagreement, and what the main button then is (slice F2):
+
+- **One state of a platform often stands for several steps:** "In Progress" for the analysis and the development, an open issue for all of them until the end. So `mapped` is a list, and the platform agrees when the step of the work is among them.
+- **The platform is behind the work:** its step is shown, and the button is `taskSync`, which reads again and brings the two together. Nothing that was already done is offered twice. **The platform is ahead:** the step of the work is shown, with its own button.
+- **An approval that lapsed, an answer that is a no, or an analysis with something open** brings the task back only before the merge. From `merged` on the step stays and `lapsed` still says it: nothing pretends to undo a merge.
+- **The record's words before development** (`planned`, `in_analysis`, `analysis_ready`) are worked out later from the same files that the app reads itself. When the app has read the analysis, those files count.
+- **`blocked` and `cancelled` on the platform** stop a task only before the merge, as in the framework's own table.
+- **A platform that says `rollback_failed`** of a task whose work is not there yet is only ahead: the step of the work is shown.
+
+No action is offered on a fact that is absent or was not read (review of F2). The table is `NEEDS` in `steps.mjs`; what lacks a fact has `waitsFor: 'not-known'` where it was `me`:
+
+| Action | Has to be there | May be absent, but not unread |
+|---|---|---|
+| take, start again after a stop | | the delivery record |
+| write or read the analysis | | the analysis, the delivery record |
+| approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | the delivery record, the run |
+| bring the two sides together | | the analysis, the approvals, the delivery record, the platform's step, the run |
+| merge | the delivery record | the analysis, the approvals, the platform's step, the run. An answer to an analysis that is not there counts as an analysis not read |
+| publish for the trial | the delivery record | the run |
+| try, production | the delivery record | |
+
+So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
+
+**Only a valid yes moves the step.** The service `approvals` (T8) gives this fact and nobody else can: `of(task)` answers each file with `valid`. It is `true` when the file keeps the rules of 1.2, whoever answered could answer by `.emberdoor/tasks.json` **on the main branch**, and it was not
+their own work in a group. When the rules could not be read it throws: then the approvals are *not read*, and nobody guesses. `stepOf` compares version and digests with those of now by itself, whatever `valid` says. An answer that is not valid, a yes, a no or a withdrawal, moves nothing.
+It is counted in `notValid`, and so is a file that is not an approval at all, which `of` gives as it was read; the page says "Not valid" and how many. One exception: **who said yes can always take it back**, for the version they said yes to, also when they could not say yes now.
+`stepOf` sees to it whatever `valid` says, and T8 offers it.
+
+- `waitsFor` is `me` when this account may be the one: who may approve is said by the panel, not here. For what the assignee does, it is `me` for an assignee and for a task that nobody has.
+
+The canonical JSON of `taskNow` is `JSON.stringify([title, text, conditions])` of the values in `read`: `null` for one that was not read, and an empty list for a platform that has no conditions.
+
 **How a slice draws a step.** `definePart` gains one place, `task`. Such a part has `panel: { steps: Step[], order: number }` in place of an icon and a heading, its screen gets `{ taskId }`, and the task page shows it in those steps. `action` is the id of a part. A part is never told about another one.
+The page gives each panel its heading, `<id>.title`. A part that is an `action` has the word of the main button too, `<id>.next`; the button brings the person to the panel. `desktop/docs/add-a-part.md` has the rest.
 
 ### 1.4 What a task touches, and its team
 
@@ -485,7 +522,9 @@ interface PlatformWrites {
           "after": { "type": ["string", "null"] },
           "readBack": { "type": ["string", "null"], "description": "Absent: not read back, so the outcome cannot be done" },
           "outcome": { "enum": ["done", "refused", "unknown", "not-sent"] },
-          "reason": { "type": "string" }
+          "reason": { "type": "string" },
+          "detail": { "type": "string", "maxLength": 60, "description": "From a closed list of the adapter; the app has a sentence for each. by-anybody: it is as asked, and another person may have done it" },
+          "made": { "type": ["string", "null"], "maxLength": 300, "description": "What the call created: the key of a new task or the id of a comment. Kept also when the outcome is unknown" }
         }
       }
     }
@@ -505,22 +544,53 @@ interface PlatformWrites {
   "at": "2026-12-25T10:00:00Z",
   "by": "press",
   "calls": [
-    { "what": "issue", "before": null, "after": "Export the bookings of a month", "readBack": "Export the bookings of a month", "outcome": "done" },
+    { "what": "issue", "before": null, "after": "Export the bookings of a month", "readBack": "Export the bookings of a month", "outcome": "done", "made": "70" },
     { "what": "add to the Project", "before": null, "after": "Orders", "outcome": "unknown", "reason": "no-network" },
     { "what": "status", "before": null, "after": "To do", "outcome": "not-sent" }
   ]
 }
 ```
 
+`detail` and `made` were added to `write-result` on 2026-12-25 for J1, in this text only. **W1 owns the change**: it writes `write-result` as code with both fields, and W3 and J2 use them.
+
 Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent until `look` has found out. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
+- **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
+- W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
 - Approving an analysis and answering a trial are **not** kinds. They go through the service of approvals, which alone holds the function that writes an `approval.v1`, and uses `commit` underneath.
 - **git runs nothing of the project.** A commit is made without the working folder: objects written directly, the reference sent with its expected old value, hooks and filters of the repository switched off. A project that refuses unsigned commits refuses these, and the page says so.
 
 The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is changed once, by F2: it then reads its answers from one file for each slice.
+
+### 2.3 The program for Jira
+
+`plugins/emberdoor-pmo/scripts/jira-task.mjs` (slice J1) reads one JSON object and writes one; its own header holds the whole form. What its caller, W1 and J2, must know:
+
+- **The name of the key and the email come from the person's own settings, never from a file of the project.** The site comes from the committed file. Who chooses the name chooses which secret is sent to the site as a password.
+- A write is given `writeId`, new for each change, 16 characters or more and never used by another computer, and `sentAt`, the times of the attempts *before* this one:
+
+```ts
+/** Made from the list of attempts, without the one that is about to start. null: that list is empty. */
+type SentAt = null | { first: string, last: string };
+```
+
+| A `write` or a `look` answered | The list of attempts | What may follow |
+|---|---|---|
+| `done` | is emptied | nothing |
+| `not-sent`, `refused` | is emptied: the program answers so only when all the earlier ones are settled too | another attempt, after a press |
+| `unknown`, or no answer at all | stays as it is | `look`, as often as wanted; the same write again looks first and sends only what is proven not to have arrived |
+
+- The program's `call` becomes one entry of `calls`, and its `detail` and `made`, which stand beside `call`, go into that entry. Its `account` is `{ provider, accountId }` with `accountName` beside it; the `account` of `write-result` is the text of the dialog.
+- Five minutes after the last attempt began, and with the clocks of the computer and of Jira at most one minute apart, a state, a person or a comment can be proven not to have arrived. A write with clocks further apart sends nothing and answers `not-sent`, `clocks-differ`. **A new task never can**: Jira's search may lag. It stays `unknown` until the search shows it, so the page needs a way out: "look in Jira yourself, then make it as a new change".
+- `null` for a new task whose earlier attempt is `unknown` can make it twice. The program cannot see this; the list on disk prevents it.
+- **Limit:** a request that a network or a proxy holds back for more than those five minutes, and that is sent again in between, is written twice. A comment that somebody deleted since is not found, and may be sent again.
+- A run lasts up to 160 seconds: the caller does not end it before, and ended means that the caller has seen its process end, not only asked it to. `read` answers with 4 MiB at most. After its input the caller closes the channel.
+- 2.1 has no reason for a time limit, so it is `no-network` with the `detail` `time-limit`. `detail` comes from a closed list of the program and tells such cases apart. For an input it does not accept the `reason` is `not-allowed`, also when reading.
+- Texts of Jira reach `fields`, `accountName`, `unread` and the names of states: they are drawn as text of others.
 
 ## 3. The engine
 
@@ -543,11 +613,13 @@ interface TaskEngine {
   /** Every folder in which a program is at work, or may be (3.9). */
   holds(): Hold[];
   /** Frees a folder that `may-still-run`, after a person's confirmation. 'other-run': it was given for another run than the one that holds it now. */
-  release(folder: string, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run'>;
-  subscribe(listener: (event: EngineEvent) => void): () => void;
+  release(folder: string | null, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run'>;
+  /** The events of every run, and `holds-changed`, which is of no run. */
+  subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
 type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'running' | 'may-still-run' | 'declined' | 'failed';
-type Hold = { folder: string, taskId: string, phase: string, runId: string, since: string, state: 'running' | 'may-still-run' };
+/** Null only for what an earlier start of the app has left and could not be read (3.9). `runId` is never null: then the port gives a name. */
+type Hold = { folder: string | null, taskId: string | null, phase: string | null, runId: string, since: string | null, state: 'running' | 'may-still-run' };
 
 /** `whole: false`: the only answer is no, for a choice too (3.7). `print`: the fingerprint of all the rest, made by the port. */
 type Question = { whole: boolean, print: Sha } & (
@@ -567,8 +639,8 @@ interface EngineProgram {
    * when its start has not answered: that start launches nothing more, and answers no.
    */
   stop(runId: string, when: 'now' | 'after-this-phase'): Promise<void>;
-  /** The programs of an earlier start of the app that are still there, or about which this cannot be known (3.9). */
-  left(): Promise<Omit<Hold, 'state'>[]>;
+  /** The programs of an earlier start of the app that are still there, or about which this cannot be known (3.9). The adapter gives every part; null is only how the port reads a bad one. */
+  left(): Promise<{ folder: string, taskId: string, phase: string, runId: string, since: string }[]>;
   /** A person released the folder of this run: `left` does not name it again. */
   forget(runId: string): Promise<void>;
 }
@@ -580,8 +652,8 @@ interface EngineLooks {
   approved(order: PhaseOrder): Promise<boolean>;
   /** What there is already of the result of this phase, asked before the start: another text whenever a commit, a document or a handoff is another. */
   resultsNow(order: PhaseOrder): Promise<string>;
-  /** `before` is what `resultsNow` said. What was there already is 'missing', however good it is. */
-  delivered(order: PhaseOrder, before: string): Promise<'passed' | 'missing' | 'invalid' | 'blocked'>;
+  /** `before` is what `resultsNow` said. What was there already is 'missing', however good it is, and so is what does not name `runId` (3.5). */
+  delivered(order: PhaseOrder, before: string, runId: string): Promise<'passed' | 'missing' | 'invalid' | 'blocked'>;
   /** Another text whenever the commit or a file is another, new files too. For the two analysis phases without the folder of that analysis. */
   branchNow(order: PhaseOrder): Promise<string>;
 }
@@ -651,6 +723,25 @@ interface EngineLooks {
 { "v": 1, "runId": "r-4", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "seq": 31, "at": "2026-12-25T10:40:11Z", "kind": "phase-ended", "status": "failed", "cause": "branch-changed" }
 ```
 
+What `subscribe` tells besides, made only by the port. It has no run and no number, says that `holds()` answers another thing now, and changes no room (3.9):
+
+```json schema=holds-changed
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "kind", "at"],
+  "properties": {
+    "v": { "const": 1 },
+    "kind": { "const": "holds-changed" },
+    "at": { "type": "string" }
+  }
+}
+```
+
+```json example=holds-changed
+{ "v": 1, "kind": "holds-changed", "at": "2026-12-25T10:20:10Z" }
+```
+
 ### 3.3 The phases, and who is in each
 
 This table is the list; the stages of the rule of K3 use these words and no others.
@@ -694,7 +785,7 @@ only when every process is gone, nothing more is taken from it. The port looks, 
 | 5 | the program did not say how the phase ended | `not-known` | `not-told` |
 | 6 | news of the run was refused or left out: it may have been the one that said "failed" | `not-known` | `news-lost` |
 | 7 | it said `completed`, and then something else, or a worker had not ended, or a question was open | `not-known` | `work-not-over` |
-| 8 | the document, the commit or the handoff of that phase is not there, or was there before the start | `failed` | `no-result` |
+| 8 | the document, the commit or the handoff of that phase is not there, or was there before the start, or no new handoff names this run | `failed` | `no-result` |
 | 9 | it is there and does not pass its check | `failed` | `result-invalid` |
 | 10 | the handoff itself has the status `blocked`, and says by what | `failed` | `blocked` |
 | 11 | the result or the branch could not be looked at | `not-known` | `could-not-check` |
@@ -705,8 +796,19 @@ These ten words are the whole list, and the page has a sentence for each. The de
 **A result belongs to its order.** When `checks` runs again after `changes`, the handoff of the first time is still there, and it passes. So:
 
 - just before the start, after `approved`, the port asks `resultsNow` and keeps the answer with the run. When it fails or is late, nothing starts (`failed`): afterwards nobody could tell the new result from the old one;
-- at the end it gives that answer to `delivered`, which says `missing` when nothing is new since then;
-- each run writes a handoff of its own and never over an earlier one, so a second check with the same outcome is still a new result. A run that is resumed does the same.
+- at the end it gives that answer to `delivered`, with the id of the run, and `delivered` says `missing` when nothing is new since then;
+- each run writes a handoff of its own and never over an earlier one, so a second check with the same outcome is still a new result. A run that is resumed does the same;
+- **new is not enough: it must be of this run.** A run whose folder a person released can go on and write while the next one works (3.9). So every phase, also one whose result is a document or a commit, ends with a handoff that names its run, and `delivered` says `missing` when no new handoff names `runId`.
+
+What the handoff must hold, and who puts it there:
+
+| What | Field of `handoff.v3` | Who |
+|---|---|---|
+| the id of the run, letter for letter | `run`, optional. K4 adds it to the schema, with its line in the file of hashes: the schema is incubating, so it stays version 3 | C3 gives the id to the program with the order; the tool that writes the handoff puts it there (3.12). No agent types it |
+| the task | `task` | the same tool, from the same order |
+| what the phase delivers: the document, or the files that its commit changed | `artifacts` | K2. C3 looks that each is there and is another than before the start |
+
+**Limit:** a document and a commit do not name a run themselves. When an earlier run that was released changes the same files while this one works, the handoff of this one can name a change that the other made. That is why the page asks the person to read what changed (3.9, step 5).
 
 ### 3.6 A worker that starts again
 
@@ -743,7 +845,7 @@ The limits are the port's, and each has one timer that ends with the call:
 |---|---|---|
 | `check` | 60 s | every piece is `not-known` |
 | `approved`, `resultsNow`, `delivered`, `branchNow` | 60 s each | before the start: `not-approved` or `failed`, and nothing starts; at the end: the table of 3.5 |
-| `left` | 10 s | the start answers `failed`; the next start asks again |
+| `left` | 10 s | one hold for all that could be there, so a start answers `may-still-run`; the next start asks again (3.9) |
 | `start` of the program | 10 minutes | `failed`, and the port asks the program to stop that run |
 | `answer`, `tell` | 10 s | `not-known`, and the same when the program fails: "too late" and "over" would say something that nobody knows |
 | `stop` | 10 s | `not-known`. A second stop can be asked for |
@@ -764,6 +866,8 @@ The limits are the port's, and each has one timer that ends with the call:
 | the start failed, came late or answered something unreadable: the port asks for the stop of that run | `running` for 10 seconds, then `may-still-run` | when that stop settles, or with `run-ended` |
 | a person's `stop` for now was rejected, or did not settle in 10 seconds | `may-still-run` | when that stop or a later one settles, or with `run-ended` |
 | `left` names a program of an earlier start of the app | `may-still-run` | when a `stop` finds that it is gone |
+| `left` names one without a run id that can be read, or with an id that another hold has | `may-still-run`, under a name of the port (`left-1`) | only when a person releases it: the program could not know which one a `stop` means |
+| `left` failed, was late or gave no list | `may-still-run`, one hold with nothing but a name of the port | when `left` answers a later start or `stop`, or when a person releases it: then it is not asked again |
 
 - A `stop` for now that settles ends the run also when the program never says `run-ended`: the port tells the end itself, as `stopped`.
 - `may-still-run` carries the run and since when, and `of` counts it as one thing that waits for the person. **No time frees it:** only the program that goes, or a person.
@@ -772,12 +876,27 @@ The limits are the port's, and each has one timer that ends with the call:
 **A run id is spent once.** From the moment its stop is asked, that run never works, also when its start answers later: the adapter looks at this just before it launches a process, and again just after, and ends what it launched before it gives it anything to do. The port does not rely on it alone. A `started` that comes late is not a run: the port asks for its stop again,
 and the folder is held for it too until that stop settles. So `holds` can name two runs for one folder, and the next start waits for both.
 
+**The port cannot see whether a spent id works, so the adapter must prove it.** The port sees only what the adapter says; a process that works after its stop has settled, and of which nothing is said, is in a folder that the port gives to the next run. C3 proves with a stand-in program that a spent id never gets work, with a stop asked before the launch, during it, just after it, and before the first word
+of the program; that `stop` settles only when every process of the run is gone, its children too; and that a `start` with an id that was spent launches nothing.
+
+**A run id is of one run only.** `newId` never gives one twice, not even after a restart of the app. The port refuses one that repeats, or that is no name: the start answers `failed`, the program is not asked, and the hold that has the id stays as it is. From `left`, the same row twice counts once, and another folder or task under a used id is held under a name of the port, so nothing that may be there is lost.
+
+**What `left` says badly blocks only what it could mean.** Each row is read by itself, and what cannot be read of it is null. The others stay as they are.
+
+- A row with a folder holds that folder, and its task when that can be read.
+- A row without a folder could be in any, so **no start is allowed anywhere until a person releases it,** with `release(null, …)`. The page says that something was left and that nobody knows where.
+- The port notes `left-unreadable`, or `run-id-repeated`.
+- What has only a name of the port is not given to `forget`, because the program does not know that name. So it can come back at the next start of the app, and C3 writes its files so that this does not happen: whole, or not at all.
+
+**Who draws the holds hears that they changed.** `holds-changed` is told whenever `holds()` answers another thing: a hold that appears, one that becomes `may-still-run` or `running` again, and one that is freed. When a run ends, or is given up, its `run-ended` says it, and nothing is told twice. By then `holds()` has the new answer.
+Several can follow each other, so a page asks `holds()` again each time and counts nothing. All the rows of one answer of `left` are one change, told once, so who starts as soon as it is told meets every row. What `left` said may be there before anybody listens, so a page asks `holds()` once when it opens.
+
 **The way out**
 
 1. The page says that a program may still be running, in which folder, for which run and since when. Its first button asks for the stop again.
 2. Its second button opens a dialog of the system: the person confirms that no program is running in that folder; two at once can damage the work. The safe button is the first one, and there is no "always".
-3. After a yes, `main/engine.mjs` writes in the history of the task who released which folder and run, and when. If that cannot be written, nothing is released. Then it calls `release`.
-4. `release` frees the folder only from the run named in the confirmation, and only if it `may-still-run`: `running` for one that is at work, `other-run` for one that does not hold this folder, `free` when nothing does. A run that had started is told as `phase-ended` with `cut-short`, then `run-ended` with `given-up`. What its program still says is dropped, and the program is told to `forget` it.
+3. After a yes, `main/engine.mjs` writes in the history of the task who released which folder and run, and when. If that cannot be written, nothing is released. Then it calls `release`. A hold whose task is null has no such history: then the same line goes into a list of releases that C3 keeps in the app's data folder, beside the files of the processes, with the same rule.
+4. `release` frees the folder only from the run named in the confirmation, and only if it `may-still-run`: `running` for one that is at work, `other-run` for one that does not hold this folder, `free` when nothing does. A run that had started is told as `phase-ended` with `cut-short`, then `run-ended` with `given-up`. What its program still says is dropped, and the program is told to `forget` it. What it still writes carries its own run id, so it is never the result of the next run (3.5).
 5. The next phase looks at the branch before and after as always, and the page asks the person to read what changed.
 
 **After a crash of the app** a program can go on alone. So the adapter keeps one small file for each process in the app's data folder, written whole or not at all before the process gets its work, with the run, the task, the phase, the folder, the number and the time of its start, and deletes it when the process is gone. `left` reads them; the port asks it when it is made and before a start until it has answered.
@@ -801,7 +920,7 @@ interface EngineSide {
 ```
 
 - `no-engine.mjs` answers when the engine is switched off: `start` with `switched-off`, `check` with `not-known` for each piece, `question` and `of` with null, `answer` with `too-late`, `tell` and `stop` with `over`, `holds` with an empty list, `release` with `free`. It imports nothing; a test compares its parts and its reason with those of the port.
-- `desktop/src/main/wiring.mjs` takes one or the other, by the switch, and hands it to the parts. It loads `main/engine.mjs` and `services/tasks/index.mjs` by a name made while the app runs, as `commands.mjs` loads the `computer.mjs` of a part, and only when their switch is on. No other file does this.
+- `desktop/src/main/wiring.mjs` takes one or the other, by the switch, and hands it to the parts. It loads `main/engine.mjs`, `services/tasks/index.mjs` and the adapters of `computer/tasks/index.mjs` by a name made while the app runs, as `commands.mjs` loads the `computer.mjs` of a part, and only when their switch is on. No other file does this.
 - The services of the tasks are made first and given `of`; the engine is made after them, because it needs their approvals.
 - **Code that only the engine uses is named `engine`,** also when it is about a task: `core/engine/`, `computer/engine/`, `services/engine/`. It may import `core/tasks/`, and it leaves the package with the engine.
 - **`port.mjs` is full:** 395 lines, and a test refuses more than 400. What starts a phase, holds a folder and releases it goes into `desktop/src/core/engine/starts.mjs`, and what concerns one run into `desktop/src/core/engine/run.mjs`, which both need. `port.mjs` keeps the lists of words and `createEngine`. C1 does it, because 3.9 needs the room: first the move alone, then the additions.
@@ -809,3 +928,75 @@ interface EngineSide {
 ### 3.11 The stand-in
 
 The stand-in is `desktop/test/engine/stand-in.mjs`. It replays a list of events with their times: a whole analysis, a question that waits, a crash in the middle, silence, forty workers, and one run as Claude Code makes them: workers in the background, two hands up at once, a worker resumed with a late end of its first run, a first result before the last worker ends.
+
+### 3.12 What is kept of a task, and who writes it
+
+K4 is a library, `plugins/emberdoor-core/lib/task-trace.mjs`. K5 connects it. Everything here is inside the plugin, except the two sides that C3 builds: giving the order and reading the result.
+
+**The order reaches the run in one variable.** C3 starts the program with `EMBERDOOR_TASK_ORDER` in its environment, and nobody else sets it:
+
+```ts
+/** One JSON object on one line. All of it or nothing: a part that is missing or wrong makes the whole order unreadable. */
+type TaskOrder = { v: 1, task: string, run: string, folder: string };   // folder: the real path of PhaseOrder.folder
+```
+
+- It is no secret: it opens nothing and is in no log. It is one of the few variables that ADR-0014 lets through.
+- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the documentation does not say so, so the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. That the form with a default works in the `.mcp.json` of a plugin is not documented either: C3 looks at it in X2.
+- One new file reads it, `plugins/emberdoor-core/lib/task-order.mjs`, for the server and for the gates. No tool has a parameter for the task or the run, and what an agent types in `task`, `run` or `round` is replaced, with a note in the answer.
+- `folder` is the `dir` of every call to the library, never the folder where the agent is at that moment: an agent can enter another repository.
+- C3 refuses to start when the project's own settings name this variable in their environment block, and says which file does it.
+
+| The variable is | Then |
+|---|---|
+| absent, empty, or the text `${EMBERDOOR_TASK_ORDER:-}` as it stands | no order. The library is not called, also when the branch is that of a task. Nothing is written with a task, no line says so, and everything answers as before K5 |
+| there and unreadable | the same, and `blackboard_write` adds one line: "Not kept with a task: the order cannot be read." |
+| readable, but the branch is of another task, or the main checkout has no state folder | the artifact is written as before, and the answer has the reason that the library gives. No task gets it |
+
+So whoever uses the plugins without the app sees no difference. The library can also tell the task from the branch alone; no caller uses that today.
+
+**Who writes what**
+
+| Event | Written by | When | Where |
+|---|---|---|---|
+| a handoff | `blackboard_write` in `mcp/server.mjs`, through `writeHandoff` | there is an order and the schema is `handoff.v3` | first the numbered file of the task, then the copy in the wave as today, with the same task, round and run, so that `blackboard_read` finds it |
+| a handoff that was refused | `writeHandoff` itself. The server adds nothing, or it would count twice | a credential, the contract, or a link in the way | one line in `stops.jsonl`. No file, and no copy in the wave: it was not delivered |
+| a gate that stopped something | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` and `stop-verify.mjs`, through `noteStop` | the answer is `deny`, just before it is given. Not for a question to the person, a warning or an override | one line in `stops.jsonl`: the gate and the tool |
+| a credential in another artifact or in a fact | the server, where it turns that refusal into an answer | the same | the same |
+
+- **The skill `handoff` writes nothing.** It is a text: it says to use `handoff.v3` when the work belongs to a task, and to leave out `task`, `run` and `round`. Work without a task stays with `handoff.v2`. With an order, a `handoff.v2` is accepted as today and is not kept with the task; the answer says so.
+- With an order, a list of `handoff.v3` is refused: one call, one handoff. Otherwise half of a list could be kept.
+- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made.
+- Not counted by task: a call that the gate could not read, because it names no tool, and a refusal by Claude Code's own rules or by the person. The first is in the metrics, as today.
+- The subagent firewall and `validate-contract.mjs` write nothing here. A handoff put in a wave with the tool `Write` is not kept with the task, and does not end a phase.
+
+**Where the files are:** `<state folder>/blackboard/tasks/<key>/` of the main checkout, for every worktree: `0001.json`, `0002.json`, … and `stops.jsonl`. git ignores the folder.
+
+- The state folder is the one that the project has, `.emberdoor/` or the one with the product's earlier name (`STATE_DIRS` in `lib/names.mjs`), chosen by `stateBase` of `lib/state-folders.mjs` as for all the rest. No caller writes either name, and nothing here creates a second folder.
+- **Written in one, read in both.** When a project has two, the reader also looks in the other, shows its files with their own path, and counts the rounds over both. For the end of a phase only the folder that is written counts.
+- The copy in the wave is in the worktree. So `branchNow` leaves out `blackboard/`, `metrics/` and `scratch/` of the state folder, under both names, and nothing else: otherwise each handoff of `checks` would read as a change.
+
+**How it is read.** The app imports nothing from a plugin, so K5 has a program, `plugins/emberdoor-core/scripts/task-trace.mjs`, asked like that of K3 (1.4). It only reads. C3, C10 and C12 use it, so there is one reader:
+
+```ts
+type TraceQuestion = { ask: 'trace', folder: string, task: string };
+type TraceAnswer = { format: 1, trace: Trace } | { format: 1, problem: string };   // Trace: what readTrace answers
+```
+
+**What cannot be verified is shown as that, and proves nothing.** It is never left out in silence, repaired or guessed.
+
+| What the reader finds | What it does |
+|---|---|
+| a file that is no JSON, does not pass its contract, or is reached through a link | `valid: false` with the reason. It is listed as "a document that cannot be verified", and its text is not shown |
+| a `handoff.v3` whose `task` is missing or is another than the folder's | the same. K4 adds this check: the library does not make it yet |
+| a valid handoff without `run`, or with another run | listed as part of the task, and never as the result of this run |
+| a `handoff.v1` or `v2` | readable, and "from before the tasks": no run, no round |
+| a round that cannot be told | left out, and shown as "not known" |
+| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts: "at least" |
+| a gate with a name that is not known | `other` |
+| the folder cannot be read, or the program fails | `not-read` with the reason. Never "nothing happened" |
+
+- **For the end of a phase** the last valid handoff that names the run counts. With none, `missing`. When a newer file than it, or any new file when there is none, cannot be read at all, nobody can say whose it is: `delivered` fails, and row 11 of 3.5 follows.
+- The event `handoff` is told by C3 for each new file that names this run, after the program has read it, and for each new one that is not valid, with `valid: false`. A figure carries a document only when it is `true`.
+- **Limit:** these files are a record, not a proof against the agent. An agent that can run commands can read the variable and write in the folder by hand. That is why the approval, the branch and the artifacts are looked at by the app itself, and why no file here opens a next phase.
+
+**Who builds it.** K4: the field `run` with its hash, the option `run` of `writeHandoff`, the check of the task, the second state folder. K5: everything else in the plugin. C3: the variable, the refusal of a project that sets it, `resultsNow`, `delivered` and the event.

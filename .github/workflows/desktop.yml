@@ -52,6 +52,8 @@ jobs:
         run: npm run vulnerabilities
       - name: Unit tests, with a coverage threshold for the core and the services
         run: npm run test:coverage
+      - name: Unit tests in each state of the switches, so that what the preview leaves out is checked too
+        run: npm run test:switches
       - name: Fetch the Electron binary (checked against the checksums in the locked package)
         run: node node_modules/electron/install.js
       - name: End-to-end test of the unpackaged app, with keyboard and contrast

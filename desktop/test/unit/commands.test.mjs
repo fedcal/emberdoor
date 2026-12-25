@@ -58,7 +58,7 @@ test('the bridge hears only the names on the list, and passes on a number and no
 test('a part that does not do what it declares stops the app', async () => {
   const part = definePart({ id: 'extra', commands: ['extra.read'] });
   const host = { cycle: { read() {} } };
-  const load = (commands) => async () => ({ commands: () => commands });
+  const load = (commands) => ({ load: async () => ({ commands: () => commands }) });
   await assert.rejects(createCommands([part], host, load({})), /part extra/);
   await assert.rejects(createCommands([part], host, load({ 'extra.read': 1, 'extra.more': 1 })), /part extra/);
   await assert.rejects(createCommands([part, definePart({ id: 'other', commands: ['extra.read'] })], host, load({ 'extra.read': 1 })), /same command: extra\.read/);

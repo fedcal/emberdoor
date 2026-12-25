@@ -58,7 +58,7 @@ with_display() { UNSEEN_DISPLAY=1 xvfb-run --auto-servernum "$@"; }
 allow_sandbox() { sudo chown root:root "$@" && sudo chmod 4755 "$@"; }
 
 dependencies() { npm ci --ignore-scripts --no-audit --no-fund; node node_modules/electron/install.js; }
-rules() { npm run licences; npm run vulnerabilities; npm run test:coverage; }
+rules() { npm run licences; npm run vulnerabilities; npm run test:coverage; npm run test:switches; }
 package() { npm run package; rm -f out/*.deb; node scripts/release/deb.mjs; }
 
 install_package() {
