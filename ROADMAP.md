@@ -8529,7 +8529,7 @@ D51: each output of a regulated profession waits for a person.
 
 **Exit criteria:**
 
-- [ ] `plugins/emberdoor-core/data/reserved-acts.json` **(new)** holds each reserved act with its profession, jurisdiction, `mustNeverClaim[]` phrases, a dated source and `checkedOn`; a test fails on an entry with no source (REQ-CONS-FIN-001, -003; REQ-CONS-IND-013).
+- [x] `plugins/emberdoor-core/data/reserved-acts.json` **(new)** holds each reserved act with its profession, jurisdiction, `mustNeverClaim[]` phrases, a dated source and `checkedOn`; a test fails on an entry with no source (REQ-CONS-FIN-001, -003; REQ-CONS-IND-013). **Met:** `node --test plugins/emberdoor-core/test/reserved-acts.test.mjs`; a row with a `jurisdiction` of null is our own classification, not a statement of any law.
 - [ ] A `PreToolUse` hook **(new)** asks on a write to a watched output path that contains a listed phrase, naming the phrase and the act; `claims-lint` **(new)** exits 1 on a finished work product with a hit, 2 when the register cannot be read (REQ-CONS-FIN-002; REQ-CONS-STRAT-004; REQ-CONS-ORG-038; REQ-CONS-IND-009).
 - [ ] A mandate declares the regulated classes it touches from a data file, and a regulated deliverable carries its notice, stamped by the tool, not written by the agent (REQ-CONS-ORG-036, -037; REQ-CONS-IND-018).
 - [ ] Record states come from one closed vocabulary that contains no verdict word: a grep for "compliant", "certified" and "approved" over the state enums prints nothing (REQ-CONS-IND-008).
@@ -8633,7 +8633,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A technology roadmap, a technical-debt register and a landscape register each have a check **(new)** that exits 1 on an entry past its review date or with missing evidence, and 2 with no register file (REQ-CONS-TECH-001, -002, -003).
+- [x] A technology roadmap, a technical-debt register and a landscape register each have a check **(new)** that exits 1 on an entry past its review date or with missing evidence, and 2 with no register file (REQ-CONS-TECH-001, -002, -003). **Met:** `node --test plugins/emberdoor-research/test/technology-roadmap.test.mjs` and `node --test plugins/emberdoor-dev/test/technology-registers.test.mjs`.
 - [ ] A residency register says where each data class is stored and processed; a legacy assessment assigns one disposition per application with evidence; a behaviour baseline is recorded before a modernisation task starts (REQ-CONS-TECH-004, -010, -011).
 - [ ] A migration plan fails its check when a wave has no cut-over or rollback step; a cut-over rehearsal is recorded with timed steps; a paved path is adopted by a second fixture repository without edits (REQ-CONS-TECH-020, -021, -022).
 - [ ] The delivery-metric vocabulary is verified against the publisher's current page, with the retrieval date, before any report uses it (REQ-CONS-TECH-023).
@@ -8676,7 +8676,7 @@ this milestone adds to that asset instead of creating a second one.
 
 - [ ] One security programme plan ranks open risks across departments from their `risk.v1` records (REQ-CONS-TECH-050).
 - [ ] A cloud posture check runs from saved plans and exports, never against a live account (REQ-CONS-TECH-051).
-- [ ] An alert queue check exits 1 on an alert with no disposition; an escalation record carries what the next responder needs (REQ-CONS-TECH-052, -053).
+- [x] An alert queue check exits 1 on an alert with no disposition; an escalation record carries what the next responder needs (REQ-CONS-TECH-052, -053). **Met:** `node --test plugins/emberdoor-security/test/alert-queue.test.mjs`; as REQ-CONS-TECH-052 states it, the alert is listed once it is older than the age limit the user chose, and with no limit chosen the check exits 2.
 - [ ] A hunt record over saved logs, a tabletop exercise record with decisions and actions, and a purple loop that joins each offensive finding to a detection result each validate on fixtures (REQ-CONS-TECH-054, -055, -056).
 - [ ] A cryptographic inventory is produced from source and configuration (REQ-CONS-TECH-057).
 - [ ] Nothing in this department runs an offensive tool outside M34's signed authorization: a test asserts the engagement gate still decides.
@@ -8712,7 +8712,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A service definition exists per running system, and a readiness review check exits 1 when a system is declared in service with an open readiness item (REQ-CONS-TECH-040, -041).
+- [x] A service definition exists per running system, and a readiness review check exits 1 when a system is declared in service with an open readiness item (REQ-CONS-TECH-040, -041). **Met:** `node --test plugins/emberdoor-service/test/service-registers.test.mjs`; a running system with no service definition is a finding.
 - [ ] A service-level report is computed from tracker timestamps, with its sample size (REQ-CONS-TECH-042).
 - [ ] A production-category command without a change record is asked by a kernel gate **(new)**, with a benign corpus and a measured false-block rate first (REQ-CONS-TECH-043).
 - [ ] Live verification reads the user's own target after a change, only when the user enabled it, and records what it requested (REQ-CONS-TECH-044).
@@ -8749,8 +8749,8 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A platform profile declares which platforms a project touches and how, and an unknown platform is reported, never guessed (REQ-CONS-TECH-060).
-- [ ] A customisation register check exits 1 on an entry with no reason or no upgrade-impact note (REQ-CONS-TECH-061).
+- [x] A platform profile declares which platforms a project touches and how, and an unknown platform is reported, never guessed (REQ-CONS-TECH-060). **Met:** `node --test plugins/emberdoor-platforms/test/platform-registers.test.mjs`.
+- [x] A customisation register check exits 1 on an entry with no reason or no upgrade-impact note (REQ-CONS-TECH-061). **Met:** `node --test plugins/emberdoor-platforms/test/platform-registers.test.mjs`.
 - [ ] A platform access check reads an exported user and permission list (REQ-CONS-TECH-062).
 - [ ] A release plan for the vendor's next version and a regression pack with one test per customisation validate on fixtures (REQ-CONS-TECH-063, -064).
 - [ ] Every vendor fact carries a dated source; none is stated from memory.
@@ -8790,7 +8790,7 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] A market-entry assessment, a scenario set with indicators, an idea funnel with stop criteria and a portfolio review each validate on fixtures (REQ-CONS-STRAT-023 to -026).
 - [ ] An initiative and benefit register, a programme health check and a cost-base review exit 0, 1 or 2, and feed `okr-lint` (M32) instead of a second file where M32 ships first (REQ-CONS-STRAT-011, -027, -028, -029).
 - [ ] A decision-rights register, a combination and separation readiness record and a policy or consultation-response brief validate on fixtures (REQ-CONS-STRAT-012, -030, -018, -039, -019, -040).
-- [ ] No agent plays the accountable party: every case names a person, and a test fails on a case whose decision owner is an agent.
+- [x] No agent plays the accountable party: every case names a person, and a test fails on a case whose decision owner is an agent. **Met:** `node --test plugins/emberdoor-business/test/strategy-registers.test.mjs`.
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
@@ -8930,7 +8930,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A tax calendar and a position register check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-023).
+- [x] A tax calendar and a position register check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-023). **Met:** `node --test plugins/emberdoor-tax/test/tax-registers.test.mjs`.
 - [ ] Tax workpapers use `workpaper.v1`, and the tax role agents ship with their reason and signal (REQ-CONS-FIN-024).
 - [ ] Cross-border facts and position files are recorded as facts with sources, and the gates ask before anything is sent (REQ-CONS-FIN-025).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
@@ -9071,7 +9071,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] An entity register check and a statutory calendar check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-026).
+- [x] An entity register check and a statutory calendar check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-026). **Met:** `node --test plugins/emberdoor-legal/test/registers.test.mjs`.
 - [ ] The legal-services role agents and skills ship with their reason and signal, and their gates ask before anything outward (REQ-CONS-FIN-027, -028).
 - [ ] The wording of the boundary notices of M112 is reviewed here, per class, by this department's agents (no practitioner review is required: D55).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
@@ -9145,9 +9145,9 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A storefront catalogue check and a promotion register check exit 0, 1 or 2 on fixtures (REQ-CONS-MKT-021, -022).
+- [x] A storefront catalogue check and a promotion register check exit 0, 1 or 2 on fixtures (REQ-CONS-MKT-021, -022). **Met:** `node --test plugins/emberdoor-sales/test/sales.test.mjs`.
 - [ ] A pricing and commercial strategy record and a monetisation options record validate on fixtures (REQ-CONS-STRAT-017, -038).
-- [ ] A promotion that falls under the configured floor is reported before it is published.
+- [x] A promotion that falls under the configured floor is reported before it is published. **Met:** `node --test plugins/emberdoor-sales/test/sales.test.mjs`; offers still in draft are reported.
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
@@ -9182,7 +9182,7 @@ this milestone adds to that asset instead of creating a second one.
 
 - [ ] A journey map as data and a service blueprint check (REQ-CONS-MKT-023, -024); whether the journey file is a kernel contract is Q144.
 - [ ] An interface state coverage check exits 1 on a screen with no empty, loading or error state (REQ-CONS-MKT-026).
-- [ ] Experience metrics are printed with n, window and response rate, and are withheld below the configured minimum (REQ-CONS-MKT-025).
+- [x] Experience metrics are printed with n, window and response rate, and are withheld below the configured minimum (REQ-CONS-MKT-025). **Met:** `node --test plugins/emberdoor-support/test/experience.test.mjs`.
 - [ ] Knowledge-base freshness and coverage, and loyalty programme terms as data, each have a check (REQ-CONS-MKT-027, -032).
 - [ ] A customer-facing assistant ships only behind guardrails with an eval gate, and hands to a human after the configured turns (REQ-CONS-MKT-028).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
@@ -9215,7 +9215,7 @@ this milestone adds to that asset instead of creating a second one.
 **Exit criteria:**
 
 - [ ] A research and benchmarking desk entry, a research brief and a questionnaire check (REQ-CONS-STRAT-020; REQ-CONS-MKT-033).
-- [ ] Survey reporting rules exclude synthetic answers from every reported figure and state n (REQ-CONS-MKT-034).
+- [x] Survey reporting rules exclude synthetic answers from every reported figure and state n (REQ-CONS-MKT-034). **Met:** `node --test plugins/emberdoor-research/test/report-survey.test.mjs`.
 - [ ] Respondent data is handled under the privacy rules of `emberdoor-legal` and is never copied into a deliverable (REQ-CONS-MKT-035).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
