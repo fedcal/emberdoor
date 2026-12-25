@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-123 of 1167 exit-criteria boxes are ticked (11%).
+123 of 1170 exit-criteria boxes are ticked (11%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -56,17 +56,17 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 0 | 36 | 0% | 0 / 36 |
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
-| 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 58 | 0% | 0 / 58 |
-| **All of section 5** | **123** | **1167** | **11%** | **117 / 1110** |
+| 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 61 | 0% | 0 / 61 |
+| **All of section 5** | **123** | **1170** | **11%** | **117 / 1113** |
 
 ## Being worked on now
 
-156 of 190 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
+164 of 190 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
 
 | Order | Milestones | Count |
 | --- | --- | --- |
-| current work | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148–M150, M152–M159, M162, M165–M169, M172–M176, M179–M181, M184–M186 | 156 |
-| later, ordered by its own gate or trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M177, M178, M182, M183, M187–M193 | 22 |
+| current work | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148–M150, M152–M159, M162, M165–M169, M172–M177, M179–M181, M184–M193 | 164 |
+| later, ordered by its own gate or trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M178, M182, M183 | 14 |
 | order is an open question | M135–M140, M145–M147, M151, M194 | 11 |
 | after the token measurement of M107 | M108 | 1 |
 
@@ -82,18 +82,25 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | D126, D128 | M169 |
 | D128, D129 | M167 |
 | D128, D132, D133 | M165 |
+| D128, D162 | M193 |
 | D130 | M172 |
 | D135 | M174 |
 | D135, D136 | M173 |
+| D140, D152, D165 | M177 |
 | D143 | M180 |
 | D143, D144 | M176 |
 | D145 | M179 |
 | D146, D150 | M175 |
+| D157, D158, D162 | M191 |
+| D157, D162 | M187 |
+| D157, D162, D163 | M190 |
+| D158, D162, D164, D165 | M192 |
 | D26, D28 | M93 |
 | D26, D28, D33 | M92 |
 | D26, D29, D34 | M95 |
 | D32, D92 | M109 |
 | D120, D148 | M149, M150 |
+| D157, D162, D165 | M188, M189 |
 | D26 | M94, M100 |
 | D123, D132, D134 | M157–M159 |
 | D123, D132 | M152–M155 |
@@ -407,7 +414,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m175"></a>**M175** | The first public preview of the application | not started, 0 of 12 | current work | unassigned (D146, D150) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M175+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m175--the-first-public-preview-of-the-application--target-unassigned-d146-d150) |
 | <a id="m176"></a>**M176** | A window that fits the person: size, zoom, spacing, menus, footer | not started, 0 of 7 | current work | unassigned (D143, D144) | [M165](#m165), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M176+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m176--a-window-that-fits-the-person-size-zoom-spacing-menus-footer--target-unassigned-d143-d144) |
-| <a id="m177"></a>**M177** | The office of agents, and a conversation with them | not started, 0 of 9 | later, ordered by its own gate or trigger | unassigned (D140, D152) | [M165](#m165), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M177+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m177--the-office-of-agents-and-a-conversation-with-them--target-unassigned-d140-d152) |
+| <a id="m177"></a>**M177** | The office of agents, and a conversation with them | not started, 0 of 9 | current work | unassigned (D140, D152) | [M165](#m165), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M177+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m177--the-office-of-agents-and-a-conversation-with-them--target-unassigned-d140-d152) |
 | <a id="m178"></a>**M178** | In the stores that can take the application | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D138, D141) | [M165](#m165) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M178+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m178--in-the-stores-that-can-take-the-application--target-unassigned-d138-d141) |
 
 ### 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)
@@ -434,17 +441,17 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)
 
-8 milestones; 0 of 58 milestone boxes ticked.
+8 milestones; 0 of 61 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m187"></a>**M187** | Take a task, or create one, and its state follows the work | not started, 0 of 9 | later, ordered by its own gate or trigger | unassigned (D157, D160) | [M175](#m175), [M173](#m173), [M167](#m167), [M168](#m168), [M153](#m153) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M187+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m187--take-a-task-or-create-one-and-its-state-follows-the-work--target-unassigned-d157-d160) |
-| <a id="m188"></a>**M188** | The analysis of a task is a document that a person reads, corrects and approves | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D157, D159, D160) | [M187](#m187), [M191](#m191) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M188+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m188--the-analysis-of-a-task-is-a-document-that-a-person-reads-corrects-and-approves--target-unassigned-d157-d159-d160) |
-| <a id="m189"></a>**M189** | From an approved analysis to a result that shows its proof | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D157, D159, D160) | [M188](#m188), [M191](#m191), [M177](#m177), [M94](#m94) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M189+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m189--from-an-approved-analysis-to-a-result-that-shows-its-proof--target-unassigned-d157-d159-d160) |
-| <a id="m190"></a>**M190** | Merge, publish, try it, and close the task | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D157, D160) | [M189](#m189), [M169](#m169), [M154](#m154), [M155](#m155), [M156](#m156) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M190+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m190--merge-publish-try-it-and-close-the-task--target-unassigned-d157-d160) |
-| <a id="m191"></a>**M191** | The framework carries one task from its text to its result | not started, 0 of 7 | later, ordered by its own gate or trigger | unassigned (D157, D158, D160) | [M93](#m93), [M94](#m94), [M110](#m110), [M153](#m153) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M191+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m191--the-framework-carries-one-task-from-its-text-to-its-result--target-unassigned-d157-d158-d160) |
-| <a id="m192"></a>**M192** | The workspace: the agents as workers, each movement a real event | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D158, D159, D160) | [M177](#m177), [M191](#m191), [M66](#m66), [M171](#m171), [M110](#m110) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M192+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m192--the-workspace-the-agents-as-workers-each-movement-a-real-event--target-unassigned-d158-d159-d160) |
-| <a id="m193"></a>**M193** | The page of the plugins: see them, switch them, update them, install them | not started, 0 of 6 | later, ordered by its own gate or trigger | unassigned (D128, D160) | [M165](#m165), [M173](#m173), [M175](#m175) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M193+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m193--the-page-of-the-plugins-see-them-switch-them-update-them-install-them--target-unassigned-d128-d160) |
+| <a id="m187"></a>**M187** | Take a task, or create one, and its state follows the work | not started, 0 of 10 | current work | unassigned (D157, D162, D164) | [M167](#m167), [M168](#m168), [M153](#m153) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M187+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m187--take-a-task-or-create-one-and-its-state-follows-the-work--target-unassigned-d157-d162-d164) |
+| <a id="m188"></a>**M188** | The analysis of a task is a document that a person reads, corrects and approves | not started, 0 of 9 | current work | unassigned (D157, D159, D162, D163, D165) | [M187](#m187), [M191](#m191) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M188+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m188--the-analysis-of-a-task-is-a-document-that-a-person-reads-corrects-and-approves--target-unassigned-d157-d159-d162-d163-d165) |
+| <a id="m189"></a>**M189** | From an approved analysis to a result that shows its proof | not started, 0 of 8 | current work | unassigned (D157, D159, D162, D165) | [M188](#m188), [M191](#m191), [M177](#m177), [M94](#m94) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M189+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m189--from-an-approved-analysis-to-a-result-that-shows-its-proof--target-unassigned-d157-d159-d162-d165) |
+| <a id="m190"></a>**M190** | Merge, publish, try it, and close the task | not started, 0 of 9 | current work | unassigned (D157, D162, D163) | [M189](#m189), [M169](#m169), [M154](#m154), [M155](#m155), [M156](#m156) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M190+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m190--merge-publish-try-it-and-close-the-task--target-unassigned-d157-d162-d163) |
+| <a id="m191"></a>**M191** | The framework carries one task from its text to its result | not started, 0 of 7 | current work | unassigned (D157, D158, D162) | [M93](#m93), [M94](#m94), [M110](#m110), [M153](#m153) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M191+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m191--the-framework-carries-one-task-from-its-text-to-its-result--target-unassigned-d157-d158-d162) |
+| <a id="m192"></a>**M192** | The workspace: the agents as workers, each movement a real event | not started, 0 of 8 | current work | unassigned (D158, D159, D162, D164, D165) | [M177](#m177), [M191](#m191), [M66](#m66), [M171](#m171), [M110](#m110) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M192+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m192--the-workspace-the-agents-as-workers-each-movement-a-real-event--target-unassigned-d158-d159-d162-d164-d165) |
+| <a id="m193"></a>**M193** | The page of the plugins: see them, switch them, update them, install them | not started, 0 of 6 | current work | unassigned (D128, D162) | [M165](#m165) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M193+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m193--the-page-of-the-plugins-see-them-switch-them-update-them-install-them--target-unassigned-d128-d162) |
 | <a id="m194"></a>**M194** | An agent for TypeScript in general | not started, 0 of 4 | order is an open question | unassigned (order: Q225) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M194+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m194--an-agent-for-typescript-in-general--target-unassigned-order-q225) |
 
 ## Not now
@@ -514,7 +521,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | A screen with the costs of a project in the application (revision 2p) | **insufficient evidence of value**: the platforms give no common figure, and the application meters nothing (D122) | a user of the preview asks for it, and one platform's figure can be read |
 | Tasks from trackers other than Jira and GitHub, in the application (revision 2q) | **insufficient evidence of value**: D157 names these two | M187 has been used on a real project and a user names another tracker |
 | A step of the journey that goes on with the application closed (revision 2q) | **deliberately deferred trade**: what must go on without it runs in the user's CI (§5.21) | a user of M190 names a step that waited for the application to be opened |
-| Creating a missing state or column on Jira or on a GitHub project from the application (revision 2q) | **deliberately deferred trade**: it changes the board of a whole team; the application says what to add and where | a user of M187 asks for it, and M157 has prepared a board on a real account |
+| Creating a missing state or column on Jira or on a GitHub project from the application (revision 2q) | **deliberately deferred trade**: it changes the board of a whole team (part of the advice accepted with D162); the application says what to add and where | a user of M187 asks for it, and M157 has prepared a board on a real account |
 
 ## Open questions
 

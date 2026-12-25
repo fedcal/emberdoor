@@ -138,8 +138,8 @@ other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, w
 **Revision 2q, 2026-12-25: the application as a platform of tasks.** The maintainer put the task at the centre of the application (D157): taken from Jira or from a
 GitHub project, or created there; analysed in a document that a person corrects or approves; developed on a branch with its tests; merged, published, tried and closed. The
 framework does the work through the Claude Code CLI, and its agents are seen as workers in a workspace (D158). Seven milestones hold it (M187 to M193, §5.27), the page of the plugins
-among them, and one more adds the missing agent for TypeScript (M194). **It comes after the preview, the screens wait for the maintainer's approval, and no code starts before it** (D160).
-Claude inside the window waits for Anthropic's answer (D159, Q203). **None of it is available today.** What is open is in Q222 to Q227.
+among them, and one more adds the missing agent for TypeScript (M194). **On 2026-12-25 the maintainer approved the whole map of its screens: the code may start, outside the preview, whose scope does not change** (D160, D162).
+The parts with Claude inside the window are built now and published only after Anthropic's answer (D159, D165, Q203). **None of it is available today.** What is open is in Q222 to Q227.
 On 2026-12-25 the maintainer also decided that the first users and the interviews of Track V are found little by little through LinkedIn and are not a priority now (D161, §5.13); no threshold changes.
 
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
@@ -165,7 +165,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 0 of 36 | 0% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; parts are built on branches that are not merged |
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
-| **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 0 of 58 | 0% | added by revision 2q (D157 to D160); after the preview (M175), and no code of M187 to M193 before the maintainer has approved their screens; M194, the TypeScript agent, waits for nothing but Q225 |
+| **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 0 of 61 | 0% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; M194, the TypeScript agent, waits for nothing but Q225 |
 | Phase 2 · Business departments | 0 of 80 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 7 of 40 | 18% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
@@ -173,7 +173,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 123 of 1167 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1167 after revision 2q added 58 boxes in §5.27 and 1 to M93. |
+| **All of §5** | 123 of 1170 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. |
 
 
 ---
@@ -299,7 +299,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   those of the form `REQ-CMP-…` in `docs/research/parity/2026-12-17-refresh.md`, and those of the form
   `REQ-CRAFT-…` in `docs/requirements/design-and-craft.md`. Those of the form `REQ-DELIV-…` are in
   `docs/requirements/delivery-cycle.md`; those of the form `REQ-DESK-…` are on the branch `work/desktop-app`
-  until it is merged, and those above `-038` that §5.27 cites are drafts kept outside this repository until their screens are approved (D160).
+  until it is merged, and those above `-038` that §5.27 cites are drafts kept outside this repository; their screens were approved on 2026-12-25 (D162), and they enter it with the first code that uses them.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
@@ -500,8 +500,8 @@ Inputs added by revision 2q (2026-12-25):
 
 | Input | Source read | Status |
 |---|---|---|
-| Requirements | the statements of the maintainer of 2026-12-24 on the application and its tasks, relayed by the coordinator in a shortened form | recorded as D157 to D160; D161 is his answer of 2026-12-25 to a question of the coordinator |
-| Screens and requirements | the drawings of the application as a clickable page, with 90 drafted requirements on the journey of a task (`REQ-DESK-180` to `-269`) and three on the plugins, kept outside this repository | read: every title, the start of what each says is missing, and the full text of about twenty of them. **Not approved by the maintainer yet** |
+| Requirements | the statements of the maintainer of 2026-12-24 on the application and its tasks, relayed by the coordinator in a shortened form | recorded as D157 to D160; D161 to D165 are his answers of 2026-12-25 |
+| Screens and requirements | the drawings of the application as a clickable page, with 90 drafted requirements on the journey of a task (`REQ-DESK-180` to `-269`) and three on the plugins, kept outside this repository | read: every title, the start of what each says is missing, and the full text of about twenty of them. **The whole map of the screens was approved by the maintainer on 2026-12-25** (D162); two parts of it are drawn again (D164) |
 | What exists | the agents, the playbook and the workflow of delivery, the record of the cycle and the page of the plugins, as those drafts describe them; the list of agents of `emberdoor-dev` and the text of the workflow, read here | of the application's branches only the notes on the page of the plugins were read; no box is ticked on their account |
 | Splitting big tasks | a design and a first script, on a branch that is not merged | the box added to M93 is that branch's, word for word, and it is not ticked |
 | Capacity | unchanged | **still missing as throughput**; no hours or dates are derived |
@@ -5411,8 +5411,9 @@ the name and the logo of M179 → M175 ;  M181 → M182, M183 ;  M94 → M184 ; 
 Revision 2q adds these lines:
 
 ```
-M175 → the maintainer's approval of the screens → M187 → M188 → M189 → M190 ;  M191 → M188, M189, M192 ;  M93 + M94 → M191
-M177 + M66 + M110 → M192 ;  M154 to M156 + M169 → M190 ;  M165 → M193 ;  the answer to Q203 → the steps with Claude inside the window
+M187 → M188 → M189 → M190 ;  M191 → M188, M189, M192 ;  M93 + M94 → M191
+M177 + M66 + M110 → M192 ;  M154 to M156 + M169 → M190 ;  M165 → M193
+M175 → the release of M187 to M193 ;  the answer to Q203 → the release of the steps with Claude inside the window
 ```
 
 **What holds the preview back is not code alone.** It waits for two answers of the maintainer (Q196, Q197). M179, M180, M181 and M185 depend on nothing. No length is given: nothing was estimated.
@@ -6415,7 +6416,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by command on 2026-12-25: `now` 156, `later` 22, `open` 11, `after-m107-measurement` 1.
+Counted by command on 2026-12-25: `now` 164, `later` 14, `open` 11, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6591,7 +6592,7 @@ Counted by command on 2026-12-25: `now` 156, `later` 22, `open` 11, `after-m107-
 | M174 | now | D135 | added by revision 2o; the site's part at once, the application's after M165; work has started on a branch |
 | M175 | now | D146, D150 | added by revision 2p; the first preview, for Linux; comes before every other line of revision 2p; needs Q196 and Q197 |
 | M176 | now | D143, D144 | added by revision 2p; after M165 and M173; the preview takes what is ready |
-| M177 | later | D140, D152 | added by revision 2p; after the preview; its last boxes need Q203 and Q204 |
+| M177 | now | D140, D152, D165 | added by revision 2p; moved from `later` by revision 2q: built now, published only after Q203; the real trial stays after the post (D152, Q204) |
 | M178 | later | D138, D141 | added by revision 2p; after the preview, and with a Windows package; needs Q206 |
 | M179 | now | D145 | added by revision 2p; name and logo first, for the preview: the logo is chosen (D153), the name is not public yet (Q197) |
 | M180 | now | D143 | added by revision 2p; work has started on a branch |
@@ -6601,13 +6602,13 @@ Counted by command on 2026-12-25: `now` 156, `later` 22, `open` 11, `after-m107-
 | M184 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45); its row and its receipt after M94 |
 | M185 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45) |
 | M186 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45) |
-| M187 | later | D157, D160 | added by revision 2q; after the preview (M175) and the approval of its screens; then after M167, M168 and M153 |
-| M188 | later | D157, D159, D160 | added by revision 2q; after the preview (M175) and the approval of its screens; then after M187 and M191; its steps with Claude need Q203 |
-| M189 | later | D157, D159, D160 | added by revision 2q; after the preview (M175) and the approval of its screens; then after M188; needs Q203 |
-| M190 | later | D157, D160 | added by revision 2q; after the preview (M175) and the approval of its screens; then after M189 and the first release of the cycle |
-| M191 | later | D157, D158, D160 | added by revision 2q; the framework's side; after the approval of the screens, M93 and M94 |
-| M192 | later | D158, D159, D160 | added by revision 2q; after the preview (M175) and the approval of its screens; then after M177 and M191; needs Q203 and Q204 |
-| M193 | later | D128, D160 | added by revision 2q; after the preview (M175) and the approval of its screens; needs no answer from Anthropic |
+| M187 | now | D157, D162 | added by revision 2q; screens approved; built outside the preview, which goes first (T45); uses M167, M168 and M153 |
+| M188 | now | D157, D162, D165 | added by revision 2q; screens approved; built outside the preview, which goes first (T45); uses M187 and M191; its steps with Claude are published only after Q203 |
+| M189 | now | D157, D162, D165 | added by revision 2q; screens approved; built outside the preview, which goes first (T45); uses M188; published only after Q203 |
+| M190 | now | D157, D162, D163 | added by revision 2q; screens approved; built outside the preview, which goes first (T45); uses M189 and the record of the cycle; needs Q223 before its merge is built |
+| M191 | now | D157, D158, D162 | added by revision 2q; the framework's side; uses M93 and M94 |
+| M192 | now | D158, D162, D164, D165 | added by revision 2q; screens approved; built outside the preview, which goes first (T45); uses M177 and M191; published only after Q203 and Q204 |
+| M193 | now | D128, D162 | added by revision 2q; screens approved; built outside the preview, which goes first (T45); needs no answer from Anthropic |
 | M194 | open | — | added by revision 2q; depends on nothing; when it starts is Q225 |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
@@ -10630,7 +10631,7 @@ React Native screens shown in an Electron window. They are cited here by name, w
 commands as the command line, and it helps a person fill in one file. It is not the engine of the delivery cycle (a
 closed laptop must not stop a release), not a plugin, and not a place where an approval counts: an approval opens the
 platform's own page. It asks for no Claude login; it opens the user's own Claude Code.
-**Superseded in part by D157 and D159 (revision 2q):** after the preview a person approves in the application, and Claude works inside its window. What
+**Superseded in part by D157 and D159 (revision 2q):** a person approves in the application and Claude works inside its window, neither of them in the preview. What
 gives way and what stays is in the table of §5.27. It is still no engine of the cycle, no plugin, and it still asks for no Claude login.
 
 **How it is built (D133).** The interface is written once, in React Native components, so that it can move to another shell or
@@ -11473,27 +11474,30 @@ run it. No new plugin and no package. The name `emberdoor-office` is the monitor
 On 2026-12-24 the maintainer said what the application is for: **the task is at its centre** (D157), the framework does the work and
 its agents are seen as workers in a workspace (D158), and Claude works inside the window (D159). This section holds that plan.
 
-**None of it is available, and none of it is being built.** Three things come first, in this order:
+**None of it is available today. Its code may start.** On 2026-12-25 the maintainer approved the whole map of the screens (D162). Three limits hold:
 
-1. **The preview** (M175). Its scope does not grow because of this section (D160).
-2. **The maintainer's approval of the screens.** They are drawn as a clickable page with invented data, outside this repository, together with
-   the draft of their requirements. The maintainer answers yes, change or no for each screen, and **no code of M187 to M193 starts before that
-   answer** (D160). The numbers `REQ-DESK-180` to `-269` belong to those drafts; they enter this repository after the approval.
-3. **Anthropic's answer** (Q203), for every step in which Claude works inside the window. The steps that do not need Claude do not wait for it.
+1. **The preview (M175) does not change** and goes first (T45). Nothing of this section is in it (D160).
+2. **The parts with Claude inside the window are built now, with the Claude Code installed on the person's computer, and are published only after
+   Anthropic's answer** (D165, Q203). The steps that do not need Claude do not wait for it.
+3. **Two parts of the map are drawn again**, because the maintainer chose otherwise than advised (D164): the task that lives only on this computer, and the agents as human
+   figures. The new drawings of the figures are approved by him before they are released.
+
+The map is a clickable page with invented data, kept outside this repository with the draft of its requirements. The numbers `REQ-DESK-180` to `-269` belong to
+those drafts; they enter this repository with the first code that uses them.
 
 **The journey of one task.** Every screen of a task shows the same steps, who has to act, and one main button: the next step.
 
 | Step | Who moves it on | Where it is planned |
 |---|---|---|
-| taken from Jira or from a GitHub project, or created in the application | a person | M187 |
+| taken from Jira or from a GitHub project, or created in the application, there or on this computer only | a person | M187 |
 | chosen: its state changes by itself, in the application and on the platform | a person, by choosing it | M187 |
 | analysed: the analysis is a document | Claude, when a person asks | M188 |
 | the analysis is read, then corrected or approved | a person | M188 |
 | developed on a branch of its own, with tests of the code and of the behaviour | Claude, after the approval | M189 |
-| merged into the branch the person chooses among those allowed | a person | M190 |
-| published in an environment | a person asks, the user's CI does it (D127) | M190 |
+| merged into the development branch, which is kept apart from the main one | a person | M190 |
+| published for the trial | a person asks, the user's CI does it (D127) | M190 |
 | tried in the product | a person | M190 |
-| in production, or done at once where there is one environment only | a person approves | M190 |
+| in production: the application brings the development branch into the main one. Where there is one environment only, the task is done | a person approves, in the application | M190 |
 
 **Rules that hold in every milestone of this section.**
 
@@ -11501,8 +11505,12 @@ its agents are seen as workers in a workspace (D158), and Claude works inside th
   analysis and updated with it.
 - **An approval is for one version.** If the analysis or the text of the task changes afterwards, the approval lapses and the screen says what changed.
 - **A person approves, always.** Neither the application, nor a rule, nor an agent can approve an analysis, accept a trial or approve production.
-- **Every write on a platform** comes from a person's button, or from a rule that the person switched on. It is shown before the first time, read back
-  afterwards, and never repeated by itself after an unclear answer.
+  The approval is given in the application, with the person's own account (D163).
+- **Not the author, when the group has at least two people** (D163). Whoever asked for the analysis does not approve it, and whoever wrote the code does not approve its production. A person who works alone
+  can, and the record says "approved by its author".
+- **Every write on a platform** comes from a person's button, or from a rule. The application asks the first time; from then on it does that step by itself and
+  gives notice each time, and the rule can be switched off. Rules belong to the group, and each person can only be more careful. With the application closed nothing happens. Each write is read
+  back and never repeated by itself after an unclear answer.
 - **The text of a task is data from outside.** Development follows the approved analysis and never the raw text.
 - **The application has no way of working of its own.** Each step names the skill, the agent or the gate of Emberdoor that does it. What the
   framework lacks is built in the framework (M191), not in the application.
@@ -11510,11 +11518,12 @@ its agents are seen as workers in a workspace (D158), and Claude works inside th
 
 **What gave way, and to whom.** Older texts of this file say otherwise. Each line says what holds now.
 
-| Older text | What holds after D157 to D160 | What stays |
+| Older text | What holds after D157 to D165 | What stays |
 |---|---|---|
-| the application is "not a place where an approval counts" (§5.22); the approval button "records nothing" (M169) | a person approves in the application, and the application sends that yes to the platform with the person's own account | where a platform enforces its own approval, that one is still needed; where nothing enforces it, the screen says that the yes is only written down |
+| the application is "not a place where an approval counts" (§5.22); the approval button "records nothing" (M169) | a person approves in the application, and the yes goes into the record of the deliveries. It is sent to the platform with the person's own account | where a platform enforces its own approval, that one is still needed, and the platform's page is opened only when it asks for one more step; where nothing enforces it, the screen says that the yes is only written down |
 | Emberdoor does not move tasks (D134) | the application moves a task when a person chooses it or presses the next step | the plugins and their sessions move no task and send no message; the platforms' own automations are still prepared and checked (M157) |
 | the application opens the person's own Claude Code, outside the window (§5.22) | Claude works inside the window (D159) | it is the person's own program, unmodified, with their account and at their cost; the application never asks for, sees or keeps a credential. Opening it outside the window stays as a second way |
+| one long-lived branch, and a trial before the merge (ADR-0009, proposed and not decided) | merge into the development branch, publish for the trial, try, then production (D163) | what goes to production is what was tried. A new decision record has to say how (Q223) |
 | the preview reads GitHub and writes nothing there (M175) | unchanged | the preview writes nothing |
 
 **What exists already, and what each milestone adds to it.**
@@ -11528,49 +11537,50 @@ its agents are seen as workers in a workspace (D158), and Claude works inside th
 | the office and the conversation (M177), the sessions started elsewhere (M171), one format of events (M66), the directory of departments (M110) | the link with the task, the handoffs, the team and the departments (M192). There is no second office and no second recorder |
 
 **How a box is proven:** the marks and the exit codes are those of §5.21. Every command under `desktop/` exists only on the branches of the application until
-they are merged. "The screens of this milestone" are those of its part of the drawings.
+they are merged.
 
 ```
-M175 → the maintainer's approval of the screens (M173) → M187 to M193
 M167 + M168 + M153 → M187 → M188 → M189 → M190 ;  M191 → M188, M189, M192 ;  M93 + M94 → M191
 M177 + M66 + M110 → M192 ;  M154 to M156 + M169 → M190 ;  M165 → M193 ;  M194 depends on nothing
-the answer to Q203 → the steps with Claude in M187, M188, M189 and M192
+M175 → the release of M187 to M193 ;  the answer to Q203 → the release of the steps with Claude in M187, M188, M189 and M192
 ```
 
-#### M187 · Take a task, or create one, and its state follows the work · target: unassigned (D157, D160)
+#### M187 · Take a task, or create one, and its state follows the work · target: unassigned (D157, D162, D164)
 
 **Outcome.** By M187, a person finds in the application the tasks of their project, takes one, and its state changes by itself there and on the platform.
 This is measured by the ways a task can enter the application (from Jira, from a GitHub project, by hand, with the help of Claude), moving
 from **0** to **4**.
 
-**Scope.** The list of tasks, with what waits for the person first; the import, which writes nothing on the platform; the match between the steps of
+**Scope.** The list of tasks, with what waits for the person first; the import, which writes nothing on the platform and offers the open tasks touched in the last 90 days; the match between the steps of
 the journey and the states of the platform, chosen by the person; a new task written by hand, or drafted by Claude from a sentence and corrected by the person;
+a task that lives only on this computer, and its later passage to Jira or GitHub (D164);
 a task that is too big, divided in parts that each keep their own conditions; the page of one task; choosing a task.
 
-**What the user configures:** which platform and which filter; which state matches each step; which state changes happen without asking again.
+**What the user configures:** which platform and which filter; which state matches each step; which state changes happen by themselves after the first yes. The key of the platform stays on the computer, and the application knows only its name.
 
 **Exit criteria:**
 
-- [ ] *Person.* The maintainer has approved the screens of this milestone, with the date, before any code of theirs is written.
+- [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). The choice "only on this computer", drawn after it, and any screen that differs have the maintainer's approval, with the date, before they are released.
 - [ ] *Script, `npm --prefix desktop test`.* From recorded answers of Jira and of a GitHub project, an import writes nothing on the platform. A second import creates no copy; a likely duplicate is shown and never joined by itself; what could not be read is counted as "not read", and never as "none".
 - [ ] *Script, `npm --prefix desktop test`.* A state of the platform that matches no step is listed as not recognised. A change that the platform refuses leaves the task where it was in both places, and the page says why.
-- [ ] *Script, `npm --prefix desktop run prove`.* Against a stand-in platform, choosing a task changes its state and its person after showing both, before and after. The change without asking exists only once the person has switched it on, and an unclear answer is read again and never sent twice.
+- [ ] *Script, `npm --prefix desktop run prove`.* Against a stand-in platform, choosing a task changes its state and its person after showing both, before and after. From the second time the change happens by itself with a notice, unless the rule is switched off, and an unclear answer is read again and never sent twice.
+- [ ] *Script, `npm --prefix desktop test`.* A task that lives only on this computer has a visible mark and says that the group does not see it. Nothing of it is sent anywhere until the person passes it to Jira or GitHub, and then it exists once.
 - [ ] *Script, `npm --prefix desktop test`.* A field changed on both sides is decided by the person, field by field. With no network the tasks can be read, and nothing is sent later without a press.
 - [ ] *Script, `npm --prefix desktop test`.* The text of a task is shown as plain text and nothing in it is carried out. A sentence that looks like an order is marked, and the page says that this check does not see everything.
 - [ ] *Script, `npm --prefix desktop test`.* When a task is divided, each condition of the original is in one part only, and none is lost.
 - [ ] *Account.* On a real Jira project and on a real GitHub project a task is imported, taken and read back.
 - [ ] *Person.* Q203 has its answer before any build that is offered creates or divides a task with Claude inside the window. By hand, both work without it.
 
-**Owner.** Agents build and review; the maintainer approves the screens and lends the accounts.
+**Owner.** Agents build and review; the maintainer approves a screen that changes and lends the accounts.
 **If not met:** the application shows what the platform says and changes nothing.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `integration-architect`, `appsec-reviewer`, `tracker-operator`.
 
-**Depends on:** M175 and M173; M167 for the connected platforms, M168 for the project's file, M153 for the names of the states.
+**Depends on:** M167 for the connected platforms, M168 for the project's file, M153 for the names of the states.
 
 **Carries:** `REQ-DESK-180` to `-199`, in draft.
 
-#### M188 · The analysis of a task is a document that a person reads, corrects and approves · target: unassigned (D157, D159, D160)
+#### M188 · The analysis of a task is a document that a person reads, corrects and approves · target: unassigned (D157, D159, D162, D163, D165)
 
 **Outcome.** By M188, a person reads the analysis of a task in the application, says what is right and what is wrong, and approves one version of it.
 This is measured by the approvals the application can tie to one version of one file, moving from **none** to **every one**.
@@ -11579,20 +11589,21 @@ This is measured by the approvals the application can tie to one version of one 
 page in the application; the remarks, point by point; the new version, which answers each of them; the approval and how it lapses; the documents of the
 project, and which of them this task has to update.
 
-**What the user configures:** how deep an analysis goes; who may approve it (Q224).
+**What the user configures:** how deep an analysis goes; who is in the group (Q224).
 
 **Exit criteria:**
 
-- [ ] *Person.* The maintainer has approved the screens of this milestone, with the date, before any code of theirs is written.
-- [ ] *Script, `npm --prefix desktop test`.* The analysis is one file for each task in the repository. It names its version, the commit it was written on and the text of the task it answers, and an earlier version can be read again.
+- [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). A screen that differs has the maintainer's approval, with the date, before it is released.
+- [ ] *Script, `npm --prefix desktop test`.* The analysis is one file for each task in the repository, under `docs/tasks/`, on a branch of its own until it is approved. It names its version, the commit it was written on and the text of the task it answers, and an earlier version can be read again.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* The document, in Markdown or in HTML, is laid out in the application. With a hostile document no script runs, nothing is fetched from outside, and the address of a link is shown before it opens.
 - [ ] *Script, `npm --prefix desktop test`.* Each point can be marked as right, wrong or missing. The next version answers every remark with what changed or why not, and a remark with no answer exits 1.
 - [ ] *Script, `npm --prefix desktop test`.* The approval names one version by its content. One character changed in the file, or a change in the text of the task, makes it lapse, and the page shows what changed and who changed it.
+- [ ] *Script, `npm --prefix desktop test`.* In a group of two or more, whoever asked for the analysis cannot approve it, and the page says who can. A person who works alone can, and the record says "approved by its author".
 - [ ] *Script, `npm --prefix desktop test`.* No command approves for a person: each one, called with everything an approval needs, records nothing. An approval that could not be read back is "not known", and development does not start.
 - [ ] *Script, `npm --prefix desktop test`.* The documents that a task touches are listed in its analysis. At the end each one is updated, or the person's reason for leaving it is written.
 - [ ] *Person.* Q203 has its answer before any build that is offered runs the analysis inside the window. Reading, correcting by hand and approving work without it.
 
-**Owner.** Agents build and review; the maintainer approves the screens.
+**Owner.** Agents build and review; the maintainer approves a screen that changes.
 **If not met:** the analysis is a file that the person reads and approves outside the application.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `appsec-reviewer`, `requirements-analyst`, `technical-writer`.
@@ -11601,7 +11612,7 @@ project, and which of them this task has to update.
 
 **Carries:** `REQ-DESK-200` to `-219`, in draft.
 
-#### M189 · From an approved analysis to a result that shows its proof · target: unassigned (D157, D159, D160)
+#### M189 · From an approved analysis to a result that shows its proof · target: unassigned (D157, D159, D162, D165)
 
 **Outcome.** By M189, a person starts the development of an approved analysis, follows it, and reads the result condition by condition. This is measured
 by the conditions of an approved analysis that the page shows with a test, a commit and an outcome, moving from **none** to **all of them**.
@@ -11613,7 +11624,7 @@ left of it; the result; the files changed outside the analysis; a request for ch
 
 **Exit criteria:**
 
-- [ ] *Person.* The maintainer has approved the screens of this milestone, with the date, before any code of theirs is written.
+- [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). A screen that differs has the maintainer's approval, with the date, before it is released.
 - [ ] *Script, `npm --prefix desktop test`.* With no approved analysis, or with an approval that has lapsed, nothing starts and no branch is created. Two presses start one piece of work.
 - [ ] *Script, `npm --prefix desktop run prove`.* The branch and the commit it starts from are shown before it is created, and a branch that exists is never overwritten.
 - [ ] *Script, `npm --prefix desktop run prove`.* With a stand-in for Claude Code, the page of the task shows the step, a question and its answer, a stop, a resume and a crash. After each of them it says what is saved and what is left.
@@ -11622,7 +11633,7 @@ left of it; the result; the files changed outside the analysis; a request for ch
 - [ ] *Person.* Q203 has its answer before any build that is offered runs the development inside the window.
 - [ ] *Account.* One task of the trial project (D147) is developed with the real program, on the terms of Q204, and what happened is written down.
 
-**Owner.** Agents build and review; the maintainer approves the screens and lends the account.
+**Owner.** Agents build and review; the maintainer approves a screen that changes and lends the account.
 **If not met:** the application opens the person's own Claude Code on the approved analysis, outside the window, and shows only what can be read from the repository.
 
 **Agents:** `ux-architect`, `agent-architect`, `test-strategist`, `appsec-reviewer`.
@@ -11631,38 +11642,39 @@ left of it; the result; the files changed outside the analysis; a request for ch
 
 **Carries:** `REQ-DESK-220` to `-233`, in draft.
 
-#### M190 · Merge, publish, try it, and close the task · target: unassigned (D157, D160)
+#### M190 · Merge, publish, try it, and close the task · target: unassigned (D157, D162, D163)
 
 **Outcome.** By M190, a person takes a finished task to its end from its own page. This is measured by the steps after development that can be done there (merge,
 publish, try, close), moving from **0** to **4**.
 
-**Scope.** The merge into a branch the project allows; the publication, which the user's CI carries out; the list of things to try, taken from the analysis,
-with a yes or a no for each and a note; a no, which goes back to development; the approval of production, or the end of the task where there is one
+**Scope.** The merge into the development branch, which is kept apart from the main one; the publication for the trial, which the user's CI carries out; the list of things to try, taken from the analysis,
+with a yes or a no for each and a note; a no, which goes back to development; the approval of production, given in the application, which then brings the development branch into the main one; the end of the task where there is one
 environment; the history of the task; going back, pausing, cancelling; what may happen by itself.
 
-**What the user configures:** the branches allowed, the environments and who accepts and approves, in the project's file; which steps happen by themselves.
+**What the user configures:** the names of the two branches, the environments and who accepts and approves, in the project's file; which steps happen by themselves after the first yes.
 
 **Exit criteria:**
 
-- [ ] *Person.* The maintainer has approved the screens of this milestone, with the date, before any code of theirs is written.
-- [ ] *Script, `npm --prefix desktop test`.* The merge is offered only into a branch that the project's file allows, and only for the commit whose result was read. A commit that arrives later stops it, and a branch is "merged" only after the platform has been read again.
+- [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). A screen that differs has the maintainer's approval, with the date, before it is released.
+- [ ] *Script, `npm --prefix desktop test`.* The merge is offered only into the development branch that the project's file names, and only for the commit whose result was read. A commit that arrives later stops it, and a branch is "merged" only after the platform has been read again.
 - [ ] *Script, `npm --prefix desktop test`.* A publication is a request to the user's CI (D127), and the application deploys nothing. After a failure the page says what is online, and nothing is tried again by itself.
 - [ ] *Script, `npm --prefix desktop test`.* The list to try comes from the approved analysis. A no takes the task back to development with its note; a yes carries the person and the version; and no command gives a yes for a person.
 - [ ] *Script, `npm --prefix desktop test`.* On fixtures with one, two and three environments the steps follow the project's file, and there is no switch to skip one. With one environment, publishing asks for the confirmations of production, and the task is done after the yes of the person who tried it.
-- [ ] *Script, `npm --prefix desktop test`.* An approval of production is sent to the platform that enforces it and read back. Where none does, the page says that it is only written down. A build that is not the one that was tried cannot be approved (M154).
-- [ ] *Script, `npm --prefix desktop test`.* In a new project no step happens by itself. Approving an analysis, accepting a trial and approving production have no such choice.
+- [ ] *Script, `npm --prefix desktop run prove`.* The main branch receives the development branch only after the approval of production, and only what was tried: a commit that arrived after the trial stops it. After a no, the main branch is as it was.
+- [ ] *Script, `npm --prefix desktop test`.* An approval of production is given in the application, by someone who did not write the code when the group has two or more people; alone, the record says "approved by its author". It is sent to the platform that enforces it and read back. Where none does, the page says that it is only written down. A build that is not the one that was tried cannot be approved (M154).
+- [ ] *Script, `npm --prefix desktop test`.* In a new project no step happens by itself: the application asks the first time, then gives notice each time, and with the application closed nothing happens. Approving an analysis, accepting a trial and approving production have no such choice.
 - [ ] *Account.* One task goes from the import to its end on real platforms, once with a single environment and once with more than one.
 
-**Owner.** Agents build and review; the maintainer approves the screens and lends the accounts.
+**Owner.** Agents build and review; the maintainer approves a screen that changes and lends the accounts.
 **If not met:** the application shows the state and opens the page of the platform, as in M169.
 
 **Agents:** `ux-architect`, `release-engineer`, `appsec-reviewer`, `accessibility-engineer`.
 
 **Depends on:** M189; M169; M154, M155 and M156, whose formats are frozen at the first release of the cycle.
 
-**Carries:** `REQ-DESK-234` to `-249`, in draft.
+**Carries:** `REQ-DESK-234` to `-249`, in draft. A new decision record on the two branches comes before the merge is built (Q223).
 
-#### M191 · The framework carries one task from its text to its result · target: unassigned (D157, D158, D160)
+#### M191 · The framework carries one task from its text to its result · target: unassigned (D157, D158, D162)
 
 **Outcome.** By M191, Emberdoor does from the command line, for one task, everything that the application will show, so that the application adds no way of working of
 its own. This is measured by the missing pieces of the table below that ship with a test, moving from **0** to **6**.
@@ -11671,7 +11683,7 @@ its own. This is measured by the missing pieces of the table below that ship wit
 
 | # | Piece | What there is |
 |---|---|---|
-| 1 | one analysis document for one task, with its contract (Q223) | requirements, plan, estimate, risks and decisions are separate files, and a part of them is outside the repository |
+| 1 | one analysis document for one task, with its contract | requirements, plan, estimate, risks and decisions are separate files, and a part of them is outside the repository |
 | 2 | one command that runs the analysis of one task, and writes that document | the agents exist; nothing puts them in line for a single task |
 | 3 | a delivery that starts from an approved analysis and a chosen team, and starts again from a result with remarks | the playbook starts from a sentence and makes its own analysis |
 | 4 | a rule that says which agents a task needs and why, and which plugin is missing or off | a fixed list; an agent that is missing is replaced by a general one |
@@ -11695,16 +11707,16 @@ its own. This is measured by the missing pieces of the table below that ship wit
 
 **Agents:** `solution-architect`, `agent-architect`, `requirements-analyst`, `test-strategist`.
 
-**Depends on:** M93 and M94; M110 for the directory of departments; M153 for the names of the states; it waits for the approval of the screens, because they decide what the document holds.
+**Depends on:** M93 and M94; M110 for the directory of departments; M153 for the names of the states.
 
 **Carries:** the framework's side of `REQ-DESK-180` to `-269`, in draft. **Boundary:** if the tracker's format needs a new version, there is one only, and it is M63's.
 
-#### M192 · The workspace: the agents as workers, each movement a real event · target: unassigned (D158, D159, D160)
+#### M192 · The workspace: the agents as workers, each movement a real event · target: unassigned (D158, D159, D162, D164, D165)
 
 **Outcome.** By M192, a person opens a workspace in the application and sees which agent of which department works on which task, and what passes from one to the other. This is
 measured by the movements on the screen that name the event behind them, moving from **none** to **all of them**.
 
-**Scope.** What M177 does not have. Rooms by department; the page of a worker, in plain words: its trade, its task, what it delivered and with which proof; a handoff that
+**Scope.** What M177 does not have. Agents drawn as human figures (D164), never with a photograph or the face of a real person, and always with the label "agent"; rooms by department, with one of its own for security; the page of a worker, in plain words: its trade, its task, what it delivered and with which proof; a handoff that
 goes from one desk to the next and can be opened and read; the team of a task, chosen before the start; the departments, on, off or not installed; the state
 of Claude Code and of the plugins on this computer; what the framework did for this task: the rules applied and the commands it stopped. Starting a session, the
 conversation, the requests for leave and the limits stay in M177.
@@ -11713,8 +11725,8 @@ conversation, the requests for leave and the limits stay in M177.
 
 **Exit criteria:**
 
-- [ ] *Person.* The maintainer has approved the screens of this milestone, with the date, before any code of theirs is written.
-- [ ] *Script, `npm --prefix desktop test`.* Each movement names the event or the document it comes from, with its time. A recording with no new event moves nothing. With less movement asked for by the system the scene changes without moving, and says the same in words.
+- [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). The human figures, drawn after it, and any screen that differs have the maintainer's approval, with the date, before they are released.
+- [ ] *Script, `npm --prefix desktop test`.* Each figure carries the label "agent" and no picture of a real person. Each movement names the event or the document it comes from, with its time. A recording with no new event moves nothing. With less movement asked for by the system the scene changes without moving, and says the same in words.
 - [ ] *Script, `npm --prefix desktop test`.* A document goes from one desk to another only when a valid handoff names both. One that is not valid is marked and can be opened, and one that cannot be seen is "not known".
 - [ ] *Script, `npm --prefix desktop test`.* The workspace, the list and the page of the task show the same facts from the same recording.
 - [ ] *Script, `npm --prefix desktop test`.* Before the start the team is shown with the reason for each member (M191). The person can add or take out a member, and reads what is lost. An agent that is missing is replaced by a general one only if the person accepts it.
@@ -11722,7 +11734,7 @@ conversation, the requests for leave and the limits stay in M177.
 - [ ] *Script, `npm --prefix desktop test`.* The page about Claude Code says its version and the state of the plugins. It reads no credential: whether the person is signed in is "not known" until the program says so, and signing in happens in the program's own page, outside the window.
 - [ ] *Person.* Q203 and Q204 have their answers before any build that is offered shows a session started in the window.
 
-**Owner.** Agents build and review; the maintainer approves the screens.
+**Owner.** Agents build and review; the maintainer approves a screen that changes.
 **If not met:** the office of M177 and its list stay as they are, and the task's page says who worked on it, in words.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `agent-architect`, `privacy-engineer`.
@@ -11731,7 +11743,7 @@ conversation, the requests for leave and the limits stay in M177.
 
 **Carries:** `REQ-DESK-250` to `-269`, in draft.
 
-#### M193 · The page of the plugins: see them, switch them, update them, install them · target: unassigned (D128, D160)
+#### M193 · The page of the plugins: see them, switch them, update them, install them · target: unassigned (D128, D162)
 
 **Outcome.** By M193, a person manages the plugins of Claude Code from the application and knows beforehand what will happen. This is measured by the
 actions that still need a terminal (switch on, switch off, update, install), moving from **4** to **0**.
@@ -11743,19 +11755,19 @@ No milestone held this page before revision 2q.
 
 **Exit criteria:**
 
-- [ ] *Person.* The maintainer has approved the screens of this milestone, with the date, before the page can change anything.
+- [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). A screen that differs has the maintainer's approval, with the date, before it is released.
 - [ ] *Script, `npm --prefix desktop test`.* Each plugin has its name, version, source and state. When Claude Code is missing, does not answer or answers in another form, the page says "not known" and why, and never shows an empty list. Whether a newer version exists is "not known" unless something proves it.
 - [ ] *Script, `npm --prefix desktop test`.* Nothing starts before the person has read the exact command, for whom it holds and what stops working. Only the official `claude plugin` command is used, and the list is then read again: the page shows what Claude Code says, not what was asked.
 - [ ] *Script, `npm --prefix desktop test`.* When another plugin needs the one being switched off, the refusal of Claude Code is shown with the names. An outcome that cannot be read is "not known".
 - [ ] *Script, `npm --prefix desktop test`.* A marketplace that installs with a command of its own has that command shown whole, with a second yes for it only. If the command changes in between, it does not run, and the option that accepts everything is never used.
 - [ ] *Account.* On a real computer a plugin is switched off and on again from the page, and Claude Code's own list confirms both.
 
-**Owner.** Agents build and review; the maintainer approves the screens.
+**Owner.** Agents build and review; the maintainer approves a screen that changes.
 **If not met:** the page goes on reading, and gives the commands to copy.
 
 **Agents:** `ux-architect`, `appsec-reviewer`.
 
-**Depends on:** M165 and M173; after M175. It does not wait for Q203: it starts no session.
+**Depends on:** M165. It does not wait for Q203: it starts no session.
 
 **Carries:** `REQ-DESK-045`, `-046` and `-169`, in draft.
 
@@ -11930,7 +11942,7 @@ bands are re-scored at every phase gate.
 | R73 | revision 2p adds 12 milestones on the day revision 2o added 23, and every department is built in parallel (D148), on the same reviewer (R67) | what is built outgrows what is read, and the preview queues behind it | much is half done, and the preview is late | Almost certain 0.85 | the preview is reviewed first (T45); only first slices have a number; finished slices are brought in one by one | how many finished branches wait for a review |
 | R74 | limits of channels, stores and surfaces are copied from pages that change without notice | a limit changes after the date it was read | a check says "clean" and the platform refuses, or the page says "loads" and it does not | Almost certain 0.85 over the horizon | each limit is data with an address and a date; one that is too old exits 2 or is listed as due | the date in the row; a refusal by a platform |
 | R75 | after D157 the application writes on platforms and takes approvals, where before it only read | a write goes to the wrong task, or a yes written by the application is taken for one that a platform enforces | a state nobody chose, or a version that goes out on an approval nothing holds | Possible 0.35 | every write is shown before the first time and read back; no command gives a yes for a person; the page says when nothing enforces it (M187, M188, M190) | T47; a difference between what was sent and what was read back |
-| R76 | revision 2q adds eight milestones behind the preview, on the reviewer of R67 and R73, and nobody outside the project has asked for them | the journey fits the way the maintainer works and nobody else's | much is built that few people use | Likely 0.60 | the preview goes first (T45); nothing starts before its screens are approved (D160); what needs no Claude is built first | what the users of the preview ask for |
+| R76 | revision 2q adds eight milestones behind the preview, on the reviewer of R67 and R73, and nobody outside the project has asked for them | the journey fits the way the maintainer works and nobody else's | much is built that few people use | Likely 0.60 | the preview goes first (T45); its screens were seen and approved before the code (D162); what needs no Claude can be released first | what the users of the preview ask for |
 
 ### 7.2 Maintainer decisions and remaining open questions
 
@@ -12072,8 +12084,12 @@ revision.
 | D157 | The application is a platform of tasks (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **The task is at the centre.** Tasks are imported from Jira or from the GitHub project of the repository, or created by hand or with the help of Claude. Choosing one changes its state by itself. A button makes the analysis; every project is document first, and the analysis is a document shown in the application. The person says what is right and what is wrong, or approves. Then Claude creates the branch and does the task with its tests, of the code and of the behaviour. Then a button to merge, a button to deploy, and the trial, which the person does in the product. Then production, or done where there is one environment. That this replaces, for the application, a part of D134 and of the text of §5.22 on approvals is the coordinator's reading. | §5.27, M187 to M191 |
 | D158 | The framework does the work (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **The application follows the framework and connects to the Claude Code CLI in which the Emberdoor plugins are installed**, so that specialised agents of every department do the work. They take shape in the application like workers in a workspace. | M191, M192 |
 | D159 | Claude inside the window (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **Claude works inside the application, in one window.** It is the person's own Claude Code. Publishing it waits for Anthropic's answer; who asks is still Q203. | M187 to M189, M192 |
-| D160 | What comes first (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **Tasks come after the preview, and every screen is drawn and judged before it is built.** That no code of M187 to M193 starts before the approval is how this is applied. | §5.27, M173 |
+| D160 | What comes first (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **Tasks come after the preview, and every screen is drawn and judged before it is built.** The approval came the next day (D162). | §5.27, M173 |
 | D161 | First users and interviews (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Little by little, through LinkedIn; not a priority now.** That the thresholds and rules of Track V and D25 stay as they are is how the coordinator records it. | §5.13, M87, M91 |
+| D162 | The map of the screens (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **The whole map is approved, and the code may start.** The preview does not change, and the tasks come after it. The advice written on the screens is accepted, except where D164 says otherwise. | §5.27, M187 to M193 |
+| D163 | Merge, trial, production and approvals (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Work is merged into a development branch, published for a trial and tried; then it goes to production.** The main branch is separate, and the application brings the development branch into it when production is approved. **The approvals are given in the application**, with the person's account, and by someone other than the author when the group has at least two people. Who works alone can approve, and that is recorded. | M188, M190, Q223 |
+| D164 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | M187, M192 |
+| D165 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | M177, M187 to M189, M192, Q203 |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
 
@@ -12513,8 +12529,8 @@ study was read) and none is a decision. Open since revision 2o and needed **befo
 | # | Question | Needed by | View |
 |---|---|---|---|
 | Q222 | The journey has two states that the cycle does not have: "in analysis" and "analysis to read". Do they enter the names of the cycle, or do they live in the application only? | M187, M188, M191 | The names of the cycle, before they are frozen at its first release (M164). With no answer: in the application only, and on the platform both are shown as the state the person matched |
-| Q223 | Where does the analysis live, and in which form? The drafts have one Markdown file for each task, under `docs/tasks/`, with a contract of its own | M188, M191 | So, because it is read on any platform and has its history in git. With no answer: so, with the folder as a setting |
-| Q224 | Who may approve an analysis: whoever can write in the repository, or the people named in the project's file, as for production? | M188 | The people named. Where nothing enforces it, the page says that the yes is only written down. With no answer: whoever opens the project, and the page says who that was |
+| Q223 | D163 puts the merge before the trial, with a development branch and a main one. ADR-0009, proposed and not decided, has one long-lived branch and publishes for development before the merge. Who writes the record that replaces that part, and what changes in M153 to M155? | M190, before its merge is built; M155 | A new record, by `solution-architect`, before the formats are frozen. With no answer: the analysis and the development go on, and the merge is not built |
+| Q224 | How does the application know how many people are in the group, so that the author does not approve (D163)? | M188, M190 | The people named in the project's file. Where the file names nobody, those who can write in the repository, and if that cannot be read, the page says so and treats the group as two or more. With no answer: so |
 | Q225 | When does the TypeScript agent start, and is it one agent for services and for interfaces? | M194 | One, `typescript-engineer`, as soon as the preview is out. It splits only when requests are seen to reach the wrong hands. With no answer: it waits |
 | Q226 | D157 says that every project is document first. D64 lets a small change at `solo` go without a written plan and without the two approvals. Which one holds for a small task in the application? | M188, M189 | The analysis always exists, and for a small task it is a few lines; D64 stays for work outside the application. With no answer: so |
 | Q227 | Trigger T13 fires when no Track V verdict exists 90 days after M87 is released. With the interviews little by little (D161), does that clock stay as it is? | §5.13.1, T13 | Yes. If it fires, the revision it asks for says that the tests were not run by choice, which is neither a kill nor a confirm. With no answer: it stays as written |
@@ -12807,10 +12823,10 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T41 | The route of the application (revision 2o) | a second screen needs code for one system only, T39 fires twice, or a user of M169 needs something on a phone that the platforms' own pages do not allow | the test of M165 that keeps the interface free of its shell; the issues | the options of §9 (native Windows and macOS builds, a phone application) are scored against the present route in a new decision record; the maintainer decides |
 | T42 | Acting directly (revision 2o) | M164, or a user of the cycle, names one task move or one notice that the platforms' own automations cannot do | the page of M164; an issue; a capability that `check` lists as done by nobody | for that case only, letting Emberdoor act is proposed to the maintainer (D134), with the token and the standing permission it would need |
 | T43 | The preview is not ready (revision 2p) | on the day the screens are frozen, a box of M175 that the preview cannot do without does not hold | the boxes of M175, read on that day | what is late leaves the preview and the video, in the order written in M175; the date does not move. If the least is missing, there is no download, and the post goes out with a video and the link to the framework. The maintainer decides which |
-| T44 | Anthropic's answer (revision 2p) | Anthropic answers one of the four questions with a no, or a new version of Claude Code no longer asks through the option M177 uses | the answer written in ADR-0011; the test against each new version | starting a session and writing to it leave the application; the list of sessions and the link stay. A new decision record looks for another way Since revision 2q the same holds for the steps with Claude in M187 to M189 and M192: the other steps go on, with the person's own Claude Code outside the window |
-| T45 | The preview waits behind other work (revision 2p) | a box of M175 waits for a review or for a person while a department or a milestone of §5.26 is getting one; or a second slice of a new sector starts before the first has been used on real work | the queue of reviews; the branches | the preview goes first and the other line is parked until that box holds; the second slice stops |
-| T46 | A screen is refused (revision 2q) | the maintainer answers "no" or "change" for a screen of M187 to M193 | the verdicts written beside the drawings | the screen is drawn again and its requirement with it; the milestone waits; if the change touches the journey, §5.27 gets a revision |
-| T47 | An act with no person (revision 2q) | the application writes on a platform with no press and no rule switched on, or one yes is recorded that no person gave | the tests of M187, M188 and M190; an issue | treat as `sev:1` (as T38): the writes are off in the next version, until a test reproduces the case |
+| T44 | Anthropic's answer (revision 2p) | Anthropic answers one of the four questions with a no, or a new version of Claude Code no longer asks through the option M177 uses | the answer written in ADR-0011; the test against each new version | starting a session and writing to it leave the application; the list of sessions and the link stay. A new decision record looks for another way. Since revision 2q the same holds for the steps with Claude in M187 to M189 and M192: the other steps go on, with the person's own Claude Code outside the window |
+| T45 | The preview waits behind other work (revision 2p) | a box of M175 waits for a review or for a person while a department or a milestone of §5.26 or, since revision 2q, of §5.27 is getting one; or a second slice of a new sector starts before the first has been used on real work | the queue of reviews; the branches | the preview goes first and the other line is parked until that box holds; the second slice stops |
+| T46 | A screen is refused (revision 2q) | the maintainer answers "no" or "change" for a screen that was drawn again, or that differs from the approved map | the verdicts written beside the drawings | the screen is drawn again and its requirement with it; the milestone waits; if the change touches the journey, §5.27 gets a revision |
+| T47 | An act with no person (revision 2q) | the application writes on a platform with no press and no rule accepted the first time, or one yes is recorded that no person gave | the tests of M187, M188 and M190; an issue | treat as `sev:1` (as T38): the writes are off in the next version, until a test reproduces the case |
 
 **Rollback when a trigger fires:**
 
@@ -12906,7 +12922,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | A screen with the costs of a project in the application (revision 2p) | **insufficient evidence of value**: the platforms give no common figure, and the application meters nothing (D122) | a user of the preview asks for it, and one platform's figure can be read |
 | Tasks from trackers other than Jira and GitHub, in the application (revision 2q) | **insufficient evidence of value**: D157 names these two | M187 has been used on a real project and a user names another tracker |
 | A step of the journey that goes on with the application closed (revision 2q) | **deliberately deferred trade**: what must go on without it runs in the user's CI (§5.21) | a user of M190 names a step that waited for the application to be opened |
-| Creating a missing state or column on Jira or on a GitHub project from the application (revision 2q) | **deliberately deferred trade**: it changes the board of a whole team; the application says what to add and where | a user of M187 asks for it, and M157 has prepared a board on a real account |
+| Creating a missing state or column on Jira or on a GitHub project from the application (revision 2q) | **deliberately deferred trade**: it changes the board of a whole team (part of the advice accepted with D162); the application says what to add and where | a user of M187 asks for it, and M157 has prepared a board on a real account |
 
 ---
 
@@ -14107,16 +14123,16 @@ allows `npm` only under `site/`, has to be replaced through the memory tooling b
 
 ### Revision 2q, 2026-12-25: the application as a platform of tasks
 
-**What caused it.** Statements of the maintainer on 2026-12-24 (D157 to D160) and on 2026-12-25 (D161), relayed by the coordinator. No re-planning trigger of §8 fired.
+**What caused it.** Statements of the maintainer on 2026-12-24 (D157 to D160) and on 2026-12-25 (D161 to D165), relayed by the coordinator. No re-planning trigger of §8 fired.
 
 **Counts, taken by command.**
 
 | What | Count |
 |---|---|
-| Decisions added | **5** (D157 to D161) |
+| Decisions added | **9** (D157 to D165) |
 | Questions added | **6** (Q222 to Q227) |
 | Milestones added | **8** (M187 to M194, in new §5.27), all `target: unassigned` |
-| Boxes | **59** added: 58 in §5.27 and 1 on M93. §5 goes from 1108 to 1167, with 123 ticked as before |
+| Boxes | **62** added: 61 in §5.27 and 1 on M93. §5 goes from 1108 to 1170, with 123 ticked as before |
 | Risks, triggers | R75, R76; T46, T47 |
 | Not now | 3 rows |
 | Plugins | none added |
@@ -14128,17 +14144,20 @@ person chooses it, and Claude works inside the window. No box of an earlier mile
 promote in M154. The name of each agent's department is M110's. M46 is closed, so the TypeScript agent is a milestone of its own and not a box there. The page of the plugins was
 in no milestone. Splitting a big task is a box of M93, with the words of the branch that builds it.
 
+**The map was approved while this revision was being written (D162 to D165).** The code of M187 to M193 may start, outside the preview. Three texts changed for it: the first box of each of those milestones now asks
+that what is built matches the approved map; M190 merges first and tries afterwards, which ADR-0009 does not foresee (Q223); and M177 moves from `later` to `now`.
+
 **Track V (D161).** The first users and the interviews are found little by little through LinkedIn and are not a priority now. No threshold, rule or box of Track V is changed; §5.13 says what
 the choice costs, and Q227 asks about the time box.
 
-**What the maintainer has not seen.** These are the planner's: the split into eight milestones and their order; the measures of the outcomes; what is "not now"; and the figures of risk
+**What the maintainer has not seen.** The map he approved is that of the screens, not this text. These are the planner's: the split into eight milestones and their order; the measures of the outcomes; what is "not now"; and the figures of risk
 in R75 and R76. The rules of the journey and the two new states come from the coordinator's drawings, and so does
 the reading that D157 replaces a part of D134, of §5.22 and, later, of the approval button of M169.
 
 **What this revision did not do.** It ticks no box, accepts no decision record, writes no memory fact and changes no plugin asset. It gives no estimate, no hours and no date: no throughput is
 measured (Input ledger), so there is no length for the path of §5.27. The drafts of the requirements are not in this repository.
 
-**The start-now table.** M187 to M194 enter it: 7 as `later` and 1 as `open`. Counts: `now` 156, `later` 22, `open` 11, `after-m107-measurement` 1.
+**The start-now table.** M187 to M194 enter it: 7 as `now` and 1 as `open`. M177 moves from `later` to `now` (D165). Counts: `now` 164, `later` 14, `open` 11, `after-m107-measurement` 1.
 
 ### Revision 1, 2026-09-03
 
