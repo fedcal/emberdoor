@@ -4358,8 +4358,14 @@ Dockerfile, both of which are missing today.
 
 **Exit criteria:**
 
-- [ ] The fixtures cover C8 and C9.
-- [ ] `govulncheck` output with no data exits 2.
+- [x] The fixtures cover C8 and C9. **Met:** `node --test plugins/emberdoor-dev/test/go-pack.test.mjs`
+      printed 17 passed, 0 failed (2026-12-25). C8 is the `support` item on the `go` line, C9 the
+      `toolchain` check against the dated patch table `references/go-toolchains.json`; each has cases
+      for 0, 1 and 2. Go is not installed on the machine that ran them.
+- [x] `govulncheck` output with no data exits 2. **Met:** the same run: no report, an empty one, a
+      config message alone, no database date, a module-level scan, a cut report and plain text each
+      exit 2 from `scripts/go/check.mjs vuln`. The reports are written by the test in the shape of
+      govulncheck's JSON messages; the real tool was not run.
 
 **Agents:** `supply-chain-guardian`, `pipeline-engineer`.
 
