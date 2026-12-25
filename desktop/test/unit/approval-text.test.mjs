@@ -28,6 +28,9 @@ test('the text of a task of Jira is read again too, before the dialog and after 
 test('the conditions that only the app keeps are no change of the platform', async () => {
   const task = taskFrom();
   const world = approvalsWorld({ task: { ...task, fields: { ...task.fields, conditions: { read: ['The day shows who came'] } } } });
+  world.platformTask = taskFrom({ text: 'Another.' });
+  assert.notEqual(world.platformTask.fields.text.read, task.fields.text.read);
+  assert.deepEqual(await world.approve(), { outcome: 'refused', reason: 'task-changed' }, 'another text still stops it');
   world.platformTask = task;
   assert.deepEqual(await world.approve(), { outcome: 'done' });
 });
