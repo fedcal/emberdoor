@@ -20,7 +20,9 @@ async function take(kit) {
   await kit.act('taskTake.take', { project: project.path, id, why }, async (answer) => {
     if (!isFor(kit, project, id)) return;
     if (answer.outcome === 'why') { merged(kit, { answer }); return; }
-    kit.say(`taskTake.said.${['done', 'cancelled', 'unknown', 'stale'].includes(answer.outcome) ? answer.outcome : 'refused'}`);
+    const half = answer.outcome !== 'done' && answer.done?.length > 0;
+    const said = ['done', 'cancelled', 'unknown', 'stale'].includes(answer.outcome) ? answer.outcome : 'refused';
+    kit.say(`taskTake.said.${half ? 'half' : said}`);
     // What was shown is gone on the computer's side, so it is read again; a task that moved on has no panel to read for.
     await load(kit, id, { answer });
   });
