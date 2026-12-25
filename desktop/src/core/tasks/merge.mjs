@@ -5,9 +5,11 @@
 import { carriesKey, isBranch, isSha } from './github-write-paths.mjs';
 import { hasOnly, isObject } from './write-rules.mjs';
 
-/** In the order of choice: a merge commit keeps the commit that was looked at in the branch that receives it. */
+/**
+ * The ways that a change may name. The app merges only with a merge commit: it keeps the commit that was looked at in the
+ * branch that receives it, which is how the delivery record tells that it arrived. The other two are refused in the plan.
+ */
 export const METHODS = Object.freeze(['merge', 'squash', 'rebase']);
-const ALLOWED_BY = Object.freeze({ merge: 'allow_merge_commit', squash: 'allow_squash_merge', rebase: 'allow_rebase_merge' });
 /** What `mergeable_state` may say for a button that is pressed. Every other word, also one that is new, holds it. */
 const CLEAN = ['clean', 'has_hooks'];
 const HELD = Object.freeze({ behind: 'behind-base', dirty: 'merge-conflict', blocked: 'rules-not-met', unstable: 'checks-not-known', draft: 'pull-draft' });
@@ -21,9 +23,6 @@ export function isMergeChange({ kind, target, with: given }) {
   if (kind !== 'merge' || pullOf(target) === null || !isObject(given) || !hasOnly(given, ['head', 'source', 'base', 'method'])) return false;
   return isSha(given.head) && isName(given.source) && isName(given.base) && METHODS.includes(given.method);
 }
-
-/** How the repository lets a pull request in, or null when it does not say. */
-export const methodOf = (repository) => METHODS.find((method) => repository?.[ALLOWED_BY[method]] === true) ?? null;
 
 /**
  * The branches that a person may merge into, from the delivery file as it is on the main branch: `branches.mergeInto`, with
@@ -72,7 +71,7 @@ export function whyNotMerge({ change, task, repository, pull, targets, checks })
   if (typeof repository.default_branch !== 'string' || base === repository.default_branch || base === source) return no('not-allowed', 'into-default-branch');
   if (targets.state !== 'read') return no('not-allowed', 'no-merge-list');
   if (!targets.branches.includes(base)) return no('not-allowed', 'not-a-merge-branch');
-  if (repository[ALLOWED_BY[method]] !== true) return no('not-allowed', 'no-merge-way');
+  if (method !== 'merge' || repository.allow_merge_commit !== true) return no('not-allowed', 'no-merge-way');
   const checked = whyNotChecks(checks);
   if (checked) return no('not-allowed', checked);
   if (pull.mergeable === false) return no('not-allowed', 'merge-conflict');

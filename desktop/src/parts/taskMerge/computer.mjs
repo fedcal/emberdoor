@@ -1,7 +1,7 @@
 /**
- * Merging the work of a task (screen E-23). What stands in the way is read from the platform and said; the merge is prepared
- * from the commit and the branches that were shown, so a branch that has moved since is refused, and it goes through the one
- * path for writing, with the whole preview and the dialog of the system. Nothing is sent a second time by itself.
+ * Merging the work of a task (screen E-23). What stands in the way is read from the platform and said. When nothing does, the
+ * merge is prepared there and then through the one path for writing, so that all of it is on the page before the button: the
+ * press sends that very preview, and a branch that has moved since is refused. Nothing is sent a second time by itself.
  */
 import { createGithubCalls } from '../../computer/tasks/github-calls.mjs';
 import { lookAtMerge } from '../../computer/tasks/github-merge.mjs';
@@ -11,67 +11,97 @@ import { createTaskWork } from '../../computer/tasks/task-work.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
 import { pathsIn } from '../../core/tasks/github-write-paths.mjs';
-import { methodOf, whyNotMerge } from '../../core/tasks/merge.mjs';
+import { whyNotMerge } from '../../core/tasks/merge.mjs';
 
 const SELDOM = { most: 20, within: 60_000 };
 const MOST_FILES = 50;
+const unread = (reason, detail = null) => ({ state: 'unread', reason, detail });
 
-/** The one open pull request of the task's branch, or why there is not exactly one. */
+const isWhole = (one) => Number.isSafeInteger(one?.number) && typeof one.head?.sha === 'string' && typeof one.base?.ref === 'string' && typeof one.base.sha === 'string';
+
+/** The one open pull request of the task's branch; else the newest one, when it was merged; or why there is neither. */
 async function pullOfBranch(calls, paths, branch) {
   const answer = await calls.get(paths.pullsOf(branch));
-  if (!answer.ok) return { state: 'unread', reason: answer.reason, detail: answer.detail ?? null };
-  if (!Array.isArray(answer.body)) return { state: 'unread', reason: 'unexpected-answer', detail: null };
-  if (answer.body.length !== 1) return { state: answer.body.length === 0 ? 'no-pull' : 'many-pulls' };
-  const [{ number, head, base, title }] = answer.body;
-  const isWhole = Number.isSafeInteger(number) && typeof head?.sha === 'string' && typeof base?.ref === 'string' && typeof base.sha === 'string';
-  return isWhole ? { state: 'found', number, head: head.sha, base: base.ref, baseCommit: base.sha, title: String(title ?? '') } : { state: 'unread', reason: 'unexpected-answer', detail: null };
+  if (!answer.ok) return unread(answer.reason, answer.detail ?? null);
+  if (!Array.isArray(answer.body) || !answer.body.every(isWhole)) return unread('unexpected-answer');
+  const open = answer.body.filter(({ state }) => state === 'open');
+  if (open.length > 1) return { state: 'many-pulls' };
+  const [one] = open.length === 1 ? open : answer.body;
+  if (!one || (open.length === 0 && !one.merged_at)) return { state: 'no-pull' };
+  const { number, head, base, title } = one;
+  return { state: open.length === 1 ? 'open' : 'merged', number, head: head.sha, base: base.ref, baseCommit: base.sha, title: String(title ?? '') };
 }
 
-async function lookAt({ tasks }, { calls, work, files }, folder, id) {
-  const task = await tasks.store.read(id);
-  if (!task) return { view: { state: 'gone' } };
-  const { provider, place } = task.source;
-  if (provider !== 'github') return { view: { state: 'not-github' } };
-  const paths = pathsIn(place);
-  const pull = await pullOfBranch(calls, paths, task.key);
-  if (pull.state !== 'found') return { view: pull };
-  const given = { kind: 'merge', place, target: `pull/${pull.number}`, because: '', with: { head: pull.head, source: task.key, base: pull.base, method: 'merge' } };
-  const found = await lookAtMerge(calls, paths, given);
-  if (!found.ok) return { view: { state: 'unread', reason: found.reason, detail: found.detail ?? null } };
-  const change = { ...given, with: { ...given.with, method: methodOf(found.repository) ?? 'merge' } };
-  const made = await work.read(folder, task.key);
+/** What is on the page about a pull request that is open: what stands in the way, or nothing. */
+async function beforeMerge({ calls, files }, { paths, pull, task, id, made, folder }) {
+  const change = { kind: 'merge', place: task.source.place, target: `pull/${pull.number}`, because: '', with: { head: pull.head, source: task.key, base: pull.base, method: 'merge' } };
+  const found = await lookAtMerge(calls, paths, change);
+  if (!found.ok) return { view: unread(found.reason, found.detail ?? null) };
   // The result that was read is of this computer's commit: another one on the platform is code that nobody has read.
   const moved = made.state === 'found' && made.commit !== pull.head;
   const blocker = moved ? { reason: 'changed', detail: 'moved-since-result' } : whyNotMerge({ change, task: id, ...found });
   const conflicting = blocker?.detail === 'merge-conflict' ? await files(folder, pull.baseCommit, pull.head) : null;
   const view = {
-    state: 'read', number: pull.number, title: plain(pull.title), head: pull.head, source: task.key, base: plain(pull.base), method: change.with.method,
+    state: 'read', number: pull.number, title: plain(pull.title), head: pull.head, source: task.key, base: plain(pull.base),
     targets: found.targets.branches.map((name) => plain(name)), mainBranch: plain(String(found.repository.default_branch ?? '')),
-    deletes: found.repository.delete_branch_on_merge === true, read: made.state === 'found', blocker,
+    deletes: found.repository.delete_branch_on_merge === true, local: made.state, blocker,
     conflicting: conflicting?.slice(0, MOST_FILES).map((file) => plain(file)) ?? null,
   };
   return { view, change: blocker ? null : change };
 }
 
-function createMerging(given, used) {
-  /** What was last shown and may be merged: `{ folder, id, change }`. */
+async function lookAt(tasks, used, folder, id) {
+  const task = await tasks.store.read(id);
+  if (!task) return { view: { state: 'gone' } };
+  const { provider, place } = task.source;
+  if (provider !== 'github') return { view: { state: 'not-github' } };
+  const paths = pathsIn(place);
+  const pull = await pullOfBranch(used.calls, paths, task.key);
+  if (pull.state !== 'open' && pull.state !== 'merged') return { view: pull };
+  const made = await used.work.read(folder, task.key);
+  // Commits that came after the merge have no pull request of their own yet.
+  if (pull.state === 'merged') {
+    return { view: made.state === 'found' && made.commit !== pull.head ? { state: 'no-pull' } : { state: 'merged', number: pull.number, base: plain(pull.base), commit: pull.head } };
+  }
+  return beforeMerge(used, { paths, pull, task, id, made, folder });
+}
+
+/** The merge of this task whose end nobody knows, also from an earlier start of the app. */
+async function heldOf(writes, id) {
+  const { writes: open = [] } = await writes.open();
+  return open.find((one) => one.task === id && one.kind === 'merge' && one.outcome === 'unknown')?.writeId ?? null;
+}
+
+/** The whole of what would be written, for the page; or why it cannot be prepared. */
+async function preparedOf(writes, change, id) {
+  const answer = await writes.prepare(change, { task: id });
+  if (answer.state !== 'ready') return { preview: null, blocker: { reason: answer.reason, detail: answer.detail ?? null } };
+  const { preview } = answer;
+  const rows = preview.calls.flatMap(({ what, before, after, more = [] }) => [{ what, before: plain(before ?? ''), after: plain(after ?? '') }, ...more.map(({ name, value }) => ({ what: name, before: '', after: plain(value) }))]);
+  return { preview: { id: preview.id, account: plain(preview.account), rows }, blocker: null };
+}
+
+function createMerging({ tasks }, used) {
+  /** What was last shown and may be merged: `{ folder, id, head, previewId }`. */
   let shown = null;
 
   async function read(folder, { id }) {
     shown = null;
-    const { view, change } = await lookAt(given, used, folder, String(id));
-    shown = change ? { folder, id: String(id), change } : null;
-    return view;
+    const task = String(id);
+    const { view, change } = await lookAt(tasks, used, folder, task);
+    if (view.state !== 'read' && view.state !== 'merged') return view;
+    const held = await heldOf(tasks.writes, task);
+    if (view.state === 'merged' || held || !change) return { ...view, held, preview: null };
+    const made = await preparedOf(tasks.writes, change, task);
+    if (made.preview) shown = { folder, id: task, head: change.with.head, previewId: made.preview.id };
+    return { ...view, held, ...made };
   }
 
   async function merge(folder, { id, head }) {
-    if (shown?.folder !== folder || shown.id !== id || shown.change.with.head !== head) return { outcome: 'stale' };
-    const { change } = shown;
+    if (shown?.folder !== folder || shown.id !== id || shown.head !== head) return { outcome: 'stale' };
+    const { previewId } = shown;
     shown = null;
-    const { writes } = given.tasks;
-    const prepared = await writes.prepare(change, { task: id });
-    if (prepared.state !== 'ready') return { outcome: 'refused', reason: prepared.reason, detail: prepared.detail ?? null, ...(prepared.writeId ? { writeId: prepared.writeId } : {}) };
-    const result = await writes.send(prepared.preview.id);
+    const result = await tasks.writes.send(previewId);
     const failed = result.calls?.find(({ outcome }) => outcome !== 'done');
     return { outcome: result.outcome, reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId };
   }

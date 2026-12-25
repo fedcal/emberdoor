@@ -11,7 +11,7 @@ export function createMergeFiles(given, { gitProgram } = {}) {
     const start = await gitReaderOf(project, given.workbench.describe, gitProgram);
     if (!start) return null;
     const git = start(['-C', project]);
-    const sides = await Promise.all([[base, head], [head, base]].map(([from, to]) => git('diff', '--name-only', '-z', '--no-renames', '--relative', `${from}...${to}`)));
+    const sides = await Promise.all([[base, head], [head, base]].map(([from, to]) => git('diff', '--name-only', '-z', '--no-renames',`${from}...${to}`)));
     if (sides.some(({ code }) => code !== 0)) return null;
     const [ours, theirs] = sides.map(({ stdout }) => stdout.split('\0').filter(Boolean));
     const there = new Set(theirs);

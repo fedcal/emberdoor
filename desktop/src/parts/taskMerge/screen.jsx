@@ -1,9 +1,13 @@
 import { useEffect } from 'react';
 import { Button, Message, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
+import { WriteReview } from '../../ui/task-pieces.jsx';
 
 const SHORT = 8;
+const COLUMNS = ['what', 'before', 'after'];
 const STOPPED = Object.freeze({ gone: 'taskMerge.gone', 'not-github': 'taskMerge.not-github', 'no-pull': 'taskMerge.no-pull', 'many-pulls': 'taskMerge.many-pulls' });
+const NOT_HERE = Object.freeze({ absent: 'taskMerge.not-read', unreadable: 'taskMerge.unreadable', 'no-repository': 'taskMerge.unreadable' });
+const NOT_KNOWN = ['not-computed', 'checks-not-known'];
 
 /** Why something was not read or merged, in the words of the one path for writing. */
 function Why({ reason, detail }) {
@@ -13,24 +17,21 @@ function Why({ reason, detail }) {
   return <><Words>{t(`task.write.reason.${reason}`)}</Words>{detail && <Words quiet>{t(`task.write.detail.${detail}`)}</Words>}</>;
 }
 
-/** What the last press came to. Only what was read back from the platform is said to be merged. */
+/** What the last press came to, when nothing was merged. That it was merged, and that nobody knows, is read from the platform. */
 function Answer({ answer }) {
+  const { t } = useInterface();
+  if (!answer || !['refused', 'partly'].includes(answer.outcome)) return null;
+  return <><Message id="merge-refused" tone="warning">{t('taskMerge.refused')}</Message><Why reason={answer.reason} detail={answer.detail} /></>;
+}
+
+/** A merge whose end nobody knows: the only thing to do is to look. */
+function Held({ writeId }) {
   const { t, session } = useInterface();
-  if (!answer || ['cancelled', 'stale'].includes(answer.outcome)) return null;
-  if (answer.outcome === 'done') return <Message id="merge-done" tone="success">{t('taskMerge.done', { base: answer.base, commit: answer.head.slice(0, SHORT) })}</Message>;
-  if (answer.outcome === 'unknown') {
-    return (
-      <>
-        <Message id="merge-unknown" tone="unmeasured">{t('taskMerge.unknown')}</Message>
-        {answer.writeId && <Button id="look-merge" onPress={() => session.lookMerge(answer.writeId)}>{t('taskMerge.look')}</Button>}
-      </>
-    );
-  }
+  if (!writeId) return null;
   return (
     <>
-      <Message id="merge-refused" tone="warning">{t('taskMerge.refused')}</Message>
-      <Why reason={answer.reason} detail={answer.detail} />
-      {answer.writeId && <Button id="look-merge" onPress={() => session.lookMerge(answer.writeId)}>{t('taskMerge.look')}</Button>}
+      <Message id="merge-unknown" tone="unmeasured">{t('taskMerge.unknown')}</Message>
+      <Button id="look-merge" onPress={() => session.lookMerge(writeId)}>{t('taskMerge.look')}</Button>
     </>
   );
 }
@@ -42,34 +43,50 @@ function Way({ blocker }) {
   return <Button id="merge-result" onPress={() => session.moveTo('panel-result')}>{t('taskMerge.result')}</Button>;
 }
 
-function Read({ view }) {
+function Blocked({ blocker, conflicting }) {
+  const { t } = useInterface();
+  return (
+    <>
+      <Message id="merge-blocked" tone={NOT_KNOWN.includes(blocker.detail) ? 'unmeasured' : 'warning'}>{t('taskMerge.blocked')}</Message>
+      <Why reason={blocker.reason} detail={blocker.detail} />
+      <Way blocker={blocker} />
+      {blocker.detail === 'merge-conflict' && (
+        <>
+          <Words strong>{t(conflicting?.length > 0 ? 'taskMerge.both' : 'taskMerge.both.unknown')}</Words>
+          {conflicting?.map((file) => <Words key={file} small>{file}</Words>)}
+        </>
+      )}
+    </>
+  );
+}
+
+/** All that the press would write, and the button. */
+function Ready({ view }) {
   const { t, session } = useInterface();
-  const commit = view.head.slice(0, SHORT);
+  const rows = view.preview.rows.map(({ what, before, after }) => ({ key: what, field: t(`taskMerge.what.${what}`), before, after }));
+  return (
+    <>
+      <Message id="merge-free" tone="info">{t('taskMerge.free')}</Message>
+      <WriteReview id="merge-review" title={t('taskMerge.changes')} columns={COLUMNS.map((one) => t(`taskMerge.column.${one}`))} rows={rows} note={t('taskMerge.as', { account: view.preview.account })} unknown={t('taskMerge.nothing')} blank={t('taskMerge.nothing')} />
+      <Button id="merge" starts="taskMerge.merge" onPress={session.mergeWork}>{t('taskMerge.yes', { base: view.base })}</Button>
+      <Words quiet small>{t('taskMerge.yes.see')}</Words>
+    </>
+  );
+}
+
+function Read({ view }) {
+  const { t } = useInterface();
   return (
     <>
       <Words>{t('taskMerge.intro', { number: view.number, source: view.source, base: view.base })}</Words>
-      <Words>{t('taskMerge.commit', { commit })}</Words>
-      {!view.read && <Message id="merge-not-read" tone="unmeasured">{t('taskMerge.not-read')}</Message>}
-      {view.blocker
-        ? <Message id="merge-blocked" tone={view.blocker.detail === 'not-computed' || view.blocker.detail === 'checks-not-known' ? 'unmeasured' : 'warning'}>{t('taskMerge.blocked')}</Message>
-        : <Message id="merge-free" tone="info">{t('taskMerge.free')}</Message>}
-      {view.blocker && <><Why reason={view.blocker.reason} detail={view.blocker.detail} /><Way blocker={view.blocker} /></>}
-      {view.blocker?.detail === 'merge-conflict' && (
-        <>
-          <Words strong>{t(view.conflicting?.length > 0 ? 'taskMerge.both' : 'taskMerge.both.unknown')}</Words>
-          {view.conflicting?.map((file) => <Words key={file} small>{file}</Words>)}
-        </>
-      )}
+      <Words>{t('taskMerge.commit', { commit: view.head.slice(0, SHORT) })}</Words>
+      {NOT_HERE[view.local] && <Message id="merge-not-read" tone="unmeasured">{t(NOT_HERE[view.local])}</Message>}
+      {view.blocker && !view.held && <Blocked blocker={view.blocker} conflicting={view.conflicting} />}
+      {view.preview && <Ready view={view} />}
       <Words strong>{t('taskMerge.where')}</Words>
       <Words>{view.targets.length > 0 ? t('taskMerge.targets', { branches: view.targets.join(', ') }) : t('taskMerge.targets.none')}</Words>
       <Words quiet>{t('taskMerge.main', { branch: view.mainBranch })}</Words>
       <Words quiet>{t(view.deletes ? 'taskMerge.branch.deleted' : 'taskMerge.branch.stays', { source: view.source })}</Words>
-      {!view.blocker && (
-        <>
-          <Button id="merge" starts="taskMerge.merge" onPress={session.mergeWork}>{t('taskMerge.yes', { base: view.base })}</Button>
-          <Words quiet small>{t('taskMerge.yes.see')}</Words>
-        </>
-      )}
     </>
   );
 }
@@ -82,8 +99,10 @@ export default function TaskMerge({ taskId }) {
   return (
     <>
       <Answer answer={panel?.answer} />
+      <Held writeId={view?.held} />
       {!view && <Words quiet>{t('taskMerge.reading')}</Words>}
       {view?.state === 'read' && <Read view={view} />}
+      {view?.state === 'merged' && <Message id="merge-done" tone="success">{t('taskMerge.done', { number: view.number, base: view.base, commit: view.commit.slice(0, SHORT) })}</Message>}
       {view?.state === 'failed' && <Message id="merge-error" tone="warning">{t(`error.${view.error}`)}</Message>}
       {view?.state === 'unread' && <><Message id="merge-unread" tone="unmeasured">{t('taskMerge.unread')}</Message><Why reason={view.reason} detail={view.detail} /></>}
       {STOPPED[view?.state] && <Message id="merge-stopped" tone="unmeasured">{t(STOPPED[view.state])}</Message>}

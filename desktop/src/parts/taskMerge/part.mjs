@@ -17,7 +17,7 @@ async function merge(kit) {
   await kit.act('taskMerge.merge', { project: project.path, id, head: view.head }, async (answer) => {
     if (!isFor(kit, project, id)) return;
     kit.say(`taskMerge.said.${['done', 'cancelled', 'unknown', 'stale'].includes(answer.outcome) ? answer.outcome : 'refused'}`);
-    await load(kit, id, { ...answer, base: view.base, head: view.head });
+    await load(kit, id, answer);
   });
 }
 

@@ -38,6 +38,8 @@ export function createMergeGithub({ now = () => new Date('2026-12-25T10:00:00Z')
     if (path === 'user') return ok({ id: Number(ME.accountId), login: ME.name });
     if (path === at) return ok(s.repository);
     if (path === `${at}/pulls/118`) return ok(s.pull);
+    // The list of the pull requests of the branch, open and closed, the newest first.
+    if (path.startsWith(`${at}/pulls?`)) return ok(s.pulls ?? [{ ...s.pull, title: 'Export', base: { ...s.pull.base, sha: 'a'.repeat(40) }, merged_at: s.pull.merged ? s.pull.updated_at : null }]);
     if (path === `${at}/contents/.foundry/delivery.json` && s.delivery) return ok({ type: 'file', encoding: 'base64', content: Buffer.from(JSON.stringify(s.delivery)).toString('base64') });
     if (path.startsWith(`${at}/commits/`) && path.includes('/check-runs')) return ok({ total_count: s.runs.length, check_runs: s.runs });
     if (path.startsWith(`${at}/commits/`) && path.includes('/status')) return ok({ total_count: s.statuses.length, statuses: s.statuses });

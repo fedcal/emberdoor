@@ -47,7 +47,7 @@ describe('the merge of a task', { skip }, () => {
       answers: {
         user: answered({ id: 583231, login: 'octocat' }),
         [`repos/${REPO}`]: answered({ full_name: REPO, default_branch: 'main', archived: false, permissions: { push: true }, allow_merge_commit: true }),
-        [`repos/${REPO}/pulls?head=acme:1&state=open&per_page=10`]: answered([pull()]),
+        [`repos/${REPO}/pulls?head=acme:1&state=all&sort=created&direction=desc&per_page=10`]: answered([pull()]),
         [`repos/${REPO}/pulls/7`]: readings.map(answered),
         [`repos/${REPO}/contents/${PRODUCT.folder}/delivery.json`]: answered({ type: 'file', encoding: 'base64', content: Buffer.from(file).toString('base64') }),
         [`repos/${REPO}/commits/${HEAD}/check-runs?per_page=100`]: answered({ total_count: 1, check_runs: [{ status: 'completed', conclusion: 'success' }] }),

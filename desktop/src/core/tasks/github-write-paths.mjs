@@ -38,8 +38,8 @@ export function pathsIn(place) {
     branch: (name) => `${at}/git/ref/heads/${name}`,
     commit: (sha) => `${at}/git/commits/${sha}`,
     pull: (number) => `${at}/pulls/${number}`,
-    /** The open pull requests of one branch of this repository. */
-    pullsOf: (branch) => `${at}/pulls?head=${encodeURIComponent(place.split('/')[0])}:${encodeURIComponent(branch)}&state=open&per_page=10`,
+    /** The pull requests of one branch of this repository, open and closed, the newest first. */
+    pullsOf: (branch) => `${at}/pulls?head=${encodeURIComponent(place.split('/')[0])}:${encodeURIComponent(branch)}&state=all&sort=created&direction=desc&per_page=10`,
     pullMerge: (number) => `${at}/pulls/${number}/merge`,
     /** As it is on the main branch of the platform: no `ref` is given. */
     file: (folder, name) => `${at}/contents/${folder}/${name}`,
