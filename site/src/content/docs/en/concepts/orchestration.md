@@ -3,7 +3,7 @@ title: Orchestration
 description: Three execution mechanisms and when each is right, waves and gates, the three-level nesting limit, SendMessage, the context firewall and worktree isolation.
 sidebar:
   order: 5
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Orchestration costs real tokens: a plan, a dispatch prompt per agent, a synthesis pass. Pay it only
@@ -59,7 +59,7 @@ widen it deliberately, because every spawned process inherits whatever you grant
 ### What a workflow may and may not do
 
 A workflow is plain JavaScript with top-level `await` and a pure-literal `meta` export naming the
-phases. Inside it you get `agent(prompt, opts)`, `parallel(thunks)`, `pipeline(items, ...stages)`,
+phases. It runs as the body of an async function, so a top-level `return` is legal. Inside it you get `agent(prompt, opts)`, `parallel(thunks)`, `pipeline(items, ...stages)`,
 `phase(title)`, `log(msg)`, `args`, `budget` and `workflow(nameOrRef, args)`.
 
 `Date.now()`, `new Date()` and `Math.random()` **throw**. Determinism is the point: a workflow that
@@ -117,8 +117,8 @@ conversation only — you cannot nest a workflow inside a fan-out.
 
 ### SendMessage
 
-Agents communicate with `SendMessage`; the `foundry-orchestrator` declares it in its `tools` list
-alongside `Agent`. The rule that matters is not about the tool but about what you put in it: pass
+Agents communicate with `SendMessage`; `foundry-orchestrator` declares no `tools` list, so it
+inherits it, with `Agent`, from the session. The rule that matters is not about the tool but about what you put in it: pass
 artifact **paths**, never artifact contents. Pasting a file into a dispatch prompt charges the
 parent for it and then charges the child for it again.
 

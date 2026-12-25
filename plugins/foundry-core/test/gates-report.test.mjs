@@ -117,6 +117,9 @@ const SMUGGLED = [
 ];
 
 /** Well-formed events that are not gate decisions, including kinds that try to look like one. */
+// M100 review F8: additive fields; the fixtures hold no gate_warned and no gate_decision.
+const NO_WARNINGS = Object.freeze({ warned: { total: 0, rules: [], other: 0 }, classifierDecisions: { denied: 0, approved: 0, timeout: 0 } });
+
 const NOT_GATE = [
   ev(at(20), 'memory_search', undefined, { query: QUERY, hits: 3 }),
   ev(at(20), 'blackboard_write', undefined, { wave: 'w3', agent: AGENT, schema: 'risk.v1', items: 4, bytes: 2048 }),
@@ -222,7 +225,9 @@ describe('foundry gates report: nothing but counts and built-in rule ids leaves 
   test('every word of the text output is a fixed label, a built-in gate id or a count', () => {
     const { stdout } = runCli(project({ log: FIXTURE }), ['gates', 'report']);
     const fixed = new Set(('Foundry gates report Counts and rule ids only Nothing is transmitted this reads the local metrics log and prints here '
-      + 'rule blocked escalated override-used other total gate events malformed lines whose id is not a built-in The never printed').split(' '));
+      + 'rule blocked escalated override-used other total gate events malformed lines whose id is not a built-in The never printed '
+      // M100 review F8: the warned count and the auto-mode classifier's decisions.
+      + 'warned auto-mode classifier denied approved timeout').split(' '));
     for (const word of stdout.split(/[\s.,]+/).filter(Boolean)) {
       const bare = word.replace(/:$/, '');
       assert.ok(fixed.has(bare) || BUILT_IN_GATES.includes(bare) || /^\d+$/.test(bare), `unexpected word in the output: ${JSON.stringify(word)}`);
@@ -239,7 +244,7 @@ describe('foundry gates report: nothing but counts and built-in rule ids leaves 
 describe('foundry gates report: counts', () => {
   test('--json carries the exact per-rule counts, the fixed bucket, the totals, and no other key', () => {
     const r = runCli(project({ log: FIXTURE }), ['gates', 'report', '--json']);
-    assert.deepEqual(JSON.parse(r.stdout), { report: 'foundry-gates-report', version: 1, status: 'measured', ...EXPECTED });
+    assert.deepEqual(JSON.parse(r.stdout), { report: 'foundry-gates-report', version: 1, status: 'measured', ...EXPECTED, ...NO_WARNINGS });
   });
 
   test('the text table carries the same figures', () => {
@@ -269,7 +274,7 @@ describe('foundry gates report: counts', () => {
     assert.deepEqual(JSON.parse(r.stdout), {
       report: 'foundry-gates-report', version: 1, status: 'measured', rules: [],
       other: { blocked: 0, escalated: 0, overrideUsed: 0 }, totals: { blocked: 0, escalated: 0, overrideUsed: 0 },
-      gateEvents: 0, malformedLines: 0,
+      gateEvents: 0, malformedLines: 0, ...NO_WARNINGS,
     });
     assertNothingLeaks(r.stdout, dir, 'non-gate kinds');
   });

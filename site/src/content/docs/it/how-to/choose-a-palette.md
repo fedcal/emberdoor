@@ -3,7 +3,7 @@ title: Scegliere e controllare una palette
 description: Da un colore del brand a una palette misurata, con più opzioni, e il controllo che gli avvisi restino distinti per chi vede i colori in modo diverso.
 sidebar:
   order: 3
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Usa questa pagina quando un prodotto ha il colore del brand o del logo e gli manca il resto: superfici,
@@ -24,7 +24,7 @@ La skill esegue uno script e mostra fino a tre opzioni. Questa è una parte dell
 ```text
 separated
   fills [light]: success #006f61  warning #bf8000  error #be270c  information #3993e6  neutral #908f87
-  closest states: information and neutral, 0.118 (tritan vision, light theme; the limit is 0.08)
+  closest states: error and neutral, 0.089 (protan vision, hc theme; the limit is 0.08)
   NOTE  the brand action colour is close to "warning" (0.064): a main button will look like that state, …
 
   ADAPTED  [light] --color-action-primary: #ffe600 reaches 1.18:1 against the surfaces, needs 3:1;
@@ -71,7 +71,7 @@ Il controllo funziona su qualsiasi palette. Un prodotto senza CSS elenca i suoi 
 ```
 
 Chiedi a Claude di controllarla con `/foundry-dev:design-palette --check`, oppure esegui `check-palette.mjs`
-dalla cartella `scripts` della skill. L'output per quel file:
+dalla cartella `scripts` della skill con `--manifest tokens.manifest.json`. Le prime due righe per quel file:
 
 ```text
 TOO CLOSE  [light] success and error, simulated deutan vision: 0.004 is below 0.08
@@ -93,14 +93,16 @@ una parola.
 Per una superficie traslucida e sfocata usa `/foundry-dev:apply-visual-style glassmorphism`. Il suo controllo
 misura il testo sopra lo sfondo più scuro e quello più chiaro che la superficie può incontrare, e stampa
 l'opacità minima che passa. La ricetta diventa opaca dove la sfocatura non è supportata e per chi chiede
-meno trasparenza, più contrasto o colori forzati.
+meno trasparenza, più contrasto o colori forzati. Safari non segnala la richiesta di meno
+trasparenza, quindi offri anche un'impostazione nel prodotto.
 
 ## Limiti
 
 - Il controllo sulla visione dei colori è un modello alla massima gravità (Machado, Oliveira e Fernandes,
   2009). Il risultato per la visione tritan è un'approssimazione. Non sostituisce una prova con le persone.
 - Il limite di 0,08 è il valore predefinito di Foundry, scelto in base a misure. Nessuno standard ne fissa
-  uno, e un progetto può cambiarlo nel manifest.
+  uno, e un progetto può cambiarlo nel manifest. Un valore sotto 0,08 richiede anche
+  `loweredBy` (persona, data, motivo), altrimenti il controllo esce con 2.
 - I controlli leggono i token, non la pagina. Guarda la pagina per verificare che l'icona ci sia davvero.
 - Il costo della sfocatura su un dispositivo debole non è misurato.
 - Foundry per ora non disegna loghi e non ne crea le varianti di colore.

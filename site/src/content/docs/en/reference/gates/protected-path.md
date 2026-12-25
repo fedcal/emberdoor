@@ -3,7 +3,7 @@ title: protected-path
 description: "Asks you to confirm a write to CI workflows, lockfiles, applied migrations or lint, formatter and coverage configs, by a file tool or a shell command."
 sidebar:
   order: 15
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Asks you to confirm a write to CI workflows, lockfiles, applied migrations or lint, formatter and coverage configs, by a file tool or a shell command.
@@ -13,7 +13,7 @@ Asks you to confirm a write to CI workflows, lockfiles, applied migrations or li
 | | |
 |---|---|
 | Hook script | `guard-write.mjs`, `guard-bash.mjs` |
-| Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decision | ask at `gate` and at `warn` |
 | Override id | `protected-path` in `.foundry/overrides.json`, with a reason and an expiry date |
 | Config switch | `protectedPaths: []` |

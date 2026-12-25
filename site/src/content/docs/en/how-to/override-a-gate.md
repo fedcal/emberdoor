@@ -3,7 +3,7 @@ title: Override or disable a gate
 description: Allow one blocked command, path or write with an expiring override, or switch a gate off with its own setting, and what each choice leaves unprotected.
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Use this page when a Foundry gate blocked something you need to do. Pick the narrowest option that
@@ -48,7 +48,8 @@ detection, the completion-claim check, the subagent firewall and the connector g
    entry whose date is before today is expired and not honoured, and `foundry doctor` fails with
    `no expired gate overrides still in the file`.
 3. Rerun the blocked command. The gate lets it through. For a Bash rule it also records a
-   `gate_override_used` event in `.foundry/metrics/events.jsonl`.
+   `gate_override_used` event in `.foundry/metrics/events.jsonl`, with the length and a hash of
+   your reason, never its text.
 4. Delete the entry when you are done. Nested projects: the override must be active in every
    `.foundry/` directory between the working directory and the top of the policy chain, so an
    override in the inner project alone does not release a gate the outer project enforces.
@@ -70,7 +71,7 @@ Edit `.foundry/config.json`. A value of the wrong type is ignored with a message
 | `protectedPaths` | array of globs | about 40 built-in globs | Replace the list. A profile can add but never remove defaults. |
 | `handoffSummaryTokenBudget` | positive number | `300` | A subagent reply above three times this value is rejected. |
 | `connectors.gate` | boolean | on when absent | `false` switches the connector gate off. |
-| `lateralStrike` | `"off"`, `"warn"`, `"block"` | `"off"` | Strike check mode. |
+| `lateralStrike` | `"off"`, `"warn"`, `"block"` | `"off"` | Strike check mode. It acts only with `lateral.enabled: true`, and `enforcement: "off"` does not switch it off. |
 
 ## What each choice leaves unprotected
 
@@ -82,4 +83,5 @@ Edit `.foundry/config.json`. A value of the wrong type is ignored with a message
 
 ## Verify
 
-Run `foundry doctor`. It exits `0` when no override is expired and every setting has its right type.
+Run `foundry doctor`. Check that `no expired gate overrides still in the file` and
+`every setting in config.json has the right type` pass; it exits `0` only when every check passes.

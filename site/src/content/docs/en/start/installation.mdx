@@ -3,7 +3,7 @@ title: Install Foundry
 description: Requirements, marketplace installation, individual plugins, profiles, and how to read a failing foundry doctor.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -40,7 +40,7 @@ syntax or import error, check `node --version` before anything else.
    /plugin install foundry-core@foundry
    ```
 
-   `foundry-core` ships `defaultEnabled: true`; the twelve verticals ship `defaultEnabled: false`
+   `foundry-core` ships `defaultEnabled: true`; every other plugin ships `defaultEnabled: false`
    and must be enabled deliberately, for example `/plugin enable foundry-dev@foundry`.
 
 3. Restart Claude Code, or run `/reload-plugins`, so the hooks, the MCP server and the `bin/`
@@ -76,7 +76,7 @@ and skills load until you enable it. Run `/plugin enable` for every vertical you
 ```
 
 Every installed plugin's agent and skill descriptions stay resident so Claude can route to them.
-Thirteen plugins is a modest but real standing cost — install narrowly once you know what you use.
+Fourteen plugins is a modest but real standing cost — install narrowly once you know what you use.
 
 ## Apply a profile instead
 
@@ -199,7 +199,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor
 ```text
   ok   node runtime v26.13.1 on PATH (Node 22 is the tested floor)
          /usr/local/bin/node — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/acme-api/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -237,7 +237,7 @@ active/expired split at a glance.
 | `/plugin install` cannot resolve `foundry-core@foundry` | The marketplace was never added, or was added under a different name | Re-run `/plugin marketplace add fedcal/foundry` |
 | Hooks never fire, `/mcp` does not list `foundry` | The session started before the plugin was installed | Restart Claude Code or run `/reload-plugins` |
 | `foundry: command not found` | There is no bare `foundry` command; Claude Code adds the `bin/` directory, not a shim | Call `node <plugin-root>/bin/foundry.mjs`, or alias it |
-| ` FAIL  .foundry state directory exists` | The project was never initialised | Run `foundry init` |
+| ` FAIL  project state directory exists` | The project was never initialised | Run `foundry init` |
 | ` FAIL  enforcement level is valid` | `.foundry/config.json` holds something other than `gate`, `warn` or `off` | Fix the value. A wrong type or an unknown key does not stop the other settings: each bad key falls back to its default on its own, and `foundry doctor` names it under `every setting in config.json has the right type` |
 | ` FAIL  index within budget` | More facts than the index budget allows | Consolidate narrow facts, or expire them; see `foundry memory prune`. Raising `indexTokenBudget` taxes every future session |
 | ` FAIL  every decision and risk records its reasoning` | A `decision` or `risk` fact has no `**Why:**` line | Rewrite the fact through `memory_write`; the check is a literal search for `**Why:**` |
@@ -246,6 +246,8 @@ active/expired split at a glance.
 | `No profiles directory found next to this installation.` | None of the four places `foundry profile` searches exists: `$FOUNDRY_PROFILES_DIR`, the plugin's `profiles/`, the checkout's `profiles/`, `./profiles` | Set `FOUNDRY_PROFILES_DIR`, run from a checkout, or create `./profiles/` in a project that has not run `foundry init`. See [Profiles](/foundry/en/start/profiles/#write-your-own) |
 
 ## Next
+
+Adding Foundry to a project you already have? Follow [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/), then connect your platforms from [Integrations](/foundry/en/integrations/).
 
 [Quickstart](/foundry/en/start/quickstart/) walks a real project from `foundry init` to a gate
 firing. Its [timings](/foundry/en/start/quickstart/#how-long-it-takes) were measured on macOS; the interactive install steps were not timed.

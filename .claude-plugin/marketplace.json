@@ -5,7 +5,7 @@
     "url": "https://federicocalo.dev"
   },
   "metadata": {
-    "description": "Foundry for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth and OSS governance.",
+    "description": "Foundry for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow.",
     "version": "0.3.4"
   },
   "plugins": [
@@ -191,6 +191,19 @@
         "rfc",
         "triage",
         "semver"
+      ]
+    },
+    {
+      "name": "foundry-workflow",
+      "source": "./plugins/foundry-workflow",
+      "description": "[incubating] Engineering habits for any stack: shape a change, plan it, test first, find root causes, review and finish a branch.",
+      "category": "development",
+      "tags": [
+        "workflow",
+        "design",
+        "tdd",
+        "debugging",
+        "code-review"
       ]
     }
   ]

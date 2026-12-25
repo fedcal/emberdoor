@@ -12,12 +12,13 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 import { REPO, CLI, stats, timeNode, machineInfo, freshProject, writeResult, flags, scratchRoot } from './lib.mjs';
 
 const f = flags(process.argv.slice(2));
 const N = Number(f.n || 30);
 const proj = freshProject(scratchRoot(f), 'cli-extra');
-const agentDirs = fs.readdirSync(path.join(REPO, 'plugins')).map((p) => path.join(REPO, 'plugins', p, 'agents')).filter((d) => fs.existsSync(d));
+const agentDirs = pluginFolders(path.join(REPO, 'plugins')).map((p) => path.join(REPO, 'plugins', p, 'agents')).filter((d) => fs.existsSync(d));
 const FX = path.join(REPO, 'plugins', 'foundry-core', 'test', 'fixtures', 'packs', 'plugins');
 const COMMANDS = {
   [`foundry models audit --agents x${agentDirs.length}`]: [CLI, 'models', 'audit', ...agentDirs.flatMap((d) => ['--agents', d])],

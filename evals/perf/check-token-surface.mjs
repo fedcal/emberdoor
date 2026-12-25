@@ -15,6 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 import { REPO, CLI, timeNode, machineInfo, freshProject, writeResult, flags, scratchRoot } from './lib.mjs';
 
 const f = flags(process.argv.slice(2));
@@ -41,9 +42,8 @@ function fullDescription(text) {
 const regexDescription = (text) => (text.match(/^description:\s*(.+)$/m) || [])[1] || '';
 
 const rows = [];
-for (const plugin of fs.readdirSync(PLUGINS)) {
+for (const plugin of pluginFolders(PLUGINS)) {
   const dir = path.join(PLUGINS, plugin);
-  if (!fs.statSync(dir).isDirectory()) continue;
   const files = [];
   const agents = path.join(dir, 'agents');
   if (fs.existsSync(agents)) for (const a of fs.readdirSync(agents).filter((x) => x.endsWith('.md'))) files.push(['agent', path.join(agents, a)]);

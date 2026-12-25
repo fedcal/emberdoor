@@ -114,7 +114,7 @@ const STR = {
     section: 'Sezione',
     orderLabel: {
       now: 'lavoro in corso',
-      'after-track-v-gate': 'dopo il gate della Track V',
+      'after-track-v-gate': 'dopo il gate del Track V',
       later: 'più avanti, con un proprio gate o trigger',
       open: 'ordine ancora da decidere (domanda aperta)',
     },
@@ -183,7 +183,7 @@ export function renderRoadmap(model, lang) {
     const key = x.decision.trim() === '—' || x.decision.trim() === '' ? '' : x.decision.trim();
     byDecision.set(key, [...(byDecision.get(key) ?? []), x.id]);
   });
-  lines.push(`### ${s.nowDecisionTitle}`, '', table(s.nowDecisionCols, [...byDecision].sort((a, b) => a[1].length - b[1].length || a[0].localeCompare(b[0])).map(([key, group]) => [r(key === '' ? s.nowBase : cellText(key)), compressIds(group)])), '');
+  lines.push(`### ${s.nowDecisionTitle}`, '', table(s.nowDecisionCols, [...byDecision].sort((a, b) => a[1].length - b[1].length || a[0].localeCompare(b[0])).map(([key, group]) => [key === '' ? s.nowBase : r(cellText(key)), compressIds(group)])), '');
   const p0 = ms.filter((m) => m.p0).map((m) => m.id);
   if (p0.length) lines.push(s.nowP0(compressIds(p0)), '');
 

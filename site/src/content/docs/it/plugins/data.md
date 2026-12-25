@@ -87,7 +87,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 /foundry-data:explore-dataset data/orders.csv --question "does the refund rate differ by channel?"
 ```
 
-La skill si biforca in `data-analyst` (`context: fork`, modello `sonnet`). Passi:
+La skill viene eseguita in un fork da `data-analyst` (`context: fork`, modello `sonnet`). Passi:
 
 1. Rilevare l'ecosistema dai file marcatori (Python, file di build JVM ed estratti ARFF, R, SQL o dbt) prima di scegliere gli strumenti.
 2. Stabilire forma e provenienza: data dell'estratto, hash, numero di righe.
@@ -106,7 +106,7 @@ Output: `docs/data/orders.profile.md` (ecosistema, provenienza, tabella per colo
 /foundry-data:productionise-notebook notebooks/churn.ipynb --target batch
 ```
 
-`--target` è uno tra `batch`, `service`, `scheduled` o `jar`; la skill gira in `mlops-engineer`. Passi:
+`--target` è uno tra `batch`, `service`, `scheduled` o `jar`; la skill viene eseguita da `mlops-engineer`. Passi:
 
 1. Rilevare l'ecosistema e confermare la destinazione di rilascio.
 2. Eseguire il notebook dall'inizio alla fine in un kernel pulito (oppure `jupyter nbconvert --to notebook --execute`) e confrontare con l'output salvato. Se non si riproduce, capire perché prima di estrarre qualsiasi cosa. Se non si riproduce, si applica la disciplina di debugging di Foundry: isolare una variabile alla volta e misurare.
@@ -126,7 +126,7 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla ogni `plan.v1` in `.foundry/blackboard/`; `subagent-firewall` nega una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, e `secretScan` nega un pattern di credenziale scritto in un file tracciato.
+Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla ogni `plan.v1` in `.foundry/blackboard/`; `subagent-firewall` rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, e `secretScan` blocca un pattern di credenziale scritto in un file tracciato.
 
 ## Configurazione
 

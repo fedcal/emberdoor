@@ -3,7 +3,7 @@ title: Domande frequenti
 description: Risposte dirette su prontezza per la produzione, maintainer, dati, versioni a pagamento, costi, lingua, affiliazione, installazioni parziali e gate.
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 ## Foundry è pronto per la produzione?
@@ -31,13 +31,16 @@ No. Foundry è autosufficiente: test-first, debugging, progettazione, pianificaz
 Perché agenti e documentazione hanno lettori diversi.
 
 La regola 1 del contratto di authoring è *solo inglese in ogni asset* — agenti, skill, hook,
-comandi, workflow, commenti nel codice. Tredici plugin scritti da autori diversi devono comportarsi
+comandi, workflow, commenti nel codice. Quattordici plugin scritti da autori diversi devono comportarsi
 come un solo sistema, e un corpus di descrizioni di agenti in lingue miste peggiora
 l'instradamento: il campo `description` è la chiave di recupero che decide a quale agente Claude
 delega.
 
-La documentazione per l'utente è bilingue EN/IT e vive in `site/`, mai dentro un plugin. Il
-validatore cerca attivamente marcatori italiani negli asset e fa fallire la build se ne trova.
+La documentazione per l'utente è bilingue EN/IT e vive in `site/`, mai dentro un plugin.
+`scripts/validate-assets.mjs` cerca marcatori italiani negli asset e stampa un avviso quando ne trova
+uno, ma un avviso non fa fallire l'esecuzione così come la invoca la CI: l'elenco dei marcatori è
+un'euristica, quindi segnala senza bloccare e decide un revisore. `--strict` trasforma ogni avviso in
+errore; il workflow non lo passa.
 
 ## Quanto costa?
 
@@ -113,8 +116,8 @@ Un override con data `expires` passata smette da solo di applicarsi. Usarne uno 
 `gate_override_used` con la tua motivazione, così la decisione resta tracciabile.
 
 Id sovrascrivibili: `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`,
-`git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`, e
-`protected-path`.
+`git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`,
+`protected-path`, `read-before-write`, `growth-claim-substantiation` e `runtime-unsupported`.
 
 ### Una categoria, in modo permanente
 
@@ -141,12 +144,13 @@ verifica prima della dichiarazione: quelli hanno impostazioni proprie, e un live
 { "enforcement": "off" }
 ```
 
-`off` disattiva le regole Bash, il gate di scrittura, il controllo di completamento, il firewall dei subagent e il gate dei connettori. Iniezione di contesto, validazione dei contratti,
-preparazione dei worktree e metriche continuano comunque a girare: non bloccano mai nulla.
+`off` disattiva le regole Bash, il gate di scrittura, il controllo di completamento, il firewall dei subagent e il gate dei connettori. Iniezione di contesto, validazione dei contratti
+e metriche continuano comunque a girare: non bloccano mai nulla.
 
-Tre gate non hanno override per singola regola, per scelta: il rilevamento di credenziali (correggi
-il valore, o rendi palesemente finto il segnaposto), il firewall di contesto (alza invece il budget)
-e la verifica prima della dichiarazione (imposta `verifyOnStop: false`).
+Alcuni gate non hanno, per scelta, un override per singola regola: tra questi il rilevamento di
+credenziali (correggi il valore, o rendi palesemente finto il segnaposto), il firewall di contesto
+(alza invece il budget) e la verifica prima della dichiarazione (imposta `verifyOnStop: false`). La
+tabella dei [Limiti](/foundry/it/start/limits/) lo indica per ogni regola.
 
 I dettagli completi, con ogni regola e ogni messaggio, sono in
 [Hook e gate](/foundry/it/reference/hooks/).

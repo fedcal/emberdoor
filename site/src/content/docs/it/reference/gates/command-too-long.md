@@ -3,7 +3,7 @@ title: command-too-long
 description: "Nega un comando Bash o PowerShell più lungo di 100000 caratteri senza controllarlo."
 sidebar:
   order: 11
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Nega un comando Bash o PowerShell più lungo di 100000 caratteri senza controllarlo.
@@ -13,7 +13,7 @@ Nega un comando Bash o PowerShell più lungo di 100000 caratteri senza controlla
 | | |
 |---|---|
 | Script dell'hook | `guard-bash.mjs` |
-| Registrato su | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registrato su | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decisione | deny |
 | Id di override | nessuno |
 | Chiave di configurazione | `enforcement: "off"` |

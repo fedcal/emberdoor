@@ -3,7 +3,7 @@ title: secrets
 description: "Denies a Write, Edit or NotebookEdit whose text contains a credential in one of ten formats, and a shell command that writes such a credential inline to a file."
 sidebar:
   order: 14
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Denies a Write, Edit or NotebookEdit whose text contains a credential in one of ten formats, and a shell command that writes such a credential inline to a file.
@@ -13,7 +13,7 @@ Denies a Write, Edit or NotebookEdit whose text contains a credential in one of 
 | | |
 |---|---|
 | Hook script | `guard-write.mjs`, `guard-bash.mjs` |
-| Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decision | deny at `gate` and at `warn` |
 | Override id | none |
 | Config switch | `secretScan: false` |

@@ -24,6 +24,11 @@
     "en": "Ask on the first write to an existing file the session never read.",
     "it": "Chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto."
   },
+  "hookTiming": {
+    "type": "boolean",
+    "en": "Write one hook_timing event per hook run (hook name, tool name, exit code and duration only; no command, no path). On by default after foundry init.",
+    "it": "Scrive un evento hook_timing per ogni esecuzione di un hook (solo nome dell'hook, nome dello strumento, codice di uscita e durata; nessun comando, nessun percorso). Attivo per impostazione predefinita dopo foundry init."
+  },
   "secretScan": {
     "type": "boolean",
     "en": "Deny writes that put a credential pattern into a tracked file.",

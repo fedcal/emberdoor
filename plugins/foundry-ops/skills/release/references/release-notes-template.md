@@ -14,7 +14,7 @@ The mandatory field is the **rollback classification**. Everything else is conte
 **Released:** <YYYY-MM-DD>
 **Tag:** `v<VERSION>` (`<COMMIT-SHA>`)
 **Artefact digest:** `<REGISTRY>/<IMAGE>@sha256:<DIGEST>`
-**Provenance:** verified - `gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>`
+**Provenance:** `<VERIFIED | NOT PROVEN: reason>`
 **SBOM:** `<SBOM-URL>`
 
 ## Rollback classification
@@ -101,6 +101,10 @@ Smoke test: `<COMMAND>` - `<RESULT>`.
 
 ## Notes on filling this in
 
+- **Provenance is VERIFIED only if**
+  `gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>`
+  exited 0 for this digest. A private repository without GitHub Enterprise Cloud has no
+  attestations: write NOT PROVEN and why.
 - **Fill the classification before promoting, not after.** Deciding "is this reversible?" during
   an incident is how a team spends fifteen minutes discovering that the rollback they just ran
   changed nothing.

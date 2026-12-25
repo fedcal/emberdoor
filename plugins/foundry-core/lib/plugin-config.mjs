@@ -74,7 +74,7 @@ function issuesOf(ns, entry, value) {
   if (!isObject(value)) return [`config.json: "${ns}" must be an object (the settings of ${entry.plugin}), got ${JSON.stringify(value)}`];
   const issues = [];
   for (const [key, v] of Object.entries(value)) {
-    const decl = entry.keys[key];
+    const decl = Object.hasOwn(entry.keys, key) ? entry.keys[key] : null;
     if (!decl) issues.push(`config.json: unknown setting "${ns}.${key}" — ${entry.plugin} declares no such key`);
     else if (!decl.types.some((t) => TYPE_CHECK[t](v))) {
       issues.push(`config.json: "${ns}.${key}" must be ${expected(decl.types)}, got ${JSON.stringify(v)} — declared by ${entry.plugin}`);

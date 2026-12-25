@@ -6,7 +6,7 @@
  *  F1. `foundry profile startup-mvp`, run from the Bash tool, lowered enforcement and added allow
  *      rules and `defaultMode: acceptEdits` to .claude/settings.json.
  *  F2. A symlinked directory (`f -> .foundry`) or file reached the switchboard unseen.
- *  F3. `>|` was split as a pipe; `$'\x2efoundry'` and `.fou$''ndry` were not decoded; sort -o,
+ *  F3. `>|` was split as a pipe; `$'\x2efoundry'` and a `$''` inside the name were not decoded; sort -o,
  *      ditto, git mv, ed, ex, uniq, split, cpio -p, base64 -o, openssl -out, wget -O, curl -o,
  *      tar, unzip, patch and git checkout/apply were not writers.
  *  T1. Brace expansion was exponential.
@@ -281,12 +281,14 @@ describe('F3: redirections, quoting and the writers the review listed', () => {
   });
 
   test('$\'…\' is decoded, $\'\' and $"" are nothing, an undecodable $ that could spell it is protected', () => {
+    // The folder's name with something in the middle of it.
+    const split = (mid) => `${'.foundry'.slice(0, 4)}${mid}${'.foundry'.slice(4)}`;
     assertDenied([
       `echo ${OVERRIDE} > $'\\x2efoundry/overrides.json'`,
       `echo x > $'\\056foundry/config.json'`,
-      `echo ${OVERRIDE} > .fou$''ndry/overrides.json`,
-      `echo x > .fou$""ndry/overrides.json`,
-      'echo x > .fou$X/overrides.json',
+      `echo ${OVERRIDE} > ${split("$''")}/overrides.json`,
+      `echo x > ${split('$""')}/overrides.json`,
+      `echo x > ${split('$X').slice(0, 6)}/overrides.json`,
       'echo x > .foundry/$F',
       'echo x > "$D/overrides.json"',
     ], project());

@@ -7,12 +7,12 @@
 // the home page). Node standard library only.
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 import { docsRoot, emit, readRepo, repoRoot, yamlString } from './lib/gen-util.mjs';
 
 const dep = JSON.parse(readRepo('site/src/data/departments.json'));
-const names = readdirSync(join(repoRoot, 'plugins'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(repoRoot, 'plugins', d.name, '.claude-plugin', 'plugin.json')))
-  .map((d) => d.name);
+const names = pluginFolders(join(repoRoot, 'plugins'))
+  .filter((d) => existsSync(join(repoRoot, 'plugins', d, '.claude-plugin', 'plugin.json')));
 
 const info = Object.fromEntries(
   names.map((n) => {
@@ -53,7 +53,7 @@ const T = {
     description: 'Ogni plugin di Foundry presentato come il reparto che è, raggruppato per tipo, con stato, abilitazione predefinita e gli agenti e le skill che include.',
     intro: (n) => `Foundry include ${n} plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. \`foundry-core\` è il kernel condiviso dagli altri. Questa pagina è generata dal \`plugin.json\` e dall'albero di directory di ogni plugin.`,
     howHead: 'Come leggere lo stato',
-    how: 'Lo stato è il valore `metadata.foundry.status` nel manifest del plugin. Descrive la maturità dell\'interfaccia, non un risultato valutato: nessuna valutazione dei risultati ha misurato che cosa produce un reparto. [Limiti](/foundry/it/start/limits/) elenca che cosa è misurato e che cosa no. Alla installazione è abilitato solo `foundry-core`; gli altri plugin si abilitano a mano, come descritto in [Estensioni](/foundry/it/plugins/extensions/).',
+    how: 'Lo stato è il valore `metadata.foundry.status` nel manifest del plugin. Descrive la maturità dell\'interfaccia, non un risultato valutato: nessuna valutazione dei risultati ha misurato che cosa produce un reparto. [Limiti](/foundry/it/start/limits/) elenca che cosa è misurato e che cosa no. All\'installazione è abilitato solo `foundry-core`; gli altri plugin si abilitano a mano, come descritto in [Estensioni](/foundry/it/plugins/extensions/).',
     cols: ['Plugin', 'Che cosa copre', 'Stato', 'Abilitato all\'installazione', 'Agenti', 'Skill'],
     yes: 'sì', no: 'no',
     statusWord: { stable: 'stabile', incubating: 'in incubazione', unknown: 'sconosciuto' },

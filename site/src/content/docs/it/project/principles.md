@@ -1,6 +1,6 @@
 ---
 title: Principi
-description: "I principi che Foundry applica a sé stesso, ciascuno con il controllo, gate o job di CI che lo fa rispettare oggi, o l'indicazione che nessun meccanismo lo fa."
+description: "I principi che Foundry applica a sé stesso, ciascuno con il controllo, gate o job di CI che oggi lo fa rispettare, o con la nota che nessuno lo fa."
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -18,7 +18,7 @@ I principi vengono dalle sezioni 1 e 2 di [`ROADMAP.md`](https://github.com/fedc
 | **Meccanismi prima dei prompt.** Una regola è un hook o uno schema, non una frase in un prompt. | I venti gate elencati in [Gate](/foundry/it/reference/gates/). Ognuno ha una pagina che dice che cosa non intercetta. |
 | **Contratti versionati.** Gli agenti si passano artefatti che validano contro uno schema versionato, e uno schema pubblicato non si modifica mai; si aggiunge `vN+1`. | `blackboard_write` valida contro lo schema prima di scrivere ([Contratti](/foundry/it/concepts/contracts/)). La regola di non modificare mai uno schema pubblicato non è fatta rispettare da un meccanismo; `CODEOWNERS` instrada le modifiche agli schemi verso la revisione e, con un solo maintainer, quell'instradamento non aggiunge un secondo revisore. |
 | **Zero dipendenze a runtime nel kernel.** Solo la libreria standard di Node. | Nessun plugin ha un `package.json` e il job dei test unitari gira senza un passo di installazione per i plugin, quindi un import di terze parti fa fallire l'esecuzione. Nessun controllo elenca gli import. |
-| **Possedere le discipline di ingegneria e farle rispettare con meccanismi** (decisione D28). | Non ancora fatto rispettare da un meccanismo. Il lavoro è pianificato nelle milestone M92 e M93, e nessuna delle due è partita. |
+| **Possedere le discipline di ingegneria e farle rispettare con meccanismi** (decisione D28). | In parte. `validate-assets.mjs` fallisce su un asset che nomina il plugin a cui Foundry delegava prima, o che cita un `foundry-<plugin>:<id>` inesistente (M92, pubblicato nella 0.3.1). La pipeline delle discipline vera e propria (M93) non è costruita. |
 
 ## Come si ordina il lavoro
 
