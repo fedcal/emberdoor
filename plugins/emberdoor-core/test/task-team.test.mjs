@@ -195,7 +195,7 @@ test('code that no shipped agent writes is a gap with its name, not another engi
 
 test('a generic agent, or one nobody knows, cannot be added or passed off as part of the team', () => {
   const p = propose();
-  for (const id of ['general-purpose', 'claude', 'spring-engineer', 'emberdoor-dev:nobody', 'constructor', '__proto__', '']) {
+  for (const id of ['general-purpose', 'claude', 'spring-engineer', 'emberdoor-dev:threat-model', 'emberdoor-x:nobody', 'constructor', '__proto__', '']) {
     const change = changeTeam(p, { add: [id] });
     assert.equal(change.state, 'refused', id);
     assert.equal(change.refused[0].why, 'not-an-agent', id);
