@@ -75,9 +75,12 @@ const RECORD = {
 
 const wrongIn = (value, rules, local, before = '') => [...new Set([...Object.keys(rules), ...Object.keys(value)])].filter((name) => !Object.hasOwn(rules, name) || !rules[name](value[name], local)).map((name) => `${before}${name}`);
 
-/** `names` is only for the eye: a name for each account that the record has, among who has the task and who wrote. */
-function areNames(names, { fields: { assignees }, comments }) {
-  const accounts = new Set([...['read', 'base', 'mine'].flatMap((one) => assignees[one] ?? []), ...comments.map(({ author }) => author)]);
+/** The accounts of a record that may have a name: who has the task, there or as the person wrote it, and who wrote a comment. */
+export const accountsOf = ({ fields: { assignees }, comments }) => [...new Set([...['read', 'base', 'mine'].flatMap((one) => assignees[one] ?? []), ...comments.map(({ author }) => author)])];
+
+/** `names` is only for the eye: a name for each account that the record has. */
+function areNames(names, task) {
+  const accounts = new Set(accountsOf(task));
   return isObject(names) && Object.entries(names).every(([account, name]) => accounts.has(account) && isText(name) && name !== '');
 }
 

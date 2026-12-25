@@ -1,6 +1,6 @@
 # Import from GitHub
 
-Slice T2 of [the plan](../../../docs/requirements/app-tasks-plan.md): screens E-02 and E-04, the part `taskImport`. Not published: it is behind the switch `tasks`.
+Slice T2 of [the plan](../../../docs/requirements/app-tasks-plan.md): screens E-02 and E-04, the part `taskImport`, a page without an entry in the menu that opens from the list of the tasks. Not published: it is behind the switch `tasks`.
 
 ## What it asks, and how
 
@@ -31,6 +31,8 @@ be missing.
 
 - A task from GitHub has the key of its issue number. So from a board only the issues of the repository of the project are taken: another repository's `#70` would be the same folder.
 - `state` is the word of the board; without a board `open`, or `closed:` and the reason GitHub gives, so that cancelled is never read as done.
+- `kind` is the name of the type that GitHub gives the issue, and is absent when it gives none. A label `bug` is a label. A later reading without a type takes it away.
+- `names` are those of who has the task and of who wrote its comments: the name when GitHub gives one, which it seldom does, else the login.
 - Each page is kept as it arrives, with the records of slice T1, under the project that was open when the import started.
 - A task that is there already keeps what the person wrote: only `read` changes. It is updated also when the choice leaves it out, for example because it was closed.
 - A record that cannot be read, or is of a newer app, is counted and named, and left as it is.
@@ -38,5 +40,5 @@ be missing.
 
 ## Not proven
 
-Nothing here was tried with a real account: the fields of the items of a board, `repo:` in the `q` of the items, what an item that the account cannot see looks like, and the header that says which scopes a token has are as docs.github.com
+Nothing here was tried with a real account: the fields of the items of a board, whether an issue on a board comes with its type, `repo:` in the `q` of the items, what an item that the account cannot see looks like, and the header that says which scopes a token has are as docs.github.com
 describes them.
