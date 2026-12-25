@@ -5734,9 +5734,9 @@ judgeable protected-path forms escalated and **0 of 22** judgeable secret forms 
       **36 of 36 in each language (2026-12-08).**
 - [x] `grep -rn THRIFTY_SONIC README.md site/src` prints nothing, or only lines that carry the
       official documentation URL and a retrieved date. **Prints nothing, exit 1 (2026-12-08).**
-- [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix. **Open: run
-      on one macOS machine only (2493 tests, 0 fail, 0 todo, on the tree with issues #166, #169 and #180 fixed); no
-      CI leg has run.**
+- [x] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix. **Met:
+      `Validate` run 51811327265 on `main` at `4da9f8a5`, the `v0.3.7` commit: the nine `Unit tests`
+      legs (Ubuntu, Windows and macOS × Node 22, 24 and 26) ended in success on 2026-12-25.**
 
 **Measured 2026-12-07 on the branch, and again 2026-12-08 on the tree merged after release 0.2.10
 (commit `7cd6346` plus the corpus additions), one macOS machine, by
@@ -5768,7 +5768,7 @@ or any other program is still judged in full: 71 cases that must still be decide
 must get no decision, in `plugins/emberdoor-core/test/heredoc-data.test.mjs`), and a property named `emberdoor` in `node -e`
 code is no longer read as the directory. The match-context telemetry of REQ-BENCH-E-002 stays
 with M100. **The M04-matrix box stays open:** no CI leg has run on the
-merged tree.
+merged tree. **Update 2026-12-25:** every leg has run since, and the box above is closed.
 
 **Owner.** Agents build and review it; the maintainer reviews the gate change and releases it.
 **If not met:** the public wording keeps the qualifier "for Write and Edit tool calls; shell writes
