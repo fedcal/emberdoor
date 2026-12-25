@@ -41,13 +41,13 @@ Each plugin is a department with its own agents and skills; all share the kernel
 - Anyone who needs Cursor, Codex, Gemini CLI or Copilot. Emberdoor targets Claude Code only.
 - Anyone who needs a sandbox or a certified control. Hooks are a seatbelt: use a container or a VM.
 - Anyone who needs more than one maintainer behind a tool. Emberdoor has one.
-- Anyone who wants proof that sessions produce better work. The outcome evaluation is designed and has not been run.
+- Anyone who wants proof that sessions give better results. The outcome evaluation is designed and has not been run.
 
 Emberdoor also does not turn the text of your `CLAUDE.md` into rules: it enforces its own gates, listed next.
 
 ## The gates
 
-Rules applied, not suggested: this is how the work of the departments is guaranteed. Gates deny, contracts between agents are validated, and memory is governed.
+Rules applied, not suggested: this is how the work of the departments is checked. Gates deny, and contracts between agents are validated.
 
 | Gate | Fires when | Does not catch |
 |---|---|---|
@@ -135,7 +135,7 @@ The test count was measured on 2026-12-25 (macOS, Node v26.13.1, 205 s). CI runs
 
 - Claude Code **2.1.358**, the newest version Emberdoor was checked on (2026-12-24: manifest validation and reading only). Its hook contract was last read out of the binary on 2.1.332. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 and 2.1.358 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `emberdoor doctor` and the session start say so (the compatibility preflight).
 - Node.js **22+**. The kernel has no runtime dependencies, and `npm install` is never required to use Emberdoor.
-- No other plugin is required. Emberdoor is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines, and nothing is detected or installed alongside it.
+- No other plugin is required. Emberdoor is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines, and nothing is detected or installed alongside it. They are advice and block nothing; the order of tests is only recorded, at `warn`.
 
 ## Where to go next
 
@@ -165,4 +165,4 @@ Pre-1.0 and maintained by one person; the interfaces can still change between re
 
 Created by [federicocalo.dev](https://federicocalo.dev/en/).
 
-Emberdoor is an independent open source project. It is not affiliated with, endorsed by, or sponsored by Anthropic.
+Emberdoor is an independent open source project. It has no affiliation with Anthropic, which neither endorses nor sponsors it.

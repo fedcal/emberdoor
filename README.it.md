@@ -47,7 +47,7 @@ Emberdoor inoltre non trasforma il testo del tuo `CLAUDE.md` in regole: fa rispe
 
 ## I gate
 
-Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gate negano, i contratti tra agenti sono validati e la memoria è governata.
+Regole applicate, non suggerite: così è controllato il lavoro dei reparti. I gate negano e i contratti tra agenti sono validati.
 
 | Gate | Scatta quando | Non rileva |
 |---|---|---|
@@ -135,7 +135,7 @@ Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 205
 
 - Claude Code **2.1.358**, la versione più recente su cui Emberdoor è stato controllato (2026-12-24: solo validazione dei manifest e lettura). Il contratto degli hook è stato letto dal binario l'ultima volta sulla 2.1.332. Sono state controllate solo le versioni 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 e 2.1.358, quindi non si dichiara alcuna versione minima. I comandi che le skill iniettano durante il caricamento (`PreSkillShellCommand`) richiedono la 2.1.332 o successiva; le versioni precedenti li eseguono senza gate, e `emberdoor doctor` e l'avvio della sessione lo dicono (il preflight di compatibilità).
 - Node.js **22+**. Il kernel non ha dipendenze a runtime e `npm install` non serve mai per usare Emberdoor.
-- Nessun altro plugin è richiesto. Emberdoor è autosufficiente: sviluppo guidato dai test, debugging, progettazione, pianificazione, revisione e verifica del completamento sono discipline proprie, e nulla viene rilevato o installato accanto a Emberdoor.
+- Nessun altro plugin è richiesto. Emberdoor è autosufficiente: sviluppo guidato dai test, debugging, progettazione, pianificazione, revisione e verifica del completamento sono discipline proprie, e nulla viene rilevato o installato accanto a Emberdoor. Sono consigli e non bloccano nulla; l'ordine dei test viene solo registrato, al livello `warn`.
 
 ## Dove andare dopo
 
