@@ -217,7 +217,8 @@ async function settle(kit, last) {
     return;
   }
   merge(kit, { items: left, ...(mode === 'new' ? { draft: EMPTY_DRAFT } : {}) });
-  const word = left.length === 1 ? wordOf(left[0]) : left.every(isDone) ? 'done' : 'half';
+  const ofAll = left.every(({ already }) => already) ? 'already' : left.every(isDone) ? 'done' : 'half';
+  const word = left.length === 1 ? wordOf(left[0]) : ofAll;
   const platform = PLATFORM_NAMES[left[0].provider];
   if (word === 'done') kit.confirm('taskCreate.said.done', { platform }); else kit.say(`taskCreate.said.${word}`, { platform });
   kit.moveTo('title');

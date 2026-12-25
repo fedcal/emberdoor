@@ -133,6 +133,16 @@ describe('the window', { skip: !ON.tasks && 'the page is there only with the swi
     assert.equal(late.session.isUnsaved(), false);
   });
 
+  test('of two parts that are there already it is not said that they were created', async () => {
+    const { session, said, given } = await open({
+      'taskCreate.task': { task: { ...THERE, fields: { ...THERE.fields, conditions: { read: ['A', 'B'] } } }, papers: null }, 'taskCreate.prepareParts': { state: 'ready', parts: [ready('LOCAL-t1', 'One'), ready('LOCAL-t2', 'Two')] },
+      'taskCreate.send': ['73', '74'].map((already) => ({ ...NOTHING('refused', { reason: 'not-allowed', detail: 'made-already' }), already })),
+    }, 'en', (one) => one.beginSplit(THERE.id));
+    ['One', 'Two'].forEach((title, i) => { session.typePart(i, title); session.putCondition(i, i); });
+    await session.previewCreate();
+    await session.sendCreate();
+    assert.deepEqual([given('taskCreate.send').length, said()], [2, 'taskCreate.said.already']);
+  });
   test('of the parts, one that is there already does not stop the others and is not shown again', async () => {
     const titles = ['One', 'Two', 'Three'];
     const { session, view, given, said } = await open({
