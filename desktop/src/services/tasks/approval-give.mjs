@@ -14,8 +14,8 @@ import { lettingGo, mayApprove } from '../../core/tasks/may-approve.mjs';
 import { approvalIn } from '../../core/tasks/rules.mjs';
 import { looksLikeToken } from '../../core/secrets.mjs';
 import { answerOn } from '../../core/tasks/step-of.mjs';
-import { textToHash } from '../../core/tasks/task.mjs';
-import { isLocal, isReadAgain, isSame, nameOf, whyNotAfter, whyNotYes, wordsOf } from './approval-look.mjs';
+import { isTextWhole, textToHash } from '../../core/tasks/task.mjs';
+import { isLocal, isSame, nameOf, whyNotAfter, whyNotYes, wordsOf } from './approval-look.mjs';
 
 /** As much as the dialog shows whole. */
 const LONGEST_REASON = 200;
@@ -31,7 +31,7 @@ function fileOf(approval, now) {
   return text;
 }
 
-function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, now, waiting, looking }, put) {
+function createYes({ analysisBranch, githubRead, jiraProgram, digest, askToConfirm, tasks, now, waiting, looking }, put) {
   /** All of it, read now, with the first thing that stops a yes. */
   async function situation(folder, id) {
     const facts = await tasks.facts.read(id);
@@ -44,12 +44,14 @@ function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, no
   }
   const isSeen = ({ found, taskNow }, seen) => found.versions.length === seen.version && found.document === seen.document && taskNow === seen.taskNow;
 
-  /** The text on the platform now. */
+  const platforms = { github: githubRead, jira: jiraProgram };
+  /** The refusal when the text on the platform is not the one of the record now, or when nobody can say. The conditions are kept only here, so they are those of the record. */
   async function whyNotThatText({ task, taskNow }) {
-    if (!isReadAgain(task)) return null;
-    const read = await githubRead.read(task.id);
-    if (read.state !== 'ok') return 'task-not-read';
-    return digest.sha256(textToHash(read.value)) === taskNow ? null : 'task-changed';
+    if (isLocal(task)) return null;
+    const { state, value, detail } = await platforms[task.source.provider].read(task.id);
+    if (state === 'not-read' || value.id !== task.id || !isTextWhole(value)) return refused('task-not-read', detail);
+    const { title, text } = value.fields;
+    return digest.sha256(textToHash({ fields: { ...task.fields, title, text } })) === taskNow ? null : refused('task-changed');
   }
   const dialogOf = ({ task, found, right, me }) => ({
     title: say('yes', { version: found.versions.length, key: task.key }), button: say('yes.do', { version: found.versions.length }),
@@ -65,13 +67,13 @@ function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, no
     if (before.stop) return refused(before.stop);
     if (!isSeen(before, seen)) return refused('changed');
     const other = await whyNotThatText(before);
-    if (other) return refused(other);
+    if (other) return other;
     if (!await askToConfirm(dialogOf(before))) return { outcome: 'cancelled' };
     const { stop, task, taskNow, found, right, me } = await situation(folder, id);
     if (stop) return refused(stop);
     if (!isSeen({ found, taskNow }, seen) || !isSame(me, before.me) || right.ownWork !== before.right.ownWork) return refused('changed');
     const since = await whyNotThatText({ task, taskNow });
-    if (since) return refused(since);
+    if (since) return since;
     const [at, version] = [now(), found.versions.length];
     const subject = { kind: 'analysis', id: task.key, version, document: found.document, task: taskNow };
     const text = fileOf({ schema: 'approval.v1', subject, answer: 'yes', by: { provider: me.provider, accountId: me.accountId }, ownWork: right.ownWork, at: timeOf(at), enforcement: 'stated' }, at.getTime());

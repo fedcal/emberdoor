@@ -35,7 +35,7 @@ again; an older copy never counts.
 dialog and after it, and a difference stops it. `whyNotYes` in `services/tasks/approval-look.mjs` is the one question that the page and the press share.
 
 1. The analysis is whole, no question blocks, and every version is on the platform.
-2. The text of the task is read again on GitHub. The app cannot do that for Jira yet: the last reading counts, and the page says from when it is.
+2. The title and the text of the task are read again on its platform. When they cannot be read, or are not whole, there is no yes. The conditions are those of the record, because only the app keeps them. A part without words, such as a picture on Jira, is not compared, and the page says so.
 3. The dialog says the version, the fingerprint, whose yes it is, and each no of the analysis that lets the tests or the security check go.
 4. The file is one commit. For a task of a platform it is sent at once, with the second dialog that every write has (`tasks.writes`).
 

@@ -35,6 +35,9 @@ export const shownOf = (field) => (Object.hasOwn(field, 'mine') ? field.mine : f
 /** What an approval is about, as the text whose SHA-256 is `taskNow` (interface 1.3). */
 export const textToHash = ({ fields: { title, text, conditions } }) => JSON.stringify([title.read, text.read, conditions ? conditions.read : []]);
 
+/** Whether all the words of a reading are there. A part that has none, such as a picture, takes none away. */
+export const isTextWhole = ({ fields: { title, text }, unread }) => title.read !== null && text.read !== null && !unread.includes('text: nested too deeply');
+
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 /** In bytes, as the disk counts them. No TextEncoder: every platform has this. */
 const bytesOf = (text) => encodeURIComponent(text.toWellFormed()).replace(/%[0-9A-F]{2}/g, 'x').length;

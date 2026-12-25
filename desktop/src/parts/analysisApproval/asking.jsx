@@ -20,8 +20,8 @@ function Version({ data }) {
 
 const ok = (is) => (is ? ['success', 'fine'] : ['danger', 'missing']);
 
-/** Each thing that was looked at. A text that is read again only at the press, or that cannot be, says so. */
-function Checks({ data: { gaps, stop, readsAgain, readAt, isLocal } }) {
+/** Each thing that was looked at. The text of the task is read again only at the press, and the page says what of it has no words. */
+function Checks({ data: { gaps, stop, hasUnseen, readAt, isLocal } }) {
   const { t, state: { settings: { language } } } = useInterface();
   const unread = ['unmeasured', 'not-known'];
   const rows = [
@@ -29,7 +29,7 @@ function Checks({ data: { gaps, stop, readsAgain, readAt, isLocal } }) {
     ['questions', gaps ? ok(gaps.open === 0) : unread, gaps && t(gaps.open === 0 ? 'analysisApproval.check.questions.none' : 'analysisApproval.check.questions.open', { count: gaps.open })],
     ...(isLocal ? [] : [
       ['sent', stop === 'apart' || stop === 'not-sent' ? ok(false) : ['success', 'fine'], t(stop === 'apart' || stop === 'not-sent' ? `analysisApproval.stop.${stop}` : 'analysisApproval.check.sent.yes')],
-      ['text', readsAgain ? ['neutral', 'at-the-press'] : unread, t(readsAgain ? 'analysisApproval.check.text.press' : 'analysisApproval.check.text.old', { at: when(readAt, language) })],
+      ['text', ['neutral', 'at-the-press'], t(hasUnseen ? 'analysisApproval.check.text.parts' : 'analysisApproval.check.text.press', { at: when(readAt, language) })],
     ]),
   ];
   return (

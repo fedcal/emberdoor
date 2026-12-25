@@ -32,6 +32,12 @@ const writesOf = (world) => ({
   open: async () => ({ state: 'ok', writes: world.open.map((one) => ({ ...one, calls: [{ after: one.commit }] })) }),
 });
 
+/** The task as its own platform has it. The other one is never asked. */
+const readBy = (world, provider) => async () => {
+  if (world.task.source.provider !== provider) throw new Error(`${provider} is not asked`);
+  return world.answer ?? (world.platformTask ? { state: 'ok', value: world.platformTask } : { state: 'not-read', reason: 'no-network' });
+};
+
 /** The ports of the service. The platform has the branch when the task is of one. */
 function portsOf(world, { store, isLocal }) {
   const listed = (files) => files.map((one, i) => ({ number: i + 1, name: `${i + 1}.json`, text: one }));
@@ -39,10 +45,8 @@ function portsOf(world, { store, isLocal }) {
   return {
     project, digest, dataStore: store, runOf: () => null, now: () => world.now,
     delivery: { read: async () => ({ state: 'found', repository: 'example/orders' }) },
-    githubRead: {
-      abilities: async () => (world.me ? { state: 'ok', value: { account: world.me } } : { state: 'not-read', reason: 'no-network' }),
-      read: async () => (world.platformTask ? { state: 'ok', value: world.platformTask } : { state: 'not-read', reason: 'no-network' }),
-    },
+    githubRead: { abilities: async () => (world.me ? { state: 'ok', value: { account: world.me } } : { state: 'not-read', reason: 'no-network' }), read: readBy(world, 'github') },
+    jiraProgram: { read: readBy(world, 'jira') },
     mainBranchFile: { read: async () => { world.fetched += 1; return world.rules; } },
     analysisBranch: {
       read: async () => ({ state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: latest(world).commit, text: latest(world).text, document: digest.sha256(latest(world).text), versions: world.versions, relation: world.relation, isMerged: world.isMerged, unsent: world.unsent, there: isLocal ? null : id(9), start: id(8) }),
