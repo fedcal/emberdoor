@@ -3,7 +3,7 @@
  * a place, of a branch and a number have passed a pattern before they get here; everything else is sent as a value in a body.
  *
  * Paths, fields and types were read on docs.github.com on 25 December 2026, version 2026-03-10, and **none was called by hand**:
- * rest/issues/issues, rest/issues/comments, rest/issues/assignees, rest/users/users, rest/repos/repos, rest/git/refs, and
+ * rest/issues/issues, rest/issues/comments, rest/issues/assignees, rest/collaborators/collaborators, rest/users/users, rest/repos/repos, rest/git/refs, and
  * graphql/reference/projects, repos and issues. That a label can be asked for by its name, and a commit by its number, is as it was known before.
  */
 import { argumentsFor } from '../remote-paths.mjs';
@@ -26,6 +26,8 @@ export function pathsIn(place) {
     person: (id) => `user/${id}`,
     repository: at,
     people: `${at}/assignees?per_page=${PER_PAGE}`,
+    /** Who may write in the repository, one page after the other (rest/collaborators/collaborators). Only somebody who may write is answered. */
+    writers: (page) => `${at}/collaborators?permission=push&per_page=${PER_PAGE}&page=${page}`,
     canBeAssigned: (login) => `${at}/assignees/${encodeURIComponent(login)}`,
     label: (name) => `${at}/labels/${encodeURIComponent(name)}`,
     issues: `${at}/issues`,
