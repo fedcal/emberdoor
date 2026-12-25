@@ -1,4 +1,4 @@
-/** The two switches. The lists of parts are still empty, so every proof here brings its own pretend parts. */
+/** The two switches. Every proof here brings its own pretend parts, so that it holds whatever is on the lists. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
 import { commandsOf, definePart, inPlace, newsOf } from '../../src/core/part.mjs';
 import { EMPTY_LIST, holdersOf, idsOf, LIST_FILES, mayChoose, mayReach, partsOf, readSwitches, SWITCHES } from '../../src/core/switches.mjs';
-import { emptyLists, isShipped, refuseOwnChoice, refuseToPackage, shippedWith } from '../../scripts/package.mjs';
+import { emptyLists, filesOfSrc, isShipped, leftOut, refuseOwnChoice, refuseToPackage, shippedWith } from '../../scripts/package.mjs';
 import { ANSWER, guard } from '../../scripts/release/guard.mjs';
 import { leftInside, switched } from '../../scripts/window.mjs';
 
@@ -94,7 +94,17 @@ test('the package has no file of a switch that is off, and its lists are empty',
   assert.equal(await readFile(path.join(src, LIST_FILES.engine), 'utf8'), EMPTY_LIST);
 });
 
-test('packaging refuses a developer’s choice, and a window built with other switches', async (t) => {
+test('packaging says by name which files a switch left out', () => {
+  const inside = ['/src/core/part.mjs', '/src/core/tasks/order.mjs', '/src/parts/runs/part.mjs', '/src/parts/tasks/part.mjs', `/src/${LIST_FILES.tasks}`];
+  assert.deepEqual(leftOut(inside, { tasks: false, engine: false }, IDS), ['the switch tasks is off and leaves out 2 files:', '  /src/core/tasks/order.mjs', '  /src/parts/tasks/part.mjs', 'the switch engine is off and leaves out 1 files:', '  /src/parts/runs/part.mjs']);
+  assert.deepEqual(leftOut(inside, { tasks: true, engine: false }, IDS), ['the switch engine is off and leaves out 1 files:', '  /src/parts/runs/part.mjs']);
+  assert.deepEqual(leftOut(inside, ON, IDS), []);
+  const sources = filesOfSrc();
+  assert.ok(sources.includes('/src/core/tasks/step-of.mjs') && sources.includes('/src/main/main.mjs'));
+  assert.deepEqual(sources.filter(isShipped).filter((file) => leftOut(sources, committed).includes(`  ${file}`)), [], 'nothing is said to be out and is in');
+});
+
+test('packaging refuses a developer’s choice, and a window built with other switches',async (t) => {
   const app = await temporary(t);
   assert.throws(() => refuseOwnChoice(app), /window/, 'a window that does not say how it was built');
   await put(app, 'build/switches.json', JSON.stringify({ ...OFF, tasks: true }));
