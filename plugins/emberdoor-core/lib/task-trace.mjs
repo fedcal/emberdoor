@@ -16,6 +16,7 @@
  * branch gets a file and a worktree that must not change does not. `0001.json`, `0002.json`, ... are the handoffs in the
  * order they came, never written over; `stops.jsonl` holds what was stopped, the rejected handoffs too.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -34,6 +35,8 @@ const CONTRACT_GATE = 'handoff-contract';
 const LINK_GATE = 'handoff-link';
 const GATES = new Set([...BUILT_IN_GATES, CONTRACT_GATE, LINK_GATE]);
 const TRIES = 200; // other writers can take a number first; each try is a new number
+/** What a disk, or a network folder, answers when it has no hard links. */
+const NO_HARD_LINKS = new Set(['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EINVAL', 'EMLINK', 'EISDIR', 'UNKNOWN']);
 const MAX_WHY = 20;
 const MAX_TEXT = 300;
 
@@ -269,6 +272,22 @@ function roundOf(handoffs, doc) {
   return { round: 1 + earlier.reduce((max, h) => Math.max(max, h.round), 0), note: null };
 }
 
+/**
+ * Create `at` with `text`, whole from the first moment: another writer, or the app, may look at any time. The text goes to
+ * a draft beside it, which then gets the number as its name; a number that is taken gives EEXIST. A disk without hard
+ * links creates the file and fills it, and only there can somebody see it half written.
+ */
+function createWhole(project, at, text) {
+  const draft = path.join(path.dirname(at), `.${crypto.randomUUID()}.draft`);
+  safeWrite(project, draft, text);
+  try { fs.linkSync(draft, at); } catch (err) {
+    if (!NO_HARD_LINKS.has(err.code)) throw err;
+    safeWrite(project, at, text, { exclusive: true });
+  } finally {
+    try { fs.unlinkSync(draft); } catch { /* it has no number, so nobody reads it */ }
+  }
+}
+
 /** Write `doc` under the next free number. A number is taken by creating its file, so nobody writes over anybody. */
 function keep(place, doc) {
   for (let left = TRIES; ; left -= 1) {
@@ -278,7 +297,7 @@ function keep(place, doc) {
     const full = { ...doc, ...(round === null ? {} : { round }) };
     const at = path.join(place.folder, `${String(last + 1).padStart(4, '0')}.json`);
     try {
-      safeWrite(place.project, at, `${JSON.stringify(full, null, 2)}\n`, { exclusive: true });
+      createWhole(place.project, at, `${JSON.stringify(full, null, 2)}\n`);
       return { file: shownFrom(place.project, at), round, note };
     } catch (err) { if (err.code !== 'EEXIST' || left <= 1) throw err; }
   }

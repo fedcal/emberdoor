@@ -211,18 +211,29 @@ describe('what is written', () => {
     assert.match(answer.notes[0], /0002\.json/);
   });
 
+  test('a disk without hard links keeps each round too', (t) => {
+    const root = project();
+    const tree = worktree(root, 'PRE-70');
+    t.mock.method(fs, 'linkSync', () => { throw Object.assign(new Error('no links here'), { code: 'ENOTSUP' }); });
+    assert.deepEqual([1, 2, 3].map(() => writeHandoff(tree, WORK).round), [1, 2, 3]);
+    assert.deepEqual(fs.readdirSync(placeIn(root, 'PRE-70')).sort(), ['0001.json', '0002.json', '0003.json']);
+  });
+
   test('many writers at once: every document is kept', async () => {
     const root = project();
     const tree = worktree(root, 'PRE-70');
     const code = `import { writeHandoff } from ${JSON.stringify(LIB)}; const [dir, doc] = JSON.parse(process.argv[1]);
-      for (let i = 0; i < 5; i += 1) if (writeHandoff(dir, doc).state !== 'written') process.exitCode = 1;`;
-    const codes = await Promise.all(['a', 'b', 'c', 'd'].map((by) => new Promise((resolve) => {
+      for (let i = 0; i < 20; i += 1) if (writeHandoff(dir, doc).state !== 'written') process.exitCode = 1;`;
+    const writers = ['a', 'b', 'c', 'd', 'e', 'f'];
+    const codes = await Promise.all(writers.map((by) => new Promise((resolve) => {
       spawn(process.execPath, ['--input-type=module', '-e', code, JSON.stringify([tree, { ...WORK, producedBy: by }])], { env: ENV, stdio: 'ignore' }).on('exit', resolve);
     })));
-    assert.deepEqual(codes, [0, 0, 0, 0]);
+    assert.deepEqual(codes, writers.map(() => 0));
     const { handoffs } = readTrace(tree, 'PRE-70');
-    assert.equal(handoffs.filter((h) => h.valid).length, 20);
-    for (const by of ['a', 'b', 'c', 'd']) assert.equal(handoffs.filter((h) => h.handoff.producedBy === by).length, 5);
+    assert.equal(handoffs.filter((h) => h.valid).length, 120);
+    const rounds = Array.from({ length: 20 }, (_, i) => i + 1);
+    for (const by of writers) assert.deepEqual(handoffs.filter((h) => h.handoff.producedBy === by).map((h) => h.handoff.round), rounds, `${by}: a file half written by another is not a broken one`);
+    assert.equal(fs.readdirSync(placeIn(root, 'PRE-70')).length, 120, 'nothing else is left behind');
   });
 });
 
