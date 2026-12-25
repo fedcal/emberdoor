@@ -60,6 +60,10 @@ const withCutsOf = new WeakMap();
 const openOf = new WeakMap();
 const ALL = '*';
 const GIVES_NAMES = new Set(['read', 'mapfile', 'readarray', 'getopts', 'select', 'vared']);
+const DECLARES = new Set(['export', 'readonly', 'local', 'declare', 'typeset']);
+/** The options of these that take a value, which is no name. `-a` of `read` takes a name. */
+const TAKES_VALUE = { read: 'dinNptu', mapfile: 'dnOsuCc', readarray: 'dnOsuCc', vared: 'pr' };
+const UNKNOWN_NAME = /[$`{\ufffe]/;
 const RUNS_TEXT = new Set(['eval', 'source', '.']);
 
 /** @returns {Map<string, string[]>} from the segments and `meta` of tokenize(). `from`: the values of the text that holds this one. */
@@ -69,6 +73,28 @@ export function valuesOf(segments, meta, from = new Map()) {
   withDefaultsOf.set(values, collect(segments, meta, from, { defaults: true }));
   withCutsOf.set(values, collect(segments, meta, from, { defaults: true, cuts: true }));
   return values;
+}
+
+/** The arguments of a builtin, without redirections. */
+const argumentsOf = (words) => words.flatMap((w, i) => (/^\d*&?[<>]+[&|]?$/.test(words[i - 1] ?? '') || /^\d*&?[<>]/.test(w) ? [] : [w.replace(/(?<=.)<.*$/s, '')]));
+
+/** The words after `word` that are names it gives a value, as far as they are typed, or null when it gives none. */
+function namesGivenBy(word, words) {
+  if (word === 'printf') return /^-v/.test(words[0] ?? '') ? [words[0].slice(2) || (words[1] ?? '')] : null;
+  if (DECLARES.has(word)) return argumentsOf(words).filter((w) => !/^[-+]\w*$/.test(w)).map((w) => w.split('=')[0]);
+  if (!GIVES_NAMES.has(word)) return null;
+  const args = argumentsOf(words);
+  if (word === 'select') return args.slice(0, 1);
+  if (word === 'getopts') return args.slice(1, 2);
+  const names = [];
+  for (let i = 0; i < args.length; i += 1) {
+    if (!/^-\w/.test(args[i])) { names.push(args[i]); continue; }
+    const at = [...args[i]].findIndex((c, k) => k > 0 && (TAKES_VALUE[word].includes(c) || (word === 'read' && c === 'a')));
+    const rest = at === -1 ? '' : args[i].slice(at + 1);
+    if (rest && args[i][at] === 'a') names.push(rest); // `-aX`; in `-a X` the name is the next word
+    else if (at !== -1 && !rest && args[i][at] !== 'a') i += 1;
+  }
+  return names;
 }
 
 /** The names a text gives a value that it does not say, or more values than are kept. */
@@ -98,6 +124,10 @@ function openNames(segments, meta) {
         else for (const v of ws.slice(k + 3)) { give(ws[k + 1], v); if (NOT_KNOWN.test(v.replace(REFERENCE, ''))) any(ws[k + 1]); }
       }
       if (GIVES_NAMES.has(word) || (word === 'printf' && ws[k + 1] === '-v')) for (const name of ws.slice(k + 1)) if (NAME.test(name)) any(name.replace('$', ''));
+      for (const name of namesGivenBy(word, ws.slice(k + 1)) ?? []) {
+        if (UNKNOWN_NAME.test(name.replace(/\[.*$/s, ''))) any(ALL);
+        else if (!DECLARES.has(word) && NAME.test(name.replace(/\[.*$/s, ''))) any(name.replace(/\[.*$/s, ''));
+      }
       if (RUNS_TEXT.has(word) && !last && (k === 0 || word === 'eval')) any(ALL);
       if (/^(?:declare|local|typeset)$/.test(word) && /^-[A-Za-z]*n/.test(ws[k + 1] ?? '')) any(ALL);
     });

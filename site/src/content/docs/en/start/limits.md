@@ -91,6 +91,8 @@ It is not judged when the command string does not say what is written:
   read: see the [protected-path gate](/en/reference/gates/protected-path/).
 - **A target or content held in a variable or produced by a command**, such as `> "$OUT"` or
   `echo "$CONTENT" > file`.
+- **An unknown word without quotes**, such as `rm docs/$X.md`. The shell can split it into several words, and
+  any of them may be another path. The gate reads it as one word.
 - **Files that are not named**: a recursive copy, an archive, a patch, a rename of a directory.
 - **PowerShell** forms other than the write cmdlets and redirections, such as
   `[IO.File]::WriteAllText(…)` or `Invoke-WebRequest -OutFile`.

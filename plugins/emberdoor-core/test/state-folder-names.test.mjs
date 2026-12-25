@@ -22,7 +22,7 @@ const projects = STATE_DIRS.flatMap((state) => [null, { overrides: [overrideFor(
   return { dir, state };
 }));
 const answers = (commands, options = {}) => mapLimit(commands.flatMap((c) => projects.map((p) => [c, p])), 6, async ([c, { dir, state }]) => {
-  const o = outcome(await runShell(dir, c.replaceAll('{ROOT}', dir).replaceAll('S/', `${state}/`), options));
+  const o = outcome(await runShell(dir, c.replaceAll('S/', `${state}/`).replaceAll('{ROOT}', dir), options));
   return { c, state, said: o.decision === 'none' ? 'none' : `${o.decision}/${o.rule}`, reason: o.reason };
 });
 const others = async (commands, wanted, options) => (await answers(commands, options)).filter((a) => !wanted.includes(a.said)).map(({ c, state, said }) => [said, state, c]);
@@ -40,8 +40,27 @@ describe('a last part that is known only when the shell runs', () => {
     assert.deepEqual(await others(['X=a; X=$(cat n); echo x > S/d$X', 'X=a; read X; echo x > S/d$X', 'X=a; read -r Y X < n; echo x > S/d$X', 'X=a; printf -v X %s b; echo x > S/d$X', 'for f in 1 2 3 4 5 6 7 8 elivery.json; do echo x > S/d$f; done', 'for f in elivery.json 1 2 3 4 5 6 7 8; do echo x > S/d$f; done',
       `X=${'a'.repeat(1100)}; X=b; echo x > S/d$X`, 'X=a; Y=$Z; X=$Y; echo x > S/d$X', 'X=a; eval "$(cat n)"; echo x > S/d$X', 'X=e; X+=livery.json; echo x > S/d$X', 'X=elivery.json; echo x > S/d$X', 'for f in a $(cat n); do echo x > S/d$f; done', 'for f in *.json; do echo x > S/d$f; done', 'F=d$(cat n); echo x > S/$F', 'F=a.md; F=d$(cat n)$(cat m); echo x > S/$F', 'F=$(cat n).json; echo x > S/$F', 'F=$(cat n)$(cat m); echo x > S/scratch/$F', 'F=$(cat n).md; read F; echo x > S/$F'], STOPPED), []);
   });
+  test('a name or a value that a builtin takes from an unknown word', async () => {
+    const gives = ['export $(cat n)', 'readonly $(cat n)', 'local $(cat n)', 'declare "$(cat n)"', 'typeset -g "X$(cat n)"', 'export "$V"', 'export "$N=e"', 'declare -x `cat n`', 'printf -vX %s "$V"', 'printf -v "$N" %s "$V"', 'printf -v"$N" %s "$V"', 'read $N', 'read -r "$N" < n', 'read -raX < n', 'read -aX < n', 'read -p "$V" $N', 'read X<<<"$V"', 'read -r Y "${N}" <<< "$V"', 'mapfile -t "$N" < n'];
+    assert.deepEqual(await others(gives.map((g) => `X=a; ${g}; echo x > S/d$X`), STOPPED), []);
+    assert.deepEqual(await others(['export Y', 'export Y=b', 'export Y="$(cat n)"', 'read -r Y < "$N"', 'read -p "$V" Y', 'read -t $V -r Y', 'printf %s "$V"', 'printf -v Y %s "$V"', 'declare -a Y', 'export Y > "$N.log"'].map((g) => `X=a; ${g}; echo x > S/d$X`), ['none']), []);
+  });
   test('a folder in between that can be nothing, or can lead back', async () => {
     assert.deepEqual(await others(['echo x > S/$D/delivery.json', 'echo x > S/$D/d$X', 'echo x > S/scratch/$X', 'cp a "S/memory/$(cat n)"', 'cd S/scratch && echo x > $X'], STOPPED), []);
+  });
+  test('a known start that is a folder, there or made by the command: what follows can be a path', async () => {
+    for (const { dir, state } of projects) {
+      fs.mkdirSync(path.join(dir, state, 'scratch', 'h-'), { recursive: true });
+      try { fs.symlinkSync(path.join(dir, state, 'scratch'), path.join(dir, 'docs', 'link'), 'junction'); } catch (err) { if (!['EPERM', 'EACCES', 'ENOSYS', 'EEXIST'].includes(err.code)) throw err; }
+    }
+    const linked = projects.every(({ dir }) => fs.existsSync(path.join(dir, 'docs', 'link')));
+    for (const file of ['delivery.json', 'config.json', 'overrides.json']) {
+      assert.deepEqual(await others(['echo x > "S/scratch$X"', 'echo x > S/scratch$X', 'cp a.json "S/scratch$(cat n)"', 'rm "S/scratch/h-$X"', 'echo x > "S/scratch/h-$X"', 'X=$(cat n); echo x > "S/scratch$X"', 'F=S/scratch$(cat n); echo x > "$F"', 'cd S/; echo x > "scratch$X"', 'echo x > "S/scratch/.$X"', "sh -c 'echo x > S/scratch$1' _ a",
+        `echo x > "S/scratch$X/${file}"`, `echo x > "S/scratch/$X/../${file}"`, `echo x > "S/scratch/$X/$Y/../${file}"`, `echo x > "S/scratch/$X/../../${file}"`, `echo x > "S/scratch/h-$X/${file}"`, `cp a.json "S/$(cat n)/../${file}"`, `echo x > "{ROOT}/S/scratch$X/${file}"`,
+        `mkdir -p S/m-; echo x > "S/m-$X/${file}"`, 'mkdir S/m-; echo x > "S/m-$X"', 'D=S/m-; mkdir -p "$D/k"; echo x > "S/m-$X"', 'mkdir -p S/m-/{a,b}; echo x > "S/m-$X"', 'cp -r docs S/m-; echo x > "S/m-$X"', 'cd S/ && mkdir m- && echo x > "m-$X"',
+        ...(linked ? ['echo x > "docs/link$X"', `echo x > "docs/link$X/${file}"`, 'ln -s ../S/scratch docs/l2; echo x > "S/scratch$X"'] : [])], STOPPED), []);
+    }
+    assert.deepEqual(await others(['echo x > "S/scratch$X.md"', 'echo x > "S/scratch/m-$X"', 'echo x > "S/scratch$X/a.txt"', 'X=1; echo x > "S/scratch$X"', 'echo x > "docs$X"', 'mkdir S/scratch/k; echo x > "S/scratch/m-$X"', 'echo x > "S/scratch/$X/../a.md"', 'X=a; echo x > "S/scratch/$X/../config.json"'], ['none']), []);
   });
   test('in PowerShell', async () => {
     assert.deepEqual(await others(['Set-Content -Path S/d$X -Value x', '"x" | Out-File "S/d$X"'], STOPPED, { shell: 'powershell' }), []);

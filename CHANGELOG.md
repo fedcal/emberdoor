@@ -144,7 +144,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   holds the name of a protected file. It judges what `find` deletes as what `rm` deletes.
 - For the tenant file `delivery.json` the shell gate reads a command that walks folders (`find`, `xargs`, a loop
   over a list) as the command it runs for each file, with the tests that choose them. A write under the state
-  folder whose file name is known only when the command runs is asked, unless every value is known.
+  folder whose file name is known only when the command runs is asked, unless every value is known or the known
+  part shows that it is another file.
 - A command with more in it than the shell gate can check is asked with or without an override.
 - The shell gate has one budget for each command. It refuses a command that is too large to judge, and says
   how to split it.

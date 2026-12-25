@@ -55,7 +55,7 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
-import { writeNames, secretExempt, secretIn, protectedGlob, isAlwaysAsked } from './write-rules.mjs';
+import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedGlob, isAlwaysAsked } from './write-rules.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
@@ -270,7 +270,10 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
     .flatMap(([t, cwd]) => [[t, cwd, false], ...filledIn(t, state.values).map((name) => [name, cwd, true])])
     .flatMap(([t, cwd, filled]) => (cwd === undefined ? everywhere(t).map(([x, c]) => [x, c, filled]) : [[t, cwd, filled]]));
   const folders = MAKES_FOLDERS.has(name) ? operands.flatMap(everywhere) : [];
-  return { targets, contents, scripts, created: DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders] };
+  // What `scratch$X` can be depends on whether `scratch` is a folder (lib/state-names.mjs): these can make one.
+  const made = MAKES_FOLDERS.has(name) ? folders.flatMap(([t, c]) => [[t, c], ...filledIn(t, state.values).map((n) => [n, c])])
+    : DEST_LAST.has(name) || name === 'mv' ? targets.map(([t, c]) => [t, c]) : [];
+  return { targets, contents, scripts, made, created: DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders] };
 }
 
 /* ------------------------------------------------------------------ one command */
@@ -320,6 +323,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
     }
     group.contents.push(...piece.contents);
     out.created.push(...piece.created);
+    out.made.push(...piece.made);
     out.notKnown.push(...piece.targets.filter(([t, , filled]) => !filled && notKnown(t, state.values)).map(([t]) => t));
     produced.push(...piece.contents);
     if (!seg.name && piece.targets.length) {
@@ -528,7 +532,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     return named?.files ?? [];
   });
   const found = {
-    groups: [], created: [], notKnown: [], open: [], scripts: [], overflow: false,
+    groups: [], created: [], made: [], notKnown: [], open: [], scripts: [], overflow: false,
     files: stateFiles([...policy.chain, stateRoot]),
     where: (word, from) => foldersOf(JSON.stringify([word, from])),
   };
@@ -567,12 +571,21 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       if (hit && (!verdict.protected || isAlwaysAsked(hit))) verdict.protected = { rel: n.rel, realRel: n.realRel, hit };
     }
   }
-  // A file under a state folder whose name is not known is the tenant file when it can be.
+  // A file under a state folder whose name is not known is the tenant file, or a settings file, when it can be.
+  const made = once(() => new Set(found.made.flatMap(([word, from]) => found.where(word, from)).flatMap((at) => {
+    step(at.length);
+    return at.split('/').map((_, i, parts) => parts.slice(0, i + 1).join('/'));
+  })));
+  const isFolder = once((at) => {
+    step(at.length);
+    try { if (fs.statSync(at).isDirectory()) return true; } catch { /* not there */ }
+    return made('all').has(at);
+  });
   if (!isAlwaysAsked(verdict.protected?.hit)) {
     for (const [word, from] of new Map(found.open.map((o) => [`${o[0]} ${o[1]}`, o])).values()) {
       const dir = from === null ? ctx.fallback : isAbsolute(from) ? from : path.posix.join(ctx.fallback, from || '.');
       const home = (s) => (s === '~' || s.startsWith('~/') ? `${toPosix(os.homedir())}${s.slice(1)}` : s);
-      const n = spellings(word, dialect).flatMap((s) => possibleStateFiles(home(s), dir, ctx.fallback)).map(namesOf).find((x) => isAlwaysAsked(globOf(x)));
+      const n = spellings(word, dialect).flatMap((s) => possibleStateFiles(home(s), dir, ctx.fallback, isFolder)).map(namesOf).find((x) => isAlwaysAsked(globOf(x)) || ALWAYS_PROTECTED.includes(globOf(x)));
       if (n) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit: globOf(n), possible: true }; break; }
     }
   }

@@ -3,7 +3,7 @@ title: Riferimento dei gate
 description: "Una pagina per ogni gate di Emberdoor: quando scatta, cosa decide, come configurarlo o aggirarlo e cosa non intercetta."
 sidebar:
   order: 1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Ogni pagina qui sotto è generata da `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` e `gates-prose.mjs` con `site/scripts/gen-gates.mjs`; l'output dell'esempio è catturato dall'hook reale. La pagina concettuale [Gate](/it/concepts/gates/) spiega come si compongono.
