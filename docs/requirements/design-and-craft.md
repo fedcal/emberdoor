@@ -1,7 +1,7 @@
 # Requirements: visual design and engineering craft (REQ-CRAFT, 2026-12-17)
 
 This file holds the requirements behind milestones **M145** to **M151** of
-[`ROADMAP.md`](../../ROADMAP.md) (§5.20, revision 2n). Each one can be shown true or false with the
+[`ROADMAP.md`](../../ROADMAP.md) (§5.20, revision 2n), and since 2026-12-24 one of M25 and those of **M172** (§5.23, revision 2o). Each one can be shown true or false with the
 check written under it. The roadmap's exit boxes cite these ids.
 
 ## What was asked
@@ -34,8 +34,8 @@ None of these was said by the maintainer. Each is a question in `ROADMAP.md` §7
 | Assumption | Whose | Question |
 |---|---|---|
 | The order: colour, then styles and the existing assets, then mobile, reuse and patterns | planner | Q180 |
-| Two state colours are "separate" at a distance of 0.08 or more. No standard sets a value; the default is Foundry's own and a project can change it | planner | Q181 |
-| "Palettes for logos" means colour variants of a logo that exists. Foundry does not draw a logo | planner | Q182 |
+| Two state colours are "separate" at a distance of 0.08 or more. No standard sets a value; the default is Emberdoor's own and a project can change it | planner | Q181 |
+| "Palettes for logos" means colour variants of a logo that exists. Emberdoor does not draw a logo | planner | Q182 |
 | The check before writing new code advises; it does not block | planner | Q183 |
 | Skills first, no new role agent until one is shown to be needed, because a name in a stable plugin is frozen (D95) | planner | Q184 |
 | Which styles after glassmorphism have a real use | planner | Q185 |
@@ -57,7 +57,7 @@ with findings and parts it could not measure exits 1 and prints both.
 
 ## Counts
 
-81 requirements. By milestone: M145 11, M146 9, M147 8, M148 8, M149 8, M150 9, M151 28. By priority: 43 `must`, 36 `should`, 2 `could`. Built on the branch of this revision: 34; planned: 47. The counts are written by the script that wrote this file.
+86 requirements, 81 of 2026-12-17 and 5 of 2026-12-24. By milestone: M145 11, M146 9, M147 8, M148 9, M149 8, M150 9, M151 28, M172 3, M25 1. By priority: 46 `must`, 37 `should`, 3 `could`. Built on the branch of revision 2n: 34; planned: 52. The counts are written by the script that wrote this file.
 
 ## Sources
 
@@ -72,7 +72,7 @@ where they are used.
 | [CSS Color 4](https://www.w3.org/TR/css-color-4/), Candidate Recommendation Draft of 2026-12-17 | sRGB transfer function, OKLab and OKLCH matrices, colour difference, gamut mapping |
 | [Björn Ottosson, "A perceptual color space for image processing"](https://bottosson.github.io/posts/oklab/) | definition of OKLab and its published XYZ test pairs |
 | [Machado, Oliveira and Fernandes, IEEE TVCG 15(6), 2009, pp. 1291-1298](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html) | matrices that simulate protan, deutan and tritan vision |
-| [DaltonLens, review of simulation methods](https://daltonlens.org/opensource-cvd-simulation/) and [how they work](https://daltonlens.org/understanding-cvd-simulation/) | Foundry applies the matrices to linear RGB, which the authors' page does not state and the review thinks they did not; the paper, as quoted there, calls its tritan simulation an approximation; the review advises the model for milder forms rather than full dichromacy |
+| [DaltonLens, review of simulation methods](https://daltonlens.org/opensource-cvd-simulation/) and [how they work](https://daltonlens.org/understanding-cvd-simulation/) | Emberdoor applies the matrices to linear RGB, which the authors' page does not state and the review thinks they did not; the paper, as quoted there, calls its tritan simulation an approximation; the review advises the model for milder forms rather than full dichromacy |
 | [Filter Effects 2](https://drafts.csswg.org/filter-effects-2/), Working Draft | `backdrop-filter` |
 | [Media Queries 5](https://www.w3.org/TR/mediaqueries-5/), Working Draft of 2026-02-19 | reduced motion, reduced transparency, contrast and forced-colours preferences |
 | [CSS Color Adjustment 1](https://www.w3.org/TR/css-color-adjust-1/) | what forced colours changes, and when `forced-color-adjust: none` is right |
@@ -173,7 +173,7 @@ Priority: should · Milestone: M145 · State: built
 
 As a keyboard or pointer user, I want to see which control is hovered, pressed, selected, focused or disabled.
 
-- **Given** a generated palette, **when** it is read, **then** default, hover and active differ by at least 0.02 in OKLab, a value Foundry chose (CSS Color 4 uses 0.02 for gamut mapping, not as a limit of what people can see), and the focus ring reaches 3:1 on every surface it is drawn on.
+- **Given** a generated palette, **when** it is read, **then** default, hover and active differ by at least 0.02 in OKLab, a value Emberdoor chose (CSS Color 4 uses 0.02 for gamut mapping, not as a limit of what people can see), and the focus ring reaches 3:1 on every surface it is drawn on.
 - **Given** the disabled pair, **when** it is checked, **then** its ratio is reported and not judged, because SC 1.4.3 and SC 1.4.11 exempt inactive controls.
 
 ### REQ-CRAFT-010 · The palette can be seen before it is chosen
@@ -416,6 +416,16 @@ As a reviewer, I want to know what was measured.
 
 - **Given** a browser the project already has, **when** the page check runs, **then** it measures REQ-CRAFT-043 and -044 at the widths given and writes one record for each.
 - **Given** no browser, **when** it runs, **then** the static part runs, the rest is "not measured" and the exit code is 2. Nothing is installed.
+
+### REQ-CRAFT-048 · The finished page is looked at, on three widths
+
+Priority: must · Milestone: M148 · State: planned · Added on 2026-12-24 (D130)
+
+As the owner of a site, I want someone to look at the real page on a phone, a tablet and a computer before it is called done.
+
+- **Given** a built page or an address, **when** the check runs, **then** it opens the page at three widths, reports hidden, covered or cut text, broken images, script errors and sideways scrolling with their place, and saves one picture for each width.
+- **Given** the pictures, **when** they are looked at, **then** what was seen is written apart from what was measured, and each remark names the picture and the place (REQ-ECCS-029).
+- **Given** no browser, or a page that does not load, **when** the check runs, **then** the exit code is 2 and nothing is installed.
 
 ## M149: reuse before writing
 
@@ -757,7 +767,7 @@ Priority: must · Milestone: M151 · State: built
 
 Priority: should · Milestone: M151 · State: built
 
-`ux-architect`. It declares visual language "out of Foundry's scope", which is no longer true.
+`ux-architect`. It declares visual language "out of Emberdoor's scope", which is no longer true.
 
 - **Check:** the table names both skills
 
@@ -793,6 +803,45 @@ Priority: should · Milestone: M151 · State: planned
 
 - **Check:** a fixture with the same component under another name is reported
 
+## M172 and M25: direction, type, the generated look, proof (added on 2026-12-24)
+
+The maintainer approved these on 2026-12-24 (`ROADMAP.md` §7.2, D130). They were written from scratch; no text or code of
+another project was copied.
+
+### REQ-CRAFT-130 · A direction is approved before the code
+
+Priority: must · Milestone: M172 · State: planned
+
+As someone who has never worked with a designer, I want to say in five short answers what my site must be.
+
+- **Given** a new site, **when** the work starts, **then** a record says who it serves, the one action, what only this business can say, what it must not look like and one memorable element, and a named person approves it.
+- **Given** a page that is already good, **when** the skill reads it, **then** it says how much must change, "nothing" included, before proposing anything.
+- **Given** a record with a missing answer, or with an adjective and nothing concrete behind it, **when** the check runs, **then** the exit code is 1; an unreadable record gives 2.
+
+### REQ-CRAFT-131 · Rules for type
+
+Priority: should · Milestone: M172 · State: planned
+
+- **Given** a page, **when** the check runs, **then** more than two families, a size outside the declared scale, a line too long to read and a font with no licence line are findings with their place.
+- **Given** a page that uses only the fonts of the system, **when** the check runs, **then** it passes.
+- **Given** nothing to read, **when** the check runs, **then** the exit code is 2.
+
+### REQ-CRAFT-132 · Advice on the generated look, with a date
+
+Priority: could · Milestone: M172 · State: planned
+
+- **Given** a rule about the look models give by default, **when** it is loaded, **then** it has an id, a reason, a source, a date and an expiry, or it is refused.
+- **Given** a page that matches such a rule, **when** the check runs, **then** it is told as advice and the exit code does not change.
+- **Given** an expired rule, **when** the check runs, **then** it is not applied and it is listed.
+
+### REQ-CRAFT-133 · No invented proof
+
+Priority: must · Milestone: M25 · State: planned
+
+- **Given** a built page in English or Italian, **when** the check runs, **then** a number used as proof, a customer's quotation, a customer's logo or a rating with no recorded source is a finding with its place.
+- **Given** a place for proof and no proof, **when** the page is written, **then** the place stays visibly empty and is listed for the owner.
+- **Given** a page that cannot be read, **when** the check runs, **then** the exit code is 2.
+
 ## The audit of the existing assets
 
 Ten assets were read and their scripts were run on fixtures on 2026-12-17: `design-tokens`,
@@ -826,7 +875,7 @@ before the change and passes after it, or, for wording, fails if the old wording
 | 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034 | a page over the budget is a finding | M151 | planned |
 | 121 | `accessibility-engineer` | It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6. | EN 301 549 V3.2.1, contents and pp. 45 to 51 | Correct the sentence and name the version read | a test that fails if the old sentence returns | M151 | fixed here |
 | 122 | `frontend-performance-engineer` | On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories. | run on an empty directory: exit 0 | Walk the tree; no JavaScript found is exit 2 | the gate, taken from the page and run: 0, 1 and 2 | M151 | fixed here |
-| 123 | `ux-architect` | It declares visual language "out of Foundry's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |
+| 123 | `ux-architect` | It declares visual language "out of Emberdoor's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |
 | 124 | `frontend-performance-engineer` | Its sample asserts `uses-responsive-images`, which Lighthouse 13 removed in favour of `image-delivery-insight`. The page itself warns that a wrong id asserts nothing. | "What is new in Lighthouse 13"; the file is gone from the 13.9.0 source, while `server-response-time` is still defined and run, hidden from the report | Assert the current ids, and say which belong to which major version | the sample holds no removed id without its version | M151 | fixed here |
 | 125 | `solution-architect, integration-architect` | Both say it is not theirs, and name nobody. | their "does not cover" lists | Point to the chooser of M150 when it ships; no change of model or effort | a routing test after M150 | M151 | planned |
 | 126 | `audit-accessibility, accessibility-engineer` | Both are done by hand with a console snippet; the result is typed in. | steps 4 and 5 | Use the page check of M148 when a browser exists | the audit record cites the check's output | M151 | planned |

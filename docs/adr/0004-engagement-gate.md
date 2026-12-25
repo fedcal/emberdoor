@@ -14,16 +14,16 @@
 
 <!-- adr.v1: context -->
 
-Foundry plans offensive tooling in `foundry-security` (Phase 3). `ROADMAP.md` §4.6 specifies an
-engagement gate, `hooks/guard-engagement.mjs` in `foundry-core`, that will deny any command in an
+Emberdoor plans offensive tooling in `emberdoor-security` (Phase 3). `ROADMAP.md` §4.6 specifies an
+engagement gate, `hooks/guard-engagement.mjs` in `emberdoor-core`, that will deny any command in an
 offensive category (6 categories: network scanning, web scanning, credential attack, exploitation
 framework, wireless or packet injection, post-exploitation) unless a valid, signed, in-window,
 in-scope `engagement.v1` record exists. Neither the hook nor the contract exists in the tree yet;
 both arrive in M34.
 
 The existing guard hooks can be loosened today. `guard-bash` and `guard-write` consult
-`.foundry/overrides.json` through `activeOverride` (`plugins/foundry-core/hooks/guard-bash.mjs:180`,
-`plugins/foundry-core/hooks/guard-write.mjs:70`), and `enforcement: off` switches gates off (memory
+`.emberdoor/overrides.json` through `activeOverride` (`plugins/emberdoor-core/hooks/guard-bash.mjs:180`,
+`plugins/emberdoor-core/hooks/guard-write.mjs:70`), and `enforcement: off` switches gates off (memory
 fact-0009). If the engagement gate inherited those paths, a developer opt-out would stand in for a
 client's authorization. `ROADMAP.md` §4.6 records, from research-02, that a Rules of Engagement is
 the client's legal authorization and that acting outside one is access "without right" (C05, rated
@@ -34,7 +34,7 @@ builds it.
 
 Constraints treated as fixed (not decided here):
 
-- The gate lives in `foundry-core`, so disabling `foundry-security` cannot remove it (ADR-0002;
+- The gate lives in `emberdoor-core`, so disabling `emberdoor-security` cannot remove it (ADR-0002;
   `ROADMAP.md` §3.4, engagement row).
 - The gate fails closed and matches command position only (§4.6).
 - The hook header states its limits: it is a seatbelt, not a legal control (§4.6, "Known limits").
@@ -49,8 +49,8 @@ by the maintainer.
 | # | Driver (source → stimulus → response measure) | 25010 characteristic | Weight |
 |---|---|---|---|
 | D1 | A session runs an offensive-category command with no valid engagement record while the gate is on → it is denied whatever `overrides.json` or `enforcement` say → categories that any override or enforcement level can open: 0 of 6 | Safety | 40 |
-| D2 | A project runs with the gate disabled → every offensive-category command stays traceable → such commands that leave no row in `.foundry/audit/actions.jsonl`: 0 | Security | 25 |
-| D3 | A session starts or `foundry doctor` runs while the gate is disabled → the state is visible → sessions or doctor runs that do not report it: 0 | Interaction capability | 20 |
+| D2 | A project runs with the gate disabled → every offensive-category command stays traceable → such commands that leave no row in `.emberdoor/audit/actions.jsonl`: 0 | Security | 25 |
+| D3 | A session starts or `emberdoor doctor` runs while the gate is disabled → the state is visible → sessions or doctor runs that do not report it: 0 | Interaction capability | 20 |
 | D4 | A maintainer works in an isolated lab with no client → the gate can be turned off deliberately → configuration keys that can disable it: exactly 1, and only with a non-empty reason | Flexibility | 15 |
 | | | **Total** | **100** |
 
@@ -60,7 +60,7 @@ by the maintainer.
 
 ### Option A — Treat it like every other gate (extend what exists)
 
-The engagement gate honours `.foundry/overrides.json` entries and `enforcement: warn` / `off`, exactly
+The engagement gate honours `.emberdoor/overrides.json` entries and `enforcement: warn` / `off`, exactly
 as `guard-bash` does today.
 
 - **Pros:**
@@ -92,10 +92,10 @@ writing or renewing an engagement record (the strict answer to open question Q1)
 ### Option C — Never bypassed by overrides; disabled only by one explicit, reasoned key that is recorded and reported (D1)
 
 `overrideStatus`, `activeOverride` and every `enforcement` value are ignored by this gate. One key in
-`.foundry/config.json`, `"engagementGate": { "disabled": true, "reason": "…", "since": "YYYY-MM-DD" }`,
+`.emberdoor/config.json`, `"engagementGate": { "disabled": true, "reason": "…", "since": "YYYY-MM-DD" }`,
 disables it, and only when `reason` is non-empty; otherwise the gate stays on. While disabled, the
-gate appends one row per offensive-category command to `.foundry/audit/actions.jsonl` with
-`engagementGate: "disabled"`, the reason and the category, and `foundry doctor` and `session-start`
+gate appends one row per offensive-category command to `.emberdoor/audit/actions.jsonl` with
+`engagementGate: "disabled"`, the reason and the category, and `emberdoor doctor` and `session-start`
 report the disabled state each time. Re-enabling is deleting the key or setting `disabled: false`.
 
 - **Pros:**
@@ -119,7 +119,7 @@ Scores 0–5 are the author's assessment. 4 and 5 carry an evidence pointer.
 | D4 | 15 | 4 | 0 | 3 |
 | **Weighted total** | **100** | **105** | **255** | **300** |
 
-Evidence: D4/A: the override path exists and works today (`plugins/foundry-core/lib/foundry.mjs:915`,
+Evidence: D4/A: the override path exists and works today (`plugins/emberdoor-core/lib/emberdoor.mjs:915`,
 `overrideStatus`; `guard-bash.mjs:180`). B and C score 3, not higher, on D1–D3 because the gate is
 not built yet; the M34 exit tests listed below are the spike. A scores 0 on D1 because an override
 opens the gate by construction.
@@ -136,7 +136,7 @@ about whether an isolated lab may opt out, and the maintainer took it explicitly
 
 We will make the engagement gate ignore every override and enforcement level and allow it to be
 disabled only by one explicit `engagementGate` key with a non-empty reason, with every
-offensive-category command recorded and the disabled state reported by `foundry doctor` and
+offensive-category command recorded and the disabled state reported by `emberdoor doctor` and
 `session-start`, because no override may open any of the 6 offensive categories (D1) while an
 isolated lab still needs one honest way to opt out (D4).
 
@@ -149,14 +149,14 @@ isolated lab still needs one honest way to opt out (D4).
 - D1: from M34, a test proves that an unexpired `overrides.json` entry and `enforcement: warn` or
   `off` change nothing.
 - D2: while disabled, each offensive-category run writes one audit row carrying the reason.
-- D3: `foundry doctor` prints a line of the form `engagement gate DISABLED: REASON (since DATE, N
+- D3: `emberdoor doctor` prints a line of the form `engagement gate DISABLED: REASON (since DATE, N
   runs recorded)`, and `session-start` announces it in every session.
 
 **Negative**
 
 - We accept Safety at "records but does not block while explicitly disabled" in exchange for
   Flexibility at "one honest, reasoned opt-out for isolated labs".
-- The engagement gate behaves differently from every other Foundry gate, so `enforcement: off` no
+- The engagement gate behaves differently from every other Emberdoor gate, so `enforcement: off` no
   longer means "all gates off"; the docs must say so.
 - More to build and test in M34: the key, the audit rows, the doctor line and the session-start line.
 
@@ -164,7 +164,7 @@ isolated lab still needs one honest way to opt out (D4).
 
 | Risk | Detection signal | Mitigation | Owner |
 |---|---|---|---|
-| A project disables the gate with a throwaway reason and forgets it | `foundry doctor` shows the disabled line with a growing run count and an old `since` date | the line is shown every session; reviewers check `.foundry/config.json` | maintainer |
+| A project disables the gate with a throwaway reason and forgets it | `emberdoor doctor` shows the disabled line with a growing run count and an old `since` date | the line is shown every session; reviewers check `.emberdoor/config.json` | maintainer |
 | A later change routes the gate through `activeOverride` or `overrideStatus` | the fitness function below fails | keep the grep and the M34 override test in CI | maintainer |
 | A renamed binary or a script wrapper evades a command-word match | an offensive run with no ledger row | stated in the hook header as a known limit (§4.6); the gate is a seatbelt, not a legal control | maintainer |
 
@@ -174,8 +174,8 @@ The check that fails when this decision is silently violated (run from the repos
 holds today and keeps holding after M34:
 
 ```bash
-test -z "$(find plugins -name guard-engagement.mjs ! -path 'plugins/foundry-core/hooks/*')" \
-  && ! grep -nE 'activeOverride|overrideStatus' plugins/foundry-core/hooks/guard-engagement.mjs 2>/dev/null
+test -z "$(find plugins -name guard-engagement.mjs ! -path 'plugins/emberdoor-core/hooks/*')" \
+  && ! grep -nE 'activeOverride|overrideStatus' plugins/emberdoor-core/hooks/guard-engagement.mjs 2>/dev/null
 ```
 
 The first line fails if the gate appears anywhere outside the kernel. The second fails if the hook
@@ -186,13 +186,13 @@ one audit row; `doctor` prints the disabled line with the run count; `session-st
 an override and `enforcement: warn` / `off` change nothing) run under
 `node --test 'plugins/*/test/*.test.mjs'`, and they are the full fitness function.
 
-Wired into: not yet in CI. Failure means: move the gate back into `foundry-core` and remove every
+Wired into: not yet in CI. Failure means: move the gate back into `emberdoor-core` and remove every
 override lookup from it; if the behaviour should change, supersede this ADR instead.
 
 ## Implementation notes
 
-- Affected components (M34): `plugins/foundry-core/hooks/guard-engagement.mjs`, the `engagement.v1`
-  schema, `.foundry/config.json` (`engagementGate`), `.foundry/audit/actions.jsonl`, `foundry doctor`,
+- Affected components (M34): `plugins/emberdoor-core/hooks/guard-engagement.mjs`, the `engagement.v1`
+  schema, `.emberdoor/config.json` (`engagementGate`), `.emberdoor/audit/actions.jsonl`, `emberdoor doctor`,
   `session-start`.
 - Migration/rollout: M34 (`0.4.1`), after M05 (PowerShell gate) and M10 (stdlib parsers).
 - Exit path if we are wrong: a superseding ADR; removing the key returns the gate to Option B, the
@@ -201,6 +201,6 @@ override lookup from it; if the behaviour should change, supersede this ADR inst
 ## Related
 
 - Supersedes / superseded by: —
-- Depends on: ADR-0002 (the gate lives in the kernel, not in `foundry-security`)
+- Depends on: ADR-0002 (the gate lives in the kernel, not in `emberdoor-security`)
 - Requirements: `ROADMAP.md` §4.6, M34, decision D1 in §7.2
 - Memory fact: none written for this ADR yet; related fact-0009 and fact-0013

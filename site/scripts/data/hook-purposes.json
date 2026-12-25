@@ -20,8 +20,8 @@
     "it": "Chiede conferma prima di uno strumento MCP che `data/outward-tools.json` classifica `outward` o `irreversible`; un nome non presente nella tabella conta come outward."
   },
   "validate-contract.mjs": {
-    "en": "Validates a file written under `.foundry/blackboard/` against its contract and reports the errors back to the agent.",
-    "it": "Valida un file scritto sotto `.foundry/blackboard/` rispetto al suo contratto e riporta gli errori all'agente."
+    "en": "Validates a file written under `.emberdoor/blackboard/` against its contract and reports the errors back to the agent.",
+    "it": "Valida un file scritto sotto `.emberdoor/blackboard/` rispetto al suo contratto e riporta gli errori all'agente."
   },
   "track-read.mjs": {
     "en": "Records which files this session has read or written, for the read-before-write gate. Never prints and never blocks.",
@@ -62,5 +62,9 @@
   "action-ledger.mjs": {
     "en": "Appends one ledger row for each outward or irreversible action; records only, never gates, never prints.",
     "it": "Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa."
+  },
+  "permission-denied.mjs": {
+    "en": "Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks.",
+    "it": "Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata a uno strumento (solo la categoria, mai il comando). Non stampa nulla e non blocca mai."
   }
 }

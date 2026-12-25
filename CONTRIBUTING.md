@@ -1,6 +1,6 @@
-# Contributing to Foundry
+# Contributing to Emberdoor
 
-Foundry is a set of Claude Code plugins. The bar for what goes in is high on purpose: an agent or
+Emberdoor is a set of Claude Code plugins. The bar for what goes in is high on purpose: an agent or
 skill that could apply to any project unchanged adds noise and cost to every session that loads it.
 
 ## Read this first
@@ -42,6 +42,18 @@ behaviour, add a test that fails without your change.
 
 If you changed documentation, see [Contributing documentation](#contributing-documentation).
 
+## What GitHub does with your pull request
+
+- If you are not a maintainer of this repository, the workflows on your pull request do not start
+  until a maintainer approves them. Expect no check results before that.
+- `main` accepts changes only through a pull request with green checks, the unit tests on every
+  operating system and Node line included. A macOS job can end as `cancelled` when GitHub has no
+  runner free; a maintainer re-runs it, you do not need to push again.
+- Only actions owned by GitHub may run in a workflow, each pinned by full commit SHA with the version
+  in a trailing comment. A third-party action is refused.
+- GitHub deletes the branch in this repository when the pull request is merged. A branch in your fork
+  is yours to delete.
+
 ## Contributing documentation
 
 The site in `site/` is English (`site/src/content/docs/en/`) and Italian (`site/src/content/docs/it/`).
@@ -66,7 +78,7 @@ documentation issue.
 
 - **A new agent or skill in an existing vertical** — the easiest useful contribution. Open an issue
   first describing what it does and, importantly, what it will not do.
-- **A jurisdiction pack** in `plugins/foundry-legal/packs/` — packs are data, so a new country is a
+- **A jurisdiction pack** in `plugins/emberdoor-legal/packs/` — packs are data, so a new country is a
   new file, not a new prompt. State the instrument and the obligation in general terms; do not
   invent article numbers, thresholds or deadlines, and set `unverifiedCitation: true` where a
   citation could not be confirmed.
@@ -92,7 +104,7 @@ contributor who submits it is accountable for it.
 
 - Vendored or copied content from other projects, in any form. Everything here is original and
   Apache-2.0.
-- Assets that require, invoke or detect another plugin. Foundry is self-contained: its
+- Assets that require, invoke or detect another plugin. Emberdoor is self-contained: its
   engineering disciplines are its own requirements (`AUTHORING.md` §0 rule 3 and §7).
 - References to `gsd-*`, the command and agent prefix of a separate third-party tool family. The
   repository does not record why `AUTHORING.md` §0 rule 4 excludes it; it is a standing rule.
@@ -109,9 +121,24 @@ SemVer, and all plugins and the marketplace move in lockstep: one release number
 single plugin; maintainers bump all fourteen in a release. A change that alters an existing contract, gate behaviour or a frontmatter
 requirement is breaking, even when no code changes.
 
+## How a contribution is recognised
+
+Reports and translations count as code does. Contributors are listed on the
+[Contributors](https://emberdoor.federicocalo.dev/en/project/contributors/) page, from
+[`scripts/data/contributors.json`](./scripts/data/contributors.json). The list holds your public GitHub
+login; a name or a personal link appears only if you give it, and you can ask to be left out. The page
+says how.
+
+The maintainer updates the list with `node scripts/contributors.mjs`: it prints what it would add and writes
+only with `--apply` (exit 0 nothing to change or written, 1 a difference not written, 2 GitHub or the file
+could not be read). For an opt-out, run `node scripts/contributors.mjs --leave-out <login> --apply`: it removes
+the entry and notes the login in `scripts/data/contributors.leave-out`, which Git ignores. Keep that file, and
+do not name the person in the commit message; the removal itself stays visible in the history. Add
+design work, and reviews with no line comment, by hand. Then run `npm run gen` in `site/`.
+
 ## Reporting problems
 
 Bugs, wrong or missing documentation, and new asset proposals: GitHub issues, using the templates.
-Questions: [GitHub Discussions](https://github.com/fedcal/foundry/discussions); see
+Questions: [GitHub Discussions](https://github.com/fedcal/emberdoor/discussions); see
 [`SUPPORT.md`](./SUPPORT.md). Security: see [`SECURITY.md`](./SECURITY.md) — do not open a
 public issue for a vulnerability.

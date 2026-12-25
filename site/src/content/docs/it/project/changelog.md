@@ -1,6 +1,6 @@
 ---
 title: Changelog
-description: Storico dei rilasci del marketplace Foundry e dei suoi plugin, generato da CHANGELOG.md a ogni build.
+description: Storico dei rilasci del marketplace Emberdoor e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
 last_reviewed: "2026-12-18"
@@ -10,8 +10,8 @@ last_reviewed: "2026-12-18"
 
 :::note[Questa pagina è in inglese]
 Il changelog non viene tradotto: il testo qui sotto è la copia generata di
-[`CHANGELOG.md`](https://github.com/fedcal/foundry/blob/main/CHANGELOG.md) e coincide con la
-[pagina inglese](/foundry/en/project/changelog/). Tutti i plugin e il marketplace avanzano in
+[`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) e coincide con la
+[pagina inglese](/en/project/changelog/). Tutti i plugin e il marketplace avanzano in
 lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 :::
 
@@ -21,13 +21,13 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Added
 
-- **`foundry-delivery`**, an incubating plugin, off by default. `foundry delivery check` reads
-  `.foundry/delivery.json` and says which parts of the way to production are configured, what is missing, what the
+- **`emberdoor-delivery`**, an incubating plugin, off by default. `emberdoor delivery check` reads
+  `.emberdoor/delivery.json` and says which parts of the way to production are configured, what is missing, what the
   user's plan does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
   whether an environment really holds a deployment for a person. It exits 0, 1 or 2; 2 is never a pass. The delivery
   cycle itself is not available, and the formats can change until its first release.
-- `foundry delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
-  `foundry/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
+- `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
+  `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
   compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
   release waits for a named person at acceptance, a rejection always counts, and `status` says whether a platform
   enforced the word. Every test result is recorded once, whatever it says. A release does not become `live`, and a task
@@ -41,14 +41,14 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `success` also when the record cannot be written. For a fact that arrived late, a named person can ask to compute the state
   again; the old steps stay. No platform can be read into it yet, so `reconcile` answers unsupported,
   exit 2, on a real project.
-- `foundry delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
+- `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - A project can name the states and environments of the cycle in its own words.
 - Four incubating contracts, `tenant.v1`, `tenant.v2`, `environment.v1` and `delivery-step.v1`. `tenant.v2` is `tenant.v1`
   with two lists of what people say, `reconciliations` and `confirmations`; a `tenant.v1` file stays valid.
 - `scripts/run-box-tests.mjs` runs the tests of an exit box of the roadmap. It exits 2 when no test ran or any was
   skipped, which Node's own runner reports as a pass.
-- A write to `.foundry/delivery.json`, by a file tool or by a shell command, is always asked. A project's own
+- A write to `.emberdoor/delivery.json`, by a file tool or by a shell command, is always asked. A project's own
   `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
 
 ### Fixed
@@ -62,7 +62,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - The roadmap sync matches only its own issues, those with the `roadmap` label or its body marker. A bug
   titled with a roadmap id, such as `M94: …`, is no longer reported as a duplicate or an orphan, and no
   longer adopted or rewritten; it is listed as ignored (#254).
-- `foundry-pmo` (`flow-analyst`, `forecast-delivery`) reports the five software delivery metrics DORA
+- `emberdoor-pmo` (`flow-analyst`, `forecast-delivery`) reports the five software delivery metrics DORA
   publishes, grouped into throughput and instability, instead of the earlier four keys, and cites the
   [guide](https://dora.dev/guides/dora-metrics/) (dated 2026-01-05) with its access date (#291).
 - `validate-assets` now parses every workflow as the Workflow tool runs it, as the body of an async

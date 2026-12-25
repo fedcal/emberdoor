@@ -7,30 +7,20 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { docsRoot, emit, yamlString } from './lib/gen-util.mjs';
-
-const fm = (text, file) => {
-  const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---/);
-  if (!m) throw new Error(`${file}: no frontmatter`);
-  const get = (k) => {
-    const v = m[1].match(new RegExp(`^${k}:\\s*(.+)$`, 'm'))?.[1]?.trim();
-    if (v === undefined) return undefined;
-    return v.startsWith('"') ? JSON.parse(v) : v.replace(/^'|'$/g, '');
-  };
-  const order = m[1].match(/^sidebar:\n(?:[ ]+.*\n)*?[ ]+order:\s*(\d+)/m)?.[1];
-  return { title: get('title'), description: get('description'), reviewed: get('last_reviewed'), order: order === undefined ? 999 : Number(order) };
-};
+import { pageFacts } from './lib/page-facts.mjs';
+import { cell } from './lib/table-cell.mjs';
 
 const T = {
   en: {
     title: 'Reference',
-    description: 'Every reference page of the Foundry site with what it covers: gates, hooks, contracts, configuration, command line, agents and skills.',
-    intro: 'Reference pages describe what Foundry does and nothing else. Most are generated from the code, so they cannot drift from it; the tutorial and how-to pages are under [Docs](/foundry/en/start/).',
+    description: 'Every reference page of the Emberdoor site with what it covers: gates, hooks, contracts, configuration, command line, agents and skills.',
+    intro: 'Reference pages describe what Emberdoor does and nothing else. Most are generated from the code, so they cannot drift from it; the tutorial and how-to pages are under [Docs](/en/start/).',
     cols: ['Page', 'What it covers'],
   },
   it: {
     title: 'Riferimento',
-    description: 'Ogni pagina di riferimento del sito di Foundry con ciò che copre: gate, hook, contratti, configurazione, riga di comando, agenti e skill.',
-    intro: 'Le pagine di riferimento descrivono che cosa fa Foundry e nient\'altro. La maggior parte è generata dal codice, quindi non può divergere da esso; i tutorial e le guide operative sono sotto [Documentazione](/foundry/it/start/).',
+    description: 'Ogni pagina di riferimento del sito di Emberdoor con ciò che copre: gate, hook, contratti, configurazione, riga di comando, agenti e skill.',
+    intro: 'Le pagine di riferimento descrivono che cosa fa Emberdoor e nient\'altro. La maggior parte è generata dal codice, quindi non può divergere da esso; i tutorial e le guide operative sono sotto [Documentazione](/it/start/).',
     cols: ['Pagina', 'Che cosa copre'],
   },
 };
@@ -45,13 +35,12 @@ function page(loc) {
     if (f.isFile() && f.name.endsWith('.md') && f.name !== 'index.md') { file = join(dir, f.name); slug = f.name.replace(/\.md$/, ''); }
     else if (f.isDirectory()) { file = join(dir, f.name, 'index.md'); slug = f.name; }
     else continue;
-    const d = fm(readFileSync(file, 'utf8'), file);
+    const d = pageFacts(readFileSync(file, 'utf8'), file);
     if (!d.title || !d.description) throw new Error(`${file}: title and description are required`);
     if (d.reviewed > newest) newest = d.reviewed;
     rows.push({ slug, ...d });
   }
   rows.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
-  const cell = (s) => s.replace(/\|/g, '\\|');
   return [
     '---',
     `title: ${yamlString(T[loc].title)}`,
@@ -65,7 +54,7 @@ function page(loc) {
     '',
     `| ${T[loc].cols.join(' | ')} |`,
     '|---|---|',
-    ...rows.map((r) => `| [${cell(r.title)}](/foundry/${loc}/reference/${r.slug}/) | ${cell(r.description)} |`),
+    ...rows.map((r) => `| [${cell(r.title)}](/${loc}/reference/${r.slug}/) | ${cell(r.description)} |`),
     '',
   ].join('\n');
 }

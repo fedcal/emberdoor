@@ -1,12 +1,12 @@
 ---
-title: foundry-delivery
+title: emberdoor-delivery
 description: "Incubating. Checks the delivery your own platforms run: what is configured, what is missing, what your plan does not enforce and what costs money."
 sidebar:
   order: 6.5
 last_reviewed: "2026-12-24"
 ---
 
-`foundry-delivery` is for a team whose tracker, chat, CI and environments already exist, and where nobody can say
+`emberdoor-delivery` is for a team whose tracker, chat, CI and environments already exist, and where nobody can say
 in one place whether they are ready to take a task to production. You describe them in one file. One command
 says what is configured, what is missing, what your plan does not enforce and what will cost money.
 
@@ -19,33 +19,33 @@ first release of the delivery cycle. The cycle itself is **not available**: see
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-delivery@foundry
-/plugin enable foundry-delivery@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-delivery@emberdoor
+/plugin enable emberdoor-delivery@emberdoor
 ```
 <!-- gen:enable:end -->
 
 ## What it does today
 
-- Reads `.foundry/delivery.json`, the description of your delivery, and refuses it when a key is unknown, when two
+- Reads `.emberdoor/delivery.json`, the description of your delivery, and refuses it when a key is unknown, when two
   environments are production, or when a value looks like a credential. The value is never printed.
-- Lists every part with its state and with who does it: your platform, Foundry, a person or nobody.
+- Lists every part with its state and with who does it: your platform, Emberdoor, a person or nobody.
 - Says which plan of your vendor offers what is missing, with the page that says so and the day it was read.
 - With `--online`, reads from GitHub whether an environment really holds a deployment for a person. It makes read-only
   calls, with your own token.
 - Says, for the tracker and the chat, whether the platform's own automation is configured, missing or not checkable, how to set it up and which
   permission that needs. In this version every one is `not-checkable`: you have to look at it yourself.
 - Shows [what GitHub shows now](#what-github-shows-now) of your items, changes, checks, releases and environments. It only reads.
-- Asks you before Claude writes `.foundry/delivery.json`, every time. An override does not remove the question.
+- Asks you before Claude writes `.emberdoor/delivery.json`, every time. An override does not remove the question.
 
-[Check a delivery](/foundry/en/how-to/check-a-delivery/) goes through it step by step.
+[Check a delivery](/en/how-to/check-a-delivery/) goes through it step by step.
 
 ## What it does not do yet
 
-- It cannot fill the record from a real platform: `foundry delivery reconcile` answers `unsupported`, exit code 2. `read` shows the platform, and keeps nothing.
+- It cannot fill the record from a real platform: `emberdoor delivery reconcile` answers `unsupported`, exit code 2. `read` shows the platform, and keeps nothing.
 - It does not refuse a build that was not tested. Until it does, only the rules of your forge protect production.
 - It gives no database or files to each task.
 - `--online` and `read` know GitHub only. GitLab and Azure DevOps are reported as unsupported, with exit code 2.
@@ -53,13 +53,13 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 ## What GitHub shows now
 
 ```bash
-foundry delivery read                             # the repository named in .foundry/delivery.json
-foundry delivery read --repository owner/name     # any repository you can see, with no file
-foundry delivery read 142                         # one item, or one release by its tag
+emberdoor delivery read                             # the repository named in .emberdoor/delivery.json
+emberdoor delivery read --repository owner/name     # any repository you can see, with no file
+emberdoor delivery read 142                         # one item, or one release by its tag
 ```
 
 It goes through your own `gh`, which keeps your credential to itself. When the delivery file names a variable for the forge's
-token and that variable is set, it uses that token instead. Foundry never asks for a credential, and never stores or prints one.
+token and that variable is set, it uses that token instead. Emberdoor never asks for a credential, and never stores or prints one.
 Every call is a GET, and nothing is written: no record, no check, no file.
 
 For each item you see the assignee, the change that closes it, its checks and the release that holds it. For each release you see
@@ -94,15 +94,15 @@ An environment takes a `label` of its own, next to its `id`.
 
 ## The record
 
-The record is one history of every task and release, on the branch `foundry/delivery` of your own repository. Each step is one small file, chained to the
+The record is one history of every task and release, on the branch `emberdoor/delivery` of your own repository. Each step is one small file, chained to the
 one before. The commands that work on it are built and tested against a simulated platform:
 
 | Command | What it does |
 |---|---|
-| `foundry delivery reconcile` | reads the platforms, computes the states again, and adds only what is new. It never merges or forces a push |
-| `foundry delivery status` | shows the state of each task and release, since when, and who acts next |
-| `foundry delivery why <digest>` | shows how a digest got where it is: item, commit, tests, receipt, approver, environments, or `missing` |
-| `foundry delivery verify-ledger` | finds a step or a result that was edited, removed or reordered, and a branch that was rewritten since you last read it |
+| `emberdoor delivery reconcile` | reads the platforms, computes the states again, and adds only what is new. It never merges or forces a push |
+| `emberdoor delivery status` | shows the state of each task and release, since when, and who acts next |
+| `emberdoor delivery why <digest>` | shows how a digest got where it is: item, commit, tests, receipt, approver, environments, or `missing` |
+| `emberdoor delivery verify-ledger` | finds a step or a result that was edited, removed or reordered, and a branch that was rewritten since you last read it |
 
 **A step states a fact and does not prove it.** Anyone who can write to the branch can add a well-formed step. So `reconcile` never starts from the recorded state
 alone: it computes the history again from the platforms and adds nothing unless they give every recorded step again, with its accounts, results and digests. `why` gives the
@@ -117,7 +117,7 @@ check on the commit, and nothing more. The permission covers every branch withou
 GitHub lets only an app write a check, and the token of GitHub Actions counts as one; a personal token cannot. The commands of the record need git 2.31 or later.
 
 **When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
-`git update-ref -d refs/foundry/delivery`: the clone starts again from what the branch holds now.
+`git update-ref -d refs/emberdoor/delivery`: the clone starts again from what the branch holds now.
 
 An acceptance that was only stated does not open production, and `status` says so. Nobody can tell from outside whether a person approved their own work:
 if that matters, let the platform forbid it.
@@ -161,7 +161,7 @@ A release holds a change when each line that the change wrote is there as it was
 
 **Repair a failed release with a change of the same task.** That change may write on the lines of the first one, and the task becomes `delivered` with the release that holds both. When a change of another task writes on those lines, the answer is exit code 2: git cannot tell a repair from a revert with other work on top.
 
-**When another task wrote on the same lines, you can settle it.** `reconcile` names the release, the file, the lines and each later commit, with its task and change when the record knows them. It also prints the start of the entry to write. Look at the release, then put the entry into `.foundry/delivery.json`, in a reviewed commit on the default branch:
+**When another task wrote on the same lines, you can settle it.** `reconcile` names the release, the file, the lines and each later commit, with its task and change when the record knows them. It also prints the start of the entry to write. Look at the release, then put the entry into `.emberdoor/delivery.json`, in a reviewed commit on the default branch:
 
 ```json
 {
@@ -243,7 +243,7 @@ The next run adds one step that names the late fact, and computes the state agai
 ## What it will never do
 
 Your platforms run the delivery, on your accounts and at your cost. The plugin does not deploy, approve, merge, move a
-ticket or send a message. It holds no account of its own and no shared key, and it calls no server of Foundry.
+ticket or send a message. It holds no account of its own and no shared key, and it calls no server of Emberdoor.
 
 ## Agents
 
@@ -256,7 +256,7 @@ This plugin has no agents.
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `check-delivery` | `/foundry-delivery:check-delivery [--online]` | `/foundry-delivery:check-delivery --online` |
+| `check-delivery` | `/emberdoor-delivery:check-delivery [--online]` | `/emberdoor-delivery:check-delivery --online` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -275,13 +275,13 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 This plugin registers no hooks.
 <!-- gen:hooks:end -->
 
-The question about `.foundry/delivery.json` comes from the write gates of
-[`foundry-core`](/foundry/en/plugins/core/), so it works even when this plugin is off. A program that writes the file
+The question about `.emberdoor/delivery.json` comes from the write gates of
+[`emberdoor-core`](/en/plugins/core/), so it works even when this plugin is off. A program that writes the file
 itself, such as `node -e` or `python -c`, is not seen by those gates.
 
 ## Contracts
 
 The file follows `tenant.v1`, or `tenant.v2` when it has `reconciliations` or `confirmations`: change the value of `schema`, and nothing else. Each environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`. The fields are in
-[Contracts](/foundry/en/reference/contracts/). An example for Spring Boot, Angular and three environments is in
-`plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. The output of `--json` is described in
-`plugins/foundry-delivery/references/json-output.md`.
+[Contracts](/en/reference/contracts/). An example for Spring Boot, Angular and three environments is in
+`plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. The output of `--json` is described in
+`plugins/emberdoor-delivery/references/json-output.md`.

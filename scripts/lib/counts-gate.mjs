@@ -28,11 +28,13 @@
  *
  * WHAT A FIGURE IS COMPARED WITH:
  *   plugins                         the number of directories under plugins/ (always the total).
+ *   table rows and commands         a `| `emberdoor-x` | ... | agents | skills |` row is checked against that
+ *                                   plugin; the `# N` after `ls plugins... | wc -l` against the total.
  *   agents, skills, hooks, ...      the repository total, or, because prose legitimately says "the kernel
  *                                   registers nine hooks", the count of any single plugin; on a page that
  *                                   belongs to one plugin (docs/<lang>/plugins/<slug>.md, a plugin README)
  *                                   the figure may be that plugin's own count or the total.
- *   a version claim                 "Foundry is at 0.2.2", "Foundry è alla 0.2.2": the marketplace version.
+ *   a version claim                 "Emberdoor is at 0.2.2", "Emberdoor è alla 0.2.2": the marketplace version.
  */
 
 import fs from 'node:fs';
@@ -91,9 +93,9 @@ const NOUN_ALT = NOUNS.map(([, alt]) => alt).join('|');
 const FIGURE = new RegExp(`(?<![\\w.,/\\-])(\\d+|${WORD_ALT})[ \\t]+(?:\\*\\*|\`)?(${NOUN_ALT})(?![\\w-])`, 'giu');
 
 const VERSION_CLAIMS = [
-  /\bFoundry is (?:currently )?at[ \t]+(?:version[ \t]+)?\**`?v?(\d+\.\d+\.\d+)/giu,
+  /\bEmberdoor is (?:currently )?at[ \t]+(?:version[ \t]+)?\**`?v?(\d+\.\d+\.\d+)/giu,
   /\b(?:current|latest) (?:release|version) is[ \t]+\**`?v?(\d+\.\d+\.\d+)/giu,
-  /\bFoundry è (?:attualmente )?alla(?: versione)?[ \t]+\**`?v?(\d+\.\d+\.\d+)/giu,
+  /\bEmberdoor è (?:attualmente )?alla(?: versione)?[ \t]+\**`?v?(\d+\.\d+\.\d+)/giu,
   /\b(?:la )?(?:versione|release) corrente è[ \t]+\**`?v?(\d+\.\d+\.\d+)/giu,
 ];
 
@@ -138,7 +140,7 @@ export function parseFigures(text) {
   return out;
 }
 
-/** [{ line, version, text }] for each "Foundry is at X.Y.Z"-style claim. */
+/** [{ line, version, text }] for each "Emberdoor is at X.Y.Z"-style claim. */
 function parseVersionClaims(text) {
   const out = [];
   text.split(/\r?\n/).forEach((line, i) => {
@@ -173,11 +175,33 @@ function listPlugins(root) {
   return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 }
 
-/** Plugin a page speaks for, or null: docs/<lang>/plugins/<slug>.md -> foundry-<slug>; plugins/<p>/README*.md -> <p>. */
+const PLUGIN_ROW = /^\|\s*`(emberdoor-[a-z]+)`\s*\|[^|]*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*$/;
+const COUNT_COMMAND = /^\s*ls (?:-d )?plugins(?:\/\*\/(agents|skills)\/\*)? \| wc -l\s+# (\d+)/;
+
+/** Figures that carry no noun: a per-plugin table row, and the comment of a counting command. */
+function bareFigureErrors(lines, { rel, exempt, tally, perPlugin }) {
+  return lines.flatMap((line, i) => {
+    if (exempt.has(i + 1)) return [];
+    const row = PLUGIN_ROW.exec(line);
+    if (row) {
+      const [, name, agents, skills] = row;
+      const own = perPlugin[name];
+      if (!own || (own.agents === Number(agents) && own.skills === Number(skills))) return [];
+      return [`${rel}:${i + 1}: the row says ${agents} agents and ${skills} skills, ${name} has ${own.agents} agents and ${own.skills} skills`];
+    }
+    const command = COUNT_COMMAND.exec(line);
+    if (!command) return [];
+    const kind = command[1] ?? 'plugins';
+    if (Number(command[2]) === tally[kind]) return [];
+    return [`${rel}:${i + 1}: the comment says ${command[2]}, the tree has ${tally[kind]} ${kind}`];
+  });
+}
+
+/** Plugin a page speaks for, or null: docs/<lang>/plugins/<slug>.md -> emberdoor-<slug>; plugins/<p>/README*.md -> <p>. */
 function scopeOf(relPath, perPlugin) {
   const norm = relPath.split(path.sep).join('/');
   const page = /^site\/src\/content\/docs\/[^/]+\/plugins\/([^/]+)\.mdx?$/.exec(norm);
-  if (page && perPlugin[`foundry-${page[1]}`]) return `foundry-${page[1]}`;
+  if (page && perPlugin[`emberdoor-${page[1]}`]) return `emberdoor-${page[1]}`;
   const readme = /^plugins\/([^/]+)\/README[^/]*\.md$/i.exec(norm);
   if (readme && perPlugin[readme[1]]) return readme[1];
   return null;
@@ -265,6 +289,8 @@ export function checkCounts({ root, tally, perPlugin }) {
       }
     }
 
+    errors.push(...bareFigureErrors(text.split(/\r?\n/), { rel, exempt, tally, perPlugin }));
+
     for (const claim of parseVersionClaims(text)) {
       if (exempt.has(claim.line)) continue;
       if (!marketplaceVersion) { unmeasured.push(`${rel}:${claim.line}: states version ${claim.version}, but marketplace metadata.version is absent`); continue; }
@@ -294,17 +320,17 @@ export function checkCounts({ root, tally, perPlugin }) {
     const manifest = readJson(manifestPath);
     if (manifest) manifests.set(name, { manifest, rel: relOf(manifestPath) });
   }
-  const coreVersion = manifests.get('foundry-core')?.manifest.version;
+  const coreVersion = manifests.get('emberdoor-core')?.manifest.version;
   for (const [name, { manifest, rel }] of manifests) {
     if (marketplaceVersion && manifest.version !== marketplaceVersion) {
       errors.push(`${rel}: ${name} is at ${manifest.version}, marketplace metadata.version is ${marketplaceVersion} (versions move in lockstep)`);
     }
     for (const dep of manifest.dependencies || []) {
-      if (typeof dep !== 'object' || dep.name !== 'foundry-core' || !dep.version) continue;
-      if (!coreVersion) { unmeasured.push(`${rel}: foundry-core's version is unknown, so "${dep.version}" could not be checked`); continue; }
+      if (typeof dep !== 'object' || dep.name !== 'emberdoor-core' || !dep.version) continue;
+      if (!coreVersion) { unmeasured.push(`${rel}: emberdoor-core's version is unknown, so "${dep.version}" could not be checked`); continue; }
       const ok = satisfies(coreVersion, dep.version);
-      if (ok === null) unmeasured.push(`${rel}: dependency range "${dep.version}" is not ^, ~ or exact; it could not be checked against foundry-core ${coreVersion}`);
-      else if (!ok) errors.push(`${rel}: dependency range "${dep.version}" does not admit foundry-core ${coreVersion}`);
+      if (ok === null) unmeasured.push(`${rel}: dependency range "${dep.version}" is not ^, ~ or exact; it could not be checked against emberdoor-core ${coreVersion}`);
+      else if (!ok) errors.push(`${rel}: dependency range "${dep.version}" does not admit emberdoor-core ${coreVersion}`);
     }
   }
 

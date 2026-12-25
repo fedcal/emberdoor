@@ -13,7 +13,7 @@ Denies a tool call whose hook payload cannot be read.
 | | |
 |---|---|
 | Hook script | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` |
-| Registered on | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s); `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `mcp__.*`, 15 s) |
+| Registered on | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s); `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `mcp__.*`, 15 s) |
 | Decision | deny at `gate` and at `warn` |
 | Override id | none |
 | Config switch | `enforcement: "off"` |
@@ -33,12 +33,12 @@ Input:
 Result (exit 2, stderr):
 
 ```text
-Foundry gate `guard-bash` denied this tool call because its hook input was unreadable: tool_input.command is missing or not a string.
+Emberdoor gate `guard-bash` denied this tool call because its hook input was unreadable: tool_input.command is missing or not a string.
 A gate that cannot see what it is gating fails closed instead of letting the call through.
 Top-level fields received: tool_name, tool_input.
-Claude Code sends a JSON object carrying every field this gate reads. If this session runs in another tool that imports .claude/ hooks (its payload is not the Claude Code shape), Foundry's gates do not support that tool yet. Tell the person running this session; what they can do is described at https://fedcal.github.io/foundry/en/reference/hooks/.
+Claude Code sends a JSON object carrying every field this gate reads. If this session runs in another tool that imports .claude/ hooks (its payload is not the Claude Code shape), Emberdoor's gates do not support that tool yet. Tell the person running this session; what they can do is described at https://emberdoor.federicocalo.dev/en/reference/hooks/.
 ```
 
 ## Does not catch
 
-It never fires before `foundry init`, under `enforcement: "off"`, or (for the connector gate) under `connectors.gate: false`. `enforcement: "warn"` does not soften it. No override id exists. A payload from a tool that is not Claude Code is outside what the gates support. An unreadable payload names no working directory, so the project is looked for at `CLAUDE_PROJECT_DIR` and then at the hook process's own working directory. When neither is inside an initialised project the gate stays silent, by design: no project is found whose rules could apply. Inside a project, or with `CLAUDE_PROJECT_DIR` naming one, every unreadable payload is denied.
+It never fires before `emberdoor init`, under `enforcement: "off"`, or (for the connector gate) under `connectors.gate: false`. `enforcement: "warn"` does not soften it. No override id exists. A payload from a tool that is not Claude Code is outside what the gates support. An unreadable payload names no working directory, so the project is looked for at `CLAUDE_PROJECT_DIR` and then at the hook process's own working directory. When neither is inside an initialised project the gate stays silent, by design: no project is found whose rules could apply. Inside a project, or with `CLAUDE_PROJECT_DIR` naming one, every unreadable payload is denied.

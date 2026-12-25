@@ -7,17 +7,17 @@ last_reviewed: "2026-12-24"
 ---
 
 Use this page to find out whether the way from a task to production is configured, before the first release or
-when nobody is sure. It needs the plugin [`foundry-delivery`](/foundry/en/plugins/delivery/), which is incubating: the file
+when nobody is sure. It needs the plugin [`emberdoor-delivery`](/en/plugins/delivery/), which is incubating: the file
 format can still change.
 
-Prerequisites: a project with `.foundry/` (run `foundry init`) and the plugin installed and enabled. The offline check needs
+Prerequisites: a project with `.emberdoor/` (run `emberdoor init`) and the plugin installed and enabled. The offline check needs
 no account and no network.
 
 ## 1. Write the file
 
-Create `.foundry/delivery.json`. This is the smallest file that is accepted; it is not complete, and the check will say so:
+Create `.emberdoor/delivery.json`. This is the smallest file that is accepted; it is not complete, and the check will say so:
 
-```json title=".foundry/delivery.json"
+```json title=".emberdoor/delivery.json"
 {
   "schema": "tenant.v1",
   "tenant": "orders",
@@ -29,8 +29,8 @@ Create `.foundry/delivery.json`. This is the smallest file that is accepted; it 
 ```
 
 A complete one, for Spring Boot, Angular and three environments, is in
-`plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. You can also run the skill
-`/foundry-delivery:check-delivery`: it reads the repository and asks for what it does not find.
+`plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. You can also run the skill
+`/emberdoor-delivery:check-delivery`: it reads the repository and asks for what it does not find.
 
 Your environments can have any name and number. What counts is the `role`: `development`, `acceptance`, `production`, or `other` for the rest.
 You need at least one of each of the first three. Several can be `development` or `acceptance`: the work then has to pass in every one, in the
@@ -42,7 +42,7 @@ stays in the secret store of your platform.
 ## 2. Run the check
 
 ```bash
-foundry delivery check
+emberdoor delivery check
 ```
 
 | Exit code | Meaning |
@@ -61,7 +61,7 @@ Offline, an approval is only what the file says. To read the real rule, on GitHu
 1. Create a fine-grained personal access token, limited to this repository, with the read-only permissions **Metadata** and
    **Actions**.
 2. Put it in a variable of your terminal or of your CI, and write the **name** of the variable in `forge.credentials.token`.
-3. Run `foundry delivery check --online`.
+3. Run `emberdoor delivery check --online`.
 
 The command makes one call for the repository and one for each acceptance or production environment. It writes nothing.
 
@@ -77,19 +77,19 @@ counting it as something to fix.
 ## 4. Read what costs money
 
 The last part lists what is paid, and on whose account: CI minutes, model use, and what the vendor's own agents
-use. Foundry pays nothing and counts no minutes. Set a budget that stops usage on the platform, at the page the check links.
+use. Emberdoor pays nothing and counts no minutes. Set a budget that stops usage on the platform, at the page the check links.
 
-`limits.modelUsdPerRun` is the most a run of Claude Code started by Foundry may spend. No command of this version starts one.
+`limits.modelUsdPerRun` is the most a run of Claude Code started by Emberdoor may spend. No command of this version starts one.
 
 ## Accounts you need
 
 The tracker, the chat, the forge and their plans are yours. For a part that is missing, the check names the account to
 create and links to the vendor's page. The tracker and the chat are optional.
 
-The platforms' own automations move the items and send the notices; Foundry does neither. The lines `automation:tracker` and `automation:chat` say how to set them up and
+The platforms' own automations move the items and send the notices; Emberdoor does neither. The lines `automation:tracker` and `automation:chat` say how to set them up and
 which permission that needs. They are `configured`, `missing`, or `not-checkable` when no program could read them. This version can read none, so look at them yourself: the check lists them at the end.
 
 ## For another program
 
-`foundry delivery check --json` prints the same report as one JSON document. Its fields are in
-`plugins/foundry-delivery/references/json-output.md`.
+`emberdoor delivery check --json` prints the same report as one JSON document. Its fields are in
+`plugins/emberdoor-delivery/references/json-output.md`.

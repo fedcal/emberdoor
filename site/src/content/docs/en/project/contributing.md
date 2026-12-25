@@ -1,18 +1,20 @@
 ---
 title: Contributing
-description: The quality bar for a Foundry asset and the three checks to run locally before opening a pull request.
+description: The quality bar for an Emberdoor asset and the three checks to run locally before opening a pull request.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Contributions are welcome. Two documents govern them:
 
-- [`AUTHORING.md`](https://github.com/fedcal/foundry/blob/main/AUTHORING.md) — **normative**, and
+- [`AUTHORING.md`](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) — **normative**, and
   enforced by CI. Read it first. A readable walkthrough is at
-  [Authoring assets](/foundry/en/reference/authoring/).
-- [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) — the process:
+  [Authoring assets](/en/reference/authoring/).
+- [`CONTRIBUTING.md`](https://github.com/fedcal/emberdoor/blob/main/CONTRIBUTING.md) — the process:
   branches, commits, pull requests, review.
+
+Who has contributed, and how a contribution is recognised, is on [Contributors](/en/project/contributors/).
 
 ## The three local checks
 
@@ -32,8 +34,20 @@ cd site && npm ci && npm run build                  # the documentation site
 | `npm run gen:check` (in `site/`) | A generated page (changelog, profiles, troubleshooting) that differs from what its generator produces. Fix with `npm run gen`. |
 | `npm run check:links` (in `site/`, after the build) | Broken internal links and anchors in the built site; exit 1 on any. |
 
-Only the third needs `npm`. The first two use the Node.js standard library, because Foundry itself
+Only the third needs `npm`. The first two use the Node.js standard library, because Emberdoor itself
 has zero runtime dependencies and the tooling holds itself to the same rule.
+
+## What GitHub does with your pull request
+
+- If you are not a maintainer of the repository, the workflows on your pull request do not start
+  until a maintainer approves them. Expect no check results before that.
+- `main` accepts changes only through a pull request with green checks, the unit tests on every
+  operating system and Node line included. A macOS job can end as `cancelled` when GitHub has no
+  runner free. A maintainer re-runs it; you do not need to push again.
+- Only actions owned by GitHub may run in a workflow, each pinned by full commit SHA with the version
+  in a trailing comment. A third-party action is refused.
+- GitHub deletes the branch in this repository when the pull request is merged. A branch in your fork
+  is yours to delete.
 
 ## The quality bar
 
@@ -59,7 +73,7 @@ unchanged to any project is a defect, not a starting point.
 |---|---|
 | English only inside plugins | `validate-assets.mjs` warns on Italian markers (exit 0); it fails only with `--strict`, which CI does not pass |
 | No vendored third-party content | PR rejected; everything here is original Apache-2.0 work |
-| Do not require, invoke or detect another plugin | PR rejected. Foundry is self-contained; the validator fails on an asset that names one |
+| Do not require, invoke or detect another plugin | PR rejected. Emberdoor is self-contained; the validator fails on an asset that names one |
 | Zero runtime dependencies | PR rejected; standard library only |
 | Cross-platform hooks, exec form only | PR rejected; no shell pipelines |
 | Never edit a `*.v1` schema in a breaking way | Add `*.v2` instead |
@@ -68,11 +82,11 @@ unchanged to any project is a defect, not a starting point.
 
 | Contribution | Location |
 |---|---|
-| A new agent | `plugins/foundry-<vertical>/agents/<domain>-<role>.md` |
-| A new skill | `plugins/foundry-<vertical>/skills/<verb>-<object>/SKILL.md` |
+| A new agent | `plugins/emberdoor-<vertical>/agents/<domain>-<role>.md` |
+| A new skill | `plugins/emberdoor-<vertical>/skills/<verb>-<object>/SKILL.md` |
 | Reference material for a skill | `references/` beside the `SKILL.md`, loaded on demand |
-| A new contract | `plugins/foundry-core/schemas/<noun>.v<major>.schema.json` |
-| A new jurisdiction | `plugins/foundry-legal/packs/<id>.json` — see the pack format in [foundry-legal](/foundry/en/plugins/legal/) |
+| A new contract | `plugins/emberdoor-core/schemas/<noun>.v<major>.schema.json` |
+| A new jurisdiction | `plugins/emberdoor-legal/packs/<id>.json` — see the pack format in [emberdoor-legal](/en/plugins/legal/) |
 | Documentation | `site/src/content/docs/{en,it}/…`, both languages |
 
 Documentation is bilingual EN/IT and lives in `site/`, never inside a plugin. Italian pages keep
@@ -80,19 +94,16 @@ identical filenames and `sidebar.order`; only the content is translated.
 
 ## Issue templates
 
-The repository ships four intake paths under `.github/ISSUE_TEMPLATE/`: a bug report, an asset
-proposal, a jurisdiction pack proposal, and a config that routes anything else.
+The repository ships seven files under `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (an asset proposal), `jurisdiction.yml` (a jurisdiction pack proposal), `docs-wrong.yml` and `docs-missing.yml` (documentation), `tester-feedback.yml` (feedback from someone trying Emberdoor) and `config.yml`, which routes anything else.
 
 Use the jurisdiction template for a compliance pack: it asks, per control, whether the citation was
 confirmed against an official text — which is the question that decides whether
 `unverifiedCitation` stays `true`.
-
-The repository ships five files under `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (an asset proposal), `jurisdiction.yml` (a jurisdiction pack proposal), `tester-feedback.yml` (feedback from someone trying Foundry) and `config.yml`, which routes anything else.
 
 Expected exit codes of the three local checks: `node scripts/validate-assets.mjs` exits `0` when clean (warnings, including Italian markers, still exit `0`; only `--strict` fails on them) and non-zero on an error; `node --test` exits `0` when every test passes and `1` otherwise; `npm run build` exits `0` and prints `Complete`. `npm run gen:check` and `npm run check:links` exit `1` on drift or a broken link.
 
 ## Licence
 
 Apache-2.0. By contributing you agree your contribution is licensed under it. See
-[`LICENSE`](https://github.com/fedcal/foundry/blob/main/LICENSE) and
-[`NOTICE`](https://github.com/fedcal/foundry/blob/main/NOTICE).
+[`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) and
+[`NOTICE`](https://github.com/fedcal/emberdoor/blob/main/NOTICE).

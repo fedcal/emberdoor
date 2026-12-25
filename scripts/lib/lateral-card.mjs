@@ -11,15 +11,16 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 import {
   BEGIN, END, CARD_MAX_LINES, REFERENCE_MAX_LINES, extractCard,
-} from '../../plugins/foundry-core/lib/lateral.mjs';
+} from '../../plugins/emberdoor-core/lib/lateral.mjs';
 
 export { BEGIN, END, CARD_MAX_LINES, REFERENCE_MAX_LINES, extractCard };
 /** A block as the M13 eval harness writes it into a throw-away copy of an agent (evals/lateral-strike). Never into a repository agent file. */
 export const renderBlock = (card) => `${BEGIN}\n${card}\n${END}`;
-export const REFERENCE = 'plugins/foundry-core/references/lateral-strike.md';
-export const PILOT = 'plugins/foundry-core/data/lateral-pilot.json';
+export const REFERENCE = 'plugins/emberdoor-core/references/lateral-strike.md';
+export const PILOT = 'plugins/emberdoor-core/data/lateral-pilot.json';
 
 /** { text, state } — 'clean', 'stripped' (a block was removed) or an error string. */
 export function stripBlock(agentText) {
@@ -39,7 +40,7 @@ const agentFiles = (root) => {
   const out = [];
   const plugins = path.join(root, 'plugins');
   if (!fs.existsSync(plugins)) return out;
-  for (const p of fs.readdirSync(plugins).sort()) {
+  for (const p of pluginFolders(plugins)) {
     const dir = path.join(plugins, p, 'agents');
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) out.push(path.posix.join('plugins', p, 'agents', f));

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reviewDate } from './lib/gen-util.mjs';
+import { cell } from './lib/table-cell.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const check = process.argv.includes('--check');
@@ -21,8 +22,8 @@ lines.forEach((line, i) => {
   const m = line.match(/\b(err|warn)\(([^,]+),\s*(['`])(.*)/);
   if (!m) return;
   const end = m[4].lastIndexOf(m[3]);
-  const msg = (end === -1 ? m[4] : m[4].slice(0, end)).replace(/\\`/g, '`').replace(/\|/g, '\\|');
-  checks.push({ line: i + 1, level: m[1] === 'err' ? 'error' : 'warning', msg: msg.length > 150 ? `${msg.slice(0, 147)}...` : msg });
+  const msg = (end === -1 ? m[4] : m[4].slice(0, end)).replace(/\\`/g, '`');
+  checks.push({ line: i + 1, level: m[1] === 'err' ? 'error' : 'warning', msg: cell(msg.length > 150 ? `${msg.slice(0, 147)}...` : msg) });
 });
 const errors = checks.filter((c) => c.level === 'error').length;
 const warnings = checks.length - errors;
@@ -31,7 +32,7 @@ const warnings = checks.length - errors;
 const RULES = [
   ['1', 'English only', 'warning only', 'A heuristic warning when an asset body looks Italian (`ITALIAN_MARKERS`). Nothing checks other languages.'],
   ['2', 'No vendored third-party content', 'no', 'Not checked. Only the manifest field `license` must equal `Apache-2.0`.'],
-  ['3', 'Foundry is self-contained', 'yes', 'Fails on any asset under `plugins/` that names another plugin, and on a `foundry-<plugin>:<id>` that does not resolve (`scripts/lib/discipline-gate.mjs`).'],
+  ['3', 'Emberdoor is self-contained', 'yes', 'Fails on any asset under `plugins/` that names another plugin, and on an `emberdoor-<plugin>:<id>` that does not resolve (`scripts/lib/discipline-gate.mjs`).'],
   ['4', 'No GSD', 'no', 'Not checked.'],
   ['5', 'Zero runtime dependencies', 'no', 'Not checked by this script; `CLAUDE.md` makes it a repository rule.'],
   ['6', 'Cross-platform', 'partly', 'Command hooks must use exec form (`command` + `args`). Cross-platform behaviour is checked by the tests, not here.'],
@@ -40,7 +41,7 @@ const RULES = [
 const RULES_IT = {
   1: 'Solo un avviso euristico quando il corpo di un asset sembra italiano (`ITALIAN_MARKERS`). Nessun controllo su altre lingue.',
   2: 'Non verificata. Solo il campo `license` del manifest deve valere `Apache-2.0`.',
-  3: 'Fallisce su ogni asset sotto `plugins/` che nomina un altro plugin e su un `foundry-<plugin>:<id>` che non si risolve (`scripts/lib/discipline-gate.mjs`).', 4: 'Non verificata.',
+  3: 'Fallisce su ogni asset sotto `plugins/` che nomina un altro plugin e su un `emberdoor-<plugin>:<id>` che non si risolve (`scripts/lib/discipline-gate.mjs`).', 4: 'Non verificata.',
   5: 'Non verificata da questo script; `CLAUDE.md` ne fa una regola del repository.',
   6: 'Gli hook di tipo command devono usare la forma exec (`command` + `args`). Il comportamento cross-platform è verificato dai test, non qui.',
   7: 'Non verificata.',
@@ -65,7 +66,7 @@ const SEV = { error: { en: 'error', it: 'errore' }, warning: { en: 'warning', it
 const YES = { yes: { en: 'yes', it: 'sì' }, no: { en: 'no', it: 'no' }, partly: { en: 'partly', it: 'in parte' }, 'warning only': { en: 'warning only', it: 'solo avviso' } };
 
 let inFence = false;
-const demoted = authoring.replace(/^# .*\n/, "").replace(/\]\(\.\/([^)]+)\)/g, "](https://github.com/fedcal/foundry/blob/main/$1)").split("\n").map((l) => {
+const demoted = authoring.replace(/^# .*\n/, "").replace(/\]\(\.\/([^)]+)\)/g, "](https://github.com/fedcal/emberdoor/blob/main/$1)").split("\n").map((l) => {
   if (/^\s*```/.test(l)) inFence = !inFence;
   if (!inFence && /Seventy agents/.test(l)) return l + " <!-- count-exempt -->";
   return !inFence && /^#{2,5} /.test(l) ? "#" + l : l;

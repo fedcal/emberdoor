@@ -1,7 +1,8 @@
 # PROPOSAL: a planning row for AUTHORING.md section 2
 
-**Status: PENDING MAINTAINER DECISION. Not adopted.** Nothing in `AUTHORING.md`,
-`agent-classes.json` or any agent's `model:` / `effort:` changes because of this file. (The request
+**Status: decided, not applied.** On 2026-12-08 the maintainer decided that the row joins the table
+(decision D48 in `ROADMAP.md`, milestone M68, which also removes this file). Nothing in `AUTHORING.md`,
+`agent-classes.json` or any agent's `model:` / `effort:` has changed yet. (The request
 named "section 7.2"; `AUTHORING.md` has no 7.2, and the work-class table is in section 2, so the
 proposal targets that table.)
 
@@ -11,7 +12,7 @@ A blind second labelling of all 81 agents (2026-11-30, one LLM labeller, model a
 removed, labels written before the declarations were opened) agreed with the declared model and
 effort for 62 of 81 agents, Cohen's kappa 0.57 (95% CI 0.40 to 0.74). It is a second opinion, not
 ground truth: one labeller, no human labels, and the same model family wrote the agents. The
-labels are stored as `independentClass` in `plugins/foundry-core/data/agent-classes.json`.
+labels are stored as `independentClass` in `plugins/emberdoor-core/data/agent-classes.json`.
 
 Of the 19 disagreements, most are planning, strategy or design agents for which the table has no row,
 so the labeller had to choose between "implementation" and "architecture". Its own notes name this a
@@ -38,7 +39,7 @@ strategy, information architecture".
 1. **Which model.** `sonnet`/`high` (cheaper; a human reviews the plan) or keep `opus`/`high` (a wrong plan
    propagates). This file does not decide; no eval has been run. Changing any current agent to the new
    row would be a change on a gated class and needs a recorded `llm-evaluator` eval first
-   (`model-change-evals.json`, `foundry models audit --diff <base>`).
+   (`model-change-evals.json`, `emberdoor models audit --diff <base>`).
 2. **Which agents move.** The list above is the labeller's, not a decision. A row with no agent mapped
    to it changes no cost.
 3. **Whether to add the row at all**, or to resolve the gap by re-mapping the seven agents above to

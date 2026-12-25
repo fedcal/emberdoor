@@ -1,0 +1,82 @@
+/**
+ * The values a command gives to its own variables, and a word with those values in place of `$X`.
+ *
+ * A file name can be put together from a variable and the text beside it. When the command itself says
+ * what the variable holds, the rules about written files judge the finished name too. All the values of
+ * a name count, wherever they are given: a loop or a function can run in another order than it is
+ * written. Read as values: `X=v`, also after `export`, `local`, `readonly` and their kin, `X+=v`,
+ * `X=(a b)`, the words of `for X in a b`, and `$X = v` in PowerShell. A value that comes from a command
+ * is not known, and the word stays as it is typed.
+ *
+ * A caller adds what it learns here to what it reads as typed, so this can only find more. At most
+ * MAX_VALUES values per name and MAX_FILLED names per word; linear in the command's length.
+ * Node standard library only; reads nothing from disk.
+ */
+const ASSIGNED = /^\$?([A-Za-z_]\w*)(\+?)=(.*)$/s;
+const NAME = /^\$?([A-Za-z_]\w*)$/;
+const REFERENCE = /\$(?:\{([A-Za-z_]\w*)(?:\[[^\]]*\])?\}|([A-Za-z_]\w*))/g;
+/** A command's output or a list: not one known text. `￾` is the tokenizer's mark for `$(`. */
+const NOT_KNOWN = /[`{￾]|\$[({]?$/;
+const MAX_VALUES = 8;
+const MAX_FILLED = 16;
+const MAX_ROUNDS = 6;
+const MAX_CHARS = 1024;
+
+const references = (text) => [...text.matchAll(REFERENCE)].map((m) => ({ at: m.index, end: m.index + m[0].length, name: m[1] ?? m[2] }));
+const put = (text, { at, end }, value) => text.slice(0, at) + value + text.slice(end);
+
+/** @returns {Map<string, string[]>} from the segments and `meta` of tokenize() */
+export function valuesOf(segments, meta) {
+  const values = new Map();
+  const add = (name, value) => {
+    if (value === '' || value.length > MAX_CHARS || NOT_KNOWN.test(value.replace(REFERENCE, ''))) return;
+    const before = values.get(name) ?? [];
+    const own = references(value).find((r) => r.name === name);
+    const known = own ? before.map((v) => put(value, own, v)) : [value];
+    values.set(name, [...new Set([...before, ...known])].slice(-MAX_VALUES));
+  };
+  segments.forEach((ws, i) => {
+    ws.forEach((word, k) => {
+      const m = word.length <= MAX_CHARS * 2 && ASSIGNED.exec(word);
+      if (m && m[2]) for (const v of values.get(m[1]) ?? []) add(m[1], v + m[3]);
+      else if (m) add(m[1], m[3]);
+      if (word === 'for' && ws[k + 2] === 'in' && NAME.test(ws[k + 1])) for (const v of ws.slice(k + 3, k + 3 + MAX_VALUES)) add(ws[k + 1], v);
+    });
+    const list = /^([A-Za-z_]\w*)=$/.exec(ws[ws.length - 1]);
+    if (list && meta[i].end === '(') for (const v of (segments[i + 1] ?? []).slice(0, MAX_VALUES)) add(list[1], v);
+    if (ws[0].startsWith('$') && NAME.test(ws[0]) && ws[1] === '=' && ws[2] !== undefined) add(ws[0].slice(1), ws[2]);
+  });
+  return values;
+}
+
+/** Both maps in one. */
+export const withValues = (a, b) => new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, [...new Set([...(a.get(k) ?? []), ...(b.get(k) ?? [])])].slice(-MAX_VALUES)]));
+
+const filled = new WeakMap();
+
+/** What `word` can be with the known values in place: [] when it holds none of them. One word is worked out once. */
+export function filledIn(word, values) {
+  if (!filled.has(values)) filled.set(values, new Map());
+  const known = filled.get(values);
+  if (!known.has(word)) known.set(word, fillIn(word, values));
+  return known.get(word);
+}
+
+function fillIn(word, values) {
+  if (!values.size || !word.includes('$') || word.length > MAX_CHARS) return [];
+  const knownIn = (text) => references(text).find((r) => values.has(r.name));
+  let open = [word];
+  const done = new Set();
+  for (let round = 0; round < MAX_ROUNDS && open.length; round += 1) {
+    const next = [];
+    for (const text of open) {
+      const ref = knownIn(text);
+      if (!ref) { if (text !== word) done.add(text); continue; }
+      next.push(...values.get(ref.name).map((v) => put(text, ref, v)).filter((t) => t.length <= MAX_CHARS));
+    }
+    open = [...new Set(next)].slice(-MAX_FILLED);
+  }
+  for (const text of open) if (!knownIn(text)) done.add(text);
+  // `$A/$1`: nothing in it is known yet, so it says no more than the word as typed.
+  return [...done].filter((t) => /[^/]/.test(t.replace(/\$(?:\{[^}]*\}|\w+|[@*#?$!-])/g, ''))).slice(-MAX_FILLED);
+}

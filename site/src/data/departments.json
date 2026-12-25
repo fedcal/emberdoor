@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "ops", "delivery", "ai", "data"]
+      "plugins": ["dev", "quality", "workflow", "ops", "ai", "data"]
     },
     {
       "id": "economic",
@@ -48,8 +48,8 @@
   ],
   "plugins": {
     "core": {
-      "en": "The kernel: the gates, the contracts between agents, governed memory and the `foundry` command.",
-      "it": "Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`."
+      "en": "The kernel: the gates, the contracts between agents, governed memory and the `emberdoor` command.",
+      "it": "Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `emberdoor`."
     },
     "dev": {
       "en": "Engineering: architecture, API design, security, integrations, UX and accessibility.",
@@ -58,6 +58,10 @@
     "quality": {
       "en": "Test strategy, contract and end-to-end testing, performance, observability and reliability.",
       "it": "Strategia di test, test di contratto ed end-to-end, prestazioni, osservabilità e affidabilità."
+    },
+    "workflow": {
+      "en": "Engineering habits for any stack: design, planning, test-first work, debugging, review and finishing a branch.",
+      "it": "Abitudini di ingegneria per qualsiasi stack: design, pianificazione, test prima del codice, debug, revisione e chiusura di un branch."
     },
     "ops": {
       "en": "Delivery and deploy: pipelines, containers, Kubernetes, Terraform, cloud and releases.",
@@ -82,10 +86,6 @@
     "business": {
       "en": "Governance of a business run as an agent fleet: role design, action ledger, decision review.",
       "it": "Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni."
-    },
-    "delivery": {
-      "en": "Incubating. A check of the delivery the user's own platforms run: what is missing, not enforced or paid.",
-      "it": "In incubazione. Un controllo della consegna sulle piattaforme dell'utente: che cosa manca, non è imposto o si paga."
     },
     "growth": {
       "en": "Positioning, launch, audience and fundraising for the project around the code.",

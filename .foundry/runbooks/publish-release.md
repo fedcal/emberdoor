@@ -1,14 +1,14 @@
 ---
-title: Publish a Foundry release to GitHub and Pages
-trigger: publish, release, pubblicare, deploy docs, ship foundry, tag a version, next release, cut a release, deploy runbook, bump version
+title: Publish an Emberdoor release to GitHub and Pages
+trigger: publish, release, pubblicare, deploy docs, ship emberdoor, tag a version, next release, cut a release, deploy runbook, bump version
 owner: maintainer
 lastVerified: 2026-12-08
 risk: high
 ---
 
-# Publish a Foundry release
+# Publish an Emberdoor release
 
-The routine release of `fedcal/foundry`, top to bottom: version number, release branch, lockstep
+The routine release of `fedcal/emberdoor`, top to bottom: version number, release branch, lockstep
 bump, local gates, pull request, merge, tag, `Release` workflow, roadmap sync, board, local update.
 Executed on 2026-12-08 for 0.3.0 (which followed 0.2.10 on the same day); the routine path below is
 that run. Anything not seen running that day is marked **unverified** where it appears.
@@ -18,13 +18,13 @@ separate runbook `first-publication`. Do not use it for a release.
 
 ## When to use
 
-Publishing a new version of Foundry from the existing repository: merging a release branch to `main`,
+Publishing a new version of Emberdoor from the existing repository: merging a release branch to `main`,
 tagging it, and letting Pages, the per-plugin tags, the GitHub release and the smoke install follow.
 
 ## When not to use
 
-- Documentation-only edits that need no version: they deploy through `.github/workflows/docs.yml` on
-  push to `main`, with no tag.
+- Documentation-only edits that need no version: they deploy through `.github/workflows/docs.yml` when
+  their pull request is merged into `main`, with no tag.
 - The repository or its Pages site does not exist: that is `first-publication`.
 - Only the GitHub issues need to follow `ROADMAP.md`: that is `sync-roadmap-to-github`.
 - Local experiments: nothing here is reversible from the public side once someone has fetched it.
@@ -33,11 +33,11 @@ tagging it, and letting Pages, the per-plugin tags, the GitHub release and the s
 
 | Name | Value |
 |---|---|
-| `REPO` | `fedcal/foundry` |
+| `REPO` | `fedcal/emberdoor` |
 | `VERSION` | the number being released, `X.Y.Z` without the `v`, worked out in step 1 |
 | `TAG` | `v$VERSION` |
-| `PAGES_URL` | `https://fedcal.github.io/foundry` |
-| `MAIN` | the maintainer's main checkout, `/Users/federicocalo/Desktop/prj/foundry` |
+| `PAGES_URL` | `https://emberdoor.federicocalo.dev` |
+| `MAIN` | the main checkout, the first line of `git worktree list` |
 | `REL` | the release worktree, `$MAIN/.claude/worktrees/rel-<digits of VERSION>`, e.g. `rel-030` for 0.3.0 |
 | `PR` | the pull request number, known after step 5 |
 | `RUN_ID` | a workflow run id, read from `gh run list` |
@@ -46,8 +46,8 @@ Shell state does not carry from one command call to the next. Set the parameters
 every call that uses them:
 
 ```bash
-REPO=fedcal/foundry; VERSION=X.Y.Z; TAG="v$VERSION"; PAGES_URL=https://fedcal.github.io/foundry
-MAIN=/Users/federicocalo/Desktop/prj/foundry; REL="$MAIN/.claude/worktrees/rel-XYZ"
+REPO=fedcal/emberdoor; VERSION=X.Y.Z; TAG="v$VERSION"; PAGES_URL=https://emberdoor.federicocalo.dev
+MAIN=$(git worktree list --porcelain | sed -n '1s/^worktree //p'); REL="$MAIN/.claude/worktrees/rel-XYZ"
 ```
 
 (`X.Y.Z` and `rel-XYZ` are the two values to type; everything else is fixed.)
@@ -69,6 +69,20 @@ Each must be independently confirmed before step 1.
 4. `claude --version` is not newer than the pin in `.github/workflows/validate.yml` unless the tree
    uses something newer and you move the pin in the same release (trap 12).
 
+## GitHub protections (in force since 2026-12-24)
+
+Read them again with `gh api repos/fedcal/emberdoor/rulesets` and
+`gh api repos/fedcal/emberdoor/actions/permissions` before a release.
+
+| Protection | Effect on a release or a contribution |
+|---|---|
+| Ruleset `main-integrity` | `main` cannot be deleted or force-pushed. No bypass |
+| Ruleset `main-required-checks` | A change reaches `main` only through a pull request with six green checks, including "Unit tests pass on every OS and Node line". The repository admin role can bypass it on a pull request only |
+| Ruleset `release-tags` | Tags matching `v*`, `*--v*` and `desktop-v*` cannot be moved or deleted. No bypass |
+| Actions policy | Only actions owned by GitHub may run, each pinned by full commit SHA |
+| Fork pull requests | Workflows from any outside contributor wait for a maintainer's approval on the pull request page. Read the diff before approving |
+| Head branches | GitHub deletes the branch when its pull request is merged |
+
 ## Steps
 
 ### 1. Decide the version number
@@ -88,7 +102,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 12 verticals' `foundry-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the 12 verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -113,7 +127,7 @@ All thirteen plugins and the marketplace move to `VERSION` in one commit.
 
 1. `version` in each of the 13 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
-   lists them (skip the `foundry-core` dependency lines, which hold a range).
+   lists them (skip the `emberdoor-core` dependency lines, which hold a range).
 2. **Only at a minor bump:** rewrite the 12 `"version": "^X.Y.0"` ranges in the verticals'
    `plugin.json`, and the places that print the range: `AUTHORING.md` (the manifest example),
    `site/src/content/docs/{en,it}/concepts/architecture.mdx`, `reference/authoring.md`,
@@ -132,12 +146,14 @@ All thirteen plugins and the marketplace move to `VERSION` in one commit.
    `site/src/data/project-status.json`. `grep -rn '<previous version>'` finds them; update only
    statements about the current version, never history or ranges quoted as history. `validate-assets`
    fails on a stale figure, so run it after the bump rather than trusting the grep.
-5. Refresh the published test count: `(cd "$REL/site" && npm ci && npm run refresh:tests)`, then update the hand-typed figure in `README.md`, `README.it.md` and `site/src/content/docs/{en,it}/start/why-foundry.md` (`gen-status` fails until they match; `grep -rn <old count>` finds them).
+5. Refresh the published test count, in this order: `(cd "$REL/site" && npm ci && npm run gen && npm run refresh:tests)`.
+   `gen` runs first because the tests compare the generated pages with their sources; the other order
+   gave five false failures on 2026-12-24. Then update the hand-typed figure in `README.md`, `README.it.md` and `site/src/content/docs/{en,it}/start/why-emberdoor.md` (`gen-status` fails until they match; `grep -rn <old count>` finds them).
 6. Hook integrity. **Carried over from earlier releases, not exercised on 0.3.0:** when hook code or
-   `plugins/foundry-core/lib/` changed since the last tag, review the diff, then regenerate and check:
+   `plugins/emberdoor-core/lib/` changed since the last tag, review the diff, then regenerate and check:
 
    ```bash
-   git -C "$REL" diff "v<previous>"..HEAD -- 'plugins/*/hooks/' plugins/foundry-core/lib/
+   git -C "$REL" diff "v<previous>"..HEAD -- 'plugins/*/hooks/' plugins/emberdoor-core/lib/
    node "$REL/scripts/hook-integrity.mjs" --write
    node "$REL/scripts/hook-integrity.mjs"            # expect: ok ... match for every plugin with hooks
    ```
@@ -157,19 +173,19 @@ All thirteen plugins and the marketplace move to `VERSION` in one commit.
 (cd "$REL" && node --test 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
-(cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build)
+(cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build && npm run check:links)
 ```
 
 Expected, in order:
 
 - `validate-assets`: "All assets conform to AUTHORING.md", no errors.
-- Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-foundry` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
+- Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
 - `release-tags --check`: "13 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs 26 generators; `gen:check` ends clean; the build ends with "Complete!". The
-  build runs `check-meta` and `check:links` as part of it.
+  build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
 
 Generators read review dates from git history, and the bump edits generator inputs such as
 `marketplace.json`. So after the `chore(release)` commit, run `npm run gen` in `site/` again, commit
@@ -187,7 +203,7 @@ Write the body to a file first: the shell gates false-block on some texts in inl
 
 ```bash
 git -C "$REL" push -u origin "release/$VERSION"
-gh pr create --repo "$REPO" --base main --head "release/$VERSION" --title "chore(release): Foundry $VERSION" --body-file <path to body file>
+gh pr create --repo "$REPO" --base main --head "release/$VERSION" --title "chore(release): Emberdoor $VERSION" --body-file <path to body file>
 ```
 
 Expected: the pull request URL; note its number as `PR`. The body lists what ships (the changelog
@@ -204,7 +220,8 @@ gh pr checks "$PR" --repo "$REPO"
 The second command is the one that counts: read it. At 0.3.0 the green state was **18 pass and
 2 skipping** (the two skips are by design). Anything `fail`, `cancel` or `pending` stops here.
 
-- A `cancelled` job with no steps is a runner outage: trap 3. Re-run, do not merge.
+- A `cancelled` job with no steps is a runner outage: trap 3. Re-run only that job, do not merge.
+- A direct push to `main` is refused by the ruleset. Do not use the admin bypass to merge a red table.
 - A failure on the Windows legs only: trap 4.
 - `gh run view <id> --log-failed` prints nothing while the run is still in progress.
 
@@ -254,7 +271,7 @@ exists: that window runs from the merge until step 9 and should be short (trap 5
 
 ```bash
 git -C "$MAIN" fetch origin
-git -C "$MAIN" tag -a "$TAG" -m "Foundry $TAG" origin/main
+git -C "$MAIN" tag -a "$TAG" -m "Emberdoor $TAG" origin/main
 git -C "$MAIN" push origin "$TAG"
 ```
 
@@ -278,7 +295,7 @@ Expected: four jobs, all `success`:
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
 | Per-plugin tags | the thirteen annotated `<plugin>--vX.Y.Z` tags on the same commit |
 | GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
-| Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/foundry#vX.Y.Z`, install `foundry-core` and `foundry-dev`, both report X.Y.Z |
+| Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
 
@@ -287,7 +304,7 @@ git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 13
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
-At 0.3.0: 13 `<plugin>--v0.3.0` tags and `https://github.com/fedcal/foundry/releases/tag/v0.3.0`. Re-running is
+At 0.3.0: 13 `<plugin>--v0.3.0` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.0`. Re-running is
 idempotent: `gh workflow run release.yml --repo "$REPO" -f version="$TAG"`. A red `smoke-install` cannot
 be fixed by moving the tag: publish the next patch (Rollback).
 
@@ -314,9 +331,8 @@ gh run view --repo "$REPO" <RUN_ID> --log | grep -E "WRITES|DRIFT|exceeds"
   Read the log line `WRITES: N (ceiling M)` and `DRIFT ... : 0`. On 0.3.0 it took two runs: 62 writes,
   then 85 (5 milestone retitles and 80 issue bodies).
 
-The push-trigger ceiling was 60 on 0.3.0 and is being raised to 300 in the following release (the
-change is not on `main` yet): this step works for both, because a run that fits applies by itself and
-a run that does not is re-run by hand with `max_writes`. Afterwards, confirm there is nothing left:
+The push-trigger ceiling is 300 (raised from 60 in 0.3.1): a run that fits applies by itself, and a
+run that does not is re-run by hand with `max_writes`, which takes at most 300. Afterwards, confirm there is nothing left:
 
 ```bash
 node "$MAIN/scripts/github-roadmap-sync.mjs" "$MAIN/ROADMAP.md"      # expect "Nothing to change", exit 0
@@ -338,7 +354,7 @@ node "$MAIN/scripts/project-fill.mjs" 36 --apply    # writes
 filled, so re-running resumes a failed run. Exit 1: a write failed. Exit 2: the board or a list could
 not be read in full, and nothing was written. **Gate:** read `NO PHASE OPTION`: a revision whose
 `Rev 2x` option does not exist on the board is added without a Phase. Add the option in the board
-settings and run again. Tests: `plugins/foundry-core/test/project-fill.test.mjs`. The dry run was run
+settings and run again. Tests: `plugins/emberdoor-core/test/project-fill.test.mjs`. The dry run was run
 against board 36 on 2026-12-24; `--apply` of this script has not been run.
 
 ### 13. Confirm the fixed issues are closed
@@ -355,8 +371,8 @@ release.
 ```bash
 git -C "$MAIN" merge --ff-only origin/main
 git -C "$MAIN" fetch --tags origin              # the per-plugin tags were made by the Release workflow
-claude plugin marketplace update foundry
-claude plugin update <plugin>@foundry          # once per installed plugin, e.g. foundry-core@foundry
+claude plugin marketplace update emberdoor
+claude plugin update <plugin>@emberdoor          # once per installed plugin, e.g. emberdoor-core@emberdoor
 ```
 
 Expected: the fast-forward succeeds; the update prints the new version for each plugin (12 went
@@ -364,7 +380,7 @@ Expected: the fast-forward succeeds; the update prints the new version for each 
 Code to apply it.
 
 Trap (issue #255, cause found on 0.3.2): when the marketplace source is this checkout (a `directory`
-source), Claude Code resolves the verticals' `foundry-core` range against the checkout's **local** tags.
+source), Claude Code resolves the verticals' `emberdoor-core` range against the checkout's **local** tags.
 The thirteen `<plugin>--vX.Y.Z` tags are created on GitHub by the Release workflow, after any earlier
 fetch, so without `fetch --tags` the kernel stays one version behind: `already at the latest version
 satisfying ^0.3.0 (0.3.1 …)`. Check with `claude plugin list --json`: the kernel's `installPath` must
@@ -388,22 +404,22 @@ previous runbook, not exercised on 0.3.0**).
   ```bash
   awk -v v="$VERSION" 'index($0,"## ["v"]")==1{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > "$TMPDIR/notes.md"
   test -s "$TMPDIR/notes.md"        # empty means the heading did not match: stop
-  gh release create "$TAG" --repo "$REPO" --title "Foundry $TAG" --notes-file "$TMPDIR/notes.md"
+  gh release create "$TAG" --repo "$REPO" --title "Emberdoor $TAG" --notes-file "$TMPDIR/notes.md"
   ```
 - **Retroactive tag** (a release merged but never tagged, e.g. `v0.2.0` at `35e9c37`):
 
   ```bash
   git show 35e9c37:CHANGELOG.md | grep -n '^## \[0.2.0\]'          # section exists
-  git show 35e9c37:plugins/foundry-core/.claude-plugin/plugin.json | grep '"version"'
+  git show 35e9c37:plugins/emberdoor-core/.claude-plugin/plugin.json | grep '"version"'
   git merge-base --is-ancestor 35e9c37 origin/main && echo ancestor
-  git tag -a v0.2.0 35e9c37 -m "Foundry v0.2.0"
+  git tag -a v0.2.0 35e9c37 -m "Emberdoor v0.2.0"
   git push origin v0.2.0
   ```
 
   Notes come from the `[0.2.0]` section as above; use `--latest=false` when a newer version exists.
   Confirm the commit is the one CI built (`gh run list --commit <full sha>`) before tagging.
-- **Interactive install check**, once in a real session: `/plugin marketplace add fedcal/foundry`,
-  `/plugin install foundry-core@foundry`. It proves what the smoke install cannot: that the plugins
+- **Interactive install check**, once in a real session: `/plugin marketplace add fedcal/emberdoor`,
+  `/plugin install emberdoor-core@emberdoor`. It proves what the smoke install cannot: that the plugins
   load in a session.
 
 ## Gates
@@ -454,12 +470,14 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
    #211). Diagnose:
 
    ```bash
-   gh api repos/fedcal/foundry/check-runs/<job id>/annotations --jq '.[] | .message'
-   gh api repos/fedcal/foundry/actions/jobs/<job id> --jq '"\(.conclusion) steps=\(.steps|length)"'
+   gh api repos/fedcal/emberdoor/check-runs/<job id>/annotations --jq '.[] | .message'
+   gh api repos/fedcal/emberdoor/actions/jobs/<job id> --jq '"\(.conclusion) steps=\(.steps|length)"'
    ```
 
-   `cancelled steps=0` is the capacity outage, not a test failure. Remedy: `gh run rerun <run id>
-   --failed`, then wait again. Never merge or tag on it. `gh run view --log-failed` returns nothing
+   `cancelled steps=0` is the capacity outage, not a test failure. Remedy, once the run has ended:
+   `gh run rerun <run id> --failed`, which re-runs only the failed and cancelled jobs, then wait
+   again. Keep one pull request in the queue for macOS runners at a time: do not push or re-run a
+   second one until the first has its runners. Never merge or tag on it. `gh run view --log-failed` returns nothing
    while the run is still in progress, so wait for the end before concluding there is no log.
 4. **Windows-only test failures (PR #184, 4 tests on all three Windows legs).** Two causes. Temp
    directories are handed out under the 8.3 short name (`RUNNER~1`), so a test comparing with the long
@@ -520,7 +538,7 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     the worktree first (`git worktree remove`) or leave the branch.
 16. **`node --test <dir>` does not work like a glob.** Use `node --test 'plugins/*/test/*.test.mjs'`;
     passing the directory reports `MODULE_NOT_FOUND`.
-17. **`base` matters for Pages project sites.** With `base: '/foundry'`, every internal link must
+17. **`base` matters for Pages project sites.** With `base: ''`, every internal link must
     include it. A link written as `/en/start/` 404s in production while working in `astro dev`.
 18. **Some official sources block automated checks** (403 from `hhs.gov`, `iso.org`). A 403 is not a
     dead link, but it is also not verification: annotate it rather than claiming the URL was checked.
@@ -551,16 +569,18 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     when `main` re-dated the released section: keep the branch's `[Unreleased]` body and take `main`'s
     heading line. A milestone agent may also skip the site changelog mirrors; they are now generated, so
     run `npm run gen`.
-27. **The `foundry` MCP server writes memory into the main checkout even when the work happens in a
+27. **The `emberdoor` MCP server writes memory into the main checkout even when the work happens in a
     worktree**, so facts written during release work got ids that already existed on the integration
     branch. Write facts from the checkout that holds the newest memory, or move and renumber them and
-    run `foundry memory index`.
-28. **`claude plugin validate plugins/foundry-core --strict` fails on `bin/`** (claude.ai refuses it).
-    It matters only for Anthropic's directory, which Foundry is not listed in; it is not a release gate.
+    run `emberdoor memory index`.
+28. **`claude plugin validate plugins/emberdoor-core --strict` fails on `bin/`** (claude.ai refuses it).
+    It matters only for Anthropic's directory, which Emberdoor is not listed in; it is not a release gate.
 29. **`0.2.0` predates lockstep**: at its commit the verticals are still `0.1.1`. That is a fact of
     the history, not something to rewrite or to "fix" with a retroactive tag.
-30. **No tag ruleset exists** (as of 2026-12-07), so "tags never move" is a convention and not
-    enforced. Do not rely on GitHub to refuse a moved tag.
+30. **Release tags are protected since 2026-12-24** (ruleset `release-tags`: `v*`, `*--v*`,
+    `desktop-v*`): GitHub refuses to move or delete one. A tag on the wrong commit stays there, so
+    check the commit before the push. `main` takes changes only through a pull request; read its
+    checks before the merge.
 
 ## Definition of done
 
@@ -587,6 +607,9 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-24 - Added the GitHub protections; `gen` moved before `refresh:tests` in step 3.5; trap 3
+  now says to re-run only the failed jobs, one pull request at a time; trap 30 replaced. The
+  protections were read with `gh api`; no release has been run under them yet.
 - 2026-12-08 - Restructured so the routine release is the main, numbered path (steps 1-14, gates,
   rollback, traps, a checklist for done), written from the record of releasing 0.3.0 the same day
   (PRs #184 and #211, the `Release` workflow's first fully recorded run, roadmap sync of 62 then 85
@@ -606,9 +629,9 @@ A release is done when every box holds:
   and the Definition of done. Executed by the lead on 2026-12-07: the retroactive 0.2.9 per-plugin
   tags (thirteen `<plugin>--v0.2.9`, on `fd2d38d`). Verified locally: marketplace add, install and
   `plugin list --json` work with no login in an empty `CLAUDE_CONFIG_DIR` on Claude Code 2.1.332,
-  against `fedcal/foundry#v0.2.9`. Not yet executed: the workflow itself (it first runs on the next
+  against `fedcal/emberdoor#v0.2.9`. Not yet executed: the workflow itself (it first runs on the next
   `vX.Y.Z` tag). Traps: a short SHA makes `gh run list --commit` return nothing, so the workflow
-  uses the full SHA; `claude plugin validate plugins/foundry-core --strict` fails on `bin/` (claude.ai
+  uses the full SHA; `claude plugin validate plugins/emberdoor-core --strict` fails on `bin/` (claude.ai
   refuses it; from Claude Code 2.1.346 this is a note and `--strict` passes, checked on 2.1.352),
   which only matters for Anthropic's directory; no tag ruleset exists yet.
 - 2026-08-27 — Written while preparing the 0.1.0 release. `lastVerified` stays `null` until the
@@ -635,7 +658,7 @@ A release is done when every box holds:
   `/it/` all 200, and the marketplace manifest over raw.githubusercontent listing 13 plugins at
   0.2.1. `lastVerified` set for those steps. The first push turned `Validate` red (CI validator
   pinned at 2.1.259); two traps added. Step 9 (`/plugin install`) remains unverified by hand.
-- 2026-11-29 - M02 trap: the security pages carried "Foundry is at 0.1.0" through 0.2.1 and the
+- 2026-11-29 - M02 trap: the security pages carried "Emberdoor is at 0.1.0" through 0.2.1 and the
   0.2.2 bump; the new counts gate caught it. Lockstep step 4 now names those pages.
 - 2026-11-30 - Executed "Subsequent releases" for 0.2.2 (tag on `e6ffbef`, `--latest=false`) and 0.2.3
   (tag on `ed43368`, fast-forwarded from `release/0.2.3`). Both `Validate` and `Documentation` were
@@ -699,8 +722,8 @@ A release is done when every box holds:
     (a database URL with a password) rather than touching the examples filter.
   - **Grep for local paths before a first push of research or benchmark output** (`/Users/`,
     scratch directories): generated results carried them.
-  - **The `foundry` MCP server writes memory into the main checkout even when the work happens in a
+  - **The `emberdoor` MCP server writes memory into the main checkout even when the work happens in a
     worktree**, so facts written during release work got ids that already existed on the
     integration branch. Write facts from the checkout that holds the newest memory, or move and
-    renumber them and run `foundry memory index`.
+    renumber them and run `emberdoor memory index`.
   - The Projects v2 board is not updated by `Roadmap sync`; run `scripts/project-fill.mjs` (step 12).

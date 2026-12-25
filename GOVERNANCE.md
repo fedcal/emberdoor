@@ -1,8 +1,11 @@
 # Governance
 
-Foundry has one maintainer, Federico Calò (`@fedcal`), who decides everything. The full page, with
+Emberdoor has one maintainer, Federico Calò (`@fedcal`), who decides everything. The full page, with
 the same content in more detail, is
-[Governance](https://fedcal.github.io/foundry/en/project/governance/).
+[Governance](https://emberdoor.federicocalo.dev/en/project/governance/).
+
+Changes reach `main` through a pull request with green checks. No second person has to approve one,
+and the maintainer can merge before the checks end.
 
 ## What is not defined
 
@@ -19,12 +22,12 @@ the same content in more detail, is
 | ADRs | [`docs/adr/`](./docs/adr/README.md) | Never edited after acceptance, except the status line. A change is a new record that supersedes the old one. |
 | Roadmap revisions | `ROADMAP.md` section 11 | Nothing is deleted or renumbered. |
 
-The re-planning triggers T1 to T20 in `ROADMAP.md` section 8 say what reopens a decision.
+The re-planning triggers (`T1` onwards) in `ROADMAP.md` section 8 say what reopens a decision.
 
 ## How to propose a change
 
-Ask in [GitHub Discussions](https://github.com/fedcal/foundry/discussions), or open an
-[issue](https://github.com/fedcal/foundry/issues/new/choose). The maintainer records an accepted
+Ask in [GitHub Discussions](https://github.com/fedcal/emberdoor/discussions), or open an
+[issue](https://github.com/fedcal/emberdoor/issues/new/choose). The maintainer records an accepted
 change as a D-number row, an ADR or a roadmap revision. Pull requests follow
 [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`AUTHORING.md`](./AUTHORING.md). Conduct is covered by
 [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md); support by [`SUPPORT.md`](./SUPPORT.md).

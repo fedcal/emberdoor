@@ -7,17 +7,17 @@ last_reviewed: "2026-12-24"
 ---
 
 Usa questa pagina per sapere se la strada da un'attività alla produzione è configurata, prima del primo rilascio o quando
-nessuno ne è sicuro. Serve il plugin [`foundry-delivery`](/foundry/it/plugins/delivery/), che è in incubazione: il formato del
+nessuno ne è sicuro. Serve il plugin [`emberdoor-delivery`](/it/plugins/delivery/), che è in incubazione: il formato del
 file può ancora cambiare.
 
-Prerequisiti: un progetto con `.foundry/` (esegui `foundry init`) e il plugin installato e attivo. Il controllo offline non
+Prerequisiti: un progetto con `.emberdoor/` (esegui `emberdoor init`) e il plugin installato e attivo. Il controllo offline non
 richiede account né rete.
 
 ## 1. Scrivi il file
 
-Crea `.foundry/delivery.json`. Questo è il file più piccolo che viene accettato; non è completo, e il controllo lo dirà:
+Crea `.emberdoor/delivery.json`. Questo è il file più piccolo che viene accettato; non è completo, e il controllo lo dirà:
 
-```json title=".foundry/delivery.json"
+```json title=".emberdoor/delivery.json"
 {
   "schema": "tenant.v1",
   "tenant": "orders",
@@ -29,8 +29,8 @@ Crea `.foundry/delivery.json`. Questo è il file più piccolo che viene accettat
 ```
 
 Uno completo, per Spring Boot, Angular e tre ambienti, è in
-`plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. Puoi anche usare la skill
-`/foundry-delivery:check-delivery`: legge il repository e chiede ciò che non trova.
+`plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. Puoi anche usare la skill
+`/emberdoor-delivery:check-delivery`: legge il repository e chiede ciò che non trova.
 
 Gli ambienti possono avere qualsiasi nome e numero. Conta il `role`: `development`, `acceptance`, `production`, oppure `other` per gli altri.
 Dei primi tre ne serve almeno uno ciascuno. Più ambienti possono essere `development` o `acceptance`: il lavoro deve allora passare in tutti, nell'ordine
@@ -42,7 +42,7 @@ Il valore resta tra i segreti della tua piattaforma.
 ## 2. Esegui il controllo
 
 ```bash
-foundry delivery check
+emberdoor delivery check
 ```
 
 | Codice di uscita | Significato |
@@ -61,7 +61,7 @@ Offline, un'approvazione è solo ciò che dice il file. Per leggere la regola ve
 1. Crea un token personale di tipo fine-grained, limitato a questo repository, con i permessi di sola lettura **Metadata** e
    **Actions**.
 2. Mettilo in una variabile del terminale o della CI, e scrivi il **nome** della variabile in `forge.credentials.token`.
-3. Esegui `foundry delivery check --online`.
+3. Esegui `emberdoor delivery check --online`.
 
 Il comando fa una chiamata per il repository e una per ogni ambiente di accettazione o di produzione. Non scrive nulla.
 
@@ -77,9 +77,9 @@ di contarla tra le cose da sistemare.
 ## 4. Leggi che cosa costa
 
 L'ultima parte elenca che cosa si paga e su quale account: minuti di CI, uso dei modelli e consumi degli agenti del fornitore.
-Foundry non paga nulla e non conta i minuti. Imposta sulla piattaforma un budget che fermi l'uso, dalla pagina che il controllo indica.
+Emberdoor non paga nulla e non conta i minuti. Imposta sulla piattaforma un budget che fermi l'uso, dalla pagina che il controllo indica.
 
-`limits.modelUsdPerRun` è il massimo che può spendere un'esecuzione di Claude Code avviata da Foundry. Nessun comando di questa
+`limits.modelUsdPerRun` è il massimo che può spendere un'esecuzione di Claude Code avviata da Emberdoor. Nessun comando di questa
 versione ne avvia una.
 
 ## Gli account che servono
@@ -87,10 +87,10 @@ versione ne avvia una.
 Il tracker, la chat, la forge e i loro piani sono tuoi. Per una parte mancante il controllo indica l'account da creare e la pagina
 del fornitore. Il tracker e la chat sono facoltativi.
 
-Sono le automazioni delle piattaforme a spostare i ticket e a inviare gli avvisi; Foundry non fa né l'uno né l'altro. Le righe `automation:tracker` e `automation:chat` dicono come attivarle e
+Sono le automazioni delle piattaforme a spostare i ticket e a inviare gli avvisi; Emberdoor non fa né l'uno né l'altro. Le righe `automation:tracker` e `automation:chat` dicono come attivarle e
 quale permesso serve. Sono `configured`, `missing`, oppure `not-checkable` quando nessun programma ha potuto leggerle. Questa versione non ne legge alcuna, quindi controllale tu: il controllo le elenca alla fine.
 
 ## Per un altro programma
 
-`foundry delivery check --json` stampa lo stesso resoconto come un solo documento JSON. I campi sono in
-`plugins/foundry-delivery/references/json-output.md`.
+`emberdoor delivery check --json` stampa lo stesso resoconto come un solo documento JSON. I campi sono in
+`plugins/emberdoor-delivery/references/json-output.md`.

@@ -45,7 +45,7 @@ so a typo in a property name is caught instead of dropped.
 
 ## The nineteen contracts
 
-They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
+They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
 
 | Contract | Carries | Required beyond `schema` and `producedBy` |
@@ -65,10 +65,10 @@ They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to `pass`, `review`, `fail` or `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | A jurisdiction, tax or standard pack read by the kernel pack loader (a data file, not a blackboard artifact; no `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
-| `tenant.v1` | Incubating. The delivery file of a project, `.foundry/delivery.json`, written by a person and read by `foundry-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
+| `tenant.v1` | Incubating. The delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
 | `tenant.v2` | Incubating. `tenant.v1` with what people say of the delivery record, `reconciliations` and `confirmations`; `tenant.v1` stays valid (no `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | Incubating. One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
-| `delivery-step.v1` | Incubating. One step of a task or a release in the record of `foundry-delivery`. It states what was read and does not prove it (no `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
+| `delivery-step.v1` | Incubating. One step of a task or a release in the record of `emberdoor-delivery`. It states what was read and does not prove it (no `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -84,7 +84,7 @@ Every agent declares which it consumes and which it produces, verbatim in its bo
 `plan.v1` — the wave definitions and their gates
 
 ## Output contract
-`finding.v1` — written to `.foundry/blackboard/audit/appsec-reviewer.json`
+`finding.v1` — written to `.emberdoor/blackboard/audit/appsec-reviewer.json`
 ```
 
 ## How a validation failure reaches the agent
@@ -104,11 +104,11 @@ Fix and call again.
 The agent has the errors in its own context and corrects itself.
 
 **2. The `validate-contract` hook catches direct writes.** If an agent uses Write or Edit on a
-`.json` file under `.foundry/blackboard/`, the `PostToolUse` hook validates it and returns the
+`.json` file under `.emberdoor/blackboard/`, the `PostToolUse` hook validates it and returns the
 violations as additional context:
 
 ```
-Foundry: appsec-reviewer.json violates finding.v1. Fix it before continuing:
+Emberdoor: appsec-reviewer.json violates finding.v1. Fix it before continuing:
 - #/evidence/0: missing required property "ref"
 ```
 
@@ -116,14 +116,14 @@ This path is **non-blocking**: the file has already been written when the messag
 catches the two cases before validation — a file that is not parseable JSON, and one with no
 `schema` field at all — and reports the list of available contracts when the id is unknown.
 
-**3. `foundry doctor` sweeps everything.** Every artifact under `.foundry/blackboard/` is parsed
+**3. `emberdoor doctor` sweeps everything.** Every artifact under `.emberdoor/blackboard/` is parsed
 and validated; the check fails with a count per file. This is the one that catches artifacts
 written before a schema was tightened.
 
 **4. On demand.** From the shell:
 
 ```bash
-foundry validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
+emberdoor validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
 ```
@@ -159,7 +159,7 @@ resolved by filename within the same schema directory.
 
 Keywords outside that subset — `oneOf`, `anyOf`, `allOf`, `if`/`then`, `patternProperties`,
 `uniqueItems`, `dependentRequired` — are **ignored, not rejected**. A schema that relies on them
-will appear to validate anything. Do not author one; every Foundry schema is written against the
+will appear to validate anything. Do not author one; every Emberdoor schema is written against the
 supported subset on purpose.
 
 One more consequence of the subset: when a `type` check fails, validation of that subtree stops.
@@ -172,7 +172,7 @@ string is missing.
 `finding.v2` beside it, not changing `finding.v1`.
 
 The reason is that validation results are already on disk and in git. Artifacts under
-`.foundry/blackboard/` were accepted against a specific version; agent bodies name a specific
+`.emberdoor/blackboard/` were accepted against a specific version; agent bodies name a specific
 version as their output contract; runs are rerun months later and expected to behave the same. Edit
 `v1` and every one of those becomes a claim about a document that no longer exists.
 
@@ -185,5 +185,5 @@ The practical rules:
 - Migrating means updating each agent's declared output contract to `v2`, in a change you can
   review, and leaving old artifacts valid against `v1`.
 
-`foundry-core` records the family it ships in `plugin.json` as `metadata.foundry.contracts: "v1"`,
+`emberdoor-core` records the family it ships in `plugin.json` as `metadata.emberdoor.contracts: "v1"`,
 so a vertical can tell which contract generation the installed kernel provides.

@@ -25,7 +25,7 @@ const REPORTER = pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.
 
 /** Run the files with Node's runner: what a person reads goes to the screen, the results to a file. */
 function runFiles(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-box-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-box-'));
   const results = path.join(dir, 'results.jsonl');
   // Set when this runs inside another `node --test`; it would change what the inner runner prints.
   const { NODE_TEST_CONTEXT, ...env } = process.env;

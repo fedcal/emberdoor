@@ -9,13 +9,15 @@ export const DECISION = {
   secrets: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
   'ask-write': { en: 'ask at `gate` and at `warn`', it: 'ask con `gate` e con `warn`' },
   'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
-  stop: { en: 'block (strike-check: add context at `warn`)', it: 'block (strike-check: aggiunge contesto con `warn`)' },
+  stop: { en: 'block at `gate` and at `warn`', it: 'block con `gate` e con `warn`' },
+  // strike-check follows its own key, not `enforcement`.
+  'stop-strike': { en: 'by `lateralStrike`: `block` blocks, `warn` adds context', it: 'secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto' },
 };
 
 export const SWITCH = {
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`',
-  'foundry-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
+  'emberdoor-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 
 export const START = '<!-- gen:gates:start -->';
@@ -23,11 +25,11 @@ export const END = '<!-- gen:gates:end -->';
 
 const TEXT = {
   en: {
-    intro: 'Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule with an override id accepts an expiring entry in `.foundry/overrides.json`; a rule marked "none" does not.',
+    intro: 'Generated from the pages under [Gates](/en/reference/gates/). A rule with an override id accepts an expiring entry in `.emberdoor/overrides.json`; a rule marked "none" does not.',
     bash: (n) => `The Bash rules (${n}) are`, and: 'and', none: 'none', head: ['Rule', 'Hook script', 'Decision', 'Override', 'Switch'],
   },
   it: {
-    intro: 'Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.foundry/overrides.json`; una regola "nessuno" no.',
+    intro: 'Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.emberdoor/overrides.json`; una regola "nessuno" no.',
     bash: (n) => `Le regole Bash (${n}) sono`, and: 'e', none: 'nessuno', head: ['Regola', 'Script hook', 'Decisione', 'Deroga', 'Interruttore'],
   },
 };
@@ -45,7 +47,7 @@ export function limitsRegion(loc, gates) {
     const scripts = g.script.split(',').map((s) => code(s.trim().replace(/ \(.*/, '')));
     // A Bash or skill rule has no switch of its own: only `enforcement: "off"` turns it off.
     return row([
-      `[${code(id)}](/foundry/${loc}/reference/gates/${id}/)`, scripts.join(', '), DECISION[g.kind][loc],
+      `[${code(id)}](/${loc}/reference/gates/${id}/)`, scripts.join(', '), DECISION[g.kind][loc],
       g.override ? code('overrides.json') : t.none, SWITCH[id] ?? code('enforcement: "off"'),
     ]);
   });

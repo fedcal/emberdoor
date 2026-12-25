@@ -22,8 +22,7 @@ const STR = {
     event: 'Event', matcher: 'Matcher', script: 'Script', timeout: 'Timeout', onFailure: 'On failure', purpose: 'What it does',
     allMatch: '(every occurrence)', sec: (n) => `${n} s`,
     noHooks: 'This plugin registers no hooks.',
-    noAgents: 'This plugin has no agents.',
-    enableCore: 'Install it with the two lines below. `foundry-core` ships `defaultEnabled: true`, so no `/plugin enable` is needed; restart Claude Code or run `/reload-plugins` afterwards.',
+    enableCore: 'Install it with the two lines below. `emberdoor-core` ships `defaultEnabled: true`, so no `/plugin enable` is needed; restart Claude Code or run `/reload-plugins` afterwards.',
     enableVert: (dep) => `Install and enable it with the three lines below. The plugin ships \`defaultEnabled: false\`, so nothing loads until \`/plugin enable\` runs, and it depends on \`${dep}\`, which the install pulls in. Restart Claude Code or run \`/reload-plugins\` afterwards.`,
     forkNote: 'Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.',
     count: (a, s) => `${a} agent${a === 1 ? '' : 's'}, ${s} skill${s === 1 ? '' : 's'}`,
@@ -43,8 +42,7 @@ const STR = {
     event: 'Evento', matcher: 'Matcher', script: 'Script', timeout: 'Timeout', onFailure: 'In caso di errore', purpose: 'Cosa fa',
     allMatch: '(ogni occorrenza)', sec: (n) => `${n} s`,
     noHooks: 'Questo plugin non registra hook.',
-    noAgents: 'Questo plugin non ha agenti.',
-    enableCore: 'Installalo con le due righe qui sotto. `foundry-core` ha `defaultEnabled: true`, quindi `/plugin enable` non serve; poi riavvia Claude Code o esegui `/reload-plugins`.',
+    enableCore: 'Installalo con le due righe qui sotto. `emberdoor-core` ha `defaultEnabled: true`, quindi `/plugin enable` non serve; poi riavvia Claude Code o esegui `/reload-plugins`.',
     enableVert: (dep) => `Installalo e abilitalo con le tre righe qui sotto. Il plugin ha \`defaultEnabled: false\`: finché non esegui \`/plugin enable\` non carica nulla, e dipende da \`${dep}\`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui \`/reload-plugins\`.`,
     forkNote: 'Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l\'agente soltanto nel proprio testo.',
     count: (a, s) => `${a} agent${a === 1 ? 'e' : 'i'}, ${s} skill`,
@@ -73,7 +71,6 @@ function writesCell(a, S) {
 /** Two tables: runtime settings, then when to use and where the output lands. */
 export function renderAgents(agents, lang) {
   const S = STR[lang];
-  if (!agents.length) return S.noAgents;
   const runtime = table(
     [S.agent, S.model, S.effort, S.turns, S.tools, S.notes],
     agents.map((a) => [code(a.name), code(a.model), code(a.effort), a.maxTurns, toolsCell(a, S), [a.isolation && S.isolation(a.isolation), a.memory && `memory: ${a.memory}`].filter(Boolean).join(', ')]),
@@ -151,9 +148,9 @@ export function renderHooks(plugin, lang) {
 export function renderEnable(plugin, lang) {
   const S = STR[lang];
   const m = pluginManifest(plugin);
-  const lines = ['/plugin marketplace add fedcal/foundry', `/plugin install ${plugin}@foundry`];
-  if (m.defaultEnabled !== true) lines.push(`/plugin enable ${plugin}@foundry`);
+  const lines = ['/plugin marketplace add fedcal/emberdoor', `/plugin install ${plugin}@emberdoor`];
+  if (m.defaultEnabled !== true) lines.push(`/plugin enable ${plugin}@emberdoor`);
   const dep = (m.dependencies || []).map((d) => d.name).join(', ');
-  const intro = m.defaultEnabled === true ? S.enableCore : S.enableVert(dep || 'foundry-core');
+  const intro = m.defaultEnabled === true ? S.enableCore : S.enableVert(dep || 'emberdoor-core');
   return `${intro}\n\n\`\`\`text title="${lang === 'it' ? 'Prompt di Claude Code' : 'Claude Code prompt'}"\n${lines.join('\n')}\n\`\`\``;
 }

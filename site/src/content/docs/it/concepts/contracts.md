@@ -45,7 +45,7 @@ quindi un refuso nel nome di una proprietà viene intercettato invece che scarta
 
 ## I diciannove contratti
 
-Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
+Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
 
 | Contratto | Che cosa porta | Obbligatori oltre a `schema` e `producedBy` |
@@ -65,10 +65,10 @@ Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in `pass`, `review`, `fail` o `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto della lavagna; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
-| `tenant.v1` | In incubazione. Il file di consegna di un progetto, `.foundry/delivery.json`, scritto da una persona e letto da `foundry-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
+| `tenant.v1` | In incubazione. Il file di consegna di un progetto, `.emberdoor/delivery.json`, scritto da una persona e letto da `emberdoor-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
 | `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna, `reconciliations` e `confirmations`; `tenant.v1` resta valido (niente `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | In incubazione. Un ambiente dentro `tenant.v1`: il ruolo, l'ordine, i comandi e l'approvazione che usa (niente `producedBy`) | `id`, `role`, `order` |
-| `delivery-step.v1` | In incubazione. Un passo di un'attività o di un rilascio nel registro di `foundry-delivery`. Dichiara ciò che è stato letto e non lo dimostra (niente `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
+| `delivery-step.v1` | In incubazione. Un passo di un'attività o di un rilascio nel registro di `emberdoor-delivery`. Dichiara ciò che è stato letto e non lo dimostra (niente `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 
 Tre di questi codificano una regola più che una forma. `adr.v1` richiede almeno due opzioni, perché
 un record di decisione con una sola opzione è una giustificazione scritta a posteriori.
@@ -84,7 +84,7 @@ Ogni agente dichiara che cosa consuma e che cosa produce, alla lettera nel propr
 `plan.v1` — the wave definitions and their gates
 
 ## Output contract
-`finding.v1` — written to `.foundry/blackboard/audit/appsec-reviewer.json`
+`finding.v1` — written to `.emberdoor/blackboard/audit/appsec-reviewer.json`
 ```
 
 ## Come un errore di validazione raggiunge l'agente
@@ -104,11 +104,11 @@ Fix and call again.
 L'agente ha gli errori nel proprio contesto e si corregge da solo.
 
 **2. L'hook `validate-contract` intercetta le scritture dirette.** Se un agente usa Write o Edit su
-un file `.json` sotto `.foundry/blackboard/`, l'hook `PostToolUse` lo valida e restituisce le
+un file `.json` sotto `.emberdoor/blackboard/`, l'hook `PostToolUse` lo valida e restituisce le
 violazioni come contesto aggiuntivo:
 
 ```
-Foundry: appsec-reviewer.json violates finding.v1. Fix it before continuing:
+Emberdoor: appsec-reviewer.json violates finding.v1. Fix it before continuing:
 - #/evidence/0: missing required property "ref"
 ```
 
@@ -116,14 +116,14 @@ Questa via **non blocca**: quando il messaggio arriva il file è già stato scri
 i due casi che precedono la validazione — un file che non è JSON interpretabile e uno privo del
 campo `schema` — e riporta l'elenco dei contratti disponibili quando l'id è sconosciuto.
 
-**3. `foundry doctor` passa tutto in rassegna.** Ogni artefatto sotto `.foundry/blackboard/` viene
+**3. `emberdoor doctor` passa tutto in rassegna.** Ogni artefatto sotto `.emberdoor/blackboard/` viene
 interpretato e validato; il controllo fallisce con il numero di violazioni per file. È quello che
 intercetta gli artefatti scritti prima che uno schema venisse irrigidito.
 
 **4. Su richiesta.** Da shell:
 
 ```bash
-foundry validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
+emberdoor validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
 ```
@@ -160,7 +160,7 @@ Il validatore copre il sottoinsieme di parole chiave usato dai diciannove contra
 
 Le parole chiave fuori da quel sottoinsieme — `oneOf`, `anyOf`, `allOf`, `if`/`then`,
 `patternProperties`, `uniqueItems`, `dependentRequired` — vengono **ignorate, non rifiutate**. Uno
-schema che le usa sembrerà validare qualsiasi cosa. Non scriverne uno: ogni schema Foundry è scritto
+schema che le usa sembrerà validare qualsiasi cosa. Non scriverne uno: ogni schema Emberdoor è scritto
 di proposito contro il sottoinsieme supportato.
 
 Un'altra conseguenza del sottoinsieme: quando un controllo di `type` fallisce, la validazione di
@@ -173,7 +173,7 @@ l'elenco di ogni campo mancante nella stringa.
 Rompere uno schema significa aggiungere `finding.v2` accanto, non cambiare `finding.v1`.
 
 Il motivo è che i risultati di validazione sono già su disco e in git. Gli artefatti sotto
-`.foundry/blackboard/` sono stati accettati contro una versione precisa; i corpi degli agenti
+`.emberdoor/blackboard/` sono stati accettati contro una versione precisa; i corpi degli agenti
 nominano una versione precisa come contratto di output; le esecuzioni vengono ripetute mesi dopo e
 ci si aspetta lo stesso comportamento. Modifica `v1` e ognuno di quei riferimenti diventa
 un'affermazione su un documento che non esiste più.
@@ -188,6 +188,6 @@ Le regole pratiche:
 - Migrare significa aggiornare il contratto di output dichiarato da ciascun agente a `v2`, in una
   modifica che puoi rivedere, lasciando validi contro `v1` gli artefatti vecchi.
 
-`foundry-core` registra la famiglia che distribuisce in `plugin.json` come
-`metadata.foundry.contracts: "v1"`, così un verticale può sapere quale generazione di contratti
+`emberdoor-core` registra la famiglia che distribuisce in `plugin.json` come
+`metadata.emberdoor.contracts: "v1"`, così un verticale può sapere quale generazione di contratti
 fornisce il kernel installato.
