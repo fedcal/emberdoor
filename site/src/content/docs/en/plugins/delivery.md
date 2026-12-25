@@ -133,7 +133,7 @@ The address has to be a plain one: `https://host/path`, `ssh://host/path` or `gi
 
 What `git replace` or `.git/info/grafts` changed in the clone is not used. A clone that borrows objects from another folder is not read at all: `--reference` and `--shared` make one, and so does a link in `.git/objects`. The answer is exit code 2.
 
-One thing is not noticed: false contents that are already in `.git/objects`, because git does not check an object when it reads it. Somebody can have written them there by hand, or the clone can have copied them from another folder of the same disk, for example with `--dissociate`. So run `reconcile` in a new clone from your platform that only you or your pipeline can write to.
+`reconcile` relies on the objects that the clone holds: git does not check them again when it reads them. Run it in a new clone from your platform that only you or your pipeline can write to.
 
 **Git settings in the repository.** A setting can start a program or send git somewhere else. So before each call to the remote, the names of the settings in the repository's own files are read, never their values, and only the ones known to do no harm are let through.
 Any other one ends the command with exit code 2 and its name. Take it out of the repository, or set it for your own account with `git config --global`: the settings of your account are your choice. No hook is started, no submodule is entered, and no variable whose name begins with `GIT_` is passed on. So a key named in `GIT_SSH_COMMAND` or `GIT_SSH` is not used: name it in your account, with `git config --global core.sshCommand` or in `~/.ssh/config`.

@@ -134,7 +134,7 @@ L'indirizzo deve essere semplice: `https://host/percorso`, `ssh://host/percorso`
 
 Ciò che `git replace` o `.git/info/grafts` hanno cambiato nel clone non viene usato. Un clone che prende oggetti da un'altra cartella non viene letto affatto: lo creano `--reference` e `--shared`, e anche un collegamento dentro `.git/objects`. Il codice di uscita è 2.
 
-Una cosa non viene notata: un contenuto falso che è già in `.git/objects`, perché git non controlla un oggetto quando lo legge. Può averlo scritto qualcuno a mano, oppure il clone può averlo copiato da un'altra cartella dello stesso disco, per esempio con `--dissociate`. Per questo esegui `reconcile` in un clone nuovo, preso dalla tua piattaforma, in cui possono scrivere solo tu o la tua pipeline.
+`reconcile` si basa sugli oggetti che il clone contiene: git non li ricontrolla quando li legge. Eseguilo in un clone nuovo, preso dalla tua piattaforma, in cui possono scrivere solo tu o la tua pipeline.
 
 **Impostazioni git nel repository.** Un'impostazione può avviare un programma o mandare git altrove. Per questo, prima di ogni chiamata al remote, si leggono i nomi delle impostazioni nei file del repository, mai i valori, e passano solo quelle che si sa essere innocue.
 Con qualunque altra il comando termina con codice di uscita 2 e ne dice il nome. Toglila dal repository, oppure mettila nelle impostazioni del tuo account con `git config --global`: quelle sono una tua scelta. Nessun hook viene avviato, non si entra in nessun sottomodulo e nessuna variabile il cui nome comincia con `GIT_` viene passata a git. Quindi una chiave indicata in `GIT_SSH_COMMAND` o `GIT_SSH` non viene usata: indicala nel tuo account, con `git config --global core.sshCommand` o in `~/.ssh/config`.
