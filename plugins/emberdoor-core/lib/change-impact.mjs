@@ -28,6 +28,7 @@ import { readText, why } from './read-whole.mjs';
 import { parseJson } from './register-rows.mjs';
 import { today } from './registers.mjs';
 import { runGit } from './safe-git.mjs';
+import { shown } from './write-rules.mjs';
 
 const CONTRACT = 'change-impact.v1';
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
@@ -198,7 +199,7 @@ function parseArgs(args) {
 }
 
 export function impactCheckCommand(args, { cwd = process.cwd(), out = console.log } = {}) {
-  const say = (line) => out(printable(line));
+  const say = (line) => out(printable(shown(line)));
   const o = parseArgs(args);
   if (o.error) { say(`change impact: could not measure: ${o.error}\n${CHECK_USAGE}`); return 2; }
   try {

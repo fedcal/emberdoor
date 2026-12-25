@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { classifyTool, operationWords } from './outward-tools.mjs';
 import { isCalendarDate } from './emberdoor.mjs';
+import { shown } from './write-rules.mjs';
 
 export const REQUESTED_IDS = ['google-search-console', 'google-analytics', 'google-play-console', 'app-store-connect'];
 export const PROPOSED_IDS = ['google-ads', 'google-merchant-center', 'stripe', 'bing-webmaster-tools', 'hubspot', 'zendesk', 'quickbooks'];
@@ -131,9 +132,9 @@ export function connectorDoctorChecks({ pluginRoot, projectRoot, home, cfg, env 
   const states = connectorStates({ catalogue, cfg, projectRoot, home, env });
   const known = new Set(catalogue.connectors.map((c) => c.id));
   const strays = Object.keys(cfg?.connectors?.map ?? {}).filter((id) => !known.has(id));
-  const line = (s) => `${s.id}: ${s.state}${s.server ? ` (server "${s.server}", named but not started)` : ''}`;
+  const line = (s) => `${s.id}: ${s.state}${s.server ? ` (server "${shown(s.server)}", named but not started)` : ''}`;
   const lines = states.filter((s) => s.status === 'requested').map((s) => ({ status: 'note', label: `connector ${line(s)}` }));
   lines.push({ status: 'note', label: 'connectors proposed in the catalogue', detail: states.filter((s) => s.status === 'proposed').map(line).join('\n') });
-  if (strays.length) lines.push({ status: 'note', label: `connectors.map names no catalogue entry: ${strays.join(', ')}` });
+  if (strays.length) lines.push({ status: 'note', label: `connectors.map names no catalogue entry: ${strays.map(shown).join(', ')}` });
   return lines;
 }

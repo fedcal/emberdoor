@@ -197,6 +197,7 @@ const handlers = {
         );
       }
     }
+    refuseSecret(ROOT, 'memory_write', 'this fact', args); // over the whole text, before a sentence of it is read or quoted
     const problem = factProblem(args, { secrets: scansSecrets(ROOT) }); // off with secretScan, as the write gate
     if (problem) return text(`Refused: ${problem}. Nothing was written.`, true);
     const checkout = checkoutInfo(ROOT);
