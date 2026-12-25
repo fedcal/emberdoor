@@ -22,7 +22,7 @@
     "hooks/validate-contract.mjs": "f534a37ed67645696b25bf900d323866a29de73bce443f645bb75b0ce39669e6",
     "lib/agent-reports.mjs": "a91280d801dd3a91ccf77917981de9cbb36c1d3b921dfe66a79857199b55b6be",
     "lib/check-kinds.mjs": "f8760e44d35f6849538e615db4c7c198b7927570a90677eafff31cef793ead2d",
-    "lib/checks.mjs": "647f619341f0c609018e8b57e45467612fdee8c7760feeddc0e9cdc396ed202a",
+    "lib/checks.mjs": "e9744f64db62f59db5edfd042c59e15e0bff97bd2e83a9fcb30dbeda75639a92",
     "lib/claims.mjs": "dbcf8a373cc0dc5b33659c98a55570f2d1d1c905fab57c98f89c9a88a6972d83",
     "lib/coexistence.mjs": "71227844966c16ef92b624135e5689f7bea530b11e41bf1a27609a258132e268",
     "lib/connector-tiers.mjs": "029bd0c14e485f136e4f31e0455ad47728aab147db5669749804a59d6ef62df9",

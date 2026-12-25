@@ -97,7 +97,9 @@ test('--record never leaves an earlier result standing when a run is stopped', a
   const quiet = { root, log: () => {} };
   const record = () => JSON.parse(fs.readFileSync(path.join(root, '.emberdoor', 'blackboard', 'checks', 'emberdoor-core.document-check.json'), 'utf8'));
   const script = (source) => { const f = path.join(tmp(), 's.mjs'); fs.writeFileSync(f, source); return f; };
-  for (const [source, reason] of [['setTimeout(() => {}, 20000);', 'timeout'], ['process.kill(process.pid, "SIGKILL");', 'signal'], ['process.exit(134);', 'unexpected-exit-code']]) {
+  for (const [source, reason] of [['setTimeout(() => {}, 20000);', 'timeout'], ['process.kill(process.pid, "SIGKILL");', process.platform === 'win32' ? 'crash' : 'signal'], // Windows gives exit 1 and no signal
+    ['process.exit(1);', 'crash'], ['process.exit(0);', 'crash'], ['console.log("document check: Word document"); process.exit(1);', 'crash'],
+    ['console.log("Result: review. Nothing found. Exit 0."); process.exit(1);', 'crash'], ['process.exit(134);', 'unexpected-exit-code']]) {
     assert.equal(await documentCommand(['check', file, '--record'], quiet), 0);
     assert.equal(record().status, 'review');
     assert.equal(await documentCommand(['check', file, '--record'], { ...quiet, script: script(source), timeoutMs: 3000 }), 2);

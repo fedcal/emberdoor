@@ -48,6 +48,9 @@ function resultLine(value, allow) {
     : `Result: review. Nothing found in the classes looked at${tail}; a person still has to read the file. Exit 0.`;
 }
 
+/** Whether a run printed its whole report: the result is the last line, and names the code it exits with. */
+export const finished = (stdout, code) => new RegExp(`(^|\\n)Result: [^\\n]* Exit ${code}\\.\\s*$`).test(String(stdout));
+
 export function report(value, { show = false, allow = [] } = {}) {
   const { kind, findings, allowed, embedded = [], opaque = [] } = value;
   const out = [`document check: ${KIND[kind]}`];

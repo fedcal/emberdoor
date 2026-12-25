@@ -5,7 +5,8 @@
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { runCheck, writeCheckResult, classifyExit, runnerVersion, RUNNER_NAME, DEFAULT_TIMEOUT_MS } from '../checks.mjs';
+import { runCheck, writeCheckResult, classifyExit, runnerVersion, RUNNER_NAME, DEFAULT_TIMEOUT_MS, DEFAULT_MAX_BUFFER } from '../checks.mjs';
+import { finished } from './report.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = 'scripts/document-check.mjs';
@@ -45,19 +46,24 @@ export async function documentCommand(argv, {
   const startedAt = new Date();
   if (record) writeCheckResult(root, unfinished(spec, { signal: null }, startedAt, timeoutMs));
   // stderr is kept back: a run that runs out of memory writes pages of it and no verdict.
-  const shown = spawnSync(process.execPath, [script, ...args], { stdio: ['inherit', 'inherit', 'pipe'], timeout: timeoutMs, killSignal: 'SIGKILL' });
-  if (shown.signal || ![0, 1, 2].includes(shown.status)) {
-    log(stopped(shown.signal ?? `exit ${shown.status}`));
+  const shown = spawnSync(process.execPath, [script, ...args], { stdio: ['inherit', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: DEFAULT_MAX_BUFFER, timeout: timeoutMs, killSignal: 'SIGKILL' });
+  process.stdout.write(shown.stdout ?? '');
+  // A process that was ended from outside can leave exit 1 and no signal: 0 and 1 count only with the verdict printed.
+  const noVerdict = [0, 1].includes(shown.status) && !finished(shown.stdout, shown.status);
+  if (shown.signal || noVerdict || ![0, 1, 2].includes(shown.status)) {
+    log(stopped(shown.signal ?? `exit ${shown.status}${noVerdict ? ' and no result' : ''}`));
     if (record) {
       const ending = { code: shown.status, signal: shown.signal, timedOut: shown.error?.code === 'ETIMEDOUT' };
-      log(`Recorded as could-not-measure: ${writeCheckResult(root, unfinished(spec, ending, startedAt, timeoutMs))}`);
+      const without = noVerdict ? { status: 'could-not-measure', exitCode: null, reason: 'crash', reasonDetail: 'The check ended without printing its verdict.' } : {};
+      log(`Recorded as could-not-measure: ${writeCheckResult(root, { ...unfinished(spec, ending, startedAt, timeoutMs), ...without })}`);
     }
     return 2;
   }
   process.stderr.write(shown.stderr);
   if (record) {
-    const result = await runCheck(spec, { pluginDir: PLUGIN });
+    const result = await runCheck(spec, { pluginDir: PLUGIN, finished });
     log(`Recorded as ${result.status}: ${writeCheckResult(root, result)}`);
+    if (result.status === 'could-not-measure') return 2;
   }
   return shown.status;
 }
