@@ -25,7 +25,7 @@ through `createRecords` (`desktop/src/services/records.mjs`), and nothing waits 
 ```ts
 interface Task {
   id: string;            // <provider>:<place>#<sourceId>. Two readings of one item give the same id
-  key: string;           // ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ : its folder in docs/tasks and its branches. PRE-70, or 70 for a GitHub issue
+  key: string;           // ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ : its folder in docs/tasks and its branches. PRE-70, 70 for a GitHub issue, or LOCAL-t1
   source: {
     provider: 'github' | 'jira' | 'local';
     place: string;       // example/orders, or the Jira site and project; empty for local
@@ -65,7 +65,9 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 
 - A field is **in conflict** when `mine` is there and `base` differs from `read`. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
 - `mine` without a conflict is *to be sent*. Nothing sends it without a press (REQ-DESK-199).
-- A task on this computer only has `provider: "local"`, a key that begins with `LOCAL-`, and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
+- A task on this computer only has `provider: "local"`, a key `LOCAL-t<number>` (`^LOCAL-t[1-9][0-9]{0,9}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
+  The `t` is what tells it apart: a Jira key is a project key, a hyphen and a number, so `LOCAL-1` belongs to a Jira project called `LOCAL`; a GitHub issue has a number alone.
+  The source is told by `provider`, never by the key.
 
 ### 1.2 Two contracts that the framework reads too
 
