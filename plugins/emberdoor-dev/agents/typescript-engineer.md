@@ -71,7 +71,8 @@ with a path relative to the package. It runs nothing and changes nothing.
 
 - Exit 2 means that something could not be told, on a line `cannot tell`. Read the scripts of
   `package.json` and the CI workflow for that one item. If they do not settle it, report it; never pick a
-  package manager or a test runner yourself.
+  package manager or a test runner yourself. Without `one test file`, run all the tests with the project's command.
+- A note after a command, such as `without "pretest"`, names a step to run first when the tests need it.
 - `TypeScript not installed` means no type check can run. Say so; do not install packages on your own.
 - In a workspace, run it again in every package you change: they may differ.
 - Never start a tool with a bare `npx`: it can download a package that the project does not have.

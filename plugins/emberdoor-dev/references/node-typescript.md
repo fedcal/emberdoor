@@ -27,14 +27,14 @@ Every statement names the page it rests on, read on 2026-12-24; in the sections 
 ## Which options go with who runs the code (2026-12-25)
 
 - **A bundler builds it**: `module` `esnext` with `moduleResolution` `bundler`, which never asks for a
-  file extension in a relative import. **Node.js runs the compiled files**: `module` `nodenext`. **A library**: `declaration` on, and
-  `target` the lowest one it supports.
+  file extension in a relative import. **Node.js runs the compiled files**: `module` `nodenext`. **A library**: `module`
+  `node18`, `declaration` on, and `target` the lowest one it supports.
   [Choosing compiler options](https://www.typescriptlang.org/docs/handbook/modules/guides/choosing-compiler-options.html),
   [moduleResolution](https://www.typescriptlang.org/tsconfig/moduleResolution.html)
 - **`verbatimModuleSyntax`** keeps every import that has no `type` and drops every one that has it: what is written is what runs.
   [verbatimModuleSyntax](https://www.typescriptlang.org/tsconfig/verbatimModuleSyntax.html)
-- **`noUncheckedIndexedAccess` is off by default**, `strict` included: without it, reading an undeclared key gives a
-  type with no `undefined`. [noUncheckedIndexedAccess](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html)
+- **`noUncheckedIndexedAccess` is not among the options `strict` turns on.** It has to be set: it adds `undefined` to the type of a
+  key nobody declared. [strict](https://www.typescriptlang.org/tsconfig/strict.html), [noUncheckedIndexedAccess](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html)
 - **`tsc` does not build the projects listed in `references`** unless it is started with `--build`; that writes
   output. [Project references](https://www.typescriptlang.org/docs/handbook/project-references.html)
 

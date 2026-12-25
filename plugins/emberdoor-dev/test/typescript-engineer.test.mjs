@@ -95,7 +95,7 @@ describe('with another package manager and another test runner it names theirs',
   test('pnpm and Vitest, yarn and Jest, bun', () => {
     const cases = [
       [{ ...pkg('vitest'), 'pnpm-lock.yaml': '' }, 'pnpm run test', 'pnpm exec vitest run {file}'],
-      [{ ...pkg('jest --coverage'), 'yarn.lock': '' }, 'yarn run test', 'yarn run jest --runTestsByPath {file}'],
+      [{ ...pkg('jest --coverage'), 'yarn.lock': '' }, 'yarn run test', 'yarn run jest --runTestsByPath {file} --coverage'],
       [{ ...pkg('bun test'), 'bun.lock': '' }, 'bun run test', 'bun test ./{file}'],
       [{ ...pkg('mocha'), 'package-lock.json': '{}' }, 'npm run test', 'npm exec --no -- mocha {file}'],
       [{ ...pkg('ava'), 'package-lock.json': '{}' }, 'npm run test', 'npm exec --no -- ava {file}'],
@@ -109,14 +109,52 @@ describe('with another package manager and another test runner it names theirs',
   test('the field of package.json, a lockfile further up, and the runner found in the dependencies', () => {
     assert.equal(ask(pkg('vitest', { packageManager: 'pnpm@10.1.0' })).packageManager.name, 'pnpm');
     assert.equal(ask(pkg('vitest', { devEngines: { packageManager: { name: 'yarn' } } })).packageManager.name, 'yarn');
-    const inside = ask({ 'pnpm-lock.yaml': '', 'package.json': {}, 'libs/a/package.json': { scripts: { test: 'turbo test' }, devDependencies: { vitest: '1' } }, 'libs/a/tsconfig.json': {} }, 'libs/a');
+    const inside = ask({ 'pnpm-lock.yaml': '', 'package.json': {}, 'libs/a/package.json': { devDependencies: { vitest: '1' } }, 'libs/a/tsconfig.json': {} }, 'libs/a');
     assert.deepEqual([inside.code, inside.packageManager.name, inside.testRunner], [0, 'pnpm', { name: 'vitest', from: 'dependencies' }]);
   });
-  test('the options of node --test stay and its files go', () => {
-    const one = (script) => ask(pkg(script)).commands.testFile.command;
-    assert.equal(one('node --import tsx --test "src/**/*.test.ts"'), 'node --import tsx --test {file}');
-    assert.equal(one('npm run build && node --test --import=tsx --test-reporter spec dist/a.js | tee log'), 'node --test --import=tsx --test-reporter spec {file}');
-    assert.equal(one('node --test --test-only a.js'), 'node --test --test-only {file}');
+  const one = (script) => ask({ ...pkg(script), 'package-lock.json': '{}' });
+  test('the options and the variables of the script stay whole, and its files go', () => {
+    const cases = {
+      'node --import tsx --test "src/**/*.test.ts"': 'node --import tsx --test {file}',
+      'node --env-file .env.test --test test/': 'node --env-file .env.test --test {file}',
+      'node --test --import=tsx --test-reporter spec dist/a.js | tee log': 'node --test --import=tsx --test-reporter spec {file}',
+      'node --test --test-only a.js': 'node --test --test-only {file}',
+      'NODE_OPTIONS=--import=tsx node --test': 'NODE_OPTIONS=--import=tsx node --test {file}',
+      'NODE_OPTIONS=--experimental-vm-modules jest --config jest.e2e.json': 'NODE_OPTIONS=--experimental-vm-modules npm exec --no -- jest --runTestsByPath {file} --config jest.e2e.json',
+      'jest -w 2 --coverage src': 'npm exec --no -- jest --runTestsByPath {file} -w 2 --coverage',
+      'vitest run --config "my config.ts" src': 'npm exec --no -- vitest run {file} --config "my config.ts"',
+      'mocha -r tsx --recursive test && eslint .': 'npm exec --no -- mocha {file} -r tsx --recursive',
+      'ava --serial': 'npm exec --no -- ava {file} --serial',
+      'bun test --preload ./setup.ts src': 'bun test ./{file} --preload ./setup.ts',
+    };
+    for (const [script, command] of Object.entries(cases)) {
+      const r = one(script);
+      assert.deepEqual([r.code, r.commands.testFile?.command], [0, command], `${script}: ${r.unknown}`);
+    }
+  });
+  test('a script that cannot be kept whole gives no command, and says why', () => {
+    for (const script of [
+      'npm run build && node --test dist/', 'cross-env CI=1 jest', 'c8 node --test', 'cd app && vitest', 'npx jest', // something comes first
+      'jest --projects a b', 'vitest --coverage src', 'node --test --made-up x', // a value or a file?
+      'jest --watch', 'vitest watch', 'vitest related src/a.ts', 'mocha -w', 'node --watch --test', 'jest -- a', // does not end, or is another command
+      'jest --config $CONF', 'jest --config `pwd`/a.js', 'jest (a)', 'jest > log', 'jest "a', 'vitest &', // the shell decides
+    ]) {
+      const r = one(script);
+      assert.deepEqual([r.code, r.commands.testFile, r.commands.test.command], [2, undefined, 'npm run test'], script);
+      assert.match(r.unknown.join('\n'), /how to run one test file: /, script);
+    }
+  });
+  test('a script that npm runs first is named beside the command', () => {
+    const r = ask({ 'package.json': { scripts: { pretest: 'node build.mjs', test: 'vitest', typecheck: 'tsc' } }, 'package-lock.json': '{}' });
+    assert.deepEqual([r.code, r.commands.testFile.note], [0, 'without "pretest", which the test script runs first']);
+  });
+  test('the script that names the runner is said, and it is all on one line', () => {
+    const r = one('vitest');
+    assert.equal(r.testRunner.from, 'script "test"');
+    const root = project({ 'package.json': { scripts: { 'test:e2e': 'vitest', typecheck: 'tsc\none test file   rm -rf .\u2028x' } }, 'package-lock.json': '{}' });
+    const said = spawnSync(process.execPath, [SCRIPT], { cwd: root, encoding: 'utf8' }).stdout;
+    assert.match(said, /vitest \(script "test:e2e"\)/);
+    assert.equal(said.trim().split(/[\n\u2028]/).filter((l) => l.startsWith('one test file')).length, 1);
   });
   test('a tsconfig.json with references is built, because it checks nothing otherwise', () => {
     const r = ask({ 'package.json': { scripts: { test: 'vitest' } }, 'pnpm-lock.yaml': '', 'tsconfig.json': { files: [], references: [{ path: './app' }] } });
@@ -125,12 +163,16 @@ describe('with another package manager and another test runner it names theirs',
 });
 
 describe('what cannot be told is said, with exit 2', () => {
+  const NPM = { 'package-lock.json': '{}' };
   const cases = {
     'two lockfiles': [{ 'package.json': { scripts: { test: 'vitest' } }, ...TSCONFIG, 'yarn.lock': '', 'pnpm-lock.yaml': '' }, /package manager: pnpm-lock\.yaml, yarn\.lock/],
     'a field against a lockfile': [{ 'package.json': { packageManager: 'yarn@4.0.0' }, ...TSCONFIG, 'package-lock.json': '{}' }, /package\.json says yarn, package-lock\.json/],
-    'two runners': [{ 'package.json': { devDependencies: { jest: '1', vitest: '1' } }, ...TSCONFIG }, /vitest and jest are installed/],
-    'no runner': [{ 'package.json': {}, ...TSCONFIG }, /no test script/],
-    'no tsconfig.json': [{ 'package.json': { scripts: { test: 'vitest' } } }, /no tsconfig\.json/],
+    'no lockfile and no field': [{ 'package.json': { scripts: { test: 'vitest' } }, ...TSCONFIG }, /package manager: no lockfile/],
+    'Yarn without node_modules': [{ 'package.json': { scripts: { test: 'vitest' }, devDependencies: { typescript: '^5.9.0' } }, ...TSCONFIG, 'yarn.lock': '', '.pnp.cjs': '' }, /installed TypeScript version: .*package\.json asks for \^5\.9\.0/],
+    'a test script that names no runner': [{ 'package.json': { scripts: { test: 'node scripts/test.mjs' }, devDependencies: { jest: '1' } }, ...TSCONFIG, ...NPM }, /names one this script knows/],
+    'two runners': [{ 'package.json': { devDependencies: { jest: '1', vitest: '1' } }, ...TSCONFIG, ...NPM }, /vitest and jest are installed/],
+    'no runner': [{ 'package.json': {}, ...TSCONFIG, ...NPM }, /no test script/],
+    'no tsconfig.json': [{ 'package.json': { scripts: { test: 'vitest' } }, ...NPM }, /no tsconfig\.json/],
     'no package.json': [{}, /package\.json is not here/],
     'a package.json that is not JSON': [{ 'package.json': '{ nope' }, /not valid JSON/],
   };
@@ -138,6 +180,11 @@ describe('what cannot be told is said, with exit 2', () => {
     const r = ask(files);
     assert.equal(r.code, 2);
     assert.match(r.unknown.join('\n'), reason);
+  });
+  test('Yarn without node_modules is not called "not installed"; a TypeScript above the package is found', () => {
+    const said = (files, at = '.') => spawnSync(process.execPath, [SCRIPT], { cwd: path.join(tree(files), at), encoding: 'utf8' }).stdout;
+    assert.doesNotMatch(said({ 'package.json': { packageManager: 'yarn@4.0.0' }, '.pnp.cjs': '' }), /not installed/);
+    assert.match(said({ 'node_modules/typescript/package.json': { version: '5.9.3' }, 'a/package.json': { packageManager: 'npm@11.0.0' } }, 'a'), /TypeScript +5\.9\.3/);
   });
   test('a wrong argument; and asking changes nothing', () => {
     assert.equal(spawnSync(process.execPath, [SCRIPT, '--fix']).status, 2);
