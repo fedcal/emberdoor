@@ -90,6 +90,12 @@ describe('media', () => {
     expect(checkPost(dir), 2, /linkedin does not take webp.*Images API/);
   });
   test('too many pixels', () => expect(checkPost(postPackage({ files: { 'media/pic.png': png(8000, 8000) } })), 2, /64000000 pixels.*does not say it applies/));
+  test('a file over the byte limit of its channel: a defect by hand, not measured from an API page', () => {
+    const heavy = (bytes) => ({ 'media/pic.png': Buffer.concat([png(10, 10), Buffer.alloc(bytes)]) });
+    const on = (channel) => (p) => withPost({ channel })(p);
+    expect(checkPost(postPackage({ files: heavy(16_000_000), change: on('mastodon'), approve: false })), 1, /bytes; limit 16000000 bytes/);
+    expect(checkPost(postPackage({ files: heavy(5_000_000), change: on('x'), approve: false })), 2, /limit 5000000 bytes.*does not say it applies/);
+  });
   test('video ratio and duration outside the rows', () => {
     const dir = postPackage({
       change: withMedia({ file: 'media/v.mp4' }), files: { 'media/v.mp4': mp4({ seconds: 1000, width: 300, height: 1350 }) }, rows: [row('r1', 'media/v.mp4')],
