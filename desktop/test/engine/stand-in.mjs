@@ -1,0 +1,102 @@
+/**
+ * An engine without a model: it replays a run of runs.mjs through the app's own port (src/core/engine/port.mjs), so what
+ * numbers the events, says that nobody was heard and refuses what is malformed is the code that the real one will use.
+ *
+ *   const { engine, clock } = createStandIn({ run: QUESTIONS });
+ *   engine.subscribe(listener); await engine.start(ORDER); await clock.advance(5_000);
+ *
+ * Nothing happens until the clock moves. It never starts a program, reads a file or waits for real time.
+ */
+import { createEngine } from '../../src/core/engine/port.mjs';
+import { handClock } from './clock.mjs';
+import { ANALYSIS } from './runs.mjs';
+
+/** An order that is right: the example of the interface, with an approval that holds. */
+export const ORDER = Object.freeze({
+  taskId: 'jira:example.atlassian.net/PRE#PRE-70', phase: 'code', folder: '/Users/example/work/orders-pre-70',
+  team: ['emberdoor-dev:spring-engineer', 'emberdoor-quality:test-strategist'],
+  materials: [{ what: 'docs/tasks/PRE-70/analisi.md', outside: false }, { what: 'text of the task', outside: true }],
+  approval: 'docs/tasks/PRE-70/approvals/1.json', resume: null, limitUsd: null,
+});
+const READY = Object.freeze({ program: 'ok', signedIn: 'ok', plugins: 'ok', version: '2.1.358' });
+
+const STOPPED = Object.freeze({ kind: 'run-ended', ended: 'stopped' });
+
+/** Plays the list of one run. `stopping` is set by a stop at the end of the phase. */
+function player({ run, say, clock, onOver }) {
+  let left = run;
+  let played = 0;
+  let waits = null;
+  let stopping = false;
+  let cancel = () => {};
+  const last = (news) => { cancel(); left = []; waits = null; onOver(); say(news); };
+
+  function play({ news, no }) {
+    if (news?.kind === 'run-ended' && news.ended) return last(news);
+    if (news?.kind === 'question') waits = { question: news.question, no };
+    say(news);
+    if (news?.kind === 'phase-ended' && stopping) return last(STOPPED);
+    return waits ?? next();
+  }
+  function next() {
+    const one = left[played];
+    if (one) cancel = clock.after(one.after, () => { played += 1; play(one); });
+  }
+  return {
+    next,
+    waitsFor: (id) => waits?.question?.id === id,
+    answer({ allow }) {
+      const { question, no } = waits;
+      waits = null;
+      if (allow === false && no) { left = no; played = 0; }
+      say({ kind: 'question-closed', question });
+      next();
+    },
+    stop(when) {
+      if (when === 'after-this-phase') { stopping = true; return; }
+      cancel();
+      say({ kind: 'phase-ended', status: 'stopped' });
+      last(STOPPED);
+    },
+  };
+}
+
+/** The other side of the port, as src/computer/engine/ will have it. `calls` is what it was asked, in order. */
+function replaying({ run, refuses, ready, clock, calls }) {
+  const open = new Map();
+  const noted = (name, ...given) => calls.push(Object.freeze([name, ...given]));
+  return {
+    async check(project) { noted('check', project); return ready; },
+    async start({ runId, order, say }) {
+      noted('start', runId, order);
+      if (refuses) return { state: 'no', reason: refuses };
+      const one = player({ run, say, clock, onOver: () => open.delete(runId) });
+      open.set(runId, one);
+      one.next();
+      return { state: 'started' };
+    },
+    async answer(questionId, reply) {
+      noted('answer', questionId, reply);
+      const one = [...open.values()].find((each) => each.waitsFor(questionId));
+      one?.answer(reply);
+      return one ? 'taken' : 'too-late';
+    },
+    async tell(runId, text) { noted('tell', runId, text); return open.has(runId) ? 'taken' : 'over'; },
+    async stop(runId, when) { noted('stop', runId, when); open.get(runId)?.stop(when); },
+  };
+}
+
+/**
+ * `run` what is replayed; `ready` what `check` answers; `refuses` a reason, for a start that does not happen;
+ * `approved` and `delivered` stand for the two checks that the app gives to the port.
+ * Gives back the engine, its clock, `calls`, and `notes`, the names of what the port could not use.
+ */
+export function createStandIn({ run = ANALYSIS, ready = READY, refuses = null, approved = async () => true, delivered = async () => true, clock = handClock() } = {}) {
+  const calls = [];
+  const notes = [];
+  let made = 0;
+  const program = replaying({ run, refuses, ready, clock, calls });
+  const newId = () => { made += 1; return `r-${made}`; };
+  const engine = createEngine({ program, clock, newId, approved, delivered, note: (name) => notes.push(name) });
+  return Object.freeze({ engine, clock, calls, notes });
+}
