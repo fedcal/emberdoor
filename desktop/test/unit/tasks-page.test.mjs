@@ -10,6 +10,8 @@ import { definePart } from '../../src/core/part.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
+import configPart from '../../src/parts/config/part.mjs';
+import projectPart from '../../src/parts/project/part.mjs';
 import taskPart from '../../src/parts/task/part.mjs';
 import tasksPart from '../../src/parts/tasks/part.mjs';
 import allowed from '../allowed/tasks.mjs';
@@ -143,14 +145,20 @@ test('the filter says how many it hides, and one press takes it away and gives t
 
 test('5,000 tasks are drawn a part at a time, and the page says how many are in sight', async () => {
   const rows = Array.from({ length: 5000 }, (_, i) => ({ ...READ.rows[4], id: `github:example/orders#${i}`, key: String(i) }));
-  const { screen, words, session } = await page({ answers: { 'tasks.read': { ...NOTHING, rows } } });
+  const { screen, words, session, byId } = await page({ answers: { 'tasks.read': { ...NOTHING, rows } } });
   const drawn = () => screen.find((node) => node.props?.role === 'row').length - 1;
   assert.equal(drawn(), 50);
   assert.match(words(), /Tasks: 5000\.[\s\S]*Shown: 50 of 5000\./);
   screen.find((node) => node.props?.['aria-label'] === 'Show more: All')[0].props.onPress();
   assert.equal(drawn(), 100);
+  assert.equal(session.getState().focus.id, 'tasks-row-50', 'the keyboard goes to the first of those that were not there');
+  assert.ok(byId('tasks-row-50'));
   session.lookAtTasks('columns');
   assert.match(words(), /Done \(5000\)[\s\S]*Shown: 10 of 5000\./);
+  const more = () => screen.find((node) => node.props?.['aria-label'] === 'Show more: Done')[0];
+  more().props.onPress();
+  assert.equal(session.getState().focus.id, 'column-done-10');
+  assert.ok(byId('column-done-10'));
 });
 
 test('no tasks, a first reading, one that fails and a list of before each say what they are', async () => {
@@ -224,6 +232,51 @@ test('what was typed stays after a failure and on another page, and only what wa
   one.byId('to-tasks').props.onPress();
   one.byId('create-task').props.onPress();
   assert.equal(one.byId('new-title').props.value, '');
+});
+
+test('what was typed and not created is not saved, wherever the person is, until it is created or taken away', async () => {
+  const one = await page();
+  const unsaved = () => one.session.isUnsaved();
+  one.byId('create-task').props.onPress();
+  one.type('new-title', '  ');
+  assert.equal(unsaved(), false, 'an empty form asks nothing');
+  one.type('new-title', 'Ask the shops');
+  assert.equal(unsaved(), true);
+  one.byId('leave-form').props.onPress();
+  await one.session.show('task');
+  assert.equal(unsaved(), true);
+  await one.session.show('tasks');
+  one.byId('create-task').props.onPress();
+  one.type('new-title', '');
+  assert.equal(unsaved(), false);
+  one.type('new-title', 'Ask the shops');
+  one.type('new-first', 'Every shop has answered');
+  await one.byId('save-task').props.onPress();
+  assert.equal(unsaved(), false);
+});
+
+test('another project is opened over a task that was typed only when the person asks twice, and typing asks again', async () => {
+  const one = await page({ more: [projectPart, configPart], answers: { 'project.choose': { name: 'other', path: '/work/other' } } });
+  const now = () => one.session.getState();
+  one.byId('create-task').props.onPress();
+  one.type('new-title', 'Ask the shops');
+  await one.session.chooseProject();
+  assert.deepEqual([now().status.key, now().project.path], ['config.lose', PROJECT.path]);
+  one.type('new-title', 'Ask all the shops');
+  await one.session.chooseProject();
+  assert.deepEqual([now().status.key, now().project.path, now().newTask.draft.title], ['config.lose', PROJECT.path, 'Ask all the shops']);
+  await one.session.chooseProject();
+  assert.deepEqual([now().project.path, now().newTask, one.session.isUnsaved()], ['/work/other', null, false]);
+});
+
+test('why it is needed has three lines, where Enter starts another one; the other fields have one', async () => {
+  const one = await page();
+  one.byId('create-task').props.onPress();
+  const shape = (name) => { const { multiline, submitBehavior, style } = one.byId(`new-${name}`).props; return [Boolean(multiline), submitBehavior, style.filter(Boolean).at(-1).minHeight]; };
+  const [, , low] = shape('title');
+  assert.deepEqual(shape('text').slice(0, 2), [true, 'newline']);
+  assert.ok(shape('text')[2] >= 3 * 20, `room for three lines: ${shape('text')[2]}`);
+  for (const name of ['title', 'first', 'second']) assert.deepEqual(shape(name), [false, 'submit', low], name);
 });
 
 test('a task just created is told once: the page shows the list when the person comes back', async () => {

@@ -14,6 +14,8 @@
  *                title is the text `<id>.title`, and there is no lead
  *   count        (state) => how many things wait for this person. The navigation shows it, and more than none lights
  *                the copper light. What the app has not asked about is not a zero: the page has to say so
+ *   unsaved      (state) => whether something typed here would be lost: closing the window, opening another project or
+ *                restarting asks first, whichever part says so
  *   words        { en, it }; a key begins with the name of the part
  *   commands     the names of what its computer.mjs does, all of them
  *   quiet        those of the commands that the log notes only when they fail
@@ -29,7 +31,7 @@ export const PLACES = Object.freeze(['main', 'more', 'page', 'about', 'foot', 't
 const NAME = /^[a-z][a-zA-Z]*$/;
 const isName = (value) => typeof value === 'string' && NAME.test(value);
 const isPanel = (panel) => Array.isArray(panel?.steps) && panel.steps.length > 0 && Number.isInteger(panel.order);
-const EMPTY = Object.freeze({ place: null, from: null, screen: null, icon: null, panel: null, heading: null, count: () => 0, words: { en: {}, it: {} }, commands: [], quiet: [], state: {}, perProject: {}, actions: () => ({}), onNews: {} });
+const EMPTY = Object.freeze({ place: null, from: null, screen: null, icon: null, panel: null, heading: null, count: () => 0, unsaved: () => false, words: { en: {}, it: {} }, commands: [], quiet: [], state: {}, perProject: {}, actions: () => ({}), onNews: {} });
 
 export function definePart(given) {
   const part = { ...EMPTY, ...given };

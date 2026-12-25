@@ -1,7 +1,7 @@
 /** The two ways out of a write that nobody knows the end of: the app looks, or a person did. Neither of them sends anything. */
 import { CommandError } from '../../core/command-error.mjs';
 import { letGoDialog } from '../../core/tasks/write-dialog.mjs';
-import { callFrom, FORGOTTEN_MS, isSettled, resultOf, sentAtOf, unknownCall } from '../../core/tasks/write-rules.mjs';
+import { callFromLook, FORGOTTEN_MS, isSettled, resultOf, sentAtOf, unknownCall } from '../../core/tasks/write-rules.mjs';
 
 /** A program from before the restart may still send: nobody can say what happened while it is there. */
 const isStillRunning = (keeper, { writeId, program }, writer) => keeper.running.has(writeId) || (program !== null && Boolean(writer?.isRunning(program)));
@@ -21,8 +21,9 @@ async function lookOnce(keeper, writeId) {
   if (isStillRunning(keeper, record, writer)) return resultOf(as({ ...call, detail: 'still-running' }));
   const { change, account, attempts } = record;
   let answer = null;
-  try { answer = await writer.look({ change, writeId, account, done: record.calls.slice(0, at), call, sentAt: sentAtOf(attempts) }); } catch { /* It says nothing: still unknown. */ }
-  const entry = callFrom(call, answer);
+  const known = await keeper.known(record, call.what);
+  try { answer = await writer.look({ change, writeId, account, done: record.calls.slice(0, at), call, sentAt: sentAtOf(attempts), known }); } catch { /* It says nothing: still unknown. */ }
+  const entry = callFromLook(call, answer);
   const next = as(entry, entry.outcome === 'unknown' ? {} : { attempts: [], program: null });
   try { await keeper.put(next); } catch { return resultOf(as(unknownCall(call, 'not-allowed', 'not-kept'))); }
   await keeper.settle(next).catch(() => {});

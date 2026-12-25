@@ -50,6 +50,9 @@ export const reasonFrom = (reason) => (WRITE_REASONS.includes(reason) ? reason :
 /** A word of a closed list, by its form: a sentence of a platform does not have it. */
 export const detailFrom = (detail) => (typeof detail === 'string' && /^[a-z][a-z0-9-]{0,59}$/.test(detail) ? detail : null);
 const madeFrom = (made) => (typeof made === 'string' && made !== '' && made.length <= 300 ? made : null);
+/** The numbers of what looks like the thing and may be another one: for a person to look at, and nothing is concluded from them. */
+export const MOST_CANDIDATES = 10;
+const isListOfNames = (list) => Array.isArray(list) && list.length > 0 && list.length <= MOST_CANDIDATES && list.every((one) => typeof one === 'string' && /^\w[\w./#-]{0,99}$/.test(one));
 const withDetail = (detail) => (detailFrom(detail) ? { detail } : {});
 
 /** The end of a call that nobody has heard of. What an earlier answer said that it made stays. */
@@ -67,7 +70,15 @@ export function callFrom(call, answer) {
   if (made && outcome === 'not-sent') return unknownCall({ ...call, made }, 'no-network', 'not-seen');
   const seen = { what, before: isText(answer.before) ? answer.before : call.before, after, ...(wasRead ? { readBack } : {}), ...(made ? { made } : {}) };
   if (outcome === 'done') return wasRead && readBack === after ? { ...seen, outcome, ...withDetail(detail) } : { ...seen, outcome: 'unknown', reason: 'changed', detail: 'read-back-differs' };
-  return { ...seen, outcome, reason: reasonFrom(reason), ...withDetail(detail) };
+  return { ...seen, outcome, reason: reasonFrom(reason), ...withDetail(detail), ...(outcome === 'unknown' && isListOfNames(answer.candidates) ? { candidates: answer.candidates } : {}) };
+}
+
+/** These may have been there and be gone again, or not be shown yet. So a look never proves that they did not arrive, whatever its adapter says. */
+const NEVER_MISSING = Object.freeze(['comment', 'issue', 'create']);
+/** The same for the answer of a look, which concludes about an attempt that somebody else may have seen the end of. */
+export function callFromLook(call, answer) {
+  const entry = callFrom(call, answer);
+  return entry.outcome === 'not-sent' && NEVER_MISSING.includes(call.what) ? unknownCall(call, 'no-network', 'not-seen') : entry;
 }
 
 /** How the whole ended. Nothing done and nothing unknown is `refused`: no change was made, and each call says why. */
@@ -97,7 +108,7 @@ export function whyNotSame(shown, now) {
   return told(shown) === told(now) ? null : 'changed-by-another';
 }
 
-const isCall = (call) => isObject(call) && typeof call.what === 'string' && isText(call.before) && isText(call.after) && CALL_OUTCOMES.includes(call.outcome);
+const isCall = (call) => isObject(call) && typeof call.what === 'string' && isText(call.before) && isText(call.after) && CALL_OUTCOMES.includes(call.outcome) && (call.candidates === undefined || isListOfNames(call.candidates));
 /** Whether a record of the disk is one of a write. A list with one that is not is a list that cannot be read: it may be the unknown one. */
 export const isWrite = (one) => isObject(one) && typeof one.writeId === 'string' && isObject(one.change) && CHANGE_KINDS.includes(one.change.kind) && isText(one.task) && typeof one.at === 'string'
   && isObject(one.account) && typeof one.account.name === 'string' && Array.isArray(one.calls) && one.calls.length > 0 && one.calls.every(isCall)

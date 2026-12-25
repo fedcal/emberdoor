@@ -17,7 +17,9 @@ The list is the part `tasks`, slice T1: screens E-01 and E-05.
 - **A damaged record is never "gone".** `read` throws `task-damaged`, and `NewerFormat` for one that a newer app wrote. The list names it and shows all the others.
 - Another reading of a task has the same `id`, so it takes the place of the first. A task named twice in one `save` is one task.
 - A write that fails stops `save` after its batch of 50. What was written stays and is in the list; what was not, is not in it. Reading again puts the rest there.
-- Each record is on the disk before `save` answers. 5,000 records took 22 seconds on a Mac with an SSD; reading them for the list took less than half a second. An import should save page by page and say how far it is.
+- **A task that was never written is not a damaged one.** While new tasks are being written their names are also in `writing`, in the list. One of those without a file was cut by a full disk or by the end of the app: `entries()` leaves it out, `read` answers null, and the next `save` forgets its name. One without a file that is not in `writing` was there once: that is damage, and it is named.
+- Each record is on the disk before its file has its real name, so one is whole or not there, and a damaged file is one task. That wait, one for each record, is nearly all the time: on a Mac with an SSD 5,000 new ones took 13 to 15 seconds, and 13 to 15 with no store around the files. One wait for each batch would need the batch in one file, where one damage hides 50 tasks.
+- Save a page as it comes: `save` looks at the folder once for each 50, and writes the list twice when there are new names, or never. A page of 100 new ones took 0.3 to 0.6 seconds. A single task created meanwhile waits for the page, not for the import.
 - When tasks have changed, call `tell('tasks')` in your `computer.mjs`: the list asks again. `tell('task')` does the same for the list and for the open task.
 - Nothing calls `forget()` yet: no approved screen has a button for it.
 
@@ -35,7 +37,8 @@ The window gets rows, not records: a text can be 256 KiB, and there can be thous
 - Its key is `LOCAL-t` and five characters from `crypto.randomInt`. It is drawn again when it is among the project's own tasks or is a folder of `docs/tasks`. Branches are not looked at: nothing in the app lists them yet.
 - The record is made in `src/parts/tasks/new-task.mjs`. The first condition and the title are needed.
 - At most 30 are created in a minute, so a page that asks without end does not fill the disk.
-- What was typed stays until the task is created, also on another page and after a failure. Opening another project loses it.
+- What was typed stays until the task is created, also on another page and after a failure. Closing the window and opening another project ask first: the part says so with `unsaved` ([a part](../add-a-part.md)).
+- Why it is needed can have more than one line; a line break is refused in the other fields.
 
 ## Pages of other parts
 

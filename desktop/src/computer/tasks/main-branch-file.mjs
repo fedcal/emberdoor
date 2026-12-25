@@ -14,7 +14,8 @@
  *
  * The rules (`tasks.json`) are fetched each time, and an older copy never takes their place. One commit
  * is fetched into an empty repository in the folder for temporary files, which is removed afterwards, and it has to be the
- * one that the remote named just before. Of the project only the address of the remote is taken, over https or ssh, with the
+ * one that the remote named just before. The remote is asked to leave out the files that are too long to be read here, and
+ * nothing that is missing is fetched later. Of the project only the address of the remote is taken, over https or ssh, with the
  * sign-in that the person has for git, and none of its objects. The project is only read. The map of the states is the one
  * that was fetched last, from the objects of the project.
  *
@@ -114,8 +115,22 @@ async function addressOf(git, protocols) {
 /** Settings as git reads them from its environment. */
 const settingsOf = (pairs) => Object.fromEntries([['GIT_CONFIG_COUNT', String(pairs.length)], ...pairs.flatMap(([key, value], i) => [[`GIT_CONFIG_KEY_${i}`, key], [`GIT_CONFIG_VALUE_${i}`, value]])]);
 
+/** Leaves out the files of this length and above, which are longer than any that is read here. */
+const NO_LONG_FILES = `--filter=blob:limit=${MAX_BYTES + 1}`;
+const FETCH = ['fetch', '-q', '--depth=1', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--no-auto-maintenance'];
+
 /**
- * Asks the remote for its main branch, in the empty folder `copy`, and answers `{ git, commit, prefix }` to read it with.
+ * Fetches the last commit without its long files, and says whether some may be missing. A server that does not know the filter
+ * sends them all. One that refuses it is asked again without: git has noted the filter by then, so it is taken back by name.
+ */
+async function fetchLast(ask, refspec) {
+  if ((await ask(...FETCH, NO_LONG_FILES, 'origin', refspec)).code === 0) return true;
+  await whole(ask(...FETCH, '--no-filter', 'origin', refspec), 'not-fetched');
+  return false;
+}
+
+/**
+ * Asks the remote for its main branch, in the empty folder `copy`, and answers `{ git, commit, prefix, filtered }` to read it with.
  * Everything in it came from the remote in this call. When the branch moved between the two questions, nothing is read.
  */
 async function fetchInto(copy, { start, git, known, signIn, protocols, networkMs }) {
@@ -128,10 +143,10 @@ async function fetchInto(copy, { start, git, known, signIn, protocols, networkMs
   const [, there, named] = NAMED_THERE.exec(await whole(ask('ls-remote', '--symref', 'origin', 'HEAD'), 'not-fetched')) ?? stop('not-fetched');
   if (there !== known.branch) stop('main-branch-differs');
   const ref = `${REMOTE}${there}`;
-  await whole(ask('fetch', '-q', '--depth=1', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--no-auto-maintenance', 'origin', `+refs/heads/${there}:${ref}`), 'not-fetched');
+  const filtered = await fetchLast(ask, `+refs/heads/${there}:${ref}`);
   const reading = start(where);
   const commit = (await whole(reading('rev-parse', '--verify', '-q', ref), 'not-fetched')).trim();
-  return commit === named ? { git: reading, commit, prefix } : stop('not-fetched');
+  return commit === named ? { git: reading, commit, prefix, filtered } : stop('not-fetched');
 }
 
 /** `path => { mode, id }` of those paths that the commit has. `prefix` is where the project is, for a repository that is not looked at from there. */
@@ -152,11 +167,15 @@ async function placeAt(from, name) {
 /** The id that git gives to these bytes: that of a repository, which is SHA-1 in most of them, not a choice made here. */
 const idOf = (bytes, { length }) => createHash(length === 40 ? 'sha1' : 'sha256').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 
-async function textOf(git, { holder, file }) {
+/** The folder lists the file, so one that the filter left out is known to be there. `-e` ends with 1 for what is missing, and with more for a failure. */
+const wasLeftOut = async ({ git, filtered }, { id }) => filtered && (await git('cat-file', '-e', id)).code === 1;
+
+async function textOf(from, { holder, file }) {
+  const { git } = from;
   if (holder && holder.mode !== '040000') stop('link');
   if (!file) stop('absent');
   if (!PLAIN_FILE.test(file.mode)) stop('link');
-  if (Number(await whole(git('cat-file', '-s', file.id))) > MAX_BYTES) stop('size');
+  if (await wasLeftOut(from, file) || Number(await whole(git('cat-file', '-s', file.id))) > MAX_BYTES) stop('size');
   const text = await whole(git('cat-file', 'blob', file.id));
   if (idOf(Buffer.from(text), file.id) === file.id) return text;
   // What was not UTF-8 has become this mark on its way here.
@@ -187,7 +206,7 @@ export function createMainBranchFile({ workbench: { describe }, env = {} }, { pr
         known = { ...known, commit: from.commit };
         const { place, ...there } = await placeAt(from, name);
         known = { ...known, ...place };
-        return Object.freeze({ ...known, state: 'read', text: await textOf(from.git, there) });
+        return Object.freeze({ ...known, state: 'read', text: await textOf(from, there) });
       };
       if (name !== RULES_NAME) return await readFrom({ git, commit: known.commit, prefix: '' });
       return await withLatest({ start, git, known }, readFrom);

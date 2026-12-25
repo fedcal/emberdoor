@@ -215,13 +215,13 @@ test('a look finds what arrived, and says that a value did not only when nobody 
   assert.deepEqual(how(await other.writer.look(title)), ['unknown', 'changed', 'changed-by-another']);
 });
 
-test('a comment is found by its words and its account, and another one of the same account leaves it unknown', async () => {
+test('a comment whose number nobody told is only one that may be ours, and those of others are not', async () => {
   const s = setup();
   const job = s.attempt(await s.jobOf(SAY));
   s.github.fate = 'lost-after';
   await s.write(job);
   const found = await s.writer.look(job);
-  assert.deepEqual([found.outcome, found.made, found.readBack], ['done', '900', job.call.after]);
+  assert.deepEqual([...how(found), found.made, found.candidates], ['unknown', 'unexpected-answer', 'may-be-ours', undefined, ['900']]);
 
   const lost = setup();
   const again = lost.attempt(await lost.jobOf(SAY));
@@ -294,7 +294,7 @@ test('a look is made by the account that wrote, and says nothing when it cannot 
   assert.deepEqual(how(await s.writer.look(job)), ['not-sent', 'no-network', 'did-not-happen']);
 });
 
-test('a new task that is not in the list stays unknown for ever, and one that is there is found', async () => {
+test('a new task stays unknown for ever, and those with its title are said', async () => {
   const s = setup();
   const job = s.attempt(await s.jobOf(MAKE));
   s.github.fate = 'lost-after';
@@ -303,12 +303,10 @@ test('a new task that is not in the list stays unknown for ever, and one that is
   s.github.clock.at += 60 * MINUTE;
   assert.deepEqual(how(await s.writer.look(job)), ['unknown', 'unexpected-answer', 'list-may-lag']);
   s.github.lags = false;
+  s.github.issues.set(80, { ...s.github.issues.get(74), number: 80, body: 'Other' });
+  s.github.issues.set(81, { ...s.github.issues.get(74), number: 81, user: USERS.anna });
   const found = await s.writer.look(job);
-  assert.deepEqual([found.outcome, found.made], ['done', '74']);
-  s.github.issues.get(74).body = 'Other';
-  assert.deepEqual(how(await s.writer.look(job)), ['unknown', 'changed', 'read-back-differs']);
-  s.github.issues.set(80, { ...s.github.issues.get(74), number: 80 });
-  assert.deepEqual(how(await s.writer.look(job)), ['unknown', 'unexpected-answer', 'more-than-one']);
+  assert.deepEqual([...how(found), found.made, found.candidates], ['unknown', 'unexpected-answer', 'may-be-ours', undefined, ['74', '80']]);
 });
 
 test('a commit goes out through git with what the dialog said, and its lines are in the plan', async () => {
@@ -345,7 +343,7 @@ test('only a change of the closed form is one, and a branch is of the task only 
   assert.deepEqual(['work/70', '70-export', 'work/70-x/y', 'work/170', 'work/700', 'work-70', 'v70'].map((name) => carriesKey(name, TASK)), [true, true, true, false, false, false, false]);
 });
 
-test('the whole path over the invented GitHub: no answer, that task stops, a look finds it, and it is there once', async () => {
+test('the whole path over the invented GitHub: no answer, that task stops, a look says what may be it, a person lets it go, and it is there once', async () => {
   const { github, writer } = setup();
   const memory = createMemoryStore();
   const now = () => new Date(github.clock.at);
@@ -356,10 +354,12 @@ test('the whole path over the invented GitHub: no answer, that task stops, a loo
   github.fate = 'lost-after';
   const lost = await press(SAY);
   assert.deepEqual([lost.outcome, (await press(CLOSE)).detail], ['unknown', 'one-is-unknown']);
-  assert.equal((await writes.look(lost.writeId)).outcome, 'done');
+  assert.deepEqual((await writes.look(lost.writeId)).calls[0].candidates, ['900']);
+  github.clock.at += 6 * MINUTE;
+  assert.equal(await writes.letGo(lost.writeId), 'let-go');
   assert.equal((await press(BRANCH, { task: TASK })).outcome, 'done', 'a branch knows its task from who asks');
   assert.equal((await press(BRANCH, { task: `github:${PLACE}#7` })).detail, 'not-of-the-task');
-  assert.deepEqual([github.comments.length, github.sent.length, dialogs.length], [1, 2, 2]);
+  assert.deepEqual([github.comments.length, github.sent.length, dialogs.length], [1, 2, 3]);
   assert.deepEqual(dialogs[0].lines[0], ['confirm.task.write.account', { account: 'octocat', platform: 'GitHub' }]);
   assert.ok(!JSON.stringify([lost, await history.read(TASK), await writes.open()]).includes(PLANTED));
 });

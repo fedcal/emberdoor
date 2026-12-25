@@ -9,11 +9,15 @@ const NEEDED = ['title', 'first'];
 
 const problemIn = (name, text) => {
   if (NEEDED.includes(name) && text.trim() === '') return 'missing';
-  return hidesSomething(text) ? 'hidden' : null;
+  // Only why it is needed has more than one line.
+  return hidesSomething(name === 'text' ? text.replaceAll('\n', ' ') : text) ? 'hidden' : null;
 };
 
 /** Whether the form, or the task it has just made, is in the place of the list. */
 export const isCreating = ({ newTask }) => Boolean(newTask?.open || newTask?.made);
+
+/** Whether closing the form for good would lose something that was typed. */
+export const isTyped = ({ newTask }) => FIELDS.some((name) => (newTask?.draft?.[name] ?? '').trim() !== '');
 
 /** `{ field: 'missing' | 'hidden' }`, in the order of the form; empty when it can be created. */
 export const problemsIn = (draft) => Object.fromEntries(FIELDS.map((name) => [name, problemIn(name, draft[name])]).filter(([, problem]) => problem));

@@ -586,7 +586,7 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
     "kind": { "enum": ["state", "assignee", "create", "comment", "fields", "close", "branch", "commit", "pull-request", "review-request", "merge", "delete-branch", "start-deployment", "answer-deployment", "move-main"] },
     "place": { "type": "string", "maxLength": 200 },
     "target": { "type": ["string", "null"], "maxLength": 300, "description": "The id of a task, a branch, a pull request or a run. null for create" },
-    "with": { "type": "object", "description": "By kind, checked by the adapter against a closed list: merge has { head, base, method }, move-main has { commit, expected } and the main branch as target, start-deployment and answer-deployment name their { environment }. Without base, environment or target the change is refused: nobody could tell what it holds" },
+    "with": { "type": "object", "description": "By kind, checked by the adapter against a closed list: merge has { head, source, base, method }, where head is the commit and source and base are the names of the two branches, move-main has { commit, expected } and the main branch as target, start-deployment and answer-deployment name their { environment }. Without source, base, environment or target the change is refused: nobody could tell what it holds" },
     "because": { "type": "string", "maxLength": 100, "description": "A step of an automatic rule, or empty for a press" }
   }
 }
@@ -618,7 +618,8 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
           "outcome": { "enum": ["done", "refused", "unknown", "not-sent"] },
           "reason": { "type": "string" },
           "detail": { "type": "string", "maxLength": 60, "description": "From a closed list of the adapter; the app has a sentence for each. by-anybody: it is as asked, and another person may have done it" },
-          "made": { "type": ["string", "null"], "maxLength": 300, "description": "What the call created: the key of a new task or the id of a comment. Kept also when the outcome is unknown" }
+          "made": { "type": ["string", "null"], "maxLength": 300, "description": "What the call created: the key of a new task or the id of a comment. Kept also when the outcome is unknown" },
+          "candidates": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "pattern": "^\\w[\\w./#-]{0,99}$" }, "description": "With unknown only: the numbers of things that look like this one and may be others. The page shows them with their links, for the person to look at. Nothing is concluded from them. With the detail too-many there are more" }
         }
       }
     }
@@ -627,7 +628,7 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
 ```
 
 ```json example=change
-{ "kind": "merge", "place": "example/orders", "target": "pull/118", "with": { "head": "9fceb02d0ae598e95dc970b74767f19372d61af8", "base": "develop", "method": "squash" }, "because": "" }
+{ "kind": "merge", "place": "example/orders", "target": "pull/118", "with": { "head": "9fceb02d0ae598e95dc970b74767f19372d61af8", "source": "feature/70-export", "base": "develop", "method": "squash" }, "because": "" }
 ```
 
 ```json example=write-result
@@ -645,7 +646,7 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
 }
 ```
 
-`detail` and `made` were added to `write-result` on 2026-12-25 for J1. W1 wrote them as code, and added `resume`, `open`, `letGo`, `Preview` and the port below on the same day.
+`detail` and `made` were added to `write-result` on 2026-12-25 for J1. W1 wrote them as code, and added `resume`, `open`, `letGo`, `Preview` and the port below on the same day, and then `candidates`, `known` and the `source` of a merge.
 
 **What a platform gives W1.** One object for some kinds, found under its adapter: `githubWrite`, `githubMerge`, `githubDeploy`, `githubProduction`, or `jiraProgram.writes`. It keeps nothing and never asks the person.
 
@@ -660,10 +661,10 @@ interface PlatformWriter {
   /** Sends one call once, and reads it back. `started` is told the number of the program that can still send. It answers when that program has ended. */
   write(job: OneCall, started: (program: number) => void): Promise<CallAnswer>;
   /** Only reads. `not-sent` needs a proof. */
-  look(job: OneCall): Promise<CallAnswer>;
+  look(job: OneCall & { known: string[] }): Promise<CallAnswer>;   // known: the `made` of other writes in this place, which are not what is looked for
 }
 type OneCall = { change: Change, writeId: string, account: { accountId: string, name: string }, done: WriteCall[], call: PlannedCall, sentAt: SentAt };  // SentAt: 2.3
-type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before?, readBack?, reason?, detail?, made? };
+type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before?, readBack?, reason?, detail?, made?, candidates? };
 ```
 
 `with` of the kinds that GitHub has with W1. Accounts are the numbers of the platform, and `item` and `project` the ids that the reading of a Project gave:
@@ -684,11 +685,12 @@ A branch is written only when its name carries the key of the task, and never wh
 Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
-- After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task and have different titles. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
 - **Until D7 there is no rule:** a change with a `because` is refused, with the detail `no-rule`. D7 adds the way to ask for one, and changes this line.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
-- **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. A call that has a `made` did arrive, and is never `not-sent`, whichever the platform. A look by another account than the one of the write answers `unknown`.
+- **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. For a comment and a new task W1 holds this for every platform: a `not-sent` of a look becomes `unknown`, `not-seen`.
+- **Nothing is recognised by its words, its account and its time.** GitHub keeps no mark of ours, so a comment or a new task whose number was never told stays `unknown`, also when one that looks the same is there: its number is in `candidates`, never in `made`. Numbers that other open writes, or earlier ones of the same task, have as `made` are left out. A call that has a `made` did arrive, and is never `not-sent`, whichever the platform. A look by another account than the one of the write answers `unknown`.
 - **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
 - W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
@@ -697,8 +699,8 @@ Rules that W1 proves once, for everybody:
 
 **What an `unknown` write holds.** Only its task and its item on the platform; everything else goes on. If it held the whole app, one card that does not answer would stop the work on every other task.
 
-- The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) is an item too, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
-- A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task can go side by side.
+- The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) and the one that it comes from (`with.source`) are items too, also when no task was said, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
+- A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task, and that have different titles, can go side by side. Letter case and spaces around a title make no difference.
 - What is held is refused by `prepare`, and again by `send` and `resume`, with the detail `one-is-unknown`, and the page names the write that has to be looked at. Reading is never held.
 - It ends with `look` or with `letGo`. No time ends it.
 - **One case still stops everything:** the list of the open writes cannot be read. Then nobody knows which tasks and items are held (`list-not-read`).

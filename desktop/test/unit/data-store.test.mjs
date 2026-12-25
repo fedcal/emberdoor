@@ -54,6 +54,37 @@ for (const [name, create] of Object.entries(STORES)) {
       assert.deepEqual([await store.list('nothing'), (await store.read('things')).content], [[], { id: null }]);
     });
 
+    test('reads several at once as it reads each, also one that is damaged, gone or only beside its place', async () => {
+      const { store, plant, lose } = create();
+      for (const id of ['a', 'b', 'c']) await store.write('things', id, { id });
+      await plant('things', 'b', '{"half": ');
+      await store.write('things', 'c', { id: 'c', again: true }, { keep: true });
+      await lose('things', 'c');
+      const ids = ['a', 'b', 'c', 'd'];
+      const all = await store.readAll('things', ids);
+      assert.deepEqual([...all.keys()], ids);
+      for (const id of ids) assert.deepEqual(all.get(id), await store.read('things', id), id);
+      assert.deepEqual(ids.map((id) => all.get(id).state), ['found', 'damaged', 'found', 'absent']);
+      assert.deepEqual((await store.readAll('nothing', ['a'])).get('a'), { state: 'absent', content: null });
+    });
+
+    test('several documents are saved with the same care as one, and those that could be written are named', async () => {
+      const { store, plant, aside, raw } = create();
+      const notes = createRecords(store, { collection: 'notes', format: 1 });
+      await notes.save('mine', { title: 'Mine' });
+      await notes.save('theirs', { title: 'Theirs' });
+      for (const id of ['mine', 'theirs']) await plant('notes', id, JSON.stringify({ format: 1, id, value: { title: 'By another program' } }));
+      await plant('notes', 'newer', JSON.stringify({ format: 9, id: 'newer', value: {} }));
+      const { written: done, error } = await notes.saveAll(['mine', 'theirs', 'newer', 'fresh'].map((id) => ({ id, value: { title: 'Now' }, replaces: id === 'theirs' })));
+      assert.deepEqual(done, ['mine', 'theirs', 'fresh']);
+      assert.ok(error instanceof NewerFormat);
+      assert.equal((await aside()).length, 1, 'only what nobody said may be replaced is kept');
+      assert.deepEqual(JSON.parse(await raw('notes', 'newer')).format, 9);
+      assert.deepEqual((await notes.load('fresh')).value, { title: 'Now' });
+      assert.deepEqual(await notes.saveAll([{ id: 'fresh', value: { title: 'Later' } }]), { written: ['fresh'], error: null });
+      assert.equal((await aside()).length, 1);
+    });
+
     test('removes one document, and removing what is not there is no error', async () => {
       const { store } = create();
       await store.write('things', 'a', {});

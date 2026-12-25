@@ -44,6 +44,7 @@ export default definePart({
 - **`count`** is `(state) => number`: how many things wait for this person. The navigation shows it, and more than none lights the copper light behind the page. Never return 0 for what the app has not asked about without saying so on the page.
 - **`state`** and **`actions`** join those of the other parts. Two parts with the same name for something stop the app at its start, and the tests. Begin with one key named after the part.
 - **`perProject`** is the state that goes away when another project is opened. `onProject(kit, project, here)` loads it; after each wait, ask `here()` before you use the answer.
+- **`unsaved`** is `(state) => boolean`: whether something typed in your part would be lost. Closing the window, opening another project and restarting for an update then ask first. When the person types again, also change `leaving` to false, so that the question is asked again.
 - **`quiet`** lists commands that would fill the log, such as a move or a key. They are noted only when they fail. What is only read is quiet by its name: `.read`, `.load`, `.state`.
 
 `kit` has `get()`, `change(state)`, `say(key, values)`, `moveTo(id)`, and three ways to ask:

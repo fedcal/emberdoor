@@ -73,10 +73,12 @@ async function sendAndRead(at, thing, now, { started, wait }) {
 function verdict(at, now, { sentAt, clock }) {
   const unknown = (reason, detail, more) => answer('unknown', { reason, detail }, more);
   if (!now.ok) return answer('unknown', now);
-  const seen = { ...(now.made ? { made: now.made } : {}), ...(now.none ? {} : { readBack: now.value }) };
-  if (!now.none && now.value === at.call.after) return now.differs ? unknown('changed', 'read-back-differs', seen) : answer('done', { detail: 'by-anybody' }, seen);
-  if (now.detail) return unknown('unexpected-answer', now.detail);
-  if (!now.none && now.value !== at.call.before) return unknown('changed', 'changed-by-another', seen);
+  const seen = { ...(now.made ? { made: now.made } : {}), readBack: now.value };
+  // Only looked for by its words, its account and its time: never enough to say that one of them is it.
+  if (now.candidates) {
+    if (now.detail) return unknown('unexpected-answer', now.detail, { candidates: now.candidates });
+  } else if (now.value === at.call.after) return answer('done', { detail: 'by-anybody' }, seen);
+  else if (now.value !== at.call.before) return unknown('changed', 'changed-by-another', seen);
   if (!sentAt || !isSettled([sentAt.last], clock())) return unknown('no-network', 'too-early');
   if (at.calls.apart() > CLOCKS_MS) return unknown('unexpected-answer', 'clocks-differ');
   if (now.changedAt === undefined) return unknown('no-network', 'not-seen');
@@ -96,7 +98,8 @@ function verdictOfMade(at, back, made) {
 /** `startProgram`, `now`, `wait` and `git` are for the tests. */
 export function createGithubWrite(given, { startProgram, now: clock = () => new Date(), wait = sleep, git = createGitObjects(given, { startProgram }) } = {}) {
   const gh = ownWriter('gh', given, startProgram);
-  const begin = ({ change, call, done, account }) => ({
+  const begin = ({ change, call, done, account, known = [] }) => ({
+    known,
     calls: createGithubCalls({ gh, now: clock }), paths: pathsIn(change.place), change, call, done, account, git, number: numberIn(change.target, change.place), project: () => given.project.folder(),
   });
   return Object.freeze({
