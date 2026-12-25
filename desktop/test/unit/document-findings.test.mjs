@@ -211,8 +211,46 @@ test('T5-19: nobody approves when the label of a link may name another address o
 
 test('T5-19: a label that names one address, or that no link uses, is no reason to stop', () => {
   for (const source of [
-    '[a][r]\n\n[r]: x', '[a][r]\n\n[r]: x\n[R]: x', '[a][r]\n\n[r]: x\n[z]: y\n[z]: w', '[a][r], see [r]: it is there\n\n[r]: x', '[a][r]\n\n[r]:\nx', 'a[^1]\n\n[^1]: b\n[^1]: c', '[a](x)\n\n[a]: y\n[a]: z',
+    '[a][r]\n\n[r]: x', '\ufeff[r]: x\n\n[a][r]', '[a][r]\n\n[r]: x\n[R]: x', '[a][r]\n\n[r]: x\n[z]: y\n[z]: w', '[r]:\nx\n\n[a](y)', 'a[^1]\n\n[^1]: b\n[^1]: c', '[a][z](y)\n\n[z]: x', '[a](y)\n\n```\n[z]: x\n[z]\n```',
   ]) assert.deepEqual([read(source).approvable, 'warning' in read(source)], [true, false], source);
+});
+
+const answered = (source) => { const { approvable, warning } = read(source); return [approvable, warning]; };
+
+test('T5-21: the mark of the byte order hides no definition, and keeps its place in the source', () => {
+  for (const source of ['[r]:\nhttps://one.example\n\n[r]: https://two.example\n\n[our site][r]', '> [r]:\n> https://one.example\n\n[r]: https://two.example\n\n[our site][r]']) {
+    for (const one of [source, `\ufeff${source}`]) assert.deepEqual(answered(one), [false, 'label-defined-twice'], JSON.stringify(one));
+  }
+  const { omitted } = read('\ufeff[r]: x\n\n[a][r]').left;
+  assert.deepEqual([omitted[0].text, omitted[0].from, omitted[0].to], ['[r]: x', 1, 7]);
+});
+
+test('T5-22: a definition that is not read may still take a label, whatever this reader made of it', () => {
+  for (const definition of ['[z]:\nhttps://one.example', '[y]: x\n    [z]: https://one.example', '> [z]:\n> https://one.example', '[^1]: [z]: https://one.example', '[\nZ ]: https://one.example']) {
+    for (const link of ['[our site][z](https://two.example)', '[a [z] b](https://two.example)', '[z](https://two.example)', '[our site][z]']) {
+      for (const source of [`${link}\n\n${definition}`, `${definition}\n\n${link}`]) assert.deepEqual(answered(source), [false, 'link-not-certain'], JSON.stringify(source));
+    }
+  }
+});
+
+test('T5-23: the address that is shown is the one that is followed, with each reference read once', () => {
+  const link = (source) => read(source).blocks[0].children[0];
+  for (const [written, address] of [
+    ['https://bank.example\\&#64;one.example', 'https://bank.example&/#64;one.example'], ['https://bank.example/\\&amp;x', 'https://bank.example/&amp;x'],
+    ['https://bank.example/&amp;commat;x', 'https://bank.example/&commat;x'], ['https://bank.example/&amp;amp;x', 'https://bank.example/&amp;x'], ['https://bank.example/?a=1&b=2', 'https://bank.example/?a=1&b=2'],
+  ]) for (const source of [`[site](${written})`, `[site][r]\n\n[r]: ${written}`]) assert.deepEqual([link(source).address, ...answered(source)], [address, true, undefined], source);
+  assert.equal(link('[site](https://bank.example&#64;one.example)').kind, 'refused');
+});
+
+test('T5-23: nobody approves when an address holds a reference that this reader cannot read for certain', () => {
+  for (const name of ['commat', 'quest', 'bsol', 'ne', 'frac12', 'CounterClockwiseContourIntegral', 'nosuch', '#0', '#x110000']) {
+    for (const source of [`[site](https://bank.example&${name};one.example)`, `[site](<https://bank.example&${name};one.example>)`, `[site][r]\n\n[r]: https://bank.example&${name};one.example`]) {
+      assert.deepEqual(answered(source), [false, 'link-not-certain'], source);
+    }
+  }
+  // Readers do not agree on references in an address without brackets, nor on one at its end.
+  for (const source of ['<https://bank.example&#64;one.example>', 'https://bank.example&#64;one.example', 'https://bank.example/&gt;', '<https://bank.example/?a=1&amp;b=2>', 'https://bank.example/a[b][r](c)', 'https://bank.example/"[b](c)', 'https://bank.example/>[b](c)']) assert.deepEqual(answered(source), [false, 'link-not-certain'], source);
+  for (const source of ['a &commat; b', '`&commat;`', '![a](x&commat;y)', '[a &commat;](x)', 'https://bank.example/?a=1&b=2;c', '"https://bank.example" [b](c)', '(https://bank.example/).']) assert.deepEqual(answered(source), [true, undefined], source);
 });
 
 test('nobody approves on an HTML file: the reader says that words may be missing', () => {
