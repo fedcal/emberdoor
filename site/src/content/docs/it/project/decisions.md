@@ -148,7 +148,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Registri delle decisioni architetturali
 
-6 registri su 9 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
+6 registri su 11 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
 
 | Registro | Titolo | Stato | Data | Sostituisce |
 | --- | --- | --- | --- | --- |
@@ -161,6 +161,8 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | [0007](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | <span lang="en">Roll version numbers over after patch 10 and stop using them to mark phases</span> | accepted | 2026-12-08 | <span lang="en">— (ADR-0001, in part)</span> |
 | [0009](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | <span lang="en">Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions</span> | proposed | 2026-12-24 | — |
 | [0012](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | <span lang="en">Rename the product to Emberdoor and read both names</span> | proposed | 2026-12-24 | — |
+| [0013](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0013-merge-to-a-development-branch-then-try.md) | <span lang="en">Merge to a development branch, then try, then release; approvals are given in the app</span> | proposed | 2026-12-25 | <span lang="en">— (ADR-0009, in part)</span> |
+| [0014](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0014-drive-the-installed-claude-code.md) | <span lang="en">Drive the person's installed Claude Code, one process for each phase, behind one interface</span> | proposed | 2026-12-25 | — |
 
 ## Domande aperte
 

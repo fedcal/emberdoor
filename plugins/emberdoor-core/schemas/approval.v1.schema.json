@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/approval.v1.schema.json",
+  "title": "Approval",
+  "description": "Incubating: it can change until the first release of the app that has the task pages, then a change is a new version. A person's answer about one exact version of an analysis or of a trial, one file for each answer. A person gives it in the app; no agent emits it, so it has no producedBy. It is stated, not proved. What names the exact version depends on the kind, and this validator has no conditionals: lib/contract-rules.mjs refuses an analysis without `document` and `task`, a trial without `commit`, and a field of the other kind. An approval of production has no form here: the forge holds it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "subject",
+    "answer",
+    "by",
+    "ownWork",
+    "at",
+    "enforcement"
+  ],
+  "properties": {
+    "schema": {
+      "const": "approval.v1"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "analysis",
+            "trial"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$",
+          "description": "The task for an analysis, the release for a trial. PRE-70 for Jira, 70 for an issue of GitHub, LOCAL-t1 for a task that lives only on one computer: a key of Jira ends in a number alone, so none can be LOCAL-t1"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Version of the analysis, or number of the try"
+        },
+        "document": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "analysis only, and required there: SHA-256 of the file as git stores it, not as the disk holds it"
+        },
+        "task": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "description": "analysis only, and required there: SHA-256 of the canonical JSON of [title, text, conditions] of the task as read"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$",
+          "description": "trial only, and required there: the commit the tried version was built from"
+        }
+      }
+    },
+    "answer": {
+      "enum": [
+        "yes",
+        "no",
+        "withdrawn"
+      ],
+      "description": "withdrawn is one more file. Nothing deletes or changes an earlier answer"
+    },
+    "by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "accountId"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+        },
+        "accountId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
+          "description": "The id that the platform gives the account, never a name or an e-mail address. The pattern refuses a space and an @; it cannot tell a one-word name from an id, so who writes the file takes the id from the platform"
+        }
+      },
+      "description": "The account of the person who answered"
+    },
+    "ownWork": {
+      "type": "boolean",
+      "description": "true is shown wherever the approval is shown"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "enforcement": {
+      "const": "stated",
+      "description": "Always stated: who can write to the repository can write this file. Where a platform enforces an approval, the platform holds it"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Required by the app for withdrawn. The dialog says that the group will read it"
+    },
+    "points": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "trial only: one for each condition. An empty one is never turned into a yes",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "condition",
+          "answer"
+        ],
+        "properties": {
+          "condition": {
+            "type": "string",
+            "pattern": "^C[1-9][0-9]{0,2}$"
+          },
+          "answer": {
+            "enum": [
+              "yes",
+              "no",
+              "not-tried"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

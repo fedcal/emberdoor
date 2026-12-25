@@ -7,6 +7,13 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- Three contracts for the tasks of the desktop app, incubating: `approval.v1`, a person's answer about one exact version of an analysis or
+  a trial; `task-rules.v1`, the rules of a group in `.emberdoor/tasks.json`, where an empty or missing list of approvers means nobody and
+  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task` and `round`. Nothing writes or reads
+  them yet. `handoff.v1` and `handoff.v2` are unchanged.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added
