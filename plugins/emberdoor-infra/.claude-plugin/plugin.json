@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-infra",
   "displayName": "Emberdoor Infra",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Backups proven by a restore somebody really tried, and a read-only check of a Linux host from saved output.",
   "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
   "homepage": "https://emberdoor.federicocalo.dev",

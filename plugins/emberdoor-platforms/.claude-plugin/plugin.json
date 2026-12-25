@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-platforms",
   "displayName": "Emberdoor Platforms",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Vendor platforms: which ones a project touches, whose tenants they are, and every customisation with its upgrade impact.",
   "author": {
     "name": "Federico Calò",

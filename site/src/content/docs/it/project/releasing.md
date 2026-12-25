@@ -31,7 +31,7 @@ Fonti: [publish](https://code.claude.com/docs/en/plugins/publish) e
 La numerazione riparte dopo la patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` … `0.3.10`, `0.4.0` …,
 quindi un minore contiene al massimo undici rilasci e non esiste una `0.2.11`. Un numero di versione
 non indica una fase della roadmap: le fasi hanno un nome nella roadmap. Poiché il caret su `0.x` fissa
-il minore, **ogni release che apre un nuovo minore riscrive nello stesso commit tutti e tredici gli
+il minore, **ogni release che apre un nuovo minore riscrive nello stesso commit tutti gli
 intervalli `emberdoor-core`** (`^0.3.0` ora, `^0.4.0` al minore successivo), e gli utenti aggiornano
 insieme kernel e verticali (`ADR-0007`, `docs/adr/`). Calcola il numero da questa regola prima del
 commit di aumento.

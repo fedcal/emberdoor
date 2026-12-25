@@ -115,7 +115,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 14 verticals' `emberdoor-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the 29 verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -153,7 +153,7 @@ All thirty plugins and the marketplace move to `VERSION` in one commit.
 1. `version` in each of the 30 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
    lists them (skip the `emberdoor-core` dependency lines, which hold a range).
-2. **Only at a minor bump:** rewrite the 14 `"version": "^X.Y.0"` ranges in the verticals'
+2. **Only at a minor bump:** rewrite every `"version": "^X.Y.0"` range in the verticals'
    `plugin.json`, and the places that print the range: `AUTHORING.md` (the manifest example),
    `site/src/content/docs/{en,it}/concepts/architecture.mdx`, `reference/authoring.md`,
    `reference/compatibility.md`, `start/updating.md`, `project/faq.md`, `project/releasing.md`, and the
@@ -361,7 +361,7 @@ Expected: four jobs, all `success`:
 Then check the results themselves:
 
 ```bash
-git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 15
+git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 30
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
