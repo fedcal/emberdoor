@@ -97,6 +97,12 @@ function verify(cfgs) {
   };
 }
 
+/** A stack pack runs the project's own tools, so one is chosen only when every vote names it. */
+function stacks(cfgs) {
+  const packs = listOf(cfgs[0].stacks?.packs).filter((id) => cfgs.every((c) => listOf(c.stacks?.packs).includes(id)));
+  return packs.length ? { packs } : undefined;
+}
+
 export const STRICTEST = Object.freeze({
   indexTokenBudget: lowest('indexTokenBudget'),
   handoffSummaryTokenBudget: lowest('handoffSummaryTokenBudget'),
@@ -117,6 +123,7 @@ export const STRICTEST = Object.freeze({
   hookTiming: (cfgs) => (cfgs.some((c) => c.hookTiming === false) ? false : cfgs[0].hookTiming),
   diagnose,
   runtime: (cfgs) => ({ unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' }),
+  stacks,
 });
 
 /** `own` with each setting of `keys` replaced by the strictest vote of `cfgs`. An unset result is left out. */

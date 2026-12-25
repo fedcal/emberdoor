@@ -74,6 +74,16 @@ emberdoor — Emberdoor for Claude Code
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
+                                of environment variables; --budget <tokens> makes a reading list of files git
+                                tracks (exit 0 everything was read, 2 something could not be read whole)
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
+                                changed, 2 no git, none usable or not complete)
+  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
+  emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
+  emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
+                                1 findings, 2 could-not-measure) [--at <dir>] [--timeout seconds] [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)
@@ -109,6 +119,7 @@ I file esistenti non vengono mai sovrascritti, quindi rieseguirlo ripara anzich�
 
 ```
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 ```
 
@@ -188,6 +199,7 @@ $ emberdoor doctor
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is recorded as `completed`, never as `verified`; only a phrase such as "all tests pass" is refused
          declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .emberdoor/config.json (or a whole stack under "verify": { "stacks": [...] })
+ note  inventory: none; `emberdoor inventory build` records what is in this repository
  note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   nothing under .emberdoor is a link Emberdoor would have to write through
@@ -234,6 +246,22 @@ errore d'uso. I file di decisioni del progetto analizzato valgono solo se indica
 `--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
 convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
 codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
+
+## `emberdoor inventory`
+
+Registra che cosa c'è in un repository, senza rete: una voce per ogni file, i moduli e i punti di
+ingresso, e i nomi delle variabili d'ambiente. Non calcola hash dei file: conserva l'identificativo dato da git a un file del commit che nessuno ha cambiato e che può stare nell'elenco di lettura.
+
+| Comando | Che cosa fa | Uscita |
+|---|---|---|
+| `inventory build [--budget <token>]` | scrive `.emberdoor/inventory/inventory.json`, che git ignora; con un budget crea anche un elenco di lettura | 0 tutto è stato letto, 2 qualcosa non è stato letto per intero o l'inventario non è stato creato |
+| `inventory status [--all]` | indica ogni file modificato, aggiunto o rimosso dopo la creazione; `--all` indica anche ogni file che non ha potuto confrontare | 0 nessun file che git può confrontare è cambiato, 1 superato, 2 git assente, nessuno utilizzabile o non completo |
+| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | mostra che cosa è stato trovato | 0 mostrato, 2 nessuno utilizzabile, oppure mostrato e non completo |
+
+Un errore d'uso esce con 2. `build` richiede un progetto in cui è già stato eseguito `emberdoor init`, e non
+lo crea. È una prima parte (M137): i documenti esistenti sono elencati e non convertiti, e le interfacce
+pubbliche non sono misurate. Vedi
+[Fai l'inventario di un repository esistente](/it/how-to/inventory-a-repository/).
 
 ## `emberdoor memory`
 
@@ -547,6 +575,21 @@ cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato 
 fallito, `2` impossibile misurare (nessun pacchetto, con il motivo sullo standard error, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
 
+## `emberdoor stacks`
+
+Dice quali stack usa un repository ed esegue il pacchetto di uno, con gli strumenti che il progetto ha già. Non
+scarica nulla. [Come controllare un progetto Node.js](/it/how-to/check-a-stack/) spiega le risposte.
+
+| Comando | Che cosa fa |
+|---|---|
+| `emberdoor stacks [list]` | gli stack trovati, i file che lo mostrano e il pacchetto di ciascuno |
+| `emberdoor stacks show <pacchetto>` | che cosa esegue il pacchetto in questo progetto, e che cosa lascia a chi legge |
+| `emberdoor stacks check [<pacchetto>]` | lo esegue; senza un nome, i pacchetti elencati in `stacks.packs` della configurazione |
+
+Tutti e tre accettano `--at <cartella>`, `--json` e `--plugins-dir <cartella>`; `check` accetta anche
+`--timeout <secondi>`. Codici di uscita di `check`: `0` nulla trovato, `1` almeno un rilievo, `2` qualcosa non si è
+potuto misurare, anche quando nessun pacchetto è stato scelto. `list` esce con `1` se un pacchetto non si carica.
+
 ## `emberdoor eol`
 
 Confronta le versioni con la tabella datata del supporto in `data/stack-lifecycle.json`. Non usa la rete.
@@ -783,11 +826,13 @@ Ogni blocco qui sotto è prodotto da `site/scripts/gen-cli.mjs`, che esegue la C
 ```text
 $ emberdoor init
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 [exit 0]
 
 $ emberdoor init
 Repaired Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 [exit 0]
 ```
@@ -861,7 +906,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

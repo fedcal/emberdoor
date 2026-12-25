@@ -42,10 +42,12 @@ import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
+import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
+import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -91,10 +93,12 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   eol: (args) => { process.exitCode = eolCommand(args, { root: ROOT }); },
+  stacks: async (args) => { process.exitCode = await stacksCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
   transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
+  inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   validateCmd,
   profile,
@@ -163,6 +167,7 @@ function init() {
 
   buildIndex(ROOT);
   console.log(`${created ? 'Initialised' : 'Repaired'} Emberdoor state in ${path.relative(process.cwd(), P.base) || path.basename(P.base)}`);
+  for (const line of proposeStacks(ROOT)) console.log(line);
   console.log('Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.');
 }
 
@@ -246,6 +251,8 @@ async function doctor() {
   // M94: what "verified" means here. No recognised stack and no verify.profiles is
   // could-not-measure (exit 2), never a clean line: the completion gate would have no command to ask for.
   checks.push(verifyProfileCheck(ROOT, gateCfg));
+  // M137: whether this project has a record of its own files.
+  checks.push(inventoryCheck(ROOT));
 
   // M16 / M68: the active scale, what it drives, and every model override in effect.
   checks.push(...scaleChecks(cfg));
@@ -1146,6 +1153,16 @@ function help() {
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
+                                of environment variables; --budget <tokens> makes a reading list of files git
+                                tracks (exit 0 everything was read, 2 something could not be read whole)
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
+                                changed, 2 no git, none usable or not complete)
+  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
+  emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
+  emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
+                                1 findings, 2 could-not-measure) [--at <dir>] [--timeout seconds] [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)

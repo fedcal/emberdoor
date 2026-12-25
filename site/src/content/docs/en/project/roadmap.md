@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-103 of 1106 exit-criteria boxes are ticked (9%).
+112 of 1106 exit-criteria boxes are ticked (10%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -37,16 +37,16 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.3 Phase 1: Foundation | 66 | 111 | 59% | 66 / 104 |
 | 5.4 Phase 2: Business departments | 0 | 80 | 0% | 0 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 0 | 38 | 0% | 0 / 33 |
-| 5.6 Phase 4: Stacks and mobile | 2 | 29 | 7% | 2 / 23 |
+| 5.6 Phase 4: Stacks and mobile | 4 | 29 | 14% | 4 / 23 |
 | 5.7 Phase 5: Standards | 0 | 61 | 0% | 0 / 53 |
 | 5.8 Phase 6: Stabilisation | 0 | 5 | 0% | 0 / 5 |
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
 | 5.10 1.0.0: Declare stability | 0 | 6 | 0% | — |
 | 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 8 | 93 | 9% | 8 / 88 |
-| 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 21 | 192 | 11% | 21 / 192 |
+| 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 25 | 192 | 13% | 25 / 192 |
 | 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134) | 0 | 138 | 0% | 0 / 138 |
 | 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136) | 0 | 10 | 0% | 0 / 10 |
-| 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 0 | 26 | 0% | 0 / 26 |
+| 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 3 | 26 | 12% | 3 / 26 |
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 0 | 10 | 0% | 0 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
 | 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 50 | 0% | 0 / 50 |
@@ -56,7 +56,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 0 | 36 | 0% | 0 / 36 |
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
-| **All of section 5** | **103** | **1106** | **9%** | **97 / 1049** |
+| **All of section 5** | **112** | **1106** | **10%** | **106 / 1049** |
 
 ## Being worked on now
 
@@ -181,13 +181,13 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.6 Phase 4: Stacks and mobile
 
-11 milestones; 2 of 23 milestone boxes ticked.
+11 milestones; 4 of 23 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m44"></a>**M44** | Stack lifecycle data | in progress, 2 of 3 | current work | `0.6.7` | [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
 | <a id="m45"></a>**M45** | React and Next.js | not started, 0 of 2 | current work | `0.6.8` | [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M45+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m45--react-and-nextjs--target-068) |
-| <a id="m46"></a>**M46** | Node and TypeScript | not started, 0 of 2 | current work | `0.6.9` | [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
+| <a id="m46"></a>**M46** | Node and TypeScript | done | current work | `0.6.9` | [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
 | <a id="m47"></a>**M47** | Go | not started, 0 of 2 | current work | `0.6.10` | [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m47--go--target-0610) |
 | <a id="m48"></a>**M48** | .NET and C# | not started, 0 of 2 | current work | `0.7.0` | [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M48+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m48--net-and-c--target-070) |
 | <a id="m49"></a>**M49** | JVM beyond Spring | not started, 0 of 3 | current work | `0.7.1` | [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M49+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m49--jvm-beyond-spring--target-071) |
@@ -251,7 +251,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)
 
-19 milestones; 21 of 192 milestone boxes ticked.
+19 milestones; 25 of 192 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -267,7 +267,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m101"></a>**M101** | Orchestration that stops safely: budgets, checkpoints, stop reasons, salvage | not started, 0 of 9 | current work | unassigned (D31: starts now) | [M69](#m69), [M100](#m100) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M101+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m101--orchestration-that-stops-safely-budgets-checkpoints-stop-reasons-salvage--target-unassigned-d31-starts-now) |
 | <a id="m102"></a>**M102** | Learning within the one memory model, and memory that stays fast | not started, 0 of 9 | current work | unassigned (D31: starts now) | [M09](#m09), [M69](#m69), [M100](#m100) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M102+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m102--learning-within-the-one-memory-model-and-memory-that-stays-fast--target-unassigned-d31-starts-now) |
 | <a id="m103"></a>**M103** | Catalogue quality gates: activation testing, collisions, freshness | not started, 0 of 8 | current work | unassigned (D31: starts now) | [M84](#m84), [M88](#m88), [M104](#m104), [M105](#m105) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M103+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m103--catalogue-quality-gates-activation-testing-collisions-freshness--target-unassigned-d31-starts-now) |
-| <a id="m104"></a>**M104** | Stack packs as data | not started, 0 of 6 | current work | unassigned (D39: starts now) | [M12](#m12), [M44](#m44), [M94](#m94), [M93](#m93), [M103](#m103) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M104+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m104--stack-packs-as-data--target-unassigned-d39-starts-now) |
+| <a id="m104"></a>**M104** | Stack packs as data | in progress, 4 of 6 | current work | unassigned (D39: starts now) | [M12](#m12), [M44](#m44), [M94](#m94), [M93](#m93), [M103](#m103) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M104+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m104--stack-packs-as-data--target-unassigned-d39-starts-now) |
 | <a id="m105"></a>**M105** | Pilot harness, and the portability decision | not started, 0 of 4 | later, ordered by its own gate or trigger | unassigned (not started: D54, Claude Code only for now) | [M103](#m103), [M96](#m96) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M105+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m105--pilot-harness-and-the-portability-decision--target-unassigned-not-started-d54-claude-code-only-for-now) |
 | <a id="m106"></a>**M106** | Business shared context: organisation profile, metric registry, readable artefacts | not started, 0 of 6 | current work | unassigned (D39: starts now; opens Phase 2) | [M16](#m16), [M17](#m17), [M24](#m24), [M27](#m27), [M31](#m31), [M32](#m32) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M106+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m106--business-shared-context-organisation-profile-metric-registry-readable-artefacts--target-unassigned-d39-starts-now-opens-phase-2) |
 | <a id="m107"></a>**M107** | Project graph, the walking skeleton (`emberdoor-graph`) | not started, 0 of 16 | current work | unassigned (D31: starts now) | [M04](#m04), [M06](#m06), [M07](#m07), [M10](#m10), [M11](#m11), [M69](#m69), [M95](#m95), [M82](#m82) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M107+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m107--project-graph-the-walking-skeleton-emberdoor-graph--target-unassigned-d31-starts-now) |
@@ -317,11 +317,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.17 Revision 2j milestones: adopting an existing repository (M137–M138)
 
-2 milestones; 0 of 26 milestone boxes ticked.
+2 milestones; 3 of 26 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m137"></a>**M137** | Adopting an existing repository, the first slice: the whole context, and the common conversion | not started, 0 of 17 | order is an open question | unassigned (D100, D101, D102; order: Q155) | [M94](#m94), [M10](#m10), [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M137+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m137--adopting-an-existing-repository-the-first-slice-the-whole-context-and-the-common-conversion--target-unassigned-d100-d101-d102-order-q155) |
+| <a id="m137"></a>**M137** | Adopting an existing repository, the first slice: the whole context, and the common conversion | in progress, 3 of 17 | order is an open question | unassigned (D100, D101, D102; order: Q155) | [M94](#m94), [M10](#m10), [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M137+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m137--adopting-an-existing-repository-the-first-slice-the-whole-context-and-the-common-conversion--target-unassigned-d100-d101-d102-order-q155) |
 | <a id="m138"></a>**M138** | Adopting an existing repository, the rest: git history, more formats, structure | not started, 0 of 9 | order is an open question | unassigned (D100, D101, D102; order: Q155) | [M137](#m137), [M100](#m100) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M138+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m138--adopting-an-existing-repository-the-rest-git-history-more-formats-structure--target-unassigned-d100-d101-d102-order-q155) |
 
 ### 5.18 Revision 2k milestone: adapting to a platform update (M139)

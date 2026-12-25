@@ -20,6 +20,7 @@ import {
 } from './packs.mjs';
 import { pluginNamed } from './names.mjs';
 import { currentProduct, packSources } from './plugins.mjs';
+import { COMMAND } from './stack-packs/detect.mjs';
 
 function parse(args) {
   const opt = { sub: 'list', ref: null, json: false, profile: null, control: null, pluginsDir: null };
@@ -54,7 +55,11 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     const rows = loaded.packs.map((p) => ({ key: p.key, format: p.format, plugin: p.plugin, controls: p.controls.length, parent: p.parent }));
     if (opt.json) out(JSON.stringify({ packs: rows, problems: loaded.problems }, null, 2));
     else {
-      for (const r of rows) out(`${r.key.padEnd(32)} ${r.format}  ${String(r.controls).padStart(3)} controls  ${r.plugin}${r.parent ? `  parent ${r.parent}` : ''}`);
+      for (const [i, r] of rows.entries()) {
+        const { stack } = loaded.packs[i];
+        const holds = stack ? `${String(stack.checks.length + stack.tools.length).padStart(3)} checks  ` : `${String(r.controls).padStart(3)} controls`;
+        out(`${r.key.padEnd(32)} ${r.format}  ${holds}  ${r.plugin}${r.parent ? `  parent ${r.parent}` : ''}`);
+      }
       for (const p of loaded.problems) out(`${p.level}: ${p.file}: ${p.message}`);
     }
     if (!loaded.packs.length) {
@@ -81,6 +86,7 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     out(JSON.stringify({ ...resolved, controls: shown, inheritedControls: undefined, subdivisions: resolved.subdivisions.map(({ id, name, appliesWhen }) => ({ id, name, appliesWhen })) }, null, 2));
     return 0;
   }
+  if (resolved.stack) { errOut(`${resolved.key} is a stack pack: run it with ${COMMAND} stacks check ${resolved.id}`); return 2; }
   const results = [];
   for (const c of controls) results.push(...await runControlChecks(c, { projectDir: root }));
   out(JSON.stringify(results, null, 2));

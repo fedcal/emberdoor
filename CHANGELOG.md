@@ -7,6 +7,37 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`emberdoor inventory`** (M137, first slice): `build` records one entry for every file git knows and every
+  ignored environment file, with modules, entry points, and the names of environment variables, where they
+  are declared and where they are read. It makes no hash of a file. A committed file that nobody changed
+  and that can be on the reading list has the id git gave it. Any other file has no id, and one that cannot be on the list
+  has no size and no token estimate either. A name is kept only from a line the reader understands. `build` exits 2, and the
+  inventory says "not complete", when a file or folder could not be opened, was too large, had an unusable name or
+  was cut by a limit. Pictures, sound, video, fonts and archives are named and out of scope. The limit for one file is
+  4,000,000 bytes. `--budget` makes a reading list of the files git tracks, without
+  environment files, files whose name is on a fixed list of credential files and files in which the secret scanner finds
+  something, and names what it leaves out. Any other name is not recognised. A password in a form the scanner does not know is not recognised. `status` exits 0 when no
+  file git can compare changed, naming the first 20 of the others, or all with `--all`, 1 naming what changed, 2 with no git, or no usable or complete
+  inventory. `show` prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
+  default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
+  slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the
+  `context-broker` and `emberdoor-init` changes; nothing has run on Windows. A how-to page in both languages.
+- **Stack packs, and the first one: Node.js and TypeScript.** `emberdoor init` names the stacks a repository uses,
+  the files that show it and the pack for each, and switches nothing on. `emberdoor stacks check node-typescript` checks
+  the Node.js version, the lockfile, `npm install` in CI, provenance, `strict` and the module format, and turns the
+  errors of the project's own TypeScript compiler and ESLint into `finding.v1` records. Nothing is downloaded and
+  nothing is written into the project. Exit 0 nothing found, 1 a finding, 2 could not be measured. Six items no
+  tool reports are listed for a reader and never counted. The pack is in `emberdoor-dev`, the engine in `emberdoor-core`;
+  the Limits page lists the known stacks that have no pack
+  ([how-to](https://emberdoor.federicocalo.dev/en/how-to/check-a-stack/)).
+- `pack.v3`, the contract for packs with no legal text, and the setting `stacks.packs`. `pack.v2` is unchanged.
+
+### Changed
+
+- `emberdoor scan` also stops after 10,000 folders, as it does after 5,000 files, and says so in the report.
+
 ## [0.3.6] — 2026-12-25
 
 ### Added
