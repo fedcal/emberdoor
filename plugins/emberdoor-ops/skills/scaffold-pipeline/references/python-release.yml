@@ -1,0 +1,54 @@
+# Publish to PyPI with Trusted Publishing: no token is stored anywhere.
+# Before the first run, add this workflow as a trusted publisher of the project on PyPI, with the
+# environment `pypi`: https://docs.pypi.org/trusted-publishers/using-a-publisher/
+# Action pins were resolved on 2026-12-25 with: gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha'
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# A publication that is cancelled can leave half a release on the index: never cancel, keep the queue.
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install build==1.6.1
+      - run: python -m build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # What was built is what is published: this job checks nothing out and builds nothing.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

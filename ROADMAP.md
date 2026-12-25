@@ -4433,8 +4433,15 @@ a pipeline template and Trusted Publishing. This is measured by research-01 G12'
 
 **Exit criteria:**
 
-- [ ] Fixtures for C16–C19.
-- [ ] The template is linted.
+- [x] Fixtures for C16–C19. **Met:** `node --test plugins/emberdoor-dev/test/python-pack.test.mjs`
+      printed 12 passed, 0 failed (2026-12-25): C16 to C19 each have cases for 0, 1 and 2, and so has
+      Trusted Publishing. C19 only says "possible" and its clean answer is review, never pass.
+- [x] The template is linted. **Met:** `actionlint` is not on the machine used, so the stand-in is
+      `node --test plugins/emberdoor-ops/test/deploy-templates.test.mjs`, which the `test` job of
+      `validate.yml` runs: 42 passed, 0 failed (2026-12-25), with `python.yml` and
+      `python-release.yml` checked for shape, pinned actions, references between jobs and steps, and
+      `bash -n` on each script. It does not check expressions or action inputs, as `actionlint`
+      would. Neither workflow has run on GitHub.
 
 **Agents:** `python-engineer`, `fastapi-engineer`, `pipeline-engineer`.
 

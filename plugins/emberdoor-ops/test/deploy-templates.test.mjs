@@ -522,7 +522,7 @@ describe('what has not been tried', () => {
 // this file, which its `test` job runs, is the only reader of the templates there. It checks the shape
 // of a workflow, the references between its parts and the shell syntax of each step. It does not check
 // expression types or the inputs of an action, which actionlint does.
-const STACK_CI = ['go.yml'];
+const STACK_CI = ['go.yml', 'python.yml'];
 const JOB_KEYS = new Set(['name', 'runs-on', 'needs', 'if', 'timeout-minutes', 'steps', 'permissions', 'environment', 'outputs', 'env', 'strategy', 'defaults', 'concurrency']);
 const STEP_KEYS = new Set(['id', 'name', 'uses', 'run', 'with', 'env', 'if', 'shell', 'working-directory', 'continue-on-error', 'timeout-minutes']);
 const PINNED = /^\s*(?:- )?uses: [\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+\s*$/;
@@ -572,6 +572,16 @@ describe('CI templates per stack', () => {
       assert.ok(read('skills/scaffold-pipeline/SKILL.md').includes(`references/${name}`));
     });
   }
+
+  test('python-release.yml: holds, publishes without a token, and is never cancelled', () => {
+    const path = `${REFS}/python-release.yml`;
+    const doc = template(path);
+    assert.deepEqual(workflowProblems(doc, read(path)), []);
+    assert.deepEqual([doc.concurrency['cancel-in-progress'], doc.concurrency.queue], [false, 'max']);
+    assert.equal(doc.jobs.publish.environment, 'pypi');
+    assert.equal(doc.jobs.publish.permissions['id-token'], 'write');
+    assert.doesNotMatch(read(path), /password:|secrets\./);
+  });
 
   test('the checks refuse a workflow that is wrong', () => {
     const bad = 'name: x\non: push\njobs:\n  a:\n    needs: [b]\n    steps:\n      - uses: actions/checkout@v4\n        run: echo "${{ github.event.pull_request.title }}"\n      - run: if then\n        runs: no\n';
