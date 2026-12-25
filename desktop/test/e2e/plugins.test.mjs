@@ -96,7 +96,7 @@ describe('a Claude Code that does not answer', { skip: NO_STAND_IN }, () => {
       await writeFile(path.join(s.home, 'bin', 'claude'), STAYS, { mode: 0o755 });
       await goTo(s.page, 'plugins');
       await s.page.locator('[data-unknown=timeout]').waitFor(LATE);
-      assert.match(await s.page.locator('main').innerText(), /close the app and open it again/);
+      assert.match(await s.page.locator('main').innerText(), /quit the app and open it again/);
       stays = Number(await readFile(path.join(s.home, 'stays.txt'), 'utf8'));
       assert.ok(process.kill(stays, 0), 'it was not stopped');
       await s.page.locator('#look-for-plugins').press('Enter');
