@@ -1,5 +1,5 @@
 {
-  "_": "Who a task needs (slice K3 of docs/requirements/app-tasks-plan.md, interface 1.4 beside it; read by lib/task-team.mjs). departments: every shipped agent under the plugin that ships it, which is its one department; a test compares it with the files. An agent in a subfolder of agents/ has the subfolder in its name, as in review:security. rooms: agents of a department that are shown in a room of their own; the room goes on and off with its department. areas: what an analysis can say a task touches, with the words used in a reason. stages: phases of interface 3: who begins, who works side by side, who waits. gaps and doubts: what is missing or does not agree, by id. rules: a rule asks about its `areas` (one yes is enough) and, for code, its `kinds`; `only` names the answers another area must have for the rule to count; `verdict` is what a yes gives; `whenUnknown` means that the agent is called also when the analysis does not say, and why; `lock` means that the agent cannot be removed while the rule calls it, and why; `writes` marks who writes the code; `loses` is what nobody does without the agent. A rule with no areas always gives not-called. An id never changes its meaning: another rule gets another id.",
+  "_": "Who a task needs (slice K3 of docs/requirements/app-tasks-plan.md, interface 1.4 beside it; read by lib/task-team.mjs). departments: every shipped agent under the plugin that ships it, which is its one department; a test compares it with the files. An agent in a subfolder of agents/ has the subfolder in its name, as in review:security. rooms: agents of a department that are shown in a room of their own; the room goes on and off with its department. areas: what an analysis can say a task touches, with the words used in a reason. stages: phases of interface 3: who begins, who works side by side, who waits. gaps and doubts: what is missing or does not agree, by id. cannotEdit: agents without the tools Write and Edit, who never write code; a test compares it with their files. standIn: the rule for whoever reads the code of a person's stand-in; it comes with the choice, not with the analysis. rules: a rule asks about its `areas` (one yes is enough) and, for code, its `kinds`; `only` names the answers another area must have for the rule to count; `verdict` is what a yes gives; `whenUnknown` means that the agent is called also when the analysis does not say, and why; `lock` means that the agent cannot be removed while the rule calls it, and why; `writes` marks who writes the code; `wholeCode` marks tests that go through all the code that changes, whatever it is made with; `loses` is what nobody does without the agent. A rule with no areas always gives not-called. An id never changes its meaning: another rule gets another id.",
   "version": 1,
   "departments": {
     "emberdoor-core": ["context-broker", "emberdoor-orchestrator", "memory-curator", "runbook-author"],
@@ -42,6 +42,15 @@
     "data-analysis": "a calculation on data"
   },
   "stages": [["tests"], ["code", "documents"], ["checks"], ["prepare-release"]],
+  "cannotEdit": [
+    "accessibility-compliance-analyst", "ai-governance-analyst", "appsec-reviewer", "cloud-architect", "code-reviewer", "compliance-engine", "docs-architect", "domain-researcher",
+    "evidence-verifier", "identity-engineer", "licence-analyst", "privacy-engineer", "security-architect", "supply-chain-guardian", "tech-scout", "test-strategist"
+  ],
+  "standIn": {
+    "id": "stand-in-is-read-by-another", "reader": "emberdoor-workflow:code-reviewer",
+    "text": "The one who writes this code is not its specialist, so another agent reads the code and its tests.",
+    "loses": "Nobody else reads the code of the one who stands in for the specialist."
+  },
   "gaps": {
     "no-writer": "No shipped agent writes {kind}. A person can give it to another shipped agent, who is not the specialist.",
     "code-not-known": "The analysis does not say whether code changes, or what it is made with, so who writes it is not known.",
@@ -50,11 +59,12 @@
   "doubts": {
     "no-without-a-place": "The analysis says no about {area} and does not say what was looked at, so it counts as not known.",
     "area-said-twice": "The analysis answers twice about {area}, so it counts as not known.",
+    "name-not-understood": "The analysis has a row whose name is not understood, and it could be about {area}, so the no about it counts as not known.",
     "no-code-with-kinds": "The analysis says that no code changes and also what the code is made with, so it counts as not known.",
     "people-data-disagree": "The analysis says that customers' data is not touched and that a new kind of data about people is kept, so customers' data counts as not known."
   },
   "rules": [
-    { "id": "journey-is-tested", "agents": ["e2e-engineer"], "areas": ["screens"], "only": { "code": ["yes", "not-known"] }, "verdict": "called", "stages": ["tests"], "whenUnknown": "so who writes the tests stays", "text": "What a person sees and uses changes, and the steps have to be tested from start to end.", "loses": "Nobody writes the tests of the steps a person takes. Before the merge they are shown as not run." },
+    { "id": "journey-is-tested", "agents": ["e2e-engineer"], "areas": ["screens"], "wholeCode": true, "only": { "code": ["yes", "not-known"] }, "verdict": "called", "stages": ["tests"], "whenUnknown": "so who writes the tests stays", "text": "What a person sees and uses changes, and the steps have to be tested from start to end.", "loses": "Nobody writes the tests of the steps a person takes. Before the merge they are shown as not run." },
     { "id": "service-tests-with-its-writer", "agents": ["spring-engineer"], "areas": ["code"], "kinds": ["spring-boot"], "only": { "screens": ["no"] }, "verdict": "called", "stages": ["tests"], "text": "No step of a person changes, so the tests of the Spring Boot code are those of its specialist.", "loses": "Nobody writes the tests of the Spring Boot code." },
     { "id": "fastapi-tests-with-its-writer", "agents": ["fastapi-engineer"], "areas": ["code"], "kinds": ["fastapi"], "only": { "screens": ["no"] }, "verdict": "called", "stages": ["tests"], "text": "No step of a person changes, so the tests of the FastAPI service are those of its specialist.", "loses": "Nobody writes the tests of the FastAPI service." },
     { "id": "python-tests-with-its-writer", "agents": ["python-engineer"], "areas": ["code"], "kinds": ["python"], "only": { "screens": ["no"] }, "verdict": "called", "stages": ["tests"], "text": "No step of a person changes, so the tests of the Python code are those of its specialist.", "loses": "Nobody writes the tests of the Python code." },

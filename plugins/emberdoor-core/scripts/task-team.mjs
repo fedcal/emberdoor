@@ -7,11 +7,12 @@
  *
  * One JSON object on standard input, one on standard output, and no arguments. It looks by itself at which plugins are
  * there. It writes nothing and starts nothing.
+ *
+ * Exit 0: the team is ready (`check.state` is `ok`). Exit 1: a good answer, and the team is not ready; `check` says why.
+ * Exit 2: it could not be judged, and the answer is `{ "format": 1, "problem": "..." }`.
+ *
  * Not read: settings managed by an organisation, and those given to one session with --settings.
  */
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
 import { changeTeam, checkTeam, loadTeamRules, pluginsHere, proposeTeam, refusedChoice } from '../lib/task-team.mjs';
 
 const MAX_BYTES = 1024 * 1024;
@@ -40,7 +41,7 @@ function changeFrom(proposal, saved) {
 }
 
 /** `{ format, proposal, change, check }`, or `{ format, problem }`. A refused choice never starts as the proposal. */
-export function answerQuestion(question, options = {}) {
+function answerQuestion(question, options) {
   const problem = (text) => ({ format: 1, problem: text });
   const ask = own(question, 'ask');
   if (ask === 'analysis-team') return problem('The team of an analysis is not in this version yet.');
@@ -73,11 +74,11 @@ async function main() {
   }
 }
 
-/** True when this file is the program, false when a test imports it. The path can go through a link. */
-const isProgram = () => fs.existsSync(process.argv[1] ?? '') && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
-
-if (isProgram()) {
-  const answer = await main();
-  process.exitCode = Object.hasOwn(answer, 'problem') ? 2 : 0;
-  process.stdout.write(`${JSON.stringify(answer)}\n`);
+function exitCodeOf(answer) {
+  if (Object.hasOwn(answer, 'problem')) return 2;
+  return answer.check.state === 'ok' ? 0 : 1;
 }
+
+const answer = await main();
+process.exitCode = exitCodeOf(answer);
+process.stdout.write(`${JSON.stringify(answer)}\n`);

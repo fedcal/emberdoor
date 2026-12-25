@@ -33,6 +33,7 @@ const DEPARTMENTS_FILE = fileURLToPath(new URL('../data/departments.json', impor
 const VERDICTS = ['called', 'maybe', 'not-known', 'not-called']; // the strongest first
 const NEEDS_PLACE = ['code', 'customer-data'];
 const KIND = /^[a-z0-9][a-z0-9+#.-]{0,40}$/;
+const PLAIN_NAME = /^[\w -]+$/; // letters without accents, digits, _ - and spaces: all of it can be seen
 const MAX_POINT = 1000;
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -60,6 +61,7 @@ function ruleProblems(rule, rules, names) {
     ...(rule.text ? [] : [`${rule.id} has no text`]),
     ...(rule.areas && !['called', 'maybe'].includes(rule.verdict) ? [`${rule.id} has no verdict`] : []),
     ...(rule.areas && !(stages.length && stages.every((s) => rules.stages.flat().includes(s))) ? [`${rule.id} has no stage that exists`] : []),
+    ...(rule.writes ? rule.agents.filter((a) => rules.cannotEdit.includes(a)).map((a) => `${rule.id} has ${a} write code, who cannot edit files`) : []),
     ...(rule.writes && !(rule.lock && rule.kinds?.length) ? [`${rule.id} writes code and has no lock or no kind of code`] : []),
   ];
 }
@@ -69,7 +71,9 @@ export function rulesProblems(rules) {
   const ruled = new Set(rules.rules.flatMap((r) => r.agents));
   const ids = rules.rules.map((r) => r.id);
   const known = rules.directory.map((d) => d.id);
+  const [department, reader] = rules.standIn.reader.split(':');
   return [
+    ...(own(rules.departments, department)?.includes(reader) ? [] : ['who reads after a stand-in is in no department']),
     ...Object.keys(rules.departments).filter((d) => !known.includes(d)).map((d) => `${d} is not in departments.json`),
     ...unique(names.filter((n, i) => names.indexOf(n) !== i)).map((n) => `${n} is in two departments`),
     ...unique(names).filter((n) => !ruled.has(n)).map((n) => `${n} is in no rule`),
@@ -80,9 +84,9 @@ export function rulesProblems(rules) {
 }
 
 export function loadTeamRules(file = RULES_FILE) {
-  const { departments, rooms, areas, stages, gaps, doubts, rules } = readJson(file);
+  const { departments, rooms, areas, stages, cannotEdit, standIn, gaps, doubts, rules } = readJson(file);
   const directory = readJson(DEPARTMENTS_FILE).departments.map(({ id, line, owner, status }) => ({ id, line, owner, status }));
-  const loaded = { departments, rooms, areas, stages, gaps, doubts, rules, directory };
+  const loaded = { departments, rooms, areas, stages, cannotEdit, standIn, gaps, doubts, rules, directory };
   const problems = rulesProblems(loaded);
   if (problems.length) throw new Error(`${path.basename(file)}: ${problems.join('; ')}`);
   return loaded;
@@ -147,34 +151,39 @@ const usable = (point) => typeof point === 'string' && point.length <= MAX_POINT
 const folded = (key) => key.trim().toLowerCase().replace(/[\s_]+/g, '-');
 
 /** The doubt that makes the answer of one area count as not known, if there is one. */
-function doubtAbout(area, { answer, point, given, twice }) {
+function doubtAbout(area, { answer, point, given, twice, unclear }) {
   if (twice) return 'area-said-twice';
   if (answer !== 'no') return null;
   if (area === 'code' && given.length) return 'no-code-with-kinds';
-  return NEEDS_PLACE.includes(area) && point === null ? 'no-without-a-place' : null;
+  if (!NEEDS_PLACE.includes(area)) return null;
+  if (point === null) return 'no-without-a-place';
+  return unclear ? 'name-not-understood' : null;
 }
 
 /** One area, read strictly: only the exact words `yes` and `no` are an answer, and a kind is not corrected. */
-function readArea(touches, area, twice) {
+function readArea(touches, area, { twice, unclear }) {
   const said = own(touches, area);
   const [answer, point, listed] = ['answer', 'point', 'kinds'].map((key) => own(said, key) ?? null);
   const given = listed === null ? [] : Array.isArray(listed) ? listed : [listed];
   const kinds = Array.isArray(listed) ? unique(given.filter((k) => typeof k === 'string' && KIND.test(k))).sort() : [];
   const unread = area === 'code' ? given.filter((k) => !kinds.includes(k)) : given;
   const place = usable(point) ? point : null;
-  const doubt = doubtAbout(area, { answer, point: place, given, twice });
+  const doubt = doubtAbout(area, { answer, point: place, given, twice, unclear });
+  const misread = said !== undefined && said !== null && !['yes', 'no', 'not-known'].includes(answer);
   const strange = [
-    ...(said !== undefined && said !== null && !['yes', 'no', 'not-known'].includes(answer) ? [`${area}: answer`] : []),
+    ...(misread ? [`${area}: answer`] : []),
     ...(unread.length ? [`${area}: kinds`] : []),
     ...(point !== null && point !== '' && place === null ? [`${area}: point`] : []),
   ];
-  return { answer: ['yes', 'no'].includes(answer) && !doubt ? answer : 'not-known', kinds, unread, point: place, doubt, strange };
+  return { answer: ['yes', 'no'].includes(answer) && !doubt ? answer : 'not-known', kinds, unread, point: place, doubt, misread, strange };
 }
 
 function readFacts(facts, areas) {
   const touches = own(facts, 'touches');
   const others = isObject(touches) ? Object.keys(touches).filter((a) => !Object.hasOwn(areas, a)) : [];
-  const first = Object.fromEntries(Object.keys(areas).map((area) => [area, readArea(touches, area, own(touches, area) !== undefined && others.some((o) => folded(o) === area))]));
+  const unclear = others.some((o) => !PLAIN_NAME.test(o)); // it can look like any area, so nobody is let go by a no
+  const twice = (area) => own(touches, area) !== undefined && others.some((o) => folded(o) === area);
+  const first = Object.fromEntries(Object.keys(areas).map((area) => [area, readArea(touches, area, { twice: twice(area), unclear })]));
   const disagree = first['customer-data'].answer === 'no' && first['new-personal-data'].answer === 'yes';
   const read = disagree ? { ...first, 'customer-data': { ...first['customer-data'], answer: 'not-known', doubt: 'people-data-disagree' } } : first;
   return { read, notUnderstood: [...Object.values(read).flatMap((r) => r.strange), ...others].sort() };
@@ -206,6 +215,8 @@ function noText(rule, read, rules) {
 function unknownText(open, read, { rules, kinds, stays }) {
   const end = stays ? `, ${stays}.` : '.';
   if (kinds && read.code.answer === 'yes') return `The analysis does not say in full what the code that changes is made with${end}`;
+  const misread = open.filter((a) => read[a].misread);
+  if (misread.length) return `What the analysis answers about ${either(misread, rules)} was not understood${end}`;
   if (open.every((a) => read[a].doubt)) return `What the analysis says about ${either(open, rules)} counts as not known${end}`;
   return `The analysis does not say whether the task touches ${either(open, rules)}${end}`;
 }
@@ -247,6 +258,7 @@ function agentRow(department, name, { read, rules, installed }) {
     stages: inStageOrder(deciding.flatMap((j) => j.rule.stages ?? []), rules),
     loses: losing ? { rule: losing.id, text: losing.loses } : null,
     lock: locking ? { rule: locking.rule.id, text: locking.rule.lock } : null,
+    canEdit: !rules.cannotEdit.includes(name),
     available: availability(installed, department, name),
   };
 }
@@ -280,12 +292,13 @@ export function proposeTeam(facts, { installed = null, rules = loadTeamRules() }
   const context = { read, rules, installed };
   const agents = Object.entries(rules.departments).flatMap(([department, names]) => names.map((name) => agentRow(department, name, context)));
   const order = inOrder(agents.filter((a) => a.verdict === 'called'), rules.stages);
+  const whole = rules.rules.filter((r) => r.wholeCode).map((r) => r.id);
   return {
     state: read.code.answer === 'no' || (read.code.answer === 'yes' && read.code.kinds.length) ? 'proposed' : 'cannot-propose',
     customersData: read['customer-data'].answer, notAnswered: Object.keys(rules.areas).filter((a) => read[a].answer === 'not-known'),
     notUnderstood, doubts: doubtsOf(read, rules),
     team: unique(order.flat()), order, stages: rules.stages,
-    testsHaveWriter: agents.some((a) => a.verdict === 'called' && a.stages.includes('tests')),
+    testsAllCode: agents.find((a) => a.verdict === 'called' && a.reasons.some((r) => whole.includes(r.rule)))?.id ?? null, standIn: rules.standIn,
     gaps: gapsOf(read, rules), agents, departments: departmentRows(agents, context),
   };
 }
@@ -298,6 +311,7 @@ const REFUSALS = {
   'said-twice': 'The choice says two things about it.',
   'no-such-gap': 'Nobody can stand in here: this code has a writer, or the analysis has to be corrected.',
   'writes-and-checks': 'It is one of those who check, and who writes the code cannot check it.',
+  'cannot-edit': 'It has no tools to edit files, so it cannot write code.',
   'not-understood': 'The saved choice cannot be read.',
 };
 const refuse = (id, reason) => ({ id, why: reason, rule: null, text: REFUSALS[reason] });
@@ -310,15 +324,16 @@ function standInProblem(proposal, standIn) {
   const row = rowOf(proposal, standIn.agent);
   if (!row) return refuse(standIn.agent, 'not-an-agent');
   if (!proposal.gaps.some((g) => covers(standIn, g))) return refuse(standIn.agent, 'no-such-gap');
-  return row.stages.includes('checks') ? refuse(standIn.agent, 'writes-and-checks') : null;
+  if (row.stages.includes('checks')) return refuse(standIn.agent, 'writes-and-checks');
+  return row.canEdit ? null : refuse(standIn.agent, 'cannot-edit');
 }
 
-function refusals(proposal, { add, remove, standIn }) {
+function refusals(proposal, base, { add, remove, standIn }) {
   const removing = (id) => {
     const row = rowOf(proposal, id);
     if (!row) return refuse(id, 'not-an-agent');
     if (row.lock) return { id, why: 'locked', ...row.lock };
-    return proposal.team.includes(id) ? null : refuse(id, 'not-in-team');
+    return base.includes(id) ? null : refuse(id, 'not-in-team');
   };
   const twice = [...remove.filter((id) => add.includes(id) || standIn.some((s) => s.agent === id)), ...standIn.filter((s, i) => standIn.findIndex((x) => x.kind === s.kind) !== i).map((s) => s.agent)];
   return [
@@ -328,24 +343,33 @@ function refusals(proposal, { add, remove, standIn }) {
 }
 
 /** One of the team. Somebody added whose trade has no stage works with those who check, and changes nothing. */
-function member(proposal, id, { add, standIn }) {
+function member(proposal, id, { base, names, add, standIn }) {
   const standsIn = standIn.filter((s) => s.agent === id).map(({ kind }) => ({ kind, specialist: kind === null ? 'not-known' : 'no' }));
-  const usual = proposal.team.includes(id) || add.includes(id) ? rowOf(proposal, id).stages : [];
-  const standing = standsIn.length ? [...(proposal.testsHaveWriter ? [] : ['tests']), 'code'] : [];
+  const usual = base.includes(id) || add.includes(id) ? rowOf(proposal, id).stages : [];
+  const standing = standsIn.length ? [...(testerOf(proposal, names, id) === id ? ['tests'] : []), 'code'] : [];
   const stages = proposal.stages.flat().filter((s) => usual.includes(s) || standing.includes(s));
-  return { id, by: proposal.team.includes(id) ? 'rule' : 'person', stages: stages.length ? stages : ['checks'], standsIn };
+  return { id, by: base.includes(id) ? 'rule' : 'person', stages: stages.length ? stages : ['checks'], standsIn };
 }
 
-/** All is counted from the proposal each time, so an empty choice gives it back. */
+/** Who tests the code of a stand-in: whoever tests all the code, when still in the team, or the stand-in. */
+const testerOf = ({ testsAllCode }, names, standIn) => (names.includes(testsAllCode) ? testsAllCode : standIn);
+
+/** All is counted from the proposal each time, so an empty choice gives it back. With a stand-in comes a second reader. */
 export function changeTeam(proposal, asked = {}) {
-  const [add, remove] = [listed(asked.add), listed(asked.remove)];
-  const choice = { add, remove, standIn: pairs(asked.standIn) };
-  const refused = refusals(proposal, choice);
-  const team = refused.length
-    ? proposal.team.map((id) => member(proposal, id, { add: [], standIn: [] }))
-    : unique([...proposal.team.filter((id) => !remove.includes(id)), ...add, ...choice.standIn.map((s) => s.agent)]).map((id) => member(proposal, id, choice));
-  const loses = refused.length ? [] : unique(remove).map((id) => ({ id, ...(rowOf(proposal, id).loses ?? { rule: null, text: null }) }));
-  return { state: refused.length ? 'refused' : 'changed', team, order: inOrder(team, proposal.stages), refused, loses };
+  const choice = { add: listed(asked.add), remove: listed(asked.remove), standIn: pairs(asked.standIn) };
+  const { id: rule, reader, text, loses } = proposal.standIn;
+  const joins = choice.standIn.length && !proposal.team.includes(reader) ? [reader] : [];
+  const refused = refusals(proposal, [...proposal.team, ...joins], choice);
+  const done = refused.length ? { add: [], remove: [], standIn: [] } : choice;
+  const base = refused.length ? proposal.team : [...proposal.team, ...joins];
+  const names = unique([...base.filter((id) => !done.remove.includes(id)), ...done.add, ...done.standIn.map((s) => s.agent)]);
+  const team = names.map((id) => member(proposal, id, { ...done, base, names }));
+  const lost = (id) => (joins.includes(id) ? { rule, text: loses } : rowOf(proposal, id).loses ?? { rule: null, text: null });
+  return {
+    state: refused.length ? 'refused' : 'changed', team, order: inOrder(team, proposal.stages), refused,
+    called: joins.filter((id) => base.includes(id) && names.includes(id)).map((id) => ({ id, rule, text })),
+    loses: unique(done.remove).map((id) => ({ id, ...lost(id) })),
+  };
 }
 
 /** The list can come from a file that anybody can write, so everything is looked at again here. */
@@ -358,7 +382,9 @@ export function checkTeam(proposal, ids, given) {
   const conflicts = standIns.map((s) => standInProblem(proposal, s)).filter((p) => p && p.why !== 'not-an-agent');
   const good = standIns.filter((s) => !standInProblem(proposal, s));
   const gaps = proposal.gaps.filter((g) => !good.some((s) => covers(s, g)));
-  const covered = proposal.gaps.flatMap((g) => good.filter((s) => covers(s, g)).map((s) => ({ ...g, by: s.agent, specialist: g.kind === null ? 'not-known' : 'no' })));
+  const { reader } = proposal.standIn;
+  const cover = (g, { agent }) => ({ ...g, by: agent, specialist: g.kind === null ? 'not-known' : 'no', tests: testerOf(proposal, names, agent), reads: names.includes(reader) ? reader : null });
+  const covered = proposal.gaps.flatMap((g) => good.filter((s) => covers(s, g)).map((s) => cover(g, s)));
   const ready = names.length > 0 && ![lacking, notAgents, missing, conflicts, gaps].some((list) => list.length);
   return { state: ready ? 'ok' : 'not-ready', empty: names.length === 0, lacking, notAgents, missing, conflicts, gaps, covered };
 }

@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 import { parseAgent } from '../lib/models.mjs';
 import { pluginFolders } from '../lib/plugins.mjs';
 import { changeTeam, checkTeam, loadTeamRules, pluginsHere, proposeTeam, rulesProblems } from '../lib/task-team.mjs';
-import { answerQuestion } from '../scripts/task-team.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginsDir = path.dirname(CORE);
@@ -259,8 +258,7 @@ test('the tests of a stand-in\'s code have an owner in the team, and another age
     const { team } = changeTeam(p, { standIn, remove: gone.filter((id) => p.team.includes(id)) });
     const check = checkTeam(p, team.map((m) => m.id), standIn);
     const [owner, reader] = [check.covered[0].tests, READER].map((id) => team.find((m) => m.id === id));
-    assert.deepEqual([check.state, owner.id, owner.stages.includes('tests')], ['ok', team.some((m) => m.id === E2E) ? E2E : PYTHON, true], kinds.join());
-    assert.deepEqual([reader.by, reader.stages], ['rule', ['checks']], kinds.join());
+    assert.deepEqual([check.state, owner.id, owner.stages.includes('tests'), reader.by, reader.stages, check.covered[0].reads], ['ok', team.some((m) => m.id === E2E) ? E2E : PYTHON, true, 'rule', ['checks'], READER], kinds.join());
   }
   const p = proposal({ ...NOTHING, ...made('cobol') });
   for (const c of [changeTeam(p, { standIn }).called, changeTeam(p, { standIn, remove: [READER] }).loses]) assert.deepEqual([c[0].id, c[0].rule], [READER, 'stand-in-is-read-by-another']);
@@ -365,30 +363,30 @@ test('the same facts give the same answer, in any order, and nothing given is ch
 const change = (agent, what, more = {}) => ({ agent, change: what, by: { provider: 'github', accountId: '1' }, at: '2026-12-25T09:40:00Z', ...more });
 const choice = (...changes) => ({ schema: 'task-team.v1', task: 'PRE-70', analysis: `sha256:${'a'.repeat(64)}`, changes });
 
+/** The real program, in a home where every plugin is on. */
+const on = path.join(temp, 'all-on');
+fs.mkdirSync(path.join(on, '.claude'), { recursive: true });
+fs.writeFileSync(path.join(on, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: Object.fromEntries(Object.keys(rules.departments).map((d) => [`${d}@x`, true])) }));
+const run = (input, args = [], home = on) => {
+  const r = spawnSync(process.execPath, [path.join(CORE, 'scripts', 'task-team.mjs'), ...args], { input, encoding: 'utf8', cwd: temp, env: { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: '' } });
+  return { status: r.status, answer: JSON.parse(r.stdout), lines: r.stdout.trimEnd().split('\n').length };
+};
+const ask = (touches, chosen = null, home = on) => run(JSON.stringify({ ask: 'proposal', facts: { touches }, choice: chosen }), [], home);
+
 test('the saved choice of a person is checked like a stranger\'s', () => {
-  const ask = (c, touches = { ...BOOKING, ...made('go') }) => answerQuestion({ ask: 'proposal', facts: { touches }, choice: c }, { installed: everything, rules });
-  const good = ask(choice(change(PYTHON, 'stands-in', { kind: 'go', specialist: 'no' }), change(PRIVACY, 'added'), change(WRITER, 'removed')));
+  const { answer: good } = ask({ ...BOOKING, ...made('go') }, choice(change(PYTHON, 'stands-in', { kind: 'go', specialist: 'no' }), change(PRIVACY, 'added'), change(WRITER, 'removed')));
   assert.deepEqual([good.format, good.change.state, good.check.state], [1, 'changed', 'ok']);
-  assert.deepEqual([ask(null, BOOKING).change, ask(null, BOOKING).check.state], [null, 'ok']);
   const bad = [choice(change(APPSEC, 'removed')), choice(change('general-purpose', 'added')), choice(change(PYTHON, 'stands-in', { kind: 'go', specialist: 'yes' })), choice(change(PYTHON, 'stands-in')), choice(change(PRIVACY, 'replaced')), choice(null), choice(change(PRIVACY, 'added'), change(PRIVACY, 'removed')), { ...choice(), schema: 'task-team.v2' }, {}, [], 'x'];
   for (const c of bad) {
-    const answer = ask(c, BOOKING);
-    assert.deepEqual([answer.change.state, answer.check.state], ['refused', 'not-ready'], JSON.stringify(c));
+    const { status, answer } = ask(BOOKING, c);
+    assert.deepEqual([status, answer.change.state, answer.check.state], [1, 'refused', 'not-ready'], JSON.stringify(c));
     assert.ok(answer.check.refused.length, 'the team as proposed must not start in its place');
   }
 });
 
 test('the program takes one question and gives one answer, in JSON', () => {
-  const on = path.join(temp, 'all-on');
-  fs.mkdirSync(path.join(on, '.claude'), { recursive: true });
-  fs.writeFileSync(path.join(on, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: Object.fromEntries(Object.keys(rules.departments).map((d) => [`${d}@x`, true])) }));
-  const run = (input, args = [], home = on) => {
-    const r = spawnSync(process.execPath, [path.join(CORE, 'scripts', 'task-team.mjs'), ...args], { input, encoding: 'utf8', cwd: temp, env: { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: '' } });
-    return { status: r.status, answer: JSON.parse(r.stdout), lines: r.stdout.trimEnd().split('\n').length };
-  };
-  const ask = (touches, chosen = null, home = on) => run(JSON.stringify({ ask: 'proposal', facts: { touches }, choice: chosen }), [], home);
   const good = ask(BOOKING);
-  assert.deepEqual([good.status, good.lines, good.answer.format, good.answer.check.state, good.answer.proposal.team], [0, 1, 1, 'ok', propose().team]);
+  assert.deepEqual([good.status, good.lines, good.answer.format, good.answer.change, good.answer.check.state, good.answer.proposal.team], [0, 1, 1, null, 'ok', propose().team]);
   const blind = ask(BOOKING, null, temp);
   assert.deepEqual([blind.status, blind.answer.check.state, blind.answer.check.missing[0].available], [1, 'not-ready', 'not-known'], 'no settings here');
   for (const r of [ask({ ...BOOKING, ...made('cobol') }), ask(BOOKING, choice(change(APPSEC, 'removed'))), ask(null)]) assert.deepEqual([r.status, r.answer.check.state], [1, 'not-ready']);
