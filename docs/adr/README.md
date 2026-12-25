@@ -19,6 +19,7 @@ supersedes the old one.
 | [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 | [0012](0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
 | [0013](0013-merge-to-a-development-branch-then-try.md) | Merge to a development branch, then try, then release; approvals are given in the app | proposed | 2026-12-25 | — (ADR-0009, in part) |
+| [0014](0014-drive-the-installed-claude-code.md) | Drive the person's installed Claude Code, one process for each phase, behind one interface | proposed | 2026-12-25 | — |
 
 ## Status values
 
