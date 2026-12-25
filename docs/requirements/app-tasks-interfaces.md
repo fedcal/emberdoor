@@ -1151,7 +1151,7 @@ type TaskOrder = { v: 1, task: string, run: string, folder: string };   // folde
 ```
 
 - It is no secret: it opens nothing and is in no log. It is one of the few variables that ADR-0014 lets through.
-- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the documentation does not say so, so the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. That the form with a default works in the `.mcp.json` of a plugin is not documented either: C3 looks at it in X2.
+- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. The [MCP page](https://code.claude.com/docs/en/mcp) documents the form with a default for `.mcp.json`, and gives the server of a plugin access to the same variables as any other; its example for a plugin has no default. A reference that is not filled in stays as text and the server still loads: here that means no order. That the value arrives has not been tried: C3 looks at it in X2.
 - One new file reads it, `plugins/emberdoor-core/lib/task-order.mjs`, for the server and for the gates. No tool has a parameter for the task or the run, and what an agent types in `task`, `run` or `round` is replaced, with a note in the answer.
 - `folder` is the `dir` of every call to the library, never the folder where the agent is at that moment: an agent can enter another repository.
 - C3 refuses to start when the project's own settings name this variable in their environment block, and says which file does it.
@@ -1177,7 +1177,8 @@ So whoever uses the plugins without the app sees no difference. The library can 
 - With an order, a list of `handoff.v3` is refused: one call, one handoff. Otherwise half of a list could be kept.
 - **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made. When only the copy fails, the handoff is delivered: the answer says so, and that it must not be sent again.
 - A gate that has already used 10 seconds of its time denies without a record. A disk that stands still cannot be interrupted, here as in every other write of a hook.
-- Not counted by task: a call that the gate could not read, because it names no tool, and a refusal by Claude Code's own rules or by the person. The first is in the metrics, as today.
+- Not counted by task: a refusal by Claude Code's own rules or by the person, also when `connector-gate.mjs` applies a rule of the person that has an earlier name of the product. Those are not stops of a gate.
+- Not counted either, though a gate did stop something: a call that names no tool, a gate that crashed, a deny given after the 10 seconds, and a record that could not be written. The reader cannot know of them. **So the number of stops is always shown as "at least"**, also when `unreadLines` is 0.
 - The subagent firewall and `validate-contract.mjs` write nothing here. A handoff put in a wave with the tool `Write` is not kept with the task, and does not end a phase.
 
 **Where the files are:** `<state folder>/blackboard/tasks/<key>/` of the main checkout, for every worktree: `0001.json`, `0002.json`, … and `stops.jsonl`. git ignores the folder.
@@ -1205,7 +1206,7 @@ Its exit code is 0 when the task was read, also when nothing is kept of it yet, 
 | a valid handoff without `run`, or with another run | listed as part of the task, and never as the result of this run |
 | a `handoff.v1` or `v2` | readable, and "from before the tasks": no run, no round |
 | a round that cannot be told | left out, and shown as "not known" |
-| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts: "at least" |
+| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts, which are "at least" in any case |
 | a gate with a name that is not known | `other` |
 | the folder cannot be read, or the program fails | `not-read` with the reason. Never "nothing happened" |
 

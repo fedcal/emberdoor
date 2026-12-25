@@ -172,10 +172,7 @@ const unreadable = problem || (typeof input.tool_name === 'string' ? null : 'too
 if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
 // Before every switch below: the rule is the person's own, and they did not switch it off.
 const renamed = unreadable ? null : renamedRule(input);
-if (renamed?.decision === 'deny') {
-  noteDeny('renamed-rule', input.tool_name); // no gate of ours has this id: the record says `other`
-  decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
-}
+if (renamed?.decision === 'deny') decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
 /** End without an answer of this gate: the person's own `ask`, when there is one, still stands. */
 function pass() {
   if (renamed) decide('PreToolUse', 'ask', renamedReason(renamed, input.tool_name));

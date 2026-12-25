@@ -300,7 +300,7 @@ describe('a gate in an ordered run', () => {
     for (const stop of fs.readFileSync(path.join(placeIn(root, 'PRE-70'), 'stops.jsonl'), 'utf8').trim().split('\n')) assert.deepEqual(Object.keys(JSON.parse(stop)), ['at', 'gate', 'what']);
   });
 
-  test('a version of Claude Code that cannot run the protections, and a rule of the person under an earlier name of the product', () => {
+  test('a version of Claude Code that cannot run the protections is counted; a rule of the person, under an earlier name of the product, is not', () => {
     const { root, tree } = started();
     withSettings(tree, { runtime: { unsupported: 'block' } });
     const old = { AI_AGENT: 'claude-code_2-1-200_harness' };
@@ -310,7 +310,7 @@ describe('a gate in an ordered run', () => {
     const named = (product) => `mcp__plugin_${product}-core_${product}__memory_write`;
     put(path.join(tree, '.claude', 'settings.json'), JSON.stringify({ permissions: { deny: [named(PRODUCT_NAMES[0])] } }));
     assert.equal(hook('connector-gate', tree, { tool_name: named(PRODUCT_NAMES.at(-1)), tool_input: {} }, orderFor(tree)).status, 2);
-    assert.deepEqual(stopsOf(root), ['runtime-unsupported Monitor', 'runtime-unsupported Write', 'runtime-unsupported mcp__acme__list', `other ${named(PRODUCT_NAMES.at(-1))}`]);
+    assert.deepEqual(stopsOf(root), ['runtime-unsupported Monitor', 'runtime-unsupported Write', 'runtime-unsupported mcp__acme__list']);
   });
 
   test('a question, an allowed call, a rule with an override and a gate that is off write nothing', () => {
@@ -331,9 +331,11 @@ describe('a gate in an ordered run', () => {
     assert.deepEqual(stopsOf(root), []);
   });
 
-  test('every place where the four gates deny notes it first; the other hooks note nothing', () => {
+  test('every place where the four gates deny notes it first, but for a rule of the person; the other hooks note nothing', () => {
+    const theirs = /^if \(renamed\?\.decision === 'deny'\) decide\(/;
+    assert.equal(textOf('hooks', 'connector-gate.mjs').split('\n').filter((l) => theirs.test(l)).length, 1);
     for (const gate of ['guard-bash', 'guard-write', 'connector-gate', 'stop-verify']) {
-      const lines = textOf('hooks', `${gate}.mjs`).split('\n');
+      const lines = textOf('hooks', `${gate}.mjs`).split('\n').filter((l) => !theirs.test(l));
       const places = lines.flatMap((l, i) => (/^\s*(?:if .*)?(?:decide\([^,]+, 'deny'|failClosed\()|\{ .*failClosed\(/.test(l) ? [i] : []));
       assert.ok(places.length >= 2, gate);
       for (const i of places) assert.match(lines.slice(Math.max(0, i - 2), i + 1).join('\n'), /noteDeny\(/, `${gate}.mjs:${i + 1}`);

@@ -269,11 +269,13 @@ di wave di uscire dalla directory della blackboard.
   principale, poi copiato nella wave. Il server imposta `task`, `run` e `round`; ciò che l'agente vi ha scritto viene sostituito, e la
   risposta lo dice. Una chiamata è un passaggio di consegne: un elenco è rifiutato;
 - un `handoff.v3` rifiutato non viene consegnato da nessuna parte, e una riga in `stops.jsonl` di quella cartella dice perché. Vi si conta
-  anche una credenziale in un altro artefatto o in un fatto, e ogni chiamata negata da un gate;
+  anche una credenziale in un altro artefatto o in un fatto, e una chiamata negata da un gate. Quel numero è un «almeno»: non comprende
+  un gate che si è interrotto o che era in ritardo, né una riga che non si è potuta scrivere;
 - quando non si può stabilire l'attività, l'artefatto è scritto come sempre e la risposta dice perché non è stato conservato con
   un'attività. Un `handoff.v2` non lo è mai.
 
-Che Claude Code passi questa variabile al server di un plugin non è ancora stato provato, e la sua documentazione non lo dice.
+La documentazione di Claude Code descrive un riferimento di questo tipo in `.mcp.json`. Che il valore arrivi al server di un plugin non è
+ancora stato provato.
 
 ## `blackboard_read`
 
