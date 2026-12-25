@@ -37,16 +37,24 @@ export async function runInEachState(app, run) {
   return failed;
 }
 
+/**
+ * Whether the system asked to stop: Ctrl+C, a request to end, or a terminal that was closed. Each of them would end this
+ * at once and leave the file. They reach the tests too, so this waits for those to end, and then takes the file away.
+ */
+export function stoppedBy(system) {
+  let isStopped = false;
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) system.on(signal, () => { isStopped = true; });
+  return () => isStopped;
+}
+
 const unitTests = (name) => new Promise((resolve, reject) => {
   console.log(`\n== ${name}`);
   spawn(process.execPath, ['--test', 'test/unit/*.test.mjs'], { cwd: APP, stdio: 'inherit' }).once('error', reject).once('exit', (code) => resolve(code === 0));
 });
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  // Ctrl+C reaches the tests too. This waits for them to end, so that the file is taken away.
-  let isStopped = false;
-  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { isStopped = true; });
-  const failed = await runInEachState(APP, async (name) => !isStopped && unitTests(name));
+  const isStopped = stoppedBy(process);
+  const failed = await runInEachState(APP, async (name) => !isStopped() && unitTests(name));
   console.log(failed.length === 0 ? '\nthe unit tests pass in each state of the switches' : `\nnot passed: ${failed.join(', ')}`);
   process.exitCode = failed.length === 0 ? 0 : 1;
 }

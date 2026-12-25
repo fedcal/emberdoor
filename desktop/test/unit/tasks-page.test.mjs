@@ -13,6 +13,7 @@ import { TEXTS } from '../../src/locales/index.mjs';
 import configPart from '../../src/parts/config/part.mjs';
 import projectPart from '../../src/parts/project/part.mjs';
 import taskPart from '../../src/parts/task/part.mjs';
+import taskStatesPart from '../../src/parts/taskStates/part.mjs';
 import tasksPart from '../../src/parts/tasks/part.mjs';
 import allowed from '../allowed/tasks.mjs';
 
@@ -48,7 +49,7 @@ const speak = (language) => (key, values = {}) => {
   if (/\{\w+\}/.test(said) && !/^\{app\}$/.test(texts[key])) throw new Error(`${key} was not given ${/\{\w+\}/.exec(said)[0]}`);
   return said;
 };
-const otherPage = (id) => definePart({ id, place: 'main', icon: 'M0 0', screen: async () => ({}) });
+const otherPage = (id) => definePart({ id, place: 'page', from: 'tasks', screen: async () => ({}) });
 
 /** The page with a real session. `answers` can be changed while it is open. */
 async function page({ answers = {}, language = 'en', more = [], project = PROJECT, state = {} } = {}) {
@@ -110,7 +111,8 @@ test('a state that nobody explained is shown as it is written, never as to do, a
   assert.equal(columns.length, 13, 'twelve steps, empty ones too, and those not recognised');
   assert.match(JSON.stringify(columns.find(({ props }) => props.data.column === 'to-do')), /To do \(1\)/);
   assert.match(JSON.stringify(columns.find(({ props }) => props.data.column === 'merged')), /Merged \(0\)[\s\S]*None/);
-  const there = await page({ more: [otherPage('taskStates')] });
+  // The real part: an invented one would hide that the real one is not a page reached from here.
+  const there = await page({ more: [taskStatesPart], answers: { 'taskStates.read': { state: 'no-platform' } } });
   await there.byId('choose-states').props.onPress();
   assert.equal(there.session.getState().view, 'taskStates');
 });

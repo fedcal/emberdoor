@@ -18,6 +18,7 @@ import {
   listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret,
 } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
+import { keepHandoff, noteRefusal, order } from '../lib/task-order.mjs';
 import { safeWrite, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -312,25 +313,8 @@ const handlers = {
       const bad = data.findIndex((item) => item === null || typeof item !== 'object' || Array.isArray(item));
       if (bad !== -1) return text(`Rejected: data[${bad}] is not an object. A list artifact must be an array of ${schema} objects.`, true);
     }
-    // Authoritative fields last: a data.schema in the caller's payload otherwise
-    // overwrote the id the artifact was actually validated against.
-    const payload = envelope(data, schema, agent);
-    refuseSecret(ROOT, 'blackboard_write', 'this artifact', payload); // before the contract, whose errors quote values
-    const errors = validateArtifact(loaded, payload);
-    if (errors.length) {
-      return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
-    }
-    // sanitize() keeps the name in the blackboard; safeWrite refuses any link on the way.
-    const file = path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`);
-    const body = JSON.stringify(payload, null, 2);
-    safeWrite(ROOT, file, body + '\n');
-    const cfg = config(ROOT);
-    const items = Array.isArray(payload) ? payload.length : 1;
-    recordMetric(ROOT, { kind: 'blackboard_write', wave: brief(wave), agent: brief(agent), schema, items, bytes: body.length });
-    return text(
-      `Wrote ${path.relative(ROOT, file)} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
-        `Return to your caller ONLY this path and a summary of at most ${cfg.handoffSummaryTokenBudget} tokens.`,
-    );
+    if (order.state === 'read' && schema === TASK_HANDOFF) return taskHandoff(wave, agent, schema, data);
+    return writeArtifact(wave, agent, schema, data, loaded);
   },
 
   blackboard_read({ wave, agent, full }) {
@@ -384,6 +368,67 @@ const handlers = {
     );
   },
 };
+
+/* ------------------------------------------------------------- artifacts */
+
+/** The contract of a handoff that is kept with its task, when the app ordered the run (lib/task-order.mjs). */
+const TASK_HANDOFF = 'handoff.v3';
+
+function saveArtifact(wave, agent, payload) {
+  // sanitize() keeps the name in the blackboard; safeWrite refuses any link on the way.
+  const file = path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`);
+  const body = JSON.stringify(payload, null, 2);
+  safeWrite(ROOT, file, body + '\n');
+  return { file, body };
+}
+function wroteText({ file, body }, payload, schema) {
+  const count = Array.isArray(payload) ? `${payload.length} ${schema} items, ` : '';
+  return `Wrote ${path.relative(ROOT, file)} (${count}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
+    `Return to your caller ONLY this path and a summary of at most ${config(ROOT).handoffSummaryTokenBudget} tokens.`;
+}
+/** What a written artifact says about the order of this run; empty without one. */
+function orderNote(schema) {
+  if (order.state === 'unreadable') return '\nNot kept with a task: the order cannot be read.';
+  if (order.state === 'read' && /^handoff\.v[12]$/.test(schema)) return `\nNot kept with the task: only a ${TASK_HANDOFF} is.`;
+  return '';
+}
+
+function writeArtifact(wave, agent, schema, data, loaded, note = orderNote(schema)) {
+  // Authoritative fields last: a data.schema in the caller's payload otherwise
+  // overwrote the id the artifact was actually validated against.
+  const payload = envelope(data, schema, agent);
+  refuseSecret(ROOT, 'blackboard_write', 'this artifact', payload); // before the contract, whose errors quote values
+  const errors = validateArtifact(loaded, payload);
+  if (errors.length) {
+    return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
+  }
+  const saved = saveArtifact(wave, agent, payload);
+  const items = Array.isArray(payload) ? payload.length : 1;
+  recordMetric(ROOT, { kind: 'blackboard_write', wave: brief(wave), agent: brief(agent), schema, items, bytes: saved.body.length });
+  return text(`${wroteText(saved, payload, schema)}${note}`);
+}
+
+/**
+ * A handoff of a run that the app ordered: first the numbered file of its task, in the main checkout, then the copy in the
+ * wave, with the same task, run and round. The library checks it, and puts a refused one on record itself. Its error, when
+ * the disk refuses, goes to the caller, and then there is no copy.
+ */
+function taskHandoff(wave, agent, schema, data) {
+  if (Array.isArray(data)) return text(`Rejected: this run was ordered for a task, and there one call is one handoff. Nothing was written. Call blackboard_write once for each ${schema}.`, true);
+  const kept = keepHandoff(envelope(data, schema, agent));
+  if (kept.state === 'not-known') {
+    return writeArtifact(wave, agent, schema, data, loadSchema(schema, SCHEMA_DIR), `\nNot kept with a task: ${kept.say} ${kept.next}`);
+  }
+  if (kept.state === 'rejected') {
+    return text(`Rejected: the handoff was not delivered, by \`${kept.gate}\`.\n${bullets(kept.why)}\n${kept.next}${kept.recorded ? '' : '\nThis could not be put on the record of the task.'}`, true);
+  }
+  const where = [`Kept with task ${kept.task} as ${kept.file} of the main checkout, ${kept.round === null ? 'round not known' : `round ${kept.round}`}.`, ...kept.notes].join('\n');
+  let saved;
+  try { saved = saveArtifact(wave, agent, kept.handoff); } catch (err) {
+    return text(`${where}\nThe copy in the wave was not written: ${err.message}\nThe handoff is delivered. Do not send it again; blackboard_read does not find it.`);
+  }
+  return text(`${wroteText(saved, kept.handoff, schema)}\n${where}`);
+}
 
 /* ------------------------------------------------------------- resources */
 
@@ -615,6 +660,7 @@ function dispatch(msg) {
       }
       return respond(id, handler(args));
     } catch (err) {
+      if (err.gate) noteRefusal(err.gate, name);
       return respond(id, text(`${params.name} failed: ${err.message}`, true));
     }
   }

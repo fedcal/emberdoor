@@ -93,6 +93,9 @@ describe('the documents of a project', { skip: OFF }, () => {
     // As many columns as a window of 480 has no room for.
     const more = (cells) => `| ${[...cells, 'c', 'd', 'e', 'f'].join(' | ')} |`;
     await put('docs/heads.md', `# Heads\n\n${more(['Never approve', 'without rows'])}\n${more(['---', '---']).replace(/[a-z]/g, '---')}\n\nThen.\n\n${more(['One', 'Two', 'NEVER'])}\n|${' --- |'.repeat(7)}\n| 1 |\n\nThen.\n\n${more(['~~Withdrawn~~', 'second'])}\n|${' --- |'.repeat(6)}\n${more(['1', '2'])}\n`);
+    for (const i of [1, 2, 3]) await put(`docs/m-long-${i}.md`, `# Long ${i}\n\n${`${'Some words of a page. '.repeat(100)}\n\n`.repeat(300)}`);
+    await put('docs/z-old.md', '# An old page\n\nIt names `src/orders.mjs`.\n');
+    await put('docs/z-unknown.md', '# A page that names nothing\n');
     await put('src/orders.mjs', 'export {};\n');
     if (!WINDOWS) await symlink(path.join(s.home, 'outside.md'), path.join(s.project, 'docs', 'away.md'));
     run(['add', '-A']);
@@ -118,11 +121,11 @@ describe('the documents of a project', { skip: OFF }, () => {
   test('an old page that is open says that it is old before its text, and one that is not does not', LIMIT, async () => {
     await open('docs/clean.md');
     assert.match(await page().locator('#document-old').innerText(), /This page is old\. It names src\/orders\.mjs, which changed on Dec 1, 2026/);
-    const [warning, sheet] = await Promise.all(['#document-old', '#document-top'].map((id) => page().locator(id).boundingBox()));
-    assert.ok(warning.y + warning.height <= sheet.y);
     await page().waitForFunction(() => document.activeElement.id === 'document-old');
-    const seen = await page().locator('#document-old').boundingBox();
-    assert.ok(seen.y >= 0 && seen.y + seen.height <= await s.script('innerHeight'), 'and it is in sight');
+    // Both at the same moment: the page moves when the focus does.
+    const [warning, sheet, height] = await page().evaluate(() => [...['document-old', 'document-top'].map((id) => { const { top, bottom } = document.getElementById(id).getBoundingClientRect(); return { top, bottom }; }), innerHeight]);
+    assert.ok(warning.bottom <= sheet.top);
+    assert.ok(warning.top >= 0 && warning.bottom <= height, 'and it is in sight');
     await open('docs/table.md');
     assert.equal(await page().locator('#document-old').count(), 0);
   });
@@ -186,18 +189,27 @@ describe('the documents of a project', { skip: OFF }, () => {
     assert.ok(detail.split('\n').includes('https://example.com/shown-first'));
     assert.deepEqual(await s.opened(), []);
     await s.answerDialogs(1);
+    // The system may take a moment more once it has the address, as on a busy computer: until then a second press is refused.
+    await s.app.evaluate(({ shell }) => { const usual = shell.openExternal; shell.openExternal = async (url) => { await usual(url); await new Promise((go) => { setTimeout(go, 400); }); }; });
     assert.deepEqual(await s.opening(() => follow('github.com')), ['https://example.com/shown-first']);
+    await says('The address was opened outside the app.');
     assert.deepEqual(await s.opening(() => follow('long')), [LONGEST]);
     assert.ok((await s.asked()).detail.replaceAll('\n', '').includes(LONGEST), 'the dialog has every character of it');
+    // Else the first press of the next test would come while this one is still going on.
+    await says('The address was opened outside the app.');
   });
 
   test('a link out of the project is refused, through “..”, written in code or by a symbolic link', LIMIT, async () => {
     await open('docs/hostile.md');
     const before = await s.opened();
-    for (const words of ['up', 'coded']) { await follow(words); await says('The link leads out of the project.'); }
-    if (!WINDOWS) { await follow('away'); await says('docs/away.md is a link to another place.'); }
+    // No two answers in a row have the same words: the one before would be taken for the next.
+    await follow('up');
+    await says('The link leads out of the project.');
     await follow('code');
     await says('src/orders.mjs, a file of the project that is not a document');
+    await follow('coded');
+    await says('The link leads out of the project.');
+    if (!WINDOWS) { await follow('away'); await says('docs/away.md is a link to another place.'); }
     await follow('gone');
     await says('docs/gone.md, and Git does not know this file');
     assert.deepEqual(await s.opened(), before);
@@ -225,15 +237,18 @@ describe('the documents of a project', { skip: OFF }, () => {
     await isAt('document-old');
     await page().getByRole('link', { name: 'clean', exact: true }).focus();
     await page().keyboard.press('Enter');
-    await isAt('doc-second-part');
-    const box = await page().locator('#doc-second-part').boundingBox();
+    // The link leads to a chapter, and the page is old: that comes first.
+    await says('This page is old. The link leads to “Second part”, further down.');
+    await isAt('document-old');
+    const inSight = async (id) => { const box = await page().locator(`#${id}`).boundingBox(); return box.y >= 0 && box.y + box.height <= height; };
     const height = await s.script('innerHeight');
-    assert.ok(box.y >= 0 && box.y + box.height <= height, 'the chapter is in sight');
+    assert.ok(await inSight('document-old'));
     const contents = page().getByRole('navigation', { name: 'Contents' });
     for (const [title, id] of [['Clean', 'doc-clean'], ['Second part', 'doc-second-part']]) {
       await contents.getByRole('link', { name: title, exact: true }).focus();
       await page().keyboard.press('Enter');
       await isAt(id);
+      assert.ok(await inSight(id), 'the chapter is in sight');
       const entry = await contents.getByRole('link', { name: title, exact: true }).boundingBox();
       assert.ok(entry.y >= 0 && entry.y + entry.height <= height, 'the contents stay in sight');
     }
@@ -288,6 +303,29 @@ describe('the documents of a project', { skip: OFF }, () => {
     });
     for (const word of ['Never approve', 'without rows', 'One', 'Two', 'NEVER', 'Withdrawn', 'second']) assert.ok(seen.all.includes(word), `${word} in ${JSON.stringify(seen)}`);
     assert.deepEqual(seen.struck, ['Withdrawn']);
+  });
+
+  test('while the list fills in, the keyboard stays with the page whose row changes group, or goes to its group', LIMIT, async () => {
+    const readName = (name) => page().evaluate((label) => [...document.querySelectorAll('[role=button]')].find((one) => one.getAttribute('aria-label') === label)?.id, name);
+    if (await page().locator('#documents-all').count()) await page().locator('#documents-all').click();
+    await unfold();
+    // The last two of the list: the first look never gets to them, because the ones before weigh too much.
+    const [old, unknown] = [await readName('Read docs/z-old.md'), await readName('Read docs/z-unknown.md')];
+    for (const [id, goes] of [[old, old], [unknown, 'documents-unknown'], [old, null]]) {
+      // The groups are folded again by going to another page and back.
+      await goTo(page(), 'settings');
+      await goTo(page(), 'documents');
+      await page().locator('#load-documents').click();
+      await page().waitForFunction((wanted) => {
+        const button = document.getElementById(wanted);
+        if (!button?.closest('[aria-labelledby=documents-waiting]')) return false;
+        button.focus();
+        return true;
+      }, id);
+      if (goes === null) await page().evaluate(() => document.getElementById('load-documents').focus());
+      await page().waitForFunction(() => document.getElementById('documents-where') && !document.getElementById('documents-waiting'));
+      await page().waitForFunction((wanted) => document.activeElement.id === wanted, goes ?? 'load-documents');
+    }
   });
 
   test('a program finds nothing against WCAG 2.2 AA on the list or on a document', LIMIT, async () => {

@@ -37,12 +37,15 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 const bytesOf = (text) => encodeURIComponent(text.toWellFormed()).replace(/%[0-9A-F]{2}/g, 'x').length;
 const isText = (value) => typeof value === 'string' && value.length <= LONGEST && bytesOf(value) <= LONGEST;
 const isTexts = (value) => Array.isArray(value) && value.every((one) => typeof one === 'string') && isText(value.join(''));
-const SINGLE = ['title', 'text', 'state', 'priority', 'milestone'];
+const SINGLE = ['title', 'text', 'state', 'priority', 'milestone', 'kind'];
 const SEVERAL = ['assignees', 'labels', 'conditions'];
 const ALWAYS = ['title', 'text', 'state', 'assignees'];
+/** The kinds of a task that is only here, which the app translates. That of a platform is the platform's own word. */
+export const LOCAL_KINDS = Object.freeze(['story', 'task', 'bug']);
 
-function isField(name, field) {
-  const fits = SINGLE.includes(name) ? isText : SEVERAL.includes(name) ? isTexts : () => false;
+function isField(name, field, local) {
+  const isOne = local && name === 'kind' ? (value) => LOCAL_KINDS.includes(value) : isText;
+  const fits = SINGLE.includes(name) ? isOne : SEVERAL.includes(name) ? isTexts : () => false;
   const names = isObject(field) ? Object.keys(field) : [];
   return names.includes('read') && names.includes('base') === names.includes('mine') && names.every((one) => ['read', 'base', 'mine'].includes(one) && (field[one] === null || fits(field[one])));
 }
@@ -72,15 +75,30 @@ const RECORD = {
 
 const wrongIn = (value, rules, local, before = '') => [...new Set([...Object.keys(rules), ...Object.keys(value)])].filter((name) => !Object.hasOwn(rules, name) || !rules[name](value[name], local)).map((name) => `${before}${name}`);
 
+/** The accounts of a record that may have a name: who has the task, there or as the person wrote it, and who wrote a comment. */
+export const accountsOf = ({ fields: { assignees }, comments }) => [...new Set([...['read', 'base', 'mine'].flatMap((one) => assignees[one] ?? []), ...comments.map(({ author }) => author)])];
+
+/** `names` is only for the eye: a name for each account that the record has. */
+function areNames(names, task) {
+  const accounts = new Set(accountsOf(task));
+  return isObject(names) && Object.entries(names).every(([account, name]) => accounts.has(account) && isText(name) && name !== '');
+}
+
 /** The names of what is wrong in a record, or an empty list. A damaged one hides only itself, and is named. */
 export function problemsOf(task) {
+  const wrong = problemsBeforeNames(task);
+  // The names are compared with the rest, so the rest comes first.
+  return wrong.length === 0 && Object.hasOwn(task, 'names') && !areNames(task.names, task) ? ['names'] : wrong;
+}
+
+function problemsBeforeNames(task) {
   if (!isObject(task)) return ['task'];
-  const { id, source, fields, ...rest } = task;
+  const { id, source, fields, names: _, ...rest } = task;
   if (!isObject(source)) return ['source'];
   if (!isObject(fields)) return ['fields'];
   const local = source.provider === 'local';
   const inSource = wrongIn(source, SOURCE, local, 'source.');
   const names = [...new Set([...ALWAYS, ...Object.keys(fields)])];
-  const inFields = names.filter((name) => !isField(name, fields[name])).map((name) => `fields.${name}`);
+  const inFields = names.filter((name) => !isField(name, fields[name], local)).map((name) => `fields.${name}`);
   return [...(inSource.length === 0 && id !== idOf(source) ? ['id'] : []), ...inSource, ...inFields, ...wrongIn(rest, RECORD, local)];
 }

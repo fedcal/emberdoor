@@ -63,9 +63,8 @@ function createCommentReader({ ask, paths }) {
       left -= 1;
       const answer = await ask(paths.comments(Number(task.key), page));
       if (answer.reason) { if (answer.ends) ended = answer; break; }
-      const comments = answer.body.map(commentOf);
-      if (comments.includes(null)) break;
-      found.push(...comments);
+      if (answer.body.map(commentOf).includes(null)) break;
+      found.push(...answer.body);
       if (!hasNext(answer.headers.link)) return withComments(task, found, true);
     }
     return withComments(task, found, false);

@@ -45,6 +45,8 @@ describe('the window of the states', () => {
     assert.deepEqual(sent('taskStates.save'), [{ project: '/work/orders', id: 1 }]);
     assert.equal(session.getState().status.key, 'taskStates.said.written');
     assert.equal(view().review, null);
+    // Read again: the next change is checked against the file as it is now, and is not told as somebody else's.
+    assert.equal(sent('taskStates.read').length, 2);
   });
   test('going back to the choices keeps them; reading again takes the file anew', async () => {
     const { session, sent, view } = await open({ 'taskStates.preview': SHOWN });
@@ -108,5 +110,11 @@ describe('the screen E-03', { skip: !ON.tasks && 'the screens are built only wit
   test('a disagreement with the delivery file is said', async () => {
     const tree = await drawn({ 'taskStates.read': { ...PAGE, disagreements: [{ state: 'Done', delivery: 'cancelled', steps: ['done'] }] } });
     assert.match(tree, /delivery file/);
+  });
+  test('the disagreement of what was chosen is said beside the difference', async () => {
+    const review = { ...SHOWN, disagreements: [{ state: 'Done', delivery: 'cancelled', steps: ['done'] }] };
+    const host = await open({ 'taskStates.preview': review });
+    await host.session.previewStates();
+    assert.match(bundled.drawing.draw(host.session, host.ask), /delivery file/);
   });
 });

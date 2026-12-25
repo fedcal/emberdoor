@@ -1,7 +1,6 @@
 /** The texts of screens E-02 and E-04. `taskImport.reason.*` are the reasons of core/tasks/platform.mjs, and `no-store`. */
 export default {
   en: {
-    'taskImport.view': 'Import',
     'taskImport.title': 'Import tasks',
     'taskImport.lead': 'Bringing them here changes nothing on GitHub.',
     'taskImport.arrived': 'What arrived',
@@ -128,7 +127,6 @@ export default {
     'taskImport.reason.not-kept': 'The app could not write the tasks on this computer.',
   },
   it: {
-    'taskImport.view': 'Importa',
     'taskImport.title': 'Importa attività',
     'taskImport.lead': 'Portarle qui non cambia nulla su GitHub.',
     'taskImport.arrived': 'Che cosa è arrivato',

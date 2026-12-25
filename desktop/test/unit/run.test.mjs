@@ -36,6 +36,8 @@ else {
   }, 20);
 }
 `;
+/** The number of an open file that Node.js does not close by itself in what it starts. */
+const OPEN = 40;
 let folder;
 let slow;
 before(async () => { folder = await mkdtemp(path.join(os.tmpdir(), 'run-')); slow = path.join(folder, 'slow.mjs'); await writeFile(slow, SLOW); });
@@ -118,4 +120,26 @@ setInterval(() => {}, 1000);`);
   await once(running, 'exit');
   await release('alone');
   assert.ok(await until('saved alone'), 'it ended with the app');
+});
+
+test('the program that goes on alone holds nothing that the app had open', { skip: process.platform !== 'linux' && 'only Linux gives a program what the app has open' }, async (t) => {
+  const module = fileURLToPath(new URL('../../src/computer/run.mjs', import.meta.url));
+  const app = path.join(folder, 'open.mjs');
+  await writeFile(app, `import { run } from ${JSON.stringify(module)};
+run(process.execPath, [${JSON.stringify(slow)}, 'heir', 'held', '0'], { timeoutMs: 10000, env: process.env, toEnd: true });
+setInterval(() => {}, 1000);`);
+  // Like the files and sockets of Chromium, this one goes to every program that is started. Node.js closes the low numbers itself.
+  const stdio = ['ignore', 'ignore', 'ignore'];
+  stdio[OPEN] = 'pipe';
+  const running = spawn(process.execPath, [app], { stdio: Array.from(stdio, (how) => how ?? 'ignore') });
+  t.after(async () => { running.kill('SIGKILL'); await release('heir'); });
+  let isClosed = false;
+  running.once('close', () => { isClosed = true; });
+  assert.ok(await until('began heir'));
+  running.kill('SIGKILL');
+  for (let i = 0; i < 200 && !isClosed; i += 1) await pause(50);
+  assert.ok(isClosed, 'what the app had open is still open');
+  assert.ok(!(await notes()).includes('saved heir'), 'it did not go on');
+  await release('heir');
+  assert.ok(await until('saved heir'));
 });

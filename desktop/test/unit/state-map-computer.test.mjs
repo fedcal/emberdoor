@@ -57,6 +57,15 @@ describe('the page of the states reads', () => {
     const page = await host.run('read', {});
     assert.deepEqual([page.source, page.choice.map, page.differs, page.gone], ['file', { done: 'On Hold' }, true, ['Gone']]);
   });
+  test('a disagreement with the delivery file is said while the main branch has no tracker.json', async () => {
+    const delivery = json({ tracker: { stateMap: { Done: 'cancelled' } } });
+    const told = [{ state: 'Done', delivery: 'cancelled', steps: ['done'] }];
+    const filed = await app({ delivery, file: json({ stepStates: { done: 'Done' } }) });
+    assert.deepEqual((await filed.run('read', {})).disagreements, told);
+    const chosen = await app({ delivery });
+    await chosen.run('read', {});
+    assert.deepEqual((await chosen.run('preview', { map: { done: 'Done' }, others: {} })).disagreements, told);
+  });
   test('a board without the field, and a repository without a board, have no options', async () => {
     assert.equal((await (await app({ states: null })).run('read', {})).options, null);
     const issues = await app({ places: [{ id: 'example/orders', name: 'example/orders', kind: 'issues' }] });

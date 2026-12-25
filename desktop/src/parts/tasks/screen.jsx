@@ -16,7 +16,7 @@ const MOST_KEYS = 10;
 const [STRANGER] = UNPLACED;
 
 /** Whether another part has a page to go to. A way that leads nowhere is not shown. */
-const hasPage = (parts, id) => parts.some((part) => part.id === id && part.place === 'main');
+const hasPage = (parts, id) => parts.some((part) => part.id === id && part.place === 'page');
 
 function Ways({ primary }) {
   const { t, session, parts } = useInterface();

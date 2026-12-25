@@ -9,6 +9,8 @@ import { pathToFileURL } from 'node:url';
 import * as disk from '../../src/computer/files.mjs';
 import { run } from '../../src/computer/run.mjs';
 import { createDocumentFiles, LARGEST_FILE, MOST_FILES } from '../../src/computer/tasks/document-files.mjs';
+import { createMainBranchFile } from '../../src/computer/tasks/main-branch-file.mjs';
+import { runProgram } from '../../src/computer/tasks/program.mjs';
 import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { plainAll } from '../../src/core/plain.mjs';
 import { createCommands } from '../../src/main/commands.mjs';
@@ -39,7 +41,8 @@ async function repository(files) {
   return project;
 }
 const { describe } = createWorkbench({ env: ENV, platform: process.platform, home: HOME, files: disk, run });
-const filesWith = (change = {}) => createDocumentFiles({ describe: async (given) => ({ ...await describe(given), ...change }) });
+/** `run` takes the place of what starts git. */
+const filesWith = ({ run: startProgram, ...change } = {}) => createDocumentFiles({ describe: async (given) => ({ ...await describe(given), ...change }), startProgram });
 const files = filesWith();
 const text = async (project, file, most) => { const { bytes, ...said } = await files.read(project, file, most); return { ...said, ...(bytes && { text: Buffer.from(bytes).toString('utf8') }) }; };
 
@@ -74,7 +77,7 @@ test('without git, without a repository, and without a document, it says which',
 
 test('a list too long for one answer is not half a list, and one with too many documents says how many more there are', async () => {
   const project = await repository({ 'readme.md': 'x' });
-  const tooMuch = filesWith({ run: async () => ({ code: null, stdout: '100644 0 0\tdocs/a.md\0', stderr: '', reason: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' }) });
+  const tooMuch = filesWith({ run: async () => ({ code: null, stdout: '100644 0 0\tdocs/a.md\0', stderr: '', reason: 'too-much' }) });
   assert.deepEqual(await tooMuch.list(project, LIST), { state: 'too-many', files: [], links: [], more: 0 });
   const stdout = Array.from({ length: MOST_FILES + 3 }, (_, i) => `100644 ${'0'.repeat(40)} 0\tdocs/${i}.md\0`).join('');
   const long = await filesWith({ run: async () => ({ code: 0, stdout, stderr: '', reason: null }) }).list(project, LIST);
@@ -157,7 +160,7 @@ test('many names are asked in turns, and a turn that says too much is asked agai
   const asked = [];
   const strict = filesWith({ run: async (program, args, options) => {
     const from = args.lastIndexOf('--');
-    if (args.includes('log')) { asked.push(args.length - from - 1); if (args.length - from - 1 > 100) return { code: null, stdout: '', stderr: '', reason: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' }; }
+    if (args.includes('log')) { asked.push(args.length - from - 1); if (args.length - from - 1 > 100) return { code: null, stdout: '', stderr: '', reason: 'too-much' }; }
     assert.ok(args.join(' ').length < 30_000, 'as much as every system takes');
     return run(program, args, options);
   } });
@@ -166,6 +169,23 @@ test('many names are asked in turns, and a turn that says too much is asked agai
   assert.equal((await strict.known(project, names)).size, 900);
   const failing = filesWith({ run: async (program, args, options) => (args.includes('log') ? { code: 128, stdout: '', stderr: 'missing', reason: null } : run(program, args, options)) });
   assert.equal(await failing.history(project, names), null);
+});
+
+test('git is started for the documents as it is for the rules: the same settings, and nothing of the network', async () => {
+  const project = await repository({ 'docs/a.md': 'x' });
+  const calls = [];
+  const note = (program, args, options) => { calls.push({ args, options }); return runProgram(program, args, options); };
+  const watched = filesWith({ run: note });
+  await watched.list(project, LIST);
+  await watched.known(project, ['docs/a.md']);
+  assert.equal((await watched.history(project, ['docs/a.md'])).size, 1);
+  const rules = createMainBranchFile({ workbench: { describe }, env: ENV }, { startProgram: note });
+  const ours = calls.length;
+  await rules.read(project, 'tracker.json');
+  assert.ok(ours === 4 && calls.length > ours);
+  const startOf = ({ args, options: { cwd, env } }) => ({ before: args.slice(0, args.indexOf('-C')), cwd, env });
+  for (const one of calls) assert.deepEqual(startOf(one), startOf(calls[ours]));
+  assert.ok(startOf(calls[0]).before.includes('core.commitGraph=false') && calls[0].options.env.GIT_ALLOW_PROTOCOL === 'none');
 });
 
 test('nothing that the project names in its own configuration is started, and nothing is fetched or written', { skip: WINDOWS && 'the stand-in is a script of a shell' }, async () => {

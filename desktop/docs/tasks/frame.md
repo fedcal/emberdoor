@@ -27,6 +27,25 @@ export default definePart({
 - With the switches on, also run `test/e2e/window.test.mjs`: it goes through every page with the keyboard, small and at 200%.
 - Answers for the drawing tests go in `test/allowed/<id>.mjs`.
 
+## A page that is not in the menu
+
+Only `tasks` and `workspace` have an entry. `task`, `taskImport`, `taskStates` and `engineCheck` are reached from other pages:
+
+```js
+export default definePart({ id: 'taskImport', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'), … });
+```
+
+- `from` is the part whose entry stays marked, as the table of interface 1.3 says. No `icon`, and no text `<id>.view`.
+- To open it: `await session.show('taskImport');`. It has a button of its own that leads back.
+- The tests that go through every page find it by itself, in `INNER_VIEWS` of `src/parts/index.mjs`. In the real window `goTo(page, 'taskImport')` opens it by its id, so your own test has to press the button that leads there.
+
+## The record of a task
+
+`problemsOf` in `src/core/tasks/task.mjs` says what is wrong in one. Two things in it may be absent:
+
+- `fields.kind`, the platform's own word. Of a task that is only here it is one of `LOCAL_KINDS`, which the app translates. Without it the page says "not known". No approval is about it.
+- `names`, `{ [account id]: name }`, only for the ids in `assignees` and in the authors of `comments`. **A name for any other id makes the whole record a damaged one,** so make the names again each time the people change. Show the id where there is no name. Compare, send and approve by id only.
+
 ## Give a fact to the step
 
 Nobody sets the step: `src/core/tasks/step-of.mjs` works it out from facts (interface 1.3). Whoever knows where a fact is gives its reader, once, when the commands are made:
@@ -53,6 +72,9 @@ to know, and **throws** when it could not read: the page then says what was not 
 answer moves nothing, and the page says how many are not valid, broken files too: give those as they were read. Who said yes can
 always take it back. Every service is frozen once it is made, so keep what changes inside its functions.
 
+- **A withdrawal that could not be written** is the last one of `of(task)`, as `{ approval, valid, written: false }`, until it is in the repository. While it is there `lapsed` is `withdrawn` and the app starts nothing: before the merge the main button is `analysisApproval`, whatever else is known; from `merged` on there is none, and `missing` has `withdrawal`. The panel of `analysisApproval` is needed in every step for that.
+- **An answer dated ahead of this computer** is judged by `of`, never by the step, which has no clock: a yes comes with `valid: false` until its time has come, a no or a withdrawal with `valid: true`, so that it still stops.
+
 **No action on a fact that is absent or was not read.** `NEEDS` in `src/core/tasks/steps.mjs` says what each main button needs. A new
 action that changes something gets a line there. The page names what is missing where the button would be. Merge, publication, trial
 and production need the delivery record: the first of those slices to be built gives `delivery`.
@@ -68,7 +90,7 @@ and production need the delivery record: the first of those slices to be built g
 
 ## Test against a platform
 
-- `test/tasks/platform.mjs` is a platform in memory. It can refuse, be late, announce a page twice, and change a value between two readings. `taskFrom({ … })` makes a whole record.
+- `test/tasks/platform.mjs` is a platform in memory. It can refuse, be late, announce a page twice, and change a value between two readings. `taskFrom({ … })` makes a whole record, also with `kind` and `names`. `onPage` of its `list` gets one object, `{ tasks, read, entries, from }` (interface 2.1), and is waited for; when it fails, `list` rejects. `outside` names tasks that the usual choice does not take, and `count(place)` says how many each choice has.
 - `test/e2e/stand-in-gh.mjs` is a `gh`. Its answers are in `test/e2e/gh/<part>.mjs`, one file for each slice. Give the path last and the method with `--method`. `gh.txt` has the arguments of each call, `gh-sent.txt` what was sent.
 
 `npm run test:switches` runs the unit tests with both switches off, with `tasks` alone and with both. It makes `out/switches.json` and

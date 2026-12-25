@@ -262,6 +262,21 @@ Return to your caller ONLY this path and a summary of at most 300 tokens.
 `-` ed entrambi sono troncati a 80 caratteri (lo schema ne accetta fino a 120). È ciò che impedisce a un nome
 di wave di uscire dalla directory della blackboard.
 
+**In un'esecuzione che l'app desktop ha avviato per un'attività** il server ha un ordine, `EMBERDOOR_TASK_ORDER`
+([variabili d'ambiente](/it/reference/environment/)). Senza, nulla di questa sezione vale e ogni risposta è quella descritta sopra. Con un ordine:
+
+- un `handoff.v3` viene prima conservato con la sua attività, come file numerato in `.emberdoor/blackboard/tasks/<chiave>/` del checkout
+  principale, poi copiato nella wave. Il server imposta `task`, `run` e `round`; ciò che l'agente vi ha scritto viene sostituito, e la
+  risposta lo dice. Una chiamata è un passaggio di consegne: un elenco è rifiutato;
+- un `handoff.v3` rifiutato non viene consegnato da nessuna parte, e una riga in `stops.jsonl` di quella cartella dice perché. Vi si conta
+  anche una credenziale in un altro artefatto o in un fatto, e una chiamata negata da un gate. Quel numero è un «almeno»: non comprende
+  un gate che si è interrotto o che era in ritardo, né una riga che non si è potuta scrivere;
+- quando non si può stabilire l'attività, l'artefatto è scritto come sempre e la risposta dice perché non è stato conservato con
+  un'attività. Un `handoff.v2` non lo è mai.
+
+La documentazione di Claude Code descrive un riferimento di questo tipo in `.mcp.json`. Che il valore arrivi al server di un plugin non è
+ancora stato provato.
+
 ## `blackboard_read`
 
 Legge gli artefatti di una wave. Per impostazione predefinita restituisce metadati e riassunti.

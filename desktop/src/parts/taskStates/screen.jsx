@@ -53,13 +53,19 @@ function FewOptions({ page }) {
 }
 
 /** What is different from what the others have, and from the delivery file. */
+/** Where the delivery file says something else. */
+function Disagreements({ list = [] }) {
+  const { t } = useInterface();
+  return list.map(({ state, delivery, steps }) => <Message key={state} tone="warning">{t('taskStates.disagree', { state, word: delivery, steps: steps.map((step) => t(`task.step.${step}`)).join(', ') })}</Message>);
+}
+
 function Warnings({ page }) {
   const { t } = useInterface();
   return (
     <>
       {page.differs === true && <Message tone="warning">{t('taskStates.differs')}</Message>}
       {page.differs === null && <Message tone="unmeasured">{t('taskStates.differs.unknown')}</Message>}
-      {page.disagreements.map(({ state, delivery, steps }) => <Message key={state} tone="warning">{t('taskStates.disagree', { state, word: delivery, steps: steps.map((step) => t(`task.step.${step}`)).join(', ') })}</Message>)}
+      <Disagreements list={page.disagreements} />
     </>
   );
 }
@@ -103,6 +109,7 @@ function Review({ review }) {
       <Panel as="main">
         <Section id="review" title={t('taskStates.review')}>
           <Difference label={t('taskStates.difference')} lines={review.lines} />
+          <Disagreements list={review.disagreements} />
           {review.unmatched.map(({ state, tasks }) => (tasks === 0 ? null : <Message key={state} tone="unmeasured">{tasks === null ? t('taskStates.left.unknown', { state }) : t('taskStates.left', { count: tasks, state })}</Message>))}
           <Message tone="info">{t('taskStates.know.nothing')}</Message>
           <Row>

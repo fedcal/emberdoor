@@ -91,6 +91,28 @@ test('an old page opens at the words that say so, which would else be out of sig
   assert.deepEqual(log.at(-1), ['to', TOP], 'a part of it at its name: the words were read already');
 });
 
+test('a link to a title of an old page stops at the words that say so, and says where the title is', async () => {
+  const old = { state: 'read', listing: 1, old: [{ id: 3 }], waiting: [] };
+  const there = { ...PAGE, contents: [{ id: 'one', text: 'The first' }] };
+  const { actions, log } = kitWith({ documents: old, documentPage: PAGE }, { 'documents.open': [{ outcome: 'document', id: 3, heading: 'one' }, { outcome: 'document', id: 3, heading: 'gone' }], 'documents.read': [there, there] });
+  await actions.followDocumentLink({ n: 0, kind: 'project', address: 'x.md#one' });
+  assert.deepEqual([log.at(-1), log.filter(([what]) => what === 'to')], [['say', 'documents.link.further'], [['to', OLD]]]);
+  await actions.followDocumentLink({ n: 0, kind: 'project', address: 'x.md#gone' });
+  assert.deepEqual([log.at(-1), log.at(-2)], [['say', 'documents.link.no-heading'], ['to', OLD]]);
+});
+
+test('an open page that proves to be old while the list fills in is said to be, once, and the focus stays', async () => {
+  const { kit, asked, log } = looking(WAITING);
+  kit.change({ documentPage: { ...PAGE, id: 1 } });
+  await part.onShow(kit);
+  await asked[0].answer({ ok: true, data: { state: 'read', waiting: [{ id: 1 }], old: [{ id: 0 }] } });
+  assert.deepEqual(log, [], 'another page');
+  await asked[1].answer({ ok: true, data: { state: 'read', waiting: [{ id: 2 }], old: [{ id: 0 }, { id: 1 }] } });
+  assert.deepEqual(log, [['say', 'documents.old.found']]);
+  await asked[2].answer({ ok: true, data: { state: 'read', waiting: [], old: [{ id: 0 }, { id: 1 }, { id: 2 }] } });
+  assert.deepEqual(log, [['say', 'documents.old.found']]);
+});
+
 test('a page opens at its name, and one of an older list reads the list again and says so', async () => {
   const opened = kitWith({ documents: { listing: 4 } }, { 'documents.read': [PAGE] });
   await opened.actions.openDocument(3);
