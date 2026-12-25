@@ -50,6 +50,7 @@ const isRecord = (value) => typeof value === 'object' && value !== null && !Arra
 const problem = (at, code, line = null) => Object.freeze({ at, code, line });
 
 const IS = { object: isRecord, array: Array.isArray, string: (value) => typeof value === 'string', integer: Number.isInteger, number: Number.isFinite };
+const between = ({ minimum, maximum = Infinity }, value, at) => (value < minimum || value > maximum ? [problem(at, 'range')] : []);
 const INSIDE = {
   object: ({ required = [], properties }, value, at) => (properties ? [
     ...required.filter((key) => !Object.hasOwn(value, key)).map((key) => problem(`${at}/${key}`, 'missing')),
@@ -57,9 +58,9 @@ const INSIDE = {
   ] : []),
   array: ({ maxItems, items }, value, at) => (value.length > maxItems ? [problem(at, 'too-many')] : value.flatMap((one, i) => misfits(items, one, `${at}/${i}`))),
   string: ({ pattern }, value, at) => (!new RegExp(pattern).test(value) ? [problem(at, 'form')] : []),
-  integer: ({ minimum, maximum = Infinity }, value, at) => (value < minimum || value > maximum ? [problem(at, 'range')] : []),
+  integer: between,
+  number: between,
 };
-INSIDE.number = INSIDE.integer;
 
 /** Where `value` is not what `shape` says. It knows the words that the contract uses, and a test holds the two together. */
 function misfits(shape, value, at) {
