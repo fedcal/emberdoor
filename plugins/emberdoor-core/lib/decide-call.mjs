@@ -16,11 +16,14 @@ import { fileURLToPath } from 'node:url';
 
 import { decideArgs } from './decide-args.mjs';
 import { HEREDOC_SAFE_COMMANDS, startedCommands } from './heredoc-data.mjs';
+import { timeLeft } from './judge-budget.mjs';
 import { EMBERDOOR as COMMAND } from './only-reads.mjs';
 import { clean, cut } from './printable.mjs';
 
 const CLI = fileURLToPath(new URL('../bin/emberdoor.mjs', import.meta.url));
 const LOOKUP_MS = 3000;
+/** With less than this left the list is not asked for: the person is asked all the same. */
+const LEAST_MS = 100;
 const SHOWN = 300;
 const NOT_SHOWN = 'question and answer: not shown: this command does not say with certainty which one thing and which one answer it would record.\nanswer: not shown. Write the one call out in full, on its own, to see them here.';
 const MODULE = /(?:^|\/)decisions(?:-cli)?\.mjs$/;
@@ -67,11 +70,18 @@ export function decideCall(text, command = text) {
   return null;
 }
 
+/** The time limit of the lookup: what is left of the gate's time, never over LOOKUP_MS; 0 when it is too little. */
+export function lookupLimit() {
+  const ms = Math.floor(Math.min(LOOKUP_MS, timeLeft()));
+  return ms >= LEAST_MS ? ms : 0; // never 0 to spawnSync, which reads it as no limit
+}
+
 /** The waiting item, asked of the command itself in a process that is stopped if it takes too long. */
 function waiting(id, root) {
-  if (!id) return null;
+  const timeout = lookupLimit();
+  if (!id || !timeout) return null;
   const r = spawnSync(process.execPath, [CLI, 'decisions', '--json'], {
-    cwd: root, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root }, encoding: 'utf8', timeout: LOOKUP_MS, killSignal: 'SIGKILL', maxBuffer: 16_000_000, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
+    cwd: root, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root }, encoding: 'utf8', timeout, killSignal: 'SIGKILL', maxBuffer: 16_000_000, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
   });
   try { return JSON.parse(r.stdout).waiting.find((i) => i.id === id) ?? null; } catch { return null; }
 }
@@ -81,7 +91,7 @@ export function decideReason({ id, choice, unsure }, root) {
   const line = (name, v) => (v ? `${name}: ${cut(clean(v), SHOWN)}` : null);
   return [
     '`emberdoor decide` records the decision of a person, and here a program would answer in their place.',
-    unsure ? NOT_SHOWN : item ? line('question', item.question) : `question: not known${id ? `: nothing that waits has the id ${cut(clean(id), 40)}, or the list could not be read` : ''}`,
+    unsure ? NOT_SHOWN : item ? line('question', item.question) : `question: not known${id ? `: nothing that waits has the id ${cut(clean(id), 40)}, or the list could not be read in time` : ''}`,
     line('about', item?.subject), line('prepared by', item?.from), unsure ? null : line('answer', choice) ?? 'answer: not readable in the command',
     'Say no, and run the command yourself in a terminal of your own if this is your decision.',
   ].filter(Boolean).join('\n');

@@ -337,6 +337,7 @@ startBudget((past) => {
   recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
   decide('PreToolUse', 'deny',
     `Emberdoor gate \`guard-bash\` denied this command without checking all of it: it is too large to judge ${past === 'time' ? 'in the time a gate has' : 'as one command'}.\n` +
+    (past === 'time' ? 'A machine or a disk that is very slow just now does this to a short command too: run it again.\n' : '') +
     'Split it: run its parts in separate calls, with fewer files, variables or nested commands in each. Or write the commands to a script file, read it, and run the script instead.\n' +
     'This limit has no override: an override would let through a command no rule has read.');
 });

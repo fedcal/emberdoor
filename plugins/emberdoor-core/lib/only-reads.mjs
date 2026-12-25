@@ -9,6 +9,7 @@
  */
 
 import { startedCommands } from './heredoc-data.mjs';
+import { step } from './judge-budget.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
 
 const FOLDER = /^(?:\/(?:usr\/(?:local\/)?)?bin|\/opt\/homebrew\/bin)\//;
@@ -35,6 +36,7 @@ function findReads(args) {
   if (args.some((a) => /^-(?:ok|execdir|fprint|fls)/.test(a))) return false;
   return args.every((a, i) => {
     if (a !== '-exec') return true;
+    step(args.length - i); // the words after it are copied and looked through, for each -exec
     const rest = args.slice(i + 1);
     const end = rest.findIndex((x) => x === ';' || x === '+');
     return end > 0 && plainReader(rest.slice(0, end));
