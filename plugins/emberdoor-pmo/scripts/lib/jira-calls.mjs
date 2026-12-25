@@ -7,20 +7,22 @@
  * The paths and shapes are those of Atlassian's published description of its REST API, version 3
  * (developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json, read on 2026-12-25).
  */
+import { isKeyOf, isProjectKey } from './jira-input.mjs';
 import { authorization } from './jira-key.mjs';
 
 export const MARK = 'emberdoor.write';
 export const MAX_COMMENTS = 500;
 const MAX_ANSWER = 16 * 1024 * 1024;
 const MAX_LIST = 8 * 1024 * 1024;
+const MAX_TASK = 4 * 1024 * 1024;
 const MAX_TEXT = 256 * 1024;
 const MAX_DEPTH = 40;
 const MAX_PAGES = 10;
 const PAGE = '100';
 const LIMITS = { callMs: 20_000, totalMs: 100_000 };
 
-/** With these the connection was never made, so nothing can have arrived. */
-const NEVER_LEFT = /^(ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|ENETDOWN|UND_ERR_CONNECT_TIMEOUT|CERT_.*|ERR_TLS_.*|ERR_SSL_.*|DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_.*)$/;
+/** Only these prove that there was no connection to send on: no address, nobody listening, a certificate refused. Any other code can also belong to a connection that stood. */
+const NEVER_LEFT = /^(ECONNREFUSED|ENOTFOUND|EAI_AGAIN|UND_ERR_CONNECT_TIMEOUT|CERT_[A-Z_]+|ERR_TLS_CERT_ALTNAME_INVALID|DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_GET_ISSUER_CERT(_LOCALLY)?|UNABLE_TO_VERIFY_LEAF_SIGNATURE)$/;
 
 const no = (reason, detail, more = {}) => ({ ok: false, reason, detail, ...more });
 const malformed = () => no('unexpected-answer', 'malformed');
@@ -67,11 +69,14 @@ const refusedFields = (text) => Object.keys(Object(parsed(text)?.errors)).filter
 /**
  * `get` and `send` for one site and one key. `parts` are the pieces of a path, each one encoded, so an address is always made
  * here and never taken from an answer. A redirect is not followed. The time limit covers the whole answer, not only its start.
+ * `apart` is the largest difference seen between the clock of Jira and this one, or Infinity while Jira has not said its time.
  */
-export function createClient({ site, cloudId, email, key, fetchImpl = fetch, clock = () => performance.now(), limits = LIMITS }) {
+export function createClient({ site, cloudId, email, key, fetchImpl = fetch, now = Date.now, clock = () => performance.now(), limits = LIMITS }) {
   const root = `${cloudId ? `https://api.atlassian.com/ex/jira/${cloudId}` : `https://${site}`}/rest/api/3/`;
   const headers = { Authorization: authorization(email, key), Accept: 'application/json' };
   const end = clock() + limits.totalMs;
+  let apart = null;
+  const compareClocks = (res) => { apart = Math.max(apart ?? 0, Math.abs(Date.parse(res.headers.get('date') ?? '') - now())); };
 
   async function call(method, parts, query, body) {
     const left = Math.min(limits.callMs, Math.floor(end - clock()));
@@ -82,6 +87,7 @@ export function createClient({ site, cloudId, email, key, fetchImpl = fetch, clo
     let res = null;
     try {
       res = await fetchImpl(url, { method, headers: { ...headers, ...(content.body ? { 'Content-Type': 'application/json' } : {}) }, redirect: 'manual', signal, ...content });
+      compareClocks(res);
       const text = await textOf(res);
       if (res.status < 200 || res.status > 299) return refusal(res.status, res.headers, res.status === 400 && text ? refusedFields(text) : []);
       if (text === null) return no('too-large', 'answer-too-large', { arrived: 'unknown' });
@@ -95,6 +101,7 @@ export function createClient({ site, cloudId, email, key, fetchImpl = fetch, clo
   return {
     site,
     cloudId,
+    apart: () => (Number.isFinite(apart) ? apart : Infinity),
     get: (parts, query) => call('GET', parts, query).then((r) => (r.ok && r.value === null ? malformed() : r)),
     send: (method, parts, body) => call(method, parts, null, body),
   };
@@ -188,7 +195,7 @@ async function readPages(client, parts, name, query = {}) {
 export async function readPlaces(client) {
   const r = await readPages(client, ['project', 'search'], 'values', { orderBy: 'key', status: 'live' });
   if (!r.ok) return r;
-  if (!r.items.every((p) => isText(p.key))) return malformed();
+  if (!r.items.every((p) => isProjectKey(p.key))) return malformed();
   return { ok: true, value: r.items.map((p) => ({ id: `${client.site}/${p.key}`, name: isText(p.name) ? p.name : p.key })) };
 }
 
@@ -235,13 +242,13 @@ function textField(fields) {
   return { read, unread: read === null ? ['text: too large'] : unread.map((part) => `text: ${part}`) };
 }
 
-/** The record of interface 1.1, or null when the answer does not have the shape of a task. */
-function taskOf(site, issue, now, comments, unreadComments) {
+/** The record of interface 1.1, without comments, or null when the answer does not have the shape of a task of `project`. */
+function taskOf(site, project, issue, now) {
   const [key, f] = [issue?.key, issue?.fields];
-  if (!isText(key) || !isObject(f) || !isText(f.summary) || !isText(f.status?.name)) return null;
+  if (!isKeyOf(project, key) || !isObject(f) || !isText(f.summary) || !isText(f.status?.name)) return null;
   if (f.assignee && !isText(f.assignee.accountId)) return null;
   if (f.description !== undefined && f.description !== null && !isObject(f.description)) return null;
-  const place = `${site}/${key.slice(0, key.lastIndexOf('-'))}`;
+  const place = `${site}/${project}`;
   const { read: text, unread } = textField(f);
   const names = (list) => (Array.isArray(list) ? list.map((v) => (isObject(v) ? v.name : v)).filter(isText) : []);
   const files = [f.attachment ?? []].flat().map((a) => `attachment: ${isText(a?.filename) ? a.filename : 'no name'}`);
@@ -256,8 +263,8 @@ function taskOf(site, issue, now, comments, unreadComments) {
       ...(names(f.fixVersions).length ? { milestone: { read: names(f.fixVersions).join(', ') } } : {}),
       ...(names(f.labels).length ? { labels: { read: names(f.labels) } } : {}),
     },
-    comments,
-    unread: [...('assignee' in f ? [] : ['assignees']), ...unread, ...files, ...unreadComments],
+    comments: [],
+    unread: [...('assignee' in f ? [] : ['assignees']), ...unread, ...files],
     readAt: utc(now),
   };
 }
@@ -270,20 +277,22 @@ export async function readIssue(client, key, extra = {}) {
   return r.value.key === key ? { ok: true, issue: r.value } : no('not-found-or-no-right', 'moved');
 }
 
-/** The newest comments, oldest first; `more` says that there are others before them. */
+/** The newest comments, oldest first. `more`: there are others before them. `steady`: none came or went while the pages were read. */
 export async function readComments(client, key) {
   const found = new Map();
+  const totals = new Set();
   for (let at = 0; at < MAX_COMMENTS;) {
     const r = await client.get(['issue', key, 'comment'], { orderBy: '-created', startAt: String(at), maxResults: PAGE });
     if (!r.ok) return r;
     const { comments, total } = r.value;
     if (!Array.isArray(comments) || !Number.isInteger(total) || !comments.every((c) => isText(c?.id) && isObject(c.body) && Number.isFinite(Date.parse(c.created)))) return malformed();
     if (!comments.length && at < total) return malformed();
+    totals.add(total);
     comments.forEach((c) => found.set(c.id, c));
     at += comments.length;
-    if (at >= total) return { ok: true, comments: [...found.values()].reverse(), more: false };
+    if (at >= total) return { ok: true, comments: [...found.values()].reverse(), more: false, steady: totals.size === 1 };
   }
-  return { ok: true, comments: [...found.values()].slice(0, MAX_COMMENTS).reverse(), more: true };
+  return { ok: true, comments: [...found.values()].slice(0, MAX_COMMENTS).reverse(), more: true, steady: totals.size === 1 };
 }
 
 export const commentText = (comment) => plainText(comment.body).text;
@@ -297,16 +306,30 @@ function commentOf(comment) {
   };
 }
 
-/** `{ ok, value }`; with `partial` when the task was read and its comments were not. */
+const sizeOf = (value) => Buffer.byteLength(JSON.stringify(value));
+const ROOM_FOR_A_NOTE = 1024;
+/** The last ones of a list, oldest first, that fit in `room` bytes together. */
+function newestWithin(items, room) {
+  const sizes = items.map((x) => sizeOf(x.comment) + sizeOf(x.unread) + 1);
+  let [from, left] = [items.length, room];
+  while (from > 0 && sizes[from - 1] <= left) { from -= 1; left -= sizes[from]; }
+  return items.slice(from);
+}
+
+/** `{ ok, value }`, at most MAX_TASK bytes; with `partial` when the comments could not be read or do not all fit. */
 export async function readTask(client, key, now) {
   const r = await readIssue(client, key);
   if (!r.ok) return r;
+  const task = taskOf(client.site, key.slice(0, key.lastIndexOf('-')), r.issue, now);
+  if (!task) return malformed();
+  const room = MAX_TASK - sizeOf(task) - ROOM_FOR_A_NOTE;
+  if (room < 0) return no('too-large', 'task-too-large');
   const c = await readComments(client, key);
-  const read = c.ok ? c.comments.map(commentOf) : [];
-  const unread = c.ok ? [...read.flatMap((x) => x.unread), ...(c.more ? [`comments before the last ${MAX_COMMENTS}`] : [])] : ['comments'];
-  const value = taskOf(client.site, r.issue, now, read.map((x) => x.comment), unread);
-  if (!value) return malformed();
-  return { ok: true, value, partial: c.ok ? null : c };
+  if (!c.ok) return { ok: true, value: { ...task, unread: [...task.unread, 'comments'] }, partial: c };
+  const kept = newestWithin(c.comments.map(commentOf), room);
+  const cut = kept.length < c.comments.length;
+  const unread = [...task.unread, ...kept.flatMap((x) => x.unread), ...(cut || c.more ? [`comments before the last ${kept.length}`] : [])];
+  return { ok: true, value: { ...task, comments: kept.map((x) => x.comment), unread }, partial: cut ? no('too-large', 'comments-too-large') : null };
 }
 
 /* ---------------------------------------------------------------- many tasks */
@@ -320,8 +343,8 @@ async function readPage(client, project, filter, next, now) {
   const { issues, nextPageToken = null, isLast, warnings } = r.value;
   if (!Array.isArray(issues) || (nextPageToken !== null && !isText(nextPageToken)) || (!nextPageToken && isLast !== true)) return malformed();
   if (nextPageToken !== null && nextPageToken === next) return malformed();
-  const tasks = issues.map((i) => taskOf(client.site, i, now, [], ['comments']));
-  return tasks.includes(null) ? malformed() : { ok: true, tasks, next: nextPageToken, warned: [warnings ?? []].flat().length > 0 };
+  const tasks = issues.map((i) => taskOf(client.site, project, i, now));
+  return tasks.includes(null) ? malformed() : { ok: true, tasks: tasks.map((t) => ({ ...t, unread: [...t.unread, 'comments'] })), next: nextPageToken, warned: [warnings ?? []].flat().length > 0 };
 }
 
 /**
@@ -338,7 +361,7 @@ export async function readList(client, project, { filter = {}, next = null, page
     const r = await readPage(client, project, filter, at, now);
     const value = [...found.values()];
     if (!r.ok) return page ? { ok: true, value, next: at, partial: r } : r;
-    size += Buffer.byteLength(JSON.stringify(r.tasks));
+    size += sizeOf(r.tasks);
     if (page && size > MAX_LIST) return { ok: true, value, next: at, partial: no('too-large', 'more-to-read') };
     r.tasks.forEach((t) => found.set(t.id, t));
     warned ||= r.warned;

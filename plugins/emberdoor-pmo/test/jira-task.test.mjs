@@ -3,97 +3,18 @@
 // invented here. The real key store and the person's real login shell are never started.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runTask } from '../scripts/jira-task.mjs';
+import {
+  EMAIL, KEY, PAIR, SITE, ME, NOW, ID, WRITE, doc, base, change, write, MOVE, TAKE, SAY, MAKE, ago, stand, withJira, reply, silent, cut, applied, drop,
+} from './jira-stand-in.mjs';
 import { readKey } from '../scripts/lib/jira-key.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'jira-task.mjs');
-const KEY = 'invented-key-for-this-test-only';
-const EMAIL = 'me@example.com';
-const PAIR = Buffer.from(`${EMAIL}:${KEY}`).toString('base64');
-const SITE = 'example.atlassian.net';
-const ME = '5b10a2844c20165700ede21g';
-const NOW = Date.parse('2026-12-25T10:00:00Z');
-const ID = `jira:${SITE}/PRE#PRE-70`;
-const WRITE = 'w-11111111-2222-3333';
-const doc = (text) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
-const base = { site: SITE, email: EMAIL, key: 'env:TEST_JIRA_KEY' };
-const change = (kind, withWhat) => ({ kind, place: `${SITE}/PRE`, target: kind === 'create' ? null : ID, with: withWhat, because: '' });
-const write = (kind, withWhat, more) => ({ ...base, do: 'write', change: change(kind, withWhat), accountId: ME, writeId: WRITE, sentAt: null, ...more });
-const MOVE = write('state', { transition: '21', from: 'To Do', to: 'In Progress' });
-const TAKE = write('assignee', { from: null, to: ME });
-const SAY = write('comment', { text: 'First line\nsecond line\n\nAnother paragraph' });
-const MAKE = write('create', { type: '10001', title: 'Export the bookings', text: 'They copy them by hand.' });
-
-/** A Jira in memory. `faults` maps "METHOD /path" to what happens instead; `lags` hides new items from the search. */
-async function stand(faults = {}) {
-  const jira = {
-    seen: [], status: 'To Do', assignee: null, comments: [], made: [], lags: false, faults,
-    transitions: [{ id: '21', name: 'Start', isAvailable: true, fields: {}, to: { id: '3', name: 'In Progress' } },
-      { id: '31', name: 'Close', isAvailable: true, to: { id: '4', name: 'Done' }, fields: { resolution: { required: true, hasDefaultValue: false, name: 'Resolution' } } }],
-  };
-  const issue = (key, f) => ({ id: '1', key, self: 'https://elsewhere.example/x', fields: { summary: 'Export', description: doc('By hand.'), status: { name: jira.status }, assignee: jira.assignee && { accountId: jira.assignee }, priority: { name: 'High' }, labels: ['desk'], fixVersions: [], attachment: [{ filename: 'layout.png' }], ...f } });
-  const routes = {
-    'GET /myself': () => [200, { accountId: ME, displayName: 'Mia' }],
-    'GET /serverInfo': () => [200, { baseUrl: `https://${SITE}` }],
-    'GET /mypermissions': () => [200, { permissions: { BROWSE_PROJECTS: { havePermission: true }, TRANSITION_ISSUES: { havePermission: true }, ASSIGN_ISSUES: { havePermission: false }, CREATE_ISSUES: { havePermission: true } } }],
-    'GET /project/PRE': () => [200, { key: 'PRE' }],
-    'GET /project/search': () => [200, { startAt: 0, total: 1, isLast: true, values: [{ key: 'PRE', name: 'Bookings', secret: 'x' }] }],
-    'GET /issue/createmeta/PRE/issuetypes': () => [200, { startAt: 0, total: 1, issueTypes: [{ id: '10001', name: 'Task', subtask: false }] }],
-    'GET /issue/PRE-70': () => [200, issue('PRE-70')],
-    'GET /issue/PRE-70/transitions': () => [200, { transitions: jira.transitions }],
-    'POST /issue/PRE-70/transitions': (b) => { jira.status = jira.transitions.find((t) => t.id === b.transition.id).to.name; return [204]; },
-    'PUT /issue/PRE-70/assignee': (b) => { jira.assignee = b.accountId; return [204]; },
-    'GET /issue/PRE-70/comment': () => [200, { startAt: 0, total: jira.comments.length, comments: [...jira.comments].reverse() }],
-    'POST /issue/PRE-70/comment': (b) => { const id = String(10010 + jira.comments.length); jira.comments.push({ id, author: { accountId: ME }, created: '2026-12-25T10:00:00.000+0000', ...b }); return [201, jira.comments.at(-1)]; },
-    'POST /issue': (b) => { const key = `PRE-${71 + jira.made.length}`; jira.made.push({ ...issue(key, b.fields), properties: { 'emberdoor.write': b.properties[0].value } }); return [201, { id: '2', key }]; },
-    'GET /search/jql': () => [200, { isLast: true, issues: jira.lags ? [] : jira.made }],
-  };
-  const find = (what) => {
-    const madeKey = /^GET \/issue\/(PRE-7[1-9])$/.exec(what)?.[1];
-    if (madeKey) return () => [200, jira.made.find((i) => i.key === madeKey)];
-    const comment = /^GET \/issue\/PRE-70\/comment\/(\d+)$/.exec(what)?.[1];
-    if (comment) return () => [200, jira.comments.find((c) => c.id === comment)];
-    const mark = /^GET \/comment\/(\d+)\/properties\/emberdoor\.write$/.exec(what)?.[1];
-    if (mark) return () => { const p = jira.comments.find((c) => c.id === mark)?.properties?.[0]; return p ? [200, p] : [404, {}]; };
-    return routes[what];
-  };
-  const server = http.createServer(async (req, res) => {
-    let text = '';
-    for await (const part of req) text += part;
-    const url = new URL(req.url, 'http://stand.in');
-    const what = `${req.method} ${url.pathname.replace(/^.*\/rest\/api\/3/, '')}`;
-    jira.seen.push({ what, url: req.url, auth: req.headers.authorization, body: text });
-    const answer = () => (find(what) ?? (() => [404, {}]))(text ? JSON.parse(text) : null);
-    const fault = jira.faults[what] ?? jira.faults['*'];
-    if (fault) return fault(res, answer, req, url);
-    const [status, body] = answer();
-    res.writeHead(status, { 'Content-Type': 'application/json' });
-    return res.end(body === undefined ? '' : JSON.stringify(body));
-  });
-  await new Promise((up) => server.listen(0, '127.0.0.1', up));
-  const { port } = server.address();
-  const fetchImpl = (url, init) => {
-    assert.ok(url.startsWith(`https://${SITE}/rest/api/3/`), `an address that is not of the site: ${url}`);
-    return fetch(url.replace(`https://${SITE}`, `http://127.0.0.1:${port}`), init);
-  };
-  const deps = { fetchImpl, readKey: async () => ({ ok: true, value: KEY }), now: () => NOW, limits: { callMs: 400, totalMs: 5000 }, env: {} };
-  return { jira, port, deps, writes: () => jira.seen.filter((r) => !r.what.startsWith('GET')).length, run: (input, more) => runTask(input, { ...deps, ...more }), close: () => { server.closeAllConnections(); server.close(); } };
-}
-/** One stand-in for one test, closed whatever happens. */
-const withJira = (faults, body) => async () => { const s = await stand(faults); try { await body(s); } finally { s.close(); } };
-
-const reply = (status, body, headers = {}) => (res) => { res.writeHead(status, headers); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
-const silent = () => {};
-const cut = (res) => { res.writeHead(200, { 'Content-Length': '500' }); res.write('{"accountId":"5b1'); setTimeout(() => res.destroy(), 20); };
-/** The change is made and the answer is lost. */
-const applied = (then) => (res, answer) => { answer(); then(res); };
-const drop = (res) => res.destroy();
 
 test('a task is read as the record of interface 1.1, and what it does not hold is named', withJira({}, async ({ jira, run }) => {
   jira.comments.push({ id: '10010', author: { accountId: ME }, created: '2026-12-22T10:10:00.000+0100', body: doc('Needed soon') });
@@ -235,14 +156,13 @@ test('nothing was sent when the network is not there, and that is said', withJir
   assert.equal(writes(), 0);
 }));
 
-const MINUTES = (n) => new Date(NOW - n * 60_000).toISOString().replace('.000', '');
 test('a repeated write after a lost answer does not do it twice', withJira({}, async ({ jira, run }) => {
   for (const [what, input] of Object.values(POSTS)) {
     jira.faults = { [what]: applied(drop) };
     assert.equal((await run(input)).call.outcome, 'unknown', what);
     jira.faults = {};
-    assert.equal((await run({ ...input, do: 'look', sentAt: MINUTES(0) })).call.outcome, 'done', what);
-    assert.equal((await run({ ...input, sentAt: MINUTES(0) })).call.outcome, 'done', what);
+    assert.equal((await run({ ...input, do: 'look', sentAt: ago(0) })).call.outcome, 'done', what);
+    assert.equal((await run({ ...input, sentAt: ago(0) })).call.outcome, 'done', what);
     await run(input); // even as if it were the first time
     assert.equal(jira.seen.filter((r) => r.what === what).length, 1, what);
   }
@@ -254,25 +174,25 @@ test('a new item that the search does not show yet: "cannot know", and nothing i
   jira.faults = { 'POST /issue': applied(drop) };
   await run(MAKE);
   for (const again of [{ do: 'look' }, { do: 'write' }]) {
-    const r = await run({ ...MAKE, ...again, sentAt: MINUTES(600) });
+    const r = await run({ ...MAKE, ...again, sentAt: ago(600) });
     assert.deepEqual([r.call.outcome, r.detail], ['unknown', 'search-may-lag']);
   }
   assert.equal(writes(), 1);
   jira.lags = false;
-  assert.deepEqual(await run({ ...MAKE, do: 'look', sentAt: MINUTES(600) }).then((r) => [r.call.outcome, r.made]), ['done', 'PRE-71']);
+  assert.deepEqual(await run({ ...MAKE, do: 'look', sentAt: ago(600) }).then((r) => [r.call.outcome, r.made]), ['done', 'PRE-71']);
 }));
 
 test('what did not happen is said only once the request cannot arrive any more, and may then be sent', withJira({}, async ({ jira, run, writes }) => {
   for (const input of [MOVE, TAKE, SAY]) {
     const sent = writes();
-    assert.deepEqual(await run({ ...input, sentAt: MINUTES(1) }).then((r) => [r.call.outcome, r.detail]), ['unknown', 'too-early']);
-    assert.deepEqual(await run({ ...input, do: 'look', sentAt: MINUTES(5) }).then((r) => [r.call.outcome, r.detail]), ['not-sent', 'did-not-happen']);
+    assert.deepEqual(await run({ ...input, sentAt: ago(1) }).then((r) => [r.call.outcome, r.detail]), ['unknown', 'too-early']);
+    assert.deepEqual(await run({ ...input, do: 'look', sentAt: ago(5) }).then((r) => [r.call.outcome, r.detail]), ['not-sent', 'did-not-happen']);
     assert.equal(writes(), sent);
-    assert.equal((await run({ ...input, sentAt: MINUTES(5) })).call.outcome, 'done');
+    assert.equal((await run({ ...input, sentAt: ago(5) })).call.outcome, 'done');
     assert.equal(writes(), sent + 1);
   }
   jira.faults = { 'GET /myself': reply(429, {}) };
-  assert.equal((await run({ ...SAY, do: 'look', sentAt: MINUTES(5) })).call.outcome, 'unknown', 'a look that could not read never says "not sent"');
+  assert.equal((await run({ ...SAY, do: 'look', sentAt: ago(5) })).call.outcome, 'unknown', 'a look that could not read never says "not sent"');
 }));
 
 test('nothing is sent when somebody was faster, or when the account is another one', withJira({}, async ({ jira, run, writes }) => {
@@ -291,8 +211,8 @@ test('another site, plain http and a wrong input are refused before the key is r
   const read = { ...base, do: 'read', id: ID };
   const wrong = [...sites.map((site) => [{ ...read, site }, 'site']), [{ ...read, id: 'jira:other.atlassian.net/PRE#PRE-70' }, 'id'], [{ ...read, id: `jira:${SITE}/PRE#OTHER-70` }, 'id'],
     [{ ...read, id: `jira:${SITE}/PRE#PRE-70/../../x` }, 'id'], [{ ...read, key: KEY }, 'key'], [{ ...read, key: 'env:A;rm' }, 'key'], [{ ...read, key: 'store:-w' }, 'key'], [{ ...read, cloudId: '../x' }, 'cloudId'],
-    [{ ...read, email: 'a:b@example.com' }, 'email'], [{ ...read, password: KEY }, 'an unknown field'], [{ ...read, do: 'delete' }, 'do'], [{ ...base, do: 'list', place: 'other.atlassian.net/PRE' }, 'place'],
-    [{ ...SAY, sentAt: undefined }, 'sentAt'], [{ ...SAY, writeId: 'w-0007' }, 'writeId'], [{ ...SAY, change: { ...SAY.change, with: { text: 'a', html: 'b' } } }, 'change'],
+    [{ ...read, email: 'a:b@example.com' }, 'email'], [{ ...read, email: '-w@example.com' }, 'email'], [{ ...read, password: KEY }, 'an unknown field'], [{ ...read, do: 'delete' }, 'do'], [{ ...base, do: 'list', place: 'other.atlassian.net/PRE' }, 'place'],
+    [{ ...SAY, sentAt: undefined }, 'sentAt'], [{ ...SAY, sentAt: ago(1).last }, 'sentAt'], [{ ...SAY, sentAt: ago(1, 5) }, 'sentAt'], [{ ...SAY, writeId: 'w-0007' }, 'writeId'], [{ ...SAY, change: { ...SAY.change, with: { text: 'a', html: 'b' } } }, 'change'],
     [{ ...SAY, change: { ...SAY.change, kind: 'close' } }, 'change'], [{ ...MOVE, change: { ...MOVE.change, target: 'jira:other.atlassian.net/PRE#PRE-70' } }, 'change'], [null, 'the input'], ['x', 'the input']];
   for (const [input, field] of wrong) {
     const r = await runTask(input, never);
@@ -327,10 +247,10 @@ test('a key with scopes goes to the address of Atlassian for one site, once that
 test('the key: from the store by its name, from a variable, and three different ways of not being there', async () => {
   const calls = [];
   const says = (answer) => async (file, args) => { calls.push([file, ...args]); return answer; };
-  const read = (name, platform, answer, env = {}) => readKey(name, { platform, env, run: says(answer) });
+  const read = (name, platform, answer, env = {}) => readKey(name, { email: EMAIL, platform, env, run: says(answer) });
   assert.deepEqual(await read('store:jira', 'darwin', { code: 0, stdout: `${KEY}\n` }), { ok: true, value: KEY });
   assert.deepEqual(await read('store:jira', 'linux', { code: 0, stdout: KEY }), { ok: true, value: KEY });
-  assert.deepEqual(calls, [['/usr/bin/security', 'find-generic-password', '-s', 'jira', '-w'], ['/usr/bin/secret-tool', 'lookup', 'service', 'jira']]);
+  assert.deepEqual(calls, [['/usr/bin/security', 'find-generic-password', '-a', EMAIL, '-s', 'jira', '-w'], ['/usr/bin/secret-tool', 'lookup', 'service', 'jira', 'account', EMAIL]]);
   for (const [platform, answer, reason, detail] of [['darwin', { code: 44, stdout: '' }, 'not-signed-in', 'key-not-found'], ['darwin', { code: 51, stdout: '' }, 'not-signed-in', 'store-refused'], ['darwin', { code: null, stdout: '' }, 'not-signed-in', 'store-no-answer'],
     ['linux', { code: null, missing: true, stdout: '' }, 'program-missing', 'store-tool-missing'], ['darwin', { code: 0, stdout: 'two words here\n' }, 'not-signed-in', 'key-malformed']]) {
     assert.deepEqual(await read('store:jira', platform, answer), { ok: false, reason, detail });
