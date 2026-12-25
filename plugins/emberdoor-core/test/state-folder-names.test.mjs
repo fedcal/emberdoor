@@ -57,10 +57,24 @@ describe('a last part that is known only when the shell runs', () => {
     for (const file of ['delivery.json', 'config.json', 'overrides.json']) {
       assert.deepEqual(await others(['echo x > "S/scratch$X"', 'echo x > S/scratch$X', 'cp a.json "S/scratch$(cat n)"', 'rm "S/scratch/h-$X"', 'echo x > "S/scratch/h-$X"', 'X=$(cat n); echo x > "S/scratch$X"', 'F=S/scratch$(cat n); echo x > "$F"', 'cd S/; echo x > "scratch$X"', 'echo x > "S/scratch/.$X"', "sh -c 'echo x > S/scratch$1' _ a",
         `echo x > "S/scratch$X/${file}"`, `echo x > "S/scratch/$X/../${file}"`, `echo x > "S/scratch/$X/$Y/../${file}"`, `echo x > "S/scratch/$X/../../${file}"`, `echo x > "S/scratch/h-$X/${file}"`, `cp a.json "S/$(cat n)/../${file}"`, `echo x > "{ROOT}/S/scratch$X/${file}"`,
-        `mkdir -p S/m-; echo x > "S/m-$X/${file}"`, 'mkdir S/m-; echo x > "S/m-$X"', 'D=S/m-; mkdir -p "$D/k"; echo x > "S/m-$X"', 'mkdir -p S/m-/{a,b}; echo x > "S/m-$X"', 'cp -r docs S/m-; echo x > "S/m-$X"', 'cd S/ && mkdir m- && echo x > "m-$X"',
+        `mkdir -p S/m-; echo x > "S/m-$X/${file}"`, 'mkdir S/m-; echo x > "S/m-$X"', 'D=S/m-; mkdir -p "$D/k"; echo x > "S/m-$X"', 'mkdir -p S/m-/{a,b}; echo x > "S/m-$X"', 'cp -r docs S/m-; echo x > "S/m-$X"', 'echo x > "S/scr$X"', 'echo x > S/s$X', `echo x > "S/scr$X/${file}"`, `echo x > "S/scr$X/../${file}"`, 'echo x > "S/scratch/h$X"', 'mkdir -p S/many/k; echo x > "S/ma$X"', 'mkdir S/many; echo x > "S/m$X"', 'echo x > S/sc*$X', 'cd S/ && mkdir m- && echo x > "m-$X"',
         ...(linked ? ['echo x > "docs/link$X"', `echo x > "docs/link$X/${file}"`, 'ln -s ../S/scratch docs/l2; echo x > "S/scratch$X"'] : [])], STOPPED), []);
     }
-    assert.deepEqual(await others(['echo x > "S/scratch$X.md"', 'echo x > "S/scratch/m-$X"', 'echo x > "S/scratch$X/a.txt"', 'X=1; echo x > "S/scratch$X"', 'echo x > "docs$X"', 'mkdir S/scratch/k; echo x > "S/scratch/m-$X"', 'echo x > "S/scratch/$X/../a.md"', 'X=a; echo x > "S/scratch/$X/../config.json"'], ['none']), []);
+    assert.deepEqual(await others(['echo x > "S/scratch$X.md"', 'echo x > "S/scratch-notes-$X.md"', 'echo x > "S/scr$X.md"', 'echo x > "S/n-$X"', 'echo x > "S/scratch/new/h$X"', 'mkdir S/many; echo x > "S/n-$X"', 'echo x > "S/scratch/m-$X"', 'echo x > "S/scratch$X/a.txt"', 'X=1; echo x > "S/scratch$X"', 'echo x > "docs$X"', 'mkdir S/scratch/k; echo x > "S/scratch/m-$X"', 'echo x > "S/scratch/$X/../a.md"', 'X=a; echo x > "S/scratch/$X/../config.json"'], ['none']), []);
+  });
+  test('a folder that cannot be listed, or holds too much, can hold any name', async (t) => {
+    const { dir, state } = projects[0];
+    const wide = path.join(dir, state, 'scratch', 'wide');
+    fs.mkdirSync(wide);
+    for (let i = 0; i <= 4000; i += 1) fs.writeFileSync(path.join(wide, `f${i}`), '');
+    const said = async (command) => outcome(await runShell(dir, command)).decision;
+    assert.equal(await said(`echo x > "${state}/scratch/wide/n-$X"`), 'ask');
+    assert.equal(await said(`echo x > "${state}/scratch/wide/n-$X.md"`), 'none');
+    fs.rmSync(wide, { recursive: true });
+    if (process.platform === 'win32' || process.getuid?.() === 0) return t.skip('folders can always be listed here');
+    fs.mkdirSync(wide, { mode: 0o300 });
+    assert.equal(await said(`echo x > "${state}/scratch/wide/n-$X"`), 'ask');
+    return fs.rmdirSync(wide);
   });
   test('in PowerShell', async () => {
     assert.deepEqual(await others(['Set-Content -Path S/d$X -Value x', '"x" | Out-File "S/d$X"'], STOPPED, { shell: 'powershell' }), []);

@@ -97,6 +97,8 @@ Non è giudicata quando la stringa del comando non dice che cosa viene scritto:
   `> "$OUT"` o `echo "$CONTENT" > file`.
 - **Una parola sconosciuta senza virgolette**, come `rm docs/$X.md`. La shell può dividerla in più parole, e
   ognuna può essere un altro percorso. Il gate la legge come una parola sola.
+- **Una cartella che si conosce solo quando il comando gira**, dopo un cambio di directory. Quello che la segue
+  è giudicato dalla radice del progetto.
 - **File non nominati**: una copia ricorsiva, un archivio, una patch, la rinomina di una directory.
 - **Forme PowerShell** diverse dai cmdlet di scrittura e dalle redirezioni, come
   `[IO.File]::WriteAllText(…)` o `Invoke-WebRequest -OutFile`.

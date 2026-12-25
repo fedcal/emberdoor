@@ -93,6 +93,8 @@ It is not judged when the command string does not say what is written:
   `echo "$CONTENT" > file`.
 - **An unknown word without quotes**, such as `rm docs/$X.md`. The shell can split it into several words, and
   any of them may be another path. The gate reads it as one word.
+- **A folder that is known only when the command runs**, after a change of directory. What follows it is judged
+  from the project root.
 - **Files that are not named**: a recursive copy, an archive, a patch, a rename of a directory.
 - **PowerShell** forms other than the write cmdlets and redirections, such as
   `[IO.File]::WriteAllText(…)` or `Invoke-WebRequest -OutFile`.
