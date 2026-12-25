@@ -113,7 +113,7 @@ function Unknown({ found: { reason, claude } }) {
   const { t } = useInterface();
   return (
     <Section id="plugins-unknown" title={t('plugins.unknown')} badge={<Badge tone="unmeasured" data={{ unknown: reason }}>{t('plugins.unknown')}</Badge>}>
-      <Words>{t(`plugins.unknown.${reason}`)}</Words>
+      <Words>{t(`plugins.unknown.${reason}`)}{reason === 'timeout' && ` ${t('project.claude.late')}`}</Words>
       {claude && <Words quiet>{t('project.claude')}: {t('plugins.version', { version: claude })}</Words>}
       {reason !== 'no-claude' && <Command say={t('plugins.unknown.command')} run={LIST} />}
       {['refused', 'cannot-ask', 'odd'].includes(reason) && <Command say={t('plugins.unknown.update')} run="claude update" />}

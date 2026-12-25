@@ -129,3 +129,8 @@ test('every reason and every state has its words, in both languages', () => {
     for (const state of ['connected', 'not-connected', 'unchecked']) assert.ok(`connect.state.${state}` in texts, state);
   }
 });
+
+test('a Claude Code that did not answer in time is not the same as one that did not say', () => {
+  const why = (reason) => connectionOf('emberdoor', { project: {}, programs: { emberdoor: { state: 'unknown', reason } }, doctor: null }).why;
+  assert.deepEqual(['timeout', 'no-claude', 'no-list'].map(why), ['claude-late', 'no-claude', 'no-claude']);
+});

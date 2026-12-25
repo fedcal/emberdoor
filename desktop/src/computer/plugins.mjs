@@ -26,7 +26,8 @@ export function createPlugins({ describe, now = () => new Date().toISOString() }
       const claude = await locateClaude(machine);
       const about = { claude: claude.version ?? null, inProject: folder !== null, at: now() };
       const unknown = (reason) => ({ ...about, state: 'unknown', reason, plugins: [], unreadable: 0 });
-      if (claude.state !== 'found') return unknown(claude.state === 'absent' ? 'no-claude' : 'silent');
+      if (claude.state === 'absent') return unknown('no-claude');
+      if (claude.state !== 'found') return unknown(claude.reason === 'timeout' ? 'timeout' : 'silent');
       if (!claude.program) return unknown('cannot-ask');
       const place = folder ?? machine.home;
       const asked = await askForPlugins(machine, claude.program, place, signal);

@@ -130,7 +130,7 @@ export async function askForPlugins(machine, program, folder, signal) {
  * project cannot point the app at its own code.
  */
 export async function locateEmberdoor(machine, claude, project) {
-  if (claude.state !== 'found') return unknown('no-claude');
+  if (claude.state !== 'found') return unknown(claude.reason === 'timeout' ? 'timeout' : 'no-claude');
   if (!claude.program) return unknown('cannot-ask');
   const { list, reason } = await askForPlugins(machine, claude.program, project);
   if (!list) return unknown(reason ?? 'no-list');
