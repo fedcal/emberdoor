@@ -7,6 +7,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Channel limits need a published page.** A row of `emberdoor-marketing/data/channels.json` with no `https`
+  address of the page that states the limit is not used: the check answers "not measured" (exit 2).
+
 ## [0.3.7] — 2026-12-25
 
 ### Added

@@ -3591,8 +3591,12 @@ from **0 to 5**, with publishing routed through Tier 2 only.
 - [ ] The fixtures cover all five checks.
 - [ ] A fixture publish call is gated by M17, and produces a ledger row.
 - [ ] The research brief exists.
-- [ ] Added by revision 2e: channel copy limits are dated, sourced data, never literals; an
-      observed, unpublished platform limit is not accepted (REQ-K410B-020).
+- [x] Added by revision 2e: channel copy limits are dated, sourced data, never literals; an
+      observed, unpublished platform limit is not accepted (REQ-K410B-020). **Met:**
+      `plugins/emberdoor-marketing/test/check-post.test.mjs`, "every shipped row names its published
+      page and the day it was read", "no limit is a literal in the code" and "a limit seen on the
+      platform and published on no page is not used: the answer is not measured" (2026-12-25). The
+      rows are in `data/channels.json`; ad formats have none yet.
 
 **Agents:** `domain-researcher`, `audience-builder`, `launch-strategist`.
 

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
+import { limit, published } from '../lib/channels.mjs';
 import { findClaims } from '../lib/claims.mjs';
-import { createReport } from '../lib/report.mjs';
+import { createReport, exitCode, isDay } from '../lib/report.mjs';
 import { checkRights } from '../lib/rights.mjs';
 import { COUNTERS } from '../lib/text.mjs';
 import { checkPost, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
@@ -62,6 +63,29 @@ describe('dated limits', () => {
   });
   test('a channel with no row exits 2', () => {
     expect(checkPost(postPackage({ change: withPost({ channel: 'threads' }) })), 2, /UNMEASURED {2}threads text\.max: no dated row/);
+  });
+  test('a limit seen on the platform and published on no page is not used: the answer is not measured', () => {
+    const seen = { channel: 'threads', limit: 'text.max', value: 480, unit: 'characters', route: 'by hand', readOn: ON, note: 'Seen while posting.' };
+    const answer = (row) => {
+      const report = createReport();
+      return { row: limit({ report, rows: [row], on: ON, maxAgeDays: 90 }, 'threads', 'text.max'), report };
+    };
+    for (const url of [undefined, null, '', 'seen while posting', 'http://example.com/limits', 'https://', 7]) {
+      const { row, report } = answer({ ...seen, url });
+      assert.equal(row, null, String(url));
+      assert.equal(exitCode(report), 2, String(url));
+      assert.match(report.unmeasured[0].message, /no address of a published page/);
+    }
+    const withPage = { ...seen, url: 'https://example.com/limits' };
+    assert.deepEqual(answer(withPage), { row: withPage, report: createReport() });
+  });
+  test('every shipped row names its published page and the day it was read', () => {
+    const { rows } = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/channels.json'), 'utf8'));
+    assert.ok(rows.length);
+    for (const r of rows) {
+      assert.ok(published(r.url), `${r.channel} ${r.limit}`);
+      assert.ok(isDay(r.readOn), `${r.channel} ${r.limit}`);
+    }
   });
   test('no limit is a literal in the code', () => {
     const rows = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/channels.json'), 'utf8')).rows;
