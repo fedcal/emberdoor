@@ -66,13 +66,21 @@ describe('the files of the answers', () => {
     assert.deepEqual(repo.refs(), ['refs/remotes/origin/analysis/70']);
   });
 
-  test('after the merge they are read on the main branch', async () => {
+  test('after the merge they are read on the main branch, and a withdrawal still finds its place: a new branch that starts there', async () => {
     const other = await repository();
     try {
       await other.commit('main', { [PATH]: whole(), [`${FOLDER}/1.json`]: 'one' });
       other.git('push', '-q', 'origin', 'main');
       other.git('fetch', '-q');
       assert.deepEqual((await createApprovalFiles(other.given).read(other.folder, '70')).there, [{ number: 1, name: '1.json', text: 'one' }]);
+      const { commit, isMerged, unsent, there, start } = await createAnalysisBranch(other.given).read(other.folder, '70');
+      const answers = createApprovalFiles(other.given);
+      const made = await answers.write(other.folder, one(commit, 'two'));
+      assert.deepEqual([isMerged, unsent, there, made.ok, made.number, other.git('rev-parse', `${made.commit}^`)], [true, [], null, true, 2, start]);
+      other.git('push', '-q', 'origin', 'analysis/70');
+      other.git('fetch', '-q');
+      const after = await createApprovalFiles(other.given).read(other.folder, '70');
+      assert.deepEqual(after.there.map(({ text }) => text), ['one', 'two']);
     } finally { await other.done(); }
   });
 });
