@@ -6,12 +6,12 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Use this page when a Foundry gate blocked something you need to do. Pick the narrowest option that
-works. To find which gate fired, search the message in [Troubleshoot a Foundry error](/foundry/en/how-to/troubleshooting/).
+Use this page when an Emberdoor gate blocked something you need to do. Pick the narrowest option that
+works. To find which gate fired, search the message in [Troubleshoot an Emberdoor error](/en/how-to/troubleshooting/).
 
-Prerequisites: a project with `.foundry/` (run `foundry init`), and a text editor. You make every
-change below yourself. Foundry's `foundry-config-write` rule blocks Claude from writing
-`.foundry/config.json`, `overrides.json` and `approvals.json` through Bash, and the write gate
+Prerequisites: a project with `.emberdoor/` (run `emberdoor init`), and a text editor. You make every
+change below yourself. Emberdoor's `emberdoor-config-write` rule blocks Claude from writing
+`.emberdoor/config.json`, `overrides.json` and `approvals.json` through Bash, and the write gate
 escalates an Edit of them to you as a prompt.
 
 ## Choose an option
@@ -33,11 +33,11 @@ escalates an Edit of them to you as a prompt.
 Overridable ids are eight of the nine Bash rules (`rm-recursive-force`,
 `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`,
 `curl-pipe-shell`, `history-rewrite`) plus `protected-path` and `read-before-write`. The ninth,
-`foundry-config-write`, has no override: it guards `overrides.json` itself, so an entry naming it
+`emberdoor-config-write`, has no override: it guards `overrides.json` itself, so an entry naming it
 has no effect. Secret
 detection, the completion-claim check, the subagent firewall and the connector gate have no override id.
 
-1. Open `.foundry/overrides.json` in your editor. Create it if it does not exist.
+1. Open `.emberdoor/overrides.json` in your editor. Create it if it does not exist.
 2. Add one entry with the id from the block message. All three fields are required in practice:
 
    ```json
@@ -45,13 +45,13 @@ detection, the completion-claim check, the subagent firewall and the connector g
    ```
 
    `expires` is a `YYYY-MM-DD` date. An entry with no `expires` is invalid and is not honoured. An
-   entry whose date is before today is expired and not honoured, and `foundry doctor` fails with
+   entry whose date is before today is expired and not honoured, and `emberdoor doctor` fails with
    `no expired gate overrides still in the file`.
 3. Rerun the blocked command. The gate lets it through. For a Bash rule it also records a
-   `gate_override_used` event in `.foundry/metrics/events.jsonl`, with the length and a hash of
+   `gate_override_used` event in `.emberdoor/metrics/events.jsonl`, with the length and a hash of
    your reason, never its text.
 4. Delete the entry when you are done. Nested projects: the override must be active in every
-   `.foundry/` directory between the working directory and the top of the policy chain, so an
+   `.emberdoor/` directory between the working directory and the top of the policy chain, so an
    override in the inner project alone does not release a gate the outer project enforces.
 
 An override releases the rule for every command that matches it until `expires`, not for one
@@ -59,8 +59,8 @@ command. It does not release other rules the same command also matches.
 
 ## Change a setting instead
 
-Edit `.foundry/config.json`. A value of the wrong type is ignored with a message from
-`foundry doctor`, and the default stays in force.
+Edit `.emberdoor/config.json`. A value of the wrong type is ignored with a message from
+`emberdoor doctor`, and the default stays in force.
 
 | Key | Type | Default | Effect |
 |---|---|---|---|
@@ -76,12 +76,12 @@ Edit `.foundry/config.json`. A value of the wrong type is ignored with a message
 ## What each choice leaves unprotected
 
 - An override or `off` makes the matching pattern checks stop. They were pattern matches on command
-  text to begin with; see [Limits](/foundry/en/start/limits/).
+  text to begin with; see [Limits](/en/start/limits/).
 - `enforcement: "off"` also silences the subagent firewall and the connector gate, which a reader
   of the name "enforcement" might not expect.
 - `secretScan: false` removes the only credential check on Write and Edit.
 
 ## Verify
 
-Run `foundry doctor`. Check that `no expired gate overrides still in the file` and
+Run `emberdoor doctor`. Check that `no expired gate overrides still in the file` and
 `every setting in config.json has the right type` pass; it exits `0` only when every check passes.

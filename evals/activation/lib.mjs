@@ -1,12 +1,12 @@
 /**
- * Pure functions of the activation eval: does a request in plain words load the Foundry skill or
+ * Pure functions of the activation eval: does a request in plain words load the Emberdoor skill or
  * agent it should? (ROADMAP M103, REQ-K410E-001.) No model call and no process here.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { wilson } from '../outcome/lib.mjs';
-import { parseFrontmatter } from '../../plugins/foundry-core/lib/foundry.mjs';
+import { parseFrontmatter } from '../../plugins/emberdoor-core/lib/emberdoor.mjs';
 
 export { wilson };
 export const DEFAULT_TRIALS = 5;
@@ -53,7 +53,7 @@ export function coverage(assets, cases) {
   return { missing: assets.filter((a) => !has.has(a.id)).map((a) => a.id), orphan: [...has].filter((id) => !known.has(id)).sort(), covered: assets.filter((a) => has.has(a.id)).length, total: assets.length };
 }
 
-/** `foundry-pmo:*`, `*:memory`, or a full id; several separated by commas. */
+/** `emberdoor-pmo:*`, `*:memory`, or a full id; several separated by commas. */
 export function matchAssets(pattern, ids) {
   const res = String(pattern).split(',').map((p) => new RegExp(`^${p.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`));
   return ids.filter((id) => res.some((re) => re.test(id)));

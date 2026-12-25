@@ -9,13 +9,13 @@ last_reviewed: "2026-12-24"
 Usa questa pagina prima di scrivere una funzione di supporto, un componente o un design token, e quando la
 stessa logica sembra esistere due volte.
 
-Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo. Non viene installato nulla e nulla passa
+Prerequisiti: il plugin `emberdoor-dev` e Node.js 22 o successivo. Non viene installato nulla e nulla passa
 dalla rete.
 
 ## Chiedi che cosa esiste
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:find-existing-code format a date for display
+/emberdoor-dev:find-existing-code format a date for display
 ```
 
 Scrivi le parole nella lingua del codice, di solito l'inglese. La skill cerca nel repository e apre i
@@ -46,7 +46,7 @@ il tuo progetto tiene i design token in JSON, apri tu quei file.
 ## Trova le copie
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:find-existing-code --copies
+/emberdoor-dev:find-existing-code --copies
 ```
 
 Riporta i tratti di almeno 80 token, circa otto righe, che sono uguali, anche quando nomi o valori sono

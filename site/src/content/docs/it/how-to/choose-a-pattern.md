@@ -9,12 +9,12 @@ last_reviewed: "2026-12-24"
 Usa questa pagina quando il codice dentro un programma è difficile da cambiare e qualcuno propone un
 pattern, un'interfaccia o un nuovo strato.
 
-Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo.
+Prerequisiti: il plugin `emberdoor-dev` e Node.js 22 o successivo.
 
 ## Descrivi il problema, non il pattern
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:choose-pattern ogni nuovo corriere costringe a modificare una funzione di 300 righe
+/emberdoor-dev:choose-pattern ogni nuovo corriere costringe a modificare una funzione di 300 righe
 ```
 
 La skill chiede ciò che manca: che cosa cambia e quanto spesso, chi ne subisce le conseguenze, e da uno a

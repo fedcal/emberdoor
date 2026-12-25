@@ -91,7 +91,7 @@ jobs:
         # The thresholds fail the run on every Linux leg, so coverage cannot regress unnoticed on any
         # Node line. They sit about a point under what the suite currently measures (96.75 line /
         # 83.04 branch / 95.10 funcs): enough headroom for the ~0.07 run-to-run variance observed in
-        # lib/foundry.mjs, not enough to hide a real loss. Raise them when the suite clears the next
+        # lib/emberdoor.mjs, not enough to hide a real loss. Raise them when the suite clears the next
         # point; never lower them to make a red build green.
         # Coverage is measured on Linux only: on macOS runners Node intermittently writes an empty V8
         # coverage file ("coverage file is empty" / "Unexpected end of JSON input"), which failed
@@ -172,7 +172,7 @@ jobs:
       - name: Every schema parses and declares its identity
         run: |
           set -euo pipefail
-          for f in plugins/foundry-core/schemas/*.schema.json; do
+          for f in plugins/emberdoor-core/schemas/*.schema.json; do
             node -e "
               const s = require('./$f');
               const id = '$(basename "$f" .schema.json)';

@@ -1,7 +1,7 @@
 {
   "schema": "contributors.v1",
-  "_README": "Who contributes to Foundry, one source for the documentation site (site/scripts/gen-contributors.mjs) and the desktop app. Only public GitHub data, except `name` and `link`, which are written when the person gives them. Never an e-mail address. Propose additions with `node scripts/contributors.mjs`.",
-  "repository": "fedcal/foundry",
+  "_README": "Who contributes to Emberdoor, one source for the documentation site (site/scripts/gen-contributors.mjs) and the desktop app. Only public GitHub data, except `name` and `link`, which are written when the person gives them. Never an e-mail address. Propose additions with `node scripts/contributors.mjs`.",
+  "repository": "fedcal/emberdoor",
   "checkedOn": "2026-12-24",
   "creator": {
     "name": "federicocalo.dev",

@@ -1,12 +1,12 @@
 # Eval: does a request in plain words load the right skill or agent?
 
-Status: **ready, not run.** No session has been started, so nothing here says that any Foundry asset
+Status: **ready, not run.** No session has been started, so nothing here says that any Emberdoor asset
 loads when it should.
 
 ## Try it now (starts nothing, costs nothing)
 
 ```bash
-node evals/activation/run.mjs --assets 'foundry-core:*'   # the plan, how precise it can be, its cost
+node evals/activation/run.mjs --assets 'emberdoor-core:*'   # the plan, how precise it can be, its cost
 node evals/activation/run.mjs --inventory                 # which assets have requests to test them with
 node evals/activation/run.mjs --phrases                   # which descriptions say the same "use when"
 ```
@@ -15,7 +15,7 @@ node evals/activation/run.mjs --phrases                   # which descriptions s
 
 For each asset, `cases.v1.jsonl` holds two requests that should load it, one in English and one in
 Italian, and a near miss that shares its words and should not. Each request goes to the real Claude Code
-in an empty folder with an empty configuration, with `foundry-core` and the asset's own plugin loaded.
+in an empty folder with an empty configuration, with `emberdoor-core` and the asset's own plugin loaded.
 Tools that run commands, change files or open the network are withheld, and each run has a spending cap.
 
 | Verdict | Meaning |
@@ -34,7 +34,7 @@ Every rate is printed with its 95% Wilson interval. Two of two is "34-100%", not
 1. Pick the assets, the model and a cap, and read the plan it prints:
 
    ```bash
-   node evals/activation/run.mjs --assets 'foundry-core:*' --trials 5 --model <full model id> --cap 0.50
+   node evals/activation/run.mjs --assets 'emberdoor-core:*' --trials 5 --model <full model id> --cap 0.50
    ```
 
 2. If you accept the plan and the largest sum it names, record a `decision` fact that holds the plan id.
@@ -45,7 +45,7 @@ longer fits. The result is written under `evals/runs/`; `--report <file>` prints
 
 ## Limits
 
-- Requests exist for `foundry-core`, `foundry-quality` and two skills of `foundry-dev`. `--inventory` counts
+- Requests exist for `emberdoor-core`, `emberdoor-quality` and two skills of `emberdoor-dev`. `--inventory` counts
   them and lists the rest.
 - All requests were written by an agent (`origin: generated`). A person who reads one and agrees that it is
   how people ask changes its `origin` to `reviewed`, in a new `cases.v2.jsonl`.

@@ -9,12 +9,12 @@ last_reviewed: "2026-12-24"
 Use this page when code inside one program is hard to change and someone proposes a pattern, an interface
 or a new layer.
 
-Prerequisites: the `foundry-dev` plugin, and Node.js 22 or later.
+Prerequisites: the `emberdoor-dev` plugin, and Node.js 22 or later.
 
 ## Describe the problem, not the pattern
 
 ```text title="Claude Code prompt"
-/foundry-dev:choose-pattern every new carrier means editing one 300-line function
+/emberdoor-dev:choose-pattern every new carrier means editing one 300-line function
 ```
 
 The skill asks for what is missing: what changes and how often, who is hurt by it, and one to three goals

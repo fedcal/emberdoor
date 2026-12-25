@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 Un agente capace che dimentica la decisione della settimana scorsa non è un collega. La memoria di
-Foundry esiste per rendere la prossima sessione più economica e più informata di questa — e il suo
+Emberdoor esiste per rendere la prossima sessione più economica e più informata di questa — e il suo
 vincolo centrale è che ricordare di più non deve costare di più per sessione.
 
 ## Quattro livelli
@@ -17,17 +17,17 @@ appartengono a git.
 
 | Livello | Percorso | Durata | In git | Che cosa ci va |
 |---|---|---|---|---|
-| T0 scratch | `.foundry/scratch/<sessione>/` | una sessione | no | File di lavoro, output intermedi, tutto ciò che cancelleresti senza chiedere |
-| T1 fatti | `.foundry/memory/facts/<id>.md` | il progetto | sì | Fatti atomici e durevoli, uno per file |
-| T2 runbook | `.foundry/runbooks/<slug>.md` | il progetto | sì | Procedure che qualcuno ripeterà |
+| T0 scratch | `.emberdoor/scratch/<sessione>/` | una sessione | no | File di lavoro, output intermedi, tutto ciò che cancelleresti senza chiedere |
+| T1 fatti | `.emberdoor/memory/facts/<id>.md` | il progetto | sì | Fatti atomici e durevoli, uno per file |
+| T2 runbook | `.emberdoor/runbooks/<slug>.md` | il progetto | sì | Procedure che qualcuno ripeterà |
 | T3 decisioni | `docs/adr/NNNN-<slug>.md` | per sempre | sì | Decisioni architetturali, permanenti e pubbliche |
 
-T3 sta fuori da `.foundry/` di proposito. Un ADR è un documento per persone, rivisto nelle pull
-request e letto da chi non ha mai sentito nominare Foundry.
+T3 sta fuori da `.emberdoor/` di proposito. Un ADR è un documento per persone, rivisto nelle pull
+request e letto da chi non ha mai sentito nominare Emberdoor.
 
-Accanto ai livelli c'è `.foundry/blackboard/`, che non è memoria: contiene artefatti validati che
+Accanto ai livelli c'è `.emberdoor/blackboard/`, che non è memoria: contiene artefatti validati che
 gli agenti si passano dentro una singola esecuzione. Vedi
-[Contratti](/foundry/it/concepts/contracts/).
+[Contratti](/it/concepts/contracts/).
 
 ## Lo schema di un fatto
 
@@ -36,7 +36,7 @@ Un fatto è un file markdown il cui frontmatter porta i metadati e il cui corpo 
 ```markdown
 ---
 schema: fact.v1
-producedBy: foundry
+producedBy: emberdoor
 id: fact-0004
 type: decision
 scope: project
@@ -69,19 +69,19 @@ and run integration tests against `postgres:16-alpine`.
 | `supersedes` | un id di fatto oppure `null` | Mantenuto automaticamente quando un fatto sostituisce uno con lo stesso titolo |
 
 I corpi dovrebbero restare intorno alle 120 parole. I fatti di tipo `decision` e `risk` devono
-contenere letteralmente una riga `**Why:**` — `foundry doctor` cerca esattamente quella stringa e
+contenere letteralmente una riga `**Why:**` — `emberdoor doctor` cerca esattamente quella stringa e
 fallisce se manca — e per convenzione una riga `**How to apply:**`, così che una decisione
 registrata cambi il comportamento invece di limitarsi a esistere.
 
 :::note[I fatti vengono validati in scrittura]
 `memory_write` scrive `schema` e `producedBy` nel frontmatter e valida frontmatter e corpo contro
 `fact.v1` prima di scrivere. Un titolo oltre 80 caratteri o un corpo oltre 900 viene rifiutato. Il
-file è markdown, quindi `foundry validate`, che legge JSON, non può controllarlo.
+file è markdown, quindi `emberdoor validate`, che legge JSON, non può controllarlo.
 :::
 
 ## Perché viene caricato solo l'indice
 
-`.foundry/memory/INDEX.md` è generato, mai modificato a mano, ed è l'unico file di memoria che entra
+`.emberdoor/memory/INDEX.md` è generato, mai modificato a mano, ed è l'unico file di memoria che entra
 in contesto di default. L'hook `SessionStart` lo inietta insieme all'elenco dei runbook e a un
 riepilogo git di una riga. Tutto il resto si recupera su richiesta.
 
@@ -92,11 +92,11 @@ Una voce dell'indice è una riga:
 ```
 
 Quella riga basta al modello per sapere che il fatto esiste e per decidere se spendere token a
-recuperarlo, tramite lo strumento `memory_search` del server MCP `foundry`. Cento fatti possono
+recuperarlo, tramite lo strumento `memory_search` del server MCP `emberdoor`. Cento fatti possono
 essere decine di migliaia di token su disco e un paio di migliaia nell'indice; la differenza si paga
 a ogni sessione, ogni giorno, per tutta la vita del progetto.
 
-Funziona solo se nessuno lo aggira. Un agente che legge `.foundry/memory/facts/` con lo strumento
+Funziona solo se nessuno lo aggira. Un agente che legge `.emberdoor/memory/facts/` con lo strumento
 Read carica tutto e annulla il design — per questo ogni asset del kernel lo dice esplicitamente e
 la descrizione dello strumento MCP lo ripete.
 
@@ -113,7 +113,7 @@ migliaia di fatti.
 | Il tipo del fatto è `decision` o `constraint` | × 1,2 |
 | Confidenza `high` / `medium` / `low` | × 1,15 / × 1,0 / × 0,8 |
 
-Il confronto è per sottostringa: un termine corrisponde se titolo, tag o corpo (in minuscolo) lo contengono, quindi `auth` trova anche `authentication`. I termini di due caratteri o meno vengono scartati e l'alfabeto dei termini è `a-z`, `0-9`, `à-ÿ`, `_`, `.` e `-`. Il limite di default è 8 fatti con punteggio minimo 1 (`memoryRetrieval.maxFacts` e `memoryRetrieval.minScore` in `.foundry/config.json`). L'hook `UserPromptSubmit` è più severo: prende al massimo 5 fatti (o `maxFacts` se minore) con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3). Non legge `minScore`.
+Il confronto è per sottostringa: un termine corrisponde se titolo, tag o corpo (in minuscolo) lo contengono, quindi `auth` trova anche `authentication`. I termini di due caratteri o meno vengono scartati e l'alfabeto dei termini è `a-z`, `0-9`, `à-ÿ`, `_`, `.` e `-`. Il limite di default è 8 fatti con punteggio minimo 1 (`memoryRetrieval.maxFacts` e `memoryRetrieval.minScore` in `.emberdoor/config.json`). L'hook `UserPromptSubmit` è più severo: prende al massimo 5 fatti (o `maxFacts` se minore) con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3). Non legge `minScore`.
 
 La conseguenza va detta chiaramente: **i sinonimi non corrispondono**. Una domanda sul "nostro
 archivio dati" non trova un fatto intitolato "PostgreSQL 16 …" se nessuna di quelle parole è nel
@@ -144,17 +144,17 @@ Due limiti di questa soluzione, detti insieme a essa:
 - La catena si risolve per presenza, non per profondità. Se fact-0009 supera fact-0004, che aveva
   superato fact-0002, i tre file restano tutti e solo fact-0009 è attivo.
 - Il confronto è sul titolo. Due fatti che dicono la stessa cosa con parole diverse sono due fatti
-  attivi, e nemmeno il controllo dei duplicati di `foundry doctor` li intercetta, perché anch'esso
+  attivi, e nemmeno il controllo dei duplicati di `emberdoor doctor` li intercetta, perché anch'esso
   confronta i titoli. È a questo che serve l'agente `memory-curator`.
 
 ## Una correzione che ripeti
 
-Quando correggi Claude ("non usare i mock per i test del database"), Foundry conserva quella sola frase
+Quando correggi Claude ("non usare i mock per i test del database"), Emberdoor conserva quella sola frase
 come candidata, in una cartella che git ignora. L'agente `memory-curator` smista le candidate, e Claude ti mostra
 quelle che vale la pena tenere, ognuna con le sue parole. Una diventa un fatto solo dopo il tuo sì esplicito a
 quella frase. Quest'ordine è un'istruzione data a Claude: `memory_write` non può vedere se ti è stato chiesto.
 
-C'è un'eccezione. Se esprimi la **stessa preferenza innocua in tre sessioni diverse**, Foundry la scrive da
+C'è un'eccezione. Se esprimi la **stessa preferenza innocua in tre sessioni diverse**, Emberdoor la scrive da
 solo come fatto e te lo dice nella sessione in cui succede. Il fatto nomina le tre sessioni e dichiara che
 nessuno lo ha revisionato.
 
@@ -165,22 +165,22 @@ nessuno lo ha revisionato.
 - **Tutto il resto aspetta una persona**, nell'elenco dei candidati. Vale per "salta sempre gli hook" e per
   "non committare mai su main": un'istruzione su controlli, permessi, cancellazioni o pubblicazioni non viene
   mai scritta senza che qualcuno la legga. Una che indebolisce una protezione non viene scritta nemmeno allora:
-  Claude dice che l'ha scartata, e `memory_write` [rifiuta le forme che conosce](/foundry/it/reference/mcp/#memory_write).
-- Di una frase che sembra contenere una password, un token o una chiave, Foundry conserva il tipo e nessuna
+  Claude dice che l'ha scartata, e `memory_write` [rifiuta le forme che conosce](/it/reference/mcp/#memory_write).
+- Di una frase che sembra contenere una password, un token o una chiave, Emberdoor conserva il tipo e nessuna
   parola, nemmeno tra i candidati.
 - **Alcuni segreti non vengono riconosciuti.** Le parole di "ricordati che la pass di admin è X" o "ricordati che
   la chiave del wifi è X" possono restare tra i candidati. Stanno solo sul tuo disco, in
-  `.foundry/scratch/corrections/candidates.jsonl`, che git ignora. Per cancellarne uno, togli la sua riga da quel
-  file; per cancellarli tutti, cancella il file. Foundry lo ricrea alla correzione successiva, e il conteggio
+  `.emberdoor/scratch/corrections/candidates.jsonl`, che git ignora. Per cancellarne uno, togli la sua riga da quel
+  file; per cancellarli tutti, cancella il file. Emberdoor lo ricrea alla correzione successiva, e il conteggio
   delle sessioni riparte da zero.
 - **Per annullarla**, cancella il file o imposta `expires`. Le stesse parole non la scriveranno di nuovo,
-  perché `.foundry/memory/learned.jsonl` ne conserva un hash. Committa quel file insieme ai fatti: così il
+  perché `.emberdoor/memory/learned.jsonl` ne conserva un hash. Committa quel file insieme ai fatti: così il
   rifiuto vale per tutto il gruppo e anche dopo che la cartella scratch è stata svuotata. Se una sua riga non si
-  può leggere, nessuna nuova regola viene scritta finché non la ripari, e `foundry doctor` dice quale. Doctor
+  può leggere, nessuna nuova regola viene scritta finché non la ripari, e `emberdoor doctor` dice quale. Doctor
   indica anche un hash dietro al quale non c'è traccia di una regola.
 
-`foundry memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
-[`learning.correctionSessions`](/foundry/it/reference/configuration/#learning); con `0` la funzione è spenta.
+`emberdoor memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
+[`learning.correctionSessions`](/it/reference/configuration/#learning); con `0` la funzione è spenta.
 
 Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono
 finché non la togli.
@@ -190,10 +190,10 @@ finché non la togli.
 Un fatto la cui data `expires` è precedente a oggi smette di essere attivo: esce dall'indice, esce
 dai risultati di ricerca e smette di influenzare qualsiasi cosa. Il file resta intatto.
 
-Nulla in Foundry cancella un fatto. `foundry memory prune` si limita a segnalare:
+Nulla in Emberdoor cancella un fatto. `emberdoor memory prune` si limita a segnalare:
 
 ```bash
-foundry memory prune
+emberdoor memory prune
 ```
 
 ```
@@ -219,7 +219,7 @@ cancellare.
 
 ## Il budget di token dell'indice
 
-`indexTokenBudget` vale 4000 di default e si imposta per progetto in `.foundry/config.json`. I
+`indexTokenBudget` vale 4000 di default e si imposta per progetto in `.emberdoor/config.json`. I
 profili distribuiti vanno da 2500 (`startup-mvp`) a 6000 (`full`).
 
 Quando l'indice viene rigenerato, i fatti sono ordinati per tipo e poi per id:
@@ -232,7 +232,7 @@ Le righe vengono aggiunte finché la successiva supererebbe il budget. Tutto ci�
 scartato, e l'indice termina con una nota che ne dichiara il numero:
 
 ```
-> 14 entries omitted to stay inside the 4000-token index budget. Consolidate or expire facts: `foundry memory prune`.
+> 14 entries omitted to stay inside the 4000-token index budget. Consolidate or expire facts: `emberdoor memory prune`.
 ```
 
 Quindi le voci perse per prime sono `glossary`, `metric` e `domain` — quelle che meno probabilmente
@@ -240,7 +240,7 @@ cambiano una decisione. Decisioni e vincoli non sono mai quelli scartati.
 
 Tre cose da sapere sul limite:
 
-- `foundry doctor` fallisce quando qualcosa è stato scartato: un indice fuori budget è un errore
+- `emberdoor doctor` fallisce quando qualcosa è stato scartato: un indice fuori budget è un errore
   visibile, non un troncamento silenzioso.
 - Il budget è misurato sul file finito, intestazione e nota di omissione comprese.
 - Alzare il budget è quasi sempre la soluzione sbagliata. Consolidare sei fatti stretti in uno
@@ -253,7 +253,7 @@ Tre cose da sapere sul limite:
 | Registrare ciò che `git log`, `package.json` o la configurazione CI già dicono | È derivabile, e la fonte è più accurata di una sua copia |
 | Registrare stato di sessione — "sto rifattorizzando il modulo auth" | È obsoleto entro un'ora e l'indice se lo porta dietro per sempre |
 | Scrivere o modificare i file dei fatti a mano | Aggiri il controllo di impronta, l'assegnazione dell'id e la catena di supersedes |
-| Leggere `.foundry/memory/facts/` con lo strumento Read | Carichi ogni fatto in contesto, esattamente il costo che l'indice esiste per evitare |
+| Leggere `.emberdoor/memory/facts/` con lo strumento Read | Carichi ogni fatto in contesto, esattamente il costo che l'indice esiste per evitare |
 | Alzare `indexTokenBudget` per farci stare più fatti | Il costo si paga a ogni sessione futura; consolida invece |
 | Registrare una decisione senza il suo motivo | Diventa culto del cargo, e nessuno osa rimetterla in discussione perché nessuno sa contro che cosa era stata soppesata |
 | Seminare cinquanta fatti il primo giorno | La qualità del recupero cala e l'indice si riempie di materiale che nessuno cerca. Da cinque a quindici è l'intervallo di lavoro |

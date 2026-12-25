@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Does a request in plain words load the Foundry skill or agent it should?
+ * Does a request in plain words load the Emberdoor skill or agent it should?
  *
  *   node evals/activation/run.mjs                      # the plan, how precise it can be, its cost; starts nothing
  *   node evals/activation/run.mjs --inventory          # which shipped assets have cases; exit 1 while some have none
  *   node evals/activation/run.mjs --phrases            # trigger phrases two descriptions share (question Q62)
- *   node evals/activation/run.mjs --assets 'foundry-core:*' --trials 5 --model <full id> --cap 0.50
+ *   node evals/activation/run.mjs --assets 'emberdoor-core:*' --trials 5 --model <full id> --cap 0.50
  *   ... --execute --approval fact-00NN                 # costs money; the maintainer only
  *   node evals/activation/run.mjs --report <run.json>  # print a finished run
  *
@@ -21,8 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { loadPricing, priceFor, envelope } from '../outcome/lib.mjs';
 import { authInFreshConfig, cleanEnv } from '../outcome/harness.mjs';
 import { writeRunFile } from '../outcome/run.mjs';
-import { planSpawn } from '../../plugins/foundry-core/scripts/win-spawn.mjs';
-import { activeFacts } from '../../plugins/foundry-core/lib/foundry.mjs';
+import { planSpawn } from '../../plugins/emberdoor-core/scripts/win-spawn.mjs';
+import { activeFacts } from '../../plugins/emberdoor-core/lib/emberdoor.mjs';
 import {
   ASSUMED_TOKENS_PER_TRIAL, DEFAULT_TRIALS, FINDINGS, coverage, finished, firedAssets, inventory, loadCases, matchAssets, offered, planHash, planTrials, sharedPhrases, summarise, worstHalfWidth,
 } from './lib.mjs';
@@ -100,7 +100,7 @@ export function trialFlags(trial, a, pluginsDir = path.join(ROOT, 'plugins')) {
   const plugin = trial.asset.split(':')[0];
   return ['--output-format', 'stream-json', '--verbose', '--model', a.model, '--max-turns', '2',
     '--max-budget-usd', String(a.cap), '--no-session-persistence', '--disallowedTools', DENIED.join(','),
-    ...[...new Set(['foundry-core', plugin])].flatMap((p) => ['--plugin-dir', path.join(pluginsDir, p)])];
+    ...[...new Set(['emberdoor-core', plugin])].flatMap((p) => ['--plugin-dir', path.join(pluginsDir, p)])];
 }
 
 /** One request, in an empty folder with an empty configuration. */
