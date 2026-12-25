@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import * as disk from '../src/computer/files.mjs';
 import { run } from '../src/computer/run.mjs';
 import { createMainBranchFile } from '../src/computer/tasks/main-branch-file.mjs';
@@ -37,7 +38,7 @@ export async function group(files, { init = [], clone = [] } = {}) {
   git(theirs, 'init', '-q', ...init);
   await commit(theirs, { 'readme.md': 'x\n', ...files });
   git(root, 'clone', '-q', '--bare', theirs, remote);
-  git(root, 'clone', '-q', ...clone, clone.length > 0 ? `file://${remote}` : remote, project);
+  git(root, 'clone', '-q', ...clone, clone.length > 0 ? pathToFileURL(remote).href : remote, project);
   git(theirs, 'remote', 'add', 'origin', remote);
   return { theirs, remote, project };
 }

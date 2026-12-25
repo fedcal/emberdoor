@@ -143,9 +143,10 @@ export function createMainBranchFile({ workbench: { describe }, env = {} }, { pr
 
   /** `act` is given what to read from, which is there only while it runs. */
   async function withLatest(asked, act) {
-    const copy = await mkdtemp(path.join(temporary, `${PRODUCT.command}-main-`));
+    const copy = await mkdtemp(path.join(temporary, `${PRODUCT.command}-main-`)).catch(() => stop('not-fetched'));
     try { return await act(await fetchInto(copy, { ...asked, signIn, protocols })); } finally {
-      await rm(copy, { recursive: true, force: true, maxRetries: 3 });
+      // What cannot be removed is left to the system, which empties that folder: the answer is still the right one.
+      await rm(copy, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
     }
   }
 

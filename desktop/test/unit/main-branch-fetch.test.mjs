@@ -72,6 +72,8 @@ test('without the answer of the remote, or with another name, the rules are not 
     assert.equal((await slow.read(project, TASKS)).state, 'not-fetched', at);
   }
   assert.deepEqual(await readdir(COPIES), [], 'no copy is left, whatever happened');
+  const nowhere = readerWith({}, { temporary: path.join(COPIES, 'none') });
+  assert.equal((await nowhere.read(project, TASKS)).state, 'not-fetched', 'there is no place for the copy');
 });
 
 test('the project stays as it was, and only the rules are asked of the remote', async () => {
