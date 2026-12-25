@@ -2,13 +2,15 @@ import { definePart } from '../../core/part.mjs';
 import { plain } from '../../core/plain.mjs';
 import { EMPTY_DRAFT } from '../../core/tasks/create.mjs';
 import { moved, named, withoutPart, withPart } from '../../core/tasks/split.mjs';
-import { back, choose, isDone, itIsThis, keepHere, letGo, loadOpen, loadWays, look, merge, NEW, pendingIn, preview, previewMissing, resume, send, show, typeConditions, viewOf } from './flow.mjs';
+import { back, choose, isDone, isOut, itIsThis, keepHere, letGo, loadOpen, loadWays, look, merge, NEW, pendingIn, preview, previewMissing, resume, send, show, typeConditions, viewOf } from './flow.mjs';
 import splitWords from './split-words.mjs';
 import ownWords from './words.mjs';
 
 const words = { en: { ...ownWords.en, ...splitWords.en }, it: { ...ownWords.it, ...splitWords.it } };
 
-const wasTyped = ({ draft, split, typed }) => [...Object.keys(EMPTY_DRAFT).map((name) => draft[name]), typed, ...(split?.parts ?? []).map(({ title }) => title)].some((text) => text.trim() !== '');
+const isText = (text) => text.trim() !== '';
+const isDivided = ({ split, typed }) => [typed, ...(split?.parts ?? []).map(({ title }) => title)].some(isText);
+const wasTyped = (view) => Object.keys(EMPTY_DRAFT).some((name) => isText(view.draft[name])) || isDivided(view);
 
 const TITLES = { new: 'taskCreate.title', send: 'taskCreate.title.send', split: 'taskCreate.title.split' };
 function headingOf({ taskCreate, example }) {
@@ -20,13 +22,21 @@ function headingOf({ taskCreate, example }) {
   return { title, lead: [choice.where === 'here' ? 'taskCreate.lead.here' : 'taskCreate.lead'] };
 }
 
-/** Another task, or the same one again: what was read of GitHub stays, and the words of a new task that were not sent. */
+/** What was typed to divide each task, with the one that the page leaves now. Once its parts are there, or on their way, it is over. */
+function keptNow({ kept, mode, id, task, split, typed, here, items }) {
+  const isLeft = mode === 'split' && task !== 'gone' && !here && !items?.some(isOut) && isDivided({ split, typed });
+  return isLeft ? { ...kept, [id]: { split, typed } } : kept;
+}
+/** Another task, or the same one again: what was read of GitHub stays, and the words that were not sent. */
 const begin = (kit, mode, id) => {
-  const { ways, open, choice, draft, ...before } = viewOf(kit);
+  const before = viewOf(kit);
   // Another new task can always be begun: one that was sent and is not over is in the list above the form.
-  const wasSent = mode === 'new' && before.items?.some(({ result }) => result);
+  const wasSent = mode === 'new' && before.items?.some(({ result, already }) => result || already);
   const isSame = before.mode === mode && before.id === id && !before.here && !wasSent && !before.items?.every(isDone);
-  merge(kit, isSame ? { note: null } : { ...NEW, ways, open, choice, draft, mode, id });
+  if (isSame) { merge(kit, { note: null }); return; }
+  const { ways, open, choice, draft } = before;
+  const { [mode === 'split' ? id : '']: mine = {}, ...kept } = keptNow(before);
+  merge(kit, { ...NEW, ways, open, choice, draft, mode, id, kept, ...mine });
 };
 const split = (kit, next) => merge(kit, { split: next(viewOf(kit).split), problems: {}, note: null });
 
@@ -39,7 +49,7 @@ export default definePart({
   heading: headingOf,
   commands: ['ways', 'task', 'open', 'prepare', 'prepareParts', 'keepParts', 'send', 'resume', 'look', 'itIsThis', 'letGo', 'page'].map((name) => `taskCreate.${name}`),
   perProject: { taskCreate: null },
-  unsaved: ({ taskCreate }) => taskCreate !== null && wasTyped(taskCreate) && !taskCreate.here && !taskCreate.items?.every(isDone),
+  unsaved: ({ taskCreate }) => taskCreate !== null && (Object.keys(taskCreate.kept).length > 0 || (wasTyped(taskCreate) && !taskCreate.here && !taskCreate.items?.every(isDone))),
   onProject: loadOpen,
   onShow: show,
   actions: (kit) => ({

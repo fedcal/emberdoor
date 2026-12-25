@@ -51,6 +51,18 @@ describe('GitHub made it, and the person asks again', () => {
     assert.deepEqual([answer.placed.key, await s.keys()], ['74', ['74']]);
   });
 
+  test('one that is all done is listed only while its task has no place under its number', async () => {
+    const s = await withMine();
+    const { preview } = await s.run('prepare', { id: MINE.id });
+    // The history cannot be told, so the write stays in the open list although all of it is done.
+    const free = s.fullDisk('task-history', 'tasks-');
+    await s.run('send', { previewId: preview.id });
+    assert.deepEqual((await s.run('open')).writes.map(({ key, outcome }) => [key, outcome]), [['LOCAL-t7kq4m', 'done']]);
+    free();
+    const { placed, writes } = await s.run('open');
+    assert.deepEqual([placed.map(({ key }) => key), writes], [['74'], []]);
+  });
+
   test('a preview from before the task took its number sends nothing, and says which one it is', async () => {
     const s = await withMine();
     const first = await s.run('prepare', { id: MINE.id });

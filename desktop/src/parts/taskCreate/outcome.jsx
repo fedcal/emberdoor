@@ -6,7 +6,7 @@ import { Badge, Button, Facts, Frame, Heading, Link, List, Message, Row, Section
 import { useInterface } from '../../ui/platform.mjs';
 import { Line } from '../../ui/task-pieces.jsx';
 import { Unseen } from './form.jsx';
-import { isDone, isOpen, isOut } from './flow.mjs';
+import { isDone, isOpen, isOut, isToCheck, needsLook, numberIn } from './flow.mjs';
 
 /** The sentences of a reason and of its detail, from the closed lists of the writes. */
 export function Why({ call: { state, reason, detail } }) {
@@ -18,12 +18,22 @@ export function Why({ call: { state, reason, detail } }) {
 const TONES = { done: 'success', refused: 'danger', 'not-sent': 'neutral', unknown: 'unmeasured' };
 const CALLS = { issue: 'issue', project: 'project', status: 'status' };
 
+/** `made` with an unknown outcome: it is there, and only how it is there is not known. */
+const wordOf = ({ saidBy, outcome, made }) => (saidBy ? 'said' : outcome === 'unknown' && made ? 'made' : outcome);
+
+function Under({ call }) {
+  const { t } = useInterface();
+  const { outcome, after, readBack } = call;
+  if (outcome === 'done') return null;
+  return <><Why call={call} />{typeof readBack === 'string' && readBack !== after && <Words>{t('taskCreate.call.now', { name: visibleLine(readBack) })}</Words>}</>;
+}
+
 function Calls({ calls }) {
   const { t } = useInterface();
   return (
     <List kind="lines" items={calls.map((call) => ({
       key: call.what,
-      content: <Line title={t(`taskCreate.call.${CALLS[call.what]}`, { name: visibleLine(call.after ?? '') })} under={call.outcome === 'done' ? undefined : <Why call={call} />} end={<Row><Badge tone={call.saidBy ? 'info' : TONES[call.outcome]} data={{ call: call.outcome }}>{t(call.saidBy ? 'taskCreate.call.said' : `taskCreate.call.${call.outcome}`)}</Badge></Row>} />,
+      content: <Line title={t(`taskCreate.call.${CALLS[call.what]}`, { name: visibleLine(call.after ?? '') })} under={call.outcome === 'done' ? undefined : <Under call={call} />} end={<Row><Badge tone={call.saidBy ? 'info' : TONES[call.outcome]} data={{ call: call.outcome }}>{t(`taskCreate.call.${wordOf(call)}`)}</Badge></Row>} />,
     }))} />
   );
 }
@@ -40,27 +50,61 @@ function Candidates({ writeId, calls }) {
   return <><Words>{t('taskCreate.candidates')}</Words><List kind="lines" items={numbers.map((number) => ({ key: number, content: lineOf(number) }))} /></>;
 }
 
+function OpenPage({ number }) {
+  const { t, session } = useInterface();
+  return <Row><Link id={`open-${number}`} onPress={() => session.openCreated(number)}>{t('taskCreate.open-page', { key: number })}</Link></Row>;
+}
+
+/** The texts of a write that is not over: GitHub made it and it has to be looked at, a part of it is there, or nobody knows. */
+const TEXTS = Object.freeze({
+  made: { title: 'taskCreate.made', explain: 'taskCreate.made.explain', again: 'taskCreate.made.again', looked: 'taskCreate.looked.made', look: 'taskCreate.look.again', leave: 'taskCreate.leave-half' },
+  look: { title: 'taskCreate.half', explain: 'taskCreate.half.explain', again: 'taskCreate.half.look', looked: 'taskCreate.looked.unknown', look: 'taskCreate.look.again', leave: 'taskCreate.leave-half' },
+  half: { title: 'taskCreate.half', explain: 'taskCreate.half.explain', again: 'taskCreate.half.again', leave: 'taskCreate.leave-half' },
+  unknown: { title: 'taskCreate.unknown', explain: 'taskCreate.unknown.explain', again: 'taskCreate.unknown.again', looked: 'taskCreate.looked.unknown', look: 'taskCreate.look', leave: 'taskCreate.leave-unknown' },
+});
+const stateOf = (item) => (isToCheck(item) ? 'made' : item.result.outcome === 'unknown' ? 'unknown' : needsLook(item) ? 'look' : 'half');
+
 /** One write that is not over. `primary` where it is what the page is about. */
 export function Unfinished({ item, primary = false }) {
   const { t, session } = useInterface();
   const { key, title, result } = item;
   const { writeId, outcome, calls, historyNotRead } = result;
-  const isPart = outcome === 'partly';
+  const number = numberIn(item);
+  const state = stateOf(item);
+  const texts = TEXTS[state];
   return (
     <Frame well role="group" labelledBy={`write-${writeId}`} data={{ write: outcome }}>
-      <Heading level={3} id={`write-${writeId}`}>{t(isPart ? 'taskCreate.half' : 'taskCreate.unknown')}</Heading>
-      <Words strong>{t('taskCreate.named', { key: plain(key), title: visibleLine(title) })}</Words>
-      <Words>{t(isPart ? 'taskCreate.half.explain' : 'taskCreate.unknown.explain', { count: calls.length })}</Words>
+      <Heading level={3} id={`write-${writeId}`}>{t(texts.title, { key: number ?? '' })}</Heading>
+      <Words strong>{t('taskCreate.named', { key: plain(number ?? key), title: visibleLine(title) })}</Words>
+      <Words>{t(texts.explain, { count: calls.length })}</Words>
       <Calls calls={calls} />
-      {item.looked && !isPart && <Message tone="unmeasured">{t('taskCreate.looked.unknown')}</Message>}
+      {item.looked && texts.looked && <Message tone="unmeasured">{t(texts.looked)}</Message>}
       <Candidates writeId={writeId} calls={calls} />
       {historyNotRead && <Message tone="unmeasured">{t('task.write.history-not-read')}</Message>}
-      <Words quiet>{t(isPart ? 'taskCreate.half.again' : 'taskCreate.unknown.again')}</Words>
+      {state === 'made' && calls.length > 1 && <Words>{t('taskCreate.made.rest')}</Words>}
+      <Words quiet>{t(texts.again)}</Words>
+      {number && <OpenPage number={number} />}
       <Row>
-        {isPart && <Button id={`resume-${writeId}`} primary={primary} starts="taskCreate.resume" onPress={() => session.resumeCreate(writeId)}>{t('taskCreate.resume')}</Button>}
-        {!isPart && <Button id={`look-${writeId}`} primary={primary} starts="taskCreate.look" onPress={() => session.lookForCreate(writeId)}>{t('taskCreate.look')}</Button>}
-        <Button id={`let-go-${writeId}`} starts="taskCreate.letGo" onPress={() => session.letGoCreate(writeId)}>{t(isPart ? 'taskCreate.leave-half' : 'taskCreate.leave-unknown')}</Button>
+        {texts.look
+          ? <Button id={`look-${writeId}`} primary={primary} starts="taskCreate.look" onPress={() => session.lookForCreate(writeId)}>{t(texts.look)}</Button>
+          : <Button id={`resume-${writeId}`} primary={primary} starts="taskCreate.resume" onPress={() => session.resumeCreate(writeId)}>{t('taskCreate.resume')}</Button>}
+        <Button id={`let-go-${writeId}`} starts="taskCreate.letGo" onPress={() => session.letGoCreate(writeId)}>{t(texts.leave)}</Button>
       </Row>
+    </Frame>
+  );
+}
+
+/** All of it is on GitHub, and only the files of this computer do not say so yet. The app tries again by itself. */
+export function NotHereYet({ item }) {
+  const { t } = useInterface();
+  const { title, result: { writeId } } = item;
+  const number = numberIn(item);
+  return (
+    <Frame well role="group" labelledBy={`write-${writeId}`} data={{ write: 'done' }}>
+      <Heading level={3} id={`write-${writeId}`}>{t('taskCreate.made', { key: number })}</Heading>
+      <Words strong>{t('taskCreate.named', { key: number, title: visibleLine(title) })}</Words>
+      <Message tone="warning">{t('taskCreate.done.not-kept')}</Message>
+      <OpenPage number={number} />
     </Frame>
   );
 }
@@ -71,7 +115,7 @@ function Next({ children, primary }) {
 }
 
 function Made({ item: { title, key, placed, notKept, result } }) {
-  const { t, state: { settings: { language } }, session } = useInterface();
+  const { t, state: { settings: { language } } } = useInterface();
   const number = placed?.key ?? notKept?.key;
   const [issue, board, status] = result.calls;
   return (
@@ -83,7 +127,20 @@ function Made({ item: { title, key, placed, notKept, result } }) {
         [t('taskCreate.done.history'), t('taskCreate.done.history.say')],
       ]} />
       {notKept && <Message id="not-kept" tone="warning">{t('taskCreate.done.not-kept')}</Message>}
-      <Row><Link id={`open-${number}`} onPress={() => session.openCreated(number)}>{t('taskCreate.open-page', { key: number })}</Link></Row>
+      <OpenPage number={number} />
+    </>
+  );
+}
+
+/** An earlier write had made it. This time nothing was sent. */
+function MadeBefore({ item: { title, already, notKept } }) {
+  const { t } = useInterface();
+  return (
+    <>
+      <Message tone="info">{t('taskCreate.already', { key: already })}</Message>
+      <Words strong>{t('taskCreate.named', { key: already, title: visibleLine(title) })}</Words>
+      {notKept && <Message tone="warning">{t('taskCreate.done.not-kept')}</Message>}
+      <OpenPage number={already} />
     </>
   );
 }
@@ -106,7 +163,7 @@ export function Outcome({ view: { items, task, mode } }) {
   const open = items.filter(isOpen);
   const missing = items.filter((item) => !isOut(item));
   const isOver = items.every(isDone);
-  const drawn = (item) => { const Drawn = isDone(item) ? Made : isOpen(item) ? Unfinished : isOut(item) ? LetGo : Missing; return <Drawn item={item} primary={item === open[0]} />; };
+  const drawn = (item) => { const Drawn = item.already ? MadeBefore : isDone(item) ? Made : isOpen(item) ? Unfinished : isOut(item) ? LetGo : Missing; return <Drawn item={item} primary={item === open[0]} />; };
   return (
     <>
       <Section id="outcome" lead title={t(isOver ? 'taskCreate.created' : 'taskCreate.outcome')}>

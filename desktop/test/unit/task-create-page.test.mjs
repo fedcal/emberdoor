@@ -23,6 +23,11 @@ const sent = (outcome, calls, more = {}) => ({ result: { writeId: 'w-1', outcome
 const DONE = sent('done', [call('issue', DRAFT.title, 'done', { made: '74' }), call('project', 'Orders'), call('status', 'To do')], { placed: { id: 'github:example/orders#74', key: '74' } });
 const PARTLY = sent('partly', [call('issue', DRAFT.title, 'done', { made: '74' }), call('project', 'Orders'), call('status', 'To do', 'refused', { reason: 'not-allowed', detail: 'no-status' })], { placed: DONE.placed });
 const UNKNOWN = sent('unknown', [call('issue', DRAFT.title, 'unknown', { reason: 'no-network', detail: 'no-answer', candidates: ['81'] })]);
+/** GitHub made it, and GitHub has it without the type. */
+const MADE = sent('unknown', [call('issue', DRAFT.title, 'unknown', { made: '74', readBack: DRAFT.title, reason: 'changed', detail: 'kind-differs' }), call('project', 'Orders', 'not-sent'), call('status', 'To do', 'not-sent')], { placed: DONE.placed });
+/** Whether it is on the board is not known. */
+const HALF_KNOWN = sent('partly', [call('issue', DRAFT.title, 'done', { made: '74' }), call('project', 'Orders', 'unknown', { reason: 'no-network', detail: 'no-answer' }), call('status', 'To do', 'not-sent')], { placed: DONE.placed });
+const ALREADY = { state: 'no', reason: 'not-allowed', detail: 'made-already', already: '74', placed: DONE.placed };
 const NOTHING = (outcome, more = {}) => sent(outcome, [call('issue', DRAFT.title, outcome === 'cancelled' ? 'not-sent' : 'refused', more)]);
 
 async function open(answers = {}, language = 'en', begin = (session) => session.beginTask()) {
@@ -30,7 +35,8 @@ async function open(answers = {}, language = 'en', begin = (session) => session.
   const replies = { 'app.state': { settings: defaultPreferences(language), person: '', version: '0.0.0', project: null }, 'project.choose': { name: 'orders', path: PROJECT }, ...ANSWERS, ...answers };
   const ask = async (command, input) => {
     asked.push([command, input]);
-    const reply = Array.isArray(replies[command]) ? replies[command].shift() : replies[command];
+    const given = replies[command];
+    const reply = Array.isArray(given) ? given.shift() : typeof given === 'function' ? given(input) : given;
     return reply?.error ? { ok: false, error: reply.error } : { ok: true, data: command === 'settings.change' ? input : reply };
   };
   const session = createSession({ ask, parts: EVERY_PART });
@@ -135,6 +141,64 @@ describe('the window', { skip: !ON.tasks && 'the page is there only with the swi
     await session.sendCreate();
     assert.deepEqual(view().items.map(({ result }) => result.outcome), ['done', 'done', 'done']);
   });
+
+  test('a task that GitHub has already is said so, and is never among those that can be created', async () => {
+    const sending = (answers) => open({ 'taskCreate.task': { task: MINE, papers: null }, ...answers }, 'en', (s) => s.beginSending(MINE.id));
+    const refused = await sending({ 'taskCreate.prepare': ALREADY });
+    await refused.session.previewCreate();
+    assert.deepEqual([refused.view().items[0].already, refused.view().note, refused.said(), refused.given('taskCreate.send')], ['74', null, 'taskCreate.said.already', []]);
+    const late = await sending({ 'taskCreate.prepare': ready(MINE.key), 'taskCreate.send': { ...NOTHING('refused', { reason: 'not-allowed', detail: 'made-already' }), already: '74', placed: DONE.placed } });
+    await late.session.previewCreate();
+    await late.session.sendCreate();
+    assert.deepEqual([late.view().items[0].already, late.view().note, late.said()], ['74', null, 'taskCreate.said.already']);
+    assert.equal(late.session.isUnsaved(), false);
+  });
+
+  test('of the parts, one that is there already does not stop the others and is not shown again', async () => {
+    const titles = ['One', 'Two', 'Three'];
+    const { session, view, given, said } = await open({
+      'taskCreate.task': { task: { ...THERE, fields: { ...THERE.fields, conditions: { read: ['A', 'B', 'C'] } } }, papers: null },
+      'taskCreate.prepareParts': { state: 'ready', parts: titles.map((title, i) => ready(`LOCAL-t${i}`, title)) },
+      'taskCreate.send': [DONE, NOTHING('refused', { reason: 'no-right' }), DONE], 'taskCreate.prepare': [ALREADY, ready('LOCAL-t2', 'Three')],
+    }, 'en', (one) => one.beginSplit(THERE.id));
+    session.addPart();
+    titles.forEach((title, i) => { session.typePart(i, title); session.putCondition(i, i); });
+    await session.previewCreate();
+    await session.sendCreate();
+    await session.previewMissing();
+    assert.deepEqual(view().items.map(({ already = null, preview }) => [already, preview !== null]), [[null, false], ['74', false], [null, true]]);
+    await session.sendCreate();
+    assert.deepEqual([given('taskCreate.send').length, said()], [3, 'taskCreate.said.done']);
+  });
+
+  test('what was typed to divide a task is there again after another task, for each of them, until it is divided', async () => {
+    const OTHER = localTask('LOCAL-t99999', { ...DRAFT, second: 'Two' });
+    const of = { [MINE.id]: MINE, [THERE.id]: THERE, [OTHER.id]: OTHER };
+    const { session, view } = await open({
+      'taskCreate.task': ({ id }) => ({ task: of[id] ?? null, papers: null }), 'taskCreate.keepParts': { parts: [{ id: 'local:#LOCAL-t33333', key: 'LOCAL-t33333', title: 'Show' }] },
+    });
+    const go = async (begin) => { begin(); await session.show('taskCreate'); };
+    await go(() => session.beginSplit(MINE.id));
+    session.typePart(0, 'Show');
+    session.typePart(1, 'Search');
+    session.putCondition(1, 1);
+    await go(() => session.beginSplit(THERE.id));
+    assert.deepEqual([view().typed, view().split.parts[0].title], ['', ''], 'nothing of one task is in another');
+    session.typeConditions('A\nB');
+    await go(() => session.beginTask());
+    assert.equal(session.isUnsaved(), true, 'what is kept is still not saved');
+    await go(() => session.beginSending(MINE.id));
+    await go(() => session.beginSplit(MINE.id));
+    assert.deepEqual(view().split, { parts: [{ title: 'Show' }, { title: 'Search' }], put: [0, 1] });
+    await go(() => session.beginSplit(THERE.id));
+    assert.deepEqual([view().typed, view().split.put.length], ['A\nB', 2]);
+    session.typeConditions('');
+    await go(() => session.beginSplit(MINE.id));
+    await session.keepCreateHere();
+    await go(() => session.beginSplit(OTHER.id));
+    await go(() => session.beginSplit(MINE.id));
+    assert.deepEqual([view().split.parts[0].title, session.isUnsaved()], ['', false], 'it was divided');
+  });
 });
 
 describe('the screens', { skip: !ON.tasks && 'the screens are built only with the switch tasks' }, () => {
@@ -189,6 +253,51 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     assert.match(unknown, /Non si sa se è stata creata[\s\S]*#81[\s\S]*id="look-w-1"/);
     assert.doesNotMatch(unknown, /id="(create|preview|preview-missing|save-task)"/);
     assert.match(await drawn(await after1(NOTHING('refused', { reason: 'no-right' }))), /GitHub did not create it[\s\S]*may not do it/);
+  });
+  test('one that has its number is never said to be not known: the number, what differs, the way to it, and what was not sent', async () => {
+    const one = await after1(MADE);
+    assert.equal(one.said(), 'taskCreate.said.made');
+    const page = await drawn(one);
+    assert.match(page, /Created as #74[\s\S]*74 · Mark who did not come[\s\S]*The type is not the one that was sent[\s\S]*There, to check[\s\S]*Not sent[\s\S]*You can do them on GitHub[\s\S]*Open #74 on GitHub/);
+    assert.doesNotMatch(page, /Nobody knows|no sure answer|LOCAL-t22222|id="resume-/);
+    assert.match(await drawn(await after1(MADE, 'it')), /Creata come #74[\s\S]*Il tipo non è quello che è stato inviato[\s\S]*C’è, da controllare/);
+    const alone = await drawn(await after1({ ...MADE, result: { ...MADE.result, calls: MADE.result.calls.slice(0, 1) } }));
+    assert.doesNotMatch(alone, /You can do them on GitHub/);
+    const other = { ...MADE, result: { ...MADE.result, calls: [{ ...MADE.result.calls[0], readBack: 'Another title', detail: 'read-back-differs' }] } };
+    assert.match(await drawn(await after1(other)), /On GitHub now: Another title/);
+    const looked = await open({ 'taskCreate.open': { state: 'ok', writes: [{ ...MADE.result, id: DONE.placed.id, key: '74', title: DRAFT.title }], placed: [] }, 'taskCreate.look': MADE });
+    assert.match(await drawn(looked), /Created as #74/);
+    await looked.session.lookForCreate('w-1');
+    assert.equal(looked.said(), 'taskCreate.looked.made');
+    assert.doesNotMatch(await drawn(looked), /still cannot tell/);
+  });
+  test('one that GitHub made and that has no place here yet says so, and offers nothing to send', async () => {
+    const write = { ...DONE.result, id: 'local:#LOCAL-t22222', key: 'LOCAL-t22222', title: DRAFT.title };
+    const page = await drawn(await open({ 'taskCreate.open': { state: 'ok', writes: [write], placed: [] } }));
+    assert.match(page, /Created as #74[\s\S]*could not write that here[\s\S]*Open #74 on GitHub/);
+    assert.doesNotMatch(page, /Nobody knows|id="(look|resume|let-go)-w-1"/);
+  });
+  test('when a step is not known the page offers to look, and not to go on; what is refused is said over the outcome', async () => {
+    const one = await after1(HALF_KNOWN);
+    const page = await drawn(one);
+    assert.match(page, /Created in part[\s\S]*Look first[\s\S]*id="look-w-1"/);
+    assert.doesNotMatch(page, /id="resume-w-1"/);
+    const late = await open({ 'taskCreate.prepare': ready(), 'taskCreate.send': PARTLY, 'taskCreate.resume': { state: 'no', reason: 'not-allowed', detail: 'one-is-unknown', writeId: 'w-9' } });
+    typed(late.session);
+    await late.session.previewCreate();
+    await late.session.sendCreate();
+    await late.session.resumeCreate('w-1');
+    assert.match(await drawn(late), /id="create-note"[\s\S]*Nobody knows yet how an earlier write[\s\S]*id="look-first"[\s\S]*id="outcome"/);
+    assert.equal(late.session.getState().focus.id, 'create-note');
+  });
+  test('one that is there already has its number and no button that sends', async () => {
+    for (const [notKept, words] of [[undefined, /#74 is on GitHub already[\s\S]*Open #74/], [{ key: '74' }, /#74 is on GitHub already[\s\S]*could not write that here/]]) {
+      const one = await open({ 'taskCreate.task': { task: MINE, papers: null }, 'taskCreate.prepare': { ...ALREADY, ...(notKept ? { placed: null, notKept } : {}) } }, 'en', (s) => s.beginSending(MINE.id));
+      await one.session.previewCreate();
+      const page = await drawn(one);
+      assert.match(page, words);
+      assert.doesNotMatch(page, /id="(create|preview|preview-missing)"|not on GitHub/);
+    }
   });
   test('beside each one that looks the same there is the button, and what the person said is never called proven', async () => {
     assert.match(await drawn(await after1({ ...UNKNOWN, result: { ...UNKNOWN.result, historyNotRead: true } })), /Open #81 on GitHub[\s\S]*id="this-81"[\s\S]*Some lines about what was written before cannot be read/);

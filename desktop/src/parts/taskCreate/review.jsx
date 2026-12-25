@@ -3,7 +3,7 @@ import { visibleText } from '../../core/tasks/suspect-text.mjs';
 import { Button, Facts, Message, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { WriteReview } from '../../ui/task-pieces.jsx';
-import { isOut, pendingIn } from './flow.mjs';
+import { isOut, numberIn, pendingIn } from './flow.mjs';
 
 const NAMES = { issue: 'title', project: 'board', status: 'status' };
 
@@ -39,7 +39,7 @@ export function Review({ view: { items, task, mode } }) {
           {calls > 1 && <Message tone="info">{t('taskCreate.review.calls', { count: calls })}</Message>}
         </Section>
         {mode === 'split' && <Section id="whole" title={t('taskCreate.whole')}><Words>{t('taskCreate.whole.stays', { key: task.key })}</Words></Section>}
-        {there.length > 0 && <Section id="there" title={t('taskCreate.there')}><Facts pairs={there.map((item) => [visibleText(item.title), item.placed ? `#${item.placed.key}` : t('taskCreate.there.not-over')])} /></Section>}
+        {there.length > 0 && <Section id="there" title={t('taskCreate.there')}><Facts pairs={there.map((item) => [visibleText(item.title), numberIn(item) ? `#${numberIn(item)}` : t('taskCreate.there.not-over')])} /></Section>}
       </Panel>
     </Panels>
   );

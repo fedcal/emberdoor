@@ -28,13 +28,16 @@ async function repositoryOf({ delivery }, folder) {
   return state === 'found' && repository ? repository : null;
 }
 
-/** What is not over: `{ writeId, id, key, title, account, at, outcome, calls }`, only of the tasks of the project that is open. */
+/**
+ * What is not over: `{ writeId, id, key, title, account, at, outcome, calls }`, only of the tasks of the project that is open. One that
+ * is all done is here only while its task has no place under its number: after that nothing of it is left to say.
+ */
 async function unfinished({ store, history }, writes) {
   const found = [];
   for (const { task, ...write } of writes) {
     if (!task?.startsWith('local:')) continue;
     const record = await store.read(await idNow(history, task)).catch(() => null);
-    if (record) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read });
+    if (record && (write.outcome !== 'done' || isOnlyHere(record))) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read });
   }
   return found;
 }
