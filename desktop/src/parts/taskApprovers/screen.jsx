@@ -86,7 +86,7 @@ function Form({ page, chosen }) {
           {bullets(t, ['taskApprovers.what.number', 'taskApprovers.what.lists'])}
           <Words quiet small>{t('taskApprovers.what.never')}</Words>
         </Section>
-        <Section id="approvers-same" title={t('taskApprovers.same')}>{bullets(t, ['taskApprovers.same.rights', 'taskApprovers.same.send', 'taskApprovers.same.production'])}</Section>
+        <Section id="approvers-same" title={t('taskApprovers.same')}>{bullets(t, ['taskApprovers.same.rights', 'taskApprovers.same.send', 'taskApprovers.same.release'])}</Section>
       </Panel>
     </Panels>
   );
@@ -121,7 +121,7 @@ function Review({ page, chosen, review }) {
 }
 
 const lookedKey = ({ state, same }) => {
-  if (state === 'read') return same ? 'there' : 'other';
+  if (state === 'read') return same ? 'there' : 'different';
   return state === 'absent' ? 'absent' : 'unknown';
 };
 

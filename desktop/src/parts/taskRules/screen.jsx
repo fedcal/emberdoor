@@ -7,7 +7,7 @@ import { Line, PageState } from '../../ui/task-pieces.jsx';
 import { changedIn } from './part.mjs';
 
 /** The steps that have no choice: no file can let them go by themselves. */
-const ALWAYS = ['ask-analysis', 'approve', 'start', 'merge', 'delete-branch', 'publish', 'trial-ok', 'trial-back', 'production'];
+const ALWAYS = ['ask-analysis', 'approve', 'start', 'merge', 'delete-branch', 'publish', 'trial-ok', 'trial-back', 'go-live'];
 /** The names that let nothing go: no part of the app sends them yet. */
 const lets = (name) => canBeByRule({ kind: 'state', because: name });
 const word = (how) => (how === 'ask' ? 'taskRules.ask' : 'taskRules.alone');
@@ -65,7 +65,7 @@ function Stopped({ page }) {
       <Message key={`${name}-${task}`} id={`rules-stopped-${i}`} tone="warning" body={(
         <>
           <Words>{t('taskRules.stopped', { rule: t(`taskRules.when.${name}`), key, when: when(at, language) })}</Words>
-          <Words>{t(`taskRules.stopped.${['refused', 'unknown'].includes(outcome) ? outcome : outcome === null ? 'unheard' : 'other'}`, { key })}</Words>
+          <Words>{t(`taskRules.stopped.${['refused', 'unknown'].includes(outcome) ? outcome : outcome === null ? 'unheard' : 'not-done'}`, { key })}</Words>
           <Row><Button id={`open-stopped-${i}`} onPress={() => open(task)}>{t('taskRules.open', { key })}</Button></Row>
         </>
       )} />
