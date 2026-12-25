@@ -3109,10 +3109,10 @@ intake each leave the record the controls ask for. This is measured in two ways:
 - [ ] M73 (moved here by revision 2c-a, D17) is released as a patch with its own `CHANGELOG.md`
       section.
 - [ ] The full CI matrix is green on `main` at the release commit.
-- [x] `node scripts/validate-assets.mjs` exits 0, its tally matches every document (M02 gate), and
+- [ ] `node scripts/validate-assets.mjs` exits 0, its tally matches every document (M02 gate), and
       every plugin has a status marker. (On `v0.3.7`, 2026-12-25: exit 0; a missing marker or a
       wrong count makes the same script fail. To be run again when the gate closes.)
-- [x] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor). (On `v0.3.7`, 2026-12-25: every
+- [ ] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor). (On `v0.3.7`, 2026-12-25: every
       vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] `flow-analyst` has published the first measured cycle-time distribution over the Phase 1
       patches. Phase 2 estimates are stated as ranges derived from it, with a p80 value.
@@ -3838,7 +3838,7 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
       support macros have all changed, or carry dated waivers (§6, row 1).
 - [ ] No check in any Phase 2 plugin ships a rate, threshold or deadline literal. A validator rule
       **(new)** enforces this.
-- [x] Every vertical's `emberdoor-core` range reads the current minor. (On `v0.3.7`, 2026-12-25:
+- [ ] Every vertical's `emberdoor-core` range reads the current minor. (On `v0.3.7`, 2026-12-25:
       every vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] Each Phase 2 plugin has an open Track E practitioner-review row.
 
