@@ -9,7 +9,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { readText } from '../node-typescript/project.mjs';
 import { found, lineAt, merge, nothing, nothingSeen, run, unknown } from '../shared/answer.mjs';
@@ -169,6 +168,4 @@ function publishing(dir) {
   return merge([unknown(...problems), ...answers]);
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
-  run({ 'build-system': buildSystem, 'upper-bound': upperBound, pins, 'unsafe-load': unsafeLoad, publishing });
-}
+run({ 'build-system': buildSystem, 'upper-bound': upperBound, pins, 'unsafe-load': unsafeLoad, publishing });

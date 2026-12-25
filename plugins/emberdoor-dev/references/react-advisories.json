@@ -1,0 +1,21 @@
+{
+  "kind": "emberdoor.react-advisories",
+  "sources": [
+    "https://github.com/advisories/GHSA-f82v-jwr5-mffw",
+    "https://github.com/advisories/GHSA-9qr9-h5gf-34mp",
+    "https://github.com/advisories/GHSA-fv66-9v8q-g76r"
+  ],
+  "checkedOn": "2026-12-25",
+  "expires": "2027-01-24",
+  "note": "The vulnerable ranges of three advisories as the GitHub Advisory Database gave them on checkedOn, each [first affected, first fixed). They are not every advisory of React or Next.js. The 30 days to `expires` are Emberdoor's choice: after them, a version outside these ranges cannot be called clear.",
+  "next": [
+    { "id": "GHSA-f82v-jwr5-mffw", "title": "authorization bypass in middleware", "ranges": [["12.0.0", "12.3.5"], ["13.0.0", "13.5.9"], ["14.0.0", "14.2.25"], ["15.0.0", "15.2.3"]] },
+    { "id": "GHSA-9qr9-h5gf-34mp", "title": "remote code execution through React Server Components", "ranges": [["14.3.0-canary.77", "15.0.5"], ["15.1.0-canary.0", "15.1.9"], ["15.2.0-canary.0", "15.2.6"], ["15.3.0-canary.0", "15.3.6"], ["15.4.0-canary.0", "15.4.8"], ["15.5.0-canary.0", "15.5.7"], ["16.0.0-canary.0", "16.0.7"]] }
+  ],
+  "rsc": {
+    "id": "GHSA-fv66-9v8q-g76r",
+    "title": "remote code execution in React Server Components",
+    "packages": ["react-server-dom-webpack", "react-server-dom-parcel", "react-server-dom-turbopack"],
+    "ranges": [["19.0.0", "19.0.1"], ["19.1.0", "19.1.2"], ["19.2.0", "19.2.1"]]
+  }
+}

@@ -1,0 +1,65 @@
+# React / Next.js CI. npm with a committed package-lock.json; the Node version comes from .nvmrc.
+# Resolve <DEFAULT-BRANCH> before use:
+#   gh repo view --json defaultBranchRef -q .defaultBranchRef.name
+# Self-hosting on more than one instance: keep NEXT_SERVER_ACTIONS_ENCRYPTION_KEY as a repository
+# secret and give it to the build, so that every instance holds the same key.
+# A NEXT_PUBLIC_ value is written into the bundle at build time: one build cannot serve two
+# environments that need different values (see runtime-settings.md).
+# Action pins were resolved on 2026-12-25 with: gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha'
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [<DEFAULT-BRANCH>]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm audit --audit-level=high
+
+  ci-complete:
+    if: always()
+    needs: [build-test, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "upstream results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || exit 1
+          done

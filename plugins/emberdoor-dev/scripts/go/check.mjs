@@ -48,7 +48,7 @@ function toolchain(dir) {
 /* ------------------------------------------------------- vulnerability */
 
 /** The objects of a stream of JSON objects, or null when the text is not one, or stops inside an object. */
-export function jsonStream(text) {
+function jsonStream(text) {
   const out = [];
   let depth = 0;
   let quoted = false;
@@ -115,4 +115,4 @@ function vuln(dir) {
   return first.length ? found(...first.map(hitOf)) : nothingSeen;
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) run({ toolchain, vuln });
+run({ toolchain, vuln });

@@ -14,7 +14,7 @@
       "detect": { "stacks": ["python"], "evidence": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }] }
     },
     {
-      "id": "react", "name": "React and Next.js", "planned": "M45",
+      "id": "react", "name": "React and Next.js", "planned": "M45", "pack": { "plugin": "emberdoor-dev", "id": "react-next" },
       "detect": { "stacks": ["node"], "evidence": [
         { "kind": "json-path", "target": "package.json", "path": "$.dependencies.react" },
         { "kind": "json-path", "target": "package.json", "path": "$.dependencies.next" }

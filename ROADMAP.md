@@ -4315,8 +4315,18 @@ modes before merge. This is measured by research-01 CW checks shipped moving fro
 
 **Exit criteria:**
 
-- [ ] Each CW check has fixtures for exit 0, 1 and 2. Heuristic rows never exit 0 as `pass`.
-- [ ] The pipeline template is valid under `actionlint`, or the `validate.yml` equivalent.
+- [x] Each CW check has fixtures for exit 0, 1 and 2. Heuristic rows never exit 0 as `pass`.
+      **Met:** `node --test plugins/emberdoor-dev/test/react-next-pack.test.mjs` printed 22 passed,
+      0 failed (2026-12-25): CW1 to CW11 and CW20 to CW22 are checks of the `react-next` pack and
+      CW19 is its `support` item, each with cases for 0, 1 and 2; on a clean project the ten
+      heuristic checks are all `review`. CW1 and CW2 know three advisories only, read that day
+      (`references/react-advisories.json`). The pack was not run on a real project.
+- [x] The pipeline template is valid under `actionlint`, or the `validate.yml` equivalent. **Met:**
+      `actionlint` is not on the machine used, so the stand-in is
+      `node --test plugins/emberdoor-ops/test/deploy-templates.test.mjs`, which the `test` job of
+      `validate.yml` runs: 46 passed, 0 failed (2026-12-25), with `react-next.yml` checked for shape,
+      pinned actions, references between jobs and steps, and `bash -n` on each script. It does not
+      check expressions or action inputs, as `actionlint` would. The workflow has not run on GitHub.
 
 **Agents:** `appsec-reviewer`, `frontend-performance-engineer`, `pipeline-engineer`, `angular-engineer`
 (cross-review).
@@ -4444,7 +4454,7 @@ a pipeline template and Trusted Publishing. This is measured by research-01 G12'
       Trusted Publishing. C19 only says "possible" and its clean answer is review, never pass.
 - [x] The template is linted. **Met:** `actionlint` is not on the machine used, so the stand-in is
       `node --test plugins/emberdoor-ops/test/deploy-templates.test.mjs`, which the `test` job of
-      `validate.yml` runs: 42 passed, 0 failed (2026-12-25), with `python.yml` and
+      `validate.yml` runs: 46 passed, 0 failed (2026-12-25), with `python.yml` and
       `python-release.yml` checked for shape, pinned actions, references between jobs and steps, and
       `bash -n` on each script. It does not check expressions or action inputs, as `actionlint`
       would. Neither workflow has run on GitHub.
