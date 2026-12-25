@@ -348,6 +348,11 @@ describe('running a pack', () => {
     assert.deepEqual([told.items[0].status, told.items[0].why, told.findings.length, told.exitCode], ['could-not-measure', 'no lock', 1, 2]);
     const crashed = await runWith({ checks: [SCRIPT] }, {}, { 'scripts/c.mjs': 'throw new Error("x");' });
     assert.equal(crashed.exitCode, 2);
+    // Ended from outside, a script can leave exit 1 and no signal (Windows): no answer printed, no result.
+    for (const source of ['process.exit(1);', 'process.exit(0);', 'console.log("{\\"find"); process.exit(1);']) {
+      const gone = await runWith({ checks: [SCRIPT] }, {}, { 'scripts/c.mjs': source });
+      assert.deepEqual([gone.items[0].status, gone.findings.length, gone.exitCode], ['could-not-measure', 0, 2], source);
+    }
   });
 
   test('needs: not here is skipped, not readable is could-not-measure', async () => {
