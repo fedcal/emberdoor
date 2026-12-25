@@ -4036,7 +4036,9 @@ steps detected in runbooks moving from **0** to all fixture cases.
 - [x] The calculator emits three separate deadlines with their units for a GDPR-and-NIS2 case. **Met:**
       `plugins/emberdoor-security/test/incident.test.mjs`, "GDPR and NIS2 run side by side, each with its
       own periods and units".
-- [ ] Removing the holiday calendar makes the SEC computation exit 2.
+- [x] Removing the holiday calendar makes the SEC computation exit 2. **Met:**
+      `plugins/emberdoor-security/test/incident.test.mjs`, "business days need the days the office is
+      closed: without them the answer is 2" (released in `0.3.7`).
 - [ ] Added by revision 2e: regulatory clocks beyond the three regimes above are pack data with
       `source` and `checkedOn`, each value read at S1 by `evidence-verifier` before it ships; no
       duration or date is a literal in code (REQ-K410B-025). The legal values the business
@@ -4098,7 +4100,8 @@ exports moving from **0 to 3**.
 
 **Exit criteria:**
 
-- [ ] A UTF-16LE-with-BOM `.inf` fixture parses.
+- [x] A UTF-16LE-with-BOM `.inf` fixture parses. **Met:** `plugins/emberdoor-core/test/parse-tabular.test.mjs`,
+      "UTF-16LE with BOM, as secedit writes it" (the M10 parser; released in `0.3.7`).
 - [ ] A setting that deviates without a documented exception exits 1, and with one exits 0.
 - [ ] A legacy LAPS indicator exits 1.
 
