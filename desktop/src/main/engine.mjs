@@ -51,7 +51,7 @@ function createPort({ describe, directory, engineCheck, sources, read, approved,
   return { program, port: createEngine({ program, clock, newId: randomUUID, print, approved, ...results, note }) };
 }
 
-/** Until slice C11 reads `team.json` nobody can say who was brought into a team, so no seat is taken or freed for it. */
+/** Until slice C11 reads the file of the team nobody can say who was brought into a team, so no seat is taken or freed for it. */
 const teamOf = async () => { throw new Error('nobody reads the team yet'); };
 
 export async function createEngineSide({ electron, dataStore, workbench, tasks, about, askToConfirm, settings, onQuit }, { asks = ASKS, start } = {}) {
