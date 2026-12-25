@@ -12,17 +12,17 @@ import { createMainBranchFile } from '../../src/computer/tasks/main-branch-file.
 import { createProjectFileWriter } from '../../src/computer/tasks/project-file-writer.mjs';
 import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
-import { approvalIn, changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
+import { changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
 import { inKernel } from '../repository.mjs';
 
-const { APPROVAL_RULES, LIST_RULES, RULES, TASK_EXAMPLES, TASK_INVALID, TASK_VALID } = await import(inKernel('test/task-contract-fixtures.mjs').href);
+const { LIST_RULES, RULES, TASK_EXAMPLES, TASK_INVALID, TASK_VALID } = await import(inKernel('test/task-contract-fixtures.mjs').href);
 const [TASKS, TRACKER] = ['tasks.json', 'tracker.json'];
 const COMMIT = 'c'.repeat(40);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** What the reader of the main branch answers for a file with this text. */
 const onMain = (text) => ({ state: 'read', text, branch: 'main', commit: COMMIT });
-const STAND = { 'task-rules.v1': (doc) => ['found', 'empty'].includes(taskRulesOf(onMain(json(doc))).state), 'approval.v1': (doc) => approvalIn(json(doc)).state === 'valid' };
+const STAND = { 'task-rules.v1': (doc) => ['found', 'empty'].includes(taskRulesOf(onMain(json(doc))).state) };
 const MINE = ({ 0: id }) => Object.hasOwn(STAND, id);
 
 /** A schema without what is only text, as task-contracts.test.mjs of the plugin compares it. `named`: the keys are names of fields. */
@@ -32,11 +32,11 @@ function bare(node, named = false) {
   return Object.fromEntries(Object.entries(node).filter(([key]) => named || !['$schema', '$id', 'title', 'description'].includes(key)).map(([key, one]) => [key, bare(one, !named && key === 'properties')]));
 }
 
-test('the app holds both contracts as they are in the plugin', () => {
+test('the app holds the contract as it is in the plugin', () => {
   for (const [id, shape] of Object.entries(SHAPES)) assert.deepEqual(shape, bare(JSON.parse(readFileSync(inKernel(`schemas/${id}.schema.json`), 'utf8'))), id);
 });
 
-test('what the contracts accept is accepted, and what they refuse gives no right', () => {
+test('what the contract accepts is accepted, and what it refuses gives no right', () => {
   for (const [id, stands] of Object.entries(STAND)) {
     assert.ok(stands(TASK_VALID[id]), id);
     for (const [what, change] of TASK_INVALID[id]) assert.equal(stands(change(TASK_VALID[id])), false, `${id}: ${what}`);
@@ -45,8 +45,8 @@ test('what the contracts accept is accepted, and what they refuse gives no right
 });
 
 test('the rules that no schema can hold are applied too, each at the place that the contract names', () => {
-  for (const [what, doc, place] of [...APPROVAL_RULES, ...LIST_RULES]) {
-    const { problems } = doc.schema === 'approval.v1' ? approvalIn(json(doc)) : taskRulesOf(onMain(json(doc)));
+  for (const [what, doc, place] of LIST_RULES) {
+    const { problems } = taskRulesOf(onMain(json(doc)));
     assert.deepEqual(problems.map(({ at }) => `${at}: `), [place], what);
     assert.equal(STAND[doc.schema](doc), false, what);
   }

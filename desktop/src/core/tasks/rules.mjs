@@ -1,13 +1,12 @@
 /**
  * The two files in which a group keeps the rules of its tasks: who approves and which steps may go on alone (`task-rules.v1`),
- * and which state of the platform each step is. This is the only place that knows their form, and that of `approval.v1`.
+ * and which state of the platform each step is. This is the only place that knows their form.
  *
  *   taskRulesOf(found)              what the rules say, from an answer of computer/tasks/main-branch-file.mjs and from nothing else
- *   approvalIn(text)                { state, approval, problems }; `valid` is not approved: who may answer is decided elsewhere
  *   changeOf(name, before, next)    { problems, difference } of a new text, before a person is asked
  *
- * The app cannot import from a plugin, so the contracts and the rules that no schema can hold are written here again. A
- * test compares SHAPES with the schemas, and runs the cases of the plugin against all of it.
+ * The app cannot import from a plugin, so the contract and the rules that no schema can hold are written here again. A
+ * test compares SHAPES with the schema, and runs the cases of the plugin against all of it.
  *
  * A problem is `{ at, code, line }`: `at` is a place in the file, whose names come from outside, and `line` is there
  * when the text could not be read as far as its values.
@@ -32,10 +31,8 @@ export function needName(name) {
 const record = (required, properties) => ({ type: 'object', additionalProperties: false, required, properties });
 const ACCOUNT = record(['provider', 'accountId'], { provider: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,62}$' }, accountId: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$' } });
 const MODE = { enum: ['ask', 'alone-and-tell'] };
-const DIGEST = { type: 'string', pattern: '^sha256:[a-f0-9]{64}$' };
-const KEY = '^(?!.*\\.\\.)(?!.*\\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|(?:[Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])(?:\\.|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$';
 
-/** The contracts, without their descriptions. */
+/** The contract, without its descriptions. */
 export const SHAPES = Object.freeze({
   'task-rules.v1': record(['schema', 'members', 'approvers'], {
     schema: { const: 'task-rules.v1' },
@@ -45,24 +42,6 @@ export const SHAPES = Object.freeze({
     limits: { type: 'object', additionalProperties: false, properties: { openTasksEach: { type: 'integer', minimum: 1, maximum: 50 }, splitAfterDays: { type: 'number', minimum: 0.5, maximum: 60 } } },
     analysisLanguage: { enum: ['en', 'it'] },
   }),
-  'approval.v1': record(['schema', 'subject', 'answer', 'by', 'ownWork', 'at', 'enforcement'], {
-    schema: { const: 'approval.v1' },
-    subject: record(['kind', 'id', 'version'], {
-      kind: { enum: ['analysis', 'trial'] },
-      id: { type: 'string', pattern: KEY },
-      version: { type: 'integer', minimum: 1 },
-      document: DIGEST,
-      task: DIGEST,
-      commit: { type: 'string', pattern: '^([a-f0-9]{40}|[a-f0-9]{64})$' },
-    }),
-    answer: { enum: ['yes', 'no', 'withdrawn'] },
-    by: ACCOUNT,
-    ownWork: { type: 'boolean' },
-    at: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$' },
-    enforcement: { const: 'stated' },
-    reason: { type: 'string', maxLength: 500 },
-    points: { type: 'array', maxItems: 200, items: record(['condition', 'answer'], { condition: { type: 'string', pattern: '^C[1-9][0-9]{0,2}$' }, answer: { enum: ['yes', 'no', 'not-tried'] } }) },
-  }),
 });
 /** The map of the states has no contract yet: here it is an object, and what is in it is for who uses it. */
 const ANY_OBJECT = Object.freeze({ type: 'object' });
@@ -70,20 +49,19 @@ const ANY_OBJECT = Object.freeze({ type: 'object' });
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const problem = (at, code, line = null) => Object.freeze({ at, code, line });
 
-const IS = { object: isRecord, array: Array.isArray, string: (value) => typeof value === 'string', boolean: (value) => typeof value === 'boolean', integer: Number.isInteger, number: Number.isFinite };
+const IS = { object: isRecord, array: Array.isArray, string: (value) => typeof value === 'string', integer: Number.isInteger, number: Number.isFinite };
 const INSIDE = {
   object: ({ required = [], properties }, value, at) => (properties ? [
     ...required.filter((key) => !Object.hasOwn(value, key)).map((key) => problem(`${at}/${key}`, 'missing')),
     ...Object.keys(value).flatMap((key) => (Object.hasOwn(properties, key) ? misfits(properties[key], value[key], `${at}/${key}`) : [problem(`${at}/${key}`, 'unknown')])),
   ] : []),
   array: ({ maxItems, items }, value, at) => (value.length > maxItems ? [problem(at, 'too-many')] : value.flatMap((one, i) => misfits(items, one, `${at}/${i}`))),
-  string: ({ pattern, maxLength = Infinity }, value, at) => (value.length > maxLength || (pattern && !new RegExp(pattern).test(value)) ? [problem(at, 'form')] : []),
+  string: ({ pattern }, value, at) => (!new RegExp(pattern).test(value) ? [problem(at, 'form')] : []),
   integer: ({ minimum, maximum = Infinity }, value, at) => (value < minimum || value > maximum ? [problem(at, 'range')] : []),
-  boolean: () => [],
 };
 INSIDE.number = INSIDE.integer;
 
-/** Where `value` is not what `shape` says. It knows the words that these two contracts use, and a test holds the two together. */
+/** Where `value` is not what `shape` says. It knows the words that the contract uses, and a test holds the two together. */
 function misfits(shape, value, at) {
   if (shape.enum || Object.hasOwn(shape, 'const')) return (shape.enum ?? [shape.const]).includes(value) ? [] : [problem(at, 'value')];
   return IS[shape.type](value) ? INSIDE[shape.type](shape, value, at) : [problem(at, 'type')];
@@ -94,27 +72,9 @@ const isNumber = (id) => /^[1-9][0-9]*$/.test(id);
 const ACCOUNT_IDS = { github: isNumber, gitlab: isNumber, jira: (id) => id !== 'unknown' };
 const accountProblems = ({ provider, accountId }, at) => (Object.hasOwn(ACCOUNT_IDS, provider) && !ACCOUNT_IDS[provider](accountId) ? [problem(`${at}/accountId`, 'account')] : []);
 
-/** `Date` moves the 30th of February to March, so the time has to come back as it was written. */
-function timeProblems(at) {
-  const read = new Date(at);
-  return !Number.isNaN(read.getTime()) && read.toISOString() === at.replace('Z', '.000Z') ? [] : [problem('#/at', 'time')];
-}
-
-/** What names the exact version that was approved, by kind of subject. The fields of the other kind do not belong. */
-const EXACT = { analysis: ['document', 'task'], trial: ['commit'] };
-function subjectProblems({ subject, points }) {
-  const foreign = Object.entries(EXACT).flatMap(([kind, fields]) => (kind === subject.kind ? [] : fields));
-  return [
-    ...EXACT[subject.kind].filter((field) => !Object.hasOwn(subject, field)).map((field) => problem(`#/subject/${field}`, 'missing')),
-    ...foreign.filter((field) => Object.hasOwn(subject, field)).map((field) => problem(`#/subject/${field}`, 'foreign')),
-    ...(points !== undefined && subject.kind !== 'trial' ? [problem('#/points', 'foreign')] : []),
-  ];
-}
-
-/** What ties two fields together, for a value that has the form of its contract. */
+/** What no schema holds, for a value that has the form of its contract. */
 const BEYOND = {
   'task-rules.v1': ({ members, approvers }) => [...members.flatMap((one, i) => accountProblems(one, `#/members/${i}`)), ...approvers.analysis.flatMap((one, i) => accountProblems(one, `#/approvers/analysis/${i}`))],
-  'approval.v1': (approval) => [...subjectProblems(approval), ...accountProblems(approval.by, '#/by'), ...timeProblems(approval.at)],
 };
 
 /** The value of a text and what is wrong with it. As the framework reads it: no comments, and no name twice. */
@@ -138,11 +98,6 @@ function documentIn(text, contract) {
   if (isRecord(value) && value.schema !== contract && familyOf(value.schema) === familyOf(contract)) return { state: 'newer', value: null, problems: [problem('#/schema', 'newer')] };
   const all = problems.length > 0 ? problems : BEYOND[contract](value);
   return all.length > 0 ? { state: 'damaged', value: null, problems: all } : { state: 'good', value, problems: all };
-}
-
-export function approvalIn(text) {
-  const { state, value, problems } = documentIn(text, 'approval.v1');
-  return Object.freeze({ state: state === 'good' ? 'valid' : state, approval: value, problems });
 }
 
 /** Why the main branch gave no text, as main-branch-file.mjs says it. */
