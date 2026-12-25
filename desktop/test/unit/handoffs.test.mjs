@@ -118,6 +118,11 @@ test('who is not named, a credential, a link and an unknown gate have their own 
   assert.deepEqual([page.returned.length, page.unread], [1, 3], 'what a gate stopped elsewhere is not a handoff');
 });
 
+test('a stop with a time that is none is still counted, and its time is not known', () => {
+  const [{ times, moments }] = pageOf(answered(trace({ stops: [stop(), stop({ at: 'yesterday' })] })), {}).returned;
+  assert.deepEqual([times, moments.length, moments[0].at !== null, moments[1].at], [2, 2, true, null]);
+});
+
 test('the earlier and the later time of the same work are found, and a round that is not known stays so', () => {
   const page = (file) => pageOf(answered(trace({ handoffs: [entry(1), entry(2, { to: ['ux-architect'] }), entry(3, { round: 2 }), entry(4, { round: undefined, wave: 'code' })] })), { file });
   assert.deepEqual([page(nameOf(1)).paper.newer, page(nameOf(1)).paper.older], [{ file: nameOf(3), round: 2 }, null]);

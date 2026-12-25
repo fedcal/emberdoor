@@ -114,7 +114,7 @@ export default {
     'handoffs.part.schema': 'the kind of document',
     'handoffs.part.task': 'the task',
     'handoffs.to.workspace': 'Back to the workspace',
-    'handoffs.to.trace': 'What {product} did',
+    'handoffs.to.trace': 'What {product} checked',
     'handoffs.to.engineCheck': 'Check the engine',
   },
   it: {
@@ -232,7 +232,7 @@ export default {
     'handoffs.part.schema': 'il tipo di documento',
     'handoffs.part.task': 'l’attività',
     'handoffs.to.workspace': 'Torna allo spazio di lavoro',
-    'handoffs.to.trace': 'Che cosa ha fatto {product}',
+    'handoffs.to.trace': 'Che cosa ha controllato {product}',
     'handoffs.to.engineCheck': 'Controlla il motore',
   },
 };

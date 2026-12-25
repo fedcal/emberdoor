@@ -21,18 +21,23 @@ function after(before, taskId, reply) {
   return before?.state === 'read' && before.taskId === taskId ? { ...before, missed: reason } : { taskId, state: 'not-read', reason };
 }
 
-/** Which question is the last: the answer to an earlier one is dropped. */
+/** The last question that has no answer yet, `{ id, file }`. The answer to an earlier one is used only when it asked the same. */
 const asked = new WeakMap();
+const isReading = ({ status }) => status?.key === 'handoffs.reading';
+
+/** Whether it was read, or undefined when something else was asked for meanwhile: that is no failure. */
 async function load(kit, file) {
   const { project, handoffs: before, ...state } = kit.get();
   const id = chosenOf(state);
-  if (!project || id === null) return false;
-  const mine = {};
+  if (!project || id === null) return undefined;
+  const mine = { id, file };
   asked.set(kit, mine);
   if (before?.taskId !== id) kit.change({ handoffs: { taskId: id, state: 'reading' } });
   const reply = await kit.request('handoffs.read', { project: project.path, id, file });
-  const now = kit.get();
-  if (asked.get(kit) !== mine || now.project !== project) return false;
+  const [now, last] = [kit.get(), asked.get(kit)];
+  if (last === mine) asked.delete(kit);
+  if (last === mine && isReading(now)) kit.change({ status: null });
+  if (now.project !== project || (last && (last.id !== id || last.file !== file))) return undefined;
   kit.change({ handoffs: after(now.handoffs, id, reply) });
   const { state: read, missed } = kit.get().handoffs;
   return read === 'read' && missed === undefined;
@@ -44,15 +49,17 @@ async function show(kit) {
   kit.change({ handoffsLook: { ...look, file: null } });
   await load(kit, file);
 }
-const again = (kit) => load(kit, kit.get().handoffs?.paper?.file ?? null);
+/** The same once more: what a person has asked for and does not see yet, or else what is open. */
+const nowOf = (kit) => (asked.has(kit) ? asked.get(kit).file : kit.get().handoffs?.paper?.file ?? null);
+const again = (kit) => load(kit, nowOf(kit));
 
 /** A person asked for it: it can take seconds, so the wait is said, and so is its end. */
 async function onRequest(kit, file) {
   kit.goOn();
   kit.say('handoffs.reading');
   const isRead = await load(kit, file);
-  if (isRead) kit.change({ status: null });
-  else if (kit.get().view === 'handoffs') kit.say('handoffs.not-opened');
+  if (isRead && isReading(kit.get())) kit.change({ status: null });
+  if (isRead === false && kit.get().view === 'handoffs') kit.say('handoffs.not-opened');
   return isRead;
 }
 async function open(kit, file) { if (await onRequest(kit, file)) kit.moveTo(TOP); }
@@ -75,7 +82,7 @@ export default definePart({
   onShow: show,
   onNews: { handoffs: (kit) => (kit.get().view === 'handoffs' ? again(kit) : undefined) },
   actions: (kit) => ({
-    readHandoffs: () => onRequest(kit, kit.get().handoffs?.paper?.file ?? null),
+    readHandoffs: () => onRequest(kit, nowOf(kit)),
     openHandoff: (file) => open(kit, file),
     /** Another task, and one of its documents or the newest. On another page it waits until this one is shown. */
     chooseHandoffs: ({ task, file = null }) => { kit.change({ handoffsLook: { task, file } }); return kit.get().view === 'handoffs' ? show(kit) : undefined; },

@@ -10,10 +10,15 @@ import { Line, PageState, Sign } from '../../ui/task-pieces.jsx';
 import { deskOf } from './part.mjs';
 import { tradeOf } from './trades.mjs';
 
-function Now({ desk }) {
+/** The desk was told of a valid document. When that cannot be said any more, neither the words nor the figure say "delivered". */
+const isDoubtful = (desk, read) => desk.state === 'delivered' && !desk.left && read?.file === desk.document && !(read.state === 'read' && read.paper?.state === 'read');
+const doubted = (desk) => ({ ...desk, state: 'not-known', live: false, fresh: false, walk: null });
+
+function Now({ desk, inDoubt }) {
   const { t, session } = useInterface();
   const isThere = useIsThere();
-  const { state, tone, more } = useSay(false).say(desk);
+  const { state, tone, more: fact } = useSay(false).say(desk);
+  const more = inDoubt ? t('worker.now.doubt') : fact;
   const doing = doingOf(desk.tool);
   const calls = desk.state === 'asking' && !desk.left;
   const talk = (id, primary) => <Row><Button id={`worker-${id}`} primary={primary} onPress={() => session.show('talk')}>{t(`worker.${id}`)}</Button></Row>;
@@ -117,13 +122,15 @@ function Ways() {
 
 function One({ desk, read }) {
   const { t } = useInterface();
+  const inDoubt = isDoubtful(desk, read);
+  const shown = inDoubt ? doubted(desk) : desk;
   const hasFigure = departmentOf(desk.agent) !== null;
   return (
     <>
       <TaskPlace taskId={desk.taskId} />
       <Panels>
-        <Panel as="main"><Now desk={desk} /><Work desk={desk} read={read} /></Panel>
-        <Panel as="side">{hasFigure && <><Stage desk={desk} word={t('workspace.agent')} /><Movement /></>}<Trade desk={desk} /></Panel>
+        <Panel as="main"><Now desk={shown} inDoubt={inDoubt} /><Work desk={desk} read={read} /></Panel>
+        <Panel as="side">{hasFigure && <><Stage desk={shown} word={t('workspace.agent')} /><Movement /></>}<Trade desk={desk} /></Panel>
       </Panels>
     </>
   );
@@ -131,6 +138,7 @@ function One({ desk, read }) {
 
 export default function WorkerScreen() {
   const { t, session, state } = useInterface();
+  const isThere = useIsThere();
   const { project, example, workspace, worker } = state;
   if (example) return <ExampleNote />;
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel></Panels>;
@@ -141,7 +149,7 @@ export default function WorkerScreen() {
   return (
     <>
       {desks.length > 0 && <Which desks={desks} desk={desk} />}
-      {desk ? <One key={desk.id} desk={desk} read={worker.read} /> : <PageState id="worker-none" kind="empty" level={2} title={t('worker.none')}>{t('worker.none.explain')}</PageState>}
+      {desk ? <One key={desk.id} desk={desk} read={worker.read} /> : <PageState id="worker-none" kind="empty" level={2} title={t('worker.none')} actions={isThere('departments') && <Button id="see-departments" onPress={() => session.show('departments')}>{t('worker.none.departments')}</Button>}>{t('worker.none.explain')}</PageState>}
       <Ways />
     </>
   );

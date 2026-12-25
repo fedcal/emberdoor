@@ -205,6 +205,54 @@ test('news reads the list again and leaves the open document open; on another pa
   assert.equal(count(), 2);
 });
 
+/** Answers that come when the test lets them: `next()` gives the oldest one that is still waited for. */
+function slowly(answer) {
+  const waiting = [];
+  const later = () => new Promise(setImmediate);
+  return { reply: (given) => new Promise((resolve) => { waiting.push(() => resolve(answer(given))); }), next: async () => { await later(); waiting.shift()(); await later(); } };
+}
+const openedOf = (given) => ({ ...LIST, paper: given.file === FILE(2) ? { ...PAPER, ...LIST.passages[0], gives: 'The code.' } : PAPER });
+
+test('news that comes while a passage is being opened does not take its place, on this page or from the page of a worker', async () => {
+  const open = await app({ list: openedOf });
+  await open.session.show('handoffs');
+  const slow = slowly(openedOf);
+  open.replies['handoffs.read'] = slow.reply;
+  const pressed = open.press('passage-0002');
+  assert.equal(open.session.getState().status.key, 'handoffs.reading');
+  const heard = open.news.handoffs();
+  await slow.next();
+  await pressed;
+  assert.deepEqual([open.session.getState().focus.id, open.session.getState().status], ['handoff-paper', null]);
+  await slow.next();
+  await heard;
+  assert.equal(open.last('handoffs.read').file, FILE(2));
+  assert.match(open.words(), /The code\./);
+  await open.session.show('worker');
+  open.session.chooseHandoffs({ task: TASK, file: FILE(2) });
+  const shown = open.session.show('handoffs');
+  const again = open.news.handoffs();
+  await slow.next();
+  await slow.next();
+  await Promise.all([shown, again]);
+  assert.match(open.words(), /The code\./);
+});
+
+test('of two passages pressed one after the other the last is opened, and the first is not called a failure', async () => {
+  const open = await app({ list: openedOf });
+  await open.session.show('handoffs');
+  const slow = slowly(openedOf);
+  open.replies['handoffs.read'] = slow.reply;
+  const [first, second] = [open.session.openHandoff(FILE(1)), open.session.openHandoff(FILE(2))];
+  await slow.next();
+  await first;
+  assert.equal(open.session.getState().status.key, 'handoffs.reading');
+  await slow.next();
+  await second;
+  assert.equal(open.session.getState().status, null);
+  assert.match(open.words(), /The code\./);
+});
+
 test('the task is the open one when there are several, another can be chosen, and a late answer for the first is dropped', async () => {
   const both = { desks: [...told(TEAM).desks, ...told([starts('t-1', ANALYST)], { taskId: OTHER }).desks.map((desk) => ({ ...desk, id: 'desk-9' }))], last: null };
   let free;
@@ -251,7 +299,8 @@ test('a document that is not valid any more is not shown as delivered, and says 
     await open.session.openWorker('desk-1');
     await open.session.show('worker');
     assert.ok(!open.has('open-handoff'));
-    assert.doesNotMatch(open.words(), /Five conditions|Only that its form is valid/);
+    assert.doesNotMatch(open.words(), /Five conditions|Only that its form is valid|^(?:Delivered|Ha consegnato|Has delivered)$/m);
+    if (language === 'en') assert.match(open.words(), /Now\n[?\n]*Not known\nIt handed over a document/);
   }
 });
 

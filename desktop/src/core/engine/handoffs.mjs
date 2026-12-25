@@ -118,7 +118,7 @@ function returnedOf(stops, valid) {
   return [...groups.values()].map((all) => {
     const { by, wave, gate, why = [] } = all.at(-1);
     const one = { by: known(by), wave: known(wave), kind: kindOf(gate), times: all.length };
-    return { ...one, parts: partsIn(why), why: why.map(visible), next: nextOf(one, valid), moments: all.map((each) => ({ at: each.at, kind: kindOf(each.gate), parts: partsIn(each.why ?? []) })) };
+    return { ...one, parts: partsIn(why), why: why.map(visible), next: nextOf(one, valid), moments: all.map((each) => ({ at: Number.isNaN(Date.parse(each.at)) ? null : each.at, kind: kindOf(each.gate), parts: partsIn(each.why ?? []) })) };
   });
 }
 
