@@ -130,6 +130,10 @@ Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions v
 **Da dove si legge il registro.** Solo dal repository che il file della consegna indica, via https o ssh, qualunque nome abbia il remote e qualunque cosa dica `--remote`. Per una cartella, `file:`, un fork o un altro
 host il codice di uscita è 2, e un controllo che diceva `success` diventa `pending`. Il file della consegna sul branch predefinito deve indicare lo stesso repository. Un alias di host in `~/.ssh/config` è un altro nome, quindi viene rifiutato anche quello.
 
+L'indirizzo deve essere semplice: `https://host/percorso`, `ssh://host/percorso` o `git@host:percorso`, con una porta, un utente o, per https, una password se servono. Nel percorso, nell'utente e nella password sono ammessi solo lettere senza accenti, cifre, `.`, `_` e `-`, più `~` nella password e `%20` per uno spazio nel percorso. Tutto il resto viene rifiutato, anche quando git potrebbe usarlo: per esempio `%40` in un utente. In quel caso togli utente e password dall'indirizzo e lascia che li fornisca il credential helper del tuo account.
+
+Ciò che `git replace` o `.git/info/grafts` hanno cambiato nel clone non viene usato. Una cosa non viene notata: un file di `.git/objects` che qualcuno ha riscritto a mano. Esegui `reconcile` in un clone in cui possono scrivere solo tu o la tua pipeline.
+
 **Impostazioni git nel repository.** Un'impostazione può avviare un programma o mandare git altrove. Per questo, prima di ogni chiamata al remote, si leggono i nomi delle impostazioni nei file del repository, mai i valori, e passano solo quelle che si sa essere innocue.
 Con qualunque altra il comando termina con codice di uscita 2 e ne dice il nome. Toglila dal repository, oppure mettila nelle impostazioni del tuo account con `git config --global`: quelle sono una tua scelta. Nessun hook viene avviato, non si entra in nessun sottomodulo e nessuna variabile il cui nome comincia con `GIT_` viene passata a git. Quindi una chiave indicata in `GIT_SSH_COMMAND` o `GIT_SSH` non viene usata: indicala nel tuo account, con `git config --global core.sshCommand` o in `~/.ssh/config`.
 
@@ -210,11 +214,15 @@ Un rilascio contiene una modifica quando ogni riga che la modifica ha scritto c'
 | `still-there`: ciò che l'attività ha fatto funziona ancora in quel rilascio | `delivered`, mostrata sempre come *delivered, confirmed by* e l'account | 0 |
 | `replaced`: un'altra attività lo fa apposta in un altro modo. Indicala in `replacedBy` | `replaced`: è uno stato finale, e non è `delivered`. Il controllo sui commit provati o uniti è `neutral`, mai `success` | 0 |
 
+In questa versione nessuna conferma conta su un progetto reale: `reconcile` non legge ancora nessuna piattaforma.
+
 - **Vale per un solo rilascio,** costruito da quel commit, e per quell'elenco completo di commit successivi. Quando un rilascio successivo in produzione ha un altro commit sulle stesse righe, la voce non conta più e il codice di uscita torna 2. Per il rilascio successivo puoi scrivere una voce nuova.
 - **Non copre altro.** Un'unione che manca nel rilascio, un test fallito, saltato o eliminato e un clone senza tutta la storia restano quello che sono.
 - **La scrive una persona.** L'account deve essere negli `approvers` dell'ambiente di produzione; se lì non c'è nessuno, nessuna voce conta. Nessun comando scrive la voce, e Claude ti chiede il permesso prima di scrivere in questo file: non fargli firmare al posto tuo. Nulla nella voce dimostra chi l'ha scritta, quindi ogni testo dice *not verified* (non verificato).
 - **Conta solo finché la tua piattaforma protegge il file.** Ogni modifica di `.emberdoor/delivery.json` sul branch predefinito deve richiedere il sì di un `approver` di produzione, di nessun altro, e nessuno deve poterlo aggirare. Se `reconcile` non riesce a vedere questa regola, o vede che non c'è, la voce non conta e il codice di uscita è 2. Anche `emberdoor delivery check` risponde 2 per un file con una voce simile, perché non legge ancora la regola.
   Senza quella regola, chiunque possa scrivere sul branch può scrivere una voce, anche un agente. Un agente che lavora con l'account di una persona in elenco, per la piattaforma, è quella persona. La regola si guarda com'è oggi, non com'era quando la voce è stata unita.
+  Una sola modifica può aggiungere un approvatore e una voce firmata da lui. Chi revisiona il file deve guardare entrambe le cose.
+  Finché la regola non si vede, ogni `reconcile` ricontrolla le attività concluse che si basano su una voce, anche se non ne indichi nessuna: il codice di uscita è 2 e il loro controllo diventa `pending`. Quando la regola torna, indica l'attività per riavere il suo controllo.
 - Dopo che il passo è registrato, la voce può uscire dal file. Un'attività che un rilascio precedente aveva già consegnato non riceve un passo nuovo: in quel caso lascia la voce nel file.
 
 Che una persona abbia accettato il rilascio dopo averlo provato non vale come questa risposta. Potrebbe valere solo se il registro contenesse le condizioni di quella attività e il rilascio esatto che è stato provato. Oggi non le contiene.
@@ -244,7 +252,6 @@ Nessun comando di questa versione dà quel permesso. Resta all'approvazione sull
 **Quando cambi il file della consegna.** Ogni passo registrato è giudicato con il file del commit che indica: i passi vecchi restano validi e solo quelli nuovi seguono il file nuovo.
 Un'accettazione che il file nuovo non ammette, per esempio di una persona che non è più nell'elenco di chi approva, non fa avanzare un rilascio in attesa: va accettato di nuovo.
 Contano solo i commit del branch predefinito. Per questo `reconcile` ha bisogno di tutta la storia: in GitHub Actions imposta `fetch-depth: 0` per `actions/checkout`. Un clone parziale termina con codice di uscita 2.
-Una sola modifica può aggiungere un approvatore e una voce firmata da lui. Chi revisiona il file deve guardare entrambe le cose.
 
 **Quando la piattaforma ha eliminato una vecchia esecuzione.** `reconcile` si ferma con codice di uscita 2 e dice che cosa manca. Non puoi rimediare nel file della consegna.
 Al posto di un rilascio serve un nuovo rilascio; fino ad allora vale anche per quello in produzione. Un'attività conserva l'ultimo stato registrato, e nuovi test non lo cambiano:
