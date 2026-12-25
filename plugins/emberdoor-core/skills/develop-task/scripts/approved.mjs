@@ -12,16 +12,14 @@
  */
 import { createHash } from 'node:crypto';
 
-import { contractProblems } from '../../../lib/contract-rules.mjs';
-import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
+import { loadSchema } from '../../../lib/emberdoor.mjs';
 import { STATE_DIRS } from '../../../lib/names.mjs';
-import { runGit, runGitWhole } from '../../../lib/safe-git.mjs';
-import { FILES, readAnalysis } from '../../../lib/task-analysis.mjs';
+import { runGit } from '../../../lib/safe-git.mjs';
+import { readAnalysis } from '../../../lib/task-analysis.mjs';
 import { order } from '../../../lib/task-order.mjs';
+import { analysisIn, bytesOf, commitOf, filesAt, follows, isBefore, isPlain, jsonOf, strictJson, textOf, versionsOf } from './stored.mjs';
 
 const CLOCKS_MS = 5 * 60_000;
-const PLAIN_FILE = /^100(?:644|755)$/;
-const MAX_FILE = 2 * 1024 * 1024;
 
 const WHY = {
   'no-analysis': 'There is no analysis of this task on the branch that is open here.',
@@ -61,18 +59,6 @@ export const waveOf = (key, phase, now = new Date()) => `${key}-${phase}-${now.t
 /** The contract of the handoff that ends a phase. Only work of the app belongs to a task. */
 export const handoffKind = () => (order.state === 'read' ? 'handoff.v3' : 'handoff.v2');
 
-/* ------------------------------------------------------------------ git, by the id of each object */
-
-const git = (root, ...args) => runGitWhole(root, args, { maxBuffer: MAX_FILE }).output;
-const line = (root, ...args) => git(root, ...args).toString('utf8').trim();
-
-/** The answer of a git command that ends with 1 for "no", or null. Any other failure is thrown. */
-function orNull(ask) {
-  try { return ask(); } catch (e) { if (e.status === 1) return null; throw e; }
-}
-const commitOf = (root, ref) => orNull(() => line(root, 'rev-parse', '--verify', '-q', `${ref}^{commit}`));
-const isBefore = (root, one, other) => orNull(() => git(root, 'merge-base', '--is-ancestor', one, other)) !== null;
-
 /** Nobody works on the main branch. False when no branch is open, as in a worktree at a commit. */
 export function isOnMain(root) {
   const nameOf = (ref) => { try { return runGit(root, ['symbolic-ref', '-q', ref]).trim(); } catch { return null; } };
@@ -80,26 +66,7 @@ export function isOnMain(root) {
   return Boolean(main) && nameOf('HEAD') === `refs/heads/${main}`;
 }
 
-/** `[{ mode, id, file }]` below `folder` of the project, in a commit. */
-function filesAt(root, commit, folder) {
-  const listed = git(root, 'ls-tree', '-r', '-z', commit, '--', folder).toString('utf8').split('\0').filter(Boolean);
-  return listed.map((row) => { const [, mode, id, file] = /^(\d{6}) \w+ ([0-9a-f]+)\t([^]+)$/.exec(row); return { mode, id, file }; });
-}
-const bytesOf = (root, { id }) => git(root, 'cat-file', 'blob', id);
-
 /* ------------------------------------------------------------------ who may approve */
-
-/** A JSON text in UTF-8, or undefined. A name that is there twice is refused: another reader could take the other value. */
-function strictJson(bytes) {
-  try {
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    let kept = 0;
-    const value = JSON.parse(text, function count(key, of) { if (!Array.isArray(this) && key !== '') kept += 1; return of; });
-    const written = [...text.matchAll(/"(?:[^"\\]|\\.)*"(\s*:)?/g)].filter(([, colon]) => colon).length;
-    return written === kept ? value : undefined;
-  } catch { return undefined; }
-}
-const follows = (schema, value) => value !== undefined && validate(loadSchema(schema).schema, value).length === 0 && contractProblems(schema, value).length === 0;
 
 export function rulesOnMain(root) {
   const main = commitOf(root, 'refs/remotes/origin/HEAD');
@@ -110,8 +77,8 @@ export function rulesOnMain(root) {
   const folder = present.findLast((dir) => has(`${dir}/config.json`)) ?? present[0];
   const file = folder && has(`${folder}/tasks.json`);
   if (!file) return { state: 'nobody-may-approve', rules: null };
-  const rules = PLAIN_FILE.test(file.mode) ? strictJson(bytesOf(root, file)) : undefined;
-  if (!follows('task-rules.v1', rules)) return { state: 'rules-damaged', rules: null };
+  const rules = jsonOf(root, file, 'task-rules.v1');
+  if (!rules) return { state: 'rules-damaged', rules: null };
   return { state: rules.approvers.analysis.length > 0 ? 'found' : 'nobody-may-approve', rules };
 }
 
@@ -149,30 +116,6 @@ function commitsOf(root, key) {
   return [here, ...ahead.filter((one) => !ahead.some((other) => other !== one && isBefore(root, one, other)))];
 }
 
-/**
- * The number of the version: how many commits changed the document (desktop/docs/tasks/analysis.md). They are counted on the branch of
- * the analysis, or here when it is gone. Null when a part of the history is not in this clone.
- */
-function versionOf(root, key, { here, folder }) {
-  if (line(root, 'rev-parse', '--is-shallow-repository') !== 'false') return null;
-  const [mine, theirs] = [`refs/heads/analysis/${key}`, `refs/remotes/origin/analysis/${key}`].map((ref) => commitOf(root, ref));
-  const tip = (mine && theirs && isBefore(root, mine, theirs) ? theirs : mine ?? theirs) ?? here;
-  const main = commitOf(root, 'refs/remotes/origin/HEAD');
-  const isMerged = !main || main === tip || !analysisIn(filesAt(root, main, folder), folder).problem;
-  const log = git(root, 'log', '-m', '--first-parent', '--raw', '--no-abbrev', '--no-renames', '--format=', tip, ...(isMerged ? [] : [`^${main}`]), '--', ...Object.values(FILES).map((name) => folder + name));
-  return log.toString('utf8').split('\n').filter((row) => row.startsWith(':') && !/^0+$/.test(row.split(' ')[3])).length;
-}
-
-/** The analysis among the files, or why there is none to read. */
-function analysisIn(files, folder) {
-  const names = Object.values(FILES);
-  const found = files.filter(({ file }) => names.some((name) => file.toLowerCase() === `${folder}${name}`.toLowerCase()));
-  if (found.length !== 1) return { problem: found.length ? 'two-languages' : 'no-analysis' };
-  const language = Object.keys(FILES).find((one) => found[0].file === `${folder}${FILES[one]}`);
-  if (!language) return { problem: 'other-name' };
-  return PLAIN_FILE.test(found[0].mode) ? { problem: null, language, ...found[0] } : { problem: 'not-a-plain-file' };
-}
-
 /** The answers of every commit under their numbers, or null when one number has two texts. */
 function answersIn(root, places, folder) {
   const byNumber = new Map();
@@ -182,11 +125,7 @@ function answersIn(root, places, folder) {
     if (byNumber.has(n) && byNumber.get(n).id !== id) return null;
     byNumber.set(n, { id, mode });
   }
-  return [...byNumber].map(([n, { id, mode }]) => ({ n: Number(n), value: PLAIN_FILE.test(mode) ? strictJson(bytesOf(root, { id })) : undefined })).sort((a, b) => a.n - b.n);
-}
-
-function textOf(bytes) {
-  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); } catch { return null; }
+  return [...byNumber].map(([n, { id, mode }]) => ({ n: Number(n), value: isPlain({ mode }) ? strictJson(bytesOf(root, { id })) : undefined })).sort((a, b) => a.n - b.n);
 }
 
 function judged(root, key, { places, folder, analysis, now, here }) {
@@ -200,8 +139,9 @@ function judged(root, key, { places, folder, analysis, now, here }) {
   if (last.value.answer === 'withdrawn') return stopped('withdrawn', { analysis });
   if (last.value.answer === 'no') return stopped(last.value.subject.document === analysis.document ? 'refused' : 'no-approval', { analysis });
   if (last.value.subject.document !== analysis.document) return stopped('analysis-changed', { analysis });
-  const version = versionOf(root, key, { here, folder });
-  if (version === null) return notJudged('history-not-read');
+  const versions = versionsOf(root, key, { here, folder });
+  if (versions === null) return notJudged('history-not-read');
+  const version = versions.length;
   if (version !== last.value.subject.version) return stopped('analysis-changed', { analysis });
   const { by, at, ownWork } = last.value;
   return { state: 'approved', why: [], analysis, approval: { file: `${folder}approvals/${last.n}.json`, version, by, at, ownWork } };
@@ -226,5 +166,5 @@ export function approvedAnalysis(root, key, { now = Date.now() } = {}) {
   if (answer.state !== 'approved') return answer;
   const saved = [...places.slice(1), places[0]].map((files) => files.find(({ file }) => file === `${folder}team.json`)).find(Boolean);
   if (!saved) return { ...answer, choice: null };
-  return PLAIN_FILE.test(saved.mode) ? { ...answer, choice: { value: strictJson(bytesOf(root, saved)) } } : stopped('not-a-plain-file', { analysis });
+  return isPlain(saved) ? { ...answer, choice: { value: strictJson(bytesOf(root, saved)) } } : stopped('not-a-plain-file', { analysis });
 }

@@ -561,7 +561,7 @@ correct it when a test moves. It is committed with the work, so each commit has 
               "properties": {
                 "of": { "enum": ["code", "product"], "description": "Which of the two proofs of the analysis: that of the code, or that in the product" },
                 "kind": { "enum": ["test", "by-hand", "none"] },
-                "file": { "type": "string", "minLength": 1, "maxLength": 400, "description": "From the top of the repository, with /. The file of the test; for by-hand, the file with the steps, when there is one" },
+                "file": { "type": "string", "minLength": 1, "maxLength": 400, "description": "From the folder of the project, the one with docs/tasks, with /. The file of the test; for by-hand, the file with the steps, when there is one" },
                 "name": { "type": "string", "minLength": 1, "maxLength": 300, "description": "test: the name of that one test, letter for letter as it stands in the file. by-hand: what a person does" },
                 "command": { "type": "string", "minLength": 1, "maxLength": 500, "description": "test only: the command that runs it. Nothing starts it from here" },
                 "reason": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "none only: why there is no proof" }
