@@ -1,0 +1,40 @@
+/**
+ * Which recorded steps count. Pure functions. Node standard library only.
+ *
+ * Nothing is ever taken out of the record. When a fact arrives late and a person asks for it, a step with
+ * the cause `reconciled` names an earlier step (`step/<seq>`) and starts again from there: the steps in
+ * between stay where they are and no longer count.
+ *
+ * A step from a state to the same state is an old form, which nothing writes any more: it said that a
+ * result held the release there. Such a record is still read. The release entered no state with that step,
+ * and its results are among the ones that have to be there still (lib/results.mjs).
+ *
+ *   isHeld(step)       -> boolean
+ *   entries(steps)     -> the steps with which a state began
+ *   isReconciled(step) -> boolean
+ *   keptBy(step)       -> the number of the step it starts again from, or null
+ *   counting(steps)    -> the steps that count, in order, without the reconciled ones themselves
+ *   reworkSince(steps) -> the time of the last return from a release to development, or null
+ *   reconciledIn(steps) ->[{ step, keeps, late: [ref], account }]   what `status` shows
+ */
+export const RECONCILED = 'reconciled';
+const STEP = /^step\/([1-9]\d{0,5})$/;
+
+export const isReconciled = (step) => step.cause.kind === RECONCILED;
+export const isHeld = (step) => !isReconciled(step) && step.from === step.to;
+export const entries = (steps) => steps.filter((s) => !isHeld(s));
+const markOf = (step) => step.evidence.find((e) => e.kind === RECONCILED) ?? null;
+
+export function keptBy(step) {
+  const m = STEP.exec(markOf(step)?.ref ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+export const counting = (steps) => steps.reduce((kept, s) => (isReconciled(s) ? kept.filter((k) => k.seq <= keptBy(s)) : [...kept, s]), []);
+
+/** When a rejected release last sent a task back: a change merged before that does not count any more. */
+export const reworkSince = (steps) => steps.findLast((s) => s.from === 'in_release' && s.to === 'in_development')?.at ?? null;
+
+export const reconciledIn =(steps) => steps.filter(isReconciled).map((s) => ({
+  step: s.seq, keeps: keptBy(s), late: [...new Set(s.evidence.filter((e) => e.kind !== RECONCILED).map((e) => e.ref))], account: markOf(s)?.account ?? null,
+}));

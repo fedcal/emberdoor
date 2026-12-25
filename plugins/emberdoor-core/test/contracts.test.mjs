@@ -3,6 +3,7 @@
 // synthetic on purpose. A fixture that needs a NUL writes the escape, never the raw byte.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -185,6 +186,12 @@ const VALID = {
     invertChecks: [{ cause: 'outbox not drained', check: 'node --test test/outbox.test.mjs', result: 'pass' }],
     reScans: 0,
   },
+  'delivery-step.v1': {
+    schema: 'delivery-step.v1', tenant: 'orders', subject: { kind: 'task', id: 'ORD-142' }, seq: 2,
+    previous: `sha256:${'a'.repeat(64)}`, from: 'planned', to: 'assigned', assignment: 1, at: '2026-12-01T08:05:00Z',
+    cause: { kind: 'item', ref: 'item/ORD-142' }, actor: { kind: 'engine', run: 'run/77', tenantFileCommit: 'b'.repeat(40) },
+    evidence: [{ kind: 'item', ref: 'item/ORD-142', account: { provider: 'jira', accountId: '557058:aa' } }],
+  },
   'environment.v1': {
     schema: 'environment.v1', id: 'production', role: 'production', order: 3, forgeEnvironment: 'production',
     commands: { deploy: ['node', 'deploy.mjs'], observe: ['node', 'observe.mjs'] }, approval: 'platform',
@@ -197,6 +204,13 @@ const VALID = {
     chat: [{ provider: 'slack', channel: '#orders' }], ci: { provider: 'jenkins' },
     environments: [{ schema: 'environment.v1', id: 'development', label: 'Sviluppo', role: 'development', order: 1, components: ['api'], approvers: [{ provider: 'github', accountId: '1002' }] }],
     notUsed: [{ role: 'acceptance', reason: 'one customer only' }], stateLabels: [{ kind: 'task', state: 'planned', label: 'Da fare' }], extra: { anything: [1] },
+  },
+  'tenant.v2': {
+    schema: 'tenant.v2', tenant: 'orders',
+    components: [{ id: 'api', path: 'backend', stack: 'maven' }],
+    environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1 }],
+    reconciliations:[{ subject: { kind: 'task', id: 'ORD-142' }, late: [{ ref: 'run/77', at: '2026-12-24T09:00:00Z' }], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the result was written an hour late' }],
+    confirmations: [{ task: 'ORD-142', release: { id: 'r-8', commit: 'b'.repeat(40) }, laterCommits: ['c'.repeat(40)], meaning: 'replaced', replacedBy: 'ORD-150', by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the new form does the same work' }],
   },
 };
 
@@ -393,6 +407,17 @@ const INVALID = {
     ['why over maxLength', (d) => ({ ...d, why: 'x'.repeat(301) }), 'longer than 300'],
     ['unexpected property', (d) => ({ ...d, persona: 'world-class architect' }), 'unexpected property "persona"'],
   ],
+  'delivery-step.v1': [
+    ['missing previous', (d) => without(d, 'previous'), 'missing required property "previous"'],
+    ['previous is not a hash', (d) => ({ ...d, previous: 'abc' }), '#/previous'],
+    ['a step that names no delivery file', (d) => ({ ...d, actor: { kind: 'engine' } }), 'missing required property "tenantFileCommit"'],
+    ['a time that is not UTC to the second', (d) => ({ ...d, at: '2026-12-01T08:05:00+01:00' }), '#/at'],
+    ['a key that is a path', (d) => ({ ...d, subject: { kind: 'task', id: '../x' } }), '#/subject/id'],
+    ['an address in place of a reference', (d) => ({ ...d, cause: { kind: 'item', ref: 'https://example.org/x' } }), '#/cause/ref'],
+    ['a name beside an account', (d) => ({ ...d, evidence: [{ ...d.evidence[0], account: { provider: 'jira', accountId: '1', name: 'x' } }] }), 'unexpected property "name"'],
+    ['a kind of subject nobody defined', (d) => ({ ...d, subject: { kind: 'environment', id: 'x' } }), '#/subject/kind: must be one of'],
+    ['a title', (d) => ({ ...d, title: 'x' }), 'unexpected property "title"'],
+  ],
   'environment.v1': [
     ['missing role', (d) => without(d, 'role'), 'missing required property "role"'],
     ['role outside enum', (d) => ({ ...d, role: 'staging' }), '#/role: must be one of'],
@@ -401,12 +426,29 @@ const INVALID = {
     ['a credential name in lower case', (d) => ({ ...d, credentials: ['prod role'] }), '#/credentials/0'],
     ['unexpected property', (d) => ({ ...d, password: 'x' }), 'unexpected property "password"'],
   ],
+  'tenant.v2': [
+    ['a request that names nobody', (d) => ({ ...d, reconciliations: [without(d.reconciliations[0], 'by')] }), 'missing required property "by"'],
+    ['a request that names no step', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], upTo: 'all' }] }), '#/reconciliations/0/upTo'],
+    ['a request with no late fact', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], late: [] }] }), '#/reconciliations/0/late'],
+    ['a request that says which state it wants', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], to: 'live' }] }), 'unexpected property "to"'],
+    ['a confirmation that names nobody', (d) => ({ ...d, confirmations: [without(d.confirmations[0], 'by')] }), 'missing required property "by"'],
+    ['a confirmation of a release without its commit', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], release: { id: 'r-8' } }] }), 'missing required property "commit"'],
+    ['a confirmation that names no later commit', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], laterCommits: [] }] }), '#/confirmations/0/laterCommits'],
+    ['a confirmation with a short commit id', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], laterCommits: ['abc1234'] }] }), '#/confirmations/0/laterCommits/0'],
+    ['a confirmation without a reason', (d) => ({ ...d, confirmations: [without(d.confirmations[0], 'reason')] }), 'missing required property "reason"'],
+    ['a confirmation that means something else', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], meaning: 'delivered' }] }), '#/confirmations/0/meaning: must be one of'],
+    ['a word for a run that the platform deleted', (d) => ({ ...d, statements: [] }), 'unexpected property "statements"'],
+    ['schema id of v1', (d) => ({ ...d, schema: 'tenant.v1' }), '#/schema: must equal "tenant.v2"'],
+  ],
   'tenant.v1': [
     ['a label with no text', (d) => ({ ...d, stateLabels: [{ kind: 'task', state: 'planned', label: '' }] }), '#/stateLabels/0/label'],
     ['a role left out with no reason', (d) => ({ ...d, notUsed: [{ role: 'acceptance' }] }), 'missing required property "reason"'],
     ['a site with a password in it', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://a:b@example.com' } }), '#/tracker/site'],
     ['a site with a path that goes up', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://example.com/../x' } }), '#/tracker/site'],
     ['one chat that is not in a list', (d) => ({ ...d, chat: d.chat[0] }), '#/chat'],
+    ['one list of approvers for the whole file', (d) => ({ ...d, approvers: { production: [{ provider: 'github', accountId: '1002' }] } }), 'unexpected property "approvers"'],
+    ['a request, which only v2 has', (d) => ({ ...d, reconciliations: [] }), 'unexpected property "reconciliations"'],
+    ['a confirmation, which only v2 has', (d) => ({ ...d, confirmations: [] }), 'unexpected property "confirmations"'],
     ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
     ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
     ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],
@@ -539,4 +581,22 @@ test('a closed contract refuses an unknown key called like something every objec
   const errors = validate(schema, JSON.parse('{"name":"x","constructor":"a","valueOf":"b","__proto__":"c"}'));
   for (const key of ['constructor', 'valueOf', '__proto__']) assert.ok(errors.some((e) => e.includes(`unexpected property "${key}"`)), `${key}: ${errors}`);
   assert.ok(errors.some((e) => e.includes('missing required property "toString"')), String(errors));
+});
+
+test('tenant.v1 and environment.v1 are, byte for byte, what 0.3.6 released', () => {
+  const released = { 'tenant.v1': '2fcf2b5496e032bb4b9d9750a5fc899ced02d213', 'environment.v1': 'fee25d142462e959653e7ca805c403fa7e4503e5' };
+  for (const [id, blob] of Object.entries(released)) {
+    // The name git gives to a file. A checkout on Windows may end its lines with CR LF.
+    const text = fs.readFileSync(path.join(SCHEMA_DIR, `${id}.schema.json`), 'utf8').replaceAll('\r\n', '\n');
+    assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex'), blob, `${id}: a change to a published format is a new version`);
+  }
+});
+
+test('tenant.v2 is tenant.v1 with two more lists, so a v1 file needs only the other id', () => {
+  const [v1, v2] = ['tenant.v1', 'tenant.v2'].map((id) => loadSchema(id, SCHEMA_DIR).schema);
+  const { schema: ignored, reconciliations, confirmations, ...rest } = v2.properties;
+  const { schema: alsoIgnored, ...before } = v1.properties;
+  assert.ok(reconciliations && confirmations);
+  assert.deepEqual([rest, v2.required], [before, v1.required]);
+  assert.deepEqual(check('tenant.v2', { ...VALID['tenant.v1'], schema: 'tenant.v2' }), []);
 });

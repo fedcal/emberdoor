@@ -26,6 +26,15 @@ test('rules between fields are said in words, and the exit code is 1', () => {
   }
 });
 
+test('an environment that lists nobody is said so, and the exit code stays the same', () => {
+  const nobody = (t) => { const p = t.environments.find((e) => e.id === 'production'); delete p.approvers; };
+  const before = emberdoorJson(project(tenant()), ['check']);
+  const r = emberdoorJson(project(tenant(nobody)), ['check']);
+  assert.equal(r.status, before.status, r.all);
+  assert.match(said(cap(r, 'approval:production'))['nobody-may-approve'], /nobody may approve here/);
+  assert.equal(said(cap(before, 'approval:production'))['nobody-may-approve'], undefined);
+});
+
 const REPO = '/repos/example/orders';
 const environment = (reviewers) => ({ json: { id: 1, name: 'x', can_admins_bypass: false, protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers }] } });
 

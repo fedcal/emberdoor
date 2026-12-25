@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The twenty-three versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The twenty-five versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -39,11 +39,11 @@ the schema refuses it — with no human in the loop, because the rejection goes 
 agent that wrote it.
 
 Every artifact schema requires `schema` and `producedBy`; `pack.v2` and `pack.v3` describe a data file a plugin
-ships, so they require `schema` only. Every one of the twenty-three sets
+ships, so they require `schema` only. Every one of the twenty-five sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The twenty-three contracts
+## The twenty-five contracts
 
 They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -71,7 +71,9 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `debug.v1` | A debugging record: reproduction, hypotheses with their results, root cause, regression test | `symptom`, `reproduction`, `hypotheses`, `status` |
 | `review.v2` | The review of one commit range, with what was not judged and a disposition per finding; `review.v1` stays valid | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 | `tenant.v1` | The delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
+| `tenant.v2` | Incubating. `tenant.v1` with what people say of the delivery record, `reconciliations` and `confirmations`; `tenant.v1` stays valid (no `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
+| `delivery-step.v1` | Incubating. One step of a task or a release in the record of `emberdoor-delivery`. It states what was read and does not prove it (no `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -155,7 +157,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the twenty-three contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the twenty-five contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.
