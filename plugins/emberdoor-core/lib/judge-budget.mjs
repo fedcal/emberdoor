@@ -12,8 +12,9 @@
  * Twice what the heaviest of 47,900 recorded commands takes: 5.7 million, and 99.9% take less than 2.1 million
  * (measured 2026-12-25). test/judge-budget.test.mjs holds that ordinary long commands take less than half.
  *
- * This is the limit that ends a judgement, on a slow machine too: so many steps took 0.2 s on the machine they were
- * measured on, and 3 s when it was fifteen times slower. The clock below is for a machine that stands still.
+ * This is the limit that ends a judgement, on a slow machine too: of the long commands tried, the slowest took 0.4 s
+ * on the machine they were measured on, and 2.6 s with that machine made six times slower. The clock below is for a
+ * machine that stands still.
  */
 export const MAX_STEPS = 12_000_000;
 /** From the start of the process, which is what the hook's own limit counts from: 15 s in hooks/hooks.json. */
