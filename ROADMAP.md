@@ -3322,8 +3322,8 @@ or M20 has read the official source.
 
 - [x] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
       (`check-journal.mjs` in `plugins/emberdoor-accounting/test/journal.test.mjs`; `check-close.mjs`
-      and `check-invoice-intents.mjs` in `test/close.test.mjs`; run `51811327265` on `v0.3.7`,
-      2026-12-25, nine of nine test jobs `success`.)
+      `check-invoice-intents.mjs` and `seal-journal.mjs` in `test/close.test.mjs`; run `51811327265`
+      on `v0.3.7`, 2026-12-25, nine of nine test jobs `success`.)
 - [x] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
       reason. (6/13 on `v0.3.7`, 2026-12-25; the seven uncovered tasks each carry a `reason`.)
 - [x] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
