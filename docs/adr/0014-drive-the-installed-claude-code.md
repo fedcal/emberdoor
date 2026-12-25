@@ -194,7 +194,7 @@ Figures walk only between two such facts. Texts of the conversation stay in memo
 | Stopping one worker | not offered; the team can be stopped | the trial |
 | An interrupt on Windows, where Node.js cannot send that signal gently | the input is closed first, then the process is ended | a Windows machine |
 | Whether a phase resumed in a new process keeps the name of each worker | each phase shows its own workers | the trial |
-| Pressing Stop during a long command of a worker in the background: the wait can last 10 minutes (S1) | the limit is set to 5 seconds when the app leaves | the trial |
+| What a worker in the background does after Stop: a run may wait up to 10 minutes for such work (S1) | the app does not wait: after the two times of section 3 the process is ended | the trial |
 
 The trial uses the real program, a model and the person's account, so a person starts it. It is a slice of the plan with a written list, and until it has passed the adapter runs without questions (option D).
 

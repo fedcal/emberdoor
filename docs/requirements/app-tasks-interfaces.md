@@ -369,7 +369,7 @@ Rules that W1 proves once, for everybody:
 - Approving an analysis and answering a trial are **not** kinds. They go through the service of approvals, which alone holds the function that writes an `approval.v1`, and uses `commit` underneath.
 - **git runs nothing of the project.** A commit is made without the working folder: objects written directly, the reference sent with its expected old value, hooks and filters of the repository switched off. A project that refuses unsigned commits refuses these, and the page says so.
 
-The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is extended by W1 and by nobody else.
+The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is changed once, by F2: it then reads its answers from one file for each slice.
 
 ## 3. The engine
 
