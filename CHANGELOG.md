@@ -119,6 +119,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
   why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
 - **The record is read only from the repository that the delivery file names,** over https or ssh, whatever `--remote` says.
+  The address has to be a plain one: an encoded character in the user or the password, or an accent in the name, is refused.
   Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
   name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
   sparse one and one made with `--recurse-submodules` end with exit 2.
