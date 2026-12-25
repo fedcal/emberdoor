@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { changeFor, draftFor, isHalf, leftAfter, waysOf, whyNotReason } from '../../src/core/tasks/back.mjs';
+import { LONGEST_TITLE } from '../../src/core/tasks/create.mjs';
 import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
 import { mapsOf, wordsFor } from '../../src/core/tasks/state-map.mjs';
 import { stepOf } from '../../src/core/tasks/step-of.mjs';
@@ -127,24 +128,24 @@ describe('the reason, what is left, and the new task', () => {
     const words = { title: 'Export the bookings', follows: 'Follows #1.' };
     assert.deepEqual(draftFor(words, ' It fails in March '), { title: 'Export the bookings', text: 'Follows #1.\n\nIt fails in March', first: '', second: '' });
     assert.deepEqual(old, frozen);
-    assert.equal([...draftFor({ ...words, title: 'x'.repeat(400) }, 'w').title].length, 256);
+    assert.equal([...draftFor({ ...words, title: 'x'.repeat(400) }, 'w').title].length, LONGEST_TITLE);
   });
 });
 
 /** The computer's side of the panel, with the facts worked out from the record as the app does. */
-function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepStates = STATES, disk = false } = {}) {
+function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepStates = STATES, disk = false, file = null } = {}) {
   const records = new Map([[task.id, structuredClone(task)]]);
   const log = { sent: [], told: [], prepared: [] };
   const lines = [];
   const own = mapsWith(stepStates);
   const given = {
-    project: { seen: () => '/work/orders' }, tell: (name) => log.told.push(name), delivery: { text: async () => null },
+    project: { seen: () => '/work/orders' }, tell: (name) => log.told.push(name), delivery: { text: async () => file },
     tasks: {
       writes: {
         prepare: async (change) => {
           if (prepared[change.kind]) return prepared[change.kind];
           log.prepared.push(change);
-          return { state: 'ready', preview: { id: change.kind, account: 'octocat', calls: [change.kind === 'state' ? { what: 'status', before: change.with.from, after: change.with.to } : { what: 'comment', before: null, after: change.with.text }] } };
+          return { state: 'ready', preview: { id: change.kind, account: 'octocat', calls: [change.kind === 'state' ? { what: 'state', before: change.with.from, after: change.with.to } : { what: 'comment', before: null, after: change.with.text }] } };
         },
         send: async (id) => { log.sent.push(id); return { calls: [], writeId: `w-${id}`, outcome: 'done', ...results[id] }; },
       },
@@ -179,7 +180,7 @@ describe('the panel, on the computer', () => {
   test('a pause sends the state and then the reason, and going on puts back the state it had', async () => {
     const host = app();
     const shown = await host.run('prepare', REASON);
-    assert.deepEqual([shown.rows.map(({ what }) => what), shown.account], [['status', 'comment'], 'octocat']);
+    assert.deepEqual([shown.rows.map(({ what }) => what), shown.account], [['state', 'comment'], 'octocat']);
     assert.deepEqual([(await host.run('send')).outcome, host.log.sent, host.now()], ['done', ['state', 'comment'], 'Blocked']);
     const paused = await host.run('read');
     assert.deepEqual([paused.step, paused.can[0].way, paused.can[0].to, paused.half], ['stopped', 'resume', 'In Progress', null]);
@@ -260,6 +261,11 @@ describe('the panel, on the computer', () => {
   test('a way without a state of its own is not offered, and says why', async () => {
     const view = await app({ stepStates: { ...STATES, stopped: 'In Progress' } }).run('read');
     assert.deepEqual([view.can.map(({ way }) => way), view.cannot.find(({ way }) => way === 'pause')], [['cancel'], { way: 'pause', why: 'shared' }]);
+  });
+  test('the states of a project on Jira say nothing of a task of GitHub, even when they have the same names', async () => {
+    const file = JSON.stringify({ tracker: { provider: 'jira', site: 'https://example.atlassian.net', project: 'PRE' } });
+    const view = await app({ file }).run('read');
+    assert.deepEqual([view.can, view.cannot.filter(({ why }) => why === 'no-map').map(({ way }) => way)], [[], ['pause', 'cancel']]);
   });
   test('a full disk after the first write is said, and the second is not sent', async () => {
     const host = app({ disk: true });

@@ -93,11 +93,12 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
       });
     }
     test(`the review has the reason to its end, in ${language}`, async () => {
-      const host = await open({ 'taskBack.prepare': { state: 'ready', way: 'cancel', account: 'octocat', rows: [{ what: 'status', before: '', after: 'Dropped' }, { what: 'comment', before: '', after: `${'long '.repeat(180)}end` }] } }, { language });
+      const host = await open({ 'taskBack.prepare': { state: 'ready', way: 'cancel', account: 'octocat', rows: [{ what: 'state', before: '', after: 'Dropped' }, { what: 'comment', before: '', after: `${'long '.repeat(180)}end` }] } }, { language });
       host.session.writeBackReason('x');
       await host.session.prepareBack('cancel');
       const page = drawn(host);
-      for (const text of ['long end', 'octocat', words['taskBack.review.cancel'], words['taskBack.review.cancel.lost'], words['taskBack.nothing']]) assert.ok(page.includes(escaped(text)), text);
+      for (const text of ['long end', 'octocat', words['taskBack.review.cancel'], words['taskBack.review.cancel.lost'], words['taskBack.nothing'], words['taskBack.what.state']]) assert.ok(page.includes(escaped(text)), text);
+      assert.equal(page.includes('taskBack.'), false);
     });
     test(`half done, in ${language}`, async () => {
       const page = drawn(await open({ 'taskBack.read': view({ half: { way: 'pause', why: 'We wait' } }) }, { language }));

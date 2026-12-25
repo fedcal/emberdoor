@@ -11,6 +11,7 @@ import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
 import { changeFor, commentWith, isHalf, lastArrived, leftAfter, NEEDS_REASON, pausedFrom, WAY_BACK, waysOf, whyNotReason, writesState } from '../../core/tasks/back.mjs';
+import { trackerOf } from '../../core/tasks/jira-task.mjs';
 import { TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';
@@ -20,8 +21,16 @@ import { allKept } from '../../core/tasks/task.mjs';
 /** Preparing asks the platform, and it counts for the person. */
 const SELDOM = { most: 10, within: 60_000 };
 
+/** The project matches the states of one platform. Those say nothing of a task of the other one, even under the same name. */
+async function mapsNow({ delivery }, mainBranchFile, folder, { source: { provider } }) {
+  const text = await delivery.text(folder);
+  if (trackerOf(text) !== provider) return mapsOf({ found: { state: 'absent' }, delivery: null });
+  return mapsOf({ found: await mainBranchFile.read(folder, TRACKER_NAME), delivery: text });
+}
+
 /** Everything about one task, read now; null when the app does not have it. */
-async function situation({ tasks, delivery }, mainBranchFile, folder, id) {
+async function situation(given, mainBranchFile, folder, id) {
+  const { tasks } = given;
   const facts = await tasks.facts.read(id);
   if (!facts) return null;
   const { task } = facts;
@@ -29,7 +38,7 @@ async function situation({ tasks, delivery }, mainBranchFile, folder, id) {
   const state = task.fields.state.read;
   const line = lastArrived((await tasks.history.read(id)).entries, state);
   const found = waysOf(facts, step);
-  const maps = found.can.some(writesState) ? mapsOf({ found: await mainBranchFile.read(folder, TRACKER_NAME), delivery: await delivery.text(folder) }) : null;
+  const maps = found.can.some(writesState) ? await mapsNow(given, mainBranchFile, folder, task) : null;
   const looked = found.can.map((way) => ({ way, ...(writesState(way) ? changeFor(way, { task, maps, from: pausedFrom(line, state), at: step.at }) : { state: 'ready' }) }));
   return {
     facts, task, step, unsure: found.unsure, half: isHalf(line, state) ? line : null,

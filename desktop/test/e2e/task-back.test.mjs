@@ -134,6 +134,9 @@ describe('stopping a task and going on', { skip }, () => {
     await s.page.locator('#back-pause').press('Enter');
     await s.page.locator('#back-yes').waitFor();
     assert.deepEqual([await sent(), (await runAxe(s)).wrong], [[], []]);
+    const shown = await s.page.locator('[aria-labelledby="back-review-title"]').innerText();
+    // The names of the writes come from the program that writes: one without its words would be shown as the name of a word.
+    assert.deepEqual([/taskBack\./.test(shown), /^State\b/m.test(shown), /Comment/.test(shown)], [false, true, true]);
     await picture('review');
     await s.answerDialogs(1);
     await s.page.locator('#back-yes').press('Enter');
