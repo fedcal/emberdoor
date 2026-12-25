@@ -135,6 +135,11 @@ const VARS = [
     en: 'GitHub Actions runner name used by `scripts/quickstart-timing.mjs` to label its table; falls back to `os.type()`.',
     it: 'Nome del runner di GitHub Actions usato da `scripts/quickstart-timing.mjs` per etichettare la tabella; ripiega su `os.type()`.',
   },
+  {
+    name: 'PATH', audience: 'internal',
+    en: 'The search path of the system. `scripts/trials/integration-guides.mjs` passes yours to the commands it runs in its temporary folder. Repository tooling; not for users.',
+    it: 'Il percorso di ricerca del sistema. `scripts/trials/integration-guides.mjs` passa il tuo ai comandi che esegue nella sua cartella temporanea. Strumento del repository; non per gli utenti.',
+  },
 ];
 
 const found = scan();
