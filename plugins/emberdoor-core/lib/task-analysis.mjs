@@ -123,7 +123,8 @@ function tableAt(lines, from) {
 /* ------------------------------------------------------------------ what the task touches */
 
 const TOUCHES = '<!-- emberdoor:touches -->';
-const { areas: AREAS } = loadTeamRules();
+/** Read when it is needed: a damaged file is an answer of the program that asks, and not a crash while it loads. */
+const areaNames = () => Object.keys(loadTeamRules().areas);
 const NEEDS_PLACE = ['code', 'customer-data'];
 const PLAIN_NAME = /^[\w -]+$/;
 const isPlace = (text) => text.length <= 1000 && /[\p{L}\p{N}]/u.test(text) && !/[\p{Cc}\p{Cf}]/u.test(text);
@@ -164,7 +165,7 @@ function answerAbout(area, rows, isUnclear) {
 function touchesOf({ problem, table }) {
   const rows = problem ? [] : table.rows.map(rowOf);
   const isUnclear = rows.some(({ area }) => !PLAIN_NAME.test(area));
-  const first = Object.keys(AREAS).map((area) => answerAbout(area, rows, isUnclear));
+  const first = areaNames().map((area) => answerAbout(area, rows, isUnclear));
   const says = (area, answer) => first.some((one) => one.area === area && one.said.answer === answer);
   const isApart = says('customer-data', 'no') && says('new-personal-data', 'yes');
   const all = first.map((one) => (isApart && one.area === 'customer-data' ? { ...one, doubt: 'people-data-disagree', said: { ...one.said, answer: 'not-known' } } : one));
@@ -292,7 +293,7 @@ const WORDS = Object.freeze({
 /** The key is the only thing in it that comes from the task. `commit` is what the agents read, or null when it is not known. */
 export function formOf({ language, key, depth, commit }) {
   const words = WORDS[language];
-  const table = [TOUCHES, '| Area | Answer | Where | Made with |', '|---|---|---|---|', ...Object.keys(AREAS).map((area) => `| \`${area}\` | \`not-known\` | | |`)].join('\n');
+  const table = [TOUCHES, '| Area | Answer | Where | Made with |', '|---|---|---|---|', ...areaNames().map((area) => `| \`${area}\` | \`not-known\` | | |`)].join('\n');
   const under = { changes: [`### ${words.touches}`, table], proofs: [`| ${words.conditions.join(' | ')} |\n|---|---|---|`] };
   const head = `> ${words.depth}: ${words[depth]}.${commit ? ` ${words.read} \`${commit}\`.` : ''}`;
   return `${[`# ${key}`, head, ...SECTIONS.flatMap(({ id, title }) => [`## ${title[language]}`, ...(under[id] ?? [])])].join('\n\n')}\n`;

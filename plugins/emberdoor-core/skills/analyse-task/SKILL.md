@@ -25,9 +25,9 @@ node "${CLAUDE_SKILL_DIR}/scripts/begin.mjs" <key> --depth full --phase analysis
 When the desktop app started this run, leave the key out: it is in the order of the app, and a tool puts it where it belongs. **Never
 type the key or the id of the run into a handoff.** Without a depth, use `full`.
 
-- Exit 0: use `file`, `language`, `form`, `team`, `asks`, `wave` and `handoff` as they are.
+- Exit 0: use `branch`, `file`, `language`, `form`, `team`, `asks`, `wave` and `handoff` as they are.
 - Exit 1: the reason is in `why`. Exit 2: nobody could look, for example because the repository cannot be read. In both cases stop
-  and say it. An analysis by somebody who has not seen the code is worse than none.
+  and say it, with the handoff of the last section. An analysis by somebody who has not seen the code is worse than none.
 
 ## Who works
 
@@ -101,7 +101,8 @@ handoff with the proposed title, text and conditions. No file of the project cha
 After every agent has ended, write **one new handoff** with `blackboard_write`: `wave` as given, `schema` as in `handoff`, and in
 `artifacts` the path of the document (for `draft`, the artifacts of the agents). `summary` says how many conditions and open
 questions there are, and who was not available. Leave out `task`, `run` and `round`. If you had to stop, the status is `blocked`,
-and `blockedBy` says by what. In a new version, the answers to the remarks go in an artifact beside it.
+and `blockedBy` says by what, also when no agent was started: then `artifacts` has the path
+where the document would be, and `wave` is the name of the phase. In a new version, the answers to the remarks go in an artifact beside it.
 
 Do not commit and do not push. A version is a commit on the branch `analysis/<key>` that changes the document, and its number is the
 count of those commits, so it is not written in the file. Saving one is for the app or the person.

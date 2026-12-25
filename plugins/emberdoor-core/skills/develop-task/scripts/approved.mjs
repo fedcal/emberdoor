@@ -4,6 +4,7 @@
  *   approvedAnalysis(root, key, { now })   `{ state: 'approved' | 'stopped' | 'not-judged', why, analysis, approval, choice }`
  *   rulesOnMain(root)                      `{ state, rules }`: who may approve, from the main branch as this clone knows it.
  *   placeOf(key)                           `{ key, root }`: of the order of the app when there is one, else of the caller.
+ *   isOnMain(root)                         is the main branch open here?
  *   waveOf(key, phase)                     a folder of the blackboard that no earlier run has used.
  *
  * It fetches nothing, and it does not know the text of the task on its platform or who worked on the task. The app looks at
@@ -14,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { contractProblems } from '../../../lib/contract-rules.mjs';
 import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
 import { STATE_DIRS } from '../../../lib/names.mjs';
-import { runGitWhole } from '../../../lib/safe-git.mjs';
+import { runGit, runGitWhole } from '../../../lib/safe-git.mjs';
 import { FILES, readAnalysis } from '../../../lib/task-analysis.mjs';
 import { order } from '../../../lib/task-order.mjs';
 
@@ -71,6 +72,13 @@ function orNull(ask) {
 }
 const commitOf = (root, ref) => orNull(() => line(root, 'rev-parse', '--verify', '-q', `${ref}^{commit}`));
 const isBefore = (root, one, other) => orNull(() => git(root, 'merge-base', '--is-ancestor', one, other)) !== null;
+
+/** Nobody works on the main branch. False when no branch is open, as in a worktree at a commit. */
+export function isOnMain(root) {
+  const nameOf = (ref) => { try { return runGit(root, ['symbolic-ref', '-q', ref]).trim(); } catch { return null; } };
+  const main = nameOf('refs/remotes/origin/HEAD')?.replace('refs/remotes/origin/', '');
+  return Boolean(main) && nameOf('HEAD') === `refs/heads/${main}`;
+}
 
 /** `[{ mode, id, file }]` below `folder` of the project, in a commit. */
 function filesAt(root, commit, folder) {

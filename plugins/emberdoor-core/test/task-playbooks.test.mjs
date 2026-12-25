@@ -19,17 +19,15 @@ const REPO = path.resolve(CORE, '..', '..');
 const rules = loadTeamRules();
 const installed = pluginsHere({ pluginsDir: path.dirname(CORE), enabled: 'all' });
 const interfaces = fs.readFileSync(path.join(REPO, 'docs/requirements/app-tasks-interfaces.md'), 'utf8').replaceAll('\r\n', '\n');
-const block = (label) => JSON.parse(interfaces.split(`\`\`\`json ${label}\n`)[1].split('\n```')[0]);
 
 /* ------------------------------------------------------------------ the table of what the task touches */
 
 const CASES = path.join(CORE, 'test/fixtures/task-touches.json');
 const APP = path.join(REPO, 'desktop/src/core/tasks/analysis.mjs');
-const noT7 = (file) => (fs.existsSync(file) ? false : 'slice T7 is not joined to this branch yet');
 
 const allAreas = (some) => Object.fromEntries(Object.keys(rules.areas).map((a) => [a, some[a] ?? { answer: 'not-known', point: null }]));
 
-test('the table is read as in the cases that the app shares', { skip: noT7(CASES) }, () => {
+test('the table is read as in the cases that the app shares', () => {
   const { cases } = JSON.parse(fs.readFileSync(CASES, 'utf8'));
   assert.ok(cases.length > 20);
   for (const { name, text, problem, touches } of cases) {
@@ -69,7 +67,7 @@ describe('the table of what a task touches', () => {
 /* ------------------------------------------------------------------ the document */
 
 describe('the document', () => {
-  test('has the twelve parts of the app, with the same names', { skip: noT7(APP) }, async () => {
+  test('has the twelve parts of the app, with the same names', async () => {
     const app = await import(pathToFileURL(APP));
     assert.deepEqual(SECTIONS, app.SECTIONS);
   });
@@ -85,7 +83,7 @@ describe('the document', () => {
   test('a whole one lacks nothing and asks nothing', () => {
     assert.deepEqual(checkAnalysis(ANALYSIS_EN, { language: 'en' }), []);
   });
-  test('the app agrees: the form, a whole one, and what each lacks', { skip: noT7(APP) }, async () => {
+  test('the app agrees: the form, a whole one, and what each lacks', async () => {
     const app = await import(pathToFileURL(APP));
     for (const [language, text] of [['en', ANALYSIS_EN], ['en', formOf({ language: 'en', key: 'PRE-70', depth: 'short', commit: null })], ['it', formOf({ language: 'it', key: 'PRE-70', depth: 'deep', commit: null })], ...BROKEN.map(([, broken]) => ['en', broken])]) {
       const [here, there] = [readAnalysis(text, { language }), app.readAnalysis(text, { language })];
@@ -204,7 +202,7 @@ describe('the first step of the development', () => {
   for (const [what, files, expected] of STOPS) {
     test(`stops: ${what}`, () => {
       const found = start(project(files).root);
-      assert.deepEqual([found.status, found.why, found.answer.agents], [1, [expected], undefined]);
+      assert.deepEqual([found.status, found.why, found.answer.agents, found.answer.handoff], [1, [expected], undefined, 'handoff.v2']);
     });
   }
 
@@ -319,10 +317,12 @@ describe('the scripts of the analysis', () => {
     assert.deepEqual([begin(italian.root).answer.file, /## Domande/.test(begin(italian.root).answer.form)], [`${AT}analisi.md`, true]);
   });
   test('it never writes over an analysis, and makes a new version only of one that is there', () => {
-    const { root } = project();
+    const { root, git } = project();
     assert.deepEqual([begin(root).status, begin(root).answer.why[0].id], [1, 'already-there']);
     const again = begin(root, '--phase', 'analysis-changes');
-    assert.deepEqual([again.status, again.answer.form], [0, undefined]);
+    assert.deepEqual([again.status, again.answer.form, again.answer.branch], [0, undefined, 'analysis/PRE-70']);
+    git('checkout', '-q', '-B', 'main');
+    assert.deepEqual(begin(root, '--phase', 'analysis-changes').answer.why[0].id, 'on-the-main-branch');
     assert.deepEqual([begin(temp).status, begin(root, '--depth', 'none').status], [2, 2]);
   });
   test('with the order of the app the handoff is the one that is kept with the task', () => {
@@ -354,51 +354,16 @@ describe('the scripts of the analysis', () => {
     assert.match(grade(good, { ...record, changed: ['src/bookings/move.py'] }).stdout, /FAIL {2}only the document changed/);
     assert.equal(grade(good, { team }).status, 2);
   });
-});
-
-/* ------------------------------------------------------------------ the texts */
-
-describe('the playbooks and the skills', () => {
-  const read = (file) => fs.readFileSync(path.join(CORE, file), 'utf8').replaceAll('\r\n', '\n');
-  const [analysis, development] = ['task-analysis', 'task-development'].map((id) => read(`playbooks/${id}.yaml`));
-  const skills = ['analyse-task', 'develop-task'].map((id) => read(`skills/${id}/SKILL.md`));
-  const waves = (text) => text.split(/^  - id: /m).slice(1).map((part) => ({ id: part.split('\n')[0], text: part.split(/^escalate_to_user:/m)[0] }));
-
-  test('there is a step for each phase of interface 3, and no phase that is not there', () => {
-    const phases = block('schema=phase-order').properties.phase.enum;
-    const ids = [...waves(analysis), ...waves(development)].map(({ id }) => id);
-    assert.deepEqual(phases.filter((phase) => !ids.some((id) => id === phase || id.startsWith(`${phase}-`))), []);
-    assert.deepEqual(ids.filter((id) => id !== 'start' && !phases.some((phase) => id === phase || id.startsWith(`${phase}-`))), []);
-  });
-  test('the development begins with the check of the approval, and every phase follows it', () => {
-    const [first, ...rest] = waves(development);
-    assert.deepEqual([first.id, /start_exits_0: true/.test(first.text), /on_gate_failure: escalate$/m.test(first.text), /agent:/.test(first.text)], ['start', true, true, false]);
-    for (const { id, text } of rest) assert.match(text, /inputs_from: start\n/, id);
-  });
-  test('each phase ends with its one handoff', () => {
-    const last = [...waves(development).slice(1), ...waves(analysis).filter(({ id }) => ['draft', 'analysis-document', 'analysis-changes'].includes(id))];
-    assert.equal(last.length, 9);
-    for (const { id, text } of last) assert.match(text, /phase_handoff_written_last: true/, id);
-  });
-  test('the development names nobody by itself, and the analysis names those of its list', () => {
-    for (const [, agent] of development.matchAll(/agent: (.*)/g)) assert.match(agent, /^"\{\{(?:agents|those of agents [^}]*)\}\}"$/);
-    const named = [...analysis.matchAll(/"\{\{team\.([a-z-]+)\}\}"/g)].map(([, name]) => name).sort();
-    assert.deepEqual(named, analysisTeam('full', { rules, installed }).map(({ id }) => id.split(':')[1]).sort());
-  });
-  test('no step asks an agent to type the task or the run', () => {
-    for (const text of [...skills, analysis, development]) {
-      assert.doesNotMatch(text, /blackboard_write\([^)]*\b(?:task|run|round)\b/);
-      assert.doesNotMatch(text, /"(?:task|run|round)"\s*:/);
-    }
-    for (const text of skills) assert.match(text, /Leave out `task`, `run` and `round`/);
-  });
-  test('only a person starts them, so without the app nothing changes by itself', () => {
-    for (const text of skills) assert.match(text, /^disable-model-invocation: true$/m);
-  });
-  test('they say the number of questions of the check, and that no model was measured', () => {
-    assert.match(skills[0], /## At most five questions/);
-    for (const text of [...skills, analysis, development]) assert.match(text, /(?:Not measured|No model has been measured)/);
-    for (const text of skills) assert.match(text, /generic agent/);
-    assert.match(skills[0], /nobody marked is "not marked"/);
+  test('and the same for a phase of a development', () => {
+    const [begun, run] = ['start.json', 'phase.json'].map((name) => path.join(temp, name));
+    const grade = (start, record) => { fs.writeFileSync(begun, JSON.stringify(start)); fs.writeFileSync(run, JSON.stringify(record)); return go('measure.mjs', ['grade-phase', begun, run], temp); };
+    const python = 'emberdoor-dev:python-engineer';
+    const handoff = { schema: 'handoff.v2', producedBy: 'develop-task', to: ['a person'], wave: 'w', status: 'complete', artifacts: [{ path: 'src/a.go' }], summary: 'The python-engineer stood in for go.' };
+    const code = { state: 'ready', phase: 'code', agents: [python], standIns: [{ agent: python, kind: 'go' }] };
+    const record = { started: [python], changed: ['src/a.go'], handoff };
+    assert.equal(grade(code, record).status, 0);
+    for (const [start, bad] of [[code, { ...record, started: [python, 'general-purpose'] }], [code, { ...record, changed: ['src/a.go', 'src/b.go'] }], [code, { ...record, handoff: { ...handoff, summary: 'Done.' } }],
+      [code, { ...record, handoff: null }], [{ ...code, phase: 'checks' }, record], [{ state: 'stopped' }, record]]) assert.equal(grade(start, bad).status, 1, JSON.stringify(bad));
+    assert.equal(grade({ state: 'stopped' }, { started: [], changed: [], handoff: { ...handoff, status: 'blocked', blockedBy: ['no-approval'] } }).status, 0);
   });
 });

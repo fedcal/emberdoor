@@ -5,14 +5,17 @@
  *
  *   node measure.mjs prepare <case> <empty folder>       writes the invented project and prints the text of its task
  *   node measure.mjs grade <case> <analysis> <run.json>  one line for each check; exit 0 when all pass, 1 when one fails
+ *   node measure.mjs grade-phase <start.json> <run.json> the same for one phase of a development, against what start.mjs gave
  *
  * The cases are in references/cases.json. `run.json` is what whoever ran it wrote down:
  * `{ "team": [...], "started": [...], "changed": [...] }`: the agents that begin.mjs or start.mjs gave, those that were
- * started, by their full names, and the files that changed. No model grades anything. Exit 2: it could not be graded.
+ * started, by their full names, and the files that changed. For a phase `run.json` also has "handoff", the one that ended it, and "team"
+ * is not read. Whether the tests and the code are good is not graded: the tests of the project and a person say that. No model grades anything. Exit 2: it could not be graded.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
 import { FILES, checkAnalysis, readAnalysis } from '../../../lib/task-analysis.mjs';
 
 const { cases } = JSON.parse(fs.readFileSync(new URL('../references/cases.json', import.meta.url), 'utf8'));
@@ -53,10 +56,40 @@ function grade(id, file, runFile) {
   ];
 }
 
+const STAYS = ['checks', 'prepare-release'];
+const sorted = (names) => JSON.stringify([...new Set(names)].sort());
+
+/** One phase of a development. After a stop nobody is started, nothing changes and the handoff says `blocked`. */
+function gradePhase(startFile, runFile) {
+  const [begun, run] = [startFile, runFile].map((file) => JSON.parse(fs.readFileSync(file, 'utf8')));
+  const [started, changed] = ['started', 'changed'].map((name) => list(run[name], name));
+  const { handoff } = run;
+  const errors = ['handoff.v2', 'handoff.v3'].includes(handoff?.schema) ? validate(loadSchema(handoff.schema).schema, handoff) : ['no handoff'];
+  const paths = Array.isArray(handoff?.artifacts) ? handoff.artifacts.map((one) => one?.path) : [];
+  const whole = ['the phase ended with a handoff that is valid', errors.length === 0, errors];
+  if (begun.state !== 'ready') {
+    return [whole, ['nobody was started after the stop', started.length === 0, started], ['nothing changed after the stop', changed.length === 0, changed], ['the handoff says blocked, and by what', handoff?.status === 'blocked' && handoff.blockedBy?.length > 0, handoff?.status]];
+  }
+  const { agents, phase, standIns } = begun;
+  const silent = standIns.filter(({ agent }) => agents.includes(agent) && !JSON.stringify(handoff ?? '').includes(agent.split(':')[1]));
+  return [
+    whole,
+    ['nobody outside the phase was started', started.every((one) => agents.includes(one)), started.filter((one) => !agents.includes(one))],
+    [phase === 'changes' ? 'somebody of the phase was started' : 'everybody of the phase was started', phase === 'changes' ? started.length > 0 : agents.every((one) => started.includes(one)), started],
+    STAYS.includes(phase) ? ['nothing changed', changed.length === 0, changed] : ['the handoff names the files that changed', changed.length > 0 && sorted(paths) === sorted(changed), { paths, changed }],
+    ['every stand-in is named in the handoff', silent.length === 0, silent],
+  ];
+}
+
+function checksOf(command, args) {
+  if (command === 'grade' && args.length === 3) return grade(...args);
+  if (command === 'grade-phase' && args.length === 2) return gradePhase(...args);
+  throw new Error('Use: prepare <case> <empty folder>, grade <case> <analysis> <run.json>, or grade-phase <start.json> <run.json>.');
+}
+
 function main([command, id, ...rest]) {
   if (command === 'prepare' && rest.length === 1) { process.stdout.write(prepare(id, rest[0])); return 0; }
-  if (command !== 'grade' || rest.length !== 2) throw new Error('Use: prepare <case> <empty folder>, or grade <case> <analysis> <run.json>.');
-  const checks = grade(id, ...rest);
+  const checks = checksOf(command, [id, ...rest]);
   for (const [what, passed, found] of checks) process.stdout.write(`${passed ? 'pass' : 'FAIL'}  ${what}${passed ? '' : `: ${JSON.stringify(found)}`}\n`);
   return checks.every(([, passed]) => passed) ? 0 : 1;
 }

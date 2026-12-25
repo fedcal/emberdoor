@@ -17,7 +17,7 @@ import { parseArgs } from 'node:util';
 import { runGit } from '../../../lib/safe-git.mjs';
 import { FILES, MOST_QUESTIONS, SECTIONS, analysisTeam, analysisWork, formOf } from '../../../lib/task-analysis.mjs';
 import { pluginsHere } from '../../../lib/task-team.mjs';
-import { handoffKind, placeOf, rulesOnMain, waveOf } from '../../develop-task/scripts/approved.mjs';
+import { handoffKind, isOnMain, placeOf, rulesOnMain, waveOf } from '../../develop-task/scripts/approved.mjs';
 
 const PHASES = ['analysis', 'analysis-changes'];
 const why = (id, text) => ({ id, text });
@@ -32,6 +32,7 @@ function analysesIn(root, folder) {
 function begin({ key, root }, { depth, phase }) {
   const { agents, asks } = analysisWork(depth);
   const commit = runGit(root, ['rev-parse', 'HEAD']).trim();
+  if (isOnMain(root)) return { state: 'stopped', why: [why('on-the-main-branch', `The main branch is open here. The analysis of this task has a branch of its own, analysis/${key}.`)] };
   const folder = `docs/tasks/${key}/`;
   const names = analysesIn(root, folder);
   const there = Object.keys(FILES).find((one) => FILES[one] === names[0]);
@@ -42,7 +43,7 @@ function begin({ key, root }, { depth, phase }) {
   const here = analysisTeam(depth, { installed: pluginsHere({ root }) });
   const titles = (parts) => parts.map((id) => SECTIONS.find((one) => one.id === id).title[language]);
   return {
-    state: 'ready', why: [], task: key, phase, depth, asks, language, file: `${folder}${FILES[language]}`, commit, wave: waveOf(key, phase), handoff: handoffKind(), mostQuestions: MOST_QUESTIONS,
+    state: 'ready', why: [], task: key, phase, depth, asks, language, branch: `analysis/${key}`, file: `${folder}${FILES[language]}`, commit, wave: waveOf(key, phase), mostQuestions: MOST_QUESTIONS,
     team: agents.map(({ id, does, parts, contract }) => ({ id, does, parts: titles(parts), contract, available: here.find((one) => one.id === id).available })),
     ...(there ? {} : { form: formOf({ language, key, depth, commit }) }),
   };
@@ -61,4 +62,4 @@ function answerFor(args) {
 
 const answer = answerFor(process.argv.slice(2));
 process.exitCode = { ready: 0, stopped: 1 }[answer.state] ?? 2;
-process.stdout.write(`${JSON.stringify({ format: 1, ...answer }, null, 2)}\n`);
+process.stdout.write(`${JSON.stringify({ format: 1, handoff: handoffKind(), ...answer }, null, 2)}\n`);

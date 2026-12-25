@@ -19,7 +19,7 @@ import { contractProblems } from '../../../lib/contract-rules.mjs';
 import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
 import { runGit } from '../../../lib/safe-git.mjs';
 import { touchesIn } from '../../../lib/task-analysis.mjs';
-import { approvedAnalysis, handoffKind, placeOf, waveOf } from './approved.mjs';
+import { approvedAnalysis, handoffKind, isOnMain, placeOf, waveOf } from './approved.mjs';
 
 const TEAM = fileURLToPath(new URL('../../../scripts/task-team.mjs', import.meta.url));
 /** The stages of the team that work in each phase (interface 3.3). `documents` has a phase of its own only without `code`. */
@@ -34,13 +34,6 @@ const NOT_CHECKED = Object.freeze([
 
 const why = (id, text) => ({ id, text });
 const stop = (...reasons) => ({ state: 'stopped', why: reasons });
-
-/** Nobody develops on the main branch. Null when no branch is open, as in a worktree at a commit. */
-function isOnMain(root) {
-  const nameOf = (ref) => { try { return runGit(root, ['symbolic-ref', '-q', ref]).trim(); } catch { return null; } };
-  const main = nameOf('refs/remotes/origin/HEAD')?.replace('refs/remotes/origin/', '');
-  return Boolean(main) && nameOf('HEAD') === `refs/heads/${main}`;
-}
 
 /** What a person changed in the team, when it is whole and was said of this version of this task. */
 function choiceProblem(value, { key, document }) {
@@ -99,7 +92,7 @@ function begin(key, root, phase) {
   const { path, language, document } = analysis;
   return {
     state: 'ready', why: [], task: key, analysis: { path, language, document }, approval, phases,
-    ...(phase ? { phase, agents: phases[phase], wave: waveOf(key, phase), handoff: handoffKind() } : {}),
+    ...(phase ? { phase, agents: phases[phase], wave: waveOf(key, phase) } : {}),
     standIns: choice ? standInsOf(answer, choice.value) : [], commit: runGit(root, ['rev-parse', 'HEAD']).trim(), notChecked: NOT_CHECKED,
   };
 }
@@ -118,4 +111,4 @@ function answerFor(args) {
 
 const answer = answerFor(process.argv.slice(2));
 process.exitCode = { ready: 0, stopped: 1 }[answer.state] ?? 2;
-process.stdout.write(`${JSON.stringify({ format: 1, ...answer }, null, 2)}\n`);
+process.stdout.write(`${JSON.stringify({ format: 1, handoff: handoffKind(), ...answer }, null, 2)}\n`);

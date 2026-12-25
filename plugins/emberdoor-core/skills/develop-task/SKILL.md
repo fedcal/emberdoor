@@ -29,8 +29,8 @@ type the key or the id of the run into a handoff.**
 | Exit | Then |
 |---|---|
 | 0 | go on, with `agents`, `analysis`, `standIns`, `wave`, `commit` and `handoff` as given |
-| 1 | **stop.** Say the reasons in `why`, and what a person can do about each. Start no agent |
-| 2 | **stop.** Nobody could judge it. This is not a yes |
+| 1 | **stop.** Say the reasons in `why`, and what a person can do about each. Start no agent, and write the handoff below |
+| 2 | **stop**, in the same way. Nobody could judge it, and this is not a yes |
 
 Do not look for another way in. Do not write or change an approval, `team.json` or `tasks.json`, and do not develop from the text of
 the task instead. The program reads what git stores, so an approval that is only on the disk does not count.
@@ -76,7 +76,8 @@ After every agent has ended, and after the commit, write **one new handoff** wit
 - for `checks` and `prepare-release`, the artifacts that the agents wrote on the blackboard in this wave.
 
 Leave out `task`, `run` and `round`. Write it also when the outcome is the same as last time. If you had to stop, the status is
-`blocked`, and `blockedBy` says by what. A test that was not run is "not run", never "passed".
+`blocked`, and `blockedBy` says by what. That holds for a stop at the first step too: `artifacts` then has the folder of the task,
+`docs/tasks/<key>/`, and `wave` is the name of the phase, because nothing was given. A test that was not run is "not run", never "passed".
 
 ## Done when
 
@@ -85,4 +86,4 @@ Leave out `task`, `run` and `round`. Write it also when the outcome is the same 
 - [ ] The gate of the phase in the playbook holds, and you looked at it yourself.
 - [ ] The last thing written is the handoff of this phase, with its stand-ins.
 
-**Not measured.** No development by a model has been graded yet.
+**Not measured.** No development by a model has been graded yet. `measure.mjs grade-phase`, a program of the skill `analyse-task`, is the check.
