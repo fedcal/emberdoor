@@ -45,7 +45,15 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `platform-configuration-engineer` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+| `platform-fit-analyst` | `opus` | `high` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `platform-configuration-engineer` | Use when metadata, configuration or extension code of a packaged platform is being changed, so it goes through the vendor's export tooling and is recorded with a regression test. Do not use to decide whether to customise (platform-fit-analyst). | nessuno |
+| `platform-fit-analyst` | Use when a requirement is about to be met by customising a packaged platform (SAP, Salesforce, ServiceNow and the like): use the standard, configure, extend, or change the process. Do not use to make the change (platform-configuration-engineer) or choose a platform. | nessuno |
 <!-- gen:agents:end -->
 
 ## Skill

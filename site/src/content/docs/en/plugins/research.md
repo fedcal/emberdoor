@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 5 agents and 7 skills. Four of the five agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
+`emberdoor-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 102 agents and 7 skills. Four of the five agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
 
 ## Enable it
 
@@ -47,6 +47,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evidence-verifier` | `opus` | `xhigh` | 80 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `tech-scout` | `opus` | `high` | 90 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `technical-writer` | `sonnet` | `medium` | 60 | all tools | isolation: worktree, memory: project |
+| `technology-strategist` | `opus` | `high` | 40 | all tools |  |
 
 | Agent | Use it when | Writes |
 |---|---|---|
@@ -55,6 +56,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evidence-verifier` | Use when a single claim is about to become load-bearing — a benchmark number in an ADR, a regulatory obligation, a compatibility guarantee, a vendor SLA, a "framework X supports Y" assertion, or any statistic quoted into a decision. Attempts to refute the claim rather than confirm it, chases every citation to its origin, and returns refuted whenever the claim cannot be established. Do not use to review whole documents, audit code, or check style; it verifies one claim at a time. | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-verifier.json` |
 | `tech-scout` | Use when a technology must be chosen and living with the wrong choice would be expensive — a framework, database, queue, auth provider, observability vendor, or a dependency that will end up in every module. Scores candidates against maintenance signals, licence compatibility, operational burden and exit cost, then emits an adr.v1 recommendation that names the strongest argument against itself. Do not use for picking a formatter, a one-file utility library, or anything reversible in an afternoon. | `adr.v1` → `.emberdoor/blackboard/<wave>/tech-scout.json` |
 | `technical-writer` | Use to write or revise a documentation page to a stated house style — task-oriented titles, one idea per paragraph, examples that actually run, no marketing language, terminology drawn from the project glossary. Works on a page whose Diátaxis quadrant and audience are already assigned. Do not use to decide site structure, navigation or ownership, and never to hand-write reference documentation that should be generated. | `review.v1` → `.emberdoor/blackboard/<wave>/technical-writer.json` |
+| `technology-strategist` | Use when a project needs a dated view of which technologies it adopts, holds or retires, each pointing at a decision and a dated source. Do not use to compare candidates (tech-scout), decide an architecture (solution-architect) or plan delivery. | none |
 <!-- gen:agents:end -->
 
 ## Skills

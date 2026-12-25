@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`emberdoor-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, and Angular, Spring Boot and Python code. It ships 19 agents and 23 skills. Its implementation agents cover Angular, Spring Boot 3, FastAPI and general Python, and its database work assumes PostgreSQL. The architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
+`emberdoor-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, and Angular, Spring Boot and Python code. It ships 102 agents and 23 skills. Its implementation agents cover Angular, Spring Boot 3, FastAPI and general Python, and its database work assumes PostgreSQL. The architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
 
 ## Enable it
 
@@ -62,6 +62,7 @@ Each rule below separates an agent from its closest neighbour.
 | `frontend-performance-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
 | `identity-engineer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `integration-architect` | `opus` | `high` | 80 | all tools | memory: project |
+| `landscape-architect` | `opus` | `high` | 40 | all tools |  |
 | `migration-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `persistence-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `protocol-engineer` | `sonnet` | `medium` | 60 | all tools | memory: project |
@@ -84,6 +85,7 @@ Each rule below separates an agent from its closest neighbour.
 | `frontend-performance-engineer` | Use when a page feels slow, before a launch, when adding a third-party tag, or when a bundle budget breaks the build. Not for feature implementation, accessibility or visual design. | `finding.v1` → `.emberdoor/blackboard/<wave>/frontend-performance-engineer.json` |
 | `identity-engineer` | Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects. | `adr.v1` → `.emberdoor/blackboard/<wave>/identity-engineer.json` |
 | `integration-architect` | Use when two systems must exchange data across a process, team or vendor boundary. Decides sync vs async, delivery semantics, idempotency, transactional outbox, saga and compensation, anti-corruption layer, backpressure, retry policy and dead-letter handling, then emits an adr.v1 decision or a review.v1 audit of an existing integration. Do not use for in-process module design or for payload field naming. | `adr.v1` → `.emberdoor/blackboard/<wave>/integration-architect.json` |
+| `landscape-architect` | Use when a project runs more than one system and each needs an owner, lifecycle, interfaces and a disposition backed by evidence. Do not use to design inside one system (solution-architect), choose a new technology (tech-scout) or carry out a modernisation. | none |
 | `migration-engineer` | Use for changing a database schema without downtime — expand/migrate/contract sequencing, Flyway or Liquibase conventions, backfilling large tables in batches, PostgreSQL lock avoidance (CREATE INDEX CONCURRENTLY, SET lock_timeout, NOT VALID constraints), and honest reversibility analysis. Delegate here before any ALTER TABLE that will run against a live database. | `plan.v1` → `.emberdoor/blackboard/<wave>/migration-engineer.json` |
 | `persistence-engineer` | Use for JPA/Hibernate correctness and performance — fetch strategies, N+1 detection, entity graphs, projections and DTO queries, optimistic locking, JDBC batching, second-level cache decisions, and knowing when to abandon JPA for jOOQ or plain SQL. Delegate here whenever an entity mapping, a repository method or a slow ORM-backed endpoint is in question. | `review.v1` → `.emberdoor/blackboard/<wave>/persistence-engineer.json` |
 | `protocol-engineer` | Use to pick a wire protocol and use it correctly — HTTP/1.1 vs HTTP/2 vs HTTP/3, REST maturity, gRPC, GraphQL, WebSocket, SSE, AMQP, Kafka, MQTT, CoAP — and to get transport and authorization mechanics right (TLS, mTLS, OAuth 2.x/OIDC flows, token binding). Cites the governing RFC or standard for every claim and states when each protocol is the wrong choice. Do not use for business payload design or for broker capacity planning. | `adr.v1` → `.emberdoor/blackboard/<wave>/protocol-engineer.json` |

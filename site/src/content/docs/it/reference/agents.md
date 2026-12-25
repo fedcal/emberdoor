@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-97 agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
+102 agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
 
 Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server MCP `emberdoor`, che lo valida contro il contratto prima che il file arrivi in `.emberdoor/blackboard/<wave>/<agent>.json`. I contratti sono elencati in [Contratti](/it/reference/contracts/). "Turni max" è il valore `maxTurns` del file al momento della generazione.
 
@@ -30,7 +30,7 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 
 ## emberdoor-research
 
-5 agenti. [Pagina del plugin](/it/plugins/research/)
+6 agenti. [Pagina del plugin](/it/plugins/research/)
 
 | Agente | Modello | Effort | Turni max | Strumenti | Note |
 |---|---|---|---|---|---|
@@ -39,6 +39,7 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | `evidence-verifier` | `opus` | `xhigh` | 80 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `tech-scout` | `opus` | `high` | 90 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `technical-writer` | `sonnet` | `medium` | 60 | tutti gli strumenti | isolation: worktree, memory: project |
+| `technology-strategist` | `opus` | `high` | 40 | tutti gli strumenti |  |
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
@@ -47,10 +48,11 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | `evidence-verifier` | Use when a single claim is about to become load-bearing — a benchmark number in an ADR, a regulatory obligation, a compatibility guarantee, a vendor SLA, a "framework X supports Y" assertion, or any statistic quoted into a decision. Attempts to refute the claim rather than confirm it, chases every citation to its origin, and returns refuted whenever the claim cannot be established. Do not use to review whole documents, audit code, or check style; it verifies one claim at a time. | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-verifier.json` |
 | `tech-scout` | Use when a technology must be chosen and living with the wrong choice would be expensive — a framework, database, queue, auth provider, observability vendor, or a dependency that will end up in every module. Scores candidates against maintenance signals, licence compatibility, operational burden and exit cost, then emits an adr.v1 recommendation that names the strongest argument against itself. Do not use for picking a formatter, a one-file utility library, or anything reversible in an afternoon. | `adr.v1` → `.emberdoor/blackboard/<wave>/tech-scout.json` |
 | `technical-writer` | Use to write or revise a documentation page to a stated house style — task-oriented titles, one idea per paragraph, examples that actually run, no marketing language, terminology drawn from the project glossary. Works on a page whose Diátaxis quadrant and audience are already assigned. Do not use to decide site structure, navigation or ownership, and never to hand-write reference documentation that should be generated. | `review.v1` → `.emberdoor/blackboard/<wave>/technical-writer.json` |
+| `technology-strategist` | Use when a project needs a dated view of which technologies it adopts, holds or retires, each pointing at a decision and a dated source. Do not use to compare candidates (tech-scout), decide an architecture (solution-architect) or plan delivery. | nessuno |
 
 ## emberdoor-dev
 
-19 agenti. [Pagina del plugin](/it/plugins/dev/)
+20 agenti. [Pagina del plugin](/it/plugins/dev/)
 
 | Agente | Modello | Effort | Turni max | Strumenti | Note |
 |---|---|---|---|---|---|
@@ -63,6 +65,7 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | `frontend-performance-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
 | `identity-engineer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `integration-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
+| `landscape-architect` | `opus` | `high` | 40 | tutti gli strumenti |  |
 | `migration-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `persistence-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `protocol-engineer` | `sonnet` | `medium` | 60 | tutti gli strumenti | memory: project |
@@ -85,6 +88,7 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | `frontend-performance-engineer` | Use when a page feels slow, before a launch, when adding a third-party tag, or when a bundle budget breaks the build. Not for feature implementation, accessibility or visual design. | `finding.v1` → `.emberdoor/blackboard/<wave>/frontend-performance-engineer.json` |
 | `identity-engineer` | Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects. | `adr.v1` → `.emberdoor/blackboard/<wave>/identity-engineer.json` |
 | `integration-architect` | Use when two systems must exchange data across a process, team or vendor boundary. Decides sync vs async, delivery semantics, idempotency, transactional outbox, saga and compensation, anti-corruption layer, backpressure, retry policy and dead-letter handling, then emits an adr.v1 decision or a review.v1 audit of an existing integration. Do not use for in-process module design or for payload field naming. | `adr.v1` → `.emberdoor/blackboard/<wave>/integration-architect.json` |
+| `landscape-architect` | Use when a project runs more than one system and each needs an owner, lifecycle, interfaces and a disposition backed by evidence. Do not use to design inside one system (solution-architect), choose a new technology (tech-scout) or carry out a modernisation. | nessuno |
 | `migration-engineer` | Use for changing a database schema without downtime — expand/migrate/contract sequencing, Flyway or Liquibase conventions, backfilling large tables in batches, PostgreSQL lock avoidance (CREATE INDEX CONCURRENTLY, SET lock_timeout, NOT VALID constraints), and honest reversibility analysis. Delegate here before any ALTER TABLE that will run against a live database. | `plan.v1` → `.emberdoor/blackboard/<wave>/migration-engineer.json` |
 | `persistence-engineer` | Use for JPA/Hibernate correctness and performance — fetch strategies, N+1 detection, entity graphs, projections and DTO queries, optimistic locking, JDBC batching, second-level cache decisions, and knowing when to abandon JPA for jOOQ or plain SQL. Delegate here whenever an entity mapping, a repository method or a slow ORM-backed endpoint is in question. | `review.v1` → `.emberdoor/blackboard/<wave>/persistence-engineer.json` |
 | `protocol-engineer` | Use to pick a wire protocol and use it correctly — HTTP/1.1 vs HTTP/2 vs HTTP/3, REST maturity, gRPC, GraphQL, WebSocket, SSE, AMQP, Kafka, MQTT, CoAP — and to get transport and authorization mechanics right (TLS, mTLS, OAuth 2.x/OIDC flows, token binding). Cites the governing RFC or standard for every claim and states when each protocol is the wrong choice. Do not use for business payload design or for broker capacity planning. | `adr.v1` → `.emberdoor/blackboard/<wave>/protocol-engineer.json` |
@@ -208,19 +212,21 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 
 ## emberdoor-business
 
-3 agenti. [Pagina del plugin](/it/plugins/business/)
+4 agenti. [Pagina del plugin](/it/plugins/business/)
 
 | Agente | Modello | Effort | Turni max | Strumenti | Note |
 |---|---|---|---|---|---|
 | `decision-steward` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 | `evidence-grader` | `sonnet` | `medium` | 60 | tutti gli strumenti | memory: project |
 | `fleet-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
+| `strategy-analyst` | `opus` | `high` | 40 | tutti gli strumenti |  |
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
 | `decision-steward` | Use to drive a business decision to its measured outcome — before it is taken, to make it reviewable (what must become true, the command or source that measures it, the review date or verifiable trigger); at the due date, to measure it, record the real outcome and a one-line lesson; and when the outcome contradicts the decision, to open a superseding decision instead of editing the old one. Also the reader of review-due.mjs output. Emits adr.v1. Do not use to write the ADR itself, to give legal advice, or to model money. | `adr.v1` → `.emberdoor/blackboard/<wave>/decision-steward.json` |
 | `evidence-grader` | Use before a business claim is allowed to inform a decision — a market-size figure, a customer-demand statement, an interview quote, a competitor assertion, a survey result. Grades the evidence behind each claim A to E, marks model-generated or simulated input as synthetic (which can never carry a grade or enter an evidence list), and says "unknown" when nothing supports or refutes the claim. Emits finding.v1. Do not use to substantiate outbound marketing copy, to run statistics, or to conduct interviews. | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-grader.json` |
 | `fleet-architect` | Use to design, shrink or repair the set of agent roles that runs a project's business functions — deriving each role from work that exists (an artifact, a recurring task, a named owner), giving it a write perimeter and an escalation target, and giving every dormant role a falsifiable wake-up trigger. Also use when a fleet has grown past what anyone launches, when a roster disagrees with the files on disk, or before adding a role. Emits plan.v1. Do not use to hire people, to orchestrate a wave, or to write the role files themselves. | `plan.v1` → `.emberdoor/blackboard/<wave>/fleet-architect.json` |
+| `strategy-analyst` | Use when a strategic choice needs options a person can compare, including carrying on as today, with criteria fixed before scoring. Do not use after the choice (decision-steward), to write positioning (positioning-strategist) or for technology picks. | nessuno |
 
 ## emberdoor-economics
 
@@ -448,9 +454,17 @@ Questo plugin non ha agenti.
 
 ## emberdoor-platforms
 
-0 agenti. [Pagina del plugin](/it/plugins/platforms/)
+2 agenti. [Pagina del plugin](/it/plugins/platforms/)
 
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `platform-configuration-engineer` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+| `platform-fit-analyst` | `opus` | `high` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `platform-configuration-engineer` | Use when metadata, configuration or extension code of a packaged platform is being changed, so it goes through the vendor's export tooling and is recorded with a regression test. Do not use to decide whether to customise (platform-fit-analyst). | nessuno |
+| `platform-fit-analyst` | Use when a requirement is about to be met by customising a packaged platform (SAP, Salesforce, ServiceNow and the like): use the standard, configure, extend, or change the process. Do not use to make the change (platform-configuration-engineer) or choose a platform. | nessuno |
 
 ## emberdoor-standards
 

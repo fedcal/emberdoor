@@ -22,7 +22,7 @@ Build, test, ship and run the software.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`emberdoor-dev`](/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 19 | 23 |
+| [`emberdoor-dev`](/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 20 | 23 |
 | [`emberdoor-quality`](/en/plugins/quality/) | Test strategy, contract and end-to-end testing, performance, observability and reliability. | stable | no | 6 | 5 |
 | [`emberdoor-workflow`](/en/plugins/workflow/) | Engineering habits for any stack: design, planning, test-first work, debugging, review and finishing a branch. | incubating | no | 1 | 7 |
 | [`emberdoor-ops`](/en/plugins/ops/) | Delivery and deploy: pipelines, containers, Kubernetes, Terraform, cloud and releases. | stable | no | 6 | 5 |
@@ -32,7 +32,7 @@ Build, test, ship and run the software.
 | [`emberdoor-security`](/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. | incubating | no | 1 | 4 |
 | [`emberdoor-infra`](/en/plugins/infra/) | Servers: backups proven by a tried restore, and what is missing on a Linux host. | incubating | no | 0 | 2 |
 | [`emberdoor-service`](/en/plugins/service/) | Service management: service definitions and the readiness review. | incubating | no | 1 | 1 |
-| [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 0 | 1 |
+| [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 2 | 1 |
 | [`emberdoor-games`](/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. | incubating | no | 0 | 1 |
 
 ## Economic and management departments
@@ -46,7 +46,7 @@ Cost, plan and govern the work.
 | [`emberdoor-tax`](/en/plugins/tax/) | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. | incubating | no | 1 | 1 |
 | [`emberdoor-deals`](/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. | incubating | no | 1 | 1 |
 | [`emberdoor-pmo`](/en/plugins/pmo/) | Project management: roadmap, backlog, requirements, risk, flow metrics and reporting. | stable | no | 10 | 12 |
-| [`emberdoor-business`](/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 3 | 7 |
+| [`emberdoor-business`](/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 4 | 7 |
 | [`emberdoor-people`](/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. | incubating | no | 1 | 1 |
 
 ## Social and community departments
@@ -67,7 +67,7 @@ Establish what is true and what is allowed.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`emberdoor-research`](/en/plugins/research/) | Domain research, technology evaluation and documentation engineering. | stable | no | 5 | 7 |
+| [`emberdoor-research`](/en/plugins/research/) | Domain research, technology evaluation and documentation engineering. | stable | no | 6 | 7 |
 | [`emberdoor-legal`](/en/plugins/legal/) | Compliance engine with jurisdiction packs. | stable | no | 6 | 5 |
 | [`emberdoor-assurance`](/en/plugins/assurance/) | The file for an examination: requests, control tests, audit plan. | incubating | no | 3 | 3 |
 | [`emberdoor-risk`](/en/plugins/risk/) | Risks, obligations and continuity of the whole business. | incubating | no | 2 | 3 |

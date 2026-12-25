@@ -45,6 +45,9 @@
         "plan.v1",
         "requirement.v1",
         "risk.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-dev:landscape-architect", "reason": "Keeps the record of many systems and their dispositions; solution-architect decides inside one system."}
       ]
     },
     {
@@ -152,6 +155,9 @@
         "adr.v1",
         "finding.v1",
         "plan.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."}
       ]
     },
     {
@@ -173,6 +179,9 @@
         "finding.v1",
         "plan.v1",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-research:technology-strategist", "reason": "Sequences taken decisions into a dated adopt, hold and retire plan; tech-scout compares candidates."}
       ]
     },
     {
@@ -418,7 +427,11 @@
       "status": "planned",
       "milestone": "M118",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-platforms:platform-fit-analyst", "reason": "Decides per requirement how far to customise a packaged platform; no other agent works on that choice."},
+        {"agent": "emberdoor-platforms:platform-configuration-engineer", "reason": "Changes platform configuration through vendor tooling and records it; no other agent owns that register."}
+      ]
     },
     {
       "id": "emberdoor-sustainability",
@@ -454,7 +467,7 @@
       "roles": [
         {"agent": "emberdoor-risk:obligations-analyst", "reason": "Starts from the organisation's own obligations; compliance-engine starts from a pack."},
         {"agent": "emberdoor-risk:resilience-planner", "reason": "Plans business continuity; sre-planner plans the reliability of a service."},
-        {"agent": "emberdoor-pmo:risk-manager", "reason": "Already ships and covers the enterprise risk register work; no second risk agent is written."}
+        {"agent": "emberdoor-pmo:risk-manager", "reason": "REQ-CONS-FIN-030 reuses it for identifying and scoring risks, so no second risk agent is written; the enterprise register is kept by its own skill."}
       ]
     },
     {

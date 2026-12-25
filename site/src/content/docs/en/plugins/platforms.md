@@ -45,7 +45,15 @@ When a run has both findings and something it could not measure, it exits 2 and 
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `platform-configuration-engineer` | `sonnet` | `medium` | 40 | all tools |  |
+| `platform-fit-analyst` | `opus` | `high` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `platform-configuration-engineer` | Use when metadata, configuration or extension code of a packaged platform is being changed, so it goes through the vendor's export tooling and is recorded with a regression test. Do not use to decide whether to customise (platform-fit-analyst). | none |
+| `platform-fit-analyst` | Use when a requirement is about to be met by customising a packaged platform (SAP, Salesforce, ServiceNow and the like): use the standard, configure, extend, or change the process. Do not use to make the change (platform-configuration-engineer) or choose a platform. | none |
 <!-- gen:agents:end -->
 
 ## Skills
