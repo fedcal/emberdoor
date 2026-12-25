@@ -172,7 +172,7 @@ describe('a confirmation, when production lists nobody', () => {
 
 test('a step whose own delivery file has a list that cannot be read is could-not-measure', () => {
   const bad = tenant((t) => { env(t, 'acceptance').approvers = []; });
-  const record = { mainLine: () => ({ commits: ['a'], complete: true }), fileAt: (commit, file) => (file.startsWith('.emberdoor') ? Buffer.from(JSON.stringify(bad)) : null) };
+  const record = { mainLine: () => ({ commits: ['a'], complete: true }), fileAt: (commit, file) => (file.startsWith('.emberdoor') ? Buffer.from(JSON.stringify(bad)) : null), hasPath: () => false };
   const answer = pastFiles({ record, head: 'a', kernel })('a');
   assert.equal(answer.status, 'could-not-measure');
   assert.match(answer.reason, /approvers.*nobody may approve/);

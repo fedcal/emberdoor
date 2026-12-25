@@ -106,7 +106,7 @@ describe('the state folder has one of two names, and both are looked for in git'
   const [older, newer] = STATE_DIRS.slice(-2).map((dir) => `${dir}/delivery.json`);
   const good = Buffer.from(JSON.stringify(manual));
   const other = Buffer.from(JSON.stringify(platformHolds));
-  const recordOf = (held) => ({ mainLine: () => ({ commits: Object.keys(held), complete: true }), fileAt: (commit, file) => held[commit][file] ?? null });
+  const recordOf = (held) => ({ mainLine: () => ({ commits: Object.keys(held), complete: true }), fileAt: (commit, file) => held[commit][file] ?? null, hasPath: (commit, file) => Boolean(held[commit][file]) });
   const ask = (held) => tenantIn(recordOf({ a: held }), 'a', kernel);
 
   test('under either name, or the same under both, it is the file', () => {
