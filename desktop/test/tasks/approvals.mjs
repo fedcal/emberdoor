@@ -18,6 +18,8 @@ export const withTable = (touches) => `Something.\n\n${touchesTable(touches)}`;
 const rulesText = (approvers, members) => JSON.stringify({ schema: 'task-rules.v1', members, approvers: { analysis: approvers } });
 const id = (n) => String(n).padStart(40, '0');
 
+const latest = (world) => world.versions.at(-1);
+
 /** The one path for writing, which answers what the test wants. */
 const writesOf = (world) => ({
   prepare: async (change) => ({ state: 'ready', preview: { id: change.with.commit, change } }),
@@ -29,18 +31,11 @@ const writesOf = (world) => ({
   open: async () => ({ state: 'ok', writes: world.open }),
 });
 
-/** Marta may answer; Luca wrote the analysis. */
-export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members = [LUCA], writer = LUCAS, text = whole({ changes: withTable({}) }), store = createMemoryStore().store, unread = {} } = {}) {
-  const isLocal = task.source.provider === 'local';
-  const world = {
-    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
-    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], unsent: [], relation: 'same', isMerged: false,
-    outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, delivery: null, ...unread,
-  };
+/** The ports of the service. The platform has the branch when the task is of one. */
+function portsOf(world, { store, isLocal }) {
   const listed = (files) => files.map((one, i) => ({ number: i + 1, name: `${i + 1}.json`, text: one }));
-  const latest = () => world.versions.at(-1);
   const project = { need: () => '/work/orders', folder: () => '/work/orders', changing: (act) => act };
-  const ports = {
+  return {
     project, digest, dataStore: store, runOf: () => null, now: () => world.now,
     delivery: { read: async () => ({ state: 'found', repository: 'example/orders' }) },
     githubRead: {
@@ -49,7 +44,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
     },
     mainBranchFile: { read: async () => { world.fetched += 1; return world.rules; } },
     analysisBranch: {
-      read: async () => ({ state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: latest().commit, text: latest().text, document: digest.sha256(latest().text), versions: world.versions, relation: world.relation, isMerged: world.isMerged, unsent: world.unsent, there: isLocal ? null : id(9), start: id(8) }),
+      read: async () => ({ state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: latest(world).commit, text: latest(world).text, document: digest.sha256(latest(world).text), versions: world.versions, relation: world.relation, isMerged: world.isMerged, unsent: world.unsent, there: isLocal ? null : id(9), start: id(8) }),
       author: async () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }),
       sent: async (_, { commit }) => { world.sent.push(commit); world.there = [...world.here]; },
     },
@@ -63,11 +58,22 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
     },
     askToConfirm: async (dialog) => { world.dialogs.push(dialog); world.onAsk(); return world.agreed; },
   };
+}
+
+/** Marta may answer; Luca wrote the analysis. */
+export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members = [LUCA], writer = LUCAS, text = whole({ changes: withTable({}) }), store = createMemoryStore().store, unread = {} } = {}) {
+  const isLocal = task.source.provider === 'local';
+  const world = {
+    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
+    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], unsent: [], relation: 'same', isMerged: false,
+    outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, delivery: null, ...unread,
+  };
+  const ports = portsOf(world, { store, isLocal });
   const writes = writesOf(world);
   let service = null;
   const tasks = { store: { read: async () => task }, writes };
   tasks.facts = createFacts({ ...ports, tasks, approvalsOf: (one) => service.of(one) });
-  tasks.facts.give('analysis', async () => { const { open, missing } = readAnalysis(latest().text, { language: 'en' }); return { version: world.versions.length, document: digest.sha256(latest().text), blocking: open.length, missing }; });
+  tasks.facts.give('analysis', async () => { const { open, missing } = readAnalysis(latest(world).text, { language: 'en' }); return { version: world.versions.length, document: digest.sha256(latest(world).text), blocking: open.length, missing }; });
   tasks.facts.give('delivery', async () => world.delivery && { state: world.delivery, since: NOW });
   tasks.facts.give('me', async () => world.me);
   /** The app starts again: what is on the disk stays. */
