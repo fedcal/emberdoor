@@ -10899,7 +10899,7 @@ maintainer said they like.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer` for the cost of the glass.
 
-**Depends on:** nothing outside itself. Work has started on a branch, `work/desktop-palette`. The screens of the cycle are designed on demonstration data, because its formats can still change.
+**Depends on:** nothing outside itself. The palette and the first screens are in `main`, under `desktop/` (`work/desktop-palette` was joined through later branches). The screens of the cycle are designed on demonstration data, because its formats can still change.
 
 **Carries:** the design side of REQ-DESK-006, -007, -008 and -012 (branch `work/desktop-app`).
 
@@ -11005,8 +11005,9 @@ GitHub already knows about a repository: runs, environments, deployments and who
 branches until they are merged. No work of §5.24 goes through `release/delivery`: it does not use the formats of the cycle.
 
 **What was read.** The records ADR-0010 and ADR-0011, the description of the screens, the runbook for a release of the
-application and the study of the stores are on the branches `work/desktop-rn`, `work/desktop-agents`, `work/desktop-palette`,
-`work/desktop-release` and `work/desktop-stores-research`, read on 2026-12-24. They are named without a link until they are merged.
+application and the study of the stores, read on 2026-12-24 on their branches. In `main` since then:
+[ADR-0010](docs/adr/0010-write-the-desktop-interface-in-react-native.md), [the description of the screens](docs/design/desktop-app.md) and the runbook `desktop-release`.
+Still on a branch, and named without a link: ADR-0011 (`work/desktop-agents`) and the study of the stores (`work/desktop-stores-research`).
 
 ```
 parts of M165, M166, M167, M168, M173 and M174 → M175 → the preview
