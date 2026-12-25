@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/handoff.v3.schema.json",
+  "title": "Handoff",
+  "description": "Incubating: it can change until the first release of the app that has the task pages, then a change is a new version. handoff.v2 with two optional fields for work that belongs to a task: `task` and `round`. handoff.v1 and handoff.v2 stay valid, and new work goes on using v2 until this one is stable. What one agent passes to the next: who it is for, what state the work is in, what was produced and what is wanted back.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "producedBy",
+    "to",
+    "wave",
+    "status",
+    "artifacts",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "handoff.v3"
+    },
+    "producedBy": {
+      "type": "string",
+      "description": "agent name that produced this artifact"
+    },
+    "to": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "Addressees: the agents or roles that must act on this handoff. Measured: the recipient was populated in 128 of 128 real handoffs."
+    },
+    "cc": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Agents or roles kept informed. Measured: 47 of 128 real handoffs carried a cc list."
+    },
+    "wave": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Organisational unit of the sender, when the project has one. Distinct from wave, which is the run axis. Measured: 127 of 128 real handoffs named a department."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "complete",
+        "partial",
+        "awaiting-reply",
+        "blocked",
+        "in-progress"
+      ],
+      "description": "awaiting-reply: the sender finished its part and the baton is with the addressee (74 of 128 real handoffs). blocked: the sender cannot proceed (1 of 128). partial: complete for part of the scope (11 of 128). in-progress: the sender is still working (3 of 128)."
+    },
+    "inReplyTo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Path or id of the handoff this one answers. Measured: present in 11 of 128 real handoffs, so it is optional; whether the target exists is a check for a gate, not for this schema."
+    },
+    "reviewBy": {
+      "type": "string",
+      "format": "date",
+      "description": "Date by which the sender will come back to an awaiting-reply or blocked handoff. Optional on purpose: made mandatory in a real project, it was supplied in 7 of 128 messages. Expiry is enforced by a sweep, never by this schema."
+    },
+    "requestedAction": {
+      "type": "string",
+      "description": "What the sender asks the addressee to do. Measured: present in 115 of 128 real handoffs."
+    },
+    "expectedOutput": {
+      "type": "string",
+      "description": "What the sender wants back, including 'nothing' when no reply is needed. Measured: present in 117 of 128 real handoffs."
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What the sender took as given and the addressee should re-check. Measured: present with content in 76 of 128 real handoffs."
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string",
+            "description": "Contract id of the artifact, when it has one. Optional: none of 118 real artifact references named a contract."
+          },
+          "sizeBytes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 1200,
+      "description": "<= 300 tokens. The ONLY narrative that crosses into the parent context."
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blockedBy": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tokensSpent": {
+      "type": "integer"
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^(?!.*\\.\\.)(?!.*\\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|(?:[Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])(?:\\.|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$",
+      "description": "Key of the task this work belongs to. PRE-70 for Jira, 70 for an issue of GitHub, LOCAL-t7kq4m for a task that lives only on one computer: a key of Jira ends in a number alone, so none has this form. It is a folder and a branch, so what git refuses and what Windows reserves is refused"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Which time this work goes to the addressee, from 1. A piece of work sent back and done again is round 2"
+    }
+  }
+}
