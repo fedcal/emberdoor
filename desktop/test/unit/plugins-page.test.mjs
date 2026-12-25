@@ -41,9 +41,9 @@ async function draw(plugins, language = 'en') {
   return drawing.draw(session, ask);
 }
 /** Home on an open project, where the plugin was found like this. */
-async function drawHome(emberdoor, language) {
+async function drawHome(emberdoor, language, claude = null) {
   const other = { state: 'found', version: '99.0.0' };
-  const answers = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'project.choose': { name: 'payments', path: '/work/payments' }, 'project.inspect': { claude: other, emberdoor, node: other }, 'delivery.read': readDelivery(null) };
+  const answers = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'project.choose': { name: 'payments', path: '/work/payments' }, 'project.inspect': { claude: claude ?? other, emberdoor, node: other }, 'delivery.read': readDelivery(null) };
   const ask = async (command) => ({ ok: true, data: answers[command] });
   const session = createSession({ ask, parts: PARTS });
   await session.start();
@@ -106,6 +106,27 @@ test('every reason for having no list has its words in both languages, and never
       assert.equal(page.includes('claude plugin list'), reason !== 'no-claude', reason);
       assert.equal(page.includes('2.1.358'), !['no-claude', 'silent'].includes(reason), 'the version that was found is said');
     }
+  }
+});
+
+const REOPEN = { en: 'If it happens again, quit the app and open it again.', it: 'Se succede ancora, esci dall’app e riaprila.' };
+test('only when Claude Code did not answer in time, Plugins and Home say to quit the app and open it again', async () => {
+  for (const [language, reopen] of Object.entries(REOPEN)) {
+    const plugins = async (reason, claude) => wordsOf(await draw(unknown(reason, claude), language)).includes(reopen);
+    assert.deepEqual([await plugins('timeout'), await plugins('timeout', null)], [true, true]);
+    for (const reason of ['no-claude', 'silent', 'cannot-ask', 'refused', 'too-much', 'stopped', 'failed', 'odd']) assert.equal(await plugins(reason), false, reason);
+    const home = async (emberdoor, claude) => wordsOf(await drawHome(emberdoor, language, claude)).split(reopen).length - 1;
+    const late = { state: 'unknown', reason: 'timeout' };
+    assert.equal(await home(late), 1);
+    assert.equal(await home(late, late), 2, 'each of the two says it');
+    for (const reason of ['no-claude', 'no-list', 'cannot-ask', 'stopped']) assert.equal(await home({ state: 'unknown', reason }, { state: 'unknown', reason: 'no-version' }), 0, reason);
+  }
+});
+
+test('the checks and Connections say it too, and only then', () => {
+  for (const [language, reopen] of Object.entries(REOPEN)) {
+    const said = PARTS.flatMap(({ words }) => Object.entries(words?.[language] ?? {})).filter(([, text]) => text.includes(reopen)).map(([key]) => key);
+    assert.deepEqual(said.sort(), ['connect.why.claude-late', 'doctor.not-run.claude-late', 'project.claude.late']);
   }
 });
 

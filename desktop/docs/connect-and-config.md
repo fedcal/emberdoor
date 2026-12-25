@@ -16,7 +16,7 @@ not. A screen uses only this.
 |---|---|
 | `connected` | `checks-passed` (the product itself), `check-passed` |
 | `not-connected` | `checks-failed`, `plugin-absent`, `plugin-off`, `check-failed` |
-| `unchecked` | `no-check` (this app cannot; the person runs the command of the guide), `check-not-made` (it can, nobody asked), `check-program` (the program is not on this computer), `check-unfinished`, `no-project`, `no-claude`, `plugin-unknown` (installed, but Claude Code did not say whether it is on), `checks-unclear`, `checks-not-run` |
+| `unchecked` | `no-check` (this app cannot; the person runs the command of the guide), `check-not-made` (it can, nobody asked), `check-program` (the program is not on this computer), `check-unfinished`, `no-project`, `no-claude`, `claude-late` (it did not answer in time), `plugin-unknown` (installed, but Claude Code did not say whether it is on), `checks-unclear`, `checks-not-run` |
 
 - **Action** `checkConnection(id)`. Draw its button only when `checkOf(guide)` is not null: it is the command that this app can
   run by itself, and stands beside the button. The check uses the network, through the person's own program, so it starts only
