@@ -8,6 +8,7 @@
  *   - every script a `command` hook's `args` point at through `${CLAUDE_PLUGIN_ROOT}`;
  *   - every file those scripts import by a relative path, transitively (`lib/emberdoor.mjs`
  *     runs inside every core hook, so leaving it out would pin the door and not the room);
+ *   - the data files a gate decides on (GATE_DATA), where the plugin ships them;
  *   - every `hooks.json` entry, hashed from its parsed, key-sorted JSON, so a drifted matcher
  *     or timeout is named by event rather than as "hooks.json changed";
  *   - the checker itself, where the plugin ships it: `lib/integrity.mjs` and `lib/doctor-checks.mjs`
@@ -45,6 +46,8 @@ const NORMALISATION = 'CRLF to LF before hashing; bytes otherwise exact';
 const ROOT_VAR = '${CLAUDE_PLUGIN_ROOT}';
 /** Checker files pinned when the plugin ships them (plugin-relative). */
 const PLUGIN_CHECKERS = ['lib/integrity.mjs', 'lib/doctor-checks.mjs'];
+/** Data that says what a gate asks or denies (plugin-relative). A gate that reads a new file adds it here. */
+const GATE_DATA = ['data/outward-tools.json', 'profiles/scales.json'];
 /** Checker files outside any plugin, pinned in the checker's own plugin (repository-relative). */
 const REPO_CHECKERS = ['scripts/hook-integrity.mjs'];
 const SCRIPT = /\.(mjs|cjs|js|sh|bash|py)$/;
@@ -129,7 +132,7 @@ export function coveredFiles(root) {
     ...fs.readdirSync(hooksDir).filter((f) => f !== MANIFEST).map((f) => path.join(hooksDir, f))
       .filter((f) => fs.statSync(f).isFile()),
     ...wiredScripts(root, cfg),
-    ...PLUGIN_CHECKERS.map((f) => path.join(root, f)),
+    ...[...PLUGIN_CHECKERS, ...GATE_DATA].map((f) => path.join(root, f)),
   ];
   const seen = new Set();
   while (queue.length) {
@@ -210,7 +213,8 @@ function diff(kind, expected, actual, label) {
 
 /**
  * Compare the tree against its manifest. Never throws. With `repoRoot`, the repository-level
- * checkers are measured too; without it they are listed in `unmeasured`, never as drift.
+ * checkers are measured too; without it they are listed in `unmeasured`, never as drift, and so is a
+ * GATE_DATA file that the manifest does not pin.
  */
 export function checkIntegrity(root, { repoRoot } = {}) {
   const manifestFile = path.join(root, 'hooks', MANIFEST);
@@ -229,17 +233,20 @@ export function checkIntegrity(root, { repoRoot } = {}) {
     return { status: 'could-not-measure', problems: [{ file: `hooks/${MANIFEST}`, message: `manifest is not a ${ALGORITHM} files/entries manifest` }] };
   }
   const measuredCheckers = Boolean(actual.checkers);
+  // `emberdoor doctor` also reads installed plugins of older releases, whose manifest knows no data file.
+  const unpinned = repoRoot ? [] : GATE_DATA.filter((k) => k in actual.files && !(k in expected.files));
+  const files = Object.fromEntries(Object.entries(actual.files).filter(([k]) => !unpinned.includes(k)));
   const problems = [
-    ...diff('file', expected.files || {}, actual.files, (k) => k),
+    ...diff('file', expected.files || {}, files, (k) => k),
     ...diff('entry', expected.entries || {}, actual.entries, (k) => `hooks/hooks.json entry ${k}`),
     ...(measuredCheckers
       ? diff('checker', expected.checkers || {}, actual.checkers, (k) => posix(path.relative(root, path.join(repoRoot, k))))
       : []),
   ];
-  const unmeasured = measuredCheckers ? [] : Object.keys(expected.checkers || {});
+  const unmeasured = [...unpinned, ...(measuredCheckers ? [] : Object.keys(expected.checkers || {}))];
   return {
     status: problems.length ? 'drift' : 'match', problems, unmeasured,
-    files: Object.keys(actual.files).length + Object.keys(actual.checkers || {}).length,
+    files: Object.keys(files).length + Object.keys(actual.checkers || {}).length,
     entries: Object.keys(actual.entries).length,
   };
 }

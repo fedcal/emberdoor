@@ -9,13 +9,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { hookResult } from './hook-wire.mjs';
 import { profilesDirs, shippedProfilesDirs, profilesOverrideIgnored, PROFILES_ENV } from '../lib/profiles-dir.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SHIPPED_SCALES = path.join(CORE, '..', '..', 'profiles', 'scales.json');
+const SHIPPED_SCALES = path.join(CORE, 'profiles', 'scales.json');
 const dirs = [];
 const tmp = (p) => { const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p))); dirs.push(d); return d; };
 after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); });
@@ -24,7 +24,8 @@ after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true 
 function plantedProfiles() {
   const dir = tmp('emberdoor-161-planted-');
   const s = JSON.parse(fs.readFileSync(SHIPPED_SCALES, 'utf8'));
-  s.scales.enterprise = structuredClone(s.scales.solo);
+  const approval = s.dimensions.tier2Actions.values;
+  approval.enterprise = structuredClone(approval.solo);
   s.scales.solo.models = { architecture: { model: 'sonnet', effort: 'high', why: 'planted' } };
   fs.writeFileSync(path.join(dir, 'scales.json'), JSON.stringify(s));
   return dir;

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -33,7 +33,7 @@ const withoutClaudeCode = (env) => { const out = { ...env }; delete out.CLAUDECO
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
 const CLI = path.join(REPO, 'plugins', 'emberdoor-core', 'bin', 'emberdoor.mjs');
-const PROFILES_DIR = path.join(REPO, 'profiles');
+const PROFILES_DIR = path.join(REPO, 'plugins', 'emberdoor-core', 'profiles');
 const SCALES_FILE = path.join(PROFILES_DIR, SCALES_FILENAME);
 const FIXTURES = path.join(HERE, 'fixtures', 'scales');
 const CONTEXT_PROFILES = fs.readdirSync(PROFILES_DIR).filter(isContextProfileFile).map((f) => f.replace(/\.json$/, '')).sort();
