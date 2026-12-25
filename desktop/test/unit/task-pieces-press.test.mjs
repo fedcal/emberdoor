@@ -123,6 +123,12 @@ test('the strip stands upright where it is measured thin, and says which step is
   assert.deepEqual(screen.find(role('listitem')).map((node) => node.props.current), [undefined, undefined, 'step', undefined, undefined]);
 });
 
+test('where nobody knows how far a task was, no step is said to be the present one', () => {
+  const unknown = STEPS.map((step) => ({ ...step, state: 'blind' }));
+  const currents = (steps) => mount('TaskStrip', { steps, label: 'The steps' }).find(role('listitem')).map((node) => node.props.current);
+  assert.deepEqual(currents(unknown), STEPS.map(() => undefined));
+});
+
 test('the window says the present step as a step, and the present page as a page', () => {
   const { semantics } = ui.webPlatform;
   assert.deepEqual(['step', true, undefined].map((current) => semantics({ current })['aria-current']), ['step', 'page', undefined]);

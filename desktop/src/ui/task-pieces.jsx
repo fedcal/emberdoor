@@ -51,7 +51,9 @@ export function TaskStrip({ steps, label }) {
   const { styles, widthClass } = useInterface();
   const [width, setWidth] = useState(null);
   const upright = width === null ? widthClass === 'narrow' : standsUpright(width, steps.length);
-  const present = steps.findIndex(({ state }) => PRESENT.includes(state));
+  // `stripOf` lights one station, or says `blind` of all of them when nobody knows where the task is: then none is it.
+  const here = steps.filter(({ state }) => PRESENT.includes(state));
+  const present = here.length === 1 ? steps.indexOf(here[0]) : -1;
   return (
     <View role="list" aria-label={label} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)} style={[styles.path, upright && styles.pathUpright]}>
       {steps.map((step, i) => <Station key={step.id} step={step} index={i} next={steps[i + 1]} upright={upright} current={i === present} />)}
