@@ -4170,7 +4170,9 @@ It links to NIS2 Art. 21(2)(c) and DORA Art. 12 controls.
 
 - [ ] M34–M43 are released.
 - [ ] `emberdoor-security` and `emberdoor-infra` are marked `incubating`, with `tasks.json` coverage
-      > 0.
+      > 0. (On 2026-12-25 both hold: both are `incubating`, and `node scripts/task-coverage.mjs
+      emberdoor-security emberdoor-infra` exits 0 with 5 of 7 and 2 of 4 tasks covered. To be read again
+      when the gate closes.)
 - [ ] An **adversarial bypass review** of `guard-engagement.mjs` by `appsec-reviewer` finds no
       open bypass. Each attempt and its result are listed in the release notes.
 - [ ] Every offensive-category command in the data file is matched in fixtures on all three

@@ -71,7 +71,7 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-research    no catalogue
   emberdoor-risk        no catalogue
   emberdoor-sales       no catalogue
-  emberdoor-security    no catalogue
+  emberdoor-security    5/7 covered (71%)  R 2/3 · H 3/4
   emberdoor-service     no catalogue
   emberdoor-standards   no catalogue
   emberdoor-support     no catalogue
