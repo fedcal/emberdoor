@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-security",
   "displayName": "Emberdoor Security",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test.",
   "author": {
     "name": "Federico Calò",

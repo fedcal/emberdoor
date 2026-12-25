@@ -23,6 +23,12 @@ const FILLER = /(.{1,6})\1{4,}|\.{3}|\*{4,}/i;
 const WEAK = new Set(['x', 'xxx', 'password', 'postgres', 'pass', 'passwd', 'secret', 'test', 'changeme', 'change-me', 'root', 'admin', 'example', 'dev', 'local', 'mysql', 'mongo']);
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', 'host.docker.internal']);
 
+/** The name of a key that has no shape of its own, at the end of a line: its value can be on one of the next two. */
+const PAIR_NAME_LAST = /secret[_-]?(?:access[_-]?)?key[^A-Za-z0-9]{0,20}$/i;
+
+/** JSON may write `/` as `\/`. */
+const plainSlashes = (s) => s.replace(/\\{1,16}\//g, '/');
+
 /** A database URL that holds no password: a placeholder, a pattern, or stock words. */
 function harmlessUrl(match, rest) {
   const [, user, password] = /:\/\/([^:]*):([^@]*)@$/.exec(match) ?? [];
@@ -42,15 +48,18 @@ export function scanSecrets(ctx, text, at, { numbered = true } = {}) {
   const detectors = SECRETS.map((s) => ({ ...s, re: new RegExp(s.re.source, `${s.re.flags.replace('g', '')}g`), seen: new Set() }));
   const lines = text.split('\n');
   for (const [line, offset, piece] of pieces(text)) {
+    const paired = PAIR_NAME_LAST.test(piece) ? [piece, ...lines.slice(line, line + 2).map((l) => l.slice(0, OVERLAP))].join('\n') : piece;
     for (const s of detectors) {
+      const searched = s.id === 'aws-secret-key' ? paired : piece;
       s.re.lastIndex = 0;
-      for (let m = s.re.exec(piece); m && s.seen.size < 200; m = s.re.exec(piece)) {
+      for (let m = s.re.exec(searched); m && m.index < piece.length && s.seen.size < 200; m = s.re.exec(searched)) {
         const where = `${line}:${offset + m.index}`;
         if (s.seen.has(where) || DOCUMENTED_EXAMPLES.some((x) => m[0].includes(x))) continue;
         const rest = piece.slice(m.index + m[0].length);
-        if (s.id === 'connection-string' && harmlessUrl(m[0], rest)) continue;
+        if (s.id === 'connection-string' && harmlessUrl(plainSlashes(m[0]), plainSlashes(rest))) continue;
         if (s.id === 'private-key' && !hasKeyBody(rest, lines.slice(line, line + 10))) continue;
-        if (s.id !== 'private-key' && s.id !== 'connection-string' && FILLER.test(m[0])) continue;
+        // The backslashes of a text quoted in another, and the spaces of an indented one, are no filler.
+        if (s.id !== 'private-key' && s.id !== 'connection-string' && FILLER.test(m[0].replace(/[\s\\]/g, ''))) continue;
         s.seen.add(where);
         // The key names the detector and the occurrence, never the value.
         // A private key is told apart by its body, which the header does not identify.

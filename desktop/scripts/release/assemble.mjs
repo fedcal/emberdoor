@@ -23,7 +23,6 @@ import { signManifest } from './sign.mjs';
 import { Broken, readNotes } from './version.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
-const NO_KEY = 'This version does not tell you about newer versions: look at the release page.';
 
 async function rehearse(version, folder) {
   const copies = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-rehearsal-'));
@@ -45,7 +44,7 @@ async function rehearse(version, folder) {
 export async function assemble({ version, folder, releasing, keys, notesOut, rollout = 100 }) {
   const notes = readNotes(version);
   const offered = releasing && keys.length >= SIGNATURES;
-  await writeFile(notesOut, offered || !releasing ? `${notes.en}\n` : `${notes.en}\n\n${NO_KEY}\n`);
+  await writeFile(notesOut, `${notes.en}\n`);
   if (!releasing) {
     await rehearse(version, folder);
     return { manifest: false, rehearsed: true };

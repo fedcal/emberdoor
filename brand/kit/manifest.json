@@ -1,5 +1,5 @@
 {
- "source": "f461f2a45e4d9fb28996a697cc295626335e2612dab4d3845b4d27f9e069fe63",
+ "source": "2ce5bf1875f322249dfdbb8abc06668bad93d5c372f11a3a2348f23afaca9df5",
  "files": [
   {
    "path": "app-icons/macos/app.iconset/icon_16x16.png",
@@ -1751,8 +1751,8 @@
    "path": "press/scheda-stampa.it.html",
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
-   "bytes": 17534,
-   "sha256": "c6d6c808d1333986911aeff684af18ba6a5ffb76ac747344a99f487da246ce1b",
+   "bytes": 17546,
+   "sha256": "ec72b959ba8bd000bff50466fb18c1c243ca26a60808cbde3f43b4caf214456d",
    "named": true,
    "approved": "2026-12-24"
   },
@@ -1760,8 +1760,8 @@
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 17519,
-   "sha256": "a20959f771ce0fc9337aa4f6c4cede2b17b51f73d2e035d26717716ef9ab5e2a",
+   "bytes": 17532,
+   "sha256": "91d0e60981ef7e13a4738a0c01dbbb88699aeef7189594b5e22bbb442f68757a",
    "named": true,
    "approved": "2026-12-24"
   },

@@ -49,7 +49,7 @@ function ofProduct({ project, programs, doctor }) {
   if (!project || !programs) return { state: 'unchecked', why: 'no-project' };
   const { state, enabled } = programs.emberdoor;
   if (state === 'absent') return { state: 'not-connected', why: 'plugin-absent' };
-  if (state !== 'found') return { state: 'unchecked', why: 'no-claude' };
+  if (state !== 'found') return { state: 'unchecked', why: programs.emberdoor.reason === 'timeout' ? 'claude-late' : 'no-claude' };
   if (enabled === false) return { state: 'not-connected', why: 'plugin-off' };
   if (enabled !== true) return { state: 'unchecked', why: 'plugin-unknown' };
   if (!doctor || doctor.verdict === 'not-run') return { state: 'unchecked', why: 'checks-not-run' };

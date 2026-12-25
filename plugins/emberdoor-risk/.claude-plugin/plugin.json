@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-risk",
   "displayName": "Emberdoor Risk",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Risks, obligations and continuity of the whole business, as records with an owner and a date a check can read.",
   "author": {
     "name": "Federico Calò",

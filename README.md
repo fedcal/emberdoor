@@ -20,7 +20,7 @@ Emberdoor is a framework built on Claude. It reproduces the technical, economic,
 </div>
 
 
-Version 0.3.7, pre-1.0, one maintainer.
+Version 0.3.8, pre-1.0, one maintainer.
 
 ## The departments
 
@@ -126,10 +126,10 @@ ls -d plugins/*/.claude-plugin | wc -l # 30 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
 ls -d plugins/*/skills/* | wc -l        # 134 skills
 ls plugins/emberdoor-core/schemas | wc -l # 23 schemas
-node --test 'plugins/*/test/*.test.mjs' # 9128 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 9179 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-25 (macOS, Node v26.13.1, 205 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-25 (macOS, Node v26.13.1, 283 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 
