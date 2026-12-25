@@ -1,2 +1,124 @@
-/** Empty until slice W1 fills it: the one path for writing on a platform (`PlatformWrites`, interface 2.2). */
-export const createWrites = () => null;
+/**
+ * The one path for writing on a platform (`PlatformWrites`, interface 2.2): shown before, asked in a dialog of the system, read
+ * again, sent once, read back, and written in the history. No other file of the app may call a `PlatformWriter`.
+ *
+ * What it holds, for every platform:
+ *   - What is sent is the frozen copy that was shown. A preview is used once.
+ *   - Before an adapter starts, its call is on the disk as `unknown`. So an answer that never came, a crash and a full disk all
+ *     leave the same: something that nobody knows, and that is not sent again.
+ *   - While one write is unknown, nothing is sent for its task and its item on the platform (core/tasks/write-holds.mjs). `look`
+ *     finds out by reading, or a person lets it go.
+ *   - One write at a time for each task and each item, also after a restart: a program that is still there from before is waited for.
+ *
+ * write-sender.mjs sends, write-looker.mjs finds out, and write-keeper.mjs has the disk and the rule of what is held.
+ */
+import { CommandError } from '../../core/command-error.mjs';
+import { dialogOf } from '../../core/tasks/write-dialog.mjs';
+import { areInTheWay, namesItsItems } from '../../core/tasks/write-holds.mjs';
+import { detailFrom, doneOf, notSent, reasonFrom, resultOf, taskOf, whyNotChange, whyNotSame } from '../../core/tasks/write-rules.mjs';
+import { createKeeper } from './write-keeper.mjs';
+import { createLetGo, createLook } from './write-looker.mjs';
+import { createSender } from './write-sender.mjs';
+
+/** Whoever goes on preparing without ever sending does not fill the memory. */
+const MOST_PREVIEWS = 50;
+
+function frozen(value) {
+  if (typeof value === 'object' && value !== null) { for (const part of Object.values(value)) frozen(part); Object.freeze(value); }
+  return value;
+}
+const no = (reason, detail) => ({ state: 'no', reason: reasonFrom(reason), ...(detailFrom(detail) ? { detail } : {}) });
+/** `writeId` is the write that has to be looked at first. */
+const held = ({ detail, writeId }) => ({ ...no('not-allowed', detail), ...(writeId ? { writeId } : {}) });
+const planned = (writer, job) => writer.plan(job).catch(() => ({ state: 'no', reason: 'unexpected-answer', detail: 'program-error' }));
+
+/** Reads what a change would do, and keeps what was shown under an id: `previews` has `{ shown, plan, writer, done, result }`. */
+function createPreparer({ keeper, previews }) {
+  async function preview({ writer, change, writeId, task, done }) {
+    const plan = frozen(structuredClone(await planned(writer, { change, writeId, task, done })));
+    if (plan.state !== 'ready') return no(plan.reason, plan.detail);
+    const shown = frozen({ id: writer.newId(), writeId, task, account: plan.account.name, change, calls: plan.calls, done: done.length });
+    for (const id of [...previews.keys()].slice(0, -MOST_PREVIEWS)) previews.delete(id);
+    previews.set(shown.id, { shown, plan, writer, done, result: null });
+    return { state: 'ready', preview: shown };
+  }
+  return {
+    async prepare(given, about) {
+      const wrong = whyNotChange(given, about) ?? (namesItsItems(given) ? null : 'bad-change');
+      if (wrong) return no('not-allowed', wrong);
+      const change = frozen(structuredClone(given));
+      const writer = keeper.writerOf(change);
+      if (!writer) return no('program-missing');
+      const [writeId, task] = [writer.newId(), taskOf(change, about)];
+      const stopped = await keeper.stop({ writeId, change, task, calls: [] });
+      return stopped ? held(stopped) : preview({ writer, change, writeId, task, done: [] });
+    },
+    async resume(writeId) {
+      if (await keeper.list() === null) return held({ detail: 'list-not-read' });
+      const record = await keeper.find(writeId);
+      if (!record) return no('not-allowed', 'not-there');
+      const stopped = await keeper.stop(record);
+      if (stopped) return held(stopped);
+      const writer = keeper.writerOf(record.change);
+      if (!writer) return no('program-missing');
+      return preview({ writer, change: frozen(record.change), writeId, task: record.task, done: frozen(doneOf(record)) });
+    },
+  };
+}
+
+/** Asks, and reads again. Null when it can go on, or why nothing is sent: `{ outcome, reason, detail }`. */
+async function whyNot({ keeper, askToConfirm }, { shown, plan, writer, done }) {
+  const stopped = await keeper.stop({ ...shown, calls: done });
+  if (stopped) return { reason: 'not-allowed', detail: stopped.detail };
+  // Two previews of what is left of one write: after the first was sent, the second would send the same calls.
+  const record = await keeper.find(shown.writeId);
+  if ((record ? doneOf(record).length : 0) !== done.length) return { reason: 'changed', detail: 'changed-since' };
+  if (!await askToConfirm(dialogOf(shown))) return { outcome: 'cancelled' };
+  const again = await planned(writer, { change: shown.change, writeId: shown.writeId, task: shown.task, done });
+  if (again.state !== 'ready') return again;
+  const differs = whyNotSame(plan, again);
+  return differs && { reason: 'changed', detail: differs };
+}
+
+/** `project.changing` refuses what is made with it while the page shows the example (createProject in src/main/commands.mjs). */
+export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history }, now = () => new Date(), ...adapters }) {
+  const keeper = createKeeper({ dataStore, history, now, adapters });
+  const previews = new Map();
+  const busy = new Set();
+  const going = new Set();
+  let leaving = false;
+  onQuit(() => { leaving = true; return Promise.allSettled([...going]); });
+  // Asked again here: the example can be opened while the question is there.
+  const sendAll = changing(createSender({ keeper, isLeaving: () => leaving }));
+
+  async function sendOne(one) {
+    const { shown, plan, done } = one;
+    const about = { ...shown, calls: done };
+    const nothing = ({ outcome, reason, detail }) => resultOf({ writeId: shown.writeId, account: plan.account, at: keeper.time(), by: 'press', calls: [...done, ...plan.calls.map((call) => notSent(call, reason, detail))] }, outcome);
+    if (leaving) return nothing({ reason: 'stopped' });
+    if ([...busy].some((other) => areInTheWay(about, other))) return nothing({ reason: 'not-allowed', detail: 'one-at-a-time' });
+    busy.add(about);
+    try {
+      const stopped = await whyNot({ keeper, askToConfirm }, one);
+      if (stopped) return nothing(stopped);
+      const work = sendAll(one);
+      going.add(work);
+      try { return await work; } finally { going.delete(work); }
+    } finally { busy.delete(about); }
+  }
+  return {
+    ...createPreparer({ keeper, previews }),
+    async send(previewId) {
+      const one = previews.get(previewId);
+      if (!one) throw new CommandError('unexpected');
+      one.result ??= sendOne(one).catch((error) => { one.result = null; throw error; });
+      return one.result;
+    },
+    look: createLook(keeper),
+    letGo: createLetGo({ keeper, askToConfirm }),
+    async open() {
+      const list = await keeper.list();
+      return list === null ? { state: 'not-read' } : { state: 'ok', writes: list.map((one) => ({ ...resultOf(one), task: one.task, kind: one.change.kind })) };
+    },
+  };
+}

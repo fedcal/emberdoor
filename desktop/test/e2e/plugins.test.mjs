@@ -82,3 +82,36 @@ describe('the plugin on Home', { skip: NO_STAND_IN }, () => {
     assert.doesNotMatch(await say({ enabled: true }, 'on'), /switched off|did not say/);
   });
 });
+
+describe('a Claude Code that does not answer', { skip: NO_STAND_IN }, () => {
+  /** The first time it is asked for its plugins it writes down its number and stays; from then on it answers. */
+  const STAYS = '#!/bin/sh\necho "$*" >> "$HOME/asked.txt"\ncase "$*" in\n  --version) echo "9.8.7 (stand-in)";;\n  *) if [ ! -e "$HOME/stays.txt" ]; then echo $$ > "$HOME/stays.txt"; exec /bin/sleep 120; fi; /bin/cat "$HOME/plugins.json";;\nesac\n';
+  const LATE = { timeout: 30_000 };
+
+  test('is not asked again while it is there, and is when the app was closed and opened again', async () => {
+    let s = await launch();
+    let stays = null;
+    const lists = async () => (await s.questions()).filter((question) => question.startsWith('plugin')).length;
+    try {
+      await writeFile(path.join(s.home, 'bin', 'claude'), STAYS, { mode: 0o755 });
+      await goTo(s.page, 'plugins');
+      await s.page.locator('[data-unknown=timeout]').waitFor(LATE);
+      assert.match(await s.page.locator('main').innerText(), /close the app and open it again/);
+      stays = Number(await readFile(path.join(s.home, 'stays.txt'), 'utf8'));
+      assert.ok(process.kill(stays, 0), 'it was not stopped');
+      await s.page.locator('#look-for-plugins').press('Enter');
+      await s.page.locator('#status', { hasText: 'The list of the plugins is not known' }).waitFor(LATE);
+      assert.equal(await lists(), 1, 'a second one was started');
+
+      assert.notEqual(await s.stop(), null, 'the app did not leave by itself');
+      assert.ok(process.kill(stays, 0), 'it ended with the app, so this proves nothing');
+      s = await launch({ again: s.home });
+      await goTo(s.page, 'plugins');
+      await s.page.locator(`[data-plugin=${PRODUCT.plugin}]`).waitFor(LATE);
+      assert.equal(await lists(), 2);
+    } finally {
+      if (stays) try { process.kill(stays); } catch { /* It has ended. */ }
+      await s.close();
+    }
+  });
+});

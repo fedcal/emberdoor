@@ -38,7 +38,7 @@ These rows continue `desktop/docs/threat-model.md`, which ends at T26. Slice F1 
 | T29 | A document draws something it should not, or calls out | the reader builds a tree of a few known elements; no HTML, no script, no image from the network; a link opens only after its address was shown | a text can still say something false | T5, T6 |
 | T30 | **Files of the project** (`tracker.json`, `tasks.json`, a document) written wrongly or behind the person | a closed list of names; the difference is shown, asked in a dialog, compared again just before; a link is refused | between the comparison and the write another program can write, as in T22 | F4 |
 | T31 | **Commits and branches**: git runs a program of the project, the wrong branch is written, or somebody's work is lost | no working folder: objects written directly, hooks and filters off, one reference with its expected old value, never forced, only names made from the task's key | who may push can change the file afterwards | W1, T7 |
-| T32 | **Something on a platform**: not seen, sent twice, in another account's name, "done" when it is not | the one path of interface 2, with the account in the dialog; an unclear answer stops everything but reading | the platform's own delay in showing a change | W1 |
+| T32 | **Something on a platform**: not seen, sent twice, in another account's name, "done" when it is not | the one path of interface 2, with the account in the dialog; after an unclear answer that task and that thing on the platform can only be read | the platform's own delay in showing a change | W1 |
 | T33 | **The Jira key** gets into the app, an argument, a file, an error, or goes to another site | a separate program is given its *name*; site taken from the committed file, https only, no redirect followed; what it prints is parsed and an unknown field dropped | another program of the same person can read the same store | J1, J2 |
 | T34 | **An approval** without a person, of own work, or of another version | the function that writes it is given to one service; dialog of the system; facts compared before and after it; lists read from the main branch; missing list means nobody | a program of the same person can write the file: it is `stated` | T8, D3 |
 | T35 | **A merge** of something else than what was read | the platform is given the exact commit; the main branch and protected ones without a right are not offered | a merge is undone only with another change | D1 |
@@ -169,8 +169,8 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I choose a Project or the issues of a repository, see what will come, and import without writing anything there.
 - **Covers:** 181, 182, 183, 185 · screens E-02, E-04
 - **Owns:** `src/parts/taskImport/`, `src/core/tasks/github-paths.mjs`, `src/core/tasks/github-task.mjs`, `src/computer/tasks/github-read.mjs`, `test/unit/github-import.test.mjs`, `test/e2e/github-import.test.mjs`
-- **Contracts:** `TaskPlatform` of interface 2.1, for GitHub, with `rest`, `from` and the kind of a place; fills `kind` and `names`; keeps what it reads in the store of T1, page by page. Reached from E-01 only
-- **Proof:** every call is a `GET` from a closed list; a read cut in the middle says how far it got and goes on from there; all the counts add up to what was received; a stop after the second page leaves the first two in the list; what the person changed in a task stays; a damaged record does not stop the import; the usual filter is open items touched in the last 90 days
+- **Contracts:** `TaskPlatform` of interface 2.1, for GitHub, with `count`, `rest`, `from`, `known`, `since`, the `entries` of a page and the kind of a place; fills `kind` and `names`; keeps what it reads in the store of T1, page by page. Reached from E-01 only
+- **Proof:** every call is a `GET` from a closed list; a read cut in the middle says how far it got and goes on from there; all the counts add up to what was received; a stop after the second page leaves the first two in the list; an issue deleted between two pages: the reading is never finished, and going on brings the one that moved; what the person changed in a task stays; a damaged record does not stop the import; the usual filter is open items touched in the last 90 days
 - **After:** F2, F5, F6, T1 · **Needs:** nothing · **Size:** L
 
 #### T3. Match the steps to the platform's states
@@ -275,7 +275,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** the pages of T2, T3, W2 and W3 work with Jira.
 - **Covers:** parts of 181, 183, 187, 195, 197 and 271
 - **Owns:** `src/parts/jira/`, `src/core/tasks/jira-task.mjs`, `src/computer/tasks/jira-program.mjs`, `src/parts/connect/`, `test/unit/jira.test.mjs`, `test/e2e/jira.test.mjs`
-- **Contracts:** `TaskPlatform` and the writing kinds, for Jira; corrects the page of the connections (B-08), which says that the app cannot read Jira
+- **Contracts:** `TaskPlatform` and the writing kinds, for Jira, with what 2.3 says it must offer when it reads a list; corrects the page of the connections (B-08), which says that the app cannot read Jira
 - **Proof:** the same tests as GitHub, run on this adapter; the program missing, the name of the key missing, and a key that is refused are three sentences
 - **After:** J1, W1, W2, W3 · **Needs:** Jira for X1 · **Size:** L
 
