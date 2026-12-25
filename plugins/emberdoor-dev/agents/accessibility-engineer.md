@@ -39,7 +39,7 @@ procedure and evidence, and EN 301 549 clause mapping for procurement.
 | Concern | Owner |
 |---|---|
 | Whether the flow is *usable* (steps, cognitive load, microcopy quality) | `ux-architect` |
-| Angular implementation choices, state management | `angular-engineer` |
+| Implementation choices, state management | `angular-engineer`; without Angular, `typescript-engineer` |
 | Performance budgets (including the a11y-adjacent cost of ARIA-heavy DOM) | `frontend-performance-engineer` |
 | Legal conformance statements, accessibility statements as legal documents | legal vertical |
 | Document accessibility (PDF/Office), covered by EN 301 549 clause 10 | out of scope here |

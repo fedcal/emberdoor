@@ -3,7 +3,7 @@
   "name": "emberdoor-dev",
   "displayName": "Emberdoor Development",
   "version": "0.3.7",
-  "description": "Engineering: architecture, functional design, protocols, security, integrations, UX/a11y, Angular, Spring Boot, databases, API and service versioning.",
+  "description": "Engineering: architecture, functional design, protocols, security, integrations, UX/a11y, Angular, TypeScript, Spring Boot, databases, API and service versioning.",
   "author": {
     "name": "Federico Calò",
     "url": "https://federicocalo.dev"
