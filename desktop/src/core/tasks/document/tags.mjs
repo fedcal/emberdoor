@@ -2,7 +2,17 @@
 export const WITH_CONTENT = new Set(['script', 'style', 'iframe', 'object', 'applet', 'frameset', 'noframes', 'noscript', 'template', 'svg', 'math', 'form', 'textarea', 'select', 'button', 'video', 'audio', 'canvas', 'title']);
 export const ALONE = new Set(['embed', 'input', 'frame', 'link', 'meta', 'base', 'source', 'track', 'area']);
 export const KNOWN = new Set([...WITH_CONTENT, ...ALONE, ...'a abbr acronym address article aside b bdi bdo big blink blockquote body br caption center cite code col colgroup data dd del details dfn dialog dir div dl dt em fieldset figcaption figure font footer h1 h2 h3 h4 h5 h6 head header hgroup hr html i img ins kbd label legend li main map mark marquee menu meter nav ol optgroup option output p param picture plaintext pre progress q rp rt ruby s samp section small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr xmp'.split(' ')]);
-export const FLAGS = { strong: 'strong', b: 'strong', em: 'emphasis', i: 'emphasis', del: 'struck', s: 'struck', strike: 'struck' };
+/** What a tag says about its words, and that is kept as a mark of the text. */
+export const FLAGS = { strong: 'strong', b: 'strong', em: 'emphasis', i: 'emphasis', del: 'struck', s: 'struck', strike: 'struck', sup: 'raised', sub: 'lowered', ins: 'inserted' };
+
+const PLAIN = /^\s*\/?$/;
+const only = (name) => new RegExp(`^\\s*(?:${name}\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s"'=]+))?\\s*/?$`, 'i');
+const USED = { href: only('href'), alt: only('alt'), start: only('start') };
+
+/** Whether a tag holds its name and nothing else, or one attribute that the tree keeps. */
+export const nothingElse = (tag, used) => (used ? USED[used] : PLAIN).test(tag.attributes);
+/** The kind of what is lost with a tag that holds more. */
+export const kindOfRest = (tag) => (/(?:^|\s)title\s*=/i.test(tag.attributes) ? 'asides' : 'html');
 
 const TAG = /<(\/?)([A-Za-z][A-Za-z0-9-]{0,30})(?=[\s/>])((?:[^<>"']|"[^"<]*"|'[^'<]*')*)>/y;
 /** A tag longer than this is read as text: the search for its end has a limit, whatever follows. */

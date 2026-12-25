@@ -1,4 +1,5 @@
 /** A comment, or an element that is left out with what it holds, from the start of a Markdown line to where it ends. */
+import { leaveOut } from './ledger.mjs';
 import { leading } from './lines.mjs';
 import { tagAt, WITH_CONTENT } from './tags.mjs';
 
@@ -16,11 +17,13 @@ export function htmlBlock(state) {
   if (!found) return false;
   const at = state.find(found.end, state.offsets[state.at] + found.from);
   if (at === -1) return false;
+  const first = state.at;
   while (state.offsets[state.at + 1] <= at) state.at += 1;
   const last = state.lines[state.at];
   const within = at - state.offsets[state.at];
   const after = found.count === 'comments' ? within + 3 : last.indexOf('>', within) + 1 || last.length;
-  state.shared.left[found.count] += 1;
+  const before = first === state.at ? '' : `${state.lines.slice(first, state.at).join('\n')}\n`;
+  leaveOut(state.shared.left, found.count, `${before}${last.slice(0, after)}`);
   const rest = last.slice(after).trimStart();
   if (rest === '') state.at += 1;
   else {

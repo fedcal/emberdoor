@@ -4,6 +4,7 @@
  * Every text passes here: what is not seen becomes a mark, and is counted.
  */
 import { visible } from '../../plain.mjs';
+import { leaveOut } from './ledger.mjs';
 import { namesAnother } from './links.mjs';
 
 const marks = (text) => text.split('\ufffd').length - 1;
@@ -26,21 +27,28 @@ function flush(state) {
 
 function close(state) {
   flush(state);
-  const { node, from } = state.link;
+  const { node, from, written } = state.link;
   state.link = null;
   state.into = state.out;
   const words = state.plain.slice(from).join('');
   // A link with no words is not seen: it is the last node, and goes.
-  if (words === '') { state.out.pop(); return; }
+  if (words === '') { state.out.pop(); leaveOut(state.left, 'links', written); return; }
   if (node.kind === 'refused') state.left.links += 1;
+  // An address that is shown in another form than the written one may have lost words on the way.
+  const lower = written.toLowerCase();
+  if (!node.address.toLowerCase().includes(lower) && !words.toLowerCase().includes(lower)) leaveOut(state.left, 'rewritten', written);
   if (namesAnother(words, node)) node.differs = true;
-  state.said.push(node.address);
 }
 
 const STEPS = {
   text: (state, { v }) => state.words.push(v),
-  on: (state, { f }) => { flush(state); state.on[f] += 1; },
-  off: (state, { f }) => { flush(state); state.on[f] = Math.max(0, state.on[f] - 1); },
+  on: (state, { f }) => { flush(state); state.on[f] = (state.on[f] ?? 0) + 1; },
+  off: (state, { f }) => {
+    flush(state);
+    // A mark that ends without a beginning in this block says something that is not drawn.
+    if (!state.on[f]) state.left.marks += 1;
+    else state.on[f] -= 1;
+  },
   break: (state) => { flush(state); state.into.push({ type: 'break' }); state.plain.push(' '); },
   code: (state, { v }) => {
     flush(state);
@@ -48,13 +56,13 @@ const STEPS = {
     state.into.push({ type: 'code', text });
     state.plain.push(text);
   },
-  open: (state, { link }) => {
+  open: (state, { link, written }) => {
     // A link inside a link is only its words.
     if (state.link) { state.inside += 1; return; }
     flush(state);
     const node = { type: 'link', ...link, children: [] };
     state.out.push(node);
-    state.link = { node, from: state.plain.length };
+    state.link = { node, from: state.plain.length, written };
     state.into = node.children;
   },
   close: (state) => {
@@ -63,12 +71,13 @@ const STEPS = {
   },
 };
 
-/** The nodes, the words a person reads in them, and the addresses of their links. */
+/** The nodes, and the words a person reads in them. */
 export function assemble(tokens, left) {
   const out = [];
-  const state = { left, out, into: out, link: null, inside: 0, words: [], plain: [], said: [], on: { strong: 0, emphasis: 0, struck: 0 } };
+  const state = { left, out, into: out, link: null, inside: 0, words: [], plain: [], on: {} };
   for (const token of tokens) STEPS[token.k](state, token);
   flush(state);
   if (state.link) close(state);
-  return { nodes: out, words: state.plain.join(''), addresses: state.said };
+  if (Object.values(state.on).some((times) => times > 0)) left.marks += 1;
+  return { nodes: out, words: state.plain.join('') };
 }

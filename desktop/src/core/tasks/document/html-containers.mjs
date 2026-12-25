@@ -4,16 +4,21 @@
  */
 import { DEEPEST } from './blocks.mjs';
 import { WIDEST } from './table.mjs';
+import { attribute } from './tags.mjs';
 
 const HEADING = /^h([1-6])$/;
 const KINDS = { blockquote: 'quote', ul: 'list', ol: 'list', table: 'table' };
 const CELLS = new Set(['tr', 'td', 'th']);
 
-const empty = (words) => words.every((token) => token.k !== 'code' && !(token.k === 'text' && token.v.trim() !== ''));
+/** A link counts even with no words: what is left out of it is written down when it is read. */
+const empty = (words) => words.every((token) => token.k !== 'code' && token.k !== 'open' && !(token.k === 'text' && token.v.trim() !== ''));
+/** The marks that are open go on in the next block, as in a browser. */
+const carried = (state) => Object.entries(state.on).filter(([, times]) => times > 0).map(([f]) => ({ k: 'on', f }));
 const top = (pile) => pile.open.at(-1);
 const inCell = (pile) => top(pile).name === 'table' && top(pile).cell;
 
-function newItem(list) {
+function newItem(pile, list) {
+  pile.state.count();
   const item = { checked: null, blocks: [] };
   list.items.push(item);
   list.item = item;
@@ -22,17 +27,19 @@ function newItem(list) {
 
 function place(pile, block) {
   const holder = top(pile);
-  if (holder.name === 'list') (holder.item ?? newItem(holder)).blocks.push(block);
+  pile.state.count();
+  if (holder.name === 'list') (holder.item ?? newItem(pile, holder)).blocks.push(block);
   else if (holder.name === 'table') holder.before.push(block);
   else holder.blocks.push(block);
 }
 
 /** The words gathered so far become a paragraph or a heading. */
 function end(pile) {
-  if (inCell(pile)) return;
   const { state } = pile;
+  // In a cell there is one block: what would part two leaves a space between their words.
+  if (inCell(pile)) { state.words.push({ k: 'text', v: ' ' }); return; }
   const words = state.words;
-  state.words = [];
+  state.words = carried(state);
   if (state.linked) { words.push({ k: 'close' }); state.linked = false; }
   if (empty(words)) return;
   place(pile, pile.level ? { type: 'heading', level: pile.level, raw: words } : { type: 'paragraph', raw: words });
@@ -44,7 +51,7 @@ function cellEnd(pile) {
   if (table.name !== 'table' || !table.cell) return;
   if (pile.state.linked) pile.state.words.push({ k: 'close' });
   table.row.cells.push(pile.state.words);
-  pile.state.words = [];
+  pile.state.words = carried(pile.state);
   pile.state.linked = false;
   table.cell = false;
 }
@@ -68,16 +75,17 @@ function tableBlock(pile, { rows, before }) {
 function close(pile) {
   const done = pile.open.pop();
   if (done.name === 'quote') place(pile, { type: 'quote', blocks: done.blocks });
-  else if (done.name === 'list') place(pile, { type: 'list', ordered: done.ordered, start: done.ordered ? 1 : null, tight: true, items: done.items });
+  else if (done.name === 'list') place(pile, { type: 'list', ordered: done.ordered, start: done.ordered ? done.start : null, tight: true, items: done.items });
   else tableBlock(pile, done);
 }
 
-function structure(pile, { name, closing }) {
+function structure(pile, { name, closing, attributes }) {
   const kind = KINDS[name];
+  const start = /^\d{1,9}$/.test(attribute(attributes, 'start') ?? '') ? Number(attribute(attributes, 'start')) : 1;
   end(pile);
   if (!closing) {
     if (pile.open.length > DEEPEST) { pile.state.left.deep += 1; return; }
-    pile.open.push({ name: kind, ordered: name === 'ol', blocks: [], items: [], item: null, rows: [], row: null, cell: false, before: [] });
+    pile.open.push({ name: kind, ordered: name === 'ol', start, blocks: [], items: [], item: null, rows: [], row: null, cell: false, before: [] });
     return;
   }
   if (!pile.open.some((one) => one.name === kind)) return;
@@ -94,6 +102,7 @@ function tablePart(pile, { name, closing }) {
   end(pile);
   if (closing) return;
   if (name === 'tr' || !table.row) {
+    pile.state.count();
     table.row = { cells: [], named: false };
     table.rows.push(table.row);
   }
@@ -107,7 +116,7 @@ function itemPart(pile, { closing }) {
   const list = top(pile);
   if (list.name !== 'list') return;
   if (closing) list.item = null;
-  else newItem(list);
+  else newItem(pile, list);
 }
 
 /** Whether the tag was one of the blocks. */
@@ -130,6 +139,8 @@ export function containers(state) {
     end: () => end(pile),
     element: (tag) => element(pile, tag),
     pre(text) {
+      // A code block has no marks: one that is open around it is not drawn.
+      if (carried(state).length > 0) state.left.marks += 1;
       if (inCell(pile)) { state.words.push({ k: 'code', v: text.replaceAll('\n', ' ') }); return; }
       end(pile);
       place(pile, { type: 'code', language: '', text: text.replace(/\n$/, '') });

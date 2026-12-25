@@ -1,16 +1,23 @@
 /**
  * The blocks as the tree: their words read, a mark on each paragraph, heading, code block and table, and the table
- * of contents. A mark comes from what a person reads and where its links go, never from the place: it stays when text
- * is added or moved around it, and changes when the block itself does. Equal blocks are counted in their order.
+ * of contents. A mark is made of the whole block as the page gets it, and of what holds it: a quote, or a list with
+ * its numbering and its ticked box. So it changes when anything the person sees of the block changes, and a field
+ * added later is in it too. It does not come from the place: it stays when text is added or moved around the block.
+ * Equal blocks are counted in their order.
  */
 import { assemble, shown } from './assemble.mjs';
 import { sha256 } from './sha256.mjs';
 
-function markOf(state, type, said) {
-  const mark = `${type}-${sha256(said.replace(/\s+/g, ' ').trim()).slice(0, 32)}`;
+/** What is not a sight of the block: its own name, and the empty lines between the items of its list. */
+const UNSEEN = new Set(['mark', 'id', 'tight', 'blocks', 'items']);
+const seenAs = (value) => JSON.stringify(value, (key, field) => (key === 'mark' || key === 'id' ? undefined : field));
+const holding = (holder) => JSON.stringify(holder, (key, field) => (UNSEEN.has(key) ? undefined : field));
+
+function marked(state, context, node) {
+  const mark = `${node.type}-${sha256(`${context}${seenAs(node)}`).slice(0, 32)}`;
   const times = (state.marks.get(mark) ?? 0) + 1;
   state.marks.set(mark, times);
-  return times === 1 ? mark : `${mark}-${times}`;
+  return { ...node, mark: times === 1 ? mark : `${mark}-${times}` };
 }
 
 /** As GitHub makes the name of a heading, so that `#name` links find it. */
@@ -26,41 +33,44 @@ function idOf(state, words) {
 }
 
 const read = (state, raw) => assemble(state.tokens(raw), state.left);
-const said = ({ words, addresses }) => [words, ...addresses].join('\n');
 
 const MAKE = {
-  paragraph(state, { raw }) {
+  paragraph(state, context, { raw }) {
     const inline = read(state, raw);
     if (inline.words.trim() === '') return null;
-    return { type: 'paragraph', mark: markOf(state, 'paragraph', said(inline)), children: inline.nodes };
+    return marked(state, context, { type: 'paragraph', children: inline.nodes });
   },
-  heading(state, { level, raw }) {
+  heading(state, context, { level, raw }) {
     const inline = read(state, raw);
     const id = idOf(state, inline.words);
     state.contents.push({ id, level, text: inline.words.trim() });
-    return { type: 'heading', level, id, mark: markOf(state, 'heading', `${level} ${said(inline)}`), children: inline.nodes };
+    return marked(state, context, { type: 'heading', level, id, children: inline.nodes });
   },
-  code(state, { language, text }) {
+  code(state, context, { language, text }) {
     const lines = text.split('\n').map((line) => shown(line.replaceAll('\t', '    '), state.left)).join('\n');
     const name = /^[\w+#.-]{1,30}$/.test(language) ? language : '';
-    return { type: 'code', mark: markOf(state, 'code', `${name}\n${lines}`), language: name, text: lines };
+    return marked(state, context, { type: 'code', language: name, text: lines });
   },
-  table(state, { align, head, rows }) {
-    const words = [];
-    const cell = (raw) => { const inline = read(state, raw); words.push(said(inline)); return inline.nodes; };
-    const cells = { head: head.map(cell), rows: rows.map((row) => row.map(cell)) };
-    return { type: 'table', mark: markOf(state, 'table', words.join('|')), align, ...cells };
+  table(state, context, { align, head, rows }) {
+    const cell = (raw) => read(state, raw).nodes;
+    return marked(state, context, { type: 'table', align, head: head.map(cell), rows: rows.map((row) => row.map(cell)) });
   },
-  quote: (state, { blocks }) => ({ type: 'quote', blocks: made(state, blocks) }),
-  list: (state, { ordered, start, tight, items }) => ({ type: 'list', ordered, start, tight, items: items.map(({ checked, blocks }) => ({ checked, blocks: made(state, blocks) })) }),
+  quote(state, context, { blocks }) {
+    return { type: 'quote', blocks: made(state, `${context}${holding({ type: 'quote' })}`, blocks) };
+  },
+  list(state, context, list) {
+    const around = `${context}${holding(list)}`;
+    const items = list.items.map((item) => ({ ...item, blocks: made(state, `${around}${holding(item)}`, item.blocks) }));
+    return { ...list, items };
+  },
 };
 
-function made(state, blocks) {
-  return blocks.map((block) => MAKE[block.type](state, block)).filter(Boolean);
+function made(state, context, blocks) {
+  return blocks.map((block) => MAKE[block.type](state, context, block)).filter(Boolean);
 }
 
 /** `tokens` turns the words of one block into tokens; `left` counts what is left out. */
 export function treeOf(blocks, tokens, left) {
   const state = { tokens, left, marks: new Map(), ids: new Map(), contents: [] };
-  return { blocks: made(state, blocks), contents: state.contents };
+  return { blocks: made(state, '', blocks), contents: state.contents };
 }

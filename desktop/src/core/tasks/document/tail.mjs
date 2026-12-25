@@ -41,7 +41,7 @@ function inBrackets(text, at) {
   const after = titleEnd(text, title);
   if (after === -1) return null;
   const end = spaces(text, after);
-  return text[end] === ')' ? { to: found.to, titled: after > title, end: end + 1 } : null;
+  return text[end] === ')' ? { to: found.to, title: text.slice(title, after), end: end + 1 } : null;
 }
 
 export function tailAt(text, at) {

@@ -3,6 +3,7 @@
  * block is read by the same function, down to a fixed depth: below it, the lines are a paragraph, shown as written.
  */
 import { htmlBlock } from './html-block.mjs';
+import { leaveOut } from './ledger.mjs';
 import { labelOf } from './inline.mjs';
 import { isRule, leading, startsBlock } from './lines.mjs';
 import { itemMarker, listAt } from './list.mjs';
@@ -26,7 +27,7 @@ function fenced(state) {
     inside.push(line.slice(Math.min(leading(line), indent.length)));
   }
   // Only the name of the language is kept: anything more on that line is shown nowhere.
-  if (!/^[\w+#.-]{0,30}$/.test(info.trim())) state.shared.left.asides += 1;
+  if (!/^[\w+#.-]{0,30}$/.test(info.trim())) leaveOut(state.shared.left, 'asides', info.trim());
   state.out.push({ type: 'code', language: info.trim().split(/\s/, 1)[0], text: inside.join('\n') });
   return true;
 }
@@ -84,7 +85,10 @@ function definition(state) {
     if (title === tail || end <= 0 || title.slice(end).trim() !== '') return false;
     state.shared.left.asides += 1;
   }
-  if (!state.shared.references.has(labelOf(label))) state.shared.references.set(labelOf(label), to.to);
+  const first = !state.shared.references.has(labelOf(label));
+  if (first) state.shared.references.set(labelOf(label), to.to);
+  // Its line is not drawn: it is written down as left out, when it is known whether a link used it.
+  state.shared.definitions.push({ label: labelOf(label), line: state.lines[state.at], first });
   state.at += 1;
   return true;
 }
@@ -98,6 +102,7 @@ function rule(state) {
 function table(state) {
   const found = tableAt(state.lines, state.at);
   if (!found) return false;
+  state.shared.count(found.block.rows.length);
   state.out.push(found.block);
   state.at = found.end;
   return true;
@@ -105,7 +110,11 @@ function table(state) {
 
 function list(state) {
   if (!itemMarker(state.lines[state.at]) || state.depth >= DEEPEST) return false;
-  const found = listAt(state.lines, state.at, (lines) => blocksOf(lines, state.shared, state.depth + 1));
+  const found = listAt(state.lines, state.at, (lines) => {
+    state.shared.count();
+    return blocksOf(lines, state.shared, state.depth + 1);
+  });
+  found.renumbered.forEach((number) => leaveOut(state.shared.left, 'numbers', number));
   state.out.push(found.block);
   state.at = found.end;
   return true;
@@ -143,12 +152,14 @@ function placed(lines) {
   return lines.map((line) => { const here = at; at += line.length + 1; return here; });
 }
 
-/** `shared` is `{ references, left }` of the whole text, filled while reading. */
+/** `shared` is `{ references, definitions, left, count }` of the whole text, filled while reading. */
 export function blocksOf(lines, shared, depth = 0) {
   const state = { lines: [...lines], at: 0, out: [], shared, depth, offsets: placed(lines), find: closer(lowered(lines.join('\n'))) };
   while (state.at < state.lines.length) {
-    if (state.lines[state.at].trim() === '') state.at += 1;
-    else KINDS.some((kind) => kind(state));
+    if (state.lines[state.at].trim() === '') { state.at += 1; continue; }
+    const before = state.out.length;
+    KINDS.some((kind) => kind(state));
+    shared.count(state.out.length - before);
   }
   return state.out;
 }

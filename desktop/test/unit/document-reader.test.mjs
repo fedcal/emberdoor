@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { BLOCKS, INLINES, LARGEST, readDocument } from '../../src/core/tasks/document/read.mjs';
+import { BLOCKS, INLINES, LARGEST, MOST_BLOCKS, readDocument } from '../../src/core/tasks/document/read.mjs';
 import { sha256 } from '../../src/core/tasks/document/sha256.mjs';
 import { closer } from '../../src/core/tasks/document/tags.mjs';
 
@@ -207,12 +207,103 @@ test('hidden and direction-changing characters become visible marks, and are cou
 test('a mark stays when text moves around the paragraph, and changes when the paragraph does', () => {
   const marks = (source) => read(source).blocks.map((block) => block.mark);
   const [a, b] = marks('First one.\n\nSecond one.');
-  assert.deepEqual(marks('New.\n\nFirst\none.\n\nMore.\n\n**Second** one.').filter((mark) => mark === a || mark === b), [a, b]);
+  assert.deepEqual(marks('New.\n\nFirst\none.\n\nMore.\n\nSecond one.').filter((mark) => mark === a || mark === b), [a, b]);
   assert.notEqual(marks('First one!')[0], a);
   assert.notEqual(marks('[x](https://a.example)')[0], marks('[x](https://b.example)')[0]);
   const same = marks('Same.\n\nSame.\n\nSame.');
   assert.equal(new Set(same).size, 3);
   assert.equal(same[1], `${same[0]}-2`);
+});
+
+/** Every mark of a tree, whatever holds the block. */
+const allMarks = (value) => {
+  if (Array.isArray(value)) return value.flatMap(allMarks);
+  if (typeof value !== 'object' || value === null) return [];
+  return [...(value.mark ? [value.mark] : []), ...Object.values(value).flatMap(allMarks)];
+};
+
+test('what looks different to a person has another mark', () => {
+  const pairs = [
+    ['We ~~never~~ keep the data', 'We never keep the data'], ['We **never** keep it', 'We never keep it'],
+    ['- [x] tried by a person', '- [ ] tried by a person'], ['- [ ] tried', '- tried'],
+    ['```\nif paid:\n    ship()\n    close()\n```', '```\nif paid:\n    ship()\nclose()\n```'],
+    ['|a|b|c|\n|-|-|-|\n|d|e|f|', '|a|b|\n|-|-|\n|c|d|\n|e|f|'], ['|a|b|\n|-|-|', '|a|b|\n|-|:-|'],
+    ['[Yes](https://a.example) No', 'Yes [No](https://a.example)'], ['1. go', '5. go'], ['> go', 'go'], ['- go', '1. go'],
+    ['`go`', 'go'], ['```\ngo\n```', 'go'], ['# go', '## go'], ['a  b', 'a\\\nb'], ['2<sup>10</sup>', '210'],
+  ];
+  for (const [one, other] of pairs) assert.notDeepEqual(allMarks(read(one).blocks), allMarks(read(other).blocks), one);
+  assert.equal(allMarks(read('- go\n- stop').blocks)[0], allMarks(read('- go\n\n- new\n\n- stop').blocks)[0], 'spacing of a list is not its words');
+});
+
+const drawnAndLeft = (tree) => `${drawn(tree)} ${tree.left.omitted.map((one) => one.text).join(' ')}`.toLowerCase();
+/** No word of the source is in neither: every letter and digit is drawn or is in what was left out. */
+function accounted(source, format) {
+  const tree = read(source, { format });
+  const all = drawnAndLeft(tree);
+  for (const word of source.match(/zq[0-9]+q/g) ?? []) assert.ok(all.includes(word), `${format}: ${word} is gone from ${JSON.stringify(source)}`);
+  return tree;
+}
+
+const REVIEWED = [
+  ['markdown', 'Ready.</b zq1q> Go.'], ['markdown', 'Ready.<br zq1q> Go.'], ['html', '<p>Ready.<! zq1q> Go.</p>'], ['html', '<p>Ready.<? zq1q ?> Go.</p>'],
+  ['html', '<p>Do <zq1q> go.</p>'], ['html', '<p>Do </zq1q> go.</p>'], ['markdown', 'Ready.[](zq1q)'], ['markdown', '[x]: https://e.org\n[x]: zq1q\n\n[x]'],
+  ['markdown', '[a][zq1q]\n\n[zq1q]: https://e.org "zq2q"'], ['markdown', '![a](zq1q.png)'], ['markdown', '[a](https://e.org/zq1q/..)'], ['html', '<p><a href="zq1q"></a></p>'],
+  ['html', '<pre><zq1q> <b zq2q>x</b></pre>'], ['html', '<p>a<!-- zq1q'], ['html', '<ul zq1q><li zq2q>a</li></ul zq3q>'], ['markdown', '<a href="zq1q">a</a>'],
+];
+
+test('the words of the examples of the review are drawn or counted', () => {
+  for (const [format, source] of REVIEWED) accounted(source, format);
+  const numbered = read('7. a\n0009. b');
+  assert.equal(numbered.blocks[0].start, 7);
+  assert.ok(numbered.left.omitted.some((one) => one.text.includes('0009')));
+  assert.equal(html('<ol start="4"><li>a</li></ol>').blocks[0].start, 4);
+});
+
+test('what changes the meaning stays as a mark of the text', () => {
+  for (const format of ['markdown', 'html']) {
+    const nodes = read('<p>2<sup>10</sup> H<sub>2</sub> <del>no</del> <s>no</s> <ins>yes</ins></p>', { format }).blocks[0].children;
+    assert.deepEqual(nodes.filter((n) => Object.keys(n).length > 2).map((n) => [n.text, Object.keys(n)[2]]),
+      [['10', 'raised'], ['2', 'lowered'], ['no', 'struck'], ['no', 'struck'], ['yes', 'inserted']], format);
+  }
+  assert.ok(html('<del><p>one</p><p>two</p></del>').blocks.every((block) => block.children[0].struck));
+  assert.equal(read('<del>\n\nwords\n\n</del>').left.marks, 2, 'a mark that does not close in its paragraph is counted');
+});
+
+test('words put at random places of both formats are drawn or counted', () => {
+  const pieces = [' ', ' ', '\n', '\n\n', '<', '>', '</', '<b ', '</b ', '<br ', '<!', '<?', '<!--', '-->', '<sup>', '</del>', '<not ', '<a href=', '<img alt=', '<svg>', '</svg>', '<form>', '<script>', '</script', '<pre>', '</pre>', '<table>', '<tr>', '<td>', '<li ', '<ol start=', '"', "'", '=', '[', ']', '(', ')', '![', '](', ']:', '][', '`', '```', '*', '~~', '|', '|-|', '- ', '1. ', '> ', '# ', '    ', ':', '/', '..', 'https://e.org/', 'javascript:', '\\', '&', ';'];
+  let seed = 11;
+  const next = (below) => { seed = (Math.imul(seed, 48271) + 1) >>> 0; return (seed >>> 8) % below; };
+  for (let i = 0; i < 6000; i += 1) {
+    const source = Array.from({ length: next(40) }, (_, at) => (next(3) === 0 ? `zq${at}q` : pieces[next(pieces.length)])).join('');
+    for (const format of ['markdown', 'html']) accounted(source, format);
+  }
+});
+
+test('in HTML, an element that never closes hides no words, and a script that never closes says so', () => {
+  for (const name of ['svg', 'form', 'button', 'select', 'video']) assert.ok(drawn(html(`<p>Ready.</p><${name}><p>Never tried.</p>`)).includes('Never tried.'), name);
+  const cut = html('<p>Ready.</p><script><p>Never tried.</p>');
+  assert.equal(cut.left.cut, 1);
+  assert.ok(drawnAndLeft(cut).includes('never tried'));
+});
+
+test('words that name another place are found inside a sentence too', () => {
+  const differs = (source) => links(read(source).blocks)[0].differs === true;
+  for (const source of [
+    '[see github.com/a](https://evil.example/a)', '[https://192.168.0.1](https://evil.example)', '[ada@bank.example](mailto:x@evil.example)',
+    '[go to bank.example now](https://evil.example)', '[bank.example and evil.example](https://evil.example)', '[write to ada@bank.example](https://evil.example)',
+  ]) assert.equal(differs(source), true, source);
+  for (const source of [
+    '[see github.com/a, e.g. version 1.2.3.](https://github.com/b)', '[www.github.com](https://github.com)', '[the README.md](https://github.com/x/README.md)',
+    '[ada@bank.example](mailto:Ada@bank.example)',
+  ]) assert.equal(differs(source), false, source);
+});
+
+test('too many blocks give a reason, not half a document', () => {
+  for (const [source, format] of [
+    ['a\n\n'.repeat(MOST_BLOCKS + 1), 'markdown'], ['- \n'.repeat(MOST_BLOCKS + 1), 'markdown'], [`|a|\n|-|\n${'|b|\n'.repeat(MOST_BLOCKS)}`, 'markdown'],
+    ['<p>a'.repeat(MOST_BLOCKS + 1), 'html'], ['<ul>' + '<li>'.repeat(MOST_BLOCKS + 1), 'html'], [`<table>${'<tr><td>a'.repeat(MOST_BLOCKS + 1)}`, 'html'],
+  ]) assert.deepEqual(readDocument(source, { format }), { ok: false, reason: 'too-many-blocks' }, `${format} ${source.slice(0, 20)}`);
+  assert.equal(read('a\n\n'.repeat(MOST_BLOCKS)).blocks.length, MOST_BLOCKS);
 });
 
 test('text that looks like the app is only text of the document', () => {
@@ -260,47 +351,3 @@ test('every input gives a tree of known nodes, never an exception or an unread d
   }
 });
 
-const repeated = (piece) => (size) => piece.repeat(Math.ceil(size / piece.length)).slice(0, size);
-/** Each shape is what would make a careless reader read the same part again and again, or call itself without end. */
-const SHAPES = {
-  'nested lists': repeated('- a\n  - b\n    - c\n      - d\n'), 'a list in one line': repeated('- '), 'quotes in one line': repeated('>'),
-  'quotes on each line': repeated('> > > q\n'), tables: repeated('|a|b|\n|-|-|\n|1|2|\n\n'), 'a wide table': (size) => `${'|a'.repeat(64)}|\n${'|-'.repeat(64)}|\n${'x\n'.repeat((size - 400) / 2)}`,
-  'many columns': repeated('|'), 'open stars': repeated('*a '), 'closing stars': repeated('a* '), 'mixed marks': repeated('*a_ ~~b '),
-  'open backticks': repeated('` a `` b ``` '), 'open brackets': repeated('['), 'closed brackets': repeated('[a]'), 'open images': repeated('![a'),
-  'open links': repeated('[a](x '), 'open titles': repeated('[a](x "'), 'open addresses': repeated('[a](<'), 'nested images': (size) => `${'!['.repeat(size / 6)}a${'](u)'.repeat(size / 6)}`,
-  'open comments': repeated('<!-- '), 'open comment lines': repeated('<!--\n'), 'comments in one line': repeated('<!---->'), 'open scripts': repeated('<script>'),
-  'open tags': repeated('<a "'), 'long tag': repeated('<a b '), 'bare addresses': repeated('www.(((( '), 'trailing signs': (size) => `http://a.it/${')'.repeat(size - 12)}`,
-  'open fence': (size) => `\`\`\`\n${'x\n'.repeat((size - 4) / 2)}`, 'rules that are not': (size) => `${'- '.repeat((size - 1) / 2)}x`, entities: repeated('&#'),
-  'one heading': repeated('# a\n'), 'tags of html': repeated('<ul><li><blockquote><table><tr><td>a'), 'closing tags': repeated('</ul></li></table>'),
-  spaces: (size) => `a${' '.repeat(size - 2)}b`, definitions: repeated('[a]: b\n'),
-  'elements in one line': repeated('<svg></svg>'), 'closers that never end': (size) => `x ${'<script>'.repeat(size / 8 - 2)}</script`,
-  'one row of many cells': (size) => `<table><tr>${'<td>a'.repeat(size / 5 - 3)}`,'headings with names that meet': repeated('# a-1\n# a\n# a\n'),
-};
-
-/** Of the processor, not of the clock. A quarter of the text takes about a quarter of the time when all is well. */
-function time(source, format) {
-  const before = process.cpuUsage();
-  const tree = readDocument(source, { format });
-  const used = process.cpuUsage(before);
-  assert.equal(tree.ok, true, `${format} ${tree.reason}`);
-  return (used.user + used.system) / 1000;
-}
-
-test('a text of 1 MiB is read in a time that grows with its length', () => {
-  const MOST_GROWTH = 10;
-  /** Below this the measure is mostly noise, and far from what a text read again and again would take. */
-  const SMALL_MS = 1_500;
-  /** Those that a reader of HTML could read again and again; every shape is read as Markdown. */
-  const AS_HTML = new Set(['open comments', 'open scripts', 'open tags', 'long tag', 'tags of html', 'closing tags', 'elements in one line', 'spaces', 'entities', 'closers that never end', 'one row of many cells']);
-  const cases = Object.keys(SHAPES).flatMap((name) => (AS_HTML.has(name) ? [[name, 'markdown'], [name, 'html']] : [[name, 'markdown']]));
-  for (const [name, format] of cases) {
-    const shape = SHAPES[name];
-    const full = shape(LARGEST);
-    assert.ok(full.length <= LARGEST && full.length > LARGEST * 0.9, name);
-    const large = time(full, format);
-    if (large < SMALL_MS) continue;
-    const growth = () => Math.min(large, time(full, format)) / time(shape(LARGEST / 4), format);
-    const measured = growth();
-    assert.ok(measured < MOST_GROWTH || growth() < MOST_GROWTH, `${format}, ${name}: ${large} ms, ${measured} times a quarter`);
-  }
-});

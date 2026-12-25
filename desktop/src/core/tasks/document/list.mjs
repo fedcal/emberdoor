@@ -8,7 +8,7 @@ export function itemMarker(line) {
   if (!found || isRule(line)) return null;
   const [whole, indent, sign, space] = found;
   const content = space.length === 0 || space.length > 4 || whole.length === line.length ? indent.length + sign.length + 1 : whole.length;
-  return { kind: sign.at(-1), start: parseInt(sign, 10), content };
+  return { kind: sign.at(-1), number: sign.slice(0, -1), start: parseInt(sign, 10), content };
 }
 
 /** The lines of one item, and whether an empty line parts two of them. */
@@ -35,7 +35,11 @@ export function listAt(lines, from, read) {
   let at = from;
   let loose = false;
   let empty = false;
+  const ordered = !Number.isNaN(first.start);
+  // Written numbers that the list does not draw: it counts on from the first one, as GitHub does.
+  const renumbered = [];
   for (let marker = first; marker?.kind === first.kind; marker = at < lines.length ? itemMarker(lines[at]) : null) {
+    if (ordered && marker.number !== String(first.start + items.length)) renumbered.push(marker.number);
     const item = itemAt(lines, at, marker);
     loose ||= item.parted || empty;
     empty = item.after;
@@ -44,6 +48,5 @@ export function listAt(lines, from, read) {
     items.push({ checked: task ? task[1] !== ' ' : null, blocks: read(item.inside) });
     at = item.end;
   }
-  const ordered = !Number.isNaN(first.start);
-  return { block: { type: 'list', ordered, start: ordered ? first.start : null, tight: !loose, items }, end: at };
+  return { block: { type: 'list', ordered, start: ordered ? first.start : null, tight: !loose, items }, end: at, renumbered };
 }

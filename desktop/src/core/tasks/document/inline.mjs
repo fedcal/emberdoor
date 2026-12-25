@@ -1,6 +1,7 @@
 /** The words of one Markdown block, as a flat list of tokens (see assemble.mjs). Nothing here calls itself. */
 import { pair } from './emphasis.mjs';
 import { inlineHtml } from './inline-html.mjs';
+import { leaveOut } from './ledger.mjs';
 import { destination, ENTITY, entity, LONGEST_ADDRESS, written } from './links.mjs';
 import { tailAt } from './tail.mjs';
 import { closer, lowered } from './tags.mjs';
@@ -47,7 +48,7 @@ function targetOf(state, opener, at) {
   const known = label.length <= LABEL ? state.references.get(labelOf(label)) : undefined;
   if (known === undefined) return null;
   state.used.add(labelOf(label));
-  return { to: known, end: found.end };
+  return { to: known, end: found.end, label: found.label };
 }
 
 function bracketClosed(state, at) {
@@ -55,13 +56,14 @@ function bracketClosed(state, at) {
   const live = opener && (opener.image || state.brackets.length >= state.dead);
   const found = live ? targetOf(state, opener, at) : null;
   if (!found) { say(state, ']'); return at + 1; }
-  if (found.titled) state.left.asides += 1;
+  if (found.title) leaveOut(state.left, 'asides', found.title);
   if (opener.image) {
     // A picture is never fetched: only its other words stay, which are already among the tokens.
-    state.left.images += 1;
+    leaveOut(state.left, 'images', state.text.slice(at + 1, found.end));
     state.tokens[opener.token] = { k: 'text', v: '' };
   } else {
-    state.tokens[opener.token] = { k: 'open', link: destination(written(found.to)) };
+    if (found.label) leaveOut(state.left, 'references', found.label);
+    state.tokens[opener.token] = { k: 'open', link: destination(written(found.to)), written: found.to };
     state.tokens.push({ k: 'close' });
     // A link holds no other link: what was opened before this one stays text.
     state.dead = state.brackets.length;
@@ -97,7 +99,7 @@ function bareUrl(state, at, found) {
   const words = state.text.slice(at, end);
   if (words.length > LONGEST_ADDRESS) { say(state, words); return end; }
   const link = destination(found === 'www.' ? `http://${words}` : words);
-  state.tokens.push({ k: 'open', link }, { k: 'text', v: words }, { k: 'close' });
+  state.tokens.push({ k: 'open', link, written: words }, { k: 'text', v: words }, { k: 'close' });
   return end;
 }
 
