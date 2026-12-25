@@ -60,7 +60,7 @@ flowchart LR
   F1 --> F2 --> T1 & T2 & T4 & T6 & W1
   F1 --> F4
   F1 --> F5 --> T1 & T2 & T4 & T6
-  F3 --> K4
+  F3 --> K4 --> K5 --> C3
   F3 --> F4
   T5 --> T6 --> T7 --> T8
   F4 --> T3 & T8 & D7
@@ -79,7 +79,7 @@ flowchart LR
 |---|---|---|
 | **0, can start now** | F1, F3, T5, C1, J1, G1, K3 | nothing yet; no two of them touch a file in common |
 | **1** | F2, F4, F5, K4 | see an empty task page in a build of a developer |
-| **2** | T1, T2, T4, T6, W1, C0 | **make a task on this computer, import from GitHub, read a task and the project's documents** |
+| **2** | T1, T2, T4, T6, W1, C0, K5 | **make a task on this computer, import from GitHub, read a task and the project's documents** |
 | **3** | T3, T7, T8, W2, W3, W4 | **match the states, write and approve an analysis, take a task, create it on GitHub**. Useful without Claude and without Jira |
 | **4** | J2, D7, K1, K2 | the same with Jira |
 | **5** | R1, D1, D2, D3, D4, D5, D6 | from the merge to production |
@@ -94,7 +94,7 @@ The same holds for how things look: F5 makes the pieces, and a screen uses them.
 **What only the engine uses is named `engine`.** The parts of the slices C are on the list `engine-parts.mjs`, and their other files are in folders with that name, so that they leave the package with the switch. Such a file may import `core/tasks/`; nothing in `core/tasks/` may import `core/engine/`, and a test of F1 refuses it. The two meet in `src/main/engine.mjs` and `src/services/engine/runs.mjs` (C3),
 and the tasks get plain data only (interface 3). The one file for the engine that is always in the package is `src/core/no-engine.mjs` (C1).
 
-**Shared files of the plugins.** A new contract or skill also changes the list in the skill `contracts`, `contracts.test.mjs` with its file of hashes, the server's list, the counts in the README files, the changelog and the generated pages of the site. So F3, K4, K1 and K2 go **one at a time** in that part, in the order in which they are ready.
+**Shared files of the plugins.** A new contract or skill also changes the list in the skill `contracts`, `contracts.test.mjs` with its file of hashes, the server's list, the counts in the README files, the changelog and the generated pages of the site. So F3, K4, K5, K1 and K2 go **one at a time** in that part, in the order in which they are ready.
 F3 adds all the contracts of the first waves at once. J1 and K3 add no contract, agent, skill or command.
 
 ## 5. Slices
@@ -360,21 +360,21 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** the real program behind interface 3, first without questions, then with the question tool.
 - **Covers:** 223, 252, part of 226 and 227
 - **Owns:** `src/computer/engine/claude/`, `src/main/engine.mjs`, `src/services/engine/runs.mjs`, `test/unit/claude-adapter.test.mjs`, `test/unit/engine-release.test.mjs`, `docs/engine.md`
-- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Of 3.9 it builds the adapter's side: an id that is spent, `left` and `forget`; and in `main/engine.mjs` the dialog before a release and its line in the history, or in the list of releases when the hold has no task. Of 3.5 it builds `resultsNow` and `delivered`, which need the optional field `run` in `handoff.v3`: it does not exist yet and is added there first
+- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Of 3.9 it builds the adapter's side: an id that is spent, `left` and `forget`; and in `main/engine.mjs` the dialog before a release and its line in the history, or in the list of releases when the hold has no task. Of 3.5 it builds `resultsNow` and `delivered`, which read the program of K5, and gives the order to the run in its variable (3.12)
 - **Proof:** against a stand-in program: wrong mode, plugin not loaded, stop in time, an answer with a used mark; the real program only in X2.
   **Ends:** a process that is killed, that crashes, that closes its output and stays, or that never says a first word: each time `run-ended` is said once, after the process is gone, and the task can be started again; a stop settles within 9 seconds also when the program ignores both signals. **Runs:** two runs of one worker with a late end; commands and `ambient` tasks are not workers. **Names:** tools and ids come only from the program's own fields for them, never from a description; a tool's name that is too long is left out.
   **Links:** a handoff is `valid: true` only when its real path, with every link followed, is in the folder of the handoffs of that task; a link that leads out of the project, for the file or for a folder above it, is refused.
   **Questions:** a permission for a tool without an input has one line; a command of several lines arrives with all of them, in order. the text in the dialog and the `shown` of the yes come from one reading of the question. **A program that does not leave:** a stop asked before, during and just after the launch: no process gets work; a no, a closed dialog and a history that cannot be written release nothing; after a crash of the app a process that is still there holds its folder, and none is ended by its number; once released it is not named again.
-  **Results:** the same handoff before and after is `missing`; a second check with the same outcome is new; a new handoff that names another run, or none, is `missing`, for each phase (3.5). The id of the run is given to the program with the order. **A spent id:** never works again, proven as 3.9 says, because the port cannot see it
-- **After:** C0, C1, T8 · **Needs:** Claude, for X2 only · **Size:** L
+  **Results:** the same handoff before and after is `missing`; a second check with the same outcome is new; a new handoff that names another run, or none, is `missing`, for each phase (3.5). The id of the run is given to the program with the order (3.12); a project that sets that variable does not start. **A spent id:** never works again, proven as 3.9 says, because the port cannot see it
+- **After:** C0, C1, K5, T8 · **Needs:** Claude, for X2 only · **Size:** L
 
 #### K2. The framework analyses one task, and develops from an approved analysis
 - **Outcome:** two playbooks that can be started for one phase, with a chosen team, and end with a file that can be checked.
 - **Covers:** part of 200, 201, 220 and 222
 - **Owns:** `/plugins/emberdoor-core/playbooks/task-analysis.yaml`, `/plugins/emberdoor-core/playbooks/task-development.yaml`, `/plugins/emberdoor-core/skills/analyse-task/`, `/plugins/emberdoor-core/skills/develop-task/`, `/plugins/emberdoor-core/lib/task-analysis.mjs`, `/plugins/emberdoor-core/data/task-analysis-team.json`, `/plugins/emberdoor-core/schemas/task-team.v1.schema.json`, `/plugins/emberdoor-core/test/task-playbooks.test.mjs`
-- **Contracts:** reads `approval.v1`; writes the sections of T7 with the table of 1.4; adds `task-team.v1` and the team of an analysis for each depth; one step for each phase of interface 3. Each phase ends with a new handoff that has the run id of the order in `run`, the task, and in `artifacts` what the phase delivers (3.5)
-- **Proof:** a handoff without the run id of the order does not pass; no approval, or one that lapsed: the development playbook stops at its first step, and the same when the team worked out again from the facts is not ready; a gap without a person's choice does not start; the table is read as in the cases of T7; the document it writes passes the check of T7
-- **After:** F3, K3, T7 · **Needs:** Claude to measure it, not to write it · **Size:** L
+- **Contracts:** reads `approval.v1`; writes the sections of T7 with the table of 1.4; adds `task-team.v1` and the team of an analysis for each depth; one step for each phase of interface 3. Each phase ends, after all its agents, with one new handoff that has in `artifacts` what the phase delivers (3.5); the tool puts the task and the run there (3.12)
+- **Proof:** no step asks an agent to type the task or the run; no approval, or one that lapsed: the development playbook stops at its first step, and the same when the team worked out again from the facts is not ready; a gap without a person's choice does not start; the table is read as in the cases of T7; the document it writes passes the check of T7
+- **After:** F3, K3, K5, T7 · **Needs:** Claude to measure it, not to write it · **Size:** L
 
 #### K3. Who is needed for a task, and which department they are from
 - **Outcome:** a rule that proposes the team with a reason for each, also for who was not called.
@@ -388,9 +388,17 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** documents between agents carry the task, are kept with it, and a rejected one is on record.
 - **Covers:** part of 251, 257, 258 and 269
 - **Owns:** `/plugins/emberdoor-core/lib/task-trace.mjs`, `/plugins/emberdoor-core/test/task-trace.test.mjs`
-- **Contracts:** writes `handoff.v3`; v1 and v2 stay readable
-- **Proof:** two worktrees of one task end up in one place; each round is kept; which gate stopped what is counted by task
+- **Contracts:** writes `handoff.v3`, and adds its optional field `run`; v1 and v2 stay readable (3.12)
+- **Proof:** two worktrees of one task end up in one place; each round is kept; which gate stopped what is counted by task; a handoff that names another task is not valid; a project with both state folders is read in both and written in one
 - **After:** F3 · **Needs:** nothing · **Size:** M
+
+#### K5. The handoffs and the gates write to the task
+- **Outcome:** what K4 can keep is really kept, for a run that the app ordered and for no other.
+- **Covers:** part of 251, 257, 258 and 269
+- **Owns:** `/plugins/emberdoor-core/lib/task-order.mjs`, `/plugins/emberdoor-core/scripts/task-trace.mjs`, `/plugins/emberdoor-core/test/task-wiring.test.mjs`
+- **Contracts:** interface 3.12. Changes shared files: `mcp/server.mjs`, `.mcp.json`, the four gates with `hooks/integrity.json`, and the skill `handoff`
+- **Proof:** without an order, every answer and every file of the server and the gates is the same as before, byte for byte but for the times; each row of the three tables of 3.12; a record that fails leaves the `deny` as it was; a refused handoff is counted once; an order for one repository writes nothing in another that the agent has entered; the time of a gate stays in its limit
+- **After:** K4 · **Needs:** nothing · **Size:** M
 
 #### C2. Ask for the analysis and follow it
 - **Outcome:** I start the analysis with a depth, see what it will read, answer its questions, and can stop it.
@@ -454,7 +462,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Owns:** `src/parts/worker/`, `src/parts/handoffs/`, `src/core/engine/handoffs.mjs`, `src/computer/engine/handoff-files.mjs`, `test/unit/handoffs.test.mjs`
 - **Contracts:** reads `handoff.v3`
 - **Proof:** a document is drawn as passed only when its file is valid; it is looked at again when it is opened, and a link that by then leads out of the folder of the handoffs opens nothing and says so; a rejected one says why and what is next; what was read is shown only as far as it is recorded
-- **After:** C9, K4 · **Needs:** Claude for X2 · **Size:** L
+- **After:** C9, K5 · **Needs:** Claude for X2 · **Size:** L
 
 #### C11. The team and the departments
 - **Outcome:** I see the proposed team with its reasons, change it, and know what I lose.
@@ -470,7 +478,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Owns:** `src/parts/talk/`, `src/parts/trace/`, `src/core/engine/trace.mjs`, `test/unit/talk.test.mjs`, `test/unit/trace.test.mjs`
 - **Contracts:** `tell`, `answer` and `stop` of interface 3; the trace of K4
 - **Proof:** a message that changes what was approved says so before it is sent; one request at a time, and one that is not whole offers only a no; "stop this one" is not offered while it is not documented; the trace is saved only after being shown
-- **After:** C6, C9, K4 · **Needs:** Claude · **Size:** L
+- **After:** C6, C9, K5 · **Needs:** Claude · **Size:** L
 
 #### G1. The figures
 - **Outcome:** drawn human figures for the trades and their states, which move, in the colours of the app. The figures were approved on 2026-12-25, on condition that they move.
@@ -567,14 +575,14 @@ The ids are those of the approved screens. This table is their only public copy,
 | 248 | I go back, reopen, pause or cancel knowing what happens | D6 |
 | 249 | I decide what happens by itself, and three things are always mine | F4, D7 |
 | 250 | I enter the workspace and see who works on my task | G1, C9 |
-| 251 | Every movement comes from a fact | K4, C9 |
+| 251 | Every movement comes from a fact | K4, K5, C9 |
 | 252 | What is not known says so, and what is old says how old | C3, C9 |
 | 253 | I read the same facts in a list, by keyboard, from six to forty | C9 |
 | 254 | I know why a department was not called | K3, C11 |
 | 255 | I open a worker: trade, what it is doing, for which task | C10 |
 | 256 | I see what it read, wrote and delivered, and with which proof | C10 |
-| 257 | I follow a document from desk to desk and open it | K4, C10 |
-| 258 | If a handoff fails, I know why and what happens next | K4, C10 |
+| 257 | I follow a document from desk to desk and open it | K4, K5, C10 |
+| 258 | If a handoff fails, I know why and what happens next | K4, K5, C10 |
 | 259 | The framework proposes the team and says why | K3, C11 |
 | 260 | I add or remove somebody first, knowing what I lose | K3, C11 |
 | 261 | I know that more workers use more, without invented numbers | C5, C11 |
@@ -585,7 +593,7 @@ The ids are those of the approved screens. This table is their only public copy,
 | 266 | I stop a worker or the team, and know what is left | C6, C12 |
 | 267 | I check the engine: program, sign-in, plugins | C0 |
 | 268 | If a piece is missing, I know what still works and the one thing to do | C0 |
-| 269 | I see what the framework did for this task | K4, C12 |
+| 269 | I see what the framework did for this task | K4, K5, C12 |
 | 270 | I keep a task only on this computer, and know that the group does not see it | T1 |
 | 271 | I send to Jira or GitHub a task that was only mine | W3, J2 |
 | 272 | I work on a task that is only mine without telling anybody; before another person can approve it, it is sent to the group | T7, T8, W2 |
