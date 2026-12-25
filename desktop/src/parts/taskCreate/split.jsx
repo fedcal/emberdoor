@@ -7,6 +7,7 @@ import { PageState, Sign } from '../../ui/task-pieces.jsx';
 import { Choices } from './choices.jsx';
 import { conditionsNow } from './flow.mjs';
 import { LeaveButton, LookFirst, Unseen, Who } from './form.jsx';
+import { useSay } from './say.jsx';
 
 function Part({ part, split, conditions, problems }) {
   const { t, session } = useInterface();
@@ -46,9 +47,10 @@ function Places({ view: { split }, conditions }) {
   );
 }
 
-/** A platform that has no conditions, such as GitHub: its text is never read as a list by the app. */
-function Written({ typed }) {
-  const { t, session } = useInterface();
+/** A platform that gives the app no conditions: its text is never read as a list. */
+function Written({ view }) {
+  const { typed, task } = view;
+  const { t, session } = useSay(task.source.provider);
   return <Section id="written" title={t('tasks.new.first')}><Field name="typed-conditions" label={t('taskCreate.typed')} hint={t('taskCreate.typed.hint')} lines={5} value={typed} onChange={session.typeConditions} /></Section>;
 }
 
@@ -69,7 +71,7 @@ function Nothing({ explain }) {
 
 export function SplitTask({ view }) {
   const { t } = useInterface();
-  const { task, split, typed } = view;
+  const { task, split } = view;
   const place = partsGoTo(task);
   const isWritten = (task.fields.conditions?.read ?? []).length === 0;
   const conditions = conditionsNow(view);
@@ -80,7 +82,7 @@ export function SplitTask({ view }) {
   return (
     <Panels>
       <Panel as="main">
-        {isWritten && <Written typed={typed} />}
+        {isWritten && <Written view={view} />}
         {!isReady && <Message id="more-conditions" tone="info">{t(conditions.length > MOST_CONDITIONS ? 'taskCreate.split.too-many' : 'taskCreate.split.more', { count: MOST_CONDITIONS })}</Message>}
         {isReady && <><Parts view={view} conditions={conditions} /><Places view={view} conditions={conditions} /></>}
       </Panel>
@@ -92,7 +94,7 @@ export function SplitTask({ view }) {
           <Facts pairs={[[t('taskCreate.split.conditions'), String(conditions.length)], [t('taskCreate.split.estimate'), <Row key="estimate"><Sign sign="not-known">{t('taskCreate.split.estimate.none')}</Sign></Row>]]} />
           <Words quiet>{t('taskCreate.split.by-hand')}</Words>
         </Section>
-        {isHere ? <Unseen /> : <><Section id="split-where" title={t('taskCreate.send.where')}><Choices view={view} /></Section><Who /></>}
+        {isHere ? <Unseen /> : <><Section id="split-where" title={t('taskCreate.send.where')}><Choices view={view} /></Section><Who view={view} /></>}
       </Panel>
     </Panels>
   );

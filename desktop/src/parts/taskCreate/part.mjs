@@ -20,7 +20,7 @@ function headingOf({ taskCreate, example }) {
   return { title, lead: [choice.where === 'here' ? 'taskCreate.lead.here' : 'taskCreate.lead'] };
 }
 
-/** Another task, or the same one again: what was read of GitHub stays, and the words of a new task that were not sent. */
+/** Another task, or the same one again: what was read of the platforms stays, and the words of a new task that were not sent. */
 const begin = (kit, mode, id) => {
   const { ways, open, choice, draft, ...before } = viewOf(kit);
   // Another new task can always be begun: one that was sent and is not over is in the list above the form.
@@ -31,7 +31,7 @@ const begin = (kit, mode, id) => {
 const split = (kit, next) => merge(kit, { split: next(viewOf(kit).split), problems: {}, note: null });
 
 /**
- * A new task on GitHub or only here (E-05), one of this computer that goes to GitHub, and one that is divided by hand (E-07). Every one
+ * A new task on GitHub, on Jira or only here (E-05), one of this computer that goes to one of them, and one that is divided by hand (E-07). Every one
  * of them is a page of its own, and is reached from the list of the tasks or from the page of one.
  */
 export default definePart({
@@ -65,6 +65,6 @@ export default definePart({
     lookForCreate: (writeId) => look(kit, writeId),
     itIsThisOne: (writeId, number) => itIsThis(kit, writeId, number),
     letGoCreate: (writeId) => letGo(kit, writeId),
-    openCreated: (number) => kit.act('taskCreate.page', { project: kit.get().project.path, number }),
+    openCreated: (provider, number) => kit.act('taskCreate.page', { project: kit.get().project.path, provider, number }),
   }),
 });

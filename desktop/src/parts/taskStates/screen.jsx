@@ -1,7 +1,11 @@
 import { STEPS } from '../../core/tasks/steps.mjs';
+import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
 import { Button, Choice, Difference, ExampleNote, Fields, Frame, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { ByWhom, Line, PageState } from '../../ui/task-pieces.jsx';
+
+/** What is said of states that were found one by one, and not in a list of them all (Jira), has a text of its own. */
+const wordOf = ({ isFound }, name) => `taskStates.${name}${isFound ? '.found' : ''}`;
 
 /** A board with at most this many options cannot tell the steps apart well (screen E-03). */
 const FEW = 3;
@@ -18,6 +22,8 @@ function Steps({ page, choice }) {
     <Section id="states" title={t('taskStates.states')}>
       {page.boards.length > 1 && <Choice name="state-board" label={t('taskStates.board')} value={page.board.id} options={page.boards.map(({ id, name }) => ({ value: id, text: name }))} onChange={session.readStates} />}
       <Message tone="info">{t(`taskStates.from.${page.source}`)}</Message>
+      {page.isFound && <Message id="found" tone="info">{t('taskStates.found')}</Message>}
+      {page.partly && <Message id="partly" tone="unmeasured" body={<><Words>{t('taskStates.partly')}</Words><Words>{t(`taskImport.reason.${page.partly}`, { platform: PLATFORM_NAMES[page.provider] })}</Words></>} />}
       <Fields>
         {STEPS.map((step) => <Choice key={step} name={`state-${step}`} label={t(`task.step.${step}`)} value={choice.map[step] ?? ''} options={options} onChange={(state) => session.chooseState(step, state)} />)}
       </Fields>
@@ -43,7 +49,7 @@ function Outside({ page, choice }) {
 
 function FewOptions({ page }) {
   const { t, session } = useInterface();
-  if (page.options.length > FEW) return null;
+  if (page.isFound || page.options.length > FEW) return null;
   return (
     <Section id="few" title={t('taskStates.few', { count: page.options.length })}>
       <Words>{t('taskStates.few.say')}</Words>
@@ -70,12 +76,12 @@ function Warnings({ page }) {
   );
 }
 
-function Same({ choice }) {
+function Same({ page, choice }) {
   const { t } = useInterface();
   const shared = [...new Set(Object.values(choice.map))].filter(Boolean)
     .map((state) => [state, STEPS.filter((step) => choice.map[step] === state)]).filter(([, steps]) => steps.length > 1);
   return (
-    <Section id="same" title={t('taskStates.same')}>
+    <Section id="same" title={t(wordOf(page, 'same'))}>
       {shared.length === 0 ? <Words>{t('taskStates.same.none')}</Words> : (
         <>
           {shared.map(([state, steps]) => <Line key={state} title={state} under={steps.map((step) => t(`task.step.${step}`)).join(', ')} />)}
@@ -86,7 +92,7 @@ function Same({ choice }) {
   );
 }
 
-function Side({ choice }) {
+function Side({ page, choice }) {
   const { t, session } = useInterface();
   return (
     <>
@@ -94,15 +100,15 @@ function Side({ choice }) {
         <Button id="preview-states" primary starts="taskStates.preview" onPress={session.previewStates}>{t('taskStates.save')}</Button>
         <Words quiet small>{t('taskStates.save.see')}</Words>
       </Section>
-      <Same choice={choice} />
-      <Section id="know" title={t('taskStates.know')}><List items={['local', 'closed', 'nothing'].map((one) => t(`taskStates.know.${one}`))} /></Section>
-      <ByWhom id="who" title={t('taskStates.who')} items={[{ key: 'program', kind: 'agent', word: t('taskStates.who.word'), say: t('taskStates.who.say') }]} />
+      <Same page={page} choice={choice} />
+      <Section id="know" title={t('taskStates.know')}><List kind="bullets" items={['taskStates.know.local', wordOf(page, 'know.closed'), wordOf(page, 'know.nothing')].map((one) => ({ key: one, content: <Words>{t(one)}</Words> }))} /></Section>
+      <ByWhom id="who" title={t('taskStates.who')} items={[{ key: 'program', kind: 'agent', word: t('taskStates.who.word'), say: t(wordOf(page, 'who.say')) }]} />
     </>
   );
 }
 
 /** The difference before the question of the system, with what would stay unrecognised. */
-function Review({ review }) {
+function Review({ page, review }) {
   const { t, session } = useInterface();
   return (
     <Panels>
@@ -111,7 +117,7 @@ function Review({ review }) {
           <Difference label={t('taskStates.difference')} lines={review.lines} />
           <Disagreements list={review.disagreements} />
           {review.unmatched.map(({ state, tasks }) => (tasks === 0 ? null : <Message key={state} tone="unmeasured">{tasks === null ? t('taskStates.left.unknown', { state }) : t('taskStates.left', { count: tasks, state })}</Message>))}
-          <Message tone="info">{t('taskStates.know.nothing')}</Message>
+          <Message tone="info">{t(wordOf(page, 'know.nothing'))}</Message>
           <Row>
             <Button id="save-states" primary starts="taskStates.save" onPress={session.saveStates}>{t('taskStates.save')}</Button>
             <Button id="leave-states" onPress={session.leaveStates}>{t('taskStates.back')}</Button>
@@ -163,10 +169,11 @@ function Body({ view }) {
   const { page, choice, review } = view;
   if (page.state === 'no-platform') return <Nothing id="no-platform" kind="empty" title={t('taskStates.none')} say={t('taskStates.none.say')}><Button id="connect" primary onPress={() => session.show('connect')}>{t('taskImport.none.connect')}</Button></Nothing>;
   const again = <Button id="read-states" primary starts="taskStates.read" onPress={() => session.readStates()}>{t('taskStates.again')}</Button>;
-  if (page.state === 'failed') return <Nothing id="failed" kind="error" title={t('taskStates.failed')} say={t(page.reason ? `taskImport.reason.${page.reason}` : `error.${page.error}`)}>{again}</Nothing>;
+  if (page.state === 'failed') return <Nothing id="failed" kind="error" title={t('taskStates.failed')} say={t(page.reason ? `taskImport.reason.${page.reason}` : `error.${page.error}`, { platform: PLATFORM_NAMES[page.provider] })}>{again}</Nothing>;
   if (page.state === 'unreadable') return <Nothing id="unreadable" kind="error" title={t('taskStates.unreadable')} say={t('taskStates.unreadable.say')}>{again}</Nothing>;
   if (review?.outcome === 'changed') return <Changed review={review} />;
-  if (review) return <Review review={review} />;
+  if (review) return <Review page={page} review={review} />;
+  if (page.isFound && page.options.length === 0) return <Nothing id="no-states" kind="empty" title={t('taskStates.found.none')} say={t('taskStates.found.none.say')}><Button id="to-import" primary onPress={() => session.show('taskImport')}>{t('taskStates.found.import')}</Button></Nothing>;
   if (!page.options) return <NoOptions page={page} choice={choice} />;
   return (
     <Panels>
@@ -176,7 +183,7 @@ function Body({ view }) {
         <Outside page={page} choice={choice} />
         <FewOptions page={page} />
       </Panel>
-      <Panel as="side"><Side choice={choice} /></Panel>
+      <Panel as="side"><Side page={page} choice={choice} /></Panel>
     </Panels>
   );
 }

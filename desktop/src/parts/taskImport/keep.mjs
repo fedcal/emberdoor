@@ -31,11 +31,10 @@ export async function keptPage(store, entries, guard) {
 
 const AT_ONCE = 100;
 
-/** The ids of the tasks of `repository` that are kept here, and when the oldest of them was read. */
-export async function keptOf(store, repository, guard) {
+/** The ids of the tasks kept here that begin with `prefix`, in small letters, and when the oldest of them was read. */
+export async function keptOf(store, prefix, guard) {
   guard();
   const { tasks } = await store.entries();
-  const prefix = `github:${repository}#`.toLowerCase();
   const ids = tasks.map(({ id }) => id).filter((id) => id.toLowerCase().startsWith(prefix));
   let since = null;
   for (let at = 0; at < ids.length; at += AT_ONCE) {

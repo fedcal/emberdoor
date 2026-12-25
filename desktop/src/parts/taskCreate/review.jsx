@@ -1,29 +1,31 @@
 /** What is about to be created, whole, and with the account that does it. It is what the computer's side has ready, and nothing else is sent. */
+import { shownKey } from '../../core/tasks/create.mjs';
 import { visibleText } from '../../core/tasks/suspect-text.mjs';
 import { Button, Facts, Message, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
-import { useInterface } from '../../ui/platform.mjs';
 import { WriteReview } from '../../ui/task-pieces.jsx';
 import { isOut, pendingIn } from './flow.mjs';
+import { useSay } from './say.jsx';
 
-const NAMES = { issue: 'title', project: 'board', status: 'status' };
+/** The call that makes a task is `issue` on GitHub and `create` on Jira. */
+const NAMES = { issue: 'title', create: 'title', project: 'board', status: 'status' };
 
-function One({ item: { id, title, preview, result } }) {
-  const { t } = useInterface();
+function One({ item: { id, title, provider, preview, result } }) {
+  const { t } = useSay(provider);
   const { account, calls } = preview;
   const lineOf = (name, value) => t('taskCreate.line', { name: t(`taskCreate.field.${name}`), value: visibleText(value) });
   const lines = calls.flatMap(({ what, after, more = [] }) => [lineOf(NAMES[what], after), ...more.map(({ name, value }) => lineOf(name, value === '' ? t('taskCreate.nothing') : value))]);
-  const isNew = calls[0].what === 'issue';
+  const isNew = NAMES[calls[0].what] === 'title';
   const has = (wanted) => calls[0].more?.some(({ name }) => name === wanted);
   const absent = isNew ? [...(has('kind') ? [] : [lineOf('kind', t('taskCreate.none-sent'))]), ...(has('assignee') ? [] : [lineOf('assignee', t('taskCreate.nobody'))])] : [];
   return (
-    <WriteReview id={`review-${id}`} title={visibleText(title)} what={t(isNew ? 'taskCreate.review.new' : 'taskCreate.review.rest', { account, key: result?.calls[0].made ?? '' })}
+    <WriteReview id={`review-${id}`} title={visibleText(title)} what={t(isNew ? 'taskCreate.review.new' : 'taskCreate.review.rest', { account, key: shownKey(result?.calls[0].made ?? '') })}
       adds={{ title: t('taskCreate.review.adds'), items: [...lines, ...absent] }} facts={[[t('taskCreate.review.back'), t(isNew ? 'taskCreate.review.back.say' : 'taskCreate.review.back.rest')], [t('taskCreate.review.cannot'), t('taskCreate.review.cannot.say')]]} />
   );
 }
 
 export function Review({ view: { items, task, mode } }) {
-  const { t, session } = useInterface();
   const pending = pendingIn(items);
+  const { t, session } = useSay(pending[0].provider);
   const there = items.filter(isOut).filter(({ preview }) => !preview);
   const count = pending.length;
   const calls = Math.max(...pending.map(({ preview }) => preview.calls.length));
@@ -39,7 +41,7 @@ export function Review({ view: { items, task, mode } }) {
           {calls > 1 && <Message tone="info">{t('taskCreate.review.calls', { count: calls })}</Message>}
         </Section>
         {mode === 'split' && <Section id="whole" title={t('taskCreate.whole')}><Words>{t('taskCreate.whole.stays', { key: task.key })}</Words></Section>}
-        {there.length > 0 && <Section id="there" title={t('taskCreate.there')}><Facts pairs={there.map((item) => [visibleText(item.title), item.placed ? `#${item.placed.key}` : t('taskCreate.there.not-over')])} /></Section>}
+        {there.length > 0 && <Section id="there" title={t('taskCreate.there')}><Facts pairs={there.map((item) => [visibleText(item.title), item.placed ? shownKey(item.placed.key) : t('taskCreate.there.not-over')])} /></Section>}
       </Panel>
     </Panels>
   );
