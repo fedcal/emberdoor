@@ -75,9 +75,11 @@ export function callFrom(call, answer) {
 
 /** These may have been there and be gone again, or not be shown yet. So a look never proves that they did not arrive, whatever its adapter says. */
 const NEVER_MISSING = Object.freeze(['comment', 'issue', 'create']);
-/** The same for the answer of a look, which concludes about an attempt that somebody else may have seen the end of. */
-export function callFromLook(call, answer) {
+/** The same for the answer of a look, which concludes about an attempt that somebody else may have seen the end of. `timeKnown`: isTimeKnown. */
+export function callFromLook(call, answer, timeKnown) {
   const entry = callFrom(call, answer);
+  // What rests on the time of the attempt cannot be concluded, and waiting does not help.
+  if (!timeKnown && (entry.outcome === 'not-sent' || (entry.outcome === 'unknown' && entry.detail === 'too-early'))) return { ...unknownCall(call, 'no-network', 'time-not-known'), before: entry.before };
   return entry.outcome === 'not-sent' && NEVER_MISSING.includes(call.what) ? unknownCall(call, 'no-network', 'not-seen') : entry;
 }
 
@@ -97,9 +99,14 @@ export const sentAtOf = (attempts) => (attempts.length === 0 ? null : { first: a
 
 /** How long after it began a request can no longer arrive: 90 seconds to send, a minute for the call, and twice the clocks. */
 export const SETTLED_MS = 5 * 60_000;
-/** After so long the number of a program may be that of another one, and a person can let the write go. */
+/** When a run of the app has lasted so long, the number of a program from before it may be that of another one, and a person can let the write go. */
 export const FORGOTTEN_MS = 60 * 60_000;
 export const isSettled = (attempts, now) => attempts.length === 0 || now.getTime() - Date.parse(attempts.at(-1)) > SETTLED_MS;
+/**
+ * False when the last attempt lies in the future: the clock was ahead when it began, so nobody knows when that was, and waiting for
+ * that day would lock a person out. A few minutes are only a clock that was put right, and are waited for as usual.
+ */
+export const isTimeKnown = (attempts, now) => attempts.length === 0 || Date.parse(attempts.at(-1)) - now.getTime() <= SETTLED_MS;
 
 /** The parts of a reading that the person was shown: any difference between two of them, and nothing is sent. */
 export function whyNotSame(shown, now) {
@@ -108,7 +115,9 @@ export function whyNotSame(shown, now) {
   return told(shown) === told(now) ? null : 'changed-by-another';
 }
 
-const isCall = (call) => isObject(call) && typeof call.what === 'string' && isText(call.before) && isText(call.after) && CALL_OUTCOMES.includes(call.outcome) && (call.candidates === undefined || isListOfNames(call.candidates));
+const isCall = (call) => isObject(call) && typeof call.what === 'string' && isText(call.before) && isText(call.after) && CALL_OUTCOMES.includes(call.outcome) && isText(call.made ?? null) && (call.candidates === undefined || isListOfNames(call.candidates));
+/** Whether what the history tells of a write is that: where it was, and each of its calls. */
+export const isToldWrite = (one) => isObject(one) && typeof one.place === 'string' && Array.isArray(one.calls) && one.calls.every(isCall);
 /** Whether a record of the disk is one of a write. A list with one that is not is a list that cannot be read: it may be the unknown one. */
 export const isWrite = (one) => isObject(one) && typeof one.writeId === 'string' && isObject(one.change) && CHANGE_KINDS.includes(one.change.kind) && isText(one.task) && typeof one.at === 'string'
   && isObject(one.account) && typeof one.account.name === 'string' && Array.isArray(one.calls) && one.calls.length > 0 && one.calls.every(isCall)

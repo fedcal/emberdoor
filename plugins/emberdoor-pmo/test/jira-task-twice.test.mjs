@@ -86,6 +86,10 @@ test('S1: "it did not happen" is believed only after the longest time that an at
   }
 }));
 
+test('what it says of an attempt that may still arrive is a whole sentence', withJira({}, async ({ run }) => {
+  assert.equal((await run(look(MOVE, ago(1)))).note, 'It is not there, but the last attempt may still arrive.');
+}));
+
 test('a comment that is not there may have been deleted: that it did not arrive is never said, and nothing is sent again', withJira({}, async (s) => {
   const { jira, run } = s;
   await staysUnknown(s, SAY, ago(301 / 60), 'not-seen');

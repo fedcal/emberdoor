@@ -209,6 +209,8 @@ test('after a restart an attempt without an answer is unknown, and its program i
   assert.equal(await later.writes.letGo(open.writeId), 'still-running');
   assert.equal(s.writer.asked.length, asked);
   s.clock.at += 61 * MINUTE;
+  assert.equal(await later.writes.letGo(open.writeId), 'still-running', 'the clock of the computer does not count');
+  later.run.ms = 60 * MINUTE;
   assert.equal((await later.writes.look(open.writeId)).calls[0].detail, 'still-running', 'also after an hour the app does not conclude anything while it is there');
   assert.equal(await later.writes.letGo(open.writeId), 'let-go', 'but the number may be of another program by now, so a person can');
 });

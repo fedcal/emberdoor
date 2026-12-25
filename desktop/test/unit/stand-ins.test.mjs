@@ -20,6 +20,8 @@ async function home(t) {
 /** Started by Node.js itself, so that it runs on a system that does not read the first line of a script. */
 const gh = (s, args, input = '') => new Promise((resolve) => {
   const child = execFile(process.execPath, [path.join(s.home, 'bin', 'gh'), ...args], (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }));
+  // The stand-in may answer and end before its input is closed, as a real program may.
+  child.stdin.on('error', () => {});
   child.stdin.end(input);
 });
 const lines = async (s, name) => (await readFile(path.join(s.home, name), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));

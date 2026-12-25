@@ -552,8 +552,8 @@ interface PlatformWrites {
   prepare(change: Change, about?: { task: string }): Promise<Prepared>;
   /** Asks the person in a dialog of the system; reads again; sends each call once; reads back. A second press on the same preview gets the same answer. */
   send(previewId: string): Promise<WriteResult>;
-  /** After `unknown`: only reads, and says whether it happened. */
-  look(writeId: string): Promise<WriteResult>;
+  /** After `unknown`: only reads, and says whether it happened. `historyNotRead`: some lines, or all, of the history of the task could not be read, so `candidates` may have numbers of earlier writes. The page says it. */
+  look(writeId: string): Promise<WriteResult & { historyNotRead?: true }>;
   /** What is left of a write that ended half way: a new preview, with the same writeId, of the calls that are proven not to have arrived. */
   resume(writeId: string): Promise<Prepared>;
   /** The writes that are not over, also after a restart. `not-read`: the list on the disk cannot be read, and nothing is sent. */
@@ -700,7 +700,8 @@ Rules that W1 proves once, for everybody:
 - The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) and the one that it comes from (`with.source`) are items too, also when no task was said, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
 - A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task, and that have different titles, can go side by side. Letter case and spaces around a title make no difference.
 - What is held is refused by `prepare`, and again by `send` and `resume`, with the detail `one-is-unknown`, and the page names the write that has to be looked at. Reading is never held.
-- It ends with `look` or with `letGo`. No time ends it.
+- It ends with `look` or with `letGo`. No time ends it. An attempt that lies more than five minutes in the future was saved with a wrong clock: its time is not known. Then no look says `not-sent`, whichever the platform, the detail is `time-not-known`, and `letGo` does not wait for that day: the dialog says it.
+- While a program with the number of the one that sent is there, `letGo` answers `still-running` until this run of the app is an hour old by a clock that nobody can set, whatever the saved date says, and after that its dialog says that the program is there.
 - **One case still stops everything:** the list of the open writes cannot be read. Then nobody knows which tasks and items are held (`list-not-read`).
 
 The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is changed once, by F2: it then reads its answers from one file for each slice.
