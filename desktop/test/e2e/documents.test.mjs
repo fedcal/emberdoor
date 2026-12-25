@@ -118,11 +118,11 @@ describe('the documents of a project', { skip: OFF }, () => {
   test('an old page that is open says that it is old before its text, and one that is not does not', LIMIT, async () => {
     await open('docs/clean.md');
     assert.match(await page().locator('#document-old').innerText(), /This page is old\. It names src\/orders\.mjs, which changed on Dec 1, 2026/);
-    const [warning, sheet] = await Promise.all(['#document-old', '#document-top'].map((id) => page().locator(id).boundingBox()));
-    assert.ok(warning.y + warning.height <= sheet.y);
     await page().waitForFunction(() => document.activeElement.id === 'document-old');
-    const seen = await page().locator('#document-old').boundingBox();
-    assert.ok(seen.y >= 0 && seen.y + seen.height <= await s.script('innerHeight'), 'and it is in sight');
+    // Both at the same moment: the page moves when the focus does.
+    const [warning, sheet, height] = await page().evaluate(() => [...['document-old', 'document-top'].map((id) => { const { top, bottom } = document.getElementById(id).getBoundingClientRect(); return { top, bottom }; }), innerHeight]);
+    assert.ok(warning.bottom <= sheet.top);
+    assert.ok(warning.top >= 0 && warning.bottom <= height, 'and it is in sight');
     await open('docs/table.md');
     assert.equal(await page().locator('#document-old').count(), 0);
   });
@@ -186,18 +186,27 @@ describe('the documents of a project', { skip: OFF }, () => {
     assert.ok(detail.split('\n').includes('https://example.com/shown-first'));
     assert.deepEqual(await s.opened(), []);
     await s.answerDialogs(1);
+    // The system may take a moment more once it has the address, as on a busy computer: until then a second press is refused.
+    await s.app.evaluate(({ shell }) => { const usual = shell.openExternal; shell.openExternal = async (url) => { await usual(url); await new Promise((go) => { setTimeout(go, 400); }); }; });
     assert.deepEqual(await s.opening(() => follow('github.com')), ['https://example.com/shown-first']);
+    await says('The address was opened outside the app.');
     assert.deepEqual(await s.opening(() => follow('long')), [LONGEST]);
     assert.ok((await s.asked()).detail.replaceAll('\n', '').includes(LONGEST), 'the dialog has every character of it');
+    // Else the first press of the next test would come while this one is still going on.
+    await says('The address was opened outside the app.');
   });
 
   test('a link out of the project is refused, through “..”, written in code or by a symbolic link', LIMIT, async () => {
     await open('docs/hostile.md');
     const before = await s.opened();
-    for (const words of ['up', 'coded']) { await follow(words); await says('The link leads out of the project.'); }
-    if (!WINDOWS) { await follow('away'); await says('docs/away.md is a link to another place.'); }
+    // No two answers in a row have the same words: the one before would be taken for the next.
+    await follow('up');
+    await says('The link leads out of the project.');
     await follow('code');
     await says('src/orders.mjs, a file of the project that is not a document');
+    await follow('coded');
+    await says('The link leads out of the project.');
+    if (!WINDOWS) { await follow('away'); await says('docs/away.md is a link to another place.'); }
     await follow('gone');
     await says('docs/gone.md, and Git does not know this file');
     assert.deepEqual(await s.opened(), before);
