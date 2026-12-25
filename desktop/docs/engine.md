@@ -103,7 +103,7 @@ A call that says nothing for 30 minutes is ended ([variables](https://code.claud
 |---|---|
 | the handoff | read by the program of the plugin. It has to be new and to name this run |
 | `blocked`, `in-progress` | a blocked handoff is `blocked`, before its files are looked at; one that is still in progress is `missing` |
-| tests, code, documents, changes | each file it lists is there, is new, and is in the commit. A file that was deleted counts as `missing` |
+| tests, code, documents, changes | each file it lists is there, is new, and is in the commit. A file that was taken away is delivered too when git says so: the commit of the start has it, and the one of the end does not |
 | analysis | the document of the task is among them and new. When a part is missing it is `invalid` (`src/core/tasks/analysis.mjs`) |
 | draft, checks, preparing a release | the handoff is the result |
 
