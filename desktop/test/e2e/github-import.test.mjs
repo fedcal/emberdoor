@@ -1,0 +1,70 @@
+/**
+ * Screens E-02 and E-04 in the real app, hidden. Until the records of the tasks are there (slice T1) the real computer's
+ * side can only say that it cannot keep them, so the two screens are given invented answers in its place.
+ */
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { ON } from '../../src/parts/index.mjs';
+import { ANSWERS } from '../allowed/index.mjs';
+import { loadAxe, runAxe } from './axe.mjs';
+import { goTo, launch } from './launch.mjs';
+
+const COUNTS = { new: 2, present: 8, drafts: 2, leftOut: 3, outside: 1, unseen: 2, duplicates: 0, received: 18 };
+const PART = { ended: 'part', reason: 'too-many-requests', until: '2026-12-25T11:05:00Z', counts: COUNTS, open: 'github:example/orders#70', canResume: true, source: 'project' };
+
+describe('importing from GitHub', { skip: !ON.tasks && 'the switch tasks is off' }, () => {
+  let s;
+  const answer = (command, data) => s.app.evaluate(({ ipcMain }, [name, given]) => {
+    ipcMain.removeHandler(name);
+    ipcMain.handle(name, () => ({ ok: true, data: given }));
+  }, [command, data]);
+  /** No problem that a program can find, and nothing wider than the page at the least size and 200%. */
+  async function sound(what) {
+    await loadAxe(s);
+    assert.deepEqual((await runAxe(s)).wrong, [], what);
+    await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.setContentSize(960, 640); w.webContents.setZoomFactor(2); });
+    await s.page.locator('#open-menu').waitFor();
+    assert.deepEqual(await s.script("[...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).length"), 0, what);
+    await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.webContents.setZoomFactor(1); w.setContentSize(1280, 800); });
+    await s.page.locator('#view-taskImport').waitFor();
+  }
+  before(async () => {
+    s = await launch({ claude: false });
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+  });
+  after(() => s?.close());
+
+  test('with nowhere to keep tasks the page says so, and nothing is asked of the platform', async () => {
+    await goTo(s.page, 'taskImport');
+    await s.page.getByText('The app cannot keep tasks yet').first().waitFor();
+    assert.equal(await readFile(path.join(s.home, 'gh.txt'), 'utf8').catch(() => ''), '');
+  });
+
+  test('the choices are reached and taken with the keyboard, in both themes', async () => {
+    await answer('taskImport.ways', { ...ANSWERS['taskImport.ways'], reason: 'no-right' });
+    await goTo(s.page, 'project');
+    await goTo(s.page, 'taskImport');
+    await s.page.locator('#import').waitFor();
+    await s.page.locator('#import-much-all').focus();
+    await s.page.keyboard.press('Space');
+    assert.equal(await s.page.locator('#import-much-all').isChecked(), true);
+    for (const theme of ['light', 'dark']) {
+      await goTo(s.page, 'settings');
+      await s.page.locator(`#theme-${theme}`).click();
+      await s.page.locator(`html[data-theme=${theme}]`).waitFor();
+      await goTo(s.page, 'taskImport');
+      await sound(`E-02 ${theme}`);
+    }
+  });
+
+  test('what arrived is said with its numbers, and a part can be gone on with', async () => {
+    await answer('taskImport.start', PART);
+    await s.page.locator('#import').press('Enter');
+    await s.page.locator('#resume-import').waitFor();
+    assert.match(await s.page.locator('main').innerText(), /Items received: 18[\s\S]*Already here: 8/);
+    await sound('E-04');
+  });
+});

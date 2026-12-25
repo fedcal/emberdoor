@@ -6,6 +6,8 @@ import { commentOf, isRecent, keptWith, sortItem, taskOfIssue } from '../../src/
 import { problemsOf } from '../../src/core/tasks/task.mjs';
 import { createGithubRead } from '../../src/computer/tasks/github-read.mjs';
 import { ended, printed } from '../github.mjs';
+import { testHost } from '../host.mjs';
+import { commands } from '../../src/parts/taskImport/computer.mjs';
 
 const REPO = 'acme/room-booking';
 const NOW = new Date('2026-12-25T12:00:00Z');
@@ -254,5 +256,93 @@ describe('boards', () => {
     const { value } = await platform.abilities(REPO);
     assert.deepEqual(value.account, { provider: 'github', accountId: '583231' });
     assert.ok(Object.values(value.can).every((one) => one === 'not-known'));
+  });
+});
+
+/** What slice T1 keeps: the app has no store of the tasks until it is joined, so this one stands in. */
+function memoryStore(tasks = []) {
+  let known = new Map(tasks.map((task) => [task.id, task]));
+  return { list: async () => [...known.values()], save: async (task) => { known = new Map([...known, [task.id, task]]); }, read: async (id) => known.get(id) ?? null };
+}
+
+function importer(answers, { store = memoryStore(), signal, repository = REPO, delivery = 'found', changed } = {}) {
+  const gh = standIn(answers, { signal, repository, delivery });
+  const told = [];
+  const left = new AbortController();
+  const project = { folder: () => '/work/x', need: () => '/work/x', seen: () => '/work/x', left: () => left.signal };
+  const host = testHost({ project, tasks: { store }, tell: (name) => { told.push(name); changed?.(left); }, delivery: { read: async () => ({ state: delivery, repository }) } });
+  return { gh, store, told, left, commands: commands(host, { platform: () => gh.platform }) };
+}
+const ASK = { project: '/work/x' };
+const ISSUES = { ...ASK, place: REPO, much: 'recent' };
+
+describe('the import', () => {
+  test('new, present, left out and unread add up to what was received, and a second import makes no copy', async () => {
+    const { commands: run, store, told } = importer({ [open()]: printed(200, [issue(1), issue(2), issue(3, { pull_request: {} }), issue(4, { title: 4 })]) });
+    const first = await run['taskImport.start'](ISSUES);
+    assert.deepEqual([first.ended, first.counts.new, first.counts.present, first.counts.leftOut, first.counts.unseen, first.counts.received], ['done', 2, 0, 1, 1, 4]);
+    assert.equal(first.open, `github:${REPO}#1`);
+    const second = await run['taskImport.start'](ISSUES);
+    assert.deepEqual([second.counts.new, second.counts.present, second.open], [0, 2, null]);
+    assert.equal((await store.list()).length, 2);
+    assert.ok(told.includes('taskImport') && told.includes('task'));
+  });
+
+  test('a second import keeps what the person wrote', async () => {
+    const mine = taskOfIssue(issue(1), { repository: REPO, at: AT });
+    const store = memoryStore([{ ...mine, fields: { ...mine.fields, title: { read: 'Task 1', base: 'Task 1', mine: 'Mine' } } }]);
+    const { commands: run } = importer({ [open()]: printed(200, [issue(1, { title: 'Theirs' })]) }, { store });
+    await run['taskImport.start'](ISSUES);
+    assert.deepEqual((await store.read(mine.id)).fields.title, { read: 'Theirs', base: 'Task 1', mine: 'Mine' });
+  });
+
+  test('a reading cut in the middle keeps what arrived, and resuming adds to the same numbers', async () => {
+    const answers = { [open()]: printed(200, [issue(1)], link('after=abc')), [open({ after: 'abc' })]: [printed(429, {}), printed(200, [issue(1), issue(2)])] };
+    const { commands: run, store } = importer(answers);
+    const cut = await run['taskImport.start'](ISSUES);
+    assert.deepEqual([cut.ended, cut.reason, cut.canResume, cut.counts.new], ['part', 'too-many-requests', true, 1]);
+    assert.equal((await store.list()).length, 1);
+    const whole = await run['taskImport.resume'](ASK);
+    assert.deepEqual([whole.ended, whole.canResume, whole.counts.new, whole.counts.present, whole.counts.duplicates, whole.counts.received], ['done', false, 2, 0, 1, 3]);
+  });
+
+  test('a reading that does not come says why, keeps the old record, and is not an empty import', async () => {
+    const { commands: run } = importer({ [open()]: ended(4) });
+    const answer = await run['taskImport.start'](ISSUES);
+    assert.deepEqual([answer.ended, answer.reason, answer.counts, answer.canResume], ['failed', 'not-signed-in', null, false]);
+  });
+
+  test('the stop button stops the reading that is going on', async () => {
+    let stop;
+    const answers = { [open()]: printed(200, [issue(1)], link('page=2')) };
+    const { commands: run } = importer(answers, { signal: () => stop() });
+    stop = () => run['taskImport.stop'](ASK);
+    const cut = await run['taskImport.start'](ISSUES);
+    assert.deepEqual([cut.ended, cut.reason], ['part', 'stopped']);
+  });
+
+  test('when another project is opened nothing of this one is kept', async () => {
+    let gone;
+    const { commands: run, store, left } = importer({ [open()]: printed(200, [issue(1)]) }, { signal: () => gone.abort() });
+    gone = left;
+    await assert.rejects(run['taskImport.start'](ISSUES), /other-project/);
+    assert.deepEqual(await store.list(), []);
+  });
+
+  test('without a place to keep tasks, or without a repository in the configuration, the page says so and nothing is asked', async () => {
+    for (const [options, state] of [[{ store: null }, 'no-store'], [{ delivery: 'absent', repository: null }, 'no-platform']]) {
+      const { commands: run, gh } = importer({}, options);
+      assert.equal((await run['taskImport.ways'](ASK)).state, state);
+      assert.equal(gh.asked.length, 0);
+    }
+    const { commands: run } = importer({}, { store: null });
+    assert.equal((await run['taskImport.start'](ISSUES)).reason, 'no-store');
+  });
+
+  test('the ways are asked of the platform, and the progress is how many tasks have arrived', async () => {
+    const { commands: run } = importer({ [PATHS.repository]: printed(200, { full_name: REPO, owner: { login: 'acme', type: 'Organization' } }), [PATHS.boards('Organization', 'acme')]: printed(200, []) });
+    const ways = await run['taskImport.ways'](ASK);
+    assert.deepEqual([ways.state, ways.places.length, ways.reason, ways.last], ['read', 1, null, null]);
+    assert.deepEqual(await run['taskImport.state'](ASK), { running: false, read: 0 });
   });
 });
