@@ -11,6 +11,8 @@ Questa cartella dice a ogni computer che cosa deve fare, e raccoglie i risultati
 
 L'app non si pubblica prima di questa prova.
 
+A che punto è tutto il resto: [punto della situazione](RIPRESA.md).
+
 ## Sul computer Linux
 
 La prima volta:
