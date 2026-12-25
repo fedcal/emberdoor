@@ -96,27 +96,35 @@ function verdictOfMade(at, back, made) {
 }
 
 /** `startProgram`, `now`, `wait` and `git` are for the tests. */
-export function createGithubWrite(given, { startProgram, now: clock = () => new Date(), wait = sleep, git = createGitObjects(given, { startProgram }) } = {}) {
+export function createGithubWrite(given, { startProgram, now, wait, git = createGitObjects(given, { startProgram }) } = {}) {
+  return createWriter(given, { kinds: GITHUB_KINDS, things: THINGS, isChange: isGithubChange, plan: planOf, numberOf: numberIn }, { startProgram, now, wait, git });
+}
+
+/**
+ * The one way of writing on GitHub, for the files that bring their own kinds: `things` as in github-things.mjs, `isChange`
+ * for the closed form, `plan(at)` as `planOf` of github-plan.mjs, and `numberOf(target, place)`.
+ */
+export function createWriter(given, { kinds, things, isChange, plan, numberOf }, { startProgram, now: clock = () => new Date(), wait = sleep, git } = {}) {
   const gh = ownWriter('gh', given, startProgram);
   const begin = ({ change, call, done, account, known = [] }) => ({
     known,
-    calls: createGithubCalls({ gh, now: clock }), paths: pathsIn(change.place), change, call, done, account, git, number: numberIn(change.target, change.place), project: () => given.project.folder(),
+    calls: createGithubCalls({ gh, now: clock }), paths: pathsIn(change.place), change, call, done, account, git, number: numberOf(change.target, change.place), project: () => given.project.folder(),
   });
   return Object.freeze({
     provider: 'github',
-    kinds: GITHUB_KINDS,
+    kinds,
     newId: () => `w-${randomUUID()}`,
     isRunning,
     async plan({ change, done, task }) {
-      if (!isGithubChange(change)) return { state: 'no', reason: 'not-allowed', detail: 'bad-change' };
+      if (!isChange(change)) return { state: 'no', reason: 'not-allowed', detail: 'bad-change' };
       const at = begin({ change, done });
       const who = await whoIs(at);
-      const planned = who.ok ? await planOf({ ...at, account: who.account, task }) : who;
+      const planned = who.ok ? await plan({ ...at, account: who.account, task }) : who;
       return planned.ok ? { state: 'ready', account: who.account, calls: planned.calls } : { state: 'no', reason: planned.reason, ...(planned.detail ? { detail: planned.detail } : {}) };
     },
     async write(job, started) {
       const at = begin(job);
-      const thing = THINGS[job.call.what];
+      const thing = things[job.call.what];
       const begun = clock().getTime();
       const who = await whoIs(at);
       if (!who.ok) return answer('not-sent', who);
@@ -130,7 +138,7 @@ export function createGithubWrite(given, { startProgram, now: clock = () => new 
     async look(job) {
       const at = begin(job);
       const { sentAt, call: { made } } = job;
-      const thing = THINGS[job.call.what];
+      const thing = things[job.call.what];
       // Another account may not see what this one wrote.
       const who = await whoIs(at);
       if (!who.ok) return answer('unknown', who);

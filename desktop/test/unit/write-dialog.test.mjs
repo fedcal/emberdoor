@@ -104,7 +104,7 @@ test('both languages have the same texts, and every word that a write can answer
   for (const more of MORES) assert.ok(`confirm.task.write.more.${more}.new` in en, more);
   assert.deepEqual(WRITE_REASONS.filter((reason) => !(`task.write.reason.${reason}` in en)), []);
   const read = (folder) => readdirSync(new URL(`../../src/${folder}/tasks/`, import.meta.url)).filter((name) => name.endsWith('.mjs')).map((name) => [name, readFileSync(new URL(`../../src/${folder}/tasks/${name}`, import.meta.url), 'utf8')]);
-  const files = [...read('core'), ...read('services'), ...read('computer')].filter(([name]) => /^(?:writes|write-[a-z]+|github-(?:answer|calls|plan|things|write|write-paths)|git-[a-z]+|jira-[a-z]+)\.mjs$/.test(name)).map(([, text]) => text).join('\n');
+  const files = [...read('core'), ...read('services'), ...read('computer')].filter(([name]) => /^(?:writes|write-[a-z]+|github-(?:answer|calls|plan|things|write|write-paths)|git-[a-z]+|jira-[a-z]+|merge|github-merge)\.mjs$/.test(name)).map(([, text]) => text).join('\n');
   const PAIR = /detail: '([a-z-]+)'|\b(?:no|failed|notSent|withCall|unknown|unknownCall)\((?:call, )?'[a-z-]+', '([a-z-]+)'|(?:return|\?\?|\?|:) '((?:no|never|bad|list|one|not|other|changed)-[a-z-]+)'/g;
   const used = new Set([...files.matchAll(PAIR)].map((found) => found.slice(1).find(Boolean)).filter((word) => !WRITE_REASONS.includes(word) && !['not-sent', 'not-read', 'not-known', 'no-site'].includes(word)));
   assert.ok(used.size > 40, String(used.size));

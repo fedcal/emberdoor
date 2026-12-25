@@ -37,6 +37,12 @@ export function pathsIn(place) {
     refs: `${at}/git/refs`,
     branch: (name) => `${at}/git/ref/heads/${name}`,
     commit: (sha) => `${at}/git/commits/${sha}`,
+    pull: (number) => `${at}/pulls/${number}`,
+    pullMerge: (number) => `${at}/pulls/${number}/merge`,
+    /** As it is on the main branch of the platform: no `ref` is given. */
+    file: (folder, name) => `${at}/contents/${folder}/${name}`,
+    checks: (sha) => `${at}/commits/${sha}/check-runs?per_page=${PER_PAGE}`,
+    status: (sha) => `${at}/commits/${sha}/status?per_page=${PER_PAGE}`,
   });
 }
 
