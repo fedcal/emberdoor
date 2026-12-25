@@ -3,18 +3,22 @@
  * well before the time limit of the hook, and past the limit the answer is a refusal. The gate is asked; no
  * command here is run.
  */
-import { test, describe, afterEach } from 'node:test';
+import { after, test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stopBudget } from '../lib/judge-budget.mjs';
+import { MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stepDisk, stopBudget } from '../lib/judge-budget.mjs';
+import * as call from '../lib/decide-call.mjs';
+import { queue } from '../lib/decisions.mjs';
+import { ON, cleanUp, project } from './helpers/decision-project.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { tokenize } from '../lib/switchboard-write.mjs';
 import { valuesOf } from '../lib/shell-values.mjs';
 import { NO_CLOCK, ROOT, STATE, askHook, askInTime, askWithWork, failing } from './shell-gate-fixture.mjs';
 import { bashShapes, many, pwshShapes } from './large-command-shapes.mjs';
 
+after(cleanUp);
 const WRITE = `echo x > ${STATE}/config.json`;
 /** Processor time, so that a busy machine does not fail the test. More than MAX_MS, so it holds on a slow one too. */
 const LIMIT = 6000;
@@ -80,12 +84,12 @@ test('ordinary long commands pass, with less than half the steps there are', asy
   }
 });
 
-test('a gate whose time is over refuses a long command, and still judges a short one', async () => {
+test('a gate whose time is over refuses a long command and one that asks the disk, and judges a short one that does not', async () => {
   const late = `data:text/javascript,${encodeURIComponent(`const now = performance.now.bind(performance); performance.now = () => now() + ${MAX_MS};`)}`;
   const askLate = (command) => askHook('guard-bash.mjs', { tool_name: 'Bash', tool_input: { command } }, ROOT, { flags: ['--import', late] });
   assert.match(await askLate(many('ls docs/a#; ', 60_000)), /too large to judge in the time a gate has/);
   assert.equal(await askLate('ls docs'), '');
-  assert.match(await askLate(WRITE), /config-write/);
+  assert.match(await askLate(WRITE), /too large to judge in the time a gate has\.\n[\s\S]*very slow just now[\s\S]*Split it/);
 });
 
 test('patterns in a folder of many files are answered in time', async () => {
@@ -101,7 +105,7 @@ test('patterns in a folder of many files are answered in time', async () => {
 
 describe('the budget', () => {
   afterEach(() => { stopBudget(); });
-  const limits = (more) => { const said = []; startBudget((past) => said.push(past), more); return said; };
+  const limits = (more) => { const said = []; startBudget((past) => said.push(past), { now: () => 0, ...more }); return said; }; // the clock stands still unless a test moves it
 
   test('without a start nothing is counted', () => {
     assert.doesNotThrow(() => step(MAX_STEPS * 2));
@@ -149,5 +153,57 @@ describe('the budget', () => {
     const own = Object.values(hooks).flat().flatMap((entry) => entry.hooks).filter((h) => JSON.stringify(h).includes('guard-bash.mjs'));
     assert.ok(own.length > 0);
     for (const h of own) assert.ok(h.timeout * 1000 === HOOK_MS && HOOK_MS >= 3 * MAX_MS, `${h.timeout} s`);
+  });
+});
+
+describe('what is not counted in steps', () => {
+  afterEach(() => stopBudget());
+  const refusals = (now, work) => {
+    const seen = [];
+    startBudget((past) => seen.push(past), { now, maxMs: 100 });
+    try { work(); } catch (err) { assert.match(err.message, /too large to judge/); }
+    return seen;
+  };
+
+  test('F6: the clock is asked at each question to the disk, within the one budget', () => {
+    let at = 0;
+    assert.deepEqual(refusals(() => at, () => { stepDisk(); at = 101; step(1); }), [], 'a step that asks nothing does not ask the clock');
+    at = 0;
+    assert.deepEqual(refusals(() => at, () => { stepDisk(); at = 101; stepDisk(); }), ['time']);
+  });
+
+  test('F6: on a disk that takes 100 ms a question, the gate refuses soon after its time is over', async () => {
+    const slow = `data:text/javascript,${encodeURIComponent(`import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
+      const now = performance.now.bind(performance); let lost = 0; performance.now = () => now() + lost;
+      const slowly = (of, name) => { const real = of[name]; of[name] = Object.assign((...a) => { lost += 100; return real(...a); }, real); };
+      for (const name of ['statSync', 'existsSync', 'opendirSync', 'realpathSync']) slowly(fs, name);
+      slowly(fs.realpathSync, 'native'); syncBuiltinESMExports();
+      process.on('exit', () => process.stderr.write('lost=' + lost + ' '));`)}`;
+    const command = Array.from({ length: 20 }, (_, i) => `echo x > docs/a${i}.md`).join('; ');
+    const said = await askHook('guard-bash.mjs', { tool_name: 'Bash', tool_input: { command } }, ROOT, { flags: ['--import', slow] });
+    assert.match(said, /too large to judge in the time a gate has/);
+  });
+
+  test('F2: the lookup of the waiting decisions gets what is left of the time, never over 3 s, or none', () => {
+    for (const [left, limit] of [[5000, 3000], [3000, 3000], [1200.7, 1200], [100, 100], [99, 0], [0, 0], [-500, 0]]) {
+      startBudget(() => {}, { now: () => 0, maxMs: left });
+      assert.equal(call.lookupLimit(), limit, `${left} ms left`);
+    }
+  });
+
+  test('F2: with no time left the person is asked without the question, and with time, with it', () => {
+    const root = project({ sign: true });
+    const { id } = queue(root, ON).items[0];
+    startBudget(() => {}, { now: () => 100, maxMs: 100 });
+    const late = call.decideReason({ id, choice: 'sign' }, root);
+    assert.doesNotMatch(late, /May we publish/);
+    assert.match(late, /records the decision of a person[\s\S]*could not be read in time[\s\S]*answer: sign/);
+    startBudget(() => {}, { now: () => 0, maxMs: 60_000 });
+    assert.match(call.decideReason({ id, choice: 'sign' }, root), /May we publish/);
+  });
+
+  test('F5: the words after each -exec of find are counted in the budget', async () => {
+    const command = `grep "emberdoor decide" docs; find . ${'-exec grep x {} \\; '.repeat(2500)}`;
+    assert.match((await askWithWork(command)).said, /too large to judge as one command/);
   });
 });
