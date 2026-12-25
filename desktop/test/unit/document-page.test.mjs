@@ -168,7 +168,9 @@ test('the open task is there with its steps and its title, whatever the page sho
     const markup = screen({ ...state, task: TASK });
     assert.match(markup, /aria-label="The steps of this task" role="list"/);
     assert.equal([...markup.matchAll(/aria-current="step"/g)].length, 1);
+    both({ ...state, task: TASK }, (text, name) => inOrder(text, ['To do', 'Analysis', 'Development', 'Merge', 'Trial', 'Production', 'Done'], name));
   }
+  both({ documents: list(), task: TASK }, (text, name) => inOrder(text, ['Production', 'To bring up to date with PRE-70', 'PRE-70: Export the bookings', 'Back to PRE-70'], name));
   inOrder(seen(screen({ documents: list(), task: TASK }, { language: 'it' })), ['Analisi', 'Da aggiornare con PRE-70', 'Non si sa ancora: lo dirà l’analisi.', 'L’attività di adesso', 'PRE-70: Export the bookings', 'Torna a PRE-70'], 'it');
   assert.match(seen(screen({ documents: list(), task: { ...TASK, task: { key: 'PRE-70', fields: { title: { read: null } } } } })), /The task of nowPRE-70Back to PRE-70/);
   assert.doesNotMatch(screen({ documents: list(), task: { state: 'gone' } }), /The steps of this task/);
