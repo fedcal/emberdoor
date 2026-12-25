@@ -804,8 +804,8 @@ What the handoff must hold, and who puts it there:
 
 | What | Field of `handoff.v3` | Who |
 |---|---|---|
-| the id of the run, letter for letter | `run`, optional. **It does not exist yet:** the schema is incubating and refuses other fields, so it is added there before C3 is built | C3 gives the id to the program with the order; the playbooks and skills of K2 copy it, and never make one up |
-| the task | `task` | K2 |
+| the id of the run, letter for letter | `run`, optional. K4 adds it to the schema, with its line in the file of hashes: the schema is incubating, so it stays version 3 | C3 gives the id to the program with the order; the tool that writes the handoff puts it there (3.12). No agent types it |
+| the task | `task` | the same tool, from the same order |
 | what the phase delivers: the document, or the files that its commit changed | `artifacts` | K2. C3 looks that each is there and is another than before the start |
 
 **Limit:** a document and a commit do not name a run themselves. When an earlier run that was released changes the same files while this one works, the handoff of this one can name a change that the other made. That is why the page asks the person to read what changed (3.9, step 5).
@@ -928,3 +928,75 @@ interface EngineSide {
 ### 3.11 The stand-in
 
 The stand-in is `desktop/test/engine/stand-in.mjs`. It replays a list of events with their times: a whole analysis, a question that waits, a crash in the middle, silence, forty workers, and one run as Claude Code makes them: workers in the background, two hands up at once, a worker resumed with a late end of its first run, a first result before the last worker ends.
+
+### 3.12 What is kept of a task, and who writes it
+
+K4 is a library, `plugins/emberdoor-core/lib/task-trace.mjs`. K5 connects it. Everything here is inside the plugin, except the two sides that C3 builds: giving the order and reading the result.
+
+**The order reaches the run in one variable.** C3 starts the program with `EMBERDOOR_TASK_ORDER` in its environment, and nobody else sets it:
+
+```ts
+/** One JSON object on one line. All of it or nothing: a part that is missing or wrong makes the whole order unreadable. */
+type TaskOrder = { v: 1, task: string, run: string, folder: string };   // folder: the real path of PhaseOrder.folder
+```
+
+- It is no secret: it opens nothing and is in no log. It is one of the few variables that ADR-0014 lets through.
+- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the documentation does not say so, so the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. That the form with a default works in the `.mcp.json` of a plugin is not documented either: C3 looks at it in X2.
+- One new file reads it, `plugins/emberdoor-core/lib/task-order.mjs`, for the server and for the gates. No tool has a parameter for the task or the run, and what an agent types in `task`, `run` or `round` is replaced, with a note in the answer.
+- `folder` is the `dir` of every call to the library, never the folder where the agent is at that moment: an agent can enter another repository.
+- C3 refuses to start when the project's own settings name this variable in their environment block, and says which file does it.
+
+| The variable is | Then |
+|---|---|
+| absent, empty, or the text `${EMBERDOOR_TASK_ORDER:-}` as it stands | no order. The library is not called, also when the branch is that of a task. Nothing is written with a task, no line says so, and everything answers as before K5 |
+| there and unreadable | the same, and `blackboard_write` adds one line: "Not kept with a task: the order cannot be read." |
+| readable, but the branch is of another task, or the main checkout has no state folder | the artifact is written as before, and the answer has the reason that the library gives. No task gets it |
+
+So whoever uses the plugins without the app sees no difference. The library can also tell the task from the branch alone; no caller uses that today.
+
+**Who writes what**
+
+| Event | Written by | When | Where |
+|---|---|---|---|
+| a handoff | `blackboard_write` in `mcp/server.mjs`, through `writeHandoff` | there is an order and the schema is `handoff.v3` | first the numbered file of the task, then the copy in the wave as today, with the same task, round and run, so that `blackboard_read` finds it |
+| a handoff that was refused | `writeHandoff` itself. The server adds nothing, or it would count twice | a credential, the contract, or a link in the way | one line in `stops.jsonl`. No file, and no copy in the wave: it was not delivered |
+| a gate that stopped something | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` and `stop-verify.mjs`, through `noteStop` | the answer is `deny`, just before it is given. Not for a question to the person, a warning or an override | one line in `stops.jsonl`: the gate and the tool |
+| a credential in another artifact or in a fact | the server, where it turns that refusal into an answer | the same | the same |
+
+- **The skill `handoff` writes nothing.** It is a text: it says to use `handoff.v3` when the work belongs to a task, and to leave out `task`, `run` and `round`. Work without a task stays with `handoff.v2`. With an order, a `handoff.v2` is accepted as today and is not kept with the task; the answer says so.
+- With an order, a list of `handoff.v3` is refused: one call, one handoff. Otherwise half of a list could be kept.
+- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made.
+- Not counted by task: a call that the gate could not read, because it names no tool, and a refusal by Claude Code's own rules or by the person. The first is in the metrics, as today.
+- The subagent firewall and `validate-contract.mjs` write nothing here. A handoff put in a wave with the tool `Write` is not kept with the task, and does not end a phase.
+
+**Where the files are:** `<state folder>/blackboard/tasks/<key>/` of the main checkout, for every worktree: `0001.json`, `0002.json`, … and `stops.jsonl`. git ignores the folder.
+
+- The state folder is the one that the project has, `.emberdoor/` or the one with the product's earlier name (`STATE_DIRS` in `lib/names.mjs`), chosen by `stateBase` of `lib/state-folders.mjs` as for all the rest. No caller writes either name, and nothing here creates a second folder.
+- **Written in one, read in both.** When a project has two, the reader also looks in the other, shows its files with their own path, and counts the rounds over both. For the end of a phase only the folder that is written counts.
+- The copy in the wave is in the worktree. So `branchNow` leaves out `blackboard/`, `metrics/` and `scratch/` of the state folder, under both names, and nothing else: otherwise each handoff of `checks` would read as a change.
+
+**How it is read.** The app imports nothing from a plugin, so K5 has a program, `plugins/emberdoor-core/scripts/task-trace.mjs`, asked like that of K3 (1.4). It only reads. C3, C10 and C12 use it, so there is one reader:
+
+```ts
+type TraceQuestion = { ask: 'trace', folder: string, task: string };
+type TraceAnswer = { format: 1, trace: Trace } | { format: 1, problem: string };   // Trace: what readTrace answers
+```
+
+**What cannot be verified is shown as that, and proves nothing.** It is never left out in silence, repaired or guessed.
+
+| What the reader finds | What it does |
+|---|---|
+| a file that is no JSON, does not pass its contract, or is reached through a link | `valid: false` with the reason. It is listed as "a document that cannot be verified", and its text is not shown |
+| a `handoff.v3` whose `task` is missing or is another than the folder's | the same. K4 adds this check: the library does not make it yet |
+| a valid handoff without `run`, or with another run | listed as part of the task, and never as the result of this run |
+| a `handoff.v1` or `v2` | readable, and "from before the tasks": no run, no round |
+| a round that cannot be told | left out, and shown as "not known" |
+| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts: "at least" |
+| a gate with a name that is not known | `other` |
+| the folder cannot be read, or the program fails | `not-read` with the reason. Never "nothing happened" |
+
+- **For the end of a phase** the last valid handoff that names the run counts. With none, `missing`. When a newer file than it, or any new file when there is none, cannot be read at all, nobody can say whose it is: `delivered` fails, and row 11 of 3.5 follows.
+- The event `handoff` is told by C3 for each new file that names this run, after the program has read it, and for each new one that is not valid, with `valid: false`. A figure carries a document only when it is `true`.
+- **Limit:** these files are a record, not a proof against the agent. An agent that can run commands can read the variable and write in the folder by hand. That is why the approval, the branch and the artifacts are looked at by the app itself, and why no file here opens a next phase.
+
+**Who builds it.** K4: the field `run` with its hash, the option `run` of `writeHandoff`, the check of the task, the second state folder. K5: everything else in the plugin. C3: the variable, the refusal of a project that sets it, `resultsNow`, `delivered` and the event.
