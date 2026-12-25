@@ -6107,8 +6107,11 @@ positioning.md §5.
       non-zero naming the file (REQ-BENCH-E-006).
 - [ ] Added by revision 2e: usage is attributed per subagent: `emberdoor tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
-- [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
-      totals exactly, and the second ingest adds 0 events (REQ-BENCH-E-008).
+- [x] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
+      totals exactly, and the second ingest adds 0 events (REQ-BENCH-E-008). **Met:**
+      `plugins/emberdoor-core/test/usage.test.mjs`, "ingested twice, the totals are the ones added up by
+      hand and the second ingest adds 0 events", on `fixtures/usage/golden-transcript.jsonl`, an
+      invented session (2026-12-25).
 - [ ] Added by revision 2e: `emberdoor tokens --wave <id>` reports measured tokens for a wave from
       its subagents' transcripts (REQ-BENCH-E-009).
 - [ ] Added by revision 2e: the surface estimator counts a folded (`description: >`) description
