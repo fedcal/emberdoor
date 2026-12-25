@@ -11,14 +11,44 @@
  * Exit 0: all well. 1: a rule is broken. 2: could not measure.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP } from '../../src/core/identity.mjs';
+import { readSwitches } from '../../src/core/switches.mjs';
 import { Broken, checkVersion, PREFIX, readNotes } from './version.mjs';
 
 const HERE = fileURLToPath(new URL('../../', import.meta.url));
 const ENVIRONMENT = 'desktop-release';
+
+/**
+ * The engine runs a program of Anthropic's, and is not published before Anthropic has said that it may be (ADR-0014,
+ * section 7). This file of the app says so: { "allows": true, "answeredOn": "YYYY-MM-DD", "answer": "what was said" }
+ * The date is a day that has come, and the answer is at least five words.
+ */
+export const ANSWER = 'docs/anthropic-answer.json';
+
+/** A day of the calendar, not after today (UTC). */
+function pastDay(text) {
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(`${text}T00:00:00Z`) : null;
+  return at !== null && !Number.isNaN(at.getTime()) && at.toISOString().startsWith(text) && at.getTime() <= Date.now();
+}
+const saysSomething = (text) => typeof text === 'string' && (text.match(/\p{L}{2,}/gu) ?? []).length >= 5;
+
+function answered(root) {
+  try {
+    const file = path.join(root, ANSWER);
+    if (!lstatSync(file).isFile()) return false;
+    const { allows, answeredOn, answer } = JSON.parse(readFileSync(file, 'utf8'));
+    return allows === true && pastDay(answeredOn) && saysSomething(answer);
+  } catch { return false; }
+}
+
+/** Null, or why the switches of this checkout cannot be released. Only the committed ones count. */
+export function waitsForAnswer(root) {
+  const on = readSwitches(JSON.parse(readFileSync(path.join(root, 'src', 'data', 'switches.json'), 'utf8')));
+  return on.engine && !answered(root) ? `the switch engine is on, and no file ${ANSWER} names an answer of Anthropic that allows it` : null;
+}
 
 function reviewersAsked(run, repository) {
   try {
@@ -48,7 +78,7 @@ function onMain(run, sha) {
   try { run('git', ['-C', HERE, 'merge-base', '--is-ancestor', sha, 'origin/main']); return true; } catch { return false; }
 }
 
-export function guard({ releasing, refName, packaged, sha, repository, run, warn }) {
+export function guard({ releasing, refName, packaged, sha, repository, run, warn, root = HERE }) {
   const git = (...args) => run('git', ['-C', HERE, ...args]);
   const tag = releasing ? refName : `${PREFIX}${packaged}`;
   // The checkout may hold the tag as a plain commit: fetched again, it is what was pushed.
@@ -62,6 +92,9 @@ export function guard({ releasing, refName, packaged, sha, repository, run, warn
   readNotes(version);
   const open = openIn(run, repository);
   open.forEach(refuse);
+  // Refused in a dry run too: it uploads the packages it builds.
+  const waiting = waitsForAnswer(root);
+  if (waiting) throw new Broken(waiting);
   const approval = open.length === 0;
   return { release: releasing, approval, version, channel, name: APP.name, slug: APP.slug, file: APP.file };
 }

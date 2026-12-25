@@ -15,6 +15,7 @@ import { createSession } from '../../src/core/session.mjs';
 import { MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
 import { PLATFORM_PARTS } from '../../src/ui/platform.mjs';
+import { ANSWERS as OF_THE_PARTS } from '../allowed/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 import { inKernel } from '../repository.mjs';
 
@@ -34,6 +35,7 @@ const opened = openForm(FILE);
 const cycle = createDemoCycle();
 const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
+  ...OF_THE_PARTS,
   'updates.restart': { refused: 'busy' }, 'updates.read': { phase: 'available', version: '0.2.0', notes: { en: 'Faster.', it: 'Più veloce.' }, withdrawn: true, current: '0.1.0', enabled: true, channel: 'beta', asks: { feed: 'feed.example', downloads: 'files.example' } },
   'app.state': { settings: defaultPreferences('en'), person: 'maria', version: '0.0.0', project: null }, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
   'display.read': { zoom: 100, zooms: [100], fullScreen: false }, 'cycle.read': cycle.read(), 'delivery.read': readDelivery(FILE), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.open': opened,

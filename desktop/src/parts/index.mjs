@@ -1,5 +1,12 @@
-/** Every part of the app, in the order of the navigation. A new part is a folder here and one line in this list. */
+/**
+ * Every part of the app, in the order of the navigation. A new part is a folder here and one line in this list, or in
+ * the list of its switch (src/core/switches.mjs): those come after the others.
+ */
 import { inPlace } from '../core/part.mjs';
+import { mayChoose, partsOf, readSwitches } from '../core/switches.mjs';
+import committed from '../data/switches.json' with { type: 'json' };
+import ENGINE_PARTS from './engine-parts.mjs';
+import TASK_PARTS from './task-parts.mjs';
 import about from './about/part.mjs';
 import app from './app/part.mjs';
 import approvals from './approvals/part.mjs';
@@ -15,7 +22,22 @@ import remote from './remote/part.mjs';
 import settings from './settings/part.mjs';
 import updates from './updates/part.mjs';
 
-export const PARTS = Object.freeze([app, display, delivery, remote, project, approvals, cycle, connect, config, plugins, settings, contributors, about, updates]);
+const ALWAYS = [app, display, delivery, remote, project, approvals, cycle, connect, config, plugins, settings, contributors, about, updates];
+
+/** A developer's own choice, only in a run of the sources. The window has no `process`: its choice is built in. */
+function ownChoice() {
+  const node = globalThis.process;
+  if (!mayChoose(node)) return null;
+  const fs = node.getBuiltinModule('node:fs');
+  const file = new URL('../../out/switches.json', import.meta.url);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+export const SWITCHED = Object.freeze({ tasks: TASK_PARTS, engine: ENGINE_PARTS });
+export const ON = readSwitches(committed, ownChoice());
+export const PARTS = partsOf(ALWAYS, SWITCHED, ON);
+/** Those of the switches that are off too: for what has to know every folder. */
+export const EVERY_PART = partsOf(ALWAYS, SWITCHED, { tasks: true, engine: true });
 
 export const VIEWS = Object.freeze(inPlace(PARTS, 'main'));
 /** Pages about the app itself, in a group of their own in the navigation. */

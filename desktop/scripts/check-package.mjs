@@ -10,8 +10,9 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { copyOf, SOURCE } from './bundle-contributors.mjs';
 import { COPYRIGHT } from '../src/core/identity.mjs';
+import { EMPTY_LIST, LIST_FILES, SWITCHES } from '../src/core/switches.mjs';
 import { PAGES } from '../src/main/protocol.mjs';
-import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage, startsCopy, strays } from './package.mjs';
+import { COMMITTED, isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage, startsCopy, strays } from './package.mjs';
 
 const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
@@ -46,6 +47,10 @@ for (const [name, state] of [
 const archive = path.join(resources, 'app.asar');
 const files = listPackage(archive, {}).map((f) => f.replaceAll('\\', '/'));
 expect('only the files on the list are inside', files.filter((f) => !isShipped(f)).join(' '), '');
+// What a switch that is off holds is not on the list above; here, that the choice and the lists say the same.
+const inSrc = (file) => extractFile(archive, path.join('src', ...file.split('/')));
+expect('the switches inside are the committed ones', inSrc('data/switches.json').equals(readFileSync(new URL('../src/data/switches.json', import.meta.url))), true);
+for (const name of SWITCHES.filter((one) => !COMMITTED[one])) expect(`the list of ${name}, which is off, is empty`, inSrc(LIST_FILES[name]).toString('utf8'), EMPTY_LIST);
 const root = new URL('../', import.meta.url);
 if (existsSync(new URL('../.git', root))) {
   const tracked = execFileSync('git', ['ls-files', '-z', 'src'], { cwd: root, encoding: 'utf8' }).split('\0').map((file) => `/${file}`);
