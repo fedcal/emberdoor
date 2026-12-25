@@ -48,6 +48,9 @@ export function jiraIn(text) {
   return site ? { state: 'found', site, project: isProjectKey(tracker.project) ? tracker.project : null } : { state: 'no-site' };
 }
 
+/** On which platform the project keeps its tasks, from the text of its delivery file: the states that are matched are those of this one. */
+export const trackerOf = (text) => (jiraIn(text).state === 'none' ? 'github' : 'jira');
+
 /* ---------------------------------------------------------------- who: from the person, one for each site */
 
 /** Where the name of a key can say that it is. The same form as in the program, which refuses any other. */
