@@ -491,17 +491,33 @@ interface TaskPlatform {
   /** What this account can do here, asked before a button is drawn. A missing right is a sentence, not a failed press. */
   abilities(place: string): Promise<Read<{ account: Account, can: Record<ChangeKind, boolean | 'not-known'> }>>;
   places(): Promise<Read<Place[]>>;                                    // what can be imported from
-  /** `onPage` gets the tasks of each page and is waited for. When it fails, the reading stops and `list` rejects. */
-  list(place: string, filter: Filter, onPage: (page: { tasks: Task[], read: number }) => Promise<void>, stop: AbortSignal): Promise<Listed>;
+  /** How many tasks each choice has, before the import. null: not known, and the page says so; never an estimate, never 0 in its place. A platform may leave `count` out. */
+  count?(place: string): Promise<{ recent: number | null, all: number | null }>;
+  /** `onPage` is called after each page, before the next is asked for, and is waited for. When it fails, the reading stops and `list` rejects. */
+  list(place: string, filter: Filter, onPage: (page: Page) => Promise<void>, stop: AbortSignal): Promise<Listed>;
   read(id: string): Promise<Read<Task>>;                               // directly, never through a search that lags
 }
 /** `id` is what `list` takes. The page says the kind in words: two boards and a repository can have one name. */
 type Place = { id: string, name: string, kind: 'project' | 'issues' | 'jira-project' };
-/** `recent`: open, and touched in the last 90 days. `from`: the `next` of an earlier answer, for the same place and `much`. Whoever keeps it does not look into it. */
-type Filter = { much: 'recent' | 'all', from?: Cursor | null };
+/**
+ * `recent`: open, and touched in the last 90 days. `from`: the `next` of an earlier answer or the `from` of a page, for the same place and `much`. Whoever keeps it does not look into it.
+ * `known`: the ids of this place that are kept here already. Those outside the choice are given with their record too, so that a task that was closed is updated.
+ * `since`: when the oldest of them was read. Changes are asked from then on when that is further back than the 90 days. Without `from` only.
+ */
+type Filter = { much: 'recent' | 'all', from?: Cursor | null, known?: string[], since?: string | null };
+/** One page. `tasks`: those of this page that are in the choice. `read`: how many such tasks this reading has given so far. */
+type Page = {
+  tasks: Task[]; read: number;
+  /** Each thing received, in its order: also what is not a task of the choice. Absent where the platform cannot tell. */
+  entries?: Entry[];
+  /** Where this page was asked from. Given back as `filter.from` it brings this page again: for when it could not be kept. */
+  from?: Cursor;
+};
+/** `key`: what tells one thing in this list from another (an issue number, the item of a Project), null when it has none. `task`: the record, for `task` and `outside`; else null. */
+type Entry = { key: string | null, kind: 'task' | 'outside' | 'duplicates' | 'drafts' | 'leftOut' | 'unseen', task: Task | null };
 /** What became of everything received. `next`: where to go on from, null at the end. `until`: when a limit of the platform ends. */
 type Cursor = object;   // only the adapter that made it can read it
-type Rest = { received: number, duplicates: number, drafts: number, leftOut: number, outside: number, unseen: number, next: Cursor | null, until: string | null };
+type Rest = { received: number, duplicates: number, drafts: number, leftOut: number, outside: number, unseen: number, next: Cursor | null, until: string | null, moved?: true };
 type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
 /** `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list. */
 type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason };
@@ -511,8 +527,13 @@ type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-rig
 **What is read is kept page by page,** in the one store of the tasks, that of T1 (`services/tasks/store.mjs`): `entries()` gives `{ tasks: [{ id, key }], whole }`, `read(id)` one record, `save(tasks)` takes a list of whole records. The import saves in `onPage`, so what was read before a stop, a crash or a lost network is there.
 
 - A task that is there already is read first, and what the person changed in it stays (`mine`, `base`).
-- One that is there and cannot be read (`task-damaged`) is left as it is and counted as not read. It does not stop the others.
-- `received` is the sum of the new, those already present, and the five other counts. `drafts` of a Project are counted and not imported: they have no number to call them by.
+- One that is there and cannot be read (`task-damaged`) is left as it is, counted by itself and named. It does not stop the others.
+- With `entries` the import counts each `key` once, also over several readings. Without them it keeps `tasks`, and takes the other counts from `rest`.
+- An entry `outside` updates a task that is kept here, and never adds one.
+- `next` of a reading that was cut is the last page that was read, not the one after it: what moved in between is read again, and not lost.
+- **A list that changed during the reading is never `ok`,** and the import never says "finished". When something is deleted or leaves the list, what follows moves up, and one task can fall between two pages. The adapter looks for it at each page after the first (T2: is the last thing of the page before still at its place?).
+  Then the answer is `partial`, with the reason `unexpected-answer`, `rest.moved` and a `next` from which nothing is missing. The page says that the list changed and offers to go on. Only a reading that saw no change to its end is `ok`.
+- `received` is the sum of the new, those already present, the damaged, and the five other counts. `drafts` of a Project are counted and not imported: they have no number to call them by.
 - The import tells `tasks` after each page that it kept, so the list grows while the import goes on.
 
 ### 2.2 Writing: one path
@@ -646,6 +667,18 @@ type SentAt = null | { first: string, last: string };
 - **Limit:** a request that a network or a proxy holds back for more than those five minutes, and that is sent again in between, is written twice. A comment that somebody deleted since is not found, and may be sent again.
 - A run lasts up to 160 seconds: the caller does not end it before, and ended means that the caller has seen its process end, not only asked it to. `read` answers with 4 MiB at most. After its input the caller closes the channel.
 - 2.1 has no reason for a time limit, so it is `no-network` with the `detail` `time-limit`. `detail` comes from a closed list of the program and tells such cases apart. For an input it does not accept the `reason` is `not-allowed`, also when reading.
+- **What reading a list needs (2.1).** The program gives one answer and calls nobody back, so `onPage` is J2's: it runs `list` with `pages: 1` and the last `next`, and calls `onPage` after each run.
+
+| Of 2.1 | For Jira | Who |
+|---|---|---|
+| `onPage` with `tasks` and `read`, waited for | must | J2. J1 has what it takes: `pages` and `next` |
+| `rest` with `next`, and `from` of a page | must: without them a cut import begins again | J2 keeps the `next` that each page was asked with |
+| `known` | must: a search for open tasks does not bring those that were closed | J2 asks with `read` for the known ones that the list did not bring, and gives them as `outside`. J1 may add a `list` by ids, which saves calls |
+| never `ok` when the list changed | must, as far as it can be seen: a task that comes twice, or a `next` that Jira no longer takes. Whether Jira's pages can lose a task without a sign is not proven: X1 | J2 |
+| `entries` | only for the `outside` ones that `known` brings. For the rest optional: a list of Jira has no drafts and no pull requests, so `tasks` says it all | J2 |
+| `since` | optional: `days` of the program's filter can reach further back | J2 |
+| `count` | optional. A number that Jira calls approximate is null | J1, only if it is wanted |
+
 - Texts of Jira reach `fields`, `accountName`, `unread` and the names of states: they are drawn as text of others.
 
 ## 3. The engine
