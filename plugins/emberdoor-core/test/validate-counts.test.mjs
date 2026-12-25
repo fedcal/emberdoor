@@ -279,3 +279,14 @@ test('the stable and incubating figures are compared with what the manifests dec
   assert.match(messages(run(tree(files('2 stable and 1 incubating')))), /manifests say 1 and 1/);
   assert.match(messages(run(tree(files('1 stabili e 3 in incubazione')))), /says 1 stable and 3 incubating/);
 });
+
+test('a wrong number written as a word is seen, in English and Italian', () => {
+  const page = (text) => run(tree({ 'README.md': `# Emberdoor\n\n${text}\n` }));
+  for (const text of ['One kernel and fifteen verticals.', 'Gli altri quindici verticali.', 'All fifteen.', 'Tutti e quindici.',
+    'One per plugin, fifteen in all.', 'Uno per plugin, quindici in tutto.', 'The fifteen departments that exist.', 'I quindici dipartimenti.']) {
+    assert.equal(page(text).status, 'drift', text);
+    assert.match(messages(page(text)), /README\.md:3: says (fifteen|quindici)/i, text);
+  }
+  for (const text of ['One kernel and twelve verticals.', 'Tutti e tredici.', 'All three were read, all three.']) assert.equal(page(text).status, 'clean', text);
+  assert.match(messages(page('fifteen stable and two incubating')), /says 15 stable and 2 incubating/);
+});

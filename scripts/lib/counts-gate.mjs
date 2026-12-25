@@ -17,6 +17,9 @@
  * WHAT IS NEVER READ: CHANGELOG.md, ROADMAP.md, and any docs page named changelog.* — history states
  *                    figures that were true once.
  *
+ * NOT SEEN: a figure with no noun in any other wording, "every plugin but X is stable", and any file
+ * not listed above, such as SECURITY.md and CONTRIBUTING.md. "clean" says nothing about those.
+ *
  * THE EXEMPTION RULE (one rule, explicit, no heuristics about tense):
  *   Only a figure written as <number> <noun> is a claim, and a singular figure (one, un, uno, 1) is
  *   idiom, never a claim. A claim that is deliberately not a repository total ("eight plugins in
@@ -29,6 +32,7 @@
  * WHAT A FIGURE IS COMPARED WITH:
  *   plugins                         the number of directories under plugins/ (always the total).
  *   "the other N verticals"         also "kernel and N verticals": the plugins but the kernel.
+ *   "all fifteen.", "N in all"      also "the N departments", Italian alike, from thirteen up: the plugins.
  *   "N stable and M incubating"     the status each plugin's manifest declares.
  *   table rows and commands         a `| `emberdoor-x` | ... | agents | skills |` row is checked against that
  *                                   plugin; the `# N` after `ls plugins... | wc -l` against the total.
@@ -183,10 +187,20 @@ const PLUGIN_ROW = /^\|\s*`(emberdoor-[a-z]+)`\s*\|[^|]*\|\s*(\d+)\s*\|\s*(\d+)\
 const LEADING_HEADER = /^\|\s*Plugin\s*\|\s*(?:Agents|Agenti)\s*\|\s*Skills?\s*\|/;
 const LEADING_ROW = /^\|\s*`(emberdoor-[a-z]+)`\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|[^|]*[^|\d\s][^|]*\|\s*$/;
 // "kernel and N verticals", "the other N verticals": every plugin but the kernel. Other sentences about
-// verticals count a part of them, or tell history.
-const ALL_VERTICALS = /\b(?:kernel and|kernel e|other|altri) (\d+) vertical/i;
+// verticals count a part of them, or tell history. Here and below N is digits or a number word.
+const N = `(\\d+|${WORD_ALT})(?![\\w-])`;
+const ALL_VERTICALS = new RegExp(`\\b(?:kernel and|kernel e|other|altri) ${N} vertical`, 'iu');
 // "13 stable and 17 incubating", compared with the status each manifest declares.
-const STATUS_SPLIT = /\b(\d+) (?:stable and (\d+) incubating|stabili e (\d+) in incubazione)/;
+const STATUS_SPLIT = new RegExp(`(?<![\\w.,/-])${N} (?:stable and ${N} incubating|stabili e ${N} in incubazione)`, 'iu');
+// Every plugin, named with no noun or as a department: "all fifteen.", "fifteen in all", "the fifteen
+// departments". Below thirteen such words are ordinary prose ("all ten."), so they are not read; after
+// "all" with no noun only a word is read, because "all 120." counts something else.
+const EVERY_PLUGIN = [
+  new RegExp(`\\b(?:all|tutti e) (${WORD_ALT})(?=[.,;:)|]|$| departments| dipartimenti| in a release)`, 'giu'),
+  new RegExp(`(?<![\\w-])${N}(?= in all\\b| in tutto\\b)`, 'giu'),
+  new RegExp(`\\b(?:the|i) ${N}(?= departments\\b| dipartimenti\\b)`, 'giu'),
+];
+const numberOf = (raw) => (/^\d+$/.test(raw) ? Number(raw) : WORDS.get(raw.toLowerCase()));
 const COUNT_COMMAND = /^\s*ls (?:-d )?plugins(?:\/\*\/(agents|skills)\/\*)? \| wc -l\s+# (\d+)/;
 
 /** Figures that carry no noun: a per-plugin table row, and the comment of a counting command. */
@@ -197,7 +211,9 @@ function bareFigureErrors(lines, { rel, exempt, tally, perPlugin, statuses }) {
     else if (LEADING_HEADER.test(line)) leading = true;
     if (exempt.has(i + 1)) return [];
     const all = ALL_VERTICALS.exec(line);
-    if (all && Number(all[1]) !== tally.plugins - 1) return [`${rel}:${i + 1}: says ${all[1]} verticals, the tree has ${tally.plugins - 1}`];
+    if (all && numberOf(all[1]) !== tally.plugins - 1) return [`${rel}:${i + 1}: says ${all[1]} verticals, the tree has ${tally.plugins - 1}`];
+    const every = EVERY_PLUGIN.flatMap((re) => [...line.matchAll(re)]).find((m) => numberOf(m[1]) >= 13 && numberOf(m[1]) !== tally.plugins);
+    if (every) return [`${rel}:${i + 1}: says ${every[1]} for every plugin, the tree has ${tally.plugins} plugins`];
     const row = PLUGIN_ROW.exec(line) ?? (leading ? LEADING_ROW.exec(line) : null);
     if (row) {
       const [, name, agents, skills] = row;
@@ -207,7 +223,7 @@ function bareFigureErrors(lines, { rel, exempt, tally, perPlugin, statuses }) {
     }
     const split = STATUS_SPLIT.exec(line);
     if (split) {
-      const [stable, incubating] = [Number(split[1]), Number(split[2] ?? split[3])];
+      const [stable, incubating] = [numberOf(split[1]), numberOf(split[2] ?? split[3])];
       if (stable === statuses.stable && incubating === statuses.incubating) return [];
       return [`${rel}:${i + 1}: says ${stable} stable and ${incubating} incubating, the manifests say ${statuses.stable} and ${statuses.incubating}`];
     }
