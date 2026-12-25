@@ -77,7 +77,7 @@
     "lib/stacks.mjs": "9d373e3574d365a0cd01b25ddad57c2b580a77b663d77e9a7a1aa41c1f2f4538",
     "lib/state-folder-rules.mjs": "4893fa35ce80ab7942bd750918329e25a5036127e5413559588b19467d0ad1b7",
     "lib/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28",
-    "lib/strictest.mjs": "023032b6a861829da0c1373ff910ca6b818b6deef66a27f4e9894f075ecc618a",
+    "lib/strictest.mjs": "2b9f086175c90a971886db0295dafb1905f6c01d7a6b08b35dd062c324f5b79a",
     "lib/strike.mjs": "a9d74cbdac4bb89f188b048356e177ed97d9d575217259ac41de4b2e45b83cde",
     "lib/switchboard-carry.mjs": "80c4b936cf6248090e9fde3117783739c4066cfe02cce2f4f34f9f2f04dd2adc",
     "lib/switchboard-reads.mjs": "6a30b861d0890ee76afcfe6501fbe16da43e9ffcec5b789d1c880babb589a34e",
