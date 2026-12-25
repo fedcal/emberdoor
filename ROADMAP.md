@@ -3396,7 +3396,8 @@ Not in scope: XML schema validation (§4.7).
 - [ ] The research gaps are listed in the pack's `verificationRequired` sentence: the Codice civile
       accounting articles (Normattiva was unreadable), OIC 34 effective date `[UNVERIFIED]`, and
       K-05 (how ViDA combines with the SdI derogation).
-- [ ] A Track E row requests review by a *commercialista*.
+- [x] A Track E row requests review by a *commercialista*. **Met:** the request is in E1 (§5.9), open
+      since 2026-12-25. It asks; no review has been given.
 
 **Agents:** `domain-researcher`, `evidence-verifier`, `compliance-engine`.
 
@@ -3601,10 +3602,17 @@ from **0 to 5**, with publishing routed through Tier 2 only.
 **Exit criteria:**
 
 - [ ] The fixtures cover all five checks.
-- [ ] A fixture publish call is gated by M17, and produces a ledger row.
+- [x] A fixture publish call is gated by M17, and produces a ledger row. **Met:**
+      `plugins/emberdoor-core/test/connector-gate.test.mjs`, "M26: a publish call of a social channel is
+      gated with ask, as irreversible", and `plugins/emberdoor-business/test/connector-ledger.test.mjs`,
+      "M26: a publish call of a social channel produces exactly one row, as irreversible" (2026-12-25).
 - [ ] The research brief exists.
-- [ ] Added by revision 2e: channel copy limits are dated, sourced data, never literals; an
-      observed, unpublished platform limit is not accepted (REQ-K410B-020).
+- [x] Added by revision 2e: channel copy limits are dated, sourced data, never literals; an
+      observed, unpublished platform limit is not accepted (REQ-K410B-020). **Met:**
+      `plugins/emberdoor-marketing/test/check-post.test.mjs`, "every shipped row names its published
+      page and the day it was read", "no limit is a literal in the code" and "a limit seen on the
+      platform and published on no page is not used: the answer is not measured" (2026-12-25). The
+      rows are in `data/channels.json`; ad formats have none yet.
 
 **Agents:** `domain-researcher`, `audience-builder`, `launch-strategist`.
 
@@ -4048,7 +4056,9 @@ steps detected in runbooks moving from **0** to all fixture cases.
 
 **Exit criteria:**
 
-- [ ] A fixture runbook that reimages before collecting memory exits 1.
+- [x] A fixture runbook that reimages before collecting memory exits 1. **Met:**
+      `plugins/emberdoor-security/test/ir-runbook.test.mjs`, "a runbook that reimages before collecting
+      memory exits 1 and names both lines", on `scripts/check-ir-runbook.mjs` (2026-12-25).
 - [x] The calculator emits three separate deadlines with their units for a GDPR-and-NIS2 case. **Met:**
       `plugins/emberdoor-security/test/incident.test.mjs`, "GDPR and NIS2 run side by side, each with its
       own periods and units".
@@ -4185,7 +4195,9 @@ It links to NIS2 Art. 21(2)(c) and DORA Art. 12 controls.
 
 - [ ] M34–M43 are released.
 - [ ] `emberdoor-security` and `emberdoor-infra` are marked `incubating`, with `tasks.json` coverage
-      > 0.
+      > 0. (On 2026-12-25 both hold: both are `incubating`, and `node scripts/task-coverage.mjs
+      emberdoor-security emberdoor-infra` exits 0 with 5 of 7 and 2 of 4 tasks covered. To be read again
+      when the gate closes.)
 - [ ] An **adversarial bypass review** of `guard-engagement.mjs` by `appsec-reviewer` finds no
       open bypass. Each attempt and its result are listed in the release notes.
 - [ ] Every offensive-category command in the data file is matched in fixtures on all three
@@ -4702,9 +4714,13 @@ moving from **0 ISO** (AI RMF only) **to 4**.
 **Exit criteria:**
 
 - [ ] `eu.json` and `std-ai` agree on every date, checked by a test that reads both.
-- [ ] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
+- [x] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
       no entry with its date of application in `eu.json` (REQ-CMP-005). The two points missing today
-      are a defect of the released pack, fixed without waiting for this milestone.
+      are a defect of the released pack, fixed without waiting for this milestone. **Met:**
+      `plugins/emberdoor-legal/test/eu-aiact-prohibited.test.mjs`, "every point of Article 5(1) has an
+      entry with the day it applies from": ten points, read in CELEX 02024R1689-20260727 on 2026-12-25.
+      The entries are in the text of the control; the separate fields the requirement describes need a
+      newer pack format, which is M30's migration.
 
 **Agents:** `ai-governance-analyst`, `llm-evaluator`, `compliance-engine`.
 
@@ -5250,6 +5266,10 @@ opinion, and these two rows are where that changes.
       §2.6 rule 7 opens for each domain. **Changed by revision 2i (D55):** a practitioner review is
       recorded here when one is offered; its absence keeps neither this box, nor a pack, nor a
       department from passing.
+      **Review requested, open since 2026-12-25 (M20): a *commercialista*.** To read: when an invoice
+      sent through SdI counts as issued, what a *notifica di scarto* means for it, which FatturaPA
+      version holds from which day, *conservazione a norma*, and the Codice civile articles on
+      accounting records, which could not be read at the source. Nobody has reviewed any of it yet.
 - [ ] **E2. Contracts re-read.** Every contract that a real run produced has been re-read against
       its schema. Fields that went unused, and fields that were missing and had to be worked
       around, are both recorded.
@@ -6001,7 +6021,11 @@ is still open, and `scripts/quickstart-timing.mjs` times only the scriptable ste
 
 **Exit criteria:**
 
-- [ ] The quickstart page (EN and IT) has the "first gate" step and shows the deny message.
+- [x] The quickstart page (EN and IT) has the "first gate" step and shows the deny message. **Met:**
+      "Your first gate" and "Il tuo primo gate" in `site/src/content/docs/{en,it}/start/quickstart.mdx`;
+      `plugins/emberdoor-core/test/printed-samples.test.mjs`, "has the prepared prompt and shows what the
+      gate answers to it", compares the message with the hook's own (2026-12-25). It was captured from
+      the hook, not in a session: the timed runs are the next box.
 - [ ] Each OS has three recorded runs and a median at or under five minutes, with date, Claude Code
       version and OS; the page states the measured medians.
 - [ ] `node scripts/quickstart-timing.mjs` covers every scriptable step of the new path and runs on
@@ -6131,8 +6155,11 @@ positioning.md §5.
       with no claude_code.token.usage point: exit 2 naming the file, not "Recorded 0"".
 - [ ] Added by revision 2e: usage is attributed per subagent: `emberdoor tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
-- [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
-      totals exactly, and the second ingest adds 0 events (REQ-BENCH-E-008).
+- [x] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
+      totals exactly, and the second ingest adds 0 events (REQ-BENCH-E-008). **Met:**
+      `plugins/emberdoor-core/test/usage.test.mjs`, "ingested twice, the totals are the ones added up by
+      hand and the second ingest adds 0 events", on `fixtures/usage/golden-transcript.jsonl`, an
+      invented session (2026-12-25).
 - [ ] Added by revision 2e: `emberdoor tokens --wave <id>` reports measured tokens for a wave from
       its subagents' transcripts (REQ-BENCH-E-009).
 - [ ] Added by revision 2e: the surface estimator counts a folded (`description: >`) description

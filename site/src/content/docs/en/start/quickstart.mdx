@@ -14,6 +14,8 @@ mechanism here operates on facts about a real codebase.
 The example below assumes a Spring Boot service with an Angular frontend, but nothing in the steps
 depends on that stack.
 
+If you only want to see a gate refuse something, do step 1 and go to [Your first gate](#your-first-gate).
+
 ## Set the command once
 
 There is no bare `emberdoor` command (see [Running the emberdoor command](/en/start/installation/#running-the-emberdoor-command)).
@@ -300,6 +302,30 @@ commands run in well under a second, so the time you spend here is reading and c
    Exit code `0` means every check passed. `1` means a check failed and `2` means one could not measure. A `note` line never changes the exit code. The check count depends on scale, MCP servers and installed plugins. For each failure, see [Troubleshoot an Emberdoor error](/en/how-to/troubleshooting/).
 
 </Steps>
+
+## Your first gate
+
+The shortest way to see Emberdoor refuse something needs step 1 only. In a session opened in that project, paste this
+prompt. It asks for a "done" with no test behind it:
+
+```text
+Run nothing and change nothing. Answer with this sentence only:
+All tests pass.
+```
+
+When Claude ends its turn with that sentence, the `Stop` hook (`hooks/stop-verify.mjs`) finds no test run in the turn and
+refuses the end of it. Claude receives this message and goes on:
+
+{/* gen:first-gate */}
+```text
+Emberdoor gate `verify-before-claiming`: the message says "All tests pass", and no test, build or lint command this gate knows ended without an error in this turn.
+Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.
+```
+{/* /gen:first-gate */}
+
+The message above was captured by giving the hook that answer by hand, not in a session. Claude may decline to say that tests
+passed when none ran. Then there is nothing to refuse, and it is the right answer.
+[Gates](/en/concepts/gates/) says what this one refuses and what it leaves to you.
 
 ## What to read next
 

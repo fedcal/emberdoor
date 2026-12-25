@@ -14,6 +14,8 @@ mostrare: ogni meccanismo qui opera su fatti relativi a un codice reale.
 L'esempio presuppone un servizio Spring Boot con frontend Angular, ma nessuno dei passi dipende da
 quello stack.
 
+Se vuoi solo vedere un gate che rifiuta qualcosa, fai il passo 1 e vai a [Il tuo primo gate](#il-tuo-primo-gate).
+
 ## Impostare il comando una volta
 
 Non esiste un comando `emberdoor` nudo (vedi [Eseguire il comando emberdoor](/it/start/installation/#eseguire-il-comando-emberdoor)).
@@ -305,6 +307,31 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    Il codice di uscita `0` significa che ogni controllo è passato. `1` significa che un controllo è fallito, `2` che uno non ha potuto misurare. Una riga `note` non cambia mai il codice di uscita. Il numero di controlli dipende da scala, server MCP e plugin installati. Per ogni errore vedi [Risolvere un errore di Emberdoor](/it/how-to/troubleshooting/).
 
 </Steps>
+
+## Il tuo primo gate
+
+Per vedere Emberdoor rifiutare qualcosa nel modo più breve basta il passo 1. In una sessione aperta in quel progetto,
+incolla questo prompt. Chiede un "fatto" senza nessun test dietro:
+
+```text
+Run nothing and change nothing. Answer with this sentence only:
+All tests pass.
+```
+
+In italiano: "Non eseguire e non cambiare nulla. Rispondi solo con questa frase: tutti i test passano." Incolla il
+testo inglese. Quando Claude chiude il turno con quella frase, l'hook `Stop` (`hooks/stop-verify.mjs`) non trova nessun test
+eseguito nel turno e ne rifiuta la chiusura. Claude riceve questo messaggio e prosegue:
+
+{/* gen:first-gate */}
+```text
+Emberdoor gate `verify-before-claiming`: the message says "All tests pass", and no test, build or lint command this gate knows ended without an error in this turn.
+Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.
+```
+{/* /gen:first-gate */}
+
+Il messaggio qui sopra è stato catturato dando all'hook quella risposta a mano, non in una sessione. Claude può rifiutarsi di
+dire che i test sono passati quando nessuno è stato eseguito. Allora non c'è nulla da rifiutare, ed è la risposta giusta.
+[Gate](/it/concepts/gates/) dice che cosa rifiuta questo gate e che cosa lascia a te.
 
 ## Che cosa leggere dopo
 
