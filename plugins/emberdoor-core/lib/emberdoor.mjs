@@ -700,7 +700,7 @@ function withFactLock(root, p, fn) {
 /**
  * Throw when `value` holds what looks like a credential, exactly as the write gate would refuse it
  * in a file. Every string in `value` is read as it is, and once more as the JSON it is stored in.
- * The message names the kind of credential, never the text.
+ * The message names the kind of credential, never the text; `gate` is its id, for who keeps a record.
  */
 export function refuseSecret(root, tool, subject, value) {
   const strings = [];
@@ -708,7 +708,7 @@ export function refuseSecret(root, tool, subject, value) {
   const secret = secretIn(gatePolicy(root)?.cfg ?? config(root), [...strings, json].join('\n'));
   if (!secret) return;
   recordMetric(root, { kind: 'gate_blocked', gate: `secret:${secret.id}`, tool });
-  throw new Error(secretReason(secret, subject));
+  throw Object.assign(new Error(secretReason(secret, subject)), { gate: `secret:${secret.id}` });
 }
 
 export function writeFact(root, fact, today = null, schemaDir = null, { idFloor = 0 } = {}) {

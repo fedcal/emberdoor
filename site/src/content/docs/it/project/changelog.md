@@ -24,7 +24,11 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - Three contracts for the tasks of the desktop app, incubating: `approval.v1`, a person's answer about one exact version of an analysis or
   a trial; `task-rules.v1`, the rules of a group in `.emberdoor/tasks.json`, where an empty or missing list of approvers means nobody and
   production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. Nothing writes or reads
-  them yet. `handoff.v1` and `handoff.v2` are unchanged.
+  the first two yet. `handoff.v1` and `handoff.v2` are unchanged.
+- In a run that the desktop app starts for a task, `blackboard_write` keeps each `handoff.v3` with its task, and the handoffs that are
+  refused and the calls that a gate denies are on record there. The order comes in one variable, `EMBERDOOR_TASK_ORDER`, which only the
+  app sets; without it nothing changes. `scripts/task-trace.mjs` of `emberdoor-core` reads what is kept of a task. Not tried yet: that Claude Code hands the
+  variable on to the server of a plugin.
 
 ## [0.3.7] — 2026-12-25
 

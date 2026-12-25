@@ -162,7 +162,8 @@ export function taskPlace(dir, key) {
 
 /**
  * One file of the folder: `{ file, valid, readable, why, handoff }`. Valid only as a plain file, reached through no link. The
- * text of one that is not valid is not given; `readable` says whether it is at least an object in JSON.
+ * text of one that is not valid is not given; `readable` says whether it is at least an object in JSON. One that holds a
+ * credential is not valid either: writeHandoff() lets none in, so somebody put it there by hand.
  */
 function readHandoff(project, folder, name) {
   const at = path.join(folder, name);
@@ -173,8 +174,11 @@ function readHandoff(project, folder, name) {
     doc = JSON.parse(readPlain(at));
   } catch (err) { return answer([err.code === REFUSED ? err.message : 'it cannot be read as JSON']); }
   if (!isObject(doc) || !READS.includes(doc.schema)) return answer(['it is not a handoff'], doc);
-  return answer([...strayTask(doc, path.basename(folder)), ...problemsOf(doc.schema, doc)], doc);
+  const secret = secretInDocument(project, doc);
+  return answer([...strayTask(doc, path.basename(folder)), ...problemsOf(doc.schema, doc), ...(secret ? [secretHeld(secret)] : [])], doc);
 }
+
+const secretHeld = ({ label }) => `it holds what looks like a credential (${label})`;
 
 /** A handoff.v3 says the task of the folder it is in. v1 and v2 are from before the tasks and name none. */
 function strayTask(doc, key) {
@@ -345,7 +349,7 @@ function keep(place, doc) {
     const at = path.join(place.folder, name);
     try {
       createWhole(place.project, at, `${JSON.stringify(full, null, 2)}\n`);
-      return { file: shownFrom(place.project, at), round, note };
+      return { file: shownFrom(place.project, at), round, note, handoff: full };
     } catch (err) { if (err.code !== 'EEXIST' || left <= 1) throw err; }
   }
 }
@@ -363,7 +367,8 @@ function typedNotes(handoff, key, run, round) {
 /**
  * Keep a handoff with its task. `handoff` is the document without `schema`, `task`, `run` and `round`, which are set here.
  * `run` is the id given by whoever started the work, as `ordered` is; without it the handoff names no run.
- *   { state: 'written', task, round, file, notes }                  `file` is relative to the project (taskPlace)
+ *   { state: 'written', task, round, file, notes, handoff }         `file` is relative to the project (taskPlace); `handoff` is
+ *                                                                   the document as it was kept
  *   { state: 'rejected', task, gate, why, next, recorded }          nothing was delivered; `why` is on record
  *   { state: 'not-known', reason, say, next }                       no task is known, or the run is no id: nothing was written
  * An error of the disk is thrown, as by every other write of the kernel.
@@ -382,9 +387,9 @@ export function writeHandoff(dir, handoff, { ordered = null, run = null, now = n
   const refusal = refusalOf(place.project, doc, handoff);
   if (refusal) return reject(found, doc, { ...refusal, now });
   try {
-    const { file, round, note } = keep(place, doc);
+    const { file, round, note, handoff: kept } = keep(place, doc);
     recordMetric(place.project, { kind: 'blackboard_write', wave: doc.wave, agent: doc.producedBy, schema: WRITES, items: 1 });
-    return { state: 'written', task: key, round, file, notes: [...typedNotes(handoff, key, run, round), ...(note ? [note] : [])] };
+    return { state: 'written', task: key, round, file, notes: [...typedNotes(handoff, key, run, round), ...(note ? [note] : [])], handoff: kept };
   } catch (err) {
     if (err.code !== REFUSED) throw err;
     return reject(found, doc, { gate: LINK_GATE, why: tidy([err.message]), next: 'Put a real folder in the place of the link, then hand the work over again.', now });

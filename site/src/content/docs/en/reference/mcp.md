@@ -261,6 +261,19 @@ Return to your caller ONLY this path and a summary of at most 300 tokens.
 and both are truncated to 80 characters (the schema accepts up to 120). This is what stops a wave name from
 escaping the blackboard directory.
 
+**In a run that the desktop app started for a task** the server has an order, `EMBERDOOR_TASK_ORDER`
+([environment variables](/en/reference/environment/)). Without one, nothing in this section applies and every answer is the one above. With one:
+
+- a `handoff.v3` is first kept with its task, as a numbered file in `.emberdoor/blackboard/tasks/<key>/` of the main checkout, then
+  copied to the wave. The server sets `task`, `run` and `round`; what the agent typed there is replaced, and the answer says so. One
+  call is one handoff: a list is refused;
+- a `handoff.v3` that is refused is delivered nowhere, and one line in `stops.jsonl` of that folder says why. A credential in any other
+  artifact, or in a fact, is counted there too, and so is each call that a gate denies;
+- when the task cannot be told, the artifact is written as usual and the answer says why it was not kept with a task. A `handoff.v2` is
+  never kept with one.
+
+That Claude Code hands this variable on to the server of a plugin has not been tried yet, and its documentation does not say it.
+
 ## `blackboard_read`
 
 Reads artifacts for a wave. Returns metadata and summaries by default.

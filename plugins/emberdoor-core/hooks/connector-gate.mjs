@@ -66,6 +66,7 @@ import { toolAliases } from '../lib/names.mjs';
 import { stateFiles, stateName } from '../lib/state-folders.mjs';
 import { matchRenamedRule, permissionRules, settingsFiles } from '../lib/renamed-rules.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
+import { noteDeny } from '../lib/task-order.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, tier2Requirements, evaluateTier2Action } from '../lib/scales.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -150,6 +151,7 @@ function gate(input, root, cfg, chain) {
       : { missing: active ? [] : ['distinct-approver'] };
     if (verdict.missing.includes('distinct-approver')) {
       recordMetric(root, { kind: 'gate_blocked', gate: 'connector-approver', tool: name.slice(0, 200) });
+      noteDeny('connector-approver', name);
       decide('PreToolUse', 'deny',
         `${head}\nScale "${req.scale}" requires an approver distinct from the preparer (two-person rule)${req.note ? `; ${req.note}` : ''}. `
         + `No active attestation names this tool in ${shown} (state: ${ap.state}). `
@@ -170,7 +172,10 @@ const unreadable = problem || (typeof input.tool_name === 'string' ? null : 'too
 if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
 // Before every switch below: the rule is the person's own, and they did not switch it off.
 const renamed = unreadable ? null : renamedRule(input);
-if (renamed?.decision === 'deny') decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
+if (renamed?.decision === 'deny') {
+  noteDeny('renamed-rule', input.tool_name); // no gate of ours has this id: the record says `other`
+  decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
+}
 /** End without an answer of this gate: the person's own `ask`, when there is one, still stands. */
 function pass() {
   if (renamed) decide('PreToolUse', 'ask', renamedReason(renamed, input.tool_name));
@@ -190,13 +195,17 @@ if (cfg.enforcement === 'off') pass();
 const runtimeBlock = gateRuntimeBlock(policy);
 if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: String(input.tool_name || 'mcp').slice(0, 200) });
+  noteDeny('runtime-unsupported', input.tool_name);
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
 if (cfg.connectors && cfg.connectors.gate === false) pass();
 // Fail closed (Hazard H1, 2026-12-05): a call whose tool name cannot be read cannot be
 // classified, and this hook only runs for mcp__ calls. Deny, not ask: an `ask` needs the JSON
 // channel, which a harness sending a foreign payload may not read either.
-if (unreadable) failClosed(root, 'connector-gate', unreadable, input);
+if (unreadable) {
+  noteDeny('unreadable-input', input.tool_name);
+  failClosed(root, 'connector-gate', unreadable, input);
+}
 try {
   gate(input, root, cfg, policy.chain);
 } catch (e) {

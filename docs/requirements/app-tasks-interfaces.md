@@ -965,7 +965,8 @@ So whoever uses the plugins without the app sees no difference. The library can 
 
 - **The skill `handoff` writes nothing.** It is a text: it says to use `handoff.v3` when the work belongs to a task, and to leave out `task`, `run` and `round`. Work without a task stays with `handoff.v2`. With an order, a `handoff.v2` is accepted as today and is not kept with the task; the answer says so.
 - With an order, a list of `handoff.v3` is refused: one call, one handoff. Otherwise half of a list could be kept.
-- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made.
+- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made. When only the copy fails, the handoff is delivered: the answer says so, and that it must not be sent again.
+- A gate that has already used 10 seconds of its time denies without a record. A disk that stands still cannot be interrupted, here as in every other write of a hook.
 - Not counted by task: a call that the gate could not read, because it names no tool, and a refusal by Claude Code's own rules or by the person. The first is in the metrics, as today.
 - The subagent firewall and `validate-contract.mjs` write nothing here. A handoff put in a wave with the tool `Write` is not kept with the task, and does not end a phase.
 
@@ -982,12 +983,15 @@ type TraceQuestion = { ask: 'trace', folder: string, task: string };
 type TraceAnswer = { format: 1, trace: Trace } | { format: 1, problem: string };   // Trace: what readTrace answers
 ```
 
+Its exit code is 0 when the task was read, also when nothing is kept of it yet, and 2 when nobody could look: a trace with `not-read`, or a `problem`. A `folder` that is not there is a `problem`, because the reader would look in the folders above it.
+
 **What cannot be verified is shown as that, and proves nothing.** It is never left out in silence, repaired or guessed.
 
 | What the reader finds | What it does |
 |---|---|
 | a file that is no JSON, does not pass its contract, or is reached through a link | `valid: false` with the reason. It is listed as "a document that cannot be verified", and its text is not shown |
-| a `handoff.v3` whose `task` is missing or is another than the folder's | the same. K4 adds this check: the library does not make it yet |
+| a `handoff.v3` whose `task` is missing or is another than the folder's | the same |
+| a file that passes its contract and holds what looks like a credential: somebody put it there by hand | `valid: false` with the reason, and its text is not given. With `secretScan` off nothing is looked for, as when it is written |
 | a valid handoff without `run`, or with another run | listed as part of the task, and never as the result of this run |
 | a `handoff.v1` or `v2` | readable, and "from before the tasks": no run, no round |
 | a round that cannot be told | left out, and shown as "not known" |

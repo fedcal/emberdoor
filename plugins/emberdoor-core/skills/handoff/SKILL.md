@@ -47,6 +47,13 @@ by what the addressee must do: `complete` (nothing), `partial` (part of the scop
 `inReplyTo`, `requestedAction`, `expectedOutput` and `assumptions` are optional: fill them when they
 are true and useful, and leave them out otherwise. An older `handoff.v1` still validates.
 
+### Work that belongs to a task
+
+When the desktop app started this work for a task, write `handoff.v3` instead, one handoff per call. It has the
+fields of v2; leave out `task`, `run` and `round`. `blackboard_write` sets them from the order that started the run,
+replaces what you type there, and says in its answer where the handoff was kept with the task, or why it was not. Any
+other work stays with `handoff.v2`, which is never kept with a task. When you cannot tell, use v2.
+
 ## Pausing work for a human
 
 When the handoff is to a person rather than an agent, add to the artifact: the current state, the

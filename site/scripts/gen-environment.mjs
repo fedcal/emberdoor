@@ -43,7 +43,7 @@ function scan() {
   return found;
 }
 
-/** audience: user = you may set it; runtime = Claude Code sets it for Emberdoor; internal = repository tooling only */
+/** audience: user = you may set it; runtime = Claude Code sets it for Emberdoor; app = the desktop app sets it for a run it starts; internal = repository tooling only */
 const VARS = [
   {
     name: 'EMBERDOOR_PROJECT_DIR', audience: 'user',
@@ -111,6 +111,11 @@ const VARS = [
     it: 'Letta solo da un comando nella skill `run-sprint` (`process.env.EMBERDOOR_WAVE || \'current\'`) per nominare la directory della wave. Nessun codice di hook o CLI la legge.',
   },
   {
+    name: 'EMBERDOOR_TASK_ORDER', audience: 'app',
+    en: 'The task, the run and the folder of a run that the desktop app started: one JSON object on one line. With it, `blackboard_write` keeps each `handoff.v3` with its task, and what the gates deny is on record there. Absent, empty, or left as `.mcp.json` writes it, there is no order and nothing is different. Do not set it yourself. A hook inherits the environment of Claude Code. The plugin\'s `.mcp.json` names the variable for the server; that Claude Code fills it in there has not been tried yet, and its documentation does not say it.',
+    it: 'L\'attività, l\'esecuzione e la cartella di un\'esecuzione avviata dall\'app desktop: un oggetto JSON su una riga. Con questa variabile `blackboard_write` conserva ogni `handoff.v3` con la sua attività, e ciò che i gate negano vi resta registrato. Se manca, è vuota o è rimasta come la scrive `.mcp.json`, non c\'è un ordine e nulla cambia. Non impostarla da te. Un hook eredita l\'ambiente di Claude Code. Il file `.mcp.json` del plugin nomina la variabile per il server; che Claude Code la riempia lì non è ancora stato provato, e la sua documentazione non lo dice.',
+  },
+  {
     name: 'EMBERDOOR_LIB_URL', audience: 'internal',
     en: '`scripts/quickstart-timing.mjs` passes the file URL of `lib/emberdoor.mjs` to its own child process. Repository tooling; not for users.',
     it: '`scripts/quickstart-timing.mjs` passa l\'URL del file `lib/emberdoor.mjs` al proprio processo figlio. Strumento del repository; non per gli utenti.',
@@ -159,8 +164,8 @@ for (const v of VARS) {
 }
 
 const H = {
-  en: { name: 'Variable', who: 'Who sets it', read: 'Where it is read', means: 'What it does', user: 'you', runtime: 'Claude Code', internal: 'repository CI and scripts' },
-  it: { name: 'Variabile', who: 'Chi la imposta', read: 'Dove viene letta', means: 'Cosa fa', user: 'tu', runtime: 'Claude Code', internal: 'CI e script del repository' },
+  en: { name: 'Variable', who: 'Who sets it', read: 'Where it is read', means: 'What it does', user: 'you', runtime: 'Claude Code', app: 'the desktop app', internal: 'repository CI and scripts' },
+  it: { name: 'Variabile', who: 'Chi la imposta', read: 'Dove viene letta', means: 'Cosa fa', user: 'tu', runtime: 'Claude Code', app: 'l\'app desktop', internal: 'CI e script del repository' },
 };
 const fmtFiles = (fs_) => fs_.map((f) => `\`${f}\``).join('<br>');
 
@@ -174,6 +179,7 @@ run({
   'reference/environment.md': (lang) => ({
     user: tableFor('user', lang),
     runtime: tableFor('runtime', lang),
+    app: tableFor('app', lang),
     internal: tableFor('internal', lang),
   }),
 });
