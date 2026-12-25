@@ -1,0 +1,92 @@
+/**
+ * What an answer of GitHub becomes in the app: the record of interface 1.1. A thing in another form is null and counted
+ * as not read, never half taken. GitHub has no conditions, so a task from there has no such field.
+ */
+import { idOf, isTime, MOST_COMMENTS, problemsOf } from './task.mjs';
+
+export const RECENT_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isId = (value) => Number.isSafeInteger(value) && value > 0;
+const isText = (value) => typeof value === 'string';
+const textsOf = (list, name) => (Array.isArray(list) && list.every((one) => isText(one?.[name]) || isId(one?.[name])) ? list.map((one) => String(one[name])) : null);
+
+/** `closed:not_planned` keeps what the platform says, so that work that was cancelled is never counted as done. */
+function stateOf({ state, state_reason: reason }) {
+  if (state !== 'open' && state !== 'closed') return null;
+  return state === 'closed' && isText(reason) && reason !== '' ? `closed:${reason}` : state;
+}
+
+/** Null when the answer is not an issue that can be kept whole. */
+export function taskOfIssue(issue, { repository, at, status = null, projectItem = null }) {
+  if (!isRecord(issue) || !isId(issue.number)) return null;
+  const { number, title, body, milestone, html_url: url } = issue;
+  const assignees = textsOf(issue.assignees, 'id');
+  const labels = textsOf(issue.labels, 'name');
+  const state = stateOf(issue);
+  const good = isText(title) && (body === null || isText(body)) && state && assignees && labels && isText(url) && url.startsWith('https://github.com/');
+  if (!good) return null;
+  const source = { provider: 'github', place: repository, sourceId: String(number), projectItem, url };
+  const task = {
+    id: idOf(source), key: String(number), source,
+    fields: {
+      title: { read: title }, text: { read: body ?? '' }, state: { read: status ?? state }, assignees: { read: assignees },
+      labels: { read: labels }, milestone: { read: isText(milestone?.title) ? milestone.title : null },
+    },
+    comments: [], unread: issue.comments > 0 ? ['comments'] : [], readAt: at,
+  };
+  return problemsOf(task).length === 0 ? task : null;
+}
+
+/** A comment, or null. Who wrote it may be gone: GitHub then gives no `user`. */
+export function commentOf(comment) {
+  if (!isRecord(comment) || !isId(comment.id) || !isTime(comment.created_at)) return null;
+  return { id: String(comment.id), author: isId(comment.user?.id) ? String(comment.user.id) : '', at: comment.created_at, text: isText(comment.body) ? comment.body : '' };
+}
+
+/** The task with what was read of its comments. `whole` is false when some were not. */
+export function withComments(task, comments, whole) {
+  const kept = comments.slice(0, MOST_COMMENTS);
+  const next = { ...task, comments: kept, unread: whole && kept.length === comments.length ? [] : ['comments'] };
+  // A comment too long to be kept: the task stays without it, and says so.
+  return problemsOf(next).length === 0 ? next : { ...task, unread: ['comments'] };
+}
+
+/** Open, and touched in the last 90 days: what the app proposes first. */
+export const isRecent = (issue, now) => issue.state === 'open' && Date.parse(issue.updated_at) >= now.getTime() - RECENT_DAYS * DAY_MS;
+export const sinceOf = (now) => new Date(now.getTime() - RECENT_DAYS * DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+/**
+ * One item of a board: `task`, `draft`, `left` (a pull request, an archived item, an issue of another repository, whose
+ * number would be taken for one of this) or `unseen`, which the platform counts and does not show.
+ */
+export function sortItem(item, { repository }) {
+  const none = (kind) => ({ kind, issue: null, status: null, projectItem: null });
+  if (!isRecord(item) || !isId(item.id)) return none('unseen');
+  if (item.content_type === 'DraftIssue') return none('draft');
+  if (item.content_type === 'PullRequest' || item.archived_at) return none('left');
+  if (!isRecord(item.content)) return none('unseen');
+  if (String(item.content.repository_url).toLowerCase() !== `https://api.github.com/repos/${repository}`.toLowerCase()) return none('left');
+  const value = Array.isArray(item.fields) ? item.fields.find((field) => field?.name === 'Status' && field.data_type === 'single_select')?.value : null;
+  return { kind: 'task', issue: item.content, status: isText(value?.name?.raw) ? value.name.raw : null, projectItem: String(item.id) };
+}
+
+/**
+ * A new record for a task that is there already: only what was read changes, and `base` and `mine` stay, so nothing the
+ * person wrote is lost. A reading of the issue alone does not know the board, so what the board said stays too.
+ */
+export function keptWith(before, fresh) {
+  const boardOnly = fresh.source.projectItem === null && before.source.projectItem !== null;
+  const names = [...new Set([...Object.keys(before.fields), ...Object.keys(fresh.fields)])];
+  const fieldOf = (name) => {
+    if (!fresh.fields[name] || (name === 'state' && boardOnly)) return before.fields[name];
+    return { ...before.fields[name], read: fresh.fields[name].read };
+  };
+  return {
+    ...fresh,
+    source: boardOnly ? { ...fresh.source, projectItem: before.source.projectItem } : fresh.source,
+    fields: Object.fromEntries(names.map((name) => [name, fieldOf(name)])),
+    comments: fresh.unread.includes('comments') ? before.comments : fresh.comments,
+  };
+}
