@@ -13,9 +13,14 @@ import { hidesSomething, plain } from '../../core/plain.mjs';
 import { readDocument } from '../../core/tasks/document/read.mjs';
 
 const FORMATS = Object.freeze({ md: 'markdown', markdown: 'markdown', html: 'html', htm: 'html' });
-/** The folders that hold documents, at any depth. Markdown at the top of the project counts too, such as a readme. */
-export const FOLDERS = Object.freeze(['docs', 'doc', 'documentation', 'documenti', 'documentazione']);
-export const ENDINGS = Object.freeze(Object.keys(FORMATS));
+/**
+ * What counts as a document: a file with one of the `endings` in one of the `folders`, at any depth, and Markdown at the
+ * top of the project, such as a readme. An HTML file at the top is more often the page of an app.
+ */
+export const DOCUMENTS = Object.freeze({
+  folders: Object.freeze(['docs', 'doc', 'documentation', 'documenti', 'documentazione']),
+  endings: Object.freeze(Object.keys(FORMATS)), top: Object.freeze(Object.keys(FORMATS).filter((one) => FORMATS[one] === 'markdown')),
+});
 
 /** `markdown` or `html`, by the name of the file; null for a file that is no document. */
 export const formatOf = (file) => FORMATS[/[^/]\.([a-z]+)$/i.exec(file)?.[1].toLowerCase()] ?? null;
@@ -75,7 +80,7 @@ const later = (one, other) => Date.parse(one) > Date.parse(other);
 
 /** `[group, what is said of it]` for one document. */
 function stateOf({ file, code, wasRead }, tracked, dates) {
-  if (dates === null) return ['unknown', { why: 'no-history' }];
+  if (dates === null || tracked === null) return ['unknown', { why: 'no-history' }];
   if (!wasRead) return ['unknown', { why: 'unread' }];
   const named = code.filter((one) => tracked.has(one));
   if (named.length === 0) return ['unknown', { why: 'names-nothing' }];
@@ -97,8 +102,8 @@ function missingIn(outlines, tracked) {
 
 /**
  * The groups. `outlines` are those of `outlineOf`, each with its `id` and `file`; `tracked` holds the files that git knows
- * among those that are named; `dates` has `{ date, author }` of the last commit of a file, and is null when the history
- * cannot be read.
+ * among those that are named; `dates` has `{ date, author }` of the last commit of a file. Either is null when git did not
+ * say: then `missing` is null too, or no document is called old or fine.
  */
 export function groupsOf({ outlines, tracked, dates }) {
   const groups = { old: [], fine: [], unknown: [] };
@@ -107,7 +112,7 @@ export function groupsOf({ outlines, tracked, dates }) {
     const { id, file, title } = outline;
     groups[group].push({ id, file, title, date: null, author: null, ...dates?.get(file), ...said });
   }
-  return { missing: missingIn(outlines, tracked), ...groups };
+  return { missing: tracked && missingIn(outlines, tracked), ...groups };
 }
 
 /** The folders of the documents, with how many each holds, as `{ folder, count }`; the top of the project is ''. */

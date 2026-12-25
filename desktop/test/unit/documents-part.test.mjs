@@ -57,6 +57,11 @@ test('without the history nothing is called old or in order, and every page is s
   assert.deepEqual([old, fine, unknown.map(({ why }) => why)], [[], [], ['no-history', 'no-history']]);
 });
 
+test('when git does not say which files it knows, no page is called missing', () => {
+  const { missing, old, fine, unknown } = groupsOf({ outlines: [outline('docs/a.md', { documents: ['docs/b.md'], code: ['src/a.mjs'] })], tracked: null, dates: new Map([['docs/a.md', DAY(1)]]) });
+  assert.deepEqual([missing, old, fine, unknown[0].why], [null, [], [], 'no-history']);
+});
+
 test('a page is missing when another one leads to it and git does not know it, said once with who leads there', () => {
   const outlines = [outline('docs/a.md', { documents: ['docs/back.md', 'docs/b.md'] }), outline('docs/b.md', { documents: ['docs/back.md'] })];
   const { missing } = groupsOf({ outlines, tracked: new Set(['docs/a.md', 'docs/b.md']), dates: new Map() });
