@@ -51,7 +51,7 @@ const ofPieces = (kit, { saving, press, show }) => ({
     saving.stop();
     await press('analysis.keep', { field, text }, (view) => {
       // Not agreed: the words that were typed are still in the field.
-      if (view.typing) { set(kit, { view, dirty: false, saved: view.at }); return; }
+      if (view.typing) { set(kit, { view, dirty: false, saved: view.at, choices: {} }); return; }
       show(view);
       kit.moveTo(partId(field.split(':')[0]));
     });
@@ -73,7 +73,15 @@ const ofWhole = (kit, { saving, press, show }, reload) => ({
     }, 'analysis.opening');
   },
   chooseText(id, whose) { set(kit, { choices: { ...kit.get().analysisEdit.choices, [id]: whose } }); },
-  joinAnalysis: () => press('analysis.join', { choices: kit.get().analysisEdit.choices }, (view) => { show(view); kit.say('analysis.joined'); kit.moveTo('analysis-correcting'); }),
+  /** Still a version to go on from: another one arrived after the choices were made. Its text is on the page now, and nothing is chosen. */
+  joinAnalysis() {
+    const { choices, view: { moved } } = kit.get().analysisEdit;
+    return press('analysis.join', { choices, seen: moved.commit }, (view) => {
+      show(view);
+      kit.say(view.moved ? 'analysis.moved.again' : 'analysis.joined');
+      kit.moveTo(view.moved ? 'analysis-moved' : 'analysis-correcting');
+    });
+  },
   discardAnalysis: () => press('analysis.discard', {}, async ({ gone }) => { if (!gone) return; saving.stop(); kit.change({ analysisEdit: null }); await reload(); kit.moveTo('panel-analysis'); }),
   /** Back to the document. What was typed is saved first, and when it cannot be, the page stays. */
   async leaveCorrecting() {

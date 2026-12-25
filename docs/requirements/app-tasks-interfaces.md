@@ -1001,7 +1001,8 @@ interface EngineLooks {
     "materials": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["what", "outside"], "properties": { "what": { "type": "string" }, "outside": { "type": "boolean", "description": "true: written by somebody else. The adapter marks it as data" } } } },
     "approval": { "type": ["string", "null"], "description": "Path of the approval.v1 that allows it. null only for draft, analysis and analysis-changes" },
     "resume": { "type": ["string", "null"] },
-    "limitUsd": { "type": ["number", "null"], "minimum": 0.01 }
+    "limitUsd": { "type": ["number", "null"], "minimum": 0.01 },
+    "depth": { "enum": ["short", "full", "deep", null], "description": "Only for analysis and analysis-changes: how deep, in the words of K2. null or absent: nobody chose, and the skill takes full" }
   }
 }
 ```

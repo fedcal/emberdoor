@@ -15,10 +15,10 @@
  */
 import { CommandError } from '../../core/command-error.mjs';
 import { branchOf, folderOf } from '../../core/tasks/analysis.mjs';
-import { judged } from '../../core/tasks/may-approve.mjs';
+import { isAuthorUnknown, judged } from '../../core/tasks/may-approve.mjs';
 import { approvalIn } from '../../core/tasks/rules.mjs';
 import { createGiving, refused } from './approval-give.mjs';
-import { createLooking, isLocal } from './approval-look.mjs';
+import { createLooking, isLocal, isSame } from './approval-look.mjs';
 import { createWaiting } from './approval-waiting.mjs';
 
 /** What git said that the page has words for, as `task.write.detail.*`. */
@@ -40,7 +40,8 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
     const prepared = state === 'found' && repository ? await tasks.writes.prepare(change, { task: task.id }) : { state: 'no', reason: 'not-allowed' };
     if (prepared.state !== 'ready') { await made.undo(); return refused(prepared.reason, prepared.detail); }
     const { outcome, calls } = await sent(prepared.preview.id, made);
-    if (outcome === 'done') { await analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }); return { outcome }; }
+    // It arrived, whether this clone can note it or not: its commit stays.
+    if (outcome === 'done') { await analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }).catch(() => false); return { outcome }; }
     if (outcome === 'unknown' || outcome === 'partly') return { outcome: 'unknown' };
     await made.undo();
     const { reason = 'unexpected-answer', detail } = calls?.at(-1) ?? {};
@@ -48,8 +49,8 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
   }
   /** `saved` is told the commit before anything leaves this computer. */
   async function put(folder, task, { found, text, message, saved = async () => {} }) {
-    const author = await analysisBranch.author(folder);
-    if (!author) return refused('no-author');
+    const author = await analysisBranch.author(folder).catch(() => undefined);
+    if (!author) return refused(author === null ? 'no-author' : 'author-not-read');
     const made = await write(folder, { key: task.key, seen: found.commit, make: () => text, message, author, at: now().toISOString() });
     if (!made.ok) return made.detail === 'apart' ? refused('apart') : refused(made.reason, SAID.find((one) => one === made.detail));
     try {
@@ -74,17 +75,22 @@ export function createApprovals({ approvalFiles, ...ports }) {
     // First: when this cannot be read, a withdrawal may be there, and no step may go on.
     const held = await waiting.read(folder, task.id);
     const files = await filesOf(folder, task.key);
-    if (files.state !== 'ok') throw new CommandError('approvals-not-read');
-    const answers = isLocal(task) ? files.here : files.there;
-    const given = answers.length > 0 ? await looking.judging(folder, task) : null;
-    if (given && !given.rules.wasRead) throw new CommandError('approvals-not-read');
-    const all = answers.map(({ name, text }) => {
-      const read = text === null ? { approval: null, problems: [] } : approvalIn(text, { now: now().getTime() });
-      return { file: `${folderOf(task.key)}/approvals/${name}`, approval: read.approval, valid: judged(given, read) };
-    });
+    const answers = (isLocal(task) ? files.here : files.there) ?? [];
     // Its file is there: the withdrawal arrived, although nobody was told.
-    const isWaiting = held && !answers.some(({ text }) => text === held.text);
-    return isWaiting ? [...all, { approval: approvalIn(held.text, { now: Infinity }).approval, valid: true, written: false }] : all;
+    const waits = held && !answers.some(({ text }) => text === held.text) ? [{ approval: approvalIn(held.text, { now: Infinity }).approval, valid: true, written: false }] : [];
+    const given = answers.length > 0 ? await looking.judging(folder, task) : null;
+    if (files.state !== 'ok' || (given && !given.rules.wasRead)) {
+      // Nobody can judge the others, so they are left out. What this person took back counts at once, without a network too.
+      if (waits.length > 0) return waits;
+      throw new CommandError('approvals-not-read');
+    }
+    const all = answers.map(({ name, text }) => ({ file: `${folderOf(task.key)}/approvals/${name}`, ...(text === null ? { approval: null, problems: [] } : approvalIn(text, { now: now().getTime() })) }));
+    // Of an answer of this person nobody can say whether it is to their own work.
+    if (given && isAuthorUnknown(given) && all.some(({ approval }) => isSame(approval?.by, given.me))) {
+      if (waits.length > 0) return waits;
+      throw new CommandError('approvals-not-read');
+    }
+    return [...all.map((read) => ({ file: read.file, approval: read.approval, valid: judged(given, read) })), ...waits];
   }
 
   return { of, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, createSending({ ...ports, write, now })) };

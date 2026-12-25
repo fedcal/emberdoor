@@ -129,7 +129,7 @@ A call that says nothing for 30 minutes is ended ([variables](https://code.claud
 |---|---|
 | the handoff | read by the program of the plugin. It has to be new and to name this run |
 | `blocked`, `in-progress` | a blocked handoff is `blocked`, before its files are looked at; one that is still in progress is `missing` |
-| tests, code, documents, changes | each file it lists is there, is new, and is in the commit. A file that was deleted counts as `missing` |
+| tests, code, documents, changes | each file it lists is there, is new, and is in the commit. A file that was taken away is delivered too when git says so: the commit of the start has it, and the one of the end does not |
 | analysis | the document of the task is among them and new. When a part is missing it is `invalid` (`src/core/tasks/analysis.mjs`) |
 | draft, checks, preparing a release | the handoff is the result |
 
@@ -145,7 +145,7 @@ can name in its settings.
 - **While the questions are off no phase can deliver.** To write a file, to start the programs of a skill, to commit and to write the
   handoff each need a yes in this mode ([headless](https://code.claude.com/docs/en/headless)), and without questions the answer is no, unless the
   person's own settings allow it. The phase then ends as `no-result`.
-- The order has no depth for an analysis, so the skill uses `full`.
+- The order says how deep an analysis goes (`depth`), and the adapter does not pass it on yet: the skill uses `full`.
 
 ## Not known
 

@@ -4,12 +4,13 @@
  *
  *   rules    what the main branch says, from `taskRulesOf`
  *   me       the account of this person on the forge, or null when nobody knows
- *   email    the address that git signs with here, or null
+ *   email    the address that git signs with here, or null, and then `whyNoEmail` says why
  *   work     the versions of the analysis, `{ number, by, email }`: a version with a commit of theirs is somebody's own work
  *   task     the record
  *
  * **What is not known counts against the approval, never for it.** An address that nobody can match is another person, and
- * when it is not known who worked on the task there is a group. An answer is only *stated*: who can push can write one.
+ * when it is not known who worked on the task there is a group. Without `email` nobody knows whether this person made a version
+ * that has only an address, so they give no yes to it. An answer is only *stated*: who can push can write one.
  */
 const FORGE = 'github';
 /** GitHub gives this address to who keeps their own private: the number is the one of the account. */
@@ -29,6 +30,9 @@ function writerOf({ me, email }, version) {
 /** Whether `account` wrote one of the versions, up to the one that is asked about. */
 export const isOwnWork = (given, account, until = Infinity) => given.work.some((version) => version.number <= until && writerOf(given, version) === nameOf(account));
 
+/** Whether nobody can say that this person did not write a version: git does not say who they are, and a version has only an address. */
+export const isAuthorUnknown = ({ me, email, work }) => Boolean(me) && !email && work.some((version) => !NUMBERED.test(version.email));
+
 /** `alone`, `group`, or `not-known`: every account of the rules, everybody who made a version, and who has the task. */
 export function groupOf(given) {
   const { rules, me, work, task: { source, fields } } = given;
@@ -43,11 +47,13 @@ export function groupOf(given) {
   return rules.members === null || !isComparable ? 'not-known' : 'alone';
 }
 
-function whyNot({ rules, me, task }, { group, ownWork }) {
+function whyNot(given, { group, ownWork }) {
+  const { rules, me, task } = given;
   if (!rules.wasRead) return 'rules-not-read';
   if (['damaged', 'newer'].includes(rules.state)) return 'rules-damaged';
   if (rules.approvers.length === 0) return 'nobody';
   if (!me) return 'account-not-known';
+  if (isAmong(rules.approvers, me) && isAuthorUnknown(given)) return given.whyNoEmail ?? 'no-author';
   if (isLocal(task) && group !== 'alone') return 'send-first';
   if (!isAmong(rules.approvers, me)) return 'not-on-the-list';
   return ownWork && group !== 'alone' ? 'own-work' : null;
