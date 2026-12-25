@@ -13,9 +13,10 @@
 //
 // Exit codes: 0 everything was searched, 1 the request is unusable, 2 some code was not read.
 import process from 'node:process';
+import { startedDirectly } from '../../../lib/entry.mjs';
 import { definitions, leftovers } from './definitions.mjs';
 import { tokenise } from './lexer.mjs';
-import { describeSources, exitWith, isBlind, isMain, isTest, parseOptions, pathMatcher, readSources, rootProblem } from './sources.mjs';
+import { describeSources, exitWith, isBlind, isTest, parseOptions, pathMatcher, readSources, rootProblem } from './sources.mjs';
 
 const FILLER = new Set('a an the of to for in on with and or from by as is it its that this one any some new given into value string number boolean void int float const let function def func return returns when which'.split(' '));
 /** Words that programmers use for the same thing. Short on purpose: each line widens the answer. */
@@ -196,4 +197,4 @@ export function main(argv, out = console.log, err = console.error) {
   return blind ? 2 : 0;
 }
 
-if (isMain(import.meta.url)) exitWith(main);
+if (startedDirectly(import.meta.url)) exitWith(main);

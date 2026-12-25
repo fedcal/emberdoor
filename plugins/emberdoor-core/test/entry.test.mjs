@@ -45,6 +45,9 @@ const STARTED = {
   'plugins/emberdoor-dev/skills/check-rendered-page/scripts/check-page.mjs': [],
   'plugins/emberdoor-growth/skills/check-claim-sources/scripts/check-claims.mjs': [],
   'site/scripts/refresh-test-count.mjs': ['--no-such-option'],
+  'plugins/emberdoor-dev/skills/choose-pattern/scripts/patterns.mjs': ['--no-such-option'],
+  'plugins/emberdoor-dev/skills/find-existing-code/scripts/find-duplicates.mjs': ['--no-such-option'],
+  'plugins/emberdoor-dev/skills/find-existing-code/scripts/find-existing.mjs': ['--no-such-option'],
 };
 
 /** These compare paths their own way and are filed apart. The picture kit records a hash of make-brand: change it with the kit. */

@@ -12,8 +12,9 @@
 //
 // Exit codes: 0 no copies, 1 copies found, 2 none found but some code was not read or nothing was compared.
 import process from 'node:process';
+import { startedDirectly } from '../../../lib/entry.mjs';
 import { importLines, tokenise } from './lexer.mjs';
-import { describeSources, exitWith, isBlind, isMain, isTest, parseOptions, readSources, rootProblem } from './sources.mjs';
+import { describeSources, exitWith, isBlind, isTest, parseOptions, readSources, rootProblem } from './sources.mjs';
 
 export const MIN_TOKENS = 80;
 /** A stretch needs this many different symbols and keywords, or it is a table of data and not logic. */
@@ -106,4 +107,4 @@ export function main(argv, out = console.log, err = console.error) {
   return found.length ? 1 : isBlind(sources) || !compared ? 2 : 0;
 }
 
-if (isMain(import.meta.url)) exitWith(main);
+if (startedDirectly(import.meta.url)) exitWith(main);

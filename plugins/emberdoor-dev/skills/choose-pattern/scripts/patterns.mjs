@@ -9,10 +9,11 @@
 //   node patterns.mjs judge choice.json         is there a problem, a number, a simple option, a second case?
 //
 // Exit codes: 0 good, 1 something is missing, 2 the question could not be read.
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { startedDirectly } from '../../../lib/entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CATALOGUE = path.join(HERE, '..', 'data', 'patterns.json');
@@ -152,5 +153,4 @@ export function main(argv, out = console.log, err = console.error) {
   return 2;
 }
 
-function isMain() { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } }
-if (isMain()) process.exitCode = main(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));

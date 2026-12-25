@@ -56,7 +56,7 @@ describe('the catalogue', () => {
   });
   test('installed alone, it finds its own assets and says how many owners it could not check', () => {
     const home = path.join(tmp, 'market', 'emberdoor-dev', '9.9.9');
-    for (const d of ['.claude-plugin', 'agents', 'skills']) fs.cpSync(path.join(PLUGIN, d), path.join(home, d), { recursive: true });
+    for (const d of ['.claude-plugin', 'agents', 'lib', 'skills']) fs.cpSync(path.join(PLUGIN, d), path.join(home, d), { recursive: true });
     const check = (...argv) => spawnSync(process.execPath, [path.join(home, 'skills', 'choose-pattern', 'scripts', 'patterns.mjs'), 'check', ...argv], { encoding: 'utf8' });
     const others = data.patterns.filter((p) => p.owner && !p.owner.startsWith('emberdoor-dev:')).length;
     assert.ok(others > 0);
