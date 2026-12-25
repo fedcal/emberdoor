@@ -9913,7 +9913,7 @@ other palette, with or without CSS; a preview page with no script. It reuses the
 **Exit criteria:**
 
 - [x] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001). **Met:** `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
-- [ ] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011).
+- [x] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
 - [x] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
 - [x] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs` and `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
 - [x] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs`.
