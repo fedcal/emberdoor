@@ -48,7 +48,7 @@ const speak = (language) => (key, values = {}) => {
   if (/\{\w+\}/.test(said) && !/^\{app\}$/.test(texts[key])) throw new Error(`${key} was not given ${/\{\w+\}/.exec(said)[0]}`);
   return said;
 };
-const otherPage = (id) => definePart({ id, place: 'main', icon: 'M0 0', screen: async () => ({}) });
+const otherPage = (id) => definePart({ id, place: 'page', from: 'tasks', screen: async () => ({}) });
 
 /** The page with a real session. `answers` can be changed while it is open. */
 async function page({ answers = {}, language = 'en', more = [], project = PROJECT, state = {} } = {}) {

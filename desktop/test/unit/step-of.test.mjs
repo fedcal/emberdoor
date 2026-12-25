@@ -154,6 +154,47 @@ test('a valid yes for another version, document or text does not approve either'
   for (const other of [{ version: 1 }, { document: sha('e') }, { task: sha('e') }]) assert.equal(stepOf(facts({ analysis, approvals: [answered('yes', other)] })).step, 'analysis-ready', JSON.stringify(other));
 });
 
+/** What the service `approvals` gives for a withdrawal that is only on this computer so far: always the last one. */
+const WAITING = { ...answered('withdrawn'), written: false };
+test('a withdrawal that is not written yet leaves no action but to write it, in every step', () => {
+  const words = [null, ...Object.keys(STATES), 'in_the_moon'];
+  const kinds = [{}, APPROVED, { analysis: { ...analysis, version: 3 }, approvals: [answered('yes')] }, { analysis: { ...analysis, blocking: 1 } }, { analysis: { ...analysis, missing: ['risks'] } }, { unread: ['analysis', 'delivery', 'mapped', 'run', 'me'] }];
+  const steps = new Set();
+  for (const mapped of words) for (const delivery of words) for (const kind of kinds) for (const run of [null, 'analysis', 'code']) for (const waiting of [0, 2]) for (const me of [ME, null]) {
+    const given = facts({ mapped, delivery, ...kind, me, approvals: [...kind.approvals ?? [], WAITING] });
+    const { step, at, waitsFor, action, missing, lapsed } = stepOf({ ...given, run: run && { phase: run, waiting } });
+    const what = JSON.stringify({ mapped, delivery, kind, run, waiting, me: Boolean(me) });
+    steps.add(step);
+    assert.equal(lapsed, 'withdrawn', what);
+    if (at !== null && LINE.indexOf(at) >= LINE.indexOf('merged')) {
+      assert.deepEqual([action, missing.includes('withdrawal')], [null, true], what);
+      assert.ok(!['me', 'nobody'].includes(waitsFor), `${waitsFor}: ${what}`);
+    } else assert.deepEqual([action, missing, waitsFor], ['analysisApproval', [], 'me'], what);
+  }
+  assert.deepEqual([...steps].sort(), [...STEPS].sort());
+});
+
+test('it holds whatever is said of who wrote it, and once it is written it is a withdrawal as any other', () => {
+  const at = (last, more = {}) => stepOf(facts({ analysis, approvals: [answered('yes'), last], delivery: 'in_development', ...more }));
+  assert.deepEqual(short(at(WAITING)), ['analysis-ready', 'me', 'analysisApproval']);
+  for (const last of [{ ...WAITING, valid: false }, { ...byAnother(WAITING), valid: false, written: false }, { approval: null, valid: false, written: false }]) assert.deepEqual([at(last).action, at(last).lapsed], ['analysisApproval', 'withdrawn'], JSON.stringify(last));
+  assert.deepEqual([at(WAITING).notValid, at({ ...WAITING, valid: false }).notValid], [0, 0]);
+  assert.deepEqual(short(at(WAITING, { delivery: 'merged' })), ['merged', 'not-known', null]);
+  const written = at(answered('withdrawn'), { delivery: 'merged' });
+  assert.deepEqual([written.action, written.missing, written.lapsed], ['taskPublish', [], 'withdrawn'], 'nothing pretends to undo a merge');
+  assert.deepEqual(short(at({ ...answered('withdrawn'), written: true }, { delivery: 'merged' })), ['merged', 'me', 'taskPublish']);
+});
+
+test('an answer dated ahead, as it comes judged: a yes does not count, a no and a withdrawal still stop', () => {
+  const ahead = (answer, valid) => { const one = answered(answer, {}, valid); return { ...one, approval: { ...one.approval, at: '2099-01-01T00:00:00Z' } }; };
+  const found = (...approvals) => { const { step, lapsed, notValid } = stepOf(facts({ analysis, approvals })); return [step, lapsed, notValid]; };
+  assert.deepEqual(found(ahead('yes', false)), ['analysis-ready', null, 1]);
+  assert.deepEqual(found(answered('yes'), ahead('no', true)), ['in-analysis', null, 0]);
+  assert.deepEqual(found(answered('yes'), ahead('withdrawn', true)), ['analysis-ready', 'withdrawn', 0]);
+  assert.deepEqual(found(ahead('yes', false), ahead('withdrawn', true)), ['analysis-ready', 'withdrawn', 1], 'also of a yes that waits for its time');
+  assert.deepEqual(found(ahead('no', true), answered('yes')), ['in-development', null, 0], 'the order is that of the files, never that of the clocks');
+});
+
 test('the states of the delivery engine in this repository are the ones above', { skip: !existsSync(ENGINE) && 'the delivery engine is not merged yet' }, async () => {
   const { STATES: engine } = await import(ENGINE.href);
   const known = new Set(wordsOf(FRAMEWORK));
