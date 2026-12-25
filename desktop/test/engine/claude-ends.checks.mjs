@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PHASES } from '../../src/core/engine/events.mjs';
+import { DEPTHS, PHASES } from '../../src/core/engine/events.mjs';
 import { workOf } from '../../src/computer/engine/claude/options.mjs';
 import { inKernel } from '../repository.mjs';
 import { TIMES } from '../../src/computer/engine/claude/program.mjs';
@@ -273,6 +273,14 @@ test('each phase starts its own skill of the plugin, which no model may start by
     assert.match(text, /^user-invocable: true$/m);
     assert.ok(/^argument-hint: "(.*)"$/m.exec(text)[1].split(/[^a-z-]+/).includes(word), `${skill} knows the phase ${word}`);
   }
+});
+
+test('the depth that was chosen goes before the phase of an analysis, as its skill takes it', async () => {
+  const command = (order) => workOf({ order }).message.content;
+  const hint = /^argument-hint: "(.*)"$/m.exec(await readFile(inKernel('skills/analyse-task/SKILL.md'), 'utf8'))[1];
+  assert.ok(hint.includes(`[${DEPTHS.join('|')}] [analysis|`), hint);
+  for (const depth of DEPTHS) for (const phase of ['analysis', 'analysis-changes']) assert.equal(command({ phase, depth }), `/emberdoor-core:analyse-task ${depth} ${phase}`);
+  assert.equal(command({ phase: 'analysis', depth: null }), '/emberdoor-core:analyse-task analysis', 'nobody chose');
 });
 
 test('a run starts when the program lists the skill of its phase, or lists nothing at all', async (t) => {

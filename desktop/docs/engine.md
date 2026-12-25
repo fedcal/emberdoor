@@ -145,7 +145,7 @@ can name in its settings.
 - **While the questions are off no phase can deliver.** To write a file, to start the programs of a skill, to commit and to write the
   handoff each need a yes in this mode ([headless](https://code.claude.com/docs/en/headless)), and without questions the answer is no, unless the
   person's own settings allow it. The phase then ends as `no-result`.
-- The order says how deep an analysis goes (`depth`), and the adapter does not pass it on yet: the skill uses `full`.
+- When nobody chose how deep an analysis goes, the command that starts the skill does not say it, and the skill uses `full`.
 
 ## Not known
 
