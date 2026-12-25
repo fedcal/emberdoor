@@ -117,9 +117,12 @@ test('an answer that comes when another task, or another project, is open is dro
   await session.start();
   const first = session.openTask('a');
   const second = session.openTask('b');
-  while (session.getState().task.state === 'reading') { waiting.shift()?.(); await new Promise(setImmediate); }
+  const seen = [];
+  // One answer at a time, the older one first. Each turn is long enough for what follows an answer.
+  for (let i = 0; i < 10; i += 1) { waiting.shift()?.(); await new Promise(setImmediate); seen.push(session.getState().task.id); }
   await Promise.all([first, second]);
-  assert.deepEqual([session.getState().task.id, session.getState().task.step.why[0]], ['b', 'b']);
+  assert.deepEqual([...new Set(seen)], ['b'], 'the answer about the first one is never shown');
+  assert.equal(session.getState().task.step.why[0], 'b');
 });
 
 test('what a task is called outside is shown without what cannot be seen', async () => {
@@ -136,6 +139,9 @@ test('the parts that are on a list can be put on this page, and no panel has a m
   for (const action of ACTIONS) assert.ok(ids.includes(action), `no part is called ${action}`);
   const switched = Object.values(SWITCHED).flat();
   assert.ok(switched.length > 30);
+  const page = readFileSync(new URL('../../src/parts/task/screen.jsx', import.meta.url), 'utf8');
+  assert.match(page, /<Button id="next" primary /);
+  assert.equal(page.match(/\bprimary\b/g).length, 2, 'the other one is on the page of a task that was not read, which has no next step');
   for (const { id, place, panel: at, words: { en } } of switched.filter((part) => part.place === 'task')) {
     assert.deepEqual(at.steps.filter((step) => !STEPS.includes(step)), [], `${id}: steps that there are not`);
     assert.ok(Object.hasOwn(en, `${id}.title`), `${id} has no title, in the ${place}`);

@@ -1,21 +1,52 @@
-/** A `gh` for the app of a test, first on its PATH: the real one would ask with the account of who runs the test. */
+/**
+ * A `gh` for the app of a test, first on its PATH: the real one would ask with the account of who runs the test. It has no
+ * way to the network.
+ *
+ * What it answers is in one file for each slice, `gh/<part>.mjs`, joined once: `export default { [asked]: reply }`.
+ *
+ *   asked   the path, which the app always gives last; before it the method, unless it is GET: `PATCH repos/a/b/issues/1`
+ *   reply   { body, code, headers, wait }: 200 at once unless it says otherwise. { ends: 1 } is a program that ends without
+ *           any answer of the platform. A list of replies is given in turn, and the last one stays
+ *
+ * What nobody wrote an answer for is not found. In the home of the test, `gh.txt` has the arguments of each call, one list
+ * for each line, and `gh-sent.txt` what was sent with `--input -`, as { asked, input }.
+ */
+import { readdirSync } from 'node:fs';
 import { rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ANSWERS, printed } from '../github.mjs';
+import { joinOnce } from '../../src/core/part.mjs';
+import { printed } from '../github.mjs';
+
+const FOLDER = new URL('./gh/', import.meta.url);
+const files = await Promise.all(readdirSync(FOLDER).filter((name) => name.endsWith('.mjs')).sort().map((name) => import(new URL(name, FOLDER).href)));
+const OF_THE_SLICES = joinOnce('answer of gh', files.map((file) => file.default));
 
 const fileOf = (s) => path.join(s.home, 'bin', 'gh');
+const inTurn = (reply) => (Array.isArray(reply) ? reply : [reply]);
+const asPrinted = (wait) => (reply) => ({ wait: reply.wait ?? wait, ...(reply.ends ? { code: reply.ends, stdout: '', stderr: 'error connecting' } : printed(reply.code ?? 200, reply.body ?? '', reply.headers)) });
 
-/** It answers as the platform would for the invented project, after `wait` milliseconds, and writes down what it was asked. */
-export async function answerAsPlatform(s, { changes = {}, wait = 0 } = {}) {
-  const answers = Object.fromEntries(Object.entries({ ...ANSWERS, ...changes }).map(([asked, body]) => [asked, printed(200, body)]));
-  const program = `#!${process.execPath}
-const { appendFileSync } = require('node:fs');
-const args = process.argv.slice(2);
-appendFileSync(${JSON.stringify(path.join(s.home, 'gh.txt'))}, JSON.stringify(args) + '\\n');
-const { code, stdout, stderr } = ${JSON.stringify(answers)}[args.at(-1)] ?? ${JSON.stringify(printed(404, { message: 'Not Found' }))};
-setTimeout(() => { process.stdout.write(stdout); process.stderr.write(stderr); process.exitCode = code; }, ${wait});
-`;
-  await writeFile(fileOf(s), program, { mode: 0o755 });
+/** The program itself, written out whole: it runs apart from the test, and is given only texts. */
+function program({ log, sent, replies, missing }) {
+  const { appendFileSync, readFileSync } = require('node:fs');
+  const args = process.argv.slice(2);
+  const askedBy = (given) => { const at = given.findIndex((one) => one === '--method' || one === '-X'); const method = at < 0 ? 'GET' : given[at + 1]; return `${method === 'GET' ? '' : `${method} `}${given.at(-1)}`; };
+  const asked = askedBy(args);
+  appendFileSync(log, `${JSON.stringify(args)}\n`);
+  if (args.includes('--input')) appendFileSync(sent, `${JSON.stringify({ asked, input: readFileSync(0, 'utf8') })}\n`);
+  const times = readFileSync(log, 'utf8').trim().split('\n').filter((line) => askedBy(JSON.parse(line)) === asked).length;
+  const turns = Object.hasOwn(replies, asked) ? replies[asked] : [missing];
+  const { code, stdout, stderr, wait } = turns[Math.min(times, turns.length) - 1];
+  setTimeout(() => { process.stdout.write(stdout); process.stderr.write(stderr); process.exitCode = code; }, wait);
+}
+
+/** `changes` are other bodies, `answers` other whole replies, for this test alone. `wait` is for every answer that has none of its own. */
+export async function answerAsPlatform(s, { changes = {}, answers = {}, wait = 0 } = {}) {
+  const all = { ...OF_THE_SLICES, ...Object.fromEntries(Object.entries(changes).map(([asked, body]) => [asked, { body }])), ...answers };
+  const given = {
+    log: path.join(s.home, 'gh.txt'), sent: path.join(s.home, 'gh-sent.txt'), missing: asPrinted(wait)({ code: 404, body: { message: 'Not Found' } }),
+    replies: Object.fromEntries(Object.entries(all).map(([asked, reply]) => [asked, inTurn(reply).map(asPrinted(wait))])),
+  };
+  await writeFile(fileOf(s), `#!${process.execPath}\n${program}\nprogram(${JSON.stringify(given)});\n`, { mode: 0o755 });
 }
 
 /** It says that nobody is signed in, with the code that the real one has for it. */
