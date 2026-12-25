@@ -3,7 +3,7 @@ title: Scrivere gli asset
 description: "Il contratto di authoring per intero, generato da AUTHORING.md, con i controlli che scripts/validate-assets.mjs applica e le regole che non applica."
 sidebar:
   order: 5
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Questa pagina è generata da `site/scripts/gen-authoring.mjs`. La sezione [Il contratto](#il-contratto) è `AUTHORING.md` parola per parola, in inglese: il file è normativo e la pagina non può divergere. Esegui i controlli con `node scripts/validate-assets.mjs` (exit 0 pulito, exit 1 con qualsiasi errore; `--strict` fallisce anche sugli avvisi).

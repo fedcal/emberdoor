@@ -3,7 +3,7 @@ title: Skills
 description: "Every Emberdoor skill: the exact slash command with its argument hint, one example, runtime settings and input to output, generated from the skill files."
 sidebar:
   order: 12
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 99 skills ship in the fifteen plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.

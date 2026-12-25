@@ -46,9 +46,9 @@ Each figure is read from the repository when this page is made.
 
 | Fact | Value | Date | Source |
 | --- | --- | --- | --- |
-| Latest version of the framework | 0.3.5, before 1.0 | 24 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
-| Licence | Apache-2.0 | 24 December 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
-| Plugins | 15 | 24 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
+| Latest version of the framework | 0.3.6, before 1.0 | 25 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Licence | Apache-2.0 | 25 December 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
+| Plugins | 15 | 25 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Checks on what the agent does | 21 | 25 December 2026 | [list of the checks](/en/reference/gates/) |
 | Automatic tests | 7637 passed, 0 failed, on macOS | 25 December 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Works with | Claude Code only | 24 December 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |

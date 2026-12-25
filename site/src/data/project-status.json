@@ -1,6 +1,6 @@
 {
-  "version": "0.3.5",
-  "releaseDate": "2026-12-24",
+  "version": "0.3.6",
+  "releaseDate": "2026-12-25",
   "preRelease": true,
   "roadmap": {
     "ticked": 103,
@@ -21,7 +21,7 @@
     {
       "id": "emberdoor-ai",
       "slug": "ai",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
@@ -30,7 +30,7 @@
     {
       "id": "emberdoor-business",
       "slug": "business",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 3,
@@ -39,7 +39,7 @@
     {
       "id": "emberdoor-core",
       "slug": "core",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": true,
       "agents": 4,
@@ -48,7 +48,7 @@
     {
       "id": "emberdoor-data",
       "slug": "data",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
@@ -57,7 +57,7 @@
     {
       "id": "emberdoor-delivery",
       "slug": "delivery",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 0,
@@ -66,7 +66,7 @@
     {
       "id": "emberdoor-dev",
       "slug": "dev",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
@@ -75,7 +75,7 @@
     {
       "id": "emberdoor-economics",
       "slug": "economics",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
@@ -84,7 +84,7 @@
     {
       "id": "emberdoor-growth",
       "slug": "growth",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
@@ -93,7 +93,7 @@
     {
       "id": "emberdoor-legal",
       "slug": "legal",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
@@ -102,7 +102,7 @@
     {
       "id": "emberdoor-ops",
       "slug": "ops",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
@@ -111,7 +111,7 @@
     {
       "id": "emberdoor-oss",
       "slug": "oss",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
@@ -120,7 +120,7 @@
     {
       "id": "emberdoor-pmo",
       "slug": "pmo",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 10,
@@ -129,7 +129,7 @@
     {
       "id": "emberdoor-quality",
       "slug": "quality",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
@@ -138,7 +138,7 @@
     {
       "id": "emberdoor-research",
       "slug": "research",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
@@ -147,7 +147,7 @@
     {
       "id": "emberdoor-workflow",
       "slug": "workflow",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 1,
