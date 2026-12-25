@@ -4460,8 +4460,11 @@ and says so.
 
 **Exit criteria:**
 
-- [ ] Fixtures for every K-A row.
-- [ ] A manifest-only fixture states "source manifest; merged manifest not seen".
+- [x] Fixtures for every K-A row. **Met:** `node scripts/run-box-tests.mjs
+      plugins/emberdoor-mobile/test/android.test.mjs` printed "18 tests ran, 0 skipped, 0 failed: the box
+      holds (exit 0)"; the fixtures cover K-A1 to K-A10 (2026-12-25; fixtures only, no real project).
+- [x] A manifest-only fixture states "source manifest; merged manifest not seen". **Met:** the same command;
+      "a manifest-only project states that the merged manifest was not seen" asserts that exact text (2026-12-25).
 
 **Agents:** `appsec-reviewer`, `accessibility-engineer` (device-run limits, M-53), a new incubating
 mobile agent.

@@ -60,7 +60,7 @@ describe('safe-write', () => {
       assert.equal(fs.readFileSync(path.join(CORE, '..', 'emberdoor-workflow', file), 'utf8'), fs.readFileSync(path.join(CORE, file), 'utf8'), file);
     }
     for (const file of ['lib/safe-git.mjs', 'scripts/win-spawn.mjs']) {
-      for (const plugin of ['emberdoor-people', 'emberdoor-dev']) {
+      for (const plugin of ['emberdoor-people', 'emberdoor-dev', 'emberdoor-mobile']) {
         assert.equal(fs.readFileSync(path.join(CORE, '..', plugin, file), 'utf8'), fs.readFileSync(path.join(CORE, file), 'utf8'), `${plugin}/${file}`);
       }
     }

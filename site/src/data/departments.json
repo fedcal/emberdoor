@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games", "office"]
+      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games", "mobile", "office"]
     },
     {
       "id": "economic",
@@ -106,6 +106,10 @@
     "games": {
       "en": "Checks for a Godot game: a run that can be believed and a licence for every asset.",
       "it": "Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa."
+    },
+    "mobile": {
+      "en": "Incubating. Checks for Android, iOS, React Native, Flutter, store listings and release plans.",
+      "it": "In incubazione. Controlli per Android, iOS, React Native, Flutter, schede degli store e piani di rilascio."
     },
     "office": {
       "en": "Shows which agents are working, on what tool and who waits. It only looks.",

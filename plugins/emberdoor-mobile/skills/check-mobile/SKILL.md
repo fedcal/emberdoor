@@ -1,0 +1,39 @@
+---
+name: check-mobile
+description: Check a mobile project or a store release before it is uploaded. Android target API, manifest and network security, tracked keystores; iOS transport security, export compliance, privacy manifest, purpose strings, deployment target and Xcode version; React Native and Flutter settings; store listing limits in each store's own unit; account deletion; and release plans that wrongly assume a store build can be rolled back. Use before a store submission or when writing a mobile release plan. It reads repository files only; it uploads and publishes nothing.
+allowed-tools: Read Grep Glob
+disallowed-tools: mcp__*
+argument-hint: "[project folder]"
+user-invocable: true
+model: sonnet
+effort: medium
+metadata:
+  emberdoor.vertical: mobile
+  emberdoor.io: "project folder -> findings per row, exit 0/1/2"
+license: Apache-2.0
+---
+
+# Check a mobile project
+
+Each script answers **0** (no defect), **1** (defects) or **2** (could not measure). A 2 is never
+reported as success, and a `REVIEW` line is never reported as a pass. What each row reads is in
+[references/checks.md](../../references/checks.md): read it before explaining a result.
+
+## When not to use
+
+To review application code for security flaws, to judge an app on a device, to test accessibility
+(a static pass is not conformance), or to decide what a store's policy or a law requires of this app.
+Nothing here uploads, publishes or changes a rollout.
+
+## Android
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-android.mjs <project>
+```
+
+Say in the report that the merged manifest was not seen, and that the Play Console was not read.
+
+## Reporting
+
+Give the row, the file and the message of each line, then the result. For a value that comes from the
+dated table, give the day it was read; if that day is months old, read the source page again first.

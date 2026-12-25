@@ -297,6 +297,19 @@
       ]
     },
     {
+      "name": "emberdoor-mobile",
+      "source": "./plugins/emberdoor-mobile",
+      "description": "[incubating] Checks for Android, iOS, React Native and Flutter projects, store listing limits and store release plans.",
+      "category": "mobile",
+      "tags": [
+        "mobile",
+        "android",
+        "ios",
+        "react-native",
+        "flutter"
+      ]
+    },
+    {
       "name": "emberdoor-office",
       "source": "./plugins/emberdoor-office",
       "description": "[incubating] Shows which agents are working, on what tool and who waits. It only looks: it records names and times, never text.",

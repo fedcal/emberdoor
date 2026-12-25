@@ -1,0 +1,16 @@
+{
+  "plugin": "emberdoor-mobile",
+  "updated": "2026-12-25",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "check-android-before-upload",
+      "title": "Find the Android settings that would block a Play upload or ship an insecure build",
+      "driver": "H",
+      "source": "ROADMAP.md, M51",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-android.mjs" }],
+      "tests": ["test/android.test.mjs"]
+    }
+  ]
+}
