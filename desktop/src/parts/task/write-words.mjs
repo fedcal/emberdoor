@@ -39,6 +39,8 @@ const en = {
   'confirm.task.write.cut': 'Lines that do not fit here: {count}. The page has all of them.',
   'confirm.task.write.let-go': 'Stop waiting for {platform}?',
   'confirm.task.write.let-go.target': 'On {target}',
+  'confirm.task.write.let-go.candidates': 'It may be one of these, or they are others with the same look: {numbers}. For a comment it is the number at the end of its link.',
+  'confirm.task.write.let-go.some-candidates': 'It may be one of these, and there may be more: {numbers}. For a comment it is the number at the end of its link.',
   'confirm.task.write.let-go.explain': 'The app does not know whether this was written. Look on {platform} first. After this the app forgets it and can write again: what you ask for a second time may then be there twice.',
   'confirm.task.write.let-go.list': 'Put aside the list of the writes?',
   'confirm.task.write.let-go.list.explain': 'The app cannot read the list of what it was writing. Look on the platform whether something is half done. After this the app begins a new list and can write again.',
@@ -71,8 +73,7 @@ const en = {
   'task.write.detail.git-refused': 'git could not do it.',
   'task.write.detail.list-may-lag': 'The new task is not in the list, and that proves nothing. Look on the platform.',
   'task.write.detail.list-not-read': 'The list of the writes that are not over cannot be read.',
-  'task.write.detail.may-be-ours': 'There is a comment of this account that may be this one. Look on the platform.',
-  'task.write.detail.more-than-one': 'More than one new task looks like this one. Look on the platform.',
+  'task.write.detail.may-be-ours': 'This account made something that may be this one, or another one that looks the same. Look on the platform.',
   'task.write.detail.moved': 'It has another place or another name on the platform now.',
   'task.write.detail.needs-push': 'It takes the right to write in the code of the project.',
   'task.write.detail.needs-signature': 'The project wants signed commits, and those of the app are not signed.',
@@ -107,7 +108,7 @@ const en = {
   'task.write.detail.still-running': 'The program that sends it is still running.',
   'task.write.detail.too-early': 'It may still arrive. Look again in a few minutes.',
   'task.write.detail.too-late': 'Too much time went by before it could be sent.',
-  'task.write.detail.too-many': 'There are too many comments to look through. Look on the platform.',
+  'task.write.detail.too-many': 'There are too many that may be this one to look through. Look on the platform.',
 };
 
 const it = {
@@ -139,6 +140,8 @@ const it = {
   'confirm.task.write.cut': 'Righe che qui non ci stanno: {count}. Sulla pagina ci sono tutte.',
   'confirm.task.write.let-go': 'Non aspettare più {platform}?',
   'confirm.task.write.let-go.target': 'Su {target}',
+  'confirm.task.write.let-go.candidates': 'Può essere uno di questi, oppure sono altri che gli somigliano: {numbers}. Per un commento è il numero alla fine del suo link.',
+  'confirm.task.write.let-go.some-candidates': 'Può essere uno di questi, e possono essercene altri: {numbers}. Per un commento è il numero alla fine del suo link.',
   'confirm.task.write.let-go.explain': 'L’app non sa se questo è stato scritto. Prima guarda su {platform}. Dopo, l’app lo dimentica e può scrivere di nuovo: quello che chiedi una seconda volta può quindi esserci due volte.',
   'confirm.task.write.let-go.list': 'Mettere da parte l’elenco delle scritture?',
   'confirm.task.write.let-go.list.explain': 'L’app non riesce a leggere l’elenco di quello che stava scrivendo. Guarda sulla piattaforma se qualcosa è rimasto a metà. Dopo, l’app comincia un elenco nuovo e può scrivere di nuovo.',
@@ -171,8 +174,7 @@ const it = {
   'task.write.detail.git-refused': 'git non è riuscito a farlo.',
   'task.write.detail.list-may-lag': 'La nuova attività non è nell’elenco, e questo non prova nulla. Guarda sulla piattaforma.',
   'task.write.detail.list-not-read': 'L’elenco delle scritture non finite non si può leggere.',
-  'task.write.detail.may-be-ours': 'C’è un commento di questo account che potrebbe essere questo. Guarda sulla piattaforma.',
-  'task.write.detail.more-than-one': 'Più di una nuova attività somiglia a questa. Guarda sulla piattaforma.',
+  'task.write.detail.may-be-ours': 'Questo account ha creato qualcosa che può essere questo, oppure un altro che gli somiglia. Guarda sulla piattaforma.',
   'task.write.detail.moved': 'Sulla piattaforma adesso ha un altro posto o un altro nome.',
   'task.write.detail.needs-push': 'Serve il diritto di scrivere nel codice del progetto.',
   'task.write.detail.needs-signature': 'Il progetto vuole commit firmati, e quelli dell’app non lo sono.',
@@ -207,7 +209,7 @@ const it = {
   'task.write.detail.still-running': 'Il programma che lo invia è ancora in funzione.',
   'task.write.detail.too-early': 'Può ancora arrivare. Guarda di nuovo tra qualche minuto.',
   'task.write.detail.too-late': 'È passato troppo tempo prima di poterlo inviare.',
-  'task.write.detail.too-many': 'I commenti sono troppi per guardarli tutti. Guarda sulla piattaforma.',
+  'task.write.detail.too-many': 'Quelli che possono essere questo sono troppi per guardarli tutti. Guarda sulla piattaforma.',
 };
 
 export default { en, it };

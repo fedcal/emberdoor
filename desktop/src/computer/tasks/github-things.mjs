@@ -5,11 +5,13 @@
  *   send(at, now, started)   sends once, with what `read` gave; answers as `writingOf` does
  *   madeIn(body)      the name of what was made, for a comment and a new task, which have nothing to `read` before
  *   back(at, made)    that one, read by its name: { ok, value, differs?, by }
- *   find(at, since)   looks for one that an earlier attempt may have made, when nobody knows its name: { ok, value, made } | { ok, none, detail? } | { ok: false }
+ *   find(at, since)   what an earlier attempt may have made, when nobody knows its name: { ok, candidates, detail? } | { ok: false }.
+ *                     GitHub keeps no mark of ours, so words, account and time never say that one of them is it
  *
- * `at` is `{ calls, paths, change, call, done, account, number, git, project }`.
+ * `at` is `{ calls, paths, change, call, done, account, number, git, project, known }`; `known` has the names that other writes made.
  */
 import { MUTATIONS, PER_PAGE, QUERIES } from '../../core/tasks/github-write-paths.mjs';
+import { MOST_CANDIDATES } from '../../core/tasks/write-rules.mjs';
 
 const ODD = Object.freeze({ ok: false, reason: 'unexpected-answer' });
 const no = (reason, detail) => ({ ok: false, reason, detail });
@@ -88,6 +90,13 @@ const project = {
 const isRecent = (one, since) => Date.parse(one.created_at) >= since;
 const minute = (since) => new Date(since).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
+/** What looks like ours and no other write made. `otherwise` is the word for none, and `isCut` says that there may be more than were read. */
+function candidatesOf({ known }, names, { isCut = false, otherwise }) {
+  const all = names.map(String).filter((name) => !known.includes(name));
+  const detail = isCut || all.length > MOST_CANDIDATES ? 'too-many' : all.length > 0 ? 'may-be-ours' : otherwise;
+  return { ok: true, candidates: all.slice(0, MOST_CANDIDATES), detail };
+}
+
 const comment = {
   send: (at, now, started) => at.calls.send('POST', at.paths.comments(at.number), { body: at.call.after }, started),
   madeIn: (body) => (Number.isSafeInteger(body?.id) ? String(body.id) : null),
@@ -95,16 +104,13 @@ const comment = {
     const answer = await at.calls.get(at.paths.comment(made));
     return !answer.ok ? answer : typeof answer.body?.body === 'string' ? { ok: true, value: answer.body.body, by: idOf(answer.body.user) } : ODD;
   },
-  /** GitHub keeps no mark of ours on a comment, and one that is not shown would not be what the person saw. So any of this account since then may be it. */
+  /** Any of this account since then may be it: the words can have been changed since. */
   async find(at, since) {
     const answer = await at.calls.get(at.paths.commentsSince(at.number, minute(since)));
     if (!answer.ok) return answer;
     if (!Array.isArray(answer.body)) return ODD;
     const mine = answer.body.filter((one) => idOf(one?.user) === at.account.accountId && isRecent(one, since));
-    const same = mine.filter((one) => one.body === at.call.after);
-    if (same.length === 1) return { ok: true, value: same[0].body, made: String(same[0].id) };
-    if (mine.length > 0) return { ok: true, none: true, detail: 'may-be-ours' };
-    return { ok: true, none: true, ...(answer.body.length >= PER_PAGE ? { detail: 'too-many' } : {}) };
+    return candidatesOf(at, mine.map(({ id }) => id), { isCut: answer.body.length >= PER_PAGE });
   },
 };
 
@@ -121,9 +127,7 @@ const issue = {
     if (!answer.ok) return answer;
     if (!Array.isArray(answer.body)) return ODD;
     const same = answer.body.filter((one) => !one?.pull_request && idOf(one?.user) === at.account.accountId && isRecent(one, since) && one.title === at.call.after);
-    if (same.length > 1) return { ok: true, none: true, detail: 'more-than-one' };
-    if (same.length === 0) return { ok: true, none: true, detail: 'list-may-lag' };
-    return { ok: true, value: same[0].title, made: String(same[0].number), differs: (same[0].body ?? '') !== at.change.with.text };
+    return candidatesOf(at, same.map(({ number }) => number), { isCut: answer.body.length >= PER_PAGE, otherwise: 'list-may-lag' });
   },
 };
 

@@ -42,15 +42,17 @@
  * No answer at all, because this program was stopped or its output was cut, is `unknown` too.
  *
  * **Nothing is ever sent twice by itself.** Jira has no key against repetitions, so every write reads first; a comment and a new
- * task carry `writeId` as a property (`emberdoor.write`) that is looked for. After an earlier attempt, "nothing arrived" needs all
- * of this: five minutes since the last one began, a clock that agrees with Jira's within one minute, both then and now, and, read
- * directly, the history of the task without that change, or every comment since then, newest first, with none of this account that
- * could be ours. A run whose clock does not agree sends nothing (`not-sent`, detail `clocks-differ`). For a new task there is only
- * Jira's search, which may lag, so it stays `unknown` (detail `search-may-lag`) until the search shows it: the person looks in Jira
- * and, if it is not there, makes it as a new change.
+ * task carry `writeId` as a property (`emberdoor.write`) that is looked for. After an earlier attempt, "nothing arrived" is said only
+ * of a state and a person, of which Jira keeps the history, and needs all of this: five minutes since the last one began, a clock
+ * that agrees with Jira's within one minute, both then and now, and the history of the task, read directly, without that change. A
+ * run whose clock does not agree sends nothing (`not-sent`, detail `clocks-differ`).
  *
- * **Two limits of that proof.** A request that a network or a proxy holds back, and that arrives after those five minutes, is not
- * seen in time: if it is sent again in between, it is written twice. A comment that somebody has deleted since is not found.
+ * **A comment or a new task that is not found stays `unknown`** and is not sent again. A comment may have been there and be deleted
+ * (detail `not-seen`), and for a new task there is only Jira's search, which may lag (detail `search-may-lag`). The person looks in
+ * Jira and, if it is not there, makes it as a new change.
+ *
+ * **One limit of that proof.** A request that a network or a proxy holds back, and that arrives after those five minutes, is not
+ * seen in time: if it is sent again in between, it is written twice.
  *
  * **What the caller must hold,** because this program keeps nothing and cannot see another run of itself:
  *   1. One write at a time for each task, and for each `writeId` of a new one. The caller has seen the earlier run end before the next starts.
@@ -98,7 +100,8 @@ const NOTES = {
   'other-site': 'The cloudId belongs to another site.',
   'other-account': 'The key belongs to another account than the one that was shown.',
   'search-may-lag': 'The search does not show it, which proves nothing: Jira may show a new task only later.',
-  'too-early': 'It is not there, but the last attempt may still arrive.',
+  'not-seen': 'The comment is not there, which proves nothing: somebody may have deleted it.',
+  'too-early': 'It is not there,but the last attempt may still arrive.',
   'too-late': 'This run waited too long, so it sent nothing.',
   'unmarked-comment': 'There is a comment of this account that may be this one.',
   'changed-since': 'It was changed as asked after the first attempt, and changed again since.',
@@ -180,7 +183,7 @@ const settable = (valueOf, field, leadsTo) => async (client, { key, withWhat: { 
 
 /**
  * Looks for the comment with this `writeId`. Jira does not promise the properties in the list, so they are asked for one by one.
- * After an earlier attempt "it is not there" needs that every comment since then was read, and that none of this account could be ours.
+ * After an earlier attempt "it is not there now" needs that every comment since then was read, and that none of this account could be ours.
  */
 async function findComment(client, { key, withWhat: { text }, writeId, since, accountId }) {
   const r = await readComments(client, key);
@@ -296,6 +299,8 @@ function verdict(client, job, now) {
   if (now.found === 'cannot-tell') return unknown(now.failure);
   if (!job.sentAt || job.now - Date.parse(job.sentAt.last) <= SETTLED_MS) return unknown(refuse('no-network', 'too-early'));
   if (client.apart() > CLOCKS_MS) return unknown(CLOCKS);
+  // Jira keeps no trace of a comment that was deleted.
+  if (job.kind === 'comment') return unknown(refuse('no-network', 'not-seen'));
   return { before, outcome: 'not-sent', failure: refuse('no-network', 'did-not-happen') };
 }
 
