@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../../../brand/source/palette.mjs';
 import { desk, face, figureStyle, marksOf, MOVEMENTS, portrait, poseAfter, sheet, STATES, TRADES, tradeOf, walkAfter } from '../../../brand/source/figures/index.mjs';
+import { cleanPreferences, defaultPreferences, isMoving } from '../../src/core/preferences.mjs';
 import { LOOKS } from '../../../brand/source/figures/people.mjs';
 
 const at = (name) => fileURLToPath(new URL(`../../../${name}`, import.meta.url));
@@ -131,8 +132,15 @@ test('every figure has a still pose for every state, and each differs from the o
 test('the button and the setting of the computer both leave no movement', () => {
   const none = '{animation:none!important;transition:none!important}';
   assert.ok(CSS.includes(`[data-motion=none] .fg *,.fg[data-motion=none] *,[data-motion=none] .fg-sheet${none}`));
-  assert.ok(CSS.includes(`@media (prefers-reduced-motion:reduce){.fg *,.fg-sheet${none}}`));
+  assert.ok(CSS.includes(`@media (prefers-reduced-motion:reduce){.fg:not([data-motion=on],[data-motion=on] *) *,.fg-sheet:not([data-motion=on] *)${none}}`));
   assert.match(figureStyle({ still: '.calm' }), /\n\.calm \.fg \*/);
+});
+
+test('without a choice the figures move, and what a person chose for the app counts more than the computer', () => {
+  const look = (motion, less) => isMoving(cleanPreferences({ motion }, defaultPreferences('en')), { motion: less });
+  assert.deepEqual([look(null, false), look(null, true)], [true, false]);
+  assert.deepEqual([look('on', true), look('on', false)], [true, true]);
+  assert.deepEqual([look('none', true), look('none', false)], [false, false]);
 });
 
 test('light, dark and more contrast take the colours of the app', () => {
