@@ -8,7 +8,7 @@
  *   withAct(text, language, act)               the same, for a condition that is added, taken away, put back or taken from outside
  *   isBlank(text, language)                    whether nothing was written or answered yet
  */
-import { asWords, conditionsTable, isClean, isPlace, isWholeKind, nextCondition, numberedCell, readAnalysis, SECTIONS, skeletonOf, touchesForm, touchesTable, touchesTitle } from '../../core/tasks/analysis.mjs';
+import { asWords, conditionsTable, isClean, isPlace, isWholeKind, leavesOpen, nextCondition, numberedCell, readAnalysis, SECTIONS, skeletonOf, touchesForm, touchesTable, touchesTitle } from '../../core/tasks/analysis.mjs';
 import { NOTHING_TO_SAY } from '../../core/tasks/analysis-phrases.mjs';
 import { partsOf, placedIn } from './pieces.mjs';
 
@@ -85,14 +85,6 @@ const withoutTitle = (text) => toLines(text).replace(/^# .*\n/, '');
 export const isBlank = (text, language) => withoutTitle(text) === withoutTitle(skeletonOf({ language, title: 'x' }));
 
 /* ------------------------------------------------------------------ writing */
-
-const SWALLOWS = ['pre', 'script', 'style', 'textarea', 'details', 'template', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'plaintext', 'select', 'svg', 'math'];
-const count = (text, form) => text.match(form)?.length ?? 0;
-/** Whether something is opened here that a platform would take to go on after it, with all the parts that come later. The reader of the app shows it as words. */
-function hidesRest(words) {
-  const seen = words.replace(/^( {0,3})(`{3,}|~{3,})[^]*?^ {0,3}\2[^\n]*$/gm, '').replace(/(`+)[^`][^]*?\1/g, '').replace(/<!--[^]*?-->/g, '');
-  return /<!--|<\?|<!\[CDATA\[|<![a-z]/i.test(seen) || SWALLOWS.some((name) => count(seen, new RegExp(`<${name}(?![\\w-])`, 'gi')) > count(seen, new RegExp(`</${name}\\s*>`, 'gi')));
-}
 
 /** The text with `own` between two places, and an empty line before and after it. */
 function putIn(text, from, to, own) {
@@ -214,7 +206,8 @@ const staysApprovable = (text, next, language) => readAnalysis(next, { language 
 
 export function withField(text, language, field, value) {
   if (!isClean(value)) return refused('hidden-signs');
-  if (hidesRest(field === 'questions' ? (questionsIn(value) ?? []).map(({ ask, answer }) => `${ask}\n\n${answer}`).join('\n\n') : value)) return refused('hides-rest');
+  // Each field closes what it opens: another one could take the end away.
+  if (leavesOpen(field === 'questions' ? (questionsIn(value) ?? []).map(({ ask, answer }) => `${ask}\n\n${answer}`).join('\n\n') : value)) return refused('hides-rest');
   const next = placed(text, language, field, value);
   return next.ok && !staysApprovable(text, next.text, language) ? refused('hides-rest') : next;
 }

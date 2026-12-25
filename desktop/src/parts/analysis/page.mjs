@@ -19,11 +19,10 @@ export function judged({ language, versions, text }) {
   return { ...now, missing: [...now.missing, ...movedNumbers(before, now.conditions).map((id) => `number-moved:${id}`)] };
 }
 
-/** The same gaps for a person: a row that has its number and no words yet is said by its number, and what nobody could approve is one too. */
-function saidGaps({ missing, approvable }, text, language) {
+/** The same gaps for a person: a row that has its number and no words yet is said by its number. */
+function saidGaps({ missing }, text, language) {
   const rows = formOf(text, language)?.conditions.rows ?? [];
-  const said = missing.map((gap) => { const row = gap.startsWith('no-number:') && rows[Number(gap.slice(10)) - 1]; return row ? [`no-words:${row.id}`, ...(row.code ? [] : [`code-proof:${row.id}`]), ...(row.product ? [] : [`product-proof:${row.id}`])] : [gap]; }).flat();
-  return approvable ? said : [...said, 'shown-otherwise:'];
+  return missing.map((gap) => { const row = gap.startsWith('no-number:') && rows[Number(gap.slice(10)) - 1]; return row ? [`no-words:${row.id}`, ...(row.code ? [] : [`code-proof:${row.id}`]), ...(row.product ? [] : [`product-proof:${row.id}`])] : [gap]; }).flat();
 }
 
 /** What still lacks before somebody can approve it, for each of the three tabs: a question that is open is one of the text. */
@@ -31,7 +30,7 @@ export function gapsOf({ language, versions, text }) {
   const said = judged({ language, versions, text });
   if (!said.ok) return { text: [], conditions: [], questions: [] };
   const all = saidGaps(said, text, language);
-  const isOfText = (gap) => /^(?:section|section-twice|shown-otherwise):/.test(gap) && !gap.endsWith(':proofs');
+  const isOfText = (gap) => /^(?:section|section-twice|left-open|shown-otherwise):/.test(gap) && !gap.endsWith(':proofs');
   return { text: all.filter(isOfText), conditions: all.filter((gap) => !isOfText(gap)), questions: said.open };
 }
 

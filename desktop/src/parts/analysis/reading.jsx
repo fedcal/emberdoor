@@ -13,11 +13,11 @@ import { Sending } from './sending.jsx';
 /** Past this many the versions are a list to open, and not side by side. */
 const IN_SIGHT = 7;
 
-/** A gap is `what:which`, where `which` is a part or the number of a condition. */
+/** A gap is `what:which`, where `which` is a part, the number of a condition, or a line with the sign that is on it. */
 function gapOf(t, language, gap) {
-  const [what, which] = gap.split(':');
+  const [what, which, sign] = gap.split(':');
   const part = SECTIONS.find(({ id }) => id === which);
-  return t(`analysis.gap.${what}`, { which: part ? part.title[language] : which });
+  return t(`analysis.gap.${what}`, { which: part ? part.title[language] : which, sign });
 }
 
 const canWrite = ({ number, last, relation, isWhole }) => number === last && relation !== 'apart' && isWhole;

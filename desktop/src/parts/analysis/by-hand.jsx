@@ -27,7 +27,7 @@ export function ByHand({ draft: { at, progress } }) {
   );
 }
 
-const OF_TEXT = /^(?:section|section-twice):(?!proofs)/;
+const OF_TEXT = /^(?:section|section-twice|left-open):(?!proofs)/;
 /** A way to each tab where something lacks. */
 export function Complete({ missing, open }) {
   const { t } = useInterface();

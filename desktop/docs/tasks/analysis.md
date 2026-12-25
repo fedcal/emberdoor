@@ -112,7 +112,13 @@ the answer about one task is kept as long as its branches do not move.
 | `no-number:<row>` | a row of a condition without a number |
 | `number-twice:<C1>` | two conditions with the same number |
 | `code-proof:<C1>`, `product-proof:<C1>` | the proof that lacks |
+| `left-open:<line>:<sign>` | the line opens a comment, or an element such as `<pre>`, `<script>` or `<details>`, and nothing closes it |
+| `shown-otherwise:` | the reader has a warning about a link: another program could show the text in another way |
 
 **What is not understood counts as missing.** A text that is not an analysis lacks all twelve parts.
+**Who approves looks at `missing`, and not at `approvable`**: the step, the approval and the check of the engine. So whatever makes `approvable` false is in this list too.
 
-The pages add two of their own (`gapsOf` in `page.mjs`): `no-words:<C1>`, a numbered condition that says nothing, and `shown-otherwise:`, when `approvable` is false because another program could show the text in another way.
+`left-open` is worked out by `src/core/tasks/document/unclosed.mjs`. The app shows such a sign as a word, while a platform hides what follows it, or shows it as something else. What opens counts also when it is in doubt, and what closes
+only when it is not: an end in a block of code, between backticks, in a comment, in a value between quotes or in the cell of a table closes nothing outside it. A sign that is only text goes between backticks, or in a block of code after an empty line.
+
+The pages add one of their own (`saidGaps` in `page.mjs`): `no-words:<C1>`, a numbered condition that says nothing.

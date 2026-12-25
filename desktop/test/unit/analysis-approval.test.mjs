@@ -143,6 +143,7 @@ describe('a yes', () => {
       const world = Object.assign(approvalsWorld(given), state);
       assert.deepEqual([await world.approve(), world.dialogs.length, world.here], [{ outcome: 'refused', reason }, 0, []], what);
     }
+    for (const goal of ['Why.\n\n<!-- a note', '<details>\n\nWhy.', '[a][b]\n\n[b]: https://a.example\n[b]: https://b.example']) assert.equal((await approvalsWorld({ text: whole({ goal }) }).approve()).reason, 'incomplete', goal);
     const noText = approvalsWorld();
     noText.task.fields.text.read = null;
     for (const world of [noText, approvalsWorld({ unread: { delivery: 'unread' } })]) assert.deepEqual([(await world.look()).stop, (await world.approve()).reason, (await world.step()).action], ['facts-not-read', 'facts-not-read', null]);

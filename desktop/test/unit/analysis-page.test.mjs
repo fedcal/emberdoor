@@ -120,6 +120,12 @@ describe('reading', () => {
     assert.match(s.words(), /^✕\nSomething is missing in this analysis, so nobody can approve it\.[\s\S]*The part “Risks” is missing or empty\.[\s\S]*Not complete[\s\S]*Questions without an answer: 1\.[\s\S]*And the shop\?/);
   });
 
+  test('what is opened and never closed is named with its line, in either language', async () => {
+    const texts = [whole({ goal: 'Why.\n\n<!-- a note', risks: 'Many.\n\n<PRE>' })];
+    assert.match((await page({ texts })).words(), /nobody can approve it\.[\s\S]*Line 7 opens <!-- and nothing closes it[\s\S]*Line 29 opens <pre> and nothing closes it[\s\S]*Complete the text/);
+    assert.match((await page({ texts, language: 'it' })).words(), /La riga 7 apre <!-- e niente lo chiude/);
+  });
+
   test('an older version is read as it was, says so, and is not corrected', async () => {
     const s = await page({ texts: [whole(), whole({ risks: 'Newer.' })] });
     await s.session.showAnalysisVersion(1);

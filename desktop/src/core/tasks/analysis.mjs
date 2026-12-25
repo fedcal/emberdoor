@@ -16,6 +16,7 @@ import { linesOf } from './document/lines.mjs';
 import { markdown } from './document/markdown.mjs';
 import { readWith } from './document/read.mjs';
 import { cellsOf } from './document/table.mjs';
+import { unclosedIn } from './document/unclosed.mjs';
 import { isTaskKey } from './task.mjs';
 
 export const LANGUAGES = Object.freeze(['en', 'it']);
@@ -87,7 +88,7 @@ function parse(input) {
   let source = null;
   let pieces = null;
   const read = readWith({ markdown(text) { const page = markdown(text); source = text; pieces = page.pieces; return page; } }, input);
-  return read.ok ? { ...read, source, starts: pieces.filter(({ as }) => as === 'block'), left: pieces.filter(({ as }) => as === 'left') } : read;
+  return read.ok ? { ...read, source, pieces, starts: pieces.filter(({ as }) => as === 'block'), left: pieces.filter(({ as }) => as === 'left') } : read;
 }
 
 /* ------------------------------------------------------------------ what the task touches */
@@ -297,7 +298,8 @@ export function movedNumbers(earlier, now) {
  * `{ ok: true, approvable, warning, sections, conditions, open, touches, missing }`, or `{ ok: false, reason }` as the reader of
  * documents says it. `sections` has all twelve, `{ id, state, from, body, to }` with `there`, `empty`, `absent` or `twice`.
  * `open` are the words of the questions without an answer. `missing` are codes, `what:which`: `section`, `section-twice`,
- * `no-conditions`, `no-number`, `number-twice`, `code-proof`, `product-proof`.
+ * `no-conditions`, `no-number`, `number-twice`, `code-proof`, `product-proof`, `left-open:<line>:<sign>` for what is opened and never
+ * closed, and `shown-otherwise` for any other warning of the reader. Who approves looks only at `missing`, so no warning is only a flag.
  */
 export function readAnalysis(input, { language }) {
   if (!LANGUAGES.includes(language)) throw new Error('no such language of an analysis');
@@ -308,10 +310,18 @@ export function readAnalysis(input, { language }) {
   const sections = SECTIONS.map((one) => sectionOf(one, parts, language, table));
   const { conditions, gaps } = conditionsIn(blocksOf('proofs', parts, language).filter((block) => block !== table));
   const lacking = sections.flatMap(({ id, state }) => ({ there: [], twice: [`section-twice:${id}`] })[state] ?? [`section:${id}`]);
+  const unclosed = unclosedIn(page.source, page.pieces);
   return {
-    ok: true, approvable: page.approvable, warning: page.warning ?? null, sections, conditions, open: openIn(blocksOf('questions', parts, language)), touches,
-    missing: [...lacking, ...gaps],
+    ok: true, approvable: page.approvable && unclosed.length === 0, warning: page.warning ?? (unclosed.length > 0 ? 'left-open' : null),
+    sections, conditions, open: openIn(blocksOf('questions', parts, language)), touches,
+    missing: [...lacking, ...gaps, ...unclosed.map(({ line, sign }) => `left-open:${line}:${sign}`), ...(page.approvable ? [] : ['shown-otherwise:'])],
   };
+}
+
+/** Whether these words, alone, open something that they do not close. */
+export function leavesOpen(words) {
+  const page = parse(words);
+  return page.ok && unclosedIn(page.source, page.pieces).length > 0;
 }
 
 const HEADS = Object.freeze({
