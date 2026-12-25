@@ -7,7 +7,8 @@ import path from 'node:path';
 
 import { check } from '../lib/check.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
-import { renderReconcile } from '../lib/render.mjs';
+import { renderReconcile, renderStatus } from '../lib/render.mjs';
+import { status } from '../lib/status.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
 import { cleanTemps, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { kernel } from './fixtures/kernel.mjs';
@@ -162,6 +163,22 @@ describe('a confirmation, and the review of the file that holds it', () => {
       const later = await reconcile(own.ctx(at));
       assert.deepEqual([later.exitCode, said()], [2, 'pending'], JSON.stringify(later));
     } finally { await own.close(); }
+  });
+
+  test('status does not ask the platform, and says beside the words that it did not look at the rule', async () => {
+    await doubtful();
+    say(p, s.entry());
+    p.state.review = ENFORCED;
+    assert.equal((await ask()).exitCode, 0);
+    const shown = status(p.ctx(root), { key: s.id });
+    assert.deepEqual([shown.exitCode, shown.tasks[0].confirmed.by, shown.tasks[0].confirmed.review], [0, APPROVER, 'not-looked-at']);
+    const text = renderStatus(shown);
+    assert.match(text, new RegExp(`delivered, confirmed by github 1002[^]*was not looked at here[^]*reconcile --task ${s.id}`));
+    say(p);
+    const other = storyOn(p, n += 1);
+    await look(p, root, other.first());
+    await look(p, root, { task: other.id, facts: other.facts });
+    assert.doesNotMatch(renderStatus(status(p.ctx(root), { key: other.id })), /was not looked at here/);
   });
 
   test('a task that was replaced keeps no neutral check either', async () => {

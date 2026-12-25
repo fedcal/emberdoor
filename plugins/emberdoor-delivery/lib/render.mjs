@@ -125,6 +125,8 @@ function confirmedLine({ release, commit, at, reason, statedIn }) {
   return `      confirmed for release ${clean(release)}, built from commit ${clean(commit ?? 'unknown').slice(0, 12)}${at ? `, said on ${at}` : ', said'} in ${where}, not verified${reason ? `: ${clean(reason, 300)}` : ''}`;
 }
 const confirmedLines = (x) => (x.confirmed ? [confirmedLine(x.confirmed)] : []);
+/** For `status`, which asks no platform. */
+const reviewLines = (x) => (x.confirmed ? [`      whether the platform still asks an approver for a yes to these words was not looked at here: emberdoor delivery reconcile --task ${clean(x.id)} does`] : []);
 /** The record alone does not say why: git and the platforms have to be asked. */
 const notYetLines = (x) => (x.state === 'in_release' && x.production?.length ? [`      live, and not delivered: emberdoor delivery reconcile --task ${clean(x.id)} says what is in the way`] : []);
 const MISSING = (m) => `      missing: ${clean(m.change)} is not proven to be in release ${clean(m.release)}, the live one that misses the least. The task is delivered with a release that holds every merged change`;
@@ -156,7 +158,7 @@ export function renderStatus(r) {
       out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${clean(stateWords(x.state, x.confirmed))})` : clean(stateWords(x.state, x.confirmed))}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
-      out.push(...confirmedLines(x), ...notYetLines(x), ...storyLines(x.production ?? []), ...x.reconciled.map(againLine));
+      out.push(...confirmedLines(x), ...reviewLines(x), ...notYetLines(x), ...storyLines(x.production ?? []), ...x.reconciled.map(againLine));
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
     }
     out.push('');

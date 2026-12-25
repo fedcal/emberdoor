@@ -29,6 +29,8 @@ export function openLedger(ctx, { fetch = false, remote } = {}) {
   const own = readTenant(ctx.root, ctx.kernel);
   if (!own.tenant) return { problem: { exitCode: 2, reason: `there is no valid tenant file: ${own.problems[0].text}` } };
   const record = openRecord({ git: createGit({ root: ctx.root, kernel: ctx.kernel, env: ctx.env, spawn: ctx.spawn }), remote, repository: repositoryOf(own.tenant.forge, loadPlatforms()) });
+  const unfit = record.unfit();
+  if (unfit) return { problem: { exitCode: 2, reason: unfit } };
   let rewritten = false;
   if (fetch) {
     const f = record.refresh(utcSeconds(ctx.now?.()));

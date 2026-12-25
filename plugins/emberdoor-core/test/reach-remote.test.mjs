@@ -302,6 +302,14 @@ describe('the address', () => {
     assert.equal(ask(good).ok, true, 'a short form of the account that means the same');
   });
 
+  test('a line end is a part of the address, also before it', () => {
+    for (const url of [`\n${ADDRESS}`, `\n\n${ADDRESS}`, `${ADDRESS}\n`, `${ADDRESS}\r`]) {
+      const w = world();
+      w.set('remote.origin.url', url);
+      assert.equal(ask(w).refused?.code, 'address', JSON.stringify(url));
+    }
+  });
+
   test('the environment cannot send git elsewhere', () => {
     const redirect = (w) => ({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${posix(w.bare)}.insteadOf`, GIT_CONFIG_VALUE_0: ADDRESS });
     const parameters = (w) => ({ GIT_CONFIG_PARAMETERS: `'url.${posix(w.bare)}.insteadof'='${ADDRESS}'` });
