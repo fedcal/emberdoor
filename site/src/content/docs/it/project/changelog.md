@@ -19,6 +19,20 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`check-ir-runbook.mjs`** in `emberdoor-security` (M39): reads the steps of an incident runbook in their order. It
+  exits 1 naming each step that erases memory before a step saves it, 2 when it recognises no step, when one step says
+  both or when a file cannot be read. It knows English words and does not know which machine a step is about.
+
+### Changed
+
+- **The prohibited AI practices are all listed.** The control `eu-aiact-prohibited` of `eu.json` names each of the ten
+  points of Article 5(1) of the AI Act with the day it applies from. Assessing the risk of a crime from profiling,
+  inferring emotions at work or in education, and real-time biometric identification were not named before.
+- **Channel limits need a published page.** A row of `emberdoor-marketing/data/channels.json` with no `https`
+  address of the page that states the limit is not used: the check answers "not measured" (exit 2).
+
 ## [0.3.7] — 2026-12-25
 
 ### Added
