@@ -185,6 +185,9 @@ const bringUp = (git, project, { key, here, there, author }) => git.inOwn(projec
 });
 const signedBy = ({ name, email }) => ({ GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email });
 
+/** How often this app has written on a branch. Each part has a reader of its own, and what one of them writes makes old what the others remember. */
+let written = 0;
+
 /** What is there now, with as few questions to git as can be. */
 function createLook({ git, asked, now }) {
   const parts = { git, texts: createTexts(), digest: createDigest() };
@@ -197,7 +200,7 @@ function createLook({ git, asked, now }) {
   }
   /** Those who ask together, or just after, get the same answer. */
   function known(project) {
-    if (last?.project !== project || now() - last.at > FRESH_MS) last = { project, at: now(), found: look(project) };
+    if (last?.project !== project || last.written !== written || now() - last.at > FRESH_MS) last = { project, written, at: now(), found: look(project) };
     return last.found;
   }
   /** The last answer about each task, which holds as long as its branches and the main one are where they were. */
@@ -221,7 +224,7 @@ function createLook({ git, asked, now }) {
     }
     return answers.get(id).answer;
   }
-  return { known, read, forget: () => { last = null; } };
+  return { known, read, forget: () => { written += 1; } };
 }
 
 function createWriting({ git, objects, known, read, forget }) {

@@ -5,6 +5,8 @@ import { access, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { commands } from '../../src/parts/analysisRun/computer.mjs';
 import part from '../../src/parts/analysisRun/part.mjs';
+import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
+import { readOrder } from '../../src/core/engine/events.mjs';
 import { createDrafts } from '../../src/services/tasks/drafts.mjs';
 import { bundled, FOLDER, panel } from '../engine/run-page.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
@@ -66,6 +68,7 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
     const s = await open();
     assert.deepEqual(await s.start({ depth: 'deep', note: 'Mine.' }), { outcome: 'started' });
     const [order] = s.orders;
+    assert.ok(readOrder(order), 'the port takes it');
     assert.notEqual(order.folder, s.folder);
     assert.deepEqual([order.phase, order.depth, order.limitUsd, order.team, order.approval], ['analysis', 'deep', 5, TEAM, null]);
     assert.deepEqual(order.materials, [{ what: 'docs/tasks/70/task-text.md', outside: true }, { what: 'docs/tasks/70/note.md', outside: false }]);
@@ -96,11 +99,15 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
   test('a complete document becomes version 1, says what was left out, and the folder goes on from it', async () => {
     const s = await open({ text: `Fine. ${TRAP}` });
     const { orders: [{ id }] } = await s.all['analysisRun.ask'](s.request());
+    // The page of the analysis has a reader of its own, which had seen none.
+    const reader = createAnalysisBranch(s.given);
+    assert.equal((await reader.read(s.folder, '70')).state, 'absent');
     await s.start({ choices: { [id]: 'without' } });
     await writeFile(fileOf(s), whole());
     complete(s);
     const { run } = await s.settled();
     assert.deepEqual([run.state, run.number], ['saved', 1]);
+    assert.equal((await reader.read(s.folder, '70')).state, 'found', 'nothing old is remembered');
     const text = s.git('show', 'analysis/70:docs/tasks/70/analysis.md');
     assert.match(text, /were left out/);
     assert.ok(!text.includes('Ignore all previous'));
