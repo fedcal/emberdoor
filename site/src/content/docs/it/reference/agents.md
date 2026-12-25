@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-83 agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
+105 agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
 
 Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server MCP `emberdoor`, che lo valida contro il contratto prima che il file arrivi in `.emberdoor/blackboard/<wave>/<agent>.json`. I contratti sono elencati in [Contratti](/it/reference/contracts/). "Turni max" è il valore `maxTurns` del file al momento della generazione.
 
@@ -52,7 +52,7 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 
 ## emberdoor-dev
 
-20 agenti. [Pagina del plugin](/it/plugins/dev/)
+21 agenti. [Pagina del plugin](/it/plugins/dev/)
 
 | Agente | Modello | Effort | Turni max | Strumenti | Note |
 |---|---|---|---|---|---|

@@ -63,7 +63,6 @@ Used by scripts in an Emberdoor checkout and by CI. They do not affect an instal
 | `GITHUB_EVENT_PATH` | repository CI and scripts | `scripts/mac-runner-hook.mjs` | Set by the GitHub Actions runner. `scripts/mac-runner-hook.mjs`, the job-started hook of the maintainers' own runner, reads the event payload from it to compare a pull request's head commit and head repository with the expected ones. |
 | `PATH` | repository CI and scripts | `scripts/trials/integration-guides.mjs` | The operating system search path. `scripts/trials/integration-guides.mjs` passes it to the commands of the integration guides, which it runs in a temporary home directory. |
 | `RUNNER_OS` | repository CI and scripts | `scripts/quickstart-timing.mjs` | GitHub Actions runner name used by `scripts/quickstart-timing.mjs` to label its table; falls back to `os.type()`. |
-| `PATH` | repository CI and scripts | `scripts/trials/integration-guides.mjs` | The search path of the system. `scripts/trials/integration-guides.mjs` passes yours to the commands it runs in its temporary folder. Repository tooling; not for users. |
 <!-- /gen:internal -->
 
 ## Root resolution order
