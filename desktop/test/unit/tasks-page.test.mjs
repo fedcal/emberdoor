@@ -312,7 +312,7 @@ test('what comes from outside is shown without what cannot be seen', async () =>
 
 test('a folder that is gone and may be this project is asked about above the list, and only the question of the system answers', async () => {
   const former = { folder: '/work/orders\u202e-before', sign: 'disk', count: 3, local: 2, own: 1, both: 1 };
-  for (const [language, title, sign, own] of [['en', 'Is it the same project as before?', /For the disk it is this same folder/, /already has tasks of its own: 1/], ['it', 'È lo stesso progetto di prima?', /Per il disco è proprio questa cartella/, /ha già attività sue: 1/]]) {
+  for (const [language, title, sign, own] of [['en', 'Is it the same project as before?', /The disk says that it is this same folder/, /already has tasks of its own: 1/], ['it', 'È lo stesso progetto di prima?', /Il disco dice che è proprio questa cartella/, /ha già attività sue: 1/]]) {
     const { words } = await page({ language, answers: { 'tasks.former': former } });
     assert.ok(words().startsWith(title), language);
     for (const said of [sign, own, /In both folders: 1|In tutte e due le cartelle: 1/, /3[\s\S]*2/]) assert.match(words(), said);
@@ -332,7 +332,7 @@ test('a folder that is gone and may be this project is asked about above the lis
   assert.deepEqual([now.status.key, now.status.values, now.focus.id, now.former, now.tasks.rows.length], ['tasks.former.brought.stays', { count: 2, left: 1, keys: '72' }, 'title', null, READ.rows.length]);
   assert.equal(one.byId('bring-tasks'), undefined);
   const no = await page({ answers: { 'tasks.former': { ...former, sign: 'name', own: 0 }, 'tasks.refuse': { outcome: 'refused' } } });
-  assert.match(no.words(), /does not make it certain/);
+  assert.match(no.words(), /That alone does not prove it/);
   no.replies['tasks.former'] = null;
   await no.byId('refuse-former').props.onPress();
   assert.deepEqual([no.session.getState().status.key, no.byId('refuse-former')], ['tasks.former.refused', undefined]);

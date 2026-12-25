@@ -367,11 +367,8 @@ It is counted in `notValid`, and so is a file that is not an approval at all, wh
 
 **When git does not say who this person is, nobody knows whether the analysis is their own work.** The page names one of two reasons, and neither is ever taken for "somebody else wrote it":
 
-| Reason | What happened |
-|---|---|
-| `no-author` | git answered, and it has no name or address for this person |
-| `author-not-read` | git gave no answer: it is missing, it did not answer in time, it refused, or the folder is no repository |
-
+- `no-author`: git answered, and it has no name or address for this person.
+- `author-not-read`: git gave no answer. It is missing, it did not answer in time, it refused, or the folder is no repository.
 - Somebody on the list may then not approve when a version of the analysis has only an address. They may when every version has GitHub's numbered address, which says who made it. An answer that has to be signed is refused with the same two reasons.
 - **`of(task)` throws `approvals-not-read`** when the rules, the files or a waiting withdrawal cannot be read, and also when one of the answers is this person's and nobody can say whether the analysis is their own work. The answers of others do not depend on it: without one of this person's, `of` gives them as always.
 - **When a withdrawal of this person waits, `of` gives it alone** in these cases, instead of throwing: it only stops, so it needs neither the rules nor an author. A waiting withdrawal that cannot itself be read always throws.

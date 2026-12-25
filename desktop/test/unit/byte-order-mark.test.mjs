@@ -88,7 +88,7 @@ test('a text that cannot be laid out says that the mark is there, and does not d
   const long = Array.from({ length: 4000 }, (_, i) => `- a **b** c${i}`).join('\n');
   assert.equal(pageOf(MARK).state, 'empty');
   assert.deepEqual(pageOf(TWO), pageOf(withoutMark(TWO)), 'one that is laid out is the same page, and counts no hidden sign');
-  for (const [language, words] of [['en', /The file begins with a byte order mark/], ['it', /Il file comincia con un segno/]]) {
+  for (const [language, words] of [['en', /The file begins with a sign that nobody sees, the byte order mark/], ['it', /Il file comincia con un segno/]]) {
     const s = await page({ texts: [MARK + long], language });
     assert.match(s.words(), words);
     assert.doesNotMatch(s.words(), DRAWN);
@@ -135,7 +135,7 @@ describe('what is sent', { skip: process.platform === 'win32' && 'not tried on W
   const ONLY = '@@ -1,2 +1,2 @@\n-# Move\n+\ufeff# Move\n a';
 
   test('the page and the dialog say it in words', async () => {
-    for (const [language, words] of [['en', /now begins with a byte order mark/], ['it', /adesso comincia con un segno/]]) {
+    for (const [language, words] of [['en', /now begins with a sign that nobody sees, the byte order mark/], ['it', /adesso comincia con un segno/]]) {
       const s = await page({ language, prepared: files(ONLY) });
       await s.press('prepare-analysis');
       assert.match(s.words(), words);

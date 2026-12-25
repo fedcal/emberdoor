@@ -193,7 +193,7 @@ test('a long permission is shown whole, in several dialogs, or cannot be allowed
 test('before the first run in a project the person is asked once, and told that nothing of the project counts', async () => {
   const { store } = createMemoryStore();
   const run = (answers, language) => { const { shown, askToConfirm } = person(answers, language); return { shown, before: createFirstRun({ mainOf: async (folder) => folder.replace(/-work$/, ''), dataStore: store, askToConfirm }).before }; };
-  for (const [language, words] of [['en', /skills and agents/], ['it', /skill e agenti/]]) {
+  for (const [language, words] of [['en', /settings, commands that start by themselves, skills, agents and written instructions/], ['it', /impostazioni, comandi che partono da soli, skill, agenti e istruzioni scritte/]]) {
     const no = run([false], language);
     assert.deepEqual([await no.before('/p-work'), no.shown.length], ['declined', 1]);
     assert.match(no.shown[0].detail, words);
