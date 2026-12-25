@@ -20,7 +20,7 @@ export function App({ session, platform, parts, screens, translate = translator 
   const name = t(...title);
   const Screen = screens[state.view];
 
-  useEffect(() => { platform.describe({ title: `${name} - ${t('app.name')}`, language, theme, surround: look.surround }); });
+  useEffect(() => { platform.describe({ title: `${name} - ${t('app.name')}`, language, theme, moves: look.moves, surround: look.surround }); });
   useEffect(() => { if (state.focus) platform.focus(state.focus.id); }, [platform, state.focus]);
 
   if (!state.ready) return null;

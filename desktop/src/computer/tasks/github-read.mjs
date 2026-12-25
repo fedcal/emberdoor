@@ -271,6 +271,21 @@ async function readAbilities({ ask, repository, at }) {
   return readOk({ account: { provider: 'github', accountId: String(answer.body.id) }, can }, at);
 }
 
+/** The options of the field Status of a board, in their order; null when there is no such field, or no board. */
+async function readStates({ reason, ask, repository, board }, at) {
+  if (reason) return notRead(reason);
+  if (!board) return readOk(null, at);
+  const paths = pathsOf(repository);
+  const owner = await ownerOf(ask, paths);
+  if (owner.reason) return notRead(owner.reason);
+  const fields = await ask(paths.fields(owner.type, owner.login, board));
+  if (fields.reason) return notRead(boardsReason(fields));
+  const field = fields.body.find((one) => one?.name === 'Status' && one.data_type === 'single_select');
+  if (!field) return readOk(null, at);
+  const names = Array.isArray(field.options) ? field.options.map((one) => one?.name?.raw) : [];
+  return names.length > 0 && names.every((name) => typeof name === 'string' && name !== '') ? readOk([...new Set(names)], at) : notRead('unexpected-answer');
+}
+
 async function readList({ ask, repository, board }, { much, from, since, known, onPage, at, now }) {
   const list = board ? await boardList({ ask, repository, board, much, at, now }) : issueList({ repository, much, at, now });
   if (list.reason) return from ? { ...partial([], at, list.reason), rest: { ...NOTHING, next: from, until: list.until } } : notRead(list.reason);
@@ -343,7 +358,8 @@ export function createGithubRead({ project, delivery, env, workbench }, { find =
       const paths = pathsOf(opened.repository);
       return { recent: await countOf(opened.ask, paths.count(opened.repository, sinceOf(now()))), all: await countOf(opened.ask, paths.count(opened.repository, null)) };
     },
-    async list(place, { much = 'recent', from = null, since = null, known = [] } = {}, onPage = () => {}, stop = null) {
+    states: async (place) => readStates(await openPlace(place), atNow()),
+    async list(place,{ much = 'recent', from = null, since = null, known = [] } = {}, onPage = () => {}, stop = null) {
       const opened = await openPlace(place, stop);
       return opened.reason ? notRead(opened.reason) : readList(opened, { much, from, since, known, onPage, at: atNow(), now: now() });
     },

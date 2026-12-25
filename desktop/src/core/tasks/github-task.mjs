@@ -82,7 +82,7 @@ export function sortItem(item, { repository }) {
   if (!isRecord(item.content)) return none('unseen');
   if (String(item.content.repository_url).toLowerCase() !== `https://api.github.com/repos/${repository}`.toLowerCase()) return none('left');
   const value = Array.isArray(item.fields) ? item.fields.find((field) => field?.name === 'Status' && field.data_type === 'single_select')?.value : null;
-  return { kind: 'task', issue: item.content, status: isText(value?.name?.raw) ? value.name.raw : null, projectItem: String(item.id) };
+  return { kind: 'task', issue: item.content, status: isText(value?.name?.raw) ? value.name.raw : null, projectItem: isText(item.node_id) ? item.node_id : String(item.id) };
 }
 
 /**

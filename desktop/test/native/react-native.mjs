@@ -10,7 +10,7 @@ import { createElement, useState } from 'react';
 const ROLES = new Set(['alert', 'article', 'banner', 'button', 'cell', 'checkbox', 'columnheader', 'contentinfo', 'definition', 'form', 'group', 'heading', 'img', 'link', 'list', 'listitem', 'main', 'navigation', 'progressbar', 'radio', 'radiogroup', 'region', 'row', 'rowgroup', 'rowheader', 'status', 'table', 'term']);
 const SHARED = ['children', 'id', 'role', 'style', 'aria-label', 'aria-labelledby', 'aria-hidden', 'accessibilityLanguage'];
 const PROPS = {
-  View: [...SHARED, 'aria-live', 'aria-busy', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'tabIndex', 'onLayout'],
+  View: [...SHARED, 'aria-live', 'aria-busy', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'tabIndex', 'onLayout', 'ref'],
   ScrollView: [...SHARED, 'contentContainerStyle', 'aria-busy', 'tabIndex'],
   Text: [...SHARED, 'onPress'],
   Pressable: [...SHARED, 'aria-checked', 'aria-expanded', 'disabled', 'onPress', 'onHoverIn', 'onHoverOut', 'onFocus', 'onBlur'],
@@ -22,7 +22,7 @@ const BOX = ['alignItems', 'alignSelf', 'backgroundColor', 'borderBottomColor', 
 const TEXT = [...BOX, 'color', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'letterSpacing', 'lineHeight', 'textAlign', 'textDecorationLine'];
 /** What is said with a word; every other text value is a colour, a percentage or `auto`. */
 const WORDS = {
-  position: ['absolute', 'relative'], flexDirection: ['row', 'column'], flexWrap: ['wrap', 'nowrap'], alignItems: ['center', 'flex-start', 'stretch'], alignSelf: ['center', 'stretch'], justifyContent: ['center', 'flex-start', 'space-between'], borderStyle: ['dashed'], overflow: ['hidden'], pointerEvents: ['none'],
+  position: ['absolute', 'relative'], flexDirection: ['row', 'column'], flexWrap: ['wrap', 'nowrap'], alignItems: ['center', 'flex-start', 'stretch'], alignSelf: ['center', 'flex-start', 'stretch'], justifyContent: ['center', 'flex-start', 'space-between'], borderStyle: ['dashed'], overflow: ['hidden'], pointerEvents: ['none'],
   fontWeight: ['300', '400', '500', '600', '700'], textAlign: ['center', 'left', 'right'], textDecorationLine: ['underline', 'line-through'], fontStyle: ['italic'], fontFamily: ['monospace'],
 };
 

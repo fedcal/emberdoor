@@ -21,6 +21,8 @@ const nativePlatform = (ask) => ({
   describe() {},
   Radio: ({ id, checked, onPick }) => <Pressable id={id} role="radio" aria-checked={checked} onPress={onPick} />,
   Icon: () => null,
+  Drawing: () => null,
+  useDrawings: () => null,
   Light: () => null,
   glass: () => null,
   enter() {},
