@@ -116,7 +116,7 @@ function readHistory(git, tip) {
 /** Another run was faster. Any other refusal is a rule or a missing permission, and trying again is no use. */
 const MOVED = /\[rejected\]|lock ref|already exists|failed to update ref/;
 function pushCommit(online, commit) {
-  const r = online('push', ['--porcelain', '--no-follow-tags', '--no-signed', '--recurse-submodules=no'], [`${commit}:${BRANCH_REF}`]);
+  const r = online('push', ['--porcelain', '--no-follow-tags', '--no-signed'], [`${commit}:${BRANCH_REF}`]);
   if (r.ok) return 'pushed';
   const line = r.out.toString('utf8').split('\n').find((l) => l.startsWith('!'));
   // No line about the branch: the remote was not reached, or the answer was lost after it was applied.
@@ -126,7 +126,7 @@ function pushCommit(online, commit) {
 
 /** Why git was not started for the remote, and what a person can do. No address is ever shown. */
 const REFUSED = {
-  settings: ({ names }) => `the files of this repository hold git settings that a plain clone does not have: ${names.join(', ')}. A setting can start a program or send git somewhere else, so git was not started for the remote. "git config --show-origin --name-only --list" shows where they are: take them out of the repository, or set them for your own account with "git config --global"`,
+  settings: ({ names }) => `the files of this repository hold git settings that are not among the ones known to do no harm: ${names.join(', ')}. A setting can start a program or send git somewhere else, so git was not started for the remote. "git config --show-origin --name-only --list" shows where they are: take them out of the repository, or set them for your own account with "git config --global"`,
   address: (_, remote, { name }) => `the remote "${remote}" is not ${name}, which the delivery file names, or its address is not an https or ssh one. The record and the delivery file are read from there and from nowhere else, so nothing was read`,
   unread: (_, remote) => `git could not say which settings this repository has, or which address the remote "${remote}" has`,
 };
@@ -139,8 +139,8 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
   const has = (commit) => git(['cat-file', '-e', `${commit}^{commit}`]).ok;
   const unreachable = { status: 'could-not-measure', reason: `the remote "${remote}" could not be read` };
   /** Every way to the remote is this one: the settings and the address are asked for before each call. */
-  const online = (command, options, refs) => git.remote({ command, options, remote, refs }, repository.accepts);
-  const bring = (ref) => online('fetch', ['--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--refmap='], [ref]).ok;
+  const online = (command, options, refs) => git.remote({ command, options, remote, refs }, repository);
+  const bring = (ref) => online('fetch', ['--no-tags', '--no-write-fetch-head', '--refmap='], [ref]).ok;
 
   function remoteState() {
     if (!repository) return { status: 'could-not-measure', reason: NO_REPOSITORY };

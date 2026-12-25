@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { spawnSync } from './bounded-spawn.mjs';
-import { OF_A_CLONE, askRemote } from '../lib/reach-remote.mjs';
+import { HARMLESS, askRemote } from '../lib/reach-remote.mjs';
 
 const ADDRESS = 'git@github.com:example/orders.git';
 const made = [];
@@ -63,7 +63,8 @@ function world() {
 }
 const FETCH = { command: 'fetch', options: ['--no-tags', '--refmap='], remote: 'origin', refs: ['refs/heads/next'] };
 const accepts = (address) => address === ADDRESS;
-const ask = (w, what = FETCH, more = {}) => askRemote(w.clone, what, { accepts, env: as(w.home), timeoutMs: 60_000, ...more });
+const ofItsHost = (url) => url === 'https://github.com/';
+const ask = (w, what = FETCH, more = {}) => askRemote(w.clone, what, { accepts, ofItsHost, env: as(w.home), timeoutMs: 60_000, ...more });
 
 test('a plain clone is fetched from, listed and pushed to, with a clean environment', () => {
   const w = world();
@@ -93,17 +94,17 @@ describe('a name that no clone has: nothing is started', () => {
     'core.sshCommand': null, 'core.gitProxy': null, 'core.askPass': null, 'credential.helper': null, 'credential.https://example.org.helper': 'credential.*.helper',
     'remote.origin.uploadpack': 'remote.*.uploadpack', 'remote.origin.receivepack': 'remote.*.receivepack', 'remote.origin.vcs': 'remote.*.vcs',
     // Another address, or a way there that somebody else can read.
-    'remote.origin.pushurl': 'remote.*.pushurl', 'remote.origin.proxy': 'remote.*.proxy', 'url.https://example.org/.insteadOf': 'url.*.insteadof', 'url.https://example.org/.pushInsteadOf': 'url.*.pushinsteadof', 'http.proxy': null, 'http.sslVerify': 'http.sslverify', 'http.https://github.com/.extraheader': 'http.*.extraheader',
+    'remote.origin.pushurl': 'remote.*.pushurl', 'remote.origin.proxy': 'remote.*.proxy', 'url.https://example.org/.insteadOf': 'url.*.insteadof', 'url.https://example.org/.pushInsteadOf': 'url.*.pushinsteadof', 'http.proxy': null, 'http.sslVerify': 'http.sslverify', 'http.extraHeader': 'http.extraheader', 'http.https://example.org/.extraheader': 'http.*.extraheader', 'http.https://github.com/.proxy': 'http.*.proxy', 'http.https://github.com/.cookieFile': 'http.*.cookiefile', 'http.https://github.com/.sslVerify': 'http.*.sslverify',
     'remote.origin.promisor': 'remote.*.promisor', 'extensions.partialClone': 'extensions.partialclone', 'protocol.ext.allow': 'protocol.*.allow', 'ssh.variant': null,
     // Harmless as far as anybody knows, and not in the list: the list is closed.
-    'gc.auto': null, 'user.name': null, 'some.new.setting': 'some.*.setting', 'branch.main.pushRemote': 'branch.*.pushremote', 'remote.pushDefault': 'remote.pushdefault',
+    'gc.pruneExpire': 'gc.pruneexpire', 'user.signingKey': 'user.signingkey', 'submodule.active': null, 'submodule.lib.update': 'submodule.*.update', 'submodule.lib.fetchRecurseSubmodules': 'submodule.*.fetchrecursesubmodules', 'submodule.recurse': null, 'core.sparseCheckout': 'core.sparsecheckout', 'some.new.setting': 'some.*.setting', 'branch.main.pushRemote': 'branch.*.pushremote', 'remote.pushDefault': 'remote.pushdefault',
   };
   let w;
   before(() => { w = world(); });
   for (const [key, shown] of Object.entries(NAMES)) {
     test(key, () => {
       // git itself refuses some of these with a wrong value, and then the answer is another one.
-      const value = /gpgsign|sslverify|promisor/i.test(key) ? 'true' : key === 'protocol.ext.allow' ? 'always' : key === 'gc.auto' ? '0' : key === 'ssh.variant' ? 'simple' : w.program;
+      const value = /gpgsign|sslverify|promisor|recurse|sparse/i.test(key) ? 'true' : key === 'protocol.ext.allow' ? 'always' : key === 'ssh.variant' ? 'simple' : w.program;
       w.set(key, value);
       refused(w, [shown ?? key.toLowerCase()]);
       git(w.clone, w.home, ['config', '--unset-all', key]);
@@ -115,15 +116,47 @@ describe('a name that no clone has: nothing is started', () => {
     const more = path.join(own.clone, 'more.cfg');
     fs.writeFileSync(more, `[core]\n\tsshCommand = ${own.program}\n`);
     own.set('include.path', '../more.cfg');
-    refused(own, ['core.sshcommand', 'include.path']);
+    refused(own, ['core.sshcommand']);
+    const deep = world();
+    fs.writeFileSync(path.join(deep.clone, 'one.cfg'), '[include]\n\tpath = two.cfg\n');
+    fs.writeFileSync(path.join(deep.clone, 'two.cfg'), `[remote "origin"]\n\tuploadpack = ${deep.program}\n`);
+    deep.set('include.path', '../one.cfg');
+    refused(deep, ['remote.*.uploadpack']);
     const tree = world();
     tree.set('extensions.worktreeConfig', 'true');
     tree.set('core.sshCommand', tree.program, '--worktree');
     refused(tree, ['core.sshcommand', 'extensions.worktreeconfig']);
     const some = world();
     some.set(`includeIf.gitdir:${posix(some.clone)}/.git.path`, posix(path.join(some.dir, 'token.cfg')));
-    fs.writeFileSync(path.join(some.dir, 'token.cfg'), '[http "https://github.com/"]\n\textraheader = AUTHORIZATION: basic c2VjcmV0\n');
-    refused(some, ['http.*.extraheader', 'includeif.*.path']);
+    fs.writeFileSync(path.join(some.dir, 'token.cfg'), `[http "https://github.com/"]\n\textraheader = AUTHORIZATION: basic c2VjcmV0\n[credential]\n\thelper = ${some.program}\n`);
+    refused(some, ['credential.helper']);
+  });
+
+  test('each condition of an include: what it brings is asked about when git reads it, on this branch and for this remote', () => {
+    for (const when of ['onbranch:main', `hasconfig:remote.*.url:${ADDRESS}`, 'gitdir/i:**/.GIT']) {
+      const own = world();
+      const more = path.join(own.dir, 'more.cfg');
+      fs.writeFileSync(more, `[core]\n\tsshCommand = ${own.program}\n`);
+      own.set(`includeIf.${when}.path`, posix(more));
+      refused(own, ['core.sshcommand']);
+    }
+    const off = world();
+    fs.writeFileSync(path.join(off.dir, 'more.cfg'), `[core]\n\tsshCommand = ${off.program}\n`);
+    off.set('includeIf.onbranch:other.path', posix(path.join(off.dir, 'more.cfg')));
+    assert.deepEqual([ask(off).ok, off.ran()], [true, false], 'a file that git does not read now does nothing');
+  });
+
+  test('a header for another host, or for every one: refused, and neither its value nor the address is shown', () => {
+    for (const [key, shown] of [['http.extraheader', 'http.extraheader'], ['http.https://user:SECRET@github.com/.extraheader', 'http.*.extraheader'], ['http.https://*.github.com/.extraheader', 'http.*.extraheader']]) {
+      const own = world();
+      own.set(key, 'AUTHORIZATION: basic SECRET');
+      const r = ask(own);
+      assert.deepEqual(r.refused, { code: 'settings', names: [shown] }, key);
+      assert.doesNotMatch(JSON.stringify(r), /SECRET|github/);
+    }
+    const none = world();
+    none.set('http.https://github.com/.extraheader', 'x: y');
+    assert.equal(ask(none, FETCH, { ofItsHost: undefined }).refused?.code, 'settings', 'a caller that says no host allows none');
   });
 
   test('a credential in a name is not shown', () => {
@@ -145,7 +178,7 @@ describe('a name that no clone has: nothing is started', () => {
 
 describe('the names of the list', () => {
   test('each has a reason, and what each kind of plain clone writes is in it', () => {
-    for (const [name, why] of Object.entries(OF_A_CLONE)) assert.ok(name === name.toLowerCase() && why.length > 10, name);
+    for (const [name, why] of Object.entries(HARMLESS)) assert.ok(name === name.toLowerCase() && why.length > 10, name);
     const w = world();
     git(w.dir, w.home, ['config', '--global', 'branch.autoSetupRebase', 'always']);
     for (const how of [[], ['--no-tags'], ['--depth', '1'], ['--single-branch'], ['--origin', 'up'], ['--ref-format=reftable']]) {
@@ -159,6 +192,10 @@ describe('the names of the list', () => {
     }
   });
 
+  test('no other command is there to be asked for', () => {
+    assert.throws(() => ask(world(), { command: 'pull', remote: 'origin' }), /not a command for a remote/);
+  });
+
   test('a clone of a part of the objects and one with submodules are not plain: their names are said', () => {
     const w = world();
     git(w.bare, w.home, ['config', 'uploadpack.allowFilter', 'true']);
@@ -166,6 +203,60 @@ describe('the names of the list', () => {
     git(w.dir, w.home, ['clone', '-q', '--filter=blob:none', '--recurse-submodules', `file://${posix(w.bare)}`, to]);
     git(to, w.home, ['config', 'remote.origin.url', ADDRESS]);
     assert.deepEqual(askRemote(to, FETCH, { accepts, env: as(w.home) }).refused.names, ['remote.*.partialclonefilter', 'remote.*.promisor', 'submodule.active']);
+  });
+});
+
+describe('what actions/checkout leaves behind', () => {
+  /** The settings of its version 7.0.1 with the default token, made with the same commands. */
+  function checkout() {
+    const w = world();
+    const secret = path.join(w.dir, 'git-credentials.config');
+    fs.writeFileSync(secret, '[http "https://github.com/"]\n\textraheader = AUTHORIZATION: basic c2VjcmV0\n');
+    w.set('gc.auto', '0', '--local');
+    const at = `${posix(w.clone)}/.git`;
+    for (const dir of [at, `${at}/worktrees/*`, '/github/workspace/.git', '/github/workspace/.git/worktrees/*']) w.set(`includeIf.gitdir:${dir}.path`, posix(secret), '--local');
+    return w;
+  }
+
+  test('with the default token, a name of the person and submodules: it is fetched from', () => {
+    const w = checkout();
+    for (const [k, v] of [['user.name', 'bot'], ['user.email', 'bot@example.org'], ['submodule.lib.url', w.program], ['submodule.lib.active', 'true']]) w.set(k, v);
+    const seen = [];
+    const spy = (program, args, options) => { const r = spawnSync(program, args, options); seen.push({ args, out: String(r.stdout ?? '') }); return r; };
+    assert.deepEqual([ask(w, FETCH, { spawn: spy }).refused, w.has(), w.ran()], [undefined, true, false]);
+    for (const { args, out } of seen) assert.doesNotMatch(args.join(' ') + out, /c2VjcmV0/, 'the header is never read');
+  });
+
+  test('an older version writes the header into the settings themselves', () => {
+    const w = world();
+    w.set('http.https://github.com/.extraheader', 'AUTHORIZATION: basic c2VjcmV0');
+    assert.deepEqual([ask(w).ok, w.has()], [true, true]);
+  });
+
+  test('with an ssh key it names a program: refused', () => {
+    const w = checkout();
+    w.set('core.sshCommand', w.program);
+    assert.deepEqual([ask(w).refused, w.ran()], [{ code: 'settings', names: ['core.sshcommand'] }, false]);
+  });
+
+  test('a submodule is never fetched from or pushed to, whatever the project or the account says', () => {
+    const w = world();
+    const lib = path.join(w.dir, 'lib');
+    git(w.dir, w.home, ['init', '-q', '-b', 'main', lib]);
+    git(lib, w.home, ['commit', '-q', '--allow-empty', '-m', 'lib']);
+    git(w.dir, w.home, ['config', '--global', 'protocol.file.allow', 'always']);
+    git(w.clone, w.home, ['submodule', '--quiet', 'add', posix(lib), 'lib']);
+    git(w.clone, w.home, ['config', '-f', '.gitmodules', 'submodule.lib.fetchRecurseSubmodules', 'true']);
+    git(w.clone, w.home, ['commit', '-q', '-a', '-m', 'with lib']);
+    for (const [k, v] of [['submodule.recurse', 'true'], ['fetch.recurseSubmodules', 'true'], ['push.recurseSubmodules', 'on-demand']]) git(w.dir, w.home, ['config', '--global', k, v]);
+    git(lib, w.home, ['commit', '-q', '--allow-empty', '-m', 'more']);
+    const more = git(lib, w.home, ['rev-parse', 'HEAD']);
+    const inLib = () => run(path.join(w.clone, 'lib'), w.home, ['cat-file', '-e', more]).status === 0;
+    assert.equal(ask(w, { ...FETCH, options: [] }).ok, true);
+    assert.equal(inLib(), false);
+    assert.equal(ask(w, { command: 'push', remote: 'origin', refs: ['HEAD:refs/heads/mine'] }).ok, true);
+    run(w.clone, w.home, ['fetch', '-q', 'origin', 'refs/heads/next']);
+    assert.equal(inLib(), true, 'plain git fetches it');
   });
 });
 
