@@ -195,6 +195,27 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - A command with more in it than the shell gate can check is asked with or without an override.
 - The shell gate has one budget for each command. It refuses a command that is too large to judge, and says
   how to split it.
+- gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
+- `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
+- **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
+  background notice in any wording, an interrupted, timed-out or empty result is no evidence. Once the run
+  has ended, the exit code in the runtime's own notice counts.
+- Runs the gate credited without reading them: lists under `set -e`, escaped quotes, `bash -n`, `cd ~/other`,
+  here-documents fed to a shell, nested substitutions, `make -i`, `-Dmaven.test.failure.ignore`,
+  `go test -run=^$`, `pytest --collectonly`, a line ending in a backslash or a bare redirection.
+- Writes the gate did not see: `git restore <file>`, `npm run format`, `npm pkg set`, MCP tools that write a
+  path, PowerShell `[IO.File]::Write…`, a long interpreter script, and the writes of an interrupted call.
+- Honest work refused: a documentation edit after a passing run, a refusal bound that failed for some agent
+  ids, a sibling worktree or a planted `.git` taken for the project, paths compared without case or drive
+  letter.
+- A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
+- A failing run after a passing one was still called verified. The latest conclusive run decides, and a narrower
+  pass never clears a wider failure.
+- `npm test 2>&1 | tail -20` was refused although it showed the runner's passing summary. A complete summary
+  of a known runner now counts, and the receipt says `provedBy: output` with no exit code.
+- "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.
+- `sed -i '' … README.md` and a one-liner that only prints were taken for edits of code.
+- A claim and a long message no longer take quadratic time; every claim match in the message is read.
 
 ## [0.3.5] — 2026-12-24
 
