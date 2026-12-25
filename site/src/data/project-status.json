@@ -156,7 +156,7 @@
     {
       "id": "emberdoor-office",
       "slug": "office",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 0,
