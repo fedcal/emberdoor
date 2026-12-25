@@ -44,8 +44,8 @@ at once when no program is there any more, with a line in the dialog that says w
 
 A line of the history that cannot be read stays in the file. `history.read` says `damaged` and gives the others, and a look says `historyNotRead`: draw it with `task.write.history-not-read`.
 
-While a program from before a restart is there, a look answers `still-running`. After an hour its number may be of another program: a look still says the same, and a person can let go.
-When the date of the attempt lies in the future, that hour is counted from the start of this run of the app. Until then `letGo` answers `still-running` too: the program may be ours and still sending.
+While a program from before a restart is there, `look` and `letGo` answer `still-running`: it may be ours and still sending. When this run of the app is an hour old, its number may be of
+another program: a look still says the same, and a person can let go, in a dialog that says that the program is there. The saved date is not looked at, because the clock can have moved.
 
 ## What the next slices must do
 

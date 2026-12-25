@@ -88,7 +88,7 @@ test('an attempt from a clock that was ahead has no known time: a look concludes
   }
 });
 
-test('while a program of the app before this one still sends, nobody can let go, wherever the clock went', async (t) => {
+for (const [where, moved] of [['back', -10 * MINUTE], ['forward', 2 * 60 * MINUTE], ['nowhere', 0]]) test(`while a program of the app before this one still sends, nobody can let go: the clock went ${where}`, async (t) => {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-way-out-'));
   t.after(() => rm(folder, { recursive: true, force: true }));
   const [platform, go] = [path.join(folder, 'platform.txt'), path.join(folder, 'go')];
@@ -105,7 +105,7 @@ test('while a program of the app before this one still sends, nobody can let go,
   const sending = s.writes.send(preview.id);
   const numberOf = async () => JSON.parse(await s.memory.raw('task-writes') ?? '{"value":[]}').value[0]?.program ?? null;
   while (await numberOf() === null) await new Promise((resolve) => { setTimeout(resolve, 10); });
-  s.clock.at -= 10 * MINUTE;
+  s.clock.at += moved;
   // The app was ended from outside and started again. Its program is in a group of its own and went on.
   const again = s.again();
   const { writeId } = (await again.writes.open()).writes[0];
@@ -132,6 +132,7 @@ test('a program with that number locks nobody out for longer than an hour of thi
   again.run.ms += 1;
   assert.equal((await again.writes.look(writeId)).calls[0].detail, 'still-running', 'a look goes on concluding nothing');
   assert.equal(await again.writes.letGo(writeId), 'let-go');
+  assert.ok(again.said.dialogs[0].lines.some(([key]) => key === 'confirm.task.write.let-go.program'), 'and the person is told that it is there');
 });
 
 test('a clock that was only a little ahead does not end the protection: it waits a few minutes', async () => {
@@ -142,5 +143,5 @@ test('a clock that was only a little ahead does not end the protection: it waits
   assert.equal(await s.writes.letGo(writeId), 'too-early');
   s.clock.at += 10 * MINUTE;
   assert.equal(await s.writes.letGo(writeId), 'let-go');
-  assert.ok(!s.said.dialogs.at(-1).lines.some(([key]) => key === 'confirm.task.write.let-go.time'));
+  assert.ok(!s.said.dialogs.at(-1).lines.some(([key]) => /let-go\.(?:time|program)$/.test(key)));
 });

@@ -8,17 +8,12 @@ const isStillRunning = (keeper, { writeId, program }, writer) => keeper.running.
 /**
  * After an hour its number may be that of another program. The app goes on concluding nothing, and a person may decide.
  *
- * When the date of the attempt cannot be used, the hour is counted from the start of this run of the app, by a clock that nobody can
- * set. A program that is not in `running` was started before this run, so the count never begins too early, and nobody waits longer.
- * It is not a shorter time, because the limit of a program is a timer of the app that started it: when that app has gone, nothing
- * ends the program, and nobody can show that it has stopped sending.
+ * The hour is counted from the start of this run of the app, by a clock that nobody can set, and never from the saved date: the clock
+ * of the computer can have moved since, either way. A program that is not in `running` was started before this run, so the count
+ * never begins too early. It is not a shorter time, because the limit of a program is a timer of the app that started it: when that
+ * app has gone, nothing ends the program, and nobody can show that it has stopped sending.
  */
-function mayStillSend(keeper, record, writer) {
-  if (!isStillRunning(keeper, record, writer)) return false;
-  if (keeper.running.has(record.writeId)) return true;
-  const since = isTimeKnown(record.attempts, keeper.now()) ? keeper.now().getTime() - Date.parse(record.attempts.at(-1)) : keeper.uptime();
-  return since < FORGOTTEN_MS;
-}
+const holdsLetGo = (keeper, { writeId }) => keeper.running.has(writeId) || keeper.uptime() < FORGOTTEN_MS;
 
 async function lookOnce(keeper, writeId) {
   const record = await keeper.find(writeId);
@@ -60,10 +55,11 @@ export const createLetGo = ({ keeper, askToConfirm }) => async function letGo(wr
   }
   const record = await keeper.find(writeId);
   if (!record) return 'not-there';
-  if (mayStillSend(keeper, record, keeper.writerOf(record.change))) return 'still-running';
+  const programThere = isStillRunning(keeper, record, keeper.writerOf(record.change));
+  if (programThere && holdsLetGo(keeper, record)) return 'still-running';
   const timeKnown = isTimeKnown(record.attempts, keeper.now());
   if (timeKnown && !isSettled(record.attempts, keeper.now())) return 'too-early';
-  if (!await askToConfirm(letGoDialog(record, { timeKnown }))) return 'cancelled';
+  if (!await askToConfirm(letGoDialog(record, { timeKnown, programThere }))) return 'cancelled';
   // A look may have found out while the dialog was open.
   const still = await keeper.find(writeId);
   if (!still) return 'not-there';

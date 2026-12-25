@@ -99,7 +99,7 @@ export const sentAtOf = (attempts) => (attempts.length === 0 ? null : { first: a
 
 /** How long after it began a request can no longer arrive: 90 seconds to send, a minute for the call, and twice the clocks. */
 export const SETTLED_MS = 5 * 60_000;
-/** After so long the number of a program may be that of another one, and a person can let the write go. */
+/** When a run of the app has lasted so long, the number of a program from before it may be that of another one, and a person can let the write go. */
 export const FORGOTTEN_MS = 60 * 60_000;
 export const isSettled = (attempts, now) => attempts.length === 0 || now.getTime() - Date.parse(attempts.at(-1)) > SETTLED_MS;
 /**
