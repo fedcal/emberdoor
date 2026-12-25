@@ -5,6 +5,7 @@
  *                                      ask together, or within a few seconds, share one answer, and `fresh` asks again
  *   shown(of).look(task)               for the page. A thing that nobody can say is null
  */
+import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { branchOf, folderOf, readAnalysis, touchesIn } from '../../core/tasks/analysis.mjs';
 import { lettingGo, mayApprove } from '../../core/tasks/may-approve.mjs';
@@ -73,10 +74,10 @@ function changeOf({ lapsed, last, found, task, yes, digest }) {
     // A number can be of another text: what is shown as before is what was approved, or nothing.
     if (!approved || approved.text === null || digest.sha256(approved.text) !== last.subject.document) return null;
     const { by, at } = found.versions.at(-1);
-    return { by, at, lines: changesIn(approved.text, found.text).lines };
+    return { by, at, mark: markBetween(approved.text, found.text), lines: changesIn(withoutMark(approved.text), withoutMark(found.text)).lines };
   }
   if (lapsed !== 'task-changed' || !yes?.text.includes(last.subject.task)) return null;
-  return { by: null, at: null, lines: changesIn(linesOf(yes.words), linesOf(wordsOf(task))).lines };
+  return { by: null, at: null, mark: null, lines: changesIn(linesOf(yes.words), linesOf(wordsOf(task))).lines };
 }
 
 /** The address of this person, or why there is none: a git that did not answer never makes them somebody who is not the author. */

@@ -1,4 +1,5 @@
 /** Who can see the analysis, and the versions that are only on this computer, sent one by one after a look at each. */
+import { marksInDifference } from '../../core/byte-order-mark.mjs';
 import { visible } from '../../core/plain.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, Code, Heading, Message, Row, Stack, Words } from '../../ui/kit.jsx';
@@ -25,11 +26,12 @@ function Preview({ answer: { preview, left } }) {
   const [{ before, after, more = [] }] = preview.calls;
   const said = more.filter(({ name }) => name !== 'files').map(({ name, value }) => ({ key: name, field: t(`analysis.send.${name}`), before: '', after: visible(value) }));
   const files = more.find(({ name }) => name === 'files');
+  const { text, marks } = marksInDifference(files?.value ?? '');
   return (
     <>
       <WriteReview id="analysis-write" title={t('analysis.send.what')} what={t('analysis.send.where', { place: preview.change.place, account: preview.account })} columns={[t('analysis.send.field'), t('analysis.send.before'), t('analysis.send.after')]} blank={t('analysis.send.nothing')} unknown={t('analysis.not-known')}
         rows={[{ key: 'branch', field: t('analysis.send.branch', { branch: preview.change.target }), before: before ?? '', after }, ...said]} note={t(left > 1 ? 'analysis.send.left' : 'analysis.send.last', { left: left - 1 })} />
-      {files && <><Heading level={4}>{t('analysis.send.files')}</Heading><Code framed>{files.value.split('\n').map(visible).join('\n')}</Code></>}
+      {files && <><Heading level={4}>{t('analysis.send.files')}</Heading>{marks.map((mark) => <Words key={mark}>{t(`task.write.mark.${mark}`)}</Words>)}<Code framed>{text.split('\n').map(visible).join('\n')}</Code></>}
     </>
   );
 }

@@ -49,7 +49,7 @@ did not arrive, its commit goes away then, and the person can answer again. What
 ## It lapses, and it is taken back
 
 One changed letter of the analysis or of the text of the task ends it (`answerOn` in `core/tasks/step-of.mjs`); a label or a person does not. The page
-shows the lines before and after. For the task it needs the words of then, which are only on the computer of who gave the yes.
+shows the lines before and after, and says in words when a [byte order mark](analysis.md#versions-on-the-branch-of-the-task) came or went. For the task it needs the words of then, which are only on the computer of who gave the yes.
 
 A withdrawal needs a reason of 200 characters at most, which is what the dialog shows whole. It is written in the data of the app first
 (`approval-withdrawals`), so it holds every step at once, also without a network and after a restart. Then it is sent. Until it arrives the page says

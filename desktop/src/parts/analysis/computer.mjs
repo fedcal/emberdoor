@@ -7,7 +7,7 @@ import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
 import { createDigest } from '../../computer/tasks/digest.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
-import { branchOf, isClean, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
+import { branchOf, isCleanFile, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
 import { createDrafting } from './drafting.mjs';
 import { judged, shownOf } from './page.mjs';
 
@@ -35,7 +35,7 @@ function createSave({ tasks, branch, authorOf, now, tell }) {
     const { state, draft } = await tasks.drafts.read(task.id);
     if (state !== 'found') throw new CommandError('analysis-no-draft');
     if (draft.typing) throw new CommandError('analysis-still-typing');
-    if (!isClean(draft.text)) throw new CommandError('analysis-hidden-signs');
+    if (!isCleanFile(draft.text)) throw new CommandError('analysis-hidden-signs');
     const [author, before, { taskNow }] = [await authorOf(folder), await branch.read(folder, task.key), await tasks.facts.read(task.id)];
     const versions = before.versions ?? [];
     const said = judged({ language: draft.language, versions, text: draft.text });
