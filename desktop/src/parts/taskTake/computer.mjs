@@ -3,6 +3,7 @@
  * by the one path for writing (slice W1) and shown, and sent only after a press, each with the question of the system.
  * A task of this computer changes only in its record. It also gives the fact `me`.
  */
+import { createGithubCard } from '../../computer/tasks/github-card.mjs';
 import { createGithubRead } from '../../computer/tasks/github-read.mjs';
 import { createMainBranchFile } from '../../computer/tasks/main-branch-file.mjs';
 import { CommandError } from '../../core/command-error.mjs';
@@ -51,13 +52,22 @@ async function openWork(tasks, me, except) {
   return open;
 }
 
-/** The task as it is now: who has it, and the state of an issue outside a board, are read from the platform. */
-async function freshOf(githubRead, task) {
+/**
+ * The task as it is now: who has it and the state are read from the platform, the column of its card for one on a board.
+ * `moved` says both columns when the card is not where the record has it.
+ */
+async function freshOf({ githubRead, card }, task) {
   const answer = await githubRead.read(task.id);
   if (answer.state === 'not-read') return { reason: answer.reason };
   const { assignees, state } = answer.value.fields;
   const names = { ...task.names, ...answer.value.names };
-  return { task: { ...task, names, fields: { ...task.fields, assignees, state: task.source.projectItem ? task.fields.state : state } } };
+  const fresh = (now) => ({ ...task, names, fields: { ...task.fields, assignees, state: now } });
+  if (!task.source.projectItem) return { task: fresh(state), moved: null };
+  const column = await card(task);
+  if (!column.ok) return { reason: column.reason };
+  const [before, after] = [task.fields.state.read, column.value ?? state.read];
+  // A record without a column holds the state of the issue, which is not one that a card can be moved from.
+  return { task: fresh({ ...task.fields.state, read: after }), moved: before === after ? null : { from: plain(before ?? ''), to: plain(after ?? '') } };
 }
 
 /** What each change would send, in order; or why one of them cannot be prepared. */
@@ -95,12 +105,12 @@ async function lookAt(given, used, folder, { id, takeOver }) {
   const kept = await tasks.store.read(id);
   if (!kept) return none({ state: 'gone' });
   const isLocal = kept.source.provider === 'local';
-  const fresh = isLocal ? { task: kept } : await freshOf(used.githubRead, kept);
+  const fresh = isLocal ? { task: kept, moved: null } : await freshOf(used, kept);
   if (fresh.reason) return none({ state: 'unread', reason: fresh.reason });
   const me = await accountOf(used.me, kept);
   const planned = takeOf({ task: fresh.task, me, maps: isLocal ? null : await mapsNow(used, folder), takeOver });
   const holders = planned.holders.map((one) => plain(fresh.task.names?.[one] ?? one));
-  const view = { state: planned.state, holders };
+  const view = { state: planned.state, holders, moved: fresh.moved };
   if (!['ready', 'local'].includes(planned.state)) return none(view);
   const writes = await preparedOf(tasks.writes, planned.changes);
   if (!writes.made) return none({ ...view, state: 'refused', ...writes });
@@ -126,16 +136,33 @@ async function keep({ tasks, tell }, id, fields) {
   tell('tasks');
 }
 
-/** One change after the other; after one that is not done, nothing else is sent. */
-async function send(given, { id, made }) {
+/**
+ * The write of a state does not look at who has the task, and the yes of the person was for who had it: it is read again.
+ * Null when it is as expected, else why the state is not sent.
+ */
+async function holderMoved(githubRead, id, expected) {
+  const answer = await githubRead.read(id);
+  if (answer.state === 'not-read') return { reason: answer.reason, detail: null };
+  const holders = answer.value.fields.assignees.read;
+  const same = holders !== null && [...holders].sort().join() === [...expected].sort().join();
+  return same ? null : { reason: 'changed', detail: 'changed-by-another' };
+}
+
+/** One change after the other; after one that is not done, nothing else is sent. `left` is what was not. */
+async function send(given, githubRead, { id, task, made }) {
   const done = [];
+  let holders = task.fields.assignees.read;
+  const stopped = (outcome, more) => ({ outcome, done, failed: made[done.length].change.kind, left: made.slice(done.length).map(({ change }) => change.kind), ...more });
   for (const { change, preview } of made) {
+    const moved = change.kind === 'state' ? await holderMoved(githubRead, id, holders) : null;
+    if (moved) return stopped('refused', moved);
     const result = await given.tasks.writes.send(preview.id);
     if (result.outcome !== 'done') {
       const failed = result.calls?.find(({ outcome }) => outcome !== 'done');
-      return { outcome: result.outcome, done, failed: change.kind, reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId };
+      return stopped(result.outcome, { reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId });
     }
     done.push(change.kind);
+    if (change.kind === 'assignee') holders = change.with.to;
     await keep(given, id, AFTER[change.kind](change));
   }
   return { outcome: 'done', done };
@@ -159,7 +186,7 @@ function createTaking(given, used) {
     const plan = shown;
     shown = null;
     if (plan.over) await given.tasks.history.add(plan.id, { what: 'over-limit', why: why.trim() });
-    if (plan.task.source.provider !== 'local') return send(given, plan);
+    if (plan.task.source.provider !== 'local') return send(given, used.githubRead, plan);
     await keep(given, plan.id, { state: { read: TAKEN } });
     return { outcome: 'done', done: ['local'] };
   }
@@ -173,6 +200,7 @@ export function commands(given, adapters = {}) {
   const clock = adapters.clock ?? (() => performance.now());
   const used = {
     githubRead,
+    card: adapters.card ?? createGithubCard(given),
     mainBranchFile: adapters.mainBranchFile ?? createMainBranchFile(given),
     delivery: adapters.delivery ?? given.delivery,
     rulesOf: adapters.rulesOf ?? taskRulesOf,

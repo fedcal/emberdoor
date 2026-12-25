@@ -61,7 +61,7 @@ describe('what taking a task changes', () => {
   });
 });
 
-function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {}, me = ME } = {}) {
+function app({ tasks = [task()], fresh, card, limit = null, results = {}, prepared = {}, me = ME } = {}) {
   const records = new Map(tasks.map((one) => [one.id, structuredClone(one)]));
   const log = { prepared: [], sent: [], history: [], told: [] };
   const givers = new Map();
@@ -99,6 +99,7 @@ function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {
     mainBranchFile: {
       read: async (folder, name) => ({ state: 'read', text: JSON.stringify(name === 'tracker.json' ? { stepStates: { 'in-analysis': 'In Progress' } } : {}) }),
     },
+    card: async (one) => (card ? card(one) : { ok: true, value: records.get(one.id).fields.state.read }),
     rulesOf: () => ({ wasRead: true, limits: { openTasksEach: limit } }),
     delivery: { text: async () => null },
   };
@@ -166,6 +167,45 @@ describe('taking a task in the app', () => {
     await host.run('read', { takeOver: true });
     await host.run('take');
     assert.deepEqual(problemsOf(host.records.get(theirs.id)), []);
+  });
+  test('a card moved since the import is read again, shown, and planned from', async () => {
+    const host = app({ card: () => ({ ok: true, value: 'Review' }) });
+    const view = await host.run('read');
+    assert.deepEqual([view.state, view.moved, host.log.prepared[1].with.from], ['ready', { from: 'Todo', to: 'Review' }, 'Review']);
+  });
+  test('a card that cannot be read stops the take, and nothing is planned', async () => {
+    const host = app({ card: () => ({ ok: false, reason: 'no-network' }) });
+    const view = await host.run('read');
+    assert.deepEqual([view.state, view.reason, host.log.prepared], ['unread', 'no-network', []]);
+  });
+  test('when only the state is left, who has it is read again, and a change stops it', async () => {
+    let holder = '7';
+    const host = app({ fresh: () => ({ state: 'ok', value: task({ assignees: [holder] }) }), tasks: [task({ assignees: ['7'] })] });
+    assert.deepEqual((await host.run('read')).rows.map(({ what }) => what), ['state']);
+    holder = '9';
+    const answer = await host.run('take');
+    assert.deepEqual([answer.outcome, answer.detail, answer.left, host.log.sent], ['refused', 'changed-by-another', ['state'], []]);
+  });
+  test('when who has it cannot be read again, the state is not written', async () => {
+    let down = false;
+    const host = app({ fresh: () => (down ? { state: 'not-read', reason: 'no-network' } : { state: 'ok', value: task({ assignees: ['7'] }) }), tasks: [task({ assignees: ['7'] })] });
+    await host.run('read');
+    down = true;
+    assert.deepEqual([(await host.run('take')).reason, host.log.sent], ['no-network', []]);
+  });
+  test('a no to the second question tells what was written and what was not', async () => {
+    const host = app({ results: { state: { outcome: 'cancelled' } } });
+    await host.run('read');
+    const answer = await host.run('take');
+    assert.deepEqual([answer.outcome, answer.done, answer.left], ['cancelled', ['assignee'], ['state']]);
+  });
+  test('what was shown is sent once, and only for its own task', async () => {
+    const host = app();
+    await host.run('read');
+    assert.equal((await host.run('take', { id: 'github:example/orders#2' })).outcome, 'stale');
+    await host.run('take');
+    assert.equal((await host.run('take')).outcome, 'stale');
+    assert.equal(host.log.sent.length, 2);
   });
   test('a task of this computer changes only here, counts, and sends nothing', async () => {
     const host = app({ tasks: [local()], me: null });
