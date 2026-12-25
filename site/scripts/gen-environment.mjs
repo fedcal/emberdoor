@@ -131,6 +131,11 @@ const VARS = [
     it: 'Impostata dal runner di GitHub Actions. `scripts/mac-runner-hook.mjs`, l\'hook di avvio job del runner dei maintainer, legge da lì il contenuto dell\'evento per confrontare il commit e il repository di origine di una pull request con quelli attesi.',
   },
   {
+    name: 'PATH', audience: 'internal',
+    en: 'The operating system search path. `scripts/trials/integration-guides.mjs` passes it to the commands of the integration guides, which it runs in a temporary home directory.',
+    it: 'Il percorso di ricerca del sistema operativo. `scripts/trials/integration-guides.mjs` lo passa ai comandi delle guide di integrazione, che esegue in una cartella home temporanea.',
+  },
+  {
     name: 'RUNNER_OS', audience: 'internal',
     en: 'GitHub Actions runner name used by `scripts/quickstart-timing.mjs` to label its table; falls back to `os.type()`.',
     it: 'Nome del runner di GitHub Actions usato da `scripts/quickstart-timing.mjs` per etichettare la tabella; ripiega su `os.type()`.',
