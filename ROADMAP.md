@@ -3255,7 +3255,7 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       of the competitors analysis §3.5 and the console of the swarm-orchestration project the
       external review named, with a differentiated scope and a **stop condition** under which M66
       is not built (REQ-MKT-012).
-      **Met on 2026-12-25:** `docs/research/agent-office-prior-art.md`, seven projects read that day. The condition was not met,
+      **Met on 2026-12-25:** `docs/research/agent-office-prior-art.md`, eight projects read that day. The condition was not met,
       so the build began. Three differences REQ-MKT-012 proposed no longer hold, and the page says so.
 - [ ] Added by revision 2e: panels, each with a fixture test: which gates stopped whom and why;
       tokens, cost and context pressure per session and per agent, labelled `estimated` or

@@ -34,7 +34,7 @@ La prima colonna è la stanza: il plugin da cui viene l'agente, oppure `lobby` p
 | Dice | Significa |
 |---|---|
 | using a tool (`Bash`) | la chiamata è iniziata e il risultato non è stato riferito |
-| waiting for a permission | la sessione ti sta chiedendo qualcosa: rispondi lì |
+| waiting for a permission | la sessione ti ha chiesto un permesso. Rispondi lì; se hai già detto sì, la chiamata è in corso e questa voce resta finché non finisce |
 | unknown, was using a tool | nessuna notizia da un minuto. L'agente può essere dentro un comando lungo. Il silenzio non è mai mostrato come lavoro |
 | start not seen | il registratore era spento quando l'agente ha iniziato |
 
@@ -74,7 +74,8 @@ quella cartella. `emberdoor uninstall` lavora su un progetto e non lo tocca.
 - Come è finito un agente, chi lo ha chiamato e quale gate ha rifiutato una chiamata. Nessun hook lo dice.
 - A quale chiamata si riferisce un permesso, quando un agente chiama più volte insieme lo stesso strumento. Se un'altra di quelle chiamate finisce prima, l'agente risulta al lavoro anche se aspetta ancora.
 - Gli ultimi istanti di `claude -p`, dove Claude Code ferma gli hook che girano in background.
-- Nulla sul suo agente `web-fetch`, per il quale Claude Code non esegue gli hook dei plugin.
+- Che hai detto sì a un permesso. Nessun hook lo riferisce.
+- Quando inizia e finisce l'agente `web-fetch` di Claude Code: per questi due eventi non esegue gli hook dei plugin.
 
 Il formato completo, con la fonte di ogni affermazione, è in
 [`references/event-format.md`](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-office/references/event-format.md).

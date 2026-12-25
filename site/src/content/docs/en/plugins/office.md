@@ -34,7 +34,7 @@ The first column is the room: the plugin an agent comes from, or `lobby` for the
 | It says | It means |
 |---|---|
 | using a tool (`Bash`) | the call began and its result has not been reported |
-| waiting for a permission | the session is asking you: answer there |
+| waiting for a permission | the session asked you. Answer there; if you already said yes, the call is running, and this stays until it returns |
 | unknown, was using a tool | no news for a minute. The agent may be inside a long command. It is never shown as busy on silence |
 | start not seen | the recorder was off when the agent began |
 
@@ -74,7 +74,8 @@ place without `--keep-data`. To delete the record alone, delete `events.jsonl` a
 - How an agent ended, who called it, and which gate refused a call. No hook gives these.
 - Which call a permission is for, when an agent calls the same tool several times at once. If another of those calls returns first, the agent is shown at work although it still waits.
 - The last moments of `claude -p`, where Claude Code stops the hooks that run in the background.
-- Anything about its `web-fetch` agent, for which Claude Code does not run the hooks of plugins.
+- That you said yes to a permission. No hook reports it.
+- When Claude Code's own `web-fetch` agent starts and ends: for these two events it does not run the hooks of plugins.
 
 The full format, with the source of each statement, is in
 [`references/event-format.md`](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-office/references/event-format.md).

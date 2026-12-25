@@ -61,8 +61,10 @@ without `--keep-data`. To delete the record alone, delete `events.jsonl` and `ev
 - **Which call a permission is for**, when an agent makes several calls of the same tool at once: the event
   names the tool and has no `tool_use_id`. If another of them returns first, the agent is shown at work
   although it still waits.
-- **Agents that Claude Code hides from plugins**: for its `web-fetch` agent it runs only the hooks an
-  organization manages.
+- **That you said yes to a permission.** No hook says it. The agent is shown as waiting until the call
+  returns, which can be long after your answer.
+- **When Claude Code's own `web-fetch` agent starts and ends**: for these two events it runs only the hooks
+  that an organization manages.
 - **An order finer than some milliseconds.** The hooks run side by side in the background. Readers put the
   lines in order of `ts`.
 - **The last moments of `claude -p`.** Background hooks still running at the end are stopped by Claude Code.

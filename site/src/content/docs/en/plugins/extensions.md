@@ -58,5 +58,6 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`emberdoor-support`](/en/plugins/support/) | Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer. |
 | [`emberdoor-marketing`](/en/plugins/marketing/) | Checks for posts, images and videos before a person publishes them. |
 | [`emberdoor-games`](/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. |
+| [`emberdoor-office`](/en/plugins/office/) | Shows which agents are working, on what tool and who waits. It only looks. |
 
 `node scripts/validate-assets.mjs` checks the structure of extension agents and skills, not how they behave. See [Limits](/en/start/limits/).

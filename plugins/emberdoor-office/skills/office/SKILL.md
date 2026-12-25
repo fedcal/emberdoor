@@ -52,7 +52,8 @@ tools. Never send it for them.
 ## Read it right
 
 - **unknown** means no news for a minute. The agent may be inside a long command. It is not "stuck".
-- **waiting for a permission** means that the user has to answer in that session.
+- **waiting for a permission** means that the session asked. The record does not say when the user answered yes:
+  the agent is shown like this until that call returns. Say "it asked", not "it is stuck on you".
 - **start not seen** means that the recorder was off when the agent began.
 - An agent shown as ended has ended. Nothing here says that its work is right or finished.
 
