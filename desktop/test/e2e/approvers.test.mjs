@@ -24,6 +24,8 @@ const GITHUB = {
   [PATHS.person('2')]: { body: { id: 2, name: null } },
 };
 
+const EMPTY = `${JSON.stringify({ schema: 'task-rules.v1', members: [], approvers: { analysis: [] } }, null, 2)}\n`;
+
 describe('who approves, and what happens by itself', { skip: !ON.tasks && 'the switch tasks is off' }, () => {
   let s;
   const file = () => readFile(path.join(s.project, PRODUCT.folder, 'tasks.json'), 'utf8').catch(() => null);
@@ -41,9 +43,21 @@ describe('who approves, and what happens by itself', { skip: !ON.tasks && 'the s
   });
   after(() => s?.close());
 
-  test('the first tasks.json goes from the ticks to the disk, after a no and then a yes', async () => {
+  // The app asks only a remote of https or ssh, which this test has not: a first file is made in the unit tests.
+  test('without a main branch no new file is prepared, and the page says why', async () => {
     await goTo(s.page, 'taskApprovers');
     await s.page.locator('#person-1-ok').click();
+    await s.page.getByText('The main branch could not be read, so nothing is prepared').waitFor();
+    assert.equal(await s.page.locator('#see-approvers').isDisabled(), true);
+    await sound('E-46 held');
+    assert.equal(await file(), null);
+  });
+
+  test('the file of the group goes from the ticks to the disk, after a no and then a yes', async () => {
+    await writeFile(path.join(s.project, PRODUCT.folder, 'tasks.json'), EMPTY);
+    await s.page.locator('#read-approvers').click();
+    await s.page.locator('#approvers-group').getByText('Ticked as the file in your folder says.').waitFor();
+    // The tick of before is kept over the reading.
     await s.page.locator('#person-2-in').click();
     await sound('E-46');
     await s.page.locator('#see-approvers').click();
@@ -52,7 +66,7 @@ describe('who approves, and what happens by itself', { skip: !ON.tasks && 'the s
     await s.answerDialogs(0);
     await s.page.locator('#save-approvers').click();
     await s.page.getByText('Nothing was written.').first().waitFor();
-    assert.equal(await file(), null);
+    assert.equal(await file(), EMPTY);
     await s.answerDialogs(1);
     await s.page.locator('#save-approvers').click();
     await s.page.locator('#look-approvers').waitFor();
