@@ -20,6 +20,14 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Choosing or sizing a sample.
 - Assessing code against a law (`emberdoor-legal`).
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `audit-file-preparer`: Do not use to test a control (controls-tester), to plan examinations (internal-audit-analyst), or to send anything.
+- `controls-tester`: Do not use to choose or size a sample (a person does), to plan what gets examined (internal-audit-analyst), or to test software.
+- `internal-audit-analyst`: Do not use to test one control over a period (controls-tester), to assemble an examiner's request list (audit-file-preparer), or to review code.
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -49,7 +57,11 @@ Declared input → output: `request list + project files -> .emberdoor/registers
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `audit-file-preparer` | Use when an auditor, grant examiner or customer sent a list of requested documents and each item needs its file and fingerprint, or a reason. Do not use to test a control (controls-tester), to plan examinations (internal-audit-analyst), or to send anything. | `sonnet` | `medium` | all tools | none |
+| `controls-tester` | Use to re-perform one control over one period from the records and write the test down so a second person can repeat it. Do not use to choose or size a sample (a person does), to plan what gets examined (internal-audit-analyst), or to test software. | `sonnet` | `medium` | all tools | none |
+| `internal-audit-analyst` | Use to examine another team's work against a named written criterion that you did not help produce, or to plan which areas are examined. Do not use to test one control over a period (controls-tester), to assemble an examiner's request list (audit-file-preparer), or to review code. | `sonnet` | `medium` | all tools | none |
 <!-- gen:agents:end -->
 
 ## Skills

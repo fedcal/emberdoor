@@ -47,7 +47,13 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `service-manager` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `service-manager` | Use when a system is about to be, or already is, relied on by someone other than its author: its service definition, readiness review and periodic review. Do not use to set objectives (sre-planner), deploy, run an incident, or write a change record. | nessuno |
 <!-- gen:agents:end -->
 
 ## Skill

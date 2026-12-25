@@ -297,7 +297,10 @@
       "status": "planned",
       "milestone": "M28",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-people:capability-planner", "reason": "Sets the skills and hours a plan asks for beside what holders have shown; collaborator-scout finds a person once a gap is named and never measures it."}
+      ]
     },
     {
       "id": "emberdoor-procurement",
@@ -387,7 +390,10 @@
       "status": "planned",
       "milestone": "M117",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-service:service-manager", "reason": "Owns the service definition and the readiness review; sre-planner sets the objectives the definition refers to."}
+      ]
     },
     {
       "id": "emberdoor-platforms",
@@ -414,7 +420,12 @@
       "status": "planned",
       "milestone": "M124",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-assurance:internal-audit-analyst", "reason": "Examines another team's work against a written criterion it did not help produce; compliance-engine assesses code against pack controls, not a process."},
+        {"agent": "emberdoor-assurance:controls-tester", "reason": "Re-performs one control for a period on a sample a person chose; evidence-grader grades a piece of evidence and draws no sample."},
+        {"agent": "emberdoor-assurance:audit-file-preparer", "reason": "Turns an examiner's request list into a fingerprinted index; no other agent works from an external request list."}
+      ]
     },
     {
       "id": "emberdoor-risk",

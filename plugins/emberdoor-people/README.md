@@ -20,6 +20,12 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Finding the person who closes a gap. `find-collaborators` in `emberdoor-growth` does that.
 - Payroll, contracts and staff files.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `capability-planner`: Do not use to rate or compare people, to choose who to hire or keep, to find a collaborator (collaborator-scout), or to forecast a date (flow-analyst).
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -49,7 +55,9 @@ Declared input → output: `a plan + what holders can show -> skill-needs, skill
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `capability-planner` | Use to compare the skills and hours a plan asks for with what its holders can show, naming gaps and single holders. Do not use to rate or compare people, to choose who to hire or keep, to find a collaborator (collaborator-scout), or to forecast a date (flow-analyst). | `sonnet` | `medium` | all tools | none |
 <!-- gen:agents:end -->
 
 ## Skills

@@ -31,7 +31,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 | [`emberdoor-data`](/it/plugins/data/) | Data science e machine learning classico: analisi, addestramento, valutazione e MLOps. | stabile | no | 4 | 4 |
 | [`emberdoor-security`](/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. | in incubazione | no | 0 | 4 |
 | [`emberdoor-infra`](/it/plugins/infra/) | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. | in incubazione | no | 0 | 2 |
-| [`emberdoor-service`](/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. | in incubazione | no | 0 | 1 |
+| [`emberdoor-service`](/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. | in incubazione | no | 1 | 1 |
 | [`emberdoor-platforms`](/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. | in incubazione | no | 0 | 1 |
 | [`emberdoor-games`](/it/plugins/games/) | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. | in incubazione | no | 0 | 1 |
 
@@ -47,7 +47,7 @@ Calcolano i costi, pianificano e governano il lavoro.
 | [`emberdoor-deals`](/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. | in incubazione | no | 0 | 1 |
 | [`emberdoor-pmo`](/it/plugins/pmo/) | Gestione dei progetti: roadmap, backlog, requisiti, rischio, metriche di flusso e reportistica. | stabile | no | 10 | 12 |
 | [`emberdoor-business`](/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 3 | 7 |
-| [`emberdoor-people`](/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. | in incubazione | no | 0 | 1 |
+| [`emberdoor-people`](/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. | in incubazione | no | 1 | 1 |
 
 ## Reparti sociali e di comunità
 
@@ -69,7 +69,7 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 |---|---|---|---|---|---|
 | [`emberdoor-research`](/it/plugins/research/) | Ricerca di dominio, valutazione delle tecnologie e ingegneria della documentazione. | stabile | no | 5 | 7 |
 | [`emberdoor-legal`](/it/plugins/legal/) | Motore di conformità con pack di giurisdizione. | stabile | no | 5 | 5 |
-| [`emberdoor-assurance`](/it/plugins/assurance/) | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. | in incubazione | no | 0 | 3 |
+| [`emberdoor-assurance`](/it/plugins/assurance/) | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. | in incubazione | no | 3 | 3 |
 | [`emberdoor-risk`](/it/plugins/risk/) | Rischi, obblighi e continuità dell'intera attività. | in incubazione | no | 0 | 3 |
 | [`emberdoor-standards`](/it/plugins/standards/) | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. | in incubazione | no | 0 | 1 |
 

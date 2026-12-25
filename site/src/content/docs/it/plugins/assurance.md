@@ -88,7 +88,17 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `audit-file-preparer` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+| `controls-tester` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+| `internal-audit-analyst` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `audit-file-preparer` | Use when an auditor, grant examiner or customer sent a list of requested documents and each item needs its file and fingerprint, or a reason. Do not use to test a control (controls-tester), to plan examinations (internal-audit-analyst), or to send anything. | nessuno |
+| `controls-tester` | Use to re-perform one control over one period from the records and write the test down so a second person can repeat it. Do not use to choose or size a sample (a person does), to plan what gets examined (internal-audit-analyst), or to test software. | nessuno |
+| `internal-audit-analyst` | Use to examine another team's work against a named written criterion that you did not help produce, or to plan which areas are examined. Do not use to test one control over a period (controls-tester), to assemble an examiner's request list (audit-file-preparer), or to review code. | nessuno |
 <!-- gen:agents:end -->
 
 ## Hook
