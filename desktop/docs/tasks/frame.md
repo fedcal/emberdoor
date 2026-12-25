@@ -68,11 +68,11 @@ The record of the task comes from `tasks.store.read(id)`, and the run from the e
 to know, and **throws** when it could not read: the page then says what was not read. Two readers of one fact stop the app.
 
 **The approvals have no reader to give.** The service `approvals` has `of(task)`: every file, the oldest first, as `{ approval, valid }`.
-`valid` is true only when who answered may, by the rules on the main branch; it throws when it could not read those rules. Any other
+`valid` is true only when who answered may, by the rules on the main branch; it throws when it could not read those rules, unless a withdrawal waits here. Any other
 answer moves nothing, and the page says how many are not valid, broken files too: give those as they were read. Who said yes can
 always take it back. Every service is frozen once it is made, so keep what changes inside its functions.
 
-- **A withdrawal that could not be written** is the last one of `of(task)`, as `{ approval, valid, written: false }`, until it is in the repository. While it is there `lapsed` is `withdrawn` and the app starts nothing: before the merge the main button is `analysisApproval`, whatever else is known; from `merged` on there is none, and `missing` has `withdrawal`. The panel of `analysisApproval` is needed in every step for that.
+- **A withdrawal that could not be written** is the last one of `of(task)`, as `{ approval, valid, written: false }`, until it is in the repository. While it is there `lapsed` is `withdrawn` and the app starts nothing: before the merge the main button is `analysisApproval`, whatever else is known; from `merged` on there is none, and `missing` has `withdrawal`. When the rules cannot be read it is the only one given: the others were not judged. The panel of `analysisApproval` is there in every step but `to-do`, where there is no analysis to answer.
 - **An answer dated ahead of this computer** is judged by `of`, never by the step, which has no clock: a yes comes with `valid: false` until its time has come, a no or a withdrawal with `valid: true`, so that it still stops.
 
 **No action on a fact that is absent or was not read.** `NEEDS` in `src/core/tasks/steps.mjs` says what each main button needs. A new

@@ -194,7 +194,7 @@ describe('after a yes', () => {
     assert.equal(s.byId('approve-analysis').props.disabled, true);
     Object.assign(s.world, { me: null, rules: { state: 'not-fetched' }, now: new Date('2026-12-25T10:05:00Z') });
     await s.read();
-    assert.match(s.words(), /the others do not see it yet[\s\S]*The answers that are there cannot be read/, 'without a network too');
+    assert.match(s.words(), /the others do not see it yet[\s\S]*The answers that are there cannot be read[\s\S]*The approval no longer counts[\s\S]*It was taken back/, 'without a network too');
     assert.ok(s.byId('write-withdrawal'));
     Object.assign(s.world, { me: MARTA, rules: approvalsWorld().rules, now: new Date('2026-12-25T10:10:00Z') });
     await s.press('drop-withdrawal');

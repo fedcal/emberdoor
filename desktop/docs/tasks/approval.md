@@ -50,8 +50,8 @@ shows the lines before and after. For the task it needs the words of then, which
 
 A withdrawal needs a reason of 200 characters at most, which is what the dialog shows whole. It is written in the data of the app first
 (`approval-withdrawals`), so it holds every step at once, also without a network and after a restart. Then it is sent. Until it arrives the page says
-that the others do not see it. While the rules cannot be read either, `of` throws, so the step has no `lapsed` but its approvals are not read, which
-holds the same steps. `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
+that the others do not see it. While the rules cannot be read either, `of` gives the withdrawal alone, because nobody can judge the other answers: `lapsed` is `withdrawn` at once.
+`finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
 
 ## For who builds on it
 

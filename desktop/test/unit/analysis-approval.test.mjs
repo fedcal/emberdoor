@@ -274,8 +274,12 @@ describe('a withdrawal', () => {
     world.restart();
     for (const state of [null, 'in_development', 'mergeable', 'merged', 'in_acceptance', 'accepted']) {
       world.delivery = state;
-      assert.ok([null, 'result'].includes((await world.step()).action), `still without a network, ${state}`); // the result is only read
+      const { action, lapsed } = await world.step();
+      assert.deepEqual([[null, 'analysisApproval'].includes(action), lapsed], [true, 'withdrawn'], `still without a network, ${state}`);
     }
+    const [only, ...more] = await world.of();
+    assert.deepEqual([only.approval.answer, only.valid, only.written, more], ['withdrawn', true, false, []], 'the other answers were not judged, so they are not given');
+    assert.equal((await world.look()).isRead, false, 'and the page says so');
     Object.assign(world, { me: MARTA, rules: approvalsWorld().rules });
     for (const state of [null, 'in_development', 'mergeable', 'merged', 'in_acceptance', 'accepted']) {
       world.delivery = state;
@@ -286,6 +290,13 @@ describe('a withdrawal', () => {
     assert.deepEqual([(await world.look()).waits, world.there.length], [{ reason: 'I read it wrong' }, 1], 'the others do not see it');
     assert.equal((await world.approve()).reason, 'withdrawal-waits');
     assert.deepEqual([await world.finish(), world.there.length, (await world.look()).waits], [{ outcome: 'done' }, 2, null]);
+  });
+
+  test('without a network and with nothing held, nobody guesses', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    Object.assign(world, { me: null, rules: { state: 'not-fetched' }, now: new Date('2026-12-25T10:01:00Z') });
+    await assert.rejects(world.of(), /approvals-not-read/);
   });
 
   test('what is proven not to have arrived is taken away here too, and can be given again', async () => {
