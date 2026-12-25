@@ -37,6 +37,8 @@ const STARTED = {
   'plugins/emberdoor-security/scripts/check-ir-runbook.mjs': ['--no-such-option'],
   'plugins/emberdoor-security/scripts/check-test-authorisation.mjs': ['--no-such-option'],
   'plugins/emberdoor-security/scripts/triage-vulnerabilities.mjs': ['--no-such-option'],
+  'plugins/emberdoor-standards/scripts/check-card-numbers.mjs': ['--no-such-option'],
+  'plugins/emberdoor-standards/scripts/check-nfr-targets.mjs': ['--no-such-option'],
   'plugins/emberdoor-standards/scripts/find-old-editions.mjs': ['--no-such-option'],
   'plugins/emberdoor-support/scripts/experience-metrics.mjs': [],
   'scripts/quickstart-timing.mjs': ['--runs', '0'],
