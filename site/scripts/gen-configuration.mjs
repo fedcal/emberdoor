@@ -70,7 +70,7 @@ const READERS = {
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
   connectors: { files: ['hooks/connector-gate.mjs'], en: 'connector-gate hook', it: 'hook connector-gate' },
-  stacks: { files: ['lib/stacks-cli.mjs'], en: '`emberdoor stacks check` without a name: the packs to run', it: '`emberdoor stacks check` senza un nome: i pacchetti da eseguire' },
+  stacks: { files: ['lib/stacks-cli.mjs'], en: '`emberdoor stacks check` without a name: the packs to run. With two state folders, only a pack that both name', it: '`emberdoor stacks check` senza un nome: i pacchetti da eseguire. Con due cartelle di stato, solo un pacchetto che entrambe nominano' },
   diagnose: { files: ['lib/diagnose-session.mjs'], en: '`emberdoor transcript slice` and `emberdoor transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`emberdoor transcript slice` e `emberdoor transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
   runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `emberdoor doctor`' },
 };

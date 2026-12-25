@@ -146,6 +146,21 @@ describe('detection', () => {
     assert.deepEqual(STATE_DIRS.map(say), STATE_DIRS);
   });
 
+  test('with two state folders, a pack only one names is not chosen, and the messages say what is missing', () => {
+    const [one, two] = STATE_DIRS.map((d) => `${d}/config.json`);
+    const chosen = { stacks: { packs: ['node-typescript'] } };
+    const named = project({ 'package.json': {}, [one]: chosen, [two]: {} });
+    const list = cli(named, ['stacks', '--plugins-dir', PLUGINS]);
+    assert.ok(list.out.includes(`node-typescript is named in ${one} and not in ${two}`), list.out);
+    assert.ok(list.out.includes(`add this to ${one} and ${two}:`), list.out);
+    const check = cli(named, ['stacks', 'check', '--plugins-dir', PLUGINS]);
+    assert.equal(check.code, 2);
+    assert.ok(check.err.includes(`node-typescript is named in ${one} and not in ${two}`), check.err);
+    const both = cli(project({ 'package.json': {}, [one]: chosen, [two]: chosen }), ['stacks', '--plugins-dir', PLUGINS]);
+    assert.match(both.out, /Chosen for this project: node-typescript/);
+    assert.doesNotMatch(both.out, /is named in/);
+  });
+
   test('a file that cannot be read is said, and is no evidence', () => {
     const { found, notes } = findStacks(project({ 'package.json': '{ nope' }));
     assert.deepEqual(found.map((f) => f.id), ['node-typescript']);

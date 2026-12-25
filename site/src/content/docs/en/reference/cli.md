@@ -130,6 +130,7 @@ Existing files are never overwritten, so re-running it repairs rather than reset
 
 ```
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 ```
 

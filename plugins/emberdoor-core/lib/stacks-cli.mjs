@@ -25,11 +25,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { config } from './emberdoor.mjs';
+import { config, readConfig } from './emberdoor.mjs';
 import { loadEnabledPacks } from './packs.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
 import { clean } from './eol/files.mjs';
-import { stateName } from './state-folders.mjs';
+import { stateBase, stateBases } from './state-folders.mjs';
 import { COMMAND, findStacks, projectDirs, proposal, settingFor } from './stack-packs/detect.mjs';
 import { projectFiles } from './stack-packs/evidence.mjs';
 import { recognise, stackFolders } from './stack-packs/recognise.mjs';
@@ -58,11 +58,26 @@ export function stackPacks({ root, pluginsDir = null }) {
   };
 }
 
+/** `[{ file, name }]`: the configuration file of each state folder this project has, or of the one `init` would make. */
+function configFiles(root) {
+  const bases = stateBases(root);
+  return (bases.length ? bases : [stateBase(root)]).map((base) => ({ file: path.join(base, 'config.json'), name: `${path.basename(base)}/config.json` }));
+}
+const configPlace = (root) => configFiles(root).map((f) => f.name).join(' and ');
+
+/** A pack is chosen when every state folder names it (lib/strictest.mjs): a line for each one that only some name. */
+function namedInPart(root) {
+  const votes = configFiles(root).map(({ file, name }) => ({ name, packs: readConfig(root, { file }).config.stacks?.packs ?? [] }));
+  const names = (id, has) => votes.filter((v) => v.packs.includes(id) === has).map((v) => v.name).join(' and ');
+  return [...new Set(votes.flatMap((v) => v.packs))].filter((id) => names(id, false))
+    .map((id) => `${id} is named in ${names(id, true)} and not in ${names(id, false)}: a pack is chosen when every state folder names it`);
+}
+
 /** What `init` prints. Detection is a help, not a step: when it fails it says so and init goes on. */
 export function proposeStacks(root, options = {}) {
   try {
     const { packs, plugins } = stackPacks({ root, ...options });
-    return proposal(findStacks(root, { packs, plugins }), stateName(root));
+    return proposal(findStacks(root, { packs, plugins }), configPlace(root));
   } catch (e) {
     return [`Stacks: not looked for (${clean(e.message, 200)}).`];
   }
@@ -94,7 +109,7 @@ function list(o, { packs, plugins, problems }) {
   const chosen = config(o.top).stacks?.packs ?? [];
   if (o.json) return { exitCode: problems.length ? 1 : 0, text: JSON.stringify({ ...result, chosen, problems }, null, 2) };
   const now = chosen.length ? [`Chosen for this project: ${chosen.join(', ')}`] : [];
-  return { exitCode: problems.length ? 1 : 0, text: [...proposal(result, stateName(o.top)), ...now, ...problems.map((p) => `pack not loaded: ${p}`)].join('\n') };
+  return { exitCode: problems.length ? 1 : 0, text: [...proposal(result, configPlace(o.top)), ...now, ...namedInPart(o.top),...problems.map((p) => `pack not loaded: ${p}`)].join('\n') };
 }
 
 /* ---------------------------------------------------------------- show */
@@ -151,7 +166,7 @@ function chosenPacks(o, { packs, problems }) {
   const ids = o.ref ? [o.ref] : config(o.top).stacks?.packs ?? [];
   if (!ids.length) {
     const found = findStacks(o.at, { packs }).found.filter((f) => f.pack?.state === 'ready').map((f) => f.pack.id);
-    throw new Error(`no pack is chosen for this project. ${found.length ? `Name one (${found.join(', ')}), or add ${settingFor(found)} to ${stateName(o.top)}/config.json` : 'None of the enabled packs matches it'}`);
+    throw new Error(`no pack is chosen for this project. ${namedInPart(o.top).map((line) => `${line}. `).join('')}${found.length ? `Name one (${found.join(', ')}), or add ${settingFor(found)} to ${configPlace(o.top)}` : 'None of the enabled packs matches it'}`);
   }
   return ids.map((id) => {
     const pack = packs.find((p) => p.id === id);

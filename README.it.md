@@ -89,6 +89,7 @@ Output reale:
 
 ```text
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 Emberdoor gate `git-push-force` blocked this command.
 Force push rewrites shared history. Use --force-with-lease, and never on the default branch.

@@ -3,7 +3,7 @@
  *
  *   knownStacks(file?)               data/known-stacks.json, read and checked. Throws with the reason.
  *   findStacks(root, { stacks, packs, plugins })   { found: [{ id, name, evidence[], pack }], notes: [] }.
- *   proposal(result, state?)         what `init` prints: the evidence, the pack, and how to use it.
+ *   proposal(result, place?)         what `init` prints: the evidence, the pack, and how to use it.
  *
  * Which files mark a stack is said in data/stacks.json and asked through recognise.mjs; nothing here
  * holds a marker. A stack of that file that data/known-stacks.json does not name is known under its own name.
@@ -102,15 +102,15 @@ function packLines({ pack, evidence }) {
   return [head, `      try it:  ${COMMAND} stacks check ${pack.id}${dir ? ` --at ${dir}` : ''}`];
 }
 
-/** `state` is the name of the project's state folder, which holds its configuration. */
-export function proposal({ found, notes }, state = NEW_STATE_DIR) {
+/** `place` names the configuration file, or files, that the setting goes in. */
+export function proposal({ found, notes }, place = `${NEW_STATE_DIR}/config.json`) {
   if (!found.length) return ['Stacks: none that this tool knows was found here.', ...notes.map((n) => `  not read: ${n}`)];
   const ready = found.filter((f) => f.pack?.state === 'ready').map((f) => f.pack.id);
   return [
     'Stacks found here, and the files that show it:',
     ...found.flatMap((f) => [`  ${f.name}: ${listed(f.evidence)}`, ...packLines(f)]),
     ...notes.map((n) => `  not read: ${n}`),
-    ...(ready.length ? [`To keep a pack for this project, add this to ${state}/config.json:  ${settingFor(ready)}`] : []),
+    ...(ready.length ? [`To keep a pack for this project, add this to ${place}:  ${settingFor(ready)}`] : []),
     'Nothing was switched on.',
   ];
 }
