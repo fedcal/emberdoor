@@ -25,6 +25,6 @@ export default definePart({
         kit.say(remote.ended ? `remote.ended.${remote.ended}` : `remote.state.${remote.state}`);
       }, 'remote.asking');
     },
-    openRemote: (id) => kit.act('remote.open', { id }, () => kit.say('remote.opened')),
+    openRemote: (id) => kit.open('remote.open', id, () => kit.say('remote.opened')),
   }),
 });

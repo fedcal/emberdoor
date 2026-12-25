@@ -11,7 +11,9 @@
  */
 import fs from 'node:fs';
 
-const HOOK_END = Symbol('emberdoor.hook-end');
+// A real Error, made once: when a thrown value is not an object, some Node versions print the source
+// line of the throw to stderr themselves, and stderr must hold the hook's answer and nothing else.
+const HOOK_END = new Error('emberdoor.hook-end');
 let ended = false;
 
 export const hookEnded = () => ended;

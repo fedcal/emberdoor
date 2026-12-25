@@ -65,6 +65,21 @@ describe('a long decision arrives whole', () => {
   }
 });
 
+describe('an ending adds nothing to the answer', () => {
+  test('the marker is a real Error, which Node never describes on stderr by itself', async () => {
+    const r = await run(`import { isNativeError } from 'node:util/types';
+try { e.noOpinion(); } catch (err) { process.stdout.write(String(isNativeError(err))); }`);
+    assert.deepEqual(r, { status: 0, stdout: 'true', stderr: '' });
+  });
+
+  test('stderr is the reason alone: at top level, after an await and inside an async function', async () => {
+    const deny = `e.decide('PreToolUse', 'deny', 'no')`;
+    for (const body of [`${deny};`, `await null;\n${deny};`, `async function main() { await null; ${deny}; }\nawait main();`]) {
+      assert.deepEqual(await run(body), { status: 2, stdout: '', stderr: 'no\n' }, body);
+    }
+  });
+});
+
 describe('an ending is final', () => {
   const MARK = `import fs from 'node:fs';\nconst mark = () => fs.writeFileSync('ran-on', '');\n`;
   const ranOn = () => fs.existsSync(path.join(DIR, 'ran-on'));
