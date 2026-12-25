@@ -20,14 +20,24 @@ const EMBERDOOR_READS = new Set(['decisions', 'signoff', 'register', 'notice', '
 /** Reader -> the arguments with which it can run something, or write where git would run it. Null: none. */
 const READERS = new Map(Object.entries({
   grep: null, egrep: null, fgrep: null, cat: null, head: null, tail: null, wc: null, ls: null, cd: null, pwd: null, echo: null, true: null,
+  cut: null, tr: null, jq: null,
+  // `test` and `[` work out arithmetic in zsh, and `-v` a subscript: both run what a `$( … )` in them says.
+  test: /^-(?:v|eq|ne|lt|le|gt|ge)$/, '[': /^-(?:v|eq|ne|lt|le|gt|ge)$/,
   rg: /^--(?:pre|hostname)/, ag: /^--pa/, less: /^[-+]/, more: /^[-+]/, printf: /^-v/, sort: /^-[^-]*o|^--(?:o|c)/,
 }));
 const GIT_READS = new Set(['grep', 'log', 'show', 'commit', 'tag', 'add', 'status', 'diff', 'rev-parse', 'branch']);
 const GIT_RUNS = /^--o[pu]/; // --open-files-in-pager, --output, and their short forms
+/** Of `git push`: a program named for the other end, and a remote that is itself a command (`ext::`). */
+const PUSH_RUNS = /^--(?:rec|ex)|::/;
+/** The names a `for` may give its values to: no shell or reader takes a setting from them. */
+const LOOP_NAMES = new Set(['f', 'file', 'd', 'dir', 'i', 'x']);
 const GH_READS = new Set(['issue', 'pr']);
 
 function gitReads(args) {
   const [sub, ...rest] = args[0] === '-C' ? args.slice(2) : args;
+  if (sub === 'push') return !rest.some((a) => PUSH_RUNS.test(a));
+  // A new branch where HEAD is: it changes no file.
+  if (sub === 'checkout' || sub === 'switch') return rest.length === 2 && rest[0] === (sub === 'checkout' ? '-b' : '-c') && !rest[1].startsWith('-');
   return GIT_READS.has(sub) && !rest.some((a) => GIT_RUNS.test(a) || (sub === 'grep' && /^-[^-]*O/.test(a)));
 }
 
@@ -73,9 +83,27 @@ function reads({ words }) {
   }
 }
 
+/** A reader no argument can turn into a program that runs something: what is safe on a value the command does not show. */
+const alwaysReader = ([name, ...args]) => plainReader([name ?? '', ...args]) && READERS.get((name ?? '').replace(FOLDER, '')) === null;
+
+/**
+ * `for f in a b; do grep x $f; done`. The values must be written out and be no options, and the whole call may
+ * then start only the loop and readers that stay readers whatever they are given.
+ */
+function loopReads(commands) {
+  return commands.every(({ words }) => {
+    if (words[0] === 'for') return LOOP_NAMES.has(words[1]) && words[2] === 'in' && words.slice(3).every((w) => !/^[-*?[~]|[$`{]/.test(w));
+    if (words[0] === 'done') return words.length === 1;
+    const rest = words[0] === 'do' ? words.slice(1) : words;
+    return !rest.length || alwaysReader(rest);
+  });
+}
+
 export function onlyReads(command) {
   const commands = startedCommands(command);
-  if (!commands?.length || !commands.every(reads)) return false;
+  if (!commands?.length) return false;
+  if (commands.some((c) => c.words[0] === 'for')) return loopReads(commands);
+  if (!commands.every(reads)) return false;
   // git and gh run hooks and configured programs: a call that also writes a file may have just written one.
   return !(commands.some((c) => c.toFile) && commands.some((c) => c.words.some((w) => /(?:^|\/)(?:git|gh)$/.test(w))));
 }
