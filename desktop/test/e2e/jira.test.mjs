@@ -13,6 +13,7 @@ import { createJsonStore } from '../../src/computer/json-store.mjs';
 import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { ON } from '../../src/parts/index.mjs';
+import { deliveryText } from '../named-there.mjs';
 import { fileOf, KEY, ME, SIGN_IN, SITE } from '../tasks/jira.mjs';
 import { ALLOWED, issue, listOf } from '../tasks/jira-pages.mjs';
 import { stand } from '../../../plugins/emberdoor-pmo/test/jira-stand-in.mjs';
@@ -35,7 +36,7 @@ async function program(port) {
 /** The invented Jira, and the door through which the program asks it. */
 async function openJira() {
   const site = await stand({ ...ALLOWED, ...listOf(issue(70)) });
-  site.jira.now = Date.now();
+  Object.defineProperty(site.jira, 'now', { get: () => Date.now() });
   const asked = [];
   const door = http.createServer(async (req, res) => {
     let text = '';
@@ -61,7 +62,7 @@ async function installProgram(s, port) {
 async function withFiles(s) {
   const git = (...args) => execFileSync('git', ['-C', s.project, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' } });
   await mkdir(path.join(s.project, PRODUCT.folder), { recursive: true });
-  await writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), fileOf());
+  await writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), JSON.stringify({ ...JSON.parse(deliveryText()), ...JSON.parse(fileOf()) }));
   await writeFile(path.join(s.project, PRODUCT.folder, 'tracker.json'), JSON.stringify(MAP));
   git('init', '-q', '-b', 'main');
   git('add', '-A');

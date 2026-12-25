@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createJiraProgram } from '../../src/computer/tasks/jira-program.mjs';
 import { runProgram } from '../../src/computer/tasks/program.mjs';
-import { jiraIn, problemsOfSignIn, siteOf, taskFrom, whyNotRead } from '../../src/core/tasks/jira-task.mjs';
+import { jiraIn, problemsOfSignIn, siteOf, taskFrom, trackerOf, whyNotRead } from '../../src/core/tasks/jira-task.mjs';
 import { problemsOf } from '../../src/core/tasks/task.mjs';
 import { fileOf, INSTALLED, JIRA_PLACE, JIRA_TASK, jiraApp, KEY, ME, PAIR, SIGN_IN, SITE, withJiraApp } from '../tasks/jira.mjs';
 
@@ -23,6 +23,9 @@ test('the site comes from the file of the project, and only one of Jira Cloud is
   for (const text of [null, '', '{', '[]', '{}', fileOf({ provider: 'github' })]) assert.deepEqual(jiraIn(text), { state: 'none' });
 });
 
+test('a project keeps its tasks on Jira only when its file says so: without a word of it, or without a file, it is GitHub', () => {
+  assert.deepEqual([fileOf(), '{}', '{"tracker":{"provider":"github"}}', '', null].map(trackerOf), ['jira', 'github', 'github', 'github', 'github']);
+});
 test('of a key only its name is taken, and a key typed in its place is refused', () => {
   assert.deepEqual(problemsOfSignIn(SIGN_IN), []);
   assert.deepEqual(problemsOfSignIn({ ...SIGN_IN, key: 'store:jira-work' }), []);

@@ -62,7 +62,7 @@ test('a state that somebody changed meanwhile is said, and somebody who took it 
   assert.deepEqual([answer.outcome, answer.done, answer.left, answer.detail, it.site.writes()], ['refused', ['assignee'], ['state'], 'changed-by-another', 1]);
 }));
 
-test('without a state for the step, or with a map of the other platform, nothing is planned; a refused key is said', withPages({}, async (it) => {
+test('without a state for the step nothing is planned; a refused key is said', withPages({}, async (it) => {
   assert.equal((await (await taking(it, { map: { stepStates: {} } }))('read')).state, 'no-map');
   it.site.jira.faults['GET /issue/PRE-70'] = answers(issue(70, 'To Do'));
   it.site.jira.faults['GET /myself'] = answers({}, 401);
