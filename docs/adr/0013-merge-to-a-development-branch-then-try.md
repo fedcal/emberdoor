@@ -172,7 +172,7 @@ record is append-only and written without force; an acceptance that is only stat
 | Fact | Where | Written by | Seen by |
 |---|---|---|---|
 | A task | its platform. The app keeps a reading copy in its own data folder, outside git | the platform | who may see it there |
-| A task on this computer only | the app's data folder, marked, with an id that begins with `LOCAL-` | the app | this person |
+| A task on this computer only | the app's data folder, marked, with a key that begins with `LOCAL-`. Its analysis is in the repository on this computer and is not pushed | the app | this person, until it is sent to the platform. Another person can approve it only after that |
 | The analysis | `docs/tasks/<key>/`, one file, `analisi.md` or `analysis.md` by the project's language; its versions are its commits, on a branch of its own until development starts from it | the app or an agent | the group |
 | The approval of an analysis | `docs/tasks/<key>/approvals/<n>.json`, one file for each answer, on the same branch | the app | the group |
 | Answers of a trial, and the yes or no | `decisions/<release>/<id>.json` on the branch of the delivery record. Never beside the code: a commit there would change the version just tried | the app | the group |
