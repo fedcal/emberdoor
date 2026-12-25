@@ -11,8 +11,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 - Three contracts for the tasks of the desktop app, incubating: `approval.v1`, a person's answer about one exact version of an analysis or
   a trial; `task-rules.v1`, the rules of a group in `.emberdoor/tasks.json`, where an empty or missing list of approvers means nobody and
-  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. The delivery engine reads
-  the first two; nothing writes them yet. `handoff.v1` and `handoff.v2` are unchanged.
+  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. The delivery engine
+  and the skill `develop-task` read the first two; nothing released writes them yet. `handoff.v1` and `handoff.v2` are unchanged.
 - In a run that the desktop app starts for a task, `blackboard_write` keeps each `handoff.v3` with its task, and the handoffs that are
   refused and the calls that a gate denies are on record there. The order comes in one variable, `EMBERDOOR_TASK_ORDER`, which only the
   app sets; without it nothing changes. `scripts/task-trace.mjs` of `emberdoor-core` reads what is kept of a task. Not tried yet: that Claude Code hands the
@@ -48,6 +48,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
   `confirmations` and with the order of the project, `branches` and `oneEnvironment`. A `tenant.v1` file stays valid.
+- Two skills of `emberdoor-core` for one task, which only a person or the desktop app starts. `analyse-task` writes one document with twelve
+  parts and at most five questions, and `develop-task` does one phase of the work from it. Its first step stops without a person's approval
+  of these very bytes, and when code has no writer. A person can choose one, who is on record as not the specialist in `task-team.v1`, a new
+  contract, incubating. No model has been measured on them; the check that will do it ships with `analyse-task`.
 
 ## [0.3.7] — 2026-12-25
 

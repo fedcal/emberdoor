@@ -11,7 +11,7 @@ last_reviewed: "2026-12-08"
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
-livelli di memoria, i ventotto schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
+livelli di memoria, i ventinove schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
 senza un controllo a sostegno e bloccano i ritorni sovradimensionati dei subagent, il server MCP che rende
 economico il recupero della memoria, e la riga di comando `emberdoor`.
 
@@ -66,8 +66,10 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
+| `analyse-task` | `/emberdoor-core:analyse-task [key] [short\|full\|deep] [analysis\|analysis-changes\|draft]` | `/emberdoor-core:analyse-task PRE-70 full` |
 | `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | `/emberdoor-core:contracts validate adr.v1 .emberdoor/blackboard/w1/solution-architect.json` |
+| `develop-task` | `/emberdoor-core:develop-task [key] tests\|code\|documents\|checks\|changes\|prepare-release` | `/emberdoor-core:develop-task PRE-70 tests` |
 | `diagnose-session` | `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/emberdoor-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `emberdoor-init` | `/emberdoor-core:emberdoor-init [profile]` | `/emberdoor-core:emberdoor-init angular-spring-enterprise` |
 | `handoff` | `/emberdoor-core:handoff` (nessun argomento) | `/emberdoor-core:handoff` |
@@ -79,8 +81,10 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
+| `analyse-task` | Analyse one task before any code and write docs/tasks/<key>/analysis.md, with twelve parts, numbered conditions with two proofs each, at most five questions, and the table of what the task touches. Also turns a person's remarks into a new version. Started by the desktop app or by name. Not for developing, for several tasks at once, or for a question about the code. | task -> docs/tasks/<key>/analysis.md + handoff |
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
+| `develop-task` | Use when an analysis is approved and its work is to begin or go on, by name or from the desktop app. Not for work without an approved analysis, merging or publishing. | approved analysis -> one phase of the work + handoff |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
@@ -92,8 +96,10 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
+| `analyse-task` | ereditato | ereditato | solo tu | tutti gli strumenti |  | no |
 | `audit-agent-surface` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `contracts` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
+| `develop-task` | ereditato | ereditato | solo tu | tutti gli strumenti |  | no |
 | `diagnose-session` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `emberdoor-init` | ereditato | ereditato | solo tu | tutti gli strumenti |  | no |
 | `handoff` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
@@ -139,10 +145,10 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ### Contratti
 
-Ventotto file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Ventinove file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
 `plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `delivery-step.v1`,
-`receipt.v1` e, in incubazione, `handoff.v3`, `approval.v1` e `task-rules.v1`. Gli agenti
+`receipt.v1` e, in incubazione, `handoff.v3`, `approval.v1`, `task-rules.v1` e `task-team.v1`. Gli agenti
 `context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/it/reference/contracts/).
@@ -191,6 +197,11 @@ dall'agente `emberdoor-orchestrator`.
 |---|---|---|
 | `feature-delivery.yaml` | `analysis`, `implementation`, `convergence` | tutti gli artefatti validi; requisiti con criteri di accettazione; ogni minaccia con una mitigazione e un test; test scritti prima dell'implementazione; il comando di test del progetto passa; nessun criterio di accettazione simulato |
 | `audit.yaml` | `scope`, `audit`, `verify`, … | ambito delimitato; ogni risultato ha uno scenario di fallimento; avanzano solo i risultati non confutati |
+| `task-analysis.yaml` | `draft`, `analysis`, `analysis-changes`, per una sola attività, una fase per ogni avvio | al massimo cinque domande alla persona; ogni condizione ha un numero e due prove; il documento supera `check.mjs`; niente cambia fuori dalla sua cartella |
+| `task-development.yaml` | `tests`, `code`, `documents`, `checks`, `changes`, `prepare-release` | ogni fase comincia con `start.mjs`, che si ferma senza l'approvazione di una persona per questi stessi byte, o quando la squadra non è pronta; i controlli non cambiano nulla |
+
+Gli ultimi due sono seguiti dalle skill `analyse-task` e `develop-task`, che solo una persona o l'app desktop avvia. Nessun modello è
+ancora stato misurato su di essi; `skills/analyse-task/scripts/measure.mjs` è il controllo che lo farà.
 
 Il playbook di audit esegue `evidence-verifier` per ogni risultato con `opus`/`xhigh` e due lenti
 (confutazione, raggiungibilità), e in caso di evidenza ambigua ricade su *refuted*.

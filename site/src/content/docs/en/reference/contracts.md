@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-eight versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The twenty-nine versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-eight contracts
+## The twenty-nine contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -55,7 +55,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |
 | `handoff.v3` | Incubating. `handoff.v2` with an optional task, run and round | an agent, through `blackboard_write`, in a run that the desktop app started for a task |
 | `approval.v1` | Incubating. A person's answer about one exact version of an analysis or a trial | a person, in the desktop app; nothing writes it yet |
-| `task-rules.v1` | Incubating. The rules of a group for its tasks | a person; nothing reads it yet |
+| `task-rules.v1` | Incubating. The rules of a group for its tasks | a person; read by the skills `analyse-task` and `develop-task` |
+| `task-team.v1` | Incubating. What a person changed in the team proposed for a task | a person; read by the skill `develop-task` |
 
 ---
 
@@ -813,6 +814,35 @@ and `done`. An approval, the answer of a trial and production have no name there
 }
 ```
 
+## `task-team.v1`
+
+Incubating, like `handoff.v3`. What a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`. No file means the
+team as proposed. **Required:** `schema`, `task`, `analysis`, `changes`.
+
+An agent that writes code with no specialist `stands-in`: it names the `kind` of code, and `specialist` is `no`, or `not-known` when the
+kind is null. There is no yes. The choice belongs to one version of the analysis, and with another one a person confirms it again.
+
+```json
+{
+  "schema": "task-team.v1",
+  "task": "PRE-70",
+  "analysis": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+  "changes": [
+    {
+      "agent": "emberdoor-dev:python-engineer",
+      "change": "stands-in",
+      "kind": "go",
+      "specialist": "no",
+      "by": {
+        "provider": "github",
+        "accountId": "583231"
+      },
+      "at": "2026-12-25T09:40:00Z"
+    }
+  ]
+}
+```
+
 ## Adding a contract
 
 1. Add `<noun>.v<major>.schema.json` to `plugins/emberdoor-core/schemas/`, JSON Schema 2020-12, with
@@ -856,6 +886,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `task-rules.v1` | `schemas/task-rules.v1.schema.json` | `schema`, `members`, `approvers` | 6 |
+| `task-team.v1` | `schemas/task-team.v1.schema.json` | `schema`, `task`, `analysis`, `changes` | 4 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tenant.v2` | `schemas/tenant.v2.schema.json` | `schema`, `tenant`, `components`, `environments` | 18 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
@@ -1347,6 +1378,17 @@ additional properties rejected.
 | `automatic` | `object` | no | — |
 | `limits` | `object` | no | — |
 | `analysisLanguage` | `any` | no | `en` \| `it` |
+
+### `task-team.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "task-team.v1"` | yes | — |
+| `task` | `string` | yes | length 0–63 |
+| `analysis` | `string` | yes | pattern `^sha256:[a-f0-9]{64}$` |
+| `changes` | `array<object>` | yes | items 0–100 |
 
 ### `tenant.v1` fields
 

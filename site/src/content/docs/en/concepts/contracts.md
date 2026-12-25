@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The twenty-eight versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The twenty-nine versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -39,11 +39,11 @@ the schema refuses it — with no human in the loop, because the rejection goes 
 agent that wrote it.
 
 Every artifact schema requires `schema` and `producedBy`; `pack.v2` and `pack.v3` describe a data file a plugin
-ships, so they require `schema` only. Every one of the twenty-eight sets
+ships, so they require `schema` only. Every one of the twenty-nine sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The twenty-eight contracts
+## The twenty-nine contracts
 
 They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -77,6 +77,7 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `approval.v1` | Incubating. A person's answer about one exact version of an analysis or a trial, one file for each answer (no `producedBy`) | `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement` |
 | `task-rules.v1` | Incubating. The rules of a group for its tasks, `.emberdoor/tasks.json`; an empty or missing list of approvers means nobody (no `producedBy`) | `members`, `approvers` |
 | `delivery-step.v1` | Incubating. One step of a task or a release in the record of `emberdoor-delivery`. It states what was read and does not prove it (no `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
+| `task-team.v1` | Incubating. What a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`; who writes code that is not their trade is on record as not the specialist (no `producedBy`) | `task`, `analysis`, `changes` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -160,7 +161,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the twenty-eight contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the twenty-nine contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.

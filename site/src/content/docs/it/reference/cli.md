@@ -225,7 +225,8 @@ $ emberdoor doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (emberdoor-core: 109 files, 20 entries)
+ FAIL  hook integrity: drift — a file the hooks run or read changed since its manifest was written
+         emberdoor-core/lib/contract-rules.mjs: file sha256 differs from hooks/integrity.json
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -233,8 +234,8 @@ $ emberdoor doctor
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/project/.claude/rules)
 
-All checks passed.
-[exit 0]
+1 check(s) failed.
+[exit 1]
 ```
 <!-- /gen:doctor -->
 
@@ -978,7 +979,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, approval.v1, check-result.v1, compliance-check.v1, debug.v1, delivery-step.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, handoff.v3, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, task-rules.v1, tenant.v1, tenant.v2, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, approval.v1, check-result.v1, compliance-check.v1, debug.v1, delivery-step.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, handoff.v3, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, task-rules.v1, task-team.v1, tenant.v1, tenant.v2, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

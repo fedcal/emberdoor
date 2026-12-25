@@ -41,6 +41,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `handoff.v3` | incubating: `handoff.v2` with an optional `task` (the key), `run` (the id of the app's run) and `round` (from 1); keep using v2 unless the work belongs to a task of the app |
 | `approval.v1` | incubating: a person's answer about one exact version of an analysis or a trial; never emitted by an agent; the version, the time and the account id are also checked in `lib/contract-rules.mjs`. Valid does not mean approved |
 | `task-rules.v1` | incubating: `.emberdoor/tasks.json`, written by a person; an empty or missing list of approvers means nobody, never anybody |
+| `task-team.v1` | incubating: what a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`; never emitted by an agent; what a stand-in has to say is checked in `lib/contract-rules.mjs` |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 

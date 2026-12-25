@@ -390,7 +390,7 @@ test('the program takes one question and gives one answer, in JSON', () => {
   const blind = ask(BOOKING, null, temp);
   assert.deepEqual([blind.status, blind.answer.check.state, blind.answer.check.missing[0].available], [1, 'not-ready', 'not-known'], 'no settings here');
   for (const r of [ask({ ...BOOKING, ...made('cobol') }), ask(BOOKING, choice(change(APPSEC, 'removed'))), ask(null)]) assert.deepEqual([r.status, r.answer.check.state], [1, 'not-ready']);
-  for (const input of ['', '{', '[]', 'null', '{"ask":"weather"}', '{"ask":"analysis-team","depth":"full"}', '{"ask":"analysis-team","depth":"x"}', ' '.repeat(2 ** 20 + 1), Buffer.from([0xff, 0xfe, 0x00])]) {
+  for (const input of ['', '{', '[]', 'null', '{"ask":"weather"}', '{"ask":"analysis-team"}', '{"ask":"analysis-team","depth":"x"}', ' '.repeat(2 ** 20 + 1), Buffer.from([0xff, 0xfe, 0x00])]) {
     const { status, answer } = run(input);
     assert.deepEqual([status, answer.format, typeof answer.problem], [2, 1, 'string'], String(input).slice(0, 40));
   }

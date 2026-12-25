@@ -66,8 +66,10 @@ All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what th
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
+| `analyse-task` | `/emberdoor-core:analyse-task [key] [short\|full\|deep] [analysis\|analysis-changes\|draft]` | `/emberdoor-core:analyse-task PRE-70 full` |
 | `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | `/emberdoor-core:contracts validate adr.v1 .emberdoor/blackboard/w1/solution-architect.json` |
+| `develop-task` | `/emberdoor-core:develop-task [key] tests\|code\|documents\|checks\|changes\|prepare-release` | `/emberdoor-core:develop-task PRE-70 tests` |
 | `diagnose-session` | `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/emberdoor-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `emberdoor-init` | `/emberdoor-core:emberdoor-init [profile]` | `/emberdoor-core:emberdoor-init angular-spring-enterprise` |
 | `handoff` | `/emberdoor-core:handoff` (no arguments) | `/emberdoor-core:handoff` |
@@ -79,8 +81,10 @@ All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what th
 
 | Skill | Use it when | Input → output |
 |---|---|---|
+| `analyse-task` | Analyse one task before any code and write docs/tasks/<key>/analysis.md, with twelve parts, numbered conditions with two proofs each, at most five questions, and the table of what the task touches. Also turns a person's remarks into a new version. Started by the desktop app or by name. Not for developing, for several tasks at once, or for a question about the code. | task -> docs/tasks/<key>/analysis.md + handoff |
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
+| `develop-task` | Use when an analysis is approved and its work is to begin or go on, by name or from the desktop app. Not for work without an approved analysis, merging or publishing. | approved analysis -> one phase of the work + handoff |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
@@ -92,8 +96,10 @@ All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what th
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
+| `analyse-task` | inherited | inherited | you only | all tools |  | no |
 | `audit-agent-surface` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `contracts` | `haiku` | `low` | you or Claude | all tools |  | no |
+| `develop-task` | inherited | inherited | you only | all tools |  | no |
 | `diagnose-session` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `emberdoor-init` | inherited | inherited | you only | all tools |  | no |
 | `handoff` | `haiku` | `low` | you or Claude | all tools |  | no |
@@ -139,10 +145,10 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ### Contracts
 
-Twenty-eight JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Twenty-nine JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
 `plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `delivery-step.v1`,
-`receipt.v1`, and, incubating, `handoff.v3`, `approval.v1` and `task-rules.v1`. The
+`receipt.v1`, and, incubating, `handoff.v3`, `approval.v1`, `task-rules.v1` and `task-team.v1`. The
 `context-broker` and `emberdoor-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/en/reference/contracts/).
 
@@ -189,6 +195,11 @@ Declarative YAML wave definitions in `playbooks/`, consumed by the `orchestrate`
 |---|---|---|
 | `feature-delivery.yaml` | `analysis`, `implementation`, `convergence` | all artifacts valid; requirements have acceptance criteria; every threat has a mitigation and a test; tests written before implementation; the project test command passes; no stubbed acceptance criteria |
 | `audit.yaml` | `scope`, `audit`, `verify`, … | scope is bounded; every finding has a failure scenario; only unrefuted findings advance |
+| `task-analysis.yaml` | `draft`, `analysis`, `analysis-changes`, for one task, one phase in each run | at most five questions to the person; every condition has a number and two proofs; the document passes `check.mjs`; nothing outside its folder changes |
+| `task-development.yaml` | `tests`, `code`, `documents`, `checks`, `changes`, `prepare-release` | each phase begins with `start.mjs`, which stops without a person's approval of these very bytes, or when the team is not ready; the checks change nothing |
+
+The last two are followed by the skills `analyse-task` and `develop-task`, which only a person or the desktop app starts. No model has been
+measured on them yet; `skills/analyse-task/scripts/measure.mjs` is the check that will do it.
 
 The audit playbook runs `evidence-verifier` per finding at `opus`/`xhigh` with two lenses
 (refutation, reachability), and defaults to *refuted* when the evidence is ambiguous.
