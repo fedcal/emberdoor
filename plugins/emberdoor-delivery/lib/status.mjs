@@ -26,6 +26,15 @@ function releasePart(steps, tenant) {
   };
 }
 
+/**
+ * The words that the last step rests on. Whether the platform still asks for a review of them (lib/review.mjs) is a
+ * question to the platform, and none is asked here, so that is said beside them.
+ */
+function wordsOf(step) {
+  const said = recordedIn(step);
+  return said ? { ...said, review: 'not-looked-at' } : null;
+}
+
 /** The releases that were live with a task, and the bad results that the record holds against each. The platforms are not asked. */
 function productionPart(id, steps, { subjects, results }) {
   if (!isInRelease(counting(steps).at(-1).to)) return [];
@@ -47,7 +56,7 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     reconciled: reconciledIn(recorded),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, confirmed: recordedIn(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
   };
 }
 

@@ -5,6 +5,7 @@
  *     remoteState()             { status, tip, head }        what the remote has now; tip null: no record yet
  *     refresh(now)              { status, reason, tip, rewritten }
  *     lastSeen()                { tip, fetchedAt }           without the network
+ *     unfit()                   null | why nothing is read from this clone
  *     files(tip)                Map(path -> { mode, bytes })
  *     fileAt(commit, path)      Buffer | null
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
@@ -86,6 +87,20 @@ function makeCommit(git, tip, files) {
   }
 }
 
+/**
+ * Does git read objects of this clone from another folder? The file `alternates` names one (`git clone --reference`,
+ * `--shared`), or the store or a part of it is a link. git does not compare an object with its name when it reads it,
+ * and here nobody can say who writes to that folder.
+ */
+function borrows(git) {
+  const dir = git(['rev-parse', '--path-format=absolute', '--git-common-dir']);
+  if (!dir.ok) return false; // no repository: every other question says so
+  const objects = path.join(text(dir), 'objects');
+  return fs.lstatSync(objects).isSymbolicLink() || fs.readdirSync(objects, { withFileTypes: true }).some((e) => e.isSymbolicLink())
+    || Boolean(fs.lstatSync(path.join(objects, 'info', 'alternates'), { throwIfNoEntry: false }));
+}
+const BORROWS = 'this clone borrows objects from another folder: .git/objects/info/alternates names one, or a part of .git/objects is a link. git does not check what is in there, so nothing was read. Make a new clone from your platform, without --reference and without --shared';
+
 /** The commits at which a shallow clone ends. */
 export function shallowAt(git) {
   const file = path.join(commonDir(git), 'shallow');
@@ -142,8 +157,12 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
   const online = (command, options, refs) => git.remote({ command, options, remote, refs }, repository);
   const bring = (ref) => online('fetch', ['--no-tags', '--no-write-fetch-head', '--refmap='], [ref]).ok;
 
+  const unfit = () => (borrows(git) ? BORROWS : null);
+
   function remoteState() {
     if (!repository) return { status: 'could-not-measure', reason: NO_REPOSITORY };
+    const why = unfit();
+    if (why) return { status: 'could-not-measure', reason: why };
     const r = online('ls-remote', [], ['HEAD', BRANCH_REF]);
     if (r.refused) return { status: 'could-not-measure', reason: REFUSED[r.refused.code](r.refused, remote, repository) };
     if (!r.ok) return unreachable;
@@ -153,6 +172,7 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
 
   return {
     remoteState,
+    unfit,
     refresh(now) {
       const state = remoteState();
       if (state.status !== 'ok') return state;

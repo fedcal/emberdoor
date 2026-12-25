@@ -106,10 +106,10 @@ function unknownIn(ask, ofItsHost) {
   return [...new Set(names.filter((n) => !isHarmless(n, ofItsHost)).map(kindOf))].sort();
 }
 
-/** Every address that git would fetch from or push to; null when git cannot say. */
+/** Every address that git would fetch from or push to, one in a line; null when git cannot say. An empty line is a part of an address too. */
 function addressesOf(ask, remote) {
   const found = [[], ['--push']].map((way) => ask(['remote', 'get-url', '--all', ...way, '--', remote]));
-  const lists = found.map((r) => (r.ok ? r.out.toString('utf8').split('\n').filter(Boolean) : []));
+  const lists = found.map((r) => (r.ok ? r.out.toString('utf8').split('\n').slice(0, -1) : []));
   return lists.every((l) => l.length) ? lists.flat() : null;
 }
 

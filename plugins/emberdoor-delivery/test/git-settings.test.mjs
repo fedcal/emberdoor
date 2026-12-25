@@ -199,6 +199,57 @@ describe('a remote that is not the repository of the delivery file', () => {
   });
 });
 
+describe('a clone that borrows objects from another folder', () => {
+  const objectsOf = (root) => path.join(root, '.git', 'objects');
+  /** What `git clone --reference` and `--shared` write, and the same folder reached through a link. */
+  const BORROWED = {
+    'the file alternates': (root) => {
+      const store = path.join(tempDir(), 'store.git');
+      git(path.dirname(store), ['clone', '-q', '--mirror', p.remote, store]);
+      fs.writeFileSync(path.join(objectsOf(root), 'info', 'alternates'), `${posix(path.join(store, 'objects'))}\n`);
+      return () => fs.rmSync(path.join(objectsOf(root), 'info', 'alternates'));
+    },
+    'a link in place of the folder': (root) => {
+      const other = path.join(tempDir(), 'objects');
+      fs.renameSync(objectsOf(root), other);
+      fs.symlinkSync(other, objectsOf(root), 'junction');
+      return () => { fs.unlinkSync(objectsOf(root)); fs.renameSync(other, objectsOf(root)); };
+    },
+    'a link to a folder inside': (root) => {
+      const other = path.join(tempDir(), 'pack');
+      const pack = path.join(objectsOf(root), 'pack');
+      fs.renameSync(pack, other);
+      fs.symlinkSync(other, pack, 'junction');
+      return () => { fs.unlinkSync(pack); fs.renameSync(other, pack); };
+    },
+  };
+  for (const [what, make] of Object.entries(BORROWED)) {
+    test(`${what}: exit 2 for every command, offline too, success becomes pending, and it works again without it`, async () => {
+      const root = await delivered();
+      const undo = make(root);
+      const reason = /^this clone borrows objects from another folder/;
+      await allRefuse(root, reason);
+      assert.deepEqual(conclusions(), ['pending']);
+      for (const r of [status(p.ctx(root)), why(p.ctx(root), { key: 'ORD-142' }), verifyLedger(p.ctx(root))]) {
+        assert.deepEqual([r.exitCode, r.verdict, reason.test(r.reason)], [2, 'could-not-measure', true], JSON.stringify(r));
+      }
+      undo();
+      assert.equal((await reconcile(p.ctx(root), { task: 'ORD-142' })).exitCode, 0);
+      assert.deepEqual(conclusions(), ['success']);
+    });
+  }
+
+  test('a clone made with --reference is one, and a second worktree borrows from nobody', async () => {
+    const root = await delivered();
+    const other = path.join(tempDir(), 'other');
+    git(path.dirname(other), ['clone', '-q', '--reference', root, pathToFileURL(p.remote).href, other]);
+    assert.match((await reconcile(p.ctx(other), { task: 'ORD-142' })).reason, /^this clone borrows objects/);
+    const tree = path.join(tempDir(), 'tree');
+    git(root, ['worktree', 'add', '-q', '--detach', tree]);
+    assert.equal(status(p.ctx(tree)).exitCode, 0);
+  });
+});
+
 describe('the clone does not say where the record is', () => {
   const inClone = (root) => path.join(root, '.emberdoor', 'delivery.json');
 
