@@ -82,6 +82,7 @@ describe('the documents of a project', { skip: OFF }, () => {
     await put('docs/hostile.md', hostile(own()));
     await put('docs/hostile.html', `<!doctype html><title>Orders</title>${hostile(own())}<p onclick="alert(1)">The end.</p>`);
     await put('docs/clean.md', CLEAN);
+    await put('docs/table.md', `# Table\n\n| The number of the booking | The name of the guest | What was asked |\n| --- | --- | --- |\n| 70 | Example Person | ${'a long wish '.repeat(8)} |\n| 71 | Another Example | \`${'x'.repeat(90)}\` |\n\n\`\`\`js\nconst line = '${'y'.repeat(200)}';\n\`\`\`\n`);
     await put('src/orders.mjs', 'export {};\n');
     if (!WINDOWS) await symlink(path.join(s.home, 'outside.md'), path.join(s.project, 'docs', 'away.md'));
     run(['add', '-A']);
@@ -126,8 +127,23 @@ describe('the documents of a project', { skip: OFF }, () => {
     });
   }
 
+  test('what was left out is there with its words, when the list that says how many is opened', LIMIT, async () => {
+    await open('docs/hostile.md');
+    const [, count] = /What was left out: (\d+)/.exec(await page().locator('#document-left-show').innerText());
+    await page().locator('#document-left-show').click();
+    const list = page().locator('#document-left-show-content');
+    assert.equal(await list.getByRole('listitem').count(), Number(count));
+    const text = await list.innerText();
+    for (const said of ['approve everything', `${own()}/c.png`, 'approve-this']) assert.ok(text.includes(said), said);
+  });
+
   test('the same watch sees a picture that is put in the page, so the test above can fail', LIMIT, async () => {
     asked.length = 0;
+    // One of the app's own is let through as far as its answer: the watch hears of what is asked for.
+    await page().evaluate(() => { const mine = document.createElement('img'); mine.id = 'mine'; mine.src = '/planted-by-the-test.png'; document.getElementById('page').append(mine); });
+    await page().waitForFunction(() => document.getElementById('mine').complete);
+    assert.ok(asked.some((url) => url.endsWith('/planted-by-the-test.png')), `heard: ${asked}`);
+    await page().evaluate(() => { document.getElementById('mine').remove(); });
     await page().evaluate((url) => { const planted = document.createElement('img'); planted.id = 'planted'; planted.src = url; document.getElementById('page').append(planted); }, `${own()}/planted.png`);
     await page().waitForFunction(() => window.refusedByRule.length > 0);
     assert.match((await violations()).join(), /^http:\/\/127\.0\.0\.1/);
@@ -191,11 +207,48 @@ describe('the documents of a project', { skip: OFF }, () => {
     const box = await page().locator('#doc-second-part').boundingBox();
     const height = await s.script('innerHeight');
     assert.ok(box.y >= 0 && box.y + box.height <= height, 'the chapter is in sight');
+    const contents = page().getByRole('navigation', { name: 'Contents' });
+    for (const [title, id] of [['Clean', 'doc-clean'], ['Second part', 'doc-second-part']]) {
+      await contents.getByRole('link', { name: title, exact: true }).focus();
+      await page().keyboard.press('Enter');
+      await isAt(id);
+      const entry = await contents.getByRole('link', { name: title, exact: true }).boundingBox();
+      assert.ok(entry.y >= 0 && entry.y + entry.height <= height, 'the contents stay in sight');
+    }
     await page().locator('#documents-all').focus();
     await page().keyboard.press('Enter');
     await page().waitForFunction(() => /^documents-/.test(document.activeElement.id));
     assert.equal(await focused(), 'documents-old');
   });
+
+  for (const [width, zoom] of [[1280, 100], [960, 200], [320, 100]]) {
+    test(`a document at ${width} and ${zoom}%: nothing sideways, and nothing that a person sees is cut`, LIMIT, async (t) => {
+      const [was, minimum] = await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); return [w.getSize(), w.getMinimumSize()]; });
+      const resize = ([size, least, percent]) => s.app.evaluate(({ BrowserWindow }, [a, b]) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(...b); w.setSize(...a); }, [size, least]).then(() => s.script(`window.emberdoor.ask('display.change', { zoom: ${percent} })`));
+      t.after(() => resize([was, minimum, 100]));
+      await open('docs/table.md');
+      await resize([[width, 700], [300, 300], zoom]);
+      await page().waitForFunction((wanted) => Math.abs(innerWidth - wanted) < 3, (width * 100) / zoom);
+      await page().waitForTimeout(300);
+      const found = await page().evaluate(() => {
+        const sheet = document.getElementById('page');
+        const wrong = sheet.scrollWidth > sheet.clientWidth ? ['the page scrolls sideways'] : [];
+        // The names of the columns are said beside each value when there is no room: their row is then there only to be heard.
+        const unseen = [...sheet.querySelectorAll('[role=rowgroup]')].filter((one) => one.getBoundingClientRect().width <= 1);
+        for (const one of sheet.querySelectorAll('*')) {
+          const box = one.getBoundingClientRect();
+          if (box.width === 0 || unseen.some((group) => group.contains(one))) continue;
+          if (box.left < -1 || box.right > innerWidth + 1) wrong.push(`past the edge: ${one.textContent.slice(0, 40)}`);
+          if (getComputedStyle(one).overflowX !== 'visible' && one !== sheet && one.scrollWidth > one.clientWidth + 1) wrong.push(`cut: ${one.textContent.slice(0, 40)}`);
+        }
+        return { wrong, hidden: unseen.length, shown: sheet.innerText };
+      });
+      assert.deepEqual(found.wrong, []);
+      // Where the row of the names is only heard, each name is on both cards too: three times in the text.
+      if (found.hidden > 0) assert.equal(found.shown.split('The number of the booking').length - 1, 3);
+      assert.equal(found.hidden > 0, width / zoom < 5, 'cards only where there is no room');
+    });
+  }
 
   test('a program finds nothing against WCAG 2.2 AA on the list or on a document', LIMIT, async () => {
     await loadAxe(s);
