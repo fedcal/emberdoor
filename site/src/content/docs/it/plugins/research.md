@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-research` serve a tech lead, architetti e responsabili della documentazione che hanno bisogno di una risposta difendibile prima che inizi il design: chi sono gli utenti e come il dominio chiama le cose, quale tecnologia scegliere, se una singola affermazione portante è vera, e se un sito di documentazione ha responsabili e gate. Contiene 104 agenti e 7 skill. Quattro dei sei agenti (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) non hanno gli strumenti `Write` ed `Edit` e consegnano i risultati tramite la blackboard.
+`emberdoor-research` serve a tech lead, architetti e responsabili della documentazione che hanno bisogno di una risposta difendibile prima che inizi il design: chi sono gli utenti e come il dominio chiama le cose, quale tecnologia scegliere, se una singola affermazione portante è vera, e se un sito di documentazione ha responsabili e gate. Contiene 6 agenti e 7 skill. Quattro dei sei agenti (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) non hanno gli strumenti `Write` ed `Edit` e consegnano i risultati tramite la blackboard.
 
 ## Abilitarlo
 
