@@ -5,9 +5,12 @@
  */
 const BREAK = /\r\n?|\n/g;
 
+/** Where the text begins in the source: after the mark of the byte order, which is no part of it. */
+export const startOf = (source) => (source[0] === '\ufeff' ? 1 : 0);
+
 export function linesOf(source) {
   const lines = [];
-  let from = source.startsWith('\ufeff') ? 1 : 0;
+  let from = startOf(source);
   for (const { 0: end, index } of source.matchAll(BREAK)) {
     lines.push({ text: source.slice(from, index), at: from, column: 0, pad: 0 });
     from = index + end.length;

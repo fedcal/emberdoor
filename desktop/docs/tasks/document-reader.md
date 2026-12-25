@@ -8,6 +8,7 @@ Every type of node is listed at the top of that file.
 |---|---|
 | `{ ok: true, approvable: true, blocks, contents, left }` | Markdown, and it is proven that each character is drawn, listed in `left.omitted`, or markup |
 | `{ ok: true, approvable: false, warning: 'label-defined-twice', … }` | the same proof, but the label of a link stands before more than one address, and GitHub may take another one |
+| `{ ok: true, approvable: false, warning: 'link-not-certain', … }` | the same proof, but readers do not take the label or the address of a link alike, and GitHub may lead elsewhere |
 | `{ ok: true, approvable: false, warning: 'html-not-proven', … }` | an HTML file: words may be missing with nothing that says so |
 | `{ ok: false, reason }` | nothing to draw: say why |
 
@@ -34,8 +35,15 @@ And it never does these:
 `mark` tells which block a comment belongs to. The proof does not say that two blocks have different marks: compare them before relying on one.
 What else is not proven is listed at the top of `src/core/tasks/document/check/whole.mjs`.
 
-## A label with two addresses
+## Links that may lead elsewhere on GitHub
 
-The reader takes definitions on one line. GitHub also reads those with the address, the title or the label on more lines, or indented under another
-one, and takes the first. So when the label of a link stands before `]:` at the start of more than one line, and the addresses are not all read and
-equal, the answer is `label-defined-twice`. Code and comments count as well, so a harmless document can get the warning: give the labels different names.
+The address in the tree is the one to follow, with its escapes and references (`&amp;`) read once. Follow it as it is, and decode nothing again.
+Where GitHub may take another one, the document is not approvable, even if that is only possible:
+
+- **`label-defined-twice`.** The reader takes definitions on one line. GitHub also reads those with the address, the title or the label on more
+  lines, indented under another one, or in a footnote, and takes the first. So every line that begins like a definition counts, in code and
+  comments too, and the warning comes when a label in use has more than one, unless all were read and have the same address.
+- **`link-not-certain`.** A label in brackets has one such line, which this reader does not read; or an address in brackets holds a reference that
+  this reader does not know, such as `&commat;`; or an address without brackets holds any reference, or touches a square bracket.
+
+A harmless document can get either: write the definition on one line, give labels different names, or write the character itself.

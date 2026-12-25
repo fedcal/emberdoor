@@ -51,9 +51,9 @@ export const PARSERS = Object.freeze({ markdown, html });
  * HTML text is read as well as it can be, and nobody approves on it.
  */
 const ANSWERS = {
-  markdown(source, { pieces, twice, ...page }) {
+  markdown(source, { pieces, warning, ...page }) {
     if (!shownWhole(source, pieces, page)) return refusal('not-shown-whole');
-    return { ok: true, ...(twice ? { approvable: false, warning: 'label-defined-twice' } : { approvable: true }), ...page };
+    return { ok: true, ...(warning ? { approvable: false, warning } : { approvable: true }), ...page };
   },
   html: (source, page) => ({ ok: true, approvable: false, warning: 'html-not-proven', ...page }),
 };
@@ -65,8 +65,9 @@ const ANSWERS = {
  * `left` counts, by kind, what is not in the tree as written, and `left.omitted` holds its words: for Markdown every
  * piece, in order, with its place `from` and `to` in the source.
  * With `approvable: false` there is a `warning`, and the page must not offer to approve what it shows:
- * `html-not-proven`, words may be missing with nothing that says so; `label-defined-twice`, every word is there, but
- * the label of a link stands before more than one address, and GitHub may take another one (labels.mjs).
+ * `html-not-proven`, words may be missing with nothing that says so. With the other two every word is there, but a link
+ * may lead elsewhere on GitHub: `label-defined-twice`, its label stands before more than one address (labels.mjs);
+ * `link-not-certain`, its label or its address has a form that readers do not take alike (labels.mjs, links.mjs).
  */
 export function readWith(parsers, input, { format = 'markdown' } = {}) {
   if (format !== 'markdown' && format !== 'html') return refusal('format');
