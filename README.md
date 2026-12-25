@@ -135,7 +135,7 @@ The test count was measured on 2026-12-25 (macOS, Node v26.13.1, 205 s). CI runs
 
 - Claude Code **2.1.358**, the newest version Emberdoor was checked on (2026-12-24: manifest validation and reading only). Its hook contract was last read out of the binary on 2.1.332. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 and 2.1.358 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `emberdoor doctor` and the session start say so (the compatibility preflight).
 - Node.js **22+**. The kernel has no runtime dependencies, and `npm install` is never required to use Emberdoor.
-- No other plugin is required. Emberdoor is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines, and nothing is detected or installed alongside it.
+- No other plugin is required. Emberdoor is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines, and nothing is detected or installed alongside it. They are advice and block nothing; the order of tests is only recorded, at `warn`.
 
 ## Where to go next
 

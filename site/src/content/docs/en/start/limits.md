@@ -10,6 +10,32 @@ Emberdoor applies a fixed set of rules through Claude Code hooks. This page stat
 stop. The list of bypass classes was last reviewed on 2026-12-05; the security fixes in commits
 `fdbe3cf`, `c1ea8c2` and `e42bd85` that day show that the surface is still being closed. The list has not been reviewed again for release 0.3.5.
 
+## The limits in short
+
+Twenty-one limits, each with where to check it. The sections below give the detail.
+
+1. **Hooks are not a sandbox.** The rules read the text of a command. A command that a rule is meant to stop can get past it, and harmless text can trigger one. For isolation, use a container or a virtual machine. [Test with harmless commands](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/false-block-corpus.test.mjs)
+2. **Not every write through the shell is judged.** The secret and protected-path checks judge one when the command itself names the target and the content. What a child process writes is not seen. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/shell-writes-gate.test.mjs)
+3. **Claude Code can change under Emberdoor.** Which hooks fire, and which tool the model uses to edit a file, are decided by Claude Code. [The open report on edits made through the shell](https://github.com/anthropics/claude-code/issues/89251)
+4. **The completion gate does not judge your tests.** It looks for a test, build or lint run that succeeded, not for a test of your change. By default it refuses only a short list of English phrases. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/stop-verify-receipt.test.mjs)
+5. **A gate that does not run protects nothing.** The gates on tool calls deny a call they cannot read. A gate that is switched off, not initialised or not started by Claude Code decides nothing. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/gate-fail-closed.test.mjs)
+6. **What cannot be checked by a program is not enforced**, such as style, length of answers or judgement. [The hooks that run](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/hooks/hooks.json)
+7. **No claim about results.** Nobody has measured whether sessions with Emberdoor give better results. The evaluation is designed and has not been run. [The evaluation](https://github.com/fedcal/emberdoor/blob/main/evals/outcome/README.md)
+8. **Claude Code only.** Emberdoor is a marketplace of Claude Code plugins. [The marketplace file](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json)
+9. **One maintainer.** [Who reviews changes](https://github.com/fedcal/emberdoor/blob/main/.github/CODEOWNERS)
+10. **No telemetry.** What Emberdoor records about its gates stays on your computer, in `.emberdoor/metrics/events.jsonl`. Some commands you run contact a service you name, such as the reading of a Jira project. [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
+11. **Disciplines are not proven by a gate.** Whether a test is good or a review is deep enough is a judgement. Routing a request to a discipline is planned and not built. [Milestone M93 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md)
+12. **Many domains and stacks are not covered.** The [table of stacks](#stacks-with-no-pack) shows which have a pack. Emberdoor gives no legal advice and ships no personal-productivity tools. [What was asked for, with its decision](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md)
+13. **The security checks are partial.** Emberdoor is not an egress firewall. `emberdoor scan` reads configuration and runs no hook and no server. Its rule on file permissions has never run on a Windows machine. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/scan.test.mjs)
+14. **A valid artifact can be wrong.** A contract checks the shape of a handoff, not whether what it says is true. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/contracts.test.mjs)
+15. **Activation is not measured.** Nobody has measured whether a request in your own words loads a given skill or agent. [Milestone M103 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md)
+16. **Nothing shows yet that a gate helped.** In a labelled sample of 2026-12-08, one person read 23 gate events on one project: of 11 blocks, 5 fired on text that was never executed. [The measurement](https://github.com/fedcal/emberdoor/blob/main/docs/research/benchmarks/2026-12-08-measurement-quality.md)
+17. **The integrity manifest detects drift, not tampering.** It does not protect against someone who can write in the plugin folder. [What it covers](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/lib/integrity.mjs)
+18. **On an older Claude Code some checks do not run.** `emberdoor doctor` and the session start report it; by default no call is denied for that reason. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/preflight.test.mjs)
+19. **The work of a subagent that stops early may be lost.** Saving it is planned and not built. [Milestone M101 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md)
+20. **Memory writes get slower as facts grow.** On 2026-12-08, on one machine, a write took 0.49 ms with 19 facts and 56.6 ms with 2,000 (median). [The measurement](https://github.com/fedcal/emberdoor/blob/main/docs/research/benchmarks/2026-12-08-performance.md)
+21. **Not affiliated with Anthropic.** Emberdoor is free under Apache-2.0. No paid version exists and none is planned. [FAQ](https://github.com/fedcal/emberdoor/blob/main/site/src/content/docs/en/project/faq.md)
+
 ## Which rules are applied
 
 Emberdoor enforces its own gates: the completion-claim gate, the destructive-command rules, the
@@ -256,6 +282,25 @@ does not understand them.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 - It has not been run on Windows.
 
+## Asked for and declined
+
+These were proposed as requirements and are not planned. The [requirements register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md) records each one.
+
+| Id | What | Why | Looked at again when |
+|---|---|---|---|
+| REQ-SP-005 | Working beside the third-party plugin whose disciplines Emberdoor now has as its own | declined for good | never |
+| REQ-ECCA-013 | Coordination of epics across agents and people | not enough evidence of value | a user or project asks for it |
+| REQ-ECCA-014 | Reviewers for regulated, network and text-processing domains | not enough evidence of value | a user asks for them |
+| REQ-ECCS-012 | Impact analysis at code level and a regression ledger | no capacity | a user asks, after M15 |
+| REQ-ECCS-017 | Checks on a live system after a deployment | no capacity | after M94, when a project deploys with Emberdoor |
+| REQ-ECCS-020 | General research with cited sources and a repeatable search log | not enough evidence of value | a user asks for the log |
+| REQ-ECCP-013 | A memory shared by all your projects | postponed on purpose | after 1.0, with a threat model |
+| REQ-K410E-020 | Checks on the life cycle of feature flags | beyond the planning horizon | after M54 |
+| REQ-K410E-021 | Resilience experiments on running systems | postponed on purpose | after M34 |
+| REQ-K410E-023 | A register of technical debt built from the code | not enough evidence of value | a project asks for it |
+| REQ-K410B-031 | Systematic review of the literature | not enough evidence of value | a user asks for it |
+| REQ-MKT-015 | Using another method as an optional input | declined for good for that plugin | for other methods, only as a new requirement after market validation |
+
 ## What Emberdoor is not
 
 - **Not a sandbox.** See the bypass classes above.
@@ -268,6 +313,6 @@ does not understand them.
 - **Not a prompt library.** For a large catalogue to copy from, ECC is larger.
 - **Not a replacement** for Anthropic's plugins or your `CLAUDE.md`. It composes with them.
 - **Not a certifier.** No pack, check or agent says "compliant". They report evidence or `undetermined`.
-- **Not hosted, and no telemetry.** Nothing leaves your machine.
+- **Not hosted, and no telemetry.** What Emberdoor records stays on your computer.
 - **Not backed by a team.** One maintainer maintains it, so the bus factor is one.
 - **Not affiliated with Anthropic.**

@@ -24,7 +24,7 @@ No paid version exists and none is planned.
 
 ## Does Emberdoor need another plugin?
 
-No. Emberdoor is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines. How it differs from similar tools is on [Why Emberdoor](/en/start/why-emberdoor/).
+No. Emberdoor is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines. They are advice and block nothing; the order of tests is only recorded, at `warn`. How it differs from similar tools is on [Why Emberdoor](/en/start/why-emberdoor/).
 
 ## Why are the assets in English when the docs are bilingual?
 

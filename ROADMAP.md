@@ -6241,17 +6241,24 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
       first screen, both home pages and the "Why Emberdoor" page. **Met:** the two pages are in the
       tree; they are linked from `README.md` and `README.it.md` (line 9), from the hero of
       `site/src/content/docs/{en,it}/index.mdx` and from `start/why-emberdoor.md` in both languages.
-- [ ] Each of the ten limits links to a test, a file or an issue, and a test counts the links.
+- [x] Each of the ten limits links to a test, a file or an issue, and a test counts the links. **Met:**
+      `site-limits-list.test.mjs` counts the
+      numbered limits of the page in both languages and asks of each a link to a file of this
+      repository or to an issue.
 - [ ] `guard-claims` raises nothing on the README, the home pages and the limits page, and a grep
       for positioning.md's cut words (§8 claims audit) prints nothing on them.
-- [ ] Added by revision 2e: the limits page carries limits 11 to 21, each linked to a test, a
+- [x] Added by revision 2e: the limits page carries limits 11 to 21, each linked to a test, a
       file, an issue or a register row, and the link-count test covers them (REQ-SP-034,
-      REQ-ECCS-025, REQ-ECCX-030, REQ-EXT-001, REQ-MKT-013).
+      REQ-ECCS-025, REQ-ECCX-030, REQ-EXT-001, REQ-MKT-013). **Met:**
+      the same test counts twenty-one, numbered
+      in order. Where a limit above described something not built, the page states what is there today.
 - [ ] Added by revision 2e: a published inventory lists every network call and every local record
       Emberdoor makes, and a test runs the kernel suite with the network disabled and asserts no
       socket is opened (REQ-MKT-010).
-- [ ] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
-      appears on the limits page or on a "not covered" page generated from the register.
+- [x] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
+      appears on the limits page or on a "not covered" page generated from the register. **Met:**
+      `site-limits-list.test.mjs`
+      compares the ids under "Asked for and declined", in both languages, with the §9 rows of the register.
 - [ ] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
       repository apply on first open and that their messages reach the model unfiltered, so an
       untrusted repository can inject text through them; that the only security response commitment
@@ -6335,10 +6342,13 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
       page that carries it. Until M84 has a run file no page states it as a result:
       `guard-claims` raises nothing on the README and the home pages, and a grep for the cut
       words of §5.13.1 ("better work", "more secure", "the only") prints nothing on them.
-- [ ] Both home pages show every plugin in the marketplace, grouped by department, each with its
+- [x] Both home pages show every plugin in the marketplace, grouped by department, each with its
       status marker (`stable` or `incubating`), and a test compares the names shown with the
       marketplace manifest. Departments that have no plugin yet are shown too, marked **planned**,
-      each with its milestone, and never described as if they existed (D93, revision 2i).
+      each with its milestone, and never described as if they existed (D93, revision 2i). **Met:**
+      `site-departments.test.mjs` compares the names with the
+      marketplace manifest; `Departments.astro` prints each status and lists the planned departments with
+      their milestones.
 - [ ] "Rules applied, not suggested" appears as the proof, linked to its evidence, and carries
       the conditional wording of §5.13.1 until M82 and M83 pass.
 - [x] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02

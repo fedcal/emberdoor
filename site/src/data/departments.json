@@ -46,6 +46,16 @@
       "plugins": ["research", "legal", "assurance", "risk", "standards"]
     }
   ],
+  "planned": [
+    { "slug": "procurement", "milestone": "M29" },
+    { "slug": "mobile", "milestone": "M51" },
+    { "slug": "office", "milestone": "M66" },
+    { "slug": "graph", "milestone": "M107" },
+    { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
+    { "slug": "sustainability", "milestone": "M121" },
+    { "slug": "industry", "milestone": "M132" },
+    { "slug": "robotics", "milestone": "M134" }
+  ],
   "plugins": {
     "standards": { "en": "Which files still cite a withdrawn edition of a standard, with a dated list to check them against.", "it": "Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli." },
     "sales": {"en": "Checks prices and offers against the floor you set. Incubating: it sets no price.", "it": "Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo."},

@@ -24,7 +24,7 @@ Non esiste una versione a pagamento e non ne è prevista alcuna.
 
 ## Emberdoor ha bisogno di un altro plugin?
 
-No. Emberdoor è autosufficiente: test-first, debugging, progettazione, pianificazione, revisione e completamento sono discipline proprie. Le differenze rispetto a strumenti simili sono in [Perché Emberdoor](/it/start/why-emberdoor/).
+No. Emberdoor è autosufficiente: test-first, debugging, progettazione, pianificazione, revisione e completamento sono discipline proprie. Sono consigli e non bloccano nulla; l'ordine dei test viene solo registrato, al livello `warn`. Le differenze rispetto a strumenti simili sono in [Perché Emberdoor](/it/start/why-emberdoor/).
 
 ## Perché gli asset sono in inglese se la documentazione è bilingue?
 
