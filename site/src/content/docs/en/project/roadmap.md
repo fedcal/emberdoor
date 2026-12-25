@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-123 of 1108 exit-criteria boxes are ticked (11%).
+123 of 1111 exit-criteria boxes are ticked (11%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -50,13 +50,13 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 0 | 10 | 0% | 0 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
 | 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 50 | 0% | 0 / 50 |
-| 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
+| 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 88 | 0% | 0 / 88 |
 | 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 51 | 0% | 0 / 51 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
 | 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 0 | 36 | 0% | 0 / 36 |
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
-| **All of section 5** | **123** | **1108** | **11%** | **117 / 1051** |
+| **All of section 5** | **123** | **1111** | **11%** | **117 / 1054** |
 
 ## Being worked on now
 
@@ -356,13 +356,13 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)
 
-13 milestones; 0 of 85 milestone boxes ticked.
+13 milestones; 0 of 88 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m152"></a>**M152** | Say what is missing, what is not enforced, and what will cost | not started, 0 of 11 | current work | unassigned (D123, D132) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M152+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m152--say-what-is-missing-what-is-not-enforced-and-what-will-cost--target-unassigned-d123-d132) |
 | <a id="m153"></a>**M153** | One record of every task and release | not started, 0 of 9 | current work | unassigned (D123, D132) | [M152](#m152) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M153+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m153--one-record-of-every-task-and-release--target-unassigned-d123-d132) |
-| <a id="m154"></a>**M154** | Refuse to promote what was not tested | not started, 0 of 9 | current work | unassigned (D123, D132) | [M153](#m153), [M94](#m94) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M154+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m154--refuse-to-promote-what-was-not-tested--target-unassigned-d123-d132) |
+| <a id="m154"></a>**M154** | Refuse to promote what was not tested | not started, 0 of 12 | current work | unassigned (D123, D132) | [M153](#m153), [M94](#m94) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M154+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m154--refuse-to-promote-what-was-not-tested--target-unassigned-d123-d132) |
 | <a id="m155"></a>**M155** | Deploy a pull request to development and test it there | not started, 0 of 11 | current work | unassigned (D123, D132) | [M154](#m154) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M155+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m155--deploy-a-pull-request-to-development-and-test-it-there--target-unassigned-d123-d132) |
 | <a id="m156"></a>**M156** | Accept, approve, release, and come back | not started, 0 of 11 | current work | unassigned (D123, D126, D132) | [M155](#m155), [M95](#m95) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M156+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m156--accept-approve-release-and-come-back--target-unassigned-d123-d126-d132) |
 | <a id="m157"></a>**M157** | From requirements to Jira, and to a developer's machine | not started, 0 of 9 | current work | unassigned (D123, D132, D134) | [M153](#m153) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M157+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m157--from-requirements-to-jira-and-to-a-developers-machine--target-unassigned-d123-d132-d134) |

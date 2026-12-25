@@ -109,6 +109,26 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   when it cannot measure. Records with no link stay valid and are listed as not covered. An anchor kept outside, a commit or a printed
   line, is compared only when given, and says nothing about links after the one it names. The verifying half of an Ed25519 signature over the chain is included; Emberdoor does not sign,
   creates no key, and no release is signed or attested by this.
+- `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
+  `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
+  compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
+  rejection always counts, and `status` says whether a platform enforced a yes. Every test result is recorded once,
+  whatever it says. A release does not become `live`, and a task not `mergeable`, while a recorded result is red (exit 1),
+  proves nothing, or is no longer on the platform (exit 2), unless a later complete run made up for the first two. Exit 1
+  then says that a test is red, not that the command failed. A task is not `delivered` while such a result stands against
+  its release, unless a newer release is live with nothing against it and git proves that it holds every merged change.
+  Where another task wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver
+  of production can say in the delivery file that the behaviour is still there or that the task was replaced; that
+  answers for one release and is always shown with the account. The check on the commit of a replaced task is `neutral`, never
+  `success`. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
+  platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+- **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
+  empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
+  why. `emberdoor delivery check` says it too, as a note that changes no exit code.
+- `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
+  own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
+- Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
+  `confirmations`. A `tenant.v1` file stays valid.
 
 ### Changed
 

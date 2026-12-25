@@ -63,6 +63,9 @@ one file and reports what is missing. It deploys nothing, approves nothing and c
 
 - `configured` is not `enforced`. Offline, an approval is only what the file says. Say so.
 - Repeat a plan fact with its source and date, as printed. Do not add one from memory.
+- Ask who may approve, and write only the accounts the user names in `approvers` of each environment. An empty
+  list means that nobody may approve there. Never write an entry in `confirmations` or `reconciliations`: a
+  person signs it, and you are not one.
 - Do not tell the user that a delivery is safe. The check says what is configured, not that it works.
 - A part shown as `not-built` is not in this version. Do not promise it.
 

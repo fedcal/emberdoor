@@ -61,34 +61,77 @@ describe('M152 · the engine knows no platform (-010, -015)', () => {
   });
 });
 
-test('no program is started and no file is written: the check only reads', () => {
-  assert.deepEqual(holding(/node:child_process|node:worker_threads/), []);
-  assert.deepEqual(holding(/writeFile|appendFile|mkdir|\brmSync|\bunlink|createWriteStream|renameSync|O_WRONLY|O_RDWR|O_CREAT/), []);
+/** Every file of this plugin that `from` needs, itself included. */
+function reached(from) {
+  const seen = new Set();
+  const walk = (rel) => {
+    if (seen.has(rel)) return;
+    seen.add(rel);
+    const { text } = files.find((f) => f.rel === rel);
+    for (const s of importsOf(text).filter((x) => x.startsWith('.'))) walk(path.posix.normalize(path.posix.join(path.posix.dirname(rel), s)));
+  };
+  walk(from);
+  return seen;
+}
+const WRITES = /writeFile|appendFile|mkdir|\brmSync|\bunlink|createWriteStream|renameSync|O_WRONLY|O_RDWR|O_CREAT/;
+
+test('M153 · programs are started in two files: git and gh, two more ways to the network', () => {
+  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/github-cli.mjs', 'lib/git.mjs']);
+  const pushes = holding(/'push'/);
+  assert.deepEqual(pushes, ['lib/record-git.mjs']);
+  assert.deepEqual(holding(/--force|--mirror|'\+refs/), []);
+});
+
+test('files are written in one place, the record (its temporary files, and the mark of the last reading in the git folder), and nothing runs in another thread', () => {
+  assert.deepEqual(holding(WRITES), ['lib/record-git.mjs']);
+  assert.deepEqual(holding(/node:worker_threads/), []);
 });
 
 describe('a real platform is only read', () => {
   const adapters = files.filter((f) => f.rel.startsWith('lib/adapters/'));
 
-  test('no adapter holds a write: no other method, no body, no query language that needs a POST', () => {
-    assert.ok(adapters.length >= 2);
-    assert.deepEqual(holding(/['"`](POST|PUT|PATCH|DELETE)['"`]|\bbody:|graphql/i, adapters), []);
+  test('no shipped adapter holds a write: no other method, no body, no query language that needs a POST', () => {
+    assert.ok(adapters.length >= 5);
+    assert.deepEqual(holding(/['"`](POST|PUT|PATCH|DELETE)['"`]|\bbody:|graphql|--(raw-)?field|--input|['"`]-[fFX]['"`]|\bwriteCheck\s*[(:=]/i, adapters), []);
+    const table = loadOperations();
+    const named = adapters.flatMap((f) => [...f.text.matchAll(/['"]([a-z]+\.[a-z]+)['"]/g)].map((m) => m[1])).filter((id) => table.has(id));
+    assert.ok(named.length > 5);
+    for (const id of named) assert.equal(table.get(id).tier, 'read', id);
   });
 
-  test('every operation is a read, and every client can only read, whatever a caller passes', () => {
-    for (const o of loadOperations().values()) assert.deepEqual([o.tier, o.writes], ['read', null], o.id);
+  test('the only call that could write is asked by reconcile, which has no adapter for a real platform', async () => {
+    assert.deepEqual(holding(/\.writeCheck\(/), ['lib/reconcile.mjs']);
+    const { ADAPTERS } = await import('../lib/adapters/index.mjs');
+    assert.deepEqual(ADAPTERS.facts, {});
+  });
+
+  test('every client for a real platform can only read, whatever a caller passes', () => {
     assert.deepEqual(holding(/createClient\(/, files.filter((f) => f.rel !== 'lib/http.mjs')), ['lib/adapters/index.mjs']);
-    assert.match(files.find((f) => f.rel === 'lib/adapters/index.mjs').text, /\.\.\.ctx\.http\?\.client, readOnly: true \}/);
+    const { text } = files.find((f) => f.rel === 'lib/adapters/index.mjs');
+    assert.equal(text.split('createClient(').length - 1, 2);
+    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: kind !== 'facts' \}/);
+    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: true \}/);
+  });
+
+  test('check and read import nothing that can reach git or the record', () => {
+    for (const from of ['lib/check.mjs', 'lib/read.mjs']) {
+      const seen = reached(from);
+      assert.ok(seen.has('lib/adapters/index.mjs'), from);
+      for (const rel of ['lib/git.mjs', 'lib/record-git.mjs', 'lib/reconcile.mjs']) assert.ok(!seen.has(rel), `${from}: ${rel}`);
+    }
+    assert.ok(reached('lib/read.mjs').has('lib/adapters/github-reader.mjs'));
   });
 });
 
-describe('M152 · operations (-010)', () => {
+describe('M153 · operations (-010)', () => {
   test('each one has a tier, a time-out, who performs it and what it does', () => {
     const operations = [...loadOperations().values()];
     assert.ok(operations.length > 0);
     for (const o of operations) {
       assert.ok(['read', 'outward', 'irreversible'].includes(o.tier), o.id);
       assert.ok(['engine', 'session', 'platform'].includes(o.performedBy), o.id);
-      assert.ok(o.timeoutMs > 0 && o.timeoutMs <= 60_000, o.id);
+      // A push may run the user's own hooks; a call to a platform may not take this long.
+      assert.ok(o.timeoutMs > 0 && o.timeoutMs <= (o.id === 'record.push' ? 120_000 : 60_000), o.id);
       assert.ok(o.what, o.id);
     }
   });

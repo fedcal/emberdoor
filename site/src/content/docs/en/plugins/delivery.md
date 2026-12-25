@@ -11,7 +11,7 @@ chat, pipeline and environments already exist. You describe them in one file. On
 what your platform does not enforce and what costs money.
 
 :::caution[Incubating]
-This plugin is off by default, and today it is a check. The delivery cycle it prepares is **not available**: see
+This plugin is off by default, and today it checks, and shows what GitHub shows. The delivery cycle it prepares is **not available**: see
 [what it does not do yet](#what-it-does-not-do-yet). The format of the file is fixed; more parts will use it.
 :::
 
@@ -37,6 +37,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 - Says which plan of your vendor offers what is missing, with the page that says so and the day it was read.
 - With `--online`, reads from GitHub whether an environment has a rule that holds a job until a person approves. It makes read-only
   calls, with your own token. It does not read your workflows: only a job that names the environment waits.
+- Says, for the tracker and the chat, whether the platform's own automation is configured, missing or not checkable, how to set it up and which
+  permission that needs. In this version every one is `not-checkable`: you have to look at it yourself.
+- Shows [what GitHub shows now](#what-github-shows-now) of your items, changes, checks, releases and environments. It only reads.
 - Asks you before Claude writes `.emberdoor/delivery.json` with a file tool or with a shell command that names the file. An override
   does not remove the question. [Some ways are not seen](#hooks).
 
@@ -46,12 +49,206 @@ When a run has both findings and something it could not measure, it exits 1.
 
 ## What it does not do yet
 
-- It keeps no record of tasks and releases.
+- It cannot fill the record from a real platform: `emberdoor delivery reconcile` answers `unsupported`, exit code 2. `read` shows the platform, and keeps nothing.
 - It does not refuse a build that was not tested. Until it does, only the rules of your code platform protect production.
 - It gives no database or files to each task.
-- `--online` reads GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit code 2.
+- `--online` and `read` know GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit code 2.
 - It does not read whether the automations of your tracker and your chat are active. It lists them for you to look at.
 - It accepts one production environment.
+
+## What GitHub shows now
+
+```bash
+emberdoor delivery read                             # the repository named in .emberdoor/delivery.json
+emberdoor delivery read --repository owner/name     # any repository you can see, with no file
+emberdoor delivery read 142                         # one item, or one release by its tag
+```
+
+It goes through your own `gh`, which keeps your credential to itself. When the delivery file names a variable for the forge's
+token and that variable is set, it uses that token instead. Emberdoor never asks for a credential, and never stores or prints one.
+Every call is a GET, and nothing is written: no record, no check, no file.
+
+For each item you see the assignee, the change that closes it, its checks and the release that holds it. For each release you see
+its commit, its items and where that commit was deployed.
+
+**Not known is not done.** GitHub does not show all that the cycle asks for. It says that a check passed, and not how many tests
+ran. It says that a deployment succeeded, and not which build is running now. When what happened goes further than what can be shown,
+the state is *not known*, with the reason. So a merged and closed item is not shown as delivered.
+
+| What you may see | Why |
+|---|---|
+| fewer checks than on the site | the last attempt of each check is counted. GitHub's page counts every attempt, and a skipped one as passed |
+| *no longer keeps them* | GitHub deletes old results. No result is not a pass |
+| *not looked at closely* | one run follows 10 items and 3 releases. Ask for another one by its key |
+| *reading stopped* | one run reads the 200 entries that changed last |
+| *not given*, exit code 2 | a missing right, the network, or the rate limit, with the time when it starts again |
+| a change *from a fork* | anyone can write "closes #1" in a change from a fork, so it counts only once it is merged |
+
+An item is linked to a change by GitHub's closing keywords in the change's description, such as `Closes #142`.
+
+## Your own names
+
+A project can give its own name to each state and to each environment. The name is shown beside the state and does not make a new one.
+
+```json
+{
+  "stateLabels": [{ "kind": "task", "state": "in_functional_test", "label": "Testing with the client" }]
+}
+```
+
+An environment takes a `label` of its own, next to its `id`.
+
+## The record
+
+The record is one history of every task and release, on the branch `emberdoor/delivery` of your own repository. Each step is one small file, chained to the
+one before. The commands that work on it are built and tested against a simulated platform:
+
+| Command | What it does |
+|---|---|
+| `emberdoor delivery reconcile` | reads the platforms, computes the states again, and adds only what is new. It never merges or forces a push |
+| `emberdoor delivery status` | shows the state of each task and release, since when, and who acts next |
+| `emberdoor delivery why <digest>` | shows how a digest got where it is: item, commit, tests, receipt, approver, environments, or `missing` |
+| `emberdoor delivery verify-ledger` | finds a step or a result that was edited, removed or reordered, and a branch that was rewritten since you last read it |
+
+**A step states a fact and does not prove it.** Anyone who can write to the branch can add a well-formed step. So `reconcile` never starts from the recorded state
+alone: it computes the history again from the platforms and adds nothing unless they give every recorded step again, with its accounts, results and digests. `why` gives the
+link to the platform that holds each fact, and marks the ones that only the record holds.
+
+**Who moves a release on.** Passed tests accept nothing by themselves: a release waits for a named person, also where the approval is `manual`. Where the delivery file says
+`platform`, only the platform's own approval counts. A yes counts for the environment it names, when it comes after the tests it is about. A rejection counts from anybody, at any time
+until production is being changed. `status` shows beside each release whether the word was `enforced` by a platform, only `stated`, or `manual`, and who gave it.
+
+**Who may approve is read for each environment,** in its own `approvers`. A list that is missing or empty means that **nobody** may approve there, and for production that
+nobody may confirm: no approval counts, not even one that the platform enforced. `reconcile` then ends with exit code 2 and names the environment. A list that cannot be read stops the whole run
+in the same way, and nothing is recorded. `emberdoor delivery check` names an environment that lists nobody before you need it.
+
+**What it needs.** The job that writes the record needs permission to write to the repository. On GitHub that is `contents: write`, and `checks: write` for the
+check on the commit, and nothing more. The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.
+GitHub lets only an app write a check, and the token of GitHub Actions counts as one; a personal token cannot. The commands of the record need git 2.31 or later.
+
+**When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
+`git update-ref -d refs/emberdoor/delivery`: the clone starts again from what the branch holds now.
+
+An acceptance that was only stated does not open production, and `status` says so. Nobody can tell from outside whether a person approved their own work:
+if that matters, let the platform forbid it.
+
+**Which test results count.** `reconcile` records every test result the first time it sees it, for tasks and releases, whatever it says and also when it stops for another reason. Then one rule holds:
+
+| A recorded result that | Exit code | What makes up for it |
+|---|---|---|
+| failed | 1 | a later complete run of the same test |
+| skipped a test, ran none, or could not be measured | 2 | a later complete run of the same test |
+| is no longer on your platform as it was | 2 | nothing, for the task or release that it belongs to |
+
+Until then a release does not become `live`, a task does not become `mergeable`, and the check on the commit is not `success`. A state that was reached before stays in the record. A complete run skips no test and runs at least one. It has to be the same test in the same
+environment: for a release on the same digests, for a task on the same commit or a later one of its change. A test that the delivery file does not name counts too.
+
+**Exit code 1 for an open task means that a test of it is red.** The command itself worked: it read and recorded everything. It is so also while somebody is still working on the task.
+With no task or release named, one open task with a red test is enough for exit code 1.
+
+**When a task has two changes,** a pass on one counts for a result of the other only after the other was merged, and only when it ran on code that holds that merge: on a later merge, or on a source tree
+that the platform gave after it. When you close a change without merging it, a later pass on the other change is enough. The check of the task follows the change that was opened last.
+On the other change `success` is only ever taken away, so to merge that one after a bad result, open it again as a new change.
+
+**When a release is live and one of its results is bad,** its tasks stay `in_release` and do not become `delivered`. A task that was `delivered` before stays so, and its check is not `success` any more.
+For the task, two things make up for it:
+
+- a later complete run of the same test on the same digests, unless the result was deleted;
+- a newer release that holds the change of the task and is live, with every required result passed and none skipped or not measured. The task is then `delivered` with the newer one.
+
+The bad result stays in the record. `status` shows it in the history of the task, for example `release 1.5.0 failed verify in production (run/1200); delivered with release 1.5.1`. The old release still answers with exit code 1 or 2 when you name it.
+
+`reconcile` asks git whether the newer release holds the change. That the platform lists the task in it is not enough.
+
+| The newer release that is live | The task | Exit code |
+|---|---|---|
+| holds the change, and nothing stands against it | becomes `delivered`, also when a later release goes wrong | 0 |
+| holds the change, and one of its own results is bad | stays `in_release` | 1 when a test failed, otherwise 2 |
+| does not hold it: the change was reverted, was merged later, or the release comes from another branch | stays `in_release` | the one of the old release: 1 when a test failed there, otherwise 2 |
+| cannot be read: lines of the change were written again, only a part of it is there, or your clone has not the commit | stays `in_release`, until you settle it as described below or a later release answers | 2 |
+
+A release holds a change when each line that the change wrote is there as it was written, and nothing that it took out is back at its place. Lines that come back at another place of the file are not looked for. Work elsewhere in the same files does not matter.
+
+**Repair a failed release with a change of the same task.** That change may write on the lines of the first one, and the task becomes `delivered` with the release that holds both. When a change of another task writes on those lines, the answer is exit code 2: git cannot tell a repair from a revert with other work on top.
+
+**When another task wrote on the same lines, you can settle it.** `reconcile` names the release, the file, the lines and each later commit, with its task and change when the record knows them. It also prints the start of the entry to write. Look at the release, then put the entry into `.emberdoor/delivery.json`, in a reviewed commit on the default branch:
+
+```json
+{
+  "schema": "tenant.v2",
+  "confirmations": [{
+    "task": "ORD-142",
+    "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
+    "laterCommits": ["2222222222222222222222222222222222222222"],
+    "meaning": "still-there",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "I placed an order in production, and it is sent as before"
+  }]
+}
+```
+
+| `meaning` | The task | Exit code |
+|---|---|---|
+| `still-there`: what the task did still works in that release | `delivered`, always shown as *delivered, confirmed by* the account | 0 |
+| `replaced`: another task does it in another way on purpose. Name that task in `replacedBy` | `replaced`, which is an end and not `delivered`. The check on its commit is `neutral`, never `success` | 0 |
+
+- **It answers for one release only,** built from that commit, and for that complete list of later commits. When a later live release has one more commit on the same lines, the entry no longer counts, and the exit code is 2 again. You can write a new entry for the later release.
+- **It covers nothing else.** A merge that is not in the release, a test that failed, was skipped or was deleted, and a clone without the whole history stay what they are.
+- **A person writes it.** The account must be one of the `approvers` of the production environment; when that lists nobody, no entry counts. No command writes the entry, and Claude asks you before it writes in this file: do not let it sign for you. Nothing proves who wrote the entry, so every text says *not verified*. The author of the change cannot be recognised either: ask for a review of this file by somebody else.
+- After the step is recorded, the entry may leave the file. A task that an earlier release had already delivered gets no new step: keep the entry there.
+
+That a person accepted the release after a trial does not count as this answer. It could count only if the record held the conditions of that task and the exact release that was tried. Today it does not hold them.
+
+When a task has more than one merged change, the release has to hold all of them. If you revert the first one and do the work in another way, the task stays `in_release`: nobody can tell that from a task with a part missing.
+
+**A change that you merge after the release went live counts too.** The task is not `delivered` until a release with nothing against it holds that change as well, and `reconcile` names the change that is missing. A task that was recorded as `delivered` before the merge keeps that state. If it was delivered by a newer release after a failed one, the exit code is again the one of the failed release, and its check is no longer `success`.
+
+`reconcile` does not see that you went back to an older release after this one was `live`.
+
+For this, run `reconcile` in a clone with the whole history and with the commit of the release, made without `--depth` and without `--filter`. A change that you copied to another branch, for example with `git cherry-pick`, is a different commit for git, so it is not recognised.
+
+An older release that is no longer the last one to go live is looked at only when you name it, or while one of its tasks is not `delivered`.
+
+**When the record cannot be written or used,** no check becomes `success`. One that said `success` loses it when a result is bad, and always when the record was changed, was rewritten or is there only in part.
+The next run with the whole record gives it back. If you name no task and the branch of the record is gone, `reconcile` does not know the tasks: name them.
+
+One case is stricter. Before production, a failed run of a test that the delivery file names makes the release `rejected`, and you need a new one. After a run that skipped a test, or could not be measured, the release has to be accepted and approved again on the new pass.
+A run that somebody deletes before `reconcile` saw it leaves no trace.
+With no task or release named, `reconcile` always looks at the release that went live last too.
+
+**Do not use exit code 0 as the permission to go to production.** It says that the state was read, also when the release is `rejected`: the first line of the text then says so and names the run.
+No command of this version gives that permission. It stays with the approval on your platform.
+
+**When you change the delivery file.** Each recorded step is judged with the file of the commit it names, so the old steps stay valid and only new ones follow the new file.
+An acceptance that the new file does not take, for example from a person who is no longer on the list of approvers, does not move a waiting release on: it has to be accepted again.
+Only commits of the default branch count. `reconcile` therefore needs the whole history: in GitHub Actions, set `fetch-depth: 0` for `actions/checkout`. A partial clone ends with exit code 2.
+
+**When the platform deleted an old run.** `reconcile` stops with exit code 2 and names what is missing. You cannot make up for it in the delivery file.
+A release needs a new release in its place; until then this also holds for the one in production. A task keeps its last recorded state, and new tests do not change that:
+cancel the item and go on with a new one. So keep the results on your platform for longer than a delivery takes.
+
+**When a fact arrives late.** A result can reach the platform after later steps were recorded. `reconcile` then stops with exit code 1, or 2 when the late result proves nothing, and prints the late fact and the hash of the last step.
+If that is what happened, ask for a new computation in the delivery file, in a reviewed commit:
+
+```json
+{
+  "schema": "tenant.v2",
+  "reconciliations": [{
+    "subject": { "kind": "release", "id": "r-7" },
+    "late": [{ "ref": "run/77", "at": "2026-12-24T09:00:00Z" }],
+    "upTo": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "The result was written an hour late"
+  }]
+}
+```
+
+The next run adds one step that names the late fact, and computes the state again from the facts. You cannot choose the state. The old steps stay in the record and no longer count.
+`status` shows the account as *said by*, because nothing proves who wrote it. A task that the release carried needs a request of its own.
+
+**What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 
 ## What it will never do
 
@@ -95,8 +292,9 @@ command, or when git changes it (`git apply`, `git checkout`). Review the file l
 
 ## Contracts
 
-The file follows `tenant.v1`, and each environment in it follows `environment.v1`. The fields are in
-[Contracts](/en/reference/contracts/). Both are published: a change to them is a new version. For a field they do not
+The file follows `tenant.v1`, or `tenant.v2` when it has `reconciliations` or `confirmations`: change the value of `schema`, and nothing else. Each
+environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`. The fields are in
+[Contracts](/en/reference/contracts/). `tenant.v1` and `environment.v1` are published: a change to them is a new version. For a field they do not
 have, use `extra`: nothing reads it, and the check names it. An example for Spring Boot, Angular and three environments is in
 `plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. The output of `--json` is described in
 `plugins/emberdoor-delivery/references/json-output.md`.

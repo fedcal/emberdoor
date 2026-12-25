@@ -44,6 +44,16 @@ same role, but only one can be production. If you have one production for each r
 { "notUsed": [{ "role": "acceptance", "reason": "one customer, who tries it in development" }] }
 ```
 
+Several environments can be `development` or `acceptance`: the work then has to pass in every one, in the number of `order`. The `kind` of a test
+result can be any name too, such as `security-scan`; each kind you name has to pass.
+
+**Who may approve.** List the accounts in `approvers`, inside each environment. When the list is missing or empty, **nobody** may approve
+there, and nobody may confirm for production: [`reconcile`](/en/plugins/delivery/#the-record) ends with exit code 2 and says why.
+
+```json
+{ "id": "production", "approvers": [{ "provider": "github", "accountId": "1002" }] }
+```
+
 **Never write a credential in this file.** A key such as `credentials.token` holds the *name* of a variable. The value
 stays in the secret store of your platform.
 
@@ -101,7 +111,8 @@ vendors' plans offer, each with its page and the day it was read.
 The tracker, the chat, the code platform and their plans are yours. For a part that is missing, the check names the account to
 create and links to the vendor's page. The tracker and the chat are optional.
 
-For the chat, install your vendor's own app and send the subscription command that the check prints. Emberdoor sends no message.
+The platforms' own automations move the items and send the notices; Emberdoor does neither. The lines `automation:tracker` and `automation:chat` say how to set them up and
+which permission that needs. They are `configured`, `missing`, or `not-checkable` when no program could read them. This version can read none, so look at them yourself: the check lists them at the end.
 
 ## For another program
 
