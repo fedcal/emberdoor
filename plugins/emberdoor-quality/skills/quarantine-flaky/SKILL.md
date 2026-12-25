@@ -240,8 +240,10 @@ Full catalogue in `references/flake-taxonomy.md`. The high-yield moves:
   are not represented.
 - **Runner cannot tag or exclude tests** → move quarantined specs to a separate directory
   excluded from the merge-blocking command, and schedule that directory. Same protocol.
-- **Root-causing in step 3** → apply Emberdoor's debugging discipline (AUTHORING.md section 7); the reduced debugging loop is in
-  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced debugging rule".
+- **Root-causing in step 3** → apply Emberdoor's debugging discipline (AUTHORING.md section 7): one
+  written belief that a run could disprove, one change at a time, and the result of each kept in the
+  quarantine entry. Decide the number of runs before the fix, from the failure rate: a test that
+  fails 1 time in 10 needs at least 20 clean runs before you believe it.
 - **Owner unavailable / nobody will take it** → that is a management finding, not a technical
   one. File it as `finding.v1` with `severity: high` and leave the entry overdue and visible
   rather than silently extending the deadline.

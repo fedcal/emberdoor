@@ -190,8 +190,10 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 | ogni artefatto della blackboard valida sul suo contratto | un artefatto non è analizzabile, ha uno `schema` sconosciuto o mancante, oppure fallisce la validazione |
 | integrità degli hook | uno script di hook, una voce di `hooks.json` o un file di libreria che importa differisce dallo SHA-256 in `hooks/integrity.json` del plugin (`node scripts/hook-integrity.mjs --write` lo rigenera dopo una modifica rivista); `CNM` quando nessun manifest è leggibile |
 | salute dei server MCP | un server MCP dichiarato parte ma non risponde a `tools/list` (`FAIL`); `CNM` quando non si riesce a interrogarlo |
-| coesistenza degli hook | non fallisce mai: una `note` elenca gli eventi che anche un altro plugin o livello di impostazioni gestisce. Ognuno viene eseguito; la nota è l'elenco |
+| coesistenza degli hook | non fallisce mai: una `note` elenca gli eventi che anche un altro plugin o livello di impostazioni gestisce. Ognuno viene eseguito; la nota è l'elenco. Un plugin con la cartella mancante o chiusa è `CNM` |
+| regole rifiutate | non fallisce mai: `CNM` quando una riga di `.emberdoor/memory/learned.jsonl` non si può leggere, una `note` per un rifiuto senza traccia della regola che rifiuta. Nessuna riga se il progetto non ha quel file |
 | file di regole | non fallisce mai: una `note` elenca gli agenti citati in `~/.claude/rules/` o `.claude/rules/` che non sono installati |
+| `name-collision` | non fallisce mai: una `note` per ogni skill o agente di Emberdoor il cui nome appartiene anche a un'altra skill, comando o agente installato, con il nome completo che sceglie quello di Emberdoor. I comandi integrati in Claude Code non vengono confrontati. `CNM` quando un plugin installato non si può leggere o la sua cartella manca |
 | scala (M16) | `scale` non nomina alcuna scala di `profiles/scales.json` (è allora trattata come la più severa). Una scala non impostata è una `note`; una impostata è `ok` ed elenca le otto dimensioni che governa |
 | registro delle azioni (M16) | solo sotto una scala che rende obbligatorio il registro: `business.actionLedger` è `false`, `enforcement` è `off`, oppure `emberdoor-business` non è abilitato |
 | classe avversariale (M68) | mai: mostra sempre modello ed effort della classe da `agent-classes.json` |
@@ -224,13 +226,14 @@ $ emberdoor doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (emberdoor-core: 104 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 107 files, 20 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
          emberdoor: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/project/.claude/rules)
+  ok   no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)
 
 All checks passed.
 [exit 0]
@@ -341,7 +344,7 @@ Codici di uscita: `0` ogni modello dichiarato coincide con la sua classe, `1` ri
 
 ## `emberdoor memory candidates`
 
-Elenca i candidati di correzione in attesa, le frasi che `prompt-context` ha catturato dai tuoi prompt. Non sono memoria; li giudica l'agente `memory-curator`. `0 candidates pending.` quando non ce ne sono. Vedi l'output catturato qui sotto.
+Elenca i candidati di correzione in attesa, le frasi che `prompt-context` ha catturato dai tuoi prompt. Non sono memoria: l'agente `memory-curator` li smista, e uno diventa un fatto solo dopo il tuo sì esplicito. L'eccezione: una preferenza innocua (lingua, formato, nomi o strumento) che esprimi in tre sessioni diverse [diventa un fatto da sola](/it/concepts/memory/#una-correzione-che-ripeti). Ogni riga dice quante sessioni ha raggiunto. `0 candidates pending.` quando non ce ne sono. Vedi l'output catturato qui sotto.
 
 ## `emberdoor usage ingest`
 

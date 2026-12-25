@@ -3,8 +3,8 @@
   "releaseDate": "2026-12-25",
   "preRelease": true,
   "roadmap": {
-    "ticked": 125,
-    "total": 1170,
+    "ticked": 150,
+    "total": 1171,
     "revised": "2026-12-25"
   },
   "tests": {
@@ -97,7 +97,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 20,
-      "skills": 23
+      "skills": 26
     },
     {
       "id": "emberdoor-economics",

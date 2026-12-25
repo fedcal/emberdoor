@@ -22,6 +22,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   takes its commands from `scripts/node-typescript/commands.mjs`, which reads the package manager, the scripts, the
   test runner and how to run one test file from the project, starts nothing, and exits 2 when something cannot be
   told. A set of 29 requests to measure which agent a request reaches is in `evals/routing/`; it has not been run.
+- **`design-controls` (`emberdoor-dev`): the details of dropdowns, buttons, labels and messages.** Numbered rules
+  with their sources, a reference in plain HTML, CSS and JavaScript with every state in light and dark, and
+  `check-controls.mjs`, which finds on a built page fields without a visible label, vague buttons, rival main
+  actions, missing states and small targets, and says what it did not check. The agents and skills that write
+  or review interfaces point to it.
 
 ## [0.3.7] — 2026-12-25
 

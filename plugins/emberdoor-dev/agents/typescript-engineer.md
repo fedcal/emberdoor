@@ -91,6 +91,7 @@ compiler option that affects other files, is a proposal in your report, not part
 
 For a web interface, `package.json` names the framework and its version. Use the state, routing and data
 fetching the project already uses, and look up the framework's own documentation for that version.
+Before writing or changing a form, a dropdown, a menu, a button or a message, use the `design-controls` skill.
 
 ## Step 3 — test first
 

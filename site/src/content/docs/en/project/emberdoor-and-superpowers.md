@@ -62,7 +62,7 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Difference in mechanism.** Today there is none. When M93 ships, approval is an artifact a hook reads, not a line in the chat.
 
-**Without superpowers today.** You keep requirement elicitation (`write-requirements`) and, for role fleets, the four-step `plugins/emberdoor-business/skills/design-role-fleet/references/brainstorm-fallback.md`. That file asks for a three-sentence intent, three to five non-goals, at most five design-changing questions and recorded assumptions. You lose the approach comparison, the builder check, the written design document and the stop before building.
+**Without superpowers today.** You keep requirement elicitation (`write-requirements`) and, for role fleets, the four-step `plugins/emberdoor-business/skills/design-role-fleet/references/settle-intent.md`. That file asks for a three-sentence intent, three to five non-goals, at most five design-changing questions and recorded assumptions. You lose the approach comparison, the builder check, the written design document and the stop before building.
 
 ### writing-plans
 
@@ -80,7 +80,7 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Difference in mechanism.** Planned: a plan is parsed against a schema, where superpowers relies on Markdown headings and the model's self-review.
 
-**Without superpowers today.** The "planning and elicitation" section of `plugins/emberdoor-quality/references/tdd-fallback.md` says to shape work into waves, each with a gate a reviewer can run as a command and a numeric threshold, and to put the step most likely to invalidate the plan first. You lose task interfaces, the review-focus list and the structured self-review.
+**Without superpowers today.** The planning agents of `emberdoor-quality` say to shape work into waves, each with a gate a reviewer can run as a command and a numeric threshold, and to put the cheapest step that could prove the plan wrong first. You lose task interfaces, the review-focus list and the structured self-review.
 
 ### executing-plans
 
@@ -98,7 +98,7 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Difference in mechanism.** Planned: the ledger is written by code and read back by a hook after compaction. In superpowers the script exists, but the model decides to invoke it.
 
-**Without superpowers today.** You lose the ledger, the pre-flight conflict scan, per-task briefs and the ruling log. The `plugins/emberdoor-quality/references/tdd-fallback.md` file has no equivalent.
+**Without superpowers today.** You lose the ledger, the pre-flight conflict scan, per-task briefs and the ruling log. Nothing in Emberdoor replaces them yet.
 
 ### test-driven-development
 
@@ -110,7 +110,7 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Requirements.** REQ-SP-014 (gate on test-first evidence), REQ-SP-032 (test-quality checks).
 
-**In Emberdoor today.** The "Test-first, reduced" section of `plugins/emberdoor-quality/references/tdd-fallback.md`: six steps from acceptance criterion to refactor, plus a checklist. The playbook `plugins/emberdoor-core/playbooks/feature-delivery.yaml` names a flag `tests_written_before_implementation`; no `.js` or `.mjs` file under `plugins/` reads it.
+**In Emberdoor today.** The test-first rule and its checklist, written in `plugins/emberdoor-quality/agents/test-strategist.md` and `plugins/emberdoor-quality/skills/test-plan/SKILL.md`. The playbook `plugins/emberdoor-core/playbooks/feature-delivery.yaml` names a flag `tests_written_before_implementation`; no `.js` or `.mjs` file under `plugins/` reads it.
 
 **Planned.** M93 ships a `test-first` skill and M94 ships the gate. The M94 exit criteria require that, with the test-first discipline at `gate`, a replayed session that writes source before a failing test run is denied, that the replay prints its false-block count, and that a bug-fix fixture whose test never failed is reported as "no fail-first proof".
 
@@ -128,7 +128,7 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Requirements.** REQ-SP-016.
 
-**In Emberdoor today.** The "Debugging without superpowers" section of `plugins/emberdoor-quality/references/tdd-fallback.md`: seven steps (reproduce, falsifiable belief, cheapest experiment, one change recorded in a file, bisect, prove the cause twice, regression test before the fix). Condition-based waiting is covered by `plugins/emberdoor-quality/skills/quarantine-flaky/SKILL.md` and `plugins/emberdoor-quality/agents/e2e-engineer.md`.
+**In Emberdoor today.** The causal-analysis rule in `plugins/emberdoor-quality/skills/postmortem/SKILL.md`: reproduce, write a cause that can be shown false, run the cheapest experiment one change at a time, prove the cause by making the failure appear and disappear, write the regression test before the fix. Condition-based waiting is covered by `plugins/emberdoor-quality/skills/quarantine-flaky/SKILL.md` and `plugins/emberdoor-quality/agents/e2e-engineer.md`.
 
 **Planned.** M93: a `debug-root-cause` skill, a `debug.v1` record and a failed-fix counter. The exit criteria require that, with the debug discipline at `gate`, the fourth fix attempt after three failed ones is stopped by the hook and a `debug.v1` record with at least one hypothesis exists.
 
@@ -170,7 +170,7 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Difference in mechanism.** Planned: the review package is built by code with a fixed commit range, and findings are structured records.
 
-**Without superpowers today.** The table in `tdd-fallback.md` names the reviewing skills as the delegated ones, and the file contains no reduced review procedure. You keep the security reviewers. You lose a general review step.
+**Without superpowers today.** You keep the security reviewers. You lose a general review step.
 
 ### receiving-code-review
 
@@ -398,9 +398,9 @@ Two plugins of the `superpowers-marketplace` cache are present locally: `superpo
 
 **`double-shot-latte` (https://github.com/obra/double-shot-latte, retrieved 2026-12-08).** Version 1.2.0, MIT. A Stop hook intercepts the agent's attempt to stop, and a separate Claude instance judges from recent context whether work should continue. It needs Claude Code and `jq`. Verdict: planned. REQ-SP-020 in M93 provides continuous execution with deterministic stop conditions instead of a decision judged by a model.
 
-## Where Emberdoor delegates today
+## Where Emberdoor delegated on 2026-12-08
 
-Counted on 2026-12-08 over `plugins/`. M92 has to replace every one of these lines, and its exit criterion is that the count reaches 0.
+Counted on 2026-12-08 over `plugins/`, before M92 replaced these lines. On 2026-12-24 the first command below prints 0, and the validator fails if a line comes back. The tables are kept as the record of what was replaced.
 
 ```bash
 grep -rn 'superpowers:' plugins | wc -l                       # 211 lines
@@ -414,7 +414,7 @@ By Emberdoor plugin:
 | Plugin | Lines | Files | Representative paths |
 |---|---|---|---|
 | `emberdoor-dev` | 54 | 33 | `plugins/emberdoor-dev/agents/fastapi-engineer.md`, `plugins/emberdoor-dev/agents/domain-modeler.md` |
-| `emberdoor-quality` | 33 | 12 | `plugins/emberdoor-quality/agents/test-strategist.md`, `plugins/emberdoor-quality/references/tdd-fallback.md` |
+| `emberdoor-quality` | 33 | 12 | `plugins/emberdoor-quality/agents/test-strategist.md` |
 | `emberdoor-growth` | 26 | 13 | `plugins/emberdoor-growth/agents/audience-builder.md`, `plugins/emberdoor-growth/agents/launch-strategist.md` |
 | `emberdoor-pmo` | 16 | 9 | `plugins/emberdoor-pmo/agents/risk-manager.md`, `plugins/emberdoor-pmo/skills/roadmap/SKILL.md` |
 | `emberdoor-ops` | 14 | 12 | `plugins/emberdoor-ops/agents/cloud-architect.md`, `plugins/emberdoor-ops/skills/containerise/SKILL.md` |
@@ -451,7 +451,7 @@ Each row ties a requirement to the text of `docs/research/parity/superpowers.md`
 |---|---|---|
 | REQ-SP-001 | The texts that govern contributors say Emberdoor owns its disciplines, instead of declaring a dependency. | Planned, M92 |
 | REQ-SP-002 | No asset names a `superpowers:` skill, and the validator fails if one does. | Planned, M92 |
-| REQ-SP-003 | The two fallback files are deleted once the owned skills exist, so no reduced path remains. | Planned, M92 |
+| REQ-SP-003 | The two fallback files are gone, so no reduced path remains: each asset states the rule it applies. | Built, M92 |
 | REQ-SP-004 | The outcome eval compares Emberdoor with and without itself, not Emberdoor plus superpowers. | Planned, M84 |
 | REQ-SP-005 | Declined: no coexistence detection (D28). | Not carried over |
 | REQ-SP-006 | Site, README and NOTICE describe Emberdoor as self-contained. | Planned, M92 |
@@ -515,10 +515,10 @@ This page therefore compares mechanisms and requirements, not results.
 
 ## Using Emberdoor without superpowers today
 
-Emberdoor detects superpowers at run time. When it is installed, the quality assets delegate to it. When it is absent, they follow reduced checklists and say which path they took. Two fallback files ship:
+Emberdoor does not look for superpowers and hands nothing to it. Each agent and skill states the discipline it applies in its own text, and the two fallback files Emberdoor used to ship are gone:
 
-- `plugins/emberdoor-quality/references/tdd-fallback.md`. It holds a delegation table and four reduced procedures: test-first (six steps and a checklist), debugging (seven steps), verification before claiming completion (six checks, with a `partial` hand-off when one fails), and planning and elicitation (concrete-example questions, given/when/then criteria, waves with runnable gates). It is thinner than the superpowers skills and says so.
-- `plugins/emberdoor-business/skills/design-role-fleet/references/brainstorm-fallback.md`. It holds a four-step procedure for settling intent before drawing a role fleet: three intent sentences, three to five non-goals, at most five design-changing questions, and recorded assumptions. It does not replace a full brainstorming session, and the skill's report says so.
+- the shared checklist of `emberdoor-quality` is now written, a part each, in the agents and skills that cited it;
+- the four steps for settling intent before drawing a role fleet stay with the one skill that uses them, in `plugins/emberdoor-business/skills/design-role-fleet/references/settle-intent.md`.
 
 You keep memory, contracts, every gate, orchestration, worktree isolation for agents, and every vertical. You lose the depth of the full test-first and debugging methods, the design-approval stop, task plans with interfaces, the execution ledger, the review loops and session diagnosis, until the milestones named above ship. The [FAQ](/en/project/faq/) answers the same question briefly.
 

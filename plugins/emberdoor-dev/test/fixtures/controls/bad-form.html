@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bad form</title>
+<style>
+  input, button { min-height: 44px; min-width: 44px; }
+  button[disabled] { opacity: .5; }
+  [aria-busy="true"] { opacity: .7; }
+</style></head>
+<body><main><form method="post" action="/join">
+  <p><input id="email" type="email" placeholder="Email address"></p>
+  <p>Phone <input id="phone" type="tel"></p>
+  <p><label for="vat">VAT number</label> <input id="vat" aria-invalid="true" value="12"> <span class="field-error">Wrong</span></p>
+  <p><label for="city">City</label> <input id="city" aria-describedby="city-help"></p>
+  <button type="submit">Submit</button>
+</form></main></body></html>

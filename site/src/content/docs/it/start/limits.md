@@ -278,6 +278,9 @@ comprende.
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.
 - **Non è una misura di lavoro migliore.** La valutazione dei risultati è progettata e non è stata
   eseguita. Questo sito non afferma che Emberdoor dia risultati migliori, più rapidi o più sicuri.
+- **Non è misurato se si attiva la skill giusta.** Nessuno ha misurato quante volte una richiesta a parole
+  proprie attiva la skill o l'agente di Emberdoor che dovrebbe. Se resta in silenzio, chiamala con il nome
+  completo. Il [programma di misura](https://github.com/fedcal/emberdoor/blob/main/evals/activation/README.md) è pronto e non è stato eseguito.
 - **Non è multi-harness.** Funziona solo con Claude Code. Per Cursor, Codex o Gemini CLI usa uno
   strumento fatto per loro.
 - **Non è una libreria di prompt.** Per un catalogo ampio da cui copiare, ECC è più grande.
