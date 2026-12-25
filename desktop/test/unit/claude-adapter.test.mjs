@@ -5,3 +5,4 @@
 import '../engine/claude-ends.checks.mjs';
 import '../engine/claude-workers.checks.mjs';
 import '../engine/claude-questions.checks.mjs';
+import '../engine/claude-results.checks.mjs';

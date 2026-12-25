@@ -97,7 +97,8 @@ function sayEnd({ state, say }, said) {
 }
 
 /**
- * `follow(message)` is told every line after the work was given, and `close()` when nothing is left: they are for what a run
+ * `follow(message)` is told every line after the work was given, and `close(isCut)` when nothing is left, where
+ * `isCut` says that a person waits for the end: they are for what a run
  * has besides its process, such as its workers. `say` is the one of the port.
  */
 export function createRun({ runId, order, say, marks, note, follow, close, limits = LIMITS }) {
@@ -115,7 +116,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
     state.isOver = true;
     leaving.end();
     hearing.end();
-    await Promise.resolve().then(close).catch(() => note('not-closed'));
+    await Promise.resolve().then(() => close(state.forced === 'stopped')).catch(() => note('not-closed'));
     await marks.forget(runId).catch(() => note('mark-not-deleted'));
     sayEnd({ state, say }, hearing.ended(code));
   }

@@ -37,9 +37,11 @@ function assemble({ marks, note, limits, questions, handoffs }, { runId, order, 
   const workers = createWorkers({ say });
   const asked = questions?.open({ runId, workerOf: workers.ofCall, say }) ?? null;
   const watching = handoffs?.watch({ runId, order, say }) ?? null;
-  const close = async () => { await Promise.all([asked?.close(), watching?.close()]); };
-  const run = createRun({ runId, order, say, marks, note, limits, follow: (message) => { workers.hear(message); watching?.look(message); }, close });
-  return { run, close, config: async () => await asked?.config() ?? null };
+  const close = async (isCut) => { await Promise.all([asked?.close(), watching?.close(isCut)]); };
+  const run = createRun({ runId, order, say, marks, note, limits, follow: (message) => { workers.hear(message); watching?.hear(message); }, close });
+  /** What has to be there before the launch, and the file of the question tool. */
+  const prepare = async () => { await watching?.ready; return await asked?.config() ?? null; };
+  return { run, close, prepare };
 }
 
 /** `start` of the port, for one run. Whatever goes wrong after the launch, the process is ended before the answer. */
@@ -55,17 +57,17 @@ function createStarting(given, { runs, spent }) {
     const { runId, order } = asked;
     const { reason, program, env } = await lookBefore(given, asked);
     if (reason) return no(reason);
-    const { run, close, config } = assemble(given, asked);
+    const { run, close, prepare } = assemble(given, asked);
     let isLaunched = false;
     try {
       const sources = await given.sources(order.folder);
       if (!SOURCES.includes(sources)) return no('failed');
-      const args = argumentsOf({ runId, order, sources, config: await config() });
+      const args = argumentsOf({ runId, order, sources, config: await prepare() });
       // From here to the launch nothing waits: a stop comes before, and nothing is started, or after, and finds the process.
       isLaunched = !spent.has(runId) && run.launch({ program, args, env, start: given.start, times: given.times });
       if (!isLaunched) return no('failed');
       runs.set(runId, run);
-    } finally { if (!isLaunched) await close(); }
+    } finally { if (!isLaunched) await close(true); }
     run.gone().then(() => runs.delete(runId));
     return open(run, runId);
   };
