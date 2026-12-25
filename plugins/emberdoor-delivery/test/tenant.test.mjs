@@ -127,8 +127,10 @@ describe('a file that is wrong', () => {
       assert.equal(old.status, 1, old.all);
       assert.match(problem(old, '').text, new RegExp(`${key}.*tenant\\.v2`), 'the first version has no such list, and the message says which one has');
     }
-    assert.equal(said(one(), one(elsewhere), one({ task: 'ORD-150' })).status, 0);
-    assert.equal(said(one({ meaning: 'replaced', replacedBy: 'ORD-150' })).status, 0);
+    // Nothing is wrong in the file. Whether the words count is not measured (confirmations-reviewed.test.mjs), and that alone gives 2.
+    for (const r of [said(one(), one(elsewhere), one({ task: 'ORD-150' })), said(one({ meaning: 'replaced', replacedBy: 'ORD-150' }))]) {
+      assert.deepEqual([r.status, r.data.problems, r.data.capabilities.filter((c) => c.finding || c.state === 'could-not-measure').map((c) => c.id)], [2, [], ['confirmations']], r.all);
+    }
     assert.match(problem(said(one(), one({ meaning: 'replaced', replacedBy: 'ORD-150' })), 'confirmations').text, /more than one/);
     assert.match(problem(said(one({ meaning: 'replaced' })), 'confirmations.0').text, /replacedBy/);
     assert.match(problem(said(one({ replacedBy: 'ORD-150' })), 'confirmations.0').text, /replacedBy/);
