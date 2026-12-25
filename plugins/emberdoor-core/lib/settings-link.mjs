@@ -5,6 +5,7 @@
  * Looked for only when the file written has more than one name, in every state folder from `from` and from the
  * file itself up to the root. Node standard library only.
  */
+import { stepDisk } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,7 +14,7 @@ import { STATE_DIRS } from './names.mjs';
 /** The files that switch the gates on and off, and the one that holds what a person decided. */
 export const SETTINGS_FILES = Object.freeze(['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl']);
 
-const lookAt = (file) => { try { return fs.statSync(file, { bigint: true }); } catch { return null; } };
+const lookAt = (file) => { stepDisk(); try { return fs.statSync(file, { bigint: true }); } catch { return null; } };
 
 function* above(dir) {
   for (let cur = path.resolve(dir); ; cur = path.dirname(cur)) {

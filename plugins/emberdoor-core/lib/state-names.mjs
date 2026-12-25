@@ -9,7 +9,7 @@
  * `scratch/$X` too, and `scr$X` as `$X`.
  * Node standard library only; asks the disk only where the known part of the path leads.
  */
-import { step } from './judge-budget.mjs';
+import { step, stepDisk } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SUBST, expandBraces, globCouldBe, isAbsolute, toPosix, withSubst } from './switchboard-write.mjs';
@@ -56,7 +56,8 @@ function normalized(parts) {
 
 /**
  * The folders there are, on disk or made by the command (`made()` gives the paths it makes). `names(dir)`: those in
- * `dir`, folded and sorted; null when it cannot be listed or holds more than MAX_ENTRIES.
+ * `dir`, folded and sorted; null when it cannot be listed or holds more than MAX_ENTRIES. `leads(dir)`: its real path,
+ * null when it is not there.
  */
 export function folderView(made) {
   const making = once(() => {
@@ -72,10 +73,11 @@ export function folderView(made) {
     }
     return inside;
   });
-  const isDirectory = (at) => { try { return fs.statSync(at).isDirectory(); } catch { return false; } };
+  const isDirectory = (at) => { stepDisk(); try { return fs.statSync(at).isDirectory(); } catch { return false; } };
   const names = once((dir) => {
     const found = new Set(making('all').get(dir));
     let [open, count, listed] = [null, 0, true];
+    stepDisk();
     try {
       open = fs.opendirSync(dir);
       for (let e = open.readSync(); e && count <= MAX_ENTRIES; e = open.readSync()) {
@@ -89,7 +91,8 @@ export function folderView(made) {
     return listed && count <= MAX_ENTRIES ? [...found].sort() : null;
   });
   const has = once((at) => isDirectory(at) || Boolean(making('all').get(path.posix.dirname(at))?.has(foldName(path.posix.basename(at)))));
-  return { names, has };
+  const leads = once((at) => { stepDisk(); try { return toPosix(fs.realpathSync.native(at)); } catch { return null; } });
+  return { names, has, leads };
 }
 
 /** Does one of these sorted names begin with `start`? */
@@ -130,17 +133,18 @@ function withFoldersOpened(parts, view) {
 }
 
 /** Where the known folders at the start of the path lead, through links. */
-function throughLinks(parts) {
+function throughLinks(parts, view) {
   const first = parts.findIndex(isOpen);
   const known = parts.slice(0, first).join('/') || '/';
-  try { return [...toPosix(fs.realpathSync.native(known)).split('/'), ...parts.slice(first)]; } catch { return parts; }
+  const real = view.leads(known);
+  return real === null ? parts : [...real.split('/'), ...parts.slice(first)];
 }
 
 /**
  * @param {string} spelling the target as the shell reads it
  * @param {string} dir the absolute folder it is written from
  * @param {string} root the folder that stands for one that is not known
- * @param {{ names: Function, has: Function }} view the folders there are, from folderView()
+ * @param {{ names: Function, has: Function, leads: Function }} view the folders there are, from folderView()
  * @returns {string[]} the always-asked files and settings files it can be, the first kind first
  */
 export function possibleStateFiles(spelling, dir, root, view) {
@@ -154,7 +158,7 @@ export function possibleStateFiles(spelling, dir, root, view) {
     // A folder that is only a variable, at the start: what follows is judged as in the project, as every target is.
     const tail = from > 0 ? typed.slice(from).join('/') : one;
     const full = isAbsolute(tail) ? tail : `${from > 0 ? root : dir}/${tail}`;
-    for (const parts of withFoldersOpened(full.split('/'), view).map(normalized).filter((p) => p.some(isOpen)).flatMap((p) => [p, throughLinks(p)])) {
+    for (const parts of withFoldersOpened(full.split('/'), view).map(normalized).filter((p) => p.some(isOpen)).flatMap((p) => [p, throughLinks(p, view)])) {
       const state = parts.findLastIndex((p, i) => i < parts.length - 1 && STATE_DIRS.includes(foldName(p)));
       if (state === -1) continue;
       const below = parts.slice(state + 1);

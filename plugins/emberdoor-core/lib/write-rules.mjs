@@ -18,10 +18,10 @@
  * Node standard library only. Reads the disk (realpath, lstat, readlink); never writes.
  */
 import { step } from './judge-budget.mjs';
-import fs from 'node:fs';
 import path from 'node:path';
 import { SECRETS, DOCUMENTED_EXAMPLES, secretMatches } from './secrets.mjs';
 import { foldName } from './fold-name.mjs';
+import { newPlaces, realPlace, realRoot } from './real-place.mjs';
 import { STATE_DIRS } from './names.mjs';
 
 // Case-insensitive volumes are the default on macOS and Windows: `.GitHub/Workflows/ci.yml`
@@ -43,7 +43,6 @@ export const ALWAYS_PROTECTED = Object.freeze(
   STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl'].map((file) => `**/${dir}/${file}`)));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
-const MAX_SYMLINK_HOPS = 40;
 
 const posix = (p) => p.replace(/\\/g, '/');
 
@@ -51,9 +50,7 @@ const posix = (p) => p.replace(/\\/g, '/');
 // double-star-slash token to `(?:.*/)?` and then ran the `*` and `?` rules over its own output,
 // producing `([^/]:.[^/]*/)` — a pattern that needs a literal colon — so every glob starting
 // with a double-star-slash, the default `**/*.lock` included, never matched anything.
-export function globMatch(glob, target, foldCase = false) {
-  if (foldCase) return globMatch(foldName(glob), foldName(target));
-  step(glob.length + target.length);
+function patternOf(glob) {
   let re = '';
   for (let i = 0; i < glob.length; i += 1) {
     const c = glob[i];
@@ -63,43 +60,24 @@ export function globMatch(glob, target, foldCase = false) {
     else if (c === '?') re += '[^/]';
     else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
-  return new RegExp(`^${re}$`).test(target);
+  return re;
 }
 
-/** Where a dangling symlink at `p` points, or null when `p` is not a symlink. */
-function linkTarget(p) {
-  try {
-    if (fs.lstatSync(p).isSymbolicLink()) return path.resolve(path.dirname(p), fs.readlinkSync(p));
-  } catch { /* not there */ }
-  return null;
+export function globMatch(glob, target, foldCase = false) {
+  step(glob.length + target.length);
+  return new RegExp(`^${patternOf(foldCase ? foldName(glob) : glob)}$`).test(foldCase ? foldName(target) : target);
 }
 
 /**
  * `abs` relative to the real project root after resolving symlinks: the real path of `abs` if
- * it exists, otherwise of its nearest existing ancestor with the missing tail re-appended.
- * Null when it cannot be resolved or lands outside the project. POSIX separators.
+ * it exists, otherwise of its nearest existing ancestor with the missing tail re-appended
+ * (lib/real-place.mjs). Null when it cannot be resolved or lands outside the project. POSIX separators.
  */
-export function realRelative(rootDir, abs) {
-  let realRoot;
-  try { realRoot = fs.realpathSync.native(rootDir); } catch { return null; }
-  let cur = abs;
-  let tail = [];
-  let real = null;
-  let hops = 0;
-  while (real === null) {
-    step(cur.length + tail.length);
-    try { real = fs.realpathSync.native(cur); } catch {
-      // A dangling symlink (`y.json -> .emberdoor/approvals.json` before that file exists) still
-      // says where the write lands: follow it (re-review of fdbe3cf).
-      const link = linkTarget(cur);
-      if (link && hops < MAX_SYMLINK_HOPS) { hops += 1; cur = link; continue; }
-      const parent = path.dirname(cur);
-      if (parent === cur) return null;
-      tail = [path.basename(cur), ...tail];
-      cur = parent;
-    }
-  }
-  const out = path.relative(realRoot, path.join(real, ...tail));
+function realRelative(rootDir, abs, seen) {
+  const root = realRoot(rootDir, seen);
+  const real = root === null ? null : realPlace(abs, seen);
+  if (real === null) return null;
+  const out = path.relative(root, real);
   if (!out || out.startsWith('..') || path.isAbsolute(out)) return null;
   return posix(out);
 }
@@ -114,20 +92,21 @@ export function realRelative(rootDir, abs) {
  * `sub/.emberdoor/config.json` makes `sub` the nearest root, and judging paths against it alone let
  * a write to the outer `.github/workflows/` escape the outer project's protected paths.
  *
- * @param {{ policy: { root: string, chain: string[] }, stateRoot: string, cwd?: string, file: string }} where
+ * @param {{ policy: { root: string, chain: string[] }, stateRoot: string, cwd?: string, file: string, seen?: object }} where
+ *        `seen` from newPlaces(), when several files are judged together
  * @returns {{ target: string, rel: string, names: string[], realRel: string|null }}
  */
-export function writeNames({ policy, stateRoot, cwd, file }) {
+export function writeNames({ policy, stateRoot, cwd, file, seen = newPlaces() }) {
   const target = path.resolve(cwd || stateRoot, file);
   const rel = posix(path.relative(policy.root, target));
   const bases = [...new Set([...policy.chain, stateRoot])];
-  const inside = [...new Set(bases.flatMap((b) => [posix(path.relative(b, target)), realRelative(b, target)])
+  const inside = [...new Set(bases.flatMap((b) => [posix(path.relative(b, target)), realRelative(b, target, seen)])
     .filter((n) => n && !n.startsWith('..') && !path.isAbsolute(n)))];
   return {
     target,
     rel,
     names: inside.length ? inside : [rel],
-    realRel: realRelative(policy.root, target),
+    realRel: realRelative(policy.root, target, seen),
   };
 }
 
@@ -186,12 +165,26 @@ export const secretReason = (detector, subject = 'this write') =>
 export const ALWAYS_ASKED = Object.freeze(STATE_DIRS.map((dir) => `**/${dir}/delivery.json`));
 export const isAlwaysAsked = (glob) => ALWAYS_ASKED.includes(glob);
 
+/** Characters of a name that all the globs together are matched against in the time of one step. */
+const CHARS_IN_A_STEP = 4;
+
 /**
- * The first protected glob one of `names` matches, or null. An always-asked file comes first, then
- * ALWAYS_PROTECTED; neither depends on `globs`, which a project may shorten, mistype or leave out.
+ * Gives, for the names of a file, the first protected glob that one of them matches, or null. An always-asked file
+ * comes first, then ALWAYS_PROTECTED; neither depends on `globs`, which a project may shorten, mistype or leave out.
+ * The patterns are made once: a long command asks about thousands of names, and nearly all match none of them.
  */
-export const protectedGlob = (globs, names) =>
-  [...ALWAYS_ASKED, ...ALWAYS_PROTECTED, ...(Array.isArray(globs) ? globs : [])].find((g) => names.some((n) => globMatch(g, n, FOLD_CASE))) ?? null;
+export function protectedFinder(globs) {
+  const list = [...ALWAYS_ASKED, ...ALWAYS_PROTECTED, ...(Array.isArray(globs) ? globs : [])];
+  const sources = list.map((glob) => patternOf(FOLD_CASE ? foldName(glob) : glob));
+  const any = new RegExp(`^(?:${sources.join('|')})$`);
+  const each = sources.map((source) => new RegExp(`^${source}$`));
+  return (names) => {
+    step(names.reduce((sum, n) => sum + list.length + Math.ceil((n.length * list.length) / CHARS_IN_A_STEP), 0));
+    const spelled = (FOLD_CASE ? names.map(foldName) : names).filter((n) => any.test(n));
+    return spelled.length ? list.find((_, i) => spelled.some((n) => each[i].test(n))) : null;
+  };
+}
+export const protectedGlob = (globs, names) => protectedFinder(globs)(names);
 
 /** The reason for a protected-path escalation: the path, where it really lands, and the pattern. */
 export function protectedReason({ rel, realRel, hit }) {

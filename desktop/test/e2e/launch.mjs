@@ -14,6 +14,7 @@ import { _electron } from 'playwright-core';
 import { APP as NAMED, FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { QUIET, quietEngine, usualEngine } from '../quiet/engine.mjs';
 import { HERE } from '../repository.mjs';
+import { openings } from './opening.mjs';
 import { endApp, whyNotStarted, withoutSecrets, wordsFor } from './start.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
@@ -165,7 +166,7 @@ export async function launch({ claude = true, code = APP, emberdoor = '99.0.0', 
   const script = (code) => app.evaluate(({ BrowserWindow }, text) => BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(text), code);
   return {
     app, page, home, project, data, script,
-    opened: () => app.evaluate(() => globalThis.opened),
+    ...openings(app),
     /** Answers the next dialogs of the system in place of a person; `asked()` is what they said. */
     answerDialogs: (response) => app.evaluate(({ dialog }, r) => {
       dialog.showMessageBox = async (_window, options) => { globalThis.asked = options; return { response: r }; };

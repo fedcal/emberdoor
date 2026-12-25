@@ -68,13 +68,13 @@ describe('a long command', () => {
     for (const [before, unit] of [...texts.map((u) => [X, u]), [lists, 'sh -c "echo @ > ${A%.x}/${B%.x}/$C/$D"; ']]) {
       const command = `${before}${Array.from({ length: Math.floor(88_000 / unit.length) }, (_, i) => unit.replaceAll('@', String(i))).join('')}`;
       const { said, ok, took } = await askInTime(`${command}echo x > ${STATE}/config.json`, 10_000);
-      assert.match(said, before === lists ? /config-write|too large to judge/ : /config-write/, unit);
+      assert.match(said, /config-write|too large to judge/, unit);
       assert.ok(ok, `${unit} ${Math.round(took)} ms`);
     }
   });
 
   test('with more names than can be judged is refused', async () => {
-    assert.match(await ask(many('echo > z/${A%@}/$B/f;')), /config-write/);
+    assert.match(await ask(many('echo > z/${A%@}/$B/f;')), /config-write|too large to judge/);
     assert.equal(await ask(`${values}echo > z/\${A%1}/$B/f; echo > z/\${A%2}/$B/f`), '');
   });
 });

@@ -10,12 +10,16 @@ import path from 'node:path';
 
 import { MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stopBudget } from '../lib/judge-budget.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
-import { ROOT, STATE, askHook, askInTime, failing } from './shell-gate-fixture.mjs';
+import { tokenize } from '../lib/switchboard-write.mjs';
+import { valuesOf } from '../lib/shell-values.mjs';
+import { NO_CLOCK, ROOT, STATE, askHook, askInTime, askWithWork, failing } from './shell-gate-fixture.mjs';
 import { bashShapes, many, pwshShapes } from './large-command-shapes.mjs';
 
 const WRITE = `echo x > ${STATE}/config.json`;
-/** Processor time, so that a busy machine does not fail the test. The hook has 15 s on the clock. */
+/** Processor time, so that a busy machine does not fail the test. More than MAX_MS, so it holds on a slow one too. */
 const LIMIT = 6000;
+/** What a hook may take on the clock, from hooks/hooks.json. */
+const HOOK_MS = 15_000;
 
 describe('each loop that grows with the command', () => {
   for (const [tool, shapes] of [['Bash', bashShapes(WRITE)], ['PowerShell', pwshShapes(`Set-Content ${STATE}/config.json x`)]]) {
@@ -29,18 +33,51 @@ describe('each loop that grows with the command', () => {
   }
 });
 
+describe('the steps end a judgement, not the clock', () => {
+  const shapes = bashShapes(WRITE);
+  const HEAVY = ['walks with a shell', 'walks in an output', 'texts with commands in quotes', 'cuts for another shell', 'find: folders times names', 'sort: options and files'];
+  test('a command with too much work is refused for its steps, with the clock standing still', async () => {
+    for (const name of HEAVY) {
+      const { said, steps, took } = await askWithWork(shapes[name], { load: [NO_CLOCK] });
+      assert.match(said, /config-write|too large to judge as one command/, name);
+      assert.ok(steps > 1_000_000 && took <= LIMIT, `${name}: ${steps} steps, ${Math.round(took)} ms`);
+    }
+  });
+  test('and it is answered in less than half the time a hook has', async () => {
+    for (const name of HEAVY) {
+      const { clock } = await askWithWork(shapes[name]);
+      assert.ok(clock < HOOK_MS / 2, `${name}: ${Math.round(clock)} ms`);
+    }
+  });
+  test('the words of a command are not copied again for each of them', () => {
+    const { segments, meta } = tokenize(many('rm a# '));
+    let copied = 0;
+    const slice = { value(...at) { const out = Array.prototype.slice.apply(this, at); copied += out.length; return out; } };
+    for (const words of segments) Object.defineProperty(words, 'slice', slice);
+    valuesOf(segments, meta);
+    assert.equal(segments.length, 1);
+    assert.ok(copied <= segments[0].length, `${copied} words copied of ${segments[0].length}`);
+  });
+});
+
 test('the refusal says what to do, also when the machine is busy with others', async () => {
   const large = [`find ${many('d# ', 9000)}${many('-name x# ', 9000)}-delete`, `sort ${many('$a ')}`, `sort ${many('$b ', 90_000)}`];
   const wrong = await failing([...large, ...large], (said) => !/too large to judge (?:as one command|in the time a gate has)\.\n[\s\S]*Split it: run its parts in separate calls/.test(said));
   assert.deepEqual(wrong, []);
 });
 
-test('ordinary long commands pass', async () => {
+test('ordinary long commands pass, with less than half the steps there are', async () => {
   const text = many('A line of text that says what the change does, and why. #\n', 60_000);
-  assert.deepEqual(await failing([
+  const code = many("export const a# = (b) => b.map((c) => c.x ?? 'y').filter(Boolean); // $# { a: [1, 2] }\n", 90_000);
+  for (const command of [
     `cat > docs/a.md <<'EOF'\n${text}EOF`, `git commit -m '${text}'`, many('ls docs/a#; ', 60_000), `git add ${many('docs/a#.md ', 60_000)}`,
     `find ${many('d# ', 12)}${many('-name a# ', 60)}-delete`, `sort ${many('docs/a#.md ', 60_000)}`,
-  ], (said) => said !== ''), []);
+    `cat > docs/a.mjs <<'EOF'\n${code}EOF`, many('grep -n "a#" "$PWD/docs/a#.md" | head -5 && echo "done: a#"; ', 60_000),
+  ]) {
+    const { said, steps } = await askWithWork(command);
+    assert.equal(said, '', command.slice(0, 60));
+    assert.ok(steps > 0 && steps < MAX_STEPS / 2, `${steps} steps: ${command.slice(0, 60)}`);
+  }
 });
 
 test('a gate whose time is over refuses a long command, and still judges a short one', async () => {
@@ -111,6 +148,6 @@ describe('the budget', () => {
     const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8'));
     const own = Object.values(hooks).flat().flatMap((entry) => entry.hooks).filter((h) => JSON.stringify(h).includes('guard-bash.mjs'));
     assert.ok(own.length > 0);
-    for (const h of own) assert.ok(h.timeout * 1000 >= 2 * MAX_MS, `${h.timeout} s`);
+    for (const h of own) assert.ok(h.timeout * 1000 === HOOK_MS && HOOK_MS >= 3 * MAX_MS, `${h.timeout} s`);
   });
 });
