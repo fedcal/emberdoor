@@ -4,6 +4,7 @@
  *
  *   tenantFile(root)               where that file is, from the root of the project
  *   readTenant(root, kernel)       { tenant, problems, unreadable }  the file of the working tree
+ *   forgeHere(root, kernel)        only `forge` of that file, when nothing is wrong with that part; else null
  *   parseTenant(text, kernel)      the same for a text read elsewhere (lib/tenant-in-git.mjs: in a commit)
  *
  * `tenant` is null whenever there is a problem: nothing works with a file that is wrong in part.
@@ -231,6 +232,17 @@ function textOf(root, file, kernel) {
   } catch (err) {
     return { why: err.code === kernel.REFUSED ? ['file-refused', { file }] : ['file-unreadable', { file, error: err.code ?? 'unknown error' }] };
   }
+}
+
+/** Which repository this clone is about can be said also while another part of the file is wrong. */
+export function forgeHere(root, kernel) {
+  const { text } = textOf(root, tenantFile(root), kernel);
+  if (text === undefined) return null;
+  const { tenant, problems } = parseTenant(text, kernel);
+  if (tenant) return tenant.forge ?? null;
+  // The first two kinds are about the whole file. A problem in `forge` itself has a path that begins so.
+  if (problems.some((p) => ['not-json', 'too-deep'].includes(p.code) || /^forge(\.|$)/.test(p.path))) return null;
+  return JSON.parse(text.replace(/^\ufeff/, ''))?.forge ?? null;
 }
 
 export function readTenant(root, kernel) {

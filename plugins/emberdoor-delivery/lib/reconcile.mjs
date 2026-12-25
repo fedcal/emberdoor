@@ -17,8 +17,10 @@
  * read adds nothing to the record. Exit 0 is never the permission to go to production: it is also the
  * answer for a release that is `rejected`.
  */
-import { TENANT_FILE } from './tenant.mjs';
+import { TENANT_FILE, forgeHere, readTenant } from './tenant.mjs';
 import { tenantIn } from './tenant-in-git.mjs';
+import { loadPlatforms } from './data.mjs';
+import { repositoryOf } from './repository.mjs';
 import { createGit } from './git.mjs';
 import { RECORD_BRANCH, openRecord } from './record-git.mjs';
 import { fileOf, readLedger, resultFileOf } from './ledger.mjs';
@@ -47,11 +49,16 @@ const worst = (outcomes) => ['refused', 'findings', 'could-not-measure', 'unsupp
 /** What the problems mean for the run: a red test is known to be wrong, the others prove nothing. */
 const problemOutcomes = (subjects) => subjects.flatMap((s) => s.problems).map((p) => (p.code === 'failed' ? 'findings' : 'could-not-measure'));
 
-/** The tenant file of the default branch on the remote: a change under review does not judge itself. */
-function tenantOfRemote(record, kernel) {
+/**
+ * The tenant file of the default branch on the remote: a change under review does not judge itself. `here` is the
+ * repository that the file of this clone names, and the remote is that one (lib/record-git.mjs). The file that is
+ * read there has to name it too, or two repositories would each be called the one of this project.
+ */
+function tenantOfRemote(record, here, kernel) {
   const head = record.fetchHead();
   if (head.status !== 'ok') return { outcome: 'could-not-measure', reason: head.reason };
   const { tenant, why, files, file, at, count } = tenantIn(record, head.commit, kernel);
+  if (tenant && repositoryOf(tenant.forge, loadPlatforms())?.key !== here.key) return { outcome: 'could-not-measure', reason: `${file} on the default branch names another repository than ${here.name}, so nobody can say which one holds the record` };
   if (tenant) return { outcome: 'ok', tenant, commit: head.commit };
   if (why === 'missing') return { outcome: 'could-not-measure', reason: `${TENANT_FILE} is not on the default branch of the remote` };
   if (why === 'two') return { outcome: 'could-not-measure', reason: `the default branch has ${files.join(' and ')}, and they differ: keep one` };
@@ -244,6 +251,21 @@ async function withoutRecord(adapter, readFacts, { outcome, reason }, ids) {
   return found;
 }
 
+/**
+ * The remote is not the right one, or could not be read. No evidence is there, so what is on the platform now is not
+ * proven: the tasks that were asked for, or that this clone last saw open, lose a `success` and get no other word. The
+ * file of this clone says only whom to ask.
+ */
+async function withoutRemote(ctx, options, record, why) {
+  const { tenant } = readTenant(ctx.root, ctx.kernel);
+  const opened = tenant ? openAdapter('facts', tenant, ctx) : {};
+  if (!opened.adapter) return {};
+  const { tip } = options.task ? { tip: null } : record.lastSeen();
+  const ledger = tip ? readLedger(record.files(tip), { tenant: tenant.tenant, kernel: ctx.kernel }) : EMPTY;
+  const found = await withoutRecord(opened.adapter, factReader(opened.adapter, tenant), why, chosen(options, ledger).task);
+  return { tenant: tenant.tenant, subjects: found.map(([r, check]) => shown(r, check, tenant)), calls: opened.client.log() };
+}
+
 function shown(r, check, tenant) {
   const last = r.steps.at(-1) ?? null;
   const decisions = decisionsIn(counting(r.steps), tenant);
@@ -265,9 +287,10 @@ export async function reconcile(ctx, options = {}) {
 
   const now = utcSeconds(ctx.now?.());
   const git = createGit({ root: ctx.root, kernel: ctx.kernel, env: ctx.env, spawn: ctx.spawn });
-  const record = openRecord({ git, remote: options.remote });
-  const from = tenantOfRemote(record, ctx.kernel);
-  if (from.outcome !== 'ok') return end(from.outcome, from.reason);
+  const here = repositoryOf(forgeHere(ctx.root, ctx.kernel), loadPlatforms());
+  const record = openRecord({ git, remote: options.remote, repository: here });
+  const from = tenantOfRemote(record, here, ctx.kernel);
+  if (from.outcome !== 'ok') return end(from.outcome, from.reason, await withoutRemote(ctx, options, record, from));
   const { tenant } = from;
   const opened = openAdapter('facts', tenant, ctx);
   if (!opened.adapter) return end(opened.status, sentenceOf(opened.reason), { tenant: tenant.tenant });

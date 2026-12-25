@@ -5,11 +5,13 @@
  *
  *   const p = await platform({ tenant, tasks: { 'ORD-142': facts }, releases: { 'r-7': facts } })
  *   p.clone()        a clone of the remote      p.ctx(root, more)   the context of a command in it
+ *   p.home()         the home of a person whose own git settings open the remote behind its ssh address
  *   p.server.calls   every request made         p.close()
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { recordingServer, fakeTime } from './server.mjs';
 import { kernel } from './kernel.mjs';
 import { MARKER_TOKEN, cleanEnv, tempDir, tenant as example } from './project.mjs';
@@ -37,9 +39,21 @@ export const adapterFor = (url) => ({
   }),
 });
 
+/** The address of the remote: the one the delivery file names. No code of the plugin takes a folder of this disk. */
+export const ADDRESS = 'git@github.com:example/orders.git';
+/** Which remote stands behind the address, for each clone that has it. */
+const behind = new Map();
+const posix = (at) => at.replaceAll('\\', '/');
+/** What plays ssh, named in the settings of the ACCOUNT, which stay the person's choice. The other end has none of them. */
+function sshFor(remote) {
+  const file = path.join(path.dirname(remote), 'ssh.sh');
+  if (!fs.existsSync(file)) fs.writeFileSync(file, `HOME='${posix(path.dirname(remote))}'\nexport HOME\ncase "$2" in git-upload-pack*) exec git upload-pack '${posix(remote)}';; git-receive-pack*) exec git receive-pack '${posix(remote)}';; esac\nexit 1\n`);
+  return `sh '${posix(file)}'`;
+}
+
 const AS = { GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.org', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.org' };
 export function git(cwd, args) {
-  const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...cleanEnv(), ...AS } });
+  const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...cleanEnv(), ...AS, ...(behind.has(cwd) ? { GIT_SSH_COMMAND: sshFor(behind.get(cwd)), GIT_SSH_VARIANT: 'simple' } : {}) } });
   if (r.status !== 0) throw new Error(`git ${args[0]}: ${r.stderr}`);
   return r.stdout.trim();
 }
@@ -75,16 +89,30 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
   const server = await recordingServer((key) => answerFrom(state, key));
   const remote = remoteWith(tenant);
   const time = fakeTime();
+  /** A home of its own for each command, with nothing of this machine in it. */
+  const home = () => {
+    const env = cleanEnv({ FORGE_READ_TOKEN: MARKER_TOKEN });
+    fs.writeFileSync(path.join(env.HOME, '.gitconfig'), `[core]\n\tsshCommand = "${sshFor(remote)}"\n[ssh]\n\tvariant = simple\n`);
+    return env;
+  };
+  /** A clone that was made from the folder of the remote gets the address that a real one has. */
+  const addressed = (dir) => {
+    const has = spawnSync('git', ['config', 'remote.origin.url'], { cwd: dir, encoding: 'utf8', env: { ...cleanEnv(), ...AS } }).stdout?.trim();
+    if (![remote, pathToFileURL(remote).href, `file://${remote}`].includes(has)) return;
+    git(dir, ['config', 'remote.origin.url', ADDRESS]);
+    behind.set(dir, remote);
+  };
   return {
-    server, state, remote,
+    server, state, remote, home,
     clone() {
       const dir = path.join(tempDir(), 'clone');
       git(path.dirname(dir), ['clone', '-q', remote, dir]);
+      addressed(dir);
       return dir;
     },
-    ctx: (root, more = {}) => ({
+    ctx: (root, more = {}) => (addressed(root), {
       root, kernel, seams: PASSING, now: time.now,
-      env: cleanEnv({ FORGE_READ_TOKEN: MARKER_TOKEN }),
+      env: home(),
       http: { adapters: { facts: { github: adapterFor(server.url) } }, client: { now: time.now, sleep: time.sleep, random: () => 0.5 } },
       ...more,
     }),

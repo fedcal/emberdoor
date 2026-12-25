@@ -1,0 +1,108 @@
+/**
+ * The one way Emberdoor's code lets git reach a remote: to list, to fetch and to push.
+ *
+ *   askRemote(cwd, { command, options, remote, refs }, { accepts, env, ... })
+ *     -> { ok, status, out }                    what askGit gives (lib/safe-git.mjs)
+ *     or { ok: false, refused: { code, names } }   git was not started for the remote:
+ *          'settings'   the repository's own files hold settings that are not in OF_A_CLONE: `names`
+ *          'address'    `accepts` says no to an address that git would use
+ *          'unread'     git could not say what the settings or the addresses are
+ *
+ * A setting in a repository can start a program or send git to another address, and git learns new ones. So
+ * there is no list of bad names here. The names that count are read first, and every one that comes from the
+ * files of the repository (`.git/config`, the one of a worktree, and what they include) has to be in a closed
+ * list. The settings of the person's own account and of the system stay: they are that person's choice.
+ *
+ *  - Names are read, never values: a value can be a credential. So can a part of a name, which is an
+ *    address in `url.<address>.insteadOf`: `names` never shows that part.
+ *  - The addresses of the remote are the one value that has to be read, after what git makes of them
+ *    (`insteadOf`). They go to `accepts`, in this process, and nowhere else.
+ *  - What can be switched off on the command line is switched off always, also when the person's account sets it.
+ *  - git gets the variables of ENVIRONMENT and no other: none that begins with `GIT_`.
+ *  - The rules are asked again for each command. Between the question and the command somebody who may write to
+ *    `.git` can still change it: that person can start programs without this.
+ * Node standard library only.
+ */
+import { askGit } from './safe-git.mjs';
+
+/**
+ * What `git init` and `git clone` write by themselves, and why each does no harm. In this list `*` is the part
+ * between the first and the last point. A new name needs its reason here.
+ */
+export const OF_A_CLONE = Object.freeze({
+  'core.repositoryformatversion': 'the format of the folder: git refuses one that it does not know',
+  'core.bare': 'whether there are working files',
+  'core.filemode': 'how the files of this disk are compared',
+  'core.ignorecase': 'how the files of this disk are compared',
+  'core.precomposeunicode': 'how the files of this disk are named',
+  'core.symlinks': 'how links are written on this disk',
+  'core.logallrefupdates': 'whether git notes where a branch was',
+  'extensions.objectformat': 'the kind of hash of the objects',
+  'extensions.refstorage': 'how the branches are stored',
+  'remote.*.url': 'the address, which is compared with the one that is expected',
+  'remote.*.fetch': 'which branches a plain fetch brings: every call here names its own',
+  'remote.*.tagopt': 'whether a plain fetch brings tags: every call here says no',
+  'branch.*.remote': 'for a push or a pull that names no remote: every call here names one',
+  'branch.*.merge': 'for a pull, which is never made here',
+  'branch.*.rebase': 'for a pull, which is never made here',
+});
+
+/** Given on the command line of every call, so they win over every file. */
+const OFF = Object.freeze([
+  'push.gpgSign=false',
+  // For the objects of another repository: git would ask this program for its branches. The text ends at once and names none.
+  'core.alternateRefsCommand=exit 0 #',
+  'fetch.bundleURI=',
+  'transfer.bundleURI=false',
+  'gc.auto=0',
+  'maintenance.auto=false',
+]);
+
+/** What git and the person's own ssh or credential helper need: where they are, who the person is, and the way out. */
+const ENVIRONMENT = new Set([
+  'PATH', 'HOME', 'USER', 'LOGNAME', 'XDG_CONFIG_HOME', 'XDG_RUNTIME_DIR', 'TMPDIR',
+  'USERPROFILE', 'USERNAME', 'HOMEDRIVE', 'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMDATA', 'PROGRAMFILES', 'PROGRAMFILES(X86)', 'SYSTEMROOT', 'WINDIR', 'COMSPEC', 'PATHEXT', 'TEMP', 'TMP',
+  'SSH_AUTH_SOCK', 'DBUS_SESSION_BUS_ADDRESS', // the ssh agent, and the key ring of a Linux desktop
+  'GH_TOKEN', 'GITHUB_TOKEN', 'GH_CONFIG_DIR', // for a person whose account names `gh` as the helper
+  'HTTPS_PROXY', 'NO_PROXY', 'ALL_PROXY', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+]);
+const needed = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => ENVIRONMENT.has(k.toUpperCase())));
+
+const WAYS = { GIT_ALLOW_PROTOCOL: 'https:ssh' };
+/** Settings of the account, of the system, and of the command line, which only this file writes. */
+const NOT_OF_THE_REPOSITORY = new Set(['system', 'global', 'command']);
+
+/** `http.https://user:secret@host/.extraheader` -> `http.*.extraheader`. git gives the two ends in small letters. */
+const kindOf = (name) => {
+  const [first, last] = [name.indexOf('.'), name.lastIndexOf('.')];
+  return first === last ? name : `${name.slice(0, first)}.*${name.slice(last)}`;
+};
+
+/** The kinds of setting that the repository's own files hold and that no clone has; null when git cannot say. */
+function unknownIn(ask) {
+  const r = ask(['config', '--list', '--name-only', '--show-scope', '--includes', '-z']);
+  const parts = r.out.toString('utf8').split('\0');
+  if (!r.ok || parts.pop() !== '' || parts.length % 2) return null;
+  const kinds = parts.flatMap((scope, i) => (i % 2 || NOT_OF_THE_REPOSITORY.has(scope) ? [] : [kindOf(parts[i + 1])]));
+  return [...new Set(kinds)].filter((k) => !Object.hasOwn(OF_A_CLONE, k)).sort();
+}
+
+/** Every address that git would fetch from or push to; null when git cannot say. */
+function addressesOf(ask, remote) {
+  const found = [[], ['--push']].map((way) => ask(['remote', 'get-url', '--all', ...way, '--', remote]));
+  const lists = found.map((r) => (r.ok ? r.out.toString('utf8').split(/\r?\n/).filter(Boolean) : []));
+  return lists.every((l) => l.length) ? lists.flat() : null;
+}
+
+export function askRemote(cwd, { command, options = [], remote, refs = [] }, { accepts, env = process.env, ...more }) {
+  const same = { ...more, env: needed(env), settings: OFF };
+  const no = (code, names = []) => ({ ok: false, status: null, out: Buffer.alloc(0), refused: { code, names } });
+  const local = (args) => askGit(cwd, args, { ...same, input: '' });
+  const unknown = unknownIn(local);
+  if (!unknown) return no('unread');
+  if (unknown.length) return no('settings', unknown);
+  const addresses = addressesOf(local, remote);
+  if (!addresses) return no('unread');
+  if (!addresses.every((a) => accepts(a))) return no('address');
+  return askGit(cwd, [command, ...options, remote, ...refs], { ...same, extra: WAYS });
+}
