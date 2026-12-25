@@ -243,16 +243,17 @@ The person in Jira and on GitHub is one person with two accounts. Until a projec
 ### 1.3 The step
 
 ```ts
-/** Everything the step depends on, already read. A fact that could not be read is `null`, never a guess. */
+/** Everything the step depends on, already read. A fact that is not there, or could not be read, is `null`, never a guess. */
 interface TaskFacts {
   task: Task;                                   // 1.1
   mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
   analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
-  approvals: Approval[] | null;                 // every file, oldest first
+  approvals: { approval: Approval, valid: boolean }[] | null; // every file, oldest first, judged by the service `approvals` (below)
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
   delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
   run: { phase: string, waiting: number } | null;    // from interface 3; always null while the engine is switched off
   me: Account | null;
+  unread: string[];                             // the facts that are null because nobody could read them
 }
 
 type Step = 'to-do' | 'in-analysis' | 'analysis-ready' | 'in-development' | 'ready-to-merge' | 'merged'
@@ -264,8 +265,10 @@ function stepOf(facts: TaskFacts): {
   at: Step | null;                              // where it is on the line: the step itself, or for `stopped` and `cancelled` where it was, if a fact says so
   waitsFor: 'me' | 'someone-else' | 'platform' | 'engine' | 'nobody' | 'not-known';
   action: string | null;                        // the id of a panel (below)
+  missing: string[];                            // the facts without which no action is offered; then `action` is null, and the page names them in its place
   why: [key: string, values: object];           // a text of the app
   lapsed: 'analysis-changed' | 'task-changed' | 'withdrawn' | null;
+  notValid: number;                             // how many a yes to this analysis does not count
 };
 ```
 
@@ -289,7 +292,7 @@ A task `in_release` has no step of its own: it takes that of its release. When t
 When two facts disagree the *earlier* step is shown with the reason. A state this table does not know gives `not-known`, with the native word beside it. Example: a task in development whose text changed after the approval.
 
 ```json example-result=stepOf
-{ "step": "analysis-ready", "at": "analysis-ready", "waitsFor": "me", "action": "analysisApproval", "why": ["task.why.lapsed", { "version": 2 }], "lapsed": "task-changed" }
+{ "step": "analysis-ready", "at": "analysis-ready", "waitsFor": "me", "action": "analysisApproval", "missing": [], "why": ["task.why.lapsed", { "version": 2 }], "lapsed": "task-changed", "notValid": 0 }
 ```
 
 What counts as a disagreement, and what the main button then is (slice F2):
@@ -299,6 +302,25 @@ What counts as a disagreement, and what the main button then is (slice F2):
 - **An approval that lapsed, an answer that is a no, or an analysis with something open** brings the task back only before the merge. From `merged` on the step stays and `lapsed` still says it: nothing pretends to undo a merge.
 - **The record's words before development** (`planned`, `in_analysis`, `analysis_ready`) are worked out later from the same files that the app reads itself. When the app has read the analysis, those files count.
 - **`blocked` and `cancelled` on the platform** stop a task only before the merge, as in the framework's own table.
+- **A platform that says `rollback_failed`** of a task whose work is not there yet is only ahead: the step of the work is shown.
+
+No action is offered on a fact that is absent or was not read (review of F2). The table is `NEEDS` in `steps.mjs`; what lacks a fact has `waitsFor: 'not-known'` where it was `me`:
+
+| Action | Has to be there | May be absent, but not unread |
+|---|---|---|
+| take, start again after a stop | | the delivery record |
+| write or read the analysis | | the analysis, the delivery record |
+| approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | |
+| merge | the delivery record | the analysis, the approvals, the platform's step, the run. An answer to an analysis that is not there counts as an analysis not read |
+| publish for the trial | the delivery record | the run |
+| try, production | the delivery record | |
+
+So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
+
+**Only a valid yes moves the step.** The service `approvals` (T8) gives this fact and nobody else can: `of(task)` answers each file with `valid`. It is `true` when the file keeps the rules of 1.2, whoever answered could answer by `.emberdoor/tasks.json` **on the main branch**, and it was not
+their own work in a group. When the rules could not be read it throws: then the approvals are *not read*, and nobody guesses. `stepOf` compares version and digests with those of now by itself, whatever `valid` says. An answer that is not valid, a yes, a no or a withdrawal, moves nothing;
+each such yes is counted in `notValid`, and the page says "Not valid".
+
 - `waitsFor` is `me` when this account may be the one: who may approve is said by the panel, not here. For what the assignee does, it is `me` for an assignee and for a task that nobody has.
 
 The canonical JSON of `taskNow` is `JSON.stringify([title, text, conditions])` of the values in `read`: `null` for one that was not read, and an empty list for a platform that has no conditions.

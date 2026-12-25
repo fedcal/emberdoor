@@ -75,5 +75,21 @@ export const TO_READ = Object.freeze({ 'in-analysis': 'analysis', 'in-developmen
 export const TAKE = 'taskTake';
 export const SYNC = 'taskSync';
 
+/**
+ * What must be known before an action is offered: `there` are facts that must be there, `read` are facts that may be
+ * absent, but not because nobody could read them. The word of a platform is a card that somebody moved: from the merge on
+ * it takes the framework's own record as well. An action that is not here needs nothing more than its step.
+ */
+export const NEEDS = Object.freeze(Object.fromEntries(Object.entries({
+  [TAKE]: { read: ['delivery'] },
+  analysis: { read: ['analysis', 'delivery'] },
+  analysisApproval: { there: ['analysis', 'approvals', 'text'] },
+  taskMerge: { there: ['delivery'], read: ['analysis', 'approvals', 'mapped', 'run'] },
+  taskPublish: { there: ['delivery'], read: ['run'] },
+  trial: { there: ['delivery'] },
+  production: { there: ['delivery'] },
+  taskBack: { read: ['delivery'] },
+}).map(([action, { there = [], read = [] }]) => [action, Object.freeze({ there: Object.freeze(there), read: Object.freeze(read) })])));
+
 /** Every part that can be the main button. Each has the word of it, `<id>.next`. */
 export const ACTIONS = Object.freeze([...new Set([TAKE, SYNC, ...Object.values(STATES).map(({ action }) => action), ...Object.values(PHASES).map(({ panel }) => panel)])].filter(Boolean));

@@ -5,9 +5,12 @@ import { useInterface } from '../../ui/platform.mjs';
 
 const TONES = { me: 'warning', 'someone-else': 'info', platform: 'info', engine: 'info', nobody: 'success', 'not-known': 'unmeasured' };
 
-/** The one main button of the page. It leads to the panel that does the next thing: nothing happens before the person has read it. */
-function Next({ step: { action, waitsFor }, panels }) {
+const namesOf = (t, facts) => facts.map((name) => t(`task.fact.${name}`)).join(', ');
+
+/** The one main button of the page, or what is missing for it. It leads to the panel that does the next thing: nothing happens before the person has read it. */
+function Next({ step: { action, waitsFor, missing }, panels }) {
   const { t, session } = useInterface();
+  if (missing.length > 0) return <Message id="missing" tone="unmeasured">{t('task.next.needs', { names: namesOf(t, missing) })}</Message>;
   if (!action) return <Words quiet>{t(waitsFor === 'not-known' ? 'task.next.not-known' : 'task.next.none')}</Words>;
   if (!panels.some(({ id }) => id === action)) return <Words quiet>{t('task.next.missing')}</Words>;
   return <Button id="next" primary onPress={() => session.moveTo(`panel-${action}`)}>{t(`${action}.next`)}</Button>;
@@ -23,7 +26,8 @@ function Where({ read: { step, unread }, panels }) {
       <CycleLine steps={strip} label={t('task.strip')} />
       <Words>{t(reason, plainAll(values))}</Words>
       {step.lapsed && <Message id="lapsed" tone="warning">{t(`task.lapsed.${step.lapsed}`)}</Message>}
-      {unread.length > 0 && <Message id="unread" tone="unmeasured">{t('task.unread', { names: unread.map((name) => t(`task.fact.${name}`)).join(', ') })}</Message>}
+      {step.notValid > 0 && <Message id="not-valid" tone="warning">{t('task.not-valid', { count: step.notValid })}</Message>}
+      {unread.length > 0 && <Message id="unread" tone="unmeasured">{t('task.unread', { names: namesOf(t, unread) })}</Message>}
       <Next step={step} panels={panels} />
       <Button id="read-task" starts="task.read" onPress={session.readTask}>{t('task.read-again')}</Button>
     </Section>

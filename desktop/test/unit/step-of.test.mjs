@@ -25,9 +25,10 @@ const taskOf = ({ assignees = ['583231'], state = 'In Progress', provider = 'git
   fields: { title: { read: 'Export' }, text: { read: 'By hand today' }, state: { read: state }, assignees: { read: assignees } }, comments: [], unread: [], readAt: null,
 });
 const analysis = { version: 2, document: sha('a'), blocking: 0, missing: [] };
-const answered = (answer, more = {}) => ({ schema: 'approval.v1', subject: { kind: 'analysis', id: '70', version: 2, document: sha('a'), task: sha('b'), ...more }, answer, by: ME, ownWork: false, at: '2026-12-25T09:30:00Z', enforcement: 'stated' });
+/** One answer as the service `approvals` gives it: the file, and whether who wrote it may answer. */
+const answered = (answer, more = {}, valid = true) => ({ valid, approval: { schema: 'approval.v1', subject: { kind: 'analysis', id: '70', version: 2, document: sha('a'), task: sha('b'), ...more }, answer, by: ME, ownWork: false, at: '2026-12-25T09:30:00Z', enforcement: 'stated' } });
 const facts = ({ delivery = null, mapped = null, run = null, ...more } = {}) => ({
-  task: taskOf(), analysis: null, approvals: [], taskNow: sha('b'), me: ME, ...more,
+  task: taskOf(), analysis: null, approvals: [], taskNow: sha('b'), me: ME, unread: [], ...more,
   mapped: typeof mapped === 'string' ? [mapped] : mapped,
   delivery: delivery && { state: delivery, since: '2026-12-25T08:00:00Z' },
   run: run && { phase: run, waiting: 0 },
@@ -47,17 +48,87 @@ const BY_STATE = {
   rolling_back: ['going-out', 'platform', null], delivered: ['done', 'nobody', null], replaced: ['done', 'nobody', null], live: ['done', 'nobody', null],
   blocked: ['stopped', 'me', 'taskBack'], rollback_failed: ['stopped', 'me', 'production'], cancelled: ['cancelled', 'nobody', null],
 };
+/** What the button of a state needs besides the platform's word: the framework's own record, or the analysis. */
+const NEEDS_RECORD = ['taskMerge', 'taskPublish', 'trial', 'production'];
 const wordsOf = (kinds) => Object.values(kinds).flat().sort();
 
 test('no state of the framework is without a step, and the app invents none', () => {
   assert.deepEqual(Object.keys(STATES).sort(), wordsOf(FRAMEWORK));
   assert.deepEqual(Object.keys(BY_STATE).sort(), wordsOf(FRAMEWORK));
   for (const [state, expected] of Object.entries(BY_STATE)) {
-    assert.deepEqual(short(stepOf(facts({ delivery: state }))), expected, `the record says ${state}`);
-    assert.deepEqual(short(stepOf(facts({ mapped: state }))), expected, `the platform says ${state}`);
-    assert.deepEqual(short(stepOf(facts({ delivery: state, mapped: state }))), expected, `both say ${state}`);
+    const known = state === 'analysis_ready' ? { analysis } : {};
+    assert.deepEqual(short(stepOf(facts({ ...known, delivery: state }))), expected, `the record says ${state}`);
+    assert.deepEqual(short(stepOf(facts({ ...known, delivery: state, mapped: state }))), expected, `both say ${state}`);
+    const [step, , action] = expected;
+    assert.deepEqual(short(stepOf(facts({ ...known, mapped: state }))), NEEDS_RECORD.includes(action) ? [step, 'not-known', null] : expected, `the platform alone says ${state}`);
   }
   assert.deepEqual([...new Set(Object.values(BY_STATE).map(([step]) => step))].sort(), [...STEPS].sort(), 'and every step has a state');
+});
+
+/** [what is missing, the facts, step, what the page names]. Each has no action. */
+const WITHHELD = [
+  ['production on the word of the platform alone', { mapped: 'accepted' }, 'ready-for-production', ['delivery']],
+  ['a trial on the word of the platform alone', { mapped: 'in_acceptance' }, 'to-try', ['delivery']],
+  ['the same, and the record could not be read', { mapped: 'accepted', unread: ['delivery'] }, 'ready-for-production', ['delivery']],
+  ['a merge on the word of the platform alone', { mapped: 'mergeable' }, 'ready-to-merge', ['delivery']],
+  ['a publication on the word of the platform alone', { mapped: 'merged' }, 'merged', ['delivery']],
+  ['a rollback that failed, on the word of the platform alone', { mapped: 'rollback_failed' }, 'stopped', ['delivery']],
+  ['an approval without the analysis', { delivery: 'analysis_ready' }, 'analysis-ready', ['analysis']],
+  ['an approval, the analysis was not read', { mapped: 'analysis_ready', unread: ['analysis'] }, 'analysis-ready', ['analysis']],
+  ['an approval of an analysis without its digest', { analysis: { ...analysis, document: undefined }, delivery: 'analysis_ready' }, 'analysis-ready', ['analysis']],
+  ['an approval of an analysis whose open points are not known', { analysis: { ...analysis, blocking: null }, delivery: 'analysis_ready' }, 'analysis-ready', ['analysis']],
+  ['an approval of an analysis whose missing parts are not known', { analysis: { version: 2, document: sha('a'), blocking: 0 }, delivery: 'analysis_ready' }, 'analysis-ready', ['analysis']],
+  ['an approval, the approvals were not read', { analysis, approvals: null, unread: ['approvals'] }, 'analysis-ready', ['approvals']],
+  ['an approval, the text of the task was not read', { analysis, task: { ...taskOf(), fields: { ...taskOf().fields, text: { read: null } } } }, 'analysis-ready', ['text']],
+  ['an approval, the conditions were not read', { analysis, task: { ...taskOf(), fields: { ...taskOf().fields, conditions: { read: null } } } }, 'analysis-ready', ['text']],
+  ['a merge, the analysis was not read', { delivery: 'mergeable', unread: ['analysis'] }, 'ready-to-merge', ['analysis']],
+  ['a merge, a no is there and its analysis is not', { delivery: 'mergeable', approvals: [answered('no')] }, 'ready-to-merge', ['analysis']],
+  ['a merge, nobody could read the approvals, the platform or the run', { ...APPROVED, delivery: 'mergeable', approvals: null, unread: ['approvals', 'mapped', 'run'] }, 'ready-to-merge', ['approvals', 'mapped', 'run']],
+  ['a publication, the run was not read', { delivery: 'merged', unread: ['run'] }, 'merged', ['run']],
+  ['the first analysis, and nobody could read whether there is one', { mapped: 'planned', unread: ['analysis', 'delivery'] }, 'to-do', ['analysis', 'delivery']],
+  ['taking a task whose record was not read', { mapped: 'planned', task: taskOf({ assignees: [] }), unread: ['delivery'] }, 'to-do', ['delivery']],
+  ['a blocked task whose record was not read', { mapped: 'blocked', unread: ['delivery'] }, 'stopped', ['delivery']],
+  ['a draft that was not read', { mapped: 'in_analysis', unread: ['analysis'] }, 'in-analysis', ['analysis']],
+  ['nobody is signed in', { delivery: 'planned', me: null }, 'to-do', ['me']],
+  ['nobody could read who has it', { delivery: 'planned', task: taskOf({ assignees: null }) }, 'to-do', ['assignees']],
+];
+for (const [what, given, step, missing] of WITHHELD) {
+  test(`no action on a fact that is absent or was not read: ${what}`, () => {
+    const found = stepOf(facts(given));
+    assert.deepEqual([...short(found), found.missing], [step, 'not-known', null, missing]);
+  });
+}
+
+test('a step that only the platform says is said to be its word, and what was read is not named as missing', () => {
+  assert.deepEqual(stepOf(facts({ mapped: 'accepted' })).why, ['task.why.platform-only', { state: 'In Progress' }]);
+  assert.deepEqual(stepOf(facts({ mapped: 'accepted', delivery: 'accepted' })).missing, []);
+  assert.deepEqual(short(stepOf(facts({ mapped: 'in_acceptance', delivery: 'in_acceptance', unread: ['approvals'] }))), ['to-try', 'me', 'trial'], 'after the merge the approvals of the analysis are not asked for');
+  assert.deepEqual(stepOf(facts({ mapped: 'deploying' })).missing, [], 'nothing is held back where there was no action');
+});
+
+const NOT_VALID = answered('yes', {}, false);
+/** [what, the facts, step, main button, reason, how many are said to be not valid] */
+const JUDGED = [
+  ['a yes that is not valid does not approve', { analysis, approvals: [NOT_VALID] }, 'analysis-ready', 'analysisApproval', 'to-approve', 1],
+  ['nor does it let a development go on', { analysis, approvals: [NOT_VALID], delivery: 'in_development' }, 'analysis-ready', 'analysisApproval', 'not-approved', 1],
+  ['a yes that nobody judged', { analysis, approvals: [answered('yes', {}, null), answered('yes', {}, 'yes'), answered('yes').approval] }, 'analysis-ready', 'analysisApproval', 'to-approve', 2],
+  ['a file that says of itself that it is valid', { analysis, approvals: [{ approval: { ...answered('yes').approval, valid: true } }] }, 'analysis-ready', 'analysisApproval', 'to-approve', 1],
+  ['a valid yes, then one that is not', { analysis, approvals: [answered('yes'), NOT_VALID] }, 'in-development', 'result', 'to-develop', 1],
+  ['a valid no, then a yes that is not valid', { analysis, approvals: [answered('no'), NOT_VALID] }, 'in-analysis', 'analysis', 'refused', 1],
+  ['a valid yes, then a no of somebody who may not answer', { analysis, approvals: [answered('yes'), answered('no', {}, false)] }, 'in-development', 'result', 'to-develop', 0],
+  ['a valid yes, taken back by somebody who may not', { analysis, approvals: [answered('yes'), answered('withdrawn', {}, false)] }, 'in-development', 'result', 'to-develop', 0],
+  ['a yes that is not valid, about another version', { analysis, approvals: [answered('yes', { version: 1 }, false)] }, 'analysis-ready', 'analysisApproval', 'to-approve', 1],
+  ['a yes that is not valid, about another task', { analysis, approvals: [answered('yes', { id: '71' }, false)] }, 'analysis-ready', 'analysisApproval', 'to-approve', 0],
+];
+for (const [what, given, step, action, why, notValid] of JUDGED) {
+  test(`only a valid yes moves the step: ${what}`, () => {
+    const found = stepOf(facts(given));
+    assert.deepEqual([found.step, found.action, found.why[0], found.notValid, found.lapsed], [step, action, `task.why.${why}`, notValid, null]);
+  });
+}
+
+test('a valid yes for another version, document or text does not approve either', () => {
+  for (const other of [{ version: 1 }, { document: sha('e') }, { task: sha('e') }]) assert.equal(stepOf(facts({ analysis, approvals: [answered('yes', other)] })).step, 'analysis-ready', JSON.stringify(other));
 });
 
 test('the states of the delivery engine in this repository are the ones above', { skip: !existsSync(ENGINE) && 'the delivery engine is not merged yet' }, async () => {
@@ -90,6 +161,10 @@ const DISAGREE = [
   ['platform blocked, record before the merge', { mapped: 'blocked', delivery: 'in_development' }, 'stopped', 'me', 'taskBack', 'blocked', null],
   ['platform blocked, record after the merge', { mapped: 'blocked', delivery: 'in_acceptance' }, 'to-try', 'me', 'trial', 'differs', null],
   ['platform cancelled, record after the merge', { mapped: 'cancelled', delivery: 'live' }, 'done', 'nobody', null, 'differs', null],
+  ['platform says a rollback failed, record at the beginning', { mapped: 'rollback_failed', delivery: 'planned' }, 'to-do', 'me', 'analysis', 'differs', null],
+  ['platform says a rollback failed, record in development', { mapped: 'rollback_failed', delivery: 'in_development' }, 'in-development', 'me', 'result', 'differs', null],
+  ['platform says a rollback failed, analysis without a yes', { analysis, mapped: 'rollback_failed' }, 'analysis-ready', 'me', 'analysisApproval', 'not-approved', null],
+  ['platform says a rollback failed, record going out', { mapped: 'rollback_failed', delivery: 'deploying' }, 'going-out', 'platform', null, 'differs', null],
   ['record blocked, platform going on', { mapped: 'in_development', delivery: 'blocked' }, 'stopped', 'me', 'taskSync', 'differs', null],
   ['record cancelled, platform going on', { mapped: 'in_development', delivery: 'cancelled' }, 'cancelled', 'me', 'taskSync', 'differs', null],
   ['record in development, analysis without a yes', { analysis, delivery: 'in_development' }, 'analysis-ready', 'me', 'analysisApproval', 'not-approved', null],
@@ -173,18 +248,22 @@ test('a stopped task says where it stood, when a fact says so', () => {
 
 test('one action or none, a reason always, and nothing thrown: for every pair of states with every kind of analysis and run', () => {
   const words = [null, ...Object.keys(STATES), 'in_the_moon'];
-  const kinds = [{}, APPROVED, { ...APPROVED, taskNow: sha('c') }, { analysis }, { analysis, approvals: null }, { analysis: { ...analysis, blocking: 1 } }];
+  const kinds = [{}, APPROVED, { analysis, approvals: [NOT_VALID] }, { unread: ['analysis', 'approvals', 'delivery', 'mapped', 'run', 'me'] }, { ...APPROVED, taskNow: sha('c') }, { analysis }, { analysis, approvals: null }, { analysis: { ...analysis, blocking: 1 } }];
   let seen = 0;
   for (const mapped of words) for (const delivery of words) for (const kind of kinds) for (const run of [null, 'analysis', 'code']) for (const me of [ME, null]) {
     const given = facts({ mapped, delivery, run, ...kind, me });
     const before = JSON.stringify(given);
-    const { step, at, waitsFor, action, why } = stepOf(given);
+    const { step, at, waitsFor, action, why, missing } = stepOf(given);
     const what = JSON.stringify({ mapped, delivery, run, me: Boolean(me) });
     assert.ok(STEPS.includes(step) && (at === null || LINE.includes(at)), what);
     assert.ok(HALTS.includes(step) || at === step, what);
     assert.ok(['me', 'someone-else', 'platform', 'engine', 'nobody', 'not-known'].includes(waitsFor), what);
     assert.ok(action === null || ACTIONS.includes(action), what);
     assert.ok(!(waitsFor === 'nobody' && action), what);
+    if (NEEDS_RECORD.includes(action)) assert.ok(given.delivery, `${action} without a record: ${what}`);
+    if (action === 'analysisApproval') assert.ok(given.analysis && given.approvals && !given.unread.length, what);
+    if (kind.approvals?.[0] === NOT_VALID && !(STATES[delivery] && LINE.indexOf(STATES[delivery].at ?? STATES[delivery].step) >= LINE.indexOf('merged'))) assert.ok(LINE.indexOf(at) <= LINE.indexOf('analysis-ready'), `a yes that is not valid moved it: ${what}`);
+    assert.ok(missing.length === 0 || action === null, what);
     assert.match(why[0], /^task\.why\.[a-z-]+$/, what);
     assert.equal(JSON.stringify(given), before, 'the facts are not changed');
     seen += 1;

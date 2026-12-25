@@ -8,7 +8,7 @@ export default {
         fields: { title: { read: 'Export the bookings of a month' }, text: { read: 'The front desk copies them by hand.' }, state: { read: 'In Progress' }, assignees: { read: ['583231'] } },
         comments: [], unread: [], readAt: '2026-12-25T08:00:00Z',
       },
-      step: { step: 'analysis-ready', at: 'analysis-ready', waitsFor: 'me', action: 'analysisApproval', why: ['task.why.lapsed', { version: 2 }], lapsed: 'task-changed' },
+      step: { step: 'analysis-ready', at: 'analysis-ready', waitsFor: 'me', action: 'analysisApproval', missing: [], why: ['task.why.lapsed', { version: 2 }], lapsed: 'task-changed', notValid: 0 },
       unread: [],
     },
   },

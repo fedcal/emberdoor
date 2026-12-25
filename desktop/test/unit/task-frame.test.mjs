@@ -7,12 +7,13 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { definePart } from '../../src/core/part.mjs';
 import { panelsAt, stripOf } from '../../src/core/tasks/page.mjs';
-import { ACTIONS, LINE, STATES, STATIONS, STEPS } from '../../src/core/tasks/steps.mjs';
+import { ACTIONS, LINE, NEEDS, STATES, STATIONS, STEPS } from '../../src/core/tasks/steps.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import taskPart from '../../src/parts/task/part.mjs';
 import words from '../../src/parts/task/words.mjs';
 import { EVERY_PART, SWITCHED } from '../../src/parts/index.mjs';
+import { FACTS } from '../../src/services/tasks/facts.mjs';
 import { ANSWERS } from '../allowed/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 
@@ -50,7 +51,8 @@ test('the strip lights what was walked and marks where the task is, also when it
 async function page({ parts = [], language = 'en', answer = {}, open = true, example = false } = {}) {
   const all = [taskPart, ...parts];
   const base = { id: 'app', commands: ['app.state'] };
-  const replies = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '1', project: PROJECT }, 'task.read': { ...ANSWERS['task.read'], ...answer } };
+  const step = answer.step === undefined ? {} : { step: answer.step && { missing: [], notValid: 0, ...answer.step } };
+  const replies = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '1', project: PROJECT }, 'task.read': { ...ANSWERS['task.read'], ...answer, ...step } };
   const asked = [];
   const ask = async (command, input) => { asked.push([command, input]); return replies[command]?.error ? { ok: false, error: replies[command].error } : { ok: true, data: replies[command] }; };
   const session = createSession({ ask, parts: [definePart(base), ...all] });
@@ -79,6 +81,19 @@ test('without an action, or without the part that has it, there is no main butto
   const missing = await page({ answer: { step: step('trial', 'me') } });
   assert.equal(primary(missing.markup), 0);
   assert.match(missing.markup, /not in the app yet/);
+});
+
+test('where the button would be the page names what is missing, and an answer that does not count is said to be not valid', async () => {
+  const step = { step: 'ready-for-production', at: 'ready-for-production', waitsFor: 'not-known', action: null, why: ['task.why.platform-only', { state: 'Boh' }], lapsed: null };
+  const held = await page({ answer: { step: { ...step, missing: ['delivery', 'me'] } } });
+  assert.equal(primary(held.markup), 0);
+  assert.match(held.markup, /id="missing"[\s\S]*the delivery record, your account/);
+  assert.doesNotMatch(held.markup, /Nothing to press|does not know enough|id="not-valid"/);
+  assert.match((await page({ answer: { step: { ...step, notValid: 2 } } })).markup, /id="not-valid"[\s\S]*Not valid[\s\S]*2/);
+  assert.match((await page({ language: 'it', answer: { step: { ...step, notValid: 1 } } })).markup, /id="not-valid"[\s\S]*non valid/i);
+  const names = new Set([...Object.values(NEEDS).flatMap(({ there, read }) => [...there, ...read]), 'me', 'assignees', ...FACTS, 'approvals', 'run']);
+  for (const language of ['en', 'it']) for (const name of names) assert.ok(words[language][`task.fact.${name}`], `${language}: ${name}`);
+  for (const action of Object.keys(NEEDS)) assert.ok(ACTIONS.includes(action), action);
 });
 
 test('every step, reason and turn has its words in both languages, and a lapsed approval is always said', async () => {

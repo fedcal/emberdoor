@@ -4,8 +4,8 @@ import { stepOf } from '../../core/tasks/step-of.mjs';
 export const commands = ({ project, tasks }) => ({
   'task.read': async (request) => {
     project.seen(request);
-    const known = await tasks.facts.read(String(request.id));
-    if (!known) return { task: null };
-    return { task: known.facts.task, step: stepOf(known.facts), unread: known.unread };
+    const facts = await tasks.facts.read(String(request.id));
+    if (!facts) return { task: null };
+    return { task: facts.task, step: stepOf(facts), unread: facts.unread };
   },
 });

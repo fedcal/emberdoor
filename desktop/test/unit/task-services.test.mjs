@@ -42,6 +42,44 @@ test('the function that writes an approval reaches the service of the approvals 
   await assert.rejects(createTaskServices({ approvalFiles: { write } }, [['approvals', ({ approvalFiles }) => approvalFiles]]), /gives away/);
 });
 
+test('a service that hands the function on is stopped, however deep it is', async () => {
+  const write = async () => 'written';
+  const made = (service) => createTaskServices({ approvalFiles: { read: async () => [], write } }, [['approvals', ({ approvalFiles }) => service(approvalFiles)]]);
+  class Holder { constructor(files) { this.files = files; } }
+  const around = { self: null };
+  around.self = around;
+  const DEEP = {
+    'the files whole': (files) => ({ files }),
+    'three objects down': (files) => ({ one: { two: { three: files.write } } }),
+    'in a list': (files) => ({ list: [null, [files.write]] }),
+    'in a map': (files) => ({ map: new Map([['write', files.write]]) }),
+    'as the key of a map': (files) => ({ map: new Map([[files.write, 1]]) }),
+    'in a set': (files) => ({ set: new Set([{ files }]) }),
+    'on a function': (files) => ({ save: Object.assign(() => {}, { files }) }),
+    'in an object of a class': (files) => ({ holder: new Holder(files) }),
+    'behind a getter': (files) => ({ get files() { return files; } }),
+    'on what it inherits from': (files) => Object.create({ files }),
+    'under a symbol, not listed': (files) => Object.defineProperty({}, Symbol('files'), { value: files, enumerable: false }),
+    'in something that goes round': (files) => ({ around: { ...around, files } }),
+  };
+  for (const [how, service] of Object.entries(DEEP)) await assert.rejects(made(service), /approvals gives away/, how);
+  const fine = await made((files) => ({ of: files.read, around, broken: { get now() { throw new Error('not yet'); } } }));
+  assert.equal(await fine.approvals.of.call(null).then((all) => all.length), 0, 'reading may be handed on');
+});
+
+test('the approvals in the facts are those that the service of the approvals judged, and nobody else gives them', async () => {
+  const judged = [{ valid: false, approval: { answer: 'yes' } }];
+  const make = (approvals) => createTaskServices({ digest: { sha256: () => 'sha256:x' }, runOf: () => null }, [['store', () => ({ read: async () => TASK })], ['facts', createFacts], ['approvals', approvals]]);
+  const seen = [];
+  const { facts } = await make(() => ({ of: async (task) => { seen.push(task.id); return judged; } }));
+  assert.deepEqual([(await facts.read(TASK.id)).approvals, seen], [judged, [TASK.id]]);
+  assert.throws(() => facts.give('approvals', async () => []), /no such fact/);
+  const none = await (await make(() => null)).facts.read(TASK.id);
+  assert.deepEqual([none.approvals, none.unread], [null, []], 'until the service is there');
+  const failed = await (await make(() => ({ of: async () => { throw new Error('the rules on the main branch were not read'); } }))).facts.read(TASK.id);
+  assert.deepEqual([failed.approvals, failed.unread], [null, ['approvals']]);
+});
+
 test('through the real wiring no part gets it, and one file alone names where it is made', async () => {
   const write = async () => 'written';
   let given;
@@ -89,7 +127,7 @@ test('the run of a task comes from the engine, which is made after the services 
   const probe = definePart({ id: 'probe', commands: ['probe.read'] });
   const load = async (file) => (file === 'parts/probe/computer.mjs' ? { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } : files[file] ?? import(new URL(file, SRC).href));
   await assemble({ ...testHost({ tell: (name) => told.push(name) }), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on: { tasks: true, engine: true }, load });
-  assert.deepEqual((await given.tasks.facts.read(TASK.id)).facts.run, { phase: 'code', waiting: 1 });
+  assert.deepEqual((await given.tasks.facts.read(TASK.id)).run, { phase: 'code', waiting: 1 });
   assert.equal(engineGot.tasks, given.tasks);
   heard(TASK.id);
   assert.deepEqual(told, ['task'], 'the page asks again');
@@ -99,28 +137,27 @@ test('the run of a task comes from the engine, which is made after the services 
 });
 
 const factsWith = (give = {}, more = {}) => {
-  const facts = createFacts({ tasks: { store: { read: async (id) => (id === TASK.id ? TASK : null) } }, digest: { sha256: (said) => `sha256:${said.length}` }, runOf: () => null, ...more });
+  const facts = createFacts({ tasks: { store: { read: async (id) => (id === TASK.id ? TASK : null) } }, digest: { sha256: (said) => `sha256:${said.length}` }, runOf: () => null, approvalsOf: async () => null, ...more });
   for (const [name, read] of Object.entries(give)) facts.give(name, read);
   return facts;
 };
 
 test('each fact has one reader, a fact nobody can read is null and named, and never a guess', async () => {
-  const facts = factsWith({ me: async () => ME, mapped: async (task) => [task.key], approvals: async () => { throw new Error('no network'); } });
-  const { facts: read, unread } = await facts.read(TASK.id);
-  assert.deepEqual(read, { task: TASK, mapped: ['70'], analysis: null, approvals: null, taskNow: `sha256:${textToHash(TASK).length}`, delivery: null, run: null, me: ME });
-  assert.deepEqual(unread, ['approvals']);
+  const facts = factsWith({ me: async () => ME, mapped: async (task) => [task.key], delivery: async () => { throw new Error('no network'); } });
+  const read = await facts.read(TASK.id);
+  assert.deepEqual(read, { task: TASK, mapped: ['70'], analysis: null, approvals: null, taskNow: `sha256:${textToHash(TASK).length}`, delivery: null, run: null, me: ME, unread: ['delivery'] });
   assert.equal(await facts.read('github:example/orders#71'), null);
   assert.throws(() => facts.give('me', async () => null), /twice/);
-  for (const name of ['task', 'run', 'taskNow', 'constructor']) assert.throws(() => facts.give(name, async () => null), /no such fact/, name);
+  for (const name of ['task', 'run', 'approvals', 'taskNow', 'unread', 'constructor']) assert.throws(() => facts.give(name, async () => null), /no such fact/, name);
   assert.deepEqual((await factsWith({}, { runOf: () => { throw new Error('gone'); } }).read(TASK.id)).unread, ['run']);
   assert.deepEqual(FACTS.filter((name) => !Object.hasOwn(read, name)), []);
 });
 
 test('the page of a task is answered for the project it shows, with the step of the facts', async () => {
-  const tasks = { facts: factsWith({ me: async () => ME, mapped: async () => ['mergeable'] }) };
+  const tasks = { facts: factsWith({ me: async () => ME, mapped: async () => ['mergeable'], delivery: async () => ({ state: 'mergeable', since: null }), analysis: async () => { throw new Error('no network'); } }) };
   const { 'task.read': read } = taskCommands({ project: { seen: (request) => { if (request?.project !== '/p') throw new Error('other-project'); } }, tasks });
   const { task, step, unread } = await read({ project: '/p', id: TASK.id });
-  assert.deepEqual([task, step.step, step.action, unread], [TASK, 'ready-to-merge', 'taskMerge', []]);
+  assert.deepEqual([task, step.step, step.action, step.missing, unread], [TASK, 'ready-to-merge', null, ['analysis'], ['analysis']]);
   assert.deepEqual(await read({ project: '/p', id: 'nobody' }), { task: null });
   await assert.rejects(read({ project: '/other', id: TASK.id }), /other-project/);
 });

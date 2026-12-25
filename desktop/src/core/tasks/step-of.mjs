@@ -3,9 +3,10 @@
  * (interface 1.3 in docs/requirements/app-tasks-interfaces.md), never set by anybody. Pure.
  *
  * Two sides are compared. The *work* is what the delivery record, a run and the analysis with its approvals say; the
- * *platform* is the state of the task there. When facts disagree the earlier step is shown, with the reason.
+ * *platform* is the state of the task there. When facts disagree the earlier step is shown, with the reason. No action is
+ * offered on a fact that is absent or was not read, and `missing` names it.
  */
-import { LINE, PHASES, STATES, SYNC, TAKE, TO_READ } from './steps.mjs';
+import { LINE, NEEDS, PHASES, STATES, SYNC, TAKE, TO_READ } from './steps.mjs';
 
 const at = (step) => LINE.indexOf(step);
 const isLater = (one, other) => at(one.step) > at(other.step);
@@ -15,16 +16,26 @@ const why = (name, values = {}) => [`task.why.${name}`, values];
 const rowOf = (state) => { const row = known(STATES, state); return row && { ...row, why: why(row.why) }; };
 const nativeOf = (task) => task.fields.state.read;
 
+const isCount = (value) => Number.isInteger(value) && value >= 0;
+/** Read from its beginning to its end. Of one that was read in part nobody can say what is still open in it. */
+const isWhole = (analysis) => Boolean(analysis) && isCount(analysis.version) && isCount(analysis.blocking) && Array.isArray(analysis.missing) && /^sha256:[a-f0-9]{64}$/.test(analysis.document);
+
 /**
- * What the approvals say of the analysis that is there now: `{ lapsed, last }`. The last answer counts. `lapsed` is why
- * a yes, or the one that was taken back, is no longer about what is there now.
+ * What the approvals say of the analysis that is there now: `{ lapsed, last, answers, notValid }`. Each comes judged by the
+ * service `approvals`: only one whose `valid` is true is an answer, and the last of them counts. `lapsed` is why a yes, or
+ * the one that was taken back, is no longer about what is there now. `notValid` is how many a yes moved nothing.
  */
 function answerOn({ task, analysis, approvals, taskNow }) {
-  const given = approvals.filter(({ subject }) => subject.kind === 'analysis' && subject.id === task.key);
-  const last = given.at(-1) ?? null;
+  const given = (approvals ?? []).filter(({ approval }) => approval?.subject.kind === 'analysis' && approval.subject.id === task.key);
+  const valid = given.filter((one) => one.valid === true).map(({ approval }) => approval);
+  const about = { answers: valid.length, notValid: given.filter((one) => one.valid !== true && one.approval.answer === 'yes').length };
+  return { ...about, ...lastOf(valid.at(-1) ?? null, analysis, taskNow) };
+}
+
+function lastOf(last, analysis, taskNow) {
   if (!last || !analysis) return { last, lapsed: null };
-  const { version, document, task: text } = last.subject;
-  const isThisOne = version === analysis.version && document === analysis.document;
+  const { version, document: approved, task: text } = last.subject;
+  const isThisOne = version === analysis.version && approved === analysis.document;
   if (last.answer === 'withdrawn') return { last, lapsed: 'withdrawn' };
   if (last.answer === 'yes' && !isThisOne) return { last, lapsed: 'analysis-changed' };
   if (last.answer === 'yes' && text !== taskNow) return { last, lapsed: 'task-changed' };
@@ -73,8 +84,14 @@ const heldBack = (analysis) => (analysis.waits ? { ...analysis, why: why('not-ap
 
 const differs = (row, task) => ({ ...row, why: why('differs', { state: nativeOf(task) ?? '' }) });
 
+/** The platform is ahead. What already says why the task went back, such as an approval that lapsed, says more than "they differ". */
+const ahead = (work, task) => (work.holds ? heldBack(work) : differs(work, task));
+
 /** The platform is behind: what is left to do is to bring the two together, never what was already done. */
 const behind = (row, task) => ({ ...differs(row, task), turn: 'assignee', action: SYNC });
+
+/** A release that stopped is far along the line. When the work says that it is not there yet, the work is right. */
+const isAhead = (halt, work) => Boolean(halt.at && work) && at(work.step) < at(halt.at);
 
 /** The two sides together. `rows` are the steps that the state of the platform stands for. */
 function together(work, rows, task) {
@@ -82,14 +99,14 @@ function together(work, rows, task) {
   if (line.length === 0) {
     const [halt] = rows;
     if (!halt) return work;
-    return work && at(work.step) >= at('merged') ? differs(work, task) : { ...halt, at: halt.at ?? work?.step ?? null };
+    if (work && (at(work.step) >= at('merged') || isAhead(halt, work))) return ahead(work, task);
+    return { ...halt, at: halt.at ?? work?.step ?? null };
   }
   if (!work) return line[0];
   if (line.some(({ step }) => step === work.step)) return work;
   const before = line.findLast((row) => isLater(work, row));
   if (before) return behind(before, task);
-  // What already says why the task went back, such as an approval that lapsed, says more than "they differ".
-  return work.holds ? heldBack(work) : differs(work, task);
+  return ahead(work, task);
 }
 
 /** The record says that the task stopped. The platform may not have been told, or may have let it go on. */
@@ -118,6 +135,36 @@ function actionOf(row, waitsFor, task) {
   return step === 'to-do' && action === TO_READ['in-analysis'] && isFree ? TAKE : action;
 }
 
+/** Whether a fact is there, for those of `NEEDS` that are more than "not null". */
+const IS_THERE = {
+  analysis: ({ analysis }) => isWhole(analysis),
+  text: ({ task: { fields } }) => [fields.title, fields.text, fields.conditions].every((field) => !field || field.read !== null),
+};
+const isThere = (name, facts) => (IS_THERE[name] ? IS_THERE[name](facts) : facts[name] !== null);
+/** An analysis that is there in part, or that somebody answered and is not there, was not read either. */
+const wasRead = (name, facts, answers) => !facts.unread.includes(name) && !(name === 'analysis' && !isWhole(facts.analysis) && (facts.analysis || answers > 0));
+
+/** The facts that would have to be known before `action` is offered. */
+function lackingFor(action, facts, answers) {
+  const { there, read } = NEEDS[action] ?? { there: [], read: [] };
+  return [...there.filter((name) => !isThere(name, facts)), ...read.filter((name) => !wasRead(name, facts, answers))];
+}
+/** Why nobody knows whose turn it is, where a fact would say it. */
+const lackingForTurn = ({ task, me, approvals, analysis }) => [[!me, 'me'], [task.fields.assignees.read === null, 'assignees'], [analysis && approvals === null, 'approvals']].filter(([is]) => is).map(([, name]) => name);
+
+/** The step as it is given back. An action that lacks a fact is taken away, and nobody knows whose turn it is. */
+function told(row, facts, { lapsed, notValid, answers }) {
+  const { task } = facts;
+  const turn = turnOf(row.turn, facts);
+  const wanted = row.action && actionOf(row, turn, task);
+  const missing = wanted ? lackingFor(wanted, facts, answers) : row.action && turn === 'not-known' ? lackingForTurn(facts) : [];
+  const isHeld = Boolean(wanted) && missing.length > 0;
+  return {
+    step: row.step, at: isOnLine(row) ? row.step : row.at, waitsFor: isHeld && turn === 'me' ? 'not-known' : turn, action: isHeld ? null : wanted, missing,
+    why: isHeld && missing.includes('delivery') && !facts.unread.includes('delivery') ? why('platform-only', { state: nativeOf(task) ?? '' }) : row.why, lapsed, notValid,
+  };
+}
+
 /** A word that the table does not have, of the record, of the run or of the platform; or null. */
 function strangerIn({ task, mapped, delivery, run }) {
   if (delivery && !known(STATES, delivery.state)) return delivery.state;
@@ -134,14 +181,14 @@ function nowhere(task) {
 }
 
 export function stepOf(facts) {
-  const { task, approvals, delivery, mapped } = facts;
-  const answer = answerOn({ ...facts, approvals: approvals ?? [] });
+  const { task, delivery, mapped } = facts;
+  const analysis = isWhole(facts.analysis) ? facts.analysis : null;
+  const answer = answerOn({ ...facts, analysis });
   const record = delivery && rowOf(delivery.state);
   const rows = (mapped ?? []).map(rowOf).filter(Boolean);
-  const work = workOf({ record: record && isOnLine(record) ? record : null, run: runOf(facts.run), analysis: gateOf(facts, answer) });
+  const work = workOf({ record: record && isOnLine(record) ? record : null, run: runOf(facts.run), analysis: gateOf({ ...facts, analysis }, answer) });
   const found = record && !isOnLine(record) ? halted(record, work, rows, task) : together(work, rows, task) ?? nowhere(task);
   const stranger = strangerIn(facts);
   const row = stranger === null ? found : { ...found, turn: 'not-known', action: null, why: why('unknown', { state: stranger }) };
-  const waitsFor = turnOf(row.turn, facts);
-  return { step: row.step, at: isOnLine(row) ? row.step : row.at, waitsFor, action: row.action && actionOf(row, waitsFor, task), why: row.why, lapsed: answer.lapsed };
+  return told(row, facts, answer);
 }

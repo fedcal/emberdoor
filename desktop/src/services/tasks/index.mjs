@@ -4,7 +4,8 @@
  * it. The parts find all of them in `given.tasks`. A slice replaces its own file, and nothing here changes.
  *
  * The function that writes an approval goes to the service `approvals` and to nothing else, which also answers a trial:
- * the others can read the approvals, and a service that would hand the function on stops the app.
+ * the others can read the approvals, and a service that would hand the function on stops the app. What cannot be seen from
+ * outside is a function of `approvals` that calls it: each of those asks the dialog itself, and a review looks at it.
  */
 import { createApprovals } from './approvals.mjs';
 import { createAutomatic } from './automatic.mjs';
@@ -24,13 +25,31 @@ export const MAKERS = Object.freeze([
   [APPROVES, createApprovals], ['automatic', createAutomatic], ['trial', createTrial], ['production', createProduction],
 ]);
 
+/** What can be got at from a value in one step: its fields, listed or not, what a list, a map or a set holds, and what it inherits. */
+function within(value) {
+  const read = (key) => { try { return value[key]; } catch { return null; } };
+  const held = value instanceof Map ? [...value].flat() : value instanceof Set ? [...value] : [];
+  return [...Reflect.ownKeys(value).map(read), ...held, Object.getPrototypeOf(value)];
+}
+/** Whether `wanted` can be got at from `value`, at any depth. */
+function reaches(value, wanted) {
+  const seen = new Set([value]);
+  for (const one of seen) {
+    if (one === wanted) return true;
+    if (one !== null && (typeof one === 'object' || typeof one === 'function')) for (const next of within(one)) seen.add(next);
+  }
+  return false;
+}
+
 export async function createTaskServices({ approvalFiles, ...ports }, makers = MAKERS) {
   const { write, ...reading } = approvalFiles ?? {};
   let made = Object.freeze({});
+  /** Each as `{ approval, valid }`, judged by the service of the approvals; null until it is there. It throws when it could not judge. */
+  const approvalsOf = async (task) => made[APPROVES]?.of(task) ?? null;
   for (const [name, make] of makers) {
     const files = Object.freeze(name === APPROVES ? { ...reading, write } : reading);
-    const service = await make(Object.freeze({ ...ports, approvalFiles: files, tasks: made }));
-    if (write && Object.values(service ?? {}).includes(write)) throw new Error(`the service ${name} gives away the function that writes an approval`);
+    const service = await make(Object.freeze({ ...ports, approvalsOf, approvalFiles: files, tasks: made }));
+    if (write && reaches(service, write)) throw new Error(`the service ${name} gives away the function that writes an approval`);
     made = Object.freeze({ ...made, [name]: service });
   }
   return made;

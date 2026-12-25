@@ -33,7 +33,7 @@ Nobody sets the step: `src/core/tasks/step-of.mjs` works it out from facts (inte
 
 ```js
 export const commands = ({ tasks }) => {
-  tasks.facts.give('approvals', async (task) => …);
+  tasks.facts.give('delivery', async (task) => …);
   return { … };
 };
 ```
@@ -42,12 +42,19 @@ export const commands = ({ tasks }) => {
 |---|---|
 | `mapped` | `taskStates`: **every** word of the framework that the state of the platform stands for, or null |
 | `analysis` | `analysis` |
-| `approvals` | `analysisApproval`: every file, the oldest first |
-| `delivery` | `taskPublish`, from the delivery record. For a task `in_release` it is the state of its release |
+| `delivery` | the first of `taskMerge` and `taskPublish`, from the delivery record. For a task `in_release` it is the state of its release |
 | `me` | the part that knows the platform's account |
 
 The record of the task comes from `tasks.store.read(id)`, and the run from the engine. A reader answers null when there is nothing
 to know, and **throws** when it could not read: the page then says what was not read. Two readers of one fact stop the app.
+
+**The approvals have no reader to give.** The service `approvals` has `of(task)`: every file, the oldest first, as `{ approval, valid }`.
+`valid` is true only when who answered may, by the rules on the main branch; it throws when it could not read those rules. Any other
+yes moves nothing, and the page says that it is not valid.
+
+**No action on a fact that is absent or was not read.** `NEEDS` in `src/core/tasks/steps.mjs` says what each main button needs. A new
+action that changes something gets a line there. The page names what is missing where the button would be. Merge, publication, trial
+and production need the delivery record: the first of those slices to be built gives `delivery`.
 
 ## Services and adapters
 
@@ -55,7 +62,7 @@ to know, and **throws** when it could not read: the page then says what was not 
 
 - `src/services/tasks/<name>.mjs` exports `create<Name>(ports)`. The ports are all that a part is given, the adapters, and `tasks` with the services made before it, in the order of `MAKERS` in `index.mjs`.
 - `src/computer/tasks/<name>.mjs` exports `create<Name>(given)`. It reaches the services under the name it has in `index.mjs` there. What only your part uses needs no line there: import it in your `computer.mjs`.
-- **`approvalFiles.write` reaches the service `approvals` and nothing else.** A trial is answered through `tasks.approvals`. Do not hand the function on: the app stops at its start, and a test looks for the names.
+- **`approvalFiles.write` reaches the service `approvals` and nothing else.** A trial is answered through `tasks.approvals`. Do not hand the function on, at any depth: the app stops at its start. A function of `approvals` that calls it is not seen by that check, so each one asks the dialog itself.
 - `askToConfirm` is the only dialog. It is refused while the example is open, and a person sees Cancel as the default. After a yes, read again what you are about to change.
 
 ## Test against a platform
