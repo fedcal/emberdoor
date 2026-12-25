@@ -15,7 +15,7 @@ const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: 
 const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
 
 /** Why the plugin's program is not started, or null. What Claude Code does not run, or did not get from us, this app does not run either. */
-function whyNot(emberdoor, node) {
+export function whyNot(emberdoor, node) {
   if (emberdoor.state !== 'found') return { 'cannot-ask': 'cannot-ask', timeout: 'claude-late' }[emberdoor.reason] ?? 'emberdoor';
   if (emberdoor.enabled !== true) return emberdoor.enabled === false ? 'disabled' : 'state-unknown';
   if (!emberdoor.ours) return 'other-marketplace';
