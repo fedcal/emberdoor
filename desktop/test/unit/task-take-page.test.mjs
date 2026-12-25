@@ -60,6 +60,10 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
     ['over the limit', { ...VIEW, open: [{ key: '2', title: 'Other' }], limit: 1, over: true }, 'taskTake.over'],
     ['unread', { state: 'unread', reason: 'no-network' }, 'taskTake.holder-unread'],
     ['refused', { state: 'refused', reason: 'no-right', detail: 'project-scope', writeId: null }, 'taskTake.refused'],
+    ['a step that is not offered', { state: 'not-offered', holders: [] }, 'taskTake.match'],
+    ['a step that wants something more', { state: 'needs-fields', holders: [] }, 'taskTake.needs-fields'],
+    ['a key that is refused', { state: 'unread', reason: 'not-signed-in', detail: 'key-refused' }, 'taskTake.holder-unread'],
+    ['a state that changed', { ...VIEW, moved: { from: 'To Do', to: 'Reopened', isState: true } }, 'taskTake.yes.see'],
     ['no state matched', { state: 'no-map', holders: [] }, 'taskTake.match'],
   ];
   const pressed = [
