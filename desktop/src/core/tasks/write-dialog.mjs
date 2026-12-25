@@ -14,7 +14,7 @@ const WIDTH = 190;
 export const PLATFORM_NAMES = Object.freeze({ github: 'GitHub', jira: 'Jira' });
 /** Every `what` of a call and every name of its `more` that the texts have a word for. A slice that adds one adds its line here and there. */
 export const WHATS = Object.freeze(['state', 'status', 'assignees', 'title', 'text', 'labels', 'comment', 'issue', 'project', 'branch', 'commit']);
-export const MORES = Object.freeze(['text', 'message', 'author', 'commits', 'files']);
+export const MORES = Object.freeze(['text', 'kind', 'message', 'author', 'commits', 'files']);
 
 const say = (name, values) => [`confirm.task.write.${name}`, values];
 const lengthOf = (text) => [...text].length;
