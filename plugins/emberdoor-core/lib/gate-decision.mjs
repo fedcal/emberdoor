@@ -34,6 +34,8 @@ export const unread = (r) => r.masked && r.started === true && OUT_OF_SIGHT.has(
 const unfinished = (r) => r.masked && (r.maskedBy === 'background' || r.maskedBy === 'interrupted');
 
 /** Three names, and how many more. */
+/** The file of an edit, spelled as it was written: on Windows `rel` is in small letters, to compare. */
+const nameOfEdit = (e) => e?.shown ?? e?.rel ?? 'a file';
 const named = (files) => `${files.slice(0, 3).join(', ')}${files.length > 3 ? ` and ${files.length - 3} more` : ''}`;
 
 /** How many tests these passes ran, each command counted once; null when one of them does not say. */
@@ -62,7 +64,7 @@ function doubtOf({ kind, explicit, count }, mine, runs, edits, data) {
   const open = uncleared(mine, (r) => r.masked && !endedWell(r) && (unread(r) || unfinished(r)));
   if (open) return { verdict: open.showsFailure ? 'failing' : 'unread', run: open, doubt: `\`${last.command}\` passed, and \`${open.command}\` ${open.showsFailure ? 'ended with an error or printed a failure' : unfinished(open) ? 'was not seen to end' : open.maskedBy === 'unshown' ? 'exited 0 and its output speaks of a failure' : 'ran on a line that hides how it ended'}` };
   if (!passes.length) return { verdict: 'unread', run: last, doubt: `\`${last.command}\` passed, and ${last.changedBy.command === null ? 'a subagent' : `\`${last.changedBy.command}\``} ran after it and may have changed the tree` };
-  const bare = [...new Set(edits.filter((e) => !e.soft && !passes.some((r) => reaches(r, e, data))).map((e) => e.rel ?? e.file ?? 'a file'))];
+  const bare = [...new Set(edits.filter((e) => !e.soft && !passes.some((r) => reaches(r, e, data))).map((e) => (e.rel === null || e.rel === undefined ? e.file ?? 'a file' : nameOfEdit(e))))];
   if (bare.length) return { verdict: 'unread', run: last, doubt: `\`${last.command}\` passed${last.dir ? ` in ${last.dir}` : ''}, and no ${last.kind} that ran covers ${named(bare)}` };
   const other = kind === 'done' ? standingFailure(runs, ['build', 'lint', 'typecheck']) : null;
   if (other) return { verdict: 'unread', run: other, doubt: `\`${other.command}\` ${Number.isInteger(other.exitCode) ? `exited ${other.exitCode}` : 'failed'}, and no later run of it passed` };
@@ -102,7 +104,7 @@ function overCheckouts(kind, claim, requires, runs, edits, data) {
     const v = verdictOf(requires, runs.filter((r) => r.checkout === top || typeof r.checkout !== 'string'), { kind, explicit, count, edits: own, data });
     // Say where it ran: "no test command ran" would be false.
     const away = v.verdict === 'absent' && !v.run ? runs.findLast((r) => requires.includes(r.kind) && typeof r.checkout === 'string' && r.checkout !== top) : null;
-    return away ? { ...v, doubt: `\`${away.command}\` ran in another checkout (${nameOf(away.checkout)}), and ${own.find((e) => !e.soft).rel ?? 'a file'} was edited in ${nameOf(top)}` } : v;
+    return away ? { ...v, doubt: `\`${away.command}\` ran in another checkout (${nameOf(away.checkout)}), and ${nameOfEdit(own.find((e) => !e.soft))} was edited in ${nameOf(top)}` } : v;
   });
   return all.sort((a, b) => ORDER.indexOf(a.verdict) - ORDER.indexOf(b.verdict))[0];
 }
