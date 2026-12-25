@@ -342,6 +342,19 @@ describe('E-45, correcting', () => {
     assert.equal(s.d.branch.last(), whole({ risks: 'Theirs.' }));
   });
 
+  test('versions that git does not say do not stop who writes, in both languages', async () => {
+    for (const [language, said] of [['en', /git does not say which versions there are now\. What you write is saved in the draft all the same\./], ['it', /git non dice quali versioni ci sono ora\. Quello che scrivi si salva lo stesso nella bozza\./]]) {
+      const s = await open({ language });
+      s.type('write-part-goal', 'One.');
+      await s.settled();
+      s.d.branch.answer('git-refused');
+      s.type('write-part-risks', 'Two.');
+      await s.settled();
+      assert.match(s.words(), said);
+      assert.equal(s.value('write-part-risks'), 'Two.');
+    }
+  });
+
   test('the draft is thrown away only after a yes', async () => {
     const s = await open({ texts: [whole()] });
     s.type('write-part-risks', 'Mine.');

@@ -101,6 +101,10 @@ describe('where it is only text', () => {
   });
 });
 
+test('the mark of the byte order at the beginning of a file does not move the line that is said', () => {
+  assert.deepEqual(readAnalysis(`\ufeff${whole({ goal: '<details>' })}`, { language: 'en' }).missing, [`left-open:${LINE}:<details>`]);
+});
+
 test('a link that may lead elsewhere is in the same list: who approves looks only there', () => {
   const { approvable, missing } = read('[a][b]\n\n[b]: https://a.example\n[b]: https://b.example');
   assert.deepEqual({ approvable, missing }, { approvable: false, missing: ['shown-otherwise:'] });
