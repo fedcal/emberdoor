@@ -59,10 +59,13 @@ export const FORMS = Object.freeze({ ...BETWEEN, ...WITHIN, language: /^[\w+#.-]
 /** The most signs of a quote that begin a line in these characters. */
 export const quotesIn = (characters) => Math.max(0, ...characters.split(new RegExp(EOL)).slice(1).map((line) => line.split('>').length - 1));
 
-/** The text that an entity stands for, or nothing when it stands for none. */
+/** Whether these characters go over the end of a line. */
+export const goesOver = (characters) => /[\r\n]/.test(characters);
+
+/** The text that an entity stands for, or nothing when it stands for none. Its name counts with its capitals. */
 export function meaning(characters) {
   const name = characters.slice(1, -1);
-  if (name[0] !== '#') return Object.hasOwn(NAMED, name.toLowerCase()) ? NAMED[name.toLowerCase()] : null;
+  if (name[0] !== '#') return Object.hasOwn(NAMED, name) ? NAMED[name] : null;
   const code = name[1].toLowerCase() === 'x' ? Number(`0x${name.slice(2)}`) : Number(name.slice(1));
   return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : null;
 }

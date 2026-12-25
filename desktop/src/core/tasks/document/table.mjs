@@ -31,24 +31,27 @@ function fitted({ cells, bars }, columns, source) {
 }
 
 /** The columns of the table that begins on this line, or nothing. */
-export function columnsAt(lines, from) {
-  const under = lines[from + 1];
-  if (!under?.text.includes('-') || !/^[ \t|:-]+$/.test(under.text) || (!under.text.includes('|') && !lines[from].text.includes('|'))) return null;
+export function columnsAt(view, from) {
+  const [names, under] = [view.own(from), view.own(from) && view.own(from + 1)];
+  if (!under?.text.includes('-') || !/^[ \t|:-]+$/.test(under.text) || (!under.text.includes('|') && !names.text.includes('|'))) return null;
   const { cells } = cellsOf(under);
-  const head = cellsOf(lines[from]);
+  const head = cellsOf(names);
   if (head.cells.length !== cells.length || cells.length > WIDEST || !cells.every(({ text }) => /^:?-+:?$/.test(text))) return null;
   return { align: cells.map(alignOf), head };
 }
 
 export function tableAt(state) {
-  const { lines, at: from, shared } = state;
-  const found = columnsAt(lines, from);
+  const { view, at: from, shared } = state;
+  const found = columnsAt(view, from);
   if (!found) return null;
   const { align, head } = found;
-  const dashes = trimmed(cut(lines[from + 1]));
+  const dashes = trimmed(cut(view.own(from + 1)));
   const rows = [];
   let at = from + 2;
-  for (; at < lines.length && !blank(lines[at]) && !startsBlock(lines[at]); at += 1) rows.push(fitted(cellsOf(lines[at]), align.length, shared.source));
+  for (let line = view.own(at); line && !blank(line) && !startsBlock(line); line = view.own(at)) {
+    rows.push(fitted(cellsOf(line), align.length, shared.source));
+    at += 1;
+  }
   for (const { bars } of [head, ...rows]) for (const bar of bars) shared.said.say('bar', bar, bar + 1);
   shared.said.say('dashes', dashes.at, dashes.at + dashes.text.length);
   return { block: { type: 'table', align, head: head.cells, rows: rows.map((row) => row.cells) }, end: at };

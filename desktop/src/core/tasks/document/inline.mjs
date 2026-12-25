@@ -82,8 +82,8 @@ function targetOf(state, opener, at) {
 /** A link with no words to see would hide its address: its signs are shown as they are written. */
 function hasWords(state, opener) {
   for (let i = opener.token + 1; i < state.tokens.length; i += 1) {
-    const { k, v } = state.tokens[i];
-    if (k === 'code' || (k === 'text' && /\S/.test(v))) return true;
+    const { k, v, parts } = state.tokens[i];
+    if ((k === 'code' && parts.some((part) => /\S/.test(part.v))) || (k === 'text' && /\S/.test(v))) return true;
   }
   return false;
 }
@@ -110,7 +110,7 @@ function tailSaid(state, opener, at, { address, title, label, end }) {
   }
   // A picture is counted once, also when nothing of it is listed here.
   if (opener.image && !label && !(address && address.to > address.from)) state.left.images += 1;
-  state.tokens.push(opener.image ? { k: 'quiet', as: 'shut', i: done, j: end } : { k: 'close', i: done, j: end });
+  state.tokens.push(opener.image ? { k: 'edge', as: 'shut', i: done, j: end } : { k: 'close', i: done, j: end });
 }
 
 function bracketClosed(state, at) {
@@ -120,8 +120,8 @@ function bracketClosed(state, at) {
   if (!found) { say(state, at, at + 1); return at + 1; }
   const { i, j } = state.tokens[opener.token];
   if (opener.image) {
-    // A picture is never fetched: only its other words stay. With none, it still stands between what is around it.
-    state.tokens[opener.token] = { k: 'text', as: 'picture', v: j === at ? ' ' : '', i, j };
+    // A picture is never fetched: only its other words stay, apart from those beside it. With none, it is a space.
+    state.tokens[opener.token] = { k: 'edge', as: 'picture', empty: j === at, i, j };
   } else {
     state.tokens[opener.token] = { k: 'open', i, j, link: found.link(), target: found.target };
     // A link holds no other link: what was opened before this one stays text.

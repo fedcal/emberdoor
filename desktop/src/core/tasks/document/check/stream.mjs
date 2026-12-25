@@ -1,33 +1,12 @@
 /**
  * What the page must draw, worked out from the characters of the source and the form of each piece, in the order of
- * the source. A piece that stands where its form cannot stand ends the check. The tree is not looked at here.
+ * the source. A piece that stands where its form cannot stand breaks a rule (rules.mjs). The tree is not looked at here.
  */
 import { visible } from '../../../plain.mjs';
-import { BETWEEN, flagOf, FORMS, meaning, quotesIn } from './grammar.mjs';
+import { columnsOf, itemFrom, itemsAt, signsOn } from './columns.mjs';
 import { FLAGS } from './drawn.mjs';
-
-/** A piece that cannot be what it is said to be. */
-export class Unproven extends Error {}
-const must = (fine) => { if (!fine) throw new Unproven('unproven'); };
-
-/**
- * The columns before a place in its line, with tabs up to the next fourth column: before the first sign of a quote,
- * between two signs, and after the last. One space after a sign is part of it. `isSign` tells a sign of a quote from
- * the end of a comment.
- */
-function columnsOf(source, place, isSign = (at) => source[at] === '>') {
-  let start = place;
-  while (start > 0 && source[start - 1] !== '\n' && source[start - 1] !== '\r') start -= 1;
-  let column = 0;
-  const parts = [0];
-  for (let at = start; at < place; at += 1) {
-    const width = source[at] === '\t' ? 4 - (column % 4) : 1;
-    column += width;
-    if (isSign(at)) parts.push(0);
-    else parts[parts.length - 1] += at > start && isSign(at - 1) && /[ \t]/.test(source[at]) ? width - 1 : width;
-  }
-  return parts;
-}
+import { BETWEEN, flagOf, FORMS, goesOver, meaning, quotesIn } from './grammar.mjs';
+import { must } from './rules.mjs';
 
 /** The text gathered so far is one entry of the list. */
 function settle(state) {
@@ -44,206 +23,288 @@ function put(state, spot) {
   state.spots.push(spot);
 }
 
-/** A text of the block that is open. No text goes on after what stands between blocks. */
+/** A text of the block that is open. */
 function say(state, text) {
-  must(state.block !== null && !state.parted && state.tail === '');
-  must(!(state.near && /\S$/.test(state.last) && /^\S/.test(text)));
+  if (!must(state, 'words-place', state.block !== null && !state.parted && state.tail === '')) return;
+  must(state, 'words-joined', !(state.near && /\S/.test(state.last) && /^\S/.test(text)));
   const k = state.block.type === 'code' ? 'lines' : state.ticks > 0 ? 'code' : 'text';
   const flags = FLAGS.filter((flag) => state.on[flag] > 0).join();
   if (state.gathered && (state.gathered.k !== k || state.gathered.flags !== flags)) settle(state);
   state.gathered ??= { k, flags, parts: [] };
   state.gathered.parts.push(text);
-  Object.assign(state, { near: false, last: text, fresh: false, marked: false });
+  Object.assign(state, { near: false, last: text.slice(-1), fresh: false, marked: false });
 }
 
+/** The words of a block are over: what opened among them has closed. A link that has not is like none that is drawn. */
 function finished(state) {
   settle(state);
-  must(state.link === null && state.ticks === 0 && state.pictures === 0 && FLAGS.every((flag) => state.on[flag] === 0));
+  must(state, 'tick-pair', state.ticks === 0);
+  must(state, 'picture-pair', state.pictures === 0);
+  must(state, 'mark-pair', FLAGS.every((flag) => state.on[flag] === 0));
+  must(state, 'heading-shown', state.block?.type !== 'heading' || state.block.shown);
 }
 
-/** A heading says where it is one: by the signs before it, or by the line under it. */
-const headingShown = (state) => must(state.block?.type !== 'heading' || state.block.shown);
-/** What a sign at the start of a line announced must have come. */
-const nothingDue = (state) => must(state.hash === 0 && state.fence === null && !state.barred);
+/** A line that begins like another block ends the table above it. If it is none after all, it may hold the names of a new one. */
+const ENDS_TABLE = /^(?:\x3c!--|```|~~~|>|#{1,6}[ \t]|(?:[-+*]|1[.)])[ \t])/;
+
+/** A row of cells is over:it was above the dashes, or just under another row. */
+function rowOver(state) {
+  must(state, 'row-place', !state.loose);
+  state.loose = false;
+}
+
+/** What a sign at the start of a line announced has come. `piece` is the block after it, or nothing at the end. */
+function announced(state, piece) {
+  must(state, 'hash-level', state.hash === 0 || (piece?.type === 'heading' && piece.level === state.hash));
+  must(state, 'fence-code', state.fence === null || piece?.type === 'code');
+  must(state, 'bar-cell', !state.barred || piece?.type === 'cell');
+}
 
 function block(state, piece) {
   finished(state);
-  headingShown(state);
-  must(state.block === null || state.parted);
-  must(state.quotes <= piece.quotes);
-  const heading = piece.type === 'heading';
-  must(state.hash === 0 || (heading && piece.level === state.hash));
-  must((state.fence === null || piece.type === 'code') && (!state.barred || piece.type === 'cell'));
-  put(state, { k: 'block', type: piece.type, quotes: piece.quotes, ...(heading ? { level: piece.level } : {}), ...(piece.type === 'cell' ? { row: state.newLine ? 'next' : '' } : {}) });
-  if (state.newLine) state.rowAt = state.spots.length - 1;
-  state.block = { type: piece.type, quotes: piece.quotes, level: piece.level, shown: state.hash > 0, columns: state.fence?.columns ?? null, fence: state.fence?.signs ?? '', over: false };
-  Object.assign(state, { parted: false, near: false, last: '', fresh: false, newLine: false, hash: 0, fence: null, barred: false, bars: 0 });
+  announced(state, piece);
+  must(state, 'block-apart', state.block === null || state.parted);
+  must(state, 'quote-depth', state.quotes === piece.quotes);
+  const [heading, cell] = [piece.type === 'heading', piece.type === 'cell'];
+  if (!cell || state.newLine) rowOver(state);
+  const row = cell ? { row: state.newLine ? 'next' : '' } : {};
+  put(state, { k: 'block', type: piece.type, quotes: piece.quotes, items: state.items.length, ...(heading ? { level: piece.level } : {}), ...row });
+  if (cell && state.newLine) {
+    const names = state.fresh && ENDS_TABLE.test(state.source.slice(piece.from, piece.from + 8));
+    Object.assign(state, { loose: !state.tabled || !justUnder(state), names, rowAt: state.spots.length - 1 });
+  }
+  state.tabled &&= cell;
+  state.block = { type: piece.type, quotes: piece.quotes, items: state.items.length, level: piece.level, shown: state.hash > 0, columns: state.fence?.columns ?? null, fence: state.fence?.signs ?? '', over: false };
+  Object.assign(state, { parted: false, near: false, last: '', fresh: false, newLine: false, gap: false, hash: 0, fence: null, barred: false, bars: 0 });
 }
 
 /**
- * No line of code begins further right than its block does: more would be an indent that nobody sees go. A line that
- * leaves out the last signs of a quote may use the columns that the first line has after them.
+ * A line of code: it is indented for the items that hold the code, unless it is empty, and it begins no further right
+ * than its block does, for more would be an indent that nobody sees go.
  */
-function indentKept(state, piece, pad) {
-  const parts = columnsOf(state.source, piece.to);
-  state.block.columns ??= [...parts.slice(0, -1), parts.at(-1) - pad];
-  const allowed = state.block.columns.slice(parts.length - 1).reduce((sum, one) => sum + one, 0);
-  must(parts.at(-1) - pad <= allowed);
+function codeLine(state, place, pad = 0, isFirst = state.last === '') {
+  // Before the first words of the block a comment may stand on their line; before any other line, only signs.
+  const isSign = isFirst ? (at) => state.signs.includes(at) : undefined;
+  let words = place;
+  while (state.source[words] === ' ' || state.source[words] === '\t') words += 1;
+  if (/[^\r\n]/.test(state.source[words] ?? '\n')) {
+    const parts = columnsOf(state.source, words, isSign);
+    must(state, 'only-a-paragraph', state.items.every(({ quotes, content }) => (parts[quotes] ?? -1) >= content));
+  }
+  const column = columnsOf(state.source, place, isSign).at(-1) - pad;
+  state.block.columns ??= column;
+  must(state, 'indent-kept', column <= state.block.columns);
 }
 
 /** How a link or a picture ends goes by how its words did: `](` with `)`, `][` with `]`, and `<` with `>`. */
 function ends(state, characters, sign) {
-  if (state.tail !== '') must(characters.endsWith(state.tail) && !characters.startsWith(']('));
-  else must(sign === '[' ? characters[0] === ']' : characters === { '<': '>', '': '' }[sign]);
+  if (state.tail !== '') must(state, 'link-end', characters.endsWith(state.tail) && !characters.startsWith(']('));
+  else must(state, 'link-end', sign === '[' ? characters[0] === ']' : characters === { '<': '>', '': '' }[sign]);
   state.tail = '';
 }
 
 function linked(state, piece, characters) {
-  must(state.link !== null);
-  ends(state, characters, state.link.sign);
+  if (!must(state, 'link-pair', state.link !== null)) return;
+  const { sign, spot, from, address } = state.link;
+  ends(state, characters, sign);
   settle(state);
-  // A link with no words to see would hide its address.
-  must(state.spots.slice(state.link.spot).some((spot) => /\S/.test(spot.text ?? '')));
-  put(state, { k: 'end', to: piece.target, shown: state.link.address ?? { from: state.link.from, to: piece.from }, own: state.link.address !== null });
+  must(state, 'link-words', state.spots.slice(spot).some(({ text }) => /\S/.test(text ?? '')));
+  put(state, { k: 'end', to: piece.target, shown: address ?? { from, to: piece.from }, own: address !== null, sign });
   state.link = null;
 }
 
-function item(state, number) {
-  put(state, { k: 'item', number });
-  state.alone = false;
+function item(state, piece, number) {
+  put(state, { k: 'item', number, items: state.items.length });
+  const opened = itemFrom(state, piece);
+  Object.assign(state, { items: [...state.items, opened], bare: opened.empty ? opened : null, gap: true });
 }
 
 /** Whether a sign of a quote stands in a line that still belongs to a block of code: there it is a word. */
 function codeGoesOn(state, piece) {
   const { block: open } = state;
-  return open?.type === 'code' && !open.over && state.quotes === open.quotes + 1 && columnsOf(state.source, piece.from).at(-1) >= (open.columns?.at(-1) ?? 0);
+  return open?.type === 'code' && !open.over && state.quotes === open.quotes + 1 && state.items.length === open.items && columnsOf(state.source, piece.from).at(-1) >= (open.columns ?? 0);
 }
 
-const between = (read) => (state, piece, characters) => { must(state.fresh); read?.(state, piece, characters); };
+/** A sign that stands under the words of a block, in the line just after them and in the same quotes and items. */
+const justUnder = (state) => !state.gap && inSame(state);
+const inSame = ({ quotes, items, block: open }) => open !== null && quotes === open.quotes && items.length === open.items;
+
+/** Where a picture begins or ends, or a comment stands: a space there, or no word on one of the two sides. */
+function edge(state, piece) {
+  if (piece.apart) say(state, ' ');
+  else state.near = true;
+}
+
+const between = (read) => (state, piece, characters) => { must(state, 'line-start', state.fresh); read?.(state, piece, characters); };
 /** Characters that say nothing by themselves, inside the words of a block. */
-const quiet = (state) => must(state.block !== null && !state.parted);
+const among = (read) => (state, piece, characters) => { if (must(state, 'sign-place', state.block !== null && !state.parted)) read?.(state, piece, characters); };
 
 /** What each form means for the page. */
 const READ = {
   space(state, piece, characters) {
-    const ends = characters.match(/\r\n?|\n/g)?.length ?? 0;
-    if (ends > 0) Object.assign(state, { fresh: true, newLine: true, alone: true, quotes: 0, signs: [], bars: 0 });
-    // An empty line without its sign ends a quote, and the code in it.
-    if (ends > 1 && state.block?.quotes > 0) state.block.over = true;
+    const lines = characters.match(/\r\n?|\n/g)?.length ?? 0;
+    if (lines === 0) return;
+    const emptied = state.empty || lines > 1;
+    if (emptied) emptyLine(state, lines > 1 ? 0 : state.quotes);
+    Object.assign(state, { fresh: true, newLine: true, empty: true, gap: state.gap || emptied, quotes: 0, signs: [], bars: 0 });
   },
-  first: (state, piece) => must(piece.from === 0),
-  quote: between((state, piece) => { state.quotes += 1; state.signs.push(piece.from); must(!state.alone || !codeGoesOn(state, piece)); }),
-  bullet: between((state) => item(state, null)),
+  first: (state, piece) => must(state, 'first-place', piece.from === 0),
+  quote: between((state, piece) => {
+    state.quotes += 1;
+    must(state, 'quote-in-code', !state.empty || !codeGoesOn(state, piece));
+    state.signs.push(piece.from);
+  }),
+  bullet: between((state, piece) => item(state, piece, null)),
   number: between((state, piece, characters) => {
     const number = Number(characters.slice(0, -1));
-    must(String(number).length === characters.length - 1);
-    item(state, number);
+    must(state, 'number-written', String(number).length === characters.length - 1);
+    item(state, piece, number);
   }),
-  // The number that is written is another than the drawn one: it is listed, just before.
-  counted: between((state) => { must(state.before === 'left'); item(state, 'listed'); }),
+  // The number that is written is another than the drawn one.
+  counted: between((state, piece) => { must(state, 'counted-listed', state.before === 'left'); item(state, piece, 'listed'); }),
   box: between((state, piece, characters) => put(state, { k: 'box', checked: characters[1] !== ' ' })),
   hash: between((state, piece, characters) => { state.hash = characters.length; }),
-  hashes: (state, piece) => must(state.block?.type === 'heading' && state.block.shown && (piece.from === 0 || /[ \t]/.test(state.source[piece.from - 1]))),
+  hashes: (state, piece) => must(state, 'hashes-place', state.block?.type === 'heading' && state.block.shown && !state.fresh && /[ \t]/.test(state.source[piece.from - 1])),
   underline: between((state, piece, characters) => {
-    must(state.block?.type === 'heading' && !state.block.shown && state.block.level === (characters[0] === '=' ? 1 : 2));
-    state.block.shown = true;
+    must(state, 'underline-level', state.block?.type === 'heading' && !state.block.shown && state.block.level === (characters[0] === '=' ? 1 : 2));
+    must(state, 'underline-place', justUnder(state));
+    if (state.block) state.block.shown = true;
   }),
   fence: between((state, piece, characters) => {
-    if (piece.last) {
-      must(state.fence === null && state.block?.fence[0] === characters[0] && characters.length >= state.block.fence.length);
-      Object.assign(state.block, { fence: '', over: true });
-    } else {
-      must(state.fence === null);
-      state.fence = { signs: characters, columns: columnsOf(state.source, piece.from, (at) => state.signs.includes(at)) };
+    if (!piece.last) {
+      must(state, 'fence-code', state.fence === null);
+      state.fence = { signs: characters, columns: columnsOf(state.source, piece.from, (at) => state.signs.includes(at)).at(-1) };
+      return;
     }
+    const { block: open } = state;
+    if (must(state, 'fence-close', open !== null && open.fence[0] === characters[0] && characters.length >= open.fence.length && !open.over && inSame(state))) Object.assign(open, { fence: '', over: true });
   }),
   front: between((state, piece) => {
-    const opens = piece.from <= 1;
-    must(opens || state.block?.fence === 'front');
-    if (opens) { put(state, { k: 'language', text: 'yaml' }); state.fence = { signs: 'front', columns: [0] }; }
-    else Object.assign(state.block, { fence: '', over: true });
+    if (piece.from <= 1) { put(state, { k: 'language', text: 'yaml' }); state.fence = { signs: 'front', columns: 0 }; }
+    else if (must(state, 'front-place', state.block?.fence === 'front')) Object.assign(state.block, { fence: '', over: true });
   }),
   // Two bars with no cell between them would move the cells after them.
   bar(state) {
-    must(state.bars === 0 && (state.fresh || state.block?.type === 'cell'));
+    must(state, 'bar-place', state.bars === 0 && (state.fresh || state.block?.type === 'cell'));
     state.barred ||= state.fresh;
     Object.assign(state, { fresh: false, bars: 1 });
   },
   // The row above the dashes holds the names of the columns.
-  dashes: between((state) => { must(state.block?.type === 'cell' && state.rowAt >= 0); settle(state); state.spots[state.rowAt] = { ...state.spots[state.rowAt], row: 'head' }; state.rowAt = -1; }),
-  language(state, piece, characters) { must(state.fence !== null); put(state, { k: 'language', text: characters }); },
+  dashes: between((state) => {
+    must(state, 'dashes-place', (state.loose || state.names) && justUnder(state));
+    if (state.block?.type !== 'cell') return;
+    settle(state);
+    state.spots[state.rowAt] = { ...state.spots[state.rowAt], row: 'head' };
+    Object.assign(state, { loose: false, names: false, tabled: true });
+  }),
+  language(state, piece, characters) { must(state, 'language-place', state.fence !== null); put(state, { k: 'language', text: characters }); },
   block,
   same(state, piece, characters) {
-    if (state.block?.type === 'code' && state.last === '') indentKept(state, { to: piece.from }, 0);
+    if (state.block?.type === 'code' && state.last === '') codeLine(state, piece.from);
     say(state, characters);
   },
-  entity(state, piece, characters) { const text = meaning(characters); must(text !== null); say(state, text); },
-  escape(state, piece) { quiet(state); must(/[!-/:-@[-`{-~]/.test(state.source[piece.to] ?? '')); },
+  entity(state, piece, characters) { const text = meaning(characters); must(state, 'entity-known', text !== null); say(state, text ?? characters); },
+  escape: among((state, piece) => must(state, 'escape-sign', /[!-/:-@[-`{-~]/.test(state.source[piece.to] ?? ''))),
   join: (state) => say(state, ' '),
-  break(state) { quiet(state); put(state, { k: 'break' }); Object.assign(state, { near: false, last: ' ', marked: false }); },
+  break: among((state) => { put(state, { k: 'break' }); Object.assign(state, { near: false, last: ' ', marked: false }); }),
   // A sign with a space on its inner side marks nothing: it is the sign of a product, or a star.
-  on(state, piece, characters) {
-    quiet(state);
-    must(/\S/.test(state.source[piece.to] ?? ''));
+  on: among((state, piece, characters) => {
+    must(state, 'mark-side', /\S/.test(state.source[piece.to] ?? ''));
     state.on[flagOf(characters)] += 1;
     state.marked = true;
-  },
-  // Marks round nothing would be signs that nobody sees go.
-  off(state, piece, characters) {
-    quiet(state);
-    state.on[flagOf(characters)] -= 1;
-    must(!state.marked && state.on[flagOf(characters)] >= 0 && /\S/.test(state.source[piece.from - 1]));
-  },
-  tick(state, piece, characters) {
-    quiet(state);
+  }),
+  off: among((state, piece, characters) => {
+    const flag = flagOf(characters);
+    must(state, 'mark-side', /\S/.test(state.source[piece.from - 1]));
+    must(state, 'mark-words', !state.marked);
+    if (must(state, 'mark-pair', state.on[flag] > 0)) state.on[flag] -= 1;
+  }),
+  tick: among((state, piece, characters) => {
     const length = characters.split('`').length - 1;
-    must(state.ticks === 0 || state.ticks === length);
+    must(state, 'tick-pair', state.ticks === 0 || state.ticks === length);
     settle(state);
     state.ticks = state.ticks === 0 ? length : 0;
-  },
-  open(state, piece, characters) { quiet(state); must(state.link === null); put(state, { k: 'link' }); state.link = { from: piece.to, address: null, spot: state.spots.length, sign: characters }; },
-  to(state, piece, characters) { quiet(state); must(state.tail === '' && (state.link !== null || state.pictures > 0)); state.tail = characters[1] === '(' ? ')' : ']'; },
-  gap(state) { quiet(state); must(state.tail === ')' && (state.before === 'address' || state.before === 'left')); },
-  address(state, piece) { quiet(state); must(state.link !== null && state.link.address === null && state.tail === ')'); state.link.address = piece; },
-  close(state, piece, characters) { quiet(state); linked(state, piece, characters); },
-  picture(state, piece) { quiet(state); state.pictures += 1; if (state.source[piece.to] === ']') say(state, ' '); },
-  shut(state, piece, characters) { quiet(state); ends(state, characters, '['); state.pictures -= 1; must(state.pictures >= 0); },
-  line(state, piece) { must(state.block?.type === 'code'); indentKept(state, piece, 0); say(state, '\n'); },
+  }),
+  open: among((state, piece, characters) => {
+    put(state, { k: 'link' });
+    state.link = { from: piece.to, address: null, spot: state.spots.length, sign: characters };
+  }),
+  to: among((state, piece, characters) => { must(state, 'link-tail', state.tail === '' && (state.link !== null || state.pictures > 0)); state.tail = characters[1] === '(' ? ')' : ']'; }),
+  gap: among((state) => must(state, 'link-tail', state.tail === ')' && (state.before === 'address' || state.before === 'left'))),
+  address: among((state, piece) => { if (must(state, 'link-tail', state.link !== null && state.link.address === null && state.tail === ')')) state.link.address = piece; }),
+  close: among(linked),
+  picture: among((state, piece) => { state.pictures += 1; edge(state, piece); }),
+  shut: among((state, piece, characters) => {
+    ends(state, characters, '[');
+    if (must(state, 'picture-pair', state.pictures > 0)) state.pictures -= 1;
+    edge(state, piece);
+  }),
+  line(state, piece) { if (must(state, 'line-place', state.block?.type === 'code')) { codeLine(state, piece.to, 0, false); say(state, '\n'); } },
   pad(state, piece) {
-    must(state.block?.type === 'code' && [1, 2, 3].includes(piece.columns));
-    indentKept(state, piece, piece.columns);
+    if (!must(state, 'line-place', state.block?.type === 'code') || !must(state, 'pad-width', [1, 2, 3].includes(piece.columns))) return;
+    codeLine(state, piece.to, piece.columns);
     say(state, ' '.repeat(piece.columns));
   },
-  // A comment between two words leaves a space there, or the page would join them. Its words are listed.
+  // The words of a comment are listed. Two words that it stands between are set apart.
   left(state, piece, characters) {
-    state.alone = false;
-    if (state.block === null || state.parted || state.tail !== '' || !characters.startsWith('\x3c!--')) return;
-    if (piece.apart) say(state, ' ');
-    else state.near = true;
+    if (state.block === null || state.parted) {
+      state.gap = true;
+      // What follows a comment of more lines is in the quotes where the comment began, behind the signs of its own line.
+      if (goesOver(characters)) state.signs = signsOn(state.source, piece.to, state.quotes);
+    } else if (state.tail === '' && characters.startsWith('\x3c!--')) edge(state, piece);
   },
 };
 
-/** The list of what must be drawn, or `null` when a piece is not what it is said to be. */
-export function stream(source, pieces) {
-  const state = {
-    source, spots: [], gathered: null, block: null, link: null, ticks: 0, pictures: 0, on: { strong: 0, emphasis: 0, struck: 0 },
-    parted: true, near: false, last: '', fresh: true, newLine: true, quotes: 0, signs: [], hash: 0, fence: null, barred: false, bars: 0, alone: true, marked: false, rowAt: -1, tail: '', before: '',
-  };
-  try {
-    for (const piece of pieces) {
-      const characters = source.slice(piece.from, piece.to);
-      must(Object.hasOwn(FORMS, piece.as) && FORMS[piece.as].test(characters));
-      if (Object.hasOwn(BETWEEN, piece.as)) state.parted = true;
-      else if (piece.as !== 'left') must(quotesIn(characters) <= (state.block?.quotes ?? 0));
-      READ[piece.as](state, piece, characters);
-      state.before = piece.as;
-    }
-    finished(state);
-    headingShown(state);
-    nothingDue(state);
-    return state.spots;
-  } catch (error) {
-    if (error instanceof Unproven) return null;
-    throw error;
+/** A line with nothing but `signs` signs of quotes ends the quotes that have more, what they hold, and an item with nothing in it. */
+function emptyLine(state, signs) {
+  if (state.block?.quotes > signs) state.block.over = true;
+  Object.assign(state, { items: state.items.filter((one) => one.quotes <= signs && one !== state.bare), bare: null });
+}
+
+/** The first piece on a line that is no sign of a quote tells which items are still open. Code has its own rule. */
+function lineBegins(state, piece) {
+  if (piece.as === 'space' || piece.as === 'first') return;
+  if (state.empty && state.fence === null) state.items = itemsAt(state, piece.from, piece.as === 'quote');
+  if (piece.as === 'quote') {
+    // A quote that begins in the item is something in it.
+    if (state.bare?.quotes <= state.quotes) state.bare = null;
+    return;
   }
+  // Code is over where anything but its own end begins a line.
+  if (state.empty && state.block?.type === 'code' && !piece.last && piece.as !== 'front') state.block.over = true;
+  Object.assign(state, { empty: false, bare: null });
+}
+
+/** The words of a block that go over the end of a line. */
+function goesOn(state, piece, characters) {
+  const [signs, quotes] = [quotesIn(characters), state.block?.quotes ?? 0];
+  must(state, 'line-quotes', signs <= quotes);
+  if (!goesOver(characters)) return;
+  if (piece.as === 'line') must(state, 'only-a-paragraph', signs >= quotes);
+  else must(state, 'only-a-paragraph', state.block?.type === 'paragraph' || (state.block?.type === 'heading' && !state.block.shown));
+}
+
+const begin = (source, broken) => ({
+  source, broken, spots: [], gathered: null, block: null, link: null, ticks: 0, pictures: 0, on: { strong: 0, emphasis: 0, struck: 0 },
+  // Since the last piece of words, on this line, and of the block to come.
+  parted: true, near: false, last: '', marked: false, tail: '', before: '', fresh: true, newLine: true, empty: true, gap: false,
+  quotes: 0, signs: [], items: [], bare: null, hash: 0, fence: null, barred: false, bars: 0, rowAt: -1, loose: false, names: false, tabled: false,
+});
+
+/** The list of what must be drawn. The rules that a piece breaks go into `broken`, and then the list is worth nothing. */
+export function stream(source, pieces, broken) {
+  const state = begin(source, broken);
+  for (const piece of pieces) {
+    const characters = source.slice(piece.from, piece.to);
+    if (!must(state, 'form', Object.hasOwn(FORMS, piece.as) && FORMS[piece.as].test(characters))) continue;
+    if (Object.hasOwn(BETWEEN, piece.as)) state.parted = true;
+    else if (piece.as !== 'left' && piece.as !== 'block') goesOn(state, piece, characters);
+    lineBegins(state, piece);
+    READ[piece.as](state, piece, characters);
+    state.before = piece.as;
+  }
+  finished(state);
+  announced(state);
+  rowOver(state);
+  return state.spots;
 }

@@ -3,7 +3,8 @@
  * other. Every token says here, too, to which piece of the source its characters belong, and in which form.
  */
 import { visible } from '../../plain.mjs';
-import { LONGEST_ADDRESS, namesAnother } from './links.mjs';
+import { namesAnother } from './elsewhere.mjs';
+import { LONGEST_ADDRESS } from './links.mjs';
 
 const FLAGS = ['strong', 'emphasis', 'struck'];
 const flagsOf = (on) => FLAGS.filter((flag) => on[flag] > 0);
@@ -38,6 +39,14 @@ function word(state, v) {
   if (flags.join() !== state.flags.join()) flush(state);
   state.flags = flags;
   state.words.push(v);
+  state.last = v.slice(-1);
+}
+
+/** Where a picture begins or ends: a space, if a word touches it on both sides, or the page would make one of two. */
+function edge(state, token) {
+  const apart = token.empty === true || (/\S/.test(state.last) &&/^\S/.test(state.raw.text.slice(token.j, token.j + 1)));
+  say(state, token.as, token, apart ? { apart } : undefined);
+  if (apart) word(state, ' ');
 }
 
 /** An address that is drawn character by character is in sight. In any other form, the written one is listed. */
@@ -62,13 +71,15 @@ const STEPS = {
   quiet: (state, token) => say(state, token.as, token),
   on: (state, token) => { say(state, 'on', token); state.on[token.f] += 1; },
   off: (state, token) => { say(state, 'off', token); state.on[token.f] -= 1; },
-  break: (state, token) => { say(state, 'break', token); flush(state); push(state, { type: 'break' }); state.plain.push(' '); },
+  break: (state, token) => { say(state, 'break', token); flush(state); push(state, { type: 'break' }); state.plain.push(' '); state.last = ' '; },
+  edge,
   code: (state, { parts }) => {
     flush(state);
     for (const part of parts) say(state, part.as, part);
     const text = shown(parts.map((part) => part.v).join(''), state.left);
     push(state, { type: 'code', text, ...Object.fromEntries(flagsOf(state.on).map((flag) => [flag, true])) });
     state.plain.push(text);
+    state.last = text.slice(-1);
   },
   left: (state, { kind, i, j, apart }) => {
     state.list(kind, state.raw.at(i), state.raw.at(j), apart ? { apart } : undefined);
@@ -96,7 +107,7 @@ export function assemble(tokens, raw, shared) {
   const out = [];
   const state = {
     raw, out, into: out, left: shared.left, said: shared.said, list: shared.list, nodes: shared.nodes,
-    open: null, link: null, inside: 0, words: [], flags: [], plain: [], on: { strong: 0, emphasis: 0, struck: 0 },
+    open: null, link: null, inside: 0, words: [], flags: [], plain: [], last: '', on: { strong: 0, emphasis: 0, struck: 0 },
   };
   for (const token of tokens) STEPS[token.k](state, token);
   flush(state);

@@ -9,6 +9,7 @@ import { budget, emptyLedger, listPiece, MOST_BLOCKS, MOST_NODES } from './ledge
 import { endOf, linesOf } from './lines.mjs';
 import { claims, inOrder } from './pieces.mjs';
 import { treeOf } from './tree.mjs';
+import { viewOf } from './view.mjs';
 
 /** YAML at the top is shown as it is written: GitHub makes a table of it. */
 function frontMatter(lines, said) {
@@ -61,7 +62,7 @@ export function markdown(source) {
   };
   const { head, rest } = frontMatter(linesOf(source), said);
   if (source.startsWith('\ufeff')) said.say('first', 0, 1);
-  const tree = treeOf([...head, ...blocksOf(rest, shared)], reader(shared));
+  const tree = treeOf([...head, ...blocksOf(viewOf((at) => rest[at]), shared).blocks], reader(shared));
   // A definition that no link uses is as hidden as a comment: it is one of them.
   for (const { label, from, to, first } of shared.definitions) shared.list(first && shared.used.has(label) ? 'references' : 'comments', from, to);
   left.omitted.sort((one, other) => one.from - other.from);

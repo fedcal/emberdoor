@@ -19,6 +19,9 @@ const SHAPES = {
   spaces: (size) => `a${' '.repeat(size - 2)}b`, definitions: repeated('[a]: b\n'),
   'elements in one line': repeated('<svg></svg>'), 'closers that never end': (size) => `x ${'<script>'.repeat(size / 8 - 2)}</script`,
   'one row of many cells': (size) => `<table><tr>${'<td>a'.repeat(size / 5 - 3)}`,'headings with names that meet': repeated('# a-1\n# a\n# a\n'),
+  'lines after a quote': repeated('> # h\nb\n'), 'paragraphs that go on': repeated('> a\nb\n'), 'the same deep down': repeated(`${'> '.repeat(15)}a\nb\n`), 'lines after an item': repeated('- # a\nb\n'),
+  'empty items': repeated('-\n\n'), 'open comments in quotes': repeated('> <!--\n'), 'the same with lines after': repeated('> <!--\nb\n'), 'empty lines in deep items': (size) => `${'- '.repeat(15)}a\n${'\n'.repeat(size - 32)}`,
+  'pictures side by side': repeated('1![0](a)'), 'pictures of comments': (size) => `${'a'.repeat(size / 2)}${'![<!---->](a)'.repeat(size / 28)}`, 'code after comments': repeated('<!-- c --> ```\na\n```\n'),
 };
 
 /**

@@ -4,8 +4,8 @@
  * Every text passes here: what is not seen becomes a mark, and is counted.
  */
 import { visible } from '../../plain.mjs';
+import { namesAnother } from './elsewhere.mjs';
 import { leaveOut } from './ledger.mjs';
-import { namesAnother } from './links.mjs';
 
 const marks = (text) => text.split('\ufffd').length - 1;
 

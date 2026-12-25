@@ -4,16 +4,23 @@
  *
  * 1. The pieces tile the source: each begins where the one before it ends, from the first character to the last.
  * 2. Each piece is made of the characters that its form allows, and stands where it may (grammar.mjs, stream.mjs).
- * 3. What these pieces say in the order of the source is what the tree draws in the order of the page, entry by entry.
+ * 3. What these pieces say in the order of the source is what the tree draws in the order of the page, entry by entry,
+ *    each block in as many quotes and items as its line says.
  * 4. What was left out is listed, piece by piece, with the characters that stand in the source.
- * 5. What the reader makes up (an address from a definition, the table of contents) is worked out again from its source.
+ * 5. What the reader makes up (where a link goes, of what kind it is and whether its words name another place, the
+ *    table of contents) is worked out again from its source (leads.mjs).
+ *
+ * Not proven, so nobody may rely on it as on the rest: to which side a column of a table is set; how many links were
+ * refused and how many characters are not seen (`left.links`, `left.hidden`), and any count of what is left out beyond
+ * its being there; that two blocks have different marks; which of the definitions a label means; where a quote or a
+ * list ends and another one just like it begins; whether a list is tight. The rules that hold are in rules.mjs, each
+ * with its name.
  */
 import { visible } from '../../../plain.mjs';
 import { drawn, headingsIn } from './drawn.mjs';
-import { meaning } from './grammar.mjs';
+import { leads } from './leads.mjs';
+import { must } from './rules.mjs';
 import { stream } from './stream.mjs';
-
-const LONGEST = 2048;
 
 export function tiles(source, pieces) {
   let at = 0;
@@ -27,60 +34,15 @@ export function tiles(source, pieces) {
 /** The words of a piece left out, on one line, as they are listed. */
 const listedAs = (characters) => visible(characters.replace(/\r\n?|\n/g, ' '));
 
-function omittedWhole(source, pieces, left) {
-  const gone = pieces.filter((piece) => piece.as === 'left');
-  return gone.length === left.omitted.length && gone.every(({ from, to }, i) => {
-    const entry = left.omitted[i];
-    return entry.from === from && entry.to === to && left[entry.kind] > 0 && entry.text === listedAs(source.slice(from, to));
-  });
-}
+const omittedWhole = ({ source, gone }, left) => gone.length === left.omitted.length && gone.every(({ from, to }, i) => {
+  const entry = left.omitted[i];
+  return entry.from === from && entry.to === to && left[entry.kind] > 0 && entry.text === listedAs(source.slice(from, to));
+});
 
-/** Whether the piece left out that holds these places is there. They are in order, so the search halves them. */
-function isListed(gone, { from, to }) {
-  let [low, high] = [0, gone.length];
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (gone[middle].to < to) low = middle + 1;
-    else high = middle;
-  }
-  return low < gone.length && gone[low].from <= from && gone[low].to >= to;
-}
-
-/** An address with its escapes and then its entities read. */
-const readAs = (characters) => characters.replace(/\\([!-/:-@[-`{-~])/g, '$1').replace(/&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|[A-Za-z]{2,8});/g, (one) => meaning(one) ?? one);
-
-/** Whether these characters are this address. */
-function writes(characters, { kind, address, host }) {
-  if (kind === 'web') {
-    try {
-      const url = new URL(/^https?:/i.test(characters) ? characters : `http://${characters}`);
-      return url.href === address && url.host === host;
-    } catch {
-      return false;
-    }
-  }
-  const seen = visible(characters.slice(0, LONGEST));
-  if (kind === 'mail') return address === characters || address === `mailto:${characters}`;
-  return address === seen || (kind === 'refused' && address === visible(`http://${characters}`.slice(0, LONGEST)));
-}
-
-/** A link goes where the source says, and the characters that say it are in sight or listed. */
-function leadsTo(source, gone, { to, shown, own }, link) {
-  if (!to) return false;
-  const characters = source.slice(to.from, to.to);
-  if (characters === '') return link.address === '';
-  if (to.from === shown.from && to.to === shown.to) {
-    // As the words of the link, or as its address: then every character of it is there.
-    return writes(characters, link) && (!own || link.address.toLowerCase().includes(characters.toLowerCase()));
-  }
-  // Its characters are listed as they are written; the link goes where they lead once escapes and entities are read.
-  return !own && isListed(gone, to) && writes(readAs(characters), link);
-}
-
-function sameSpot(source, gone, wanted, got) {
+function sameSpot(state, wanted, got) {
   if (wanted.k !== got.k) return false;
-  if (wanted.k === 'end') return leadsTo(source, gone, wanted, got.link);
-  if (wanted.k === 'item' && wanted.number === 'listed') return got.number !== null;
+  if (wanted.k === 'end') { leads(state, wanted, got.link); return true; }
+  if (wanted.k === 'item' && wanted.number === 'listed') return got.number !== null && wanted.items === got.items;
   const keys = Object.keys(wanted);
   return keys.length === Object.keys(got).length && keys.every((key) => wanted[key] === got[key]);
 }
@@ -90,11 +52,19 @@ function sameContents(blocks, contents) {
   return wanted.length === contents.length && wanted.every((one, i) => one.id === contents[i].id && one.level === contents[i].level && one.text === contents[i].text);
 }
 
-/** `pieces` are `{ from, to, as }` in the order of the source; `blocks`, `contents` and `left` are what the page gets. */
-export function shownWhole(source, pieces, { blocks, contents, left }) {
-  if (!tiles(source, pieces) || !omittedWhole(source, pieces, left) || !sameContents(blocks, contents)) return false;
-  const wanted = stream(source, pieces);
-  const got = drawn(blocks);
-  const gone = pieces.filter((piece) => piece.as === 'left');
-  return wanted !== null && wanted.length === got.length && wanted.every((spot, i) => sameSpot(source, gone, spot, got[i]));
+/**
+ * The names of the rules that are broken: none for a page that shows its source whole. `pieces` are `{ from, to, as }`
+ * in the order of the source; `blocks`, `contents` and `left` are what the page gets.
+ */
+export function brokenRules(source, pieces, { blocks, contents, left }) {
+  const state = { source, gone: pieces.filter((piece) => piece.as === 'left'), broken: new Set() };
+  if (must(state, 'tiles', tiles(source, pieces))) {
+    must(state, 'listed', omittedWhole(state, left));
+    must(state, 'contents', sameContents(blocks, contents));
+    const [wanted, got] = [stream(source, pieces, state.broken), drawn(blocks)];
+    must(state, 'drawn', wanted.length === got.length && wanted.every((spot, i) => sameSpot(state, spot, got[i])));
+  }
+  return [...state.broken];
 }
+
+export const shownWhole = (source, pieces, page) => brokenRules(source, pieces, page).length === 0;

@@ -46,6 +46,13 @@ export function leading(line) {
 /** The line from its character number `count` on, which are no white space. */
 export const after = (line, count) => ({ text: line.text.slice(count), at: line.at + count, column: line.column + count, pad: 0 });
 
+/** The same for any characters: a tab among them goes up to the next fourth column. */
+export function past(line, count) {
+  let { column } = line;
+  for (let at = 0; at < count; at += 1) column += widthAt(line.text[at], column);
+  return { ...after(line, count), column };
+}
+
 /** The line without the spaces at its end. */
 export function trimmed(line) {
   let end = line.text.length;

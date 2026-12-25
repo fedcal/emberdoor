@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { FORMS, meaning } from '../../src/core/tasks/document/check/grammar.mjs';
 import { shownWhole, tiles } from '../../src/core/tasks/document/check/whole.mjs';
 import { NAMED } from '../../src/core/tasks/document/entities.mjs';
+import { entity } from '../../src/core/tasks/document/links.mjs';
 import { LARGEST, PARSERS, readDocument, readWith } from '../../src/core/tasks/document/read.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -58,6 +59,18 @@ test('random documents: each word is in the page or in the list at the very plac
       // Only in a text, and in one: a word beside an address that repeats it is judged by itself.
       else assert.equal(texts.filter((text) => text.includes(word)).length, 1, about);
     }
+  }
+});
+
+const HOLDERS = ['', '', '', ' ', '  ', '    ', '\t', '> ', '> ', '>', '>\t', '- ', '-', '-\t', '1. ', '7) ', '-      ', '- [ ] ', '<!-- c -->', '<!-- > --> ', '<!--'];
+const HELD = ['', '', 'a', '# h', '#', '```', '```js x', '~~~', '===', '---', '|a|', '|-|', 'a|b', '-|-', '[r]: x', '[r]', '-->', '--> a', '    a', '`a', 'b` c', '**a', 'b**', '![a](b)c', 'a  ', '[a](', 'b)'];
+
+test('no document of quotes, items, tables and code is refused, however its lines stand', () => {
+  const next = random(5);
+  const line = () => `${Array.from({ length: next(4) }, () => HOLDERS[next(HOLDERS.length)]).join('')}${HELD[next(HELD.length)]}`;
+  const once = ['-\t> -\n\n\n\ta', '- > 1. \n\n    a', '> <!--\n> a\n><!-- c -->-      #', '|a|\n|-|\n- |b|\n  |-|', '\ufeff- a\n  b\n\n  c', '- [ ] - a\n  - b\n    - c'];
+  for (const source of [...once, ...Array.from({ length: 12_000 }, () => Array.from({ length: 1 + next(7) }, line).join('\n'))]) {
+    assert.equal(readDocument(source).ok, true, JSON.stringify(source));
   }
 });
 
@@ -119,6 +132,18 @@ test('what the page shows is what the source says, value by value', () => {
   ]) refused(source, (page) => { mistake(page); }, name);
 });
 
+test('T5-17: what a link is, and whether its words name another place, are worked out again', () => {
+  const change = (key, value) => (page) => { const link = nodes(page.blocks).find((node) => node.type === 'link'); if (value === undefined) delete link[key]; else link[key] = value; };
+  for (const [name, source, mistake] of [
+    ['a refused link that may be opened', '[a](javascript:x)', change('kind', 'project')], ['a link to a site called a file', '[a](https://e.org)', change('kind', 'project')], ['a file called a site', '[a](e.org)', change('kind', 'web')],
+    ['a file opened as a site', '[a](e.org)', (page) => Object.assign(nodes(page.blocks).find((node) => node.type === 'link'), { kind: 'web', address: 'http://e.org/', host: 'e.org' }) && undefined],
+    ['a site with a name before it', '[a](https://bank.example@evil.example)', (page) => Object.assign(nodes(page.blocks).find((node) => node.type === 'link'), { kind: 'web', address: 'https://bank.example@evil.example/', host: 'evil.example' }) && undefined],
+    ['a heading called a file', '[a](#b)', change('kind', 'project')], ['a mail called a file', '<me@e.org>', change('kind', 'project')], ['a file written as a mail', '[a](me@e.org)', (page) => Object.assign(nodes(page.blocks).find((node) => node.type === 'link'), { kind: 'mail', address: 'mailto:me@e.org' }) && undefined],
+    ['a warning that is gone', '[bank.example](https://evil.example)', change('differs')], ['a warning about nothing', '[here](https://e.org)', change('differs', true)], ['a warning that is no warning', '[bank.example](https://evil.example)', change('differs', 'no')],
+    ['a value that no link has', '[here](docs/a.md)', change('host', 'e.org')],
+  ]) refused(source, mistake, name);
+});
+
 /** Gives some characters other forms, in the pieces only: `forms` are `[length, form]`, in order. */
 const reformed = (page, from, to, forms) => {
   const inside = [];
@@ -147,7 +172,7 @@ test('a sign that could be markup is no markup where it is not', () => {
 
 test('lines of code keep their indent, whatever holds them, and none is refused for it', () => {
   for (const [source, wanted] of [
-    ['```\n  a\nb\n```', '  a\nb'], ['>```\n> a\n>  b\n> ```', 'a\n b'], ['- ```\n  a\n    b\n  ```', 'a\n  b'], ['- > ```\n  > a\n  >   b', 'a\n  b'], ['+ - >```js\n  a', 'a'],
+    ['```\n  a\nb\n```', '  a\nb'], ['>```\n> a\n>  b\n> ```', 'a\n b'], ['- ```\n  a\n    b\n  ```', 'a\n  b'], ['- > ```\n  > a\n  >   b', 'a\n  b'], ['+ - >```js\n    >a', 'a'], ['+ - >```js\n  a', ''], ['> ```\n>\n> > a', '\n> a'], ['- >~~~\n> > a', ''], ['- \n  >\n  ```\n  a', 'a'], ['- a\n\n  ```\n\n   b\n  ```', '\n b'],
     ['- x\n\n\t```\n\tif:\n\t\ta\n\t```', 'if:\n    a'], ['> ```\n>\ta', '  a'], ['    a\n\tb\n\t\tc', 'a\nb\n    c'], ['1. <!-- > -->~~~\n>', ''], ['  ```\n    a\n b\n  ```', '  a\nb'],
   ]) {
     const tree = readDocument(source);
@@ -157,7 +182,7 @@ test('lines of code keep their indent, whatever holds them, and none is refused 
 });
 
 test('a mark inside the words of a link never pairs with one outside, or both signs would go unseen', () => {
-  for (const [source, wanted] of [['[a*](x)*', ['a*', '*']], ['*[a*](x)', ['*', 'a*']], ['![a*](x)*', ['a**']], ['*[a](x)*', ['a']], ['*a[*b*](x)*', ['a', 'b']]]) {
+  for (const [source, wanted] of [['[a*](x)*', ['a*', '*']], ['*[a*](x)', ['*', 'a*']], ['![a*](x)*', ['a* *']], ['*[a](x)*', ['a']], ['*a[*b*](x)*', ['a', 'b']]]) {
     const texts = nodes(readDocument(source).blocks).map((node) => node.text).filter((text) => text !== undefined);
     assert.deepEqual(texts, wanted, source);
   }
@@ -199,12 +224,26 @@ test('random mistakes in random documents are refused', () => {
   assert.ok(made.every((times) => times > 100), String(made));
 });
 
-test('the check reads nothing of the parser but the names of the entities', () => {
-  const folder = path.join(ROOT, 'desktop', 'src', 'core', 'tasks', 'document', 'check');
-  const from = readdirSync(folder).flatMap((file) => [...readFileSync(path.join(folder, file), 'utf8').matchAll(/ from '([^']+)'/g)].map((found) => found[1]));
-  assert.deepEqual([...new Set(from)].filter((name) => !/^\.\/(?:grammar|stream|drawn)\.mjs$/.test(name)).sort(), ['../../../plain.mjs', '../entities.mjs']);
-  assert.deepEqual([meaning('&amp;'), meaning('&#65;'), meaning('&#x41;'), meaning('&#0;'), meaning('&nope;')], ['&', 'A', 'A', null, null]);
-  assert.ok(Object.keys(NAMED).every((name) => meaning(`&${name};`) === NAMED[name]));
+test('the check reads nothing of the parser but the names of the entities, and what it means to name another place', () => {
+  const folder = path.join(ROOT, 'desktop', 'src', 'core', 'tasks', 'document');
+  const importsOf = (file) => [...readFileSync(path.join(folder, file), 'utf8').matchAll(/ from '([^']+)'/g)].map((found) => found[1]);
+  const files = readdirSync(path.join(folder, 'check'));
+  const from = files.flatMap((file) => importsOf(path.join('check', file)));
+  assert.deepEqual([...new Set(from)].filter((name) => !files.includes(name.replace('./', ''))).sort(), ['../../../plain.mjs', '../elsewhere.mjs', '../entities.mjs']);
+  assert.deepEqual([...importsOf('elsewhere.mjs'), ...importsOf('entities.mjs')], [], 'these two know nothing of the parser');
+});
+
+/** The number of the character of each name, as the HTML standard has it; checked with the list in the package `character-entities`. */
+const STANDARD = {
+  AMP: 0x26, COPY: 0xa9, GT: 0x3e, LT: 0x3c, NewLine: 0xa, QUOT: 0x22, Tab: 0x9, amp: 0x26, apos: 0x27, colon: 0x3a, copy: 0xa9, gt: 0x3e, hellip: 0x2026, larr: 0x2190, lpar: 0x28,
+  lt: 0x3c, mdash: 0x2014, nbsp: 0xa0, ndash: 0x2013, num: 0x23, period: 0x2e, quot: 0x22, rarr: 0x2192, rpar: 0x29, sol: 0x2f, times: 0xd7,
+};
+
+test('T5-16: the table of the entities is the one of the standard, and both sides read a name with its capitals', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(NAMED).map(([name, sign]) => [name, sign.codePointAt(0)])), STANDARD);
+  assert.ok(Object.keys(NAMED).every((name) => meaning(`&${name};`) === NAMED[name] && entity(name) === NAMED[name] && NAMED[name].length === 1));
+  for (const name of ['Gt', 'Lt', 'Colon', 'Larr', 'Rarr', 'Num', 'Mdash', 'tab', 'newline', 'nope']) assert.deepEqual([meaning(`&${name};`), entity(name)], [null, `&${name};`]);
+  assert.deepEqual([meaning('&amp;'), meaning('&#65;'), meaning('&#x41;'), meaning('&#0;')], ['&', 'A', 'A', null]);
 });
 
 test('only an exact form is markup: a tag with anything more is text', () => {

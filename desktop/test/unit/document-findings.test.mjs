@@ -1,6 +1,6 @@
 /**
- * Every finding of the three readings of the reader (T5-1 to T5-13; no reading used the number T5-5), as a document
- * that a person could be given. Slice T5, with document-reader.test.mjs and document-whole.test.mjs.
+ * Every finding of the four readings of the reader (T5-1 to T5-18; no reading used the number T5-5), as a document
+ * that a person could be given. T5-17 is in document-whole.test.mjs. Slice T5, with document-reader.test.mjs.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -139,6 +139,60 @@ test('T5-13: harmless HTML is read, not refused', () => {
   for (const source of ['<marquee>x</marquee>', '<param>', '<table><tr><td><ol start="3"><li>a</ol></td></tr></table>', '<ol start="5"></ol>', '<ol start="007"><li>a</ol>']) {
     for (const format of ['markdown', 'html']) read(source, format);
   }
+});
+
+test('T5-14: the words of a picture are never one word with those beside it', () => {
+  for (const [source, wanted] of [
+    ['Limit ![1](a.png)![0 users](b.png)', 'Limit 1 0 users'], ['Limit 1![0 users](a.png)', 'Limit 1 0 users'], ['Do not![ship](x) it', 'Do not ship it'], ['![ship](x)it', 'ship it'],
+    ['# Limit 1![0 users](a.png)', 'Limit 1 0 users'], ['|Limit 1![0 users](a.png)|\n|-|', 'Limit 1 0 users'], ['[Limit 1![0 users](a.png)](x)', 'Limit 1 0 users '], ['1![0][r]2\n\n[r]: x', '1 0 2'],
+    ['1*x*![0](a)2', '1x 0 2'], ['*1*![*0*](a)*2*', '1 0 2'],['1![`0`](a)`2`', '1 0 2'], ['Cost 1![](a.png)0 days', 'Cost 1 0 days'], ['a ![b](c) d', 'a b d'],
+  ]) assert.equal(words(read(source).blocks), wanted, source);
+});
+
+/** Each block with what holds it: `quote item paragraph: words`. */
+const held = (blocks, around = '') => blocks.flatMap((block) => {
+  if (block.type === 'quote') return held(block.blocks, `${around}quote `);
+  if (block.type === 'list') return block.items.flatMap((item) => (item.blocks.length > 0 ? held(item.blocks, `${around}item `) : [`${around}item`]));
+  return [`${around}${block.type}: ${words(block)}`];
+});
+
+test('T5-15: only a paragraph goes on without the sign of its quote or the indent of its item', () => {
+  for (const [source, wanted] of [
+    ['> ## The client says\nWe did not agree', ['quote heading: The client says', 'paragraph: We did not agree']],
+    ['> ```\n> npm test\n> ```\nNever run', ['quote code: npm test', 'paragraph: Never run']], ['> ```\n> npm test\nNever run', ['quote code: npm test', 'paragraph: Never run']],
+    ['>     npm test\nNever run', ['quote code: npm test', 'paragraph: Never run']], ['> |a|\n> |-|\n> |b|\nWe did not agree', ['quote table: a\nb', 'paragraph: We did not agree']],
+    ['- [x] tried\n\n  ```\n  npm test\n  ```\nNever tried', ['item paragraph: tried', 'item code: npm test', 'paragraph: Never tried']], ['- # tried\nNever tried', ['item heading: tried', 'paragraph: Never tried']],
+    ['> She agreed\n>\n> ---\nWe did not', ['quote paragraph: She agreed', 'paragraph: We did not']], ['> She agreed\n>\n> <!-- c -->\nWe did not', ['quote paragraph: She agreed', 'paragraph: We did not']],
+    ['> She agreed\n>\n> [r]: x\nWe did not', ['quote paragraph: She agreed', 'paragraph: We did not']], ['> She agreed\n>\nWe did not', ['quote paragraph: She agreed', 'paragraph: We did not']],
+    ['-\nWe did not', ['item', 'paragraph: We did not']], ['-\n\n  We did not', ['item', 'paragraph: We did not']], ['> - # a\nb', ['quote item heading: a', 'paragraph: b']], ['> > # a\n> b', ['quote quote heading: a', 'quote paragraph: b']],
+    ['> She agreed\n===', ['quote paragraph: She agreed ===']], ['- She agreed\n===', ['item paragraph: She agreed ===']], ['> 1. a\n2. b', ['quote item paragraph: a', 'item paragraph: b']],
+  ]) assert.deepEqual(held(read(source).blocks), wanted, source);
+});
+
+test('T5-15: a paragraph does go on without them, however deep it is', () => {
+  for (const [source, wanted] of [
+    ['> a\nb', ['quote paragraph: a b']], ['> a\nb\n> c', ['quote paragraph: a b c']], ['- a\nb', ['item paragraph: a b']], ['> - a\nb', ['quote item paragraph: a b']], ['> - a\n> b', ['quote item paragraph: a b']],
+    ['> > a\nb\n> c', ['quote quote paragraph: a b c']], ['- > a\nb', ['item quote paragraph: a b']], ['> a\nb\n> ===', ['quote heading: a b']], ['> a\n    b', ['quote paragraph: a b']], ['> <!-- a\nb --> c', ['quote paragraph: c']],
+  ]) assert.deepEqual(held(read(source).blocks).map((one) => one.replace(/: +/, ': ')), wanted, source);
+});
+
+test('T5-15: a table that begins just under another one, in a quote or an item, is read', () => {
+  const top = '|a|\n|-|\n';
+  for (const [source, wanted] of [
+    [`${top}> |b|\n> |-|`, ['table: a', 'quote table: b']], [`${top}- |b|\n  |-|`, ['table: a', 'item table: b']], [`- |a|\n  |-|\n- |b|\n  |-|`, ['item table: a', 'item table: b']],
+    [`> |a|\n> |-|\n|b|\n|-|`, ['quote table: a', 'table: b']], [`${top}<!--|\n|-|`, ['table: a', 'table: <!--']],
+  ]) assert.deepEqual(held(read(source).blocks), wanted, source);
+});
+
+test('T5-16: the name of an entity keeps its capitals', () => {
+  for (const name of ['Gt', 'Lt', 'Colon', 'Larr', 'Rarr', 'Num', 'Mdash', 'TAB', 'tab', 'newline', 'Amp', 'NBSP']) assert.equal(words(read(`a &${name}; b`).blocks), `a &${name}; b`);
+  assert.equal(words(read('&lt;&LT;&gt;&GT;&amp;&AMP;&quot;&QUOT;&copy;&COPY; a&Tab;b').blocks), '<<>>&&""©© a b');
+});
+
+test('T5-18: a link whose only words are a space in code is shown as it is written', () => {
+  const tree = read('[` `](never)');
+  assert.equal(words(tree.blocks), '[ ](never)');
+  assert.deepEqual(tree.left.omitted, []);
 });
 
 test('nobody approves on an HTML file: the reader says that words may be missing', () => {

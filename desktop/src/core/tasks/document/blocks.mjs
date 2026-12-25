@@ -4,12 +4,12 @@
  * shown as written. Tags are words like any other (see angle.mjs); only a comment is taken out here.
  */
 import { labelOf } from './inline.mjs';
-import { after, blank, body, cut, endOf, isRule, leading, startsBlock, trimmed } from './lines.mjs';
+import { after, blank, body, cut, endOf, isRule, leading, past, startsBlock, trimmed } from './lines.mjs';
 import { itemMarker, listAt } from './list.mjs';
 import { rawOf } from './raw.mjs';
 import { columnsAt, tableAt } from './table.mjs';
 import { addressAt, titleEnd } from './tail.mjs';
-import { closer } from './tags.mjs';
+import { viewOf } from './view.mjs';
 
 export const DEEPEST = 16;
 const DEFINITION = /^\[((?:[^[\]\\]|\\.){1,999})\]:[ \t]*/;
@@ -24,40 +24,43 @@ function infoOf(state, info) {
   return name;
 }
 
+/** The line that the state is at. While a block is looked for, it is there and it is no lazy one. */
+const here = (state) => state.view.own(state.at);
+
 function fenced(state) {
-  const line = body(state.lines[state.at]);
+  const line = body(here(state));
   const fence = line && /^(?:`{3,}|~{3,})/.exec(line.text)?.[0];
   if (!fence || (fence[0] === '`' && line.text.includes('`', fence.length))) return false;
   const { said } = state.shared;
   said.say('fence', line.at, line.at + fence.length);
   const info = trimmed(cut(after(line, fence.length)));
   const language = infoOf(state, info);
-  const indent = leading(state.lines[state.at]);
+  const indent = leading(here(state));
   const inside = [];
-  for (state.at += 1; state.at < state.lines.length; state.at += 1) {
-    const end = trimmed(body(state.lines[state.at]) ?? { text: '' });
+  for (state.at += 1; here(state); state.at += 1) {
+    const end = trimmed(body(here(state)) ?? { text: '' });
     if (end.text.length >= fence.length && end.text === fence[0].repeat(end.text.length)) {
       said.say('fence', end.at, endOf(end), { last: true });
       state.at += 1;
       break;
     }
-    inside.push(cut(state.lines[state.at], indent));
+    inside.push(cut(here(state), indent));
   }
   state.out.push({ type: 'code', language, lines: inside, from: endOf(info) });
   return true;
 }
 
 function indented(state) {
-  if (leading(state.lines[state.at]) < 4) return false;
+  if (leading(here(state)) < 4) return false;
   const inside = [];
-  while (state.at < state.lines.length && (blank(state.lines[state.at]) || leading(state.lines[state.at]) >= 4)) inside.push(cut(state.lines[state.at++], 4));
+  for (; here(state) && (blank(here(state)) || leading(here(state)) >= 4); state.at += 1) inside.push(cut(here(state), 4));
   while (blank(inside.at(-1))) inside.pop();
   state.out.push({ type: 'code', language: '', lines: inside, from: inside[0].at });
   return true;
 }
 
 function heading(state) {
-  const line = body(state.lines[state.at]);
+  const line = body(here(state));
   const signs = line && /^#{1,6}(?=[ \t]|$)/.exec(line.text)?.[0];
   if (!signs) return false;
   state.shared.said.say('hash', line.at, line.at + signs.length);
@@ -73,23 +76,27 @@ function heading(state) {
 }
 
 function quote(state) {
-  if (state.depth >= DEEPEST || body(state.lines[state.at])?.text[0] !== '>') return false;
-  const inside = [];
-  for (; state.at < state.lines.length; state.at += 1) {
-    const line = state.lines[state.at];
-    const marked = body(line)?.text[0] === '>' ? body(line) : null;
-    // A line with no `>` goes on with a paragraph of the quote.
-    if (!marked && (blank(line) || inside.length === 0 || blank(inside.at(-1)) || startsBlock(line))) break;
-    if (marked) state.shared.said.say('quote', marked.at, marked.at + 1);
-    inside.push(marked ? cut(after(marked, 1), 1) : line);
-  }
-  state.out.push({ type: 'quote', blocks: blocksOf(inside, state.shared, state.depth + 1) });
+  if (state.depth >= DEEPEST || body(here(state))?.text[0] !== '>') return false;
+  const from = state.at;
+  const signs = [];
+  const view = viewOf((i) => {
+    const line = state.view.line(from + i);
+    if (line === null || line.lazy) return line;
+    const words = body(line);
+    if (words?.text[0] === '>') { signs[i] = words.at; return cut(after(words, 1), 1); }
+    // With no `>` it is of the quote only if a paragraph goes on with it.
+    return blank(line) || itemMarker(line) || startsBlock(line) ? null : { ...line, lazy: true };
+  });
+  const { blocks, end } = blocksOf(view, state.shared, state.depth + 1);
+  for (const sign of signs.slice(0, end)) if (sign !== undefined) state.shared.said.say('quote', sign, sign + 1);
+  state.out.push({ type: 'quote', blocks });
+  state.at += end;
   return true;
 }
 
 /** `[label]: address "title"` on one line. The first one of a label counts. */
 function definition(state) {
-  const line = trimmed(body(state.lines[state.at]) ?? { text: '' });
+  const line = trimmed(body(here(state)) ?? { text: '' });
   const found = DEFINITION.exec(line.text);
   if (!found || found[1].startsWith('^') || found[1].trim() === '') return false;
   const to = addressAt(line.text, found[0].length);
@@ -112,7 +119,7 @@ function definition(state) {
 }
 
 function rule(state) {
-  const line = state.lines[state.at];
+  const line = here(state);
   if (!isRule(line)) return false;
   const signs = trimmed(cut(line));
   // It is not drawn, and it does part what is above from what is below: it is listed.
@@ -131,34 +138,45 @@ function table(state) {
 }
 
 function list(state) {
-  if (state.depth >= DEEPEST || !itemMarker(state.lines[state.at])) return false;
-  const found = listAt(state, (lines) => {
+  if (state.depth >= DEEPEST || !itemMarker(here(state))) return false;
+  const found = listAt(state, (view) => {
     state.shared.count();
-    return blocksOf(lines, state.shared, state.depth + 1);
+    return blocksOf(view, state.shared, state.depth + 1);
   });
   state.out.push(found.block);
   state.at = found.end;
   return true;
 }
 
+/** The number of the line where the comment that begins with these words ends, that line, and how much of it is the comment's. */
+function commentEnd(state, words) {
+  const near = words.text.indexOf('-->', 4);
+  if (near !== -1) return { at: state.at, last: words, length: near + 3 };
+  // Down to that line it was looked for once, and there is none.
+  if (state.at < state.unclosed) return null;
+  let at = state.at + 1;
+  for (let last = state.view.own(at); last; last = state.view.own(at)) {
+    const end = last.text.indexOf('-->');
+    if (end !== -1) return { at, last, length: end + 3 };
+    at += 1;
+  }
+  state.unclosed = at;
+  return null;
+}
+
 /** A comment from the start of a line to where it ends. One that never ends is no comment: its words are shown. */
 function comment(state) {
-  const line = body(state.lines[state.at]);
+  const line = body(here(state));
   if (!line?.text.startsWith('<!--')) return false;
-  const skipped = line.at - state.lines[state.at].at;
-  const at = state.find('-->', state.offsets[state.at] + skipped + 4);
-  if (at === -1) return false;
-  while (state.offsets[state.at + 1] <= at) state.at += 1;
-  const last = state.lines[state.at];
-  const end = at - state.offsets[state.at] + 3;
-  state.shared.list('comments', line.at, last.at + end);
-  const rest = cut(after(last, end));
+  const found = commentEnd(state, line);
+  if (!found) return false;
+  const { at, last, length } = found;
+  state.shared.list('comments', line.at, last.at + length);
+  const [start, rest] = [state.view.own(at), cut(past(last, length))];
+  state.at = at;
+  // What follows on the line is read next, from its own place: `shift` is how far right of the line that is.
   if (rest.text === '') state.at += 1;
-  else {
-    // What follows on the line is read next, from its own place.
-    state.offsets[state.at] += rest.at - last.at;
-    state.lines[state.at] = { ...rest, pad: 0 };
-  }
+  else state.view.put(at, { ...rest, pad: 0, shift: (start.shift ?? 0) + start.pad + rest.column - start.column });
   return true;
 }
 
@@ -169,20 +187,20 @@ function underline(line) {
   return under[0] === '=' ? 1 : 2;
 }
 
-/** A paragraph, or a heading when it is underlined. */
+/** A paragraph, or a heading when it is underlined. It alone may take a lazy line, and only as more of its words. */
 function paragraph(state) {
-  const inside = [state.lines[state.at]];
+  const inside = [here(state)];
   let level = 0;
-  for (state.at += 1; state.at < state.lines.length; state.at += 1) {
-    const line = state.lines[state.at];
-    level = underline(line);
+  for (state.at += 1; state.view.line(state.at); state.at += 1) {
+    const line = state.view.line(state.at);
+    level = line.lazy ? 0 : underline(line);
     if (level) {
       const signs = trimmed(cut(line));
       state.shared.said.say('underline', signs.at, endOf(signs));
       state.at += 1;
       break;
     }
-    if (blank(line) || startsBlock(line) || columnsAt(state.lines, state.at)) break;
+    if (blank(line) || startsBlock(line) || columnsAt(state.view, state.at)) break;
     inside.push(line);
   }
   if (state.depth >= DEEPEST && (body(inside[0])?.text[0] === '>' || itemMarker(inside[0]))) state.shared.left.deep += 1;
@@ -194,20 +212,17 @@ function paragraph(state) {
 
 const KINDS = [fenced, indented, heading, rule, quote, list, comment, definition, table, paragraph];
 
-/** Where each line begins in the lines put together, for what closes further down. */
-function placed(lines) {
-  let at = 0;
-  return lines.map((line) => { const here = at; at += line.text.length + 1; return here; });
-}
-
-/** `shared` is what markdown.mjs makes for the whole text; it is filled while reading. */
-export function blocksOf(lines, shared, depth = 0) {
-  const state = { lines: [...lines], at: 0, out: [], shared, depth, offsets: placed(lines), find: closer(lines.map((line) => line.text).join('\n')) };
-  while (state.at < state.lines.length) {
-    if (blank(state.lines[state.at])) { state.at += 1; continue; }
+/**
+ * The blocks, and how many lines they took: a lazy line that no paragraph took ends what holds them. `shared` is what
+ * markdown.mjs makes for the whole text; it is filled while reading.
+ */
+export function blocksOf(view, shared, depth = 0) {
+  const state = { view, at: 0, out: [], shared, depth, unclosed: 0 };
+  while (here(state)) {
+    if (blank(here(state))) { state.at += 1; continue; }
     const before = state.out.length;
     KINDS.some((kind) => kind(state));
     shared.count(state.out.length - before);
   }
-  return state.out;
+  return { blocks: state.out, end: state.at };
 }

@@ -26,39 +26,40 @@ function inline(seen, nodes) {
   }
 }
 
+/** `around` is what holds the block: how many quotes, and how many items. */
 const SEEN = {
-  paragraph: (seen, quotes, node) => { seen.push({ k: 'block', type: 'paragraph', quotes }); inline(seen, node.children); },
-  heading: (seen, quotes, node) => { seen.push({ k: 'block', type: 'heading', level: node.level, quotes }); inline(seen, node.children); },
-  code(seen, quotes, node) {
+  paragraph: (seen, around, node) => { seen.push({ k: 'block', type: 'paragraph', ...around }); inline(seen, node.children); },
+  heading: (seen, around, node) => { seen.push({ k: 'block', type: 'heading', level: node.level, ...around }); inline(seen, node.children); },
+  code(seen, around, node) {
     if (node.language !== '') seen.push({ k: 'language', text: node.language });
-    seen.push({ k: 'block', type: 'code', quotes });
+    seen.push({ k: 'block', type: 'code', ...around });
     say(seen, 'lines', node.text, '');
   },
-  quote: (seen, quotes, node) => all(seen, quotes + 1, node.blocks),
-  list(seen, quotes, node) {
+  quote: (seen, { quotes, items }, node) => all(seen, { quotes: quotes + 1, items }, node.blocks),
+  list(seen, { quotes, items }, node) {
     node.items.forEach((item, i) => {
-      seen.push({ k: 'item', number: node.ordered ? node.start + i : null });
+      seen.push({ k: 'item', number: node.ordered ? node.start + i : null, items });
       if (item.checked !== null) seen.push({ k: 'box', checked: item.checked });
-      all(seen, quotes, item.blocks);
+      all(seen, { quotes, items: items + 1 }, item.blocks);
     });
   },
-  table(seen, quotes, node) {
+  table(seen, around, node) {
     [node.head, ...node.rows].forEach((row, line) => {
       row.forEach((cell, i) => {
-        seen.push({ k: 'block', type: 'cell', row: i > 0 ? '' : line === 0 ? 'head' : 'next', quotes });
+        seen.push({ k: 'block', type: 'cell', row: i > 0 ? '' : line === 0 ? 'head' : 'next', ...around });
         inline(seen, cell);
       });
     });
   },
 };
 
-function all(seen, quotes, blocks) {
-  for (const block of blocks) SEEN[block.type](seen, quotes, block);
+function all(seen, around, blocks) {
+  for (const block of blocks) SEEN[block.type](seen, around, block);
 }
 
 export function drawn(blocks) {
   const seen = [];
-  all(seen, 0, blocks);
+  all(seen, { quotes: 0, items: 0 }, blocks);
   return seen;
 }
 
