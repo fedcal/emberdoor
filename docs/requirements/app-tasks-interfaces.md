@@ -86,6 +86,25 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
   When the app cannot tell whether the person works alone, it counts as a group. Who works alone may approve here, as for any task.
 - **Sending** gives the task the key of its platform. Its analysis goes into the folder of that key, on a new branch that is pushed, so the group sees it from then on. An approval given under the local key does not count for the new one; the history keeps both keys. While the answer of the platform is not known, the task stays only here and nothing is pushed.
 
+**A project whose folder was renamed or moved.** The store keeps the tasks by folder, so three calls of it are about other folders than the one that is open. Only the service that asks "Is it the same project as before?"
+(`desktop/src/services/tasks/former.mjs`) moves tasks with them, and only after a yes in a dialog of the system. `folders` is for reading, for whoever needs it.
+
+```ts
+interface StoreOfOtherFolders {                    // part of `tasks.store`, desktop/src/services/tasks/store-folders.mjs
+  // Every project that has a list which can be read, whichever is open. `whole` is false when the list was damaged once.
+  folders(): Promise<{ folder: string, tasks: { id: string, key: string }[], whole: boolean }[]>;
+  // Copies, and deletes nothing. `brought`: how many came. `stays`: the keys of those that could not, below.
+  copyFrom(from: string, to: string): Promise<{ brought: number, stays: string[] }>;
+  // Deletes in `from` only what `to` has as well.
+  dropCopied(from: string, to: string): Promise<void>;
+}
+```
+
+- `copyFrom` always goes first, to its end. When it fails, what was written is in the list of `to` and nothing is gone from `from`; calling it again brings the rest. `dropCopied` compares again by itself, and can be stopped and called again.
+- **A task that is in both:** the one of `to` stays, unless only the one of `from` has changes that were not sent. It `stays` in `from` when both have some, when it is a local task that differs, and when one of the two cannot be read.
+- The brought ones go before those that `to` had: the order of the list is the order in which tasks were created, and the page shows the newest local ones first.
+- The two that move are the only calls that throw for the disk: the page then says that nothing was deleted.
+
 ### 1.2 Two contracts that the framework reads too
 
 They are in `plugins/emberdoor-core/schemas/`, incubating, with the header and the `description` that the repository asks for; a test compares them with the blocks below. The kernel's own validator reads them, and it knows no reference inside a file: a part that comes twice is written twice.

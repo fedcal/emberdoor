@@ -36,7 +36,7 @@ export default definePart({
 });
 ```
 
-- **`place`**: `main` is a page in the navigation, `more` a page in the second group, about the app, `about` a piece of the About page, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
+- **`place`**: `main` is a page in the navigation, `more` a page in the second group, about the app, `about` a piece of the About page, `settings` a piece of the page of the settings, in a `Panel as="half"` of its own, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
 - **`place: 'task'`** is a panel on the page of a task, with `panel: { steps: ['to-try'], order: 10 }` in place of the icon: [the page of a task](tasks/frame.md).
 - **`place: 'page'`** is a page that is reached from another one and has no entry in the navigation: no icon, and no text `<id>.view`. **`from`** is the part whose entry stays marked while it is shown, such as `from: 'tasks'`; when that part has no page yet, nothing is marked. `session.show('<id>')` brings the person there, and the page has a way back of its own.
 - **`icon`** is the path of a line drawing on a grid of 24. Every page of the navigation has one, `main` and `more`, and nothing else.

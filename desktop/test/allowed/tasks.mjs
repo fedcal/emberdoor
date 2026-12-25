@@ -16,6 +16,9 @@ export default {
       ],
       broken: [{ key: 'LOCAL-t22222', newer: false }, { key: '99', newer: true }], whole: true,
     },
+    'tasks.former': { folder: '/work/orders-before', sign: 'disk', count: 3, local: 2, own: 1, both: 1 },
+    'tasks.bring': { outcome: 'cancelled' },
+    'tasks.refuse': { outcome: 'cancelled' },
     'tasks.create': { key: 'LOCAL-t33333' },
   },
 };
