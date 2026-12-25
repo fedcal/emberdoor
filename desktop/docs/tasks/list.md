@@ -34,6 +34,7 @@ The window gets rows, not records: a text can be 256 KiB, and there can be thous
 
 - Its key is `LOCAL-t` and five characters from `crypto.randomInt`. It is drawn again when it is among the project's own tasks or is a folder of `docs/tasks`. Branches are not looked at: nothing in the app lists them yet.
 - The record is made in `src/parts/tasks/new-task.mjs`. The first condition and the title are needed.
+- At most 30 are created in a minute, so a page that asks without end does not fill the disk.
 - What was typed stays until the task is created, also on another page and after a failure. Opening another project loses it.
 
 ## Pages of other parts

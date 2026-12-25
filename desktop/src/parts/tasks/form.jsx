@@ -1,12 +1,11 @@
 /** The form for a task that is only on this computer (E-05), and what is said once it is there. */
 import { plain } from '../../core/plain.mjs';
-import { Badge, Button, Facts, Field, Message, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
+import { Button, Facts, Field, Message, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
+import { HereMark } from './row.jsx';
 
 /** The field, the text that names it, and whether it needs one. */
 const FIELDS = [['title', 'name', true], ['text', 'why', false], ['first', 'first', true], ['second', 'second', false]];
-
-const Mark = () => { const { t } = useInterface(); return <Badge tone="info" data={{ mark: 'local' }}>{t('tasks.from.local')}</Badge>; };
 
 /** Read before it is created, and again after: that nobody else sees it. */
 function Unseen() {
@@ -28,7 +27,7 @@ function Made({ made: { key, title } }) {
   return (
     <>
       <Section id="task-made" title={t('tasks.new.made', { key })}>
-        <Facts pairs={[[t('tasks.new.name'), plain(title)], [t('tasks.who'), t('tasks.who.me')], [t('tasks.new.place'), <Row key="mark"><Mark /></Row>]]} />
+        <Facts pairs={[[t('tasks.new.name'), plain(title)], [t('tasks.who'), t('tasks.who.me')], [t('tasks.new.place'), <Row key="mark"><HereMark /></Row>]]} />
       </Section>
       <Unseen />
       <Section id="task-next" title={t('tasks.next')}><Words>{t('tasks.new.to-list.explain')}</Words><Row><Button id="to-tasks" primary onPress={session.leaveNewTask}>{t('tasks.new.to-list')}</Button></Row></Section>
@@ -43,7 +42,7 @@ export function NewTask() {
     <Panels>
       <Panel as="main">
         <Section id="task-needs" lead title={t('tasks.new.what')}>
-          <Facts pairs={[[t('tasks.new.where'), <Row key="mark"><Mark /></Row>]]} />
+          <Facts pairs={[[t('tasks.new.where'), <Row key="mark"><HereMark /></Row>]]} />
           <Unseen />
           {FIELDS.map((field) => <Typed key={field[0]} field={field} newTask={newTask} />)}
         </Section>

@@ -5,7 +5,7 @@ import { Badge, Link, Row, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const TONES = { stopped: 'danger', done: 'success', cancelled: 'neutral', 'to-do': 'neutral', 'not-recognised': 'unmeasured', 'not-known': 'unmeasured' };
-const isHere = ({ provider }) => provider === 'local';
+export const isHere = ({ provider }) => provider === 'local';
 
 /** Opens the page of a task, which is another part. */
 export function useOpenTask() {
@@ -33,12 +33,18 @@ export function StepBadge({ row }) {
   return <Badge tone={TONES[row.place] ?? (row.waitsFor === 'me' ? 'warning' : 'info')} data={{ place: row.place }}>{stepOf(row)}</Badge>;
 }
 
+/** That nobody else sees it, in words and not only in a colour. */
+export function HereMark() {
+  const { t } = useInterface();
+  return <Badge tone="info" data={{ mark: 'local' }}>{t('tasks.from.local')}</Badge>;
+}
+
 /** The name, that opens the task, and under it where it is from. One that is only here says so in words. */
 export function TaskName({ row }) {
   const { t } = useInterface();
   const open = useOpenTask();
   const { nameOf } = useTaskWords();
-  const marks = [isHere(row) && <Badge key="here" tone="info" data={{ mark: 'local' }}>{t('tasks.from.local')}</Badge>, row.toSend && <Badge key="send" tone="warning" data={{ mark: 'to-send' }}>{t('tasks.to-send')}</Badge>].filter(Boolean);
+  const marks = [isHere(row) && <HereMark key="here" />, row.toSend && <Badge key="send" tone="warning" data={{ mark: 'to-send' }}>{t('tasks.to-send')}</Badge>].filter(Boolean);
   return (
     <Stack space="hair">
       <Link onPress={() => open(row)}>{nameOf(row)}</Link>

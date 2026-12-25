@@ -93,6 +93,17 @@ test('the order holds with 5,000 tasks, whatever order they come in', () => {
   assert.equal(columnsOf(sorted).reduce((sum, { rows }) => sum + rows.length, 0), 5000);
 });
 
+test('the window gets them in that order too: 5,000 that are saved in another one, and the one that waits for me last', async () => {
+  const { given, store } = opened();
+  await store.save([...Array.from({ length: 5000 }, (_, i) => taskFrom({ sourceId: String(5000 - i), state: 'Boh' })), local()]);
+  const { rows, broken } = await commands(given)['tasks.read']({ project: PROJECT });
+  assert.equal(rows.length, 5001);
+  assert.deepEqual(broken, []);
+  assert.equal(rows[0].key, 'LOCAL-t7kq4m');
+  assert.deepEqual(rows, inOrder(rows));
+  assert.deepEqual(rows.slice(1, 4).map(({ key }) => key), inOrder(['1', '2', '3'].map((sourceId) => rowFor(taskFrom({ sourceId, state: 'Boh' })))).map(({ key }) => key));
+});
+
 test('a filter finds words of the title and numbers, without accents and capitals, and never changes the list', () => {
   const rows = [
     rowFor(taskFrom({ sourceId: '70', title: 'Perché il càlendario è lento', assignees: ['9'] })), rowFor(taskFrom({ sourceId: '71', title: 'Print the list', assignees: [] })),

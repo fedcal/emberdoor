@@ -92,8 +92,8 @@ test('a task that is only here carries its mark in words, and the sentence that 
     assert.ok(mine.includes('LOCAL-t7kq4m') && mine.includes(unseen));
     session.lookAtTasks('columns');
     const marks = screen.find((node) => node.props?.data?.mark === 'local');
-    assert.equal(marks.length, 1);
-    assert.ok(JSON.stringify(marks[0]).includes(mark));
+    assert.equal(marks.length, 2, 'where it waits for the person, and in its column');
+    assert.ok(marks.every((one) => JSON.stringify(one).includes(mark)));
   }
 });
 

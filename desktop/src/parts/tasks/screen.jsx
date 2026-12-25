@@ -8,7 +8,7 @@ import { Line, PageState } from '../../ui/task-pieces.jsx';
 import { AllTasks } from './all.jsx';
 import { NewTask } from './form.jsx';
 import { isCreating } from './new-task.mjs';
-import { useOpenTask, useTaskWords } from './row.jsx';
+import { HereMark, isHere, useOpenTask, useTaskWords } from './row.jsx';
 
 /** How many are shown above the list, which has them all in the same order. */
 const MOST = 5;
@@ -37,20 +37,26 @@ function OpenButton({ row, primary }) {
   return <Button id={primary ? 'open-first' : undefined} primary={primary} name={t('tasks.open.name', { key, title: titleOf(row) })} onPress={() => open(row)}>{t('tasks.open', { key })}</Button>;
 }
 
+/** Where it is and why, and for one that is only here its mark. */
+function Under({ row }) {
+  const { sayOf } = useTaskWords();
+  return <><Words quiet>{sayOf(row)}</Words>{isHere(row) && <Row><HereMark /></Row>}</>;
+}
+
 function Waiting({ rows }) {
-  const { nameOf, sayOf } = useTaskWords();
-  return <List kind="lines" items={rows.map((row) => ({ key: row.id, content: <Line title={nameOf(row)} under={sayOf(row)} end={<OpenButton row={row} />} /> }))} />;
+  const { nameOf } = useTaskWords();
+  return <List kind="lines" items={rows.map((row) => ({ key: row.id, content: <Line title={nameOf(row)} under={<Under row={row} />} end={<OpenButton row={row} />} /> }))} />;
 }
 
 /** What waits for this person, as far as anybody knows: what is not known is counted, and never taken for nothing. */
 function Yours({ rows }) {
   const { t } = useInterface();
-  const { nameOf, sayOf } = useTaskWords();
+  const { nameOf } = useTaskWords();
   const { first: [first, ...next], more } = firstOf(rows.filter(waitsForMe), MOST);
   const unknown = rows.filter(({ waitsFor }) => waitsFor === 'not-known').length;
   return (
     <Section id="tasks-yours" lead calls={Boolean(first)} title={t('tasks.yours')}>
-      {first && <Frame well><Line title={<><Words quiet small>{t('tasks.next')}</Words><Words strong>{nameOf(first)}</Words></>} under={sayOf(first)} end={<OpenButton row={first} primary />} /></Frame>}
+      {first && <Frame well><Line title={<><Words quiet small>{t('tasks.next')}</Words><Words strong>{nameOf(first)}</Words></>} under={<Under row={first} />} end={<OpenButton row={first} primary />} /></Frame>}
       {!first && <Words>{t('tasks.yours.none')}</Words>}
       {next.length > 0 && <Waiting rows={next} />}
       {more > 0 && <Words quiet>{t('tasks.yours.more', { count: more })}</Words>}
