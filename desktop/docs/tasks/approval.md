@@ -55,7 +55,7 @@ One changed letter of the analysis or of the text of the task ends it (`answerOn
 shows the lines before and after, and says in words when a [byte order mark](analysis.md#versions-on-the-branch-of-the-task) came or went. For the task it needs the words of then, which are only on the computer of who gave the yes.
 
 A withdrawal needs a reason of 200 characters at most, which is what the dialog shows whole. It is written in the data of the app first
-(`approval-withdrawals`), so it holds every step at once, also without a network and after a restart. Then it is sent. Until it arrives the page says
+(`approval-withdrawals`), so it holds every step at once, also without a network, after a restart, and in the new folder when the project was renamed or moved (it comes before the task does). Then it is sent. Until it arrives the page says
 that the others do not see it. While the rules cannot be read either, `of` gives the withdrawal alone, because nobody can judge the other answers: `lapsed` is `withdrawn` at once.
 `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
 
