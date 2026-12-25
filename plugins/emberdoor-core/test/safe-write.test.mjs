@@ -9,8 +9,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { spawnSync } from './bounded-spawn.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { STATE_DIRS } from '../lib/names.mjs';
 import { safeWrite, safeAppend,safeMkdir, checkWritable, refusedWrites, REFUSED } from '../lib/safe-write.mjs';
@@ -34,6 +34,21 @@ function link(to, at, type = 'dir') {
 }
 const refused = (why) => (err) => err.code === REFUSED && why.test(err.message);
 const writers = { safeWrite, safeAppend, checkWritable, exclusive: (r, f, d) => safeWrite(r, f, d, { exclusive: true }) };
+
+describe('project folders, under every name of the state folder', () => {
+  for (const plugin of ['emberdoor-core', 'emberdoor-workflow']) {
+    test(plugin, async () => {
+      const lookup = await import(pathToFileURL(path.join(CORE, '..', plugin, 'scripts', 'win-spawn.mjs')).href);
+      for (const name of STATE_DIRS) {
+        const root = path.join(tempDir(), "a project's $x (1)");
+        const below = path.join(root, 'sub dir');
+        fs.mkdirSync(below, { recursive: true });
+        fs.mkdirSync(path.join(root, name));
+        assert.ok(lookup.projectFolders([below]).includes(root), name);
+      }
+    });
+  }
+});
 
 describe('safe-write', () => {
   test('the copies in the other plugins are the same file', () => {

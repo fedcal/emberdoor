@@ -25,6 +25,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { hasState } from '../lib/state-folders.mjs';
 
 const SHIM = /\.(cmd|bat)$/i;
 const UNSAFE = /["%!^&|<>\r\n]/;
@@ -75,7 +76,7 @@ function isInside(impl, parent, child) {
 
 /**
  * The real folders whose programs are not trusted: each of `starts`, and every folder above it that
- * holds a `.git` or a `.emberdoor`. Not one that contains the person's home folder: what is there was
+ * holds a `.git` or a state folder. Not one that contains the person's home folder: what is there was
  * installed by the person, also when they keep the home folder itself under git.
  */
 export function projectFolders(starts, { platform = process.platform } = {}) {
@@ -86,7 +87,7 @@ export function projectFolders(starts, { platform = process.platform } = {}) {
   for (const start of starts) {
     const from = realOf(impl.resolve(start));
     for (let dir = from; ; dir = impl.dirname(dir)) {
-      if (dir === from || ['.git', '.emberdoor'].some((n) => fs.existsSync(impl.join(dir, n)))) found.add(dir);
+      if (dir === from || fs.existsSync(impl.join(dir, '.git')) || hasState(dir)) found.add(dir);
       if (impl.dirname(dir) === dir) break;
     }
   }
