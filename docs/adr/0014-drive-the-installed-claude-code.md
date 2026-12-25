@@ -151,6 +151,7 @@ limit is not reached; then it resumes the same conversation by its id (S1). This
 - **A phase is done when its document or its commit is there and passes its check,** not when the text says so.
 - **Stop now** ends the turn with an interrupt signal; then the input is closed; after 4 seconds the process is asked to end, which stops running commands, and after 4 more it is ended (S1 describes both signals). So the person has an answer within 10 seconds, and it is "not known" when the end was not seen. What was already written stays, and the page counts it.
 - **The end of a phase is the end of its process.** Workers go on in the background by default and one run can give several results (S5), so a result alone ends nothing: the app looks at the branch and at what was delivered once nobody can write any more.
+- **One program in a folder.** When nobody can say that a program is gone, its folder stays closed to every other run, whatever the task. No time opens it: only the end of that program, or a person who confirms that nothing runs there, on record.
 - **Closing the app** stops what it started, and nothing else. A run that ended badly is resumed only by a person.
 - **An open conversation is not opened twice:** two programs on one conversation lose messages (S7).
 
@@ -181,7 +182,8 @@ Only what one of these said, with its time. Everything else is "not known".
 | Waiting for Anthropic's servers | the message that a request is tried again |
 | Not known | no news for 60 seconds, or the process is gone |
 
-Figures walk only between two such facts. Texts of the conversation stay in memory and are never in an event.
+The figures move, and each movement stands for one of these facts: none is there to look busy. A figure works only while its worker was heard within 60 seconds, and stands still and faded when it is not known. It walks only between two such facts. There is a still version, in which a pose changes at once: for who asks the computer for less motion,
+and for who stops the movements in the page. Texts of the conversation stay in memory and are never in an event.
 
 **The same worker can start again.** A resumed subagent keeps its `task_id`, and each of its runs has a `run_id`. A notice of an earlier run can arrive after the next one has started, and carries the id of the earlier one; compared as text, the ids of one task are in the order of the runs (S5). The adapter counts them and gives each event the number of its run,
 so a late end never ends the later run. S5 gives the first version with `run_id` for the Agent SDK only (0.3.292). Which version of the program has it is settled by the trial, and until then a run without it counts as described in interface 3.
