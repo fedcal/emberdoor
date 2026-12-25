@@ -12,6 +12,7 @@ import { ensureDirs, paths, listFacts, activeFacts, readConfig, loadSchema, vali
 import { correctionKey, extractCorrections, listCandidates, recordCorrections } from '../lib/corrections.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
 import { promoteRepeated, refusals, unexplained } from '../lib/learning.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RULE = 'Always use pnpm.';
@@ -367,17 +368,18 @@ describe('what a project brings with it', () => {
 
 describe('a project that keeps its state in the folder of the earlier name', () => {
   test('is told the files where they are, and its history is read', () => {
-    fs.rmSync(path.join(root, '.emberdoor'), { recursive: true });
-    fs.mkdirSync(path.join(root, '.foundry'));
+    const [earlier, current] = STATE_DIRS;
+    fs.rmSync(path.join(root, current), { recursive: true });
+    fs.mkdirSync(path.join(root, earlier));
     ensureDirs(root);
     setConfig({ learning: { correctionSessions: 3 } });
     hook(RULE, 'a'); hook(RULE, 'b');
-    assert.match(hook(RULE, 'c').systemMessage, /Delete \.foundry\/memory\/facts\//);
+    assert.match(hook(RULE, 'c').systemMessage, new RegExp(`Delete \\${earlier}/memory/facts/`));
     const [fact] = activeFacts(root);
     const body = fs.readFileSync(path.join(paths(root).facts, `${fact.id}.md`), 'utf8');
-    assert.match(body, /\.foundry\/memory\/learned\.jsonl/);
+    assert.match(body, new RegExp(`\\${earlier}/memory/learned\\.jsonl`));
     const git = (...a) => spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { encoding: 'utf8' });
-    git('init', '-q'); git('add', '-f', '.foundry/memory'); git('commit', '-qm', 'one');
+    git('init', '-q'); git('add', '-f', `${earlier}/memory`); git('commit', '-qm', 'one');
     fs.rmSync(path.join(paths(root).facts, `${fact.id}.md`));
     fs.rmSync(paths(root).metrics, { recursive: true, force: true });
     assert.deepEqual(unexplained(root), []);
