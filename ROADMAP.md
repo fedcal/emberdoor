@@ -139,7 +139,8 @@ other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, w
 GitHub project, or created there; analysed in a document that a person corrects or approves; developed on a branch with its tests; merged, published, tried and closed. The
 framework does the work through the Claude Code CLI, and its agents are seen as workers in a workspace (D158). Seven milestones hold it (M187 to M193, §5.27), the page of the plugins
 among them, and one more adds the missing agent for TypeScript (M194). **It comes after the preview, the screens wait for the maintainer's approval, and no code starts before it** (D160).
-Claude inside the window waits for Anthropic's answer (D159, Q203). **None of it is available today.** What is open is in Q222 to Q226.
+Claude inside the window waits for Anthropic's answer (D159, Q203). **None of it is available today.** What is open is in Q222 to Q227.
+On 2026-12-25 the maintainer also decided that the first users and the interviews of Track V are found little by little through LinkedIn and are not a priority now (D161, §5.13); no threshold changes.
 
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
@@ -499,7 +500,7 @@ Inputs added by revision 2q (2026-12-25):
 
 | Input | Source read | Status |
 |---|---|---|
-| Requirements | the statements of the maintainer of 2026-12-24 on the application and its tasks, relayed by the coordinator in a shortened form | recorded as D157 to D160 |
+| Requirements | the statements of the maintainer of 2026-12-24 on the application and its tasks, relayed by the coordinator in a shortened form | recorded as D157 to D160; D161 is his answer of 2026-12-25 to a question of the coordinator |
 | Screens and requirements | the drawings of the application as a clickable page, with 90 drafted requirements on the journey of a task (`REQ-DESK-180` to `-269`) and three on the plugins, kept outside this repository | read: every title, the start of what each says is missing, and the full text of about twenty of them. **Not approved by the maintainer yet** |
 | What exists | the agents, the playbook and the workflow of delivery, the record of the cycle and the page of the plugins, as those drafts describe them; the list of agents of `emberdoor-dev` and the text of the workflow, read here | of the application's branches only the notes on the page of the plugins were read; no box is ticked on their account |
 | Splitting big tasks | a design and a first script, on a branch that is not merged | the box added to M93 is that branch's, word for word, and it is not ticked |
@@ -5616,6 +5617,12 @@ only" and the vision stated as a result stay cut until M84's verdict, and the pr
 stays conditional on M82 and M83. (3) **Multi-harness work beyond one or two pilot harnesses**,
 unless Q131, closed by D54 says D39 releases that too. It no longer gates Phases 2–5, M71, M72, M74–M81, M104 or
 M106.
+
+**Revision 2q (D161): little by little, and not a priority now.** On 2026-12-25 the maintainer decided that the first users and the interviews are found little by little
+through LinkedIn, and that this is not a priority now. **What it changes:** the pace, and where people are looked for first. **What it does not change:** the thresholds of V1 to V12, the
+counting rules (a person found on LinkedIn counts only under the same rules as any other), the decision, closure and kill rules, who does it (D25), the
+consent asked for first, and what this track gates. **What it costs, said plainly:** until these tests have run, no recorded user confirms that Emberdoor is useful, the
+launch (M91) stays closed, and every claim about outcomes stays cut. The milestones that agents build for this track go on. What it means for the 90 days of the time box is Q227.
 
 **Public claim wording is conditional (D22).** Until M82 and M83 both pass, no page, README, post
 or launch text may say "rules applied, not suggested" without the qualifier "for Write and Edit
@@ -12066,6 +12073,7 @@ revision.
 | D158 | The framework does the work (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **The application follows the framework and connects to the Claude Code CLI in which the Emberdoor plugins are installed**, so that specialised agents of every department do the work. They take shape in the application like workers in a workspace. | M191, M192 |
 | D159 | Claude inside the window (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **Claude works inside the application, in one window.** It is the person's own Claude Code. Publishing it waits for Anthropic's answer; who asks is still Q203. | M187 to M189, M192 |
 | D160 | What comes first (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **Tasks come after the preview, and every screen is drawn and judged before it is built.** That no code of M187 to M193 starts before the approval is how this is applied. | §5.27, M173 |
+| D161 | First users and interviews (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Little by little, through LinkedIn; not a priority now.** That the thresholds and rules of Track V and D25 stay as they are is how the coordinator records it. | §5.13, M87, M91 |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
 
@@ -12106,6 +12114,10 @@ maintainer picked an option, the words are those of the option.
 **The words behind D160** (2026-12-24, in Italian, relayed by the coordinator). D157 to D159 reached this file in a shortened form, not word for word.
 
 > Inoltre fai tutte le schermate dei vari requisiti e delle varie funzionalità, come devono operare prima di svilupparle. In questo modo ti posso dire come procedere, se stanno bene o meno le funzionalità.
+
+**The words of D161** (2026-12-25, in Italian, relayed by the coordinator), in answer to who the search for the first users and the interviews starts from:
+
+> Man mano tramite linkedin non è una priorità
 
 **How the coordinator reads "included in the cycle".** In every step the person sees what happens, what waits for them, what they can decide, what
 happens if they do nothing, and how to stop. That the maintainer sees a clickable prototype before each screen is built is the coordinator's way
@@ -12505,6 +12517,7 @@ study was read) and none is a decision. Open since revision 2o and needed **befo
 | Q224 | Who may approve an analysis: whoever can write in the repository, or the people named in the project's file, as for production? | M188 | The people named. Where nothing enforces it, the page says that the yes is only written down. With no answer: whoever opens the project, and the page says who that was |
 | Q225 | When does the TypeScript agent start, and is it one agent for services and for interfaces? | M194 | One, `typescript-engineer`, as soon as the preview is out. It splits only when requests are seen to reach the wrong hands. With no answer: it waits |
 | Q226 | D157 says that every project is document first. D64 lets a small change at `solo` go without a written plan and without the two approvals. Which one holds for a small task in the application? | M188, M189 | The analysis always exists, and for a small task it is a few lines; D64 stays for work outside the application. With no answer: so |
+| Q227 | Trigger T13 fires when no Track V verdict exists 90 days after M87 is released. With the interviews little by little (D161), does that clock stay as it is? | §5.13.1, T13 | Yes. If it fires, the revision it asks for says that the tests were not run by choice, which is neither a kill nor a confirm. With no answer: it stays as written |
 
 **Closed on the day it was raised, 2026-12-24** (the question, then the decision that answers it):
 
@@ -14094,14 +14107,14 @@ allows `npm` only under `site/`, has to be replaced through the memory tooling b
 
 ### Revision 2q, 2026-12-25: the application as a platform of tasks
 
-**What caused it.** Statements of the maintainer on 2026-12-24, relayed by the coordinator (D157 to D160). No re-planning trigger of §8 fired.
+**What caused it.** Statements of the maintainer on 2026-12-24 (D157 to D160) and on 2026-12-25 (D161), relayed by the coordinator. No re-planning trigger of §8 fired.
 
 **Counts, taken by command.**
 
 | What | Count |
 |---|---|
-| Decisions added | **4** (D157 to D160) |
-| Questions added | **5** (Q222 to Q226) |
+| Decisions added | **5** (D157 to D161) |
+| Questions added | **6** (Q222 to Q227) |
 | Milestones added | **8** (M187 to M194, in new §5.27), all `target: unassigned` |
 | Boxes | **59** added: 58 in §5.27 and 1 on M93. §5 goes from 1108 to 1167, with 123 ticked as before |
 | Risks, triggers | R75, R76; T46, T47 |
@@ -14114,6 +14127,9 @@ person chooses it, and Claude works inside the window. No box of an earlier mile
 **Where a request met something that exists.** The office and the conversation stay in M177, and M192 adds what they do not have. The record of tasks and releases stays in M153, and the refusal to
 promote in M154. The name of each agent's department is M110's. M46 is closed, so the TypeScript agent is a milestone of its own and not a box there. The page of the plugins was
 in no milestone. Splitting a big task is a box of M93, with the words of the branch that builds it.
+
+**Track V (D161).** The first users and the interviews are found little by little through LinkedIn and are not a priority now. No threshold, rule or box of Track V is changed; §5.13 says what
+the choice costs, and Q227 asks about the time box.
 
 **What the maintainer has not seen.** These are the planner's: the split into eight milestones and their order; the measures of the outcomes; what is "not now"; and the figures of risk
 in R75 and R76. The rules of the journey and the two new states come from the coordinator's drawings, and so does

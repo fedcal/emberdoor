@@ -7,11 +7,11 @@ last_reviewed: "2026-12-25"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 134 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-25. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 135 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-25. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-134 decisions: 118 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+135 decisions: 119 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -149,6 +149,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d158"></a>**D158** | 2026-12-24 | The framework does the work (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **The application follows the framework and connects to the Claude Code CLI in which the Emberdoor plugins are installed**, so that specialised agents of every department do the work. They take shape in the application like workers in a workspace. | **current** <!-- count-exempt --> |
 | <a id="d159"></a>**D159** | 2026-12-24 | Claude inside the window (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **Claude works inside the application, in one window.** It is the person's own Claude Code. Publishing it waits for Anthropic's answer; who asks is still Q203. | **current** <!-- count-exempt --> |
 | <a id="d160"></a>**D160** | 2026-12-24 | What comes first (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **Tasks come after the preview, and every screen is drawn and judged before it is built.** That no code of M187 to M193 starts before the approval is how this is applied. | **current** <!-- count-exempt --> |
+| <a id="d161"></a>**D161** | 2026-12-25 | First users and interviews (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Little by little, through LinkedIn; not a priority now.** That the thresholds and rules of Track V and D25 stay as they are is how the coordinator records it. | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 
@@ -168,4 +169,4 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Open questions
 
-102 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+103 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
