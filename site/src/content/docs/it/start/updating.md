@@ -73,7 +73,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.5
+claude plugin marketplace add fedcal/emberdoor#v0.3.6
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il

@@ -276,6 +276,11 @@ for (const name of pluginFolders(PLUGINS)) {
   validateJsonTree(path.join(dir, 'schemas'), (f) => { count('schemas'); return f; });
 }
 currentPlugin = null;
+// An installed plugin is its own folder and nothing else, so a profile outside the plugin reaches nobody (issue #382).
+const strayProfiles = path.join(ROOT, 'profiles');
+if (fs.existsSync(strayProfiles)) {
+  err(strayProfiles, 'profiles ship inside the plugin: move these files to plugins/emberdoor-core/profiles/');
+}
 // ROADMAP M12: every plugin's packs/ through the kernel loader — pack.v1 theme enum and unknown keys,
 // pack.v2 schema plus the rules the schema subset cannot express. [UNVERIFIED] crosswalks are errors here.
 {

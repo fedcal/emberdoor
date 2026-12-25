@@ -13,6 +13,7 @@
  * inside a command of lib/nested-commands.mjs and the ones in options, each inside the other.
  * Linear in the command's length. Node standard library only.
  */
+import { refuseTooLarge, step } from './judge-budget.mjs';
 import { scan } from './heredoc-data.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings } from './shell-comments.mjs';
@@ -62,6 +63,7 @@ const ANY_OPTION = new Set(['grep', 'cat', 'head', 'tail', 'echo']);
 const mayBeAnything = (word) => word.refs.length > 0 && word.refs[0].at === 0;
 
 function optionsOnlyRead(words, { alone, value, plus = false }) {
+  step(words.length);
   for (let i = 0; i < words.length; i += 1) {
     const { text } = words[i];
     if (text === '--') return true;
@@ -133,13 +135,51 @@ function wordCommands(word) {
   return text.startsWith('!') ? [text.replace(BEFORE_COMMAND, '')] : [];
 }
 
+/** The formats that take no number from the arguments. zsh works out the others, a width `*` and `%n` too. */
+const NO_NUMBER = /^(?:[^%$`]|%%|%[-+ #0'\d.$]*[sbqc])*$/;
+/** What may stand before the name of a command: `then`, `X=1`, `exec`. */
+const BEFORE_NAME = /^(?:then|do|else|elif|if|while|until|time|command|builtin|exec|noglob|nocorrect|coproc|[-!{]|[A-Za-z_]\w*=.*)$/s;
+/** `print` has a format only after `-f`. */
+const PRINT_FORMAT = /^-[A-Za-z]*f/;
+/** Programs that run a text as a command. */
+const SHELL_WORD = /^(?:.*\/)?(?:ba|da|k|z)?sh$|^eval$/;
+/** `printf '%d' 'path[$(…)]'` in zsh runs what stands in the number, also in '…'. `words`: one command, without its quotes. */
+function numberCommands(words) {
+  step(words.length);
+  // Where the name stands is not judged: it may follow `exec`, a redirection, `f() {`.
+  let at = ['printf', 'print'].map((name) => words.indexOf(name)).find((i) => i !== -1) ?? -1;
+  while (at !== -1 && words[at + 1] === words[at]) at += 1;
+  // `$P` may be the name too: there only where a name stands, and for a number with a `[`, the form that runs.
+  const unknown = at === -1;
+  if (unknown) at = words.findIndex((w) => !BEFORE_NAME.test(w));
+  if (unknown && !words[at]?.startsWith('$')) return [];
+  const hidden = (a) => /\$\(|`/.test(a) && (!unknown || a.includes('['));
+  const args = words.slice(at + 1);
+  if (words[at] === 'print' && !args.some((a) => PRINT_FORMAT.test(a))) return [];
+  let i = 0;
+  while (/^-./.test(args[i] ?? '') && args[i] !== '--') i += args[i] === '-v' ? 2 : 1;
+  if (args[i] === '--') i += 1;
+  const attached = args.slice(0, i).some((a) => /^-[A-Za-z]*f./s.test(a));
+  if (unknown ? args.every((a) => hidden(a) || NO_NUMBER.test(a)) : !attached && NO_NUMBER.test(args[i] ?? '')) return [];
+  // The quotes left in the argument hide nothing from zsh: it is read as typed, and as inside "…".
+  return args.slice(attached || unknown ? 0 : i + 1).filter(hidden).flatMap((a) => [a, `"${a.replaceAll('"', '')}`]).flatMap((a) => nestedCommands(a).slice(0, -1).map((n) => n.text));
+}
+
 /** The commands that options, settings and variables of this command may run, each as a text of its own. */
 export function optionCommands(command) {
   const cmd = String(command);
+  step(cmd.length);
   const found = [];
   let next = null; // the words after an option whose value is a command, to the end of this command
   let git = false;
+  let words = [];
+  let shell = false;
+  const texts = []; // that a shell of this call may run
   const end = () => {
+    found.push(...numberCommands(words));
+    shell ||= words.some((w) => SHELL_WORD.test(w));
+    texts.push(...words.filter((w) => /\s/.test(w) && w.includes('print')), ...(words.includes('eval') && words.some((w) => w.includes('print')) ? [words.slice(words.indexOf('eval') + 1).join(' ')] : []));
+    words = [];
     // In quotes the first word is the whole command; without them the command is all the words.
     if (next?.length) found.push(...new Set([...(/\s/.test(next[0]) ? [next[0]] : []), next.join(' ').replace(OPTIONS_FIRST, '')]));
     next = null;
@@ -148,11 +188,13 @@ export function optionCommands(command) {
   for (const [word] of cmd.matchAll(WORD_OR_END)) {
     if (/^[;|&\n]$/.test(word)) { end(); continue; }
     found.push(...wordCommands(word));
+    words.push(unquoted(word));
     if (next) next.push(unquoted(word));
     else if (NEXT_IS_COMMAND.test(word) || (git && NEXT_IN_GIT.test(word))) next = [];
     git ||= /(?:^|\/)git$/.test(word);
   }
   end();
+  if (shell) found.push(...texts);
   for (const m of cmd.matchAll(RUNS_TEXT)) found.push(m[1]);
   return found.filter((text) => text.trim());
 }
@@ -165,7 +207,7 @@ const MOST_TEXT = 40;
 function withoutOtherPrograms(text) {
   if (!text.includes('<<')) return text;
   const { ok, commands } = scan(text, { wide: true });
-  return !ok ? text : notShell(commands).sort((a, b) => b.bodyStart - a.bodyStart).reduce((all, h) => all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), text);
+  return !ok ? text : notShell(commands).sort((a, b) => b.bodyStart - a.bodyStart).reduce((all, h) => step(all.length) ?? all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), text);
 }
 
 /**
@@ -181,7 +223,7 @@ export function everyCommand(command, { pwsh = false, quotedOnly = false } = {})
   let budget = MOST_TEXT * command.length + 100_000;
   for (const text of all) {
     budget -= text.length;
-    if (budget < 0) throw new Error('commands nested too deep to read');
+    if (budget < 0) refuseTooLarge();
     const read = shell.get(text) ?? text;
     const inner = pwsh ? [] : nestedCommands(read).filter((n) => !quotedOnly || n.quoted || n.around).map((n) => n.text);
     for (const found of [...inner, ...optionCommands(read)]) all.add(found);

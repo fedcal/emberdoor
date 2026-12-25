@@ -52,10 +52,11 @@ import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
-import { secretReason, protectedReason, isAlwaysAsked } from '../lib/write-rules.mjs';
+import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
+import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
@@ -187,7 +188,8 @@ const RULES = [
     // The session's cwd seeds the walk: Claude Code keeps a `cd .emberdoor` across Bash calls.
     // What names these files and is not proven to only read them is refused too.
     whole: true,
-    test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd }),
+    test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd })
+      || writeVerdicts.some((v) => v.held && isSwitchboardFile(v.held.name)),
     // Harmless commands are refused too, and stay so: test/fixtures/known-false-alarms.json (issue #272).
     why: 'This command writes Emberdoor\'s own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
   },
@@ -322,6 +324,16 @@ if (command.length > MAX_COMMAND_CHARS) {
     'This limit has no override: an override would let through a command no rule has read.');
 }
 
+// And one amount of work for all that follows, under the same gate id: every loop that grows with the command
+// asks for it.
+startBudget((past) => {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
+  decide('PreToolUse', 'deny',
+    `Emberdoor gate \`guard-bash\` denied this command without checking all of it: it is too large to judge ${past === 'time' ? 'in the time a gate has' : 'as one command'}.\n` +
+    'Split it: run its parts in separate calls, with fewer files, variables or nested commands in each. Or write the commands to a script file, read it, and run the script instead.\n' +
+    'This limit has no override: an override would let through a command no rule has read.');
+});
+
 // `full` is the command as the shell receives it; `text` is what the RULES below read: for bash,
 // the command without the heredoc bodies that are data (lib/heredoc-data.mjs).
 const full = tool === POWERSHELL ? normalisePwsh(command) : command;
@@ -339,8 +351,12 @@ const dialect = tool === POWERSHELL ? 'powershell' : 'bash';
 const stateRoot = projectRoot(payloadCwd(input));
 const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect }));
 const secretWrite = writeVerdicts.map((v) => v.secret).find(Boolean) ?? null;
-const protectedWrites = writeVerdicts.map((v) => v.protected).filter(Boolean);
-const protectedWrite = protectedWrites.find((w) => isAlwaysAsked(w.hit)) ?? protectedWrites[0] ?? null;
+/** The files that no override covers: the tenant file and the settings. */
+const noOverride = (hit) => isAlwaysAsked(hit) || ALWAYS_PROTECTED.includes(hit);
+/** Of the readings' answers, one on such a file before the others. */
+const strictest = (list) => list.find((w) => isAlwaysAsked(w?.hit)) ?? list.find((w) => noOverride(w?.hit)) ?? list.find(Boolean) ?? null;
+const protectedWrite = strictest(writeVerdicts.map((v) => v.protected));
+const heldWrite = strictest(writeVerdicts.map((v) => v.held));
 const uncheckedWrite = writeVerdicts.some((v) => v.unchecked);
 
 // A secret is denied first and never softened: `warn` turns the RULES below into ask, and a
@@ -363,22 +379,30 @@ if (second) {
 
 /** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */
 function escalateProtectedWrite() {
-  if (!protectedWrite && !uncheckedWrite) return;
-  const always = isAlwaysAsked(protectedWrite?.hit);
-  if (!always && policyOverride(policy, 'protected-path')) return;
-  recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(protectedWrite && { file: protectedWrite.rel }), ...skillFields });
-  const why = protectedWrite
+  // An override covers all but the files that are always asked, written by name or held. What was not judged whole
+  // is asked all the same: nothing says which file the override would let through.
+  const covered = Boolean(policyOverride(policy, 'protected-path'));
+  const left = [protectedWrite, heldWrite].filter((w) => w && (!covered || noOverride(w.hit)));
+  if (!left.length && !uncheckedWrite) return;
+  const asked = strictest(left);
+  const always = noOverride(asked?.hit);
+  recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(asked === protectedWrite && asked && { file: asked.rel }), ...skillFields });
+  const why = asked?.possible
+    ? `This shell command writes to a file whose name cannot be told before it runs, and it can be a protected one: ${protectedReason(asked)}\nWrite the file's name out in the command, or confirm that it is another file.`
+    : asked && asked === protectedWrite
     ? `This shell command writes to a protected path, so it is judged as a Write to that file is.\n${protectedReason(protectedWrite)}`
-    : UNCHECKED_WRITE;
+    : asked && (always || !uncheckedWrite)
+      ? `This shell command writes to a file whose name cannot be told before it runs, and it holds the name of a protected one: \`${asked.name}\`. Write the file's name out in the command, or confirm that it is another file.`
+      : UNCHECKED_WRITE;
   if (!fromSkill) decide('PreToolUse', 'ask', `Emberdoor gate \`protected-path\`: ${why}`);
   decide('PreToolUse', 'deny',
-    `Emberdoor gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}${always ? '' : `\n\n${overrideHint('protected-path')}`}`);
+    `Emberdoor gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}${always || uncheckedWrite ? '' : `\n\n${overrideHint('protected-path')}`}`);
 }
 const finish = () => { escalateProtectedWrite(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));
-const reads = (rule) => (rule.test ? (t) => rule.test(t) : (t) => rule.re.test(unescape(t)));
+const reads = (rule) => (t) => { step(t.length); return rule.test ? rule.test(t) : rule.re.test(unescape(t)); };
 const hits = (rule) => (rule.whole ? rule.test(text) : texts.some(reads(rule))) || (tool === POWERSHELL && pwshTwin(rule));
 // Writing Emberdoor's own config is judged before the mention-only exemption: `echo … > file`
 // is an echo stage, and the exemption would otherwise let it through unread.

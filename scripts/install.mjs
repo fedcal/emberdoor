@@ -32,11 +32,11 @@ import { NotAnObject, readObject } from '../plugins/emberdoor-core/lib/json-obje
 import {
   MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins,
 } from '../plugins/emberdoor-core/lib/marketplace.mjs';
-import { installHeldBy } from '../plugins/emberdoor-core/lib/migrate.mjs';
+import { installHeldBy, skillSettingsLost } from '../plugins/emberdoor-core/lib/migrate.mjs';
 import { withRejections } from '../plugins/emberdoor-core/lib/rule-twins.mjs';
 import { hasState, stateBase, stateName } from '../plugins/emberdoor-core/lib/state-folders.mjs';
 import {
-  currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordedPathNamed,
+  currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordableServers, recordedPathNamed,
   repointHooks, repointRecord, repointServers, rewireInstructions,
 } from '../plugins/emberdoor-core/lib/own-entries.mjs';
 
@@ -44,6 +44,7 @@ import {
 let failed = false;
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PROFILES = path.join(REPO, 'plugins', 'emberdoor-core', 'profiles');
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help) usage(0);
@@ -70,6 +71,8 @@ const locateHook = hookLocator(path.join(REPO, 'plugins'), PRODUCT);
 const marketplace = mode === 'marketplace' ? marketplaceHere() : null;
 const recorded = readState(target).state || null;
 const previous = recorded ? repointRecord(recorded, { product: PRODUCT, locate: locateHook, pluginIds: marketplace !== null }) : null;
+/** The servers in .mcp.json once this run is over. */
+let serversNow = null;
 // What this run added to files it does not own, kept for `emberdoor uninstall` (M06).
 const merged = {
   settings: { created: false, enabledPlugins: [], marketplace: false, hooks: [], permissions: [] },
@@ -120,6 +123,7 @@ const [mine, mcpBefore] = [settingsPath, mcpPath, configPath].map(readOrStop);
 // Only marketplace mode writes plugin ids, and tells this person which of them stay off for them.
 const local = marketplace ? readOrStop(path.join(claudeDir, 'settings.local.json')) : null;
 merged.settings.created = mine === null;
+serversNow = mcpBefore?.mcpServers;
 const settings = mine ?? {};
 /** Plugins asked for that this project, or whoever runs this in it, switched off: no command to install them is printed. */
 let off = [];
@@ -290,6 +294,7 @@ function installLocally() {
     } else {
       merged.mcp.servers = [...added, ...renamed.map(([, to]) => to)];
       writeJson(mcpPath, { ...existing, mcpServers: servers });
+      serversNow = servers;
       console.log(`  wrote ${path.relative(target, mcpPath)}`);
       for (const [from, to] of renamed) console.log(`  MCP server "${from}" of an earlier install is now "${to}"`);
       if (appears) Object.assign(settings, withRejections(settings, PRODUCT));
@@ -303,6 +308,10 @@ function installLocally() {
   retireFormerCopies();
 
   console.log(`  copied ${agents} agents and ${skills} skills into ${path.relative(target, claudeDir)}`);
+  for (const { file, former, entry } of skillSettingsLost(target)) {
+    console.log(`  ${file} has a setting for the skill "${former}", which no longer applies: the skill has a new name.`);
+    console.log(`    To keep it as you had it, add to "skillOverrides" in that file yourself:  ${entry}`);
+  }
   console.log('  note: local mode pins this copy. Re-run the installer to update.');
 }
 
@@ -489,7 +498,7 @@ function writeInstallState() {
       },
       mcp: {
         created: Boolean(pm.mcp?.created) || merged.mcp.created,
-        servers: unique([...(pm.mcp?.servers || []), ...merged.mcp.servers]),
+        servers: recordableServers([...(recorded?.merged?.mcp?.servers || []), ...(pm.mcp?.servers || []), ...merged.mcp.servers], serversNow),
       },
       claudeMd: Boolean(pm.claudeMd) || merged.claudeMd,
     },
@@ -508,11 +517,11 @@ function writeInstallState() {
 
 /** Context profile ids. profiles/scales.json is the scale axis (M16), not a profile. */
 function contextProfileIds() {
-  return fs.readdirSync(path.join(REPO, 'profiles')).filter((f) => f.endsWith('.json') && f !== 'scales.json').map((f) => f.replace('.json', ''));
+  return fs.readdirSync(PROFILES).filter((f) => f.endsWith('.json') && f !== 'scales.json').map((f) => f.replace('.json', ''));
 }
 
 function readProfile(id) {
-  const file = path.join(REPO, 'profiles', `${id}.json`);
+  const file = path.join(PROFILES, `${id}.json`);
   if (id === 'scales' || !fs.existsSync(file)) {
     const available = contextProfileIds();
     usage(1, `unknown profile "${id}". Available: ${available.join(', ')}`);

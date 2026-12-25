@@ -15,7 +15,7 @@ export default definePart({
   },
   actions: (kit) => ({
     toggleGuide: (id) => kit.change({ openGuide: kit.get().openGuide === id ? null : id }),
-    openGuidePage: (id) => kit.act('guides.open', { id }),
+    openGuidePage: (id) => kit.open('guides.open', id),
     /** Only when a person asks: it uses the network, through a program of theirs. */
     checkConnection: (id) => kit.act('connections.check', { id }, ({ id: checked, ...result }) => {
       kit.change({ connections: { ...kit.get().connections, [checked]: result } });

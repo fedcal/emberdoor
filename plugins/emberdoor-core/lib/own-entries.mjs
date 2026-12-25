@@ -223,5 +223,12 @@ export function repointRecord(state, { product, locate, pluginIds = false }) {
   };
 }
 
+/**
+ * The server names a record may list, given the `mcpServers` the project has now: one of our names only
+ * while the server there is ours. The name we would like to use may belong to a person's server, and
+ * `uninstall` removes what the record lists.
+ */
+export const recordableServers = (names, servers) => [...new Set(names)].filter((n) => !PRODUCT_NAMES.includes(n) || ownServer(n, servers?.[n]));
+
 /** The recorded path of a copied agent or skill as it would be spelled under `product`. */
 export const recordedPathNamed = (product, recorded) => String(recorded).split('/').map((part) => idNamed(product, part)).join('/');

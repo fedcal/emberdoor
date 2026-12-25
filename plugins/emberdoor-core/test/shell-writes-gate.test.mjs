@@ -12,7 +12,7 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 import {

@@ -9,6 +9,6 @@ export default definePart({
   perProject: { delivery: null, deliveryReadAt: null },
   onProject: (kit, _project, here) => readDeliveryAgain(kit, here),
   actions: (kit) => ({
-    openDeliveryPage: (id) => kit.act('delivery.open', { id }, () => kit.say('delivery.opened')),
+    openDeliveryPage: (id) => kit.open('delivery.open', id, () => kit.say('delivery.opened')),
   }),
 });

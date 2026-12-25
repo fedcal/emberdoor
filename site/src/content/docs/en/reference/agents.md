@@ -3,7 +3,7 @@ title: Agents
 description: "Every Emberdoor agent: model, effort, turn limit, tool restrictions, output contract and blackboard path, generated from the agent files."
 sidebar:
   order: 11
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 82 agents ship in the fifteen plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.

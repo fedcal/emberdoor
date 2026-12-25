@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { PRODUCT_NAMES, STATE_DIRS } from '../lib/names.mjs';
 import { pruneEmptyDirs } from '../lib/install-record.mjs';
@@ -251,6 +251,107 @@ describe('installing again after a move and a rename', () => {
       assert.deepEqual([file, mcp].map((f) => fs.readFileSync(f, 'utf8')), before);
       fs.rmSync(own, { force: true });
     }
+  });
+
+  const recordOf = (dir) => read(path.join(dir, '.emberdoor', 'install-state.json')).merged.mcp.servers;
+  const THEIRS = { command: 'npx', args: ['their-server'] };
+  /** Add a server of the person's under the present name, uninstall, and give what .mcp.json holds. */
+  function uninstalledWithTheirs(dir) {
+    const file = path.join(dir, '.mcp.json');
+    const now = fs.existsSync(file) ? read(file).mcpServers : {};
+    put(file, { mcpServers: { ...now, [NOW]: THEIRS } });
+    put(path.join(dir, '.emberdoor', 'config.json'), { enforcement: 'off' });
+    const r = spawnSync('node', [CLI, 'uninstall', '--apply'], { cwd: dir, encoding: 'utf8', env: { ...env(), EMBERDOOR_PROJECT_DIR: dir } });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    return read(file).mcpServers;
+  }
+
+  test('while the name is kept the record holds that name alone, and uninstall leaves a server of the person', () => {
+    for (const runs of [1, 2]) {
+      const dir = project();
+      install(dir);
+      age(dir);
+      put(path.join(dir, '.claude', 'settings.local.json'), { disabledMcpjsonServers: [OTHER] });
+      for (let i = 0; i < runs; i += 1) assert.equal(install(dir).status, 1);
+      assert.deepEqual(recordOf(dir), [OTHER]);
+      assert.deepEqual(uninstalledWithTheirs(dir), { [NOW]: THEIRS });
+    }
+  });
+
+  test('a record that already lists both names is corrected, and follows the name once it changes', () => {
+    const dir = project();
+    install(dir);
+    age(dir);
+    const file = path.join(dir, '.emberdoor', 'install-state.json');
+    const state = read(file);
+    put(file, { ...state, merged: { ...state.merged, mcp: { ...state.merged.mcp, servers: [NOW, OTHER, 'another'] } } });
+    const local = path.join(dir, '.claude', 'settings.local.json');
+    put(local, { disabledMcpjsonServers: [OTHER] });
+    install(dir);
+    assert.deepEqual(recordOf(dir), [OTHER, 'another']);
+    put(local, { disabledMcpjsonServers: [OTHER, NOW] });
+    assert.equal(install(dir).status, 0);
+    assert.deepEqual(recordOf(dir), ['another', NOW]);
+  });
+
+  test('the record never takes a name that belongs to a server of the person, in any mode', () => {
+    const start = { local: install, marketplace: (dir) => spawnSync('node', [INSTALL, '--target', dir, '--plugins', `${NOW}-core`], { encoding: 'utf8', env: env() }) };
+    for (const [mode, run] of Object.entries(start)) {
+      const dir = project();
+      install(dir);
+      age(dir);
+      const file = path.join(dir, '.mcp.json');
+      put(file, { mcpServers: { ...read(file).mcpServers, [NOW]: THEIRS } });
+      run(dir);
+      assert.deepEqual(recordOf(dir), [OTHER], mode);
+      assert.deepEqual(uninstalledWithTheirs(dir), { [NOW]: THEIRS }, mode);
+    }
+  });
+
+  test('migrate does not put a name of the person\'s server in the record either', () => {
+    for (const ours of [true, false]) {
+      const dir = project();
+      install(dir);
+      age(dir);
+      const file = path.join(dir, '.mcp.json');
+      put(file, { mcpServers: { ...(ours ? read(file).mcpServers : {}), [NOW]: THEIRS } });
+      migrate(dir, '--apply');
+      assert.deepEqual(recordOf(dir), ours ? [OTHER] : []);
+      assert.deepEqual(uninstalledWithTheirs(dir), { [NOW]: THEIRS });
+    }
+  });
+
+  test('a skill set by its former name is named with the line that keeps the setting, and no file of the person changes', () => {
+    const [former, present] = [`${OTHER}-init`, `${NOW}-init`];
+    const own = path.join(HOME, '.claude', 'settings.json');
+    for (const place of [(dir) => path.join(dir, '.claude', 'settings.local.json'), settingsFile, () => own]) {
+      const dir = project();
+      const file = place(dir);
+      put(file, { skillOverrides: { [former]: 'off' } });
+      const before = fs.readFileSync(file, 'utf8');
+      const r = install(dir);
+      assert.equal(r.status, 0, r.stderr);
+      assert.ok(r.stdout.includes(file) && r.stdout.includes('no longer applies') && r.stdout.includes(`"${present}": "off"`), r.stdout);
+      assert.deepEqual(read(file).skillOverrides, { [former]: 'off' });
+      if (file !== settingsFile(dir)) assert.equal(fs.readFileSync(file, 'utf8'), before);
+      put(file, { ...read(file), skillOverrides: { [former]: 'off', [present]: 'off' } });
+      assert.doesNotMatch(install(dir).stdout, /no longer applies/);
+      put(file, { ...read(file), skillOverrides: { [former]: 'on' } });
+      assert.doesNotMatch(install(dir).stdout, /no longer applies/);
+      fs.rmSync(own, { force: true });
+    }
+  });
+
+  test('a refusal in a settings file with a byte order mark holds from the first run', () => {
+    const dir = project();
+    install(dir);
+    age(dir);
+    const settings = { ...read(settingsFile(dir)), mine: 1, disabledMcpjsonServers: [OTHER] };
+    put(settingsFile(dir), `\uFEFF${JSON.stringify(settings)}`);
+    assert.equal(install(dir).status, 0);
+    const after = read(settingsFile(dir));
+    assert.deepEqual([after.mine, after.disabledMcpjsonServers], [1, [OTHER, NOW]]);
+    assert.deepEqual(recordOf(dir), [NOW]);
   });
 
   test('with no entry to rename, a refused server is not added, and one refused by the project stays refused', () => {

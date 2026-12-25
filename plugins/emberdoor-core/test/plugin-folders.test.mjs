@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { PRODUCT_NAMES } from '../lib/names.mjs';
 import { currentProduct } from '../lib/own-entries.mjs';

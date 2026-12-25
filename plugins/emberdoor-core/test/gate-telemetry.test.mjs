@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CORE = path.join(HERE, '..');
 const HOOKS = path.join(CORE, 'hooks');
-const PROFILES = path.join(CORE, '..', '..', 'profiles');
+const PROFILES = path.join(CORE, 'profiles');
 const SESSION = 'sess-0001';
 const TOOL_USE = 'toolu_01TEST';
 const AGENT = 'reviewer-agent-id';

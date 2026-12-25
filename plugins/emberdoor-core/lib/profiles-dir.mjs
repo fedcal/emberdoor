@@ -8,7 +8,7 @@
  *   `./profiles/` are ignored: no caller chooses what a profile or a scale is.
  *
  *   Outside an initialised project EMBERDOOR_PROFILES_DIR pins the directory outright; without it
- *   the shipped directories are tried, then `./profiles/` of the project.
+ *   the shipped directory is tried, then `./profiles/` of the project.
  *
  * Why: the scale matrix decides whether a Tier 2 call needs a distinct approver, and a profile
  * decides which gates a project starts with. An environment variable is a caller's choice:
@@ -29,9 +29,12 @@ const CORE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 export const [PROFILES_ENV] = envNames('PROFILES_DIR');
 const profilesEnv = (env) => envValue(env, 'PROFILES_DIR');
 
-/** Bundled inside the plugin, then the repository or marketplace clone the plugin sits in. */
+/**
+ * The plugin's own `profiles/`, and nothing outside the plugin: Claude Code installs the plugin's
+ * folder alone, so a path above it means something else in every layout (issue #382).
+ */
 export function shippedProfilesDirs(coreRoot = CORE_ROOT) {
-  return [path.join(coreRoot, 'profiles'), path.join(coreRoot, '..', '..', 'profiles')];
+  return [path.join(coreRoot, 'profiles')];
 }
 
 /**

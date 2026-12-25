@@ -20,7 +20,7 @@ Emberdoor is a framework built on Claude. It reproduces the technical, economic,
 </div>
 
 
-Version 0.3.5, pre-1.0, one maintainer.
+Version 0.3.6, pre-1.0, one maintainer.
 
 ## The departments
 
@@ -106,13 +106,13 @@ There is no bare `emberdoor` command. Claude Code puts each plugin's `bin/` dire
 
 ## Profiles
 
-A profile enables a set of plugins and only tightens settings. Since 0.2.9 it never adds `allow` rules, never sets `defaultMode` and never lowers `enforcement`; it prints the loosening part as JSON for you to apply in your editor. The profiles ship in the repository's `profiles/` directory, not inside an installed plugin. After a marketplace install, run the CLI from the copy of the marketplace that Claude Code keeps (see [Installation](https://emberdoor.federicocalo.dev/en/start/installation/)), or from a clone, inside your project:
+A profile enables a set of plugins and only tightens settings. Since 0.2.9 it never adds `allow` rules, never sets `defaultMode` and never lowers `enforcement`; it prints the loosening part as JSON for you to apply in your editor. The profiles ship inside `emberdoor-core`. After a marketplace install, run the CLI from the copy of the marketplace that Claude Code keeps (see [Installation](https://emberdoor.federicocalo.dev/en/start/installation/)), or from a clone, inside your project:
 
 ```bash
 node /path/to/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile oss-library
 ```
 
-Without a name it lists the five profiles. The command refuses to run outside a git repository or an Emberdoor project. From a marketplace install, use the `/plugin install` and `/plugin enable` lines above instead. See [Profiles](https://emberdoor.federicocalo.dev/en/start/profiles/).
+Without a name it lists the five profiles. The command refuses to run outside a git repository or an Emberdoor project. See [Profiles](https://emberdoor.federicocalo.dev/en/start/profiles/).
 
 ## What is in the repository
 
@@ -125,10 +125,10 @@ ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
 ls -d plugins/*/skills/* | wc -l        # 99 skills
 ls plugins/emberdoor-core/schemas | wc -l # 22 schemas
-node --test 'plugins/*/test/*.test.mjs' # 7403 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 7652 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 695 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-25 (macOS, Node v26.13.1, 169 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 

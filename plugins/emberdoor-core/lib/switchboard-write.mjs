@@ -32,21 +32,23 @@
  *  - a target built only from a substitution (`> $OUT`): when the command names the switchboard;
  *  - a target with a variable in it is judged with the values the command gives it (lib/shell-values.mjs),
  *    and as one of the files when the command holds the start of its name and the target can be the rest.
- * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file
- * or Makefile that writes it, an archive or patch extracted at the project root whose members
- * name `.emberdoor/…`, git commands that rewrite tracked files wholesale (checkout of a
- * branch, reset, stash, `git clean` with no path), and any command that deletes or moves a
- * directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root, `find . -delete`).
- * Linear in the command's length; the glob matcher is a DP over the (short) target name, the
- * tracked cwd is capped at MAX_CWD characters, and at most MAX_REALPATH distinct targets touch the
- * disk (past that, a target counts as protected).
+ * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file or Makefile that
+ * writes it, an archive or patch extracted at the project root whose members name `.emberdoor/…`, git commands that
+ * rewrite tracked files wholesale (checkout of a branch, reset, stash, `git clean` with no path), and any command that
+ * deletes or moves a directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root; a command that
+ * walks the folders is asked, lib/walked-files.mjs). Linear in the command's length; the glob matcher is a DP over the
+ * (short) target name, the tracked cwd is capped at MAX_CWD characters, and at most MAX_REALPATH distinct targets touch
+ * the disk (past that, a target counts as protected).
  */
-import fs from 'node:fs';
+import { deletedByFind } from './find-delete.mjs';
+import { step } from './judge-budget.mjs';
 import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
+import { newPlaces, realPlace } from './real-place.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
-import { filledIn, valuesOf } from './shell-values.mjs';
+import { workOf } from './shell-cuts.mjs';
+import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -79,6 +81,10 @@ const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
+/** Names made from values that one command may have judged, all its writes together. */
+const MAX_NAMES = 20_000;
+/** Texts a command may give to another shell with a cut in them. Past either the command is refused. */
+const MAX_TEXTS = 1000;
 // The names made from the values of variables have a budget of their own: several values make several names.
 const MAX_REALPATH_FILLED = 256;
 const MAX_BRACE_GROUPS = 8;
@@ -94,13 +100,16 @@ export const SUBST = '￾';
 /* ------------------------------------------------------------------ tokenizer */
 
 // What a backslash escapes inside a double-quoted bash string.
-const DQ_ESCAPABLE = new Set(['"', '\\', '$', '`', '\n']);
+const DQ_ESCAPABLE = new Set('"\\$`\n');
 
 /**
  * The tokenizer options to judge a command under: one reading when no backslash escape can
  * change where a double-quoted string ends, otherwise both (see `tokenize`).
  */
 export const quoteReadings = (cmd) => (/\\["\\$`\n]/.test(String(cmd)) ? [{ dqEscapes: false }, { dqEscapes: true }] : [{ dqEscapes: false }]);
+
+/** The letters that follow a `$( … )` at once, with SUBST for what is not a plain letter among them. */
+const GLUED = (cmd, at) => /^[^\s;|&()<>$`'"\\]*[$`'"\\]?/.exec(cmd.slice(at, at + 256))[0].replace(/[$`'"\\]$/, SUBST);
 
 /** Decode the body of an ANSI-C `$'…'` string. */
 function decodeAnsiC(body) {
@@ -133,8 +142,9 @@ function decodeAnsiC(body) {
  * text (a sentinel keeps it out of the redirection parser). `$'…'` is decoded, `$''` and `$""`
  * are nothing. A `$(` or backtick inside double quotes is recorded: its command is not parsed.
  * `meta` runs parallel to `segments` (ROADMAP M82): the separator that ended each one (`|` for
- * a pipe), the `(` and `)` met since the segment before it, and whether it opens with a quoted
- * string. writesSwitchboard() does not read it.
+ * a pipe), the `(` and `)` met since the segment before it, whether it opens with a quoted
+ * string, and `rest`, what stands glued behind a `$( … )` that ends it: `.log` in `> $(date).log`.
+ * writesSwitchboard() does not read it.
  *
  * `dqEscapes` reads a backslash inside double quotes as bash does: `\"`, `\\`, `\$`, `` \` `` and
  * a backslash-newline are escapes, so `"\""` is one string holding a quote. Without it the
@@ -144,19 +154,16 @@ function decodeAnsiC(body) {
  * is not told the dialect, so callers judge BOTH readings and act on either (`quoteReadings`).
  */
 export function tokenize(cmd, { dqEscapes = false } = {}) {
+  step(cmd.length);
   const out = [];
   let ws = [];
   let cur = '';
-  let quote = null;
-  let started = false;
-  let dqSubst = false;
-  const meta = [];
-  let pre = '';
-  let literal = false;
+  let [quote, started, dqSubst, literal, pre] = [null, false, false, false, ''];
+  const [meta, opened] = [[], []]; // `opened`: for each `(`, the segment before it when that is a `$(`
   const endWord = () => { if (started || cur) ws.push(cur); cur = ''; started = false; };
   const endSegment = (sep = '') => {
     endWord();
-    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal }); pre = ''; }
+    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '' }); pre = ''; }
     if (sep === '(' || sep === ')') pre += sep;
     ws = [];
     literal = false;
@@ -188,8 +195,11 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
     } else if (ch === '\\' && i + 1 < cmd.length) {
       cur += ch + cmd[i + 1]; started = true; i += 1; // kept: spellings() reads it both ways
     } else if (ch === ';' || ch === '\n' || ch === '(' || ch === ')' || ch === '`') {
-      if (ch === '(' && cur.endsWith('$')) cur += SUBST; // `> $(…)/x` keeps a target word
+      const output = ch === '(' && cur.endsWith('$');
+      if (output) cur += SUBST; // `> $(…)/x` keeps a target word
       endSegment(ch);
+      if (ch === '(') opened.push(output ? meta.length - 1 : -1);
+      if (ch === ')') { const at = opened.pop() ?? -1; if (at !== -1) meta[at].rest = GLUED(cmd, i + 1); }
     } else if (ch === '|') {
       if (cmd[i - 1] === '>' || (cmd[i - 1] === '&' && cmd[i - 2] === '>')) cur += ch; // `>|`, `>&|`
       else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');
@@ -224,18 +234,22 @@ function firstBraceGroup(s) {
 /** Expand brace groups, or null when there are too many to judge (counts as a match). */
 export function expandBraces(component) {
   if ((component.match(/\{/g) || []).length > MAX_BRACE_GROUPS) return null;
-  let list = [component];
+  // `{a..f}` is one letter, any of them; `{1..9}` is a number, and no name of ours holds one.
+  let list = [component.replace(/\{-?\d+\.\.-?\d+(?:\.\.-?\d+)?\}/g, '0').replace(/\{[A-Za-z]\.\.[A-Za-z](?:\.\.-?\d+)?\}/g, '?')];
   for (let round = 0; round <= MAX_BRACE_GROUPS; round += 1) {
     const next = [];
     let changed = false;
     for (const s of list) {
+      step(s.length);
       // The first `{…}` with a comma and no nested brace, found by index (linear: a regex with
       // two `[^{}]*` around the comma backtracks quadratically on an unclosed `{a,a,a,…`).
       const group = firstBraceGroup(s);
       if (!group) { next.push(s); continue; }
       changed = true;
       const [open, close] = group;
-      for (const alt of s.slice(open + 1, close).split(',')) next.push(`${s.slice(0, open)}${alt}${s.slice(close + 1)}`);
+      const parts = s.slice(open + 1, close).split(',');
+      step(parts.length * s.length);
+      for (const alt of parts) next.push(`${s.slice(0, open)}${alt}${s.slice(close + 1)}`);
       if (next.length > MAX_BRACE_EXPANSIONS || next.length * s.length > MAX_EXPANDED_CHARS) return null;
     }
     list = next;
@@ -244,18 +258,26 @@ export function expandBraces(component) {
   return null;
 }
 
+/** Names on a disk are not longer than this: a pattern is read as far as such a name needs. */
+const LONGEST_NAME = 255;
+const PATTERN_STEPS = 8;
+let lastPattern = { word: null };
+
 /**
- * Could the shell word `pattern` (one path component) be `name`? `*`, `?`, `[…]` are globs (a
- * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
- * Windows file systems do). A DP over pattern x name: linear in the pattern, `name` is short.
+ * The parts of a pattern: `star`, `any` one character, `lit` for that character. `fixed`: how many characters they
+ * take at least, `before`: the same without the last part. Read no further than a name of `longest` needs. The last
+ * pattern is kept, since one is asked about every name of a folder.
  */
-export function globCouldBe(word, name) {
+function patternParts(word, longest) {
+  if (lastPattern.word === word && lastPattern.longest >= longest) return lastPattern;
+  step(word.length);
   const pattern = foldName(word);
   const tokens = [];
-  let fixed = 0;
+  let [fixed, before] = [0, 0];
   for (let i = 0; i < pattern.length; i += 1) {
-    // Each token but a star consumes one character of `name`: once there are more, it cannot match.
-    if (fixed > name.length) return false;
+    before = fixed;
+    // Each token but a star consumes one character of the name: once there are more, it cannot match.
+    if (fixed > longest) break;
     const ch = pattern[i];
     if (ch === '[') {
       const close = pattern.indexOf(']', i + 2);
@@ -270,24 +292,45 @@ export function globCouldBe(word, name) {
     else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1] }); fixed += 1; i += 1; }
     else { tokens.push({ lit: ch }); fixed += 1; }
   }
+  lastPattern = { word, longest, tokens, fixed, before };
+  return lastPattern;
+}
+
+/** Do the parts match the whole name? After a mismatch the last star takes one character more. */
+function partsMatch(tokens, name) {
+  let [t, at, star, from] = [0, 0, -1, 0];
+  let looks = 0;
+  while (at < name.length) {
+    looks += 1;
+    if (looks === LONGEST_NAME) { step(looks); looks = 0; }
+    const token = tokens[t];
+    if (token?.star) { star = t; from = at; t += 1; }
+    else if (token && (token.any || token.lit === name[at])) { t += 1; at += 1; }
+    else if (star !== -1) { t = star + 1; from += 1; at = from; }
+    else break;
+  }
+  step(looks);
+  while (at === name.length && tokens[t]?.star) t += 1;
+  return at === name.length && t === tokens.length;
+}
+
+/**
+ * Could the shell word `pattern` (one path component) be `name`? `*`, `?`, `[…]` are globs (a
+ * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
+ * Windows file systems do). Linear in the pattern, `name` is short.
+ */
+export function globCouldBe(word, name) {
+  step(PATTERN_STEPS);
+  const { tokens, fixed, before } = patternParts(word, Math.max(name.length, LONGEST_NAME));
+  if (before > name.length) return false;
   const n = foldName(name);
   if (fixed > n.length) return false;
   if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
-  let row = new Array(n.length + 1).fill(false);
-  row[0] = true;
-  for (const t of tokens) {
-    const next = new Array(n.length + 1).fill(false);
-    for (let j = 0; j <= n.length; j += 1) {
-      if (t.star) next[j] = row[j] || (j > 0 && next[j - 1]);
-      else if (j > 0 && row[j - 1] && (t.any || t.lit === n[j - 1])) next[j] = true;
-    }
-    row = next;
-    if (!row.some(Boolean)) return false;
-  }
-  return row[n.length];
+  return partsMatch(tokens, n);
 }
 
 function componentCouldBe(component, name) {
+  step(component.length);
   if (foldName(component) === name) return true;
   if (!/[*?[{\\]/.test(component) && !component.includes(SUBST)) return false;
   const expansions = expandBraces(component);
@@ -301,6 +344,7 @@ const couldBeStateDir = (component) => STATE_DIRS.some((d) => componentCouldBe(c
 
 /** Is a normalised posix path `.emberdoor` itself, or a switchboard file directly in it? */
 export function isSwitchboardPath(p) {
+  step(p.length);
   const parts = p.split('/').filter((x) => x && x !== '.');
   const n = parts.length;
   if (!n) return false;
@@ -320,8 +364,16 @@ export const isAbsolute = (t) => path.posix.isAbsolute(t) || /^[A-Za-z]:\//.test
 
 /** The spellings a word can have: escapes removed (bash), or backslashes as separators (Windows). */
 function spellings(word) {
+  step(word.length);
   return [...new Set([toPosix(word), word.replace(/\\(.)/g, '$1')])].map(withSubst);
 }
+
+/** `${NAME` up to its operator: `:-`, `=`, `%`, `/` and the others, also of zsh. The text after it can be the name. */
+const EXPANSION = /\$\{(?:\([^()\s]{0,64}\))?[!#^=~+]{0,2}(?:\w{0,256}|[@*?$-])(?:\[[^\][\s]{0,64}\])?(?:::=|:?[-=?+]|:?[#%|*^]{1,2}|\/[/#%]?|:)?/g;
+/** The same after an inner expansion: `${${NAME}:-`. */
+const AFTER_INNER = /\}(?:::=|:?[-=?+#%])/g;
+/** The text with what stands inside `${…}` as words of their own. A caller reads it beside the typed text, never instead of it. */
+export const openedExpansions = (text) => (text.includes('${') ? text.replace(EXPANSION, ' ').replace(AFTER_INNER, ' ').replace(/[{}]/g, ' ') : text);
 
 /**
  * Does free text (an interpreter's argument, the whole command) name the switchboard? Split into
@@ -329,7 +381,22 @@ function spellings(word) {
  * is not mistaken for a glob of `.emberdoor`.
  */
 export function namesSwitchboard(text) {
-  for (const raw of String(text).split(/[\s'"`,;()=+<>|&:]+/)) {
+  const typed = String(text);
+  step(typed.length);
+  const opened = openedExpansions(typed);
+  return hasSwitchboardPath(typed) || (opened !== typed && hasSwitchboardPath(opened)) || listsSwitchboardPath(typed);
+}
+
+/** `.{emberdoor,x}/config.json`: a list in braces that a shell opens, also in the text of another program. */
+const LISTED = /\{[^{}\s]*(?:,|\.\.)/;
+function listsSwitchboardPath(text) {
+  if (!LISTED.test(text)) return false;
+  return text.split(/[\s'"`;()=+<>|&:]+/).some((word) => word.includes('/') && word.includes('.') && LISTED.test(word)
+    && (expandBraces(word) ?? []).some((w) => (w.includes('?') || DIR_HINT.test(w)) && spellings(w).some((t) => isSwitchboardPath(path.posix.normalize(t)))));
+}
+
+function hasSwitchboardPath(text) {
+  for (const raw of text.split(/[\s'"`,;()=+<>|&:]+/)) {
     if (!raw || !DIR_HINT.test(raw)) continue;
     if (spellings(raw).some((t) => isSwitchboardPath(path.posix.normalize(t)))) return true;
   }
@@ -344,16 +411,11 @@ export function namesSwitchboard(text) {
  * where `$(pwd).emberdoor` could be a path (issue #166).
  */
 const withoutPropertyAccess = (code) => String(code).replace(PROPERTY_ACCESS, '$1 ');
+/** How deep a text for another shell is read with the names of this one put in. */
+const MAX_INNER = 2;
 const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 
 /* ------------------------------------------------------------------ resolution */
-
-function danglingTarget(p) {
-  try {
-    if (!fs.lstatSync(p).isSymbolicLink()) return null;
-    return path.resolve(path.dirname(p), fs.readlinkSync(p));
-  } catch { return null; }
-}
 
 /**
  * The path a write to `abs` really lands on, or null past MAX_REALPATH distinct lookups: an
@@ -362,30 +424,9 @@ function danglingTarget(p) {
 function realResolve(abs, state) {
   if (state.real.has(abs)) return state.real.get(abs);
   if (state.real.size >= state.maxReal) return null;
-  const out = realLookup(abs);
+  const out = toPosix(realPlace(abs, state.seen) ?? abs);
   state.real.set(abs, out);
   return out;
-}
-
-function realLookup(abs) {
-  let cur = path.resolve(abs);
-  const tail = [];
-  let hops = 0;
-  for (;;) {
-    try {
-      const real = fs.realpathSync.native(cur);
-      return toPosix(path.join(real, ...tail));
-    } catch {
-      // A dangling symlink (`x.json -> .emberdoor/approvals.json` before the file exists) still
-      // says where a write lands: follow it.
-      const link = danglingTarget(cur);
-      if (link && hops < 40) { hops += 1; cur = link; continue; }
-      const parent = path.dirname(cur);
-      if (parent === cur) return abs;
-      tail.unshift(path.basename(cur));
-      cur = parent;
-    }
-  }
 }
 
 function realIsSwitchboard(abs, state) {
@@ -396,17 +437,30 @@ function realIsSwitchboard(abs, state) {
 }
 
 export function resolveAgainst(cwd, t) {
+  step((cwd?.length ?? 0) + t.length);
   if (isAbsolute(t)) return path.posix.normalize(t);
   return path.posix.normalize(path.posix.join(cwd || '.', t));
 }
 
 /** `.emberdoor/con`: the folder, and the start of the name of one of the files in it. */
 function startsSwitchboardName(text) {
+  step(text.length);
   if (!DIR_HINT.test(text)) return false;
   return text.split(/[\s=:,;|&<>(){}'"`\uffff]+/).some((word) => word.includes('/') && spellings(word).some((t) => {
     const [dir, last] = path.posix.normalize(t).split('/').slice(-2);
     return Boolean(last) && !dir.includes(SUBST) && couldBeStateDir(dir)
       && SWITCHBOARD_FILES.some((f) => f !== foldName(last) && f.startsWith(foldName(last)));
+  }));
+}
+
+const STEMS = SWITCHBOARD_FILES.map((f) => f.replace(/\..*$/, ''));
+/** `.emberdoor/config.json.bak`, `.emberdoor/*.bak`: a file in the folder of which a cut can leave the name of a settings file. */
+function nearSwitchboardFile(text) {
+  step(text.length);
+  if (!DIR_HINT.test(text)) return false;
+  return text.split(/[\s=:,;|&<>(){}'"`\uffff]+/).some((word) => word.includes('/') && spellings(word).some((t) => {
+    const [dir, last] = path.posix.normalize(t).split('/').slice(-2);
+    return Boolean(last) && !dir.includes(SUBST) && couldBeStateDir(dir) && (/[*?[]/.test(last) || last.includes(SUBST) || STEMS.some((s) => foldName(last).includes(s)));
   }));
 }
 
@@ -432,7 +486,7 @@ function isProtected(target, state, cwd = state.cwd) {
     if (cwd === null) {
       // After a `cd` that cannot be followed ($VAR, -, ~, or a path past MAX_CWD).
       return state.cdMentionedEmberdoor || isSwitchboardPath(path.posix.normalize(t))
-        || (!t.includes('/') && (SWITCHBOARD_WORD.test(foldName(t)) || /[*?[{]/.test(t)));
+        || (!t.includes('/') && (SWITCHBOARD_WORD.test(foldName(t)) || (/[*?[{]/.test(t) && (!state.exact || SWITCHBOARD_FILES.some((f) => componentCouldBe(t, f))))));
     }
     const resolved = resolveAgainst(cwd, t);
     if (isSwitchboardPath(resolved)) return true;
@@ -465,6 +519,7 @@ export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(
 
 /** A segment's words split into redirection targets and the command proper. */
 export function parse(ws) {
+  step(ws.length);
   const found = [];
   const rest = [];
   for (let i = 0; i < ws.length; i += 1) {
@@ -502,6 +557,7 @@ export function parse(ws) {
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */
 export function optionValues(args, opts) {
   const out = [];
+  step(args.length * opts.length);
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
     for (const o of opts) {
@@ -515,6 +571,7 @@ export function optionValues(args, opts) {
 
 /** git: global -C, then the subcommand and its arguments. */
 export function gitParts(args, state) {
+  step(args.length);
   let cwd = state.cwd;
   let i = 0;
   while (i < args.length && args[i].startsWith('-')) {
@@ -535,6 +592,7 @@ function sortOutputs(args) {
   return args.flatMap((a, i) => {
     const m = /^-[bcCdfghiMmnRrsuVz]+o(.*)$/s.exec(a) ?? /^--o(?:u(?:t(?:p(?:ut?)?)?)?)?(?:=(.*))?$/s.exec(a);
     // `$O`, `-$O`: it may be that option, and then a later word is the file.
+    if (!m && /^-?[$￾]/.test(a)) step(4 * (args.length - i));
     if (!m && /^-?[$￾]/.test(a)) return args.slice(i + 1).filter((t) => !isOption(t));
     return m ? [m[1] || args[i + 1]].filter(Boolean) : [];
   });
@@ -543,6 +601,7 @@ function sortOutputs(args) {
 /** Every (target, cwd) pair a segment names as written. */
 export function writeTargets(seg, state) {
   const { name, args, operands, found } = seg;
+  step(args.length + found.length);
   const list = found.map((t) => [t]);
   const add = (t, cwd) => list.push(cwd === undefined ? [t] : [t, cwd]);
   if (DEST_LAST.has(name) || name === 'mv') {
@@ -552,6 +611,7 @@ export function writeTargets(seg, state) {
     // Into a directory, each source lands at dest/basename(source): `cp -r evil/.emberdoor .` writes
     // ./.emberdoor (re-review of e42bd85, R1 boundary), exactly as the -t form does.
     const dest = dirs.length ? dirs[dirs.length - 1] : operands[operands.length - 1];
+    step(dirs.length * operands.length + (dest?.length ?? 0) * operands.length);
     const sources = dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
     if (dest !== undefined) {
       for (const src of sources) {
@@ -562,6 +622,7 @@ export function writeTargets(seg, state) {
   }
   if (ALL_OPERANDS.has(name)) for (const t of operands) add(t);
   if (IN_PLACE.has(name) && args.some((a) => /^-[A-Za-z]*i/.test(a) || a.startsWith('--in-place'))) for (const t of operands) add(t);
+  if (name === 'find' && args.includes('-delete')) for (const t of deletedByFind(args, (n) => SWITCHBOARD_FILES.filter((f) => globCouldBe(withSubst(n), f)))) add(t);
   if (name === 'dd') for (const a of args) if (a.startsWith('of=')) add(a.slice(3));
   if (Object.hasOwn(OUTPUT_OPTION, name)) for (const t of optionValues(args, OUTPUT_OPTION[name])) add(t);
   if (name === 'sort' || name === 'gsort') for (const t of sortOutputs(args)) add(t);
@@ -680,42 +741,58 @@ function clearsClaudeCodeForEmberdoorCli(text) {
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .emberdoor` in an earlier call is judged from there
  */
-export function writesSwitchboard(cmd, cwd = '') {
+export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map()) {
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading));
+  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from }));
 }
 
-function readingWritesSwitchboard(text, cwd, reading) {
+function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
-  const values = valuesOf(segments, meta);
+  const values = valuesOf(segments, meta, from);
+  const work = workOf(from);
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
     start,
     hardLinked: new Map(),
     cdMentionedEmberdoor: false,
     real: new Map(),
+    seen: newPlaces(),
     maxReal: MAX_REALPATH,
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
     startsName: startsSwitchboardName(text) || segments.some((ws) => ws.some(startsSwitchboardName)),
   };
+  const near = nearSwitchboardFile(text) || segments.some((ws) => ws.some(nearSwitchboardFile));
   // Read through to `state`, so it follows its `cd`.
   const filledState = Object.create(state, { real: { value: new Map() }, maxReal: { value: MAX_REALPATH_FILLED } });
+  // What a cut leaves of a pattern, `*.txt` of `*.html`: a name of a settings file only if the pattern can be one.
+  const cutState = Object.create(filledState, { exact: { value: true } });
   if (dqSubst && state.mentionsSwitchboard) return true;
   // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
   if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
     && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;
+  // A target is judged once for each folder it is written from: nothing else in the answer changes from write to write.
+  const judged = once((key) => {
+    const [t, from] = JSON.parse(key);
+    if (isProtected(t, state, from) || (near && cutsUnknownValue(t, values))) return true;
+    const filled = filledIn(t, values);
+    work.names += filled.length;
+    if (work.names > MAX_NAMES) return true; // refused, not left to run out of time
+    const byCuts = new Set(onlyByCuts(t, values));
+    return filled.some((name) => isProtected(name, byCuts.has(name) ? cutState : filledState, from));
+  });
   for (const ws of segments) {
     const seg = parse(ws);
     if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
-    if (writeTargets(seg, state).some(([t, c]) => {
-      const from = c === undefined ? state.cwd : c;
-      return isProtected(t, state, from) || filledIn(t, values).some((name) => isProtected(name, filledState, from));
-    })) return true;
+    if (writeTargets(seg, state).some(([t, c]) => judged(JSON.stringify([t, c === undefined ? state.cwd : c, state.cdMentionedEmberdoor])))) return true;
+    // `sh -c "… ${X%.bak}"`: this shell puts the name in, the other one runs the text.
+    if (depth < MAX_INNER && (SHELL_PROGRAMS.has(seg.name) || seg.name === 'eval')
+      && seg.args.some((a) => leftByCuts(a, values).some((t) => (work.texts += 1) > MAX_TEXTS || writesSwitchboard(t.replaceAll(QUOTED_GT, '>'), state.cwd ?? cwd, depth + 1, values)))) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
+    if (near && INTERPRETERS.has(seg.name) && seg.args.some((a) => a.includes('$') && filledIn(a, values).some(namesSwitchboard))) return true;
   }
   return false;
 }

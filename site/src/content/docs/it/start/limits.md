@@ -118,9 +118,14 @@ Non è giudicata quando la stringa del comando non dice che cosa viene scritto:
 - **Un processo figlio.** `npm install`, `make`, uno script, un interprete che esegue un file
   (`node scripts/gen-workflows.js`), un container. Nessun hook vede che cosa scrivono.
 - **Il codice in linea di un altro programma**, come `python3 -c`, `node -e`, `awk`,
-  `find -exec`, `xargs` o `eval`.
+  `find -exec`, `xargs` o `eval`. Per i file della cartella di stato che chiedono sempre conferma,
+  `find` e `xargs` sono letti: vedi il [gate protected-path](/it/reference/gates/protected-path/).
 - **Una destinazione o un contenuto tenuti in una variabile o prodotti da un comando**, come
   `> "$OUT"` o `echo "$CONTENT" > file`.
+- **Una parola sconosciuta senza virgolette**, come `rm docs/$X.md`. La shell può dividerla in più parole, e
+  ognuna può essere un altro percorso. Il gate la legge come una parola sola.
+- **Una cartella che si conosce solo quando il comando gira**, dopo un cambio di directory. Quello che la segue
+  è giudicato dalla radice del progetto.
 - **File non nominati**: una copia ricorsiva, un archivio, una patch, la rinomina di una directory.
 - **Forme PowerShell** diverse dai cmdlet di scrittura e dalle redirezioni, come
   `[IO.File]::WriteAllText(…)` o `Invoke-WebRequest -OutFile`.
