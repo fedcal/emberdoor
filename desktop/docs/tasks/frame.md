@@ -92,6 +92,7 @@ and production need the delivery record: the first of those slices to be built g
 
 - `test/tasks/platform.mjs` is a platform in memory. It can refuse, be late, announce a page twice, and change a value between two readings. `taskFrom({ … })` makes a whole record, also with `kind` and `names`. `onPage` of its `list` gets one object, `{ tasks, read, entries, from }` (interface 2.1), and is waited for; when it fails, `list` rejects. `outside` names tasks that the usual choice does not take, and `count(place)` says how many each choice has.
 - `test/e2e/stand-in-gh.mjs` is a `gh`. Its answers are in `test/e2e/gh/<part>.mjs`, one file for each slice. Give the path last and the method with `--method`. `gh.txt` has the arguments of each call, `gh-sent.txt` what was sent.
+- `test/e2e/stand-in-git.mjs` is the real `git` with a folder in place of the platform. It can reach no other place, so nothing goes to the network. `git.txt` in the home has what would have gone out.
 
 `npm run test:switches` runs the unit tests with both switches off, with `tasks` alone and with both. It makes `out/switches.json` and
 removes it, and does not start while you have one of your own. `npm run package` refuses to run while that file is there, and says

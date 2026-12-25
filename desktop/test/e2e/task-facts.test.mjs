@@ -5,9 +5,9 @@ import { createJsonStore } from '../../src/computer/json-store.mjs';
 import { createDigest } from '../../src/computer/tasks/digest.mjs';
 import { ON } from '../../src/parts/index.mjs';
 import { createStore } from '../../src/services/tasks/store.mjs';
-import { WIDTHS } from '../../src/ui/layout.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
+import { CUT, setSize, setTheme, stopsOf } from './drawn.mjs';
 import { goTo, launch } from './launch.mjs';
 import { NO_STAND_IN } from './start.mjs';
 
@@ -28,30 +28,6 @@ function suspectTask() {
 }
 const honestTask = () => taskFrom({ sourceId: '71', title: HONEST, text: 'On one sheet.', assignees: [], conditions: ['It fits'] });
 
-/** What is wider or higher than its place and hidden there, or past the edge of the window. */
-const CUT = `(() => {
-  const page = document.getElementById('page');
-  const wrong = page.scrollWidth > page.clientWidth ? ['the page scrolls sideways: ' + page.scrollWidth + ' in ' + page.clientWidth] : [];
-  for (const e of page.querySelectorAll('*')) {
-    if (e.closest('[aria-hidden=true]')) continue;
-    const r = e.getBoundingClientRect(), style = getComputedStyle(e);
-    if (r.width === 0 || r.height === 0) continue;
-    const name = (e.id || e.textContent.slice(0, 30)) + ' ';
-    if (r.left < -1 || r.right > innerWidth + 1) wrong.push(name + 'is past the edge');
-    if (style.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) wrong.push(name + 'is cut sideways');
-    if (style.overflowY === 'hidden' && e.scrollHeight > e.clientHeight + 1) wrong.push(name + 'is cut below');
-  }
-  return wrong;
-})()`;
-
-/** Where the keyboard is: its id, and whether anything lies over it. */
-const AT = `(() => {
-  const e = document.activeElement;
-  if (!document.getElementById('page').contains(e)) return null;
-  const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, Math.max(r.top, 0) + Math.min(r.height, innerHeight) / 2);
-  return { id: e.id, free: top === e || e.contains(top) };
-})()`;
-
 describe('the page of a task', { skip }, () => {
   let s;
   const textOf = (id) => s.page.locator(`#${id}`).innerText();
@@ -63,16 +39,6 @@ describe('the page of a task', { skip }, () => {
     await s.page.getByRole('link', { name: title }).first().press('Enter');
     await s.page.locator('h1, [role=heading][aria-level="1"]').filter({ hasText: title }).waitFor();
     await s.page.locator('#task-text').waitFor();
-  };
-  const size = async (width, height, zoom) => {
-    await s.app.evaluate(({ BrowserWindow }, [w, h, z]) => { const [one] = BrowserWindow.getAllWindows(); one.setMinimumSize(1, 1); one.setContentSize(w, h); one.webContents.setZoomFactor(z); }, [width, height, zoom]);
-    // The page is drawn for its new size a moment after the window has it: until then the menu of before stands beside it.
-    await s.page.waitForFunction(([wanted, narrow]) => Math.abs(innerWidth - wanted) <= 20 && Boolean(document.getElementById('open-menu')) === narrow, [width / zoom, width / zoom < WIDTHS.medium], { timeout: 5000 });
-  };
-  const useTheme = async (theme) => {
-    await goTo(s.page, 'settings');
-    await s.page.locator(`#theme-${theme}`).click();
-    await s.page.locator(`html[data-theme=${theme}]`).waitFor();
   };
 
   before(async () => {
@@ -144,24 +110,19 @@ describe('the page of a task', { skip }, () => {
   test('Tab goes through the page in the order in which it is read, and nothing covers where it is', async () => {
     await open(TITLE);
     await focusIs('title');
-    const stops = [];
-    for (let i = 0; i < 40; i += 1) {
-      await s.page.keyboard.press('Tab');
-      const at = await s.script(AT);
-      if (!at) break;
-      stops.push(at);
-    }
+    const stops = await stopsOf(s);
     assert.deepEqual(stops.filter(({ free }) => !free), []);
-    assert.deepEqual(stops.map(({ id }) => id), ['read-task', 'task-text-words-more', 'open-task-page', 'answer-task']);
+    // The panels of the other parts come after.
+    assert.deepEqual(stops.slice(0, 4).map(({ id }) => id), ['read-task', 'task-text-words-more', 'open-task-page', 'answer-task']);
   });
 
   for (const theme of ['light', 'dark']) {
     test(`in the ${theme} theme nothing is cut at 1280, at 320 pixels and at 200%, and no program finds a barrier`, async (t) => {
-      t.after(() => size(1280, 800, 1));
-      await useTheme(theme);
+      t.after(() => setSize(s, 1280, 800));
+      await setTheme(s, theme);
       await open(TITLE);
       for (const [width, height, zoom] of [[1280, 800, 1], [320, 640, 1], [960, 640, 2]]) {
-        await size(width, height, zoom);
+        await setSize(s, width, height, zoom);
         const what = `${theme}, ${width} at ${zoom * 100}%`;
         assert.deepEqual(await s.script(CUT), [], what);
         assert.deepEqual((await runAxe(s)).wrong, [], what);
