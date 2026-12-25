@@ -12,6 +12,8 @@ this website, or the plugins when you use them in Claude Code.
 Federico Calò, as a private person, is the controller of the data. Write to
 [info@federicocalo.dev](mailto:info@federicocalo.dev).
 
+Via Italia 292, 73010 Soleto (LE), Italy
+
 ## Usage data
 
 The app collects and sends no usage data. It has no statistics and sends no crash reports. It does

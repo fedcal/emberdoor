@@ -12,6 +12,8 @@ questo sito, né i plugin quando li usi in Claude Code.
 Federico Calò, come persona privata, è il titolare del trattamento dei dati. Scrivi a
 [info@federicocalo.dev](mailto:info@federicocalo.dev).
 
+Via Italia 292, 73010 Soleto (LE), Italia
+
 ## Dati d'uso
 
 L'app non raccoglie e non invia dati d'uso. Non ha statistiche e non invia rapporti sugli arresti.
