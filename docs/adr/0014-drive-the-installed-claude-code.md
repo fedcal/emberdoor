@@ -141,7 +141,7 @@ is one folder. A stand-in that replays recorded lines is the second implementati
 - The configuration of the question tool is a file readable by this person only, not text on the command line, where other programs could read the mark.
 - `--strict-mcp-config` is not used: it would leave out the servers of plugins (S2), Emberdoor's own among them.
 - The work happens in a worktree of its own, on the task's branch. The folder in which the person works is not touched.
-- The environment is the app's short list of variables. No key found there is passed on.
+- The environment is the app's short list of variables. No key found there is passed on. One of them is the order of the task and the run, which is no secret (interface 3.12).
 
 ### 3. One process for each phase, and nothing starts the next
 
