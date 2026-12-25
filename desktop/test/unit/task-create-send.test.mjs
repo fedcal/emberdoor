@@ -199,7 +199,7 @@ test('a task of this computer is divided here: nothing is sent, and the parts na
   assert.equal((await s.history.read(`github:${PLACE}#74`)).entries.find(({ what, part }) => what === 'split' && part.title === 'Show it').part.key, '75');
 });
 
-test('what is left of a write of one project cannot be gone on with, looked at or let go from another', async () => {
+test('what is left of a write of one project cannot be sent from another', async () => {
   const s = setup();
   s.github.before = () => { if (s.github.sent.length === 1) s.github.fate = 'refused'; };
   const { result: { writeId, outcome } } = await s.press({ board: BOARD });
@@ -208,9 +208,25 @@ test('what is left of a write of one project cannot be gone on with, looked at o
   assert.equal(outcome, 'partly');
   s.openOther();
   const [asked, sent, dialogs] = [s.github.asked.length, s.github.sent.length, s.said.dialogs];
-  for (const name of ['resume', 'look', 'itIsThis', 'letGo']) await assert.rejects(s.run(name, { writeId, number: '74' }), /unexpected/, name);
+  await assert.rejects(s.run('resume', { writeId }), /unexpected/);
   assert.deepEqual([s.github.asked.length, s.github.sent.length, s.said.dialogs], [asked, sent, dialogs]);
   assert.deepEqual((await s.run('open')).writes, []);
+});
+
+test('a write of another project that holds a task with the same title can be looked at from here, or nobody could go on', async () => {
+  const s = setup();
+  s.github.fate = 'lost-before';
+  const { result: { writeId } } = await s.press();
+  s.github.fate = null;
+  s.openOther();
+  const held = await s.run('prepare', { draft: DRAFT });
+  assert.deepEqual([held.detail, held.writeId], ['one-is-unknown', writeId]);
+  s.github.clock.at += 10 * 60_000;
+  const sent = s.github.sent.length;
+  const looked = await s.run('look', { writeId: held.writeId });
+  assert.deepEqual([looked.result.outcome, looked.placed ?? null, s.github.sent.length, await s.keys()], ['unknown', null, sent, []]);
+  assert.equal((await s.run('letGo', { writeId })).answer, 'let-go');
+  assert.equal((await s.run('prepare', { draft: DRAFT })).state, 'ready');
 });
 
 test('what the window makes up is refused, and only an issue of this repository is opened', async () => {

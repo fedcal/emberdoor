@@ -141,7 +141,7 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
   async function find(writeId) {
     const open = await writes.open();
     const one = open.state === 'ok' ? open.writes.find((write) => write.writeId === writeId && write.kind === 'create') : null;
-    if (!one || !await recordOf({ store, history }, one.task)) throw new CommandError('unexpected');
+    if (!one) throw new CommandError('unexpected');
     return one;
   }
   return {
@@ -154,9 +154,11 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
       const now = open.filter(({ task }) => !road.sending.has(task));
       return { state: answer.state, writes: await unfinished({ store, history }, now), placed: placed.map(({ id, key }) => ({ id, key })) };
     },
-    /** What is left of one that stopped half way, shown again. The task has its number already. */
+    /** What is left of one that stopped half way, shown again. The task has its number already. Only this sends, so only this asks that the task be of the
+     * open project: a write of another one can hold a task here, and then it must be possible to look at it and to let it go. */
     async resume(folder, writeId) {
       const { task, place } = await find(writeId);
+      if (!await recordOf({ store, history }, task)) throw new CommandError('unexpected');
       const answer = await writes.resume(writeId);
       if (answer.state !== 'ready') return answer;
       road.previews.set(answer.preview.id, { folder, group: { records: [], of: null, isSaved: true, isOut: true }, id: task, place });
