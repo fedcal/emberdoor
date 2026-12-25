@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One line of the office record, version 1",
+  "description": "Local to emberdoor-office. The table is in event-format.md.",
+  "type": "object",
+  "required": [
+    "ts",
+    "event",
+    "session_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event": {
+      "enum": [
+        "SessionStart",
+        "SubagentStart",
+        "SubagentStop",
+        "PreToolUse",
+        "PostToolUse",
+        "TaskCreated",
+        "TaskCompleted",
+        "Stop",
+        "UserPromptSubmit",
+        "PostToolUseFailure",
+        "PermissionRequest",
+        "PermissionDenied",
+        "StopFailure",
+        "SessionEnd",
+        "PostToolBatch",
+        "ToolProgress",
+        "PermissionWithdrawn"
+      ]
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/\\[\\]@-]{1,128}$"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:\\[\\]@-]{1,128}$"
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/\\[\\]@-]{1,128}$"
+    },
+    "agent_type": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/\\[\\]@-]{1,128}$"
+    },
+    "tool_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/\\[\\]@-]{1,128}$"
+    },
+    "tool_use_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/\\[\\]@-]{1,128}$"
+    },
+    "duration_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/\\[\\]@-]{1,128}$"
+    },
+    "parent_agent_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/\\[\\]@-]{1,128}$"
+    },
+    "outcome": {
+      "enum": [
+        "completed",
+        "failed",
+        "stopped",
+        "limit",
+        "budget",
+        "turns",
+        "sign-in",
+        "crashed",
+        "refused"
+      ]
+    },
+    "waiting_for": {
+      "enum": [
+        "permission",
+        "input"
+      ]
+    }
+  }
+}
