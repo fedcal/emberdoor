@@ -59,7 +59,7 @@ export default function ApprovalScreen({ taskId }) {
       {answer?.outcome === 'refused' && <Message id="approval-refused" tone="warning" body={<><Words strong>{t('analysisApproval.refused')}</Words><Reason answer={answer} /></>} />}
       {data.isUnknown && <Unknown />}
       {data.waits && <Waiting data={data} answer={answer} />}
-      {!data.isRead && <PageState id="approval-unread" kind="unknown" title={t('analysisApproval.stop.approvals-not-read')} actions={again(session, taskId, t)}>{t('analysisApproval.unread.explain')}</PageState>}
+      {!data.isRead && <PageState id="approval-unread" kind="unknown" title={t('analysisApproval.stop.approvals-not-read')} actions={again(session, taskId, t)}>{data.waits ? null : t('analysisApproval.unread.explain')}</PageState>}
       {data.notValid > 0 && <Message id="approval-not-valid" tone="neutral">{t('analysisApproval.not-valid', { count: data.notValid })}</Message>}
       <Answer data={data} answer={answer} />
     </Stack>

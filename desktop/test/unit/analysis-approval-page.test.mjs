@@ -194,11 +194,23 @@ describe('after a yes', () => {
     assert.equal(s.byId('approve-analysis').props.disabled, true);
     Object.assign(s.world, { me: null, rules: { state: 'not-fetched' }, now: new Date('2026-12-25T10:05:00Z') });
     await s.read();
-    assert.match(s.words(), /the others do not see it yet[\s\S]*The answers that are there cannot be read/, 'without a network too');
+    assert.match(s.words(), /the others do not see it yet[\s\S]*The answers that are there cannot be read[\s\S]*The approval no longer counts[\s\S]*It was taken back/, 'without a network too');
     assert.ok(s.byId('write-withdrawal'));
     Object.assign(s.world, { me: MARTA, rules: approvalsWorld().rules, now: new Date('2026-12-25T10:10:00Z') });
     await s.press('drop-withdrawal');
     assert.match(s.words(), /Version 1 is approved/);
+  });
+
+  test('without a network one that waits is said as taken back, and never as something that nobody knows', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    Object.assign(world, { rules: { ...world.rules, state: 'not-fetched', text: null }, me: null });
+    await world.withdraw();
+    world.now = new Date(world.now.getTime() + 11_000);
+    const s = await page(world);
+    assert.match(s.words(), /You took the yes back[\s\S]*The answers that are there cannot be read\.[\s\S]*It was taken back\./);
+    assert.doesNotMatch(s.words(), /nobody knows whether/);
+    assert.ok(s.byId('read-approval'));
   });
 
   test('another person sees the yes and cannot take it back', async () => {

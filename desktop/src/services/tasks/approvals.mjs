@@ -74,17 +74,20 @@ export function createApprovals({ approvalFiles, ...ports }) {
     // First: when this cannot be read, a withdrawal may be there, and no step may go on.
     const held = await waiting.read(folder, task.id);
     const files = await filesOf(folder, task.key);
-    if (files.state !== 'ok') throw new CommandError('approvals-not-read');
-    const answers = isLocal(task) ? files.here : files.there;
+    const answers = (isLocal(task) ? files.here : files.there) ?? [];
+    // Its file is there: the withdrawal arrived, although nobody was told.
+    const waits = held && !answers.some(({ text }) => text === held.text) ? [{ approval: approvalIn(held.text, { now: Infinity }).approval, valid: true, written: false }] : [];
     const given = answers.length > 0 ? await looking.judging(folder, task) : null;
-    if (given && !given.rules.wasRead) throw new CommandError('approvals-not-read');
+    if (files.state !== 'ok' || (given && !given.rules.wasRead)) {
+      // Nobody can judge the others, so they are left out. What this person took back counts at once, without a network too.
+      if (waits.length > 0) return waits;
+      throw new CommandError('approvals-not-read');
+    }
     const all = answers.map(({ text }) => {
       const read = text === null ? { approval: null, problems: [] } : approvalIn(text, { now: now().getTime() });
       return { approval: read.approval, valid: judged(given, read) };
     });
-    // Its file is there: the withdrawal arrived, although nobody was told.
-    const isWaiting = held && !answers.some(({ text }) => text === held.text);
-    return isWaiting ? [...all, { approval: approvalIn(held.text, { now: Infinity }).approval, valid: true, written: false }] : all;
+    return [...all, ...waits];
   }
 
   return { of, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, createSending({ ...ports, write, now })) };
