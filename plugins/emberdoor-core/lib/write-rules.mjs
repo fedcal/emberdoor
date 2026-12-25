@@ -137,16 +137,18 @@ const detectorOf = (content) =>
 /**
  * Every text that `value` holds, one to a line, for findSecret(): each name of a field and each string as they are, a
  * name with its string (some credentials are only known beside their name), and the JSON it is stored as. JSON alone is
- * not enough: it writes a tab as `\t`, and a pattern that starts at a word then sees the letter `t`.
+ * not enough: it writes a tab as `\t`, and a pattern that starts at a word then sees the letter `t`. The strings also
+ * stand one under the other with nothing between, because a name can end one and its value be the next.
  */
 export function textsOf(value) {
-  const texts = [];
+  const names = [];
+  const strings = [];
   const json = JSON.stringify(value, (name, v) => {
-    texts.push(name);
-    if (typeof v === 'string') texts.push(v, `${name}=${v}`);
+    names.push(name);
+    if (typeof v === 'string') { names.push(`${name}=${v}`); strings.push(v); }
     return v;
   }, 2);
-  return [...texts, json].join('\n');
+  return [...names, ...strings, json].join('\n');
 }
 
 const NOT_SHOWN = '(not shown: it looks like a credential)';

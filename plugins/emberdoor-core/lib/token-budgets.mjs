@@ -1,8 +1,9 @@
 /**
- * `tokenBudgets` (M69): validation and the warn-only comparison. Imports only names.mjs, which
- * imports nothing, so config() can use it.
+ * `tokenBudgets` (M69): validation and the warn-only comparison. Imports nothing that reads the
+ * configuration, so config() can use it.
  */
 import { PRODUCT_NAMES, idAliases, idNamed } from './names.mjs';
+import { shown, shownJson } from './write-rules.mjs';
 
 /* --------------------------------------------------------------- budgets */
 
@@ -18,11 +19,11 @@ export function validateTokenBudgets(value) {
   for (const [name, b] of Object.entries(value)) {
     if (name.startsWith('_')) continue;
     if (!b || typeof b !== 'object' || !Number.isFinite(b.tokens) || b.tokens <= 0) {
-      issues.push(`config.json: tokenBudgets.${name}.tokens must be a positive number — entry ignored`);
+      issues.push(`config.json: tokenBudgets.${shown(name)}.tokens must be a positive number — entry ignored`);
     } else if (b.mode !== undefined && b.mode !== 'warn') {
-      issues.push(`config.json: tokenBudgets.${name}: ${b.mode === 'stop' ? STOP_UNENFORCEABLE : `mode must be "warn", got ${JSON.stringify(b.mode)}`} — entry ignored`);
+      issues.push(`config.json: tokenBudgets.${shown(name)}: ${b.mode === 'stop' ? STOP_UNENFORCEABLE : `mode must be "warn", got ${shownJson(b.mode)}`} — entry ignored`);
     } else if (b.scope !== undefined && !['wave', 'workflow'].includes(b.scope)) {
-      issues.push(`config.json: tokenBudgets.${name}.scope must be "wave" or "workflow" — entry ignored`);
+      issues.push(`config.json: tokenBudgets.${shown(name)}.scope must be "wave" or "workflow" — entry ignored`);
     } else {
       budgets[name] = { tokens: b.tokens, mode: 'warn', scope: b.scope ?? 'wave' };
     }

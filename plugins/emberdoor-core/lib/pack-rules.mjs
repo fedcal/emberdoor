@@ -228,6 +228,7 @@ export function packProblems(doc, { file = null } = {}) {
     const said = doc && typeof doc === 'object' ? shownJson(doc.schema) : typeof doc;
     return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2 and pack.v3` }];
   }
-  if (format === 'pack.v3') return v3Problems(doc, id, file);
-  return format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
+  const problems = format === 'pack.v3' ? v3Problems(doc, id, file) : format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
+  // The messages name ids and values of the pack: one that holds what looks like a credential is not repeated.
+  return problems.map((p) => ({ ...p, message: shown(p.message) }));
 }

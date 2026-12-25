@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 import { ensureDirs, idText, loadSchema, readConfig, recordMetric, validate, writeFact } from '../lib/emberdoor.mjs';
 import { packProblems } from '../lib/pack-rules.mjs';
+import { receiptProblems } from '../lib/receipt.mjs';
 import { DOCUMENTED_EXAMPLES, SECRETS } from '../lib/secrets.mjs';
+import { findSecret, textsOf } from '../lib/write-rules.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const made = [];
@@ -73,6 +75,52 @@ describe('the name of a field is refused like its value', () => {
     const data = finding({ [['aws_secret', 'access_key'].join('_')]: run(40) });
     const answer = call(project(), 'blackboard_write', board(data));
     assert.match(answer, /looks like an AWS secret access key/);
+  });
+
+  test('a name at the end of one text and its value in the next, in a list or in the next field', () => {
+    const name = ['aws_secret', 'access_key'].join('_');
+    for (const data of [finding({ steps: [`${name}:`, run(40)] }), finding({ steps: [`Use this. ${name} =`, run(40)] }), finding({ title: `${name}:`, summary: run(40) })]) {
+      const root = project();
+      const answer = call(root, 'blackboard_write', board(data));
+      assert.match(answer, /looks like an AWS secret access key/);
+      assert.equal(holds(answer + stored(root), run(40)), false);
+    }
+  });
+
+  test('whatever the strings under each other and the JSON gave away is still refused, in any shape', () => {
+    // The reading of 0.3.5 to 0.3.7: the strings, one to a line, and the JSON.
+    const before = (data) => {
+      const strings = [];
+      const json = JSON.stringify(data, (_name, v) => { if (typeof v === 'string') strings.push(v); return v; }, 2);
+      return findSecret([...strings, json].join('\n'));
+    };
+    let seed = 7;
+    const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+    const pick = (from) => from[next(from.length)];
+    const texts = SECRETS.map(({ id }) => value(id));
+    const glue = ['', ' ', '\t', '\n', '"', "'", ':', '=', 'x', '.'];
+    /** One credential, sometimes cut in two at any place, among other texts. */
+    const pieces = () => {
+      const text = pick(texts);
+      const cut = next(3) ? text.search(/[=:]/) + 1 : next(text.length);
+      const parts = next(3) && cut ? [text.slice(0, cut), text.slice(cut).replace(/^[\s"]+/, '')] : [text];
+      return [...(next(2) ? ['Text'] : []), ...parts.map((p, i) => (i ? p : pick(glue) + p)), ...(next(2) ? ['More', 3] : [])];
+    };
+    const shape = (list, depth) => {
+      const items = depth && list.length > 1 && next(2) ? [list[0], shape(list.slice(1), depth - 1)] : list;
+      return next(2) ? items : Object.fromEntries(items.map((v, i) => [`${pick(['a', 'title', 'body', 'note'])}${i}`, v]));
+    };
+    let refused = 0;
+    let split = 0;
+    for (let i = 0; i < 6000; i += 1) {
+      const data = shape(pieces(), 3);
+      const old = before(data);
+      if (!old) continue;
+      refused += 1;
+      if (!findSecret(JSON.stringify(data))) split += 1;
+      assert.ok(findSecret(textsOf(data)), `shape ${i}, ${old.id}: not refused any more`);
+    }
+    assert.ok(refused > 2000 && split > 100, `${refused} refused, ${split} of them not by the JSON`);
   });
 
   test('in an object that takes any name, where no contract would refuse it', () => {
@@ -154,6 +202,52 @@ describe('a message does not repeat it', () => {
       assert.match(r.stderr, /INVALID against finding\.v1/);
       assert.equal(r.stderr.includes(TOKEN.slice(0, 8)), false, r.stderr);
     }
+  });
+
+  test('the rules of a receipt name only what has the form of a kind or of a criterion', () => {
+    // No detector knows this one: a free text is not repeated, whatever it looks like.
+    const plain = ['correct', 'horse', 'battery'].join('-');
+    const receipt = { schema: 'receipt.v1', state: 'verified', commands: [], limitations: [], claim: { requires: ['test', plain, TOKEN] }, acceptance: { requirement: 'R-1', met: [], unmet: ['AC-1', plain, TOKEN], unverified: ['AC-2', plain, TOKEN] } };
+    const said = receiptProblems(receipt).join('\n');
+    for (const part of ['(test and 2 not shown)', '(AC-1 and 2 not shown)', '(AC-2 and 2 not shown)']) assert.ok(said.includes(part), said);
+    const root = project();
+    fs.mkdirSync(path.join(root, '.emberdoor', 'blackboard', 'w1'));
+    const file = path.join(root, '.emberdoor', 'blackboard', 'w1', 'a.json');
+    fs.writeFileSync(file, JSON.stringify(receipt));
+    const input = JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', cwd: root, tool_input: { file_path: file } });
+    const hook = spawnSync(process.execPath, [path.join(CORE, 'hooks', 'validate-contract.mjs')], { cwd: root, input, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: root } });
+    for (const text of [said, call(root, 'contract_validate', { schema: 'receipt.v1', data: receipt }), hook.stdout]) {
+      assert.match(text, /not shown/);
+      assert.equal(holds(text, TOKEN) || text.includes(plain), false, text);
+    }
+  });
+
+  test('the name of a file, and the folder of a wave when the scan is off', () => {
+    const root = project({ secretScan: false });
+    const dir = path.join(root, '.emberdoor', 'blackboard', 'w1');
+    fs.mkdirSync(dir);
+    const file = path.join(dir, `${TOKEN}.json`);
+    for (const text of ['{', '[]', JSON.stringify({ schema: 'finding.v1' })]) {
+      fs.writeFileSync(file, text);
+      const input = JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', cwd: root, tool_input: { file_path: file } });
+      const r = spawnSync(process.execPath, [path.join(CORE, 'hooks', 'validate-contract.mjs')], { cwd: root, input, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: root } });
+      assert.match(r.stdout, /Emberdoor: \(not shown/);
+      assert.equal(holds(r.stdout, TOKEN), false, r.stdout);
+    }
+    const answer = call(root, 'blackboard_write', board(finding(), { wave: TOKEN }));
+    assert.match(answer, /Wrote \(not shown/);
+    assert.equal(holds(answer, TOKEN), false);
+  });
+
+  test('token budgets, and every field of a pack', () => {
+    const { issues } = readConfig(project({ tokenBudgets: { [TOKEN]: { tokens: 0 }, a: { tokens: 1, mode: TOKEN }, [`${TOKEN}b`]: { tokens: 1, scope: 'x' }, wave2: { tokens: 0 } } }));
+    assert.equal(issues.filter((i) => i.includes('tokenBudgets')).length, 4, issues.join('\n'));
+    assert.ok(issues.some((i) => i.includes('tokenBudgets.wave2.tokens')));
+    const control = { controlId: TOKEN, theme: TOKEN, severity: TOKEN, instrument: 'x', requirement: 'x', appliesWhen: { allOf: [TOKEN] } };
+    const pack = packProblems({ pack: { id: TOKEN }, controls: [control] }, { file: 'eu.json' }).map((p) => p.message);
+    assert.ok(pack.length >= 6);
+    assert.ok(pack.some((m) => m === 'pack header missing "name"'), 'an ordinary message is as it was');
+    assert.equal(holds([...issues, ...pack].join('\n'), TOKEN), false);
   });
 
   test('the settings and the packs', () => {

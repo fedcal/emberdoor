@@ -329,7 +329,7 @@ const handlers = {
     const items = Array.isArray(payload) ? payload.length : 1;
     recordMetric(ROOT, { kind: 'blackboard_write', wave: brief(wave), agent: brief(agent), schema, items, bytes: body.length });
     return text(
-      `Wrote ${path.relative(ROOT, file)} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
+      `Wrote ${shown(path.relative(ROOT, file))} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
         `Return to your caller ONLY this path and a summary of at most ${cfg.handoffSummaryTokenBudget} tokens.`,
     );
   },
