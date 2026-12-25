@@ -475,7 +475,9 @@ interface PlatformWrites {
           "after": { "type": ["string", "null"] },
           "readBack": { "type": ["string", "null"], "description": "Absent: not read back, so the outcome cannot be done" },
           "outcome": { "enum": ["done", "refused", "unknown", "not-sent"] },
-          "reason": { "type": "string" }
+          "reason": { "type": "string" },
+          "detail": { "type": "string", "maxLength": 60, "description": "From a closed list of the adapter; the app has a sentence for each. by-anybody: it is as asked, and another person may have done it" },
+          "made": { "type": ["string", "null"], "maxLength": 300, "description": "What the call created: the key of a new task or the id of a comment. Kept also when the outcome is unknown" }
         }
       }
     }
@@ -495,20 +497,22 @@ interface PlatformWrites {
   "at": "2026-12-25T10:00:00Z",
   "by": "press",
   "calls": [
-    { "what": "issue", "before": null, "after": "Export the bookings of a month", "readBack": "Export the bookings of a month", "outcome": "done" },
+    { "what": "issue", "before": null, "after": "Export the bookings of a month", "readBack": "Export the bookings of a month", "outcome": "done", "made": "70" },
     { "what": "add to the Project", "before": null, "after": "Orders", "outcome": "unknown", "reason": "no-network" },
     { "what": "status", "before": null, "after": "To do", "outcome": "not-sent" }
   ]
 }
 ```
 
+`detail` and `made` were added to `write-result` on 2026-12-25 for J1, in this text only. **W1 owns the change**: it writes `write-result` as code with both fields, and W3 and J2 use them.
+
 Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent until `look` has found out. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
-- **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: the program of the earlier write has ended, or was ended, before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
-- The times of the first and of the last attempt are saved on disk *before* the adapter is started, and given to the next attempt (2.3).
+- **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
+- W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
 - Approving an analysis and answering a trial are **not** kinds. They go through the service of approvals, which alone holds the function that writes an `approval.v1`, and uses `commit` underneath.
 - **git runs nothing of the project.** A commit is made without the working folder: objects written directly, the reference sent with its expected old value, hooks and filters of the repository switched off. A project that refuses unsigned commits refuses these, and the page says so.
@@ -523,19 +527,21 @@ The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can
 - A write is given `writeId`, new for each change, 16 characters or more and never used by another computer, and `sentAt`, the times of the attempts *before* this one:
 
 ```ts
-/** null: no attempt is left in the record. Otherwise both times were saved before the program was started. */
+/** Made from the list of attempts, without the one that is about to start. null: that list is empty. */
 type SentAt = null | { first: string, last: string };
 ```
 
-| The attempt answered | Its time in the record | What may follow |
+| A `write` or a `look` answered | The list of attempts | What may follow |
 |---|---|---|
-| `done` | no longer needed | nothing |
-| `not-sent`, `refused` | taken out | another attempt, after a press |
-| `unknown`, or no answer at all | stays | `look`; the same write again looks first and sends only what is proven not to have arrived |
+| `done` | is emptied | nothing |
+| `not-sent`, `refused` | is emptied: the program answers so only when all the earlier ones are settled too | another attempt, after a press |
+| `unknown`, or no answer at all | stays as it is | `look`, as often as wanted; the same write again looks first and sends only what is proven not to have arrived |
 
-- Three minutes after the last attempt began, and with the clocks of the computer and of Jira less than five minutes apart, a state, a person or a comment can be proven not to have arrived. **A new task never can**: Jira's search may lag. It stays `unknown` until the search shows it, so the page needs a way out: "look in Jira yourself, then make it as a new change".
-- `null` for a new task whose earlier attempt is `unknown` can make it twice. The program cannot see this; the record on disk prevents it.
-- A run lasts up to 160 seconds, and `read` answers with 4 MiB at most. After its input the caller closes the channel.
+- The program's `call` becomes one entry of `calls`, and its `detail` and `made`, which stand beside `call`, go into that entry. Its `account` is `{ provider, accountId }` with `accountName` beside it; the `account` of `write-result` is the text of the dialog.
+- Five minutes after the last attempt began, and with the clocks of the computer and of Jira at most one minute apart, a state, a person or a comment can be proven not to have arrived. A write with clocks further apart sends nothing and answers `not-sent`, `clocks-differ`. **A new task never can**: Jira's search may lag. It stays `unknown` until the search shows it, so the page needs a way out: "look in Jira yourself, then make it as a new change".
+- `null` for a new task whose earlier attempt is `unknown` can make it twice. The program cannot see this; the list on disk prevents it.
+- **Limit:** a request that a network or a proxy holds back for more than those five minutes, and that is sent again in between, is written twice. A comment that somebody deleted since is not found, and may be sent again.
+- A run lasts up to 160 seconds: the caller does not end it before, and ended means that the caller has seen its process end, not only asked it to. `read` answers with 4 MiB at most. After its input the caller closes the channel.
 - 2.1 has no reason for a time limit, so it is `no-network` with the `detail` `time-limit`. `detail` comes from a closed list of the program and tells such cases apart. For an input it does not accept the `reason` is `not-allowed`, also when reading.
 - Texts of Jira reach `fields`, `accountName`, `unread` and the names of states: they are drawn as text of others.
 
