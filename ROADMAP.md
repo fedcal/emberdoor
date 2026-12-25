@@ -2505,7 +2505,8 @@ and documentation in the reference pages.
 - [x] The sshd fixture includes the `50-cloud-init.conf` drop-in case, and asserts that
       first-value-wins makes `PasswordAuthentication yes` effective (research-02 FM1).
 - [x] Line and branch coverage of `lib/parse/` are ≥ 95% and ≥ 85%.
-- [ ] The full matrix is green.
+- [x] The full matrix is green. (Run `51811327265` on `v0.3.7`, 2026-12-25: nine of nine test
+      jobs `success`.)
 
 **Agents:** `test-strategist`, `protocol-engineer` (CIDR and URL extraction), `appsec-reviewer`
 (parser robustness against hostile input).
@@ -3092,8 +3093,10 @@ intake each leave the record the controls ask for. This is measured in two ways:
 - [ ] `node plugins/emberdoor-standards/scripts/evidence-index.mjs --period 2026-01-01..2026-12-31`
       lists, for each F03 control, every merged pull request in the period with its approval
       record; a test compares the count with a fixture forge export.
-- [ ] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
+- [x] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
       false`, and `node scripts/validate-assets.mjs` exits 0.
+      (`plugins/emberdoor-standards/.claude-plugin/plugin.json`; validator run on `v0.3.7`,
+      2026-12-25, exit 0.)
 
 **Agents:** `compliance-engine`, `supply-chain-guardian`, `pipeline-engineer`, `release-engineer`,
 `requirements-analyst`, `solution-architect`, `sre-planner`, `appsec-reviewer`.
@@ -3106,9 +3109,11 @@ intake each leave the record the controls ask for. This is measured in two ways:
 - [ ] M73 (moved here by revision 2c-a, D17) is released as a patch with its own `CHANGELOG.md`
       section.
 - [ ] The full CI matrix is green on `main` at the release commit.
-- [ ] `node scripts/validate-assets.mjs` exits 0, its tally matches every document (M02 gate), and
-      every plugin has a status marker.
-- [ ] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor).
+- [x] `node scripts/validate-assets.mjs` exits 0, its tally matches every document (M02 gate), and
+      every plugin has a status marker. (On `v0.3.7`, 2026-12-25: exit 0; a missing marker or a
+      wrong count makes the same script fail. To be run again when the gate closes.)
+- [x] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor). (On `v0.3.7`, 2026-12-25: every
+      vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] `flow-analyst` has published the first measured cycle-time distribution over the Phase 1
       patches. Phase 2 estimates are stated as ranges derived from it, with a p80 value.
 - [ ] The risk register (§7) is re-scored with the `risk-review` skill, and its movement is stated.
