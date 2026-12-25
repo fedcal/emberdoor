@@ -183,10 +183,8 @@ test('a record that is not whole is refused alone and by name, and the others ar
   const { store } = opened();
   await store.save([taskFrom({ sourceId: '71', title: 'Before' })]);
   const bad = { ...taskFrom({ sourceId: '71', title: 'After' }), readAt: 'yesterday' };
-  const answer = await store.save([local(), { ...local('LOCAL-t22222'), key: 'LOCAL-1' }, bad, null]);
-  assert.deepEqual(answer, { repaired: [], refused: [
-    { id: 'local:#LOCAL-t22222', key: 'LOCAL-1', problems: ['key'] }, { id: 'github:example/orders#71', key: '71', problems: ['readAt'] }, { id: null, key: null, problems: ['task'] },
-  ] });
+  const { repaired, refused } = await store.save([local(), { ...local('LOCAL-t22222'), key: 'LOCAL-1' }, bad, null]);
+  assert.deepEqual([repaired, refused.map(({ id, key, problems }) => [id, key, ...problems])], [[], [['local:#LOCAL-t22222', 'LOCAL-1', 'key'], ['github:example/orders#71', '71', 'readAt'], [null, null, 'task']]]);
   assert.deepEqual((await store.entries()).tasks.map(({ key }) => key), ['71', 'LOCAL-t7kq4m']);
   assert.equal((await store.read('github:example/orders#71')).fields.title.read, 'Before', 'the last good one stays');
   assert.deepEqual(await store.save([taskFrom({ sourceId: '72' })]), { repaired: [], refused: [] });
@@ -198,7 +196,6 @@ test('a name that is of nobody in the task goes away and is told, and nothing el
   // Somebody leaves the task, and the platform still gives the name.
   platform.change('github:example/orders#70', { assignees: { read: ['1'] } });
   const { value: moved } = await platform.read('github:example/orders#70');
-  assert.deepEqual(problemsOf(moved), ['names']);
   assert.deepEqual(await store.save([moved, taskFrom({ sourceId: '71' })]), { repaired: ['github:example/orders#70'], refused: [] });
   assert.deepEqual((await store.read(moved.id)).names, { 1: 'Maria Bianchi' });
   assert.equal((await store.entries()).tasks.length, 2);

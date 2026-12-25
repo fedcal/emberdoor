@@ -2,7 +2,7 @@
  * What an answer of GitHub becomes in the app: the record of interface 1.1. A thing in another form is null and counted
  * as not read, never half taken. GitHub has no conditions, so a task from there has no such field.
  */
-import { accountsOf, idOf, isTime, MOST_COMMENTS, problemsOf } from './task.mjs';
+import { accountsOf, idOf, isSameValue, isTime, MOST_COMMENTS, problemsOf } from './task.mjs';
 
 export const RECENT_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -86,6 +86,15 @@ export function sortItem(item, { repository }) {
 }
 
 /**
+ * A field with what is read now. What the person wrote stays beside it until the platform has the same: left there, it
+ * would look like a conflict when somebody changes the value again.
+ */
+function readInto(name, before, read) {
+  const now = before && isSameValue(name, before.read, read) ? before.read : read;
+  return before && Object.hasOwn(before, 'mine') && !isSameValue(name, before.mine, now) ? { ...before, read: now } : { read: now };
+}
+
+/**
  * A new record for a task that is there already: only what was read changes, and `base` and `mine` stay, so nothing the
  * person wrote is lost. A reading of the issue alone does not know the board, so what the board said stays too. A kind
  * that GitHub no longer gives goes away.
@@ -94,9 +103,9 @@ export function keptWith(before, fresh) {
   const boardOnly = fresh.source.projectItem === null && before.source.projectItem !== null;
   const names = [...new Set([...Object.keys(before.fields), ...Object.keys(fresh.fields)])].filter((name) => name !== 'kind' || fresh.fields.kind || Object.hasOwn(before.fields.kind, 'mine'));
   const fieldOf = (name) => {
-    if (name === 'kind') return { ...before.fields.kind, read: fresh.fields.kind?.read ?? null };
+    if (name === 'kind') return readInto(name, before.fields.kind, fresh.fields.kind?.read ?? null);
     if (!fresh.fields[name] || (name === 'state' && boardOnly)) return before.fields[name];
-    return { ...before.fields[name], read: fresh.fields[name].read };
+    return readInto(name, before.fields[name], fresh.fields[name].read);
   };
   return withNames({
     ...fresh,

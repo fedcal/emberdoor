@@ -21,7 +21,10 @@ export const isTime = (at) => isWhole(TIME, at) && !Number.isNaN(Date.parse(at))
 /** Two readings of one item give the same id. */
 export const idOf = ({ provider, place, sourceId }) => `${provider}:${place}#${sourceId}`;
 
-const same = (one, other) => JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
+export const same = (one, other) => JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
+/** People and labels have no order of their own, and a platform may give them in another one. Conditions have one. */
+const UNORDERED = ['assignees', 'labels'];
+export const isSameValue = (name, one, other) => (UNORDERED.includes(name) && Array.isArray(one) && Array.isArray(other) ? same(one.toSorted(), other.toSorted()) : same(one, other));
 const isChanged = (field) => Object.hasOwn(field, 'mine') && !same(field.mine, field.read);
 /** The platform changed under the person's value: they choose, field by field. */
 export const isInConflict = (field) => isChanged(field) && !same(field.base, field.read);
