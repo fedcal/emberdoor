@@ -27,6 +27,7 @@ const groups = Object.fromEntries([...CSS.matchAll(/\/\* ([\w-]+) \*\/([\s\S]*?)
 const STILL = Object.values(groups).reduce((css, rules) => (rules ? css.replace(rules, '') : css), CSS);
 const withoutKeyframes = (css) => css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, '');
 const KIB = 1024;
+const SINCE = '2026-12-25T10:12:03Z';
 
 test('every agent of the plugins has a figure, and no figure is of an agent that is not there', () => {
   assert.ok(AGENTS.length > 0);
@@ -140,14 +141,31 @@ test('light, dark and more contrast take the colours of the app', () => {
   assert.equal(new Set(Object.values(colours)).size, 4);
 });
 
+test('a late word of a run never takes the sheet from who has delivered', () => {
+  for (const kind of ['quiet', 'question-closed']) assert.equal(poseAfter({ kind }, 'delivered'), 'delivered', kind);
+  // It is only about the sheet: a new start, and an end that did not go well, still count.
+  assert.equal(poseAfter({ kind: 'worker-started' }, 'delivered'), 'working');
+  assert.equal(poseAfter({ kind: 'quiet' }, 'working'), 'unknown');
+});
+
+test('a movement always says of which news it is, and of which desk', () => {
+  for (const mark of [{ live: true }, { fresh: true }, { move: 'sit' }]) {
+    for (const since of [undefined, 'yesterday', '']) assert.throws(() => marksOf({ state: 'working', ...mark, since }), /the time of its news/);
+    assert.throws(() => desk({ agent: AGENTS[0], word: 'agent', state: 'working', ...mark, since: SINCE }), /needs its key/);
+  }
+  assert.throws(() => sheet({ from: 'a', to: 'b' }), /the time of its news/);
+  assert.match(sheet({ from: 'a', to: 'b', since: SINCE, turn: 1234 }), /data-wait="4"/);
+  assert.throws(() => sheet({ from: 'a', to: 'b', since: SINCE, turn: -1 }), /whole number/);
+});
+
 test('no movement and no news is written on a figure unless it is told', () => {
   assert.equal(marksOf({ state: 'working' }), 'data-w="working"');
-  assert.equal(marksOf({ state: 'working', live: true, fresh: true, move: 'sit' }), 'data-w="working" data-live="" data-new="" data-move="sit"');
-  assert.equal(marksOf({ state: 'delivered', move: 'leave', gone: true }), 'data-w="delivered" data-move="leave" data-gone=""');
+  assert.equal(marksOf({ state: 'working', live: true, fresh: true, move: 'sit', since: SINCE }), 'data-w="working" data-live="" data-new="" data-move="sit" data-since="1798193523000"');
+  assert.equal(marksOf({ state: 'delivered', move: 'leave', gone: true, since: SINCE }), 'data-w="delivered" data-move="leave" data-since="1798193523000" data-gone=""');
   // Who is not heard, and an empty chair, do not breathe whatever the page says.
   for (const state of ['unknown', 'empty']) assert.equal(marksOf({ state, live: true }), `data-w="${state}"`);
   assert.throws(() => marksOf({ state: 'dancing' }), /no such state/);
-  assert.throws(() => marksOf({ state: 'working', move: 'dance' }), /no such movement/);
+  assert.throws(() => marksOf({ state: 'working', move: 'dance', since: SINCE }), /no such movement/);
 });
 
 test('every figure says that it is an agent, and what comes from outside stays text', () => {
@@ -160,17 +178,23 @@ test('every figure says that it is an agent, and what comes from outside stays t
   assert.throws(() => desk({ ...worker, turn: -1 }), /whole number/);
   assert.match(desk({ ...worker, turn: 23 }), /class="fg-svg o3"/);
   const evil = '"><img src=x>';
-  assert.doesNotMatch(desk({ ...worker, word: evil, key: evil }) + sheet({ from: evil, to: evil, turn: evil }), /<img/);
+  assert.doesNotMatch(desk({ ...worker, word: evil, key: evil }) + sheet({ from: evil, to: evil, since: SINCE }), /<img/);
 });
 
 test('it is drawn here: no photograph, no address, no name of a person, and no style that the app refuses', () => {
-  const drawn = AGENTS.flatMap((agent) => Object.keys(STATES).map((state) => portrait({ agent, word: 'agent', state }))).join('') + sheet({ from: 'a', to: 'b' });
+  const drawn = AGENTS.flatMap((agent) => Object.keys(STATES).map((state) => portrait({ agent, word: 'agent', state }))).join('') + sheet({ from: 'a', to: 'b', since: SINCE });
   assert.doesNotMatch(drawn, /<(?:image|img|foreignObject|script|use)\b|href|url\(|data:|https?:|style=|\son\w+=|undefined|NaN/);
   assert.doesNotMatch(CSS, /url\(|@import|https?:/);
   assert.deepEqual(readdirSync(SOURCE).filter((file) => !file.endsWith('.mjs')), []);
   // How somebody looks has only words of drawing: no field could hold who they are.
   const FIELDS = ['skin', 'cut', 'hair', 'build', 'old', 'beard', 'glasses', 'aid', 'cloth', 'wheels'];
   assert.deepEqual([...new Set(LOOKS.flatMap((look) => Object.keys(look)))].filter((field) => !FIELDS.includes(field)), []);
+});
+
+test('the workflow starts when an agent, the interface or a figure changes', () => {
+  const lines = readFileSync(at('.github/workflows/desktop.yml'), 'utf8').split('\n').filter((line) => /^\s+paths: /.test(line));
+  assert.equal(lines.length, 2);
+  for (const line of lines) for (const path of ['plugins/*/agents/**', 'docs/requirements/app-tasks-interfaces.md', 'brand/source/figures/**', 'brand/source/palette.mjs']) assert.ok(line.includes(`'${path}'`), path);
 });
 
 test('the figures stay small', () => {

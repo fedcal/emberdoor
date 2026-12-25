@@ -44,15 +44,18 @@ export const MOVEMENTS = Object.freeze({
   'seat-freed': { poses: ['empty'] },
 });
 
+const LATE = Object.freeze(['quiet', 'question-closed']);
 const ENDED = Object.freeze({ completed: 'resting', failed: 'stopped', stopped: 'stopped', 'not-known': 'unknown' });
 
 /**
  * The pose that news gives to a worker who had the pose `before`. The end of a worker keeps it on its chair, and keeps
- * the ticked sheet only for who had delivered: without a valid handoff no document is ever shown.
+ * the ticked sheet only for who had delivered: without a valid handoff no document is ever shown. Silence, or the end of
+ * a question, can be told late, when the sheet is already in the tray: they do not take it away.
  * Which news counts (an earlier run, a second question still open) is for the room to decide.
  */
 export function poseAfter(news, before) {
   if (news.kind === 'worker-ended') return before === 'delivered' && news.status === 'completed' ? before : ENDED[news.status] ?? 'unknown';
+  if (before === 'delivered' && LATE.includes(news.kind)) return before;
   if (news.kind === 'handoff' && news.handoff?.valid !== true) return before;
   if (news.kind === 'seat-taken' && before !== 'empty') return before;
   return Object.hasOwn(MOVEMENTS, news.kind) ? MOVEMENTS[news.kind].poses[0] : before;
