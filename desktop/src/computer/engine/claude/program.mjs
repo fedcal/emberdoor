@@ -62,6 +62,7 @@ function listen(child, onLine) {
  *   leave()          closes its input: it ends when it has nothing left to do
  *   end()            ends it as above. Kept when nothing is left; it fails when something still is
  *   gone             kept with `{ code }`, once, when nothing is left. `code` is null when a signal ended it
+ *   hasEnded()       whether the program itself is gone: what it had started may take a moment longer
  *   silent           kept when its output is closed, also when it stays
  */
 export function launch({ program, args, cwd, env, onLine, times = TIMES, start = spawnAlone }) {
@@ -108,6 +109,7 @@ export function launch({ program, args, cwd, env, onLine, times = TIMES, start =
   }
   return Object.freeze({
     pid, gone, silent, end,
+    hasEnded: () => hasEnded,
     born: () => bornOf(pid),
     write: (object) => { if (!hasEnded && child.stdin.writable) child.stdin.write(`${JSON.stringify(object)}\n`); },
     async leave() { await family.look(); child.stdin.end(); },

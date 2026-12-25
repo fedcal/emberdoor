@@ -107,7 +107,8 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
 
   const canWork = () => state.forced === null && !state.isOver;
   function force(why) { if (!canWork()) return; state.forced = why; process.end().catch(() => note('not-ended')); }
-  const leaving = createLeaving({ leaveMs: limits.leaveMs, leave: () => process.leave(), stays: () => force('stays') });
+  const forceIfThere = (why) => { if (!process.hasEnded()) force(why); }; // Gone by itself is not late, however long its children take.
+  const leaving = createLeaving({ leaveMs: limits.leaveMs, leave: () => process.leave(), stays: () => forceIfThere('stays') });
   const hearing = createHearing({ state, say, note, follow, force, leaving });
 
   async function finish({ code }) {
@@ -125,7 +126,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
       process = launch({ program, args, cwd: order.folder, env: { ...env, [ORDER_VARIABLE]: orderText({ runId, order }) }, onLine: hearing.hear, start, times });
       if (process === null) return false;
       gone = process.gone.then(finish);
-      process.silent.then(() => pause(limits.silentMs).over).then(() => force('silent'));
+      process.silent.then(() => pause(limits.silentMs).over).then(() => forceIfThere('silent'));
       return true;
     },
     gone: () => gone,
@@ -136,7 +137,6 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
       process.write(OPENER);
       return whyNot(await inTime(hearing.first, limits.firstMs));
     },
-    /** Gives it the work, unless it is being ended. */
     work() {
       if (!canWork()) return false;
       state.isAtWork = true;
