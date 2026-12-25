@@ -17,7 +17,7 @@ function sizeOf(bytes, t, language) {
 
 const GROUPS = ['old', 'fine', 'unknown', 'waiting'];
 /** The entry of the list for a document, and the group where the way back leads. */
-function entryOf(documents, id) {
+export function entryOf(documents, id) {
   for (const group of GROUPS) { const entry = documents?.[group]?.find((one) => one.id === id); if (entry) return { ...entry, group: `documents-${group}` }; }
   return { title: null, date: null, group: 'title' };
 }
@@ -39,9 +39,11 @@ function Top({ entry, file }) {
   );
 }
 
-/** An old document says so before its text, with the same fact as in the list. */
-function OldPage({ entry: { because, date } }) {
+/** An old document says so before its text, with the same fact as in the list, and one whose age is not known says why. */
+function Age({ entry: { because, date, why: unknown, group } }) {
   const { t, state: { settings: { language } } } = useInterface();
+  if (group === 'documents-waiting') return <Words id="document-age" quiet>{t('documents.age.waiting')}</Words>;
+  if (unknown) return <Words id="document-age" quiet>{t('documents.age.unknown', { why: t(`documents.why.${unknown}`) })}</Words>;
   if (!because) return null;
   const why = t('documents.old.why', { file: visible(because.file), changed: when(because.date, language), own: when(date, language) });
   return <Message id={OLD} role="group" labelledBy="document-old-words" focusable tone="warning" body={<Words id="document-old-words">{t('documents.old.open', { why })}</Words>} />;
@@ -98,5 +100,5 @@ function Content({ page }) {
 
 export function OpenDocument({ page, documents }) {
   const entry = entryOf(documents, page.id);
-  return <Stack><Top entry={entry} file={page.file} /><OldPage entry={entry} /><Content page={page} /><Row><ShowFile id={page.id} /></Row></Stack>;
+  return <Stack><Top entry={entry} file={page.file} /><Age entry={entry} /><Content page={page} /><Row><ShowFile id={page.id} /></Row></Stack>;
 }
