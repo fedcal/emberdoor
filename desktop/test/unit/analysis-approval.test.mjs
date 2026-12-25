@@ -3,7 +3,10 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { createApprovalFiles } from '../../src/computer/tasks/approval-files.mjs';
+import { dialogOf } from '../../src/core/tasks/write-dialog.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
+import { createApproved } from '../../src/services/engine/approved.mjs';
+import { createDigest } from '../../src/computer/tasks/digest.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 import { approvalsWorld, LUCA, MARTA, NOW, withTable } from '../tasks/approvals.mjs';
@@ -117,6 +120,21 @@ describe('a yes', () => {
     assert.deepEqual([subject.id, subject.version, by, answer, ownWork, enforcement, at], ['70', 1, MARTA, 'yes', false, 'stated', NOW]);
     assert.equal((await world.step()).step, 'in-development');
     assert.deepEqual(await world.approve(), { outcome: 'refused', reason: 'already' });
+  });
+
+  test('opens the phases of the engine for the file that it was written in, and for no other', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    const { file } = (await world.of()).at(-1);
+    const [digest, answer] = [createDigest(), world.there.at(-1)];
+    assert.equal(file, `${FOLDER}/1.json`);
+    const holds = (approval, documents = [digest.sha256(world.versions[0].text)]) => createApproved(world.facts, async () => ({ documents, approval: answer }))({ taskId: world.task.id, folder: '/w', approval });
+    assert.deepEqual([await holds(file), await holds(`${FOLDER}/2.json`), await holds(file, [digest.sha256('another')])], [true, false, false]);
+    // A valid yes to something else after it does not take its place.
+    world.add({ subject: { kind: 'trial', id: '0.3.6', version: 1, commit: 'a'.repeat(40) } });
+    assert.equal(await holds(file), true);
+    await world.withdraw();
+    assert.equal(await holds(file), false);
   });
 
   test('nothing is written without the dialog, nor when something changed under it', async () => {
@@ -274,8 +292,12 @@ describe('a withdrawal', () => {
     world.restart();
     for (const state of [null, 'in_development', 'mergeable', 'merged', 'in_acceptance', 'accepted']) {
       world.delivery = state;
-      assert.ok([null, 'result'].includes((await world.step()).action), `still without a network, ${state}`); // the result is only read
+      const { action, lapsed } = await world.step();
+      assert.deepEqual([[null, 'analysisApproval'].includes(action), lapsed], [true, 'withdrawn'], `still without a network, ${state}`);
     }
+    const [only, ...more] = await world.of();
+    assert.deepEqual([only.approval.answer, only.valid, only.written, more], ['withdrawn', true, false, []], 'the other answers were not judged, so they are not given');
+    assert.equal((await world.look()).isRead, false, 'and the page says so');
     Object.assign(world, { me: MARTA, rules: approvalsWorld().rules });
     for (const state of [null, 'in_development', 'mergeable', 'merged', 'in_acceptance', 'accepted']) {
       world.delivery = state;
@@ -286,6 +308,13 @@ describe('a withdrawal', () => {
     assert.deepEqual([(await world.look()).waits, world.there.length], [{ reason: 'I read it wrong' }, 1], 'the others do not see it');
     assert.equal((await world.approve()).reason, 'withdrawal-waits');
     assert.deepEqual([await world.finish(), world.there.length, (await world.look()).waits], [{ outcome: 'done' }, 2, null]);
+  });
+
+  test('without a network and with nothing held, nobody guesses', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    Object.assign(world, { me: null, rules: { state: 'not-fetched' }, now: new Date('2026-12-25T10:01:00Z') });
+    await assert.rejects(world.of(), /approvals-not-read/);
   });
 
   test('what is proven not to have arrived is taken away here too, and can be given again', async () => {
@@ -330,4 +359,21 @@ describe('a withdrawal', () => {
     const world = approvalsWorld({ store: { ...store.store, read: async (collection, ...more) => (collection === 'approval-withdrawals' ? { state: 'damaged', content: null, aside: false } : store.store.read(collection, ...more)) } });
     await assert.rejects(world.of(), /approvals-not-read/);
   });
+});
+
+test('the question about sending shows the whole file: the version, both fingerprints, who, when and the reason', async () => {
+  const world = approvalsWorld();
+  await world.approve();
+  await world.withdraw('x'.repeat(200));
+  assert.equal(world.here.length, 2);
+  for (const [i, text] of world.here.entries()) {
+    const file = `docs/tasks/70/approvals/${i + 1}.json`;
+    const lines = text.trimEnd().split('\n');
+    const files = [`diff --git a/${file} b/${file}`, 'new file mode 100644', `index ${'0'.repeat(40)}..${'1'.repeat(40)}`, '--- /dev/null', `+++ b/${file}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map((line) => `+${line}`)].join('\n');
+    const more = [['message', 'Approve'], ['author', 'Marta Riva <marta@example.invalid>'], ['commits', '1'], ['files', files]].map(([name, value]) => ({ name, value }));
+    const said = dialogOf({ account: 'marta', change: { kind: 'commit', place: 'example/orders', target: 'analysis/70' }, calls: [{ what: 'commit', before: '2'.repeat(40), after: '3'.repeat(40), more }], done: 0 }).lines;
+    assert.ok(said.length <= 20);
+    assert.deepEqual(said.filter(([key]) => key.endsWith('.cut')), []);
+    assert.ok(said.filter(([key]) => key.endsWith('.line')).map(([, line]) => line.text).join('').endsWith(lines.map((line) => `+${line}`).join('')));
+  }
 });

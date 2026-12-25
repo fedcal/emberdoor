@@ -1,7 +1,9 @@
 /**
  * What a person changed here, as the changes that the service of the writes takes (interface 2.2). Only what is to be sent: a field in
- * conflict waits for a choice. Pure. A field that no change can carry stays here, and the page says so.
+ * conflict waits for a choice. Pure. A field that no change can carry stays here, and the page says so. So does a value that the
+ * service would refuse, such as an empty title or one that nobody knows (null): it does not stop the others.
  */
+import { isGithubChange } from '../../core/tasks/github-write-paths.mjs';
 import { namesAt } from '../../core/tasks/merge-fields.mjs';
 
 /** The kind of change that carries each field on GitHub. The others have none: GitHub has no such field, or no slice writes it yet. */
@@ -17,21 +19,23 @@ function moveOf({ read, mine }, item) {
 
 /** Another reason for an issue that is closed already: the service would answer that it is closed, and write nothing. */
 const isOnlyReason = ({ source: { projectItem }, fields }, name) => name === 'state' && projectItem === null && [fields.state.read, fields.state.mine].every((value) => value?.split(':')[0] === 'closed');
-export const canBeSent = (task, name) => task.source.provider === 'github' && Object.hasOwn(KIND, name) && !isOnlyReason(task, name);
+const fromTo = ({ read, mine }) => ({ from: read, to: mine });
+const WHAT = Object.freeze({
+  fields: ({ fields }, names) => ({ kind: 'fields', with: Object.fromEntries(names.map((name) => [name, fromTo(fields[name])])) }),
+  assignee: ({ fields }) => ({ kind: 'assignee', with: fromTo(fields.assignees) }),
+  state: ({ fields, source: { projectItem } }) => moveOf(fields.state, projectItem),
+});
+const changeOf = (task, kind, names) => ({ place: task.source.place, target: task.id, because: '', ...WHAT[kind](task, names) });
+
+/** Whether GitHub has a change for this field, and the service would take it with this value. */
+export const canBeSent = (task, name) => task.source.provider === 'github' && Object.hasOwn(KIND, name) && task.fields[name].mine !== null
+  && !isOnlyReason(task, name) && isGithubChange(changeOf(task, KIND[name], [name]));
 
 /** `[{ change, values }]`: `values` are those of the person, by the name of the field, as they are now. */
 export function changesOf(task) {
-  const { id, source: { place, projectItem }, fields } = task;
   const names = namesAt(task, 'to-send').filter((name) => canBeSent(task, name));
-  const of = (kind) => names.filter((name) => KIND[name] === kind);
-  const valuesOf = (some) => Object.fromEntries(some.map((name) => [name, fields[name].mine]));
-  const fromTo = ({ read, mine }) => ({ from: read, to: mine });
-  const all = [
-    { of: of('fields'), what: () => ({ kind: 'fields', with: Object.fromEntries(of('fields').map((name) => [name, fromTo(fields[name])])) }) },
-    { of: of('assignee'), what: () => ({ kind: 'assignee', with: fromTo(fields.assignees) }) },
-    { of: of('state'), what: () => moveOf(fields.state, projectItem) },
-  ];
-  return all.filter(({ of: some }) => some.length > 0).map(({ of: some, what }) => ({ change: { place, target: id, because: '', ...what() }, values: valuesOf(some) }));
+  return Object.keys(WHAT).map((kind) => [kind, names.filter((name) => KIND[name] === kind)]).filter(([, some]) => some.length > 0)
+    .map(([kind, some]) => ({ change: changeOf(task, kind, some), values: Object.fromEntries(some.map((name) => [name, task.fields[name].mine])) }));
 }
 
 /** The name of a call, and of the field that it writes. */

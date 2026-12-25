@@ -1,9 +1,11 @@
-/** The way of a new task to GitHub: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
+/** The way of a new task to a platform: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
 import { CommandError } from '../../core/command-error.mjs';
-import { createChange, numberOf, placedBy } from '../../core/tasks/create.mjs';
-import { allKept } from '../../core/tasks/task.mjs';
+import { createChange, numberOf, placedBy, shownKey, sourceAt } from '../../core/tasks/create.mjs';
+import { allKept, idOf } from '../../core/tasks/task.mjs';
 import { idNow, placeAgain, placeOne } from './place.mjs';
 
+/** What the writes say of a task that was made before (services/tasks/write-keeper.mjs). */
+const MADE = 'made-already';
 const MOST_PREVIEWS = 50;
 const cut = (map, most) => { for (const key of [...map.keys()].slice(0, -most)) map.delete(key); };
 
@@ -32,7 +34,7 @@ function createKeeping({ store, history }) {
 }
 
 /**
- * What became of the task after something was heard of its write: `{ id, key }` of the one on GitHub, or null while it has no
+ * What became of the task after something was heard of its write: `{ id, key }` of the one on the platform, or null while it has no
  * number. When the number is there and a file could not be written, `notKept`: the next `open` does it again, and sends nothing.
  * It never throws: what was sent is told whatever happens to the files here.
  */
@@ -52,33 +54,59 @@ export async function after(id, place, result, guarded) {
   }
 }
 
-/** Everything that prepares and sends. `sending` has the ids that are on their way now. */
-export function createRoad(given, platform) {
-  const { project, tasks: { store, history, writes }, tell, issueWords } = given;
-  const [previews, sending, keeping] = [new Map(), new Set(), createKeeping({ store, history })];
+/** What puts a task under its number: `sending` has the ids that are on their way now, and nobody else moves those. */
+function createPlacing({ project, tasks: { store, history, writes } = {}, tell }, platforms) {
+  const sending = new Set();
   const news = () => { tell('tasks'); tell('task'); };
-  const withGuard = () => { const left = project.left(); return { store, history, platform, guard: () => { if (left.aborted) throw new CommandError('other-project'); } }; };
+  return {
+    sending,
+    news,
+    withGuard() { const left = project.left(); return { store, history, platforms, guard: () => { if (left.aborted) throw new CommandError('other-project'); } }; },
+    /**
+     * Of a task that a platform has already, by an earlier write: `{ already, provider, placed, notKept }`, with its number and the platform
+     * that gave it, or null. The app could not put it under that number then, and does it now. It only reads the platform.
+     */
+    async already(id, guarded) {
+      const { entries } = await history.read(id);
+      const { writes: open = [] } = await writes.open();
+      const made = placedBy(entries) ?? open.find((one) => one.task === id && one.kind === 'create' && numberOf(one) !== null);
+      if (!made) return null;
+      const now = sending.has(id) ? { placed: null } : await after(id, made.place, made, guarded);
+      if (now.placed) news();
+      return { already: numberOf(made), provider: sourceAt(made.place).provider, ...now };
+    },
+  };
+}
+
+/** Everything that prepares and sends. */
+export function createRoad(given, platforms) {
+  // Without the services, as in a test of the app without its tasks, the commands are there and none can be used.
+  const { tasks: { store, history, writes } = {}, issueWords } = given;
+  const [previews, keeping, placing] = [new Map(), createKeeping({ store, history }), createPlacing(given, platforms)];
+  const { sending, news, withGuard, already } = placing;
 
   /** Which task it is a part of, when that one is on the same platform. Anything else says nothing to who reads it there. */
   async function wordsFor(place, of) {
     const whole = of ? await idNow(history, of.id) : '';
-    const number = whole.startsWith(`github:${place}#`) ? whole.slice(whole.indexOf('#') + 1) : null;
-    return issueWords(number);
+    const number = whole.slice(whole.indexOf('#') + 1);
+    return issueWords(whole === idOf(sourceAt(place, number)) ? shownKey(number) : null);
   }
   const partOf = async (id) => (await history.read(id)).entries.find(({ what }) => what === 'part-of')?.of ?? null;
 
   async function prepare(folder, record, group, choice) {
     const { place } = choice;
+    const guarded = withGuard();
     const words = await wordsFor(place, group.of ?? await partOf(record.id));
     const answer = await writes.prepare(createChange(record, choice, words), { task: record.id });
+    if (answer.detail === MADE) return { ...answer, ...(await already(record.id, guarded)) };
     if (answer.state !== 'ready') return answer;
     previews.set(answer.preview.id, { folder, group, id: record.id, place });
     cut(previews, MOST_PREVIEWS);
-    return { state: 'ready', id: record.id, key: record.key, preview: answer.preview };
+    return { state: 'ready', id: record.id, key: record.key, provider: sourceAt(place).provider, preview: answer.preview };
   }
 
   return {
-    previews, prepare, sending, withGuard, news, keeping,
+    ...placing, previews, prepare, keeping,
     async send(folder, previewId) {
       const one = previews.get(previewId);
       if (!one || one.folder !== folder) throw new CommandError('unexpected');
@@ -89,11 +117,14 @@ export function createRoad(given, platform) {
       try {
         await keeping.save(group);
         const result = await writes.send(previewId);
-        const isOut = result.calls.some(({ outcome }) => ['done', 'unknown'].includes(outcome));
+        const isMade = result.calls[0].detail === MADE;
+        const isOut = isMade || result.calls.some(({ outcome }) => ['done', 'unknown'].includes(outcome));
         if (isOut) group.isOut = true;
         // In another project there is nothing to take away: the task stays in its own, and nothing that was typed is lost.
         else await Promise.resolve().then(() => { guarded.guard(); return keeping.drop(group); }).catch(() => {});
-        return { result, ...(await after(one.id, one.place, result, guarded)) };
+        if (!isMade) return { result, ...(await after(one.id, one.place, result, guarded)) };
+        sending.delete(one.id);
+        return { result, ...(await already(one.id, guarded)) };
       } finally { ids.forEach((id) => sending.delete(id)); news(); }
     },
   };

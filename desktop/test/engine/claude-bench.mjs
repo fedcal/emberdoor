@@ -12,10 +12,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnAlone } from '../../src/computer/run.mjs';
 import { createClaudeProgram } from '../../src/computer/engine/claude/index.mjs';
-import { readProject } from '../../src/computer/engine/claude/project.mjs';
 
 const STAND_IN = fileURLToPath(new URL('./claude.mjs', import.meta.url));
-export const FAST = Object.freeze({ patienceMs: 150, buriedMs: 2_000, drainMs: 500, lookMs: 5 });
+export const FAST = Object.freeze({ patienceMs: 150, buriedMs: 2_000, drainMs: 500, lookMs: 5, everyMs: 20 });
 export const SOON = Object.freeze({ firstMs: 5_000, leaveMs: 5_000, silentMs: 100 });
 export const READY = Object.freeze({ program: 'not-known', signedIn: 'ok', plugins: 'ok', version: '2.1.358' });
 
@@ -41,7 +40,7 @@ export async function createBench(t, { first: opening = [first()], work = WELL, 
   const [said, notes, started, pids] = [[], [], [], []];
   const say = (news, about) => said.push(about ? { news, about } : { news });
   const program = createClaudeProgram({
-    check: async () => ready, describe: async () => machineOf(home), directory: data, project: (at) => readProject({ folder: at, main: at }), sources: async () => 'all', note: (name) => notes.push(name),
+    check: async () => ready, describe: async () => machineOf(home), directory: data, note: (name) => notes.push(name),
     start(file, args, options) {
       started.push(file);
       const child = spawnAlone(process.execPath, [STAND_IN, scenario, ...args], options);

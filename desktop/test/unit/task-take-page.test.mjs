@@ -1,8 +1,10 @@
 /** What the window does on the panel of "I work on this" (screen E-09), and the panel drawn. Every answer is invented. */
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
+import { PRODUCT } from '../../src/core/identity.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
+import { TEXTS } from '../../src/locales/index.mjs';
 import { EVERY_PART, ON } from '../../src/parts/index.mjs';
 import { ANSWERS } from '../allowed/index.mjs';
 import { bundleScreens } from '../native/bundle.mjs';
@@ -50,6 +52,24 @@ describe('the window of "I work on this"', { skip: !ON.tasks }, () => {
     await half.session.take();
     assert.equal(half.session.getState().status.key, 'taskTake.said.half-alone', 'it never says that the task is theirs');
   });
+  test('a rule let the state go and somebody else has the task: both are said, and not that it is theirs', async () => {
+    const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['state'], alone: ['state'], holders: ['bob'] } });
+    await session.readTake(ID);
+    await session.take();
+    const { status } = session.getState();
+    assert.deepEqual([status.key, status.values, status.beside?.key], ['taskTake.said.holder', { who: 'bob' }, 'taskTake.said.by-rule']);
+    for (const language of ['en', 'it']) assert.ok(TEXTS[language]['taskTake.said.by-rule'], language);
+  });
+  test('who has it changed while the state was written: that is told, and not that the task is theirs', async () => {
+    for (const [holders, key, values] of [[['bob', 'eve'], 'taskTake.said.holder', { who: 'bob, eve' }], [[], 'taskTake.said.nobody', undefined], [null, 'taskTake.said.holder-unread', undefined]]) {
+      const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['assignee', 'state'], holders } });
+      await session.readTake(ID);
+      await session.take();
+      const { status } = session.getState();
+      assert.deepEqual([status.key, status.values, status.beside], [key, values, undefined]);
+      for (const language of ['en', 'it']) assert.ok(TEXTS[language][key], `${key} in ${language}`);
+    }
+  });
   test('a half done take stays said after the new reading', async () => {
     const half = { outcome: 'refused', done: ['assignee'], failed: 'state', reason: 'no-right', detail: null };
     const { session, view } = await open({ 'taskTake.take': half });
@@ -70,6 +90,10 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
     ['over the limit', { ...VIEW, open: [{ key: '2', title: 'Other' }], limit: 1, over: true }, 'taskTake.over'],
     ['unread', { state: 'unread', reason: 'no-network' }, 'taskTake.holder-unread'],
     ['refused', { state: 'refused', reason: 'no-right', detail: 'project-scope', writeId: null }, 'taskTake.refused'],
+    ['a step that is not offered', { state: 'not-offered', holders: [] }, 'taskTake.match'],
+    ['a step that wants something more', { state: 'needs-fields', holders: [] }, 'taskTake.needs-fields'],
+    ['a key that is refused', { state: 'unread', reason: 'not-signed-in', detail: 'key-refused' }, 'taskTake.holder-unread'],
+    ['a state that changed', { ...VIEW, moved: { from: 'To Do', to: 'Reopened', isState: true } }, 'taskTake.yes.see'],
     ['no state matched', { state: 'no-map', holders: [] }, 'taskTake.match'],
   ];
   const pressed = [
@@ -90,6 +114,17 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
       if (answer.done.length === 0) assert.ok(!drawn.includes('Half done'));
     });
   }
+  test('a program that is missing, a key without a name and a key that is refused are three sentences', async () => {
+    const said = [];
+    for (const [reason, detail] of [['program-missing', 'plugin-missing'], ['not-signed-in', 'no-key-name'], ['not-signed-in', 'key-refused']]) {
+      const host = await open({ 'taskTake.read': { state: 'unread', reason, detail } });
+      await host.session.readTake(ID);
+      const sentence = TEXTS.en[`task.write.detail.${detail}`].replace('{product}', PRODUCT.name);
+      assert.ok(bundled.drawing.draw(host.session, host.ask).includes(sentence.replaceAll('\'', '&#x27;')), detail);
+      said.push(sentence);
+    }
+    assert.equal(new Set(said).size, 3);
+  });
   test('a card that moved is said with both states', async () => {
     const host = await open({ 'taskTake.read': { ...VIEW, moved: { from: 'Todo', to: 'Review' } } });
     await host.session.readTake(ID);

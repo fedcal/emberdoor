@@ -2,22 +2,23 @@
 import { CAN_BE_REWRITTEN } from '../../core/tasks/merge-fields.mjs';
 import { Button, Choice, Facts, Field, Frame, Heading, Message, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
 import { missingIn, movedIn } from './part.mjs';
-import { useSync, Value } from './values.jsx';
+import { differFrom, SameBeginning, useSync, Value } from './values.jsx';
 
-function Side({ id, side, conflict: { name, ...values } }) {
+function Side({ id, side, from, conflict: { name, ...values } }) {
   const { field, say } = useSync();
   const title = say(`conflict.${side}`);
   return (
     <Frame well card role="group" labelledBy={`${id}-${side}-title`}>
       <Heading level={4} id={`${id}-${side}-title`}>{title}</Heading>
-      <Value id={`${id}-${side}`} name={name} value={values[side === 'mine' ? 'mine' : 'read']} what={`${field(name)}, ${title}`} />
+      <Value id={`${id}-${side}`} name={name} value={values[side === 'mine' ? 'mine' : 'read']} from={from} what={`${field(name)}, ${title}`} />
     </Frame>
   );
 }
 
 function Conflict({ conflict }) {
   const { session, picks, asked, field, say } = useSync();
-  const { name, base } = conflict;
+  const { name, base, mine, read } = conflict;
+  const from = differFrom(mine, read);
   const id = `sync-${name}`;
   const { keep = null, own = '' } = picks[name] ?? {};
   const canWrite = Object.hasOwn(CAN_BE_REWRITTEN, name);
@@ -25,8 +26,9 @@ function Conflict({ conflict }) {
   const options = ['mine', 'theirs', ...(canWrite ? ['own'] : [])].map((value) => ({ value, text: say(`keep.${value}`) }));
   return (
     <Section id={id} level={3} focusable title={say('conflict', { field: field(name) })}>
-      <Facts pairs={[[say('conflict.before'), <Value key="base" id={`${id}-base`} name={name} value={base} what={`${field(name)}, ${say('conflict.before')}`} />]]} />
-      <Tiles><Side id={id} side="mine" conflict={conflict} /><Side id={id} side="theirs" conflict={conflict} /></Tiles>
+      <Facts pairs={[[say('conflict.before'), <Value key="base" id={`${id}-base`} name={name} value={base} from={from} what={`${field(name)}, ${say('conflict.before')}`} />]]} />
+      <SameBeginning id={id} values={[mine, read]} from={from} />
+      <Tiles><Side id={id} side="mine" conflict={conflict} from={from} /><Side id={id} side="theirs" conflict={conflict} from={from} /></Tiles>
       <Choice inSight name={`${id}-keep`} within={id} label={say('keep')} value={keep} options={options} onChange={(value) => session.pickSync(name, value)} />
       {keep === 'own' && (
         <Field name={`${id}-own`} within={id} label={say('own')} value={own} lines={name === 'text' ? 6 : undefined} onChange={(text) => session.typeSync(name, text)}
@@ -48,6 +50,21 @@ function Moved() {
       </Stack>
     )} />
   );
+}
+
+/** What the person typed for a conflict that ended by itself. It is in no record, so it is shown until they put it away. */
+export function Left() {
+  const { session, left, field, say } = useSync();
+  return Object.entries(left).map(([name, text]) => (
+    <Message key={name} id={`sync-left-${name}`} tone="warning" body={(
+      <Stack space="close">
+        <Words strong>{say('left', { field: field(name) })}</Words>
+        <Words>{say('left.explain')}</Words>
+        <Value id={`sync-left-${name}-text`} name={name} value={text} what={field(name)} />
+        <Row><Button id={`sync-left-${name}-away`} name={say('left.away.name', { field: field(name) })} onPress={() => session.putAwaySync(name)}>{say('left.away')}</Button></Row>
+      </Stack>
+    )} />
+  ));
 }
 
 function Save() {

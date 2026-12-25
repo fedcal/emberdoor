@@ -94,6 +94,8 @@ test('two parts with one title are refused, and so is a split that the window ma
   assert.ok(isSplit(good, conditions));
   for (const wrong of [null, {}, { ...good, put: [0] }, { ...good, put: [0, 2] }, { ...good, put: [0, '1'] }, { ...good, parts: [good.parts[0]] }, { ...good, parts: [good.parts[0], {}] }, { ...good, parts: [good.parts[0], { title: '' }] }]) assert.equal(isSplit(wrong, conditions), false, JSON.stringify(wrong));
   assert.equal(isSplit({ ...good, put: [1] }, ['A']), false, 'one condition cannot be divided');
+  // Both parts have a condition here, so only the place of the third is wrong.
+  for (const lost of [2, -1, 0.5, null, '1', undefined]) assert.equal(isSplit({ ...good, put: [0, 1, lost] }, ['A', 'B', 'C']), false, `a condition in no part: ${lost}`);
   assert.deepEqual(conditionsFor(LOCAL, 'not used'), [DRAFT.first, DRAFT.second]);
   assert.deepEqual(conditionsFor(taskFrom({}), ' one \n\ntwo'), ['one', 'two']);
 });
@@ -121,6 +123,8 @@ test('a task that moved takes the place of its old self: the list has one of the
   assert.equal(await store.read(LOCAL.id), null);
   assert.equal((await store.read(there.id)).key, '72');
   await assert.rejects(store.save([], { without: [there.id] }), /only a task of this computer/);
+  assert.equal((await store.save([{ ...there, key: '' }], { without: [other.id] })).refused.length, 1);
+  assert.ok(await store.read(other.id), 'when the new one is refused the old one stays');
   await store.save([], { without: [other.id, 'local:#LOCAL-tzzzzz'] });
   assert.deepEqual((await store.entries()).tasks.map(({ key }) => key), ['72']);
 });

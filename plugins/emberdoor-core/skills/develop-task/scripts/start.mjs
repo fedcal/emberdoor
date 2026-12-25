@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { contractProblems } from '../../../lib/contract-rules.mjs';
 import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
 import { runGit } from '../../../lib/safe-git.mjs';
-import { touchesIn } from '../../../lib/task-analysis.mjs';
+import { readAnalysis, touchesIn } from '../../../lib/task-analysis.mjs';
 import { approvedAnalysis, handoffKind, isOnMain, placeOf, waveOf } from './approved.mjs';
 
 const TEAM = fileURLToPath(new URL('../../../scripts/task-team.mjs', import.meta.url));
@@ -26,6 +26,8 @@ const TEAM = fileURLToPath(new URL('../../../scripts/task-team.mjs', import.meta
 const STAGES = Object.freeze({
   tests: ['tests'], code: ['code', 'documents'], documents: ['documents'], checks: ['checks'], changes: ['tests', 'code', 'documents'], 'prepare-release': ['prepare-release'],
 });
+/** The phases that commit, so each leaves the proofs of the conditions in order. */
+const WRITES = Object.freeze(['tests', 'code', 'documents', 'changes']);
 const NOT_CHECKED = Object.freeze([
   { id: 'task-text', text: 'Whether the text of the task on its platform is still the one that was approved. The app reads it again before it starts a run.' },
   { id: 'main-branch', text: 'Whether the list of who approves is the newest one. It is read as this clone fetched it last.' },
@@ -78,6 +80,12 @@ function standInsOf({ check }, choice) {
   });
 }
 
+/** The form of the file with the proofs (interface 1.5). Nobody types the key, the version or its digest. */
+function proofsOf(key, { text, language, document }, { version }) {
+  const conditions = readAnalysis(text, { language }).conditions.map(({ id }) => ({ id, proofs: [] }));
+  return { file: `docs/tasks/${key}/proofs.json`, form: { schema: 'task-proofs.v1', producedBy: 'develop-task', task: key, analysis: { version, document }, conditions } };
+}
+
 function begin(key, root, phase) {
   if (isOnMain(root)) return stop(why('on-the-main-branch', 'The main branch is open here. The development of a task has a branch of its own.'));
   const { state, why: reasons, analysis, approval, choice, lacks } = approvedAnalysis(root, key);
@@ -93,6 +101,7 @@ function begin(key, root, phase) {
   return {
     state: 'ready', why: [], task: key, analysis: { path, language, document }, approval, phases,
     ...(phase ? { phase, agents: phases[phase], wave: waveOf(key, phase) } : {}),
+    ...(WRITES.includes(phase) ? { proofs: proofsOf(key, analysis, approval) } : {}),
     standIns: choice ? standInsOf(answer, choice.value) : [], commit: runGit(root, ['rev-parse', 'HEAD']).trim(), notChecked: NOT_CHECKED,
   };
 }

@@ -288,7 +288,8 @@ interface TaskFacts {
   mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
   analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
   // Every file, in the order of their numbers, judged by the service `approvals` (below). `written: false`: a withdrawal that is only on this computer so far, always last
-  approvals: { approval: Approval, valid: boolean, written?: false }[] | null;
+  // `file`: its path from the folder of the project, as an order names it. A withdrawal that is not written yet has none
+  approvals: { file?: string, approval: Approval, valid: boolean, written?: false }[] | null;
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
   delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
   run: { phase: string, waiting: number } | null;    // from interface 3; always null while the engine is switched off
@@ -514,6 +515,124 @@ the base group: who writes the tests, who writes the code (an open place that th
 **Words.** The plugin is English and gives ids. The Italian and the English that the app shows are C11's, in `src/parts/team/words.mjs`: `team.rule.<id>` with `.why`, `.unknown`, `.lock` and `.loses`, `team.area.<id>`, `team.gap.<id>`, and one for each department in `src/parts/departments/words.mjs`. The app never
 takes a sentence apart. An id it does not know, from a newer plugin, is shown with the plugin's own sentence, marked as English. A test reads `task-team.json` and fails when an id has no text. An id never changes its meaning: another rule gets another id.
 
+### 1.5 The proofs of the conditions
+
+Slice K6. The analysis says which proofs are planned; `docs/tasks/<key>/proofs.json` says where they are, so that R1 can put a condition next to its proof. The phase of `develop-task` that writes the tests writes the file (`documents` for a task without code), and `code` and `changes`
+correct it when a test moves. It is committed with the work, so each commit has its own.
+
+**The file never says that something passed.** It has no field for a result. A result comes only from a check that ran on that very commit. What an agent writes in `name` and `reason` is shown as the words of an agent.
+
+```json schema=task-proofs.v1
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "producedBy", "task", "analysis", "conditions"],
+  "properties": {
+    "schema": { "const": "task-proofs.v1" },
+    "producedBy": { "type": "string", "minLength": 1, "maxLength": 100, "description": "The skill or the agent that wrote it" },
+    "task": { "type": "string", "maxLength": 63, "description": "The key, with the same form as in approval.v1" },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "document"],
+      "description": "The version whose conditions these are, with the words of approval.v1",
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "document": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "The digest of its bytes" }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 999,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "proofs"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^C[1-9][0-9]{0,2}$" },
+          "proofs": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["of", "kind"],
+              "properties": {
+                "of": { "enum": ["code", "product"], "description": "Which of the two proofs of the analysis: that of the code, or that in the product" },
+                "kind": { "enum": ["test", "by-hand", "none"] },
+                "file": { "type": "string", "minLength": 1, "maxLength": 400, "description": "From the folder of the project, the one with docs/tasks, with /. The file of the test; for by-hand, the file with the steps, when there is one" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 300, "description": "test: the name of that one test, letter for letter as it stands in the file. by-hand: what a person does" },
+                "command": { "type": "string", "minLength": 1, "maxLength": 500, "description": "test only: the command that runs it. Nothing starts it from here" },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "none only: why there is no proof" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+```json example=task-proofs.v1
+{
+  "schema": "task-proofs.v1",
+  "producedBy": "develop-task",
+  "task": "PRE-70",
+  "analysis": { "version": 2, "document": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae" },
+  "conditions": [
+    { "id": "C1", "proofs": [
+      { "of": "code", "kind": "test", "file": "test/bookings/test_move.py", "name": "test_move_to_free_time", "command": "python -m pytest test/bookings/test_move.py" },
+      { "of": "product", "kind": "by-hand", "name": "Move a booking to tomorrow" }
+    ] },
+    { "id": "C2", "proofs": [
+      { "of": "code", "kind": "test", "file": "test/bookings/test_move.py", "name": "test_move_to_taken_time", "command": "python -m pytest test/bookings/test_move.py" },
+      { "of": "product", "kind": "none", "reason": "Two people at once cannot be tried by hand" }
+    ] }
+  ]
+}
+```
+
+What the schema cannot say is in `lib/contract-rules.mjs`, so every place that checks a contract refuses it:
+
+| Rule | |
+|---|---|
+| a condition is there once | an id that comes twice is refused |
+| both proofs are spoken of | each condition has at least one with `of: code` and one with `of: product` |
+| `test` | has `file`, `name` and `command`, and no `reason` |
+| `by-hand` | has `name`, may have `file`, and has neither `command` nor `reason` |
+| `none` | has only `reason`, which says more than "none", and is the only one for its `of` |
+| a path stays inside the project | no `/` at the start, no `\`, no `:`, no part that is empty, `.`, `..` or `.git` |
+| what is not seen is refused | no control or invisible character in `file`, `name`, `command` and `reason` |
+
+**The program that compares it** knows the analysis, which the rules do not. R1 runs it with the person's Node.js by its full path, in the folder of the project, as the program of 1.4:
+
+`node plugins/emberdoor-core/skills/develop-task/scripts/proofs.mjs <key> [--commit <the whole id>]`
+
+Without `--commit` it is the commit that is open there. It reads what git stores at that commit, never the disk. It writes nothing, and it never starts a `command`. One JSON object comes out:
+
+```ts
+type ProofsAnswer = {
+  format: 1, state: 'complete' | 'lacking' | 'not-judged', task?: string, commit?: string, file?: string,
+  analysis?: { path: string, document: string, version: number | null },   // as they are at that commit. null: not known
+  problems: { id: string, text: string, condition?: string, of?: 'code' | 'product' }[],
+  conditions: { id: string, proofs: (Proof & { state: 'found' | 'not-found' | 'not-known' | 'by-hand' | 'none' })[] }[],   // those of the analysis, in its order
+  notChecked: { id: string, text: string }[],
+};
+```
+
+| Exit | `state` | |
+|---|---|---|
+| 0 | `complete` | every condition of that version is there once, no other is, and every test that is named is in its file |
+| 1 | `lacking` | `problems` says what |
+| 2 | `not-judged` | git, the commit or a file could not be read. It is never taken for a yes |
+
+- The ids in `problems`: `no-proofs`, `proofs-damaged`, `proofs-of-another-task`, `proofs-of-another-version`, `no-analysis`, `two-languages`, `other-name`, `not-a-plain-file`, `analysis-not-text`, `analysis-without-conditions`, `condition-missing`, `not-in-the-analysis`, `no-such-file`, `no-such-test`, `file-not-read` and `could-not-judge`. With the first four, `conditions` has every id of the analysis with no proofs: those are "not proven".
+- **`found` means that the name stands in that file at that commit, as a whole name. It is no result.** A test that is skipped, commented out or empty is found too. R1 says "proven" only when a check that ran on the same commit gives the result of that test, and otherwise "not proven", with the proof that is named.
+- `notChecked` always has `result`. It has `version` when the branch of the analysis is gone, never had this text, or its history is not whole: the digest then says alone which version it is. When the branch is there, the number is compared too.
+
 ## 2. A platform, and one write on it
 
 ### 2.1 Reading
@@ -555,9 +674,10 @@ type Rest = { received: number, duplicates: number, drafts: number, leftOut: num
 type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
 /**
  * `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list.
+ * `detail` (added on 2026-12-25 with J2): from a closed list of the adapter; the app has a sentence for each. For Jira it tells apart the program that is missing, the name of the key that is missing and the key that is refused.
  * `notShown`: only from `read(id)`, with `not-found-or-no-right`. The platform was asked for this very task, in a place that the account can read, and does not show it.
  */
-type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason, notShown?: true };
+type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason, detail?: string, notShown?: true };
 type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-right' | 'too-many-requests' | 'unexpected-answer' | 'stopped' | 'too-large' | 'program-missing';
 ```
 
@@ -725,8 +845,27 @@ Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The only other `done` is that of `itIsThis`, which has `saidBy` and no `readBack`; no adapter can answer it. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task and have different titles. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- **A task of this computer is made once** (agreed on 2026-12-25). As soon as one `create` for a `local:` task has a `made` in its first call, by the history of the task or by the list of the open writes, every other `create` for that task is refused, in every place and on every platform. It is asked at the preview, before the dialog and before each call.
+  The answer is `not-allowed` with one of two details:
+  - `made-already`: it has a number. The page shows that number and offers no second write.
+  - `made-not-known`: the history of the task could not be read, so it may have one. Nothing is sent. The person looks on the platform, and can write the task anew.
+  `resume` of the write that made it goes on, because its calls that are done count. An `unknown` write that never had a number and was let go does not count: the person has said that they looked.
+- **A new task on GitHub that is not as it was sent is `unknown`, and keeps its number.** The reason is `changed`, and the detail names what is different: `text-differs`, `kind-differs`, `person-differs`, or `several-differ` for more than one. When the title is another one it stays `read-back-differs`. The page says that the task was made, with its number.
 - **`because` is the name of a rule, and never a yes** (D7). The names are the four of `automatic` in `task-rules.v1`. Only `taking` lets something go, for `assignee` and `state` (REQ-DESK-195): what the other three are about is not decided. Any other name, or another kind, is refused with `no-rule`, and what only a person does with `never-by-rule`.
   When it is sent, the service `automatic` fetches the rules from the main branch and says whether it goes without the dialog. Then `by` is `rule`. In every other case the dialog asks as for a press, and `by` is `press`. The rest of the path is the same: the second reading, one call once, the reading back and the history.
+- **A rule moves a card only from what was read for that change** (agreed on 2026-12-25). The parts of the service, all in `desktop/src`:
+
+```ts
+/** computer/tasks/main-branch-file.mjs. Every name out of one fetch and one commit. `read(project, name)` stays as it was: its tracker.json may be an older copy. */
+latest(project: string, names: ('tasks.json' | 'tracker.json')[]): Promise<Record<string, Found>>;
+/** core/tasks/automatic.mjs, pure. `maps` is the answer of mapsOf. `people` are the ids of who has the task now, null when that is not known. */
+howOf(given: { rules, kept, change: Change, task: string, account: string, maps, people: string[] | null }): 'alone' | 'first' | 'ask';
+/** services/tasks/automatic.mjs. `githubRead` took the place of `delivery`: the delivery file of this computer never decides here. */
+createAutomatic(given: { dataStore, project, mainBranchFile, githubRead, tasks: { writes }, now? });
+```
+
+  A `state` goes by itself only out of a state that `tracker.json` matches to "to do" and to no other step, only to the one of the step, only when its `provider` is the platform of the task, and only when the person has the task and nobody else does. A card without a state asks. On Jira every change asks. What is not known asks.
+- **Whoever sends the `state` of a taken task reads who has it once more right after**, by a rule and by a press, because the write of a state does not look at it. When they are others, or it could not be read, the page says so and does not say that the task is the person's. Nothing is undone. `taskTake.take` answers it in `holders`: the names, or null for not read, and absent when nothing changed.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. For a comment and a new task W1 holds this for every platform: a `not-sent` of a look becomes `unknown`, `not-seen`.
@@ -802,14 +941,14 @@ interface TaskEngine {
   /** What a question is about. Null as soon as the person has answered, when it is closed or its run is over, and for an id nobody asked. */
   question(questionId: string): Promise<Question | null>;
   /** The answer comes from a dialog of the system or, for a question with choices, from the page. A reply that does not fit is refused as a mistake of the caller. */
-  answer(questionId: string, reply: Reply): Promise<'taken' | 'too-late' | 'not-known'>;
+  answer(questionId: string, reply: Reply): Promise<'taken' | 'too-late' | 'not-known' | 'declined'>;   // 'declined' only through EngineSide (below)
   tell(runId: string, text: string): Promise<'taken' | 'over' | 'not-known'>;       // to the whole team
   /** 'stopped' only when the run is over. 'asked' only for 'after-this-phase'. 'over': there was nothing to stop. It rejects when the program says that it could not. */
   stop(runId: string, when: 'now' | 'after-this-phase'): Promise<'stopped' | 'asked' | 'over' | 'not-known'>;
   /** Every folder in which a program is at work, or may be (3.9). */
   holds(): Hold[];
   /** Frees a folder that `may-still-run`, after a person's confirmation. 'other-run': it was given for another run than the one that holds it now. */
-  release(folder: string | null, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run'>;
+  release(folder: string | null, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run' | 'declined'>;
   /** The events of every run, and `holds-changed`, which is of no run. */
   subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
@@ -824,6 +963,10 @@ type Question = { whole: boolean, print: Sha } & (
 /** `shown` is the `print` of the question that was on the screen. `choices`: for each `key` that was asked, the keys of the options; one of them unless `several`. */
 type Reply = { allow: false } | { allow: true, shown: Sha } | { choices: Record<string, string[]>, shown: Sha };
 
+/**
+ * `declined`: the person said no in the dialog of the system, or closed it. The port never says it: `main/engine.mjs` asks before it calls the port.
+ * Nothing has changed then: a question still waits and can be answered again, and a folder is still held. A permission that needs more than five dialogs can only be refused.
+ */
 /** What an adapter gives to the port, which numbers the events, checks, and keeps the limits of time. */
 interface EngineProgram {
   check(project: string): Promise<unknown>;                            // read by the port: what it does not know is 'not-known'
@@ -845,6 +988,7 @@ type Say = (news: News, about?: Omit<Question, 'print'>) => void;
 
 /** What the port asks the app, each just before it is needed. */
 interface EngineLooks {
+  /** The last valid yes holds now, `order.approval` is its file, and `order.folder` has that same answer and the analysis with the digest that it names. Anything else is `not-approved`. */
   approved(order: PhaseOrder): Promise<boolean>;
   /** What there is already of the result of this phase, asked before the start: another text whenever a commit, a document or a handoff is another. */
   resultsNow(order: PhaseOrder): Promise<string>;
@@ -1194,7 +1338,7 @@ type TaskOrder = { v: 1, task: string, run: string, folder: string };   // folde
 ```
 
 - It is no secret: it opens nothing and is in no log. It is one of the few variables that ADR-0014 lets through.
-- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. The [MCP page](https://code.claude.com/docs/en/mcp) documents the form with a default for `.mcp.json`, and gives the server of a plugin access to the same variables as any other; its example for a plugin has no default. A reference that is not filled in stays as text and the server still loads: here that means no order. That the value arrives has not been tried: C3 looks at it in X2.
+- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. The [MCP page](https://code.claude.com/docs/en/mcp) documents the form with a default for `.mcp.json`, and gives the server of a plugin access to the same variables as any other; its example for a plugin has no default. A reference that is not filled in stays as text and the server still loads: here that means no order. That the server keeps the handoff with the task when the value is filled in as documented is proven with the real server; that Claude Code fills it in is looked at in X2.
 - One new file reads it, `plugins/emberdoor-core/lib/task-order.mjs`, for the server and for the gates. No tool has a parameter for the task or the run, and what an agent types in `task`, `run` or `round` is replaced, with a note in the answer.
 - `folder` is the `dir` of every call to the library, never the folder where the agent is at that moment: an agent can enter another repository.
 - C3 refuses to start when the project's own settings name this variable in their environment block, and says which file does it.
@@ -1254,6 +1398,7 @@ Its exit code is 0 when the task was read, also when nothing is kept of it yet, 
 | the folder cannot be read, or the program fails | `not-read` with the reason. Never "nothing happened" |
 
 - **For the end of a phase** the last valid handoff that names the run counts. With none, `missing`. When a newer file than it, or any new file when there is none, cannot be read at all, nobody can say whose it is: `delivered` fails, and row 11 of 3.5 follows.
+- `handoff.file` of the event is the `file` of the trace, letter by letter: C10 finds the open document by it. A test writes one with the real server and reads it with both readers.
 - The event `handoff` is told by C3 for each new file that names this run, after the program has read it, and for each new one that is not valid, with `valid: false`. A figure carries a document only when it is `true`.
 - **Limit:** these files are a record, not a proof against the agent. An agent that can run commands can read the variable and write in the folder by hand. That is why the approval, the branch and the artifacts are looked at by the app itself, and why no file here opens a next phase.
 

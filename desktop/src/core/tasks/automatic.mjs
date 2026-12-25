@@ -10,6 +10,7 @@
  * the same kind was agreed in the dialog with the same account, and none failed for that task. Everything else asks.
  */
 import { readText, setAt, valueOf } from '../json-text.mjs';
+import { saysOnly, stateFor } from './state-map.mjs';
 
 export const ASK = 'ask';
 export const ALONE = 'alone-and-tell';
@@ -20,10 +21,16 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 const own = (table, name) => (isObject(table) && typeof name === 'string' && Object.hasOwn(table, name) ? table[name] : undefined);
 const eachOf = (table, fits) => isObject(table) && Object.entries(table).every(([name, value]) => fits(name, value));
 
-/** For each kind, whether a change is no more than being at that step: the person takes only for themselves, and never from somebody. */
+const isOnly = (people, account) => people?.length === 1 && people[0] === account;
+/**
+ * For each kind, whether a change is no more than being at that step. The person takes only for themselves, and never from somebody.
+ * A card is moved only when the person has the task alone, and only out of a state that the group matched to "to do" in tracker.json:
+ * a card without a state, or in another column, was put there by somebody for a reason that nobody here knows.
+ */
 const FITS = Object.freeze({
-  assignee: ({ from, to }, { account }) => from?.length === 0 && to?.length === 1 && to[0] === account,
-  state: ({ item, to }, { state }) => Boolean(item) && state !== null && to === state,
+  assignee: ({ from, to }, { account }) => from?.length === 0 && isOnly(to, account),
+  state: ({ item, from, to }, { account, people, maps, step }) => Boolean(item) && isOnly(people, account)
+    && maps.source === 'tracker' && saysOnly(maps, from, 'to-do') && to === stateFor(maps, step),
 });
 const KINDS = Object.freeze({ taking: ['assignee', 'state'], analysisReady: [], merged: [], done: [] });
 
@@ -59,12 +66,12 @@ export const strictest = (rules, kept) => Object.fromEntries(NAMES.map((name) =>
 
 /**
  * `alone`, `first` (asked, and after this yes it goes by itself) or `ask`. `rules` is the answer of `taskRulesOf`, `account` the
- * id of who would write, and `stateOf(step)` the state of the platform for a step, or null.
+ * id of who would write, `maps` the answer of `mapsOf` and `people` the ids of who has the task now, null when that is not known.
  */
-export function howOf({ rules, kept, change, task, account, stateOf }) {
+export function howOf({ rules, kept, change, task, account, maps, people }) {
   const { kind, because: name, place, with: given } = change;
   if (!canBeByRule(change) || !task || strictest(rules, kept)[name] !== ALONE || asksHere(kept, name, task)) return ASK;
-  if (!FITS[kind](given, { account, state: stateOf(STEP_OF[name]) })) return ASK;
+  if (!FITS[kind](given, { account, maps, people, step: STEP_OF[name] })) return ASK;
   const agreed = own(kept.agreed[name], kind);
   return agreed?.account === account && agreed.place === place ? 'alone' : 'first';
 }

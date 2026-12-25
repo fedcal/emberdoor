@@ -4,7 +4,7 @@ import { visibleLine, visibleText } from '../../core/tasks/suspect-text.mjs';
 import { when } from '../../core/when.mjs';
 import { List, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
-import { LongText, Sign } from '../../ui/task-pieces.jsx';
+import { cutFrom, LongText, Sign } from '../../ui/task-pieces.jsx';
 import { syncOf } from './part.mjs';
 
 /** The names of the platforms, the same in every language. */
@@ -29,11 +29,25 @@ export function useSync() {
 /** Two people can have the same name, so a person is always shown with their account. */
 export const personOf = (names, id) => (Object.hasOwn(names, id) ? `${plain(names[id])} (${visibleLine(id)})` : visibleLine(id));
 
-/** One value of a field: null is one that nobody knows, and an empty one is said. A list has a line for each of its things. */
-export function Value({ id, name, value, what }) {
+/** The number of the first character in which two texts differ, as they are shown; 0 when they are not two texts. */
+export function differFrom(one, other) {
+  if (typeof one !== 'string' || typeof other !== 'string') return 0;
+  const [here, there] = [one, other].map((text) => Array.from(visibleText(text)));
+  const at = here.findIndex((sign, i) => sign !== there[i]);
+  return at < 0 ? here.length : at;
+}
+
+/** Said when two long texts are the same at the beginning, so that what is shown is not taken for all there is before. */
+export function SameBeginning({ id, values, from }) {
+  const { say } = useSync();
+  return values.some((value) => typeof value === 'string' && cutFrom(visibleText(value), from) > 0) ? <Words quiet small id={`${id}-from`}>{say('same-beginning')}</Words> : null;
+}
+
+/** One value of a field: null is one that nobody knows, and an empty one is said. A list has a line for each of its things. `from`: as in LongText. */
+export function Value({ id, name, value, what, from }) {
   const { view, say } = useSync();
   if (value === null) return <Sign sign="not-known">{say('unknown')}</Sign>;
   if (value.length === 0) return <Words quiet>{say('nothing')}</Words>;
-  if (!Array.isArray(value)) return <LongText id={id} text={visibleText(value)} more={say('more', { what })} less={say('less', { what })} />;
+  if (!Array.isArray(value)) return <LongText id={id} text={visibleText(value)} from={from} more={say('more', { what })} less={say('less', { what })} />;
   return <List kind="bullets" items={value.map((one, i) => ({ key: String(i), content: <Words>{name === 'assignees' ? personOf(view.names, one) : visibleText(one)}</Words> }))} />;
 }

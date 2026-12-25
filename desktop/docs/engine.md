@@ -7,8 +7,9 @@ reads and keeps no credential. Why it is done this way is in ADR-0014 (`docs/adr
 The switch `engine` is off. With it off none of this is in the package, and nothing here is started.
 
 The pages named here were read on 25 December 2026. **Nothing on this page was tried with the real program and a model.** Everything
-was tried against a program that stands for it (`test/engine/claude.mjs`). What the documentation does not say is under
-[Not known](#not-known), and trial X2 has to answer it.
+was tried against a program that stands for it (`test/engine/claude.mjs`). Of the real program, 2.1.358, only `--version`, `--help` and
+`plugin list` were asked: its help has every option below. What the documentation does not say is under [Not known](#not-known), and
+[one trial](#the-trial-with-the-real-program) by a person has to answer it.
 
 ## The files
 
@@ -22,7 +23,7 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). What 
 | `ask-program.mjs`, `channel.mjs`, `questions.mjs`, `about.mjs` | the questions |
 | `trace.mjs`, `handoffs.mjs`, `in-order.mjs`, `branch.mjs`, `results.mjs` | what a phase has delivered |
 | `marks.mjs` | what a start of the app that crashed has left |
-| `project.mjs` | what the project brings that works by itself |
+| `src/computer/engine/approved-files.mjs` | the analysis and the answer that the folder of an order has |
 | `src/services/engine/` | the dialogs, whether the approval holds, and what the tasks know of a run |
 | `src/main/engine.mjs` | all of it put together |
 
@@ -39,31 +40,56 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). What 
 | `--mcp-config`, `--permission-prompt-tool mcp__emberdoor-app__ask` | the question goes to the app. Used when the questions are on | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
 | `--session-id` or `--resume` | the conversation has the id of the run | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
 | `--max-budget-usd` | when the person gave a limit. It is the program's own estimate | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
-| `--setting-sources user` | when the person chose to leave the settings of the project out | [CLI reference](https://code.claude.com/docs/en/cli-reference), [settings](https://code.claude.com/docs/en/settings) |
+| `--setting-sources user` | always. What the project brings is left out: see below | [CLI reference](https://code.claude.com/docs/en/cli-reference), [permissions](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder) |
 
-The first line on the input asks for nothing (`shouldQuery: false`), so no model is asked before the first message was read. Each message has
-`client_composed: true`, from 2.1.248: a `/` or an `@` in a text stays text. Both are on the page of the
-[Agent SDK](https://code.claude.com/docs/en/agent-sdk/typescript#sdkusermessage).
+**Nothing that a project brings for Claude Code is used.** Without a screen the program asks nobody about it
+([permissions](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder)): it would run the hooks of the project, let a skill
+allow tools for itself, and give an agent of the project
+[a mode of its own](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields). With `user` as the only source it reads "neither the
+project's settings files nor its `.mcp.json`" (the same page), and the
+[table of the sources](https://code.claude.com/docs/en/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources) has the hooks,
+skills, commands, agents, `CLAUDE.md` and rules of the project under the source `project`. Skills found later in a subfolder are left out too since
+2.1.69 ([changelog](https://code.claude.com/docs/en/changelog)). What an administrator has set still counts. Two things follow:
 
-`EMBERDOOR_TASK_ORDER` says which task and which run it is (interface 3.12). It opens nothing. **A project that sets this variable does
-not start:** its settings would win over what the app says.
+- the agents do not get the instructions of the project, unless they open the file themselves;
+- our plugins have to be on for the person (scope `user`). One that is on for a single project does not load, and the run ends as
+  `plugins-missing` before it gets work. The check before the start does not look at that yet.
+
+Two messages go in. The first has the facts of the order and asks for nothing (`shouldQuery: false`), so no model is asked before the
+first message of the program was read. It has `client_composed: true`, from 2.1.248: a `/` or an `@` in it stays text. Both are on the page
+of the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/typescript#sdkusermessage).
+
+The second starts the work: `/emberdoor-core:analyse-task <phase>` for `draft`, `analysis` and `analysis-changes`, and
+`/emberdoor-core:develop-task <phase>` for the others. Both skills have `disable-model-invocation: true`, so
+[only a person's command starts them](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill), and
+[`claude -p` takes such a command](https://code.claude.com/docs/en/headless) at the beginning of a prompt. This line has fixed words only and
+nothing of a task, because it is read for commands.
+
+`EMBERDOOR_TASK_ORDER` says which task and which run it is (interface 3.12). It opens nothing. The server of the plugin gets it because the plugin's `.mcp.json` names it as
+`${EMBERDOOR_TASK_ORDER:-}`, and the [MCP page](https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json) says that this
+form is filled in from the environment. A test fills it in as that page says, starts the real server, and finds the handoff with the
+task and the run.
 
 ## Before a start
 
 1. The one check of the app (`src/computer/engine/check.mjs`): what is known to be wrong refuses, and what is not known does not. Below 2.1.337
    the program is too old. The page and a start that ask together start one `claude auth status`.
-2. The person is asked before the first run in a project, and again when what it brings is another. `claude -p` uses the hooks,
-   variables and servers of a project without asking
-   ([permissions](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder)). With "without them" the
-   instructions of the project are not read either.
-3. For a phase that needs it, whether the approval holds now (`approved.mjs`). Until slice T8 is there, no approval can be read, and these phases answer `not-approved`.
-4. The first message: another mode is `mode`, and without the plugin that has the gates it is `plugins-missing`. The work is given after that.
+2. The person is asked once, before the first run in a project. The dialog says that what the project brings is left out.
+3. For a phase that needs it, whether the approval holds now (`approved.mjs`): the last valid answer is a yes to the analysis and the text
+   of now, and the order names the file of that answer. The folder of the order has to have that same answer, and the analysis with the digest
+   that it names (`approved-files.mjs`). Anything else is `not-approved`.
+4. The first message: another mode is `mode`. Without the plugin that has the gates, or when the program lists its commands and the skill of the
+   phase is not one of them, it is `plugins-missing`. The work is given after that.
 
 ## The end
 
 `run-ended` is said once, when the process and its children are gone. The app ends a process as the
 [page says](https://code.claude.com/docs/en/headless#stop-a-run-with-sigterm), first asking and then by force. A stop settles within 9 seconds
 also when the program ignores both signals.
+
+The app looks each second at what the program has started, also while nothing is wrong, so when it ends by itself or crashes its children are
+ended too, and only then is the folder free. **Limit:** a child that leaves the group of the program within the last second before a crash is not
+seen. On Windows nobody looks, so there a crash can leave one.
 
 An id works once. After a stop, or a start that was asked with it, nothing is started with it again.
 
@@ -112,14 +138,14 @@ can name in its settings.
 
 ## Limits
 
-- Hooks inside a skill or an agent of the project are not in the list that the person sees.
-- A settings file that changes during a run can set the variable. The handoff then names another run, and counts as missing.
 - 60 seconds without a word are shown as "quiet". That does not mean that nothing is going on.
-- A child that left the group of a program that crashed is not seen.
 - Files that git ignores, and changes inside a submodule, are not compared.
 - A program of the same person can read the file with the mark. It protects from others, not from the person's own programs.
 - Nobody reads `team.json` yet (slice C11), so no figure takes or leaves a desk because the team changed. The end of a task does free the desks.
-- The skills `analyse-task` and `develop-task` that the work names are slice K2, and are not in the plugin yet.
+- **While the questions are off no phase can deliver.** To write a file, to start the programs of a skill, to commit and to write the
+  handoff each need a yes in this mode ([headless](https://code.claude.com/docs/en/headless)), and without questions the answer is no, unless the
+  person's own settings allow it. The phase then ends as `no-result`.
+- The order has no depth for an analysis, so the skill uses `full`.
 
 ## Not known
 
@@ -127,19 +153,53 @@ For trial X2, with the real program. Until then the app takes the careful side.
 
 | Not known | What the app does meanwhile |
 |---|---|
-| whether the first message is said before any input | writes a line that asks for nothing |
+| whether the first message is said before any input | writes the facts first, which ask for nothing |
+| whether a command still starts its skill when the facts were put before it: a message that asks for nothing is "merged into the next" one | if it does not, nothing is delivered, and the phase is `no-result` |
 | how the arguments of the question tool are named | reads `tool_name`, `input` and `tool_use_id`; without them only a no |
 | whether the call is on the stream before its question arrives | then the question names no agent |
 | what happens to an answer that comes after a long time | gives a sign each minute |
 | what happens when the input is closed while a question is open | keeps it open |
 | the first version that says which run of an agent an event is of (the documentation has it for the SDK only) | no version is called good enough, and "not known" does not refuse |
-| whether `EMBERDOOR_TASK_ORDER` reaches the server of the plugin | without it the handoff names no run, and counts as missing |
+| whether the program fills `EMBERDOOR_TASK_ORDER` in for the server of the plugin, as its page says | without it the handoff names no run, and counts as missing |
 | whether a resumed phase keeps the names of the agents | counts them again |
 | whether one agent can be stopped by itself | only the whole run can be stopped |
 | what an agent in the background does after a stop | ends the whole group of processes |
 | whether the commands that Claude Code starts leave its group | looks for its children too |
 | how a run is ended on Windows | written for `taskkill`, not tried |
-| whether `--setting-sources user` leaves `.mcp.json` out too | the dialog speaks of the settings only |
+| whether an older kind of file of a project, such as an output style or a workflow, is left out by `--setting-sources user` | names only what the pages list |
+| how the first message writes the name of a skill of a plugin | compares with `emberdoor-core:<skill>`. With another form every start would be `plugins-missing` |
+
+## The trial with the real program
+
+A person starts it, with their account and at their cost: at most 2 USD for each part but the first, by the program's own estimate. It
+needs `emberdoor-core` in a version with the skill `analyse-task`, and `emberdoor-pmo`, both installed with the scope `user` and switched on.
+When something is missing it says what, and starts nothing. It works in a project of its own in the temporary
+folder, and says where. Nobody else has to run it, and no agent may.
+
+```bash
+cd desktop
+node scripts/engine-trial.mjs                  # says what the parts are, and starts nothing
+node scripts/engine-trial.mjs first --start    # by the documentation no model is asked; 0.01 USD at most
+node scripts/engine-trial.mjs closed --start
+node scripts/engine-trial.mjs asks --start     # say yes to one question and no to another
+node scripts/engine-trial.mjs stop --start
+node scripts/engine-trial.mjs asks --start --resume <project> <run>    # both as `asks` has printed them
+```
+
+What it has to show. Each line that it prints is JSON, and the last one is a summary.
+
+1. `first`: `firstMessageWithoutInput` or `firstMessageAfterTheFacts` is true, `mode` is `default` and `listsSkill` is true.
+2. `asks`: an agent of the team begins (`worker-started`). The command has started the skill although the facts came before it.
+3. `asks`: each question has `whole: true`, the right tool and its whole text. The yes lets that one call go on, and the no does not.
+4. `asks`: wait 31 minutes before one answer. The answer is still `taken`, and the work goes on.
+5. `asks`: an event `handoff` with `valid: true`, then `phase-ended` with `completed`. The order has reached the server of the plugin.
+6. `asks`: `namesTheRunOfAWorker` is true. Its `version` is then the first known one for `FIRST_WITH_RUNS`.
+7. `closed`: `refused` names the tools that need a yes. It says what a run without questions can do at all.
+8. `stop`: `stopped` in less than 9000 ms, and `ps -axo pid,command | grep <run>` shows no `claude` with the id of that run.
+9. `--resume`: it goes on with that conversation. Compare the `worker` of its events with those of the run before.
+
+When 1 to 5 hold, `ASKS` in `src/main/engine.mjs` can become true. The file named in `said` has all that the program said: it can hold
+what the agents wrote, and is not to be sent to anybody without reading it. On Windows, part `stop` has to be run once too.
 
 ## Try it
 

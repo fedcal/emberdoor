@@ -69,7 +69,7 @@ function Text({ data: { page, file } }) {
   const { t, session } = useInterface();
   if (page.state === 'empty') return <PageState id="analysis-empty" kind="empty" word={t('analysis.absent.word')} title={t('analysis.empty')}>{t('analysis.empty.explain')}</PageState>;
   if (page.state === 'refused') return <PageState id="analysis-refused-text" kind="error" title={t('analysis.version.not-read')}>{t('analysis.state.not-utf8')}</PageState>;
-  if (page.state === 'plain') return <><Message id="analysis-plain" tone="warning" body={<><Words strong>{t('analysis.plain')}</Words><Words>{t(`analysis.plain.${WHY_PLAIN.includes(page.reason) ? page.reason : 'unnamed'}`)}</Words></>} /><Code framed>{page.text}</Code></>;
+  if (page.state === 'plain') return <><Message id="analysis-plain" tone="warning" body={<><Words strong>{t('analysis.plain')}</Words><Words>{t(`analysis.plain.${WHY_PLAIN.includes(page.reason) ? page.reason : 'unnamed'}`)}</Words>{page.hasMark && <Words>{t('task.write.mark.there')}</Words>}</>} /><Code framed>{page.text}</Code></>;
   return <DocumentPage page={page} name={file} placeOf={placeOf} onFollow={session.followInAnalysis} onHeading={session.moveInAnalysis} />;
 }
 

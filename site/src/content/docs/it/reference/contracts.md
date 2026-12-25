@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I ventinove schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I trenta schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I ventinove contratti
+## I trenta contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -57,6 +57,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `approval.v1` | In incubazione. La risposta di una persona su una versione precisa di un'analisi o di una prova | una persona, nell'app desktop; ancora nulla lo scrive |
 | `task-rules.v1` | In incubazione. Le regole di un gruppo per le sue attività | una persona; lo leggono le skill `analyse-task` e `develop-task` |
 | `task-team.v1` | In incubazione. Che cosa una persona ha cambiato nella squadra proposta per un'attività | una persona; lo legge la skill `develop-task` |
+| `task-proofs.v1` | In incubazione. Dove sono le prove di ogni condizione di un'attività | la skill `develop-task`; lo legge il suo `scripts/proofs.mjs` |
 
 ---
 
@@ -857,6 +858,66 @@ Un agente che scrive codice senza uno specialista ha `stands-in`: nomina il tipo
 }
 ```
 
+## `task-proofs.v1`
+
+In incubazione, come `handoff.v3`. Dove sono le prove di ogni condizione di un'analisi, `docs/tasks/<key>/proofs.json`, nello stesso commit
+del lavoro. **Obbligatori:** `schema`, `producedBy`, `task`, `analysis`, `conditions`.
+
+Ogni condizione c'è una volta sola e parla di tutte e due le prove, quella del codice (`code`) e quella nel prodotto (`product`). Un `test`
+ha il suo file, il suo nome e il suo comando; `by-hand` dice che cosa fa una persona; `none` dice perché. Un percorso che esce dal progetto
+viene rifiutato. **Non c'è un campo per il risultato:** lo dà solo un controllo eseguito sullo stesso commit.
+
+`skills/develop-task/scripts/proofs.mjs <key> [--commit <id>]` confronta il file con l'analisi e con i file di un commit. Finisce con 0 quando
+non manca nulla, 1 quando manca qualcosa, 2 quando nessuno ha potuto giudicare. Trova il nome di un test, e non lo esegue mai.
+
+```json
+{
+  "schema": "task-proofs.v1",
+  "producedBy": "develop-task",
+  "task": "PRE-70",
+  "analysis": {
+    "version": 2,
+    "document": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+  },
+  "conditions": [
+    {
+      "id": "C1",
+      "proofs": [
+        {
+          "of": "code",
+          "kind": "test",
+          "file": "test/bookings/test_move.py",
+          "name": "test_move_to_free_time",
+          "command": "python -m pytest test/bookings/test_move.py"
+        },
+        {
+          "of": "product",
+          "kind": "by-hand",
+          "name": "Move a booking to tomorrow"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "proofs": [
+        {
+          "of": "code",
+          "kind": "test",
+          "file": "test/bookings/test_move.py",
+          "name": "test_move_to_taken_time",
+          "command": "python -m pytest test/bookings/test_move.py"
+        },
+        {
+          "of": "product",
+          "kind": "none",
+          "reason": "Two people at once cannot be tried by hand"
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## Aggiungere un contratto
 
 1. Aggiungi `<sostantivo>.v<major>.schema.json` a `plugins/emberdoor-core/schemas/`, JSON Schema
@@ -900,6 +961,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
+| `task-proofs.v1` | `schemas/task-proofs.v1.schema.json` | `schema`, `producedBy`, `task`, `analysis`, `conditions` | 5 |
 | `task-rules.v1` | `schemas/task-rules.v1.schema.json` | `schema`, `members`, `approvers` | 6 |
 | `task-team.v1` | `schemas/task-team.v1.schema.json` | `schema`, `task`, `analysis`, `changes` | 4 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
@@ -1380,6 +1442,18 @@ proprietà aggiuntive rifiutate.
 | `rejected` | `array<object>` | no | items 0–6 |
 | `invertChecks` | `array<object>` | no | items 0–5 |
 | `reScans` | `integer` | no | 0–1 |
+
+### `task-proofs.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "task-proofs.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–100 |
+| `task` | `string` | sì | length 0–63 |
+| `analysis` | `object` | sì | — |
+| `conditions` | `array<object>` | sì | items 1–999 |
 
 ### `task-rules.v1` campi
 

@@ -67,6 +67,7 @@ test('one that belongs to another task is refused, wherever it is told, and also
     const s = await lost(mayBe('81'), { local });
     await before(s);
     assert.equal((await s.writes.itIsThis(s.writeId, '81')).answer, expected);
+    assert.equal(s.said.dialogs.length, expected === 'said' ? 1 : 0, 'nobody is asked about one that cannot be it');
   }
 });
 

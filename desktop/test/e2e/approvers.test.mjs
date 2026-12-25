@@ -87,4 +87,21 @@ describe('who approves, and what happens by itself', { skip: !ON.tasks && 'the s
     await s.page.locator('#preview-rules').waitFor();
     assert.equal(await file(), before);
   });
+
+  test('"Save in the file" asks in the dialog of the system: a no writes nothing, a yes writes the choice', async () => {
+    const before = await file();
+    const save = async (answer) => {
+      await s.page.locator('#preview-rules').click();
+      await s.answerDialogs(answer);
+      await s.page.locator('#save-rules').click();
+      await s.page.locator('#save-rules').waitFor({ state: 'detached' });
+    };
+    await save(0);
+    await s.page.getByText('Nothing was written.').first().waitFor();
+    assert.equal(await file(), before);
+    await save(1);
+    await s.page.locator('#rules-written').waitFor();
+    assert.match((await s.asked()).detail, /tasks\.json[\s\S]*Lines added: \d+/);
+    assert.deepEqual(JSON.parse(await file()), { ...JSON.parse(before), automatic: { done: 'alone-and-tell' } });
+  });
 });

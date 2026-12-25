@@ -12,7 +12,7 @@ import { placeIn, project, put, tempDir, WORK } from '../../../plugins/emberdoor
 import * as realFiles from '../../src/computer/files.mjs';
 import { createHandoffFiles } from '../../src/computer/engine/handoff-files.mjs';
 import { doingOf, keyOf, pageOf, readTrace } from '../../src/core/engine/handoffs.mjs';
-import { PRODUCT } from '../../src/core/identity.mjs';
+import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 
 const KEY = 'PRE-70';
 const PLUGINS = fileURLToPath(new URL('../../../plugins', import.meta.url));
@@ -149,7 +149,7 @@ test('what the program says is not believed beyond its form', () => {
   const odd = { state: 'not-read', reason: 'answer' };
   for (const wrong of [trace({ handoffs: null }), trace({ stops: [7] }), trace({ handoffs: [entry(1, {}, { file: '../../etc/0001.json' })] }), trace({ handoffs: [entry(1, {}, { file: `/x/blackboard/tasks/${KEY}/0001.json` })] }), trace({ handoffs: [entry(1, {}, { file: '.emberdoor/blackboard/tasks/PRE-71/0001.json' })] }), trace({ handoffs: [entry(1, {}, { why: 'x' })] }), trace({ unreadLines: -1 }), { state: 'else' }, null]) assert.deepEqual(answered(wrong), odd, JSON.stringify(wrong));
   for (const wrong of [ended('no'), ended('{"format":2}'), ended('{"format":1,"problem":"x"}'), ended(JSON.stringify({ format: 1, trace: trace() }), { code: 2 }), ended('', { code: 1 })]) assert.deepEqual(readTrace(wrong, KEY), odd);
-  assert.deepEqual(answered(trace({ handoffs: [entry(1, {}, { file: `.foundry/blackboard/tasks/${KEY}/0001.json` })] })).state, 'read', 'a second state folder is a folder of the project too');
+  assert.deepEqual(answered(trace({ handoffs: [entry(1, {}, { file: `${FORMER.folder}/blackboard/tasks/${KEY}/0001.json` })] })).state, 'read', 'a second state folder is a folder of the project too');
 });
 
 test('when nobody could look the reason is said, and never that nothing happened', async () => {

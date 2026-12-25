@@ -1,3 +1,4 @@
+import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
 import { Badge, Button, Difference, ExampleNote, Facts, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line, PageState, TickList } from '../../ui/task-pieces.jsx';
@@ -46,7 +47,7 @@ function Group({ page, chosen }) {
           <Message id="approvers-means" tone={tone} role="status">{say}</Message>
         </>
       ) : (
-        <PageState id="approvers-unknown" kind="unknown" title={t('taskApprovers.unknown')} actions={again} kept={t('taskApprovers.unknown.say')}>{t(`taskImport.reason.${page.people.reason}`)}</PageState>
+        <PageState id="approvers-unknown" kind="unknown" title={t('taskApprovers.unknown')} actions={again} kept={t('taskApprovers.unknown.say')}>{t(`taskImport.reason.${page.people.reason}`, { platform: PLATFORM_NAMES.github })}</PageState>
       )}
     </Section>
   );

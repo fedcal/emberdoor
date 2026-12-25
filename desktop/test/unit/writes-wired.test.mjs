@@ -13,6 +13,7 @@ import { createCommands } from '../../src/main/commands.mjs';
 import { createTaskServices } from '../../src/services/tasks/index.mjs';
 import { hostToAssemble } from '../host.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
+import { JIRA_PLACE, JIRA_TASK, ME } from '../tasks/jira.mjs';
 import { createStandInWriter } from '../tasks/writer.mjs';
 
 const TASK = 'github:example/orders#70';
@@ -54,6 +55,12 @@ test('a change that names a rule is asked in a folder whose main branch gives no
   const { preview } = await tasks.writes.prepare({ ...MOVE, because: 'taking' });
   assert.deepEqual([(await tasks.writes.send(preview.id)).by, asked, (await tasks.automatic.read()).wasRead], ['press', 1, false]);
   assert.throws(() => tasks.writes.giveRules(() => {}), /twice/);
+});
+
+test('a change of a task of Jira goes to the program for Jira, which stops here because nobody gave the name of a key', async () => {
+  const { tasks } = await wired();
+  const answer = await tasks.writes.prepare({ kind: 'assignee', place: JIRA_PLACE, target: JIRA_TASK, with: { from: null, to: ME } });
+  assert.deepEqual([answer.state, answer.reason, answer.detail], ['no', 'not-signed-in', 'no-key-name']);
 });
 
 test('under the example nothing is written, also when it is opened while the question is there', async () => {
