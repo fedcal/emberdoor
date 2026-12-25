@@ -5,7 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FORM } from '../../src/core/delivery-fields.mjs';
 import { LANGUAGES } from '../../src/core/preferences.mjs';
-import { PARTS } from '../../src/parts/index.mjs';
+import { holdersOf, mayReach } from '../../src/core/switches.mjs';
+import { EVERY_PART, SWITCHED } from '../../src/parts/index.mjs';
+import { DECIDERS, WRITERS } from '../allowed/index.mjs';
 
 /** Functions that only hold a list of smaller ones, each short. */
 const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens']);
@@ -73,10 +75,11 @@ test('each layer uses only what it may: the screens know no DOM, no Electron and
 
 test('a part is reached through the list only, and every folder of a part is on it', () => {
   const folders = readdirSync(path.join(APP, 'src', 'parts'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-  assert.deepEqual(folders.sort(), PARTS.map(({ id }) => id).sort());
+  assert.deepEqual(folders.sort(), EVERY_PART.map(({ id }) => id).sort());
+  const LISTS = ['index.mjs', 'task-parts.mjs', 'engine-parts.mjs'];
   for (const file of sources(path.join(APP, 'src'))) for (const name of imports(file).filter((i) => i.startsWith('.'))) {
     const [layer, part] = path.relative(path.join(APP, 'src'), path.resolve(path.dirname(file), name)).split(path.sep);
-    if (layer !== 'parts' || part === 'index.mjs' || file.endsWith(path.join('parts', 'index.mjs'))) continue;
+    if (layer !== 'parts' || part === 'index.mjs' || LISTS.some((list) => file.endsWith(path.join('parts', list)))) continue;
     assert.ok(file.includes(`${path.sep}parts${path.sep}${part}${path.sep}`), `${file} reaches into the part ${part}`);
   }
 });
@@ -85,14 +88,14 @@ test('one place answers the window, one tells it, and one writes the data of the
   const named = (pattern, folder = 'src') => sources(path.join(APP, folder)).filter((f) => pattern.test(withoutComments(readFileSync(f, 'utf8')))).map((f) => path.relative(path.join(APP, 'src'), f).split(path.sep).join('/')).sort();
   assert.deepEqual(named(/ipcMain\.(?:handle|on)|\bipc\.(?:handle|on)\(/), ['main/wiring.mjs']);
   assert.deepEqual(named(/webContents\.send\(/), ['main/main.mjs']);
-  // The updater leaves a note for the system beside the package it downloaded: it is not data of the app. Neither is the
-  // delivery file of a project, the only thing written there: its writer keeps its modes and refuses links.
-  assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), ['computer/delivery-writer.mjs', 'computer/files.mjs', 'computer/json-store.mjs', 'computer/update/squirrel.mjs']);
+  assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), [...WRITERS]);
 });
 
+/** The path of a screen in quotes, as `'ui/document.jsx'`, is the name of a file and not the object of a browser. */
+const withoutPaths = (text) => text.replace(/'ui\/[\w/-]+\.m?jsx?'/g, "''");
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {
   for (const wrong of ['window.emberdoor', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
-  for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
+  for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutPaths(withoutComments(readFileSync(file, 'utf8'))), FOREIGN, file);
   for (const file of PARTS_OF_APP().filter((f) => !f.endsWith('computer.mjs'))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
 });
 
@@ -142,7 +145,7 @@ test('nothing is installed at run time: what the window needs is built into it',
 
 test('only the approvals module can call the function that decides', () => {
   const callers = sources(path.join(APP, 'src')).filter((f) => /\bdecide\(\{/.test(readFileSync(f, 'utf8'))).map((f) => path.basename(f));
-  assert.deepEqual(callers.sort(), ['approvals.mjs', 'demo-cycle.mjs']);
+  assert.deepEqual(callers.sort(), [...DECIDERS]);
 });
 
 test('nothing is started through a shell, and the window never parses HTML', () => {
@@ -155,4 +158,24 @@ test('nothing is started through a shell, and the window never parses HTML', () 
 
 test('the app listens on no port and answers no link', () => {
   for (const file of sources(path.join(APP, 'src'))) assert.doesNotMatch(readFileSync(file, 'utf8'), /setAsDefaultProtocolClient|open-url|createServer|(?<!emberdoor)\.listen\(/, file);
+});
+
+/** The window is left to the build of the window, which refuses what a switch holds: `ui` is not in the package. */
+test('nothing that stays in every package imports what a switch can leave out', () => {
+  const ids = Object.fromEntries(Object.entries(SWITCHED).map(([name, parts]) => [name, parts.map(({ id }) => id)]));
+  const inApp = (file) => `/${path.relative(APP, file).split(path.sep).join('/')}`;
+  const lists = /\/src\/parts\/(?:task|engine)-parts\.mjs$/;
+  for (const file of sources(path.join(APP, 'src')).filter((f) => !/\/src\/(?:ui|web)\//.test(inApp(f)) && !lists.test(inApp(f)))) {
+    for (const name of imports(file).filter((i) => i.startsWith('.'))) {
+      const target = inApp(path.resolve(path.dirname(file), name));
+      assert.ok(mayReach(inApp(file), target, ids), `${inApp(file)} imports ${target}, which the switch ${holdersOf(target, ids).join(', ')} can leave out`);
+    }
+  }
+});
+
+test('the switches are read in one place, and no argument or variable is asked there', () => {
+  const src = path.join(APP, 'src');
+  const reading = sources(src).filter((f) => /data\/switches\.json['"]/.test(withoutComments(readFileSync(f, 'utf8')))).map((f) => path.relative(src, f));
+  assert.deepEqual(reading, [path.join('parts', 'index.mjs')]);
+  for (const file of ['parts/index.mjs', 'core/switches.mjs']) assert.doesNotMatch(withoutComments(readFileSync(path.join(src, file), 'utf8')), /\bargv\b|\benv\b|getPath|homedir/, file);
 });

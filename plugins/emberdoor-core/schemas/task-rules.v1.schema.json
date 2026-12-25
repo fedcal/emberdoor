@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/task-rules.v1.schema.json",
+  "title": "Task rules",
+  "description": "Incubating: it can change until the first release of the app that has the task pages, then a change is a new version. The rules of a group for its tasks, `.emberdoor/tasks.json`: who is in the group, who approves an analysis, which steps may go on alone, and the limits. A person writes it and it is read from the main branch only; no agent emits it, so it has no producedBy. A list of approvers that is empty or missing means nobody, never anybody. A file that does not follow this contract gives no right to anybody.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "members",
+    "approvers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "task-rules.v1"
+    },
+    "members": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "accountId"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "accountId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
+            "description": "The id that the platform gives the account, never a name or an e-mail address. The pattern refuses a space and an @; lib/contract-rules.mjs also refuses what is not a number for github and gitlab. For another platform a one-word name cannot be told from an id"
+          }
+        }
+      },
+      "description": "The group. Two or more people: nobody approves their own work. An empty list adds nobody; it gives no right to anybody"
+    },
+    "approvers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis"
+      ],
+      "properties": {
+        "analysis": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "accountId"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+              },
+              "accountId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
+                "description": "The id that the platform gives the account, never a name or an e-mail address. The pattern refuses a space and an @; lib/contract-rules.mjs also refuses what is not a number for github and gitlab. For another platform a one-word name cannot be told from an id"
+              }
+            }
+          },
+          "description": "Who may approve an analysis. Empty or missing means nobody, never anybody"
+        }
+      },
+      "description": "Who may approve. A list that is empty or missing means nobody, never anybody. Who approves a trial or production is in the delivery file"
+    },
+    "automatic": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Only these can be automatic. An approval, a trial's answer and production have no name here, so a file cannot switch them on",
+      "properties": {
+        "taking": {
+          "enum": [
+            "ask",
+            "alone-and-tell"
+          ]
+        },
+        "analysisReady": {
+          "enum": [
+            "ask",
+            "alone-and-tell"
+          ]
+        },
+        "merged": {
+          "enum": [
+            "ask",
+            "alone-and-tell"
+          ]
+        },
+        "done": {
+          "enum": [
+            "ask",
+            "alone-and-tell"
+          ]
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "openTasksEach": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "splitAfterDays": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 60
+        }
+      }
+    },
+    "analysisLanguage": {
+      "enum": [
+        "en",
+        "it"
+      ],
+      "description": "Chooses analysis.md or analisi.md"
+    }
+  }
+}
