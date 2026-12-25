@@ -6,6 +6,9 @@
  *   save(task, draft)   -> the time at which it was written, as text. When it fails nothing has changed, and it throws `draft-not-written`
  *   remove(task)        after its text became a version, or when the person throws it away
  *
+ *   bring(from, to, ids)   the drafts of a project whose folder was renamed, for former.mjs: one that is in the new folder already stays
+ *   drop(from, to, ids)    and then takes away in the old folder those that are the same in the new one
+ *
  * A draft is whole on the disk or is the one before it: the store writes beside the file and changes the name in one step. A
  * damaged one is never replaced: the store keeps it beside the new one.
  *
@@ -44,7 +47,18 @@ export function createDrafts({ dataStore, project, now = () => new Date() }) {
   /** One after the other: of two texts the one that was given later stays. */
   const inTurn = (act) => { const done = last.then(act); last = done.catch(() => {}); return done; };
 
+  const isWhole = ({ state, value, aside }) => state === 'found' && !aside && isKept(value);
+  /** Those of the old folder that can be read, with what the new one has. */
+  const eachIn = (from, to, ids, act) => inTurn(async () => {
+    for (const task of ids) {
+      const [before, here] = [await records.load(idOf(from, task)), await records.load(idOf(to, task))];
+      if (isWhole(before)) await act(task, before.value, here);
+    }
+  });
+
   return Object.freeze({
+    bring: (from, to, ids) => eachIn(from, to, ids, async (task, value, here) => { if (here.state === 'absent') await records.save(idOf(to, task), value); }),
+    drop: (from, to, ids) => eachIn(from, to, ids, async (task, value, here) => { if (isWhole(here) && JSON.stringify(here.value) === JSON.stringify(value)) await dataStore.remove(COLLECTION, idOf(from, task)); }),
     async read(task) {
       const { state, value, aside } = await records.load(idOf(project.need(), task));
       // One that is only beside its place was put aside because it was damaged, or thrown away half way.

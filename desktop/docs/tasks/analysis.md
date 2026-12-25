@@ -79,7 +79,7 @@ the answer about one task is kept as long as its branches do not move.
 
 ## The draft
 
-`tasks.drafts` keeps one for each task of each folder, in the app's own data: `read`, `save`, `remove`. A draft has the version it began from, with its text, so a version that arrived meanwhile can be told from what the person changed.
+`tasks.drafts` keeps one for each task of each folder, in the app's own data: `read`, `save`, `remove`. When the folder was renamed or moved, the drafts come to the new one before the tasks (`bring`), and one that is there already is never replaced: the other stays in the old folder. A draft has the version it began from, with its text, so a version that arrived meanwhile can be told from what the person changed.
 
 ## The pages
 

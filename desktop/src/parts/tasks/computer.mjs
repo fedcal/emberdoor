@@ -29,7 +29,7 @@ const QUESTIONS = {
 /** A project whose folder was renamed or moved. The window names the folder it was told of; what it names is only compared. */
 function formerCommands({ project, dataStore, delivery, askToConfirm, tell, tasks }) {
   let made = null;
-  const former = () => (made ??= createFormer({ dataStore, store: tasks.store, diskOf, isGone, repositoryOf: async (folder) => (await delivery.read(folder)).repository ?? null }));
+  const former = () => (made ??= createFormer({ dataStore, store: tasks.store, drafts: tasks.drafts, diskOf, isGone, repositoryOf: async (folder) => (await delivery.read(folder)).repository ?? null }));
   async function offered(folder, before) {
     const found = await former().look(folder);
     if (found?.folder !== before) throw new CommandError('tasks-former-changed');

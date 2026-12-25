@@ -9,7 +9,7 @@
  * Of each folder that was opened the app keeps `{ disk, open, no, ending }`: what the disk says of it, whether the question may
  * still come, the folders that were answered, and the one whose tasks are all here and not yet deleted there. All are copied
  * before anything is deleted, so whoever stops halfway finds each task in one of the two or in both. What a person took back comes
- * before the tasks: a task is never here without the withdrawal that holds it.
+ * before the tasks: a task is never here without the withdrawal that holds it. So do the analyses that were being written (drafts.mjs).
  */
 import { signBetween, SIGNS } from '../../core/tasks/former.mjs';
 import { createRecords } from '../records.mjs';
@@ -49,7 +49,7 @@ function createLook({ dataStore, store, diskOf, isGone, repositoryOf }) {
   return { records, knownOf, candidates };
 }
 
-export function createFormer({ dataStore, store, diskOf, isGone, repositoryOf }) {
+export function createFormer({ dataStore, store, drafts, diskOf, isGone, repositoryOf }) {
   const { records, knownOf, candidates } = createLook({ dataStore, store, diskOf, isGone, repositoryOf });
   const answers = createWaiting({ dataStore });
   const idsIn = async (folder) => (await store.folders()).find((one) => one.folder === folder)?.tasks.map(({ id }) => id) ?? [];
@@ -62,7 +62,9 @@ export function createFormer({ dataStore, store, diskOf, isGone, repositoryOf })
       const before = await idsIn(known.ending);
       await store.dropCopied(known.ending, folder);
       const stay = new Set(await idsIn(known.ending));
-      await answers.drop(known.ending, before.filter((id) => !stay.has(id)));
+      const gone = before.filter((id) => !stay.has(id));
+      await answers.drop(known.ending, gone);
+      await drafts.drop(known.ending, folder, gone);
       // If it ever comes back it is opened for the first time again.
       await dataStore.remove(FOLDERS, known.ending);
     }
@@ -79,7 +81,9 @@ export function createFormer({ dataStore, store, diskOf, isGone, repositoryOf })
   }
 
   async function bring(folder, before) {
-    await answers.bring(before, folder, await idsIn(before));
+    const ids = await idsIn(before);
+    await answers.bring(before, folder, ids);
+    await drafts.bring(before, folder, ids);
     const { brought, stays } = await store.copyFrom(before, folder);
     const { now } = await knownOf(folder);
     const known = { ...now, no: [...now.no, before], ending: before };
