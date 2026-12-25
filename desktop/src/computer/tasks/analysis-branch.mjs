@@ -169,15 +169,10 @@ const bringUp = (git, project, { key, here, there, author }) => git.inOwn(projec
 });
 const signedBy = ({ name, email }) => ({ GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email });
 
-/** `startProgram` is for the tests. */
-export function createAnalysisBranch(given, { startProgram, now = () => performance.now() } = {}) {
-  const git = createOwnGit(given, startProgram);
-  const objects = createGitObjects(given, { startProgram });
-  const person = ownWriter('git', given, startProgram);
+/** What is there now, with as few questions to git as can be. */
+function createLook({ git, asked, now }) {
   const parts = { git, texts: createTexts(), digest: createDigest() };
   let last = null;
-
-  const asked = async (project, args) => { const { code, stdout } = await person.start([...HOOKS_OFF, '-C', project, ...args], { timeoutMs: ASK_MS, env: { GIT_OPTIONAL_LOCKS: '0' } }); return code === 0 ? stdout.replace(/\n$/, '') : null; };
   async function look(project) {
     const prefix = await asked(project, ['rev-parse', '--show-prefix']);
     return prefix === null ? { state: 'no-repository' } : branches(git, project, prefix);
@@ -187,7 +182,6 @@ export function createAnalysisBranch(given, { startProgram, now = () => performa
     if (last?.project !== project || now() - last.at > FRESH_MS) last = { project, at: now(), found: look(project) };
     return last.found;
   }
-  const forget = () => { last = null; };
   /** The last answer about each task, which holds as long as its branches and the main one are where they were. */
   const answers = new Map();
   async function read(project, key) {
@@ -205,7 +199,10 @@ export function createAnalysisBranch(given, { startProgram, now = () => performa
     }
     return answers.get(id).answer;
   }
+  return { known, read, forget: () => { last = null; } };
+}
 
+function createWriting({ git, objects, known, read, forget }) {
   /** `seen` is the commit of the version that the person had before them, or null when there was none. */
   async function save(project, { key, language, text, seen, message, author, at }) {
     forget();
@@ -234,9 +231,19 @@ export function createAnalysisBranch(given, { startProgram, now = () => performa
     forget();
     return noted.code === 0;
   }
+  return { save, sent };
+}
+
+/** `startProgram` is for the tests. */
+export function createAnalysisBranch(given, { startProgram, now = () => performance.now() } = {}) {
+  const git = createOwnGit(given, startProgram);
+  const person = ownWriter('git', given, startProgram);
+  const asked = async (project, args) => { const { code, stdout } = await person.start([...HOOKS_OFF, '-C', project, ...args], { timeoutMs: ASK_MS, env: { GIT_OPTIONAL_LOCKS: '0' } }); return code === 0 ? stdout.replace(/\n$/, '') : null; };
+  const look = createLook({ git, asked, now });
+  const { save, sent } = createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look });
 
   return Object.freeze({
-    read,
+    read: look.read,
     // Both change the project of a person: under the example they are refused, whoever asks.
     save: (...one) => given.project.changing(save)(...one),
     sent: (...one) => given.project.changing(sent)(...one),

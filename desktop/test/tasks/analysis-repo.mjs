@@ -7,6 +7,12 @@ import * as files from '../../src/computer/files.mjs';
 
 const PERSON = { GIT_AUTHOR_NAME: 'Luca', GIT_AUTHOR_EMAIL: 'luca@example.invalid', GIT_COMMITTER_NAME: 'Luca', GIT_COMMITTER_EMAIL: 'luca@example.invalid', GIT_AUTHOR_DATE: '2026-12-24T09:00:00Z', GIT_COMMITTER_DATE: '2026-12-24T09:00:00Z' };
 
+/** All that a save must leave alone: the index, where HEAD is, the files, and every branch that is not of an analysis. */
+const stateOf = (top, git) => async () => [
+  await readFile(path.join(top, '.git/index'), 'base64'), await readFile(path.join(top, '.git/HEAD'), 'utf8'), await readFile(path.join(top, 'README.md'), 'utf8'),
+  (await readdir(top, { recursive: true })).filter((name) => !name.startsWith('.git')).toSorted(), git('for-each-ref', '--format=%(refname) %(objectname)').split('\n').filter((line) => !line.includes('/analysis/')),
+];
+
 /** `platform: false` is a project that is only on this computer; `at` is where in the repository the project is opened. */
 export async function repository({ platform = true, at = '.', signed = true } = {}) {
   const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'analysis-')));
@@ -43,8 +49,7 @@ export async function repository({ platform = true, at = '.', signed = true } = 
       await mkdir(path.dirname(path.join(other, name)), { recursive: true });
       if (text === null) await rm(path.join(other, name)); else await writeFile(path.join(other, name), text);
     }
-    inOther('add', '-A');
-    inOther('commit', '-q', '--allow-empty', '-m', message);
+    for (const args of [['add', '-A'], ['commit', '-q', '--allow-empty', '-m', message]]) inOther(...args);
     const made = inOther('rev-parse', 'HEAD');
     git('worktree', 'remove', '--force', other);
     git('update-ref', `refs/heads/${branch}`, made);
@@ -53,8 +58,7 @@ export async function repository({ platform = true, at = '.', signed = true } = 
   return {
     home, top, folder, remote, git, commit,
     given: { env, workbench, project: { folder: () => folder, changing: (act) => act } },
-    /** All that a save must leave alone: the index, where HEAD is, the files, and every branch that is not of an analysis. */
-    state: async () => [await readFile(path.join(top, '.git/index'), 'base64'), await readFile(path.join(top, '.git/HEAD'), 'utf8'), await readFile(path.join(top, 'README.md'), 'utf8'), (await readdir(top, { recursive: true })).filter((name) => !name.startsWith('.git')).toSorted(), git('for-each-ref', '--format=%(refname) %(objectname)').split('\n').filter((line) => !line.includes('/analysis/'))],
+    state: stateOf(top, git),
     refs: () => git('for-each-ref', '--format=%(refname)', 'refs/heads/analysis', 'refs/remotes/origin/analysis').split('\n').filter(Boolean),
     there: () => (platform ? git('--git-dir', remote, 'for-each-ref', '--format=%(refname) %(objectname)').split('\n').filter(Boolean) : null),
     done: () => rm(home, { recursive: true, force: true }),

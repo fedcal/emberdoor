@@ -1,0 +1,120 @@
+/**
+ * An analysis being corrected (E-14). The draft is on this computer and only the person sees it. The window sends the words of one
+ * piece, never the whole document: the text stays here, and each request says with `stamp` which text it was made from.
+ */
+import { CommandError } from '../../core/command-error.mjs';
+import { changesIn } from '../../core/line-changes.mjs';
+import { plain } from '../../core/plain.mjs';
+import { isClean } from '../../core/tasks/analysis.mjs';
+import { joined, partsOf, withPart, withPiece, writersOf } from './pieces.mjs';
+
+const MOST_SAID = 160;
+const wholeOf = (part) => part?.pieces.map(({ text }) => text).join('\n\n') ?? '';
+
+/** What came in the meantime, or null: `newer` with who saved it and what it changes, `gone`, or `other-language`. */
+function movedSince({ found, draft: { language, base, text } }) {
+  if (found.state !== 'found') return base ? { kind: 'gone' } : null;
+  if (found.commit === base?.commit) return null;
+  if (found.language !== language) return { kind: 'other-language' };
+  const { number, by, at } = found.versions.at(-1);
+  const { changed, conflicts } = joined({ language, base: base?.text ?? '', mine: text, theirs: found.text });
+  return { kind: 'newer', number, by, at, changed: changed.filter((id) => !/^(?:before:|end$)/.test(id)), conflicts };
+}
+
+/** `stamp` names the text. A piece that is not in the version from which the person began is theirs. */
+export function viewOf(now, sha) {
+  const { found, draft: { language, base, text, typing, place }, state, at } = now;
+  const parts = partsOf(text, language);
+  if (!parts) throw new CommandError('analysis-unreadable');
+  const before = partsOf(base?.text ?? '', language) ?? [];
+  const writer = writersOf(found.versions ?? [], language);
+  return {
+    language, at, stamp: sha(text), typing, place, wasThere: state === 'found', isDamaged: state === 'damaged', moved: movedSince(now),
+    parts: parts.map((part) => {
+      const old = before.find(({ id }) => id === part.id);
+      const known = new Set(old?.pieces.map((piece) => piece.text));
+      const isChanged = wholeOf(old) !== wholeOf(part);
+      return {
+        ...part, isChanged, changes: isChanged ? changesIn(wholeOf(old), wholeOf(part)).lines : [],
+        pieces: part.pieces.map((piece) => ({ ...piece, isMine: !known.has(piece.text), by: known.has(piece.text) ? writer(part.id, piece.text)?.by ?? null : null })),
+      };
+    }),
+  };
+}
+
+/** The draft as it is now, or a new one from the last version, and the only way to change it. */
+function createKeeper({ drafts, branch, sha }) {
+  let last = Promise.resolve();
+  /** One change after the other: each reads the draft, and writes all of it. */
+  const inTurn = (act) => { const done = last.then(act); last = done.catch(() => {}); return done; };
+
+  async function current(folder, task) {
+    const [kept, found] = await Promise.all([drafts.read(task.id), branch.read(folder, task.key)]);
+    if (kept.state === 'newer') throw new CommandError('newer');
+    if (kept.state === 'found') return { ...kept, found };
+    if (found.state !== 'found') throw new CommandError('analysis-not-there');
+    const { language, commit, text } = found;
+    return { state: kept.state, at: null, found, draft: { language, base: { commit, text }, text, typing: null, place: null } };
+  }
+  /** Keeps what `make` gives. When nothing is left of what the person wrote there is no draft any more. */
+  const change = ({ folder, task, stamp }, make) => inTurn(async () => {
+    const now = await current(folder, task);
+    if (sha(now.draft.text) !== stamp) throw new CommandError('analysis-changed');
+    const draft = await make(now.draft, now);
+    if (draft === now.draft) return now;
+    const isNothing = draft.typing === null && draft.text === draft.base?.text;
+    if (isNothing) { await drafts.remove(task.id); return { ...now, state: 'absent', at: null, draft }; }
+    return { ...now, state: 'found', draft, at: await drafts.save(task.id, draft) };
+  });
+  return { inTurn, current, change };
+}
+
+/** `drafts` is the service, `branch` the versions, `sha` gives a text its name. */
+export function createDrafting({ drafts, branch, askToConfirm, sha }) {
+  const { inTurn, current, change } = createKeeper({ drafts, branch, sha });
+  const orWhy = ({ ok, text, reason }) => { if (!ok) throw new CommandError(`analysis-${reason}`); return text; };
+  const partIn = (field) => field.split(':')[0];
+  const mayDelete = (text) => askToConfirm({
+    title: ['confirm.analysis.delete'], button: ['confirm.analysis.delete.do'], lines: [['confirm.analysis.delete.what', { text: plain(text.replace(/\s+/g, ' ').slice(0, MOST_SAID)) }]],
+  });
+
+  return {
+    inTurn,
+    async open(about) { return viewOf(await inTurn(() => current(about.folder, about.task)), sha); },
+    /** What is in the open field, as it is typed. `text` is null when the field was closed. */
+    async type(about, { field, text }) {
+      const { at } = await change(about, (draft) => ({ ...draft, typing: text === null ? null : { field, text }, place: partIn(field) }));
+      return { at };
+    },
+    async keep(about, { field, text }) {
+      if (!isClean(text)) throw new CommandError('analysis-hidden-signs');
+      const now = await change(about, async (draft) => {
+        const next = orWhy(withPiece(draft.text, draft.language, field, text));
+        if (text.trim() === '' && !await mayDelete(partsOf(draft.text, draft.language).flatMap(({ pieces }) => pieces).find((one) => one.field === field).text)) return draft;
+        return { ...draft, text: next, typing: null, place: partIn(field) };
+      });
+      return viewOf(now, sha);
+    },
+    async putBack(about, { part }) {
+      return viewOf(await change(about, (draft) => {
+        if (draft.typing) throw new CommandError('analysis-still-typing');
+        return { ...draft, text: orWhy(withPart(draft.text, draft.base?.text ?? '', draft.language, part)), place: part };
+      }), sha);
+    },
+    /** Goes on from the version that arrived meanwhile. Where both changed the same part, `choices` says whose text stays. */
+    async join(about, { choices }) {
+      return viewOf(await change(about, (draft, { found }) => {
+        if (draft.typing) throw new CommandError('analysis-still-typing');
+        if (found.state !== 'found' || found.language !== draft.language) throw new CommandError('analysis-cannot-join');
+        const { text } = joined({ language: draft.language, base: draft.base?.text ?? '', mine: draft.text, theirs: found.text, choices });
+        if (text === null) throw new CommandError('analysis-choose');
+        return { ...draft, base: { commit: found.commit, text: found.text }, text };
+      }), sha);
+    },
+    async discard({ task }) {
+      if (!await askToConfirm({ title: ['confirm.analysis.discard'], button: ['confirm.analysis.discard.do'], lines: [['confirm.analysis.discard.what']] })) return { gone: false };
+      await inTurn(() => drafts.remove(task.id));
+      return { gone: true };
+    },
+  };
+}

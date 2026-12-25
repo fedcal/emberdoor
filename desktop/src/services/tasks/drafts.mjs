@@ -28,7 +28,7 @@ const LONGEST_NAME = 200;
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const hasOnly = (value, names) => isObject(value) && Object.keys(value).sort().join() === [...names].sort().join();
 /** In bytes, as git keeps them. A longer one could be written and never read again. */
-const isText = (value) => typeof value === 'string' && value.length <= LARGEST && value.isWellFormed() && Buffer.byteLength(value) <= LARGEST;
+const isText = (value) => typeof value === 'string' && value.length <= LARGEST && value.isWellFormed() && new TextEncoder().encode(value).length <= LARGEST;
 const isBase = (value) => value === null || (hasOnly(value, ['commit', 'text']) && isSha(value.commit) && isText(value.text));
 const isTyping = (value) => value === null || (hasOnly(value, ['field', 'text']) && typeof value.field === 'string' && value.field.length <= LONGEST_NAME && isText(value.text));
 const isPlace = (value) => value === null || SECTIONS.some(({ id }) => id === value);
