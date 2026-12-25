@@ -10,6 +10,7 @@ import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { pathsIn } from '../../src/core/tasks/github-write-paths.mjs';
 import { ON } from '../../src/parts/index.mjs';
+import { ANSWERS } from '../allowed/index.mjs';
 import { deliveryText } from '../named-there.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
@@ -62,16 +63,28 @@ describe('who approves, and what happens by itself', { skip: !ON.tasks && 'the s
     });
   });
 
-  test('from there to what happens by itself, where asking to be asked stays on this computer', async () => {
-    const before = await file();
+  test('from there to what happens by itself: without a main branch nothing is said to be known', async () => {
     await s.page.locator('#approvers-rules').click();
-    await s.page.locator('#rules-state').waitFor();
+    await s.page.locator('#rules-unread-title').waitFor();
+    assert.equal(await s.page.locator('#preview-rules').count(), 0);
+    await sound('E-30 unread');
+  });
+
+  // The project of this test has no remote, so what its main branch says is given by hand. The difference is the real one.
+  test('a choice of the group is shown as a difference from the file that was just written', async () => {
+    const before = await file();
+    await s.app.evaluate(({ ipcMain }, data) => {
+      ipcMain.removeHandler('taskRules.read');
+      ipcMain.handle('taskRules.read', () => ({ ok: true, data }));
+    }, ANSWERS['taskRules.read']);
+    await s.page.locator('#read-rules').click();
     await s.page.locator('#group-done-alone-and-tell').check();
     await sound('E-30');
     await s.page.locator('#preview-rules').click();
     await s.page.locator('#save-rules').waitFor();
+    await sound('E-30 difference');
     await s.page.locator('#leave-rules').click();
-    await s.page.locator('#mine-done-ask, #preview-rules').first().waitFor();
+    await s.page.locator('#preview-rules').waitFor();
     assert.equal(await file(), before);
   });
 });
