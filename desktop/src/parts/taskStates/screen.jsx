@@ -29,7 +29,7 @@ function Steps({ page, choice }) {
 function Outside({ page, choice }) {
   const { t, session } = useInterface();
   const taken = new Set(Object.values(choice.map));
-  const states = page.options.filter((state) => !taken.has(state));
+  const states = [...(page.options ?? []).filter((state) => !taken.has(state)), ...page.extra];
   if (states.length === 0 && page.gone.length === 0) return null;
   const meanings = [{ value: '', text: t('taskStates.unknown-step') }, ...STEPS.map((step) => ({ value: step, text: t(`task.step.${step}`) }))];
   const count = (state) => (page.counts ? t('taskStates.means.count', { count: page.counts[state] ?? 0 }) : t('taskStates.means.unknown'));
@@ -128,6 +128,28 @@ function Changed({ review }) {
   );
 }
 
+/** A board without the field, or no board: what an issue says can still be given a meaning. */
+function NoOptions({ page, choice }) {
+  const { t, session } = useInterface();
+  return (
+    <Panels>
+      <Panel as="main">
+        <Nothing id="no-field" kind="empty" title={t(page.board ? 'taskStates.no-field' : 'taskStates.no-board')} say={t('taskStates.no-field.say')}>
+          <Button id="continue-states" onPress={() => session.show('tasks')}>{t('taskStates.continue')}</Button>
+        </Nothing>
+        <Warnings page={page} />
+        <Outside page={page} choice={choice} />
+      </Panel>
+      <Panel as="side">
+        <Section id="go" title={t('taskStates.title')} calls>
+          <Button id="preview-states" primary starts="taskStates.preview" onPress={session.previewStates}>{t('taskStates.save')}</Button>
+          <Words quiet small>{t('taskStates.save.see')}</Words>
+        </Section>
+      </Panel>
+    </Panels>
+  );
+}
+
 function Body({ view }) {
   const { t, session } = useInterface();
   if (!view) return <PageState id="reading" kind="loading" level={2} title={t('taskStates.reading')} />;
@@ -136,9 +158,9 @@ function Body({ view }) {
   const again = <Button id="read-states" primary starts="taskStates.read" onPress={() => session.readStates()}>{t('taskStates.again')}</Button>;
   if (page.state === 'failed') return <Nothing id="failed" kind="error" title={t('taskStates.failed')} say={t(page.reason ? `taskImport.reason.${page.reason}` : `error.${page.error}`)}>{again}</Nothing>;
   if (page.state === 'unreadable') return <Nothing id="unreadable" kind="error" title={t('taskStates.unreadable')} say={t('taskStates.unreadable.say')}>{again}</Nothing>;
-  if (!page.options) return <Nothing id="no-field" kind="empty" title={t(page.board ? 'taskStates.no-field' : 'taskStates.no-board')} say={t('taskStates.no-field.say')}><Button id="continue-states" primary onPress={() => session.show('tasks')}>{t('taskStates.continue')}</Button></Nothing>;
   if (review?.outcome === 'changed') return <Changed review={review} />;
   if (review) return <Review review={review} />;
+  if (!page.options) return <NoOptions page={page} choice={choice} />;
   return (
     <Panels>
       <Panel as="main">

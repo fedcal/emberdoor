@@ -97,8 +97,8 @@ describe('the screen E-03', { skip: !ON.tasks && 'the screens are built only wit
     assert.ok(!tree.includes('id="save-states"'));
   });
   for (const [name, reply, key] of [
-    ['a board without the field', { ...PAGE, options: null, choice: undefined }, 'taskStates.no-field'],
-    ['a repository without a board', { ...PAGE, options: null, board: null, boards: [] }, 'taskStates.no-board'],
+    ['a board without the field', { ...PAGE, options: null, extra: ['open', 'closed'], choice: { map: {}, others: {} } }, 'taskStates.no-field'],
+    ['a repository without a board', { ...PAGE, options: null, board: null, boards: [], extra: ['open', 'closed'], choice: { map: {}, others: {} } }, 'taskStates.no-board'],
     ['no platform', { state: 'no-platform' }, 'taskStates.none'],
     ['a reading that failed', { state: 'failed', reason: 'no-right' }, 'taskStates.failed'],
     ['a file that cannot be read', { state: 'unreadable', problem: 'damaged' }, 'taskStates.unreadable'],
