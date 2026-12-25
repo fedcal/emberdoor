@@ -252,12 +252,17 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
   });
 
   test('nothing of ours is left in the temporary folder', async () => {
-    // Not those with another word after it, which other tests on this computer may be making now.
-    const left = async () => (await readdir(os.tmpdir())).filter((name) => /^emberdoor-git-[^-]{6}$/.test(name));
-    const before = await left();
     const s = await project();
-    await s.save();
-    await s.save({ base: 'f'.repeat(40) });
-    assert.deepEqual((await left()).filter((name) => !before.includes(name)), []);
+    // One of its own: in that of the system other tests on this computer may be making the same folders now.
+    const [before, own] = [process.env.TMPDIR, await mkdtemp(path.join(root, 'temporary-'))];
+    process.env.TMPDIR = own;
+    try {
+      assert.equal(os.tmpdir(), own);
+      await s.save();
+      await s.save({ base: 'f'.repeat(40) });
+      assert.deepEqual(await readdir(own), []);
+    } finally {
+      if (before === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = before;
+    }
   });
 });

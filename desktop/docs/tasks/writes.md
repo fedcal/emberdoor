@@ -22,10 +22,10 @@ A call is saved as `unknown` before its program starts. So a crash, a full disk 
 |---|---|
 | the task that `prepare` was told, or that is the target | every kind |
 | `place` and `target` | every kind but `create` |
-| the branch in `with.base` | `merge` |
+| the branches in `with.base` and `with.source` | `merge` |
 | the environment in `with.environment` | `start-deployment`, `answer-deployment` |
 | the main branch, which is the target | `move-main` |
-| every other new task in that place, unless both are of a local task of their own | `create`, until it has a number. Then that number |
+| every other new task in that place, unless both are of a local task of their own and have different titles | `create`, until it has a number. Then that number |
 
 A change that does not say these is refused with `bad-change`. A held one is refused with `one-is-unknown`, and `prepare` and `resume` say in `writeId` which write has to be looked at.
 Two writes that hold the same thing are never under way together. **When the list of the open writes cannot be read, nothing at all is sent**, because nobody knows what is held.
@@ -35,6 +35,8 @@ There are two ways out, and no time ends it:
 1. `look(writeId)` only reads, with the account that wrote. Of a value for which GitHub says when it was last touched (a state, people, a title, a text, labels, a status) it can
    prove that nothing arrived: five minutes after the attempt, with both clocks in agreement, and with the thing not touched since. **A comment, a new task, a branch, a commit
    and a place in a Project are found, or stay `unknown`**: they may have been there and be gone again. A comment or a task whose number is known is looked for by that number.
+   **Without the number nothing is recognised by its words**: those that look the same are in `candidates`, for the person to look at, and the write stays `unknown`. The numbers
+   that other open writes, or earlier ones of the same task, have made are left out. One made for another task, and finished, may be among them.
 2. `letGo(writeId)`: the person looked on the platform and says so in a dialog. After that the app can write the same thing a second time.
 
 While a program from before a restart is there, a look answers `still-running`. After an hour its number may be of another program: a look still says the same, and a person can let go.
@@ -43,7 +45,9 @@ While a program from before a restart is there, a look answers `still-running`. 
 
 - **Draw the whole preview**: every `before`, `after` and `more`, to the last character, and characters that are not seen as `plain.mjs` draws them. The
   dialog has 20 lines. It says how much is missing and sends the person to the page. It also draws several spaces in a row as one.
-- Show the writes of `open()`, with a way to look, to go on (`resume`) and to let go. Without it a person can be stuck.
+- Show the writes of `open()`, with a way to look, to go on (`resume`) and to let go. Without it a person can be stuck. Show the `candidates` of a call, each with its link. A new task that
+  is one of them is not joined to the local one by `letGo`: the person imports it.
+- D1 gives `prepare` the name of the branch that a merge comes from, in `with.source`. `head` is only the commit, and without the name the merge is refused.
 - Give `{ task }` to `prepare` for a branch and for a new task. A branch without the key of the task in its name is refused.
 - Say each `reason` and `detail` with its text, `task.write.reason.*` and `task.write.detail.*`. A new word needs a new text in `src/parts/task/write-words.mjs`.
 - An adapter for other kinds (D1, D2, D4, J2) is a `PlatformWriter`. It adds each new `what`, and each name of `more`, to `src/core/tasks/write-dialog.mjs` and to the texts, and a title

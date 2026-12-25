@@ -37,6 +37,16 @@ export function createKeeper({ dataStore, history, now, adapters }) {
       const first = all.find((one) => isUnknown(one) && !running.has(one.writeId) && areInTheWay(write, one));
       return first ? { detail: 'one-is-unknown', writeId: first.writeId } : null;
     },
+    /**
+     * The numbers of the things of this kind that other writes made, as far as the open list and the history of the same task tell:
+     * those are not what this write is looking for.
+     */
+    async known({ writeId, change: { place }, task }, what) {
+      const told = task === null ? [] : (await history.read(task).catch(() => ({ entries: [] }))).entries.filter((entry) => entry.what === 'write' && entry.id !== writeId).map(({ write }) => write);
+      const others = ((await list()) ?? []).filter((one) => one.writeId !== writeId).map(({ change, calls }) => ({ place: change.place, calls }));
+      const here = [...told, ...others].filter((one) => one?.place?.toLowerCase() === place.toLowerCase());
+      return [...new Set(here.flatMap(({ calls }) => calls.filter((call) => call.what === what && call.made).map(({ made }) => made)))];
+    },
     /** The history first: if the app ends between the two, the write is told again and never lost. */
     async settle(record, more = {}) {
       const { kind, place, target } = record.change;

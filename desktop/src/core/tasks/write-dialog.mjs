@@ -74,5 +74,7 @@ export function letGoDialog(record) {
   if (record === null) return { title: say('let-go.list'), lines: [say('let-go.list.explain')], button: say('let-go.button') };
   const { kind, place, target } = record.change;
   const platform = PLATFORM_NAMES[providerOf(place)];
-  return { title: say('let-go', { platform }), lines: [say(`title.${kind}`), say('place', { place }), ...(target === null ? [] : [say('let-go.target', { target })]), say('let-go.explain', { platform })], button: say('let-go.button') };
+  const { candidates, detail } = record.calls.find((call) => call.candidates) ?? {};
+  const mayBeIt = candidates ? [say(detail === 'too-many' ? 'let-go.some-candidates' : 'let-go.candidates', { numbers: candidates.join(', ') })] : [];
+  return { title: say('let-go', { platform }), lines: [say(`title.${kind}`), say('place', { place }), ...(target === null ? [] : [say('let-go.target', { target })]), ...mayBeIt, say('let-go.explain', { platform })], button: say('let-go.button') };
 }

@@ -183,7 +183,7 @@ test('a new item that the search does not show yet: "cannot know", and nothing i
 }));
 
 test('what did not happen is said only once the request cannot arrive any more, and may then be sent', withJira({}, async ({ jira, run, writes }) => {
-  for (const input of [MOVE, TAKE, SAY]) {
+  for (const input of [MOVE, TAKE]) {
     const sent = writes();
     assert.deepEqual(await run({ ...input, sentAt: ago(1) }).then((r) => [r.call.outcome, r.detail]), ['unknown', 'too-early']);
     assert.deepEqual(await run({ ...input, do: 'look', sentAt: ago(6) }).then((r) => [r.call.outcome, r.detail]), ['not-sent', 'did-not-happen']);

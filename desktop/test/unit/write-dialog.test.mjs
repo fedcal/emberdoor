@@ -86,9 +86,11 @@ test('characters that are not seen are announced, and none of them makes a line 
 
 test('to let a write go is asked with its platform and its target, and a list that cannot be read has its own words', async () => {
   for (const language of ['en', 'it']) {
-    const { lines } = await shown(letGoDialog({ change: { kind: 'comment', place: PLACE, target: TASK } }), language);
+    const { lines } = await shown(letGoDialog({ change: { kind: 'comment', place: PLACE, target: TASK }, calls: [] }), language);
     assert.ok(lines.some((line) => line.includes(TASK)) && lines.some((line) => line.includes('GitHub')));
-    assert.equal((await shown(letGoDialog({ change: { kind: 'create', place: PLACE, target: null } }), language)).lines.length, 3);
+    assert.equal((await shown(letGoDialog({ change: { kind: 'create', place: PLACE, target: null }, calls: [{}] }), language)).lines.length, 3);
+    const seen = await shown(letGoDialog({ change: { kind: 'create', place: PLACE, target: null }, calls: [{ candidates: ['74', '80'] }] }), language);
+    assert.ok(seen.lines.some((line) => line.includes('74, 80')));
     assert.equal((await shown(letGoDialog(null), language)).lines.length, 1);
   }
 });
