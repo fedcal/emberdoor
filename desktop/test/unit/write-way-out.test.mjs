@@ -154,6 +154,20 @@ test('a write from before this run without the number of its program waits five 
   assert.equal(await same.writes.letGo(writeId), 'let-go', 'one of this run was seen to end');
 });
 
+test('a look does not say that such a write never arrived either: its program may still send', async () => {
+  const s = app({ goes: { state: 'lost' } });
+  const { writeId } = await s.press();
+  s.clock.at += 10 * MINUTE;
+  const again = s.again();
+  const [early] = (await again.writes.look(writeId)).calls;
+  assert.deepEqual([early.outcome, early.detail], ['unknown', 'too-early']);
+  again.run.ms = 5 * MINUTE;
+  assert.equal((await again.writes.look(writeId)).calls[0].outcome, 'not-sent');
+  const arrived = app({ goes: { state: 'arrives' } });
+  const { writeId: other } = await arrived.press();
+  assert.equal((await arrived.again().writes.look(other)).outcome, 'done', 'what did arrive is found at once');
+});
+
 test('a clock that was only a little ahead does not end the protection: it waits a few minutes', async () => {
   const s = lost();
   s.clock.at += 4 * MINUTE;

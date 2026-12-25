@@ -35,7 +35,8 @@ async function lookOnce(keeper, writeId) {
   const { numbers: known, isWhole } = await keeper.known(record, call.what);
   const say = (one) => ({ ...resultOf(one), ...(isWhole ? {} : { historyNotRead: true }) });
   try { answer = await writer.look({ change, writeId, account, done: record.calls.slice(0, at), call, sentAt: sentAtOf(attempts), known }); } catch { /* It says nothing: still unknown. */ }
-  const entry = callFromLook(call, answer, isTimeKnown(attempts, keeper.now()));
+  const found = callFromLook(call, answer, isTimeKnown(attempts, keeper.now()));
+  const entry = found.outcome === 'not-sent' && mayHaveNoNumber(keeper, record) ? unknownCall(call, 'no-network', 'too-early') : found;
   const next = as(entry, entry.outcome === 'unknown' ? {} : { attempts: [], program: null });
   try { await keeper.put(next); } catch { return say(as(unknownCall(call, 'not-allowed', 'not-kept'))); }
   await keeper.settle(next).catch(() => {});
