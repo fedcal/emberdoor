@@ -14,6 +14,8 @@ import { ANALYSIS, TEAM } from './runs.mjs';
 
 /** What `createEngine` asks for as `print`. */
 export const print = (text) => createHash('sha256').update(text).digest('hex');
+/** A listener that hears the events of runs only, and not that the holds have changed. */
+export const ofRuns = (listener) => (event) => { if (event.kind !== 'holds-changed') listener(event); };
 /** Answers as a page does: it reads the question, and gives back the print that came with it. `yes` is one of YES. */
 export async function agree(engine, id, yes) {
   const question = await engine.question(id);

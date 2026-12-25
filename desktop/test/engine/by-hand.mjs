@@ -2,7 +2,7 @@
 import { createEngine } from '../../src/core/engine/port.mjs';
 import { emptyRoom, enter, seen } from '../../src/core/engine/room.mjs';
 import { handClock } from './clock.mjs';
-import { print } from './stand-in.mjs';
+import { ofRuns, print } from './stand-in.mjs';
 
 export const never = () => new Promise(() => {});
 /** What a promise has answered by now, or 'pending'. */
@@ -18,7 +18,7 @@ export function withProgram(program = {}, given = {}) {
     program: { stop: async () => {}, left: async () => [], forget: async () => {}, ...program, start }, clock, newId: () => { made += 1; return `r-${made}`; },
     print, approved: async () => true, resultsNow: async () => 'none', delivered: async () => 'passed', branchNow: async () => 'c1', note: (name) => notes.push(name), ...given,
   });
-  engine.subscribe((one) => events.push(one));
+  engine.subscribe(ofRuns((one) => events.push(one)));
   const room = (runId = 'r-1') => seen(events.filter((one) => one.runId === runId).reduce(enter, emptyRoom()), clock.now());
   return { engine, clock, events, notes, room, say: (...news) => tell(...news), kinds: () => events.map(({ kind }) => kind) };
 }

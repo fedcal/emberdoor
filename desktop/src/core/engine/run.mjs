@@ -87,7 +87,7 @@ const FAILED_BY = Object.freeze(['branch-changed', 'program-failed', ...Object.v
  * decides. `before` is how it was before the start: the branch, or null when the phase may change it, and the results that
  * were there already. `claim` is what the program said.
  */
-async function causeOf({ given, order, before: { branch, results } }, claim, ended) {
+async function causeOf({ runId, given, order, before: { branch, results } }, claim, ended) {
   const after = branch === null ? null : await branchOf(given, order);
   if (after !== branch && after !== null) return 'branch-changed';
   const { said, hasLost, isWorkOver } = claim.now();
@@ -97,7 +97,7 @@ async function causeOf({ given, order, before: { branch, results } }, claim, end
   if (said !== 'completed') return 'not-told';
   if (hasLost) return 'news-lost';
   if (!isWorkOver) return 'work-not-over';
-  const result = await answerOf(given, () => given.delivered(order, results));
+  const result = await answerOf(given, () => given.delivered(order, results, runId));
   if (Object.hasOwn(NO_RESULT, String(result))) return NO_RESULT[result];
   return result === 'passed' && after === branch ? null : 'could-not-check';
 }
@@ -203,7 +203,7 @@ function named(news, { team }, note) {
 }
 
 /** How a run ends: what is looked at, and the two events that are the last. `drop` ends one of which nothing was told. */
-function createEnding({ given, order, before, claim, questions, voice, onGone, onOver }) {
+function createEnding({ runId, given, order, before, claim, questions, voice, onGone, onOver }) {
   /** `gone` when the program said its last word, `over` when that was told, or when nothing more will be. */
   let [isGone, isOver] = [false, false];
   const drop = () => { isOver = true; questions.end(); voice.end(); };
@@ -218,7 +218,7 @@ function createEnding({ given, order, before, claim, questions, voice, onGone, o
     isGone = true;
     onGone();
     questions.end();
-    tellEnd(await causeOf({ given, order, before }, claim, ended), ended);
+    tellEnd(await causeOf({ runId, given, order, before }, claim, ended), ended);
   }
   return {
     drop,
@@ -240,7 +240,7 @@ export function createRun({ runId, order, before, given, tell, isAsked, onGone, 
   const { note } = given;
   const [questions, claim] = [createQuestions(), createClaim()];
   const voice = createVoice({ runId, order, given, tell, questions });
-  const { drop, endRun, stopped, giveUp, isGone, isOver } = createEnding({ given, order, before, claim, questions, voice, onGone, onOver });
+  const { drop, endRun, stopped, giveUp, isGone, isOver } = createEnding({ runId, given, order, before, claim, questions, voice, onGone, onOver });
   let held = createHeld();
 
   const leaveOut = () => { claim.loses(); voice.leaveOut(); note('news-refused'); };

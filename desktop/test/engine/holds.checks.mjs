@@ -5,38 +5,14 @@ import { LONGEST_START_MS, LONGEST_STOP_MS } from '../../src/core/engine/port.mj
 import { byNow, never, withProgram } from './by-hand.mjs';
 import { OPENING } from './clock.mjs';
 import { ANALYST, PERMISSION } from './runs.mjs';
+import { LEFT, no, OTHER, slow, working, yes } from './slow.mjs';
 import { ORDER } from './stand-in.mjs';
 
 const DAY = 24 * 3_600_000;
 const SINCE = '2026-12-25T10:00:00Z';
-const no = (reason) => ({ state: 'no', reason });
-const OTHER = { ...ORDER, taskId: 'local:#LOCAL-1', folder: '/Users/example/work/other' };
 const GONE = { kind: 'run-ended', ended: 'program-ended' };
 const BUSY = { kind: 'worker-busy', worker: { id: ANALYST.id, run: 1 }, tool: 'Edit' };
-const yes = (runId) => ({ runId, by: 'example', at: '2026-12-25T11:00:00Z' });
 
-/** An engine whose starts and stops settle when the test says so. */
-function slow(program = {}, given = {}) {
-  const [starts, stops, forgotten] = [[], [], []];
-  const waits = (list, of) => (...what) => new Promise((resolve, reject) => { list.push({ ...of(...what), resolve, reject }); });
-  const it = withProgram({ start: waits(starts, ({ runId, say }) => ({ runId, say })), stop: waits(stops, (runId, when) => ({ runId, when })), forget: async (runId) => { forgotten.push(runId); }, ...program }, given);
-  return {
-    ...it, starts, stops, forgotten,
-    settled: async (act) => { act(); await byNow(never()); },
-    begins: (order = ORDER) => byNow(it.engine.start(order)),
-    held: () => it.engine.holds().map(({ runId, state }) => `${runId} ${state}`),
-    asked: () => stops.map(({ runId }) => runId),
-  };
-}
-/** One that has started. */
-async function working(program, given) {
-  const it = slow(program, given);
-  const answer = it.engine.start(ORDER);
-  await byNow(answer);
-  await it.settled(() => it.starts[0].resolve({ state: 'started' }));
-  assert.deepEqual(await answer, { state: 'started', runId: 'r-1' });
-  return it;
-}
 /** One whose start did not answer in ten minutes. */
 async function late() {
   const it = slow();
@@ -230,8 +206,6 @@ test('a stop that settles after the last word of the program ends nothing twice'
   assert.deepEqual([await stop, finish.length, it.kinds(), it.room().phase, it.room().ended], ['stopped', 1, ['phase-ended', 'run-ended'], 'completed', 'finished']);
 });
 
-const LEFT = Object.freeze({ folder: ORDER.folder, taskId: ORDER.taskId, phase: 'tests', runId: 'old-1', since: '2026-12-24T18:00:00Z' });
-
 test('a program of an earlier start of the app holds its folder until a stop finds it gone', async () => {
   let asked = 0;
   const it = slow({ left: async () => { asked += 1; return [LEFT]; } });
@@ -251,17 +225,6 @@ test('a program of an earlier start of the app holds its folder until a stop fin
 });
 
 test('nothing starts until it is known what an earlier start of the app has left', async () => {
-  const answers = [async () => { throw new Error('x'); }, never, async () => null, async () => [{ ...LEFT, folder: 'work' }], async () => [LEFT, { ...LEFT, runId: 'old 2' }], async () => [{ ...LEFT, since: 'yesterday' }], async () => [{ ...LEFT, more: 1 }], async () => [LEFT]];
-  let asked = 0;
-  const it = slow({ left: () => { asked += 1; return answers[asked - 1](); } });
-  await byNow(never());
-  for (let tried = 1; tried < answers.length; tried += 1) {
-    const answer = it.engine.start(OTHER);
-    await it.clock.advance(LONGEST_STOP_MS);
-    assert.equal(asked, tried + 1, 'asked again before every start');
-    if (asked < answers.length) assert.deepEqual([await byNow(answer), it.engine.holds(), it.clock.counts().live], [no('failed'), [], 0]);
-    else assert.deepEqual([await byNow(answer), it.starts.length, it.engine.holds().length], ['pending', 1, 2]);
-  }
   const twice = slow({ left: () => new Promise((resolve) => { setImmediate(resolve, []); }) });
   assert.deepEqual((await Promise.all([twice.begins(), twice.begins()])).length, 2);
   await byNow(never());

@@ -11,7 +11,7 @@
  * A worker can be started again under the same id, and an end of its earlier run can come late. So `id` with `run` is one
  * piece of work: a higher run begins again, and news of a lower one changes nothing.
  */
-import { isSilent, readEvent, worse } from './events.mjs';
+import { isHoldsChanged, isSilent, readEvent, worse } from './events.mjs';
 
 /** More than any run has: beyond it the ones that ended make room first, and `leftOut` counts them. */
 export const MOST_WORKERS = 200;
@@ -103,10 +103,11 @@ const CHANGES = Object.freeze({
 
 /**
  * The room after one event. What is not an event, and a number that is missing, mean that something was lost: whoever
- * was at work is not known until heard again. An event told twice, of another run or after the end changes nothing.
+ * was at work is not known until heard again. An event told twice, of another run or after the end changes nothing, and
+ * neither does the news that the holds have changed.
  */
 export function enter(room, raw) {
-  if (room.ended !== null) return room;
+  if (room.ended !== null || isHoldsChanged(raw)) return room;
   const event = readEvent(raw);
   if (event === null) return Object.freeze({ ...room, ...unsure(room), phase: doubted(room) });
   if ((room.runId !== null && event.runId !== room.runId) || event.seq <= room.seq) return room;
