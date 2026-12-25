@@ -193,9 +193,9 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 #### T7. The analysis as a document, written by hand
 - **Outcome:** I write or correct the analysis of a task, and each save is a version on its own branch.
 - **Covers:** 207, 209, 210, 212, 213, part of 203 · screens E-13, E-14
-- **Owns:** `src/parts/analysis/`, `src/core/tasks/analysis.mjs`, `src/services/tasks/drafts.mjs`, `src/computer/tasks/analysis-branch.mjs`, `test/unit/analysis.test.mjs`, `test/e2e/analysis.test.mjs`
-- **Contracts:** adds the sections of the document and the numbers of the conditions (`C1`, `C2`…), which never change; writes through `commit` of interface 2
-- **Proof:** a missing part and a condition without two proofs are named; the working folder and its branch are untouched; a draft survives a crash; two languages of the same document are an error
+- **Owns:** `src/parts/analysis/`, `src/core/tasks/analysis.mjs`, `src/services/tasks/drafts.mjs`, `src/computer/tasks/analysis-branch.mjs`, `test/unit/analysis.test.mjs`, `test/e2e/analysis.test.mjs`, `/plugins/emberdoor-core/test/fixtures/task-touches.json`
+- **Contracts:** adds the sections of the document, the table of what the task touches (interface 1.4) and the numbers of the conditions (`C1`, `C2`…), which never change; writes through `commit` of interface 2
+- **Proof:** every row of the table begins as not known, and each way of being not known in 1.4 is read as that; a missing part and a condition without two proofs are named; the working folder and its branch are untouched; a draft survives a crash; two languages of the same document are an error
 - **After:** T6, W1 · **Needs:** nothing · **Size:** L
 
 #### T8. Approve a version, and see it lapse
@@ -203,7 +203,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Covers:** 216, 217, 218 · screens E-16, E-17
 - **Owns:** `src/parts/analysisApproval/`, `src/core/tasks/may-approve.mjs`, `src/services/tasks/approvals.mjs`, `src/computer/tasks/approval-files.mjs`, `test/unit/may-approve.test.mjs`, `test/unit/analysis-approval.test.mjs`, `test/e2e/analysis-approval.test.mjs`
 - **Contracts:** writes `approval.v1`
-- **Proof:** every combination of one or more people, own work or not, on the list or not, list missing; a list with one name and a second person who worked is a group of two; one changed letter of the analysis or of the task lapses it; a blocking question stops it; no command approves without the dialog
+- **Proof:** every combination of one or more people, own work or not, on the list or not, list missing; a list with one name and a second person who worked is a group of two; one changed letter of the analysis or of the task lapses it; a blocking question stops it; before the yes the page names each `no` of the analysis that lets the tests or the security check go; no command approves without the dialog
 - **After:** T7, F4 · **Needs:** nothing · **Size:** L
 
 #### W1. The one path for writing on a platform
@@ -279,14 +279,14 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Covers:** 228, 229, 230, 231, 233 · screens E-21, E-22
 - **Owns:** `src/parts/result/`, `src/core/tasks/result.mjs`, `src/computer/tasks/delivery-program.mjs`, `test/unit/result.test.mjs`
 - **Contracts:** reads the output of the delivery program and the conditions of T7
-- **Proof:** zero tests is not a pass; code, functional and checks never add up into one number; a file outside the analysis is named; no proof for a condition is "not proven"
+- **Proof:** code written by somebody who stood in says so, with who chose; zero tests is not a pass; code, functional and checks never add up into one number; a file outside the analysis is named; no proof for a condition is "not proven"
 - **After:** T7, K1 · **Needs:** the delivery branch · **Size:** L
 
 #### D1. Merge
 - **Outcome:** I merge the exact commit I saw into a branch that is allowed.
 - **Covers:** 234, 235, 236, 237 · screen E-23
 - **Owns:** `src/parts/taskMerge/`, `src/core/tasks/merge.mjs`, `src/computer/tasks/github-merge.mjs`, `test/unit/task-merge.test.mjs`, `test/e2e/task-merge.test.mjs`
-- **Contracts:** kinds `pull-request`, `review-request`, `merge`, `delete-branch`
+- **Contracts:** kinds `pull-request`, `review-request`, `merge`, `delete-branch`; offers the notes of the phase `prepare-release`, when there are any, as text of the pull request
 - **Proof:** a commit that arrives during the dialog stops it; a conflict is named with its files before the button; the branch stays unless chosen
 - **After:** R1, W1 · **Needs:** the delivery branch · **Size:** L
 
@@ -310,7 +310,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** a person decides, the same artefact goes out, and the main branch moves to the commit that was tried.
 - **Covers:** 245, 244 · screen E-27
 - **Owns:** `src/parts/production/`, `src/core/tasks/production.mjs`, `src/services/tasks/production.mjs`, `src/computer/tasks/github-production.mjs`, `test/unit/production.test.mjs`, `test/e2e/production.test.mjs`
-- **Contracts:** kinds `answer-deployment` and `move-main`
+- **Contracts:** kinds `answer-deployment` and `move-main`; shows the way back written in the phase `prepare-release`, or that there is none
 - **Proof:** other digests: no button; a hotfix on the main branch: refused with its reason; approved but not moved: said, and only the move is offered; no rule on the platform: "only written"; one environment: publishing asks for this yes
 - **After:** D3 · **Needs:** the delivery branch · **Size:** L
 
@@ -359,17 +359,17 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 #### K2. The framework analyses one task, and develops from an approved analysis
 - **Outcome:** two playbooks that can be started for one phase, with a chosen team, and end with a file that can be checked.
 - **Covers:** part of 200, 201, 220 and 222
-- **Owns:** `/plugins/emberdoor-core/playbooks/task-analysis.yaml`, `/plugins/emberdoor-core/playbooks/task-development.yaml`, `/plugins/emberdoor-core/skills/analyse-task/`, `/plugins/emberdoor-core/skills/develop-task/`, `/plugins/emberdoor-core/test/task-playbooks.test.mjs`
-- **Contracts:** reads `approval.v1`; writes the sections of T7
-- **Proof:** no approval, or one that lapsed: the development playbook stops at its first step; the document it writes passes the check of T7
-- **After:** F3, T7 · **Needs:** Claude to measure it, not to write it · **Size:** L
+- **Owns:** `/plugins/emberdoor-core/playbooks/task-analysis.yaml`, `/plugins/emberdoor-core/playbooks/task-development.yaml`, `/plugins/emberdoor-core/skills/analyse-task/`, `/plugins/emberdoor-core/skills/develop-task/`, `/plugins/emberdoor-core/lib/task-analysis.mjs`, `/plugins/emberdoor-core/data/task-analysis-team.json`, `/plugins/emberdoor-core/schemas/task-team.v1.schema.json`, `/plugins/emberdoor-core/test/task-playbooks.test.mjs`
+- **Contracts:** reads `approval.v1`; writes the sections of T7 with the table of 1.4; adds `task-team.v1` and the team of an analysis for each depth; one step for each phase of interface 3
+- **Proof:** no approval, or one that lapsed: the development playbook stops at its first step, and the same when the team worked out again from the facts is not ready; a gap without a person's choice does not start; the table is read as in the cases of T7; the document it writes passes the check of T7
+- **After:** F3, K3, T7 · **Needs:** Claude to measure it, not to write it · **Size:** L
 
 #### K3. Who is needed for a task, and which department they are from
 - **Outcome:** a rule that proposes the team with a reason for each, also for who was not called.
 - **Covers:** part of 254, 259, 260 and 262
-- **Owns:** `/plugins/emberdoor-core/lib/task-team.mjs`, `/plugins/emberdoor-core/data/task-team.json`, `/plugins/emberdoor-core/test/task-team.test.mjs`
-- **Contracts:** reads `/plugins/emberdoor-core/data/departments.json`
-- **Proof:** every agent has one department; who writes the code cannot be removed, nor security where customers' data is touched; a missing agent is named and never replaced by a generic one
+- **Owns:** `/plugins/emberdoor-core/lib/task-team.mjs`, `/plugins/emberdoor-core/data/task-team.json`, `/plugins/emberdoor-core/scripts/task-team.mjs`, `/plugins/emberdoor-core/test/task-team.test.mjs`
+- **Contracts:** takes the facts and gives the answers of interface 1.4; its stages are phases of interface 3; reads `/plugins/emberdoor-core/data/departments.json`
+- **Proof:** every agent has one department; who writes the code cannot be removed, nor security where customers' data is touched; a missing agent is named and never replaced by a generic one; code without a shipped writer starts only with a shipped agent that a person chose, on record as not the specialist; each sentence has the id of its rule beside it
 - **After:** nothing · **Needs:** nothing · **Size:** M
 
 #### K4. A handoff says which task it belongs to
@@ -384,8 +384,8 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I start the analysis with a depth, see what it will read, answer its questions, and can stop it.
 - **Covers:** 200, 201, 202, 203, 204, 205, 206 · screens E-11, E-12
 - **Owns:** `src/parts/analysisRun/`, `src/core/tasks/analysis-run.mjs`, `test/unit/analysis-run.test.mjs`
-- **Contracts:** interface 3, phase `analysis`
-- **Proof:** a repository that cannot be read: no start; a marked sentence left out is written in the document; questions that block are told from those that do not; stopped: what exists is kept as a draft
+- **Contracts:** interface 3, phase `analysis`; asks the program of K3 for the team of the chosen depth (1.4)
+- **Proof:** the security check is in every depth; a repository that cannot be read: no start; a marked sentence left out is written in the document; questions that block are told from those that do not; stopped: what exists is kept as a draft
 - **After:** C1, K2, T7 · **Needs:** Claude · **Size:** L
 
 #### C4. Remarks, and the new version
@@ -400,9 +400,9 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** from an approved analysis I see the branch, the brief and the team, and start.
 - **Covers:** 220, 221, 222, part of 261 · screen E-19
 - **Owns:** `src/parts/devStart/`, `src/core/tasks/dev-order.mjs`, `src/computer/tasks/worktree.mjs`, `test/unit/dev-start.test.mjs`
-- **Contracts:** `PhaseOrder`
-- **Proof:** a lapsed or unreadable approval: no start, asked twice (page and port); an existing branch or folder is never overwritten; the person's working folder is untouched
-- **After:** C2, T8, K2, K3 · **Needs:** Claude · **Size:** M
+- **Contracts:** `PhaseOrder`, with the team of each phase worked out again from the approved analysis and `team.json` (1.4)
+- **Proof:** a lapsed or unreadable approval: no start, asked twice (page and port); a gap that no person covered: no start, and the brief names who stands in; an existing branch or folder is never overwritten; the person's working folder is untouched
+- **After:** C2, C11, T8, K2, K3 · **Needs:** Claude · **Size:** M
 
 #### C6. Follow, answer, stop, resume
 - **Outcome:** I know how far it is, how old the news is, and what is left when it stops.
@@ -447,10 +447,10 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 #### C11. The team and the departments
 - **Outcome:** I see the proposed team with its reasons, change it, and know what I lose.
 - **Covers:** 254, 259, 260, 261, 262, 263 · screens E-34, E-35
-- **Owns:** `src/parts/team/`, `src/parts/departments/`, `src/core/tasks/team.mjs`, `test/unit/team.test.mjs`
-- **Contracts:** the rule of K3; writes the team beside the analysis with W1
-- **Proof:** the two that cannot be removed; more workers use more, without an invented number; a department is switched on only with the official command, as on the page of the plugins
-- **After:** K3, W1 · **Needs:** nothing · **Size:** L
+- **Owns:** `src/parts/team/`, `src/parts/departments/`, `src/core/tasks/team.mjs`, `src/computer/tasks/team-program.mjs`, `test/unit/team.test.mjs`
+- **Contracts:** asks the program of K3; writes `task-team.v1` with W1; has the Italian and English texts for the ids of the rules, areas, gaps and departments (1.4)
+- **Proof:** the two that cannot be removed; every id of `task-team.json` has both texts, and an unknown one shows the plugin's own; nobody is suggested to stand in, and the record says who chose and that it is not the specialist; more workers use more, without an invented number; a department is switched on only with the official command, as on the page of the plugins
+- **After:** K2, K3, T8, W1 · **Needs:** nothing · **Size:** L
 
 #### C12. Talk to the team, and what the framework did
 - **Outcome:** I write to the team, answer a raised hand, stop one or all where it is possible, and see which rules and gates worked.

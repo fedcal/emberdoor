@@ -100,6 +100,10 @@ certificate, key or password.
 
 ## Preconditions of each release
 
+- The switches in `desktop/src/data/switches.json` are those meant for this release. With `engine` on, the maintainer
+  has committed Anthropic's answer in `desktop/docs/anthropic-answer.json` (format in `desktop/README.md`): without it
+  the job `guard` fails, in a dry run too. No agent writes that file. A developer's `desktop/out/switches.json` never
+  counts, and packaging refuses to run while it is there.
 - `main` is green (`Validate`, `Desktop app`).
 - The Electron major in `desktop/package.json` is one of the latest three
   (<https://www.electronjs.org/docs/latest/tutorial/electron-timelines>). No script checks this yet.
@@ -247,3 +251,4 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - 2026-12-24 - Written with the workflow and the updater. Nothing executed against GitHub or a vendor.
 - 2026-12-24 - Dry run through the tag checks and the draft job; tag ruleset active; Linux only preview.
 - 2026-12-24 - Added the signing facts, the keyless release and the version of the Store package.
+- 2026-12-25 - Added the two switches and the file with Anthropic's answer. Not tried in a workflow run.
