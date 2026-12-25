@@ -55,6 +55,16 @@ describe('review-package', () => {
     for (const part of [`base: ${first}`, `head: ${second}`, 'add b.txt', '+two', 'NOT REVIEWED:']) assert.ok(text.includes(part), part);
     assert.ok(!text.includes('not committed'));
   });
+  test('3: the diff shows the files as the commits recorded them, also in a clone with a replacement of its own', () => {
+    const recorded = git('rev-parse', `${second}:b.txt`);
+    fs.writeFileSync(path.join(repo, 'c.txt'), 'three\n');
+    git('replace', recorded, git('hash-object', '-w', 'c.txt'));
+    const r = pkg(first, second, '--out', 'p.diff');
+    git('replace', '-d', recorded);
+    assert.equal(r.status, 0, r.stderr);
+    const text = fs.readFileSync(path.join(repo, 'p.diff'), 'utf8');
+    assert.deepEqual([text.includes('+two'), text.includes('+three')], [true, false]);
+  });
   test('7: each round is given a wave of its own, within what the blackboard keeps', () => {
     git('checkout', '-q', '-B', `feat/${'long-'.repeat(20)}`);
     const waves = Array.from({ length: 5 }, () => waveOf(pkg(first, 'HEAD')));
