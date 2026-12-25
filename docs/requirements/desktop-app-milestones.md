@@ -8,23 +8,20 @@ new boxes, so the boxes of that proposal are not repeated here. **Where an old t
 
 | Slice | Milestone | What a person can see | Requirements | Depends on |
 |---|---|---|---|---|
-| `DA-1` | M165 | a project, its checks and its configuration, and an example of an approval | -001 to -012, -014 to -020, -038 to -042 | M173 for its screens |
+| `DA-1` | M165 | a project, its checks and its configuration, and an example of an approval | -001 to -012, -014 to -020, -038 to -041 | M173 for its screens |
 | `DA-2` | M167 | how to connect each platform, and what is connected | -009, -021 to -025 | M165, M166 |
 | `DA-3` | M168 | the project's own file, the same as the command line's | -013, -026, -027, -044 | M165, M152 |
 | `DA-4` | M169 | the real cycle, and the page where an approval counts | -028, -029, -037 | M168, M153, M162 |
 | `DA-5` | M170 | a download that opens without a warning, and updates | -031 to -036 | M165, M167, M174 |
 | `DA-6` | M171 | which agents are working, in sessions started outside the app | -030 | M165, M66 |
 
-M166 carries the file's side of -023, and M174 is the nearest to -043: its last box is the app's page of the contributors.
-
-**Not named in the roadmap yet.** The lines *Carries* of `ROADMAP.md` stop at -038. The table above puts -039 to -042 in M165 and -044 in
-M168 as the proposal did; whoever keeps the roadmap confirms it. -044, a project created from the app, has no box anywhere.
+M166 carries the file's side of -023. M174, who made Emberdoor, carries -042 and -043, which the proposal had in `DA-1`.
 
 ## What the proposal said, and holds no longer
 
 | The proposal | Now |
 |---|---|
-| ADR-0010 has to be accepted, and Electron is open | the route is confirmed (D149). The record is still to be marked accepted, a box of M165 |
+| ADR-0010 has to be accepted, and Electron is open | accepted by the maintainer on 2026-12-24 (D149) |
 | the maintainer allows npm packages under `desktop/` | allowed (D137) |
 | the approval that counts is given on the platform only | until M190. Then also in the app, sent with the person's account (D163) |
 | no public download of any kind before signing | a first preview for Linux comes before (M175, D150). macOS and Windows wait for M170 |

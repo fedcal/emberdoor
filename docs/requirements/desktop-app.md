@@ -31,7 +31,7 @@ app (D163). None of the three is in the first preview.
 
 ## Counts
 
-44 requirements. By milestone: M165 25, M167 5, M168 4, M169 3, M170 6, M171 1. By priority: 41 `must`, 2 `should`, 1 `could`.
+44 requirements. By milestone: M165 23, M167 5, M168 4, M169 3, M170 6, M171 1, M174 2. By priority: 41 `must`, 2 `should`, 1 `could`.
 Built: 31. Built in part, or built and off: 5. Planned: 8.
 
 "Built" means that the code is in `desktop/` and tested by script. It does not close a box of the roadmap: those are proven one by one.
@@ -441,7 +441,7 @@ As a user, I want to know what happened, now and later.
 
 ### REQ-DESK-042 · The app says who made it and where to go
 
-Priority: must · Milestone: M165 · State: built
+Priority: must · Milestone: M174 · State: built
 
 As a visitor, I want to know whose work this is.
 
@@ -451,7 +451,7 @@ As a visitor, I want to know whose work this is.
 
 ### REQ-DESK-043 · All the contributors have a page
 
-Priority: must · Milestone: M165 · State: built: the site and the app read the same file
+Priority: must · Milestone: M174 · State: built: the site and the app read the same file
 
 As a contributor, I want to be named.
 
@@ -468,4 +468,4 @@ As a person who does not use a terminal, I want to start a project from the app 
 - **Given** an empty folder, **when** the person asks to create a project, **then** the app shows what will be written, and writes it only after they accept.
 - **Given** a folder that already has files, **when** the person asks the same, **then** no file is replaced.
 
-**No milestone names it yet.** M168 is the nearest: it writes the project's delivery file, and does not create a project.
+**Its box** was added to M168 on 2026-12-25.

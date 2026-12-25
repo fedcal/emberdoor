@@ -2,7 +2,7 @@
 
 <!-- adr.v1: number + title -->
 
-- **Status:** proposed. The route, React Native in one Electron window, was **confirmed by the maintainer on 2026-12-24** (D133, D149). The record itself is marked accepted by the maintainer, in M165
+- **Status:** accepted on 2026-12-24 by the maintainer, who chose React Native in Electron (D133, D149)
 - **Date:** 2026-12-24
 - **Deciders:** maintainer. The weights below are the architect's assumption
 - **Decision class:** the screens and the shell can be changed until installers are distributed. After the first signed release it is a one-way door: the app's identifier, its signing identity and its update channel stay with every installed copy
