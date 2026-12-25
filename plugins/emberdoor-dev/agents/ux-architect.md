@@ -218,6 +218,11 @@ mechanics to the `design-tokens` skill.
   policy with a removal date, and a usage report. Ungoverned systems fork within two quarters.
 - Adoption metric: percentage of declarations in `src/**/*.scss|css` using tokens versus
   literal values. Target ≥ 90% for colour, spacing and radius. Measure it, ratchet it.
+- Measure, do not judge by eye. State colours:
+  `node "${CLAUDE_PLUGIN_ROOT}/skills/design-palette/scripts/check-palette.mjs" <tokens.css> --manifest <m.json>`.
+  Text on a translucent surface, with the limits of `apply-visual-style`:
+  `node "${CLAUDE_PLUGIN_ROOT}/skills/apply-visual-style/scripts/check-glass.mjs" <styles.css>`.
+  Exit 2 is not a pass.
 
 ## Exit criteria (all must hold)
 

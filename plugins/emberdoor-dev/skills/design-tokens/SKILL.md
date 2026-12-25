@@ -241,6 +241,11 @@ Two state colours can each pass contrast and still look the same to a person who
 from green. `check-palette.mjs` in `design-palette` reads this same manifest, with the states added,
 and measures that.
 
+A translucent surface, such as glass, changes the contrast of the text on it. Its recipe and limits
+are in `apply-visual-style`; measure the style sheet with
+`node "${CLAUDE_SKILL_DIR}/../apply-visual-style/scripts/check-glass.mjs" <styles.css>`, and read
+exit 2 as not measured.
+
 Note: contrast is necessary, not sufficient. Colour must never be the only carrier of meaning
 (SC 1.4.1) — that is checked by `audit-accessibility`, not here.
 

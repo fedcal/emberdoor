@@ -31,6 +31,7 @@ import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
 import { checkSurfaces } from './lib/surfaces.mjs';
+import { checkSkillCeiling } from './lib/skill-ceiling.mjs';
 import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/emberdoor-core/lib/integrity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -707,6 +708,8 @@ function readJson(file) {
 // The table of where Emberdoor works: every cell has a source and a date, and no plugin is refused by
 // a declared target (the known refusal on the other surfaces is shown on the site page, not here).
 errors.push(...checkSurfaces(ROOT));
+const skillCeiling = checkSkillCeiling(ROOT);
+errors.push(...skillCeiling.errors);
 
 console.log('Emberdoor asset validation\n');
 console.log(`  ${stats.plugins} plugins · ${stats.agents} agents · ${stats.skills} skills · ${stats.hooks} hooks · ${stats.workflows} workflows · ${stats.schemas} schemas · ${stats.outputStyles} output styles\n`);
@@ -721,6 +724,7 @@ for (const [name, r] of driftGates) {
           : r.sitesAllowed !== undefined ? `allowed sites: ${r.sitesAllowed}, ${r.filesScanned} files` : `${r.pagesChecked} pages`;
   console.log(`  ${name}: ${r.status} (${measured})`);
 }
+console.log(`  discipline skill ceiling: ${skillCeiling.ceiling} bytes (${skillCeiling.checked} skills, ${skillCeiling.errors.length} over)`);
 console.log('');
 
 if (warnings.length) {

@@ -7045,8 +7045,9 @@ together; each key name is fixed when the milestone ships it):
       revision 2i (D63):** the box tested `debug` at `gate` and a stop.
 - [ ] A fix loop on a fixture stops at the configured round cap and writes an adjudication record;
       a `review.v2` with a finding that has no disposition fails `finish-branch`.
-- [ ] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
-      hash-pinned, and no discipline `SKILL.md` exceeds the byte ceiling the validator prints.
+- [x] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
+      hash-pinned, and no discipline `SKILL.md` exceeds the byte ceiling the validator prints. **Met:**
+      `plugins/emberdoor-workflow/test/workflow-assets.test.mjs` and `plugins/emberdoor-core/test/skill-ceiling.test.mjs`.
 - [ ] `emberdoor tokens --budget` (M88) passes with the new skills installed, **or** the budget has
       been revised by a §11 entry before the first V12 datum (§5.14.2).
 - [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix.
@@ -7646,7 +7647,7 @@ REQ-K410B-026.
 - [x] A ledger fixture with one row altered is reported by `emberdoor gates report` (or the ledger's
       own check) with the first broken link, exit 1. **Met:** `emberdoor records check`;
       `node --test plugins/emberdoor-core/test/records.test.mjs`.
-- [ ] The limits page says what provenance does **not** show: that the published code is correct.
+- [x] The limits page says what provenance does **not** show: that the published code is correct. **Met:** `plugins/emberdoor-core/test/limits-provenance.test.mjs`.
 - [ ] Added by revision 2i (D79, D50): the action ledger is signed with a key held outside the
       repository, in addition to the hash chain, and verification fails on a fixture ledger with a
       broken chain and on one with a bad signature; a release carries a keyless attestation made by
@@ -7871,7 +7872,7 @@ that does not scan twice: REQ-BENCH-P-005.
       injected before review.
 - [ ] `node evals/perf/bench-cli.mjs --sizes 2000` shows `prompt-context` p95 ≤ floor + 15 ms and
       `writeFact` p95 ≤ 5 ms, and a no-match `memory_search` p50 within 10% of a matching one.
-- [ ] `INDEX.md` stays within its token budget after 2,000 fixture facts are written.
+- [x] `INDEX.md` stays within its token budget after 2,000 fixture facts are written. **Met:** `node --test plugins/emberdoor-core/test/memory.test.mjs`.
 - [ ] Added by revision 2i (D74): recall searches raw session transcripts as well as Emberdoor's own
       records; the index is built and kept on the machine, a test with the network disabled passes,
       and the documentation says that transcripts hold everything the user typed.
@@ -10040,7 +10041,7 @@ other palette, with or without CSS; a preview page with no script. It reuses the
 **Exit criteria:**
 
 - [x] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001). **Met:** `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
-- [ ] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011).
+- [x] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
 - [x] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
 - [x] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs` and `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
 - [x] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs`.
@@ -10240,7 +10241,7 @@ loosened, no name changed, and no model or effort of an agent changed: that need
 
 - [x] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107). **Met:** `node --test plugins/emberdoor-dev/test/token-contrast.test.mjs`; the audit table in `docs/requirements/design-and-craft.md` records each as fixed with such a test.
 - [x] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124). **Met:** `node --test plugins/emberdoor-dev/test/asset-commands.test.mjs`.
-- [ ] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123).
+- [x] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123). **Met:** `node --test plugins/emberdoor-dev/test/asset-commands.test.mjs`.
 - [x] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112). **Met:** `node --test plugins/emberdoor-dev/test/static-scan.test.mjs`.
 - [ ] Token adoption is measured for five categories on a mixed fixture, and the token and review skills run on a project with no `src/app` (REQ-CRAFT-109, -110, -115).
 - [ ] A usability review that says "pass" with a critical finding is rejected by a program (REQ-CRAFT-116).
@@ -10845,9 +10846,9 @@ with no steps.
 **Exit criteria:**
 
 - [x] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1. **Met:** `site/scripts/gen-integrations.mjs --check`, one of the generators of `gen:check`.
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused.
+- [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused. **Met:** that command.
 - [ ] *Script, `node scripts/trials/integration-guides.mjs` **(new)**.* In a temporary folder it tries every step that needs no account: files, commands, addresses, tool names against the gate. It prints each step it did not try and why. It exits 1 on a step that fails and 2 when it could try none of a guide.
-- [ ] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303).
+- [x] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303). **Met:** that command and `plugins/emberdoor-core/test/integration-guides.test.mjs`; the tool is one named by its `mcp__` name.
 - [ ] *Account.* Each guide of the pilot has been followed to its end on a real account, with the date and what was wrong in it.
 - [ ] *Person.* Someone who has never used Emberdoor follows one guide with no help, and every place where they stopped is an issue or a correction.
 
@@ -11433,7 +11434,7 @@ Every clean post gives a text ready to paste.
 - [x] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A picture that is missing or of the wrong type, size, shape or weight exits 1, and so does one with no alternative text or with its file name in its place. A damaged file exits 2.
 - [ ] *Script.* A number, a percentage, a quotation or a rating with no source exits 1, in an English and in an Italian fixture. The rule is the one of M25, and a test fails when a second copy appears.
-- [ ] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice.
+- [x] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`; the wording is in `data/disclosure.json` of the same plugin.
 - [x] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A file that does not say whether a model made it exits 2. Where a channel asks for a label and none is planned, it exits 1 and shows the channel's own sentence.
 - [x] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
