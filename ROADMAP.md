@@ -11295,15 +11295,15 @@ Every clean post gives a text ready to paste.
 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-post.test.mjs` **(new)**.
 
-- [ ] *Script.* A text over the limit of its channel exits 1 with the limit, the length and the date read. The channels that count a link or an emoji in their own way are each proved on such a text.
-- [ ] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code.
+- [x] *Script.* A text over the limit of its channel exits 1 with the limit, the length and the date read. The channels that count a link or an emoji in their own way are each proved on such a text. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
+- [x] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A picture that is missing or of the wrong type, size, shape or weight exits 1, and so does one with no alternative text or with its file name in its place. A damaged file exits 2.
 - [ ] *Script.* A number, a percentage, a quotation or a rating with no source exits 1, in an English and in an Italian fixture. The rule is the one of M25, and a test fails when a second copy appears.
 - [ ] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice.
-- [ ] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1.
+- [x] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A file that does not say whether a model made it exits 2. Where a channel asks for a label and none is planned, it exits 1 and shows the channel's own sentence.
-- [ ] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved.
-- [ ] *Script.* The skill has no tool that publishes, and a test proves it.
+- [x] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
+- [x] *Script.* The skill has no tool that publishes, and a test proves it. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Person.* The first real post has been prepared with it, and what it got wrong is an issue or a fixture.
 
 **Owner.** Agents build and review; a person publishes.
@@ -11327,11 +11327,11 @@ the pixels. **Emberdoor contains no image generator and calls none** (Q209). To 
 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-image-set.test.mjs` **(new)**.
 
-- [ ] *Script.* A drawing or an export of the wrong size exits 1 with both sizes. An export older than its drawing exits 1; a missing one exits 2.
-- [ ] *Script.* Text that would be too small on the phone exits 1 with its computed size, groups that scale it included. A transformation it cannot follow exits 2.
-- [ ] *Script.* Text with too little contrast on a plain background exits 1. Text on a photograph or a gradient exits 2 and never 0. The calculation is the one of `emberdoor-dev`, and a test proves that the copy is identical.
-- [ ] *Script.* Text outside the area to keep free exits 1. Where a channel publishes no such area, the output says "chosen by you" and not the channel's name.
-- [ ] *Script.* A picture, a logo or a font with no rights row exits 1, and so does a number in the image that is in no source.
+- [x] *Script.* A drawing or an export of the wrong size exits 1 with both sizes. An export older than its drawing exits 1; a missing one exits 2. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* Text that would be too small on the phone exits 1 with its computed size, groups that scale it included. A transformation it cannot follow exits 2. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* Text with too little contrast on a plain background exits 1. Text on a photograph or a gradient exits 2 and never 0. The calculation is the one of `emberdoor-dev`, and a test proves that the copy is identical. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* Text outside the area to keep free exits 1. Where a channel publishes no such area, the output says "chosen by you" and not the channel's name. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* A picture, a logo or a font with no rights row exits 1, and so does a number in the image that is in no source. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
 - [ ] *Person.* Each finished image was opened and looked at, and what was seen is written apart from what was measured.
 
 **Owner.** Agents build and review; a person chooses the direction (M172).
@@ -11356,10 +11356,10 @@ reads the subtitles. The program that measures loudness belongs to the user and 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-video.test.mjs` **(new)**.
 
 - [ ] *Script.* A length, a size or a shape outside the channel's limit exits 1. A file whose index cannot be read exits 2 with the reason.
-- [ ] *Script.* A video with sound and no subtitle file exits 1; subtitles drawn into the picture count only together with a text file.
-- [ ] *Script.* Subtitles that overlap, end before they start, end after the video, are too fast or too long exit 1, each with its number and time.
-- [ ] *Script.* A number that differs between the subtitles and the approved script exits 1; other words that differ are listed.
-- [ ] *Script.* Something shown with no rights row, or a recognisable person or voice with no reference to a consent, exits 1. The output says that the consent itself was not verified.
+- [x] *Script.* A video with sound and no subtitle file exits 1; subtitles drawn into the picture count only together with a text file. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
+- [x] *Script.* Subtitles that overlap, end before they start, end after the video, are too fast or too long exit 1, each with its number and time. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
+- [x] *Script.* A number that differs between the subtitles and the approved script exits 1; other words that differ are listed. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
+- [x] *Script.* Something shown with no rights row, or a recognisable person or voice with no reference to a consent, exits 1. The output says that the consent itself was not verified. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
 - [ ] *Script.* With a loudness wanted and no program to measure it, the exit is 2 and says what is missing. One real run is made in CI; a run that was skipped is reported as such.
 - [ ] *Script.* Paid content, or content a model made, follows the rules of M181 and says so in the first scene and in the description.
 - [ ] *Person.* Someone watched the whole video, and wrote what no command can see: flashes, wrong pictures, a voice out of step.
@@ -11388,10 +11388,10 @@ the data that recognises stacks (M94), one command and one skill, in a plugin of
 **Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-games/test/game-run.test.mjs` **(new)**.
 
 - [ ] *Script.* With a stand-in that replays recorded logs, each of the six faults exits 1 or 2 with the reason written beside it in the fixture, and the healthy game exits 0.
-- [ ] *Script.* No engine, a wrong path, another major version and the end of the time each exit 2, with four different reasons.
-- [ ] *Script.* A log that does not reach its end is never clean, even with exit code 0 and no error in it.
+- [x] *Script.* No engine, a wrong path, another major version and the end of the time each exit 2, with four different reasons. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
+- [x] *Script.* A log that does not reach its end is never clean, even with exit code 0 and no error in it. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
 - [ ] *Script, the tests of M94's stack data.* A Godot project is recognised; the counts of its test runners GUT and gdUnit4 are read; "no test cases found" counts as no test.
-- [ ] *Script.* The first run in a project is asked for, and refused in a session with no person, because opening a project runs its code.
+- [x] *Script.* The first run in a project is asked for, and refused in a session with no person, because opening a project runs its code. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
 - [ ] *Engine, done first, because it can change the scope.* What a healthy run leaves at the end of its log is measured on the real engine. If it leaves nothing, a small file in Godot's own language is needed in the user's project, and Q215 has to be answered first.
 - [ ] *Engine.* After a run the user's own files are as before, apart from the import files the answer lists, and saved games on the computer were not touched.
 - [ ] *Engine.* The six faults, built as small real projects, give the same answers on Windows, macOS and Linux. The engine is downloaded at one version and its checksum is verified (Q214).
@@ -11418,12 +11418,12 @@ surfaces would refuse a plugin. Nothing is added to anybody's session. It says n
 
 **Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/surfaces.test.mjs` **(new)**.
 
-- [ ] *Script, `node scripts/validate-assets.mjs`.* Each row has a state from a closed list (loads, ignored, refused, limited, not documented), an address and a date. A row without one exits 1 and is named.
-- [ ] *Script.* A field of its own says when it was measured, on which version and where the record is, or that it was not. A page that says "measured" or "supported" without that record exits 1.
-- [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the file, and a page edited by hand exits 1.
-- [ ] *Script.* Where hooks do not load, the page says "Here Emberdoor advises. It does not block.", in its own language.
-- [ ] *Script, `node scripts/surface-check.mjs <plugin folder>` **(new)**.* It names the surfaces that refuse a plugin and the parts each ignores. On `emberdoor-core` as it is today it exits 1 for chat and for Cowork and names the folder `bin/`; it exits 0 for Claude Code, and 2 on a folder with no plugin.
-- [ ] *Script.* The checks before a commit call it only for the surfaces Emberdoor declares, today Claude Code alone. A row not read for a long time is listed as due, and does not stop a build.
+- [x] *Script, `node scripts/validate-assets.mjs`.* Each row has a state from a closed list (loads, ignored, refused, limited, not documented), an address and a date. A row without one exits 1 and is named. **Met:** `scripts/lib/surfaces.mjs` and `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script.* A field of its own says when it was measured, on which version and where the record is, or that it was not. A page that says "measured" or "supported" without that record exits 1. **Met:** `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the file, and a page edited by hand exits 1. **Met:** `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script.* Where hooks do not load, the page says "Here Emberdoor advises. It does not block.", in its own language. **Met:** `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script, `node scripts/surface-check.mjs <plugin folder>` **(new)**.* It names the surfaces that refuse a plugin and the parts each ignores. On `emberdoor-core` as it is today it exits 1 for chat and for Cowork and names the folder `bin/`; it exits 0 for Claude Code, and 2 on a folder with no plugin. **Met:** that command, and `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script.* The checks before a commit call it only for the surfaces Emberdoor declares, today Claude Code alone. A row not read for a long time is listed as due, and does not stop a build. **Met:** `scripts/validate-assets.mjs` and `plugins/emberdoor-core/test/surfaces.test.mjs`.
 - [ ] *Person.* The maintainer has read the wording of the page before it is published.
 
 **Owner.** Agents build and review; the maintainer approves the wording.
@@ -11448,12 +11448,12 @@ run it. No new plugin and no package. The name `emberdoor-office` is the monitor
 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/document-check.test.mjs` **(new)**.
 
-- [ ] *Script.* For each of the 12 kinds, a file that holds it exits 1 with the kind and the place, and the same file without it exits 0. A placeholder that the program split into pieces is found.
-- [ ] *Script.* Exit 0 is recorded as "a person has to look" and never as passed. The output lists what was looked at and what was not.
-- [ ] *Script.* A PDF, a file with a password, an old format, a damaged or an oversized file each exit 2 with the reason.
-- [ ] *Script.* A hostile file (a path that leaves the folder, two entries with one name, a part that grows when opened) exits 2. The command writes nothing, starts nothing, opens no connection, and leaves the file as it was.
-- [ ] *Script.* Names, addresses and comments are masked unless the user asks to see them. What was allowed for one run stays in the record.
-- [ ] *Script.* The record is a valid `check-result.v1`, and no published schema changes. The files for the tests are built by the tests; none is stored here.
+- [x] *Script.* For each of the 12 kinds, a file that holds it exits 1 with the kind and the place, and the same file without it exits 0. A placeholder that the program split into pieces is found. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* Exit 0 is recorded as "a person has to look" and never as passed. The output lists what was looked at and what was not. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* A PDF, a file with a password, an old format, a damaged or an oversized file each exit 2 with the reason. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* A hostile file (a path that leaves the folder, two entries with one name, a part that grows when opened) exits 2. The command writes nothing, starts nothing, opens no connection, and leaves the file as it was. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* Names, addresses and comments are masked unless the user asks to see them. What was allowed for one run stays in the record. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* The record is a valid `check-result.v1`, and no published schema changes. The files for the tests are built by the tests; none is stored here. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
 - [ ] *Person.* One file saved by each of the three programs gives the expected answer (Q220). Until then the page says "tested on generated files only".
 
 **Owner.** Agents build and review; the maintainer supplies the three files.
