@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
+import { closeSync, fstatSync, openSync, readdirSync } from 'node:fs';
 
 const MAX_OUTPUT = 1024 * 1024;
 /** One that a program cannot refuse. What is stopped here only reads, so nothing is left half done. */
@@ -15,13 +16,38 @@ const unanswered = (reason) => ({ code: null, stdout: '', stderr: '', reason });
 /** The programs that may come to their end and are still going: for each, a promise kept when it has ended. */
 const going = new Map();
 
+const isOpen = (fd) => { try { fstatSync(fd); return true; } catch { return false; } };
+
+/**
+ * Starts a program that may outlive the app with nothing of what the app has open. On Linux it would get all of it, the
+ * files of Chromium and its sockets, and hold it after the app has left; elsewhere the system keeps them back. Node.js
+ * cannot close them there, so each has the empty device in its place. The numbers that are free are left alone: the
+ * system may use one to say that the program could not be started.
+ */
+function spawnAlone(file, args, options) {
+  if (process.platform !== 'linux') return spawn(file, args, options);
+  let empty = null;
+  try {
+    const { stdio } = options;
+    let open = [];
+    // Without the list, or a place for one more file, the program is worth more than what it would hold.
+    try {
+      empty = openSync('/dev/null', 'r+');
+      open = readdirSync('/proc/self/fd').map(Number).filter((fd) => fd >= stdio.length && isOpen(fd));
+    } catch { open = []; }
+    const held = new Set(open);
+    const places = Array.from({ length: Math.max(stdio.length, ...open.map((fd) => fd + 1)) }, (_, fd) => stdio[fd] ?? (held.has(fd) ? empty : 'ignore'));
+    return spawn(file, args, { ...options, stdio: places });
+  } finally { if (empty !== null) closeSync(empty); }
+}
+
 /** Starts it and never sends it a signal. `end` is called when it is no longer there; the answer is for who still waits. */
 function startToEnd(file, args, { cwd, env }, { answer, end }) {
   let child;
   // A group of its own, so that Ctrl+C in the terminal the app was started from does not reach it. On Windows that would
   // take its console away, and with it the hidden one of what it starts: there it ends with the app. Not tried there.
   try {
-    child = spawn(file, args, { cwd, env, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, shell: false, detached: process.platform !== 'win32' });
+    child = spawnAlone(file, args, { cwd, env, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, shell: false, detached: process.platform !== 'win32' });
   } catch (error) { end(); answer(unanswered(reasonOf(error))); return; }
   let kept = [];
   let size = 0;

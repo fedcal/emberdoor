@@ -43,4 +43,4 @@ The window gets rows, not records: a text can be 256 KiB, and there can be thous
 ## Pages of other parts
 
 The list shows a way to another part only when that part has a page of its own: `taskImport` (Import) and `taskStates` (choose what a state means).
-Fill your part with `place: 'main'` and the button is there. Nothing in this folder changes.
+Fill your part with `place: 'page', from: 'tasks'` and the button is there. Nothing in this folder changes.

@@ -42,3 +42,5 @@ export const EVERY_PART = partsOf(ALWAYS, SWITCHED, { tasks: true, engine: true 
 export const VIEWS = Object.freeze(inPlace(PARTS, 'main'));
 /** Pages about the app itself, in a group of their own in the navigation. */
 export const MORE_VIEWS = Object.freeze(inPlace(PARTS, 'more'));
+/** Pages without an entry in the navigation, reached from another one. */
+export const INNER_VIEWS = Object.freeze(inPlace(PARTS, 'page'));

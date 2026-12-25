@@ -60,8 +60,10 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
     "text": { "read": "The front desk copies them by hand." },
     "state": { "read": "In Progress", "base": "To Do", "mine": "Done" },
     "assignees": { "read": ["5b10a2844c20165700ede21g"] },
-    "conditions": { "read": ["The file has one line for each booking"] }
+    "conditions": { "read": ["The file has one line for each booking"] },
+    "kind": { "read": "Story" }
   },
+  "names": { "5b10a2844c20165700ede21g": "Maria Bianchi" },
   "comments": [{ "id": "10010", "author": "5b10a2844c20165700ede21g", "at": "2026-12-22T09:10:00Z", "text": "Needed before the end of the month" }],
   "unread": ["attachment: layout.png"],
   "readAt": "2026-12-25T08:00:00Z"
@@ -69,6 +71,7 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 ```
 
 - A field is **in conflict** when `mine` is there, `base` differs from `read`, and `mine` does too: the same change on both sides leaves nothing to choose. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
+- **`mine: null` means that the person emptied the value**, as `''` and `[]` do: it is a value of theirs, in conflict or to be sent like any other. When they changed nothing, `mine` is absent. `read: null` is something else: nobody knows the value (1.3).
 - `mine` without a conflict is *to be sent*. Nothing sends it without a press (REQ-DESK-199).
 - A task on this computer only has `provider: "local"`, a key such as `LOCAL-t7kq4m` (`^LOCAL-t[2-9b-df-hjkmnp-tv-xz]{5}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
   The `t` is what tells it apart: a Jira key is a project key, a hyphen and a number, so `LOCAL-1` belongs to a Jira project called `LOCAL`; a GitHub issue has a number alone.
@@ -76,7 +79,7 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
   without vowels, so that they form no word, and without `0`, `1`, `l` and `y`; no server and no name of a computer is needed. That is 14,348,907 keys: with 100 local tasks in a project the chance that any two are the same is about 1 in 2,900.
   To close what is left, the app draws again when the key is already among its own tasks, in `docs/tasks/` or in a branch it knows. A branch with a local key goes out only with a merge that a person who works alone starts. That push must create it: if the platform already has the name, it is refused and the page says so.
 - The source of a task is told by `provider`, never by its key.
-- **`kind`** is absent when the platform has none or it was not read, and the page then says "not known". It is not in `taskNow` (1.3): a story that becomes a bug lapses no approval. In a record: `"kind": { "read": "Story" }` among the fields, `"names": { "5b10a2844c20165700ede21g": "Maria Bianchi" }` beside them. F6 puts both in the example above together with the code, because a test reads it.
+- **`kind`** is absent when the platform has none or it was not read, and the page then says "not known". It is not in `taskNow` (1.3): a story that becomes a bug lapses no approval. In a record: `"kind": { "read": "Story" }` among the fields, `"names": { "5b10a2844c20165700ede21g": "Maria Bianchi" }` beside them, as in the example above.
 - **`names` is only for the eye, and only on this computer.** It comes with the answers that the platform gives anyway: no call is made for a name. Everything is compared, sent and approved by account id. An id without a name is shown as it is, marked as the number of an account. When two ids of one task have the same name, both show the id beside it.
   A name goes away with the copy of its task (`forget` of the store), and a new reading replaces them all. It is never written in a file of the project: not in an approval, an analysis, a team, a commit or the order to an agent.
 - **A task that is only here is seen by nobody else until it is sent (REQ-DESK-272).** Its analysis, its team and its approval are commits in the repository on this computer, and the app pushes none of them. Where another person has to approve, the task is sent to Jira or GitHub first: until then the answer of T8 is `send-first`, with the button that sends it (W3), and no approval can be asked for.
@@ -552,8 +555,8 @@ interface PlatformWrites {
   prepare(change: Change, about?: { task: string }): Promise<Prepared>;
   /** Asks the person in a dialog of the system; reads again; sends each call once; reads back. A second press on the same preview gets the same answer. */
   send(previewId: string): Promise<WriteResult>;
-  /** After `unknown`: only reads, and says whether it happened. */
-  look(writeId: string): Promise<WriteResult>;
+  /** After `unknown`: only reads, and says whether it happened. `historyNotRead`: some lines, or all, of the history of the task could not be read, so `candidates` may have numbers of earlier writes. The page says it. */
+  look(writeId: string): Promise<WriteResult & { historyNotRead?: true }>;
   /** What is left of a write that ended half way: a new preview, with the same writeId, of the calls that are proven not to have arrived. */
   resume(writeId: string): Promise<Prepared>;
   /** The writes that are not over, also after a restart. `not-read`: the list on the disk cannot be read, and nothing is sent. */
@@ -700,7 +703,8 @@ Rules that W1 proves once, for everybody:
 - The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) and the one that it comes from (`with.source`) are items too, also when no task was said, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
 - A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task, and that have different titles, can go side by side. Letter case and spaces around a title make no difference.
 - What is held is refused by `prepare`, and again by `send` and `resume`, with the detail `one-is-unknown`, and the page names the write that has to be looked at. Reading is never held.
-- It ends with `look` or with `letGo`. No time ends it.
+- It ends with `look` or with `letGo`. No time ends it. An attempt that lies more than five minutes in the future was saved with a wrong clock: its time is not known. Then no look says `not-sent`, whichever the platform, the detail is `time-not-known`, and `letGo` does not wait for that day: the dialog says it.
+- While a program with the number of the one that sent is there, `letGo` answers `still-running` until this run of the app is an hour old by a clock that nobody can set, whatever the saved date says, and after that its dialog says that the program is there.
 - **One case still stops everything:** the list of the open writes cannot be read. Then nobody knows which tasks and items are held (`list-not-read`).
 
 The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is changed once, by F2: it then reads its answers from one file for each slice.
@@ -1151,7 +1155,7 @@ type TaskOrder = { v: 1, task: string, run: string, folder: string };   // folde
 ```
 
 - It is no secret: it opens nothing and is in no log. It is one of the few variables that ADR-0014 lets through.
-- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the documentation does not say so, so the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. That the form with a default works in the `.mcp.json` of a plugin is not documented either: C3 looks at it in X2.
+- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. The [MCP page](https://code.claude.com/docs/en/mcp) documents the form with a default for `.mcp.json`, and gives the server of a plugin access to the same variables as any other; its example for a plugin has no default. A reference that is not filled in stays as text and the server still loads: here that means no order. That the value arrives has not been tried: C3 looks at it in X2.
 - One new file reads it, `plugins/emberdoor-core/lib/task-order.mjs`, for the server and for the gates. No tool has a parameter for the task or the run, and what an agent types in `task`, `run` or `round` is replaced, with a note in the answer.
 - `folder` is the `dir` of every call to the library, never the folder where the agent is at that moment: an agent can enter another repository.
 - C3 refuses to start when the project's own settings name this variable in their environment block, and says which file does it.
@@ -1175,8 +1179,10 @@ So whoever uses the plugins without the app sees no difference. The library can 
 
 - **The skill `handoff` writes nothing.** It is a text: it says to use `handoff.v3` when the work belongs to a task, and to leave out `task`, `run` and `round`. Work without a task stays with `handoff.v2`. With an order, a `handoff.v2` is accepted as today and is not kept with the task; the answer says so.
 - With an order, a list of `handoff.v3` is refused: one call, one handoff. Otherwise half of a list could be kept.
-- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made.
-- Not counted by task: a call that the gate could not read, because it names no tool, and a refusal by Claude Code's own rules or by the person. The first is in the metrics, as today.
+- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made. When only the copy fails, the handoff is delivered: the answer says so, and that it must not be sent again.
+- A gate that has already used 10 seconds of its time denies without a record. A disk that stands still cannot be interrupted, here as in every other write of a hook.
+- Not counted by task: a refusal by Claude Code's own rules or by the person, also when `connector-gate.mjs` applies a rule of the person that has an earlier name of the product. Those are not stops of a gate.
+- Not counted either, though a gate did stop something: a call that names no tool, a gate that crashed, a deny given after the 10 seconds, and a record that could not be written. The reader cannot know of them. **So the number of stops is always shown as "at least"**, also when `unreadLines` is 0.
 - The subagent firewall and `validate-contract.mjs` write nothing here. A handoff put in a wave with the tool `Write` is not kept with the task, and does not end a phase.
 
 **Where the files are:** `<state folder>/blackboard/tasks/<key>/` of the main checkout, for every worktree: `0001.json`, `0002.json`, … and `stops.jsonl`. git ignores the folder.
@@ -1192,16 +1198,19 @@ type TraceQuestion = { ask: 'trace', folder: string, task: string };
 type TraceAnswer = { format: 1, trace: Trace } | { format: 1, problem: string };   // Trace: what readTrace answers
 ```
 
+Its exit code is 0 when the task was read, also when nothing is kept of it yet, and 2 when nobody could look: a trace with `not-read`, or a `problem`. A `folder` that is not there is a `problem`, because the reader would look in the folders above it.
+
 **What cannot be verified is shown as that, and proves nothing.** It is never left out in silence, repaired or guessed.
 
 | What the reader finds | What it does |
 |---|---|
 | a file that is no JSON, does not pass its contract, or is reached through a link | `valid: false` with the reason. It is listed as "a document that cannot be verified", and its text is not shown |
-| a `handoff.v3` whose `task` is missing or is another than the folder's | the same. K4 adds this check: the library does not make it yet |
+| a `handoff.v3` whose `task` is missing or is another than the folder's | the same |
+| a file that passes its contract and holds what looks like a credential: somebody put it there by hand | `valid: false` with the reason, and its text is not given. With `secretScan` off nothing is looked for, as when it is written |
 | a valid handoff without `run`, or with another run | listed as part of the task, and never as the result of this run |
 | a `handoff.v1` or `v2` | readable, and "from before the tasks": no run, no round |
 | a round that cannot be told | left out, and shown as "not known" |
-| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts: "at least" |
+| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts, which are "at least" in any case |
 | a gate with a name that is not known | `other` |
 | the folder cannot be read, or the program fails | `not-read` with the reason. Never "nothing happened" |
 

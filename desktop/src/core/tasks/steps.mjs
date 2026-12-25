@@ -74,6 +74,8 @@ export const TO_READ = Object.freeze({ 'in-analysis': 'analysis', 'in-developmen
 /** A task that nobody has yet, and two sides that say different things. */
 export const TAKE = 'taskTake';
 export const SYNC = 'taskSync';
+/** Where the analysis is answered, and where an answer is taken back. */
+export const APPROVE = 'analysisApproval';
 
 /**
  * What must be known before an action is offered: `there` are facts that must be there, `read` are facts that may be
@@ -83,7 +85,7 @@ export const SYNC = 'taskSync';
 export const NEEDS = Object.freeze(Object.fromEntries(Object.entries({
   [TAKE]: { read: ['delivery'] },
   analysis: { read: ['analysis', 'delivery'] },
-  analysisApproval: { there: ['analysis', 'approvals', 'text'], read: ['delivery', 'run'] },
+  [APPROVE]: { there: ['analysis', 'approvals', 'text'], read: ['delivery', 'run'] },
   [SYNC]: { read: ['analysis', 'approvals', 'delivery', 'mapped', 'run'] },
   taskMerge: { there: ['delivery'], read: ['analysis', 'approvals', 'mapped', 'run'] },
   taskPublish: { there: ['delivery'], read: ['run'] },

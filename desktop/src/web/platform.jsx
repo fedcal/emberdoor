@@ -51,10 +51,12 @@ const placeToType = (element) => (element?.getAttribute('role') === 'radiogroup'
 
 const nameOf = (key) => `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
-function describe({ title, language, theme, surround }) {
+function describe({ title, language, theme, moves, surround }) {
   const root = document.documentElement;
   document.title = title;
   root.lang = language;
+  // The figures of the agents look for it: brand/source/figures/style.mjs.
+  root.setAttribute('data-motion', moves ? 'on' : 'none');
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
   for (const [key, value] of Object.entries(surround)) root.style.setProperty(nameOf(key), typeof value === 'number' ? `${value}px` : value);

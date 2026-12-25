@@ -10,14 +10,13 @@
  *   read(project, name, most)   `{ state, bytes }`, with `read`, `outside`, `link`, `no-file`, `absent`, `unreadable`, or
  *                               `too-large` and the `size`
  *
- * git is started as main-branch-file.mjs of the tasks and lib/safe-git.mjs of the kernel plugin start it: a project can come
- * from anyone, and its own configuration can name programs. None of these commands reads the working folder.
+ * git is started by git-reader.mjs. None of these commands reads the working folder.
  */
 import { constants } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveInside } from '../files.mjs';
-import { findProgram } from '../locate.mjs';
+import { gitReaderOf } from './git-reader.mjs';
 
 export const LARGEST_FILE = 16 * 1024 * 1024;
 /** Each one is read to know what it names, so there is an end to it. */
@@ -25,9 +24,7 @@ export const MOST_FILES = 2000;
 const TIMEOUT_MS = 10_000;
 /** The names of one command, in characters: Windows takes 32,767 for a whole line. */
 const MOST_NAMED = 20_000;
-const OVERRIDES = ['core.fsmonitor=false', 'core.hooksPath=/dev/null', 'log.showSignature=false', 'merge.renormalize=false', 'safe.bareRepository=explicit'];
-const ENVIRONMENT = Object.freeze({ GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', LC_ALL: 'C' });
-const TOO_MUCH = 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER';
+const TOO_MUCH = 'too-much';
 
 const LISTED = /^(\d{6}) [0-9a-f]+ \d\t([\s\S]+)$/;
 const RECORDED = /^(\d{6}) \w+ [0-9a-f]+\t([\s\S]+)$/;
@@ -139,14 +136,12 @@ async function dated(git, names) {
   return dates;
 }
 
-export function createDocumentFiles({ describe }) {
+/** `startProgram` takes the place of runProgram in the tests. */
+export function createDocumentFiles({ describe, startProgram }) {
   /** `(...args) => { code, stdout, stderr, reason }`, or null when git is not on this computer. */
   async function gitIn(project, signal) {
-    const machine = await describe({ project });
-    const program = await findProgram([machine.platform === 'win32' ? 'git.exe' : 'git'], machine);
-    if (!program) return null;
-    const always = ['--no-pager', ...OVERRIDES.flatMap((one) => ['-c', one]), '-C', project];
-    return (...args) => machine.run(program, [...always, ...args], { cwd: machine.home, env: { ...machine.env, ...ENVIRONMENT }, timeoutMs: TIMEOUT_MS, signal });
+    const start = await gitReaderOf(project, describe, startProgram);
+    return start && start(['-C', project], { timeoutMs: TIMEOUT_MS, signal });
   }
 
   return Object.freeze({

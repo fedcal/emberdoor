@@ -19,8 +19,7 @@
  * sign-in that the person has for git, and none of its objects. The project is only read. The map of the states is the one
  * that was fetched last, from the objects of the project.
  *
- * git is started as lib/safe-git.mjs of the kernel plugin starts it, which the app cannot import; a test compares the two. It
- * reads objects by their id, as they were recorded, and the text is compared with that id. What git starts ends with it.
+ * git is started by git-reader.mjs. It reads objects by their id, as they were recorded, and the text is compared with that id.
  */
 import { createHash } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -30,14 +29,9 @@ import { FORMER, PRODUCT } from '../../core/identity.mjs';
 import { looksLikeToken } from '../../core/secrets.mjs';
 import { MAX_BYTES, needName, RULES_NAME } from '../../core/tasks/rules.mjs';
 import { readVariable } from '../environment.mjs';
-import { findProgram } from '../locate.mjs';
-import { runProgram } from './program.mjs';
+import { gitReaderOf } from './git-reader.mjs';
 
-const TIMEOUT_MS = 5_000;
 const NETWORK_MS = 20_000;
-/** They win over what the project's own configuration says. The list of commits that git keeps beside the objects is not looked at. */
-const OVERRIDES = ['core.commitGraph=false', 'core.fsmonitor=false', 'core.hooksPath=/dev/null', 'log.showSignature=false', 'merge.renormalize=false', 'safe.bareRepository=explicit'];
-const ENVIRONMENT = Object.freeze({ GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', LC_ALL: 'C' });
 /** Nobody is there to answer a question, and the sign-in is where the person keeps it. */
 const SILENT = Object.freeze({ GIT_ASKPASS: '', SSH_ASKPASS_REQUIRE: 'never', GCM_INTERACTIVE: 'never' });
 /** A connection on which nothing comes ends by itself, also when this app is not there any more to end it. */
@@ -56,23 +50,13 @@ const NOTHING = Object.freeze({ state: 'unreadable', text: null, branch: null, c
 class Stop extends Error {}
 const stop = (state) => { throw new Stop(state); };
 
-/** Ends what a program that has ended left behind in its group. Windows has no such group. */
-function endLeft({ program }, platform) {
-  if (!program || platform === 'win32') return;
-  try { process.kill(-program, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH' && error.code !== 'EPERM') throw error; }
-}
-
-/** `(where, options) => (...args) => { code, stdout, stderr }`, or null when git is not on this computer. `where` says which repository. */
-async function starterOf(project, describe, start) {
-  const machine = await describe({ project });
-  const program = await findProgram([machine.platform === 'win32' ? 'git.exe' : 'git'], machine);
-  if (!program) return null;
-  const always = ['--no-pager', ...OVERRIDES.flatMap((one) => ['-c', one])];
-  return (where, { env = {}, timeoutMs = TIMEOUT_MS, silence = 'unreadable' } = {}) => async (...args) => {
-    const ended = await start(program, [...always, ...where, ...args], { cwd: machine.home, env: { ...machine.env, ...ENVIRONMENT, ...env }, timeoutMs });
-    endLeft(ended, machine.platform);
-    return ended.code === null ? stop(silence) : ended;
-  };
+/** What starts git, as in git-reader.mjs, and stops with `silence` when it gives no answer. */
+async function starterOf(project, describe, startProgram) {
+  const start = await gitReaderOf(project, describe, startProgram);
+  return start && ((where, { silence = 'unreadable', ...options } = {}) => {
+    const git = start(where, options);
+    return async (...args) => { const ended = await git(...args); return ended.code === null ? stop(silence) : ended; };
+  });
 }
 
 /** What a command printed; one that failed gave no answer. */
@@ -183,7 +167,7 @@ async function textOf(from, { holder, file }) {
 }
 
 /** For the tests: `protocols` are those by which a remote may be asked, for `networkMs` each time, `temporary` is where the copy is made, and `startProgram` starts git. */
-export function createMainBranchFile({ workbench: { describe }, env = {} }, { protocols = 'https:ssh', networkMs = NETWORK_MS, temporary = os.tmpdir(), startProgram = runProgram } = {}) {
+export function createMainBranchFile({ workbench: { describe }, env = {} }, { protocols = 'https:ssh', networkMs = NETWORK_MS, temporary = os.tmpdir(), startProgram } = {}) {
   const signIn = Object.fromEntries(SIGN_IN.map((key) => [key, readVariable(env, key)]).filter(([, value]) => value !== undefined));
 
   /** `act` is given what to read from, which is there only while it runs. */

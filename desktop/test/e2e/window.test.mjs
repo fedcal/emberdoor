@@ -3,7 +3,7 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
+import { INNER_VIEWS, MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
 import { WIDTHS } from '../../src/ui/layout.mjs';
 import { goTo, launch } from './launch.mjs';
 import { NO_STAND_IN } from './start.mjs';
@@ -144,7 +144,7 @@ describe('the window', () => {
         await ask(s, { zoom });
         await zoomIs(s, zoom);
         await isDrawn(s, zoom);
-        for (const view of [...VIEWS, ...MORE_VIEWS]) {
+        for (const view of [...VIEWS, ...MORE_VIEWS, ...INNER_VIEWS]) {
           const action = PRIMARY[view] ?? ANY_ACTION;
           await goTo(s.page, view);
           await s.page.locator(action).first().waitFor();

@@ -81,8 +81,8 @@ async function whyNot({ keeper, askToConfirm }, { shown, plan, writer, done }) {
 }
 
 /** `project.changing` refuses what is made with it while the page shows the example (createProject in src/main/commands.mjs). */
-export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history }, now = () => new Date(), ...adapters }) {
-  const keeper = createKeeper({ dataStore, history, now, adapters });
+export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history }, now = () => new Date(), uptime = () => performance.now(), ...adapters }) {
+  const keeper = createKeeper({ dataStore, history, now, uptime, adapters });
   const previews = new Map();
   const busy = new Set();
   const going = new Set();

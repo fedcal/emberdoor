@@ -24,6 +24,35 @@ test('the names of the fields are looked at as they are, at any depth', () => {
   }
 });
 
+test('the texts of a record are judged together, when it is written and when it is read', () => {
+  const name = ['aws', 'secret', 'access', 'key'].join('_');
+  const value = 'a1B2/'.repeat(8);
+  const root = project();
+  const tree = worktree(root, 'PRE-70');
+  for (const sign of [':', '=', ' : ']) {
+    const parts = [
+      { openQuestions: [`Set ${name}${sign}`, value] },
+      { summary: `Set ${name}${sign}`, openQuestions: [value] },
+      { requestedAction: `Set ${name}${sign}`, expectedOutput: value },
+      { artifacts: [{ path: `${name}${sign}`, schema: value }] },
+      { [`${name}${sign}`]: [value] },
+    ];
+    for (const part of parts) {
+      const doc = { ...WORK, ...part };
+      const answer = writeHandoff(tree, doc);
+      assert.deepEqual([answer.state, answer.gate], ['rejected', 'secret:aws-secret-key'], JSON.stringify(part));
+      for (const text of [JSON.stringify(answer), ...textsIn(path.join(root, '.emberdoor'))]) assert.equal(text.includes(value), false);
+      const file = path.join(placeIn(root, 'PRE-70'), '0001.json');
+      put(file, JSON.stringify({ schema: 'handoff.v3', ...doc, task: 'PRE-70' }));
+      const trace = readTrace(root, 'PRE-70');
+      assert.deepEqual(trace.handoffs.map((h) => [h.valid, h.handoff]), [[false, null]], JSON.stringify(part));
+      assert.equal(JSON.stringify(trace).includes(value), false);
+      fs.rmSync(file);
+    }
+  }
+  assert.equal(writeHandoff(tree, { ...WORK, openQuestions: [`Set ${name} in the secret manager`, 'Then deploy'] }).state, 'written');
+});
+
 test('when docs/tasks cannot be read the task is not known, with an order too', (t) => {
   const tree = worktree(project(), 'analysis/PRE-71');
   const real = fs.readdirSync;

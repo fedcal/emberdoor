@@ -12,7 +12,7 @@ import { guidesFor, readGuides } from '../../src/core/guides.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { CHOICES, defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
-import { MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
+import { INNER_VIEWS, MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
 import { PLATFORM_PARTS } from '../../src/ui/platform.mjs';
 import { ANSWERS as OF_THE_PARTS } from '../allowed/index.mjs';
@@ -21,6 +21,7 @@ import { inKernel } from '../repository.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
 const guides = guidesFor(readGuides(JSON.parse(await readFile(at('../guides.fixture.json'), 'utf8'))), 'windows');
+const EVERY_VIEW = [...VIEWS, ...MORE_VIEWS, ...INNER_VIEWS];
 let bundled;
 let drawing;
 
@@ -61,7 +62,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   session.show('approvals');
   await session.openExample();
   const example = drawing.draw(session, ask);
-  const look = () => Object.fromEntries(VIEWS.map((view) => { session.show(view); return [view, drawing.draw(session, ask)]; }));
+  const look = () => Object.fromEntries([...VIEWS, ...INNER_VIEWS].map((view) => { session.show(view); return [view, drawing.draw(session, ask)]; }));
   const empty = look();
   await session.chooseProject();
   await session.runDoctor();
@@ -257,10 +258,10 @@ test('every state that a page can be in has its words, in both languages', async
     await session.chooseProject();
     await session.runDoctor();
     await session.restartToUpdate();
-    for (const view of [...VIEWS, ...MORE_VIEWS]) { await session.show(view); drawn.push(drawing.draw(session, answer)); }
-    assert.doesNotMatch(readOut(drawn.slice(-VIEWS.length - MORE_VIEWS.length).join('')), EARLIER_NAME);
+    for (const view of EVERY_VIEW) { await session.show(view); drawn.push(drawing.draw(session, answer)); }
+    assert.doesNotMatch(readOut(drawn.slice(-EVERY_VIEW.length).join('')), EARLIER_NAME);
   }
-  assert.equal(drawn.length, 2 * states.length * (VIEWS.length + MORE_VIEWS.length));
+  assert.equal(drawn.length, 2 * states.length * EVERY_VIEW.length);
   assert.match(drawn.join(), /their-own/);
   assert.match(drawn.join(), /has letters that can look like others/);
   assert.match(drawn.join(), /All checks passed, but on another folder: \/work\/above\./);
@@ -277,7 +278,7 @@ test('the earlier name is read only for what was found under it, with how to upd
     await session.start();
     await session.chooseProject();
     const drawn = {};
-    for (const view of [...VIEWS, ...MORE_VIEWS]) { await session.show(view); drawn[view] = readOut(drawing.draw(session, answer)); }
+    for (const view of EVERY_VIEW) { await session.show(view); drawn[view] = readOut(drawing.draw(session, answer)); }
     return drawn;
   };
   const all = (drawn) => Object.values(drawn).join('\n');
@@ -358,12 +359,12 @@ test('every page can be drawn at every width, theme, density and look, with a wa
       Object.assign(less, { transparency: plain, contrast: plain && theme === 'light' });
       await session.changeSetting('theme', theme);
       await session.changeSetting('density', density);
-      for (const view of [...VIEWS, ...MORE_VIEWS]) {
+      for (const view of EVERY_VIEW) {
         await session.show(view);
         const page = drawing.draw(session, ask);
         assert.deepEqual(textsOutsideText(page), []);
         assert.equal(page.includes('id="open-menu"'), width < 640, `${view} at ${width}`);
-        assert.equal(page.includes(`id="view-${view}"`), width >= 640);
+        assert.equal(page.includes(`id="view-${view}"`), width >= 640 && !INNER_VIEWS.includes(view), `${view} at ${width}`);
       }
     }
   } finally { Object.assign(size, before.size); Object.assign(less, before.less); }

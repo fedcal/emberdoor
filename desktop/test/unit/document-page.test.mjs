@@ -183,6 +183,24 @@ test('an old page that is open says that it is old, with the reason and the two 
   assert.match(seen(screen({ documents: list(), documentPage: { ...other.documentPage, id: 0, state: 'plain', reason: 'heavy', text: 'x' } }, { language: 'it' })), /Questa pagina è vecchia/);
 });
 
+test('an open page whose age is not known says so, with the reason, and one in order says nothing of it', () => {
+  const open = (id, documents) => seen(screen({ documents, documentPage: { ...read('# x').documentPage, id } }));
+  const waiting = [{ id: 3, file: 'docs/3.md', title: null, date: null, author: null }];
+  assert.match(open(3, list(DATES, { waiting })), /It is not known yet whether this page is old\. The app has not looked at it\./);
+  assert.match(open(3, list(DATES, { waiting, stopped: true })), /It is not known yet whether this page is old/);
+  assert.match(open(2, list()), /It is not known whether this page is old\. It names no file of the code/);
+  assert.match(open(0, list(null)), /It is not known whether this page is old\. The history cannot be read\./);
+  for (const id of [0, 1]) assert.doesNotMatch(open(id, list()), /It is not known/);
+  both({ documents: list(DATES, { waiting }), documentPage: { ...read('# x').documentPage, id: 3 } }, (text, name) => inOrder(text, ['It is not known yet', 'This is the document as this app shows it'], name));
+});
+
+test('when no page is old it is said of what is known, never of every page', () => {
+  const unread = { id: 0, file: 'a.md', title: null, date: null, author: null, why: 'unread' };
+  const text = seen(screen({ documents: list(DATES, { count: 1, old: [], fine: [], unknown: [unread], missing: [] }) }));
+  assert.match(text, /Of no page is it known that a file it names changed after it\./);
+  assert.doesNotMatch(text, /No page names a file/);
+});
+
 test('pages that were not looked at are in the list, can be read, and nothing is said of them', () => {
   const waiting = [3, 4].map((id) => ({ id, file: `docs/${id}.md`, title: null, date: null, author: null }));
   const some = list(DATES, { count: 5, waiting, old: [], fine: [], unknown: [], missing: [] });

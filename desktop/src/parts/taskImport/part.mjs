@@ -45,8 +45,7 @@ async function read(kit, command, input) {
  * The window sends a choice from the list that the computer's side gave, never an address.
  */
 export default definePart({
-  id: 'taskImport', place: 'main', words, screen: () => import('./screen.jsx'),
-  icon: 'M12 3v11M8 10l4 4 4-4M5 17v3h14v-3',
+  id: 'taskImport', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'),
   heading: ({ taskImport }) => (taskImport?.outcome?.counts
     ? { title: ['taskImport.arrived'], lead: ['taskImport.arrived.lead'] }
     : { title: ['taskImport.title'], lead: ['taskImport.lead'] }),

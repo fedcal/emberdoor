@@ -52,7 +52,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
-| `handoff.v3` | In incubazione. `handoff.v2` con attività e giro facoltativi | ancora nessuno |
+| `handoff.v3` | In incubazione. `handoff.v2` con attività, esecuzione e giro facoltativi | un agente, con `blackboard_write`, in un'esecuzione che l'app desktop ha avviato per un'attività |
 | `approval.v1` | In incubazione. La risposta di una persona su una versione precisa di un'analisi o di una prova | una persona, nell'app desktop; ancora nulla lo scrive |
 | `task-rules.v1` | In incubazione. Le regole di un gruppo per le sue attività | una persona; ancora nulla lo legge |
 
