@@ -65,9 +65,9 @@
     "it": "L'asse di scala (`solo`, `sme`, `enterprise`; vedi `profiles/scales.json`). Nessun default: una scala non impostata viene segnalata da `emberdoor doctor`, mai inventata."
   },
   "connectors": {
-    "type": "{ gate, toolClasses }",
-    "en": "`gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names.",
-    "it": "`gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti."
+    "type": "{ gate, toolClasses, map }",
+    "en": "`gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names; `map` gives, per id of the [connector catalogue](/en/reference/connectors/), the name or names of your MCP server, for `emberdoor doctor`.",
+    "it": "`gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti; `map` indica, per ogni id del [catalogo dei connettori](/it/reference/connectors/), il nome o i nomi del tuo server MCP, per `emberdoor doctor`."
   },
   "runtime": {
     "type": "object { unsupported: \"warn\" | \"block\" }",

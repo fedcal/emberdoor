@@ -18,6 +18,7 @@ import { checkIntegrity } from './integrity.mjs';
 import { declaredServers, probeServer } from './mcp-probe.mjs';
 import { installedPlugins, isEmberdoor, hookOverlaps, ruleFileAgents } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
+import { connectorDoctorChecks } from './connectors.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -112,6 +113,8 @@ export async function coexistenceChecks({ pluginRoot, projectRoot, home, enabled
     ...(await mcpChecks(pluginRoot, projectRoot, probed)),
     // M17: Tier 1 from the healthy servers just probed, Tier 2 tools and whether the gate holds.
     connectorTierCheck({ results: probed, cfg, ...defaultFiles(pluginRoot) }),
+    // M70: which catalogue connectors are configured, read from names alone.
+    ...connectorDoctorChecks({ pluginRoot, projectRoot, home, cfg }),
     coexistenceCheck({ pluginRoot, emberdoorName, inventory, home, projectRoot }),
     ruleCheck({ home, projectRoot, pluginRoots }),
   ];

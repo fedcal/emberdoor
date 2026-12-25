@@ -126,6 +126,13 @@ the fix is layered gates, not a policy document.
 
 Scan three surfaces. They fail differently and you need all three.
 
+**Key files, first** — the kernel's check for any `.p8` file and any JSON file with a `private_key`
+field, such as a store or service-account key. It prints paths, never a value; exit 1 is a finding,
+2 means it could not look, which is not clean:
+```bash
+emberdoor connectors credentials .
+```
+
 **Working tree** — fast, catches what is about to be committed:
 ```bash
 gitleaks detect --no-git --redact --report-path .emberdoor/scratch/gitleaks-tree.json

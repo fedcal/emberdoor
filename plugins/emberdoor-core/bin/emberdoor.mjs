@@ -91,6 +91,7 @@ for (const level of ['log', 'warn', 'error']) {
 const commands = {
   init,
   doctor,
+  connectors,
   memory,
   tokens,
   usage,
@@ -354,6 +355,18 @@ async function doctor() {
   else if (tally.cnm) console.log(`\nNothing failed, but ${tally.cnm} check(s) could not measure (could-not-measure): exit 2.`);
   else console.log('\nAll checks passed.');
   process.exitCode = tally.fail ? 1 : tally.cnm ? 2 : 0;
+}
+
+/** `emberdoor connectors credentials [path]` (M70): the kernel's key-material check. */
+function connectors([sub, target]) {
+  if (sub !== 'credentials') {
+    console.error('usage: emberdoor connectors credentials [path]');
+    process.exitCode = 2;
+    return;
+  }
+  const script = path.join(HERE, '..', 'scripts', 'check-connector-credentials.mjs');
+  const run = spawnSync(process.execPath, [script, path.resolve(target ?? ROOT)], { stdio: 'inherit' });
+  process.exitCode = run.status ?? 2;
 }
 
 /**
@@ -1133,6 +1146,8 @@ function help() {
   emberdoor tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
+  emberdoor connectors credentials [path]
+                                  fail on a .p8 file or a JSON private_key field
   emberdoor models audit          check every agent's declared model and effort against the model
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]

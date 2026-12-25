@@ -1,0 +1,1534 @@
+{
+ "schema": "connectors.v1",
+ "_README": "The connector catalogue (ROADMAP M70, section 4.13). Data, not code: lib/connectors.mjs holds its rules, scripts/check-connectors.mjs runs them (0 clean, 1 violations, 2 could not measure). Every researched field is a value with its sources and date, or \"unknown\" with what was searched and the open question. Facts are what the pages said on checkedOn, not a measurement: no server was installed, started or signed in to. Tool names are bare, as the server names them. Past \"expires\" an entry is read again at the source.",
+ "checkedOn": "2026-12-25",
+ "connectors": [
+  {
+   "id": "google-search-console",
+   "name": "Google Search Console",
+   "provider": "Google",
+   "status": "requested",
+   "serverNames": [
+    "mcp-search-console",
+    "mcp-gsc"
+   ],
+   "consumers": [
+    "M25"
+   ],
+   "expires": "2027-03-25",
+   "verified": true,
+   "server": {
+    "value": "community",
+    "source": [
+     "https://github.com/AminForou/mcp-gsc",
+     "https://docs.cloud.google.com/mcp/supported-products"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Google documents no server for Search Console in the pages searched; its list of supported MCP servers does not name one. A search result, not a Google page, reports an unannounced Google endpoint: not recorded as official.",
+    "name": "mcp-search-console (AminForou/mcp-gsc)"
+   },
+   "auth": {
+    "value": "OAuth 2.0 with a desktop client secrets file, or a service-account key file",
+    "source": [
+     "https://github.com/AminForou/mcp-gsc",
+     "https://developers.google.com/webmaster-tools/v1/how-tos/authorizing"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "get_capabilities",
+     "list_properties",
+     "get_site_details",
+     "get_search_analytics",
+     "get_performance_overview",
+     "compare_search_periods",
+     "get_search_by_page_query",
+     "get_advanced_search_analytics",
+     "get_ai_performance",
+     "diagnose_traffic_drop",
+     "inspect_url_enhanced",
+     "batch_url_inspection",
+     "check_indexing_issues",
+     "get_sitemaps",
+     "list_sitemaps_enhanced"
+    ],
+    "source": [
+     "https://github.com/AminForou/mcp-gsc"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Partial: the page counts more tools than its table shows."
+   },
+   "outwardTools": {
+    "value": [
+     "manage_sitemaps",
+     "submit_sitemap",
+     "add_site",
+     "delete_site",
+     "delete_sitemap",
+     "reauthenticate"
+    ],
+    "source": [
+     "https://github.com/AminForou/mcp-gsc"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Writes are off unless GSC_ALLOW_WRITE or GSC_ALLOW_DESTRUCTIVE is set."
+   },
+   "irreversible": {
+    "value": [
+     "manage_sitemaps",
+     "submit_sitemap",
+     "delete_site",
+     "delete_sitemap"
+    ],
+    "source": [
+     "https://github.com/AminForou/mcp-gsc"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "credentials": {
+    "value": {
+     "location": "environment-or-file",
+     "names": [
+      "GSC_OAUTH_CLIENT_SECRETS_FILE",
+      "GSC_CREDENTIALS_PATH"
+     ],
+     "fileShapes": [
+      "OAuth client secrets JSON (field client_secret)",
+      "service-account key JSON (field private_key)"
+     ]
+    },
+    "source": [
+     "https://github.com/AminForou/mcp-gsc"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "possible",
+    "source": [
+     "https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data",
+     "https://support.google.com/webmasters/answer/17011259?hl=en"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Reads return query strings and page addresses. Google omits anonymized queries to protect privacy."
+   },
+   "terms": {
+    "value": "Google APIs Terms of Service: access only by the documented means, within the limits; no scraping, database or permanent copy of returned content.",
+    "source": [
+     "https://developers.google.com/terms"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "The page does not mention AI or agents."
+   },
+   "licence": {
+    "value": "MIT",
+    "source": [
+     "https://github.com/AminForou/mcp-gsc"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Licence of the community server."
+   },
+   "price": {
+    "value": "The Search Console API is free of charge, within quotas.",
+    "source": [
+     "https://developers.google.com/webmaster-tools/pricing"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "Reads return search queries and page URLs; either can hold personal data. Google omits rare 'anonymized queries' for privacy but does not say the rest are free of it. Store counts and outcomes; never query strings or URLs with a query part. get_site_details fields are undocumented: do not store them."
+   }
+  },
+  {
+   "id": "google-analytics",
+   "name": "Google Analytics (GA4)",
+   "provider": "Google",
+   "status": "requested",
+   "serverNames": [
+    "analytics-mcp",
+    "google-analytics-mcp"
+   ],
+   "consumers": [
+    "M25"
+   ],
+   "expires": "2027-03-25",
+   "verified": true,
+   "server": {
+    "value": "official",
+    "source": [
+     "https://developers.google.com/analytics/devguides/MCP",
+     "https://github.com/googleanalytics/google-analytics-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Documented on developers.google.com. No maturity label is stated.",
+    "name": "analytics-mcp (googleanalytics/google-analytics-mcp)"
+   },
+   "auth": {
+    "value": "Google Application Default Credentials locally; OAuth 2.0 for remote HTTP. Scope analytics.readonly, plus analytics.edit for the write tools",
+    "source": [
+     "https://developers.google.com/analytics/devguides/MCP",
+     "https://github.com/googleanalytics/google-analytics-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "get_account_summaries",
+     "get_property_details",
+     "list_google_ads_links",
+     "list_property_annotations",
+     "list_key_events",
+     "get_custom_dimensions_and_metrics",
+     "run_report",
+     "run_realtime_report",
+     "run_funnel_report",
+     "run_conversions_report"
+    ],
+    "source": [
+     "https://developers.google.com/analytics/devguides/MCP",
+     "https://github.com/googleanalytics/google-analytics-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "outwardTools": {
+    "value": [
+     "create_property_annotation",
+     "create_custom_dimension",
+     "create_key_event"
+    ],
+    "source": [
+     "https://developers.google.com/analytics/devguides/MCP",
+     "https://github.com/googleanalytics/google-analytics-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Off unless --allow-write or ANALYTICS_MCP_ALLOW_WRITE=true."
+   },
+   "irreversible": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/analytics/devguides/MCP",
+     "https://github.com/googleanalytics/google-analytics-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which of the three create tools cannot be undone?"
+   },
+   "credentials": {
+    "value": {
+     "location": "environment-or-file",
+     "names": [
+      "GOOGLE_APPLICATION_CREDENTIALS",
+      "GOOGLE_CLOUD_PROJECT",
+      "GOOGLE_OAUTH_CLIENT_ID",
+      "GOOGLE_OAUTH_CLIENT_SECRET"
+     ],
+     "fileShapes": [
+      "credentials JSON file"
+     ]
+    },
+    "source": [
+     "https://github.com/googleanalytics/google-analytics-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "possible",
+    "source": [
+     "https://developers.google.com/analytics/devguides/reporting/data/v1/quotas"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Reports can be broken down by demographic and audience dimensions, which are subject to thresholding."
+   },
+   "terms": {
+    "value": "Google APIs Terms of Service: access only by the documented means, within the limits; no scraping, database or permanent copy of returned content.",
+    "source": [
+     "https://developers.google.com/terms"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "The Google Analytics terms of service were not read."
+   },
+   "licence": {
+    "value": "Apache-2.0",
+    "source": [
+     "https://github.com/googleanalytics/google-analytics-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/analytics/devguides/MCP",
+     "https://developers.google.com/analytics/devguides/reporting/data/v1/quotas"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does use of the Admin and Data APIs cost anything?"
+   },
+   "observations": [
+    {
+     "seen": "An MCP server named analytics-mcp on one machine, exposing run_report, run_realtime_report and get_account_summaries.",
+     "provenance": "unknown",
+     "checkedOn": "2026-12-25",
+     "note": "The name matches the official package; where that install came from was not established."
+    }
+   ],
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "Reports can return full page URLs with query strings, search terms, transaction ids, city, age bracket and custom user dimensions, depending on the property. For UTM checks request campaign dimensions only; store counts and outcomes, never rows or raw tag values, since a tag can carry an email address."
+   }
+  },
+  {
+   "id": "google-play-console",
+   "name": "Google Play Console",
+   "provider": "Google",
+   "status": "requested",
+   "serverNames": [
+    "play-store-mcp"
+   ],
+   "consumers": [
+    "M51",
+    "M54"
+   ],
+   "expires": "2027-03-25",
+   "verified": true,
+   "server": {
+    "value": "community",
+    "source": [
+     "https://github.com/lusky3/play-store-mcp",
+     "https://docs.cloud.google.com/mcp/supported-products"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "No Google server was found: the list of supported Google MCP servers does not name Google Play. Several community servers exist; this is one that was opened, not a recommendation.",
+    "name": "play-store-mcp (lusky3/play-store-mcp)"
+   },
+   "auth": {
+    "value": "A Google Cloud service account invited in Play Console",
+    "source": [
+     "https://github.com/lusky3/play-store-mcp",
+     "https://developers.google.com/android-publisher/getting_started"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "get_releases",
+     "list_track_releases",
+     "get_app_details",
+     "get_listing",
+     "list_all_listings",
+     "get_reviews",
+     "get_play_console_report",
+     "get_vitals_freshness",
+     "query_vitals_metrics",
+     "list_subscriptions",
+     "get_subscription_status",
+     "list_voided_purchases",
+     "list_in_app_products",
+     "get_in_app_product",
+     "get_testers",
+     "get_order",
+     "get_expansion_file",
+     "validate_package_name",
+     "validate_track",
+     "validate_listing_text",
+     "search",
+     "get_schema"
+    ],
+    "source": [
+     "https://github.com/lusky3/play-store-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "With its default code mode the server exposes search, get_schema and execute instead of the named tools."
+   },
+   "outwardTools": {
+    "value": [
+     "deploy_app",
+     "deploy_app_multilang",
+     "batch_deploy",
+     "promote_release",
+     "halt_release",
+     "update_rollout",
+     "update_listing",
+     "reply_to_review",
+     "update_testers",
+     "execute"
+    ],
+    "source": [
+     "https://github.com/lusky3/play-store-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "irreversible": {
+    "value": [
+     "deploy_app",
+     "deploy_app_multilang",
+     "batch_deploy",
+     "promote_release",
+     "halt_release",
+     "update_rollout",
+     "update_listing",
+     "reply_to_review",
+     "execute"
+    ],
+    "source": [
+     "https://github.com/lusky3/play-store-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Store releases, rollout changes and listing edits are irreversible by ROADMAP section 4.13. execute can run any of them."
+   },
+   "credentials": {
+    "value": {
+     "location": "environment-or-file",
+     "names": [
+      "GOOGLE_APPLICATION_CREDENTIALS",
+      "GOOGLE_PLAY_STORE_CREDENTIALS"
+     ],
+     "fileShapes": [
+      "service-account key JSON (field private_key)"
+     ]
+    },
+    "source": [
+     "https://github.com/lusky3/play-store-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://developers.google.com/android-publisher/terms",
+     "https://github.com/lusky3/play-store-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "User reviews, orders and voided purchases are reachable."
+   },
+   "terms": {
+    "value": "Google Play Developer API terms: the Publishing API only for your own distribution, the Reporting API only for your own products, no access for third parties through your account.",
+    "source": [
+     "https://developers.google.com/android-publisher/terms",
+     "https://developers.google.com/terms"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "licence": {
+    "value": "MIT",
+    "source": [
+     "https://github.com/lusky3/play-store-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Licence of the community server."
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/android-publisher/quotas",
+     "https://developers.google.com/android-publisher/getting_started"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does the Google Play Developer API cost anything?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "get_reviews returns author name, review text and device; orders can carry buyer postcode, state and purchase token. get_testers returns group addresses, not individual testers. M51 and M54 need only releases, tracks and listings: do not call the rest. Store version codes, rollout state and counts, never report rows."
+   }
+  },
+  {
+   "id": "app-store-connect",
+   "name": "App Store Connect",
+   "provider": "Apple",
+   "status": "requested",
+   "serverNames": [
+    "asc-mcp"
+   ],
+   "consumers": [
+    "M52",
+    "M54"
+   ],
+   "expires": "2027-03-25",
+   "verified": true,
+   "server": {
+    "value": "community",
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "States it is unofficial and not affiliated with Apple. No Apple server was found in web searches limited to that question; that is not proof there is none.",
+    "name": "asc-mcp (zelentsov-dev/asc-mcp)"
+   },
+   "auth": {
+    "value": "An App Store Connect API key: a private key file (.p8), a key id and an issuer id",
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp",
+     "https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "apps_list",
+     "builds_list",
+     "app_versions_list",
+     "app_versions_get",
+     "app_versions_get_phased_release",
+     "apps_list_localizations",
+     "reviews_list",
+     "beta_groups_list_testers",
+     "provisioning_list_devices",
+     "provisioning_list_certificates",
+     "provisioning_get_certificate",
+     "provisioning_list_profiles"
+    ],
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Partial. The verb does not lead these names, so the gate asks for them too."
+   },
+   "outwardTools": {
+    "value": [
+     "app_versions_submit_for_review",
+     "app_versions_release",
+     "app_versions_create_phased_release",
+     "app_versions_update_phased_release",
+     "app_versions_delete_phased_release",
+     "apps_update_metadata",
+     "apps_create_localization",
+     "apps_delete_localization",
+     "reviews_create_response",
+     "beta_groups_add_testers",
+     "provisioning_register_device",
+     "provisioning_update_device",
+     "provisioning_revoke_certificate",
+     "provisioning_create_profile",
+     "provisioning_delete_profile"
+    ],
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Partial: the server lists hundreds of tools. It has a --read-only mode."
+   },
+   "irreversible": {
+    "value": [
+     "app_versions_submit_for_review",
+     "app_versions_release",
+     "app_versions_create_phased_release",
+     "app_versions_update_phased_release",
+     "app_versions_delete_phased_release",
+     "apps_update_metadata",
+     "apps_create_localization",
+     "apps_delete_localization",
+     "reviews_create_response",
+     "provisioning_revoke_certificate",
+     "provisioning_create_profile",
+     "provisioning_delete_profile"
+    ],
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Submissions, releases, metadata, certificates and profiles are irreversible by ROADMAP section 4.13."
+   },
+   "credentials": {
+    "value": {
+     "location": "file-outside-repository",
+     "names": [
+      "ASC_KEY_ID",
+      "ASC_ISSUER_ID",
+      "ASC_PRIVATE_KEY_PATH"
+     ],
+     "fileShapes": [
+      ".p8 private key file"
+     ]
+    },
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp",
+     "https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Apple says not to keep the key in a code repository; it can be downloaded once."
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Customer reviews and TestFlight testers are reachable."
+   },
+   "terms": {
+    "value": "Apple Services only through the mechanisms Apple provides, with your own credentials, not shared with third parties except as the agreement permits.",
+    "source": [
+     "https://developer.apple.com/support/terms/apple-developer-program-license-agreement/"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Only the first part of the agreement, up to section 3.2, was read; no clause about agents was looked for beyond it."
+   },
+   "licence": {
+    "value": "MIT",
+    "source": [
+     "https://github.com/zelentsov-dev/asc-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Licence of the community server."
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api",
+     "https://developer.apple.com/support/terms/apple-developer-program-license-agreement/"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does use of the App Store Connect API cost anything beyond the developer program?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "Apple documents tester names and email, and review nickname, title and body. The server also lists devices, team members, crash logs and feedback screenshots, with no documented fields. M52 and M54 need builds, versions and metadata only: run --read-only and avoid other reads. Store states and counts."
+   }
+  },
+  {
+   "id": "google-ads",
+   "name": "Google Ads",
+   "provider": "Google",
+   "status": "proposed",
+   "serverNames": [
+    "google-ads-mcp"
+   ],
+   "consumers": [
+    "M25"
+   ],
+   "expires": "2027-03-25",
+   "verified": true,
+   "server": {
+    "value": "official",
+    "source": [
+     "https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server",
+     "https://github.com/googleads/google-ads-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Documented on developers.google.com. No maturity label is stated there.",
+    "name": "google-ads-mcp (googleads/google-ads-mcp)"
+   },
+   "auth": {
+    "value": "Application Default Credentials locally, or an OAuth 2.0 web client for remote HTTP; scope adwords",
+    "source": [
+     "https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server",
+     "https://github.com/googleads/google-ads-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "search_search",
+     "metadata_get_resource_metadata",
+     "customers_list_accessible_customers"
+    ],
+    "source": [
+     "https://github.com/googleads/google-ads-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "outwardTools": {
+    "value": [
+     "assets_create_asset",
+     "assets_upload_video_asset",
+     "labels_manage_labels",
+     "labels_manage_label_associations",
+     "criteria_manage_negative_keywords",
+     "criteria_manage_shared_negative_sets"
+    ],
+    "source": [
+     "https://github.com/googleads/google-ads-mcp",
+     "https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Not read-only by default; the tools can be switched off in tools_config.yaml."
+   },
+   "irreversible": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server",
+     "https://github.com/googleads/google-ads-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which of the mutate tools cannot be undone?"
+   },
+   "credentials": {
+    "value": {
+     "location": "environment-or-file",
+     "names": [
+      "GOOGLE_APPLICATION_CREDENTIALS",
+      "GOOGLE_CLOUD_PROJECT",
+      "GOOGLE_ADS_MCP_OAUTH_CLIENT_ID",
+      "GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET"
+     ],
+     "fileShapes": [
+      "credentials JSON file"
+     ]
+    },
+    "source": [
+     "https://github.com/googleads/google-ads-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://developers.google.com/google-ads/api/docs/api-policy/terms",
+     "https://developers.google.com/google-ads/api/fields/latest/lead_form_submission_data"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Submitted lead form fields are among the queryable resources."
+   },
+   "terms": {
+    "value": "Google Ads API terms: access only through the specified methods, without hiding identity; quotas; privacy duties for personal information.",
+    "source": [
+     "https://developers.google.com/google-ads/api/docs/api-policy/terms"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "licence": {
+    "value": "Apache-2.0",
+    "source": [
+     "https://github.com/googleads/google-ads-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server",
+     "https://developers.google.com/google-ads/api/docs/api-policy/terms"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does use of the Google Ads API cost anything?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "search_search accepts any GAQL resource, including lead form submissions (submitted answers), click ids and user email addresses. Redaction is documented for the audit log, not results. M25 needs final URLs: query only URL fields. Store counts and outcomes, never rows, click ids or lead data."
+   }
+  },
+  {
+   "id": "google-merchant-center",
+   "name": "Google Merchant Center",
+   "provider": "Google",
+   "status": "proposed",
+   "serverNames": [
+    "merchant-api"
+   ],
+   "consumers": [
+    "M24",
+    "M25"
+   ],
+   "expires": "2027-03-25",
+   "verified": false,
+   "server": {
+    "value": "official",
+    "source": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Experimental alpha, subject to change without notice.",
+    "name": "Merchant API MCP Access Service, https://merchantapi.googleapis.com/mcp"
+   },
+   "auth": {
+    "value": "OAuth 2.0 or a service account, scope https://www.googleapis.com/auth/content",
+    "source": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "get_product_by_name",
+     "list_products",
+     "report_search",
+     "list_data_sources",
+     "get_data_source",
+     "get_file_upload",
+     "list_accounts",
+     "list_account_issues",
+     "list_programs",
+     "list_aggregate_product_statuses",
+     "get_automatic_improvements"
+    ],
+    "source": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "outwardTools": {
+    "value": [
+     "create_data_source",
+     "fetch_data_source"
+    ],
+    "source": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp",
+     "https://developers.google.com/merchant/api/reference/rest/datasources_v1/accounts.dataSources/fetch"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "fetch_data_source starts an import, so it is listed as outward although the provider does not label it."
+   },
+   "irreversible": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp",
+     "https://developers.google.com/merchant/api/reference/rest/datasources_v1/accounts.dataSources/fetch"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Can an import started by fetch_data_source, or a created data source, be undone?"
+   },
+   "credentials": {
+    "value": {
+     "location": "file-outside-repository",
+     "names": [],
+     "fileShapes": [
+      "service-account key JSON (field private_key)"
+     ]
+    },
+    "source": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Can any read return personal data, for example user accounts?"
+   },
+   "terms": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp",
+     "https://developers.google.com/terms"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which terms govern automated access to this service?"
+   },
+   "licence": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Under what licence is the local package published?"
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.google.com/merchant/api/guides/agentic-tools/merchant-data-mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does the service cost anything?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "The described tools return products, data sources, upload status, account issues and programs; no response fields are given, so whether a read returns personal data is not settled. A sole trader's account name may name a person. Store counts and outcomes per product check, never account rows."
+   }
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "provider": "Stripe",
+   "status": "proposed",
+   "serverNames": [
+    "stripe"
+   ],
+   "consumers": [
+    "M18",
+    "M27"
+   ],
+   "expires": "2027-03-25",
+   "verified": true,
+   "server": {
+    "value": "official",
+    "source": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "name": "Stripe MCP, https://mcp.stripe.com"
+   },
+   "auth": {
+    "value": "OAuth, or an agent API key as a bearer token; full-access secret keys are refused from 2027-01-11",
+    "source": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "stripe_api_search",
+     "stripe_api_details",
+     "stripe_api_read",
+     "get_stripe_account_info",
+     "stripe_analytics",
+     "stripe_directory_search",
+     "get_balance_summary",
+     "search_stripe_documentation",
+     "stripe_implementation_planner"
+    ],
+    "source": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "outwardTools": {
+    "value": [
+     "stripe_api_write",
+     "atlas_company_formation",
+     "convert_currency",
+     "send_money",
+     "setup_recipient",
+     "transfer_money",
+     "send_stripe_feedback"
+    ],
+    "source": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Stripe asks for human confirmation on some actions, among them refunds and money movement."
+   },
+   "irreversible": {
+    "value": [
+     "stripe_api_write",
+     "convert_currency",
+     "send_money",
+     "transfer_money"
+    ],
+    "source": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "stripe_api_write covers POST, PATCH, PUT and DELETE, refunds included."
+   },
+   "credentials": {
+    "value": {
+     "location": "environment-or-client-store",
+     "names": [],
+     "fileShapes": [
+      "an API key in a configuration file"
+     ]
+    },
+    "source": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Customer and payment records are reachable."
+   },
+   "terms": {
+    "value": "Stripe Services Agreement: the user is solely responsible for each action an AI agent initiates.",
+    "source": [
+     "https://stripe.com/legal/ssa"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Only the first part of the page was read."
+   },
+   "licence": {
+    "value": "unknown",
+    "searched": [
+     "https://docs.stripe.com/mcp",
+     "https://stripe.com/legal/ssa"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Under what licence is the server offered?"
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://docs.stripe.com/mcp"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does use of the server cost anything?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "stripe_api_read reaches customers (name, email, phone, addresses, metadata), charges, payment methods, disputes and cardholders; stripe_analytics runs SQL over reporting tables. Store counts, totals and outcomes; never object ids, emails, metadata or card details. Use a sandbox or a key limited to the needed reads."
+   }
+  },
+  {
+   "id": "bing-webmaster-tools",
+   "name": "Bing Webmaster Tools",
+   "provider": "Microsoft",
+   "status": "proposed",
+   "serverNames": [
+    "mcp-server-bwt"
+   ],
+   "consumers": [
+    "M25"
+   ],
+   "expires": "2027-03-25",
+   "verified": false,
+   "server": {
+    "value": "community",
+    "source": [
+     "https://pypi.org/project/mcp-server-bwt/"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "No Microsoft server was found in one web search.",
+    "name": "mcp-server-bwt (zizzfizzix)"
+   },
+   "auth": {
+    "value": "A Bing Webmaster API key; Microsoft also offers OAuth 2.0 and recommends it",
+    "source": [
+     "https://pypi.org/project/mcp-server-bwt/",
+     "https://learn.microsoft.com/en-us/bingwebmaster/getting-access"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "get_sites",
+     "get_site_roles",
+     "get_site_moves",
+     "get_feeds",
+     "get_feed_details",
+     "get_url_submission_quota",
+     "get_content_submission_quota",
+     "get_fetched_urls",
+     "get_fetched_url_details",
+     "get_query_stats",
+     "get_query_traffic_stats",
+     "get_query_page_stats",
+     "get_query_page_detail_stats",
+     "get_page_stats",
+     "get_page_query_stats",
+     "get_rank_and_traffic_stats",
+     "get_crawl_stats",
+     "get_crawl_settings",
+     "get_crawl_issues",
+     "get_keyword",
+     "get_keyword_stats",
+     "get_related_keywords",
+     "get_link_counts",
+     "get_url_links",
+     "get_deep_link",
+     "get_deep_link_blocks",
+     "get_deep_link_algo_urls",
+     "get_connected_pages",
+     "get_url_info",
+     "get_url_traffic_info",
+     "get_children_url_info",
+     "get_children_url_traffic_info",
+     "get_blocked_urls",
+     "get_active_page_preview_blocks",
+     "get_country_region_settings",
+     "get_query_parameters"
+    ],
+    "source": [
+     "https://pypi.org/project/mcp-server-bwt/"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "outwardTools": {
+    "value": [
+     "add_site",
+     "verify_site",
+     "remove_site",
+     "add_site_roles",
+     "remove_site_role",
+     "submit_site_move",
+     "submit_url",
+     "submit_url_batch",
+     "submit_content",
+     "submit_feed",
+     "remove_feed",
+     "fetch_url",
+     "save_crawl_settings",
+     "add_deep_link_block",
+     "remove_deep_link_block",
+     "update_deep_link",
+     "add_connected_page",
+     "add_blocked_url",
+     "remove_blocked_url",
+     "add_page_preview_block",
+     "remove_page_preview_block",
+     "add_country_region_settings",
+     "remove_country_region_settings",
+     "add_query_parameter",
+     "remove_query_parameter",
+     "enable_disable_query_parameter"
+    ],
+    "source": [
+     "https://pypi.org/project/mcp-server-bwt/"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "irreversible": {
+    "value": [
+     "submit_site_move",
+     "submit_url",
+     "submit_url_batch",
+     "submit_content",
+     "submit_feed"
+    ],
+    "source": [
+     "https://pypi.org/project/mcp-server-bwt/"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "What was submitted to a search engine cannot be taken back."
+   },
+   "credentials": {
+    "value": {
+     "location": "environment",
+     "names": [
+      "BING_WEBMASTER_API_KEY"
+     ],
+     "fileShapes": []
+    },
+    "source": [
+     "https://pypi.org/project/mcp-server-bwt/",
+     "https://learn.microsoft.com/en-us/bingwebmaster/getting-access"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.siteroles",
+     "https://pypi.org/project/mcp-server-bwt/"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Site role reads return email addresses. Whether query statistics hold personal data is not established."
+   },
+   "terms": {
+    "value": "unknown",
+    "searched": [
+     "https://learn.microsoft.com/en-us/bingwebmaster/getting-access",
+     "https://www.microsoft.com/en-us/servicesagreement"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which terms govern automated use of the Bing Webmaster API?"
+   },
+   "licence": {
+    "value": "MIT",
+    "source": [
+     "https://pypi.org/project/mcp-server-bwt/"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Licence of the community server."
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://learn.microsoft.com/en-us/bingwebmaster/getting-access"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does use of the API cost anything?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "get_site_roles returns email addresses of site users and delegators. Query and URL reads return search terms and page addresses; no page read says personal queries are removed, so treat them as possibly personal. M25 does not need get_site_roles: do not call it. Store counts and outcomes, never queries, URLs or emails."
+   }
+  },
+  {
+   "id": "hubspot",
+   "name": "HubSpot",
+   "provider": "HubSpot",
+   "status": "proposed",
+   "serverNames": [
+    "hubspot"
+   ],
+   "consumers": [
+    "M24"
+   ],
+   "expires": "2027-03-25",
+   "verified": true,
+   "server": {
+    "value": "official",
+    "source": [
+     "https://developers.hubspot.com/mcp",
+     "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "name": "HubSpot remote MCP server, https://mcp.hubspot.com"
+   },
+   "auth": {
+    "value": "OAuth with PKCE, acting as the user who authorised it",
+    "source": [
+     "https://developers.hubspot.com/mcp",
+     "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "get_user_details",
+     "get_organization_details",
+     "discover_hubspot_schema",
+     "search_crm_objects",
+     "get_crm_objects",
+     "query_crm_data",
+     "search_owners",
+     "search_properties",
+     "get_properties",
+     "query_segments",
+     "get_campaign_attribution_reports",
+     "read_campaign_data",
+     "get_marketing_email_analytics",
+     "get_aeo_metrics",
+     "search_intent_signals",
+     "get_social_channels",
+     "read_social_posts",
+     "get_social_post_analytics",
+     "get_content_analytics_report",
+     "render_asset",
+     "search_conversations",
+     "get_conversation_channel_metadata",
+     "search_communications",
+     "get_sequences",
+     "get_sequence_enrollments",
+     "get_sales_templates"
+    ],
+    "source": [
+     "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/remote-mcp-server-tools"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Read or write is judged from each description: the page does not label them."
+   },
+   "outwardTools": {
+    "value": [
+     "manage_onboarding",
+     "manage_crm_objects",
+     "manage_custom_properties",
+     "manage_custom_pipelines",
+     "manage_association_labels",
+     "manage_custom_object_types",
+     "manage_object_type_renames",
+     "manage_object_type_activations",
+     "manage_segment",
+     "manage_campaign_objects",
+     "manage_marketing_email",
+     "manage_aeo_prompts",
+     "manage_aeo_recommendations",
+     "manage_social_posts",
+     "manage_landing_page",
+     "manage_website_page",
+     "manage_blog_post",
+     "manage_sequence_enrollments",
+     "manage_sequences",
+     "manage_sales_templates",
+     "manage_saved_reports",
+     "submit_feedback"
+    ],
+    "source": [
+     "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/remote-mcp-server-tools"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "irreversible": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/remote-mcp-server-tools",
+     "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which of the manage tools cannot be undone?"
+   },
+   "credentials": {
+    "value": {
+     "location": "client-store",
+     "names": [],
+     "fileShapes": [
+      "a client id and secret of an MCP connector"
+     ]
+    },
+    "source": [
+     "https://developers.hubspot.com/mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://developers.hubspot.com/mcp",
+     "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "CRM records, activities and conversations. The provider says Sensitive Data properties are not available; a Super Admin can grant one connector read access to them."
+   },
+   "terms": {
+    "value": "HubSpot Developer Terms: published tools only; agents are bound by the terms; customer data may not be used to train or tune models.",
+    "source": [
+     "https://legal.hubspot.com/developer-terms"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "licence": {
+    "value": "unknown",
+    "searched": [
+     "https://developers.hubspot.com/mcp",
+     "https://legal.hubspot.com/developer-terms"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Under what licence is the server offered?"
+   },
+   "price": {
+    "value": "Included with every HubSpot seat for AI tools; what you build yourself counts toward the API capacity of the plan.",
+    "source": [
+     "https://developers.hubspot.com/mcp"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "Reads return contacts, owner names and emails, email engagement and the content of calls, emails, notes and conversations. Vendor pages differ on Sensitive Data access: assume it is possible. Access follows the signed-in user. Store counts and outcomes, never records, ids or message text; avoid conversation searches."
+   }
+  },
+  {
+   "id": "zendesk",
+   "name": "Zendesk",
+   "provider": "Zendesk",
+   "status": "proposed",
+   "serverNames": [
+    "zendesk"
+   ],
+   "consumers": [
+    "M27"
+   ],
+   "expires": "2027-03-25",
+   "verified": false,
+   "server": {
+    "value": "official",
+    "source": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Announced as early access for summer 2026. Its general availability was not found; the MCP client Zendesk ships is a different product.",
+    "name": "Zendesk MCP Server"
+   },
+   "auth": {
+    "value": "unknown",
+    "searched": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/",
+     "support.zendesk.com (web search)"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "How does the Zendesk MCP server authenticate?"
+   },
+   "readTools": {
+    "value": "unknown",
+    "searched": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/",
+     "support.zendesk.com (web search)"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which tools does the server expose?"
+   },
+   "outwardTools": {
+    "value": "unknown",
+    "searched": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/",
+     "support.zendesk.com (web search)"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which tools write?"
+   },
+   "irreversible": {
+    "value": "unknown",
+    "searched": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which tools cannot be undone?"
+   },
+   "credentials": {
+    "value": "unknown",
+    "searched": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/",
+     "https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Where does the credential live?"
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/",
+     "https://www.zendesk.com/newsroom/articles/relate-2026/"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Tickets and customer data, including those of end users."
+   },
+   "terms": {
+    "value": "Zendesk API licence: only what the customer function needs; no bulk export, background collection, persistent copies or model training.",
+    "source": [
+     "https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "licence": {
+    "value": "unknown",
+    "searched": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Under what licence is the server offered?"
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://www.zendesk.com/newsroom/articles/relate-2026/"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does the server cost anything?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "The announcement says the server exposes tickets, knowledge and customer data; tools and fields are not published. Assume ticket text, requester identity and attachments until shown otherwise. Store counts and outcomes only. Zendesk's API licence bars persistent copies and asks prompt deletion."
+   }
+  },
+  {
+   "id": "quickbooks",
+   "name": "QuickBooks Online",
+   "provider": "Intuit",
+   "status": "proposed",
+   "serverNames": [
+    "quickbooks"
+   ],
+   "consumers": [
+    "M18"
+   ],
+   "expires": "2027-03-25",
+   "verified": false,
+   "server": {
+    "value": "official",
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Published under the intuit organisation on GitHub.",
+    "name": "intuit/quickbooks-online-mcp-server, run locally"
+   },
+   "auth": {
+    "value": "OAuth 2.0 with an app registered on the Intuit Developer Portal",
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "readTools": {
+    "value": [
+     "get_invoice",
+     "search_bills",
+     "get_balance_sheet",
+     "get_profit_and_loss",
+     "get_cash_flow",
+     "get_trial_balance",
+     "get_general_ledger",
+     "get_customer_sales",
+     "get_aged_receivables",
+     "get_aged_payables",
+     "get_vendor_expenses",
+     "get_preferences",
+     "get_tax_code",
+     "search_tax_rates",
+     "get_tax_agency"
+    ],
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Partial: names follow verb_entity; get_ and search_ are reads."
+   },
+   "outwardTools": {
+    "value": [
+     "create_customer",
+     "send_invoice",
+     "update_company_info",
+     "delete_payment"
+    ],
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Partial: examples of create_, send_, update_ and delete_. Each group can be switched off."
+   },
+   "irreversible": {
+    "value": [
+     "send_invoice",
+     "delete_payment"
+    ],
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "A sent invoice and a deleted payment; other delete_ tools are of the same kind."
+   },
+   "credentials": {
+    "value": {
+     "location": "environment-or-file",
+     "names": [
+      "QUICKBOOKS_CLIENT_ID",
+      "QUICKBOOKS_CLIENT_SECRET",
+      "QUICKBOOKS_REFRESH_TOKEN",
+      "QUICKBOOKS_REALM_ID",
+      "QUICKBOOKS_TOKEN_STORE_PATH"
+     ],
+     "fileShapes": [
+      "a .env file holding the refresh token"
+     ]
+    },
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "By default the server writes the token into a .env file in its own folder; set QUICKBOOKS_TOKEN_STORE_PATH to a path outside any repository."
+   },
+   "personalData": {
+    "value": "yes",
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25",
+    "note": "Customers, employees and financial records."
+   },
+   "terms": {
+    "value": "unknown",
+    "searched": [
+     "https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Which terms govern automated access?"
+   },
+   "licence": {
+    "value": "MIT",
+    "source": [
+     "https://github.com/intuit/quickbooks-online-mcp-server"
+    ],
+    "checkedOn": "2026-12-25"
+   },
+   "price": {
+    "value": "unknown",
+    "searched": [
+     "https://github.com/intuit/quickbooks-online-mcp-server",
+     "https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    ],
+    "checkedOn": "2026-12-25",
+    "question": "Does use of the QuickBooks API cost anything?"
+   },
+   "privacyNote": {
+    "reviewedBy": "privacy-engineer",
+    "checkedOn": "2026-12-25",
+    "note": "The server documents reads of customers, vendors, employees, time activities, attachments, invoices and ledger reports; fields are not documented and reports may name people. Only writes can be switched off. Store counts, control totals and outcomes, never names, lines or attachments; do not call employee or time reads."
+   }
+  }
+ ]
+}

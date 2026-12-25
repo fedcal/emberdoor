@@ -7,6 +7,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **Connector catalogue** (M70): `data/connectors.json` records eleven platform connectors with sources and
+  dates, checked by `scripts/check-connectors.mjs`. `emberdoor doctor` says which have an MCP server
+  configured, from names alone, with the new key `connectors.map`. `emberdoor connectors credentials` fails on
+  `.p8` files and JSON `private_key` fields. The connector gate now asks for `fetch_data_source`, and for
+  `fetch_url` on a server named for Bing.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added
