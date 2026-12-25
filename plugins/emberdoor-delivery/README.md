@@ -77,6 +77,11 @@ emberdoor-delivery reads no key of its own from the project config under `.ember
 - The check tries nothing: `complete` means that the file has what is needed and that the files it names exist, not that a delivery works.
 - Offline, an approval is only what the file says. `enforced` appears only with `--online`, and holds only for a job that names the environment: the check does not read your workflows.
 - `--online` reads GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit 2.
+- `emberdoor delivery read` shows GitHub only, and keeps nothing. What GitHub does not show, such as how many tests ran, is `not known`.
+- No platform can be read into the record yet: `emberdoor delivery reconcile` answers `unsupported`, exit 2, on a real project.
+- Who may approve is read for each environment. Where `approvers` is missing or empty, nobody may: no approval counts, and `reconcile` exits 2.
+- A step of the record states a fact and does not prove it: whoever can write to the branch can add one.
+- Whether the automations of the tracker and the chat are active is reported as `not-checkable`: this version reads none.
 - The facts about plans carry the date they were read. A vendor may have changed its plans since.
 - The write gate reads the text of a command. It does not ask when a program writes the delivery file itself (`node -e`, `python -c`), when its name comes from a variable, or when git changes it.
 
