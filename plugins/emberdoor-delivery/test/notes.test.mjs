@@ -73,6 +73,8 @@ test('no code platform, or no variable named: nothing is sent; a finding is 1, o
     assert.equal(cap(r, 'approval:production').reason?.code, code, JSON.stringify(r.data));
     assert.equal(cap(r, 'approval:production').reason.text, text);
     assert.equal(r.status, exit);
+    // A finding outranks what was not read (lib/check.mjs): 1 only when a part is a finding.
+    assert.equal(r.data.capabilities.some((c) => c.finding), exit === 1, code);
   }
 });
 
