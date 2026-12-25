@@ -175,6 +175,13 @@ The kernel's validator has no conditions, so these rules are code, in `plugins/e
 
 `task-rules.v1`: `.emberdoor/tasks.json`, read from the main branch only. A list of approvers that is empty or missing means nobody, never anybody.
 
+**The main branch is fetched again each time.** Before an approval is judged, and again before one is written, the app asks the remote `origin` for the name of its main branch and fetches that branch into an empty repository. When the remote does not answer, names another branch than the one that
+this clone knows, or sends another commit than the one it named, the rules are **not read**: no approval is judged and nothing is written, and an older copy never takes their place. `taskRulesOf` says it with `wasRead: false`, and `state` says why (`not-fetched`,
+`main-branch-differs`, or `sign-in-in-address` for an address with a password, which is not used). T8 then throws, so the approvals are
+not read either (1.3). A withdrawal is written after the same fetch: to take a yes back, too, the remote has to answer.
+
+**A time in the future** is a problem for the app: an answer whose `at` is more than five minutes ahead of the clock of the computer is not valid. The framework does not check it, because its validation does not know the time.
+
 ```json schema=task-rules.v1
 {
   "type": "object",
@@ -541,14 +548,32 @@ type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-rig
 ```ts
 /** desktop/src/services/tasks/writes.mjs. The only way in the app to change something on a platform. */
 interface PlatformWrites {
-  /** Reads now and says what would change. Sends nothing. */
-  prepare(change: Change): Promise<{ state: 'ready', preview: Preview } | { state: 'no', reason: Reason | 'already-so' | 'changed' | 'not-allowed' }>;
-  /** Asks the person in a dialog of the system, or relies on a rule where the kind may have one; reads again; sends each call once; reads back. */
+  /** Reads now and says what would change. Sends nothing. `task` is the id of the task it is for, when `target` is not that id: a branch, or a new task. */
+  prepare(change: Change, about?: { task: string }): Promise<Prepared>;
+  /** Asks the person in a dialog of the system; reads again; sends each call once; reads back. A second press on the same preview gets the same answer. */
   send(previewId: string): Promise<WriteResult>;
   /** After `unknown`: only reads, and says whether it happened. */
   look(writeId: string): Promise<WriteResult>;
+  /** What is left of a write that ended half way: a new preview, with the same writeId, of the calls that are proven not to have arrived. */
+  resume(writeId: string): Promise<Prepared>;
+  /** The writes that are not over, also after a restart. `not-read`: the list on the disk cannot be read, and nothing is sent. */
+  open(): Promise<{ state: 'ok', writes: (WriteResult & { task: string | null, kind: ChangeKind })[] } | { state: 'not-read' }>;
+  /** The way out when `look` cannot tell: the person looked on the platform and says so in a dialog. Sends nothing. null: a list that cannot be read. */
+  letGo(writeId: string | null): Promise<'let-go' | 'cancelled' | 'too-early' | 'still-running' | 'not-there'>;
 }
+type Prepared = { state: 'ready', preview: Preview } | { state: 'no', reason: Reason | 'already-so' | 'changed' | 'not-allowed', detail?: string, writeId?: string };  // writeId: the write to look at first, with the detail one-is-unknown
+interface Preview {
+  id: string; writeId: string; task: string | null;
+  account: string;                  // the one that will write, as in the dialog
+  change: Change;                   // what was asked for, whole
+  calls: PlannedCall[];             // what will be sent, in this order
+  done: number;                     // how many calls of this write are done already: more than 0 only after `resume`
+}
+/** `more` is what goes with it and is not in `after`: the text of a new task, the files of a commit. `name` is from a closed list, with a text of the app. */
+type PlannedCall = { what: string, before: string | null, after: string | null, more?: { name: string, value: string }[] };
 ```
+
+**The page draws the whole preview.** The dialog has room for some lines. It says the account, the place, each change, and as much of a long text as fits, then how much is missing and that the page has it all. So whoever draws `preview` shows every `before`, `after` and `more` to the last character, with the marks of `plain.mjs` for those that are not seen.
 
 ```json schema=change
 {
@@ -559,7 +584,7 @@ interface PlatformWrites {
     "kind": { "enum": ["state", "assignee", "create", "comment", "fields", "close", "branch", "commit", "pull-request", "review-request", "merge", "delete-branch", "start-deployment", "answer-deployment", "move-main"] },
     "place": { "type": "string", "maxLength": 200 },
     "target": { "type": ["string", "null"], "maxLength": 300, "description": "The id of a task, a branch, a pull request or a run. null for create" },
-    "with": { "type": "object", "description": "By kind, checked by the adapter against a closed list: merge has { head, base, method }, move-main has { commit, expected }" },
+    "with": { "type": "object", "description": "By kind, checked by the adapter against a closed list: merge has { head, base, method }, move-main has { commit, expected } and the main branch as target, start-deployment and answer-deployment name their { environment }. Without base, environment or target the change is refused: nobody could tell what it holds" },
     "because": { "type": "string", "maxLength": 100, "description": "A step of an automatic rule, or empty for a press" }
   }
 }
@@ -605,20 +630,54 @@ interface PlatformWrites {
 
 ```json example=write-result
 {
-  "writeId": "w-0007",
+  "writeId": "w-5f0c9a52-6d0e-4c43-9b3f-2f1f4f1f7a10",
   "outcome": "partly",
   "account": "octocat",
   "at": "2026-12-25T10:00:00Z",
   "by": "press",
   "calls": [
     { "what": "issue", "before": null, "after": "Export the bookings of a month", "readBack": "Export the bookings of a month", "outcome": "done", "made": "70" },
-    { "what": "add to the Project", "before": null, "after": "Orders", "outcome": "unknown", "reason": "no-network" },
+    { "what": "project", "before": null, "after": "Orders", "outcome": "unknown", "reason": "no-network" },
     { "what": "status", "before": null, "after": "To do", "outcome": "not-sent" }
   ]
 }
 ```
 
-`detail` and `made` were added to `write-result` on 2026-12-25 for J1, in this text only. **W1 owns the change**: it writes `write-result` as code with both fields, and W3 and J2 use them.
+`detail` and `made` were added to `write-result` on 2026-12-25 for J1. W1 wrote them as code, and added `resume`, `open`, `letGo`, `Preview` and the port below on the same day.
+
+**What a platform gives W1.** One object for some kinds, found under its adapter: `githubWrite`, `githubMerge`, `githubDeploy`, `githubProduction`, or `jiraProgram.writes`. It keeps nothing and never asks the person.
+
+```ts
+interface PlatformWriter {
+  provider: 'github' | 'jira';
+  kinds: ChangeKind[];
+  newId(): string;                              // random, 16 characters or more
+  isRunning(program: number): boolean;          // whether a program of an earlier start of the app is still there
+  /** Reads, and says the calls that are left after those in `done`, always in the same order. Sends nothing. */
+  plan(job: { change: Change, writeId: string, task: string | null, done: WriteCall[] }): Promise<{ state: 'ready', account: { accountId: string, name: string }, calls: PlannedCall[] } | { state: 'no', reason, detail? }>;
+  /** Sends one call once, and reads it back. `started` is told the number of the program that can still send. It answers when that program has ended. */
+  write(job: OneCall, started: (program: number) => void): Promise<CallAnswer>;
+  /** Only reads. `not-sent` needs a proof. */
+  look(job: OneCall): Promise<CallAnswer>;
+}
+type OneCall = { change: Change, writeId: string, account: { accountId: string, name: string }, done: WriteCall[], call: PlannedCall, sentAt: SentAt };  // SentAt: 2.3
+type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before?, readBack?, reason?, detail?, made? };
+```
+
+`with` of the kinds that GitHub has with W1. Accounts are the numbers of the platform, and `item` and `project` the ids that the reading of a Project gave:
+
+| Kind | `target` | `with` |
+|---|---|---|
+| `state` | a task | `{ item, from, to }`. `item: null`: the issue itself, `open` or `closed` |
+| `assignee` | a task | `{ from, to }`, two lists: `to` takes the place of all who are there |
+| `comment` | a task | `{ text }` |
+| `fields` | a task | `{ title?, text?, labels? }`, each `{ from, to }`. One call for each |
+| `close` | a task | `{ reason }`: `completed` or `not_planned` |
+| `create` | null | `{ title, text, project }`, with `project: null` or `{ id, status }` |
+| `branch` | a branch | `{ commit }`, which the platform has already |
+| `commit` | a branch | `{ commit, expected, base }`: a commit made on this computer by `gitObjects`. `expected` is where the branch is on the platform, or null for a new one, which starts at `base`. **It is exactly one commit after that**: several, or one that joins two branches, are refused, because only the last state of the files would be shown. Several saved versions are sent one by one, each with its own yes |
+
+A branch is written only when its name carries the key of the task, and never when it is the default one.
 
 Rules that W1 proves once, for everybody:
 
@@ -627,6 +686,7 @@ Rules that W1 proves once, for everybody:
 - **Until D7 there is no rule:** a change with a `because` is refused, with the detail `no-rule`. D7 adds the way to ask for one, and changes this line.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
+- **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. A call that has a `made` did arrive, and is never `not-sent`, whichever the platform. A look by another account than the one of the write answers `unknown`.
 - **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
 - W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
@@ -662,9 +722,11 @@ type SentAt = null | { first: string, last: string };
 | `unknown`, or no answer at all | stays as it is | `look`, as often as wanted; the same write again looks first and sends only what is proven not to have arrived |
 
 - The program's `call` becomes one entry of `calls`, and its `detail` and `made`, which stand beside `call`, go into that entry. Its `account` is `{ provider, accountId }` with `accountName` beside it; the `account` of `write-result` is the text of the dialog.
-- Five minutes after the last attempt began, and with the clocks of the computer and of Jira at most one minute apart, a state, a person or a comment can be proven not to have arrived. A write with clocks further apart sends nothing and answers `not-sent`, `clocks-differ`. **A new task never can**: Jira's search may lag. It stays `unknown` until the search shows it, so the page needs a way out: "look in Jira yourself, then make it as a new change".
+- Five minutes after the last attempt began, and with the clocks of the computer and of Jira at most one minute apart, a state or a person can be proven not to have arrived, because Jira keeps their history. A write with clocks further apart sends nothing and answers `not-sent`, `clocks-differ`. **A comment and a new task never can**, as on GitHub (2.2). The mark that they carry proves that they arrived, never that they did not: a comment that was deleted leaves nothing, and Jira's search may lag.
+  So `look` finds the mark and says `done`, or says `unknown`, and the write is not sent again. The way out is `letGo`: the person looks in Jira, and makes it as a new change if it is not there.
+- **Two new tasks or two comments with the same words are never told apart by their words,** on any platform. Only the mark, or the number that the platform gave, says which one is of this write. One with the same words and without them may be somebody else's, or of another write: it is never taken for this one, and the answer stays `unknown`.
 - `null` for a new task whose earlier attempt is `unknown` can make it twice. The program cannot see this; the list on disk prevents it.
-- **Limit:** a request that a network or a proxy holds back for more than those five minutes, and that is sent again in between, is written twice. A comment that somebody deleted since is not found, and may be sent again.
+- **Limit:** a request that a network or a proxy holds back for more than those five minutes, and that is sent again in between, is written twice. The same happens to a comment or a task that the person let go and asked for again while the first was still under way.
 - A run lasts up to 160 seconds: the caller does not end it before, and ended means that the caller has seen its process end, not only asked it to. `read` answers with 4 MiB at most. After its input the caller closes the channel.
 - 2.1 has no reason for a time limit, so it is `no-network` with the `detail` `time-limit`. `detail` comes from a closed list of the program and tells such cases apart. For an input it does not accept the `reason` is `not-allowed`, also when reading.
 - **What reading a list needs (2.1).** The program gives one answer and calls nobody back, so `onPage` is J2's: it runs `list` with `pages: 1` and the last `next`, and calls `onPage` after each run.
