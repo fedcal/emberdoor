@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-148 caselle dei criteri di uscita su 1171 sono spuntate (13%).
+149 caselle dei criteri di uscita su 1172 sono spuntate (13%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -51,13 +51,13 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.19 Revision 2l milestone: proof that a passing run means something (M140)</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 3 | 51 | 6% | 3 / 51 |
 | <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span> | 0 | 85 | 0% | 0 / 85 |
-| <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)</span> | 0 | 51 | 0% | 0 / 51 |
+| <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)</span> | 1 | 52 | 2% | 1 / 52 |
 | <span lang="en">5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178)</span> | 0 | 36 | 0% | 0 / 36 |
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 0 | 61 | 0% | 0 / 61 |
-| **Tutta la sezione 5** | **148** | **1171** | **13%** | **142 / 1114** |
+| **Tutta la sezione 5** | **149** | **1172** | **13%** | **143 / 1115** |
 
 ## In lavorazione adesso
 
@@ -384,14 +384,14 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)</span>
 
-9 milestone; 0 caselle su 51 spuntate.
+9 milestone; 1 caselle su 52 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m165"></a>**M165** | <span lang="en">An application that opens on three systems</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D128, D132, D133)</span> | [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132-d133) |
+| <a id="m165"></a>**M165** | <span lang="en">An application that opens on three systems</span> | in corso, 1 di 7 | lavoro in corso | <span lang="en">unassigned (D128, D132, D133)</span> | [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132-d133) |
 | <a id="m166"></a>**M166** | <span lang="en">How to connect each platform, from one file</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D122, D129, D131)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M166+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m166--how-to-connect-each-platform-from-one-file--target-unassigned-d122-d129-d131) |
 | <a id="m167"></a>**M167** | <span lang="en">Connect a platform from the application</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D128, D129)</span> | [M165](#m165), [M166](#m166), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M167+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m167--connect-a-platform-from-the-application--target-unassigned-d128-d129) |
-| <a id="m168"></a>**M168** | <span lang="en">Set up a project by filling in a form</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D125, D128)</span> | [M165](#m165), [M152](#m152), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
+| <a id="m168"></a>**M168** | <span lang="en">Set up a project by filling in a form</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D125, D128)</span> | [M165](#m165), [M152](#m152), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
 | <a id="m169"></a>**M169** | <span lang="en">See the cycle, and reach the page where an approval counts</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D126, D128)</span> | [M168](#m168), [M153](#m153), [M162](#m162), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M169+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m169--see-the-cycle-and-reach-the-page-where-an-approval-counts--target-unassigned-d126-d128) |
 | <a id="m170"></a>**M170** | <span lang="en">A download that opens without a warning, and stays up to date</span> | non iniziata, 0 di 10 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D128, D141)</span> | [M165](#m165), [M167](#m167), [M174](#m174), [M166](#m166) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128-d141) |
 | <a id="m171"></a>**M171** | <span lang="en">See which agents are working</span> | non iniziata, 0 di 2 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D128, D140)</span> | [M165](#m165), [M66](#m66), [M173](#m173) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M171+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m171--see-which-agents-are-working--target-unassigned-d128-d140) |

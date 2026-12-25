@@ -160,7 +160,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
 | **Revision 2n milestones** (§5.20, M145–M151) | 3 of 51 | 6% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
 | **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 0 of 85 | 0% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
-| **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 51 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; part of M165, M166 and M167 is built on branches that are not merged |
+| **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 1 of 52 | 2% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; part of M165, M166 and M167 is built on branches that are not merged. On 2026-12-25 one box was added to M168 (REQ-DESK-044), and that of ADR-0010 in M165 was ticked |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
 | **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 0 of 36 | 0% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; parts are built on branches that are not merged |
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
@@ -173,7 +173,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 148 of 1171 | 13% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. |
+| **All of §5** | 149 of 1172 | 13% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. |
 
 
 ---
@@ -298,8 +298,8 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   (M145–M151), §5.21 to §5.23 those of revision 2o (M152–M174), §5.24 to §5.26 those of revision 2p (M175–M186), and §5.27 those of revision 2q (M187–M194).** Requirement ids of the form `REQ-ADOPT-…` are in `docs/requirements/repository-adoption.md`,
   those of the form `REQ-CMP-…` in `docs/research/parity/2026-12-17-refresh.md`, and those of the form
   `REQ-CRAFT-…` in `docs/requirements/design-and-craft.md`. Those of the form `REQ-DELIV-…` are in
-  `docs/requirements/delivery-cycle.md`; those of the form `REQ-DESK-…` are on the branch `work/desktop-app`
-  until it is merged, and those above `-038` that §5.27 cites are drafts kept outside this repository; their screens were approved on 2026-12-25 (D162), and they enter it with the first code that uses them.
+  `docs/requirements/delivery-cycle.md`; those of the form `REQ-DESK-…`, from `-001` to `-044`, are in
+  `docs/requirements/desktop-app.md`, and those above `-044` that §5.27 cites are drafts kept outside this repository; their screens were approved on 2026-12-25 (D162), and they enter it with the first code that uses them.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
@@ -480,7 +480,7 @@ Inputs added by revision 2o (2026-12-24):
 |---|---|---|
 | Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D122 to D136; the 65 requirements in force drawn from them are in `docs/requirements/delivery-cycle.md` |
 | What exists on the market | `docs/research/delivery-system.md`, with its own sources and dates | read; it names four reasons not to build this, carried into R62, R64, R65 and R67 |
-| Architecture | ADR-0009 on the cycle; ADR-0010 on the application, on the branch `work/desktop-app`, written before D133 | read; the maintainer has decided neither (Q192, Q194). ADR-0010 was rewritten later that day, and its route confirmed (D149) |
+| Architecture | ADR-0009 on the cycle; ADR-0010 on the application, as first written, before D133 | read; the maintainer had decided neither then (Q192, Q194). ADR-0010 was rewritten later that day and its route confirmed (D149): it is accepted, and in `docs/adr/` |
 | Application and guides | the branch `work/desktop-app` and the branch of the integration guides, read without changing them | read on 2026-12-24; not merged, so no box is ticked on their account |
 | Ideas for sites | a comparison of public repositories about web design, kept outside this repository | five approved (D130); no text or code was copied from any of them |
 | Capacity | unchanged: one maintainer, 6 to 10 hours a week, with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
@@ -10666,10 +10666,10 @@ difference between the two runs is what Emberdoor adds.
 ### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)
 
 The maintainer asked for a desktop application that works on Windows, macOS and Linux, and for the site and the
-application to show how to connect Emberdoor to each platform (D128, D129). The application is built on the
-branches `work/desktop-app` and `work/desktop-rn`, the guides on their own; none is merged, so no box is ticked here.
-The desktop branches hold the requirements (`REQ-DESK-001` to `-038`), the slices and the decision record ADR-0010, on
-React Native screens shown in an Electron window. They are cited here by name, without a link, until they are merged.
+application to show how to connect Emberdoor to each platform (D128, D129). The application was built on
+branches of its own and is in `main` since 2026-12-25, under `desktop/`; the guides are there too. That ticks no box: each one needs its own proof.
+The requirements (`REQ-DESK-001` to `-044`) are in [`docs/requirements/desktop-app.md`](docs/requirements/desktop-app.md), the slices they were first cut into in
+[`desktop-app-milestones.md`](docs/requirements/desktop-app-milestones.md), and the decision on React Native screens shown in an Electron window is [ADR-0010](docs/adr/0010-write-the-desktop-interface-in-react-native.md).
 
 **What the application is.** A window on what Emberdoor already does: it reads the same files and runs the same
 commands as the command line, and it helps a person fill in one file. It is not the engine of the delivery cycle (a
@@ -10722,7 +10722,7 @@ systems and publishes nothing.
 - [ ] *Script, `npm --prefix desktop run prove`.* With an invented token in the environment, no file, page or log left by the run holds it, and no address outside the computer is called.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* An automatic accessibility check finds no violation on any screen in either language. It covers only part of WCAG 2.2 AA, and the result says so.
 - [ ] *Person.* Someone does the three tasks of the skeleton with a screen reader and with the keyboard only, and writes down what happened.
-- [ ] *Person.* The decision record of the application, rewritten for React Native, is marked accepted by the maintainer: the route is confirmed (D149) and so is `npm` under `desktop/` (D137). The line of `CLAUDE.md` is changed with the merge.
+- [x] *Person.* The decision record of the application, rewritten for React Native, is marked accepted by the maintainer: the route is confirmed (D149) and so is `npm` under `desktop/` (D137). The line of `CLAUDE.md` is changed with the merge.
 
 **Owner.** Agents build and review; the maintainer accepts the record.
 **If not met:** the command line stays the only way in, and the site says nothing about an application.
@@ -10731,7 +10731,7 @@ systems and publishes nothing.
 
 **Depends on:** M173 for its screens. The shell, the barrier and the workflow wait for nothing. The screens a first version already has are made again on the approved design. It is built on demonstration data until the milestones after it are done.
 
-**Carries:** REQ-DESK-001 to -012, -014 to -020 and -038 (branch `work/desktop-app`).
+**Carries:** REQ-DESK-001 to -012, -014 to -020 and -038 to -041.
 
 #### M166 · How to connect each platform, from one file · target: unassigned (D122, D129, D131)
 
@@ -10812,6 +10812,7 @@ application stops reading prose.
 - [ ] *Script, `npm --prefix desktop test`.* The form has no field for a password or a token: it asks for the name of a credential, and a value shaped like a secret is refused.
 - [ ] *Script, `emberdoor doctor --json` **(new)**.* The application reads it, and its reader of prose is deleted.
 - [ ] *Person.* Someone who does not write code fills in the form for a sample project, and what they did not understand is rewritten.
+- [ ] Added on 2026-12-25 (REQ-DESK-044). *Script, `npm --prefix desktop run test:e2e`.* In an empty folder a project is created from the application with no terminal: what will be written is shown first, and refusing leaves the folder empty. In a folder that has files, none of them is replaced.
 
 **Owner.** Agents build and review; the maintainer finds the person.
 **If not met:** the form shows the file and does not write it.
@@ -10820,7 +10821,7 @@ application stops reading prose.
 
 **Depends on:** M165 and M152; M173 for its screens.
 
-**Carries:** REQ-DESK-013, -026, -027.
+**Carries:** REQ-DESK-013, -026, -027, -044.
 
 #### M169 · See the cycle, and reach the page where an approval counts · target: unassigned (D126, D128)
 
@@ -10943,9 +10944,9 @@ maintainer said they like.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer` for the cost of the glass.
 
-**Depends on:** nothing outside itself. Work has started on a branch, `work/desktop-palette`. The screens of the cycle are designed on demonstration data, because its formats can still change.
+**Depends on:** nothing outside itself. The palette and the first screens are in `main`, under `desktop/` (`work/desktop-palette` was joined through later branches). The screens of the cycle are designed on demonstration data, because its formats can still change.
 
-**Carries:** the design side of REQ-DESK-006, -007, -008 and -012 (branch `work/desktop-app`).
+**Carries:** the design side of REQ-DESK-006, -007, -008 and -012.
 
 #### M174 · Who made Emberdoor, and everyone who contributed · target: unassigned (D135)
 
@@ -10974,7 +10975,7 @@ only. The page says how to be added, corrected or left out.
 
 **Depends on:** M165, for the application's box only. The site's part waits for nothing: work has started on a branch, and it is published when its review is clean.
 
-**Carries:** no requirement of its own yet; D135 is its source, and D139 for the application's page with the links to the repository, the site, the contributors and the documentation (tested in M175).
+**Carries:** REQ-DESK-042 and -043, the application's side; the site's side has no requirement of its own yet. D135 is its source, and D139 for the application's page with the links to the repository, the site, the contributors and the documentation (tested in M175).
 
 ### 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)
 
@@ -11049,8 +11050,9 @@ GitHub already knows about a repository: runs, environments, deployments and who
 branches until they are merged. No work of §5.24 goes through `release/delivery`: it does not use the formats of the cycle.
 
 **What was read.** The records ADR-0010 and ADR-0011, the description of the screens, the runbook for a release of the
-application and the study of the stores are on the branches `work/desktop-rn`, `work/desktop-agents`, `work/desktop-palette`,
-`work/desktop-release` and `work/desktop-stores-research`, read on 2026-12-24. They are named without a link until they are merged.
+application and the study of the stores, read on 2026-12-24 on their branches. In `main` since then:
+[ADR-0010](docs/adr/0010-write-the-desktop-interface-in-react-native.md), [the description of the screens](docs/design/desktop-app.md) and the runbook `desktop-release`.
+Still on a branch, and named without a link: ADR-0011 (`work/desktop-agents`) and the study of the stores (`work/desktop-stores-research`).
 
 ```
 parts of M165, M166, M167, M168, M173 and M174 → M175 → the preview

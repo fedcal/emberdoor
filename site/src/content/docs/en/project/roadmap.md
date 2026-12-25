@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-148 of 1171 exit-criteria boxes are ticked (13%).
+149 of 1172 exit-criteria boxes are ticked (13%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -51,13 +51,13 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
 | 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 3 | 51 | 6% | 3 / 51 |
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
-| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 51 | 0% | 0 / 51 |
+| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 1 | 52 | 2% | 1 / 52 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
 | 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 0 | 36 | 0% | 0 / 36 |
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 61 | 0% | 0 / 61 |
-| **All of section 5** | **148** | **1171** | **13%** | **142 / 1114** |
+| **All of section 5** | **149** | **1172** | **13%** | **143 / 1115** |
 
 ## Being worked on now
 
@@ -384,14 +384,14 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)
 
-9 milestones; 0 of 51 milestone boxes ticked.
+9 milestones; 1 of 52 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m165"></a>**M165** | An application that opens on three systems | not started, 0 of 7 | current work | unassigned (D128, D132, D133) | [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132-d133) |
+| <a id="m165"></a>**M165** | An application that opens on three systems | in progress, 1 of 7 | current work | unassigned (D128, D132, D133) | [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132-d133) |
 | <a id="m166"></a>**M166** | How to connect each platform, from one file | not started, 0 of 6 | current work | unassigned (D122, D129, D131) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M166+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m166--how-to-connect-each-platform-from-one-file--target-unassigned-d122-d129-d131) |
 | <a id="m167"></a>**M167** | Connect a platform from the application | not started, 0 of 4 | current work | unassigned (D128, D129) | [M165](#m165), [M166](#m166), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M167+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m167--connect-a-platform-from-the-application--target-unassigned-d128-d129) |
-| <a id="m168"></a>**M168** | Set up a project by filling in a form | not started, 0 of 5 | current work | unassigned (D125, D128) | [M165](#m165), [M152](#m152), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
+| <a id="m168"></a>**M168** | Set up a project by filling in a form | not started, 0 of 6 | current work | unassigned (D125, D128) | [M165](#m165), [M152](#m152), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
 | <a id="m169"></a>**M169** | See the cycle, and reach the page where an approval counts | not started, 0 of 5 | current work | unassigned (D126, D128) | [M168](#m168), [M153](#m153), [M162](#m162), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M169+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m169--see-the-cycle-and-reach-the-page-where-an-approval-counts--target-unassigned-d126-d128) |
 | <a id="m170"></a>**M170** | A download that opens without a warning, and stays up to date | not started, 0 of 10 | later, ordered by its own gate or trigger | unassigned (D128, D141) | [M165](#m165), [M167](#m167), [M174](#m174), [M166](#m166) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128-d141) |
 | <a id="m171"></a>**M171** | See which agents are working | not started, 0 of 2 | later, ordered by its own gate or trigger | unassigned (D128, D140) | [M165](#m165), [M66](#m66), [M173](#m173) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M171+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m171--see-which-agents-are-working--target-unassigned-d128-d140) |
