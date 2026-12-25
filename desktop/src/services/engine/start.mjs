@@ -1,0 +1,115 @@
+/**
+ * Every start asks the person, in a dialog of the system: which task and phase, in which folder, on which version of the
+ * analysis, with which account and up to which cost. The yes is spent by that one start, and nothing of it is kept.
+ *
+ *   start(order)    as the port answers it, or no with one of these:
+ *     no-limit      the order has no limit of cost
+ *     wrong-folder  the folder is not a worktree of this task, on a branch of this task
+ *     unknown-run   what it wants to go on with was not started here for this task and folder
+ *     changed       the folder, its gates or the analysis are not any more what the dialog said
+ *     declined      the person said no, or closed the dialog
+ *
+ * The order is copied before anything is looked at, so what the person reads is what starts. The approval is looked at here,
+ * so that nobody is asked about a start that cannot be, and again by the port, after the yes.
+ */
+import { analysisBefore, isPlaceOf, needsApproval } from '../../core/engine/order-rules.mjs';
+import { readOrder } from '../../core/engine/events.mjs';
+import { createRecords } from '../records.mjs';
+
+/** Only that the long explanation was read in a project. It allows nothing. */
+const PROJECTS = 'engine-projects';
+/** The conversations of a task that were started here: `[{ conversation, folder }]`. */
+const CONVERSATIONS = 'engine-conversations';
+const MOST_KEPT = 200;
+
+const no = (reason) => Object.freeze({ state: 'no', reason });
+const listIn = ({ value }) => (Array.isArray(value) ? value : []);
+const keyOf = (taskId) => taskId.slice(taskId.lastIndexOf('#') + 1);
+
+function dialogOf(order, { version, gates, isKnown }, number) {
+  const { taskId, phase, folder, limitUsd, resume } = order;
+  const lines = [
+    ['confirm.engine.start.task', { task: keyOf(taskId) }], [`confirm.engine.start.phase.${phase}`], ['confirm.engine.start.folder', { folder }],
+    typeof version === 'number' ? [`confirm.engine.start.analysis${needsApproval(phase) ? '-approved' : ''}`, { version: String(version) }] : [`confirm.engine.start.analysis-${version}`],
+    ['confirm.engine.start.account'], ['confirm.engine.start.limit', { limit: number(limitUsd) }],
+    ...(resume === null ? [] : [['confirm.engine.start.resume']]),
+    ...(gates === 'on' ? [] : [[`confirm.engine.start.gates-${gates}`]]),
+    ...(isKnown ? [] : [['confirm.engine.start.left-out'], ['confirm.engine.start.still-there']]),
+    ['confirm.engine.start.once'],
+  ];
+  return { title: ['confirm.engine.start.title'], lines, button: ['confirm.engine.start.button'] };
+}
+
+/** The starts about which a person is being asked now: a second one for the same task or folder waits for nobody. */
+function createAsking() {
+  let all = [];
+  return {
+    has: ({ taskId, folder }) => all.some((one) => one.taskId === taskId || one.folder === folder),
+    async during(order, work) { all = [...all, order]; try { return await work(); } finally { all = all.filter((one) => one !== order); } },
+  };
+}
+
+/** A conversation has the id of its first run, also after it was gone on with. */
+function createConversations(dataStore) {
+  const records = createRecords(dataStore, { collection: CONVERSATIONS, format: 1, isWhole: Array.isArray });
+  return {
+    has: async ({ taskId, folder, resume }) => resume === null || listIn(await records.load(taskId)).some((one) => one?.conversation === resume && one.folder === folder),
+    async keep({ taskId, folder, resume }, runId) {
+      const conversation = resume ?? runId;
+      const others = listIn(await records.load(taskId)).filter((one) => one?.conversation !== conversation);
+      await records.save(taskId, [...others, { conversation, folder }].slice(-MOST_KEPT));
+    },
+  };
+}
+
+/**
+ *   placeOf(folder), gatesAt(folder, place)    computer/engine/place.mjs
+ *   factsOf(taskId), approved(order)           the facts of the task, and services/engine/approved.mjs
+ *   number(value)                              a number as the person reads it
+ */
+export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataStore, askToConfirm, number, note }) {
+  const projects = createRecords(dataStore, { collection: PROJECTS, format: 1 });
+  const conversations = createConversations(dataStore);
+  const asking = createAsking();
+  const inTheWay = ({ taskId, folder }) => {
+    const met = port.holds().filter((one) => one.taskId === taskId || one.folder === folder || one.folder === null);
+    return met.find(({ state }) => state === 'may-still-run')?.state ?? met[0]?.state ?? null;
+  };
+  /** What the dialog says of the folder and the analysis. It is looked at again after the yes. */
+  async function look(order) {
+    const place = await placeOf(order.folder);
+    if (!isPlaceOf(order, place)) return { reason: 'wrong-folder' };
+    const [gates, facts] = await Promise.all([gatesAt(order.folder, place).catch(() => { note('gates-not-read'); return 'not-read'; }), factsOf(order.taskId)]);
+    return { place, gates, version: analysisBefore(order, facts) };
+  }
+
+  /** What refuses it before anybody is asked, or what the dialog has to say. */
+  async function before(order) {
+    const seen = await look(order);
+    if (seen.reason) return seen;
+    if (needsApproval(order.phase) && (order.approval === null || !await approved(order))) return { reason: 'not-approved' };
+    if (!await conversations.has(order)) return { reason: 'unknown-run' };
+    return { seen, isKnown: (await projects.load(seen.place.main)).value?.explained === true };
+  }
+  /** Neither stops a run that has begun: without them the explanation comes again, and the conversation cannot be gone on with. */
+  const keep = (name, work) => work().catch(() => note(name));
+
+  async function ask(order) {
+    const { reason, seen, isKnown } = await before(order);
+    if (reason) return no(reason);
+    if (!await askToConfirm(dialogOf(order, { ...seen, isKnown }, number))) return no('declined');
+    if (!isKnown) await keep('explanation-not-kept', () => projects.save(seen.place.main, { explained: true }));
+    if (JSON.stringify(await look(order)) !== JSON.stringify(seen)) return no('changed');
+    const answer = await port.start(order);
+    if (answer.state === 'started') await keep('run-not-recorded', () => conversations.keep(order, answer.runId));
+    return answer;
+  }
+  return async (raw) => {
+    const order = readOrder(raw);
+    if (order === null) return no('failed');
+    if (order.limitUsd === null) return no('no-limit');
+    const held = asking.has(order) ? 'running' : inTheWay(order);
+    if (held !== null) return no(held);
+    return asking.during(order, () => ask(order).catch(() => { note('start-not-looked-at'); return no('failed'); }));
+  };
+}
