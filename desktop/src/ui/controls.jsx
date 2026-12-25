@@ -13,7 +13,7 @@ const KINDS = { primary: 'text-on-accent', danger: 'text-on-danger', secondary: 
  * starts: while that goes on the button looks and says so, keeps its words, its width and the focus, and pressing it
  * again says that it is still going on. A button that cannot be used now has its reason in words beside it.
  */
-export function Button({ children, id, onPress, primary, danger, name, disabled = false, expanded, starts, icon, wide, meaning = {} }) {
+export function Button({ children, id, onPress, onFocus, onBlur, primary, danger, name, disabled = false, expanded, starts, icon, wide, meaning = {} }) {
   const { platform, colour, state, styles, moves } = useInterface();
   const working = Boolean(starts) && isWorking(state, starts);
   const [over, setOver] = useState(false);
@@ -21,7 +21,7 @@ export function Button({ children, id, onPress, primary, danger, name, disabled 
   const idle = disabled || working;
   const text = idle ? 'text-muted' : KINDS[kind];
   return (
-    <Pressable role="button" id={id} aria-label={name} aria-expanded={expanded} disabled={disabled} onPress={onPress}
+    <Pressable role="button" id={id} aria-label={name} aria-expanded={expanded} disabled={disabled} onPress={onPress} onFocus={onFocus} onBlur={onBlur}
       onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics({ ...meaning, working })}
       style={({ pressed }) => [styles.button, wide && styles.wideButton, styles[kind], over && styles[`${kind}Over`], pressed && styles[`${kind}Down`], idle && styles.idle]}>
       {working && <View aria-hidden style={styles.busy}><ActivityIndicator size={CONTROL.busy} animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}

@@ -1,5 +1,5 @@
 import { definePart } from '../../core/part.mjs';
-import { visible } from '../../core/plain.mjs';
+import { plain, visible } from '../../core/plain.mjs';
 import words from './words.mjs';
 
 /** The place of a heading in the window: the words of a document make its id, so it never is one of the app's own. */
@@ -12,6 +12,15 @@ export const OLD = 'document-old';
 /** What the page still says after a press that led nowhere. A new outcome without words is said as `stale`. */
 const SAID = ['opened', 'kept', 'missing', 'other', 'outside', 'link', 'refused', 'not-known', 'not-shown', 'stale'];
 const sayOf = (kit, { outcome, file = '' }) => kit.say(`documents.link.${SAID.includes(outcome) ? outcome : 'stale'}`, { file: visible(file) });
+
+const isOld = (documents, id) => documents?.old?.some((one) => one.id === id) ?? false;
+
+/** Takes the next state of the list. When the page that is open proves to be old, it is said, and the keyboard stays where it is. */
+function take(kit, documents) {
+  const { documents: before, documentPage: page } = kit.get();
+  kit.change({ documents });
+  if (page && isOld(documents, page.id) && !isOld(before, page.id)) kit.say('documents.old.found');
+}
 
 /** The windows that are asking for more of their list: each has one row of looks, whatever list is open. */
 const looking = new WeakSet();
@@ -28,7 +37,7 @@ async function look(kit) {
       if (view !== 'documents' || !documents?.waiting?.length || documents.stopped) return;
       const { ok, data } = await kit.request('documents.look', { project: project.path, listing: documents.listing });
       const now = kit.get();
-      if (now.project === project && now.documents?.listing === documents.listing) kit.change({ documents: { ...documents, ...(ok && data.state === 'read' ? data : { stopped: true }) } });
+      if (now.project === project && now.documents?.listing === documents.listing) take(kit, { ...documents, ...(ok && data.state === 'read' ? data : { stopped: true }) });
     }
   } finally { looking.delete(kit); }
 }
@@ -54,12 +63,19 @@ function moveToHeading(kit, id) {
   else kit.say('documents.link.no-heading');
 }
 
+/** Says which title a link leads to, and stays where it is: before it a person has to know that the page is old. */
+function sayHeading(kit, id) {
+  const heading = kit.get().documentPage.contents?.find((one) => one.id === id);
+  if (heading) kit.say('documents.link.further', { title: plain(heading.text) });
+  else kit.say('documents.link.no-heading');
+}
+
 const read = (kit, id, { part = null, heading = null } = {}) => kit.act('documents.read', { project: kit.get().project?.path, listing: kit.get().documents?.listing, id, part }, async (documentPage) => {
   if (documentPage.state === 'stale') { await load(kit); kit.say('documents.changed'); return; }
   kit.change({ documentPage });
-  const saysOld = kit.get().documents?.old?.some((one) => one.id === id) && part === null;
+  const saysOld = part === null && isOld(kit.get().documents, id);
   kit.moveTo(saysOld ? OLD : TOP);
-  if (heading) moveToHeading(kit, heading);
+  if (heading) (saysOld ? sayHeading : moveToHeading)(kit, heading);
 }, 'documents.opening');
 
 const headingIn = (address) => { try { return decodeURIComponent(address.slice(1)); } catch { return address.slice(1); } };

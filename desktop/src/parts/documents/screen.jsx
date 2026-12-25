@@ -1,4 +1,5 @@
 /** The documents of the project (E-18): what is missing, old or in order, and the way to read each of them. */
+import { createContext, useContext, useEffect, useRef } from 'react';
 import { plain, visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { stripOf } from '../../core/tasks/page.mjs';
@@ -7,14 +8,40 @@ import { FileTitle, InTurns } from '../../ui/document.jsx';
 import { Badge, Button, Code, Disclosure, ExampleNote, Message, OpenProject, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line, PageState, Progress, TaskStrip } from '../../ui/task-pieces.jsx';
-import { OpenDocument } from './reading.jsx';
+import { entryOf, OpenDocument } from './reading.jsx';
+
+/** The button of a document that has the keyboard, as `{ id, group, listing }`, or null. */
+const Held = createContext({ current: null });
+
+/**
+ * A document that was looked at goes to another group, and its button there is a new one. When the old one had the keyboard,
+ * it goes on to the new one, or to the title of the group where the row is folded. Who has moved elsewhere is left there.
+ */
+function useHeld(documents) {
+  const { platform } = useInterface();
+  const held = useRef(null);
+  useEffect(() => {
+    const { id, group, listing } = held.current ?? {};
+    if (listing !== documents.listing) return;
+    const now = entryOf(documents, id).group;
+    if (now === group) return;
+    held.current = null;
+    // The second does nothing when the button is not there.
+    platform.focus(now);
+    platform.focus(`read-${id}`);
+  }, [platform, documents]);
+  return held;
+}
 
 /** One document, what is said of it, and the way to read it. `mark` stands beside the button. */
 function Row({ one: { id, file, title }, mark, children }) {
-  const { t, session } = useInterface();
+  const { t, session, state: { documents } } = useInterface();
+  const held = useContext(Held);
+  const hold = () => { held.current = { id, group: entryOf(documents, id).group, listing: documents.listing }; };
+  const letGo = () => { if (held.current?.id === id) held.current = null; };
   return (
     <Line title={<FileTitle>{title ?? visible(file.split('/').at(-1))}</FileTitle>} under={<Stack space="hair">{children && <Words quiet>{children}</Words>}<Code>{visible(file)}</Code></Stack>}
-      end={<>{mark}<Button id={`read-${id}`} name={t('documents.open.name', { file: visible(file) })} onPress={() => session.openDocument(id)}>{t('documents.open')}</Button></>} />
+      end={<>{mark}<Button id={`read-${id}`} name={t('documents.open.name', { file: visible(file) })} onPress={() => session.openDocument(id)} onFocus={hold} onBlur={letGo}>{t('documents.open')}</Button></>} />
   );
 }
 
@@ -126,8 +153,9 @@ function All({ documents, task }) {
   const { t, session } = useInterface();
   const { history, missing, old, fine, unknown, waiting } = documents;
   const some = waiting.length > 0;
+  const held = useHeld(documents);
   return (
-    <Panels>
+    <Held.Provider value={held}><Panels>
       <Panel as="main">
         <HowFar documents={documents} />
         {!history && <PageState id="documents-history" kind="error" level={2} title={t('documents.history')} kept={t('documents.history.kept')} actions={<Button id="load-again" starts="documents.load" onPress={session.loadDocuments}>{t('documents.load-again')}</Button>}>{t('documents.history.explain')}</PageState>}
@@ -139,7 +167,7 @@ function All({ documents, task }) {
         <Untold id="documents-waiting" title={t('documents.waiting', { count: waiting.length })} pages={waiting} />
       </Panel>
       <Side documents={documents} task={task} />
-    </Panels>
+    </Panels></Held.Provider>
   );
 }
 
