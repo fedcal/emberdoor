@@ -252,14 +252,15 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
   });
 
   test('nothing of ours is left in the temporary folder', async () => {
-    const s = await project();
     // One of its own: in that of the system other tests on this computer may be making the same folders now.
     const [before, own] = [process.env.TMPDIR, await mkdtemp(path.join(root, 'temporary-'))];
+    const during = new Set();
+    const s = await project({ startProgram: async (...given) => { for (const name of await readdir(own)) during.add(name); return runProgram(...given); } });
     process.env.TMPDIR = own;
     try {
-      assert.equal(os.tmpdir(), own);
       await s.save();
       await s.save({ base: 'f'.repeat(40) });
+      assert.equal(during.size, 2, 'each of the two had its folder there');
       assert.deepEqual(await readdir(own), []);
     } finally {
       if (before === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = before;

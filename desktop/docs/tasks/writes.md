@@ -47,6 +47,7 @@ While a program from before a restart is there, a look answers `still-running`. 
   dialog has 20 lines. It says how much is missing and sends the person to the page. It also draws several spaces in a row as one.
 - Show the writes of `open()`, with a way to look, to go on (`resume`) and to let go. Without it a person can be stuck. Show the `candidates` of a call, each with its link. A new task that
   is one of them is not joined to the local one by `letGo`: the person imports it.
+- J2 names the call of a comment `comment` and that of a new task `create` or `issue`. By these names the service knows what a look can never prove not to have arrived.
 - D1 gives `prepare` the name of the branch that a merge comes from, in `with.source`. `head` is only the commit, and without the name the merge is refused.
 - Give `{ task }` to `prepare` for a branch and for a new task. A branch without the key of the task in its name is refused.
 - Say each `reason` and `detail` with its text, `task.write.reason.*` and `task.write.detail.*`. A new word needs a new text in `src/parts/task/write-words.mjs`.

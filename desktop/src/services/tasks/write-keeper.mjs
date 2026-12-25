@@ -44,8 +44,9 @@ export function createKeeper({ dataStore, history, now, adapters }) {
     async known({ writeId, change: { place }, task }, what) {
       const told = task === null ? [] : (await history.read(task).catch(() => ({ entries: [] }))).entries.filter((entry) => entry.what === 'write' && entry.id !== writeId).map(({ write }) => write);
       const others = ((await list()) ?? []).filter((one) => one.writeId !== writeId).map(({ change, calls }) => ({ place: change.place, calls }));
-      const here = [...told, ...others].filter((one) => one?.place?.toLowerCase() === place.toLowerCase());
-      return [...new Set(here.flatMap(({ calls }) => calls.filter((call) => call.what === what && call.made).map(({ made }) => made)))];
+      // The history is a file that may have been touched: a line that is not one of a write says nothing.
+      const here = [...told, ...others].filter((one) => String(one?.place).toLowerCase() === place.toLowerCase() && Array.isArray(one.calls));
+      return [...new Set(here.flatMap(({ calls }) => calls.filter((call) => call?.what === what && typeof call.made === 'string').map(({ made }) => made)))];
     },
     /** The history first: if the app ends between the two, the write is told again and never lost. */
     async settle(record, more = {}) {
