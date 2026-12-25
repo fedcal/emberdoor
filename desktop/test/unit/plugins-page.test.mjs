@@ -109,8 +109,8 @@ test('every reason for having no list has its words in both languages, and never
   }
 });
 
-const REOPEN = { en: 'If it happens again, close the app and open it again.', it: 'Se succede ancora, chiudi l’app e riaprila.' };
-test('only when Claude Code did not answer in time, Plugins and Home say to close the app and open it again', async () => {
+const REOPEN = { en: 'If it happens again, quit the app and open it again.', it: 'Se succede ancora, esci dall’app e riaprila.' };
+test('only when Claude Code did not answer in time, Plugins and Home say to quit the app and open it again', async () => {
   for (const [language, reopen] of Object.entries(REOPEN)) {
     const plugins = async (reason, claude) => wordsOf(await draw(unknown(reason, claude), language)).includes(reopen);
     assert.deepEqual([await plugins('timeout'), await plugins('timeout', null)], [true, true]);
