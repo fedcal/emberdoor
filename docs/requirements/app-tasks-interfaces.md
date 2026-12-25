@@ -243,11 +243,11 @@ The person in Jira and on GitHub is one person with two accounts. Until a projec
 /** Everything the step depends on, already read. A fact that could not be read is `null`, never a guess. */
 interface TaskFacts {
   task: Task;                                   // 1.1
-  mapped: string | null;                        // the framework's word for the platform's state; null: the state is not mapped
+  mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
   analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
   approvals: Approval[] | null;                 // every file, oldest first
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
-  delivery: { state: string, since: string } | null; // from the delivery record. null: no record, or not read
+  delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
   run: { phase: string, waiting: number } | null;    // from interface 3; always null while the engine is switched off
   me: Account | null;
 }
@@ -258,6 +258,7 @@ type Step = 'to-do' | 'in-analysis' | 'analysis-ready' | 'in-development' | 'rea
 /** Pure, in desktop/src/core/tasks/step-of.mjs. One main button: `action` is one id or null. */
 function stepOf(facts: TaskFacts): {
   step: Step;
+  at: Step | null;                              // where it is on the line: the step itself, or for `stopped` and `cancelled` where it was, if a fact says so
   waitsFor: 'me' | 'someone-else' | 'platform' | 'engine' | 'nobody' | 'not-known';
   action: string | null;                        // the id of a panel (below)
   why: [key: string, values: object];           // a text of the app
@@ -280,15 +281,27 @@ function stepOf(facts: TaskFacts): {
 | `stopped` | `blocked`; release `rollback_failed`, which needs a person at once | resume; for the release, open the platform |
 | `cancelled` | `cancelled` | none |
 
-A task `in_release` has no step of its own: it takes that of its release. The names are those of `lib/states.mjs` on the delivery branch at `5d139178`, all of them.
+A task `in_release` has no step of its own: it takes that of its release. When the release could not be read it stays at `merged`, and `waitsFor` is `not-known`. The names are those of `lib/states.mjs` on the delivery branch at `5d139178`, all of them.
 
 When two facts disagree the *earlier* step is shown with the reason. A state this table does not know gives `not-known`, with the native word beside it. Example: a task in development whose text changed after the approval.
 
 ```json example-result=stepOf
-{ "step": "analysis-ready", "waitsFor": "me", "action": "analysisApproval", "why": ["task.why.lapsed", { "version": 2 }], "lapsed": "task-changed" }
+{ "step": "analysis-ready", "at": "analysis-ready", "waitsFor": "me", "action": "analysisApproval", "why": ["task.why.lapsed", { "version": 2 }], "lapsed": "task-changed" }
 ```
 
+What counts as a disagreement, and what the main button then is (slice F2):
+
+- **One state of a platform often stands for several steps:** "In Progress" for the analysis and the development, an open issue for all of them until the end. So `mapped` is a list, and the platform agrees when the step of the work is among them.
+- **The platform is behind the work:** its step is shown, and the button is `taskSync`, which reads again and brings the two together. Nothing that was already done is offered twice. **The platform is ahead:** the step of the work is shown, with its own button.
+- **An approval that lapsed, an answer that is a no, or an analysis with something open** brings the task back only before the merge. From `merged` on the step stays and `lapsed` still says it: nothing pretends to undo a merge.
+- **The record's words before development** (`planned`, `in_analysis`, `analysis_ready`) are worked out later from the same files that the app reads itself. When the app has read the analysis, those files count.
+- **`blocked` and `cancelled` on the platform** stop a task only before the merge, as in the framework's own table.
+- `waitsFor` is `me` when this account may be the one: who may approve is said by the panel, not here. For what the assignee does, it is `me` for an assignee and for a task that nobody has.
+
+The canonical JSON of `taskNow` is `JSON.stringify([title, text, conditions])` of the values in `read`: `null` for one that was not read, and an empty list for a platform that has no conditions.
+
 **How a slice draws a step.** `definePart` gains one place, `task`. Such a part has `panel: { steps: Step[], order: number }` in place of an icon and a heading, its screen gets `{ taskId }`, and the task page shows it in those steps. `action` is the id of a part. A part is never told about another one.
+The page gives each panel its heading, `<id>.title`. A part that is an `action` has the word of the main button too, `<id>.next`; the button brings the person to the panel. `desktop/docs/add-a-part.md` has the rest.
 
 ### 1.4 What a task touches, and its team
 
