@@ -343,7 +343,7 @@ describe('a withdrawal', () => {
     world.breaks = true;
     await assert.rejects(world.approve(), /broken/);
     assert.deepEqual(world.here, []);
-    world.open = [{ writeId: 'w', task: world.task.id, kind: 'commit', commit: '21'.padStart(40, '0') }];
+    world.open = [{ writeId: 'w', task: world.task.id, kind: 'commit', target: 'analysis/70', commit: '21'.padStart(40, '0') }];
     assert.deepEqual([await world.approve(), world.here.length], [{ outcome: 'unknown' }, 0], 'when a call is on the disk nobody knows');
   });
 

@@ -23,7 +23,8 @@ const REWRITES = '^(url\\..*\\.(push)?insteadof|http\\.(.*\\.)?extraheader)$';
 const isPath = (name) => typeof name === 'string' && name.length <= 1000 && !/[\\\p{C}]/u.test(name) && name.split('/').every((part) => part !== '' && part !== '.' && part !== '..' && !/^\.git$/i.test(part));
 /** `a/b` and `a` for `a/b/c`. */
 const foldersOf = (name) => name.split('/').slice(1).map((_, i) => name.split('/').slice(0, i + 1).join('/'));
-const isPerson = ({ name, email } = {}) => [name, email].every((text) => typeof text === 'string' && text.trim() !== '' && !/[<>\p{C}]/u.test(text));
+/** The address can be empty, for a commit that names nobody. */
+const isPerson = ({ name, email } = {}) => [name, email].every((text) => typeof text === 'string' && !/[<>\p{C}]/u.test(text)) && name.trim() !== '' && (email === '' || email.trim() !== '');
 const isFile = (file) => isPath(file?.path) && (file.text === null || (typeof file.text === 'string' && file.text.isWellFormed() && file.text.length <= MOST_TEXT));
 const isGood = ({ branch, files, message, author, at }, from) => isBranch(branch) && isSha(from) && Array.isArray(files) && files.length > 0 && files.every(isFile) && new Set(files.map((file) => file.path)).size === files.length
   && isPerson(author) && typeof message === 'string' && message.trim() !== '' && !Number.isNaN(Date.parse(at));
@@ -40,9 +41,10 @@ async function modesOf(ask, from, files) {
   return isFree ? found : null;
 }
 
-async function makeCommit(ask, { from, files, message, author, at }) {
+async function makeCommit(ask, { from, files, message, author, at, isNew = false }) {
   const modes = await modesOf(ask, from, files);
   if (!modes) return no('not-allowed', 'not-a-file');
+  if (isNew && files.some((file) => modes.has(file.path))) return no('changed', 'file-is-there');
   const lines = [];
   for (const { path: name, text } of files) {
     const id = text === null ? null : (await ask(['hash-object', '-w', '--stdin'], { input: text })).trim();
@@ -60,6 +62,7 @@ async function makeCommit(ask, { from, files, message, author, at }) {
  * One commit on a branch of this computer: `{ ok, commit }`. `expected` is where the branch is now, or null for a new one, which
  * starts at `base`. `files` are `{ path, text }`, from the top of the repository, with `text: null` for one that goes away.
  * With `movesNothing` only the commit is made, for `push` to send: no branch of this computer has it, so it is nowhere until then.
+ * With `isNew` no file is written over.
  */
 async function commit(git, { project, expected, base = null, movesNothing = false, ...given }) {
   const from = expected ?? base;

@@ -15,27 +15,35 @@ import { approvalIn } from '../../core/tasks/rules.mjs';
 import { looksLikeToken } from '../../core/secrets.mjs';
 import { answerOn } from '../../core/tasks/step-of.mjs';
 import { textToHash } from '../../core/tasks/task.mjs';
-import { isLocal, isReadAgain, isSame, nameOf, whyNotAfter, whyNotYes, wordsOf } from './approval-look.mjs';
+import { isAnswerTo, isLocal, isReadAgain, isSame, nameOf, whyNotAfter, whyNotYes, wordsOf } from './approval-look.mjs';
 
 /** As much as the dialog shows whole. */
 const LONGEST_REASON = 200;
 const SHORT = 'sha256:'.length + 12;
-const say = (key, values = {}) => [`confirm.analysisApproval.${key}`, values];
+export const say = (key, values = {}) => [`confirm.analysisApproval.${key}`, values];
 export const refused = (reason, detail) => ({ outcome: 'refused', reason, ...(detail ? { detail } : {}) });
-const timeOf = (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z');
+export const timeOf = (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 const pairsOf = (values) => JSON.stringify(values).slice(1, -1);
 /** In few lines: the question before the sending has room for all of them, and no page shows the ones that it would leave out. */
-function written({ schema, subject: { document: fingerprint, task, ...subject }, answer, by, ownWork, at, enforcement, ...more }) {
-  const lines = [pairsOf({ schema, answer, ownWork, enforcement }), pairsOf({ by, at }), `"subject":{${pairsOf(subject)}`, `${pairsOf({ document: fingerprint, task })}}`, pairsOf(more)];
+function written({ schema, subject: { kind, id, version, ...about }, answer, by, ownWork, at, enforcement, ...more }) {
+  const lines = [pairsOf({ schema, answer, ownWork, enforcement }), pairsOf({ by, at }), `"subject":{${pairsOf({ kind, id, version })}`, `${pairsOf(about)}}`, pairsOf(more)];
   return `{${lines.filter(Boolean).join(',\n')}}\n`;
 }
 
 /** The text of a file, only when the app's own reader takes it. */
-function fileOf(approval, now) {
+export function fileOf(approval, now) {
   const text = written(approval);
   if (approvalIn(text, { now }).problems.length > 0) throw new CommandError('unexpected');
   return text;
+}
+
+/** What a person wrote, in one line; it throws when nobody else could read it as it is. */
+export function wordsOfReason(reason, { isNeeded = true } = {}) {
+  const why = String(reason).trim().replace(/\s+/g, ' ');
+  if ((isNeeded && why === '') || why.length > LONGEST_REASON) throw new CommandError('approval-reason');
+  if (!isClean(why) || looksLikeToken(why)) throw new CommandError('approval-reason-form');
+  return why;
 }
 
 function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, now, waiting, looking }, put) {
@@ -101,7 +109,7 @@ function createWriting({ analysisBranch, tasks, waiting, looking }, put) {
     return wait(result.outcome === 'cancelled' ? { reason: 'cancelled' } : result);
   }
   /** The writes of this task that nobody knows about, or null when the list cannot be read. */
-  const openOf = async ({ id }) => { const open = await tasks.writes.open(); return open.state === 'ok' ? open.writes.filter((one) => one.task === id && one.kind === 'commit') : null; };
+  const openOf = async (task) => { const { id } = task; const open = await tasks.writes.open(); return open.state === 'ok' ? open.writes.filter((one) => one.task === id && isAnswerTo(task, one)) : null; };
   /** Looks at each of them: `unknown` when one still is, `refused` when one did not arrive. */
   async function settled(folder, task) {
     const open = await openOf(task);
@@ -123,9 +131,7 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
   return {
     async withdraw(task, { reason }) {
       const folder = looking.folder();
-      const why = String(reason).trim().replace(/\s+/g, ' ');
-      if (why === '' || why.length > LONGEST_REASON) throw new CommandError('approval-reason');
-      if (!isClean(why) || looksLikeToken(why)) throw new CommandError('approval-reason-form');
+      const why = wordsOfReason(reason);
       if (await waiting.read(folder, task.id)) return refused('withdrawal-waits');
       const facts = await tasks.facts.read(task.id);
       const { last, lapsed } = facts.approvals === null ? { last: null, lapsed: null } : answerOn(facts);
@@ -165,11 +171,11 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
 }
 
 /** `put` writes an answer, and asks nobody: it is called only after the dialog, or for a withdrawal that was agreed to in one. */
-export function createGiving(ports, put) {
+export function createGiving(ports, put, answerTrial) {
   /** One at a time, so that two presses never give two answers. */
   let last = Promise.resolve();
   const inTurn = (act) => (...given) => { const done = last.then(() => act(...given)); last = done.catch(() => {}); return done; };
   const { withdraw, finish, drop } = createWithdrawal(ports, put);
   const guarded = (act) => inTurn(ports.project.changing ? ports.project.changing(act) : act);
-  return { approve: guarded(createYes(ports, put)), withdraw: guarded(withdraw), finish: guarded(finish), drop: guarded(drop) };
+  return { approve: guarded(createYes(ports, put)), withdraw: guarded(withdraw), finish: guarded(finish), drop: guarded(drop), answerTrial: guarded(answerTrial) };
 }

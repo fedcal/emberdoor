@@ -20,6 +20,8 @@ export const isLocal = ({ source }) => source.provider === 'local';
 /** Whether the text can be read on the platform again before a yes. Of the others the last reading counts, and the page has its time. */
 export const isReadAgain = ({ source }) => source.provider === 'github';
 export const isSame = (one, other) => Boolean(one && other) && one.provider === other.provider && one.accountId === other.accountId;
+/** Whether a write is on the branch of the analysis, and not on another one of the same task, or in the delivery record. */
+export const isAnswerTo = ({ key }, { kind, target }) => kind === 'commit' && target === branchOf(key);
 /** A name is only for the eye. An account that the record has no name for keeps its number. */
 const nameIn = (task, { provider, accountId }) => (provider === task.source.provider && task.names?.[accountId]) || null;
 export const nameOf = (task, account) => nameIn(task, account) ?? account.accountId;
@@ -132,9 +134,9 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),
         waits: held ? { reason: JSON.parse(held.text).reason ?? '' } : null,
-        isUnknown: open.state !== 'ok' || open.writes.some((one) => one.task === task.id && one.kind === 'commit'),
+        isUnknown: open.state !== 'ok' || open.writes.some((one) => one.task === task.id && isAnswerTo(task, one)),
       };
     },
   });
-  return { folder: () => project.need(), judging, shown, ownYes };
+  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, shown, ownYes };
 }

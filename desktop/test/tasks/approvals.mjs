@@ -22,10 +22,10 @@ const latest = (world) => world.versions.at(-1);
 
 /** The one path for writing, which answers what the test wants. */
 const writesOf = (world) => ({
-  prepare: async (change) => ({ state: 'ready', preview: { id: change.with.commit, change } }),
+  prepare: async (change) => { world.change = change; return ({ state: 'ready', preview: { id: change.with.commit, change } }); },
   send: async (commit) => {
     if (world.breaks) throw new Error('broken');
-    if (world.outcome === 'unknown') world.open = [{ writeId: 'w', task: world.task.id, kind: 'commit', commit }];
+    if (world.outcome === 'unknown') world.open = [{ writeId: 'w', task: world.task.id, kind: 'commit', target: world.change.target, commit }];
     return { outcome: world.outcome, calls: [{ outcome: world.outcome, after: commit, ...(world.outcome === 'refused' ? { reason: 'changed', detail: 'branch-moved' } : {}) }] };
   },
   look: async () => { const [{ commit }] = world.open; if (world.looked !== 'unknown') world.open = []; return { outcome: world.looked, calls: [{ after: commit }] }; },
@@ -52,7 +52,8 @@ function portsOf(world, { store, isLocal }) {
     approvalFiles: {
       read: async () => ({ state: 'ok', there: listed(world.there), here: listed(world.here) }),
       /** On the branch of this computer only for a task that is only here; of another one there is just a commit. */
-      write: async (_, { make, isLocal: isHere }) => {
+      write: async (_, { make, isLocal: isHere, record, text }) => {
+        if (record) { world.records.push({ ...record, text }); return { ok: true, commit: id(50 + world.records.length) }; }
         if (isHere && world.openIn) return { ok: false, reason: 'not-allowed', detail: 'branch-in-use', folder: world.openIn };
         const number = Math.max(world.here.length, world.there.length) + 1;
         const commit = id(20 + number);
@@ -60,6 +61,7 @@ function portsOf(world, { store, isLocal }) {
         return { ok: true, commit, number };
       },
     },
+    trialNow: async () => { if (world.trialFails) throw new Error('not read'); return world.trial; },
     askToConfirm: async (dialog) => { world.dialogs.push(dialog); world.onAsk(); return world.agreed; },
   };
 }
@@ -69,7 +71,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   const isLocal = task.source.provider === 'local';
   const world = {
     task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
-    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
+    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], records: [], trial: null, trialFails: false, made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
     outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
   };
   const ports = portsOf(world, { store, isLocal });
@@ -81,7 +83,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   tasks.facts.give('delivery', async () => { if (world.delivery === 'unread') throw new Error('unread'); return world.delivery && { state: world.delivery, since: NOW }; });
   tasks.facts.give('me', async () => world.me);
   /** The app starts again: what is on the disk stays. */
-  const restart = () => { service = createApprovals({ ...ports, tasks }); return service; };
+  const restart = (more = {}) => { service = createApprovals({ ...ports, ...more, tasks }); return service; };
   restart();
   const look = () => service.look(task);
   return Object.assign(world, {

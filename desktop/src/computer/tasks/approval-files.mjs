@@ -9,11 +9,16 @@
  *                         one more: `{ ok, commit, number }`. `make(number)` gives its text. For a task that is only here it is a commit
  *                         on the branch of this computer. For any other it is a commit after what the platform has, on no branch at
  *                         all, that only `tasks.writes` makes real: an answer is on the platform or nowhere
+ *   write(project, { record: { release, number, tip }, text, message, at })
+ *                         the answer to a trial, `decisions/<release>/<number>.json` of the delivery record, after its last commit `tip`. The
+ *                         record holds no name and no address of who wrote it, so neither does this commit
  *
  * `write` reaches the service `approvals` only. It never writes over a file: the number is the one after the highest of both branches.
  */
 import { folderOf } from '../../core/tasks/analysis.mjs';
+import { pathOfAnswer, RECORD_BRANCH } from '../../core/tasks/github-write-paths.mjs';
 import { createBranchWork } from './analysis-branch.mjs';
+import { createGitObjects } from './git-objects.mjs';
 import { no } from './git-own.mjs';
 
 const NUMBERED = /^([1-9][0-9]{0,5})\.json$/;
@@ -21,6 +26,8 @@ const NUMBERED = /^([1-9][0-9]{0,5})\.json$/;
 const MAX_BYTES = 64 * 1024;
 const MOST = 500;
 const PLAIN = ['100644', '100755'];
+/** As the delivery plugin signs what it writes there (IDENTITY in its lib/record-git.mjs). */
+const NOBODY = Object.freeze({ name: 'emberdoor-delivery', email: '' });
 const NONE = Object.freeze({ state: 'ok', there: Object.freeze([]), here: Object.freeze([]) });
 
 /** 10 comes after 9, and what has no number comes first: it is not an answer, and never the last one. */
@@ -59,8 +66,14 @@ function createReader({ git, known }) {
 export function createApprovalFiles(given, options) {
   const work = createBranchWork(given, options);
   const read = createReader(work);
+  const objects = createGitObjects(given, options);
 
-  async function write(project, { key, seen, make, message, author, at, isLocal = false }) {
+  async function writeInRecord(project, { record: { release, number, tip }, text, message, at }) {
+    const path = pathOfAnswer(release, number);
+    return path ? objects.commit({ project, branch: RECORD_BRANCH, expected: tip, movesNothing: true, isNew: true, files: [{ path, text }], message, author: NOBODY, at }) : no('not-allowed', 'bad-change');
+  }
+  async function write(project, given) { return given.record ? writeInRecord(project, given) : writeAnswer(project, given); }
+  async function writeAnswer(project, { key, seen, make, message, author, at, isLocal = false }) {
     work.forget();
     const found = await read(project, key);
     if (found.state !== 'ok') return no('not-allowed', found.state);

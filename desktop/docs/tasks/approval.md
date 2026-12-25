@@ -56,10 +56,22 @@ A withdrawal needs a reason of 200 characters at most, which is what the dialog 
 that the others do not see it. While the rules cannot be read either, `of` gives the withdrawal alone, because nobody can judge the other answers: `lapsed` is `withdrawn` at once.
 `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
 
+## The answer to a trial
+
+`tasks.approvals.answerTrial(task, { release, version, commit, answer, points, reason })` (`services/tasks/approval-trial.mjs`). `answer` is `yes`, `no` or
+`withdrawn`, and what comes back is as above, without `waits`: a withdrawal that did not arrive has not happened. There is no page yet.
+
+- It is one new file, `decisions/<release>/<n>.json` on the branch of the delivery record, never beside the code. The app adds that one file after the last commit of the record and does nothing else there (`isOneAnswer`). The commit names nobody, as every other one of the record.
+- **An empty point is never a yes.** `points` has one entry for each condition, in their order, or nothing is written (`point-empty`). The dialog names every point that is a `no` or was not tried, also when the answer is a yes.
+- A yes needs somebody whom the delivery file lists for the place of the trial. A no counts from anybody. Who wrote the change may say yes, and `ownWork` says so.
+- **What is on trial comes from the port `trialNow(folder, task)`, and nobody gives it yet.** D3 does, in `main/wiring.mjs`: `{ release, version, commit, place, conditions, approvers, ownWork, tip, files }`. Until then every answer is `trial-not-read`.
+- With more than about ten points the second dialog has no room for the whole file, and says how many lines it leaves out. The first one has said each point by then: how many are a yes, and the names of all the others. The page of the trial has to show them too.
+
 ## For who builds on it
 
 - Ask `tasks.approvals.of(task)`, or better the step. It throws when the rules, the files or a withdrawal that waits could not be read: then nothing may start.
 - The function that writes the file stays inside `services/tasks/approvals.mjs`. The rest of the service gets `put`, which is called only after a dialog.
 - `test/tasks/approvals.mjs` is a branch, a platform and a dialog in memory, with the real rules, facts and steps.
+- An open write of the task on another branch, or in the record, is not an answer to its analysis: `isAnswerTo` looks at the `target` that `tasks.writes.open()` gives.
 - Not here: the state of the task on the platform (W2, W4), sending a local task (W3), a no from the page, and telling somebody that it is their turn.
 - `test/e2e/analysis-approval.test.mjs` is the way of a yes in the real app, hidden, with the switch `tasks` on. `gh` is a stand-in, and so is the platform of git (`stand-in-git.mjs`): a folder.

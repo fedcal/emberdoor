@@ -9,7 +9,9 @@
  *   finish(task)               writes a withdrawal that waits, or looks whether an answer that nobody knows about has arrived
  *   drop(task)                 forgets a withdrawal that was never sent
  *
- * Each of the last four asks the person in a dialog of the system before anything is written, but for a second try of what was
+ *   answerTrial(task, seen)    a yes or a no to the version on trial, or one's own yes to it taken back: see approval-trial.mjs
+ *
+ * Each of the last five asks the person in a dialog of the system before anything is written, but for a second try of what was
  * agreed to already, and for looking. An answer for the platform goes out through `tasks.writes`, with the dialog of that
  * path as well. Until it arrives it is on no branch, so nothing of it is left when it does not.
  */
@@ -17,8 +19,10 @@ import { CommandError } from '../../core/command-error.mjs';
 import { branchOf, folderOf } from '../../core/tasks/analysis.mjs';
 import { isAuthorUnknown, judged } from '../../core/tasks/may-approve.mjs';
 import { approvalIn } from '../../core/tasks/rules.mjs';
+import { RECORD_BRANCH } from '../../core/tasks/github-write-paths.mjs';
 import { createGiving, refused } from './approval-give.mjs';
 import { createLooking, isLocal, isSame } from './approval-look.mjs';
+import { createTrialAnswer } from './approval-trial.mjs';
 import { createWaiting } from './approval-waiting.mjs';
 
 /** What git said that the page has words for, as `task.write.detail.*`. */
@@ -37,14 +41,14 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
       throw error;
     }
   }
-  async function send(folder, task, { found, made, author }) {
+  async function send(folder, task, { made, target, expected, base = null, noted = async () => {} }) {
     const { state, repository } = await delivery.read(folder);
-    const change = { kind: 'commit', place: repository, target: branchOf(task.key), with: { commit: made.commit, expected: found.there, base: found.there ? null : found.start }, because: '' };
+    const change = { kind: 'commit', place: repository, target, with: { commit: made.commit, expected, base }, because: '' };
     const prepared = state === 'found' && repository ? await tasks.writes.prepare(change, { task: task.id }) : { state: 'no', reason: 'not-allowed' };
     if (prepared.state !== 'ready') return refused(prepared.reason, prepared.detail);
     const { outcome, calls } = await sent(prepared.preview.id, made);
     // It arrived, whether this clone can note it or not.
-    if (outcome === 'done') { await analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }).catch(() => false); return { outcome }; }
+    if (outcome === 'done') { await noted().catch(() => false); return { outcome }; }
     if (outcome === 'unknown' || outcome === 'partly') return { outcome: 'unknown' };
     const { reason = 'unexpected-answer', detail } = calls?.at(-1) ?? {};
     return outcome === 'cancelled' ? { outcome } : refused(reason, detail);
@@ -55,12 +59,21 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
     if (!author) return refused(author === null ? 'no-author' : 'author-not-read');
     const made = await write(folder, { key: task.key, seen: found.commit, make: () => text, message, author, at: now().toISOString(), isLocal: isLocal(task) });
     if (!made.ok) return whyNot(made);
-    if (!isLocal(task)) { await keep(); return send(folder, task, { found, made, author }); }
+    if (!isLocal(task)) {
+      await keep();
+      const { there, start } = found;
+      return send(folder, task, { made, target: branchOf(task.key), expected: there, base: there ? null : start, noted: () => analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }) });
+    }
     // The answer stands without it: the page can then say less of what changed.
     await keep().catch(() => {});
     return { outcome: 'done' };
   }
-  return put;
+  /** In the delivery record, after its last commit. */
+  async function putInRecord(folder, task, { record, text, message }) {
+    const made = await write(folder, { record, text, message, at: now().toISOString() });
+    return made.ok ? send(folder, task, { made, target: RECORD_BRANCH, expected: record.tip }) : whyNot(made);
+  }
+  return { put, putInRecord };
 }
 
 /** The function that writes stays in this file: the others of this service get `put`, or only the reading. */
@@ -94,5 +107,6 @@ export function createApprovals({ approvalFiles, ...ports }) {
     return [...all.map((read) => ({ file: read.file, approval: read.approval, valid: judged(given, read) })), ...waits];
   }
 
-  return { of, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, createSending({ ...ports, write, now })) };
+  const { put, putInRecord } = createSending({ ...ports, write, now });
+  return { of, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, put, createTrialAnswer({ ...ports, now, looking }, putInRecord)) };
 }
