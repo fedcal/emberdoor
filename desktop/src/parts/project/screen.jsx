@@ -47,13 +47,15 @@ const NOT_ON_TONE = { off: 'neutral', unknown: 'unmeasured' };
 function Program({ name, found, children }) {
   const { t } = useInterface();
   const on = onOf(name, found);
+  // While a Claude Code that did not answer is still there no other is started: only a new start of the app asks again.
+  const isLate = name !== 'node' && found.state === 'unknown' && found.reason === 'timeout';
   const cannotAsk = found.reason === 'cannot-ask' ? 'cannot-ask' : found.state;
   const help = found.state === 'found' ? NOT_ON[on] && t(NOT_ON[on]) : t(`project.${name}.${cannotAsk}`);
   return (
     <Frame role="listitem" well card space="tight" data={{ program: name, state: found.state, ...(on && { on }) }}>
       <Heading level={3}>{t(`project.${name}`)}</Heading>
       <Row><Badge tone={NOT_ON_TONE[on] ?? STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
-      {help && <Words quiet>{help}</Words>}
+      {help && <Words quiet>{help}{isLate && ` ${t('project.claude.late')}`}</Words>}
       <Origin found={found} />
       {children}
     </Frame>

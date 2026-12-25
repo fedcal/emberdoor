@@ -52,7 +52,7 @@ test('the check of the installed plugin runs in the project, offline, under the 
 });
 
 test('every answer has its sentence in both languages', () => {
-  const reasons = ['no-check', 'no-file','could-not-measure', 'emberdoor', 'cannot-ask', 'disabled', 'state-unknown', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
+  const reasons = ['no-check', 'no-file','could-not-measure', 'emberdoor', 'claude-late', 'cannot-ask', 'disabled', 'state-unknown', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
   for (const check of [{ verdict: 'ready', count: 0 }, { verdict: 'findings', count: 2 }, ...reasons.map((reason) => ({ verdict: 'not-checked', reason, count: 0 }))]) {
     const [key] = checkSummary(check);
     for (const language of ['en', 'it']) assert.ok(TEXTS[language][key], `${language} ${key}`);
