@@ -1,11 +1,11 @@
 /** A project whose folder was renamed or moved: its tasks come over only after a yes, and nothing is lost on the way. Everything here is invented. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdir, mkdtemp, realpath, rename, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createDigest } from '../../src/computer/tasks/digest.mjs';
-import { diskOf, isGone } from '../../src/computer/tasks/folder-identity.mjs';
+import { diskOf, identityIn, isGone } from '../../src/computer/tasks/folder-identity.mjs';
 import { CommandError } from '../../src/core/command-error.mjs';
 import { fateOf, signBetween } from '../../src/core/tasks/former.mjs';
 import { createAskToConfirm } from '../../src/main/confirm.mjs';
@@ -49,6 +49,8 @@ async function before(t, tasks, { name = 'orders' } = {}) {
   const memory = createMemoryStore();
   const old = path.join(root, name);
   await mkdir(old);
+  // The folder was changed after it was made, as every project is.
+  await writeFile(path.join(old, 'a'), '');
   const app = start({ memory, folder: old });
   assert.equal(await app.former(), null);
   await app.store.save(tasks);
@@ -60,13 +62,13 @@ test('a renamed folder is asked about, with what is known, and only a yes brings
   const now = folder('shop');
   await rename(old, now);
   const no = start({ memory, folder: now, answer: () => false });
-  assert.deepEqual(await no.former(), { folder: old, sign: 'disk', count: 3, local: 2, own: 0 });
+  assert.deepEqual(await no.former(), { folder: old, sign: 'disk', count: 3, local: 2, own: 0, both: 0 });
   assert.deepEqual(await no.keys(), [], 'nothing moves by itself');
   assert.deepEqual(await no.bring(old), { outcome: 'cancelled' });
   assert.deepEqual(await no.keys(), []);
   const [{ title, detail, defaultId }] = no.dialogs;
   assert.equal(title, 'Is it the same project as before?');
-  assert.ok(detail.includes(old) && detail.includes(now) && /Tasks to bring here: 3/.test(detail) && defaultId === 0);
+  assert.ok(detail.includes(old) && detail.includes(now) && /Tasks of the folder of before: 3/.test(detail) && defaultId === 0);
   const yes = start({ memory, folder: now });
   assert.equal((await yes.former()).folder, old, 'no answer is not a no');
   assert.deepEqual(await yes.bring(old), { outcome: 'brought', count: 3, stays: [] });
@@ -122,6 +124,9 @@ test('the signs: the same folder of the disk, the repository of the tasks, and l
   assert.equal(await isGone(folder('nowhere')), true);
   assert.equal(await isGone(folder('cloned-again')), false);
   assert.equal(await diskOf(folder('nowhere')), null);
+  const known = { ino: 7n, birthtimeNs: 5n, ctimeNs: 9n };
+  assert.equal(identityIn(known), '7-5');
+  for (const missing of [{ ino: 0n }, { birthtimeNs: 0n }, { birthtimeNs: 9n }]) assert.equal(identityIn({ ...known, ...missing }), null, 'the number alone is given again to another folder');
 });
 
 test('a no is remembered, also after a restart, and the tasks are there again when the folder is', async (t) => {
@@ -145,7 +150,7 @@ test('a folder that has tasks of its own says so, keeps them, and has them as th
   await one.store.save([local('LOCAL-t44444')]);
   assert.equal((await one.former()).own, 1);
   await one.bring(old);
-  assert.match(one.dialogs[0].detail, /already has tasks of its own: 1\. They stay/);
+  assert.match(one.dialogs[0].detail, /already has tasks of its own: 1\./);
   assert.deepEqual((await one.rows()).rows.map(({ key }) => key), ['LOCAL-t44444', 'LOCAL-t33333', 'LOCAL-t22222']);
 });
 
@@ -156,7 +161,10 @@ test('of a task that is in both, no change that was not sent is lost', async (t)
   await rename(old, folder('shop'));
   const one = start({ memory, folder: folder('shop') });
   await one.store.save([taskFrom({ sourceId: '70', title: 'Newer' }), mine, changed(both, 'New'), same]);
+  const { own, both: shared } = await one.former();
+  assert.deepEqual([own, shared], [4, 4]);
   assert.deepEqual(await one.bring(old), { outcome: 'brought', count: 1, stays: ['72'] });
+  assert.match(one.dialogs[0].detail, /tasks of its own: 4\.[\s\S]*In both folders: 4\. The one here stays, unless/);
   const titles = async (app) => Promise.all([read, mine, both].map(async ({ id }) => { const task = await app.store.read(id); const field = task?.fields.title; return field && (field.mine ?? field.read); }));
   assert.deepEqual(await titles(one), ['Newer', 'Mine', 'New']);
   assert.deepEqual(await titles(start({ memory, folder: old })), [undefined, undefined, 'Old'], 'the one that could not come is where it was');

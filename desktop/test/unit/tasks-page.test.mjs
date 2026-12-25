@@ -365,11 +365,11 @@ test('what comes from outside is shown without what cannot be seen', async () =>
 });
 
 test('a folder that is gone and may be this project is asked about above the list, and only the question of the system answers', async () => {
-  const former = { folder: '/work/orders\u202e-before', sign: 'disk', count: 3, local: 2, own: 1 };
+  const former = { folder: '/work/orders\u202e-before', sign: 'disk', count: 3, local: 2, own: 1, both: 1 };
   for (const [language, title, sign, own] of [['en', 'Is it the same project as before?', /For the disk it is this same folder/, /already has tasks of its own: 1/], ['it', 'È lo stesso progetto di prima?', /Per il disco è proprio questa cartella/, /ha già attività sue: 1/]]) {
     const { words } = await page({ language, answers: { 'tasks.former': former } });
     assert.ok(words().startsWith(title), language);
-    for (const said of [sign, own, /3[\s\S]*2/]) assert.match(words(), said);
+    for (const said of [sign, own, /In both folders: 1|In tutte e due le cartelle: 1/, /3[\s\S]*2/]) assert.match(words(), said);
     assert.doesNotMatch(words(), /\u202e/, 'a name that turns the text around is shown as it is written');
   }
   const one = await page({ answers: { 'tasks.former': former, 'tasks.read': NOTHING, 'tasks.bring': { outcome: 'cancelled' }, 'tasks.refuse': { outcome: 'refused' } } });

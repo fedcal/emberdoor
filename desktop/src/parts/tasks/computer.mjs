@@ -29,11 +29,11 @@ async function namesIn(folder) {
 const lineIf = (count, key) => (count > 0 ? [[key, { count }]] : []);
 /** Both questions say the folder of before by its whole path: two folders can have the same name. */
 const QUESTIONS = {
-  bring: ({ folder, count, local, own }, now) => ({
+  bring: ({ folder, count, local, own, both }, now) => ({
     title: ['confirm.tasks.bring.title', {}],
     lines: [
       ['confirm.tasks.bring.before', { folder }], ['confirm.tasks.bring.now', { folder: now }], ['confirm.tasks.bring.count', { count }],
-      ...lineIf(local, 'confirm.tasks.bring.local'), ...lineIf(own, 'confirm.tasks.bring.own'), ['confirm.tasks.bring.disk', {}],
+      ...lineIf(local, 'confirm.tasks.bring.local'), ...lineIf(own, 'confirm.tasks.bring.own'), ...lineIf(both, 'confirm.tasks.bring.both'), ['confirm.tasks.bring.disk', {}],
     ],
     button: ['confirm.tasks.bring.button', {}],
   }),

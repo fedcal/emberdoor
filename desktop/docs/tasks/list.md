@@ -42,7 +42,7 @@ looks for another one that has tasks and is no longer there, and the page asks "
 
 | Sign | When | What it cannot tell |
 | --- | --- | --- |
-| `disk` | the disk gives both the same number and the same time of creation: it is the same folder | after a move to another disk both change. It is known only for a folder that this version of the app has opened |
+| `disk` | the disk gives both the same number and the same time of creation: it is the same folder | after a move to another disk both change. A disk that keeps no time of creation gives no sign. It is known only for a folder that this version of the app has opened |
 | `repository` | a task of the old folder comes from the GitHub repository that the delivery file of the new one names | two copies of one repository have it too |
 | `name` | the last part of the path is the same | nearly nothing, and the page says so |
 

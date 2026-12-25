@@ -1,7 +1,8 @@
 /**
  * The tasks of a project whose folder was renamed or moved. They are kept by folder, so a new name would hide them.
  *
- *   look(folder)            the folder that is gone and may be this project, or null: { folder, sign, count, local, own }
+ *   look(folder)            the folder that is gone and may be this project, or null: { folder, sign, count, local, own, both }.
+ *                          `own` is how many tasks are here already, and `both` how many of them are there too
  *   bring(folder, before)   after the yes of a person: `{ count, stays }`, how many came and the keys of those that could not
  *   refuse(folder, before)  a no: it is never asked again of these two
  *
@@ -38,7 +39,7 @@ function createLook({ dataStore, store, diskOf, isGone, repositoryOf }) {
       if (before === folder || no.includes(before) || tasks.length === 0) continue;
       const ids = tasks.map(({ id }) => id);
       const sign = signBetween({ folder, disk, repository }, { folder: before, disk: (await load(before))?.disk ?? null, ids });
-      if (sign && await isGone(before)) found.push({ folder: before, sign, count: ids.length, local: ids.filter((id) => id.startsWith('local:')).length, own: [...here].filter((id) => !ids.includes(id)).length });
+      if (sign && await isGone(before)) found.push({ folder: before, sign, count: ids.length, local: ids.filter((id) => id.startsWith('local:')).length, own: here.size, both: ids.filter((id) => here.has(id)).length });
     }
     return found.sort((one, other) => SIGNS.indexOf(one.sign) - SIGNS.indexOf(other.sign) || other.count - one.count);
   }
