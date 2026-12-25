@@ -7,12 +7,13 @@ import path from 'node:path';
 
 import { spawnSync } from 'node:child_process';
 
+import { STATE_DIRS } from '../lib/names.mjs';
 import { loadStacks } from '../lib/stack-data.mjs';
 import { packProblems } from '../lib/pack-rules.mjs';
 import { loadPacks } from '../lib/packs.mjs';
 import { packSources } from '../lib/plugins.mjs';
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
-import { detectStacks, knownStacks, proposal } from '../lib/stack-packs/detect.mjs';
+import { findStacks, knownStacks, proposal } from '../lib/stack-packs/detect.mjs';
 import { locateTool, runTool } from '../lib/stack-packs/tools.mjs';
 import { runPack, verifyCommands } from '../lib/stack-packs/run.mjs';
 import { PLUGINS, TOOL, add, cleanUp, cli, npmTool, pluginsWith, project, snapshot, stackPack, tree } from './stack-pack-helpers.mjs';
@@ -86,13 +87,12 @@ describe('detection', () => {
 
   test('installed packages, build output and hidden directories are not evidence', () => {
     const root = project({ 'node_modules/package.json': {}, 'vendor/go.mod': 'module x', '.cache/Cargo.toml': '', 'dist/package.json': {} });
-    assert.deepEqual(detectStacks(root).found, []);
+    assert.deepEqual(findStacks(root).found, []);
   });
 
-  test('a stack of the marker data that the list does not name is known; a build tool is not, and one without markers is only listed', () => {
-    const { found } = detectStacks(project({ 'mix.exs': '', Makefile: '', 'CMakeLists.txt': '' }));
-    assert.deepEqual(found.map((f) => [f.id, f.name, f.pack]), [['elixir', 'Elixir', null]]);
-    assert.ok(knownStacks().some((s) => s.id === 'cpp' && s.detect === null));
+  test('a stack of the marker data that the list does not name is known; a build tool is not', () => {
+    const { found } = findStacks(project({ 'mix.exs': '', Makefile: '', 'CMakeLists.txt': '' }));
+    assert.deepEqual(found.map((f) => [f.id, f.name, f.pack]), [['cpp', 'C and C++', null], ['elixir', 'Elixir', null]]);
   });
 
   test('the list repeats no marker file', () => {
@@ -102,9 +102,9 @@ describe('detection', () => {
   });
 
   test('a framework is looked for in the folder of its language, and names that folder', () => {
-    const android = detectStacks(project({ 'mobile/build.gradle': '', 'mobile/app/src/main/AndroidManifest.xml': '' })).found.find((f) => f.id === 'android');
+    const android = findStacks(project({ 'mobile/build.gradle': '', 'mobile/app/src/main/AndroidManifest.xml': '' })).found.find((f) => f.id === 'android');
     assert.deepEqual(android.evidence.map((e) => [e.dir, e.file]), [['mobile', 'mobile/app/src/main/AndroidManifest.xml']]);
-    assert.deepEqual(detectStacks(project({ 'a/manage.py': 'DJANGO_SETTINGS_MODULE' })).found, []);
+    assert.deepEqual(findStacks(project({ 'a/manage.py': 'DJANGO_SETTINGS_MODULE' })).found, []);
   });
 
   test('git gives the list: an ignored file, a deleted one and a link are no evidence', { skip: process.platform === 'win32' }, () => {
@@ -114,13 +114,13 @@ describe('detection', () => {
     git('add', 'package.json');
     fs.rmSync(path.join(root, 'package.json'));
     fs.symlinkSync('real.toml', path.join(root, 'Cargo.toml'));
-    assert.deepEqual(detectStacks(root).found, []);
+    assert.deepEqual(findStacks(root).found, []);
   });
 
   test('without git the kernel walks; a repository git cannot list is could-not-measure', () => {
-    assert.deepEqual(detectStacks(tree({ 'web/go.mod': '', 'node_modules/x/package.json': {} })).found.map((f) => [f.id, f.evidence[0].dir]), [['go', 'web']]);
+    assert.deepEqual(findStacks(tree({ 'web/go.mod': '', 'node_modules/x/package.json': {} })).found.map((f) => [f.id, f.evidence[0].dir]), [['go', 'web']]);
     const broken = tree({ '.git/HEAD': '', 'deno.json': {} });
-    assert.throws(() => detectStacks(broken), /git could not list its files/);
+    assert.throws(() => findStacks(broken), /git could not list its files/);
     const r = cli(broken, ['stacks', 'check', 'example', '--plugins-dir', pluginsWith([stackPack()])]);
     assert.deepEqual([r.code, /could not measure/.test(r.err)], [2, true]);
     const init = cli(broken, ['init']);
@@ -128,21 +128,39 @@ describe('detection', () => {
     assert.match(init.out, /Stacks: not looked for \(/);
   });
 
+  test('every listed stack is recognised by one marker file of the marker data', () => {
+    for (const { id, markers } of loadStacks().stacks) {
+      const name = markers[0].replace('*', 'x');
+      const known = knownStacks().filter((s) => !s.detect?.evidence && s.detect?.stacks.includes(id)).map((s) => s.id);
+      assert.deepEqual(findStacks(project({ [name]: '' })).found.map((f) => f.id).filter((f) => known.includes(f)), known, id);
+    }
+    assert.deepEqual(knownStacks().filter((s) => s.detect === null).map((s) => s.id), []);
+  });
+
+  test('the setting is shown with the state folder this project has', () => {
+    const say = (folder) => {
+      const root = project({ 'package.json': {}, [`${folder}/config.json`]: {} });
+      const { out } = cli(root, ['stacks', '--plugins-dir', PLUGINS]);
+      return /add this to (\S+)\/config\.json/.exec(out)?.[1];
+    };
+    assert.deepEqual(STATE_DIRS.map(say), STATE_DIRS);
+  });
+
   test('a file that cannot be read is said, and is no evidence', () => {
-    const { found, notes } = detectStacks(project({ 'package.json': '{ nope' }));
+    const { found, notes } = findStacks(project({ 'package.json': '{ nope' }));
     assert.deepEqual(found.map((f) => f.id), ['node-typescript']);
     assert.match(notes.join(), /package.json: package.json is not valid JSON/);
   });
 
   test('a pack of a plugin the known list has never heard of is found too', () => {
     const { packs } = load(pluginsWith([stackPack()]));
-    const { found } = detectStacks(project({ 'deno.json': {} }), { packs });
+    const { found } = findStacks(project({ 'deno.json': {} }), { packs });
     assert.deepEqual(found.map((f) => [f.id, f.pack.state]), [['example', 'ready']]);
   });
 
   test('the proposal says when the plugin is missing, switched off or too old', () => {
     const root = project({ 'package.json': {} });
-    const say = (plugins) => proposal(detectStacks(root, { plugins })).join('\n');
+    const say = (plugins) => proposal(findStacks(root, { plugins })).join('\n');
     assert.match(say([]), /emberdoor-dev, which is not installed here/);
     assert.match(say([{ name: 'emberdoor-dev', state: 'not enabled' }]), /which is not enabled here/);
     assert.match(say([{ name: 'emberdoor-dev', state: 'not loaded' }]), /update the plugin/);

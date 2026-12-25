@@ -2,8 +2,8 @@
  * Which stacks a repository uses, and which pack answers for each (ROADMAP M104). Node standard library only.
  *
  *   knownStacks(file?)               data/known-stacks.json, read and checked. Throws with the reason.
- *   detectStacks(root, { stacks, packs, plugins })   { found: [{ id, name, evidence[], pack }], notes: [] }.
- *   proposal(result)                 what `init` prints: the evidence, the pack, and how to use it.
+ *   findStacks(root, { stacks, packs, plugins })   { found: [{ id, name, evidence[], pack }], notes: [] }.
+ *   proposal(result, state?)         what `init` prints: the evidence, the pack, and how to use it.
  *
  * Which files mark a stack is said in data/stacks.json and asked through recognise.mjs; nothing here
  * holds a marker. A stack of that file that data/known-stacks.json does not name is known under its own name.
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { clean } from '../eol/files.mjs';
 import { loadStacks } from '../stack-data.mjs';
+import { NEW_STATE_DIR } from '../state-folders.mjs';
 import { projectFiles } from './evidence.mjs';
 import { detectProblem, recognise, stackFolders } from './recognise.mjs';
 
@@ -69,7 +70,7 @@ function candidates(stacks, packs, plugins) {
   return [...open, ...others.map((p) => ({ id: p.id, name: p.header.name, detect: p.stack.detect, pack: { plugin: p.plugin, id: p.id, state: 'ready' } }))];
 }
 
-export function detectStacks(root, { stacks = knownStacks(), packs = [], plugins = [] } = {}) {
+export function findStacks(root, { stacks = knownStacks(), packs = [], plugins = [] } = {}) {
   const all = candidates(stacks, packs, plugins);
   const { files, problems } = projectFiles(root);
   const folders = stackFolders(root, files);
@@ -101,14 +102,15 @@ function packLines({ pack, evidence }) {
   return [head, `      try it:  ${COMMAND} stacks check ${pack.id}${dir ? ` --at ${dir}` : ''}`];
 }
 
-export function proposal({ found, notes }) {
+/** `state` is the name of the project's state folder, which holds its configuration. */
+export function proposal({ found, notes }, state = NEW_STATE_DIR) {
   if (!found.length) return ['Stacks: none that this tool knows was found here.', ...notes.map((n) => `  not read: ${n}`)];
   const ready = found.filter((f) => f.pack?.state === 'ready').map((f) => f.pack.id);
   return [
     'Stacks found here, and the files that show it:',
     ...found.flatMap((f) => [`  ${f.name}: ${listed(f.evidence)}`, ...packLines(f)]),
     ...notes.map((n) => `  not read: ${n}`),
-    ...(ready.length ? [`To keep a pack for this project, add this to .emberdoor/config.json:  ${settingFor(ready)}`] : []),
+    ...(ready.length ? [`To keep a pack for this project, add this to ${state}/config.json:  ${settingFor(ready)}`] : []),
     'Nothing was switched on.',
   ];
 }
