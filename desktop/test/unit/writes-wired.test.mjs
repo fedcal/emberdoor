@@ -11,7 +11,7 @@ import { run } from '../../src/computer/run.mjs';
 import { createAdapters } from '../../src/computer/tasks/index.mjs';
 import { createCommands } from '../../src/main/commands.mjs';
 import { createTaskServices } from '../../src/services/tasks/index.mjs';
-import { testHost } from '../host.mjs';
+import { hostToAssemble } from '../host.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 import { createStandInWriter } from '../tasks/writer.mjs';
 
@@ -26,7 +26,7 @@ async function wired({ during = () => {}, writer = createStandInWriter() } = {})
   homes.push(home);
   const env = { PATH: process.env.PATH, HOME: home };
   let kept;
-  const host = testHost({
+  const host = hostToAssemble({
     dataStore: createMemoryStore().store, cycle: { read: async () => [] }, env, chooseFolder: async () => home,
     askToConfirm: async () => { await during(kept.given); return true; },
     workbench: createWorkbench({ env, platform: process.platform, home, files, run }),

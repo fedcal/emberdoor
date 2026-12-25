@@ -161,6 +161,10 @@ test('one button stops every movement, as the setting does, and the computer tha
   const less = await page(told(TEAM), { less: { motion: true } });
   assert.equal(less.house().props.data.motion, 'none');
   assert.equal(less.byId('workspace-motion'), undefined);
+  const always = await page(told(TEAM), { less: { motion: true }, settings: { motion: 'on' } });
+  assert.equal(always.house().props.data.motion, undefined, 'the choice for the app counts more than that of the computer');
+  await always.byId('workspace-motion').props.onPress();
+  assert.equal(always.session.getState().settings.motion, 'none', 'and what moves can be stopped');
   assert.match(less.words(), /Your computer asks for less motion/);
 });
 

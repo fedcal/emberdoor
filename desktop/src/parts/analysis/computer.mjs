@@ -1,6 +1,6 @@
 /**
  * The analysis of the open task: read from its branch, kept as a draft while it is corrected, and saved as a version. A save is a
- * commit on this computer. Sending it is another step, with its own preview and its own yes (the service of the writes), and a task that is only
+ * commit on this computer. Sending it is another step, with its own preview and its own yes (the `writes` of the tasks), and a task that is only
  * on this computer never gets there.
  */
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
