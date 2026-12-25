@@ -72,6 +72,11 @@ blocks.secret = fence('$ echo \'{"tool_name":"Write","tool_input":{"file_path":"
     hook_event_name: 'PreToolUse', tool_name: 'Write',
     tool_input: { file_path: path.join(q.proj, 'src/main/resources/application-dev.yml'), content: `spring.datasource.url: ${dbUrl}\n` },
   }), 'text');
+// The prepared prompt of "Your first gate", the answer it asks for, and what the completion gate says to it.
+const turn = path.join(base, 'turn.jsonl');
+fs.writeFileSync(turn, `${JSON.stringify({ type: 'user', message: { role: 'user', content: 'Run nothing and change nothing. Answer with this sentence only:\nAll tests pass.' } })}\n`);
+const refusal = q.hook('stop-verify.mjs', { hook_event_name: 'Stop', transcript_path: turn, last_assistant_message: 'All tests pass.' });
+const firstGate = fence(JSON.parse(refusal.slice(0, refusal.lastIndexOf('\n[exit 0]'))).reason, 'text');
 blocks.tokens = fence(q.cap(['tokens']), 'text');
 blocks.doctor = fence(q.echo(['doctor']), 'text');
 
@@ -93,6 +98,6 @@ if (process.argv.includes('--print')) { console.log(Object.entries(blocks).map((
 const ind = (md) => md.split("\n").map((l) => (l ? `   ${l}` : l)).join("\n");
 const qb = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ind(v)]));
 run({
-  'start/quickstart.mdx': () => qb({ index: blocks.index, search: blocks.search, prompt: blocks.prompt, tokens: blocks.tokens, doctor: blocks.doctor }),
+  'start/quickstart.mdx': () => ({ ...qb({ index: blocks.index, search: blocks.search, prompt: blocks.prompt, tokens: blocks.tokens, doctor: blocks.doctor }), 'first-gate': firstGate }),
   'start/updating.md': () => ({ repair: blocks.repair }),
 });

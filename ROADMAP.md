@@ -5990,7 +5990,11 @@ is still open, and `scripts/quickstart-timing.mjs` times only the scriptable ste
 
 **Exit criteria:**
 
-- [ ] The quickstart page (EN and IT) has the "first gate" step and shows the deny message.
+- [x] The quickstart page (EN and IT) has the "first gate" step and shows the deny message. **Met:**
+      "Your first gate" and "Il tuo primo gate" in `site/src/content/docs/{en,it}/start/quickstart.mdx`;
+      `plugins/emberdoor-core/test/printed-samples.test.mjs`, "has the prepared prompt and shows what the
+      gate answers to it", compares the message with the hook's own (2026-12-25). It was captured from
+      the hook, not in a session: the timed runs are the next box.
 - [ ] Each OS has three recorded runs and a median at or under five minutes, with date, Claude Code
       version and OS; the page states the measured medians.
 - [ ] `node scripts/quickstart-timing.mjs` covers every scriptable step of the new path and runs on
