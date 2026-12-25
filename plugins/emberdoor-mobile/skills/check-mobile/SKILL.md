@@ -42,6 +42,15 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-ios.mjs <project>
 A clean answer is for review: some rows only match names in source text. Say that App Store Connect was
 not read, and name every binary framework the check could not look into.
 
+## React Native and Flutter
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-cross-platform.mjs <project>
+```
+
+The native folders are Android and iOS projects: run those two checks on the project as well. If
+`node_modules` is absent the React Native dependencies are not measured; ask before installing anything.
+
 ## Reporting
 
 Give the row, the file and the message of each line, then the result. For a value that comes from the

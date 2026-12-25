@@ -4515,8 +4515,11 @@ K-R1–K-R3 and K-F1–K-F5 moving from **0 to 8**.
 
 **Exit criteria:**
 
-- [ ] Fixtures for every row.
-- [ ] K-R3 without `node_modules` exits 2.
+- [x] Fixtures for every row. **Met:** `node scripts/run-box-tests.mjs
+      plugins/emberdoor-mobile/test/cross-platform.test.mjs` printed "13 tests ran, 0 skipped, 0 failed: the
+      box holds (exit 0)"; the fixtures cover K-R1 to K-R3 and K-F1 to K-F5 (2026-12-25; no real project).
+- [x] K-R3 without `node_modules` exits 2. **Met:** the same command; the test "K-R3 without node_modules
+      exits 2" (2026-12-25).
 
 **Agents:** `appsec-reviewer`, `test-strategist`.
 

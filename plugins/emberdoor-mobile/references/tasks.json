@@ -20,6 +20,15 @@
       "covered": true,
       "assets": [{ "type": "check", "path": "scripts/check-ios.mjs" }],
       "tests": ["test/ios.test.mjs"]
+    },
+    {
+      "id": "check-cross-platform-settings",
+      "title": "Find the React Native and Flutter settings that break or drift a release",
+      "driver": "H",
+      "source": "ROADMAP.md, M53",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-cross-platform.mjs" }],
+      "tests": ["test/cross-platform.test.mjs"]
     }
   ]
 }

@@ -42,3 +42,19 @@ Lists under a test folder or a framework are not the app's. Extension lists are 
 key. K-I3 and K-I4 match names in text, so the report is always `heuristic`: a clean answer is not a
 pass. A privacy manifest that is present is not proof of compliance. App Store Connect is not read
 (Tier 0).
+
+## React Native and Flutter: `scripts/check-cross-platform.mjs <project>`
+
+| Row | Reads | Defect (1) | Review | Not measured (2) |
+|---|---|---|---|---|
+| K-R1 | `android/gradle.properties`; Expo managed: `app.json` | `newArchEnabled=false` from the React Native line that ignores it | the same before that line | the version cannot be resolved; `app.config.js` or `.ts` |
+| K-R2 | `ios/Podfile` | `RCT_NEW_ARCH_ENABLED` set to `'0'`, as K-R1 | as K-R1 | as K-R1 |
+| K-R3 | direct dependencies in `node_modules` | | native code and no `codegenConfig` | no `node_modules`; a dependency not installed |
+| K-F1 | `pubspec.yaml` | no `environment: sdk:` | | anchors or flow maps in the section |
+| K-F2 | the same | | a Flutter upper bound below the language version that enforces it | no lower SDK bound |
+| K-F3 | the same | | `dependency_overrides` has entries | anchors or flow maps |
+| K-F4 | `android/app/build.gradle(.kts)` | | a number written as `versionCode` | |
+| K-F5 | `pubspec.lock` of a `publish_to: none` package | | absent, or not tracked by git | |
+
+K-R3 is a heuristic, so a React Native report is never a pass. `node_modules` is looked for from the
+app folder up to the project folder, not above it.
