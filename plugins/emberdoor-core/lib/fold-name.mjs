@@ -1,3 +1,5 @@
+const PLAIN = /^[\x00-\x7f]*$/;
+
 /**
  * A file name in the form two names are compared in, wherever a gate asks "is this that file?".
  *
@@ -8,4 +10,8 @@
  * Normalising makes a letter with an accent and a letter followed by an accent the same.
  * For comparing only: never open or write the result.
  */
-export const foldName = (name) => String(name).normalize('NFC').toLowerCase().toUpperCase().toLowerCase();
+export function foldName(name) {
+  const text = String(name);
+  if (PLAIN.test(text)) return text.toLowerCase(); // the long way gives plain letters the same, and is asked very often
+  return text.normalize('NFC').toLowerCase().toUpperCase().toLowerCase();
+}

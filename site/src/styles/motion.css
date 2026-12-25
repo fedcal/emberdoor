@@ -1,0 +1,161 @@
+/* Emberdoor: everything that moves. It is all in this file, and none of it exists for a person who asked for
+   less motion, in the system or with the button at the foot of a page.
+   Text moves, it never fades in: it can be read from the first frame and at every scroll position.
+   What moves by itself lasts under a second, except the picture of the home page, which has a Pause button. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* From a page to the next one: the bar and the menu stay, the content comes up. */
+  @view-transition {
+    navigation: auto;
+  }
+  .page > header.header {
+    view-transition-name: bar;
+  }
+  .sidebar-pane {
+    view-transition-name: menu;
+  }
+  .main-frame main {
+    view-transition-name: content;
+  }
+  ::view-transition-old(content) {
+    animation: leave 140ms var(--curve) both;
+  }
+  ::view-transition-new(content) {
+    animation: arrive 380ms 60ms var(--curve) both;
+  }
+
+  :root:not([data-motion='off']) {
+    /* First sight of the home page: the words, then the picture. */
+    & .welcome .hero .copy > *,
+    & .welcome .hero .actions,
+    & .stage {
+      animation: rise 620ms var(--curve) backwards;
+    }
+    & .welcome .hero .tagline {
+      animation-delay: 80ms;
+    }
+    & .welcome .hero .actions {
+      animation-delay: 160ms;
+    }
+    & .stage {
+      animation-delay: 120ms;
+    }
+
+    & .sheet--press:hover {
+      transform: translateY(-3px);
+    }
+    & .sl-link-button:hover,
+    & .stage__departments a:hover,
+    & .pagination-links a:hover {
+      transform: translateY(-2px);
+    }
+    & .sl-link-button:active {
+      transform: none;
+    }
+
+    /* Depth: three planes of the picture answer the mouse by different amounts. */
+    & .stage__far,
+    & .stage__near,
+    & .stage__departments {
+      transition: transform 500ms var(--curve);
+    }
+    & .stage__far {
+      transform: translate(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -18px));
+    }
+    & .stage__near {
+      transform: translate(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 8px));
+    }
+    & .stage__departments {
+      transform: translate(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 6px));
+    }
+  }
+
+  /* Tied to the scroll: they stop when the page stops. */
+  @supports (animation-timeline: view()) {
+    /* The timelines are named through a variable: written out, the minifier folds them into the `animation`
+       shorthand, which no browser accepts, and every rule below is lost. */
+    :root:not([data-motion='off']) {
+      --by-page: scroll(root);
+      --by-view: view();
+      & body::before {
+        animation: rise-light linear both;
+        animation-timeline: var(--by-page);
+      }
+      & body::after {
+        animation: sink-light linear both;
+        animation-timeline: var(--by-page);
+      }
+      & :is(.section:not(.section--bare), .section--bare > ul > li, .departments > .group, .cards > .card) {
+        animation: reveal linear both;
+        animation-timeline: var(--by-view);
+        animation-range: entry 0px entry 170px;
+      }
+      /* Never dim what holds the keyboard, or what a link points at. */
+      & :is(.section, .section li, .group, .card):is(:focus-within, :has(:target)) {
+        animation: none;
+      }
+      /* How far a page is read, along the lower edge of the bar. */
+      & .page > header.header::after {
+        content: '';
+        position: absolute;
+        inset: auto 1.375rem -1px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--lit), var(--chosen-edge));
+        transform-origin: 0 50%;
+        animation: read linear both;
+        animation-timeline: var(--by-page);
+      }
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(26px);
+  }
+}
+@keyframes reveal {
+  from {
+    transform: translateY(56px) scale(0.955);
+  }
+}
+@keyframes rise-light {
+  to {
+    transform: translate(-7vmax, 11vmax);
+  }
+}
+@keyframes sink-light {
+  to {
+    transform: translate(-16vmax, -14vmax);
+  }
+}
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media print {
+  body::before,
+  body::after,
+  .stage {
+    display: none;
+  }
+  .section,
+  .group,
+  .card {
+    animation: none !important;
+  }
+}

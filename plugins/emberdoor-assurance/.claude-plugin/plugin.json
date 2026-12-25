@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-assurance",
+  "displayName": "Emberdoor Assurance",
+  "version": "0.3.7",
+  "description": "Prepares work for an examination: the requested files, the control tests, the audit plan. It gives no opinion.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "audit",
+    "internal-audit",
+    "controls",
+    "evidence"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "assurance",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

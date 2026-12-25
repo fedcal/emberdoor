@@ -27,6 +27,9 @@ jobs:
           node-version: 22
       - name: Validate plugin manifests, agents, skills, hooks and workflows
         run: node scripts/validate-assets.mjs
+      - name: No former product name outside history and compatibility
+        # Exit 1 when a tracked file holds the old name where scripts/rename/map.json does not keep it.
+        run: node scripts/rename/rename.mjs --check
       - name: Plugin versions, marketplace version and CHANGELOG agree (release gate)
         # Exit 1 when a plugin.json, the marketplace metadata.version, an entry name or the CHANGELOG
         # heading disagree, naming each file; 2 when nothing could be read. The per-plugin tags that
@@ -77,7 +80,9 @@ jobs:
     # is convenience, not protection: a pull request can edit this file. The protections are the fork
     # approval setting, the check before each start and the job-started hook on the Mac itself.
     runs-on: ${{ matrix.os == 'macos-latest' && vars.MAC_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MAC_RUNNER || matrix.os }}
-    timeout-minutes: 20
+    # A ceiling for a run that hangs, not a target. The Windows legs took 14 to 19 minutes on 2026-12-25,
+    # and one was stopped at the old ceiling of 20 with no failed test.
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash

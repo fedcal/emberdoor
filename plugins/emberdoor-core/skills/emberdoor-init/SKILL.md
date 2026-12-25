@@ -1,6 +1,6 @@
 ---
 name: emberdoor-init
-description: Bootstrap Emberdoor in a project — create the .emberdoor state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here.
+description: Bootstrap Emberdoor in a project — create the .emberdoor state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here.
 disable-model-invocation: true
 argument-hint: "[profile]"
 metadata:
@@ -44,6 +44,11 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" init
 This creates `.emberdoor/{memory/facts,runbooks,blackboard,metrics,scratch}`, a default
 `config.json`, and appends the scratch directory to `.gitignore`.
 
+It ends with the stacks it recognised, the files that show each, and the pack of checks for it. Show
+that list to the user as printed. Nothing is switched on: add a pack to `"stacks": { "packs": [...] }`
+in `.emberdoor/config.json` only after the user says yes, and say that `emberdoor stacks check` runs the
+project's own compiler and linter. "No pack yet" is an answer too: report it, do not fill the gap.
+
 ### 3. Choose enforcement level
 
 Ask the user once, then write it to `.emberdoor/config.json`:
@@ -81,7 +86,7 @@ Step 6 finds that name and writes both.
 
 ### 6. Apply a profile
 
-Profiles live in `profiles/*.json` in the Emberdoor repository and select the plugin set, permissions
+Profiles ship with this plugin and select the plugin set, permissions
 and MCP servers for a kind of project. Run:
 
 ```bash
@@ -91,12 +96,6 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" profile <name>
 If no profile was named, run the command without a name: it lists the profiles and writes nothing. Let
 the user choose one, or none. With none, `.claude/settings.json` gets no plugin id, and the plugins
 the user has installed go on working.
-
-If it answers `No profiles directory found`, this installation does not carry the profiles; the
-marketplace's own copy does. Run `claude plugin marketplace list --json`, take the `installLocation`
-of our marketplace, and run the same command, from the project, with
-`<installLocation>/plugins/emberdoor-core/bin/emberdoor.mjs`. If that file is not there, tell the user
-and write no plugin id.
 
 Relay what it prints about the marketplace and any plugin it `left off`. A plugin that somebody
 switched off stays off: do not turn it on yourself.

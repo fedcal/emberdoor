@@ -1,0 +1,32 @@
+{
+  "format": "register.1",
+  "id": "promotions",
+  "title": "Promotion register",
+  "purpose": "Which offers exist, for which products, between which days, on whose approval, and what may be added on top of them?",
+  "boundary": "A clean check says each offer is dated, has terms and nothing ended is still marked live. It does not say the offer is lawful anywhere, and the price floor is a separate check (check-price-floor.mjs).",
+  "requirements": ["REQ-CONS-MKT-022"],
+  "regulated": ["legal-advice"],
+  "fields": {
+    "offer": { "type": "text", "about": "What the customer is told, in one line.", "required": true },
+    "products": { "type": "list", "about": "Product codes of the price book.", "required": true, "min": 1, "of": { "type": "text" } },
+    "kind": { "type": "choice", "about": "A percentage off or an amount off.", "required": true, "values": ["percent", "amount"] },
+    "value": { "type": "number", "about": "The percentage, or the amount.", "required": true, "min": 0 },
+    "currency": { "type": "text", "about": "For an amount off: three capital letters.", "pattern": "[A-Z]{3}" },
+    "starts": { "type": "date", "about": "First day.", "required": true },
+    "ends": { "type": "date", "about": "Last day.", "required": true },
+    "stacksWith": { "type": "list", "about": "Ids of the offers a customer may combine with this one. Leave out for none.", "of": { "type": "ref", "to": "promotions" } },
+    "terms": { "type": "evidence", "about": "The file or page with the terms the customer reads.", "required": true },
+    "approvedBy": { "type": "person", "about": "Who approved it." },
+    "state": { "type": "choice", "about": "Where it stands.", "required": true, "values": ["draft", "live", "ended"] }
+  },
+  "rules": [
+    { "id": "ends-before-start", "kind": "compare", "field": "ends", "is": ">=", "than": { "field": "starts" }, "why": "The last day is before the first." },
+    { "id": "ended-still-live", "kind": "forbid", "when": { "state": "live", "ends": { "past": true } }, "why": "The offer is over and is still marked live." },
+    { "id": "live-unapproved", "kind": "need", "when": { "state": "live" }, "fields": ["approvedBy"], "why": "A live offer is a person's decision." },
+    { "id": "amount-without-currency", "kind": "need", "when": { "kind": "amount" }, "fields": ["currency"], "why": "An amount means nothing without its currency." },
+    { "id": "over-one-hundred", "kind": "compare", "field": "value", "is": "<=", "than": 100, "when": { "kind": "percent" }, "why": "More than the whole price cannot come off." }
+  ],
+  "example": [
+    { "id": "spring", "offer": "20% off mugs", "products": ["MUG-1"], "kind": "percent", "value": 20, "starts": "2099-03-01", "ends": "2099-03-31", "terms": "https://example.com/terms/spring", "state": "draft" }
+  ]
+}

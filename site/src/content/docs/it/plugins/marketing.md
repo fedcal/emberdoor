@@ -1,0 +1,125 @@
+---
+title: emberdoor-marketing
+description: "Controlli su ciò che esce da un progetto per essere guardato: il pacchetto di un post, una serie di immagini, un video finito. Non pubblica e non genera nulla."
+sidebar:
+  order: 14
+last_reviewed: "2026-12-24"
+---
+
+`emberdoor-marketing` è **in incubazione** e spento di default. Controlla i file che escono da un
+progetto per essere guardati. Non pubblica, non programma e non invia nulla, e non contiene alcun
+generatore di immagini, video o voce.
+
+Ogni controllo finisce allo stesso modo: **0** i controlli eseguiti sono passati, **1** ci sono
+difetti, **2** qualcosa non si è potuto misurare. Quando ci sono entrambi, l'esito è **2** e i difetti vengono
+comunque stampati. Ogni esecuzione stampa che cosa non copre. Un
+esito pulito non significa che un contenuto sia lecito, vero o buono. Questa non è una consulenza
+legale o professionale. I messaggi dei controlli sono in inglese.
+
+Un'impostazione di tipo sbagliato, un'opzione sconosciuta, un file che non si capisce o un elemento SVG che il
+controllo non legge danno esito 2.
+
+## Un post che una persona può pubblicare
+
+Skill `prepare-post`. Un post è una cartella con `post.json`, un testo per canale, i file
+multimediali e le righe che dicono che puoi usarli.
+
+```bash
+node <plugin>/scripts/check-post.mjs cartella-del-post
+```
+
+Controlla la lunghezza per canale contro una riga datata, tipo, peso, misure e durata di ogni file,
+il testo alternativo, una fonte per ogni numero, voto o citazione attribuita, i segnaposto rimasti
+nel testo, chi paga, come è stato fatto ogni file, la riga dei diritti e un'approvazione legata al
+contenuto esatto. Quando tutto passa scrive `publish/<canale>.txt`, pronto da incollare.
+
+I limiti dei canali stanno in `data/channels.json`, ciascuno con la pagina in cui è stato letto e il
+giorno. Una riga più vecchia di 90 giorni dà 2 e stampa la pagina da rileggere. Ci sono righe per
+LinkedIn, X, Mastodon e, solo per il titolo, TikTok. Gli altri canali danno 2.
+
+## Una serie di immagini
+
+Skill `design-image-set`. Un SVG per formato, poi:
+
+```bash
+node <plugin>/scripts/check-image-set.mjs cartella
+```
+
+Legge il sorgente, non i pixel: misure, dimensione del testo su un telefono, contrasto su un fondo
+pieno dichiarato, zona sicura, diritti di immagini e font incorporati, numeri con una fonte, e se
+ogni esportazione viene dal sorgente attuale. Non può dire se il testo sta nel suo riquadro.
+
+## Un video finito
+
+Skill `prepare-video`, per un video fatto con qualunque strumento.
+
+```bash
+node <plugin>/scripts/check-subtitles.mjs intervento.srt --script copione.txt
+node <plugin>/scripts/check-video.mjs cartella-del-video
+```
+
+Controlla durata, misure e proporzione dall'indice MP4 o MOV, i sottotitoli (presenti, sovrapposti,
+troppo veloci, troppo lunghi, numeri diversi dal copione approvato), diritti e consenso per ogni
+scena, dichiarazioni, e il volume se imposti un obiettivo e hai già `ffmpeg`. I limiti dei
+sottotitoli hanno un valore iniziale solo per l'inglese: per l'italiano imposta i tuoi, altrimenti
+l'esito è 2.
+
+## I diritti di ogni elemento
+
+Il registro `asset-rights` ha una riga per ogni immagine, font, brano o clip: da dove viene, la
+licenza e il giorno in cui l'hai letta, l'uso commerciale, i canali consentiti, la scadenza. Le
+stesse righe servono a un gioco o a un documento.
+
+## Che cosa non fa
+
+Non usa la rete. Non verifica che una dichiarazione in un file sia vera, che un consenso esista o che
+un nome sia davvero chi ha approvato. Misure e limiti di Instagram, YouTube, Threads, Bluesky e
+Pinterest non sono ancora registrati.
+
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-marketing@emberdoor
+/plugin enable emberdoor-marketing@emberdoor
+```
+<!-- gen:enable:end -->
+
+## Agenti
+
+<!-- gen:agents:start -->
+Questo plugin non ha agenti.
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `design-image-set` | `/emberdoor-marketing:design-image-set [image set folder]` | `/emberdoor-marketing:design-image-set social/release-card` |
+| `prepare-post` | `/emberdoor-marketing:prepare-post [package folder]` | `/emberdoor-marketing:prepare-post social/post-2027-01-12` |
+| `prepare-video` | `/emberdoor-marketing:prepare-video [video folder or subtitle file]` | `/emberdoor-marketing:prepare-video social/demo-video` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `design-image-set` | Use when images leave the project to be looked at. It calls no image generator. Not for interface design (emberdoor-dev), a logo or brand direction, video, or print colour. | message and formats -> SVG sources, exports, measurements |
+| `prepare-post` | Use for a release announcement, a LinkedIn, X or Mastodon post, or a post with a video or images, and before publishing text someone else drafted. It publishes, sends and schedules nothing. Not for launch timing (emberdoor-growth plan-launch), a publishing cadence (build-audience) or making images and video. | brief and sources -> post package, checked |
+| `prepare-video` | Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set). | brief and finished file -> script, storyboard, subtitles, delivery checks |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `design-image-set` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `prepare-post` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `prepare-video` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->

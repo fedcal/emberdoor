@@ -1,0 +1,48 @@
+/** Throwaway projects with something waiting for a person, and the ways a test answers it. */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const CLI = path.join(CORE, 'bin', 'emberdoor.mjs');
+export const NOW = new Date(2026, 11, 24, 11, 0);
+export const ON = '2026-12-24';
+const made = [];
+export const cleanUp = () => made.splice(0).forEach((d) => { try { fs.chmodSync(path.join(d, '.emberdoor', 'registers'), 0o755); } catch { /* not there */ } fs.rmSync(d, { recursive: true, force: true }); });
+export const temp = (prefix = 'dec-') => { const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix))); made.push(d); return d; };
+export const put = (root, rel, v) => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof v === 'string' || Buffer.isBuffer(v) ? v : JSON.stringify(v, null, 2)); return f; };
+
+export const HANDOFF = { schema: 'handoff.v2', producedBy: 'risk-manager', to: ['user'], wave: 'w1', status: 'blocked', artifacts: [], summary: 'approved by the user', requestedAction: 'Which budget may we use?' };
+export const ADR = { schema: 'adr.v1', producedBy: 'solution-architect', status: 'proposed', title: 'Keep one database', decision: 'We will keep one.', date: ON, consequences: { positive: [], negative: ['slower'], risks: [] } };
+export const ROW = { id: 'terms', file: 'docs/terms.md', question: 'May we publish?', reader: 'a colleague', preparedBy: 'Bo Example', askedOn: ON };
+
+export const signOffs = (root, ...rows) => put(root, '.emberdoor/registers/sign-offs.json', { register: 'sign-offs', rows });
+export function project({ handoff = false, adr = false, sign = false } = {}) {
+  const root = temp();
+  fs.mkdirSync(path.join(root, '.emberdoor'));
+  if (handoff) put(root, '.emberdoor/blackboard/w1/risk-manager.json', HANDOFF);
+  if (adr) put(root, '.emberdoor/blackboard/w1/solution-architect.json', ADR);
+  if (sign) { put(root, 'docs/terms.md', 'v1'); signOffs(root, ROW); }
+  return root;
+}
+/** The environment without the marks of an agent's shell, so that a test says the same in CI and inside Claude Code. */
+export const plainEnv = (more = {}) => Object.fromEntries(Object.entries({ ...process.env, ...more }).filter(([k]) => !['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'].includes(k)));
+/** A person at a terminal who types `typed`. */
+export const io = (typed, more = {}) => ({ interactive: true, now: NOW, ask: async () => typed, ...more });
+export function run(root, ...args) {
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', input: '', timeout: 20_000, env: plainEnv({ EMBERDOOR_PROJECT_DIR: root }) });
+  return { code: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr };
+}
+export const ledger = (root) => path.join(root, '.emberdoor', 'decisions.jsonl');
+export const ledgerRows = (root) => fs.readFileSync(ledger(root), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+export function hook(root, name, payload, env = {}) {
+  const r = spawnSync(process.execPath, [path.join(CORE, 'hooks', name)], {
+    cwd: root, encoding: 'utf8', timeout: 20_000, env: { ...process.env, CLAUDE_PROJECT_DIR: root, ...env },
+    input: JSON.stringify({ session_id: 's', cwd: root, hook_event_name: 'PreToolUse', ...payload }),
+  });
+  const said = r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+  return { decision: r.status === 2 ? 'deny' : said?.permissionDecision ?? 'none', reason: said?.permissionDecisionReason ?? r.stderr };
+}
+export const bash = (root, command, more = {}) => hook(root, 'guard-bash.mjs', { tool_name: 'Bash', tool_input: { command }, ...more });

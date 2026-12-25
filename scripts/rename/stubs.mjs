@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startedDirectly } from '../lib/entry.mjs';
 import { loadMap, STUB_MARK } from './rename.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -62,4 +63,4 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));

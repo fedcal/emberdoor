@@ -55,11 +55,11 @@ test('the text of a message is no command', () => {
 test('a long command is read in one pass, or refused', async () => {
   for (const unit of ["-a='b c' ", '-Oa\\ b ', "+!'", '--x="', '$(', 'xargs ', 'git run ', 'system("a ', '# \'\n', '<<E ', "'", '`', '\\\n']) {
     const from = process.cpuUsage();
-    try { everyCommand(unit.repeat(Math.floor(100_000 / unit.length))); } catch (err) { assert.match(err.message, /too deep/); }
+    try { everyCommand(unit.repeat(Math.floor(100_000 / unit.length))); } catch (err) { assert.match(err.message, /too large to judge/); }
     assert.ok(process.cpuUsage(from).user < 3e6, unit);
   }
   // Each command starts the next one: too much text to read every one alone, so the gate refuses.
-  assert.throws(() => everyCommand('xargs -x '.repeat(11_000)), /too deep/);
+  assert.throws(() => everyCommand('xargs -x '.repeat(11_000)), /too large to judge/);
   assert.match(await ask('xargs -x '.repeat(11_000)), /guard-bash/);
 });
 

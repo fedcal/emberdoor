@@ -88,6 +88,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { endHook, isHookEnd, writeAll } from './hook-end.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { safeAppend, readPlain } from './safe-write.mjs';
 import { hasState, stateBase, stateFiles, stateName } from './state-folders.mjs';
@@ -303,31 +304,10 @@ async function readStdin() {
   }
 }
 
-/**
- * process.exit does not flush an asynchronous stdout pipe, so a decision written with
- * process.stdout.write can be truncated or lost — and a lost decision makes this gate a
- * silent no-op.
- *
- * writeSync cannot be interrupted by process.exit, but it can still return a short count on
- * a pipe whose buffer is full, and a truncated JSON object is not a decision — Claude Code
- * reports it as unparseable hook output and continues. So the write is looped until the whole
- * buffer is gone, with EAGAIN retried a bounded number of times rather than spun on forever.
- */
+/** A decision that does not arrive whole leaves a gate open: see writeAll. */
 function emit(payload) {
-  const buf = Buffer.from(JSON.stringify(payload), 'utf8');
-  let written = 0;
-  let stalls = 0;
-  while (written < buf.length && stalls < 1000) {
-    try {
-      const n = fs.writeSync(1, buf, written, buf.length - written);
-      if (n > 0) { written += n; stalls = 0; } else stalls += 1;
-    } catch (e) {
-      if (e && (e.code === 'EAGAIN' || e.code === 'EINTR')) { stalls += 1; continue; }
-      try { process.stdout.write(buf.subarray(written)); } catch { /* nothing else to try */ }
-      break;
-    }
-  }
-  process.exit(0);
+  writeAll(1, JSON.stringify(payload));
+  endHook(0);
 }
 
 /** The catch-all at the bottom of the file: deny when armed, silence otherwise. */
@@ -342,14 +322,14 @@ function denyOnCrash(err) {
   const name = String((err && err.name) || 'Error').replace(/[^\w]/g, '').slice(0, 40);
   const reason = `Emberdoor gate \`guard-claims\` failed (${name}) while checking this call, so it denied it instead of letting it through.\n` +
     'This is a defect in the gate. Tell the person running this session; see https://emberdoor.federicocalo.dev/en/reference/hooks/.\n';
-  try { fs.writeSync(2, reason); } catch { /* nothing else to try */ }
-  process.exit(2);
+  writeAll(2, reason);
+  endHook(2);
 }
 
 let crashCwd = '';
 
 function silent() {
-  process.exit(0);
+  endHook(0);
 }
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -396,12 +376,8 @@ function denyUnreadable(root, problem, input) {
     'Claude Code sends a JSON object carrying every field this gate reads. If this session runs in another tool that imports .claude/ hooks ' +
     '(its payload is not the Claude Code shape), Emberdoor\'s gates do not support that tool yet. ' +
     'Tell the person running this session; what they can do is described at https://emberdoor.federicocalo.dev/en/reference/hooks/.\n';
-  try {
-    fs.writeSync(2, reason);
-  } catch {
-    try { process.stderr.write(reason); } catch { /* nothing else to try */ }
-  }
-  process.exit(2);
+  writeAll(2, reason);
+  endHook(2);
 }
 
 /** Same defaults and same file as the kernel: `config.json` in a state folder. */
@@ -639,6 +615,7 @@ try {
     },
   });
 } catch (err) {
+  if (isHookEnd(err)) throw err;
   // An unforeseen error. hooks.json marks this entry `onFailure: "block"`, so letting it crash
   // would block even an uninitialised project; and silence here, in a project where the gate is
   // on, is the gate failing open. So: armed means deny, not armed means no opinion.

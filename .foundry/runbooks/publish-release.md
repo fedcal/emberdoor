@@ -2,7 +2,7 @@
 title: Publish an Emberdoor release to GitHub and Pages
 trigger: publish, release, pubblicare, deploy docs, ship emberdoor, tag a version, next release, cut a release, deploy runbook, bump version
 owner: maintainer
-lastVerified: 2026-12-24
+lastVerified: 2026-12-25
 risk: high
 ---
 
@@ -11,7 +11,7 @@ risk: high
 The routine release of `fedcal/emberdoor`, top to bottom: version number, release branch, lockstep
 bump, local gates, pull request, merge, tag, `Release` workflow, roadmap sync, board, local update.
 The path below was first executed on 2026-12-08 for 0.3.0 and followed again on 2026-12-24 for 0.3.5
-(tag, `Release` workflow, roadmap sync, board). Anything never seen running is marked **unverified**
+and on 2026-12-25 for 0.3.6 (tag, `Release` workflow, roadmap sync, board). Anything never seen running is marked **unverified**
 or **not run** where it appears.
 
 The first publication (git init, repository creation, enabling Pages) happens once and lives in the
@@ -72,8 +72,9 @@ Each must be independently confirmed before step 1.
 
 ## Rules that hold at every step
 
-- **Where the three checks run.** On a work branch, run only the tests you touched. Before anything
-  merges into `main`, all three checks must pass: `validate-assets`, all the tests, the site build.
+- **Where the four checks run.** On a work branch, run only the tests you touched. Before anything
+  merges into `main`, all four checks must pass: `validate-assets`, the rename check
+  (`node scripts/rename/rename.mjs --check`), all the tests, the site build.
 - **Read exit codes, not messages.** `git merge` and `git merge-tree` print in the user's language (on
   an Italian system the word is `CONFLITTO`), so searching for `CONFLICT` finds nothing and looks clean.
   `git merge-tree --write-tree <ref-a> <ref-b>` exits `0` when clean and `1` on a conflict.
@@ -114,7 +115,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 13 verticals' `emberdoor-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the 29 verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -147,12 +148,12 @@ If a sub-agent produced part of the work with `isolation: worktree`, it may have
 
 ### 3. Lockstep bump, in `$REL`
 
-All fourteen plugins and the marketplace move to `VERSION` in one commit.
+All thirty plugins and the marketplace move to `VERSION` in one commit.
 
-1. `version` in each of the 14 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
+1. `version` in each of the 30 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
    lists them (skip the `emberdoor-core` dependency lines, which hold a range).
-2. **Only at a minor bump:** rewrite the 13 `"version": "^X.Y.0"` ranges in the verticals'
+2. **Only at a minor bump:** rewrite every `"version": "^X.Y.0"` range in the verticals'
    `plugin.json`, and the places that print the range: `AUTHORING.md` (the manifest example),
    `site/src/content/docs/{en,it}/concepts/architecture.mdx`, `reference/authoring.md`,
    `reference/compatibility.md`, `start/updating.md`, `project/faq.md`, `project/releasing.md`, and the
@@ -194,6 +195,7 @@ All fourteen plugins and the marketplace move to `VERSION` in one commit.
 
 ```bash
 (cd "$REL" && node scripts/validate-assets.mjs)
+(cd "$REL" && node scripts/rename/rename.mjs --check)
 (cd "$REL" && node --test 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
@@ -203,12 +205,13 @@ All fourteen plugins and the marketplace move to `VERSION` in one commit.
 Expected, in order:
 
 - `validate-assets`: "All assets conform to AUTHORING.md", no errors.
+- `rename.mjs --check`: "rename check: clean". Exit 1 lists each former name left behind.
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "14 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "30 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
-- Site: `npm run gen` runs 26 generators; `gen:check` ends clean; the build ends with "Complete!". The
+- Site: `npm run gen` runs 31 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
 
 Generators read review dates from git history, and the bump edits generator inputs such as
@@ -222,13 +225,17 @@ The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner h
 
 ```bash
 BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"
-(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin" sh -c \
+(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
   "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
 
+`/sbin` is on that `PATH` because macOS keeps `sha256sum` there, and the deploy template tests need it, as
+on a runner. `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
+where a macOS account or runner keeps it.
+
 Expected: exit 0, `fail 0`. Exit 2 means `claude` is still reachable and nothing was measured. A test
-that fails only here depends on your machine: fix the test or the code. (This wrapper was tried on
-2026-12-24 with one test file, `release-tags.test.mjs`, 19 of 19; not yet with the whole suite.)
+that fails only here depends on your machine: fix the test or the code. (The whole suite
+passed in this wrapper on 2026-12-25, 9115 of 9115, while 0.3.7 was being prepared.)
 
 Coverage, exactly as the Linux job of `.github/workflows/validate.yml` runs it (copy the floors from
 that file if they differ):
@@ -347,14 +354,14 @@ Expected: four jobs, all `success`:
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
-| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the fourteen plugins on the same commit |
+| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty plugins on the same commit |
 | GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
 
 ```bash
-git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 14
+git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 30
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
@@ -489,13 +496,13 @@ Stop, and do not go on, unless the stated condition holds.
 
 1. **Before the bump commit:** `VERSION` follows the rule of step 1 and is greater than the newest tag.
 2. **Before the push (step 5):** step 4 green on a clean tree, including the bare-environment run and
-   the coverage run; `gen:check` clean after the last commit. The same three checks gate every merge
+   the coverage run; `gen:check` clean after the last commit. The same four checks gate every merge
    into `main`.
 3. **Before `gh pr merge` (step 6):** the final `gh pr checks` table, read, has no failing, cancelled
    or pending row (18 pass + 2 skipping at 0.3.0). A watch that ended is not that table.
 4. **Before the tag (step 9):** `Validate` is `success` on the merge commit, and the site URLs of step 8
    return 200.
-5. **Before announcing:** the four `Release` jobs are `success` and 14 per-plugin tags exist.
+5. **Before announcing:** the four `Release` jobs are `success` and 30 per-plugin tags exist.
 
 ## Rollback
 
@@ -675,6 +682,41 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
       --jq '.[]|"\(.number) \(.state) \(.dismissed_reason) \(.dismissed_comment)"'
     ```
 
+### Met releasing 0.3.6, on 2026-12-25
+
+35. **GitHub's machines were 5 to 6 times slower than the maintainer's Mac.** Tests that measured
+    absolute time passed locally and failed in the matrix. Judge steps or growth in a test, not
+    seconds, and try the changed hooks on a slowed machine before the push.
+36. **A newer Node can change what a child process prints.** The matrix takes the latest release of
+    each Node line, which can be newer than the local one. Run the hook tests with it before the push.
+37. **Any commit that adds tests makes the published count stale.** `gen:check` stays green, because
+    it compares the pages with the recorded count, not with a new run. After the last test commit, run
+    step 3.5 again; the pull request's own logs show the real number.
+38. **Generated pages take their day from commits.** After a commit under `lib/` or `hooks/`, run
+    `npm run gen` and commit until `gen:check` is clean, and read its exit code without a pipe before
+    the push.
+39. **A job stopped by its own time limit reads as `cancelled`, like a job without a machine.** Tell them
+    apart by the annotation: "exceeded the maximum execution time", with steps, is the limit. Count
+    the `not ok` lines in the log first. If there are none, compare the time with earlier runs and
+    raise `timeout-minutes` when the suite has grown to it; a rerun only passes by luck.
+
+### Met preparing 0.3.7, on 2026-12-25
+
+40. **A first push publishes the whole history of a branch, not only its last state.** A sentence that was
+    replaced later, the name of a branch that is not public or an internal review id is still in the
+    earlier commits. Before the first push, search every file version and every commit message from the
+    merge base, not only the working tree. If something has to go, rebuild the commits while they are
+    still local, compare the two final trees, and move the branches that stood on the old commits. After
+    a push, that history is public.
+41. **The syntax step can be red locally and green in CI.** The job of `validate.yml` runs it on Node 22,
+    where it passed for 0.3.6. Node 26 rejects the three workflow scripts, which use `return` at the top
+    level. Read this step with the Node version of the job. A lasting fix, that the step reads those scripts
+    as the workflow tool does, is proposed and not made.
+42. **On macOS the coverage report counts some files twice.** While 0.3.7 was being prepared, 28 scripts
+    appeared a second time under a path that differs only in letter case, and the total read lower than it was. Write
+    down both figures, the raw one and the one with each real file counted once, and say which is which.
+    The floor is measured by the Linux job.
+
 ## Definition of done
 
 A release is done when every box holds:
@@ -687,7 +729,7 @@ A release is done when every box holds:
       and the raw `marketplace.json` on `main` shows `X.Y.Z`.
 - [ ] The annotated tag `vX.Y.Z` is on `origin/main`'s merge commit.
 - [ ] `release.yml` ran four jobs, all `success`.
-- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 14 tags, each on the commit of `vX.Y.Z`.
+- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 30 tags, each on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
 - [ ] The roadmap sync was applied with `DRIFT ... : 0`; a dry run says "Nothing to change".
@@ -700,6 +742,14 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-25 - Released 0.3.6 (pull request #394, tag on its merge commit `311f4522`): `Validate`,
+  `Documentation` and `Roadmap sync` green on that commit, the `Release` workflow green, 15 plugin tags,
+  roadmap sync with no writes and no drift; by the record of the release, the board had nothing to change.
+  `lastVerified` set to that day: it covers steps 6, 7 and 9 to 12. Step 14 was not run with the release. Added while 0.3.7 was being prepared:
+  traps 40 to 42, and the first run of the whole suite in the bare environment.
+- 2026-12-25 - Preparing 0.3.6: the bare-environment wrapper gets `/sbin` and `TMPDIR` (9 tests failed only
+  because the wrapper lacked them or put `HOME` in a temporary folder); fifteen plugins and tags.
+  Traps 35 to 39.
 - 2026-12-24 - Revised after releasing 0.3.5 (release pull request #376, fix #378, tag on `8f2d671f`,
   `Validate` green on it, four `Release` jobs green, 14 plugin tags, roadmap sync with no writes, board
   with nothing to change); `lastVerified` set to that day. The date covers the tag, the `Release`

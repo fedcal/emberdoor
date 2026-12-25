@@ -3,7 +3,7 @@ title: Riferimento dei gate
 description: "Una pagina per ogni gate di Emberdoor: quando scatta, cosa decide, come configurarlo o aggirarlo e cosa non intercetta."
 sidebar:
   order: 1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Ogni pagina qui sotto è generata da `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` e `gates-prose.mjs` con `site/scripts/gen-gates.mjs`; l'output dell'esempio è catturato dall'hook reale. La pagina concettuale [Gate](/it/concepts/gates/) spiega come si compongono.
@@ -24,6 +24,7 @@ Ogni pagina qui sotto è generata da `hooks.json`, `guard-bash.mjs`, `lib/secret
 | [`unreadable-input`](/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny con `gate` e con `warn` |
 | [`secrets`](/it/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny con `gate` e con `warn` |
 | [`protected-path`](/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` |
+| [`person-decision`](/it/reference/gates/person-decision/) | `guard-bash.mjs` | ask con `gate` e con `warn` |
 | [`read-before-write`](/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` |
 | [`second-state-folder`](/it/reference/gates/second-state-folder/) | `guard-write.mjs`, `guard-bash.mjs` | deny |
 | [`emberdoor-config`](/it/reference/gates/emberdoor-config/) | `guard-write.mjs` | ask con `gate` e con `warn` |

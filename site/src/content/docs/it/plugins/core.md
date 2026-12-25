@@ -11,8 +11,8 @@ last_reviewed: "2026-12-08"
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
-livelli di memoria, i ventuno schemi JSON che gli agenti si passano, gli hook che bloccano le
-affermazioni non verificate e i ritorni sovradimensionati dei subagent, il server MCP che rende
+livelli di memoria, i ventitré schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
+senza un controllo a sostegno e bloccano i ritorni sovradimensionati dei subagent, il server MCP che rende
 economico il recupero della memoria, e la riga di comando `emberdoor`.
 
 ## Abilitarlo
@@ -73,6 +73,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 | `handoff` | `/emberdoor-core:handoff` (nessun argomento) | `/emberdoor-core:handoff` |
 | `memory` | `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | `/emberdoor-core:memory recall retry policy` |
 | `orchestrate` | `/emberdoor-core:orchestrate [playbook] [goal]` | `/emberdoor-core:orchestrate feature-delivery "add CSV export to the orders page"` |
+| `request-sign-off` | `/emberdoor-core:request-sign-off <file>` | `/emberdoor-core:request-sign-off docs/terms.md` |
 | `runbook` | `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | `/emberdoor-core:runbook get publish-release` |
 | `token-budget` | `/emberdoor-core:token-budget [report \| plan \| audit]` | `/emberdoor-core:token-budget report` |
 
@@ -81,10 +82,11 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
-| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
+| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
 | `orchestrate` | Use when a task needs several specialists working in parallel with gates between stages, or when the user asks to orchestrate, fan out, or run a full cycle. | goal -> plan.v1 -> handoff.v2 per wave |
+| `request-sign-off` | Use when terms, a tax or legal draft or any outward text is ready, or when someone asks who approved a document. Not for code review. | document -> .emberdoor/registers/sign-offs.json row |
 | `runbook` | Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat. | procedure -> .emberdoor/runbooks/<slug>.md |
 | `token-budget` | Use when a session feels expensive, before starting long work, or when the user asks about cost, token usage or context pressure. | project -> token report |
 
@@ -97,6 +99,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 | `handoff` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 | `memory` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `orchestrate` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
+| `request-sign-off` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Bash(emberdoor.mjs notice list)`, `Bash(emberdoor.mjs notice check *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `Bash(emberdoor.mjs signoff check *)`, `Bash(emberdoor.mjs decisions)`; Strumenti vietati: `Bash(emberdoor decide *)`, `Bash(emberdoor.mjs decide *)` |  | no |
 | `runbook` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `token-budget` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 
@@ -120,10 +123,12 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Valida un file scritto sotto `.emberdoor/blackboard/` rispetto al suo contratto e riporta gli errori all'agente. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Registra quali file la sessione ha letto o scritto, per il gate read-before-write. Non stampa nulla e non blocca mai. |
+| `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s |  | Con `verify.warnings` o `verify.refuse: "claims"` avvisa il parent, una sola volta, quando un subagent è tornato senza una ricevuta `verified`, e perché; con le impostazioni predefinite tace, e non blocca mai. |
 | `SubagentStart` | (ogni occorrenza) | `lateral-inject.mjs` | 10 s |  | Inietta la card "Scan wide, strike narrow" nei subagent pilota quando `lateral.enabled` è `true`; altrimenti tace. |
 | `SubagentStop` | (ogni occorrenza) | `subagent-firewall.mjs` | 15 s |  | Misura il riepilogo restituito da un subagent e lo rimanda a scrivere un artefatto quando è troppo lungo. |
 | `SubagentStop` | (ogni occorrenza) | `strike-check.mjs` | 10 s |  | Verifica che un agente pilota chiuda la risposta con una riga `STRIKE:`; non fa nulla con `lateralStrike: "off"`. |
-| `Stop` | (ogni occorrenza) | `stop-verify.mjs` | 25 s |  | Nega un turno che dichiara il lavoro finito o funzionante quando in quel turno nessun comando di verifica è terminato con successo. |
+| `SubagentStop` | (ogni occorrenza) | `stop-verify.mjs` | 25 s |  | Rifiuta un turno che dice una frase di un breve elenco in inglese, come "all tests pass", quando nessun controllo che conosce vi è terminato senza errori, come faceva il gate della 0.3.5. Per ogni altra dichiarazione ricostruisce una ricevuta dal transcript e da git: `verified` quando un comando del tipo dichiarato è riuscito dopo l'ultima modifica, altrimenti `partly` o `not-verified`. La ricevuta viene mostrata solo con `verify.warnings`; `verify.refuse` rifiuta di più. Gira su `Stop` e `SubagentStop`. |
+| `Stop` | (ogni occorrenza) | `stop-verify.mjs` | 25 s |  | Rifiuta un turno che dice una frase di un breve elenco in inglese, come "all tests pass", quando nessun controllo che conosce vi è terminato senza errori, come faceva il gate della 0.3.5. Per ogni altra dichiarazione ricostruisce una ricevuta dal transcript e da git: `verified` quando un comando del tipo dichiarato è riuscito dopo l'ultima modifica, altrimenti `partly` o `not-verified`. La ricevuta viene mostrata solo con `verify.warnings`; `verify.refuse` rifiuta di più. Gira su `Stop` e `SubagentStop`. |
 | `PreCompact` | (ogni occorrenza) | `precompact-persist.mjs` | 20 s |  | Orienta il riassunto di compattazione a conservare ciò che la sessione ha imparato; non blocca. |
 | `SessionEnd` | (ogni occorrenza) | `session-end.mjs` | 5 s |  | Registra una riga di telemetria in locale; nessuna rete. |
 | `PostModelSwitch` | (ogni occorrenza) | `model-switch.mjs` | 5 s |  | Registra una metrica `model_switch`; non blocca e non stampa mai. |
@@ -134,9 +139,9 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ### Contratti
 
-Ventuno file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
-`compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1` e `environment.v1`. Gli agenti
+Ventitré file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+`compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1` e `receipt.v1`. Gli agenti
 `context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/it/reference/contracts/).
@@ -222,13 +227,15 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
 | `protectedPaths` | array of glob strings | 41 glob | Le scritture su un percorso corrispondente chiedono conferma all'utente. L'elenco predefinito contiene workflow CI, lockfile, migrazioni applicate, i file di configurazione di Emberdoor e le configurazioni di lint, formatter e soglie di coverage. |
 | `readBeforeWrite` | boolean | `true` | Chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto. |
 | `secretScan` | boolean | `true` | Nega le scritture che mettono un pattern di credenziale in un file tracciato. |
-| `verifyOnStop` | boolean | `true` | Abilita il gate `verify-before-claiming` su `Stop`. |
+| `verifyOnStop` | boolean | `true` | Abilita il gate `verify-before-claiming` su `Stop` e `SubagentStop`. |
 | `memoryRetrieval` | object { maxFacts, minScore, promptMinScore } | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | `maxFacts` (numero positivo) limita i risultati di `memory_search` e, come `min(5, maxFacts)`, i fatti che l'hook `UserPromptSubmit` inietta. `minScore` (numero >= 0, predefinito `1`) filtra i risultati di `memory_search`. `promptMinScore` (numero >= 0, predefinito `3`) è il punteggio che un fatto deve raggiungere perché l'hook lo inietti. |
 | `tokenBudgets` | object | `{}` | Budget di token per workflow. Una voce con `mode: "stop"` viene rifiutata con un messaggio. |
 | `overheadBudget` | object { eagerTokens, recallTokens } | `{"eagerTokens":5000,"recallTokens":150}` | Tetti di `emberdoor tokens --budget`: `eagerTokens` (predefinito `5000`) per ciò che Emberdoor aggiunge una volta per sessione, `recallTokens` (predefinito `150`) per ciò che aggiunge a un prompt a cui nessun fatto registrato risponde. Nessun hook la legge: cambia solo il codice di uscita di quel comando. |
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Attiva la card "Scan wide, strike narrow" iniettata nei subagent pilota. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | Cosa fa `strike-check` quando la risposta di un agente pilota non ha la riga `STRIKE:`. |
 | `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | Cosa succede quando la versione di Claude Code in esecuzione non esegue una protezione che il progetto ha attivato (il [preflight di compatibilità](/it/reference/compatibility/#il-preflight)). `warn`, il valore predefinito, lo dice una volta per sessione e in `emberdoor doctor`. `block` in più nega ogni chiamata Bash, PowerShell, di scrittura file e MCP finché Claude Code non viene aggiornato o una persona non registra un override con scadenza per `runtime-unsupported`; nega anche quando la versione non può essere letta. `enforcement: "warn"` non lo attenua; `enforcement: "off"` lo spegne insieme a ogni altro gate. Tra più directory `.emberdoor/` che governano, un solo `block` vince. |
+| `verify` | object { gate, profiles, stacks, claims, unrecognised, refuse, warnings, subagents } | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","warnings":false,"subagents":true}` | Il gate di completamento. `gate`: `receipt` (predefinito) richiede una ricevuta di verifica ricostruita dall'hook; `phrase` lascia solo il rifiuto della 0.3.5, senza ricevuta, per poterli misurare entrambi. Che cosa conta come comando di verifica si decide in quest'ordine: `profiles`, i comandi che il progetto dichiara (`test`, `build`, `lint`, `typecheck`, ciascuno una lista) — per qualunque stack, e un tipo indicato qui sostituisce ciò che è stato rilevato; poi uno stack riconosciuto, prima uno di `stacks` e poi uno dell'elenco distribuito; poi, in mancanza di entrambi, i comandi eseguiti dai workflow di CI del progetto; senza nessuno dei tre la ricevuta lo dice (`emberdoor doctor` stampa lo stato come `verify profile`). `stacks`: stack che il progetto aggiunge senza toccare un file del plugin, ciascuno `{ "id", "markers": [file], "profile": { tipo: comando }, "recognise": { tipo: [comandi] } }`; uno con l'id di uno stack distribuito lo sostituisce. `claims`: quali tipi di comando sostengono quale tipo di dichiarazione (`test`, `build`, `lint`, `typecheck`, `done`); per impostazione predefinita ogni dichiarazione richiede il proprio tipo e `done` richiede `test`. `unrecognised`: `claim` (predefinito) tratta come dichiarazione di completamento un turno che ha modificato un file diverso dalla documentazione, qualunque sia la sua formulazione; `silent` controlla solo le formulazioni che il gate riconosce. `refuse`: quali dichiarazioni vengono rifiutate; ciò che il gate legge di ogni altra va nella ricevuta. `phrases` (predefinito): gli stop che il gate della 0.3.5 rifiutava, decisi dal suo stesso codice. `claims`: anche un messaggio che dice che test, build o controlli sono passati quando la registrazione lo contraddice o non contiene nulla. `warnings`: `false` (predefinito) non mostra nulla della ricevuta; `true` la mostra all'utente e all'agente che ha avviato un subagente. Sperimentale: 8 avvisi su 30 presi a campione erano giusti. I [Limiti](/it/start/limits/#che-cosa-rifiuta-il-gate-di-completamento) riportano le misure che motivano i due valori predefiniti. `subagents`: `false` lascia `SubagentStop` scoperto. |
+| `tdd` | object { level, failFirst } | `{"level":"warn","failFirst":true}` | Evidenza dell'ordine dei test letta dal transcript. `level`: `warn` (predefinito) registra nella ricevuta e come metrica `tdd_order_warning` quando il sorgente è stato scritto prima di qualsiasi esecuzione di test fallita; `off` registra solo il verdetto. Non blocca mai: `gate` viene rifiutato. `failFirst`: `true` (predefinito) cerca, in una correzione di bug, un test fallito prima della correzione e un'esecuzione passata dopo, e registra `no fail-first proof` quando manca. |
 | `hookTiming` | boolean | `true` | Scrive un evento hook_timing per ogni esecuzione di un hook (solo nome dell'hook, nome dello strumento, codice di uscita e durata; nessun comando, nessun percorso). Attivo per impostazione predefinita dopo emberdoor init. |
 | `scale` | scale id | — | L'asse di scala (`solo`, `sme`, `enterprise`; vedi `profiles/scales.json`). Nessun default: una scala non impostata viene segnalata da `emberdoor doctor`, mai inventata. |
 | `connectors` | { gate, toolClasses } | `{}` | `gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti. |
@@ -240,5 +247,5 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
   Bastano per far rispettare i budget; per il consumo fatturato usa `/cost` e `/usage`.
 - `memory_search` è punteggio per parole chiave, non ricerca semantica. Un fatto il cui titolo usa
   parole diverse dalla tua query può non emergere.
-- Il gate `Stop` legge le ultime 400 righe del trascritto. Un comando di verifica eseguito molto
-  prima in un turno lunghissimo può non essere visto.
+- Il gate `Stop` legge tutto il trascritto quando l'ultimo messaggio contiene una delle sue frasi. Per la
+  ricevuta legge gli ultimi 64 KiB, e fino a 4 MiB dove quelli non bastano: una dichiarazione il cui comando di verifica sta più indietro viene registrata come non misurabile, non bloccata.

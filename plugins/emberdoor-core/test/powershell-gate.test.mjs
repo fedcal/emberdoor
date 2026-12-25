@@ -22,7 +22,7 @@ import { hookResult } from './hook-wire.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { ensureDirs, paths } from '../lib/emberdoor.mjs';

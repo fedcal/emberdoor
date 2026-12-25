@@ -1,0 +1,12 @@
+{
+  "currency": "EUR",
+  "start": "2027-01-04",
+  "bank": { "file": "bank/statement.csv", "dateColumn": "Data contabile", "balanceColumn": "Saldo", "dateFormat": "DD/MM/YYYY", "decimal": "," },
+  "lines": [
+    { "id": "rent", "name": "Office rent", "direction": "out", "amount": 800, "first": "2027-01-05", "every": "month", "driver": "lease, contracts/office.pdf" },
+    { "id": "salary", "name": "Salary", "direction": "out", "amount": 2400, "first": "2027-01-31", "every": "month", "driver": "payroll sheet of December" },
+    { "id": "hosting", "name": "Hosting", "direction": "out", "amount": 19.99, "first": "2027-01-08", "every": "week", "driver": "provider invoice of 2026-12-28" },
+    { "id": "retainer", "name": "Client A retainer", "direction": "in", "amount": 1800, "first": "2027-01-15", "every": "month", "driver": "contract A, paid 15 days after the invoice" },
+    { "id": "invoice-42", "name": "Invoice 42", "direction": "in", "amount": 950.10, "first": "2027-02-10", "driver": "invoice 42, due 2027-02-10" }
+  ]
+}

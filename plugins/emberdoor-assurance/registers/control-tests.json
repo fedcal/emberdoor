@@ -1,0 +1,212 @@
+{
+  "format": "register.1",
+  "id": "control-tests",
+  "title": "Control test records",
+  "purpose": "Which control was tested, by whom, for which period, on how many cases, and what came out?",
+  "boundary": "A clean check says each test is recorded in full, by someone who does not own the control. It does not say the control works, or that the sample was large enough.",
+  "requirements": [
+    "REQ-CONS-FIN-014"
+  ],
+  "regulated": [
+    "assurance-report"
+  ],
+  "fields": {
+    "control": {
+      "type": "text",
+      "about": "The id and the words of the control.",
+      "required": true
+    },
+    "controlOwner": {
+      "type": "person",
+      "about": "Who runs the control.",
+      "required": true
+    },
+    "tester": {
+      "type": "person",
+      "about": "Who tested it. Never the owner.",
+      "required": true
+    },
+    "periodFrom": {
+      "type": "date",
+      "about": "First day of the period tested.",
+      "required": true
+    },
+    "periodTo": {
+      "type": "date",
+      "about": "Last day of the period tested.",
+      "required": true
+    },
+    "population": {
+      "type": "number",
+      "about": "How many times the control ran in the period.",
+      "required": true,
+      "whole": true,
+      "min": 0
+    },
+    "populationSource": {
+      "type": "evidence",
+      "about": "The list or the command that gave that number.",
+      "required": true
+    },
+    "sample": {
+      "type": "number",
+      "about": "How many of them were looked at.",
+      "required": true,
+      "whole": true,
+      "min": 0
+    },
+    "selection": {
+      "type": "text",
+      "about": "How the cases were chosen, in the words of the person who chose.",
+      "required": true
+    },
+    "sampleChosenBy": {
+      "type": "person",
+      "about": "Who chose the size and the cases. Never an agent.",
+      "required": true
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "The working file that lists each case and what was seen.",
+      "required": true
+    },
+    "testedOn": {
+      "type": "date",
+      "about": "The day the test ended.",
+      "required": true,
+      "notFuture": true
+    },
+    "result": {
+      "type": "choice",
+      "about": "What was seen.",
+      "required": true,
+      "values": [
+        "no-exception",
+        "exception",
+        "not-determined"
+      ]
+    },
+    "exceptions": {
+      "type": "number",
+      "about": "How many cases did not follow the control.",
+      "required": true,
+      "whole": true,
+      "min": 0
+    },
+    "detail": {
+      "type": "text",
+      "about": "Which cases, and what happened; or why the test could not be finished."
+    }
+  },
+  "rules": [
+    {
+      "id": "tester-owns-the-control",
+      "kind": "compare",
+      "field": "tester",
+      "is": "!=",
+      "than": {
+        "field": "controlOwner"
+      },
+      "why": "Nobody can test their own work."
+    },
+    {
+      "id": "sample-over-population",
+      "kind": "compare",
+      "field": "sample",
+      "is": "<=",
+      "than": {
+        "field": "population"
+      },
+      "why": "You cannot look at more cases than there were."
+    },
+    {
+      "id": "period-backwards",
+      "kind": "compare",
+      "field": "periodFrom",
+      "is": "<=",
+      "than": {
+        "field": "periodTo"
+      },
+      "why": "The period ends before it starts."
+    },
+    {
+      "id": "exceptions-over-sample",
+      "kind": "compare",
+      "field": "exceptions",
+      "is": "<=",
+      "than": {
+        "field": "sample"
+      },
+      "why": "There are more exceptions than cases looked at."
+    },
+    {
+      "id": "exceptions-not-in-result",
+      "kind": "compare",
+      "field": "exceptions",
+      "is": "=",
+      "than": 0,
+      "when": {
+        "result": "no-exception"
+      },
+      "why": "The result says no exception and the count says there are some."
+    },
+    {
+      "id": "exception-without-count",
+      "kind": "compare",
+      "field": "exceptions",
+      "is": ">",
+      "than": 0,
+      "when": {
+        "result": "exception"
+      },
+      "why": "The result says there was an exception and the count is zero."
+    },
+    {
+      "id": "nothing-was-looked-at",
+      "kind": "compare",
+      "field": "sample",
+      "is": ">",
+      "than": 0,
+      "when": {
+        "result": [
+          "no-exception",
+          "exception"
+        ]
+      },
+      "why": "With no case looked at, the result is not determined."
+    },
+    {
+      "id": "result-without-detail",
+      "kind": "need",
+      "when": {
+        "result": {
+          "not": "no-exception"
+        }
+      },
+      "fields": [
+        "detail"
+      ],
+      "why": "The owner needs to know which cases, or why the test stopped."
+    }
+  ],
+  "example": [
+    {
+      "id": "ct-1",
+      "control": "C-07 Every payment over the limit is approved by a second person",
+      "controlOwner": "Ada Example",
+      "tester": "Bruno Example",
+      "periodFrom": "2026-01-01",
+      "periodTo": "2026-11-30",
+      "population": 48,
+      "populationSource": "audit/payments-2026.csv",
+      "sample": 12,
+      "selection": "One payment from each month, and the largest",
+      "sampleChosenBy": "Bruno Example",
+      "evidence": "audit/c-07-cases.csv",
+      "testedOn": "2026-12-15",
+      "result": "exception",
+      "exceptions": 1,
+      "detail": "Payment 31 has no second approval"
+    }
+  ]
+}

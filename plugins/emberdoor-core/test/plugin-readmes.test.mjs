@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { renderAll, notForSentences, renderInstall, pluginNames } from '../../../scripts/lib/plugin-readmes.mjs';
@@ -23,7 +23,8 @@ const readmes = await renderAll(REPO);
 
 describe('committed READMEs', () => {
   test('every marketplace plugin has a committed README identical to the generator output', () => {
-    assert.equal(readmes.size, 15);
+    const listed = JSON.parse(fs.readFileSync(path.join(REPO, '.claude-plugin', 'marketplace.json'), 'utf8')).plugins;
+    assert.equal(readmes.size, listed.length);
     for (const [plugin, text] of readmes) {
       const file = path.join(REPO, 'plugins', plugin, 'README.md');
       assert.ok(fs.existsSync(file), `${plugin} has no README.md`);

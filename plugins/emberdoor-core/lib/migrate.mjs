@@ -33,7 +33,8 @@ import { missingRejections, missingTwins, openRejections, openRules, withRejecti
 import { isPlain, safeWrite } from './safe-write.mjs';
 import { stateBases, stateFiles, stateName } from './state-folders.mjs';
 import {
-  currentProduct, hookLocator, instructionsBlock, ownServer, projectServerIsOurs, repointHooks, repointRecord, repointServers, rewireInstructions,
+  currentProduct, hookLocator, instructionsBlock, ownServer, projectServerIsOurs, recordableServers, repointHooks, repointRecord, repointServers,
+  rewireInstructions,
 } from './own-entries.mjs';
 import { managedSettingsDirs, settingsFiles, userSettingsFile } from './renamed-rules.mjs';
 
@@ -163,9 +164,24 @@ function serverHeldBy(ctx, settings, settled) {
 }
 
 /** The same question for the installer, which gives the present name to refusals in `settled` only. */
-export function installHeldBy(root, settled, { userSettings = userSettingsFile(), managedDirs = managedSettingsDirs() } = {}) {
-  const ctx = { root, product: currentProduct(CORE_ROOT), userSettings, managedDirs, below: claudeFoldersBelow(root) };
+export function installHeldBy(root, settled) {
+  const ctx = installContext(root);
   return serverHeldBy(ctx, readSettings(ctx), (s) => path.resolve(s.file) === path.resolve(settled));
+}
+
+const installContext = (root) => ({
+  root, product: currentProduct(CORE_ROOT), userSettings: userSettingsFile(), managedDirs: managedSettingsDirs(), below: claudeFoldersBelow(root),
+});
+
+/**
+ * For the installer, which copies the skill under its present name: each settings file that limits it
+ * under a former one only, and the entry that limits it now: [{ file, former, entry }].
+ */
+export function skillSettingsLost(root) {
+  const ctx = installContext(root);
+  return readSettings(ctx).filter((s) => s.data).flatMap(({ file, data }) => openRejections(data, ctx.product)
+    .filter((r) => r.key === 'skillOverrides' && r.value !== 'on')
+    .map((r) => ({ file, former: r.name, entry: `"${idNamed(ctx.product, r.name)}": ${JSON.stringify(r.value)}` })));
 }
 
 /** `stuck`: the settings files that this plan cannot write. */
@@ -182,7 +198,7 @@ function serversPlan(ctx, stuck) {
   if (r.conflicts.length) return { blocked: [`.mcp.json: the name "${r.conflicts[0]}" belongs to a server that is not ours; rename it first`], notes: foreign };
   if (same(r.servers, servers)) return { notes: foreign };
   const held = r.renamed.length ? serverHeldBy(ctx, ctx.settings, (s) => s.written && !stuck.includes(s.file)) : null;
-  if (held) return { held, blocked: [`.mcp.json: our server keeps the name "${r.renamed[0][0]}", because ${held}`], notes: foreign };
+  if (held) return { blocked: [`.mcp.json: our server keeps the name "${r.renamed[0][0]}", because ${held}`], notes: foreign };
   const plan = writeStep(ctx, { file, raw, text: json({ ...data, mcpServers: r.servers }), lines: [`.mcp.json: our server is "${ctx.product}" and starts from ${ctx.checkout}`] });
   const steps = (plan.steps || []).map((step) => ({
     ...step,
@@ -193,7 +209,7 @@ function serversPlan(ctx, stuck) {
       step.apply();
     },
   }));
-  return { ...plan, steps, notes: foreign };
+  return { ...plan, steps, notes: foreign, after: steps.length ? r.servers : null };
 }
 
 /** How many plain files there are below `dir`, links not followed. */
@@ -226,12 +242,15 @@ function instructionsPlan(ctx) {
   return { notes: wired.state === 'edited' && former ? ['CLAUDE.md: our section was edited, so change the names in it yourself'] : [] };
 }
 
-/** `held`: our server keeps its former name, so the record does too. */
-function recordPlan(ctx, held) {
+/** `after`: the servers once the plan has run; without them .mcp.json stays as it is, and so does what the record may list. */
+function recordPlan(ctx, after) {
   const { state, file } = readState(ctx.root);
   if (!state || !ctx.checkout) return {};
   const moved = repointRecord(state, { product: ctx.product, locate: ctx.locate });
-  const next = held && state.merged?.mcp ? { ...moved, merged: { ...moved.merged, mcp: state.merged.mcp } } : moved;
+  const mcp = state.merged?.mcp;
+  const onDisk = projectObject(ctx, path.join(ctx.root, '.mcp.json'));
+  const servers = onDisk.blocked ? mcp?.servers : recordableServers([...(mcp?.servers || []), ...(moved.merged.mcp?.servers || [])], after ?? onDisk.data?.mcpServers);
+  const next = mcp ? { ...moved, merged: { ...moved.merged, mcp: { ...mcp, servers } } } : moved;
   if (same(next, state)) return {};
   return {
     ...writeStep(ctx, { file, raw: fs.readFileSync(file), text: json(next), lines: [`${recordRel(ctx.root)}: follow the changes above`] }),
@@ -293,7 +312,7 @@ export function migrationPlan({ root, userSettings = userSettingsFile(), managed
   const settings = ownSettings(ctx).map((target) => ({ file: target.file, plan: settingsPlan(ctx, target) }));
   const servers = serversPlan(ctx, settings.filter((s) => s.plan.blocked?.length).map((s) => s.file));
   const parts = [
-    byHandPlan(ctx), ...settings.map((s) => s.plan), servers, instructionsPlan(ctx), recordPlan(ctx, servers.held),
+    byHandPlan(ctx), ...settings.map((s) => s.plan), servers, instructionsPlan(ctx), recordPlan(ctx, servers.after),
     memoryPlan(ctx), foreignSettings(ctx), gateFiles(ctx), folderPlan(ctx),
   ];
   const all = (key) => parts.flatMap((p) => p[key] || []);

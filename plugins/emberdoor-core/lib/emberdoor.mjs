@@ -7,6 +7,7 @@
  */
 
 import fs from 'node:fs';
+import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
@@ -223,9 +224,44 @@ function configDefaults() {
     // switched on (lib/preflight.mjs). 'warn' tells the user at session start and in doctor;
     // 'block' also denies every gated call. The default is 'warn'.
     runtime: { unsupported: 'warn' }, // 'warn' | 'block'
+    // M94: the completion gate. `gate` selects the receipt gate or the phrase gate it replaced;
+    // `profiles` declares the project's verify commands and comes before any detection; `stacks`
+    // adds a stack without touching a plugin file; `claims` says which command kinds
+    // back which claim kind; `unrecognised` is what a turn that edited code means when its final
+    // message matches no known claim; `refuse` is what the gate refuses beyond the floor of 0.3.5
+    // (lib/refusal-rule.mjs); `warnings` shows what the receipt says (experimental); `subagents` covers SubagentStop.
+    verify: { gate: 'receipt', profiles: {}, stacks: [], claims: {}, unrecognised: 'claim', refuse: 'phrases', warnings: false, subagents: true },
+    // M94: test-order evidence. It warns and never blocks (maintainer decision, 2026-12-08).
+    tdd: { level: 'warn', failFirst: true },
     // M100: write a `hook_timing` event (duration only, no command, no path) per hook run.
     hookTiming: true,
   };
+}
+
+const VERIFY_KINDS = ['test', 'build', 'lint', 'typecheck'];
+const CLAIM_KINDS = [...VERIFY_KINDS, 'done'];
+const stringList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x.trim() !== '');
+function validVerify(v) {
+  if (!isPlainObject(v)) return false;
+  const known = { stacks: (x) => Array.isArray(x) && x.every(validStack), gate: (x) => ['receipt', 'phrase'].includes(x), unrecognised: (x) => ['claim', 'silent'].includes(x), subagents: (x) => typeof x === 'boolean', warnings: (x) => typeof x === 'boolean',
+    refuse: (x) => ['phrases', 'claims'].includes(x),
+    profiles: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => VERIFY_KINDS.includes(k) && stringList(list)),
+    claims: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => CLAIM_KINDS.includes(k) && stringList(list) && list.length > 0 && list.every((kind) => VERIFY_KINDS.includes(kind))) };
+  return Object.entries(v).every(([k, x]) => known[k]?.(x) === true);
+}
+/** One entry of `verify.stacks`: the shape of an entry of data/stacks.json; `profile.<kind>` may be a plain command. */
+function validStack(st) {
+  const cmd = (e) => (typeof e === 'string' ? e.trim() !== '' : isPlainObject(e) && typeof e.cmd === 'string' && e.cmd.trim() !== '');
+  const byKind = (o, ok) => o === undefined || (isPlainObject(o) && Object.entries(o).every(([k, x]) => VERIFY_KINDS.includes(k) && ok(x)));
+  return isPlainObject(st) && typeof st.id === 'string' && /^[a-z][a-z0-9-]*$/.test(st.id)
+    && stringList(st.markers) && st.markers.length > 0
+    && byKind(st.recognise, (x) => Array.isArray(x) && x.every(cmd))
+    && byKind(st.profile, (x) => cmd(x) || (Array.isArray(x) && x.every(cmd)));
+}
+function validTdd(v) {
+  if (!isPlainObject(v)) return false;
+  const known = { level: (x) => ['off', 'warn'].includes(x), failFirst: (x) => typeof x === 'boolean' };
+  return Object.entries(v).every(([k, x]) => known[k]?.(x) === true);
 }
 
 const positiveNumber = { check: (v) => typeof v === 'number' && Number.isFinite(v) && v > 0, expected: 'a positive number' };
@@ -286,6 +322,21 @@ const CONFIG_RULES = {
   runtime: {
     check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'unsupported') && ['warn', 'block'].includes(v.unsupported),
     expected: 'an object of the form { "unsupported": "warn" } or { "unsupported": "block" }',
+  },
+  // M94. A sub-key this list does not name is refused, as for `lateral`.
+  verify: {
+    check: validVerify,
+    expected: 'an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false }',
+  },
+  tdd: {
+    check: validTdd,
+    expected: 'an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks)',
+  },
+  // M104: the stack packs this project chose. Absent means none: a pack that matches is proposed, never run.
+  stacks: {
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'packs') && Array.isArray(v.packs)
+      && v.packs.every((id) => typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(id)),
+    expected: 'an object of the form { "packs": ["<pack id>", ...] }',
   },
 };
 
@@ -367,6 +418,10 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
     }
     merged[key] = value;
   }
+
+  // A partial object keeps the defaults of the sub-keys it does not name.
+  merged.verify = { ...defaults.verify, ...merged.verify };
+  merged.tdd = { ...defaults.tdd, ...merged.tdd };
 
   merged.memoryRetrieval = { ...defaults.memoryRetrieval };
   if ('memoryRetrieval' in raw) {
@@ -1373,6 +1428,8 @@ export function setGateCwd(cwd) {
  */
 export function failClosedOnCrash(gate) {
   const handler = (err) => {
+    // Every ending passes here, as the marker endHook throws.
+    if (hookEnded()) return;
     let armed;
     try {
       const policy = gatePolicy(crashCwd);
@@ -1380,10 +1437,13 @@ export function failClosedOnCrash(gate) {
     } catch {
       armed = true;
     }
-    if (!armed) process.exit(0);
+    // Stdin may still be open here, and an open stdin would keep the process from ending.
+    if (!armed) { settleHook(0); process.stdin.destroy(); return; }
     const name = String((err && err.name) || 'Error').replace(/[^\w]/g, '').slice(0, 40);
-    denyByExit2(`Emberdoor gate \`${gate}\` failed (${name}) while checking this call, so it denied it instead of letting it through.\n` +
+    writeReason(`Emberdoor gate \`${gate}\` failed (${name}) while checking this call, so it denied it instead of letting it through.\n` +
       `This is a defect in the gate. Tell the person running this session; see ${GATE_DOCS_URL}.`);
+    settleHook(2);
+    process.stdin.destroy();
   };
   process.on('uncaughtException', handler);
   process.on('unhandledRejection', handler);
@@ -1407,20 +1467,12 @@ export const printable = (text) => String(text).replace(CONTROL, '');
 export const oneLine = (text) => printable(text).replace(/\s+/g, ' ').trim();
 
 export function emit(payload) {
-  // process.stdout to a pipe is asynchronous on macOS and process.exit() does not wait
-  // for pending writes: a long permissionDecisionReason could be truncated or lost,
-  // and a gate whose output never arrives fails open. writeSync cannot be cut short.
-  const out = JSON.stringify(payload, (_key, v) => (typeof v === 'string' ? printable(v) : v));
-  try {
-    fs.writeSync(1, out);
-  } catch {
-    process.stdout.write(out);
-  }
-  process.exit(0);
+  writeAll(1, JSON.stringify(payload, (_key, v) => (typeof v === 'string' ? printable(v) : v)));
+  endHook(0);
 }
 
 export function noOpinion() {
-  process.exit(0);
+  endHook(0);
 }
 
 /**
@@ -1457,14 +1509,11 @@ const BLOCK_VIA_DECISION = new Set(['Stop', 'SubagentStop']);
  * `ask` has no exit-code form, so it stays exit 0 with hookSpecificOutput.
  */
 function denyByExit2(reason) {
-  const text = `${printable(reason)}\n`;
-  try {
-    fs.writeSync(2, text);
-  } catch {
-    process.stderr.write(text);
-  }
-  process.exit(2);
+  writeReason(reason);
+  endHook(2);
 }
+
+const writeReason = (reason) => writeAll(2, `${printable(reason)}\n`);
 
 export function decide(hookEventName, permissionDecision, permissionDecisionReason, extra = {}) {
   if (!BLOCK_VIA_DECISION.has(hookEventName) && permissionDecision === 'deny') {

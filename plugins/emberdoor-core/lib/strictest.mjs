@@ -80,6 +80,38 @@ function scale(cfgs) {
   return set.length > 1 ? CONFLICTING : set[0];
 }
 
+/** The kinds of command that back a claim when no vote says otherwise (lib/claims.mjs). */
+const backedBy = (kind) => [kind === 'done' ? 'test' : kind];
+/** What every vote accepts as backing for a claim of this kind; the default where they have nothing in common. */
+function backing(cfgs, kind) {
+  const of = (c) => c.verify?.claims?.[kind] ?? backedBy(kind);
+  const common = of(cfgs[0]).filter((k) => cfgs.every((c) => of(c).includes(k)));
+  return common.length ? common : backedBy(kind);
+}
+
+/** The completion gate. What declares a check proves claims, so a command or a stack counts only when every vote has it. */
+function verify(cfgs) {
+  const votes = cfgs.map((c) => c.verify ?? {});
+  const everywhere = (get) => listOf(get(votes[0])).filter((x) => votes.every((v) => listOf(get(v)).some((y) => JSON.stringify(y) === JSON.stringify(x))));
+  const profiles = Object.keys(votes[0].profiles ?? {}).map((kind) => [kind, everywhere((v) => v.profiles?.[kind])]).filter(([, list]) => list.length);
+  return {
+    gate: highest('gate', ['phrase', 'receipt'])(votes),
+    profiles: Object.fromEntries(profiles),
+    stacks: everywhere((v) => v.stacks),
+    claims: Object.fromEntries([...new Set(votes.flatMap((v) => Object.keys(v.claims ?? {})))].map((kind) => [kind, backing(cfgs, kind)])),
+    unrecognised: highest('unrecognised', ['silent', 'claim'])(votes),
+    refuse: highest('refuse', ['phrases', 'claims'])(votes),
+    warnings: votes.some((v) => v.warnings === true),
+    subagents: votes.some((v) => v.subagents !== false),
+  };
+}
+
+/** A stack pack runs the project's own tools, so one is chosen only when every vote names it. */
+function stacks(cfgs) {
+  const packs = listOf(cfgs[0].stacks?.packs).filter((id) => cfgs.every((c) => listOf(c.stacks?.packs).includes(id)));
+  return packs.length ? { packs } : undefined;
+}
+
 export const STRICTEST = Object.freeze({
   indexTokenBudget: lowest('indexTokenBudget'),
   handoffSummaryTokenBudget: lowest('handoffSummaryTokenBudget'),
@@ -88,6 +120,8 @@ export const STRICTEST = Object.freeze({
   readBeforeWrite: onSomewhere((c) => c.readBeforeWrite),
   secretScan: onSomewhere((c) => c.secretScan),
   verifyOnStop: onSomewhere((c) => c.verifyOnStop),
+  verify,
+  tdd: (cfgs) => ({ level: cfgs.some((c) => c.tdd?.level !== 'off') ? 'warn' : 'off', failFirst: cfgs.some((c) => c.tdd?.failFirst !== false) }),
   memoryRetrieval,
   tokenBudgets,
   overheadBudget,
@@ -99,6 +133,7 @@ export const STRICTEST = Object.freeze({
   hookTiming: (cfgs) => (cfgs.some((c) => c.hookTiming === false) ? false : cfgs[0].hookTiming),
   diagnose,
   runtime: (cfgs) => ({ unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' }),
+  stacks,
 });
 
 /** `own` with each setting of `keys` replaced by the strictest vote of `cfgs`. An unset result is left out. */

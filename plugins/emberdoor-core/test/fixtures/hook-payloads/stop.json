@@ -1,0 +1,15 @@
+{
+  "session_id": "session-0001",
+  "transcript_path": "/home/user/.claude/projects/-work-project/session-0001.jsonl",
+  "cwd": "/work/project",
+  "prompt_id": "prompt-0002",
+  "permission_mode": "auto",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "Stop",
+  "stop_hook_active": false,
+  "last_assistant_message": "done",
+  "background_tasks": [],
+  "session_crons": []
+}

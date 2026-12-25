@@ -27,6 +27,7 @@ import { spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { planCommand } from '../plugins/emberdoor-core/scripts/win-spawn.mjs';
+import { startedDirectly } from './lib/entry.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CLI = path.join(REPO, 'plugins', 'emberdoor-core', 'bin', 'emberdoor.mjs');
@@ -170,4 +171,4 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));

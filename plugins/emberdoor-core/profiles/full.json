@@ -1,0 +1,49 @@
+{
+  "id": "full",
+  "name": "Everything",
+  "description": "Every stable plugin and emberdoor-workflow; the other incubating ones are enabled one by one. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.",
+  "plugins": [
+    "emberdoor-core",
+    "emberdoor-research",
+    "emberdoor-dev",
+    "emberdoor-quality",
+    "emberdoor-ai",
+    "emberdoor-data",
+    "emberdoor-ops",
+    "emberdoor-pmo",
+    "emberdoor-business",
+    "emberdoor-economics",
+    "emberdoor-legal",
+    "emberdoor-growth",
+    "emberdoor-oss",
+    "emberdoor-workflow"
+  ],
+  "emberdoorConfig": {
+    "enforcement": "gate",
+    "indexTokenBudget": 6000
+  },
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Glob(**)",
+      "Grep(**)"
+    ],
+    "ask": [
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ],
+    "defaultMode": "default"
+  },
+  "recommendedMcpServers": [
+    "emberdoor",
+    "filesystem",
+    "git",
+    "github"
+  ],
+  "notes": [
+    "Every installed plugin's skill and agent descriptions are loaded for routing. This set is a real, if modest, standing cost — narrower is better once you know what you need."
+  ]
+}

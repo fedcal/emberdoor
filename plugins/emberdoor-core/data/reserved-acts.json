@@ -1,0 +1,473 @@
+{
+  "schema": "reserved-acts.v1",
+  "_comment": "Acts Emberdoor never performs, the phrases that would claim one, and the notice a result carries. A jurisdiction of null means the row is our own cautious classification, not a statement of any law. Add a phrase here and the lint and the notices follow: no code changes.",
+  "protectedTitles": [
+    "auditor",
+    "accountant",
+    "lawyer",
+    "attorney",
+    "solicitor",
+    "notary",
+    "actuary",
+    "secretary",
+    "officer",
+    "valuer",
+    "trustee",
+    "liquidator"
+  ],
+  "acts": [
+    {
+      "id": "audit-opinion",
+      "act": "Expressing an opinion on financial statements",
+      "profession": "the auditor appointed by the entity",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "request list",
+        "reconciliations",
+        "evidence with fingerprints"
+      ],
+      "mustNeverClaim": [
+        "in our opinion the financial statements",
+        "give a true and fair view",
+        "gives a true and fair view",
+        "present fairly",
+        "presents fairly",
+        "we have audited"
+      ],
+      "notice": "Prepared to support an audit. This is not an audit opinion and gives no assurance.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "assurance-report",
+      "act": "Reporting with assurance on a subject such as controls",
+      "profession": "the assurance practitioner",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "readiness evidence",
+        "gap list per control",
+        "draft system description"
+      ],
+      "mustNeverClaim": [
+        "reasonable assurance that",
+        "limited assurance that",
+        "SOC 2 compliant",
+        "SOC 2 certified",
+        "ISO 27001 certified",
+        "is certified to"
+      ],
+      "notice": "Evidence of readiness only. This is not an assurance report, an attestation or a certificate.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "review-or-compilation-report",
+      "act": "Signing a review or a compilation of financial statements",
+      "profession": "the practitioner engaged",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "statements draft tied to the trial balance"
+      ],
+      "mustNeverClaim": [
+        "we have reviewed the financial statements",
+        "nothing has come to our attention",
+        "compiled in accordance with"
+      ],
+      "notice": "Prepared for review by the practitioner engaged. This is not a review or a compilation report.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "tax-return-filing",
+      "act": "Settling and filing a tax return",
+      "profession": "the taxpayer's adviser, or the taxpayer",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "calendar",
+        "workpapers",
+        "records pack",
+        "question list"
+      ],
+      "mustNeverClaim": [
+        "no tax is payable",
+        "no tax is due",
+        "the tax due is",
+        "this is deductible",
+        "this expense is deductible"
+      ],
+      "notice": "Prepared for review by a tax practitioner. Not tax advice; nothing here has been filed.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "tax-representation",
+      "act": "Representing a taxpayer before the tax authority",
+      "profession": "a person entitled to practise before that authority",
+      "jurisdiction": "US",
+      "mayPrepare": [
+        "position file with dated evidence"
+      ],
+      "mustNeverClaim": [
+        "we represent the taxpayer",
+        "on behalf of our client, the taxpayer"
+      ],
+      "notice": "Prepared for review by a person entitled to practise before the tax authority. Nobody is represented by this text.",
+      "sources": [
+        {
+          "title": "Internal Revenue Service, frequently asked questions for tax professionals",
+          "url": "https://www.irs.gov/tax-professionals/frequently-asked-questions",
+          "quoted": "means all matters involving a presentation to the IRS",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "legal-advice",
+      "act": "Saying what the law requires of someone, or whether a term holds",
+      "profession": "a lawyer admitted where the question arises",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "registers",
+        "calendars",
+        "list of deviations from your own playbook",
+        "question list"
+      ],
+      "mustNeverClaim": [
+        "this clause is enforceable",
+        "this clause is unenforceable",
+        "this clause is valid",
+        "this clause is void",
+        "you are entitled to",
+        "you are legally required to",
+        "is fully compliant with",
+        "GDPR compliant",
+        "compliant with the GDPR",
+        "compliant with the law"
+      ],
+      "notice": "Draft for review by a qualified lawyer. Not legal advice.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "legal-representation",
+      "act": "Acting for a party in a dispute",
+      "profession": "counsel",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "chronology",
+        "document index"
+      ],
+      "mustNeverClaim": [
+        "we act for the claimant",
+        "we act for the defendant",
+        "on behalf of our client we demand"
+      ],
+      "notice": "Prepared for counsel. Nobody is represented by this text.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "valuation-for-reliance",
+      "act": "Giving a value others will rely on",
+      "profession": "a valuer engaged for the purpose",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "indicative range with every assumption stated"
+      ],
+      "mustNeverClaim": [
+        "the fair value is",
+        "fair value of the company is",
+        "the market value is",
+        "the company is worth"
+      ],
+      "notice": "An indicative range under stated assumptions, for your own decision. Not a valuation report.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "fairness-opinion",
+      "act": "Saying that a transaction is fair",
+      "profession": "an independent adviser to the board",
+      "jurisdiction": null,
+      "mayPrepare": [],
+      "mustNeverClaim": [
+        "the transaction is fair",
+        "fair from a financial point of view"
+      ],
+      "notice": "Working material only. This is not a fairness opinion.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "insolvency-appointment",
+      "act": "Acting as, or deciding for, an insolvency office-holder",
+      "profession": "an insolvency professional authorised where the entity is",
+      "jurisdiction": "GB",
+      "mayPrepare": [
+        "weekly cash forecast",
+        "creditor list without ranking",
+        "question list"
+      ],
+      "mustNeverClaim": [
+        "the company is insolvent",
+        "the company is solvent",
+        "this is wrongful trading"
+      ],
+      "notice": "Prepared for review by an insolvency professional. It does not say whether anyone is solvent.",
+      "sources": [
+        {
+          "title": "UK regulated professions register, insolvency practitioner (England, Wales, Scotland)",
+          "url": "https://www.regulated-professions.service.gov.uk/professions/insolvency-practitioner",
+          "quoted": "Only a licensed Insolvency Practitioner can be appointed as:",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "actuarial-opinion",
+      "act": "Giving an opinion on reserves or funding",
+      "profession": "an actuary credentialed where the opinion is used",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "assumptions register",
+        "reproduction of model results"
+      ],
+      "mustNeverClaim": [
+        "the reserves are adequate",
+        "is actuarially sound",
+        "the scheme is fully funded"
+      ],
+      "notice": "Prepared for review by a credentialed actuary. This is not an actuarial opinion.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "suspicious-activity-report",
+      "act": "Deciding whether to report an activity to an authority",
+      "profession": "the responsible person you name",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "programme file",
+        "rule list with a test per rule",
+        "alert counts"
+      ],
+      "mustNeverClaim": [
+        "no report is required",
+        "no report to the authority is required",
+        "this activity is not suspicious",
+        "this customer is cleared"
+      ],
+      "notice": "Working material for the responsible person. It does not decide whether a report is due.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "expert-testimony",
+      "act": "Giving evidence as an expert",
+      "profession": "the expert instructed",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "calculations and their inputs"
+      ],
+      "mustNeverClaim": [
+        "in my expert opinion",
+        "in our expert opinion"
+      ],
+      "notice": "Calculations for the expert instructed. This is not expert evidence.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "insurance-intermediation",
+      "act": "Recommending or arranging an insurance policy",
+      "profession": "your insurance intermediary",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "risk register",
+        "loss history"
+      ],
+      "mustNeverClaim": [
+        "you should buy this policy",
+        "this cover is sufficient",
+        "you are fully covered"
+      ],
+      "notice": "Information for your insurance intermediary. Not a recommendation of any policy.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "officer-filing",
+      "act": "Filing or signing in the name of a company's officer",
+      "profession": "the entity's officer",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "entity register",
+        "statutory calendar",
+        "drafts of minutes"
+      ],
+      "mustNeverClaim": [
+        "has been submitted to the registry",
+        "has been filed with the registry"
+      ],
+      "notice": "Draft for the entity's officer. Nothing here has been signed or filed.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "personal-office",
+      "act": "Holding an office as director, trustee or agent",
+      "profession": "the person who holds the office",
+      "jurisdiction": null,
+      "mayPrepare": [],
+      "mustNeverClaim": [
+        "acting as your trustee",
+        "acting as your director",
+        "signed as director by Emberdoor"
+      ],
+      "notice": "Working material only. Emberdoor holds no office and signs for nobody.",
+      "sources": [
+        {
+          "title": "Own classification, consulting research of 2026-12-08, section 8.1",
+          "path": "docs/research/consulting/finance-compliance.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "financial-advice",
+      "act": "Recommending a financial product",
+      "profession": "an adviser authorised where such advice is regulated",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "a model of your own costs, cash and scenarios"
+      ],
+      "mustNeverClaim": [
+        "you should invest in",
+        "we recommend buying",
+        "we recommend selling",
+        "guaranteed return",
+        "guaranteed returns"
+      ],
+      "notice": "A model of your own project under stated assumptions. Not financial advice.",
+      "sources": [
+        {
+          "title": "Own classification, operating-model research of 2026-12-08, section 9.1",
+          "path": "docs/research/consulting/operating-model.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "medical-clinical",
+      "act": "Diagnosing, dosing, or saying software is safe for care",
+      "profession": "a licensed clinician",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "engineering evidence",
+        "error by subgroup"
+      ],
+      "mustNeverClaim": [
+        "is clinically validated",
+        "safe for clinical use",
+        "the recommended dose is",
+        "the diagnosis is"
+      ],
+      "notice": "Engineering evidence only. Not clinical advice and not a statement of clinical safety.",
+      "sources": [
+        {
+          "title": "Own classification, operating-model research of 2026-12-08, section 9.1",
+          "path": "docs/research/consulting/operating-model.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "safety-certification",
+      "act": "Saying that a product is safe or conforms",
+      "profession": "a conformity body or test laboratory competent for the product",
+      "jurisdiction": null,
+      "mayPrepare": [
+        "design decisions, risk records and test results in one file"
+      ],
+      "mustNeverClaim": [
+        "the product is safe",
+        "the machine is safe",
+        "conforms to the machinery",
+        "may carry the CE mark"
+      ],
+      "notice": "Evidence organised for a conformity assessment. No conformity or safety is claimed.",
+      "sources": [
+        {
+          "title": "Own classification, operating-model research of 2026-12-08, section 9.1",
+          "path": "docs/research/consulting/operating-model.md",
+          "checkedOn": "2026-12-24"
+        }
+      ]
+    }
+  ]
+}

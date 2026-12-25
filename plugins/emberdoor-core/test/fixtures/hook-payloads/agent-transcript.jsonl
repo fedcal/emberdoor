@@ -1,0 +1,23 @@
+{"type": "user", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.154Z", "agentId": "agent-0003", "sessionId": "session-0001", "message": {"role": "user", "content": "Reply with the single word ok."}}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.188Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "user", "isMeta": true, "isSidechain": true, "timestamp": "2026-12-08T16:08:08.188Z", "agentId": "agent-0003", "sessionId": "session-0001", "message": {"role": "user", "content": "<system-reminder>scrubbed</system-reminder>"}}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.189Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.189Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.189Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.190Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "data-flow-records", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.205Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.205Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.205Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.205Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.205Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.205Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:08.205Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "api-request-shape", "timestamp": "2026-12-08T16:08:08.219Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "api-request-blob", "agentId": "agent-0003", "sessionId": "session-0001", "message": {"role": "user", "content": [{"type": "text", "text": "scrubbed"}, {"type": "text", "text": "scrubbed"}, {"type": "text", "text": "scrubbed"}, {"type": "text", "text": "scrubbed"}, {"type": "text", "text": "Reply with the single word ok.\n"}, {"type": "text", "text": "scrubbed"}]}}
+{"type": "api-request-blob", "agentId": "agent-0003", "sessionId": "session-0001", "message": {"role": "system", "content": [{"type": "text", "text": "scrubbed"}, {"type": "tool_addition"}, {"type": "tool_addition"}, {"type": "tool_addition"}, {"type": "tool_addition"}]}}
+{"type": "api-request", "timestamp": "2026-12-08T16:08:08.219Z", "agentId": "agent-0003", "sessionId": "session-0001"}
+{"type": "assistant", "isSidechain": true, "timestamp": "2026-12-08T16:08:09.908Z", "agentId": "agent-0003", "sessionId": "session-0001", "message": {"role": "assistant", "content": [{"type": "thinking"}]}}
+{"type": "assistant", "isSidechain": true, "timestamp": "2026-12-08T16:08:09.995Z", "agentId": "agent-0003", "sessionId": "session-0001", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu-0004", "name": "SubagentHandback", "input": {"message": "ok"}}]}}
+{"type": "user", "isSidechain": true, "toolEndsTurn": true, "timestamp": "2026-12-08T16:08:10.117Z", "agentId": "agent-0003", "sessionId": "session-0001", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu-0004", "content": [{"type": "text", "text": "scrubbed"}]}]}}
+{"type": "attachment", "isSidechain": true, "timestamp": "2026-12-08T16:08:10.118Z", "agentId": "agent-0003", "sessionId": "session-0001"}

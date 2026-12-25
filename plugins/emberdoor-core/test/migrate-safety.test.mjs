@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { OWN_PLUGINS, PRODUCT_NAMES, envNames, ruleNamed } from '../lib/names.mjs';
 import { OWN_AGENTS } from '../lib/own-agents.mjs';
@@ -208,7 +208,7 @@ describe('only what one of our plugins provides', () => {
     const shipped = fs.readdirSync(plugins).filter((d) => d.startsWith(`${NOW}-`) && fs.existsSync(path.join(plugins, d, '.claude-plugin', 'plugin.json')));
     assert.deepEqual([...OWN_PLUGINS].sort(), shipped.map((d) => d.slice(NOW.length + 1)).sort());
     const agents = (d) => { try { return fs.readdirSync(path.join(plugins, d, 'agents')).filter((f) => f.endsWith('.md')); } catch { return []; } };
-    const real = Object.fromEntries(shipped.map((d) => [d.slice(NOW.length + 1), agents(d).map((f) => f.slice(0, -3).replace(new RegExp(`^${NOW}-`), '')).sort()]));
+    const real = Object.fromEntries(shipped.filter((d) => agents(d).length).map((d) => [d.slice(NOW.length + 1), agents(d).map((f) => f.slice(0, -3).replace(new RegExp(`^${NOW}-`), '')).sort()]));
     assert.deepEqual(Object.fromEntries(Object.entries(OWN_AGENTS).map(([k, v]) => [k, [...v].sort()])), real);
   });
 });

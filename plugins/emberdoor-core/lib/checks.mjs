@@ -234,14 +234,22 @@ async function execute(spec, opts, resolved) {
     return notRun('script-missing', `${resolved.target} is not a file under the plugin root.`, [{ kind: 'file', ref: resolved.target }]);
   }
   const run = await spawnCheck(resolved.file, resolved.args, opts);
+  opts.onStdout?.(run.stdout);
+  const ending = endingOf(run);
+  // For a script that says when it is done: its 0 or 1 without that is a run ended from outside.
+  if (opts.finished && !ending.signal && [0, 1].includes(ending.code) && !opts.finished(run.stdout, ending.code)) {
+    return notRun('crash', 'The check ended without printing its verdict.', evidenceOf(resolved.target, resolved.args, run));
+  }
   const heuristic = spec.heuristic === true || declaresHeuristic(run.stdout);
-  const { status, exitCode, signal, reason, reasonDetail } = classifyExit({ ...endingOf(run), heuristic });
+  const { status, exitCode, signal, reason, reasonDetail } = classifyExit({ ...ending, heuristic });
   return { heuristic, status, exitCode, signal, reason, ...(reasonDetail ? { reasonDetail } : {}), evidence: evidenceOf(resolved.target, resolved.args, run) };
 }
 
 /**
  * Run one check. `opts`: pluginDir (required), cwd (default pluginDir), timeoutMs, maxBuffer,
- * env, producedBy, now (an injectable clock returning a Date).
+ * env, producedBy, now (an injectable clock returning a Date), onStdout (called with all a script
+ * printed, for a caller that reads findings from it: the evidence keeps only the end), finished
+ * (stdout, code): false makes a script's 0 or 1 a crash, for one that prints its verdict last.
  */
 export async function runCheck(spec, opts = {}) {
   assertIds(spec, opts);
@@ -252,6 +260,7 @@ export async function runCheck(spec, opts = {}) {
   const started = now();
   const outcome = await execute(spec, {
     cwd: opts.cwd ?? opts.pluginDir, env: opts.env ?? process.env, timeoutMs, maxBuffer: opts.maxBuffer ?? DEFAULT_MAX_BUFFER,
+    onStdout: opts.onStdout, finished: opts.finished,
   }, resolved);
   const finished = now();
   return {

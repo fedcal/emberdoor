@@ -19,7 +19,7 @@ export const SKIPPED = new Set([
   'node_modules', 'bower_components', 'vendor', 'Pods', 'Carthage', 'dist', 'build', 'out', 'target', 'bin', 'obj',
   'coverage', 'venv', 'site-packages', '__pycache__',
 ]);
-const isSkipped = (name) => SKIPPED.has(name) || (name.startsWith('.') && !['.mvn', '.github'].includes(name));
+export const isSkipped = (name) => SKIPPED.has(name) || (name.startsWith('.') && !['.mvn', '.github'].includes(name));
 
 const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\uffff]/g;
 

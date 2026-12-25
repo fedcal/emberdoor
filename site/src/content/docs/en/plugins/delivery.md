@@ -42,6 +42,8 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 [Check a delivery](/en/how-to/check-a-delivery/) goes through it step by step.
 
+When a run has both findings and something it could not measure, it exits 1.
+
 ## What it does not do yet
 
 - It keeps no record of tasks and releases.
@@ -75,7 +77,7 @@ This plugin has no agents.
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `check-delivery` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+| `check-delivery` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->

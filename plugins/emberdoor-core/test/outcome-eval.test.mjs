@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 // Built from parts: plugins/ never names the comparison plugin.
 const SP = "super" + "powers";

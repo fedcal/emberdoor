@@ -7,7 +7,8 @@ import { decodeText, normalizeNewlines } from './text.mjs';
  * Entity references in text and attributes are decoded for the five predefined
  * entities and numeric references only. A DOCTYPE is skipped and never fetched or
  * expanded, so external entities and entity-expansion bombs have no effect.
- * Binary `bplist00` input is could-not-measure.
+ * Binary `bplist00` input is could-not-measure, and so are a repeated attribute, a declared
+ * encoding that the bytes are not in, and more tokens or attributes than the bounds allow.
  */
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -27,6 +28,9 @@ export function decodeEntities(s) {
 }
 
 const NAME = /[^\s/>=<"']+/y;
+
+export const MAX_TOKENS = 4_000_000;
+export const MAX_ATTRIBUTES = 1000;
 
 function lineAt(text, index) {
   let n = 1;
@@ -59,6 +63,7 @@ function readTag(text, start) {
   const name = nameMatch[0];
   i = NAME.lastIndex;
   const attrs = dict();
+  let count = 0;
   for (;;) {
     while (/\s/.test(text[i] ?? '')) i += 1;
     if (i >= text.length) return cnm('unterminated-tag', `<${name}> is never closed`, lineAt(text, start));
@@ -79,6 +84,9 @@ function readTag(text, start) {
     if (close === -1) return cnm('unterminated-attribute', `attribute "${attr[0]}" is never closed`, lineAt(text, i));
     const val = decodeEntities(text.slice(i + 1, close));
     if (!val.ok) return val;
+    if (attr[0] in attrs) return cnm('duplicate-attribute', `attribute "${attr[0]}" is written twice`, lineAt(text, i));
+    count += 1;
+    if (count > MAX_ATTRIBUTES) return cnm('too-many-attributes', `<${name}> has more than ${MAX_ATTRIBUTES} attributes`, lineAt(text, start));
     attrs[attr[0]] = val.value;
     i = close + 1;
   }
@@ -89,14 +97,28 @@ function until(text, i, terminator, type) {
   return end === -1 ? cnm(`unterminated-${type}`, `${type} is never closed`, lineAt(text, i)) : end;
 }
 
-export function tokenizeXml(input) {
+/** Why the XML declaration cannot be true of the bytes that were decoded, or null. */
+function wrongEncoding(text, used) {
+  const declared = /^<\?xml\s[^>]*?\sencoding\s*=\s*["']([^"']*)["']/.exec(text)?.[1].toLowerCase();
+  if (declared === undefined || used === 'string') return null;
+  if (used.startsWith('utf-16')) return declared === 'utf-16' || declared === used ? null : declared;
+  if (declared === 'utf-8' || declared === 'utf8') return null;
+  // An 8-bit ASCII superset reads the same as UTF-8 only while every character is ASCII.
+  // eslint-disable-next-line no-control-regex
+  return /^(us-ascii|ascii|iso-8859-\d+|windows-125\d)$/.test(declared) && /^[\x00-\x7f]*$/.test(text) ? null : declared;
+}
+
+export function tokenizeXml(input, { maxTokens = MAX_TOKENS } = {}) {
   return guard(() => {
     const decoded = decodeText(input);
     if (!decoded.ok) return decoded;
     const text = normalizeNewlines(decoded.value);
+    const mismatch = wrongEncoding(text, decoded.encoding);
+    if (mismatch !== null) return cnm('encoding-mismatch', `the file declares ${mismatch} and is not in it`);
     const tokens = [];
     let i = 0;
     while (i < text.length) {
+      if (tokens.length >= maxTokens) return cnm('too-many-tokens', `more than ${maxTokens} XML tokens`);
       if (text[i] !== '<') {
         let end = text.indexOf('<', i);
         if (end === -1) end = text.length;

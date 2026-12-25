@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { inspectFile, sourceFor, confined } from '../lib/install-record.mjs';

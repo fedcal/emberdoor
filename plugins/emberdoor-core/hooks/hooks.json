@@ -152,6 +152,19 @@
             ]
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/receipt-relay.mjs"
+            ]
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -186,6 +199,15 @@
             "command": "node",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/strike-check.mjs"
+            ]
+          },
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: verifying completion claims",
+            "timeout": 25,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/stop-verify.mjs"
             ]
           }
         ]

@@ -11,7 +11,7 @@ works. To find which gate fired, search the message in [Troubleshoot an Emberdoo
 
 Prerequisites: a project with `.emberdoor/` (run `emberdoor init`), and a text editor. You make every
 change below yourself. Emberdoor's `emberdoor-config-write` rule blocks Claude from writing
-`.emberdoor/config.json`, `overrides.json` and `approvals.json` through Bash, and the write gate
+`.emberdoor/config.json`, `overrides.json`, `approvals.json` and `decisions.jsonl` through Bash, and the write gate
 escalates an Edit of them to you as a prompt.
 
 ## Choose an option
@@ -36,6 +36,8 @@ Overridable ids are eight of the nine Bash rules (`rm-recursive-force`,
 `emberdoor-config-write`, has no override: it guards `overrides.json` itself, so an entry naming it
 has no effect. Secret
 detection, the completion-claim check, the subagent firewall and the connector gate have no override id.
+One more kind of id is not a gate's: `old-edition:<id>` keeps a citation on purpose in the search of
+[emberdoor-standards](/en/plugins/standards/#keep-a-citation-on-purpose).
 
 1. Open `.emberdoor/overrides.json` in your editor. Create it if it does not exist.
 2. Add one entry with the id from the block message. All three fields are required in practice:

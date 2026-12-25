@@ -47,7 +47,8 @@ const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
   readBeforeWrite: 'boolean', hookTiming: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
-  tokenBudgets: 'object', overheadBudget: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object',
+  tokenBudgets: 'object', overheadBudget: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', verify: 'object', tdd: 'object',
+  stacks: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -58,9 +59,11 @@ const READERS = {
   enforcement: { files: ['hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs', 'hooks/subagent-firewall.mjs', 'hooks/stop-verify.mjs'], en: 'every blocking hook', it: 'ogni hook bloccante' },
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
+  verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
+  verify: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs', 'lib/receipt-build.mjs', 'lib/stacks.mjs'], en: 'stop-verify hook (`gate`, `claims`, `unrecognised`, `refuse`, `warnings`, `subagents`) and receipt-relay hook; `emberdoor doctor` (`profiles`, the `verify profile` line)', it: 'hook stop-verify (`gate`, `claims`, `unrecognised`, `refuse`, `warnings`, `subagents`) e hook receipt-relay; `emberdoor doctor` (`profiles`, la riga `verify profile`)' },
+  tdd: { files: ['lib/receipt-build.mjs'], en: 'stop-verify hook, through `lib/receipt-build.mjs` (recorded in the receipt; never blocks)', it: 'hook stop-verify, tramite `lib/receipt-build.mjs` (registrato nella ricevuta; non blocca mai)' },
   hookTiming: { files: ['lib/emberdoor.mjs'], en: 'every hook (hook_timing event, lib/emberdoor.mjs)', it: 'ogni hook (evento hook_timing, lib/emberdoor.mjs)' },
   secretScan: { files: ['lib/write-rules.mjs'], en: 'guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials)', it: 'hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali)' },
-  verifyOnStop: { files: ['hooks/stop-verify.mjs'], en: 'stop-verify hook', it: 'hook stop-verify' },
   memoryRetrieval: { files: ['lib/prompt-recall.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
   overheadBudget: { files: ['lib/token-overhead.mjs'], en: '`emberdoor tokens --budget`', it: '`emberdoor tokens --budget`' },
@@ -68,6 +71,7 @@ const READERS = {
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
   connectors: { files: ['hooks/connector-gate.mjs'], en: 'connector-gate hook', it: 'hook connector-gate' },
+  stacks: { files: ['lib/stacks-cli.mjs'], en: '`emberdoor stacks check` without a name: the packs to run. With two state folders, only a pack that both name', it: '`emberdoor stacks check` senza un nome: i pacchetti da eseguire. Con due cartelle di stato, solo un pacchetto che entrambe nominano' },
   diagnose: { files: ['lib/diagnose-session.mjs'], en: '`emberdoor transcript slice` and `emberdoor transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`emberdoor transcript slice` e `emberdoor transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
   runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `emberdoor doctor`' },
 };
@@ -99,6 +103,9 @@ const ALLOWED = {
   lateralStrike: () => expectedOf('lateralStrike'),
   connectors: () => expectedOf('connectors'),
   runtime: () => expectedOf('runtime'),
+  verify: () => expectedOf('verify'),
+  tdd: () => expectedOf('tdd'),
+  stacks: () => expectedOf('stacks'),
   diagnose: () => expectedOf('diagnose'),
 };
 function memExpected(sub) {
@@ -110,6 +117,7 @@ const showDefault = (k, lang) => {
   const it = lang === 'it';
   if (k === 'protectedPaths') return `${DEFAULT_PROTECTED_PATHS.length} globs, ${it ? '[elenco sotto](#percorsi-protetti-predefiniti)' : '[listed below](#default-protected-paths)'}`;
   if (k === 'scale') return it ? 'non impostata (si risolve in `solo`)' : 'unset (resolves to `solo`)';
+  if (k === 'stacks') return it ? 'non impostata (nessun pacchetto viene eseguito da solo)' : 'unset (no pack runs by itself)';
   if (defaults[k] === undefined) return it ? 'non impostata (gate attivo, nessuna classe di strumenti)' : 'unset (gate on, no custom tool classes)';
   return `\`${JSON.stringify(defaults[k])}\``;
 };
@@ -210,10 +218,10 @@ function pluginKeysBlock(lang) {
 
 /** The default list; that the state folder's files need no line in it is said only while it is true. */
 function protectedBlock(lang) {
-  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 3) throw new Error('gen-configuration: the state folder is no longer protected under every name');
+  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 4) throw new Error('gen-configuration: the state folder is no longer protected under every name');
   return `${fence(DEFAULT_PROTECTED_PATHS.join('\n'))}\n\n${lang === 'it'
-    ? 'I tre file della cartella di stato sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
-    : 'The three files of the state folder are protected even when your list leaves them out, under every name the folder has had.'}`;
+    ? 'I tre file della configurazione e `decisions.jsonl`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
+    : 'The three configuration files and `decisions.jsonl`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.'}`;
 }
 
 /** `emberdoor init` writes this file; capture it by reading the literal from bin/emberdoor.mjs behaviour. */

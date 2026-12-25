@@ -9,7 +9,7 @@
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { startedDirectly } from '../../scripts/lib/entry.mjs';
 import { repoRoot } from './lib/gen-util.mjs';
 
 const COMMAND = "node --test 'plugins/*/test/*.test.mjs'";
@@ -40,7 +40,12 @@ export function failedTests(tap) {
   });
 }
 
-function main() {
+function main(argv) {
+  // No option exists: an unknown one must not start a run of every test.
+  if (argv.length) {
+    console.error('usage: node site/scripts/refresh-test-count.mjs (no options)');
+    return 2;
+  }
   const started = Date.now();
   // The glob is passed to node unexpanded; node --test expands it on every platform. TAP reads the same on every Node.
   const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'plugins/*/test/*.test.mjs'], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
@@ -66,4 +71,4 @@ function main() {
   return fail > 0 ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main();
+if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));

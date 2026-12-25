@@ -1,0 +1,175 @@
+{
+  "format": "register.1",
+  "id": "incident-notices",
+  "title": "Incident notifications",
+  "purpose": "Who has to be told about an incident, who judged that, by when, and was it done?",
+  "boundary": "A clean check says each notification was judged by a person and, where one is due, has its times. It does not say the judgement is right or that no other rule applies.",
+  "requirements": [
+    "REQ-K410B-025"
+  ],
+  "regulated": [
+    "legal-advice"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "incident": {
+      "type": "ref",
+      "about": "The incident.",
+      "required": true,
+      "to": "incidents"
+    },
+    "step": {
+      "type": "choice",
+      "about": "Which notification. Write other for a contract, an insurer or a law that is not in the list, and say which in notes.",
+      "required": true,
+      "values": [
+        "gdpr-authority",
+        "gdpr-data-subjects",
+        "gdpr-controller",
+        "nis2-early-warning",
+        "nis2-notification",
+        "nis2-progress-report",
+        "nis2-final-report",
+        "sec-8k",
+        "other"
+      ]
+    },
+    "judgement": {
+      "type": "choice",
+      "about": "Does it have to be done? A person judges it, with legal advice where needed.",
+      "required": true,
+      "values": [
+        "applies",
+        "does-not-apply",
+        "not-judged"
+      ]
+    },
+    "judgedBy": {
+      "type": "person",
+      "about": "Who judged it."
+    },
+    "judgedAt": {
+      "type": "time",
+      "about": "When it was judged.",
+      "notFuture": true
+    },
+    "because": {
+      "type": "text",
+      "about": "The reason, also when it does not apply."
+    },
+    "startedAt": {
+      "type": "time",
+      "about": "The moment the rule counts from: when you became aware, or when you determined that it is material.",
+      "notFuture": true
+    },
+    "dueBy": {
+      "type": "time",
+      "about": "Only when your country's law, a contract or an authority sets another moment. An earlier one replaces the computed one, a later one is a finding for a person to settle."
+    },
+    "dueBySource": {
+      "type": "source",
+      "about": "Where that other moment is written, and the day it was read."
+    },
+    "sentAt": {
+      "type": "time",
+      "about": "When it was sent.",
+      "notFuture": true
+    },
+    "sentBy": {
+      "type": "person",
+      "about": "Who sent it."
+    },
+    "receipt": {
+      "type": "evidence",
+      "about": "What shows it was sent: the receipt or the copy."
+    },
+    "delayReason": {
+      "type": "text",
+      "about": "When it was sent after its time: why, as told to the recipient."
+    }
+  },
+  "rules": [
+    {
+      "id": "judged-by-nobody",
+      "kind": "need",
+      "when": {
+        "judgement": [
+          "applies",
+          "does-not-apply"
+        ]
+      },
+      "fields": [
+        "judgedBy",
+        "judgedAt",
+        "because"
+      ],
+      "why": "Whether somebody has to be told is judged by a person, with a reason."
+    },
+    {
+      "id": "other-moment-without-source",
+      "kind": "need",
+      "when": {
+        "dueBy": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "dueBySource"
+      ],
+      "why": "A deadline that replaces the computed one says where it is written."
+    },
+    {
+      "id": "other-without-moment",
+      "kind": "need",
+      "when": {
+        "step": "other",
+        "judgement": "applies"
+      },
+      "fields": [
+        "dueBy",
+        "notes"
+      ],
+      "why": "The check knows no period for it: write which rule it is and by when."
+    },
+    {
+      "id": "sent-without-receipt",
+      "kind": "need",
+      "when": {
+        "sentAt": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "sentBy",
+        "receipt"
+      ],
+      "why": "Sent means there is something to show."
+    },
+    {
+      "id": "judged-twice",
+      "kind": "unique",
+      "fields": [
+        "incident",
+        "step"
+      ],
+      "when": {
+        "step": {
+          "not": "other"
+        }
+      },
+      "why": "Two judgements on one notification can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "n-1",
+      "incident": "inc-1",
+      "step": "gdpr-authority",
+      "judgement": "applies",
+      "judgedBy": "Ada Example",
+      "judgedAt": "2026-12-23T10:00:00Z",
+      "because": "The account could read the customer list, and copies cannot be ruled out.",
+      "startedAt": "2026-12-23T08:40:00Z"
+    }
+  ]
+}

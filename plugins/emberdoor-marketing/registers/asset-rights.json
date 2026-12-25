@@ -1,0 +1,32 @@
+{
+  "format": "register.1",
+  "id": "asset-rights",
+  "title": "Asset rights register",
+  "purpose": "May we use this picture, font, track, clip or model, where, and until when?",
+  "boundary": "A clean check says each file has a recorded permission that has not expired. It does not say the permission is valid in law.",
+  "requirements": ["REQ-CONS-MKT-011"],
+  "settings": {
+    "assetFiles": { "key": "marketing.assetFiles", "type": "list", "ask": "Which files need a rights row? Give globs, for example assets/**/*.png" }
+  },
+  "fields": {
+    "file": { "type": "path", "about": "The asset in the project.", "required": true },
+    "origin": { "type": "choice", "about": "How you came to have it.", "required": true, "values": ["made-here", "commissioned", "licensed", "public-domain", "generated"] },
+    "holder": { "type": "text", "about": "Who holds the rights.", "required": true },
+    "licence": { "type": "source", "about": "Where the permission or the service's terms are written, and the day you read it." },
+    "commercialUse": { "type": "choice", "about": "What the licence says about commercial use.", "values": ["allowed", "not-allowed", "not-determined"] },
+    "attribution": { "type": "text", "about": "The credit the licence asks for, word for word." },
+    "channels": { "type": "list", "about": "Where it may be used.", "required": true, "min": 1, "of": { "type": "choice", "values": ["site", "social", "print", "video", "app", "game", "document"] } },
+    "expires": { "type": "date", "about": "The last day of the permission. Leave out when it has none." },
+    "inUse": { "type": "boolean", "about": "Is it published now?", "required": true }
+  },
+  "rules": [
+    { "id": "no-permission-on-file", "kind": "need", "when": { "origin": { "not": "made-here" } }, "fields": ["licence"], "why": "Someone else's work needs a written permission you can show." },
+    { "id": "commercial-use-not-recorded", "kind": "need", "when": { "origin": { "not": "made-here" } }, "fields": ["commercialUse"], "why": "Many free licences forbid commercial use." },
+    { "id": "used-after-expiry", "kind": "forbid", "when": { "inUse": true, "expires": { "past": true } }, "permission": true, "why": "The permission has ended and the asset is still published." },
+    { "id": "one-row-per-file", "kind": "unique", "fields": ["file"], "why": "Two rows for one file can disagree." },
+    { "id": "asset-without-row", "kind": "files", "match": { "setting": "assetFiles" }, "field": "file", "why": "This file is in the project and nobody recorded the right to use it." }
+  ],
+  "example": [
+    { "id": "hero", "file": "assets/hero.png", "origin": "licensed", "holder": "Example Pictures", "licence": { "title": "Licence page", "url": "https://example.com/licence", "checkedOn": "2026-12-24" }, "commercialUse": "allowed", "channels": ["site"], "inUse": true }
+  ]
+}

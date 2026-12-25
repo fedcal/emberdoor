@@ -1,0 +1,85 @@
+---
+title: emberdoor-tax
+description: "Ti porta dal commercialista con fatti, testi ufficiali datati, scadenze e domande. Non dà pareri fiscali e non presenta nulla. In incubazione."
+sidebar:
+  order: 7.3
+last_reviewed: "2026-12-24"
+---
+
+`emberdoor-tax` è **in incubazione** e spento di default. La sua prima parte fa una cosa sola: trasforma i tuoi
+dubbi fiscali in un elenco a cui il consulente può rispondere.
+
+Non dice mai che un'imposta è dovuta, che un costo si può dedurre, quanto pagare o che un'autorità accetterà
+qualcosa. Non apre portali fiscali, non invia dichiarazioni e non fa pagamenti.
+
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-tax@emberdoor
+/plugin enable emberdoor-tax@emberdoor
+```
+<!-- gen:enable:end -->
+
+## Preparare le domande
+
+```text title="Prompt di Claude Code"
+/emberdoor-tax:prepare-tax-questions 2026
+```
+
+La skill chiede chi è il contribuente e in quali paesi vende, assume o tiene server. Poi tiene due registri:
+
+| Registro | Che cosa contiene |
+|---|---|
+| `obligations` | le scadenze fiscali, sull'unico calendario del progetto, ognuna con la pagina dell'autorità e il giorno in cui è stata letta |
+| `tax-positions` | ogni scelta che tocca le imposte: i fatti, il testo ufficiale, quanto è sicura una persona nominata, e la domanda per il consulente |
+
+```bash
+emberdoor.mjs register check obligations
+emberdoor.mjs register check tax-positions
+```
+
+Il risultato è **0** quando le righe rispettano ogni regola, **1** quando c'è qualcosa da guardare, **2** quando
+non si è potuto misurare.
+
+Il calendario `obligations` arriva con `emberdoor-core`, che l'installazione ha già portato con sé.
+
+## Agenti
+
+<!-- gen:agents:start -->
+Questo plugin non ha agenti.
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `prepare-tax-questions` | `/emberdoor-tax:prepare-tax-questions [year or period]` | `/emberdoor-tax:prepare-tax-questions 2026` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `prepare-tax-questions` | Use when someone asks "what do I have to pay and when", "can I deduct this", "do I charge VAT to this customer", before a meeting with the accountant, or at the first sale, employee or server in a new country. | contracts + official pages -> tax-positions + obligations registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `prepare-tax-questions` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
+
+## Limiti
+
+- Un controllo pulito non dice che una posizione è giusta, né che un'autorità la accetterà.
+- Il plugin non contiene imposte, aliquote o scadenze di nessun paese. Non esiste ancora alcun pacchetto fiscale.
+- Segnala ciò che è in ritardo, non ciò che è vicino: non c'è ancora una finestra di preavviso.
+- Le persone nominate in questi registri sono reali. Tieni i file fuori da git, salvo tua decisione diversa.

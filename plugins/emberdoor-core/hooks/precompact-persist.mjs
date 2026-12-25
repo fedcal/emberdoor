@@ -15,6 +15,7 @@
  * addressed accordingly.
  */
 import { readHookInput, projectRoot, paths, activeFacts, noOpinion } from '../lib/emberdoor.mjs';
+import { writeAll } from '../lib/hook-end.mjs';
 import { pendingCount } from '../lib/corrections.mjs';
 import fs from 'node:fs';
 
@@ -34,6 +35,6 @@ const text =
   `${pendingCount(root)} candidates pending review from user corrections (kept in scratch, not in memory). ` +
   'Facts survive compaction; the transcript does not.';
 
-// Plain text, synchronously, then exit: process.exit does not flush an async pipe.
-try { fs.writeSync(1, text); } catch { process.stdout.write(text); }
-process.exit(0);
+// Plain text, not a decision object.
+writeAll(1, text);
+noOpinion();

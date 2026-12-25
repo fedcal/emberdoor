@@ -13,7 +13,7 @@
  */
 import fs from 'node:fs';
 import process from 'node:process';
-import { pathToFileURL } from 'node:url';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const MAX_PAGES = 500;
 const blocked = (reason) => ({ status: 'blocked', reason: `could not read: ${reason}` });
@@ -112,12 +112,7 @@ async function main(argv) {
   process.exitCode = { ok: 0, partial: 3, blocked: 2 }[result.status];
 }
 
-// Node resolves symlinks in import.meta.url but not in argv[1]: compare real paths, or a linked plugin
-// directory would skip main and exit 0 having read nothing.
-const invoked = () => {
-  try { return pathToFileURL(fs.realpathSync(process.argv[1])).href; } catch { return ''; }
-};
-if (import.meta.url === invoked()) {
+if (startedDirectly(import.meta.url)) {
   try {
     await main(process.argv.slice(2));
   } catch (error) {

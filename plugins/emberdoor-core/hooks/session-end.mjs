@@ -5,12 +5,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { readHookInput, projectRoot, paths, recordMetric, config, estimateTokens } from '../lib/emberdoor.mjs';
+import { readHookInput, projectRoot, paths, recordMetric, config, estimateTokens, noOpinion } from '../lib/emberdoor.mjs';
 import { readEvents, summarizeUsage, budgetWarnings } from '../lib/usage.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
-if (!fs.existsSync(paths(root).base)) process.exit(0);
+if (!fs.existsSync(paths(root).base)) noOpinion();
 
 // Token budgets are warn-only: no hook is verified to stop a running wave (ROADMAP §4.12 question 9).
 // The warning is a field on this event, not a third event kind.
@@ -37,7 +37,6 @@ recordMetric(root, {
   kind: 'session_end', reason: REASONS.includes(sent) ? sent : 'other', session: input.session_id,
   ...(warnings.length ? { budgetWarnings: warnings } : {}),
 });
-process.exit(0);
 
 function dirTokens(dir) {
   let total = 0;
@@ -48,3 +47,4 @@ function dirTokens(dir) {
   }
   return total;
 }
+noOpinion();

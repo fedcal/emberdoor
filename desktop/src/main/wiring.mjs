@@ -1,0 +1,59 @@
+/**
+ * How the commands reach the services, and the window reaches the commands. Apart from main.mjs so that
+ * a test can call the real thing without Electron. Nothing else may answer the window.
+ */
+import { createApprovals } from '../core/approvals.mjs';
+import { limited } from '../core/limit.mjs';
+import { outcomeOf } from '../core/outcome.mjs';
+import { newsOf } from '../core/part.mjs';
+import { PARTS } from '../parts/index.mjs';
+import { answer, createCommands } from './commands.mjs';
+
+/** Reading something for the page is noted only when it goes wrong, and deleting the log leaves it empty. */
+const READS = /\.(?:read|load|state)$/;
+
+/**
+ * The function that decides goes to the approvals, which ask the person, and to nothing else: a command
+ * written tomorrow finds only `read` in the cycle it is given.
+ */
+export function assemble({ cycle, person, askPerson, parts = PARTS, ...services }) {
+  const { read, decide } = cycle;
+  return createCommands(parts, { ...services, cycle: Object.freeze({ read }), approvals: createApprovals({ read, decide, person, askPerson: limited(askPerson) }) });
+}
+
+/**
+ * Answers our own window only, runs each command once at a time, and notes how it ended. `running` has the
+ * names of those that are going on.
+ */
+export function connect({ ipc, commands, isTrusted, log, note, parts = PARTS, running = new Set() }) {
+  const quiet = new Set(parts.flatMap((part) => part.quiet));
+  const isNoted = (name, { outcome }) => name !== 'log.clear' && (outcome !== 'done' || !(READS.test(name) || quiet.has(name)));
+  /** The answer reaches the person even when the note cannot be written. */
+  async function keep(name, reply) {
+    const ended = outcomeOf(reply);
+    if (isNoted(name, ended)) await note({ operation: name, ...ended }).catch((error) => log('log', error));
+    return reply;
+  }
+  for (const [name, command] of Object.entries(commands)) {
+    ipc.handle(name, async (event, input) => {
+      if (!isTrusted(event)) return { ok: false, error: 'unexpected' };
+      if (running.has(name)) return { ok: false, error: 'busy' };
+      running.add(name);
+      try { return await keep(name, await answer(command, input, (error) => log(name, error))); } finally { running.delete(name); }
+    });
+  }
+}
+
+/**
+ * `tell(name)` says to the window that something has changed: the name and a number, never what changed. The
+ * window asks for it, so there is one way for data and it is checked in one place.
+ */
+export function createNews(send, parts = PARTS) {
+  const names = new Set(newsOf(parts));
+  let count = 0;
+  return (name) => {
+    if (!names.has(name)) throw new Error(`no part listens to ${name}`);
+    count += 1;
+    send(name, count);
+  };
+}

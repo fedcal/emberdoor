@@ -18,7 +18,7 @@ Un gate è un hook che ispeziona un'azione e restituisce una decisione. Ogni gat
 | File di configurazione di Emberdoor | `PreToolUse` su `Write`, `Edit`, `NotebookEdit` | ask, sempre | [emberdoor-config](/it/reference/gates/emberdoor-config/) |
 | Lettura prima della scrittura | idem | ask | [read-before-write](/it/reference/gates/read-before-write/) |
 | Gate dei connettori | `PreToolUse` su `mcp__.*` | ask; deny con `scale: enterprise` senza approvatore | [connector](/it/reference/gates/connector/) |
-| Dichiarazioni di completamento | `Stop` | block | [verify-before-claiming](/it/reference/gates/verify-before-claiming/) |
+| Dichiarazioni di completamento | `Stop`, `SubagentStop` | block per un breve elenco di frasi, altrimenti una ricevuta | [verify-before-claiming](/it/reference/gates/verify-before-claiming/) |
 | Ritorni dei subagenti | `SubagentStop` | block | [subagent-firewall](/it/reference/gates/subagent-firewall/) |
 | Traccia strike | `SubagentStop` | contesto o block; è distribuito spento | [strike-check](/it/reference/gates/strike-check/) |
 | Input illeggibile, comando troppo lungo | `PreToolUse` | deny | [unreadable-input](/it/reference/gates/unreadable-input/), [command-too-long](/it/reference/gates/command-too-long/) |
@@ -126,7 +126,7 @@ Con `runtime.unsupported: "block"` nella configurazione (default `"warn"`), una 
 | Rilevatori di segreti | deny | deny | nessun parere |
 | Percorsi protetti, `emberdoor-config`, `read-before-write` | ask | ask | nessun parere |
 | Gate dei connettori | ask | ask | nessun parere (spento anche con `connectors.gate: false`) |
-| `verify-before-claiming` | block | block (serve `verifyOnStop`) | non eseguito |
+| `verify-before-claiming` | block per un breve elenco di frasi, altrimenti una ricevuta | lo stesso (serve `verifyOnStop`) | non eseguito |
 | Firewall dei subagenti | block | block | non eseguito |
 | `strike-check` | secondo `lateralStrike` | secondo `lateralStrike` | secondo `lateralStrike` (`enforcement` non viene letto) |
 

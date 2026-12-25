@@ -29,6 +29,7 @@ import { KERNEL_CONFIG_KEYS } from '../plugins/emberdoor-core/lib/emberdoor.mjs'
 import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
+import { checkSurfaces } from './lib/surfaces.mjs';
 import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/emberdoor-core/lib/integrity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -276,6 +277,11 @@ for (const name of pluginFolders(PLUGINS)) {
   validateJsonTree(path.join(dir, 'schemas'), (f) => { count('schemas'); return f; });
 }
 currentPlugin = null;
+// An installed plugin is its own folder and nothing else, so a profile outside the plugin reaches nobody (issue #382).
+const strayProfiles = path.join(ROOT, 'profiles');
+if (fs.existsSync(strayProfiles)) {
+  err(strayProfiles, 'profiles ship inside the plugin: move these files to plugins/emberdoor-core/profiles/');
+}
 // ROADMAP M12: every plugin's packs/ through the kernel loader — pack.v1 theme enum and unknown keys,
 // pack.v2 schema plus the rules the schema subset cannot express. [UNVERIFIED] crosswalks are errors here.
 {
@@ -694,6 +700,10 @@ function frontmatter(source) {
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
+
+// The table of where Emberdoor works: every cell has a source and a date, and no plugin is refused by
+// a declared target (the known refusal on the other surfaces is shown on the site page, not here).
+errors.push(...checkSurfaces(ROOT));
 
 console.log('Emberdoor asset validation\n');
 console.log(`  ${stats.plugins} plugins · ${stats.agents} agents · ${stats.skills} skills · ${stats.hooks} hooks · ${stats.workflows} workflows · ${stats.schemas} schemas · ${stats.outputStyles} output styles\n`);

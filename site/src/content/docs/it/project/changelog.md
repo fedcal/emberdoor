@@ -3,7 +3,7 @@ title: Changelog
 description: Storico dei rilasci del marketplace Emberdoor e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -19,20 +19,133 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.7] — 2026-12-25
+
 ### Added
 
-- **`emberdoor tokens --budget`: what Emberdoor itself adds to a session, against a ceiling** (M88). Exit 0 within, 1 over,
-  2 when a figure could not be measured; `--enabled` counts only your enabled plugins; the ceilings are `overheadBudget`
-  in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With the 13 plugins of 0.3.4 the
-  per-session figure is about 22,300 tokens, **over** the ceiling, so in CI being over is a warning for now.
-- **"Your first gate" on the quickstart page** (M85): three commands and one prompt that make the completion gate refuse a
-  claim, with its real message. `scripts/quickstart-timing.mjs` times that path too, and with `--marketplace` the two install
-  commands: 7.6 to 8.2 s of commands on macOS, three runs, 2026-12-24. Windows, Linux and a person's own time: not measured.
-- **The Limits page opens with 24 numbered limits, each linked to a test, a file or an issue** (M89), and with the 12
-  requests declined for now. It says that what a repository commits under `.emberdoor/` applies on first open, and that its
-  memory index reaches the model unfiltered. A test counts the limits and their links in both languages.
-- **`evals/rule-enforcement/`** (M83): 32 rules as people write them in `CLAUDE.md`, labelled and frozen, and a runner that counts
-  how many completion claims the gate refuses. No session has been run, so there is no enforcement rate yet.
+- **`emberdoor inventory`** (M137, first slice): `build` records one entry for every file git knows and every
+  ignored environment file, with modules, entry points, and the names of environment variables, where they
+  are declared and where they are read. It makes no hash of a file. A committed file that nobody changed
+  and that can be on the reading list has the id git gave it. Any other file has no id, and one that cannot be on the list
+  has no size and no token estimate either. A name is kept only from a line the reader understands. `build` exits 2, and the
+  inventory says "not complete", when a file or folder could not be opened, was too large, had an unusable name or
+  was cut by a limit. Pictures, sound, video, fonts and archives are named and out of scope. The limit for one file is
+  4,000,000 bytes. `--budget` makes a reading list of the files git tracks, without
+  environment files, files whose name is on a fixed list of credential files and files in which the secret scanner finds
+  something, and names what it leaves out. Any other name is not recognised. A password in a form the scanner does not know is not recognised. `status` exits 0 when no
+  file git can compare changed, naming the first 20 of the others, or all with `--all`, 1 naming what changed, 2 with no git, or no usable or complete
+  inventory. `show` prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
+  default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
+  slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the
+  `context-broker` and `emberdoor-init` changes; nothing has run on Windows. A how-to page in both languages.
+- **Stack packs, and the first one: Node.js and TypeScript.** `emberdoor init` names the stacks a repository uses,
+  the files that show it and the pack for each, and switches nothing on. `emberdoor stacks check node-typescript` checks
+  the Node.js version, the lockfile, `npm install` in CI, provenance, `strict` and the module format, and turns the
+  errors of the project's own TypeScript compiler and ESLint into `finding.v1` records. Nothing is downloaded and
+  nothing is written into the project. Exit 0 nothing found, 1 a finding, 2 could not be measured. Six items no
+  tool reports are listed for a reader and never counted. The pack is in `emberdoor-dev`, the engine in `emberdoor-core`;
+  the Limits page lists the known stacks that have no pack
+  ([how-to](https://emberdoor.federicocalo.dev/en/how-to/check-a-stack/)).
+- `pack.v3`, the contract for packs with no legal text, and the setting `stacks.packs`. `pack.v2` is unchanged.
+- `emberdoor-standards`: finds files that cite a withdrawn edition of a standard, with a dated list of
+  standards and EU acts.
+- **Metric registry** in `emberdoor-business` (first slice of M106): one definition per metric, checked
+  as a register, and a value computed from a CSV export or reported as not measured, never 0.
+- **Registers with a check** (`emberdoor register`). A plugin describes a list as data in
+  `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
+  One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
+  with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
+  empty, and so is anything it did not read: a file with a strange name, a glob that matches nothing, an
+  empty register another one must cover, one id described by two plugins. The first two registers are the
+  obligations calendar and `sign-offs`, both in `emberdoor-core`.
+- **Fourteen incubating departments**, each a plugin that is off until you enable it and is not part of the
+  `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
+  no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
+  or a web page is asked for.
+  - `emberdoor-risk`: enterprise risks, obligations and their controls, business continuity.
+  - `emberdoor-assurance`: audit plan, control tests, the file for an examination.
+  - `emberdoor-security`: the alert queue and its escalations; the written permission for an active security test,
+    compared by code with each planned test (window, hours, activity, targets, fingerprint of the signed document);
+    reported vulnerabilities of hosts, system packages and edge devices split into reachable, not determined and
+    not reachable with evidence, against saved copies of the KEV and EPSS lists; the record of an incident, checked
+    for gaps in the timeline, evidence without a fingerprint, broken chains of hands and notification periods
+    (GDPR, NIS2, SEC Form 8-K) missed or judged by nobody.
+  - `emberdoor-infra`: a backup register in which only a restore somebody tried counts, and a check that says what
+    is missing on an Ubuntu or Debian host from output a person saved. A container port meant to be public is
+    accepted only by a row with a person, a reason and an end date that has not passed. It connects to no host,
+    and was tried on invented output only.
+  - `emberdoor-service`: service definitions and the readiness review.
+  - `emberdoor-platforms`: vendor platform profile and customisation register.
+  - `emberdoor-people`: what a plan needs, who can show it, what is missing. It never rates a person.
+  - `emberdoor-accounting`: a double-entry journal checked to the last cent, final entries and closed periods in
+    which a later change is found while the last seal is kept somewhere else, a trial balance and reconciliations that
+    tie out. No country's rules ship yet.
+  - `emberdoor-tax`: facts, dated texts, dates and questions for the adviser. It gives no tax advice.
+  - `emberdoor-deals`: the data room for a sale, a purchase or a funding round.
+  - `emberdoor-sales`: prices and offers checked against the floor you set. It sets no price.
+  - `emberdoor-support`: satisfaction figures from raw answers, with their base.
+  - `emberdoor-marketing`: checks for posts, images and videos before a person publishes them.
+  - `emberdoor-games`: checks for a Godot game. Its trial workflow with the engine runs only by hand and is off.
+- **A limit that is a business decision has no default.** A price floor, the number of answers, weekly hours,
+  audit thresholds and the alert queue limits (`security.alertQueue.escalationMaxHours`,
+  `security.alertQueue.maxFalsePositives`) answer 2, could not measure, until you set them. When a run has
+  both findings and something it could not measure, these checks exit 2; the page of the check or of the registers says so.
+- **Registers that name people** are listed in the reference, with the `.gitignore` lines that keep them out
+  of git. Emberdoor does not edit your ignore file.
+- **What waits for you** (`emberdoor decisions`, `emberdoor decide`). Questions addressed to the user and
+  proposed decisions are read from the blackboard. An answer is recorded only from a terminal, where its
+  id is typed back. When an agent runs the command, the new gate `person-decision` asks you and shows the
+  question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an installed
+  agent. The answer is shown only when the one call is written out in full; otherwise the gate says it is not
+  shown, and asks. The command refuses an option written twice and a second id. A mention of the
+  command raises no question only as the quoted message of a `git commit`, alone or followed by `&& git push`
+  with at most a remote and a branch. Every other mention is asked, a search for the words
+  too. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
+  An edit of `.emberdoor/decisions.jsonl` is asked, and a shell command that writes it is denied. This is a
+  guard, not a lock: a program under your account can pass it, and the record does not show it afterwards.
+- **Signatures bound to the document** (`emberdoor signoff check`, skill `request-sign-off`). A signature
+  holds for the full SHA-256 of the file, the question, its author and the reader it was meant for: when one
+  of them changes, the document waits again.
+- **Notices for reserved professional acts** (`emberdoor notice`). A register of 19 acts with the notice each
+  one carries and the phrases that would claim it. Finding no phrase does not make a text safe to rely on.
+- **The department directory** (`emberdoor departments`): which departments exist or are planned, who each one
+  is for, and which are on in this project.
+- **`emberdoor records seal | check | anchor`** (M99, first part): a hash chain over the action ledger, the decisions and the approvals
+  that git tracks, and any file named with `--include` (a completion receipt, for one), in `.emberdoor/audit/chain.jsonl`. `check` answers 0, 1 with the first place where the chain breaks, or 2
+  when it cannot measure. Records with no link stay valid and are listed as not covered. An anchor kept outside, a commit or a printed
+  line, is compared only when given, and says nothing about links after the one it names. The verifying half of an Ed25519 signature over the chain is included; Emberdoor does not sign,
+  creates no key, and no release is signed or attested by this.
+
+### Changed
+
+- `emberdoor scan` also stops after 10,000 folders, as it does after 5,000 files, and says so in the report.
+
+### Fixed
+
+- **Legal packs: 79 of 147 controls reworded** after software read official texts on 24 December 2026: who is
+  bound, from which day, with which exceptions, in which article. EU 19, Italy 13, global standards 12, United
+  States and Canada 14, United Kingdom, Brazil, India, Japan, Australia and China 21. For 58 controls the mark
+  `unverifiedCitation` is gone; 19 keep it, because at least one text was not opened. No qualified person has
+  confirmed the packs: `lastReviewed` stays `null`. This is not legal advice.
+- **Five of those controls are shown to different projects.** The one on the AgID accessibility guidelines is
+  also shown for web and mobile products on the Italian market, and the one on digital preservation for every
+  project on that market. The two OWASP ASVS controls on input checks and on secrets are shown for web, API and
+  mobile products only, no longer for example for a project that is just a command line tool. The one on Section
+  508, which binds US federal agencies, is shown to public bodies and to suppliers of those agencies on the US
+  market, no longer to every product with public sector users.
+- **A duty that starts later is no longer a gap.** The compliance scan reports it as "applies from" its day, in
+  a section of its own.
+- Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
+  `emberdoor.mjs`.
+- The shell gate's time limit now covers its questions to the disk.
+- What Emberdoor reads through git, such as the diff of a review package, is read as it was recorded. The replacements
+  (`git replace`) and grafts that a clone holds are not used.
+
+## [0.3.6] — 2026-12-25
+
+### Added
+
+- The source of the desktop application is now in `desktop/`. It has its own version, and no version of it is released.
 - **`emberdoor scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
   configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
   run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
@@ -107,6 +220,40 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   the step that comes next. The line length limit is written in `design-typography` only; `ux-review` gave
   another figure.
 - `npm run refresh:tests` prints the name, the place and the error of each test that failed.
+- **The completion gate also writes a verification receipt** (M94). `stop-verify` rebuilds a `receipt.v1` from the
+  transcript and git on `Stop` and `SubagentStop`, for every stop it does not refuse. `verified` means only that a
+  command that checks the claimed kind ran and passed after the last edit it saw, edits made through the shell or an
+  MCP tool included; where it may have been a part of the checks, or ran fewer tests than a count it reads in the
+  message, the word is `partly`. A turn that edits code claims completion whatever its wording. `verify.gate: "phrase"` writes no receipt.
+- **Only positive evidence counts.** The command must be one the gate reads in full (one simple command, or a
+  list whose exit status is the check's), run in the project, finished, with no option that skips tests,
+  filters them to nothing or ignores failures. Output that contradicts a pass (a failed count above 0, no test
+  run, every test skipped, nothing from a runner that always prints) is not a pass. The receipt says why.
+- **What a verification command is no longer depends on a list of known stacks.** Declared `verify.profiles`
+  come first, then a recognised stack, then the steps the project's CI runs. A CI step that is not a check
+  (`terraform init`, `./configure`) never backs a claim. `emberdoor doctor` reports an undetected profile as a
+  note saying what the gate will do and what it accepts.
+- **The receipt follows what ran, not how the message is worded** (M94). The receipt says
+  `not-verified` when nothing backs a claim: no command of the claimed kind started after the last edit, one
+  failed, or its result cannot be read. It names the run.
+- **As shipped the gate refuses exactly what 0.3.5 refused** (M94): one of a short list of English phrases, such as
+  "all tests pass", when no test, build or lint command it knows ended without an error in the turn. The same code
+  decides, before anything else, and nothing the new reading finds cancels it. So a real pass of a tool 0.3.5 did not
+  know, such as `tox`, is still refused once beside such a phrase. The gate refuses the same in a nested repository
+  without settings of its own, inside a project that has Emberdoor, where 0.3.5 said nothing. `verify.refuse: "claims"` also refuses a message
+  that says in other words, or in a subagent's reply, that tests, a build or checks passed when the record
+  contradicts it or holds nothing. On 628 recorded stops that rule made 6 refusals, of which 1 was right, so it
+  is not the default.
+- **The new reading shows nothing as shipped** (M94). `verify.warnings: true` shows what the receipt says, to you and to
+  the agent that started a subagent. It is experimental: of 30 sampled warnings 8 were right.
+- **A receipt says `verified` only when a check that ran backs the claim, and in doubt it says `not-verified`** (M94).
+  An edit, a run and the commit belong to one checkout, so tests run in another worktree back nothing. A pass
+  clears a failure of the same tool in the same directory only. A runner's summary counts only when no other
+  command of the line may have printed it and no unknown text follows it. An exit code the line prints outranks
+  the summary. Naming `main` or the CI no longer waives a claim. A script such as `npm test` that exits 0 must show a test that ran. A pass speaks for the
+  languages of its stack: the receipt names the edited files that no test which ran covers, and a command declared
+  in `verify.profiles` may cover them all. Whatever may change the files after a pass, such as a removed directory,
+  an install, a script or a subagent, puts that pass in doubt; `git branch -f` does not.
 
 ### Fixed
 
@@ -152,12 +299,49 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `.mcp.json` or the project's `config.json` it stops before the first write, names the file and exits 2; in
   marketplace mode also for `.claude/settings.local.json`. `emberdoor profile` stops for `config.json` and
   `settings.local.json` too, with exit 1 (#381).
+- `emberdoor profile` and the `scale` setting work from a marketplace installation. The profiles and
+  `scales.json` are in `plugins/emberdoor-core/profiles/`, the only place Emberdoor ships them from (#382).
+- The hook integrity check of `emberdoor doctor` also covers `profiles/scales.json` and
+  `data/outward-tools.json`, the two data files the connector gate reads.
 - The `emberdoor-init` skill no longer writes plugin ids by hand: they come from `emberdoor profile`.
 - `emberdoor repair` and `emberdoor uninstall` work on a project set up in local mode also when they run from
   a plugin installed from the marketplace; they refused every recorded file. They use only the plugins of
   the same marketplace and version, and say so when one is not installed (#384).
 - `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
   nothing (#385).
+- The install record lists a server of ours under the name it has in `.mcp.json`, and `emberdoor uninstall`
+  removes that one only. `emberdoor migrate` keeps the record in the same way.
+- In local mode the installer names each settings file that limits one of our skills under its former name,
+  and the entry to add under the present one. It does not change that file for you.
+- `fanout --dry-run` prints each command quoted for sh, bash and zsh, so that a pasted line gives `claude`
+  the same arguments as a real run, and says that the quoting is not for PowerShell or cmd.exe.
+- On Windows the search for a program knows a project by its state folder under either name.
+- Hooks now end in one common way, after their whole answer is written.
+- The shell gate judges more writes and deletions, and asks where it cannot tell which file is meant.
+- For the tenant file `delivery.json` the shell gate asks, also where the command works on many files.
+- The shell gate has one budget for each command, the same on every machine, and says how to split a command that
+  is too large to judge.
+- gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
+- `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
+- **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
+  background notice in any wording, an interrupted, timed-out or empty result is no evidence. Once the run
+  has ended, the exit code in the runtime's own notice counts.
+- Runs the gate credited without reading them: lists under `set -e`, escaped quotes, `bash -n`, `cd ~/other`,
+  here-documents fed to a shell, nested substitutions, `make -i`, `-Dmaven.test.failure.ignore`,
+  `go test -run=^$`, `pytest --collectonly`, a line ending in a backslash or a bare redirection.
+- Writes the gate did not see: `git restore <file>`, `npm run format`, `npm pkg set`, MCP tools that write a
+  path, PowerShell `[IO.File]::Write…`, a long interpreter script, and the writes of an interrupted call.
+- Honest work refused: a documentation edit after a passing run, a refusal bound that failed for some agent
+  ids, a sibling worktree or a planted `.git` taken for the project, paths compared without case or drive
+  letter.
+- A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
+- A failing run after a passing one was still called verified. The latest conclusive run decides, and a narrower
+  pass never clears a wider failure.
+- `npm test 2>&1 | tail -20` was refused although it showed the runner's passing summary. A complete summary
+  of a known runner now counts, and the receipt says `provedBy: output` with no exit code.
+- "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.
+- `sed -i '' … README.md` and a one-liner that only prints were taken for edits of code.
+- A claim and a long message no longer take quadratic time; every claim match in the message is read.
 
 ## [0.3.5] — 2026-12-24
 

@@ -41,7 +41,7 @@ For `decision` and `risk` facts the body must contain:
 When the user corrects you ("no, that's wrong", "don't use mocks", "da ora in poi usa pnpm"), the
 `prompt-context` hook stores **only that sentence** (max 240 characters, 3 per prompt, 50 pending) in
 `.emberdoor/scratch/corrections/candidates.jsonl`, which is gitignored. `session-start` and `precompact`
-report "N candidates pending". List them with `emberdoor memory candidates`, then dispatch
+report "N candidates pending". List them with `emberdoor.mjs memory candidates`, then dispatch
 `memory-curator` to judge them. Nothing becomes a fact without the curator, and a candidate that the
 curator rejects is simply dropped. Questions, quoted lines, code fences, prompts over 4000 characters
 and sentences that look like credentials are never captured; the user:password part of a URL is replaced by `[REDACTED]` first.

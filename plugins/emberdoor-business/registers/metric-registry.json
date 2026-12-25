@@ -1,0 +1,33 @@
+{
+  "format": "register.1",
+  "id": "metric-registry",
+  "title": "Metric registry",
+  "purpose": "What does each metric mean, who computes it from which export, and do all its users mean the same thing?",
+  "boundary": "A clean check says every use of a metric carries one definition with an owner. It does not say the definition is the right one, or that the export is complete or correct.",
+  "requirements": ["REQ-K410B-006", "REQ-CMP-008"],
+  "fields": {
+    "metric": { "type": "text", "about": "The name of the metric, the same wherever it is used.", "required": true, "pattern": "[a-z0-9]+(-[a-z0-9]+)*" },
+    "usedBy": { "type": "text", "about": "The check, report or key result that uses it.", "required": true },
+    "aggregate": { "type": "choice", "about": "How it is computed: count of rows, sum or mean of a column, or rate (sum of column divided by sum of per).", "required": true, "values": ["count", "sum", "mean", "rate"] },
+    "column": { "type": "text", "about": "The export column that is summed or averaged; the numerator of a rate." },
+    "per": { "type": "text", "about": "The export column that is the denominator of a rate." },
+    "numeratorSet": { "type": "text", "about": "For a rate: which records the numerator counts over, for example trials started in the month." },
+    "denominatorSet": { "type": "text", "about": "For a rate: which records the denominator counts over. It must be the same set." },
+    "unit": { "type": "text", "about": "The unit of the result, for example EUR or ratio.", "required": true },
+    "window": { "type": "text", "about": "The period the export covers, for example 2026-11. The export is not filtered for you.", "required": true },
+    "export": { "type": "text", "about": "The CSV file in the project the value is computed from.", "required": true },
+    "rowLimit": { "type": "number", "about": "The most rows the source can return in one export, if it has a limit.", "min": 1, "whole": true },
+    "owner": { "type": "person", "about": "Who decides what this metric means.", "required": true },
+    "checkedOn": { "type": "date", "about": "The day the definition was last checked against the export.", "required": true, "notFuture": true }
+  },
+  "rules": [
+    { "id": "two-definitions", "kind": "agree", "by": ["metric"], "fields": ["aggregate", "column", "per", "numeratorSet", "denominatorSet", "unit", "window", "export"], "why": "Two users of one metric mean different things by it." },
+    { "id": "one-row-per-use", "kind": "unique", "fields": ["metric", "usedBy"], "why": "One use of a metric has one definition." },
+    { "id": "no-column", "kind": "need", "when": { "aggregate": ["sum", "mean", "rate"] }, "fields": ["column"], "why": "Say which column is computed." },
+    { "id": "rate-without-sets", "kind": "need", "when": { "aggregate": "rate" }, "fields": ["per", "numeratorSet", "denominatorSet"], "why": "A rate needs its denominator, and the two sets it counts over." },
+    { "id": "rate-sets-differ", "kind": "compare", "field": "numeratorSet", "is": "=", "than": { "field": "denominatorSet" }, "when": { "aggregate": "rate" }, "why": "A rate whose numerator and denominator cover different records is not a rate." }
+  ],
+  "example": [
+    { "id": "use-1", "metric": "trial-conversion", "usedBy": "weekly-review", "aggregate": "rate", "column": "converted", "per": "started", "numeratorSet": "trials started in the month", "denominatorSet": "trials started in the month", "unit": "ratio", "window": "2026-11", "export": "exports/trials.csv", "owner": "Ada Example", "checkedOn": "2026-12-24" }
+  ]
+}

@@ -95,6 +95,7 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 | [`git-push-force`](/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-reset-hard-remote`](/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`history-rewrite`](/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`person-decision`](/it/reference/gates/person-decision/) | `guard-bash.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
 | [`protected-path`](/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` | `overrides.json` | `protectedPaths: []` |
 | [`read-before-write`](/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` | `overrides.json` | `readBeforeWrite: false` |
 | [`rm-recursive-force`](/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
@@ -108,18 +109,80 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 
 <!-- gen:gates:end -->
 
+## Che cosa rifiuta il gate di completamento
+
+Per impostazione predefinita `verify-before-claiming` rifiuta esattamente gli stop che il gate della 0.3.5 rifiutava, decisi dallo stesso codice: una frase di un breve elenco in inglese, come "all tests pass" o "ready to merge", nella sessione principale, senza alcun controllo a sostegno. Le rifiuta anche in un repository annidato senza impostazioni proprie, dentro un progetto che ha Emberdoor, dove la 0.3.5 taceva. Cerca la frase e non il suo significato, quindi rifiuta anche "it is not ready to merge" e "fixed the bug, I did not run the tests", una volta; lo stop successivo passa. Conosce pochi strumenti: anche un vero successo di `tox`, `rspec` o `python -m unittest` accanto a una delle sue frasi viene rifiutato una volta.
+
+Per ogni altro stop cerca una dichiarazione nel messaggio finale e scrive una ricevuta sotto `.emberdoor/`, che dice `verified` solo quando la sostiene un controllo eseguito che non mostra fallimenti che riconosce. Non viene mostrato nulla. Quindi una dichiarazione falsa in un'altra lingua, con altre parole o fatta da un subagente è registrata come `not-verified`, e il turno può chiudersi.
+
+Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop registrati su una sola macchina, nelle sessioni che hanno costruito Emberdoor. La regola nuova, che rifiuta un messaggio che dice che test, build o controlli sono passati quando la registrazione lo contraddice o non contiene nulla, ne ha rifiutati 6. Sono stati letti tutti e 6: 1 era giusto e 5 no, per esempio una frase che descriveva un piano o un progetto. La soglia fissata prima era 8 giusti su 10. Sei casi di un solo progetto dicono poco sul tuo, ma non bastano per fermare il tuo lavoro. Con il valore predefinito gli stessi stop hanno dato 0 rifiuti. Con gli avvisi accesi ne hanno dati 167: 164 `not-verified` e 3 `partly`, che pure avvisa. Di un campione di 30 estratto dai 164, 8 erano giusti (27%, e con un campione così piccolo la quota vera sta all'incirca fra 14% e 44%). Sono troppo pochi per mostrarli, quindi gli avvisi sono spenti.
+
+`verify.refuse` in `.emberdoor/config.json` chiede di più:
+
+| Valore | Che cosa viene rifiutato | Rifiutati dei 628 |
+|---|---|---|
+| `"phrases"` (predefinito) | ciò che rifiutava il gate della 0.3.5 | 0 |
+| `"claims"` | anche un messaggio che dice che test, build o controlli sono passati, quando la registrazione lo contraddice o non contiene nulla; subagenti compresi | 6 |
+
+`verify.warnings: true` mostra ciò che dice la ricevuta, a te e, per un subagente, all'agente che lo ha avviato. È sperimentale, con la cifra qui sopra: circa 1 avviso su 4 era giusto.
+
+## Stack senza pacchetto
+
+Un pacchetto di stack contiene i controlli per una tecnologia. `emberdoor init` propone i pacchetti che corrispondono a un
+repository, e [`emberdoor stacks check`](/it/how-to/check-a-stack/) ne esegue uno quando lo nomini.
+
+<!-- gen:stacks:start -->
+
+Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.json`. "Nessun pacchetto" significa che lo stack è riconosciuto e nominato, e che nessun controllo suo viene eseguito: possono comunque esistere agenti che lo conoscono. "Non riconosciuto" significa che nemmeno `init` lo nomina.
+
+1 dei 19 stack conosciuti ha un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
+
+| Stack | Pacchetto | Plugin | Previsto in |
+|---|---|---|---|
+| Node.js and TypeScript | `node-typescript` | `emberdoor-dev` | distribuito |
+| .NET and C# | nessun pacchetto |  | M48 |
+| Android | nessun pacchetto |  | M51 |
+| Angular | nessun pacchetto |  | non previsto |
+| C and C++ | nessun pacchetto |  | M104 |
+| Dart and Flutter | nessun pacchetto |  | M53 |
+| Deno | nessun pacchetto |  | non previsto |
+| Django | nessun pacchetto |  | M104 |
+| Elixir | nessun pacchetto |  | non previsto |
+| Go | nessun pacchetto |  | M47 |
+| Java and the JVM | nessun pacchetto |  | M49 |
+| PHP | nessun pacchetto |  | M104 |
+| Python | nessun pacchetto |  | M50 |
+| React Native | nessun pacchetto |  | M53 |
+| React and Next.js | nessun pacchetto |  | M45 |
+| Ruby and Rails | nessun pacchetto |  | M104 |
+| Rust | nessun pacchetto |  | M104 |
+| Swift and iOS | nessun pacchetto |  | M52 |
+| Vue and Nuxt | nessun pacchetto |  | M104 |
+
+<!-- gen:stacks:end -->
+
 ## Che cosa il gate di completamento non dimostra
 
-`verify-before-claiming` (`hooks/stop-verify.mjs`) dimostra una cosa sola: un comando Bash con la forma di un test, di una build o di un lint è terminato senza risultato d'errore prima, nello stesso turno. Non dimostra:
+In una ricevuta di `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` significa soltanto che un comando che controlla questo tipo di dichiarazione è stato eseguito ed è riuscito in questa sessione: nel checkout modificato, dopo l'ultima modifica che il gate ha visto, con codice di uscita 0 o con il riepilogo completo di un runner noto. Dove quel comando era una parte dei controlli, può esserlo stato, o ha eseguito meno test di un conteggio che riconosce nel messaggio, la parola è `partly`. Nel dubbio è `not-verified`. La [pagina del gate](/it/reference/gates/verify-before-claiming/) riporta la regola. Non dimostra:
 
-- **Che i test siano quelli pertinenti.** Conta qualunque comando corrispondente, quindi `npm run lint` soddisfa un'affermazione su una correzione. Non sa se i test coprono la modifica.
-- **Che la suite completa sia stata eseguita.** Conta anche l'esecuzione di un solo file.
-- **Che ogni requisito sia coperto.** Non legge requisiti, ticket o diff.
-- **Che l'esecuzione sia successiva all'ultima modifica.** Il gate risale fino al messaggio utente che ha aperto il turno e accetta qualunque comando di verifica riuscito in quel turno, anche eseguito prima di modifiche successive.
-- **Affermazioni in altre lingue.** Il pattern è un'espressione regolare inglese, senza distinzione tra maiuscole e minuscole, su queste frasi: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` e `done and tested`. "Fatto." o un'affermazione in italiano non lo attivano.
-- **Runner non riconosciuti.** Riconosce `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `cargo` e `make` seguiti da `test`, `verify`, `check`, `build`, `lint`, `e2e` o `ci`, più `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `npx jest`, `npx vitest` e `npx playwright`. Un'esecuzione di `jest`, `vitest` o `playwright` senza prefisso, di `bazel`, `tox`, `rspec` o `swift test` non conta. Un comando che inizia con `echo`, `grep`, `cat` o un sottocomando `git` di sola lettura non conta mai.
+- **Che i test siano quelli pertinenti.** Per "fatto" conta qualunque comando di test del progetto, anche l'esecuzione di un solo file, e la ricevuta dice allora che ne è stata eseguita solo una parte. Non sa se i test coprono la modifica.
+- **Che ogni requisito sia coperto.** Non legge ticket né diff; i criteri di accettazione contano solo quando alla ricevuta è collegato un `requirement.v1`.
+- **Scritture che non vede.** Un processo figlio che scrive un file che la riga di comando non nomina; una modifica fatta da un altro agente tramite lo strumento Agent, che il trascritto della sessione non mostra; uno strumento MCP il cui input non nomina un percorso.
+- **Che cosa conta come controllo, quando il progetto non lo dichiara.** Senza `verify.profiles` lo decidono gli script del manifest e i workflow di CI del progetto, e un agente che può modificarli può cambiarlo. `.emberdoor/config.json` è l'unica fonte protetta in scrittura.
+- **Che cosa uno script chiama test.** Per uno script come `npm test` o `make test` il codice di uscita 0 non basta: l'output deve mostrare un test riuscito. Uno script che stampa una riga del genere senza eseguire alcun test viene creduto.
+- **I linguaggi che i suoi dati non elencano.** Un file modificato conta come provato solo quando lo stack di un test riuscito ne elenca il linguaggio. Nessuno stack elenca css, html, sql o Lua, quindi una modifica lì finisce come `not-verified`. `make test`, `bazel test` e un comando dichiarato in `verify.profiles` sono considerati validi per ogni file, e il gate non può controllare che lo siano.
+- **Turni spezzati da un messaggio.** Un semplice messaggio dell'utente registrato a metà turno viene letto come l'inizio di un nuovo turno, quindi le modifiche fatte prima non vengono giudicate. Una notifica di un task non spezza il turno.
+- **Un risultato che non può leggere.** Quando un controllo è certamente partito e non mostra fallimenti, ma la riga ne nasconde il risultato o lo manda in un file, la ricevuta dice `not-verified`. Un log stampato da un comando successivo non viene letto come risultato. Lo stesso accade quando un'esecuzione è fallita e il messaggio non dichiara nulla a parole. Con `verify.warnings` acceso, dove il runtime mostri l'avviso per un subagente non è documentato; l'agente padre viene informato.
+- **Programmi per cui non ha dati.** Una rimozione, un'installazione, uno script o un subagente dopo un'esecuzione riuscita la mettono in dubbio. Un programma con un nome proprio, come `protoc`, `terraform fmt` o `docker run`, no, e il successo resta valido.
+- **Meson e Ninja con `-C`.** Per `meson test -C build` o `ninja -C build test` la ricevuta dice `partly`, cioè una parte dei controlli, anche quando era l'intera suite.
+- **Chi ha scritto la ricevuta.** È un semplice file sotto `.emberdoor/`; nulla al suo interno prova che l'abbia scritta l'hook.
+- **Modifiche di cui la riga non nomina la directory.** `$D/a.js`, con D calcolato, da solo non dichiara nulla. Rende soltanto superati i successi precedenti.
+- **Output grandi.** Giudica l'anteprima che il trascritto conserva, non un output che Claude Code ha salvato in un file.
+- **Stack senza dati, o senza un comando di test noto.** sbt non ha una voce in `data/stacks.json`: dichiara i suoi comandi in `verify.profiles`, altrimenti contano i suoi passi di CI. Uno stack può anche essere riconosciuto senza un comando che ne dimostri i test, come un `go.work` senza un modulo accanto o un'app nota solo per il suo `Podfile`: la ricevuta lo dice, e nulla viene chiamato verificato.
+- **Opzioni senza regola.** Le opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti sono lette con un pattern generale e una tabella. Un'opzione di un runner fuori da entrambi non viene riconosciuta, e l'unica rete è il controllo dell'output.
+- **Una sessione dal vivo su Windows o con PowerShell.** Le regole sui percorsi (lettere di unità, maiuscole, entrambi i separatori) e quelle sulle scritture PowerShell sono provate con payload registrati, non in una sessione dal vivo.
 
-Legge le ultime 400 righe della trascrizione, si astiene se la trascrizione non è leggibile e si fa da parte in un turno che è già la continuazione di un blocco precedente.
+Per la ricevuta legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB dove quelli non bastano. Una dichiarazione la cui esecuzione sta più indietro viene registrata come non misurabile. Un messaggio con una delle frasi dell'elenco gli fa leggere tutto il trascritto. Un trascritto illeggibile non dà alcun parere e registra una metrica `gate_could_not_measure`. Rifiuta uno stop una volta per turno; con `"claims"` al massimo due, poi lo rilascia con una ricevuta `completed` e un avviso. `verify.gate: "phrase"` lascia solo il gate della 0.3.5, senza ricevuta.
 
 ## Quando un hook non riesce a girare
 
@@ -147,9 +210,14 @@ Non è giudicata quando la stringa del comando non dice che cosa viene scritto:
 - **Un processo figlio.** `npm install`, `make`, uno script, un interprete che esegue un file
   (`node scripts/gen-workflows.js`), un container. Nessun hook vede che cosa scrivono.
 - **Il codice in linea di un altro programma**, come `python3 -c`, `node -e`, `awk`,
-  `find -exec`, `xargs` o `eval`.
+  `find -exec`, `xargs` o `eval`. Per i file della cartella di stato che chiedono sempre conferma,
+  `find` e `xargs` sono letti: vedi il [gate protected-path](/it/reference/gates/protected-path/).
 - **Una destinazione o un contenuto tenuti in una variabile o prodotti da un comando**, come
   `> "$OUT"` o `echo "$CONTENT" > file`.
+- **Una parola sconosciuta senza virgolette**, come `rm docs/$X.md`. La shell può dividerla in più parole, e
+  ognuna può essere un altro percorso. Il gate la legge come una parola sola.
+- **Una cartella che si conosce solo quando il comando gira**, dopo un cambio di directory. Quello che la segue
+  è giudicato dalla radice del progetto.
 - **File non nominati**: una copia ricorsiva, un archivio, una patch, la rinomina di una directory.
 - **Forme PowerShell** diverse dai cmdlet di scrittura e dalle redirezioni, come
   `[IO.File]::WriteAllText(…)` o `Invoke-WebRequest -OutFile`.
@@ -181,16 +249,6 @@ Ogni limite indica dove il comportamento è documentato.
 - **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con `Bash|Monitor` e `PowerShell`, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/it/reference/hooks/).
 - **Code Mode.** Con il Code Mode sperimentale di Claude Code, Claude scrive del JavaScript che chiama gli strumenti. La sua documentazione dice che gli hook girano per ognuna di quelle chiamate, quindi i gate le leggono; Emberdoor non lo ha provato, e nessun gate legge il JavaScript stesso. Vedi [Hook](/it/reference/hooks/).
 - **Un Claude Code più vecchio viene segnalato, non corretto.** Emberdoor non può far eseguire una protezione a una versione vecchia. Te lo dice: `emberdoor doctor` stampa `protection INACTIVE on Claude Code <versione>` ed esce con 1, e l'hook session-start nomina la lacuna una volta per sessione. Per impostazione predefinita si limita a dirlo (`runtime.unsupported: "warn"`); nega le chiamate solo con `"block"`. La versione è letta da `AI_AGENT`, una variabile che Claude Code imposta ma non documenta, misurata in un hook solo sulla 2.1.339, e altrimenti da `claude --version`, che è il `claude` nel PATH e può non essere la sessione in esecuzione. Quando nessuna delle due risponde il risultato è could-not-measure, non una lacuna con un nome. Tra la 2.1.332 e la 2.1.336 `emberdoor doctor` esce con 2, perché il comportamento di `ask` in headless è stato misurato solo sulla 2.1.337. Vedi [Compatibilità](/it/reference/compatibility/#il-preflight).
-- **Un comando in background può passare per finito.** Claude Code sposta un comando in background quando
-  raggiunge il timeout, quando lo chiedi tu o per consegnare un messaggio, e il risultato non riporta errori.
-  Il gate sulle dichiarazioni di completamento accetta quell'esecuzione di test come se fosse riuscita: il
-  caso è stato riprodotto il 2026-12-17 con un payload scritto a mano. Se conta che i test passino davvero, guarda il loro
-  output.
-- **Il gate sulle dichiarazioni di completamento è stretto.** Scatta solo su un elenco fisso di
-  frasi, quindi un semplice «Done.» passa. Accetta qualsiasi comando di test, build o lint che nel
-  turno non abbia restituito un errore, quindi un lint riuscito lo soddisfa. Legge al massimo le
-  ultime 400 righe del trascritto e si astiene quando il trascritto non è leggibile. Non può sapere
-  se i test eseguiti coprono la modifica. Vedi i [Gate](/it/concepts/gates/).
 - **Il gate sui segreti copre dieci formati: `aws-access-key`, `aws-secret-key`, `github-token`, `anthropic-key`, `openai-key`, `stripe-key`, `slack-token`, `private-key`, `jwt` e `connection-string`.** I file che finiscono in `.example`, `.sample` o
   `.template` sono saltati, tre valori di documentazione AWS sono ammessi e `secretScan: false`
   spegne tutti i rilevatori. Un segreto in un altro formato passa.
@@ -247,6 +305,29 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
   regole più recenti ne sono stati colti 16 su 70.
 
 L'elenco completo è nella [pagina sull'analisi](/it/how-to/scan-agent-surface/#che-cosa-non-vede).
+
+## Che cosa `emberdoor inventory` non fa
+
+[`emberdoor inventory`](/it/how-to/inventory-a-repository/) registra i file di un repository. Non li
+comprende.
+
+- I documenti esistenti sono elencati e non convertiti.
+- Conserva nomi di variabili, non valori. In un file insolito un pezzo di valore può ancora essere preso per un
+  nome.
+- Il suo elenco di lettura lascia fuori i file d'ambiente, i file il cui nome è in un elenco fisso di file di
+  credenziali e quelli in cui lo scanner di segreti trova qualcosa. Ogni altro nome non viene riconosciuto. Una password in un file sorgente tracciato, in una forma che lo
+  scanner non conosce, non viene riconosciuta, e ogni agente che apre quel file la legge. Lo stesso vale per un file
+  `.env` che un agente apre da sé.
+- Può non vedere una modifica dentro un file senza identificativo di git: uno che non è nel commit così com'è, o che
+  non può stare nell'elenco di lettura, come `.env`. `status --all` indica questi file. Senza git non può dire se è
+  aggiornato.
+- Non guarda dentro immagini, audio, video, caratteri tipografici e archivi.
+- Dice "not complete" (non completo) ed esce con 2 quando qualcosa non è stato letto per intero, come un testo
+  oltre 4.000.000 di byte.
+- Le letture di una variabile sono testo confrontato: i due elenchi delle differenze indicano dove
+  guardare, non sono una prova.
+- Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.
+- Non è mai stato eseguito su Windows.
 
 ## Che cosa Emberdoor non è
 

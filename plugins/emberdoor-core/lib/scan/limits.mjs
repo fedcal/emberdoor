@@ -4,6 +4,8 @@ export const LIMITS = Object.freeze({
   // ~/.claude.json carries per-project history and is routinely larger than any settings file.
   stateBytes: 20_000_000,
   files: 5_000,
+  // Links inside the tree are followed, so the folders are counted too.
+  folders: 10_000,
   depth: 20,
   matchesPerRule: 20,
   totalBytes: 60_000_000,

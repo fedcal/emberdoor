@@ -1,0 +1,58 @@
+name: Godot engine trial
+
+# OFF. Downloading a real engine in CI waits for the maintainer's yes. It has never run.
+# To turn it on: set the repository variable EMBERDOOR_GODOT_ENGINE to `on`, then start it by hand.
+# The names of the programs inside each archive (`binary`) are NOT verified: no archive was opened.
+# Version, archive names and SHA-256 digests read on 2026-12-24 from
+# https://api.github.com/repos/godotengine/godot/releases/tags/4.8-stable
+# Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    name: Run check against Godot 4.8 (${{ matrix.os }})
+    if: ${{ vars.EMBERDOOR_GODOT_ENGINE == 'on' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            file: Godot_v4.8-stable_linux.x86_64.zip
+            sha256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+            binary: Godot_v4.8-stable_linux.x86_64
+          - os: macos-latest
+            file: Godot_v4.8-stable_macos.arm64.zip
+            sha256: dfeed8673bc0795672fd895cec7ec0b0a7fe11185b1bff75cfe9883af6f1868a
+            binary: Godot.app/Contents/MacOS/Godot
+          - os: windows-latest
+            file: Godot_v4.8-stable_win64.exe.zip
+            sha256: a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001
+            binary: Godot_v4.8-stable_win64_console.exe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Download one release and verify it before opening it
+        shell: bash
+        env:
+          FILE: ${{ matrix.file }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir godot
+          curl -fsSL -o "godot/$FILE" "https://github.com/godotengine/godot/releases/download/4.8-stable/$FILE"
+          node -e 'const [f, want] = process.argv.slice(1); const got = require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync(f)).digest("hex"); if (got !== want) { console.error(`digest ${got}, expected ${want}`); process.exit(1); }' "godot/$FILE" "$SHA256"
+          unzip -q "godot/$FILE" -d godot
+      - name: Plant the faults and compare with the stand-in
+        shell: bash
+        env:
+          BINARY: ${{ matrix.binary }}
+        run: node plugins/emberdoor-games/test/engine/trial.mjs "godot/$BINARY"

@@ -57,8 +57,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { stateBase } from '../hooks/state-folders.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
@@ -327,7 +327,7 @@ function main() {
   return exit;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   try {
     process.exitCode = main();
   } catch (err) {

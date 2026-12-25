@@ -47,21 +47,36 @@ Output of `node scripts/task-coverage.mjs` (exit 0), generated from the catalogu
 ```text
 Real-task coverage (ROADMAP §2.2)
 
-  emberdoor-ai         no catalogue
-  emberdoor-business   2/7 covered (29%)  R 2/4 · H 0/3
-  emberdoor-core       no catalogue
-  emberdoor-data       no catalogue
-  emberdoor-delivery   no catalogue
-  emberdoor-dev        no catalogue
-  emberdoor-economics  no catalogue
-  emberdoor-growth     no catalogue
-  emberdoor-legal      no catalogue
-  emberdoor-ops        no catalogue
-  emberdoor-oss        no catalogue
-  emberdoor-pmo        no catalogue
-  emberdoor-quality    no catalogue
-  emberdoor-research   no catalogue
-  emberdoor-workflow   no catalogue
+  emberdoor-accounting  6/13 covered (46%)  R 6/13 · H 0/0
+  emberdoor-ai          no catalogue
+  emberdoor-assurance   no catalogue
+  emberdoor-business    4/9 covered (44%)  R 2/4 · H 2/5
+  emberdoor-core        no catalogue
+  emberdoor-data        no catalogue
+  emberdoor-deals       no catalogue
+  emberdoor-delivery    no catalogue
+  emberdoor-dev         no catalogue
+  emberdoor-economics   no catalogue
+  emberdoor-games       no catalogue
+  emberdoor-growth      no catalogue
+  emberdoor-infra       2/4 covered (50%)  R 0/0 · H 2/4
+  emberdoor-legal       no catalogue
+  emberdoor-marketing   no catalogue
+  emberdoor-ops         no catalogue
+  emberdoor-oss         no catalogue
+  emberdoor-people      1/3 covered (33%)  R 0/1 · H 1/2
+  emberdoor-platforms   no catalogue
+  emberdoor-pmo         no catalogue
+  emberdoor-quality     no catalogue
+  emberdoor-research    no catalogue
+  emberdoor-risk        no catalogue
+  emberdoor-sales       no catalogue
+  emberdoor-security    no catalogue
+  emberdoor-service     no catalogue
+  emberdoor-standards   no catalogue
+  emberdoor-support     no catalogue
+  emberdoor-tax         no catalogue
+  emberdoor-workflow    no catalogue
 ```
 
 <!-- gen:task-coverage:end -->
