@@ -16,11 +16,13 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { ownPlugin, pluginAliases } from './names.mjs';
 
 /** Agent types the runtime provides without any file on disk. */
 export const BUILT_IN_AGENTS = ['general-purpose', 'Explore', 'Plan', 'statusline-setup', 'claude-code-guide'];
 
-const isFoundry = (name) => /^foundry-/.test(name);
+/** A plugin of ours, under any name the product has had. */
+export const isFoundry = (name) => Boolean(ownPlugin(name));
 const bare = (id) => String(id).split('@')[0];
 
 function readJson(file) {
@@ -58,7 +60,7 @@ export function installedPlugins(home, projectRoot, enabled) {
   const plugins = [];
   const pathless = [];
   for (const [id, records] of Object.entries(value.plugins)) {
-    if (enabled && !enabled.has(bare(id))) continue;
+    if (enabled && ![bare(id), ...pluginAliases(bare(id))].some((n) => enabled.has(n))) continue;
     for (const rec of Array.isArray(records) ? records : [null]) {
       if (rec?.projectPath && !same(rec.projectPath, projectRoot)) continue;
       if (typeof rec?.installPath !== 'string' || !rec.installPath) { pathless.push(`${id}: the plugin list does not say where it is`); continue; }

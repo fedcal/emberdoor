@@ -9,7 +9,7 @@
  * is not ledgered, or a ledgered one that was never gated, is the drift this rules out;
  * `plugins/foundry-core/test/outward-tools.test.mjs` fails when the copies differ.
  *
- * Node standard library only, no import of any other Foundry module. Every function except the
+ * Node standard library only; the only other module it imports is `names.mjs`, vendored beside it. Every function except the
  * two loaders is pure. Nothing here ever reads `tool_input`: a classification is made from the
  * tool NAME alone, so no argument of a connector call can reach a ledger row or a reason text.
  *
@@ -20,6 +20,8 @@
  *  - a name nothing in the table matches is the table's `default`, which is `outward`.
  */
 import fs from 'node:fs';
+import { readPlain } from './safe-write.mjs';
+import { mentionsNameOf, toolAliases } from './names.mjs';
 
 export const CLASSES = Object.freeze(['local', 'read', 'outward', 'irreversible']);
 export const GATED = Object.freeze(new Set(['outward', 'irreversible']));
@@ -126,6 +128,10 @@ export function compileToolClasses(toolClasses) {
  * `config`, `server`, `irreversible-word`, `outward-word`, `read-word`, `default` or `no-table`.
  * A project override is consulted first, so a project can demote a default; among several
  * overrides the most severe wins.
+ *
+ * An override written while the product had another name still applies to our own tools, but only
+ * if it makes the call `outward` or `irreversible`: a `read` or `local` one is an exemption, and
+ * an exemption holds for the name it was written for and no other.
  */
 export function classifyTool(name, table, overrides = []) {
   const parts = splitToolName(name);
@@ -133,8 +139,11 @@ export function classifyTool(name, table, overrides = []) {
   const result = (cls, basis) => ({ class: cls, ...parts, gated: GATED.has(cls), basis });
 
   let forced = null;
+  const aliases = toolAliases(name);
+  const applies = (o) => o.re.test(name)
+    || (GATED.has(o.cls) && aliases.some((a) => mentionsNameOf(o.re.source, a) && o.re.test(a)));
   for (const o of overrides) {
-    if (o.re.test(name) && (!forced || SEVERITY[o.cls] > SEVERITY[forced])) forced = o.cls;
+    if (applies(o) && (!forced || SEVERITY[o.cls] > SEVERITY[forced])) forced = o.cls;
   }
   if (forced) return result(forced, 'config');
   if (!table) return result('outward', 'no-table');
@@ -198,7 +207,7 @@ export function findApproval(doc, name, today) {
 /** Read `.foundry/approvals.json`; anything unreadable or not an object reads as no attestation. */
 export function readApprovals(file) {
   try {
-    const doc = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
+    const doc = JSON.parse(readPlain(file).replace(/^﻿/, ''));
     return isObj(doc) ? doc : {};
   } catch {
     return {};

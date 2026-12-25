@@ -16,10 +16,10 @@
  * most MAX_PROMPT_CHARS (longer prompts are pasted material, not corrections), and begins with or
  * contains one of the anchored cues below. See skills/memory/SKILL.md for the table.
  */
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
+import { safeWrite, readInside } from './safe-write.mjs';
 import { SECRETS, redactUrlCredentials } from './secrets.mjs';
 
 export const MAX_SENTENCE_CHARS = 240;
@@ -151,7 +151,7 @@ const SESSION_ID = /^[\w-]{1,64}$/;
 
 export function listCandidates(root) {
   try {
-    return fs.readFileSync(storeFile(root), 'utf8').split('\n').filter(Boolean).flatMap((l) => {
+    return (readInside(root, storeFile(root)) ?? '').split('\n').filter(Boolean).flatMap((l) => {
       try { const c = JSON.parse(l); return typeof c.sentence === 'string' ? [c] : []; } catch { return []; }
     });
   } catch { return []; }
@@ -196,10 +196,8 @@ export function removeCandidates(root, keys) {
 
 function saveCandidates(root, all) {
   const file = storeFile(root);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
   const ignore = path.join(paths(root).scratch, '.gitignore');
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '*\n');
-  // Another session may be reading: it finds the old list or the new one, never half of it.
-  const tmp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
-  try { fs.writeFileSync(tmp, all.map((c) => `${JSON.stringify(c)}\n`).join('')); fs.renameSync(tmp, file); } catch (e) { fs.rmSync(tmp, { force: true }); throw e; }
+  if (!fs.existsSync(ignore)) safeWrite(root, ignore, '*\n');
+  // Another session may be reading: safeWrite gives it the old list or the new one, never half of it.
+  safeWrite(root, file, all.map((c) => `${JSON.stringify(c)}\n`).join(''));
 }

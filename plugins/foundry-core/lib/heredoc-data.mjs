@@ -35,8 +35,10 @@
  * included), a subscript (`$x[…]`) or a bracket inside a word, ANSI-C quoting, a `case`
  * terminator, a function definition, a delimiter that is not one plain word (`<<E"O"F`), a
  * heredoc that is never terminated, a line that ends inside a quote or a substitution while a
- * body is pending, and a control character or a space bash does not split on (a carriage
- * return, a no-break space). Measured against bash 5.3 and zsh 5.9 on 2026-12-08.
+ * body is pending, a control character or a space bash does not split on (a carriage
+ * return, a no-break space), and a backslash that ends a line anywhere but in a quoted heredoc body:
+ * the shell joins the two lines before it looks for words, so `<\` and `<` are one `<<`.
+ * Measured against bash 5.3 and zsh 5.9 on 2026-12-08.
  *
  * Bash only. PowerShell has no heredoc; its here-strings are read by lib/shell-pwsh.mjs.
  * What a data heredoc WRITES is still judged: lib/shell-writes.mjs reads the full command, so
@@ -56,6 +58,7 @@
 const WORD_END = '(?=[ \\t\\n;|&<>)]|$)';
 const DELIMITER = new RegExp(`^<<(-?)[ \\t]*(?:'([A-Za-z0-9_]+)'|"([A-Za-z0-9_]+)"|\\\\([A-Za-z0-9_]+)|([A-Za-z0-9_]+))${WORD_END}`);
 const OPERATOR_LOOKAHEAD = 128;
+const FUNCTION = /^[A-Za-z_][\w-]*$/;
 const FD_DUPLICATE = new RegExp(`^(?:\\d+-?|-)${WORD_END}`);
 /** Bash splits words on space, tab and newline. Any other space or control character is refused. */
 const ODD_SPACE = /[\s\u0000-\u001f\u007f\u0085\u200b-\u200f\u2028\u2029\ufeff]/;
@@ -64,6 +67,9 @@ const ODD_SPACE = /[\s\u0000-\u001f\u007f\u0085\u200b-\u200f\u2028\u2029\ufeff]/
  * zsh's `$#NAME`, `$+NAME`, `$^NAME`, `$=NAME`, `$~NAME`. Sticky: matched at an index.
  */
 const SIMPLE_EXPANSION = /\$(?:[#+^=~]{0,2}[A-Za-z_]\w*|\{[A-Za-z_]\w*\}|[?!#$@*0-9-])/y;
+
+/** `${x:-a.b}`, `${f%.md}`, `${n:0:9}`, `${list[@]}`: not `${x:=…}`, which gives a value, nor `${!x}`. */
+const WIDE_EXPANSION = /\$\{#?(?:[A-Za-z_]\w*|\d)(?:\[(?:\d+|[@*])\])?(?::?[-+?%#/,^][\w./:*%#@,+ -]*|:[\d: -]+)?\}/y;
 
 /** What a heredoc may be attached to. '' is a bare redirection (`> file <<EOF`). */
 const CONSUMERS = new Set(['cat', 'tee', '']);
@@ -88,50 +94,77 @@ const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/;
 /** What the shell still expands in the body of a heredoc with an unquoted delimiter. */
 const EXPANDS = /[$`\\]/;
 const NOT_A_FILE = /^\/dev\/null$/;
+/** Outside quotes, what the shell replaces by names it finds, by a list or by a home directory. */
+const COMPLETED = /[*?[{~]/;
 
-const newCommand = () => ({ words: [], toFile: false, heredocs: [] });
+const JOINED = 'a line that a backslash joins to the next one';
+
+const newCommand = () => ({ words: [], toFile: false, targets: [], given: [], read: [], heredocs: [] });
 
 /**
  * One pass over the command: its simple commands (at every nesting level) and its heredocs.
  * `ok` is false, with `why`, as soon as something outside the grammar is met.
+ *
+ * For lib/stored-text.mjs a command also says what separates it from its neighbours (`before`,
+ * `after`), its nesting `depth` and its `&&` `list`, and a word says where it is `quotedAt`,
+ * which plain expansions it holds (`refs`) and whether the shell completes it (`glob`).
+ * `given` are the texts of `<<<`, `read` the files after `<`. `inside` numbers the `$( … )` a command stands in, and `subs` of a word
+ * holds the numbers of the ones it takes its text from.
+ *
+ * `wide`: also a `${…}` whose text holds no quote, `$`, brace or backslash, a bracket in a word, `[[`,
+ * `<( … )`, `name() {` (a command whose words are the name and `()`) and `NAME=( … )` (a command marked `values`).
+ * Only for lib/switchboard-reads.mjs, whose question is what a command names, not where a body ends.
  */
-function scan(cmd) {
+export function scan(cmd, { wide = false } = {}) {
   const commands = [];
   const heredocs = [];
   const stack = []; // "'", '"', or { kind: '$(' | '(', command, word, awaiting }
   let command = newCommand();
-  let word = null; // { text, plain }
+  let word = null; // { text, plain, quotedAt, refs, glob }
   let awaiting = null; // 'in' | 'out': the next word is a redirection operand
   let pending = []; // heredocs opened on this line: { heredoc, depth }
   let substitutions = 0; // how many `$( … )` the call holds
   let why = null;
+  let before = ''; // the operator met last; a new line does not end a pipe or a list
+  let list = 0;
   const fail = (reason) => { why = why ?? reason; };
+  const joinsLines = (at) => cmd[at] === '\\' && cmd[at + 1] === '\n';
 
-  const startWord = (plain) => { if (!word) word = { text: '', plain: true }; if (!plain) word.plain = false; };
+  const startWord = (plain) => {
+    if (!word) word = { text: '', plain: true, quotedAt: Infinity, refs: [], subs: [], glob: false };
+    if (!plain) { word.plain = false; word.quotedAt = Math.min(word.quotedAt, word.text.length); }
+  };
   const endWord = () => {
     if (!word) return;
-    if (awaiting === 'out' && !NOT_A_FILE.test(word.text)) command.toFile = true;
+    if (awaiting === 'given') command.given.push(word);
+    if (awaiting === 'in') command.read.push(word);
+    if (awaiting === 'out' && !NOT_A_FILE.test(word.text)) { command.toFile = true; command.targets.push(word); }
     if (!awaiting) command.words.push(word);
     awaiting = null;
     word = null;
   };
-  const endCommand = () => {
+  const endCommand = (after = '') => {
     endWord();
     awaiting = null;
-    if (command.words.length || command.toFile || command.heredocs.length) commands.push(command);
+    const empty = !(command.words.length || command.toFile || command.heredocs.length);
+    if (!empty) commands.push(Object.assign(command, { before, after, list, depth: stack.length, inside: stack.findLast((f) => f.kind && f.kind !== '(')?.id ?? 0, values: stack[stack.length - 1]?.kind === 'list' }));
+    if (!empty || after !== '\n') before = after;
+    if (after !== '&&' && !(empty && after === '\n')) list += 1;
     command = newCommand();
   };
   // A file descriptor glued to an operator (`2>`, `3<<EOF`) is not a word of the command.
   const beforeOperator = () => { if (word && /^\d+$/.test(word.text) && word.plain) word = null; else endWord(); };
   const open = (kind) => {
-    stack.push({ kind, command, word, awaiting });
+    stack.push({ kind, command, word, awaiting, before, id: substitutions });
     command = newCommand(); word = null; awaiting = null;
+    if (kind !== '(') before = '';
   };
   const close = () => {
-    endCommand();
+    endCommand(')');
     const frame = stack.pop();
     ({ command, word, awaiting } = frame);
-    if (frame.kind === '$(') { startWord(false); word.text += '$()'; }
+    if (frame.kind === '$(' || frame.kind === '<(') { startWord(false); word.text += '$()'; word.path = frame.kind === '<('; word.subs.push(frame.id); before = frame.before; }
+    if (frame.kind === 'list') { word.subs.push(frame.id); before = frame.before; }
   };
   /**
    * A `$` outside single quotes, at `at`. Returns how many characters it consumed (0 after a
@@ -141,14 +174,15 @@ function scan(cmd) {
   const expansion = (at, quoted) => {
     if (cmd[at + 1] === '(') {
       if (cmd[at + 2] === '(') { fail('arithmetic'); return 0; }
-      startWord(false); open('$('); substitutions += 1;
+      startWord(false); substitutions += 1; open('$(');
       return 2;
     }
     SIMPLE_EXPANSION.lastIndex = at;
-    const m = SIMPLE_EXPANSION.exec(cmd);
+    WIDE_EXPANSION.lastIndex = at;
+    const m = SIMPLE_EXPANSION.exec(cmd) ?? (wide ? WIDE_EXPANSION.exec(cmd) : null);
     if (m) {
       if (cmd[at + m[0].length] === '[') { fail('a subscript'); return 0; }
-      startWord(false); word.text += m[0];
+      startWord(false); word.refs.push({ at: word.text.length, raw: m[0] }); word.text += m[0];
       return m[0].length;
     }
     const next = cmd[at + 1];
@@ -177,6 +211,7 @@ function scan(cmd) {
         at = next;
       }
       if (!terminated) { fail('a heredoc that is never terminated'); break; }
+      if (!heredoc.quoted && heredoc.body.includes('\\\n')) { fail(JOINED); break; }
     }
     pending = [];
     return at;
@@ -186,7 +221,8 @@ function scan(cmd) {
   while (i < cmd.length && !why) {
     const ch = cmd[i];
     const top = stack[stack.length - 1];
-    if (top === "'") {
+    if (joinsLines(i)) fail(JOINED);
+    else if (top === "'") {
       if (ch === "'") stack.pop(); else { if (ch === '\n' && pending.length) fail('a line that ends inside a quote while a heredoc body is pending'); word.text += ch; }
       i += 1;
     } else if (top === '"') {
@@ -196,20 +232,19 @@ function scan(cmd) {
       else if (ch === '$') i += expansion(i, true);
       else { if (ch === '\n' && pending.length) fail('a line that ends inside a quote while a heredoc body is pending'); word.text += ch; i += 1; }
     } else if (ch === '\\') {
-      if (cmd[i + 1] === '\n') { if (pending.length) fail('a line continuation while a heredoc body is pending'); i += 2; }
-      else { startWord(false); word.text += cmd[i + 1] ?? ''; i += 2; }
+      startWord(false); word.text += cmd[i + 1] ?? ''; i += 2;
     } else if (ch === "'" || ch === '"') {
       startWord(false); stack.push(ch); i += 1;
     } else if (ch === '`') {
       fail('a backtick substitution');
     } else if (ch === '$') {
       i += expansion(i, false);
-    } else if (ch === '[' && word) {
+    } else if (ch === '[' && word && !wide) {
       fail('a bracket inside a word');
     } else if (ch === '#' && !word) {
       fail('a comment');
     } else if (ch === '<') {
-      if (cmd.startsWith('<<<', i)) { beforeOperator(); awaiting = 'in'; i += 3; }
+      if (cmd.startsWith('<<<', i)) { beforeOperator(); awaiting = 'given'; i += 3; }
       else if (cmd[i + 1] === '<') {
         const m = DELIMITER.exec(cmd.slice(i, i + OPERATOR_LOOKAHEAD));
         // A match that runs to the end of the window may be the start of a longer word.
@@ -220,7 +255,8 @@ function scan(cmd) {
         heredocs.push(heredoc);
         pending.push({ heredoc, depth: stack.length });
         i += m[0].length;
-      } else if (cmd[i + 1] === '(') fail('a process substitution');
+      } else if (cmd[i + 1] === '(' && wide) { startWord(false); substitutions += 1; open('<('); i += 2; }
+      else if (cmd[i + 1] === '(') fail('a process substitution');
       else if (cmd[i + 1] === '&') { beforeOperator(); i += 2; i += (FD_DUPLICATE.exec(cmd.slice(i, i + 16)) || [''])[0].length; }
       else if (cmd[i + 1] === '>') { beforeOperator(); awaiting = 'out'; i += 2; }
       else { beforeOperator(); awaiting = 'in'; i += 1; }
@@ -233,20 +269,24 @@ function scan(cmd) {
       awaiting = 'out';
       if (cmd[i] === '&') {
         i += 1;
+        if (cmd[i] === '|' || cmd[i] === '!') { fail('a redirection written `>&|` or `>&!`'); break; }
         const dup = FD_DUPLICATE.exec(cmd.slice(i, i + 16));
         if (dup && dup[0].length < 16) { i += dup[0].length; awaiting = null; }
       }
     } else if (ch === '\n') {
-      endCommand();
+      endCommand('\n');
       i = pending.length ? readBodies(i + 1) : i + 1;
     } else if (ch === ';') {
-      if (cmd[i + 1] === ';' || cmd[i + 1] === '&') fail('a case terminator'); else { endCommand(); i += 1; }
+      if (cmd[i + 1] === ';' || cmd[i + 1] === '&') fail('a case terminator'); else { endCommand(';'); i += 1; }
     } else if (ch === '|') {
-      endCommand(); i += cmd[i + 1] === '|' || cmd[i + 1] === '&' ? 2 : 1;
+      endCommand(cmd[i + 1] === '|' ? '||' : '|'); i += cmd[i + 1] === '|' || cmd[i + 1] === '&' ? 2 : 1;
     } else if (ch === '&') {
-      endCommand(); i += cmd[i + 1] === '&' ? 2 : 1;
+      endCommand(cmd[i + 1] === '&' ? '&&' : '&'); i += cmd[i + 1] === '&' ? 2 : 1;
     } else if (ch === '(') {
       if (cmd[i + 1] === '(') fail('arithmetic');
+      else if (wide && word?.plain && !command.words.length && !awaiting && FUNCTION.test(word.text) && /^\(\)[ \t\n]*\{[ \t\n]/.test(cmd.slice(i, i + OPERATOR_LOOKAHEAD))) {
+        endWord(); startWord(true); word.text = '()'; endCommand('\n'); i += 2;
+      } else if (wide && word?.plain && !awaiting && /^[A-Za-z_]\w*\+?=$/.test(word.text)) { substitutions += 1; open('list'); i += 1; }
       else if (word || command.words.length || awaiting) fail('a function definition or a parenthesis the gate does not parse');
       else { open('('); i += 1; }
     } else if (ch === ')') {
@@ -256,7 +296,7 @@ function scan(cmd) {
     } else if (ODD_SPACE.test(ch)) {
       fail('a control character or a space that is not a space to bash');
     } else {
-      startWord(true); word.text += ch; i += 1;
+      startWord(true); word.glob ||= COMPLETED.test(ch); word.text += ch; i += 1;
     }
   }
   if (!why) {
@@ -268,7 +308,7 @@ function scan(cmd) {
 }
 
 /** The command's name as typed, '' for a bare redirection, null when it cannot be trusted. */
-function nameOf(command) {
+export function nameOf(command) {
   if (!command.words.length) return '';
   const first = command.words[0];
   if (!first.plain || ASSIGNMENT.test(first.text)) return null;
@@ -282,7 +322,7 @@ function messageSafe(command) {
   if (n === null || command.toFile) return false;
   if (MESSAGE_SAFE.has(n)) return true;
   const sub = command.words[1];
-  return Boolean(MESSAGE_TOOLS[n] && sub && sub.plain && MESSAGE_TOOLS[n].has(sub.text));
+  return Boolean(Object.hasOwn(MESSAGE_TOOLS, n) && sub && sub.plain && MESSAGE_TOOLS[n].has(sub.text));
 }
 
 /**

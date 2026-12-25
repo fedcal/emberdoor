@@ -60,6 +60,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-pmo        no catalogue
   foundry-quality    no catalogue
   foundry-research   no catalogue
+  foundry-workflow   no catalogue
 ```
 
 <!-- gen:task-coverage:end -->

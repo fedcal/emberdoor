@@ -214,6 +214,8 @@ other                         0          0              0
 total                         1          0              0
 
 gate events: 1
+warned: 0
+auto-mode classifier denied: 0, approved: 0, timeout: 0
 malformed lines: 0
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```

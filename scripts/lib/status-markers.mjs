@@ -14,6 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 
 export const STATUSES = Object.freeze(['incubating', 'stable']);
 export const INCUBATING_PREFIX = '[incubating]';
@@ -45,7 +46,7 @@ export function checkStatusMarkers({ root }) {
   const pluginsDir = path.join(root, 'plugins');
   const marketplace = readJson(path.join(root, '.claude-plugin', 'marketplace.json'));
   if (!marketplace || !Array.isArray(marketplace.plugins)) unmeasured.push('.claude-plugin/marketplace.json is missing or has no plugins[]');
-  const names = fs.existsSync(pluginsDir) ? fs.readdirSync(pluginsDir).filter((d) => fs.statSync(path.join(pluginsDir, d)).isDirectory()).sort() : [];
+  const names = fs.existsSync(pluginsDir) ? pluginFolders(pluginsDir) : [];
   if (names.length === 0) unmeasured.push('no plugin directories under plugins/');
   let pluginsChecked = 0;
   for (const name of names) {

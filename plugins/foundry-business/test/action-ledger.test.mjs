@@ -625,7 +625,7 @@ describe('hooks.json', () => {
   const hooks = JSON.parse(fs.readFileSync(HOOKS_JSON, 'utf8')).hooks;
   test('registers PostToolUse in exec form on the documented matcher, with no shell pipeline', () => {
     const entry = hooks.PostToolUse[0];
-    assert.equal(entry.matcher, 'Bash|Write|Edit|WebFetch');
+    assert.equal(entry.matcher, 'Bash|PowerShell|Monitor|Write|Edit|WebFetch');
     const h = entry.hooks[0];
     assert.equal(h.type, 'command');
     assert.equal(h.command, 'node');
@@ -634,8 +634,17 @@ describe('hooks.json', () => {
   });
   test('the PostToolUseFailure entry runs the same script on the same matcher', () => {
     const entry = hooks.PostToolUseFailure[0];
-    assert.equal(entry.matcher, 'Bash|Write|Edit|WebFetch');
+    assert.equal(entry.matcher, 'Bash|PowerShell|Monitor|Write|Edit|WebFetch');
     assert.deepEqual(entry.hooks[0].args, hooks.PostToolUse[0].hooks[0].args);
+  });
+  test('a command that Monitor or PowerShell runs leaves a row; how a Monitor command ends is not known', () => {
+    const root = initRoot();
+    run({ tool_name: 'Monitor', tool_input: { command: 'git push origin main', description: 'a' } }, root);
+    run({ tool_name: 'PowerShell', tool_input: { command: 'git push origin main' } }, root);
+    run({ tool_name: 'Monitor', tool_input: { command: 'npm publish' }, hook_event_name: 'PostToolUseFailure' }, root);
+    run({ tool_name: 'Monitor', tool_input: { command: 'tail -f a.log' } }, root);
+    run({ tool_name: 'Monitor', tool_input: { ws: { url: 'wss://example.com' } } }, root);
+    assert.deepEqual(rowsOf(root).map((r) => [r.tool, r.class, r.outcome]), [['Monitor', 'outward', 'pending'], ['PowerShell', 'outward', 'ok'], ['Monitor', 'outward', 'failed']]);
   });
   test('the hook file the arguments name exists', () => {
     assert.ok(fs.existsSync(HOOK));

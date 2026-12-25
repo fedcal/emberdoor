@@ -17,7 +17,7 @@ Foundry is a personal open source project. There is no support contract and no o
 | Report a wrong or missing page | [Documentation is wrong](https://github.com/fedcal/foundry/issues/new?template=docs-wrong.yml) or [Documentation is missing](https://github.com/fedcal/foundry/issues/new?template=docs-missing.yml) |
 | Propose a new agent or skill | The New agent or skill form in the [issue chooser](https://github.com/fedcal/foundry/issues/new/choose) |
 | Report a vulnerability | [Security](/foundry/en/project/security/). Never a public issue. |
-| Report a Code of Conduct problem | [`CODE_OF_CONDUCT.md`](https://github.com/fedcal/foundry/blob/main/CODE_OF_CONDUCT.md): write through the contact on [federicocalo.dev](https://federicocalo.dev), not in public |
+| Report a Code of Conduct problem | [`CODE_OF_CONDUCT.md`](https://github.com/fedcal/foundry/blob/main/CODE_OF_CONDUCT.md): write through the contact on [federicocalo.dev](https://federicocalo.dev/en/), not in public |
 
 Search the documentation first, in particular [Troubleshoot a Foundry error](/foundry/en/how-to/troubleshooting/) and [Limits](/foundry/en/start/limits/).
 
@@ -44,6 +44,10 @@ The source is [`SECURITY.md`](https://github.com/fedcal/foundry/blob/main/SECURI
 Foundry has no external users evidenced yet, and testers are the fastest way to change that. Install Foundry on your own repository, then open the Tester feedback form in the [issue chooser](https://github.com/fedcal/foundry/issues/new?template=tester-feedback.yml). It asks for your operating system, your versions, the minutes to your first gate firing, what you tried, the output of `foundry gates report` and what blocked you.
 
 The form is public and tied to your GitHub handle. Do not paste secrets, private code or repository names. Foundry has no telemetry, so nothing is sent unless you paste it. The [tester kit](https://github.com/fedcal/foundry/blob/main/docs/validation/tester-kit.md) lists the day-0 and day-14 questions.
+
+## Who contributes
+
+Reports and translations count as code does. The [Contributors](/foundry/en/project/contributors/) page lists who has contributed and shows how to start.
 
 ## What will not be merged
 

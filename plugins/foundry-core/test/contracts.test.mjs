@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { validate, loadSchema } from '../lib/foundry.mjs';
+import { DISCIPLINE_VALID, DISCIPLINE_INVALID } from './discipline-fixtures.mjs';
 
 const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'schemas');
 
@@ -21,6 +22,7 @@ const check = (id, doc) => {
 const evidence = { kind: 'file', ref: 'src/example.js:10', excerpt: 'const x = 1;' };
 
 const VALID = {
+  ...DISCIPLINE_VALID,
   'fact.v1': {
     schema: 'fact.v1', producedBy: 'test-agent', id: 'fact-0001', type: 'convention', scope: 'project',
     title: 'Use two-space indent', body: 'All source files use two-space indentation.',
@@ -160,6 +162,7 @@ const VALID = {
 
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
 const INVALID = {
+  ...DISCIPLINE_INVALID,
   'fact.v1': [
     ['missing required body', (d) => without(d, 'body'), 'missing required property "body"'],
     ['id breaks its pattern', (d) => ({ ...d, id: 'fact-1' }), 'does not match'],
@@ -443,4 +446,11 @@ describe('handoff.v2 against handoff.v1', () => {
     const required = (id) => loadSchema(id, SCHEMA_DIR).schema.required;
     assert.deepEqual(required('handoff.v2').filter((r) => !required('handoff.v1').includes(r)), ['to']);
   });
+});
+
+test('a closed contract refuses an unknown key called like something every object has', () => {
+  const schema = { type: 'object', required: ['toString'], properties: { name: { type: 'string' } }, additionalProperties: false };
+  const errors = validate(schema, JSON.parse('{"name":"x","constructor":"a","valueOf":"b","__proto__":"c"}'));
+  for (const key of ['constructor', 'valueOf', '__proto__']) assert.ok(errors.some((e) => e.includes(`unexpected property "${key}"`)), `${key}: ${errors}`);
+  assert.ok(errors.some((e) => e.includes('missing required property "toString"')), String(errors));
 });
