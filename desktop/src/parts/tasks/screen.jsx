@@ -6,6 +6,7 @@ import { Button, ExampleNote, Frame, List, Message, OpenProject, Panel, Panels, 
 import { useInterface } from '../../ui/platform.mjs';
 import { Line, PageState } from '../../ui/task-pieces.jsx';
 import { AllTasks } from './all.jsx';
+import { Former } from './former.jsx';
 import { NewTask } from './form.jsx';
 import { isCreating } from './new-task.mjs';
 import { topId, topOf } from './places.mjs';
@@ -105,8 +106,8 @@ function NoList({ tasks }) {
 }
 
 function NoTasks() {
-  const { t, parts } = useInterface();
-  return <PageState id="tasks-empty" kind="empty" level={2} title={t('tasks.empty')} actions={<Ways primary />}>{t(hasPage(parts, 'taskImport') ? 'tasks.empty.explain' : 'tasks.empty.create')}</PageState>;
+  const { t, parts, state: { former } } = useInterface();
+  return <PageState id="tasks-empty" kind="empty" level={2} title={t('tasks.empty')} actions={<Ways primary={!former} />}>{t(hasPage(parts, 'taskImport') ? 'tasks.empty.explain' : 'tasks.empty.create')}</PageState>;
 }
 
 function TaskPage({ tasks }) {
@@ -131,5 +132,6 @@ export default function TasksScreen() {
   if (example) return <ExampleNote />;
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel></Panels>;
   if (isCreating(state)) return <NewTask />;
-  return tasks?.rows ? <TaskPage tasks={tasks} /> : <NoList tasks={tasks} />;
+  const isEmpty = tasks?.rows?.length === 0;
+  return <><Former primary={isEmpty} />{tasks?.rows ? <TaskPage tasks={tasks} /> : <NoList tasks={tasks} />}</>;
 }

@@ -6,7 +6,7 @@
  *                    and one from a newer app throws NewerFormat: neither is ever said to be gone
  *   save(tasks)   whole records, new ones and new readings. When it fails, what was not written is not in the list
  *   forget()      deletes all of this project that has a name here, with what was left beside it
- *   folders()     -> [{ folder, tasks, whole }] of every project that has a list which can be read, whichever is open
+ *   folders(), copyFrom(from, to), dropCopied(from, to)   for a folder that was renamed or moved: store-folders.mjs
  *
  * The files say nothing of which task they have, and a damaged one cannot say it either. So their names are in a list of
  * their own, one for each project, which is written first: a task is never on the disk without being named. While they are
@@ -16,7 +16,7 @@
 import { CommandError } from '../../core/command-error.mjs';
 import { problemsOf, TASK_FORMAT } from '../../core/tasks/task.mjs';
 import { createRecords, NewerFormat } from '../records.mjs';
-import { foldersIn } from './store-folders.mjs';
+import { createFolders } from './store-folders.mjs';
 
 const LISTS = 'task-lists';
 const LIST_FORMAT = 1;
@@ -125,7 +125,7 @@ export function createStore({ dataStore, project, digest }) {
   const write = writerOf(files);
   const inTurn = oneByOne();
   return Object.freeze({
-    folders: foldersIn({ dataStore, lists: LISTS, isKnown: ({ format, value }) => format === LIST_FORMAT && isList(value), writtenOf }),
+    ...createFolders({ dataStore, lists: files.lists, listed: LISTS, isKnown: ({ format, value }) => format === LIST_FORMAT && isList(value), files, write, inTurn }),
     async entries() {
       const folder = project.folder();
       const { tasks, whole } = folder ? await writtenOf(folder) : NONE;

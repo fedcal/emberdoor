@@ -53,7 +53,7 @@ const otherPage = (id) => definePart({ id, place: 'page', from: 'tasks', screen:
 
 /** The page with a real session. `answers` can be changed while it is open. */
 async function page({ answers = {}, language = 'en', more = [], project = PROJECT, state = {} } = {}) {
-  const replies = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '1', project }, 'tasks.read': READ, 'tasks.create': { key: 'LOCAL-t33333' }, 'task.read': { task: null }, ...answers };
+  const replies = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '1', project }, 'tasks.read': READ, 'tasks.former': null, 'tasks.create': { key: 'LOCAL-t33333' }, 'task.read': { task: null }, ...answers };
   const asked = [];
   const ask = async (command, input) => { asked.push([command, input]); const reply = await replies[command]; return reply?.error ? { ok: false, error: reply.error } : { ok: true, data: reply }; };
   const news = {};
@@ -362,4 +362,38 @@ test('what comes from outside is shown without what cannot be seen', async () =>
   const [first] = READ.rows;
   const { words } = await page({ answers: { 'tasks.read': { ...NOTHING, rows: [{ ...first, title: 'Export\u202Elive', others: ['x\u200Bz'] }, { ...READ.rows[3], native: 'Boh\u0007', why: ['task.why.unmapped', { state: 'Boh\u0007' }] }], broken: [{ key: 'A\u202EB', newer: false }] } } });
   assert.doesNotMatch(words(), /[\u202E\u200B\u0007]/);
+});
+
+test('a folder that is gone and may be this project is asked about above the list, and only the question of the system answers', async () => {
+  const former = { folder: '/work/orders\u202e-before', sign: 'disk', count: 3, local: 2, own: 1 };
+  for (const [language, title, sign, own] of [['en', 'Is it the same project as before?', /For the disk it is this same folder/, /already has tasks of its own: 1/], ['it', 'È lo stesso progetto di prima?', /Per il disco è proprio questa cartella/, /ha già attività sue: 1/]]) {
+    const { words } = await page({ language, answers: { 'tasks.former': former } });
+    assert.ok(words().startsWith(title), language);
+    for (const said of [sign, own, /3[\s\S]*2/]) assert.match(words(), said);
+    assert.doesNotMatch(words(), /\u202e/, 'a name that turns the text around is shown as it is written');
+  }
+  const one = await page({ answers: { 'tasks.former': former, 'tasks.read': NOTHING, 'tasks.bring': { outcome: 'cancelled' }, 'tasks.refuse': { outcome: 'refused' } } });
+  assert.ok(one.byId('bring-tasks') && one.byId('create-task'), 'also when there is no task here yet');
+  assert.equal(tasksPart.count(one.session.getState()), 1, 'Home and the menu say that something waits');
+  await one.byId('bring-tasks').props.onPress();
+  assert.deepEqual(one.asked.filter(([name]) => name === 'tasks.bring'), [['tasks.bring', { project: PROJECT.path, from: former.folder }]]);
+  assert.equal(one.session.getState().status.key, 'tasks.former.later');
+  assert.ok(one.byId('bring-tasks'), 'a no to the dialog is no answer');
+  one.replies['tasks.bring'] = { outcome: 'brought', count: 2, stays: ['72'] };
+  Object.assign(one.replies, { 'tasks.former': null, 'tasks.read': READ });
+  await one.byId('bring-tasks').props.onPress();
+  const now = one.session.getState();
+  assert.deepEqual([now.status.key, now.status.values, now.focus.id, now.former, now.tasks.rows.length], ['tasks.former.brought.stays', { count: 2, left: 1, keys: '72' }, 'title', null, READ.rows.length]);
+  assert.equal(one.byId('bring-tasks'), undefined);
+  const no = await page({ answers: { 'tasks.former': { ...former, sign: 'name', own: 0 }, 'tasks.refuse': { outcome: 'refused' } } });
+  assert.match(no.words(), /does not make it certain/);
+  no.replies['tasks.former'] = null;
+  await no.byId('refuse-former').props.onPress();
+  assert.deepEqual([no.session.getState().status.key, no.byId('refuse-former')], ['tasks.former.refused', undefined]);
+});
+
+test('when the question about the folder cannot be read the page is the one of always', async () => {
+  const one = await page({ answers: { 'tasks.former': { error: 'unexpected' } } });
+  assert.equal(one.byId('bring-tasks'), undefined);
+  assert.ok(one.byId('open-first'));
 });

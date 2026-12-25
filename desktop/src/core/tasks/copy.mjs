@@ -12,7 +12,8 @@ const MOST_KEYS = 10;
 /** A name is there to be recognised. Longer than this it would push the buttons out of sight. */
 const LONGEST = 80;
 
-const isUnsent = ({ fields }) => Object.values(fields).some((field) => isToSend(field) || isInConflict(field));
+/** Whether the person changed something in it that the platform does not have. */
+export const isUnsent = ({ fields }) => Object.values(fields).some((field) => isToSend(field) || isInConflict(field));
 
 /** `read` has `{ id, key, task }` for each, with null for one that cannot be read. */
 export function lossOf(read) {

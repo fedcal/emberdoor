@@ -14,6 +14,7 @@ The list is the part `tasks`, slice T1: screens E-01 and E-05.
 | `save(tasks)` | a list of whole records, new ones and new readings. One that is not whole refuses all of them |
 | `forget()` | deletes every task of the project that has a name in the list, with the copies left beside it |
 | `folders()` | `[{ folder, tasks, whole }]` of every project with a list that can be read, whichever is open |
+| `copyFrom(from, to)`, `dropCopied(from, to)` | for a folder that was renamed or moved, below. Nothing else may use them |
 
 - **A damaged record is never "gone".** `read` throws `task-damaged`, and `NewerFormat` for one that a newer app wrote. The list names it and shows all the others.
 - Another reading of a task has the same `id`, so it takes the place of the first. A task named twice in one `save` is one task.
@@ -33,6 +34,26 @@ and the page behind it has them all. After the yes everything is read again: whe
 - The history of each task goes with it, except when a write may still be on its way (`writes.open()`), because without it something could be sent twice, and when another folder has the same task.
 - The history is deleted before the records. When the disk stops it halfway, the tasks are still named and the button can be pressed again.
 - An import that is going on writes its next pages after the deletion, so their tasks come back. Nothing is lost.
+
+## A project whose folder was renamed or moved
+
+The tasks are kept by folder, so under a new name the list is empty. When a folder is opened for the first time, `src/services/tasks/former.mjs`
+looks for another one that has tasks and is no longer there, and the page asks "Is it the same project as before?". These are the signs, the surest first:
+
+| Sign | When | What it cannot tell |
+| --- | --- | --- |
+| `disk` | the disk gives both the same number and the same time of creation: it is the same folder | after a move to another disk both change. It is known only for a folder that this version of the app has opened |
+| `repository` | a task of the old folder comes from the GitHub repository that the delivery file of the new one names | two copies of one repository have it too |
+| `name` | the last part of the path is the same | nearly nothing, and the page says so |
+
+- With none of them nothing is asked. So a project with only local tasks, moved to another disk **and** renamed, is not found. Neither is one renamed before this version ever opened it, if it has no repository in its delivery file. Give the folder its old name and open it once.
+- **Never while the old folder is there.** Only `ENOENT` and `ENOTDIR` count as gone. A disk that is not connected looks the same, so the page and the question say to connect it first.
+- The first time is when `task-folders` has nothing about a folder, or when the disk says that another folder is in its place. A question that got no answer stays for the next opening. The version that brings this asks of every folder once.
+- A yes and a no are given in a dialog of the system. Cancel is neither. A no is remembered for the two folders, and the old copy stays on the disk: **no button deletes it**, because the button in the settings is about the project that is open.
+- More than one old folder: one question at a time.
+- **Copied first, deleted after.** Stopped halfway, each task is in one of the two or in both. Before every one is here nothing is deleted there, and the question comes again; after that the next opening ends the work without asking.
+- A task that is in both: the one here stays, unless only the old one has changes that were not sent. When both have some, or a local one is different, or one cannot be read, the old one stays where it was and the page names it.
+- Only the tasks are kept by folder. The history and the open writes go by task, and need nothing.
 
 ## A row: `src/core/tasks/order.mjs`
 
