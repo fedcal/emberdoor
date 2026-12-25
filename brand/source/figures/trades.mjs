@@ -2,7 +2,8 @@
  * The figure of each agent: colour, clothes and tool say the trade, the face is only a face.
  *
  * Inside a department no two agents have the same face. A number alone is the face (people.mjs) with the clothes and
- * the tool of the department; a list has its own of both. The figures approved one by one on 2026-12-25 are kept.
+ * the tool of the department; a list has its own of both. The 82 approved on 2026-12-25 are kept as they are; that of
+ * typescript-engineer came after them.
  */
 
 /** Colour, clothes and tool that a department gives to who has none of their own. */
@@ -31,7 +32,7 @@ const PEOPLE = {
   },
   dev: {
     'solution-architect': [1, 'braces', 'square'], 'python-engineer': 5, 'angular-engineer': 6, 'spring-engineer': 17, 'fastapi-engineer': 7, 'accessibility-engineer': 8, 'database-architect': 12, 'migration-engineer': 13,
-    'persistence-engineer': 3, 'domain-modeler': 11, 'integration-architect': 10, 'protocol-engineer': 14, 'service-versioning-engineer': 18, 'frontend-performance-engineer': 15,
+    'persistence-engineer': 3, 'domain-modeler': 11, 'integration-architect': 10, 'protocol-engineer': 14, 'service-versioning-engineer': 18, 'frontend-performance-engineer': 15, 'typescript-engineer': 16,
   },
   security: { 'appsec-reviewer': 9, 'security-architect': [11, 'zip', 'shield'], 'identity-engineer': 4, 'supply-chain-guardian': 8 },
   quality: { 'test-strategist': [5, 'vneck', 'target'], 'e2e-engineer': 8, 'contract-tester': 10, 'performance-engineer': 4, 'observability-engineer': 11, 'sre-planner': 18, 'code-reviewer': 0 },
