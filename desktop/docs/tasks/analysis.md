@@ -35,7 +35,7 @@ It has twelve parts. Each is a heading of the second level with exactly this nam
 
 - A number is `C1` to `C999` and never changes. `nextCondition(texts)` gives a new one, above every number of every version and of the draft, so the number of a condition that was taken away is not used again. `movedNumbers` finds a number that now stands for another condition.
 - A proof that is not needed says why: "None: the proof of the code is enough". "None" alone is a proof that is missing.
-- That one condition is about what goes wrong and one about a limit (REQ-DESK-210) cannot be read from the words. The page asks for it, and nothing checks it.
+- That one condition is about what goes wrong and one about a limit (REQ-DESK-210) cannot be read from the words. Nothing checks it: the person who approves has to.
 
 ## The questions
 
@@ -74,6 +74,18 @@ the answer about one task is kept as long as its branches do not move.
 ## The draft
 
 `tasks.drafts` keeps one for each task of each folder, in the app's own data: `read`, `save`, `remove`. A draft has the version it began from, with its text, so a version that arrived meanwhile can be told from what the person changed.
+
+## The pages
+
+`src/parts/analysis` is a panel of the page of the task: `reading.jsx` (E-13), `sending.jsx`, and `correcting.jsx` (E-14). The panel reads when it is shown, and again when something about the task changes.
+
+- The page says what is missing first, by name, then who else can see the analysis, the summary, the version, and the text. What the document does not say is "not said", never a guess.
+- **A link leads only to a title of the same document.** Any other address is written out and cannot be pressed.
+- The text is corrected one paragraph or list at a time, as it is written in the file. Tables, code and titles are corrected in the file: no page is drawn for them yet, nor for an analysis that begins from nothing.
+- The window sends the words of one piece, with a `stamp` of the text that it saw. When the text is another one by then, the answer is `analysis-changed`, and nothing is written.
+- A piece cannot change another part: a title of a part, a block that is not closed or a character that nobody sees is refused, and the words stay in the field.
+- What is typed is saved half a second after the first letter that is not saved yet. While that fails, the page says so, the words stay in the field, and `unsaved` is true. Another task can be opened meanwhile: the words are there again when the first one is.
+- A version that arrived meanwhile is joined part by part. Only when both changed the same part the person chooses, with both texts whole in sight.
 
 ## What is missing
 

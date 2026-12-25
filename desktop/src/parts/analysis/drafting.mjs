@@ -90,7 +90,7 @@ export function createDrafting({ drafts, branch, askToConfirm, sha }) {
       if (!isClean(text)) throw new CommandError('analysis-hidden-signs');
       const now = await change(about, async (draft) => {
         const next = orWhy(withPiece(draft.text, draft.language, field, text));
-        if (text.trim() === '' && !await mayDelete(partsOf(draft.text, draft.language).flatMap(({ pieces }) => pieces).find((one) => one.field === field).text)) return draft;
+        if (text.trim() === '' && !await mayDelete(partsOf(draft.text, draft.language).flatMap(({ pieces }) => pieces).find((one) => one.field === field).text)) return { ...draft, typing: { field, text } };
         return { ...draft, text: next, typing: null, place: partIn(field) };
       });
       return viewOf(now, sha);

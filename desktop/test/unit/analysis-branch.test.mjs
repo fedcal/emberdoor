@@ -285,7 +285,7 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
 
   test('what is read says its version, what it lacks and who wrote it, and an older version is there as it was', async () => {
     const s = await wired();
-    assert.deepEqual(await s.say('analysis.read'), { state: 'absent', isLocal: false, draft: { state: 'absent', at: null } });
+    assert.deepEqual(await s.say('analysis.read'), { state: 'absent', where: { branch: 'analysis/70', files: [PATH, 'docs/tasks/70/analisi.md'] }, isLocal: false, draft: { state: 'absent', at: null } });
     await s.commit('analysis/70', { [PATH]: whole({ risks: 'One.' }) });
     await s.draft(whole({ risks: '[See](https://example.com/a) and [the goal](#goal).', estimate: '' }), { commit: (await createAnalysisBranch(s.given).read(s.folder, '70')).commit, text: whole({ risks: 'One.' }) });
     await new Promise((go) => { setTimeout(go, 2100); });

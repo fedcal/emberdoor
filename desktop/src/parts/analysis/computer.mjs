@@ -7,7 +7,7 @@ import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
 import { createDigest } from '../../computer/tasks/digest.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
-import { branchOf, isClean } from '../../core/tasks/analysis.mjs';
+import { branchOf, isClean, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
 import { createDrafting } from './drafting.mjs';
 import { judged, shownOf } from './page.mjs';
 
@@ -98,7 +98,7 @@ export function commands(given, { branch = createAnalysisBranch(given), now = ()
   async function read({ folder, task }, { version }) {
     const [found, { state, at }] = [await branch.read(folder, task.key), await tasks.drafts.read(task.id)];
     const shown = found.state === 'found' ? shownOf(found, version) : { state: found.state };
-    return { ...shown, isLocal: isLocal(task), draft: { state, at } };
+    return { ...shown, where: { branch: branchOf(task.key), files: LANGUAGES.map((language) => pathOf(task.key, language)) }, isLocal: isLocal(task), draft: { state, at } };
   }
 
   return {
