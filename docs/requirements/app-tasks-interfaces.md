@@ -580,7 +580,7 @@ interface PlatformWriter {
   newId(): string;                              // random, 16 characters or more
   isRunning(program: number): boolean;          // whether a program of an earlier start of the app is still there
   /** Reads, and says the calls that are left after those in `done`, always in the same order. Sends nothing. */
-  plan(job: { change: Change, writeId: string, done: WriteCall[] }): Promise<{ state: 'ready', account: { accountId: string, name: string }, calls: PlannedCall[] } | { state: 'no', reason, detail? }>;
+  plan(job: { change: Change, writeId: string, task: string | null, done: WriteCall[] }): Promise<{ state: 'ready', account: { accountId: string, name: string }, calls: PlannedCall[] } | { state: 'no', reason, detail? }>;
   /** Sends one call once, and reads it back. `started` is told the number of the program that can still send. It answers when that program has ended. */
   write(job: OneCall, started: (program: number) => void): Promise<CallAnswer>;
   /** Only reads. `not-sent` needs a proof. */
