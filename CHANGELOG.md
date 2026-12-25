@@ -119,10 +119,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
-- **A hook writes its answer and nothing else on every supported version of Node.** On Node 26.15.1 the
-  reason of a refusal was followed on stderr by two lines from Node itself.
-- **The desktop application opens each page it is asked for.** A page asked for while another one was
-  still opening was not opened.
 - **An installed plugin now holds everything its files point to.** Claude Code installs only the folder of
   a plugin, so each one now contains the licence text, and the links in its README and to `AUTHORING.md`
   are full addresses (#386). Commands in agents and skills that worked only inside this repository now
