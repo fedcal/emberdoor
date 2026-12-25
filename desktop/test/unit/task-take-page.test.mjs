@@ -62,6 +62,29 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
     ['refused', { state: 'refused', reason: 'no-right', detail: 'project-scope', writeId: null }, 'taskTake.refused'],
     ['no state matched', { state: 'no-map', holders: [] }, 'taskTake.match'],
   ];
+  const pressed = [
+    ['a no to the second question', { outcome: 'cancelled', done: ['assignee'], left: ['state'] }, 'taskTake.said.half', ['Half done. Written: Who has it. Not written: State.']],
+    ['a refusal of the second call', { outcome: 'refused', done: ['assignee'], left: ['state'], reason: 'no-right', detail: null }, 'taskTake.said.half', ['Half done. Written: Who has it. Not written: State.', 'This account may not do it.']],
+    ['no answer to the second call', { outcome: 'unknown', done: ['assignee'], left: ['state'], writeId: 'w' }, 'taskTake.said.half', ['Half done. Written: Who has it. Not known whether written: State.', 'Look again']],
+    ['no answer to the first call', { outcome: 'unknown', done: [], left: ['assignee', 'state'], writeId: 'w' }, 'taskTake.said.unknown', ['The app does not know whether it was written.', 'Look again']],
+    ['a no to the first question', { outcome: 'cancelled', done: [], left: ['assignee', 'state'] }, 'taskTake.said.cancelled', []],
+  ];
+  for (const [name, answer, status, sentences] of pressed) {
+    test(`after ${name}, the page says it`, async () => {
+      const host = await open({ 'taskTake.take': answer });
+      await host.session.readTake(ID);
+      await host.session.take();
+      assert.equal(host.session.getState().status.key, status);
+      const drawn = bundled.drawing.draw(host.session, host.ask);
+      for (const sentence of sentences) assert.ok(drawn.includes(sentence), sentence);
+      if (answer.done.length === 0) assert.ok(!drawn.includes('Half done'));
+    });
+  }
+  test('a card that moved is said with both states', async () => {
+    const host = await open({ 'taskTake.read': { ...VIEW, moved: { from: 'Todo', to: 'Review' } } });
+    await host.session.readTake(ID);
+    assert.ok(bundled.drawing.draw(host.session, host.ask).includes('The card was moved since the tasks were read: it was in Todo, and now it is in Review.'));
+  });
   for (const language of ['en', 'it']) {
     for (const [name, data, key] of cases) {
       test(`${name}, in ${language}`, async () => {
