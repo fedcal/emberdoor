@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ABOUT, CAUSES, ENDINGS, KINDS, PHASES, QUIET_AFTER_MS, readEvent, readNews, readOrder, STATUSES } from '../../src/core/engine/events.mjs';
+import { ABOUT, CAUSES, DEPTHS, ENDINGS, KINDS, PHASES, QUIET_AFTER_MS, readEvent, readNews, readOrder, STATUSES } from '../../src/core/engine/events.mjs';
 import { REASONS } from '../../src/core/engine/port.mjs';
 import { emptyRoom, enter, seen } from '../../src/core/engine/room.mjs';
 import { inKernel } from '../repository.mjs';
@@ -49,6 +49,19 @@ test('the closed lists are those of the interface, and its example is an event',
   assert.deepEqual(readOrder(JSON.parse(block('example=phase-order'))), JSON.parse(block('example=phase-order')));
   assert.deepEqual(EVERY.map(readEvent), EVERY);
   assert.deepEqual(Object.keys(FULL), KINDS);
+});
+
+test('an analysis can be asked for in one of the depths of the skill, and nothing else has one', async () => {
+  const kernel = await import(inKernel('lib/task-analysis.mjs').href);
+  assert.deepEqual([DEPTHS, ORDER_SCHEMA.properties.depth.enum], [kernel.DEPTHS, [...kernel.DEPTHS, null]]);
+  for (const phase of PHASES) {
+    const [order, isAnalysis] = [{ ...ORDER, phase }, ['analysis', 'analysis-changes'].includes(phase)];
+    for (const depth of DEPTHS) assert.equal(readOrder({ ...order, depth })?.depth ?? null, isAnalysis ? depth : null, `${phase} ${depth}`);
+    assert.deepEqual(DEPTHS.map((depth) => readOrder({ ...order, depth }) !== null), DEPTHS.map(() => isAnalysis), phase);
+    // Nobody chose: that is said, and no depth takes its place.
+    for (const none of [order, { ...order, depth: null }]) assert.equal(readOrder(none).depth, isAnalysis ? null : undefined, phase);
+  }
+  for (const wrong of ['', 'Full', 'deepest', '--deep', 1, ['full'], true]) assert.equal(readOrder({ ...ORDER, phase: 'analysis', depth: wrong }), null, String(wrong));
 });
 
 test('what is told of the holds is as the interface says', async () => {
