@@ -8,6 +8,7 @@ import { findSecret } from '../../../emberdoor-core/lib/write-rules.mjs';
 import { askRemote } from '../../../emberdoor-core/lib/reach-remote.mjs';
 import { askGit } from '../../../emberdoor-core/lib/safe-git.mjs';
 import { REFUSED, checkWritable, readInside, readPlain } from '../../../emberdoor-core/lib/safe-write.mjs';
+import { contractProblems } from '../../../emberdoor-core/lib/contract-rules.mjs';
 import { planSpawn } from '../../../emberdoor-core/scripts/win-spawn.mjs';
 
-export const kernel = { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, askGit, askRemote };
+export const kernel = { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, askGit, askRemote, contractProblems };

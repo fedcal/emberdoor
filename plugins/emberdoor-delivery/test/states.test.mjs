@@ -14,13 +14,16 @@ const ADR = fs.readFileSync(path.join(ADR_DIR, fs.readdirSync(ADR_DIR).find((f) 
 const diagrams = [...ADR.matchAll(/```mermaid\r?\nstateDiagram-v2\r?\n([\s\S]*?)```/g)]
   .map((m) => [...m[1].matchAll(/^\s*(\S+) --> ([a-z_]+)/gm)].map(([, from, to]) => `${from === '[*]' ? null : from}>${to}`));
 
-const before = ['planned', 'assigned', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable'];
+const before = ['planned', 'in_analysis', 'analysis_ready', 'assigned', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable'];
 const PROSE = {
   // "blocked and cancelled can come from any state before merged"; leaving `blocked` is not in the
   // record: it goes back to the state it came from, or is cancelled.
-  task: [...before.flatMap((s) => [`${s}>blocked`, `${s}>cancelled`, `blocked>${s}`]), 'blocked>cancelled'],
+  // docs/adr/0013, section 2: the two states of an analysis, and a merge that no environment comes before.
+  task: ['planned>in_analysis', 'in_analysis>analysis_ready', 'in_analysis>planned', 'analysis_ready>assigned', 'analysis_ready>in_analysis', 'analysis_ready>planned',
+    'assigned>analysis_ready', 'assigned>in_analysis', 'assigned>planned', 'in_verification>mergeable', ...before.flatMap((s) => [`${s}>blocked`, `${s}>cancelled`, `blocked>${s}`]), 'blocked>cancelled'],
   // "superseded ends a release that has not reached deploying".
-  release: ['cut', 'in_acceptance', 'accepted', 'awaiting_approval', 'approval_expired'].map((s) => `${s}>superseded`),
+  // The same record, section 1: with one environment, publishing is production, and no acceptance comes before it.
+  release: ['cut>awaiting_approval', ...['cut', 'in_acceptance', 'accepted', 'awaiting_approval', 'approval_expired'].map((s) => `${s}>superseded`)],
 };
 
 test('the two diagrams were found in the decision record', () => {
