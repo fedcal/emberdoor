@@ -19,6 +19,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `check-controls.mjs`, which finds on a built page fields without a visible label, vague buttons, rival main
   actions, missing states and small targets, and says what it did not check. The agents and skills that write
   or review interfaces point to it.
+- **25 standard packs** in `emberdoor-standards` (M56 to M61), which apply when the profile says a standard is adopted:
+  the ISO/IEC 27001 family, SOC 2, PCI DSS, NIST CSF, quality and engineering, continuity and risk, artificial
+  intelligence, environment, safety, energy and integrity. The texts of the ISO standards were not read, and every such
+  control says so. `check-card-numbers.mjs` finds numbers like a payment card number that pass the Luhn check digit;
+  `check-nfr-targets.mjs` finds non-functional requirements with no measurable target. The dated list of standards has
+  31 more entries.
 - **`check-ir-runbook.mjs`** in `emberdoor-security` (M39): reads the steps of an incident runbook in their order. It
   exits 1 naming each step that erases memory before a step saves it, 2 when it recognises no step, when one step says
   both or when a file cannot be read. It knows English words and does not know which machine a step is about.

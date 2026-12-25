@@ -4648,8 +4648,12 @@ the clause 4–10 management-system evidence. This is measured by missing 27001 
 
 **Exit criteria:**
 
-- [ ] `gbl-iso27001-*` IDs are unchanged and linked through `mapsTo`.
-- [ ] Any "93 controls" style count stays `[UNVERIFIED]` until verified.
+- [x] `gbl-iso27001-*` IDs are unchanged and linked through `mapsTo`. **Met:**
+      `plugins/emberdoor-standards/test/packs.test.mjs`, "the gbl-iso27001 ids are unchanged, and a control of
+      std-iso27001 links to each" passes: 15 ids, each the target of a link with its source and day.
+- [x] Any "93 controls" style count stays `[UNVERIFIED]` until verified. **Met:** the same file, "no text of the
+      repository states a count of Annex A controls without [UNVERIFIED]", reads the tracked texts and finds none; a
+      planted one is found.
 
 **Agents:** `compliance-engine`, `security-architect`, `evidence-verifier`.
 
@@ -4673,8 +4677,11 @@ evidence. This is measured by schemes covered moving from **2 partial to 3 editi
 
 **Exit criteria:**
 
-- [ ] A PAN-like fixture that passes Luhn exits 1.
-- [ ] A random 16-digit fixture that fails Luhn exits 0.
+- [x] A PAN-like fixture that passes Luhn exits 1. **Met:** `plugins/emberdoor-standards/scripts/check-card-numbers.mjs`;
+      `plugins/emberdoor-standards/test/card-numbers.test.mjs`, "a number like a card number that passes Luhn -> 1,
+      with the file and the line, and never the number".
+- [x] A random 16-digit fixture that fails Luhn exits 0. **Met:** the same file, "16 random digits that fail Luhn -> 0":
+      15 random digits with each of the nine wrong check digits. A file that was not read is a 2.
 
 **Agents:** `compliance-engine`, `appsec-reviewer`.
 
@@ -4699,7 +4706,11 @@ repository evidence. This is measured by quality standards with a pack moving fr
 
 **Exit criteria:**
 
-- [ ] An NFR without a measurable target exits 1 under the 25010 check.
+- [x] An NFR without a measurable target exits 1 under the 25010 check. **Met:**
+      `plugins/emberdoor-standards/scripts/check-nfr-targets.mjs`, the check of `std-iso25010`;
+      `plugins/emberdoor-standards/test/nfr-targets.test.mjs`, "a non-functional requirement without a measurable
+      target -> 1, named", and `packs.test.mjs`, "the check of ISO/IEC 25010 runs from its pack" (fail 1, review 0,
+      could-not-measure 2).
 
 **Agents:** `compliance-engine`, `test-strategist`, `requirements-analyst`.
 
@@ -4718,7 +4729,9 @@ editions under revision. This is measured by the packs covering 22301 (under rev
 
 **Exit criteria:**
 
-- [ ] Every revised standard carries `watch.checkedOn`.
+- [x] Every revised standard carries `watch.checkedOn`. **Met:** `plugins/emberdoor-standards/test/packs.test.mjs`,
+      "every pack about a standard under revision carries watch.checkedOn": ISO 22301, 31000, 45001, 50001, ISO/IEC
+      27002, 27005 and part 3 of 27035, taken from the dated list and read in ISO Open Data on 2026-12-25.
 
 **Agents:** `compliance-engine`, `risk-manager`.
 
@@ -4749,7 +4762,10 @@ moving from **0 ISO** (AI RMF only) **to 4**.
 
 **Exit criteria:**
 
-- [ ] `eu.json` and `std-ai` agree on every date, checked by a test that reads both.
+- [x] `eu.json` and `std-ai` agree on every date, checked by a test that reads both. **Met:**
+      `plugins/emberdoor-standards/test/ai-act-dates.test.mjs`, "eu.json and std-ai name the same days, each under
+      the same rule of the Act": nine dates of Art. 111 and 113, read in CELEX 02024R1689-20260727 on 2026-12-25. Art. 50
+      applies since 2 August 2026, and Art. 50(2) from 2 December 2026 for systems on the market before that day.
 - [x] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
       no entry with its date of application in `eu.json` (REQ-CMP-005). The two points missing today
       are a defect of the released pack, fixed without waiting for this milestone. **Met:**
@@ -4776,7 +4792,10 @@ false pass. This is measured by packs moving from **0 to 5**: 14001:2026, 45001 
 
 **Exit criteria:**
 
-- [ ] With no `site.*` facts, every 14001 / 45001 / 50001 control reports `undetermined`.
+- [x] With no `site.*` facts, every 14001 / 45001 / 50001 control reports `undetermined`. **Met:**
+      `plugins/emberdoor-standards/test/packs.test.mjs`, "with the standard adopted and no site fact, every control
+      of 14001, 45001 and 50001 is undetermined", and `emberdoor.mjs packs show std-iso14001 --profile <file>`, which
+      printed `undetermined` for each of the 8 controls of the three packs.
 
 **Agents:** `compliance-engine`.
 
@@ -4802,6 +4821,10 @@ these instruments moving from **3 to 0**.
 
 - [ ] Every updated control has `checkedOn` set to the re-read date and cites the Cellar CELEX
       source.
+      **Open:** the seven NIS2, DORA and CRA controls were read by software on 2026-12-24, and `pack.sources` of
+      `eu.json` names each with that day and its CELEX address, but a control has no `checkedOn` field in `pack.v1` or
+      `pack.v2`: it needs a newer format, which is M30's migration. Of DORA Art. 5 to 15, 27 and 29 only the opening
+      paragraphs were read.
 
 **Agents:** `domain-researcher`, `evidence-verifier`, `compliance-engine`,
 `accessibility-compliance-analyst`.

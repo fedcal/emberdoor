@@ -3,7 +3,7 @@ title: emberdoor-standards
 description: "Trova i file che citano ancora un'edizione ritirata di una norma, con un elenco di norme e atti UE che dice quando ogni voce è stata letta."
 sidebar:
   order: 16
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 `emberdoor-standards` è **in incubazione** e spento in partenza. Risponde a due domande: quali tuoi file citano
@@ -87,6 +87,34 @@ ricerca con `--catalogue`.
 
 Le norme sono opere protette. L'elenco contiene numeri, titoli e brevi parole nostre, mai il testo di un punto
 né una tabella di controlli.
+
+## Pacchetti di norme
+
+Il plugin porta anche 25 pacchetti, uno per norma o famiglia: sicurezza delle informazioni (ISO/IEC 27001, 27002,
+27005, 27017, 27018, 27035, 27701), garanzia verso terzi (SOC 2, PCI DSS, NIST CSF), qualità e ingegneria (ISO 9001,
+ISO/IEC 25010, 25012, 29119, 12207, 15288, 20000-1), continuità e rischio (ISO 22301, 31000), intelligenza artificiale
+(`std-ai`), ambiente, sicurezza sul lavoro, energia e integrità (ISO 14001, 45001, 50001, 37001, 37301).
+
+Un pacchetto vale solo quando dici che la norma è adottata, con un fatto come `adopts.iso27001` nel profilo di
+[emberdoor-legal](/it/plugins/legal/), il cui motore legge i pacchetti. L'elenco di ciò che è caricato:
+
+```bash
+emberdoor.mjs packs list
+```
+
+Due pacchetti hanno un controllo che puoi lanciare anche da solo:
+
+| Script | 1 quando | 2 quando |
+|---|---|---|
+| `scripts/check-card-numbers.mjs` | un numero simile a quello di una carta di pagamento supera la cifra di controllo di Luhn; ne stampa solo le ultime quattro cifre | un file non è stato letto |
+| `scripts/check-nfr-targets.mjs` | un `requirement.v1` non funzionale non ha un obiettivo misurabile | non ce n'è nessuno da giudicare, o un file non è stato letto |
+
+- I testi delle norme ISO sono a pagamento e non sono stati letti. Ogni controllo di questo tipo lo dice ed è segnato
+  `unverifiedCitation`: è un nostro controllo, non quello che dice un punto della norma.
+- Nessuna persona qualificata ha confermato un pacchetto, e nessuno porta a un certificato.
+- Quello che un repository non può mostrare, come gli infortuni o i consumi di energia, resta `undetermined` con una
+  domanda per una persona. ISO 14001, 45001 e 50001 chiedono anche un fatto sulla sede: `site.operates-premises` o
+  `site.has-employees`.
 
 ## Abilitarlo
 

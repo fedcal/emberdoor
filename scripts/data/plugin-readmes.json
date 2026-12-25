@@ -711,7 +711,7 @@
     ],
     "notFor": [
       "Saying that a standard applies, that somebody meets it or that somebody is certified.",
-      "Assessing a project against a standard or a law (`emberdoor-legal`).",
+      "Running an assessment: the engine of `emberdoor-legal` reads the packs of this plugin.",
       "The text of a standard, which is a protected work."
     ],
     "example": {
@@ -722,6 +722,7 @@
       "It does not see an edition cited without its year, or a standard the list does not hold.",
       "It reads plain text only: a Word, PDF or image file is named, and the answer is \"could not measure\", unless you accept the images with `--allow images`.",
       "The list starts from the standards Emberdoor itself cites; it is not complete for any field.",
+      "The 25 standard packs hold our own checks: the texts of the ISO standards are sold and were not read, and no qualified person has confirmed a pack.",
       "Nothing reads the publishers' pages on a schedule yet, and there are no role agents."
     ],
     "config": {

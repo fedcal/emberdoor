@@ -3,7 +3,7 @@ title: emberdoor-standards
 description: "Find the files that still cite a withdrawn edition of a standard, with a list of standards and EU acts that says when each entry was last read."
 sidebar:
   order: 16
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 `emberdoor-standards` is **incubating** and off by default. It answers two questions: which of your files still
@@ -85,6 +85,33 @@ search with `--catalogue`.
 
 Standards are protected works. The list holds numbers, titles and our own short words, never the text of a
 clause or a table of controls.
+
+## Standard packs
+
+The plugin also ships 25 packs, one for each standard or family: information security (ISO/IEC 27001, 27002, 27005,
+27017, 27018, 27035, 27701), assurance (SOC 2, PCI DSS, NIST CSF), quality and engineering (ISO 9001, ISO/IEC 25010,
+25012, 29119, 12207, 15288, 20000-1), continuity and risk (ISO 22301, 31000), artificial intelligence (`std-ai`),
+environment, safety, energy and integrity (ISO 14001, 45001, 50001, 37001, 37301).
+
+A pack applies only when you say that the standard is adopted, with a fact such as `adopts.iso27001` in the profile of
+[emberdoor-legal](/en/plugins/legal/), whose engine reads the packs. The list of what is loaded:
+
+```bash
+emberdoor.mjs packs list
+```
+
+Two packs carry a check you can also run alone:
+
+| Script | 1 when | 2 when |
+|---|---|---|
+| `scripts/check-card-numbers.mjs` | a number like a payment card number passes the Luhn check digit; only its last four digits are printed | a file was not read |
+| `scripts/check-nfr-targets.mjs` | a non-functional `requirement.v1` has no measurable target | there is none to judge, or a file was not read |
+
+- The texts of the ISO standards are sold and were not read. Every such control says so and is marked
+  `unverifiedCitation`: it is our own check, not what a clause says.
+- No person with a qualification has confirmed a pack, and none leads to a certificate.
+- What a repository cannot show, such as accidents at work or the use of energy, stays `undetermined` with a question for
+  a person. ISO 14001, 45001 and 50001 also need a fact about the site: `site.operates-premises` or `site.has-employees`.
 
 ## Enable it
 
