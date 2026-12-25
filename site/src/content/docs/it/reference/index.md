@@ -24,7 +24,7 @@ Le pagine di riferimento descrivono che cosa fa Emberdoor e nient'altro. La magg
 | [Controlli e copertura dei task](/it/reference/checks/) | Il runner dei controlli del kernel, il contratto check-result.v1, la copertura dei task reali per plugin e lo stato stable o incubating di ogni plugin. |
 | [Modelli e routing](/it/reference/models/) | Il registro dei modelli, le regole di routing per ogni alias, i livelli di effort accettati da ciascun modello e l'audit che verifica ogni agente. |
 | [Registri](/it/reference/registers/) | Tieni un elenco che conta, come debiti, diritti o scadenze, e controllalo con un comando. Il formato, i tipi di campo, le regole e i risultati. |
-| [Catalogo dei connettori](/it/reference/connectors/) | I connettori di piattaforma che Emberdoor conosce, cosa può leggere e modificare ciascuno, cosa non è stato accertato e come funzionano i controlli senza di essi. |
+| [Catalogo dei connettori](/it/reference/connectors/) | I connettori di piattaforma che Emberdoor conosce, cosa può leggere e modificare ciascuno, che cosa non è accertato e come funzionano i controlli senza. |
 | [Contabilità dei token e budget](/it/reference/token-accounting/) | Come Emberdoor registra l'uso misurato dei token, etichetta ogni cifra stimata o misurata, riporta il rapporto di cache-read e avvisa se si supera il budget. |
 | [Agenti](/it/reference/agents/) | Ogni agente Emberdoor: modello, effort, limite di turni, strumenti, contratto di output e percorso sulla blackboard, generati dai file degli agenti. |
 | [Skill](/it/reference/skills/) | Ogni skill Emberdoor: il comando slash con il suo argument hint, un esempio, impostazioni di esecuzione e input/output, generati dai file delle skill. |
