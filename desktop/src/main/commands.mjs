@@ -58,10 +58,14 @@ function createProject(chooseFolder, onClosed = () => {}) {
   });
 }
 
-const loadComputer = (id) => import(new URL(`../parts/${id}/computer.mjs`, import.meta.url).href);
+/** A file of src, by a name made while the app runs: what a switch can leave out is asked for only when its switch is on. */
+export const loadFile = (file) => import(new URL(`../${file}`, import.meta.url).href);
 
-/** `host` is what main.mjs gives to every part: the services, and the ways to the window and to the system. */
-export async function createCommands(parts, host, load = loadComputer) {
+/**
+ * `host` is what main.mjs gives to every part: the services, and the ways to the window and to the system. `join` makes more
+ * services out of all that, for every part too: those of the tasks and the engine (wiring.mjs).
+ */
+export async function createCommands(parts, host, { load = loadFile, join = async () => ({}) } = {}) {
   // Only the approvals may hold it, so a mistake in the wiring stops the app instead of opening a way around.
   if ('decide' in host.cycle) throw new Error('the commands were given the function that decides');
   const openPage = limited(host.openPage);
@@ -75,13 +79,15 @@ export async function createCommands(parts, host, load = loadComputer) {
     // servers of others that are set up there, and what they do is not known to this app.
     openClaude: project.changing(limited(host.openClaude)),
     askToWrite: project.changing(limited(host.askToWrite)),
+    askToConfirm: project.changing(limited(host.askToConfirm)),
     workbench: host.workbench && Object.freeze({ ...host.workbench, doctor: project.changing(host.workbench.doctor) }),
     writer: host.writer && Object.freeze({ ...host.writer, write: project.changing(host.writer.write) }),
     /** Opens a page that is on a list of ours; the window sent only its name on that list. */
     async openListed(page) { if (!page) throw new CommandError('unexpected'); await openPage(page); },
   });
+  const all = Object.freeze(joinOnce('service', [given, await join(given)]));
   const made = await Promise.all(parts.filter((part) => part.commands.length > 0).map(async (part) => {
-    const own = await (await load(part.id)).commands(given);
+    const own = await (await load(`parts/${part.id}/computer.mjs`)).commands(all);
     if (Object.keys(own).sort().join() !== part.commands.toSorted().join()) throw new Error(`the part ${part.id} does not do what it declares: ${Object.keys(own).join()}`);
     return own;
   }));
