@@ -129,11 +129,33 @@ export const secretExempt = ({ rel }) => EXAMPLE_FILE.test(rel);
  */
 export function findSecret(content) {
   step(content.length * SECRETS.length);
-  for (const s of SECRETS) {
-    if (secretMatches(s, content).some((m) => !DOCUMENTED_EXAMPLES.some((example) => m.includes(example)))) return s;
-  }
-  return null;
+  return detectorOf(content);
 }
+const detectorOf = (content) =>
+  SECRETS.find((s) => secretMatches(s, content).some((m) => !DOCUMENTED_EXAMPLES.some((example) => m.includes(example)))) ?? null;
+
+/**
+ * Every text that `value` holds, one to a line, for findSecret(): each name of a field and each string as they are, a
+ * name with its string (some credentials are only known beside their name), and the JSON it is stored as. JSON alone is
+ * not enough: it writes a tab as `\t`, and a pattern that starts at a word then sees the letter `t`.
+ */
+export function textsOf(value) {
+  const texts = [];
+  const json = JSON.stringify(value, (name, v) => {
+    texts.push(name);
+    if (typeof v === 'string') texts.push(v, `${name}=${v}`);
+    return v;
+  }, 2);
+  return [...texts, json].join('\n');
+}
+
+const NOT_SHOWN = '(not shown: it looks like a credential)';
+/** True when `text` looks like a credential. For short texts that go into a message or a log; it is no part of a judgement. */
+export const looksSecret = (text) => detectorOf(String(text)) !== null;
+/** A name from outside as a message may repeat it. */
+export const shown = (name) => (looksSecret(name) ? NOT_SHOWN : String(name));
+/** A value from outside as a message may repeat it, in JSON. */
+export const shownJson = (value) => (looksSecret(textsOf(value)) ? NOT_SHOWN : JSON.stringify(value));
 
 /**
  * The secret check of every place that stores text: the write gate, the shell gate, the memory

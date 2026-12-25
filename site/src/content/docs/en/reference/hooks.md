@@ -308,7 +308,7 @@ It only inspects `.json` files under `.emberdoor/blackboard/`. Four messages, in
 
 | Situation | Message |
 |---|---|
-| Not parseable JSON | `Emberdoor: <file> is not valid JSON (<error>). Blackboard artifacts must be parseable JSON — rewrite it.` |
+| Not parseable JSON | `Emberdoor: <file> is not valid JSON, or not a plain file. Blackboard artifacts must be parseable JSON — rewrite it.` |
 | No `schema` field | `Emberdoor: this blackboard artifact has no \`schema\` field. Every artifact must declare its contract id (e.g. "finding.v1") and \`producedBy\`.` |
 | Unknown contract | `Emberdoor: unknown contract "<id>". Available contracts: adr.v1, compliance-check.v1, …` |
 | Fails validation | `Emberdoor: <file> violates <schema>. Fix it before continuing:` followed by one `- ` line per violation |

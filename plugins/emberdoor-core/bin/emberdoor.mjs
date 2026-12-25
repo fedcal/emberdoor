@@ -685,8 +685,9 @@ function validateCmd([schemaId, target]) {
   let data;
   try {
     data = JSON.parse(text);
-  } catch (err) {
-    console.error(`INVALID against ${schemaId}: ${target} is not valid JSON (${err.message})`);
+  } catch {
+    // Never the parser's own message: Node puts a piece of the file in it.
+    console.error(`INVALID against ${schemaId}: ${target} is not valid JSON`);
     process.exitCode = 1;
     return;
   }

@@ -17,7 +17,7 @@ import { strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
-import { secretIn, secretReason } from './write-rules.mjs';
+import { looksSecret, secretIn, secretReason, shown, shownJson, textsOf } from './write-rules.mjs';
 
 /* ------------------------------------------------------------------ paths */
 
@@ -354,6 +354,8 @@ const MEMORY_RETRIEVAL_RULES = {
 
 /** The rule for a setting. A key such as `constructor`, which every object inherits, has none. */
 const ownRule = (rules, key) => (Object.hasOwn(rules, key) ? rules[key] : undefined);
+/** `key` as shown() gives it. The troubleshooting page is made from this line. */
+const unknownSetting = (issues, key) => issues.push(`config.json: unknown setting "${key}" — Emberdoor reads none of it`);
 
 /**
  * The effective configuration plus every reason it differs from the file on disk.
@@ -401,11 +403,11 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
       merged[key] = value;
       const owned = pluginIssues ? pluginIssues(key, value) : null;
       if (owned) issues.push(...owned);
-      else issues.push(`config.json: unknown setting "${key}" — Emberdoor reads none of it`);
+      else unknownSetting(issues, shown(key));
       continue;
     }
     if (!rule.check(value)) {
-      issues.push(`config.json: "${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead`);
+      issues.push(`config.json: "${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead`);
       continue;
     }
     merged[key] = value;
@@ -418,17 +420,17 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
   merged.memoryRetrieval = { ...defaults.memoryRetrieval };
   if ('memoryRetrieval' in raw) {
     if (!isPlainObject(raw.memoryRetrieval)) {
-      issues.push(`config.json: "memoryRetrieval" must be an object, got ${JSON.stringify(raw.memoryRetrieval)} — using the built-in default instead`);
+      issues.push(`config.json: "memoryRetrieval" must be an object, got ${shownJson(raw.memoryRetrieval)} — using the built-in default instead`);
     } else {
       for (const [key, value] of Object.entries(raw.memoryRetrieval)) {
         const rule = ownRule(MEMORY_RETRIEVAL_RULES, key);
         if (!rule) {
           if (key !== '__proto__') merged.memoryRetrieval[key] = value;
-          issues.push(`config.json: unknown setting "memoryRetrieval.${key}" — Emberdoor reads none of it`);
+          issues.push(`config.json: unknown setting "memoryRetrieval.${shown(key)}" — Emberdoor reads none of it`);
           continue;
         }
         if (!rule.check(value)) {
-          issues.push(`config.json: "memoryRetrieval.${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead`);
+          issues.push(`config.json: "memoryRetrieval.${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead`);
           continue;
         }
         merged.memoryRetrieval[key] = value;
@@ -699,13 +701,11 @@ function withFactLock(root, p, fn) {
 
 /**
  * Throw when `value` holds what looks like a credential, exactly as the write gate would refuse it
- * in a file. Every string in `value` is read as it is, and once more as the JSON it is stored in.
+ * in a file. Every string in `value` and every name of a field is read (textsOf).
  * The message names the kind of credential, never the text.
  */
 export function refuseSecret(root, tool, subject, value) {
-  const strings = [];
-  const json = JSON.stringify(value, (_key, v) => { if (typeof v === 'string') strings.push(v); return v; }, 2);
-  const secret = secretIn(gatePolicy(root)?.cfg ?? config(root), [...strings, json].join('\n'));
+  const secret = secretIn(gatePolicy(root)?.cfg ?? config(root), textsOf(value));
   if (!secret) return;
   recordMetric(root, { kind: 'gate_blocked', gate: `secret:${secret.id}`, tool });
   throw new Error(secretReason(secret, subject));
@@ -951,8 +951,8 @@ let lastMetricsRoot = '';
  */
 const NAME = /^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/;
 const MODEL = /^(?:(?!-|[A-Za-z]--)[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|(?:anthropic\/)?claude-[a-z0-9.-]{1,80}(?:@(?:[0-9]{8}|default|latest))?)(?:\[[0-9]{1,4}[km]\])?$/;
-export const isName = (v) => typeof v === 'string' && NAME.test(v);
-export const isModelName = (v) => typeof v === 'string' && MODEL.test(v);
+export const isName = (v) => typeof v === 'string' && NAME.test(v) && !looksSecret(v);
+export const isModelName = (v) => typeof v === 'string' && MODEL.test(v) && !looksSecret(v);
 const ctxText = (v) => (typeof v !== 'string' || v === '' ? '' : isName(v) ? v : 'other');
 
 export function setEventContext(input) {
@@ -1188,7 +1188,7 @@ export function validate(schema, data, { schemaDir = null, pointer = '#', seen =
     }
     if (schema.additionalProperties === false && schema.properties) {
       for (const key of Object.keys(data)) {
-        if (!Object.hasOwn(schema.properties, key)) fail(`unexpected property "${key}"`);
+        if (!Object.hasOwn(schema.properties, key)) fail(`unexpected property "${shown(key)}"`);
       }
     }
   }

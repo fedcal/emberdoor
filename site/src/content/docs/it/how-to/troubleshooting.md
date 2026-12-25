@@ -61,12 +61,12 @@ Una riga `FAIL` è un fallimento; `CNM` significa could-not-measure; `note` è u
 
 | Messaggio | Correzione |
 |---|---|
-| `config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored` | Il livello superiore di `config.json` deve essere `{ ... }`. Racchiudi le impostazioni in un oggetto. |
 | `config.json: unknown setting "${key}" — Emberdoor reads none of it` | Un refuso o una chiave che Emberdoor non legge. Rimuovila o correggi l'ortografia; le chiavi che iniziano con `_` sono commenti e non vengono segnalate. Chiavi valide: `indexTokenBudget`, `handoffSummaryTokenBudget`, `enforcement`, `protectedPaths`, `readBeforeWrite`, `secretScan`, `verifyOnStop`, `memoryRetrieval`, `tokenBudgets`, `scale`, `lateral`, `lateralStrike`, `connectors`, più le chiavi dichiarate da un plugin abilitato (vedi [Configurazione](/it/reference/configuration/#chiavi-di-proprietà-dei-plugin)); viene segnalata anche una chiave il cui plugin è disabilitato. |
-| `config.json: "${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead` | Il valore ha il tipo sbagliato; quella chiave usa il default, quindi un gate non viene disarmato dal refuso. Usa il tipo indicato dal messaggio. |
-| `config.json: "memoryRetrieval" must be an object, got ${JSON.stringify(raw.memoryRetrieval)} — using the built-in default instead` | Usa `{ "maxFacts": 8, "minScore": 1 }`. |
-| `config.json: unknown setting "memoryRetrieval.${key}" — Emberdoor reads none of it` | Vengono lette solo `maxFacts`, `minScore` e `promptMinScore`. |
-| `config.json: "memoryRetrieval.${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead` | Tipo sbagliato per una chiave di memoryRetrieval; si usa il default. |
+| `config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored` | Il livello superiore di `config.json` deve essere `{ ... }`. Racchiudi le impostazioni in un oggetto. |
+| `config.json: "${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead` | Il valore ha il tipo sbagliato; quella chiave usa il default, quindi un gate non viene disarmato dal refuso. Usa il tipo indicato dal messaggio. |
+| `config.json: "memoryRetrieval" must be an object, got ${shownJson(raw.memoryRetrieval)} — using the built-in default instead` | Usa `{ "maxFacts": 8, "minScore": 1 }`. |
+| `config.json: unknown setting "memoryRetrieval.${shown(key)}" — Emberdoor reads none of it` | Vengono lette solo `maxFacts`, `minScore` e `promptMinScore`. |
+| `config.json: "memoryRetrieval.${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead` | Tipo sbagliato per una chiave di memoryRetrieval; si usa il default. |
 | `config.json is not valid JSON — every setting in it is being ignored` | Stessa correzione della riga doctor con lo stesso testo. |
 | `config.json cannot be read (${err.code}) — every setting in it is being ignored` | Un errore di permessi o filesystem; il codice tra parentesi è il codice di errore Node (per esempio `EACCES`). |
 

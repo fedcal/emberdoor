@@ -319,7 +319,7 @@ controllo:
 
 | Situazione | Messaggio |
 |---|---|
-| JSON non analizzabile | `Emberdoor: <file> is not valid JSON (<errore>). Blackboard artifacts must be parseable JSON — rewrite it.` |
+| JSON non analizzabile | `Emberdoor: <file> is not valid JSON, or not a plain file. Blackboard artifacts must be parseable JSON — rewrite it.` |
 | Campo `schema` assente | `Emberdoor: this blackboard artifact has no \`schema\` field. Every artifact must declare its contract id (e.g. "finding.v1") and \`producedBy\`.` |
 | Contratto sconosciuto | `Emberdoor: unknown contract "<id>". Available contracts: adr.v1, compliance-check.v1, …` |
 | Validazione fallita | `Emberdoor: <file> violates <schema>. Fix it before continuing:` seguito da una riga `- ` per violazione |
