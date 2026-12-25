@@ -7,7 +7,7 @@
  *   proposeTeam(facts, { installed, rules })     every shipped agent once, with a verdict and reasons.
  *   changeTeam(proposal, { add, remove, standIn })   the team a person chose; all of the change or none.
  *   checkTeam(proposal, ids, standIns)           may this list start? For whoever is handed a list.
- *   answerQuestion(question, options)            what scripts/task-team.mjs answers.
+ *   refusedChoice(proposal)      for a saved choice that cannot be read. scripts/task-team.mjs reads it.
  *
  * `facts.touches` is the table of the approved analysis: { [area]: { answer: 'yes' | 'no', point, kinds } }.
  * Any other answer, an area that is absent or there twice, a `no` that does not say where it looked (for the
@@ -351,7 +351,7 @@ export function changeTeam(proposal, asked = {}) {
 /** The list can come from a file that anybody can write, so everything is looked at again here. */
 export function checkTeam(proposal, ids, given) {
   const standIns = pairs(given);
-  const names = unique([...listed(ids),...standIns.map((s) => s.agent)]);
+  const names = unique([...listed(ids), ...standIns.map((s) => s.agent)]);
   const lacking = proposal.agents.filter((a) => a.lock && !names.includes(a.id)).map((a) => ({ id: a.id, ...a.lock }));
   const notAgents = names.filter((id) => !rowOf(proposal, id));
   const missing = proposal.agents.filter((a) => names.includes(a.id) && a.available !== 'yes').map(({ id, department, available }) => ({ id, department, available }));
@@ -363,37 +363,5 @@ export function checkTeam(proposal, ids, given) {
   return { state: ready ? 'ok' : 'not-ready', empty: names.length === 0, lacking, notAgents, missing, conflicts, gaps, covered };
 }
 
-function understood(change) {
-  if (typeof own(change, 'agent') !== 'string') return false;
-  if (change.change !== 'stands-in') return ['added', 'removed'].includes(change.change);
-  const kind = own(change, 'kind');
-  return (kind === null || typeof kind === 'string') && own(change, 'specialist') === (kind === null ? 'not-known' : 'no');
-}
-
-/** What a `task-team.v1` file asks for, or null when any part of it is not understood. */
-function choiceFrom(saved) {
-  const changes = own(saved, 'changes');
-  if (own(saved, 'schema') !== 'task-team.v1' || !Array.isArray(changes) || !changes.every(understood)) return null;
-  const having = (what) => changes.filter((c) => c.change === what);
-  return { add: having('added').map((c) => c.agent), remove: having('removed').map((c) => c.agent), standIn: having('stands-in').map(({ agent, kind }) => ({ agent, kind })) };
-}
-
-function changeFrom(proposal, saved) {
-  const choice = choiceFrom(saved);
-  return choice ? changeTeam(proposal, choice) : { ...changeTeam(proposal), state: 'refused', refused: [refuse(null, 'not-understood')] };
-}
-
-/** `{ format, proposal, change, check }`, or `{ format, problem }`. A refused choice never starts as the proposal. */
-export function answerQuestion(question, options = {}) {
-  const problem = (text) => ({ format: 1, problem: text });
-  const ask = own(question, 'ask');
-  if (ask === 'analysis-team') return problem('The team of an analysis is not in this version yet.');
-  if (ask !== 'proposal') return problem('The question is not one of: proposal, analysis-team.');
-  if (own(question, 'choice') === undefined) return problem('The question has no choice. null means that nobody changed the team.');
-  const proposal = proposeTeam(question.facts, options);
-  const change = question.choice === null ? null : changeFrom(proposal, question.choice);
-  const team = change?.team ?? changeTeam(proposal).team;
-  const checked = checkTeam(proposal, team.map((m) => m.id), team.flatMap((m) => m.standsIn.map(({ kind }) => ({ agent: m.id, kind }))));
-  const refused = change?.refused ?? [];
-  return { format: 1, proposal, change, check: { ...checked, state: refused.length ? 'not-ready' : checked.state, refused } };
-}
+/** The answer to a saved choice that cannot be read: the team as proposed, and never as if nobody had chosen. */
+export const refusedChoice = (proposal) => ({ ...changeTeam(proposal), state: 'refused', refused: [refuse(null, 'not-understood')] });
