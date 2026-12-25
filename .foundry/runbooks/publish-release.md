@@ -695,6 +695,10 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
 38. **Generated pages take their day from commits.** After a commit under `lib/` or `hooks/`, run
     `npm run gen` and commit until `gen:check` is clean, and read its exit code without a pipe before
     the push.
+39. **A job stopped by its own time limit reads as `cancelled`, like a job without a machine.** Tell them
+    apart by the annotation: "exceeded the maximum execution time", with steps, is the limit. Count
+    the `not ok` lines in the log first. If there are none, compare the time with earlier runs and
+    raise `timeout-minutes` when the suite has grown to it; a rerun only passes by luck.
 
 ## Definition of done
 
@@ -723,7 +727,7 @@ A release is done when every box holds:
 
 - 2026-12-25 - Preparing 0.3.6: the bare-environment wrapper gets `/sbin` and `TMPDIR` (9 tests failed only
   because the wrapper lacked them or put `HOME` in a temporary folder); fifteen plugins and tags.
-  Traps 35 to 38.
+  Traps 35 to 39.
 - 2026-12-24 - Revised after releasing 0.3.5 (release pull request #376, fix #378, tag on `8f2d671f`,
   `Validate` green on it, four `Release` jobs green, 14 plugin tags, roadmap sync with no writes, board
   with nothing to change); `lastVerified` set to that day. The date covers the tag, the `Release`

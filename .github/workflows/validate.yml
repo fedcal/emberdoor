@@ -80,7 +80,9 @@ jobs:
     # is convenience, not protection: a pull request can edit this file. The protections are the fork
     # approval setting, the check before each start and the job-started hook on the Mac itself.
     runs-on: ${{ matrix.os == 'macos-latest' && vars.MAC_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MAC_RUNNER || matrix.os }}
-    timeout-minutes: 20
+    # A ceiling for a run that hangs, not a target. The Windows legs took 14 to 19 minutes on 2026-12-25,
+    # and one was stopped at the old ceiling of 20 with no failed test.
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash
