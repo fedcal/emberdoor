@@ -3589,7 +3589,10 @@ from **0 to 5**, with publishing routed through Tier 2 only.
 **Exit criteria:**
 
 - [ ] The fixtures cover all five checks.
-- [ ] A fixture publish call is gated by M17, and produces a ledger row.
+- [x] A fixture publish call is gated by M17, and produces a ledger row. **Met:**
+      `plugins/emberdoor-core/test/connector-gate.test.mjs`, "M26: a publish call of a social channel is
+      gated with ask, as irreversible", and `plugins/emberdoor-business/test/connector-ledger.test.mjs`,
+      "M26: a publish call of a social channel produces exactly one row, as irreversible" (2026-12-25).
 - [ ] The research brief exists.
 - [x] Added by revision 2e: channel copy limits are dated, sourced data, never literals; an
       observed, unpublished platform limit is not accepted (REQ-K410B-020). **Met:**

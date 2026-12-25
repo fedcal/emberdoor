@@ -90,6 +90,14 @@ describe('connector calls in the action ledger (item 13)', () => {
     assert.equal(rows(root)[0].class, 'irreversible');
   });
 
+  test('M26: a publish call of a social channel produces exactly one row, as irreversible', () => {
+    for (const tool of ['mcp__acme_social__publish_post', 'mcp__acme_social__publishPost']) {
+      const root = initRoot();
+      run(root, tool);
+      assert.deepEqual(rows(root).map((r) => [r.class, r.tool, r.target, r.outcome]), [['irreversible', tool, 'acme_social', 'ok']]);
+    }
+  });
+
   test('no part of tool_input or tool_response reaches the ledger', () => {
     const root = initRoot();
     run(root, 'mcp__acme__send_invoice');
