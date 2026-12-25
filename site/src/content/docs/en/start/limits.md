@@ -288,7 +288,7 @@ These were proposed as requirements and are not planned. The [requirements regis
 
 | Id | What | Why | Looked at again when |
 |---|---|---|---|
-| REQ-SP-005 | Working beside an installed superpowers | declined for good | never |
+| REQ-SP-005 | Working beside the third-party plugin whose disciplines Emberdoor now has as its own | declined for good | never |
 | REQ-ECCA-013 | Coordination of epics across agents and people | not enough evidence of value | a user or project asks for it |
 | REQ-ECCA-014 | Reviewers for regulated, network and text-processing domains | not enough evidence of value | a user asks for them |
 | REQ-ECCS-012 | Impact analysis at code level and a regression ledger | no capacity | a user asks, after M15 |
@@ -299,7 +299,7 @@ These were proposed as requirements and are not planned. The [requirements regis
 | REQ-K410E-021 | Resilience experiments on running systems | postponed on purpose | after M34 |
 | REQ-K410E-023 | A register of technical debt built from the code | not enough evidence of value | a project asks for it |
 | REQ-K410B-031 | Systematic review of the literature | not enough evidence of value | a user asks for it |
-| REQ-MKT-015 | Using another method as an optional input | declined for good for superpowers | for other methods, only as a new requirement after market validation |
+| REQ-MKT-015 | Using another method as an optional input | declined for good for that plugin | for other methods, only as a new requirement after market validation |
 
 ## What Emberdoor is not
 

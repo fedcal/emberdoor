@@ -305,7 +305,7 @@ Sono stati proposti come requisiti e non sono previsti. Il [registro dei requisi
 
 | Id | Che cosa | Perché | Si riesamina quando |
 |---|---|---|---|
-| REQ-SP-005 | Lavorare accanto a superpowers installato | rifiutato in via definitiva | mai |
+| REQ-SP-005 | Lavorare accanto al plugin di terze parti le cui discipline Emberdoor ora ha in proprio | rifiutato in via definitiva | mai |
 | REQ-ECCA-013 | Coordinamento di epic tra agenti e persone | prove di valore insufficienti | lo chiede un utente o un progetto |
 | REQ-ECCA-014 | Revisori per domini regolamentati, di rete e di elaborazione del testo | prove di valore insufficienti | li chiede un utente |
 | REQ-ECCS-012 | Analisi d'impatto sul codice e registro delle regressioni | mancanza di capacità | dopo M15, se un utente la chiede |
@@ -316,7 +316,7 @@ Sono stati proposti come requisiti e non sono previsti. Il [registro dei requisi
 | REQ-K410E-021 | Esperimenti di resilienza su sistemi in esercizio | rinvio voluto | dopo M34 |
 | REQ-K410E-023 | Un registro del debito tecnico ricavato dal codice | prove di valore insufficienti | lo chiede un progetto |
 | REQ-K410B-031 | Revisione sistematica della letteratura | prove di valore insufficienti | la chiede un utente |
-| REQ-MKT-015 | Usare un altro metodo come ingresso facoltativo | rifiutato in via definitiva per superpowers | per altri metodi, solo come nuovo requisito dopo la validazione di mercato |
+| REQ-MKT-015 | Usare un altro metodo come ingresso facoltativo | rifiutato in via definitiva per quel plugin | per altri metodi, solo come nuovo requisito dopo la validazione di mercato |
 
 ## Che cosa Emberdoor non è
 
