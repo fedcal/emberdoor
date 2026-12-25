@@ -64,7 +64,7 @@ test('a service is given those that were made before it, and every one has a fil
   for (const [name] of MAKERS) assert.ok(existsSync(new URL(`services/tasks/${name}.mjs`, SRC)), name);
 });
 
-test('the app starts with both switches off, with the tasks alone and with both, and without the engine all is switched off', async () => {
+test('the parts are made with both switches off, with the tasks alone and with both, and without the engine no task has a run', async () => {
   for (const on of [{ tasks: false, engine: false }, { tasks: true, engine: false }, { tasks: true, engine: true }]) {
     const loaded = [];
     let given;

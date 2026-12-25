@@ -43,7 +43,7 @@ function OpenTask({ read }) {
 
 function NotOpen({ task }) {
   const { t, session } = useInterface();
-  if (!task) return <Section id="no-task" title={t('task.none')}><Words>{t('task.none.explain')}</Words></Section>;
+  if (!task) return <Section id="no-task" title={t('task.none')}><Words>{t('task.none.explain')}</Words><Button id="leave-task" onPress={() => session.show('project')}>{t('task.leave')}</Button></Section>;
   const gone = task.state === 'gone';
   return (
     <Section id="no-task" title={t(gone ? 'task.gone' : 'task.failed')}>

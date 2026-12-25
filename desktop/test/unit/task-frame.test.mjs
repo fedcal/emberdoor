@@ -99,7 +99,9 @@ test('every step, reason and turn has its words in both languages, and a lapsed 
 });
 
 test('no task, a task that is gone, one that cannot be read, no project, and the example: each has its page', async () => {
-  assert.match((await page({ open: false })).markup, /No task is open/);
+  const { markup: none } = await page({ open: false });
+  assert.match(none, /No task is open/);
+  assert.match(none, /id="leave-task"/, 'a page with nothing on it still leads somewhere');
   assert.match((await page({ answer: { task: null, step: null } })).markup, /no longer/);
   const { session } = await page();
   const failing = createSession({ ask: async (command) => (command === 'task.read' ? { ok: false, error: 'unexpected' } : { ok: true, data: { settings: defaultPreferences('en'), person: '', version: '', project: PROJECT } }), parts: [definePart({ id: 'app', commands: ['app.state'] }), taskPart] });
