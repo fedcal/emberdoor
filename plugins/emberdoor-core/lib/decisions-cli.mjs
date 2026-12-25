@@ -5,6 +5,7 @@
  * decide: 0 recorded, 1 the person did not confirm, 2 not a valid or not a personal answer.
  */
 
+import { decideArgs } from './decide-args.mjs';
 import readline from 'node:readline/promises';
 
 import { decide, queue, signoffState } from './decisions.mjs';
@@ -61,15 +62,9 @@ export async function decideCommand(args, { root, out = console.log, errOut = co
     errOut('this shell was opened by an agent. A decision is recorded only by a person, in a terminal of their own: open a terminal of your own and run the command there.');
     return 2;
   }
-  const answer = {};
-  let id;
-  let wrong = false;
-  for (let i = 0; i < args.length; i += 1) {
-    const key = /^--(choose|by|reason|expires)$/.exec(args[i])?.[1];
-    if (key && args[i + 1] !== undefined) { i += 1; answer[key] = args[i]; } else if (!args[i].startsWith('--') && id === undefined) id = args[i];
-    else wrong = true;
-  }
-  if (wrong || !id) { errOut('usage: emberdoor decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]'); return 2; }
+  const { id, answer, problem } = decideArgs(args);
+  if (problem === 'twice') { errOut('each option is written once: an answer is never chosen between two. Nothing was recorded.'); return 2; }
+  if (problem) { errOut('usage: emberdoor decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]'); return 2; }
   const terminal = io ?? {
     interactive: Boolean(tty.stdin && tty.stdout),
     ask,

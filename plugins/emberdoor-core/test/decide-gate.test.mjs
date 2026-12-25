@@ -166,3 +166,51 @@ test('L10: the word in the write gate is the file name, and the file stays prote
   for (const c of ['cd "$D" && echo x > decisions.md', 'cd "$D" && mkdir decisions']) assert.equal(bash(root, c).decision, 'none', c);
   for (const c of ['cd "$D"; cat x >> decisions.jsonl', 'cd .emberdoor && cp x decisions.jsonl', 'echo x > .emberdoor/decisions.jsonl', 'cd "$D" && echo x > DECISIONS.JSONL']) assert.equal(bash(root, c).decision, 'deny', c);
 });
+
+test('F1: the command refuses an option written twice, and a second id, and writes nothing', async () => {
+  const r = project({ sign: true });
+  const [item] = queue(r, ON).items;
+  for (const args of [
+    [item.id, '--choose', 'reject', '--choose', 'sign', '--by', 'Ada Example'],
+    [item.id, '--choose', 'sign', '--by', 'Bea', '--by', 'Ada Example'],
+    [item.id, '--choose', 'sign', '--by', 'Ada Example', '--reason', 'a', '--reason', 'b'],
+    [item.id, '--choose', 'sign', '--by', 'Ada Example', '--expires', '2099-01-01', '--expires', '2099-01-02'],
+    [item.id, 'd-0123456789', '--choose', 'sign', '--by', 'Ada Example'],
+  ]) {
+    const said = [];
+    assert.equal(await decideCommand(args, { root: r, out: (s) => said.push(s), errOut: (s) => said.push(s), io: io(item.id), env: {} }), 2, args.join(' '));
+    assert.equal(fs.existsSync(ledger(r)), false, args.join(' '));
+  }
+});
+
+const NO_ANSWER = /answer: not shown/;
+
+test('F1: the answer that is shown is the one the call would record', () => {
+  const other = 'd-c8c081efcf';
+  for (const c of [
+    `echo ${other} --choose reject; emberdoor decide ${id} --choose sign --by "Ada Example"`,
+    `: ${other}; emberdoor decide ${id} --choose sign --by 'Ada Example' 2>&1 | head -3`,
+    `cd x && npx emberdoor decide ${id} --by Ada --reason "--choose reject" --choose sign && rm build.tmp`,
+  ]) {
+    const { reason } = bash(root, c);
+    assert.match(reason, /May we publish\?[\s\S]*answer: sign\n/, c);
+    assert.equal(reason.includes(other), false, c);
+  }
+});
+
+test('F1: a call that cannot be read with certainty shows no answer, says so, and is still asked', () => {
+  const other = 'd-c8c081efcf';
+  const call = `emberdoor decide ${id} --choose sign`;
+  for (const c of [
+    `${call} --choose reject`, `${call} ${other}`, `: ${other}; P=d; emberdoor decide "$P-${id.slice(2)}" --choose sign`,
+    `C=--cho; emberdoor decide ${id} \${C}ose sign; : --choose reject`, `emberdoor decide ${id} --choose $ANSWER`, `emberdoor decide ${id} --choose=sign`,
+    `emberdoor decide ${id} --choose {sign,reject}`, `${call}; ${call.replace('sign', 'reject')}`, `${call}; bash -c 'emberdoor decide ${other} --choose reject'`,
+    `bash -c '${call}'`, `for x in 1; do ${call}; done`, `${call} && sh run.sh`, `PATH=x ${call}`, `echo "$(emberdoor decide ${id} --choose $X)"`,
+  ]) {
+    const { decision, reason } = bash(root, c);
+    assert.equal(decision, 'ask', c);
+    assert.match(reason, NO_ANSWER, c);
+    assert.equal(/answer: (?!not shown)|May we publish/.test(reason), false, c);
+  }
+  assert.match(bash(root, call, { tool_name: 'PowerShell' }).reason, NO_ANSWER, 'PowerShell has its own grammar');
+});

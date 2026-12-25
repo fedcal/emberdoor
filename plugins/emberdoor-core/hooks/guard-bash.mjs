@@ -409,7 +409,7 @@ function protectedQuestion() {
  * and for bash that is judged on every command the call starts (lib/only-reads.mjs): in doubt, ask.
  */
 function personQuestion() {
-  const call = decideCall(text);
+  const call = decideCall(text, tool === POWERSHELL ? null : full);
   if (!call || (tool === POWERSHELL ? mentionOnly : onlyReads(full))) return null;
   recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
