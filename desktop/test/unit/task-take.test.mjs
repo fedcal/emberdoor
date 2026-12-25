@@ -55,9 +55,17 @@ describe('what taking a task changes', () => {
     assert.deepEqual(['to-do', 'in-analysis', 'ready-to-merge', 'stopped', 'done', 'cancelled'].map(isOpenWork), [false, true, true, false, false, false]);
     assert.deepEqual([overLimit(1, 2), overLimit(2, 2), overLimit(9, null)], [false, true, false]);
   });
-  test('the item of a board is kept by the id that a write can name', () => {
-    const item = { id: 5, node_id: 'PVTI_a', content_type: 'Issue', content: { number: 1, repository_url: 'https://api.github.com/repos/example/orders' } };
-    assert.equal(sortItem(item, { repository: 'example/orders' }).projectItem, 'PVTI_a');
+  /**
+   * The shape of an item as https://docs.github.com/en/rest/projects/items gives it: `id` a number, `node_id` a string. The
+   * write takes "the node ID of the item" (docs, using the API to manage Projects), whose example is the one used here.
+   */
+  test('the item of a board is kept by the node id, which is what the write of a state names', () => {
+    const item = { id: 17, node_id: 'PVTI_lADOANN5s84ACbL0zgBVd94', content_type: 'Issue', content: { number: 1, repository_url: 'https://api.github.com/repos/example/orders' } };
+    const { projectItem } = sortItem(item, { repository: 'example/orders' });
+    assert.equal(projectItem, item.node_id);
+    const [, state] = takeOf({ task: task({ projectItem }), me: ME, maps }).changes;
+    assert.equal(state.with.item, item.node_id);
+    assert.ok(isGithubChange(state));
   });
 });
 
@@ -172,6 +180,11 @@ describe('taking a task in the app', () => {
     const host = app({ card: () => ({ ok: true, value: 'Review' }) });
     const view = await host.run('read');
     assert.deepEqual([view.state, view.moved, host.log.prepared[1].with.from], ['ready', { from: 'Todo', to: 'Review' }, 'Review']);
+  });
+  test('a card kept by its number, as an earlier import did, asks for a new import and reads nothing', async () => {
+    let asked = 0;
+    const host = app({ tasks: [task({ projectItem: '17' })], card: () => { asked += 1; return { ok: true, value: 'Todo' }; } });
+    assert.deepEqual([(await host.run('read')).state, asked, host.log.prepared], ['old-card', 0, []]);
   });
   test('a card that cannot be read stops the take, and nothing is planned', async () => {
     const host = app({ card: () => ({ ok: false, reason: 'no-network' }) });

@@ -4,7 +4,7 @@ import { useInterface } from '../../ui/platform.mjs';
 import { WriteReview } from '../../ui/task-pieces.jsx';
 
 const COLUMNS = ['what', 'before', 'after'];
-const WARNED = Object.freeze({ 'no-map': 'taskTake.no-map', 'map-unread': 'taskTake.map-unread', 'no-me': 'taskTake.no-me', 'holder-unread': 'taskTake.holder-unread', gone: 'taskTake.gone' });
+const WARNED = Object.freeze({ 'no-map': 'taskTake.no-map', 'map-unread': 'taskTake.map-unread', 'no-me': 'taskTake.no-me', 'holder-unread': 'taskTake.holder-unread', gone: 'taskTake.gone', 'old-card': 'taskTake.old-card' });
 
 /** Why something was not read or written, in the words of the one path for writing. */
 function Why({ reason, detail }) {

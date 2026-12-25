@@ -63,6 +63,8 @@ async function freshOf({ githubRead, card }, task) {
   const names = { ...task.names, ...answer.value.names };
   const fresh = (now) => ({ ...task, names, fields: { ...task.fields, assignees, state: now } });
   if (!task.source.projectItem) return { task: fresh(state), moved: null };
+  // An earlier import kept the number of the card, which no write can name.
+  if (/^\d+$/.test(task.source.projectItem)) return { state: 'old-card' };
   const column = await card(task);
   if (!column.ok) return { reason: column.reason };
   const [before, after] = [task.fields.state.read, column.value ?? state.read];
@@ -106,6 +108,7 @@ async function lookAt(given, used, folder, { id, takeOver }) {
   if (!kept) return none({ state: 'gone' });
   const isLocal = kept.source.provider === 'local';
   const fresh = isLocal ? { task: kept, moved: null } : await freshOf(used, kept);
+  if (fresh.state) return none({ state: fresh.state });
   if (fresh.reason) return none({ state: 'unread', reason: fresh.reason });
   const me = await accountOf(used.me, kept);
   const planned = takeOf({ task: fresh.task, me, maps: isLocal ? null : await mapsNow(used, folder), takeOver });
