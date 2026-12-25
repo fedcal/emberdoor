@@ -1,0 +1,282 @@
+/**
+ * The pieces that the approved screens of the task pages use more than once. Every word comes from the screen that uses
+ * a piece, from its own dictionary. A text of a task or of a platform is drawn as the child of a text and never as
+ * anything else. Only the screens of the task pages import this file: it leaves the package with their switch.
+ */
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Choice, Disclosure, Field, Link } from './controls.jsx';
+import { useInterface } from './platform.mjs';
+import { Badge, Facts, List, Message } from './surfaces.jsx';
+import { Code, Heading, Mark, Words } from './text.jsx';
+import { taskStyles } from './theme/index.mjs';
+import { standsUpright } from './theme.mjs';
+
+/** A string is drawn as words; anything else is what it is. */
+const asWords = (content, props) => (typeof content === 'string' ? <Words {...props}>{content}</Words> : content);
+
+/** The states of a step are those of `stripOf` and of `CycleLine`. The word of each stands under the name of the step. */
+const NODES = {
+  done: { look: 'nodeDone', sign: '✓', ink: 'text-default' }, run: { look: 'nodeRun', ink: 'text-default' }, wait: { look: 'nodeWait', ink: 'text-on-accent' },
+  stop: { look: 'nodeStop', sign: '‖', ink: 'text-on-danger' }, blind: { look: 'nodeBlind', sign: '?', ink: 'text-on-unmeasured' }, todo: { look: 'nodeTodo', ink: 'text-default' },
+};
+/** What stands in the circle of a step: a sign that says how it is, or else its number. */
+export const signOf = (state, index) => NODES[state].sign ?? String(index + 1);
+
+const trackOf = (step, next) => {
+  if (step.state === 'done') return next.state === 'wait' ? 'trackCall' : 'trackLit';
+  return ['stop', 'blind', 'wait'].includes(step.state) ? 'trackUnknown' : null;
+};
+
+function Station({ step, index, next, upright }) {
+  const { platform, colour, styles } = useInterface();
+  const { look, ink } = NODES[step.state];
+  const track = next && trackOf(step, next);
+  return (
+    <View role="listitem" {...platform.semantics({ data: { step: step.id, state: step.state } })} style={[styles.step, upright && styles.stepUpright]}>
+      <View style={[styles.stepLine, upright && styles.stepLineUpright]}>
+        <View aria-hidden style={[styles.node, styles[look]]}><Text style={[styles.text, styles.label, { color: colour(ink) }]}>{signOf(step.state, index)}</Text></View>
+        {next && <View aria-hidden style={[upright ? styles.trackUpright : styles.track, track && styles[track]]} />}
+      </View>
+      <View style={[styles.stepWords, upright && styles.stepWordsUpright]}><Words label>{step.name}</Words><Words quiet small>{step.say}</Words></View>
+    </View>
+  );
+}
+
+/** The steps of a task, numbered. `steps`: `{ id, name, say, state }`. Upright when a step would not have room for its name. */
+export function TaskStrip({ steps, label }) {
+  const { styles, widthClass } = useInterface();
+  const [width, setWidth] = useState(null);
+  const upright = width === null ? widthClass === 'narrow' : standsUpright(width, steps.length);
+  return (
+    <View role="list" aria-label={label} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)} style={[styles.path, upright && styles.pathUpright]}>
+      {steps.map((step, i) => <Station key={step.id} step={step} index={i} next={steps[i + 1]} upright={upright} />)}
+    </View>
+  );
+}
+
+const SIGNS = { agent: 'info', person: 'warning', 'not-known': 'unmeasured', 'not-enforced': 'warning' };
+/** The mark of an agent, of a person, of what is not known and of what nothing enforces: a shape, a character and a word. */
+export function Sign({ sign, children }) {
+  return <Badge tone={SIGNS[sign]} data={{ sign }}>{children}</Badge>;
+}
+
+const PAGE_STATES = {
+  loading: { role: 'status' }, empty: { tone: 'neutral' }, unknown: { tone: 'unmeasured' },
+  error: { tone: 'danger', role: 'alert' }, offline: { tone: 'warning', role: 'alert' },
+};
+
+/** A part of a page that has nothing to show, and why. `kept` says what was left as it was, `actions` what can be done. */
+export function PageState({ id, kind, title, children, kept, actions, level = 3 }) {
+  const { colour, moves, styles } = useInterface();
+  const { tone, role } = PAGE_STATES[kind];
+  return (
+    <View role={role} style={[styles.stack, styles.well]}>
+      {tone ? <Mark tone={tone} /> : <ActivityIndicator animating={moves} hidesWhenStopped={false} color={colour('text-muted')} />}
+      <Heading level={level} id={`${id}-title`}>{title}</Heading>
+      {children && asWords(children)}
+      {kept && <Words quiet>{kept}</Words>}
+      {actions && <View style={styles.row}>{actions}</View>}
+    </View>
+  );
+}
+
+const LONG = 600;
+/** The beginning of a text that is too long to be shown at once, or null when it is not. No character is cut in two. */
+export function cutAt(text, most) {
+  const characters = Array.from(text);
+  return characters.length > most ? `${characters.slice(0, most).join('')}…` : null;
+}
+
+/** A text of any length. When it is cut, the button under it says so and shows the rest. */
+export function LongText({ id, text, limit = LONG, more, less }) {
+  const [open, setOpen] = useState(false);
+  const { styles } = useInterface();
+  const start = cutAt(text, limit);
+  return (
+    <View style={[styles.stack, styles.close]}>
+      <Words id={id}>{start && !open ? start : text}</Words>
+      {start && <Link id={`${id}-more`} role="button" expanded={open} meaning={{ controls: id }} onPress={() => setOpen(!open)}>{open ? less : more}</Link>}
+    </View>
+  );
+}
+
+/** A line of a list: what it is, a sentence or more under it, and at its end the marks and buttons. */
+export function Line({ title, under, end }) {
+  const { colour, styles } = useInterface();
+  return (
+    <View style={[styles.row, styles.apart]}>
+      <View style={[styles.stack, styles.hair, styles.grow]}>
+        {asWords(title, { strong: true })}
+        {under && asWords(under, { quiet: true })}
+      </View>
+      {end && <View style={taskStyles({ colour }).end}>{asWords(end)}</View>}
+    </View>
+  );
+}
+
+/** Columns and rows, the first cell of a row naming it. In a narrow window each row is a small card that names its values. */
+function Grid({ label, columns, rows }) {
+  const { styles, widthClass } = useInterface();
+  if (widthClass === 'narrow') {
+    return <List kind="lines" items={rows.map(({ key, cells }) => ({ key, content: <Facts pairs={cells.map((cell, i) => [columns[i], cell])} /> }))} />;
+  }
+  const row = (key, roleOf, cells, strong) => (
+    <View key={key} role="row" style={styles.tableRow}>
+      {cells.map((cell, i) => <View key={columns[i]} role={roleOf(i)} style={[styles.cell, i === 0 && styles.wideCell]}>{asWords(cell, { strong })}</View>)}
+    </View>
+  );
+  return (
+    <View role="table" aria-label={label} style={styles.table}>
+      <View role="rowgroup">{row('head', () => 'columnheader', columns, true)}</View>
+      <View role="rowgroup">{rows.map(({ key, cells }) => row(key, (i) => (i === 0 ? 'rowheader' : 'cell'), cells, false))}</View>
+    </View>
+  );
+}
+
+/** Tasks, one to a row. `rows`: `{ key, cells }`, a cell for each column: words, or a link, a mark and words. */
+export function TaskList({ label, columns, rows }) {
+  return <Grid label={label} columns={columns} rows={rows} />;
+}
+
+/** A value of a platform: null is one that nobody knows, and an empty one is said. Neither is ever a blank. */
+function Value({ value, unknown, blank }) {
+  if (value === null) return <Sign sign="not-known">{unknown}</Sign>;
+  return value === '' ? <Words quiet>{blank}</Words> : <Words>{value}</Words>;
+}
+
+/**
+ * What is about to be written outside the computer, before and after. `rows`: `{ key, field, before, after }`. `adds` is
+ * `{ title, items }`, `facts` pairs such as how to go back, `note` what happens next, `done` what was read again after it.
+ */
+export function WriteReview({ id, title, what, columns, rows, adds, facts, note, done, unknown, blank }) {
+  const { styles } = useInterface();
+  const value = (one) => <Value value={one} unknown={unknown} blank={blank} />;
+  return (
+    <View role="region" aria-labelledby={`${id}-title`} style={[styles.stack, styles.well]}>
+      <Heading level={3} id={`${id}-title`}>{title}</Heading>
+      {what && <Words>{what}</Words>}
+      {rows?.length > 0 && <Grid label={title} columns={columns} rows={rows.map(({ key, field, before, after }) => ({ key, cells: [field, value(before), value(after)] }))} />}
+      {adds && <><Words strong>{adds.title}</Words><List kind="bullets" items={adds.items.map((item, i) => ({ key: i, content: <Words>{item}</Words> }))} /></>}
+      {done && <Message tone="success">{done}</Message>}
+      {facts && <Facts pairs={facts} />}
+      {!done && note && <Words quiet small>{note}</Words>}
+    </View>
+  );
+}
+
+/**
+ * Who does a step. `items`: `{ key, kind: 'agent' | 'person', word, say, missing }`, where `missing` is what the
+ * framework cannot do yet. `details` is `{ title, pairs }`, the names of the programs behind the sentences.
+ */
+export function ByWhom({ id, title, items, details }) {
+  const { styles } = useInterface();
+  return (
+    <View role="region" aria-labelledby={`${id}-title`} style={[styles.stack, styles.close]}>
+      <Heading level={3} id={`${id}-title`}>{title}</Heading>
+      <List items={items.map(({ key, kind, word, say, missing }) => ({ key, content: <><Sign sign={missing ? 'not-known' : kind}>{word}</Sign><Words>{say}</Words></> }))} />
+      {details && <Disclosure id={`${id}-details`} title={details.title}><Facts pairs={details.pairs.map(([say, name]) => [say, <Code key={name}>{name}</Code>])} /></Disclosure>}
+    </View>
+  );
+}
+
+const moment = ({ key, when, title, text, tone = 'neutral' }) => ({
+  key,
+  content: (
+    <>
+      <Badge tone={tone}>{when}</Badge>
+      <Words strong>{title}</Words>
+      {text && <Words>{text}</Words>}
+    </>
+  ),
+});
+
+/** Facts in the order of time, given oldest first and shown newest first. `first` are seen at once, `earlier` names the rest. */
+export function Timeline({ id = 'timeline', items, first, earlier, none }) {
+  if (items.length === 0) return <Words quiet>{none}</Words>;
+  const newest = [...items].reverse();
+  return (
+    <>
+      <List kind="lines" items={newest.slice(0, first).map(moment)} />
+      {newest.length > first && <Disclosure id={`${id}-earlier`} title={earlier}><List kind="lines" items={newest.slice(first).map(moment)} /></Disclosure>}
+    </>
+  );
+}
+
+/** A new list with the id in it or out of it. The one that was given stays as it was. */
+export const toggled = (chosen, id) => (chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id]);
+
+function Tick({ group, item, ticked, onPress }) {
+  const { platform, colour, styles } = useInterface();
+  const look = taskStyles({ colour });
+  const { id, label, help, disabled } = item;
+  return (
+    <View style={[styles.stack, styles.hair]}>
+      <Pressable role="checkbox" id={`${group}-${id}`} aria-label={label} aria-checked={ticked} disabled={disabled} onPress={onPress}
+        {...platform.semantics({ describedBy: help ? `${group}-${id}-help` : undefined })} style={look.tick}>
+        <View aria-hidden style={[look.box, ticked && look.boxOn, disabled && look.unticked]}>
+          {ticked && <Text style={[styles.text, styles.sign, { color: colour('text-on-accent') }]}>✓</Text>}
+        </View>
+        <Text style={[styles.text, { color: colour(disabled ? 'text-muted' : 'text-default') }]}>{label}</Text>
+      </Pressable>
+      {help && <Words id={`${group}-${id}-help`} quiet small>{help}</Words>}
+    </View>
+  );
+}
+
+/** Things to tick, each with a sentence under it. `chosen` are the ids that are ticked, `onChange` gets a new list. */
+export function TickList({ id, label, items, chosen, onChange }) {
+  const { styles } = useInterface();
+  return (
+    <View role="group" aria-label={label} style={[styles.stack, styles.close]}>
+      {items.map((item) => <Tick key={item.id} group={id} item={item} ticked={chosen.includes(item.id)} onPress={() => onChange(toggled(chosen, item.id))} />)}
+    </View>
+  );
+}
+
+function Point({ name, point, number, answers, readOnly, noteLabel, onAnswer, onNote }) {
+  const { styles } = useInterface();
+  const { id, text, how, answer, note = '' } = point;
+  const given = answers.find(({ value }) => value === answer);
+  const label = `${number}. ${text}`;
+  if (readOnly) {
+    return (
+      <>
+        <Words strong>{label}</Words>
+        {how && <Words quiet small>{how}</Words>}
+        {given && <Badge tone={given.tone}>{given.text}</Badge>}
+        {note && <Words>{note}</Words>}
+      </>
+    );
+  }
+  return (
+    <View style={[styles.stack, styles.close]}>
+      <Choice inSight name={`${name}-${id}`} label={label} hint={how} value={answer} options={answers} onChange={(value) => onAnswer(id, value)} />
+      {given?.asks && <Field name={`${name}-${id}-note`} label={noteLabel} value={note} onChange={(value) => onNote(id, value)} />}
+    </View>
+  );
+}
+
+/**
+ * Points to try by hand. `points`: `{ id, text, how, answer, note }`. `answers`: `{ value, text, tone, asks }`, where
+ * `asks` opens a note for what was seen. `readOnly` shows what was answered.
+ */
+export function Criteria({ points, ...shared }) {
+  return <List kind="lines" items={points.map((point, i) => ({ key: point.id, content: <Point {...shared} point={point} number={i + 1} /> }))} />;
+}
+
+/** How far something got, when there is a true number. Without one, a `PageState` that is loading says it. */
+export function Progress({ label, value, max, say }) {
+  const { colour, styles } = useInterface();
+  const look = taskStyles({ colour });
+  const done = Math.min(Math.max(value, 0), max);
+  return (
+    <View style={[styles.stack, styles.hair]}>
+      <View style={[styles.row, styles.apart]}><Words>{label}</Words><Words strong>{say}</Words></View>
+      <View role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={done} aria-valuetext={say} style={look.bar}>
+        <View style={[look.barFill, { flexGrow: done }]} />
+        <View style={{ flexGrow: max - done }} />
+      </View>
+    </View>
+  );
+}
