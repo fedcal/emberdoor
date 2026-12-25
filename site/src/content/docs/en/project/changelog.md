@@ -93,6 +93,15 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
   slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the
   `context-broker` and `emberdoor-init` changes; nothing has run on Windows. A how-to page in both languages.
+- **Stack packs, and the first one: Node.js and TypeScript.** `emberdoor init` names the stacks a repository uses,
+  the files that show it and the pack for each, and switches nothing on. `emberdoor stacks check node-typescript` checks
+  the Node.js version, the lockfile, `npm install` in CI, provenance, `strict` and the module format, and turns the
+  errors of the project's own TypeScript compiler and ESLint into `finding.v1` records. Nothing is downloaded and
+  nothing is written into the project. Exit 0 nothing found, 1 a finding, 2 could not be measured. Six items no
+  tool reports are listed for a reader and never counted. The pack is in `emberdoor-dev`, the engine in `emberdoor-core`;
+  the Limits page lists the known stacks that have no pack
+  ([how-to](https://emberdoor.federicocalo.dev/en/how-to/check-a-stack/)).
+- `pack.v3`, the contract for packs with no legal text, and the setting `stacks.packs`. `pack.v2` is unchanged.
 
 ### Changed
 

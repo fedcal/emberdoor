@@ -127,7 +127,32 @@ const VALID = {
     startedAt: '2026-11-30T10:00:00.000Z', finishedAt: '2026-11-30T10:00:00.120Z', durationMs: 120,
     timeoutMs: 60000, tool: { name: 'emberdoor-core/lib/checks.mjs', version: '0.2.3' },
     runtime: { node: 'v22.0.0', platform: 'linux' },
-  },  'pack.v2': {
+  },
+  'pack.v3': {
+    schema: 'pack.v3',
+    pack: { id: 'example', kind: 'stack', name: 'Example', scope: 'Projects with an example.json.', lastReviewed: null },
+    boundary: { never: ['says that code is correct'], notCovered: [] },
+    stack: {
+      detect: { stacks: ['node'], evidence: [{ kind: 'glob', target: 'example.json' }] },
+      variables: [{ name: 'runner', default: 'example', when: [{ value: 'other', needs: [{ kind: 'glob', target: 'other.lock' }] }] }],
+      verify: [{ kind: 'test', command: '{runner} test', needs: [{ kind: 'json-path', target: 'example.json', path: '$.test' }] }],
+      lifecycle: ['node'],
+      checks: [{
+        id: 'lock', title: 'No lockfile', severity: 'high', kind: 'glob', target: 'example.lock', failureMode: 'Two installs differ.', remedy: 'Commit the lockfile.',
+        source: { title: 'Example', url: 'https://example.test/lock', checkedOn: '2026-01-15' },
+      }],
+      tools: [{
+        id: 'lint', title: 'The linter reports a problem', from: 'npm-package', name: 'example-lint', args: ['.'], exit: { clean: [0], findings: [1] },
+        output: { format: 'lines', pattern: '^(?<file>.+):(?<line>\\d+): (?<message>.+)$', looked: '^ok ', severities: [{ said: '*', severity: 'low' }] },
+        failureMode: 'A rule of the project is broken.', source: { title: 'Example', url: 'https://example.test/lint', checkedOn: '2026-01-15' },
+      }],
+      reading: [{
+        id: 'races', title: 'Two writers, one file', severity: 'medium', look: 'Writes without a lock.', failureMode: 'One write is lost.',
+        source: { title: 'Example', url: 'https://example.test/races', checkedOn: '2026-01-15' },
+      }],
+    },
+  },
+  'pack.v2': {
     schema: 'pack.v2',
     pack: {
       id: 'fx-std', kind: 'standard', name: 'Fixture standard (fictitious)', scope: 'Test fixture only.',
@@ -321,7 +346,22 @@ const INVALID = {
     ['tool without version', (d) => ({ ...d, tool: { name: 'runner' } }), 'missing required property "version"'],
     ['args is a bare string', (d) => ({ ...d, args: '--json' }), 'expected array'],
     ['unexpected property', (d) => ({ ...d, verdict: 'ok' }), 'unexpected property "verdict"'],
-  ],  'pack.v2': [
+  ],
+  'pack.v3': [
+    ['schema is pack.v2', (d) => ({ ...d, schema: 'pack.v2' }), 'must equal "pack.v3"'],
+    ['kind outside enum', (d) => ({ ...d, pack: { ...d.pack, kind: 'tax' } }), '#/pack/kind: must be one of'],
+    ['no boundary', (d) => without(d, 'boundary'), 'missing required property "boundary"'],
+    ['controls of an older format', (d) => ({ ...d, controls: [] }), 'unexpected property "controls"'],
+    ['no way to recognise the stack', (d) => ({ ...d, stack: { ...d.stack, detect: { stacks: [] } } }), 'detect'],
+    ['a marker file in the pack', (d) => ({ ...d, stack: { ...d.stack, detect: { ...d.stack.detect, markers: ['package.json'] } } }), 'unexpected property "markers"'],
+    ['a date of support in the pack', (d) => ({ ...d, stack: { ...d.stack, lifecycle: [{ product: 'node', end: '2027-04-30' }] } }), 'expected string'],
+    ['check without a source', (d) => ({ ...d, stack: { ...d.stack, checks: [without(d.stack.checks[0], 'source')] } }), 'missing required property "source"'],
+    ['source without the day it was read', (d) => ({ ...d, stack: { ...d.stack, checks: [{ ...d.stack.checks[0], source: { title: 'x', url: 'https://example.test' } }] } }), 'missing required property "checkedOn"'],
+    ['tool that would be downloaded', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], from: 'npx' }] } }), 'from: must be one of'],
+    ['tool named by a path', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], name: '../bin/x' }] } }), 'does not match'],
+    ['reading item with a check in it', (d) => ({ ...d, stack: { ...d.stack, reading: [{ ...d.stack.reading[0], pattern: 'x' }] } }), 'unexpected property "pattern"'],
+  ],
+  'pack.v2': [
     ['schema is pack.v1', (d) => ({ ...d, schema: 'pack.v1' }), 'must equal "pack.v2"'],
     ['missing controls', (d) => without(d, 'controls'), 'missing required property "controls"'],
     ['kind outside enum', (d) => ({ ...d, pack: { ...d.pack, kind: 'law' } }), '#/pack/kind: must be one of'],

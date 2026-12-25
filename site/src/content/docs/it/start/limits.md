@@ -69,6 +69,43 @@ Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop
 
 `verify.warnings: true` mostra ciò che dice la ricevuta, a te e, per un subagente, all'agente che lo ha avviato. È sperimentale, con la cifra qui sopra: circa 1 avviso su 4 era giusto.
 
+## Stack senza pacchetto
+
+Un pacchetto di stack contiene i controlli per una tecnologia. `emberdoor init` propone i pacchetti che corrispondono a un
+repository, e [`emberdoor stacks check`](/it/how-to/check-a-stack/) ne esegue uno quando lo nomini.
+
+<!-- gen:stacks:start -->
+
+Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.json`. "Nessun pacchetto" significa che lo stack è riconosciuto e nominato, e che nessun controllo suo viene eseguito: possono comunque esistere agenti che lo conoscono. "Non riconosciuto" significa che nemmeno `init` lo nomina.
+
+1 dei 21 stack conosciuti ha un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
+
+| Stack | Pacchetto | Plugin | Previsto in |
+|---|---|---|---|
+| Node.js and TypeScript | `node-typescript` | `emberdoor-dev` | distribuito |
+| .NET and C# | nessun pacchetto |  | M48 |
+| Android | nessun pacchetto |  | M51 |
+| Angular | nessun pacchetto |  | non previsto |
+| C and C++ | nessun pacchetto, non riconosciuto |  | M104 |
+| C and C++ | nessun pacchetto |  | non previsto |
+| Dart | nessun pacchetto |  | non previsto |
+| Dart and Flutter | nessun pacchetto, non riconosciuto |  | M53 |
+| Deno | nessun pacchetto |  | non previsto |
+| Django | nessun pacchetto |  | M104 |
+| Elixir | nessun pacchetto |  | non previsto |
+| Go | nessun pacchetto |  | M47 |
+| Java and the JVM | nessun pacchetto |  | M49 |
+| PHP | nessun pacchetto |  | M104 |
+| Python | nessun pacchetto |  | M50 |
+| React Native | nessun pacchetto |  | M53 |
+| React and Next.js | nessun pacchetto |  | M45 |
+| Ruby and Rails | nessun pacchetto |  | M104 |
+| Rust | nessun pacchetto |  | M104 |
+| Swift and iOS | nessun pacchetto |  | M52 |
+| Vue and Nuxt | nessun pacchetto |  | M104 |
+
+<!-- gen:stacks:end -->
+
 ## Che cosa il gate di completamento non dimostra
 
 In una ricevuta di `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` significa soltanto che un comando che controlla questo tipo di dichiarazione è stato eseguito ed è riuscito in questa sessione: nel checkout modificato, dopo l'ultima modifica che il gate ha visto, con codice di uscita 0 o con il riepilogo completo di un runner noto. Dove quel comando era una parte dei controlli, può esserlo stato, o ha eseguito meno test di un conteggio che riconosce nel messaggio, la parola è `partly`. Nel dubbio è `not-verified`. La [pagina del gate](/it/reference/gates/verify-before-claiming/) riporta la regola. Non dimostra:

@@ -80,6 +80,10 @@ emberdoor — Emberdoor for Claude Code
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
+  emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
+  emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
+                                1 findings, 2 could-not-measure) [--at <dir>] [--timeout seconds] [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)
@@ -570,6 +574,21 @@ cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato 
 fallito, `2` impossibile misurare (nessun pacchetto, con il motivo sullo standard error, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
 
+## `emberdoor stacks`
+
+Dice quali stack usa un repository ed esegue il pacchetto di uno, con gli strumenti che il progetto ha già. Non
+scarica nulla. [Come controllare un progetto Node.js](/it/how-to/check-a-stack/) spiega le risposte.
+
+| Comando | Che cosa fa |
+|---|---|
+| `emberdoor stacks [list]` | gli stack trovati, i file che lo mostrano e il pacchetto di ciascuno |
+| `emberdoor stacks show <pacchetto>` | che cosa esegue il pacchetto in questo progetto, e che cosa lascia a chi legge |
+| `emberdoor stacks check [<pacchetto>]` | lo esegue; senza un nome, i pacchetti elencati in `stacks.packs` della configurazione |
+
+Tutti e tre accettano `--at <cartella>`, `--json` e `--plugins-dir <cartella>`; `check` accetta anche
+`--timeout <secondi>`. Codici di uscita di `check`: `0` nulla trovato, `1` almeno un rilievo, `2` qualcosa non si è
+potuto misurare, anche quando nessun pacchetto è stato scelto. `list` esce con `1` se un pacchetto non si carica.
+
 ## `emberdoor eol`
 
 Confronta le versioni con la tabella datata del supporto in `data/stack-lifecycle.json`. Non usa la rete.
@@ -806,11 +825,13 @@ Ogni blocco qui sotto è prodotto da `site/scripts/gen-cli.mjs`, che esegue la C
 ```text
 $ emberdoor init
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 [exit 0]
 
 $ emberdoor init
 Repaired Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 [exit 0]
 ```
@@ -884,7 +905,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

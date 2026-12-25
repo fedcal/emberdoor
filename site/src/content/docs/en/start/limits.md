@@ -67,6 +67,43 @@ The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops re
 
 `verify.warnings: true` shows what the receipt says, to you and, for a subagent, to the agent that started it. It is experimental, with the figure above: about 1 warning in 4 was right.
 
+## Stacks with no pack
+
+A stack pack holds the checks for one technology. `emberdoor init` proposes the packs that match a repository, and
+[`emberdoor stacks check`](/en/how-to/check-a-stack/) runs one when you name it.
+
+<!-- gen:stacks:start -->
+
+Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
+
+1 of 21 known stacks has a pack. A stack that is not in this table is not recognised at all.
+
+| Stack | Pack | Plugin | Planned in |
+|---|---|---|---|
+| Node.js and TypeScript | `node-typescript` | `emberdoor-dev` | shipped |
+| .NET and C# | no pack |  | M48 |
+| Android | no pack |  | M51 |
+| Angular | no pack |  | not planned |
+| C and C++ | no pack, not recognised |  | M104 |
+| C and C++ | no pack |  | not planned |
+| Dart | no pack |  | not planned |
+| Dart and Flutter | no pack, not recognised |  | M53 |
+| Deno | no pack |  | not planned |
+| Django | no pack |  | M104 |
+| Elixir | no pack |  | not planned |
+| Go | no pack |  | M47 |
+| Java and the JVM | no pack |  | M49 |
+| PHP | no pack |  | M104 |
+| Python | no pack |  | M50 |
+| React Native | no pack |  | M53 |
+| React and Next.js | no pack |  | M45 |
+| Ruby and Rails | no pack |  | M104 |
+| Rust | no pack |  | M104 |
+| Swift and iOS | no pack |  | M52 |
+| Vue and Nuxt | no pack |  | M104 |
+
+<!-- gen:stacks:end -->
+
 ## What the completion gate does not prove
 
 In a receipt of `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` means only that a command that checks this kind of claim ran and passed in this session: in the checkout that was edited, after the last edit it saw, with exit code 0 or the complete summary of a known runner. Where that command was a part of the checks, may have been, or ran fewer tests than a count it reads in the message, the word is `partly`. In doubt it is `not-verified`. The [gate page](/en/reference/gates/verify-before-claiming/) states the rule. It does not prove:

@@ -263,6 +263,11 @@ Quali versioni sono ancora supportate, e fino a quando, è un'altra domanda, a c
 ([guida](/it/how-to/check-runtime-support/)). Un job mensile della CI rilegge le pagine dei produttori e
 registra `verifiedOn` nella stessa proposta.
 
+`packs/node-typescript.json` è il primo **pacchetto di stack**: controlli per progetti Node.js e TypeScript, eseguiti
+con il compilatore e il linter del progetto da `emberdoor stacks check`
+([guida](/it/how-to/check-a-stack/)). I suoi script sono in `scripts/node-typescript/`, e
+`packs/STACK-PACK.md` spiega come scriverne un altro.
+
 ## Limiti
 
 - Non esegue CI né rilascia: è `emberdoor-ops`. Non possiede strategia di test, SLO o budget di prestazioni in CI: è `emberdoor-quality`. Il lato legale di una dichiarazione di accessibilità è `emberdoor-legal`.

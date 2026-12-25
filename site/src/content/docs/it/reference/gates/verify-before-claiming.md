@@ -3,7 +3,7 @@ title: verify-before-claiming
 description: "Rifiuta un turno con certe frasi inglesi, come \"all tests pass\", se nessun comando di test, build o lint che conosce vi è finito senza errori."
 sidebar:
   order: 19
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Rifiuta un turno con certe frasi inglesi, come "all tests pass", se nessun comando di test, build o lint che conosce vi è finito senza errori. Ciò che legge di ogni altro turno va in una ricevuta.

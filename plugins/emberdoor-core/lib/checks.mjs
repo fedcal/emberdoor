@@ -234,6 +234,7 @@ async function execute(spec, opts, resolved) {
     return notRun('script-missing', `${resolved.target} is not a file under the plugin root.`, [{ kind: 'file', ref: resolved.target }]);
   }
   const run = await spawnCheck(resolved.file, resolved.args, opts);
+  opts.onStdout?.(run.stdout);
   const heuristic = spec.heuristic === true || declaresHeuristic(run.stdout);
   const { status, exitCode, signal, reason, reasonDetail } = classifyExit({ ...endingOf(run), heuristic });
   return { heuristic, status, exitCode, signal, reason, ...(reasonDetail ? { reasonDetail } : {}), evidence: evidenceOf(resolved.target, resolved.args, run) };
@@ -241,7 +242,8 @@ async function execute(spec, opts, resolved) {
 
 /**
  * Run one check. `opts`: pluginDir (required), cwd (default pluginDir), timeoutMs, maxBuffer,
- * env, producedBy, now (an injectable clock returning a Date).
+ * env, producedBy, now (an injectable clock returning a Date), onStdout (called with all a script
+ * printed, for a caller that reads findings from it: the evidence keeps only the end).
  */
 export async function runCheck(spec, opts = {}) {
   assertIds(spec, opts);
@@ -252,6 +254,7 @@ export async function runCheck(spec, opts = {}) {
   const started = now();
   const outcome = await execute(spec, {
     cwd: opts.cwd ?? opts.pluginDir, env: opts.env ?? process.env, timeoutMs, maxBuffer: opts.maxBuffer ?? DEFAULT_MAX_BUFFER,
+    onStdout: opts.onStdout,
   }, resolved);
   const finished = now();
   return {

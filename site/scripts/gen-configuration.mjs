@@ -48,6 +48,7 @@ const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
   readBeforeWrite: 'boolean', hookTiming: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
   tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', verify: 'object', tdd: 'object',
+  stacks: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -69,6 +70,7 @@ const READERS = {
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
   connectors: { files: ['hooks/connector-gate.mjs'], en: 'connector-gate hook', it: 'hook connector-gate' },
+  stacks: { files: ['lib/stacks-cli.mjs'], en: '`emberdoor stacks check` without a name: the packs to run', it: '`emberdoor stacks check` senza un nome: i pacchetti da eseguire' },
   diagnose: { files: ['lib/diagnose-session.mjs'], en: '`emberdoor transcript slice` and `emberdoor transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`emberdoor transcript slice` e `emberdoor transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
   runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `emberdoor doctor`' },
 };
@@ -101,6 +103,7 @@ const ALLOWED = {
   runtime: () => expectedOf('runtime'),
   verify: () => expectedOf('verify'),
   tdd: () => expectedOf('tdd'),
+  stacks: () => expectedOf('stacks'),
   diagnose: () => expectedOf('diagnose'),
 };
 function memExpected(sub) {
@@ -112,6 +115,7 @@ const showDefault = (k, lang) => {
   const it = lang === 'it';
   if (k === 'protectedPaths') return `${DEFAULT_PROTECTED_PATHS.length} globs, ${it ? '[elenco sotto](#percorsi-protetti-predefiniti)' : '[listed below](#default-protected-paths)'}`;
   if (k === 'scale') return it ? 'non impostata (si risolve in `solo`)' : 'unset (resolves to `solo`)';
+  if (k === 'stacks') return it ? 'non impostata (nessun pacchetto viene eseguito da solo)' : 'unset (no pack runs by itself)';
   if (defaults[k] === undefined) return it ? 'non impostata (gate attivo, nessuna classe di strumenti)' : 'unset (gate on, no custom tool classes)';
   return `\`${JSON.stringify(defaults[k])}\``;
 };
