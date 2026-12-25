@@ -46,7 +46,7 @@ Cost, plan and govern the work.
 | [`emberdoor-tax`](/en/plugins/tax/) | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. | incubating | no | 1 | 1 |
 | [`emberdoor-deals`](/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. | incubating | no | 1 | 1 |
 | [`emberdoor-pmo`](/en/plugins/pmo/) | Project management: roadmap, backlog, requirements, risk, flow metrics and reporting. | stable | no | 10 | 12 |
-| [`emberdoor-business`](/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 4 | 7 |
+| [`emberdoor-business`](/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 5 | 7 |
 | [`emberdoor-people`](/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. | incubating | no | 1 | 1 |
 
 ## Social and community departments
@@ -58,7 +58,7 @@ Position the project and run it with other people.
 | [`emberdoor-growth`](/en/plugins/growth/) | Positioning, launch, audience and fundraising for the project around the code. | stable | no | 6 | 7 |
 | [`emberdoor-sales`](/en/plugins/sales/) | Checks prices and offers against the floor you set. Incubating: it sets no price. | incubating | no | 1 | 1 |
 | [`emberdoor-support`](/en/plugins/support/) | Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer. | incubating | no | 0 | 1 |
-| [`emberdoor-marketing`](/en/plugins/marketing/) | Checks for posts, images and videos before a person publishes them. | incubating | no | 0 | 3 |
+| [`emberdoor-marketing`](/en/plugins/marketing/) | Checks for posts, images and videos before a person publishes them. | incubating | no | 1 | 3 |
 | [`emberdoor-oss`](/en/plugins/oss/) | Open source governance: contribution workflow, RFCs, issue triage, versioning, security advisories. | stable | no | 4 | 5 |
 
 ## Knowledge and compliance departments

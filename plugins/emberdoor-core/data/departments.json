@@ -157,7 +157,8 @@
         "plan.v1"
       ],
       "roles": [
-        {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."}
+        {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."},
+        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."}
       ]
     },
     {
@@ -289,7 +290,10 @@
       "status": "planned",
       "milestone": "M25",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-marketing:content-editor", "reason": "Writes the outbound copy; positioning-strategist states that it does not."}
+      ]
     },
     {
       "id": "emberdoor-sales",
