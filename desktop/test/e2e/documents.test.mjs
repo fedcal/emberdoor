@@ -10,6 +10,7 @@ import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { VIEWS } from '../../src/parts/index.mjs';
+import { WIDTHS } from '../../src/ui/layout.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
 
@@ -74,6 +75,12 @@ describe('the documents of a project', { skip: OFF }, () => {
   };
   const follow = (words) => page().getByRole('link', { name: words, exact: true }).first().click();
   const says = (text) => page().locator('#status', { hasText: text }).waitFor();
+  /** Waits until the window has the width and the frame its form, and every table of the page too when `rows` says which. */
+  const drawnAt = (width, rows = null) => page().waitForFunction(([wanted, hasMenuButton, direction]) => {
+    const all = [...document.querySelectorAll('#page [role=table] [role=row]')];
+    return Math.abs(innerWidth - wanted) < 3 && Boolean(document.getElementById('open-menu')) === hasMenuButton
+      && (direction === null || (all.length > 0 && all.every((one) => getComputedStyle(one).flexDirection === direction)));
+  }, [width, width < WIDTHS.medium, rows]);
 
   before(async () => {
     server.listen(0, '127.0.0.1');
@@ -138,8 +145,12 @@ describe('the documents of a project', { skip: OFF }, () => {
     test(`${file} asks nothing of any address, and has no element of its own`, LIMIT, async () => {
       asked.length = 0;
       await open(file);
-      await page().waitForTimeout(500);
-      assert.deepEqual([fromOutside(), await violations(), heard], [[], [], []]);
+      // A picture that the app refuses is put in last: once it was seen, all that the document asked for before it was too.
+      const last = `${own()}/last.png`;
+      await page().evaluate((url) => new Promise((go) => { requestAnimationFrame(() => requestAnimationFrame(() => { new Image().src = url; go(); })); }), last);
+      await page().waitForFunction((url) => window.refusedByRule.includes(url), last);
+      assert.deepEqual([fromOutside().filter((url) => url !== last), await violations(), heard], [[], [last], []]);
+      await page().evaluate(() => { window.refusedByRule = []; });
       const found = await page().evaluate(() => {
         const sheet = document.getElementById('page');
         return { elements: [...sheet.querySelectorAll('img, script, iframe, style, link, video, object, embed, form, input, a, svg use')].map((one) => one.outerHTML.slice(0, 80)), handlers: [...sheet.querySelectorAll('*')].filter((one) => one.getAttributeNames().some((name) => /^on|^src|^href/.test(name))).length };
@@ -262,11 +273,12 @@ describe('the documents of a project', { skip: OFF }, () => {
     test(`a document at ${width} and ${zoom}%: nothing sideways, and nothing that a person sees is cut`, LIMIT, async (t) => {
       const [was, minimum] = await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); return [w.getSize(), w.getMinimumSize()]; });
       const resize = ([size, least, percent]) => s.app.evaluate(({ BrowserWindow }, [a, b]) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(...b); w.setSize(...a); }, [size, least]).then(() => s.script(`window.emberdoor.ask('display.change', { zoom: ${percent} })`));
-      t.after(() => resize([was, minimum, 100]));
+      const usual = await page().evaluate(() => innerWidth);
+      // The next test starts from a window that is back in its form, or it takes what is left of this one for its own.
+      t.after(async () => { await resize([was, minimum, 100]); await drawnAt(usual); });
       await open('docs/table.md');
       await resize([[width, 700], [300, 300], zoom]);
-      await page().waitForFunction((wanted) => Math.abs(innerWidth - wanted) < 3, (width * 100) / zoom);
-      await page().waitForTimeout(300);
+      await drawnAt((width * 100) / zoom, width / zoom < 5 ? 'column' : 'row');
       const found = await page().evaluate(() => {
         const sheet = document.getElementById('page');
         const wrong = sheet.scrollWidth > sheet.clientWidth ? ['the page scrolls sideways'] : [];
@@ -290,11 +302,11 @@ describe('the documents of a project', { skip: OFF }, () => {
   test('a narrow window keeps every word of a table in sight: no rows, a short row, and a name that is struck', LIMIT, async (t) => {
     const [was, minimum] = await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); return [w.getSize(), w.getMinimumSize()]; });
     const resize = (size, least) => s.app.evaluate(({ BrowserWindow }, [a, b]) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(...b); w.setSize(...a); }, [size, least]);
-    t.after(() => resize(was, minimum));
+    const usual = await page().evaluate(() => innerWidth);
+    t.after(async () => { await resize(was, minimum); await drawnAt(usual); });
     await open('docs/heads.md');
     await resize([480, 700], [300, 300]);
-    await page().waitForFunction(() => Math.abs(innerWidth - 480) < 3);
-    await page().waitForTimeout(300);
+    await drawnAt(480, 'column');
     const seen = await page().evaluate(() => {
       const clipped = [...document.querySelectorAll('#page [role=rowgroup]')].filter((one) => one.getBoundingClientRect().width <= 1);
       const words = [...document.querySelectorAll('#page [role=table] *')].filter((one) => one.children.length === 0 && one.textContent !== '' && one.getBoundingClientRect().width > 1 && !clipped.some((group) => group.contains(one)));
