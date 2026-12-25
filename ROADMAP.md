@@ -11299,7 +11299,7 @@ Every clean post gives a text ready to paste.
 - [x] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A picture that is missing or of the wrong type, size, shape or weight exits 1, and so does one with no alternative text or with its file name in its place. A damaged file exits 2.
 - [ ] *Script.* A number, a percentage, a quotation or a rating with no source exits 1, in an English and in an Italian fixture. The rule is the one of M25, and a test fails when a second copy appears.
-- [ ] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice.
+- [x] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`; the wording is in `data/disclosure.json` of the same plugin.
 - [x] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A file that does not say whether a model made it exits 2. Where a channel asks for a label and none is planned, it exits 1 and shows the channel's own sentence.
 - [x] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.

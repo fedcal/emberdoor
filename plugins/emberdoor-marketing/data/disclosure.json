@@ -1,0 +1,8 @@
+{
+  "format": "disclosure.1",
+  "about": "Wording accepted at the start of a paid post, with the page that names it and the day it was read. Read the page again and change readOn; never change a value without reading.",
+  "wording": ["Pubblicità", "Advertising", "ADV", "#adv", "Sponsorizzato da"],
+  "source": "AGCOM FAQ",
+  "url": "https://www.agcom.it/sites/default/files/media/allegato/2026/Allegato_B_operativo_influencer.pdf",
+  "readOn": "2026-12-24"
+}

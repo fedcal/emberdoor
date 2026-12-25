@@ -142,6 +142,15 @@ describe('who pays and how it was made', () => {
   const paid = (p) => ({ ...p, paid: 'yes' });
   test('paid without wording at the start', () => expect(checkPost(postPackage({ text: 'Look at this. ADV', change: paid })), 1, /does not open with accepted wording/));
   test('paid with wording passes', () => expect(checkPost(postPackage({ text: 'ADV Look at this.', change: paid })), 0));
+  test('the accepted wording and its source are data, not code', () => {
+    const data = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/disclosure.json'), 'utf8'));
+    assert.ok(data.wording.length > 0 && data.url.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(data.readOn));
+    for (const f of ['lib/disclosure.mjs', 'scripts/check-post.mjs', 'scripts/check-video.mjs']) {
+      const code = fs.readFileSync(path.join(PLUGIN, f), 'utf8');
+      assert.doesNotMatch(code, /Sponsorizzato da|'Pubblicit|agcom\.it/, f);
+    }
+    expect(checkPost(postPackage({ text: 'Look at this.', change: paid })), 1, new RegExp(`${data.source}, read ${data.readOn}`), /not legal or professional advice/);
+  });
   test('"in collaborazione con" alone names the AGCOM answer', () => {
     expect(checkPost(postPackage({ text: 'In collaborazione con Example: guarda.', change: paid })), 1, /AGCOM does not accept "in collaborazione con"/);
   });
