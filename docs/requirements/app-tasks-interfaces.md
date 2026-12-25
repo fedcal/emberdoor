@@ -1,6 +1,6 @@
 # Interfaces of the app's task cycle (2026-12-25)
 
-Text only: no schema file and no code exists for any of this. These are the three interfaces that the slices of the
+Text only, except for the contracts of 1.2, whose schemas exist and are marked incubating (slice F3). These are the three interfaces that the slices of the
 [plan](app-tasks-plan.md) are written against, so that people can work at the same time without reading each other's code. The reasons are in
 [ADR-0013](../adr/0013-merge-to-a-development-branch-then-try.md) and [ADR-0014](../adr/0014-drive-the-installed-claude-code.md), both proposed.
 
@@ -71,7 +71,7 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 
 ### 1.2 Two contracts that the framework reads too
 
-Proposed for `plugins/emberdoor-core/schemas/`. Slice F3 writes the files, with the header and the `description` that the repository asks for. The kernel's own validator reads them, and it knows no reference inside a file: a part that comes twice is written twice.
+They are in `plugins/emberdoor-core/schemas/`, incubating, with the header and the `description` that the repository asks for; a test compares them with the blocks below. The kernel's own validator reads them, and it knows no reference inside a file: a part that comes twice is written twice.
 
 `approval.v1`: a person's answer, one file for each. It is *stated*: who can write to the repository can write one (ADR-0013, section 4).
 
@@ -139,7 +139,13 @@ Proposed for `plugins/emberdoor-core/schemas/`. Slice F3 writes the files, with 
 }
 ```
 
-`task-rules.v1`: `.emberdoor/tasks.json`, read from the main branch only.
+The kernel's validator has no conditions, so three rules are code, in `plugins/emberdoor-core/lib/contract-rules.mjs`. A reader that uses the schema alone, the app included, has to apply them too:
+
+- an `analysis` has `document` and `task`; a `trial` has `commit`. Without them nobody knows which version was approved;
+- neither has a field of the other;
+- only a `trial` has `points`.
+
+`task-rules.v1`: `.emberdoor/tasks.json`, read from the main branch only. A list of approvers that is empty or missing means nobody, never anybody.
 
 ```json schema=task-rules.v1
 {
