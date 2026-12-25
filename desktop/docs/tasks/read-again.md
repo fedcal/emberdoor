@@ -20,6 +20,10 @@ This is the panel `taskSync`, slice W4, screen E-10. Records are in [list.md](li
 - People and labels in another order are the same value. The order of conditions counts.
 - Only a title and a text can be written anew while choosing. A text can have 30,000 characters there, because one request of the window has a limit.
 
+- **Whether a change can be sent is asked of `isGithubChange`**, the rule that the service uses too. An empty title, or a value of null, stays here and says so, and the other fields go without it.
+- Two long texts are shown from a little before the first difference, and a sentence says so. "Show all" has the whole of each.
+- A look that failed ends no conflict: what was chosen and typed stays. When a conflict ends by itself before the choice is saved, what the person typed is shown until they put it away (`left` in the view). It is only in the window, so closing it asks first.
+
 ## The order of a choice
 
 1. The platform is read once more. Without an answer nothing changes, and the choices stay in the window.
@@ -50,7 +54,7 @@ one saves here, one sends. The rule of [writes.md](writes.md) comes first: the w
 - Who changed a field on the platform, and when: the app does not read that history.
 - Why a task is no longer shown. It may have been moved or deleted, or the account may not see it any more. The copy stays, and the list does not mark it.
 - The state in a Project: a task is read again by itself, without its board.
-- Jira is not read yet (J2). The page says so.
+- A task of Jira is read again, and what was changed here cannot be sent there yet. The page says so.
 
 ## Tests
 

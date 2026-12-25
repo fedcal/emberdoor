@@ -21,11 +21,16 @@ const NO_LIST = Object.freeze(['-c', 'core.commitGraph=false']);
 export const no =(reason, detail) => ({ ok: false, reason, detail });
 class GitFailed extends Error {}
 
-/** Where the project keeps its objects and references, or null when it is no repository of this person. */
+/** Whether git itself said that the folder is no repository. It says so in English when it is asked with `LC_ALL=C`. */
+export const isNoRepository = ({ code, stderr }) => code === 128 && stderr.includes('not a git repository');
+
+/** Where the project keeps its objects and references, or null when it is no repository. */
 async function storeOf(run, project) {
-  const { code, stdout } = await run([...HOOKS_OFF, '-C', project, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--show-object-format']);
-  const [common, format] = stdout.split('\n');
-  return code === 0 && path.isAbsolute(common) ? { common, format } : null;
+  const answer = await run([...HOOKS_OFF, '-C', project, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--show-object-format']);
+  if (isNoRepository(answer)) return null;
+  const [common, format] = answer.stdout.split('\n');
+  if (answer.code !== 0 || !path.isAbsolute(common)) throw new GitFailed('git did not say where the repository is');
+  return { common, format };
 }
 
 /** `run` answers as runProgram does. `inOwn(project, work)` gives `work` what it needs for our repository, and answers with what it answers. */
@@ -37,9 +42,7 @@ export function createOwnGit(given, startProgram) {
     if (code !== 0) throw new GitFailed('git ended with an error');
     return stdout;
   }
-  async function inOwn(project, work) {
-    const store = await storeOf(run, project);
-    if (!store) return no('not-allowed', 'no-repository');
+  async function withStore(store, work) {
     const own = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-git-'));
     const env = { GIT_DIR: own, GIT_OBJECT_DIRECTORY: path.join(store.common, 'objects'), GIT_INDEX_FILE: path.join(own, 'index') };
     const at = (more = {}) => ({ ...more, env: { ...env, ...more.env } });
@@ -47,10 +50,16 @@ export function createOwnGit(given, startProgram) {
     try {
       await must(['init', '--quiet', '--bare', '--template=', `--object-format=${store.format}`, own]);
       return await work({ own: (args, more) => run(args, at(more)), ask: (args, more) => must(args, at(more)), theirs: (args, more) => run(inProject(args), more), askTheirs: (args) => must(inProject(args)) });
+    } finally { await rm(own, { recursive: true, force: true }).catch(() => {}); }
+  }
+  async function inOwn(project, work) {
+    try {
+      const store = await storeOf(run, project);
+      return store ? await withStore(store, work) : no('not-allowed', 'no-repository');
     } catch (error) {
       if (!(error instanceof GitFailed)) throw error;
       return no('not-allowed', 'git-refused');
-    } finally { await rm(own, { recursive: true, force: true }).catch(() => {}); }
+    }
   }
   return { inOwn };
 }

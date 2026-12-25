@@ -45,6 +45,12 @@ describe('the playbooks and the skills', () => {
     }
     for (const text of skills) assert.match(text, /Leave out `task`, `run` and `round`/);
   });
+  test('every phase that writes leaves the proofs of each condition in order, and nobody writes a result there', () => {
+    const withProofs = waves(development).filter(({ text }) => /proofs_exits_0: true/.test(text)).map(({ id }) => id);
+    assert.deepEqual(withProofs, ['tests', 'code', 'documents', 'changes']);
+    assert.match(skills[1], /scripts\/proofs\.mjs/);
+    assert.match(skills[1], /never says that a test passed/);
+  });
   test('only a person starts them, so without the app nothing changes by itself', () => {
     for (const text of skills) assert.match(text, /^disable-model-invocation: true$/m);
   });

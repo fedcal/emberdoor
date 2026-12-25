@@ -17,7 +17,7 @@ export const testHost = (more = {}) => ({
   about: { version: '0.0.0', person: 'maria' }, recovery: { takeNews: () => false }, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
-  delivery: { read: async () => readDelivery(null) },
+  delivery: { read: async () => readDelivery(null), text: async () => null },
   writer: { read: async () => ({ text: null, problem: null, folder: PRODUCT.folder, other: null }), write: async () => 'changed' }, askToWrite: async () => false, askToConfirm: async () => false, issueWords: () => ({ conditions: 'It is done when', partOf: null }), env: {},
   workbench: { inspect: async (p) => p, doctor: async (p) => p, checkDelivery: async () => ({ verdict: 'not-checked', reason: 'no-check', count: 0 }) },
   connections: { check: async () => null },

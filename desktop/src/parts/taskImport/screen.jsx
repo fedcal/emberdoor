@@ -1,3 +1,4 @@
+import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Choice, Code, ExampleNote, Facts, Frame, Heading, Message, OpenProject, Panel, Panels, Row, Section, Table, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -16,14 +17,14 @@ function ToTasks() {
 }
 
 /** The program that reads, and that no AI is used. */
-function Who() {
+function Who({ provider }) {
   const { t } = useInterface();
-  return <ByWhom id="who" title={t('taskImport.who')} items={[{ key: 'program', kind: 'agent', word: t('taskImport.who.word'), say: t('taskImport.who.say') }]} />;
+  return <ByWhom id="who" title={t('taskImport.who')} items={[{ key: 'program', kind: 'agent', word: t('taskImport.who.word'), say: t(`taskImport.who.say.${provider}`) }]} />;
 }
 
-function Originals() {
+function Originals({ platform }) {
   const { t } = useInterface();
-  const rows = FIELDS.map(([field, place]) => ({ key: field, cells: [t(`taskImport.field.${field}`), t(`taskImport.originals.${place}`), t(`taskImport.field.${field}.app`)] }));
+  const rows = FIELDS.map(([field, place]) => ({ key: field, cells: [t(`taskImport.field.${field}`), t(`taskImport.originals.${place}`, { platform }), t(`taskImport.field.${field}.app`, { platform })] }));
   return (
     <Section id="originals" title={t('taskImport.originals')}>
       <Table labelledBy="originals" columns={['what', 'where', 'app'].map((one) => t(`taskImport.originals.${one}`))} rows={rows} />
@@ -32,10 +33,10 @@ function Originals() {
 }
 
 /** Why the boards are not on the list: the missing permission has its command, anything else its reason. */
-function NoBoards({ reason }) {
+function NoBoards({ reason, platform }) {
   const { t, session } = useInterface();
   const again = <Button id="ways-again" starts="taskImport.ways" onPress={session.askImportWays}>{t(reason === 'no-right' ? 'taskImport.scope.done' : 'taskImport.retry')}</Button>;
-  if (reason !== 'no-right') return <Frame well><Message tone="warning">{t('taskImport.boards-not-read', { why: t(`taskImport.reason.${reason}`) })}</Message><Row>{again}</Row></Frame>;
+  if (reason !== 'no-right') return <Frame well><Message tone="warning">{t('taskImport.boards-not-read', { why: t(`taskImport.reason.${reason}`, { platform }) })}</Message><Row>{again}</Row></Frame>;
   return (
     <Frame well data={{ scope: 'missing' }}>
       <Message tone="warning">{t('taskImport.scope')}</Message>
@@ -46,15 +47,34 @@ function NoBoards({ reason }) {
   );
 }
 
-/** The two choices, each with its number where GitHub gave one. A board has none. */
-function HowMany({ many, choice }) {
+/** The page that can help with what is missing, when there is one in this build. */
+function Help({ failure: { provider, help } }) {
   const { t, session } = useInterface();
-  const count = (value) => (choice.place.includes('/projects/') ? null : many?.[value] ?? null);
+  return help && <Button id="import-help" onPress={() => session.show(help)}>{t(`taskImport.help.${help}`, { platform: PLATFORM_NAMES[provider] })}</Button>;
+}
+
+/** One of the two platforms was not read: why, and that the other one can be. */
+function OtherMissing({ failure, others }) {
+  const { t, session } = useInterface();
+  const platform = PLATFORM_NAMES[failure.provider];
+  return (
+    <Frame well data={{ missing: failure.provider }}>
+      <Message tone="warning">{`${t('taskImport.failed', { platform })}. ${t(`taskImport.reason.${failure.reason}`, { platform })}`}</Message>
+      <Words>{t('taskImport.failed.still', { platform: others })}</Words>
+      <Row><Help failure={failure} /><Button id="other-again" starts="taskImport.ways" onPress={session.askImportWays}>{t('taskImport.retry')}</Button></Row>
+    </Frame>
+  );
+}
+
+/** The two choices, each with its number where the platform gave one: only the issues of a repository have one. */
+function HowMany({ many, choice, kind, platform }) {
+  const { t, session } = useInterface();
+  const count = (value) => (kind === 'issues' ? many?.[value] ?? null : null);
   const textOf = (value) => (count(value) === null ? t(`taskImport.many.${value}`) : t('taskImport.many.about', { text: t(`taskImport.many.${value}`), count: count(value) }));
   return (
     <Section id="many" title={t('taskImport.many')}>
       <Choice inSight name="import-much" label={t('taskImport.many.label')} value={choice.much} options={['recent', 'all'].map((value) => ({ value, text: textOf(value) }))} onChange={(much) => session.chooseImport({ much })} />
-      {count(choice.much) === null && <Message tone="unmeasured">{t('taskImport.many.unknown')}</Message>}
+      {count(choice.much) === null && <Message tone="unmeasured">{t('taskImport.many.unknown', { platform })}</Message>}
     </Section>
   );
 }
@@ -62,6 +82,7 @@ function HowMany({ many, choice }) {
 function Choices({ ways, choice }) {
   const { t, session, state } = useInterface();
   const chosen = ways.places.find(({ id }) => id === choice.place);
+  const platform = PLATFORM_NAMES[chosen?.provider];
   const name = ({ kind, name: own }) => t(`taskImport.from.${kind}`, { name: own });
   return (
     <>
@@ -70,12 +91,13 @@ function Choices({ ways, choice }) {
         {chosen && <Facts pairs={[
           [t('taskImport.what'), t(`taskImport.what.${chosen.kind}`, { name: ways.repository })],
           [t('taskImport.holds'), t(`taskImport.holds.${chosen.kind}`)],
-          [t('taskImport.connection'), <Badge key="answers" tone="success">{t('taskImport.answers', { time: when(ways.at, state.settings.language) })}</Badge>],
+          [t('taskImport.connection'), <Badge key="answers" tone="success">{t('taskImport.answers', { time: when(chosen.at, state.settings.language) })}</Badge>],
         ]} />}
-        {ways.reason && <NoBoards reason={ways.reason} />}
+        {ways.reason && <NoBoards reason={ways.reason} platform={platform} />}
+        {ways.failure && <OtherMissing failure={ways.failure} others={platform} />}
       </Section>
-      <HowMany many={ways.many} choice={choice} />
-      <Originals />
+      <HowMany many={ways.many} choice={choice} kind={chosen?.kind} platform={platform} />
+      <Originals platform={platform} />
     </>
   );
 }
@@ -83,16 +105,17 @@ function Choices({ ways, choice }) {
 /** Screen E-02: from where, how many, and who rules each field. */
 function Choose({ view }) {
   const { t, session } = useInterface();
+  const { provider } = view.ways.places.find(({ id }) => id === view.choice.place) ?? {};
   return (
     <Panels>
       <Panel as="main"><Choices ways={view.ways} choice={view.choice} /></Panel>
       <Panel as="side">
         <Section id="go" title={t('taskImport.title')} calls>
           <Button id="import" primary starts="taskImport.start" onPress={session.startImport}>{t('taskImport.import')}</Button>
-          <Message tone="info">{t('taskImport.only-reads')}</Message>
+          <Message tone="info">{t('taskImport.only-reads', { platform: PLATFORM_NAMES[provider] })}</Message>
         </Section>
         <Section id="kept" title={t('taskImport.kept')}><Words>{t('taskImport.kept.say')}</Words></Section>
-        <Who />
+        <Who provider={provider} />
       </Panel>
     </Panels>
   );
@@ -114,10 +137,11 @@ function NoWays({ ways }) {
   if (ways.state === 'no-store') {
     return <PageState id="no-store" kind="unknown" level={2} title={t('taskImport.no-store')} actions={<Button id="leave-import" onPress={() => session.show('project')}>{t('taskImport.leave')}</Button>}>{t('taskImport.no-store.explain')}</PageState>;
   }
+  const platform = PLATFORM_NAMES[ways.provider] ?? t('taskImport.the-platform');
   return (
-    <PageState id="not-read" kind="error" level={2} title={t('taskImport.failed')} kept={t('taskImport.failed.kept')}
-      actions={<Button id="ways-again" primary starts="taskImport.ways" onPress={session.askImportWays}>{t('taskImport.retry')}</Button>}>
-      {t(ways.reason ? `taskImport.reason.${ways.reason}` : `error.${ways.error}`)}
+    <PageState id="not-read" kind="error" level={2} title={t('taskImport.failed', { platform })} kept={ways.provider && t('taskImport.failed.kept', { platform })}
+      actions={<><Button id="ways-again" primary starts="taskImport.ways" onPress={session.askImportWays}>{t('taskImport.retry')}</Button><Help failure={ways} /></>}>
+      {t(ways.reason ? `taskImport.reason.${ways.reason}` : `error.${ways.error}`, { platform })}
     </PageState>
   );
 }
@@ -141,7 +165,7 @@ function Counts({ outcome: { counts, damaged = [], noComments = 0, source } }) {
         {shown.map((name) => (
           <Frame key={name} well card data={{ count: name }}>
             <Heading level={3}>{t(`taskImport.count.${name}`, { count: counts[name] })}</Heading>
-            <Words quiet>{t(`taskImport.count.${name}.say`, { keys: damaged.map((key) => `#${key}`).join(', ') })}</Words>
+            <Words quiet>{t(`taskImport.count.${name}.say`, { keys: damaged.map((key) => (source === 'issues' || source === 'project' ? `#${key}` : key)).join(', ') })}</Words>
           </Frame>
         ))}
       </Tiles>
@@ -159,7 +183,7 @@ function Part({ outcome }) {
   const { t, session, state } = useInterface();
   const until = outcome.until ? ` ${t('taskImport.until', { time: when(outcome.until, state.settings.language) })}` : '';
   // When the change of the list is the only reason, it is what is said; a limit or a stop is said before it.
-  const why = outcome.moved && outcome.reason === 'unexpected-answer' ? t('taskImport.moved') : `${t(`taskImport.reason.${outcome.reason}`)}${until}`;
+  const why = outcome.moved && outcome.reason === 'unexpected-answer' ? t('taskImport.moved') : `${t(`taskImport.reason.${outcome.reason}`, { platform: PLATFORM_NAMES[outcome.provider] })}${until}`;
   return (
     <PageState id="part" kind="error" level={2} title={t('taskImport.part')} kept={t(outcome.moved ? 'taskImport.part.moved' : 'taskImport.part.kept')}
       actions={outcome.canResume && <Button id="resume-import" primary starts="taskImport.resume" onPress={session.resumeImport}>{t('taskImport.resume')}</Button>}>
@@ -187,7 +211,7 @@ function Arrived({ outcome }) {
           {outcome.at && <Words quiet small>{t('taskImport.last', { time: when(outcome.at, state.settings.language) })}</Words>}
           <Button id="choose-import" onPress={session.chooseImportAgain}>{t('taskImport.change')}</Button>
         </Section>
-        <Who />
+        <Who provider={outcome.provider} />
       </Panel>
     </Panels>
   );
@@ -201,7 +225,7 @@ function Body({ view }) {
   if (view.ways.state !== 'read') return <NoWays ways={view.ways} />;
   return (
     <>
-      {view.outcome && <Message id="nothing-read" tone="warning" role="alert">{`${t('taskImport.ended.failed')} ${t(`taskImport.reason.${view.outcome.reason}`)}`}</Message>}
+      {view.outcome && <Message id="nothing-read" tone="warning" role="alert">{`${t('taskImport.ended.failed')} ${t(`taskImport.reason.${view.outcome.reason}`, { platform: PLATFORM_NAMES[view.outcome.provider] })}`}</Message>}
       <Choose view={view} />
     </>
   );

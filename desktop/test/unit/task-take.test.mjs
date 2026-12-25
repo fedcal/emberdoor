@@ -72,8 +72,7 @@ describe('what taking a task changes', () => {
 const PROJECT = { seen: () => '/work/orders', folder: () => '/work/orders' };
 function app({ tasks = [task()], fresh, card, limit = null, results = {}, prepared = {}, me = ME, refuses = false, disk = false } = {}) {
   const records = new Map(tasks.map((one) => [one.id, structuredClone(one)]));
-  const log = { prepared: [], sent: [], history: [], told: [] };
-  const givers = new Map();
+  const [log, givers] = [{ prepared: [], sent: [], history: [], told: [] }, new Map()];
   const writes = {
     prepare: async (change) => {
       if (prepared[change.kind]) return prepared[change.kind];
@@ -216,6 +215,38 @@ describe('taking a task in the app', () => {
     await host.run('read');
     down = true;
     assert.deepEqual([(await host.run('take')).reason, host.log.sent], ['no-network', []]);
+  });
+  /** Who has the task is `after` from the moment that the state was sent. */
+  const passing = (after, more = {}) => {
+    const mine = { ...task({ assignees: ['7'] }), comments: [], unread: [], readAt: '2026-01-01T00:00:00Z' };
+    mine.fields.text = { read: '' };
+    const host = app({ tasks: [mine], fresh: () => (host.log.sent.includes('state') ? after() : { state: 'ok', value: task({ assignees: ['7'] }) }), ...more });
+    return host;
+  };
+  test('somebody else has it by the time the state was written: it is said, and noted', async () => {
+    const host = passing(() => ({ state: 'ok', value: { ...task({ assignees: ['9'] }), names: { 9: 'bob' } } }));
+    await host.run('read');
+    assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['state'], holders: ['bob'] });
+    const kept = host.records.get(task().id);
+    assert.deepEqual([kept.fields.state.read, kept.fields.assignees.read, kept.names, problemsOf(kept)], ['In Progress', ['9'], { 9: 'bob' }, []]);
+    const beside = passing(() => ({ state: 'ok', value: task({ assignees: ['7', '9'] }) }));
+    await beside.run('read');
+    assert.deepEqual((await beside.run('take')).holders, ['7', '9'], 'somebody beside the person counts too');
+    const nobody = passing(() => ({ state: 'ok', value: task({ assignees: [] }) }));
+    await nobody.run('read');
+    assert.deepEqual((await nobody.run('take')).holders, []);
+  });
+  test('who has it after the state was written could not be read: it is said, and nothing is noted', async () => {
+    const lost = { ...task(), fields: { ...task().fields, assignees: { read: null } } };
+    for (const after of [() => ({ state: 'not-read', reason: 'no-network' }), () => ({ state: 'ok', value: lost }), () => { throw new Error('later'); }]) {
+      const host = passing(after);
+      await host.run('read');
+      assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['state'], holders: null });
+      assert.deepEqual(host.records.get(task().id).fields.assignees.read, ['7']);
+    }
+    const same = app();
+    await same.run('read');
+    assert.deepEqual(await same.run('take'), { outcome: 'done', done: ['assignee', 'state'] }, 'nothing is said when nothing changed');
   });
   test('a no to the second question tells what was written and what was not', async () => {
     const host = app({ results: { state: { outcome: 'cancelled' } } });

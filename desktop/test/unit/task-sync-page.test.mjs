@@ -103,6 +103,35 @@ test('a choice is saved, shown whole as it would be written, and sent only after
   assert.doesNotMatch(look(), /id="sync-(?:waiting|send)"/);
 });
 
+test('two long texts that differ only far down are both shown from there, and the page says so', async () => {
+  const same = 'All of this is the same. '.repeat(60);
+  const app = await opened({ tasks: [taskFrom({ ...START, text: `${same}Before.` })] });
+  await app.here('text', `${same}In red.`);
+  app.there('text', `${same}In blue.`);
+  const { session, look } = await page(app);
+  await session.readSync();
+  const shown = (side) => new RegExp(`id="sync-text-${side}"[^>]*>([^<]*)<`).exec(look())[1];
+  assert.deepEqual(['base', 'mine', 'theirs'].map((side) => [shown(side).startsWith('…'), shown(side).slice(-8)]), [[true, ' Before.'], [true, ' In red.'], [true, 'In blue.']]);
+  assert.match(look(), /id="sync-text-from"[^>]*>[^<]*beginning is the same/);
+  assert.match(look(), /id="sync-text-mine-more"/);
+  session.pickSync('text', 'mine');
+  await session.saveSync();
+  session.leaveSync();
+  const waiting = look();
+  assert.match(waiting, /id="sync-waiting-text"[^>]*>…[^<]*In red\.</);
+  assert.match(waiting, /id="sync-waiting-text-there"[^>]*>…[^<]*In blue\.</);
+  assert.match(waiting, /id="sync-waiting-text-from"/);
+  const changed = await opened({ tasks: [taskFrom({ ...START, text: `${same}Before.` })] });
+  changed.there('text', `${same}In blue.`);
+  const third = await page(changed);
+  await third.session.readSync();
+  assert.match(third.look(), /id="sync-changed-text-from"[\s\S]*id="sync-changed-text-before"[^>]*>…[^<]*Before\.<[\s\S]*id="sync-changed-text-after"[^>]*>…[^<]*In blue\.</);
+  const short = await both();
+  const other = await page(short);
+  await other.session.readSync();
+  assert.doesNotMatch(other.look(), /id="sync-title-from"/, 'nothing is said where the difference is in sight');
+});
+
 test('it changed again while the person was choosing: the choice stays, nothing is saved, and the new text is looked at first', async () => {
   const app = await both();
   const { session, look, state } = await page(app);
@@ -119,6 +148,71 @@ test('it changed again while the person was choosing: the choice stays, nothing 
   assert.match(look(), /id="sync-save"/);
   await session.saveSync();
   assert.equal((await app.field('title')).mine, 'My own');
+});
+
+test('a look that failed empties no choice: the text is there when the conflict can be shown again', async () => {
+  const app = await both();
+  const { session, look, state } = await page(app);
+  await session.readSync();
+  session.pickSync('title', 'own');
+  session.typeSync('title', 'My own');
+  const works = app.memory.store.read;
+  app.memory.store.read = async () => { throw new Error('EIO'); };
+  await session.loadSync();
+  app.memory.store.read = works;
+  assert.deepEqual([state().view.state, state().picks.title.own, taskSync.unsaved(session.getState())], ['failed', 'My own', true]);
+  await session.loadSync();
+  assert.deepEqual([state().picks.title.own, /id="sync-title-own"/.test(look()), state().left], ['My own', true, {}]);
+});
+
+test('a conflict that ends by itself leaves the text that was typed on the page, until the person puts it away', async () => {
+  for (const [language, words] of [['en', /What you typed for “Title” was not used/], ['it', /Quello che hai scritto per «Titolo» non è stato usato/]]) {
+    const app = await both();
+    const { session, look, state } = await page(app, { language });
+    await session.readSync();
+    session.pickSync('title', 'own');
+    session.typeSync('title', 'My own');
+    app.there('title', 'A');
+    await session.saveSync();
+    assert.deepEqual([state().view.conflicts, state().picks, state().left, session.getState().status.key], [[], {}, { title: 'My own' }, 'taskSync.kept.changed']);
+    assert.match(look(), words);
+    assert.match(look(), /id="sync-left-title"[\s\S]*>My own<[\s\S]*id="sync-left-title-away"/);
+    assert.ok(taskSync.unsaved(session.getState()), 'closing the window asks first');
+    await session.loadSync();
+    assert.equal(state().left.title, 'My own', 'another look keeps it');
+    session.putAwaySync('title');
+    assert.deepEqual([state().left, taskSync.unsaved(session.getState()), session.getState().focus.id], [{}, false, 'panel-taskSync']);
+    assert.doesNotMatch(look(), /sync-left/);
+  }
+});
+
+test('a choice without a text of one\'s own leaves nothing behind, and neither does one that was saved', async () => {
+  const app = await both();
+  const { session, state } = await page(app);
+  await session.readSync();
+  session.pickSync('title', 'mine');
+  app.there('title', 'A');
+  await session.readSync();
+  assert.deepEqual([state().picks, state().left], [{}, {}]);
+  app.there('title', 'C');
+  await session.readSync();
+  session.pickSync('title', 'own');
+  session.typeSync('title', 'My own');
+  await session.saveSync();
+  assert.deepEqual([(await app.field('title')).mine, state().left], ['My own', {}]);
+});
+
+test('what arrived and could not be written here is said, beside that it was written there', async () => {
+  const app = await opened();
+  await app.here('title', 'B');
+  const { session, look, state } = await page(app);
+  await session.loadSync();
+  await session.prepareSync();
+  const { write } = app.memory.store;
+  app.memory.store.write = async (collection, ...rest) => { if (collection.startsWith('tasks-')) throw new Error('ENOSPC'); return write(collection, ...rest); };
+  await session.sendSync();
+  assert.deepEqual([state().result.outcome, state().result.isNoted], ['done', false]);
+  assert.match(look(), /id="sync-result"[\s\S]*is on GitHub, but it is not noted here/);
 });
 
 test('a text of one\'s own that the platform would not take is said at its field, and stays there', async () => {

@@ -289,7 +289,7 @@ function importer(answers, { store = memoryStore(), signal, repository = REPO, d
   const told = [];
   const left = new AbortController();
   const project = { folder: () => '/work/x', need: () => '/work/x', seen: () => '/work/x', left: () => left.signal };
-  const host = testHost({ project, tasks: { store }, tell: (name) => { told.push(name); changed?.(left); }, delivery: { read: async () => ({ state: delivery, repository }) } });
+  const host = testHost({ project, tasks: { store }, tell: (name) => { told.push(name); changed?.(left); }, delivery: { read: async () => ({ state: delivery, repository }), text: async () => null } });
   return { gh, store, told, left, commands: commands(host, { platform: () => gh.platform }) };
 }
 const ASK = { project: '/work/x' };

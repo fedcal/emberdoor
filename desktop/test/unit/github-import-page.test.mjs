@@ -10,9 +10,9 @@ import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 
 const WAYS = ANSWERS['taskImport.ways'];
 const COUNTS = { new: 2, present: 1, drafts: 1, leftOut: 3, outside: 1, unseen: 2, duplicates: 1, received: 11 };
-const OUTCOME = { ended: 'done', reason: null, until: null, counts: COUNTS, open: 'github:example/orders#70', canResume: false, source: 'issues' };
+const OUTCOME = { ended: 'done', reason: null, until: null, counts: COUNTS, open: 'github:example/orders#70', canResume: false, source: 'issues', provider: 'github' };
 const PART = { ...OUTCOME, ended: 'part', reason: 'too-many-requests', until: '2026-12-25T11:05:00Z', canResume: true };
-const FAILED = { ended: 'failed', reason: 'not-signed-in', until: null, counts: null, open: null, canResume: false };
+const FAILED = { ended: 'failed', provider: 'github', reason: 'not-signed-in', until: null, counts: null, open: null, canResume: false };
 
 /** A session with the pages of the app and that of the import, whatever the switches of this run are. */
 async function open(answers = {}, language = 'en') {

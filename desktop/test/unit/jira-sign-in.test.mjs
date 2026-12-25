@@ -1,0 +1,54 @@
+/** Under which name the key for Jira is kept: given by the person, for one site, after a question that says all of it. And what the connections say of it. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { whyShown } from '../../src/core/connection.mjs';
+import { signInFrom } from '../../src/core/tasks/jira-task.mjs';
+import { createCommands } from '../../src/main/commands.mjs';
+import { EVERY_PART } from '../../src/parts/index.mjs';
+import connectWords from '../../src/parts/connect/words.mjs';
+import words from '../../src/parts/jira/words.mjs';
+import { testHost } from '../host.mjs';
+import { createMemoryStore } from '../memory-store.mjs';
+import { fileOf, SIGN_IN, SITE } from '../tasks/jira.mjs';
+
+const PART = EVERY_PART.filter(({ id }) => ['project', 'jira'].includes(id));
+const ASK = { project: '/work/orders', site: SITE, ...SIGN_IN };
+
+async function open({ file = fileOf(), yes = true, during = () => {} } = {}) {
+  const [memory, dialogs, now] = [createMemoryStore(), [], { file }];
+  const askToConfirm = async (dialog) => { dialogs.push(dialog); await during(now); return yes; };
+  const commands = await createCommands(PART, testHost({ cycle: { read: async () => null }, dataStore: memory.store, delivery: { read: async () => ({}), text: async () => now.file }, askToConfirm, chooseFolder: async () => '/work/orders' }));
+  await commands['project.choose']();
+  return { commands, dialogs, now, stored: async () => (await memory.store.read('jira', SITE)).content };
+}
+
+test('the name is kept for the site of the project, after a question with the site, the email and the name', async () => {
+  const { commands, dialogs, stored } = await open();
+  assert.deepEqual(await commands['jira.read']({ project: '/work/orders' }), { state: 'found', site: SITE, project: 'PRE', email: null, key: null });
+  assert.deepEqual(await commands['jira.save'](ASK), { outcome: 'written' });
+  assert.deepEqual(dialogs[0].lines.slice(0, 3).map(([, values]) => Object.values(values)[0]), [SITE, SIGN_IN.email, SIGN_IN.key]);
+  assert.deepEqual(signInFrom(await stored(), SITE), SIGN_IN, 'in the form that the program is given');
+  assert.deepEqual(await commands['jira.read']({ project: '/work/orders' }), { state: 'found', site: SITE, project: 'PRE', ...SIGN_IN });
+});
+
+test('a key in the place of its name, another site and a no keep nothing', async () => {
+  const { commands, dialogs, now, stored } = await open();
+  const key = 'ATATT3xFfGF0aaaaaaaaaaaaaaaaaaaaaaa';
+  const refused = await commands['jira.save']({ ...ASK, key });
+  assert.deepEqual(refused, { outcome: 'refused', problems: ['key'] });
+  await assert.rejects(commands['jira.save']({ ...ASK, email: 7 }), /unexpected/);
+  now.file = fileOf({ site: 'https://other.atlassian.net' });
+  assert.deepEqual(await commands['jira.save'](ASK), { outcome: 'other-site' }, 'the file was changed after the page was read');
+  assert.equal((await commands['jira.read']({ project: '/work/orders' })).key, null);
+  assert.deepEqual([dialogs.length, await stored()], [0, null]);
+  const no = await open({ yes: false });
+  assert.deepEqual([await no.commands['jira.save'](ASK), await no.stored()], [{ outcome: 'cancelled' }, null]);
+  for (const [file, state] of [[null, 'none'], [fileOf({ site: 'https://jira.example.com' }), 'no-site']]) assert.deepEqual(await (await open({ file })).commands['jira.read']({ project: '/work/orders' }), { state });
+});
+
+test('the connections say that the app reads Jira only in a build that does', () => {
+  const always = EVERY_PART.filter(({ id }) => id === 'connect');
+  assert.deepEqual([whyShown('jira', 'no-check', EVERY_PART), whyShown('jira', 'no-check', always), whyShown('slack', 'no-check', EVERY_PART), whyShown('github', 'check-passed', EVERY_PART)], ['by-key-name', 'no-check', 'no-check', 'check-passed']);
+  for (const language of ['en', 'it']) assert.ok('connect.why.by-key-name' in connectWords[language]);
+  assert.deepEqual(Object.keys(words.en), Object.keys(words.it));
+});

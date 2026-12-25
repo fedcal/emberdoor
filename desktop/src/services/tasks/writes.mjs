@@ -90,7 +90,12 @@ function createRuling() {
       if (rules) throw new Error('twice the rules of what happens by itself');
       rules = ask;
     },
-    of: ({ shown: { change, task }, plan }) => (change.because && rules ? rules({ change, task, account: plan.account.accountId }) : { how: 'ask', ended: async () => {} }),
+    async of({ shown: { change, task }, plan }) {
+      if (!change.because || !rules) return { how: 'ask', ended: async () => {} };
+      const { how, ended } = await rules({ change, task, account: plan.account.accountId });
+      // By then it has been sent: an error would let the same preview go a second time.
+      return { how, ended: async (outcome) => { try { await ended(outcome); } catch { /* the service of the rules tells what it could not keep */ } } };
+    },
   };
 }
 

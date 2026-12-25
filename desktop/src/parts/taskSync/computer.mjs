@@ -8,6 +8,7 @@
  */
 import { createDigest } from '../../computer/tasks/digest.mjs';
 import { createGithubRead } from '../../computer/tasks/github-read.mjs';
+import { createJiraProgram } from '../../computer/tasks/jira-program.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { arrived, changedThere, chosen, dropped, namesAt } from '../../core/tasks/merge-fields.mjs';
@@ -66,7 +67,7 @@ function createReader({ given, platforms, keeping, again, now }) {
     const wasSilent = silent.has(provider);
     if (isSilent && !wasSilent) silent.set(provider, time());
     if (!isSilent) silent.delete(provider);
-    lastOf.set(placeOf(request), { state: answer.state, reason: answer.reason ?? null, at: time(), changed, isBack: wasSilent && !isSilent });
+    lastOf.set(placeOf(request), { state: answer.state, reason: answer.reason ?? null, detail: answer.detail ?? null, at: time(), changed, isBack: wasSilent && !isSilent });
   }
 
   /** The answer of the platform. What it said is in the record by then, beside what the person wrote. */
@@ -166,7 +167,7 @@ function createDeciding({ given: { project, tell, askToConfirm }, keeping, reade
       const { choices } = request;
       if (!Array.isArray(choices) || !choices.every(isChoice)) throw new CommandError('unexpected');
       const answer = await reader.read(request);
-      if (answer.state === 'not-read') return { state: 'not-read', reason: answer.reason };
+      if (answer.state === 'not-read') return { state: 'not-read', reason: answer.reason, ...(answer.detail ? { detail: answer.detail } : {}) };
       const task = await keeping.read(request.id);
       if (choices.some(({ name }) => !Object.hasOwn(task.fields, name))) throw new CommandError('unexpected');
       const { told = [], task: next, ...ended } = chosen(task, choices.map((one) => ({ ...one, seen: one.seen === seenOf(task, one.name) ? task.fields[one.name] : null })));
@@ -195,7 +196,7 @@ function createDeciding({ given: { project, tell, askToConfirm }, keeping, reade
   };
 }
 
-export function commands(given, { platforms = { github: createGithubRead(given) }, again = createAgain(), now = () => new Date() } = {}) {
+export function commands(given, { platforms = { github: createGithubRead(given), jira: createJiraProgram(given) }, again = createAgain(), now = () => new Date() } = {}) {
   const { project } = given;
   const keeping = createKeeping(given);
   const reader = createReader({ given, platforms, keeping, again, now });

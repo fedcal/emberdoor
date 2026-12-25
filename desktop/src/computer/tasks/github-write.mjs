@@ -36,6 +36,9 @@ async function whoIs({ calls, paths }) {
 }
 const isSameAccount = (one, other) => one.accountId === other.accountId && one.name === other.name;
 
+/** What was read back is not what was sent. When the value itself is right, `differs` says what else is not. */
+const notAsSent = ({ value, differs }, { after }) => ({ reason: 'changed', detail: (value === after && differs) || 'read-back-differs' });
+
 /** The value after a call, read until it is as asked or the pauses are over. */
 async function readBack(at, thing, made, wait) {
   for (let turn = 0; ; turn += 1) {
@@ -66,7 +69,7 @@ async function sendAndRead(at, thing, now, { started, wait }) {
   const who = await whoIs(at);
   if (!who.ok) return answer('unknown', who, seen);
   if (!isSameAccount(who.account, at.account) || (back.by ?? at.account.accountId) !== at.account.accountId) return answer('unknown', { reason: 'changed', detail: 'other-account' }, seen);
-  return back.value === at.call.after && !back.differs ? answer('done', {}, { ...seen, readBack: back.value }) : answer('unknown', { reason: 'changed', detail: 'read-back-differs' }, { ...seen, readBack: back.value });
+  return back.value === at.call.after && !back.differs ? answer('done', {}, { ...seen, readBack: back.value }) : answer('unknown', notAsSent(back, at.call), { ...seen, readBack: back.value });
 }
 
 /** What the platform shows after an attempt without a clear answer. `not-sent` only with the whole proof. */
@@ -92,7 +95,7 @@ function verdictOfMade(at, back, made) {
   if (!back.ok) return answer('unknown', back, { made });
   const seen = { made, readBack: back.value };
   if (back.by !== at.account.accountId) return answer('unknown', { reason: 'changed', detail: 'other-account' }, seen);
-  return back.value === at.call.after && !back.differs ? answer('done', {}, seen) : answer('unknown', { reason: 'changed', detail: 'read-back-differs' }, seen);
+  return back.value === at.call.after && !back.differs ? answer('done', {}, seen) : answer('unknown', notAsSent(back, at.call), seen);
 }
 
 /** `startProgram`, `now`, `wait` and `git` are for the tests. */
