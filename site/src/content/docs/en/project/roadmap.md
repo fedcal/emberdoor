@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-127 of 1170 exit-criteria boxes are ticked (11%).
+126 of 1170 exit-criteria boxes are ticked (11%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -35,7 +35,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | --- | --- | --- | --- | --- |
 | 5.0 Released | 5 | 5 | 100% | — |
 | 5.3 Phase 1: Foundation | 68 | 111 | 61% | 68 / 104 |
-| 5.4 Phase 2: Business departments | 2 | 80 | 3% | 1 / 74 |
+| 5.4 Phase 2: Business departments | 1 | 80 | 1% | 1 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 7 | 40 | 18% | 7 / 35 |
 | 5.6 Phase 4: Stacks and mobile | 4 | 29 | 14% | 4 / 23 |
 | 5.7 Phase 5: Standards | 0 | 61 | 0% | 0 / 53 |
@@ -57,7 +57,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 61 | 0% | 0 / 61 |
-| **All of section 5** | **127** | **1170** | **11%** | **120 / 1113** |
+| **All of section 5** | **126** | **1170** | **11%** | **120 / 1113** |
 
 ## Being worked on now
 

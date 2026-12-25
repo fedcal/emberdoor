@@ -53,7 +53,7 @@ emberdoor impact check changes/refund-30-days.json
 | 1 | At least one did not. Each is named |
 | 2 | Could not measure: the manifest is not valid, or git has nothing to compare |
 
-It compares the last commit with the point where the branch left `main` or `master`. For another base, add
+It compares the last commit with the point where the branch left `main` or `master`, here or at `origin`, whichever it left last. For another base, add
 `--base <branch>`. Commit first: an edit that is not committed does not count. In CI, fetch the whole history.
 
 ## 4. Waive what must wait

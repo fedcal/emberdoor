@@ -51,20 +51,37 @@ function ask(root, args) {
 }
 const commitOf = (root, name) => ask(root, ['rev-parse', '--verify', '--quiet', '--end-of-options', `${name}^{commit}`]);
 
+/** Where HEAD left the commit `from`, and how many commits ago; null when they have none in common here. */
+function left(root, from, head) {
+  const start = ask(root, ['merge-base', from, head]);
+  return start ? { start, distance: Number(ask(root, ['rev-list', '--count', `${start}..${head}`]) ?? Infinity) } : null;
+}
+
+/**
+ * The base when none is named: of the main branches here and at origin, the one HEAD left last. The
+ * other is behind, and from there the work others merged meanwhile would count as this branch's.
+ */
+function nearestBase(root, head) {
+  const there = BASES.map((name) => ({ name, from: commitOf(root, name) })).filter((b) => b.from);
+  if (!there.length) throw new CouldNotMeasure('no main or master branch to compare with: name one with --base');
+  const current = ask(root, ['symbolic-ref', '-q', 'HEAD']);
+  const others = there.filter((b) => b.name !== current); // on main itself, main is not its own base
+  const found = (others.length ? others : there).map((b) => ({ ...b, ...left(root, b.from, head) })).filter((b) => b.start);
+  return found.sort((a, b) => a.distance - b.distance)[0] ?? there[0];
+}
+
 /** The commit where this branch left its base, and HEAD. */
 function range(root, base) {
   if (ask(root, ['rev-parse', '--git-dir']) === null) throw new CouldNotMeasure('git is not installed, or this folder is not in a git repository');
   const head = commitOf(root, 'HEAD');
   if (!head) throw new CouldNotMeasure('this repository has no commit yet');
-  const name = base ?? BASES.find((b) => commitOf(root, b));
-  if (!name) throw new CouldNotMeasure('no main or master branch to compare with: name one with --base');
-  const from = commitOf(root, name);
-  if (!from) throw new CouldNotMeasure(`--base ${name} is not a branch or a commit of this repository`);
-  const start = ask(root, ['merge-base', from, head]);
-  const shown = name.replace(/^refs\/(?:heads|remotes)\//, '');
-  if (!start) throw new CouldNotMeasure(`this branch and ${shown} have no common commit here; in CI, fetch the whole history (fetch-depth: 0)`);
-  if (start === head) throw new CouldNotMeasure(`this branch has no commit that ${shown} does not have, so there is no change to look at`);
-  return { start, head, shown };
+  const named = base === null ? null : { name: base, from: commitOf(root, base) };
+  if (named && !named.from) throw new CouldNotMeasure(`--base ${base} is not a branch or a commit of this repository`);
+  const chosen = named ? { ...named, ...left(root, named.from, head) } : nearestBase(root, head);
+  const shown = chosen.name.replace(/^refs\/(?:heads|remotes)\//, '');
+  if (!chosen.start) throw new CouldNotMeasure(`this branch and ${shown} have no common commit here; in CI, fetch the whole history (fetch-depth: 0)`);
+  if (chosen.start === head) throw new CouldNotMeasure(`this branch has no commit that ${shown} does not have, so there is no change to look at`);
+  return { start: chosen.start, head, shown };
 }
 
 /** The paths whose content differs between two commits, from the root of the repository. */

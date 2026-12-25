@@ -53,7 +53,7 @@ emberdoor impact check changes/refund-30-days.json
 | 1 | Almeno uno non è cambiato. Ognuno è indicato |
 | 2 | Non misurabile: il manifesto non è valido, oppure git non ha nulla da confrontare |
 
-Confronta l'ultimo commit con il punto in cui il ramo si è staccato da `main` o `master`. Per un'altra base aggiungi
+Confronta l'ultimo commit con il punto in cui il ramo si è staccato da `main` o `master`, qui o su `origin`: vale il più recente. Per un'altra base aggiungi
 `--base <ramo>`. Prima fai il commit: una modifica che non è in un commit non conta. In CI scarica tutta la storia.
 
 ## 4. Metti in deroga ciò che deve aspettare

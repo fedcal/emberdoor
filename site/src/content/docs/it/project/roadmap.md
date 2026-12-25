@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-127 caselle dei criteri di uscita su 1170 sono spuntate (11%).
+126 caselle dei criteri di uscita su 1170 sono spuntate (11%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -35,7 +35,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | --- | --- | --- | --- | --- |
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
 | <span lang="en">5.3 Phase 1: Foundation</span> | 68 | 111 | 61% | 68 / 104 |
-| <span lang="en">5.4 Phase 2: Business departments</span> | 2 | 80 | 3% | 1 / 74 |
+| <span lang="en">5.4 Phase 2: Business departments</span> | 1 | 80 | 1% | 1 / 74 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 7 | 40 | 18% | 7 / 35 |
 | <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 4 | 29 | 14% | 4 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 0 | 61 | 0% | 0 / 53 |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 0 | 61 | 0% | 0 / 61 |
-| **Tutta la sezione 5** | **127** | **1170** | **11%** | **120 / 1113** |
+| **Tutta la sezione 5** | **126** | **1170** | **11%** | **120 / 1113** |
 
 ## In lavorazione adesso
 

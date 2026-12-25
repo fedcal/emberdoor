@@ -123,6 +123,21 @@ describe('exit 1 and exit 0: a listed file changed on the branch, or carries a w
     assert.equal(check(p, manifest({ sales: DEPARTMENTS.sales })).code, 0);
   });
 
+  test('without --base, the nearest of main and origin/main counts: work merged in between is not of this branch', (t) => {
+    const p = project(t);
+    p.git('switch', '-q', 'main');
+    p.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    p.put(changed('support')); p.git('commit', '-qam', 'work of somebody else');
+    // On main itself, what was not pushed is the change.
+    assert.equal(check(p, manifest({ support: DEPARTMENTS.support })).code, 0);
+    p.git('switch', '-qc', 'later'); p.put(changed('sales')); p.git('commit', '-qam', 'mine');
+    assert.equal(check(p, manifest({ support: DEPARTMENTS.support })).code, 1);
+    // The other way round: the local main is the old one.
+    p.git('update-ref', 'refs/remotes/origin/main', 'later~1'); p.git('branch', '-qf', 'main', 'later~2');
+    assert.equal(check(p, manifest({ support: DEPARTMENTS.support })).code, 1);
+    assert.equal(check(p, manifest({ sales: DEPARTMENTS.sales })).code, 0);
+  });
+
   test('paths start from the folder of the project, also when it is a part of the repository', (t) => {
     const p = project(t, { 'app/.emberdoor/config.json': '{}\n', 'app/support/a.md': 'x\n', 'support/a.md': 'y\n' });
     const inside = path.join(p.root, 'app');
