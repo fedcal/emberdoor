@@ -45,6 +45,10 @@ describe('the window of "I work on this"', { skip: !ON.tasks }, () => {
     await session.readTake(ID);
     await session.take();
     assert.equal(session.getState().status.key, 'taskTake.said.alone');
+    const half = await open({ 'taskTake.take': { outcome: 'refused', done: ['assignee'], alone: ['assignee'], failed: 'state', reason: 'no-right', detail: null } });
+    await half.session.readTake(ID);
+    await half.session.take();
+    assert.equal(half.session.getState().status.key, 'taskTake.said.half-alone', 'it never says that the task is theirs');
   });
   test('a half done take stays said after the new reading', async () => {
     const half = { outcome: 'refused', done: ['assignee'], failed: 'state', reason: 'no-right', detail: null };

@@ -138,7 +138,7 @@ async function send(given, { id, made }) {
     const result = await given.tasks.writes.send(preview.id);
     if (result.outcome !== 'done') {
       const failed = result.calls?.find(({ outcome }) => outcome !== 'done');
-      return { outcome: result.outcome, done, failed: change.kind, reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId };
+      return { outcome: result.outcome, done, alone, failed: change.kind, reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId };
     }
     done.push(change.kind);
     if (result.by === 'rule') alone.push(change.kind);

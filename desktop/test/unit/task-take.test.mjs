@@ -129,6 +129,10 @@ describe('taking a task in the app', () => {
     await host.run('read');
     assert.deepEqual(host.log.prepared.map(({ because }) => because), ['taking', 'taking']);
     assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['assignee', 'state'], alone: ['state'] });
+    const half = app({ results: { assignee: byRule('assignee'), state: { outcome: 'refused', writeId: 'w', calls: [{ what: 'state', outcome: 'refused', reason: 'no-right' }] } } });
+    await half.run('read');
+    const answer = await half.run('take');
+    assert.deepEqual([answer.outcome, answer.done, answer.alone], ['refused', ['assignee'], ['assignee']]);
     const pressed = app();
     await pressed.run('read');
     assert.deepEqual((await pressed.run('take')).alone, []);
