@@ -1,0 +1,40 @@
+/** The HTML that is recognised, so that it can be left out. A name that is not here is text, and is shown. */
+export const WITH_CONTENT = new Set(['script', 'style', 'iframe', 'object', 'applet', 'frameset', 'noframes', 'noscript', 'template', 'svg', 'math', 'form', 'textarea', 'select', 'button', 'video', 'audio', 'canvas', 'title']);
+export const ALONE = new Set(['embed', 'input', 'frame', 'link', 'meta', 'base', 'source', 'track', 'area']);
+export const KNOWN = new Set([...WITH_CONTENT, ...ALONE, ...'a abbr acronym address article aside b bdi bdo big blink blockquote body br caption center cite code col colgroup data dd del details dfn dialog dir div dl dt em fieldset figcaption figure font footer h1 h2 h3 h4 h5 h6 head header hgroup hr html i img ins kbd label legend li main map mark marquee menu meter nav ol optgroup option output p param picture plaintext pre progress q rp rt ruby s samp section small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr xmp'.split(' ')]);
+export const FLAGS = { strong: 'strong', b: 'strong', em: 'emphasis', i: 'emphasis', del: 'struck', s: 'struck', strike: 'struck' };
+
+const TAG = /<(\/?)([A-Za-z][A-Za-z0-9-]{0,30})(?=[\s/>])((?:[^<>"']|"[^"<]*"|'[^'<]*')*)>/y;
+/** A tag longer than this is read as text: the search for its end has a limit, whatever follows. */
+const LONGEST_TAG = 4096;
+
+export function tagAt(text, at) {
+  TAG.lastIndex = 0;
+  const found = TAG.exec(text.slice(at, at + LONGEST_TAG));
+  if (!found) return null;
+  const [whole, slash, name, attributes] = found;
+  return { closing: slash === '/', name: name.toLowerCase(), attributes, end: at + whole.length };
+}
+
+export function attribute(attributes, name) {
+  const each = /([^\s"'=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g;
+  for (const [, key, double, single, bare] of attributes.matchAll(each)) if (key.toLowerCase() === name) return double ?? single ?? bare ?? '';
+  return null;
+}
+
+/**
+ * Finds what closes, and remembers that nothing does: a thousand openings with no end are looked for once.
+ * `lower` is the text in small letters.
+ */
+export function closer(lower) {
+  const none = new Map();
+  return (end, from) => {
+    if (none.has(end) && from >= none.get(end)) return -1;
+    const at = lower.indexOf(end, from);
+    if (at === -1) none.set(end, from);
+    return at;
+  };
+}
+
+/** Small letters of the same length, so that a place in one is the same place in the other. */
+export const lowered = (text) => text.replace(/[A-Z]+/g, (some) => some.toLowerCase());
