@@ -9912,13 +9912,13 @@ other palette, with or without CSS; a preview page with no script. It reuses the
 
 **Exit criteria:**
 
-- [ ] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001).
+- [x] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001). **Met:** `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
 - [ ] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011).
-- [ ] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003).
-- [ ] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005).
-- [ ] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008).
-- [ ] With no choice made, nothing is written; the options differ, and the report gives the numbers to compare them (REQ-CRAFT-007, -010).
-- [ ] There is one implementation of the contrast ratio in the plugin: a test fails when a second appears (REQ-CRAFT-004).
+- [x] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
+- [x] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs` and `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
+- [x] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs`.
+- [x] With no choice made, nothing is written; the options differ, and the report gives the numbers to compare them (REQ-CRAFT-007, -010). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
+- [x] There is one implementation of the contrast ratio in the plugin: a test fails when a second appears (REQ-CRAFT-004). **Met:** `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
 - [ ] The skill was used on one real project by the maintainer, and what it got wrong is an issue or a line in this milestone's review.
 
 **Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
@@ -9978,9 +9978,9 @@ a real use (Q185), each with the same parts.
 
 **Exit criteria:**
 
-- [ ] Each recipe has when, when not, tokens, code, fallbacks, cost and check, and its own code passes its check; both are tests (REQ-CRAFT-030, -031).
-- [ ] A tint too thin is a finding that names the smallest opacity that passes; a text colour that some background can match is reported as 1:1 (REQ-CRAFT-032).
-- [ ] A rule with no `@supports`, no reduced-transparency rule, no border or uncontrolled movement is a finding; the recipe says which browsers do not implement the preference (REQ-CRAFT-033).
+- [x] Each recipe has when, when not, tokens, code, fallbacks, cost and check, and its own code passes its check; both are tests (REQ-CRAFT-030, -031). **Met:** `node --test plugins/emberdoor-dev/test/check-glass.test.mjs`.
+- [x] A tint too thin is a finding that names the smallest opacity that passes; a text colour that some background can match is reported as 1:1 (REQ-CRAFT-032). **Met:** `node --test plugins/emberdoor-dev/test/check-glass.test.mjs`.
+- [x] A rule with no `@supports`, no reduced-transparency rule, no border or uncontrolled movement is a finding; the recipe says which browsers do not implement the preference (REQ-CRAFT-033). **Met:** `node --test plugins/emberdoor-dev/test/check-glass.test.mjs`; the Fallbacks section of `recipe-glassmorphism.md`.
 - [ ] Frame times with and without the blur are recorded on a throttled profile, and the recipe prints them; without a browser the cost reads "not measured" (REQ-CRAFT-034).
 - [ ] At least two more styles are recipes, and each style that was refused is listed with the reason (REQ-CRAFT-035).
 - [ ] The skill offers the plain version beside the style asked for, with the cost of each (REQ-CRAFT-036, -037).
@@ -10014,7 +10014,7 @@ uses a browser the project already has and installs nothing; guidance on contain
 - [ ] An email field with no matching type or autofill token is found in HTML, JSX, Vue, Svelte and Angular fixtures (REQ-CRAFT-046).
 - [ ] The order of content is written with a reason for each item before any layout, and each item hidden on small screens says how a phone user reaches it (REQ-CRAFT-040).
 - [ ] Fixed bars without safe-area insets, `100vh` screens and base rules that later queries undo are reported with `path:line` (REQ-CRAFT-041, -042, -045).
-- [ ] Added by revision 2o (D130): the finished page is opened at phone, tablet and computer widths, one picture for each is saved and looked at, and what was measured is kept apart from what was seen. A fixture with hidden, covered or cut text, a broken image or a script error exits 1; with no browser it exits 2 and says which one is needed (REQ-CRAFT-048, REQ-ECCS-029).
+- [ ] Added by revision 2o (D130): the finished page is opened at phone, tablet and computer widths, one picture for each is saved and looked at, and what was measured is kept apart from what was seen. A fixture with hidden, covered or cut text, a broken image or a script error exits 1; with no browser it exits 2 and says which one is needed (REQ-CRAFT-048, REQ-ECCS-029). **Met:** `node --test plugins/emberdoor-dev/test/check-page.test.mjs` and the `check-rendered-page` skill.
 
 **Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
 **If not met:** the static part ships and the page check reads "not measured".
@@ -10107,10 +10107,10 @@ loosened, no name changed, and no model or effort of an agent changed: that need
 
 **Exit criteria:**
 
-- [ ] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107).
-- [ ] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124).
+- [x] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107). **Met:** `node --test plugins/emberdoor-dev/test/token-contrast.test.mjs`; the audit table in `docs/requirements/design-and-craft.md` records each as fixed with such a test.
+- [x] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124). **Met:** `node --test plugins/emberdoor-dev/test/asset-commands.test.mjs`.
 - [ ] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123).
-- [ ] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112).
+- [x] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112). **Met:** `node --test plugins/emberdoor-dev/test/static-scan.test.mjs`.
 - [ ] Token adoption is measured for five categories on a mixed fixture, and the token and review skills run on a project with no `src/app` (REQ-CRAFT-109, -110, -115).
 - [ ] A usability review that says "pass" with a critical finding is rejected by a program (REQ-CRAFT-116).
 - [ ] A React accessibility request gets no Angular instruction, in a routing test (REQ-CRAFT-119).
