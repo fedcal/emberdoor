@@ -20,7 +20,12 @@ import { PHASES } from '../../src/core/engine/events.mjs';
 import { createEngine } from '../../src/core/engine/port.mjs';
 import { createAskToConfirm } from '../../src/main/confirm.mjs';
 import { translator } from '../../src/locales/index.mjs';
-import WORDS from '../../src/parts/engineCheck/dialog-words.mjs';
+import WORDS from '../../src/parts/engineCheck/words.mjs';
+import { assemble } from '../../src/main/wiring.mjs';
+import { loadFile } from '../../src/main/commands.mjs';
+import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
+import { definePart } from '../../src/core/part.mjs';
+import { hostToAssemble } from '../host.mjs';
 import { createAnswer, dialogsOf } from '../../src/services/engine/allow.mjs';
 import { createFirstRun } from '../../src/services/engine/first-run.mjs';
 import { createRelease, RELEASES } from '../../src/services/engine/release.mjs';
@@ -57,7 +62,7 @@ const releaseWith = (engine, askToConfirm, { store = createMemoryStore().store, 
 test('every dialog says the same in both languages', () => {
   const names = (text) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
   assert.deepEqual(Object.keys(WORDS.en), Object.keys(WORDS.it));
-  for (const [key, text] of Object.entries(WORDS.en)) assert.deepEqual(names(text), names(WORDS.it[key]), key);
+  for (const [key, text] of Object.entries(WORDS.en).filter(([key]) => key.startsWith('confirm.'))) assert.deepEqual(names(text), names(WORDS.it[key]), key);
   for (const phase of PHASES) assert.ok(WORDS.en[`confirm.engine.phase.${phase}`], phase);
 });
 
@@ -106,6 +111,10 @@ test('nobody is asked about what is not in doubt, and what went by itself while 
     await releaseWith(held(hold), askToConfirm).release(HOLD.folder, { runId: RUN });
     assert.equal(shown.length, 0);
   }
+  const nobody = held();
+  const asked = person([true]);
+  await assert.rejects(createRelease({ engine: nobody, askToConfirm: asked.askToConfirm, person: undefined, dataStore: createMemoryStore().store, now: () => AT, time: (at) => at })(HOLD.folder, { runId: RUN }), /nobody knows/);
+  assert.deepEqual([asked.shown, nobody.calls], [[], []]);
   const engine = held();
   const { release, history } = releaseWith(engine, person([() => { engine.let([]); return true; }]).askToConfirm);
   assert.equal(await release(HOLD.folder, { runId: RUN }), 'free');
@@ -247,7 +256,7 @@ async function wholeSide(t, answers) {
   const quits = [];
   const started = [];
   const side = await createEngineSide({
-    electron: { app: { getPath: () => data } }, dataStore: store, workbench, person: 'maria', askToConfirm, settings: { get: () => ({ language: 'en' }) }, onQuit: (act) => quits.push(act),
+    electron: { app: { getPath: () => data } }, dataStore: store, workbench, about: { person: 'maria' }, askToConfirm, settings: { get: () => ({ language: 'en' }) }, onQuit: (act) => quits.push(act),
     tasks: { approvals: null, facts: { read: async () => null }, history: createHistory({ dataStore: store }) },
   }, { start: (file, args, options) => { started.push(file); return spawnAlone(process.execPath, [STAND_IN, scenario, ...args], options); } });
   t.after(() => Promise.all(quits.map((quit) => quit())));
@@ -282,4 +291,24 @@ test('put together: when the app closes, what it started ends with it', { skip: 
   await Promise.all(it.quits.map((quit) => quit()));
   await until(() => it.engine.holds().length === 0);
   assert.equal(it.events.findLast(({ kind }) => kind === 'run-ended').ended, 'stopped');
+});
+
+test('through the real wiring of the app, a folder that a crash left is freed by the person of this computer', async (t) => {
+  const data = await realpath(await mkdtemp(path.join(os.tmpdir(), 'engine-wired-')));
+  t.after(() => rm(data, { recursive: true, force: true }));
+  // This process stands for the one that was left: it is there, and it began when it began.
+  await createMarks(path.join(data, 'engine-processes')).keep({ runId: RUN, order: { ...ORDER, folder: '/work/orders' }, pid: process.pid, born: await bornOf(process.pid), since: AT });
+  const { store } = createMemoryStore();
+  const { shown, askToConfirm } = person([true]);
+  let given;
+  const files = { 'computer/tasks/index.mjs': { createAdapters: () => ({}) }, 'parts/probe/computer.mjs': { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } };
+  await assemble({
+    ...hostToAssemble({ electron: { app: { getPath: () => data } }, dataStore: store, askToConfirm }), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false,
+    parts: [definePart({ id: 'probe', commands: ['probe.read'] })], on: { tasks: true, engine: true }, load: async (file) => files[file] ?? loadFile(file),
+  });
+  await until(() => given.engine.holds().length === 1);
+  assert.equal(await given.engine.release('/work/orders', { runId: RUN }), 'released');
+  assert.deepEqual([shown.length, given.engine.holds()], [1, []]);
+  const [line] = (await given.tasks.history.read(ORDER.taskId)).entries;
+  assert.deepEqual([line.what, line.by, line.runId], ['engine-release', 'maria', RUN]);
 });

@@ -31,7 +31,7 @@ function resultIn(handoffs, before, runId) {
 /** Whether the analysis of the task is among the files that were delivered, and has all its parts: 'passed', 'missing' or 'invalid'. */
 async function analysisIn({ folder, taskId }, names) {
   const key = keyOf(taskId);
-  const { state, path: file, language } = fileIn(key, await readdir(path.join(folder, folderOf(key))));
+  const { state, path: file, language } = fileIn(key, await readdir(path.join(folder, folderOf(key))).catch((error) => { if (error.code === 'ENOENT') return []; throw error; }));
   if (state !== 'found' || !names.includes(file)) return 'missing';
   const read = readAnalysis(await readFile(path.join(folder, file)), { language });
   return read.ok && read.missing.length === 0 ? 'passed' : 'invalid';

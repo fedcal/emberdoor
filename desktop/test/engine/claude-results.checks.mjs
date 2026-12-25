@@ -72,6 +72,9 @@ test('an analysis that lacks a part is invalid, and one that the handoff does no
   assert.equal(await said(ANALYSIS), 'passed');
   await project.put('docs/tasks/PRE-70/notes.md', 'x');
   assert.equal(await said({ artifacts: [{ path: 'docs/tasks/PRE-70/notes.md' }] }), 'missing');
+  await rm(path.join(project.folder, 'docs'), { recursive: true });
+  await project.put('elsewhere.md', 'x');
+  assert.equal(await said({ artifacts: [{ path: 'elsewhere.md' }] }), 'missing', 'there is no folder of the task');
 });
 
 test('when a later handoff cannot be read nobody can say how it ended, and one that is only wrong changes nothing', async (t) => {

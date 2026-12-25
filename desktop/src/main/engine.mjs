@@ -54,7 +54,7 @@ function createPort({ describe, directory, engineCheck, sources, read, approved,
 /** Until slice C11 reads `team.json` nobody can say who was brought into a team, so no seat is taken or freed for it. */
 const teamOf = async () => { throw new Error('nobody reads the team yet'); };
 
-export async function createEngineSide({ electron, dataStore, workbench, tasks, person, askToConfirm, settings, onQuit }, { asks = ASKS, start } = {}) {
+export async function createEngineSide({ electron, dataStore, workbench, tasks, about, askToConfirm, settings, onQuit }, { asks = ASKS, start } = {}) {
   const describe = (about) => workbench.describe(about);
   const engineCheck = createEngineCheck({ describe });
   const branch = createBranch({ describe });
@@ -73,7 +73,7 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
       return reason === null ? port.start(order) : Object.freeze({ state: 'no', reason });
     },
     answer: createAnswer({ engine: port, askToConfirm }),
-    release: createRelease({ engine: port, history: tasks.history, dataStore, askToConfirm, person, now, time }),
+    release: createRelease({ engine: port, history: tasks.history, dataStore, askToConfirm, person: about.person, now, time }),
   });
   const { runs } = createRuns({
     engine: port, factsOf: (id) => tasks.facts.read(id), teamOf, note,

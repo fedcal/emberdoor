@@ -40,6 +40,8 @@ export function createRelease({ engine, history, dataStore, askToConfirm, person
     const held = () => engine.holds().find((one) => one.folder === folder && one.runId === runId && one.state === DOUBT);
     // Nothing to free: the port says why, and nobody is asked.
     if (!held()) return free();
+    // A line that names nobody would be worth nothing, and the port would refuse the release after it was written.
+    if (typeof person !== 'string' || person.trim() === '') throw new Error('nobody knows who frees the folder');
     if (!await askToConfirm(dialogOf(held(), { time }))) return 'declined';
     // It can have gone by itself while the dialog was open.
     const hold = held();

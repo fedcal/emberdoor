@@ -148,8 +148,11 @@ test('its input stays open while an agent works behind the conversation', async 
   assert.deepEqual(bench.ended(), ['finished']);
 });
 
-test('a stop settles within 9 seconds when both signals are ignored, and nothing that it started is left', { skip: WINDOWS, timeout: 30_000 }, async (t) => {
-  const bench = await createBench(t, { deaf: ['SIGINT', 'SIGTERM'], times: TIMES, work: [{ child: 'group' }, { child: 'own' }] });
+/** The app always looks for handoffs, and a look takes a moment: the ends are the same with it. */
+const slowly = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: () => later(400), close: async (isCut) => { if (!isCut) await later(400); } }) };
+
+for (const [what, more] of [['', {}], [', also while handoffs are read slowly, as in the app', { handoffs: slowly }]]) test(`a stop settles within 9 seconds when both signals are ignored, and nothing that it started is left${what}`, { skip: WINDOWS, timeout: 30_000 }, async (t) => {
+  const bench = await createBench(t, { deaf: ['SIGINT', 'SIGTERM'], times: TIMES, ...more, work: [{ child: 'group' }, { child: 'own' }] });
   await bench.start();
   await until(async () => (await bench.seen()).filter(({ child }) => child).length === 2);
   const all = [bench.pids[0], ...(await bench.seen()).flatMap(({ child }) => child ?? [])];
@@ -161,6 +164,18 @@ test('a stop settles within 9 seconds when both signals are ignored, and nothing
   assert.deepEqual(all.map(isThere), [false, false, false]);
   assert.deepEqual((await bench.seen()).flatMap(({ signal }) => signal ?? []), ['SIGINT', 'SIGTERM']);
   assert.deepEqual(bench.said.slice(-2).map(({ news }) => news), [{ kind: 'phase-ended', status: 'stopped' }, { kind: 'run-ended', ended: 'stopped' }]);
+});
+
+test('with handoffs that are read slowly the end is said once, after the process is gone, for one that ends, crashes or is stopped', { timeout: 30_000 }, async (t) => {
+  for (const [work, said, stop] of [[WELL, ['ready', 'phase-ended', 'run-ended']], [[{ crash: true }], ['ready', 'run-ended']], [[{ wait: 60_000 }], ['ready', 'phase-ended', 'run-ended'], true]]) {
+    const bench = await createBench(t, { handoffs: slowly, work });
+    await bench.start();
+    if (stop) { await until(async () => (await bench.work()).length > 0); await bench.program.stop(bench.runId, 'now'); }
+    await bench.over();
+    assert.equal(isThere(bench.pids[0]), false);
+    await later(600);
+    assert.deepEqual(bench.kinds(), said);
+  }
 });
 
 test('a program that crashes leaves nothing of its group behind', { skip: WINDOWS }, async (t) => {
