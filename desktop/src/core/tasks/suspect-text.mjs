@@ -7,6 +7,7 @@
  * A phrase is marked for several words together, never for one: `test/unit/suspect-text.test.mjs` has the published
  * cases with their sources, those that are not recognised, and the honest sentences that stay unmarked.
  */
+import { nameIn } from './people.mjs';
 import { isInConflict, isToSend } from './task.mjs';
 
 /** The control and format characters, those that a program may leave out when it draws, half characters, and the empty sign of Braille. */
@@ -293,21 +294,24 @@ const onlyFirst = (all) => {
  * What the platform says, and what the person wrote over it: that can have been copied from somewhere too. Each has its place
  * in its own list, and where the two differ its `side`, `read` or `mine`.
  */
-function valuesOf(place, field = {}) {
+function valuesOf(place, field = {}, shown = (value) => value) {
   const differ = isInConflict(field) || isToSend(field);
-  const of = (side) => [field[side] ?? []].flat().map((value, index) => ({ place, index, side: differ ? side : null, by: null, at: null, value }));
+  const of = (side) => [field[side] ?? []].flat().map((value, index) => ({ place, index, side: differ ? side : null, by: null, at: null, value: shown(value) }));
   return onlyFirst([...of('read'), ...of('mine')]);
 }
 
 /**
  * The places of a task that hold something suspect, `{ place, index, side, by, at, found }`, in the order of the page: its
  * texts, and the names and labels, which somebody wrote too. The platform says who wrote a comment, and of no other text.
+ * A person is looked at by the name that the page shows, and `by` stays the account.
  */
-export function placesIn({ source, unread = [], fields: { title, text, conditions, state, assignees, priority, milestone, labels }, comments }) {
+export function placesIn({ source, unread = [], names, fields: { title, text, conditions, state, assignees, priority, milestone, labels }, comments }) {
+  const called = (account) => nameIn(names, account) ?? account;
+  const authors = new Map(comments.map(({ author, at }, index) => [author, { index, at }]).toReversed());
   const all = [
     ...valuesOf('unread', { read: unread }), ...valuesOf('title', title), ...valuesOf('text', text), ...valuesOf('condition', conditions),
-    ...valuesOf('place', { read: source?.place }), ...valuesOf('state', state), ...valuesOf('person', assignees), ...valuesOf('priority', priority), ...valuesOf('milestone', milestone), ...valuesOf('label', labels),
-    ...onlyFirst(comments.map(({ author, at }, index) => ({ place: 'author', index, side: null, by: author, at, value: author }))),
+    ...valuesOf('place', { read: source?.place }), ...valuesOf('state', state), ...valuesOf('person', assignees, called), ...valuesOf('priority', priority), ...valuesOf('milestone', milestone), ...valuesOf('label', labels),
+    ...[...authors].map(([author, { index, at }]) => ({ place: 'author', index, side: null, by: author, at, value: called(author) })).toSorted((one, other) => one.index - other.index),
     ...comments.map(({ author, at, text: value }, index) => ({ place: 'comment', index, side: null, by: author, at, value })),
   ];
   return all.map(({ value, ...where }) => ({ ...where, found: readOutside(value) })).filter(({ found }) => isSuspect(found));

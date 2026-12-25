@@ -100,7 +100,7 @@ describe('the page of a task', { skip }, () => {
     const where = await piece('where');
     assert.match(where, /GitHub, example\/orders/);
     assert.match(where, /State there\s+Todo/);
-    assert.match(where, /Who has it, by account\s+(\?\s+)?Not known/);
+    assert.match(where, /Who has it\s+(\?\s+)?Not known/);
     assert.match(where, /Priority\s+(\?\s+)?Not known/);
     assert.match(where, /Labels\s+desk/);
     assert.match(where, /https:\/\/example\.com\/example\/orders\/70/);

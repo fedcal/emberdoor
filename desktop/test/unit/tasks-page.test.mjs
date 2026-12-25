@@ -142,7 +142,7 @@ test('the filter says how many it hides, and one press takes it away and gives t
   assert.match(words(), /Tasks: 5\./);
   assert.equal(session.getState().focus.id, 'tasks-text');
   assert.deepEqual(byId('tasks-from').props.options.map(({ text }) => text), ['From everywhere', 'GitHub', 'Jira', 'Only on this computer']);
-  assert.deepEqual(byId('tasks-who').props.options.map(({ text }) => text), ['Anyone', 'You', '5b10a2844c20165700ede21g', 'Nobody']);
+  assert.deepEqual(byId('tasks-who').props.options.map(({ text }) => text), ['Anyone', 'You', 'Marta Riva', 'Nobody']);
 });
 
 test('5,000 tasks are drawn a part at a time, and the page says how many are in sight', async () => {
@@ -291,6 +291,19 @@ test('a task just created is told once: the page shows the list when the person 
   await one.session.show('tasks');
   assert.equal(one.session.getState().newTask, null);
   assert.match(one.words(), /Tasks: 5\./);
+});
+
+test('who has a task is called by name in the list and in the filter, and by the account where no name is known', async () => {
+  const [first] = READ.rows;
+  const rows = [{ ...first, id: 'a', key: '1', mine: false, others: ['1001'], names: { 1001: 'Marta Riva' } }, { ...first, id: 'b', key: '2', mine: false, others: ['1002'], names: {} }, { ...first, id: 'c', key: '3', mine: false, others: ['1003'], names: { 1003: 'Tu' } }];
+  const { words, screen, session } = await page({ language: 'it', answers: { 'tasks.read': { ...NOTHING, rows } } });
+  assert.match(words(), /Marta Riva/);
+  assert.match(words(), /Account 1002, nome non noto/);
+  assert.match(words(), /Tu \(account 1003\)/, 'nobody is taken for the person by a name');
+  assert.doesNotMatch(words(), /1001/);
+  assert.match(JSON.stringify(screen.find((node) => JSON.stringify(node.props ?? {}).includes('person 1001'))), /"value":"person 1001","(?:text|label)":"Marta Riva"/);
+  session.filterTasks({ who: 'person 1001' });
+  assert.match(words(), /Attività: 1\. Il filtro ne nasconde 2\./);
 });
 
 test('what comes from outside is shown without what cannot be seen', async () => {
