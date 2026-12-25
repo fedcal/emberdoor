@@ -91,7 +91,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   id is typed back. When an agent runs the command, the new gate `person-decision` asks you and shows the
   question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an installed
   agent. The answer is shown only when the one call is written out in full; otherwise the gate says it is not
-  shown, and asks. The command refuses an option written twice and a second id. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
+  shown, and asks. The command refuses an option written twice and a second id. A mention of the
+  command raises no question only as the quoted message of a `git commit`, alone or followed by `&& git push`
+  with at most a remote and a branch. Every other mention is asked, a search for the words
+  too. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
   An edit of `.emberdoor/decisions.jsonl` is asked, and a shell command that writes it is denied. This is a
   guard, not a lock: a program under your account can pass it, and the record does not show it afterwards.
 - **Signatures bound to the document** (`emberdoor signoff check`, skill `request-sign-off`). A signature
@@ -129,12 +132,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   a section of its own.
 - Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
   `emberdoor.mjs`.
-- **A slow disk ends in a refusal, not in a gate that gives no answer.** The shell gate asks its clock at each
-  question to the disk. On a machine or a disk that is very slow, a short command that writes a file is refused
-  as too large to judge in time, where it was judged before: run it again.
-- **A file of `metrics/` named after the date** (`.emberdoor/metrics/$(date +%F).jsonl`) is no longer asked about
-  where the call shows that the name can only be a date. Any other name under a state folder that is known only
-  when the shell runs is asked about, as a cost of protecting the files there.
+- **A very slow disk ends in a refusal, not in a gate that gives no answer.** At each question to the disk the
+  shell gate asks its clock: past 10 s from the start of the hook, a command is refused as too large to judge in
+  time. Run it again.
 
 ## [0.3.6] — 2026-12-25
 
