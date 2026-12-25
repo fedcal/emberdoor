@@ -4,14 +4,16 @@ import assert from 'node:assert/strict';
 import { canBeByRule, howOf, isKept, NAMES, nextRules, NOTHING_KEPT, STEP_OF, STRICT, strictest, withAgreed, withMine, withStopped, withoutStopped } from '../../src/core/tasks/automatic.mjs';
 import { CHANGE_KINDS } from '../../src/core/tasks/platform.mjs';
 import { changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
+import { mapsOf } from '../../src/core/tasks/state-map.mjs';
 import { STEPS } from '../../src/core/tasks/steps.mjs';
 import { NEVER_BY_RULE, whyNotChange } from '../../src/core/tasks/write-rules.mjs';
-import { opened, json, MOVE, PLACE, RULES, TAKE, TASK, TO_ANALYSIS } from '../tasks/automatic-app.mjs';
+import { opened, json, MAP, MOVE, PLACE, RULES, TAKE, TASK, TO_ANALYSIS } from '../tasks/automatic-app.mjs';
 
 const onMain = (doc) => taskRulesOf({ state: 'read', text: typeof doc === 'string' ? doc : json(doc), branch: 'main', commit: 'a'.repeat(40) });
 const ON = onMain(RULES);
 const AGREED = withAgreed(NOTHING_KEPT, 'taking', 'state', { account: '7', place: PLACE, at: '2026-12-25T10:00:00Z' });
-const how = (more = {}) => howOf({ rules: ON, kept: AGREED, change: TO_ANALYSIS, task: TASK, account: '7', stateOf: (step) => ({ 'in-analysis': 'In Progress' })[step] ?? null, ...more });
+const mapped = (doc, delivery = null) => mapsOf({ found: doc ? { state: 'read', text: json(doc) } : { state: 'absent' }, delivery });
+const how = (more = {}) => howOf({ rules: ON, kept: AGREED, change: TO_ANALYSIS, task: TASK, account: '7', people: ['7'], maps: mapped(MAP), ...more });
 
 describe('what a rule can be about', () => {
   test('the four names of the contract, each a step of the app, and never what only a person does', () => {
@@ -54,7 +56,7 @@ describe('it goes by itself only when everybody agreed', () => {
   test('the first time is asked: for each kind of change, each account and each place', () => {
     assert.equal(how({ kept: NOTHING_KEPT }), 'first');
     assert.equal(how({ change: { ...TAKE, with: { from: [], to: ['7'] } } }), 'first', 'the state was agreed, not the person');
-    assert.equal(how({ account: '8' }), 'first');
+    assert.equal(how({ account: '8', people: ['8'] }), 'first');
     assert.equal(how({ kept: withAgreed(NOTHING_KEPT, 'taking', 'state', { account: '7', place: 'example/other', at: '2026-12-25T10:00:00Z' }) }), 'first');
     assert.equal(how(), 'alone');
   });
@@ -67,16 +69,36 @@ describe('it goes by itself only when everybody agreed', () => {
     assert.equal(of({ ...TAKE, with: { from: [], to: ['9'] } }), 'ask', 'for another person');
     assert.equal(of({ ...TAKE, with: { from: [], to: ['7', '9'] } }), 'ask');
     assert.equal(of({ ...TO_ANALYSIS, with: { ...TO_ANALYSIS.with, to: 'Done' } }), 'ask', 'not the state of that step');
-    assert.equal(of({ ...TO_ANALYSIS, with: { item: null, from: 'open', to: 'closed' } }), 'ask');
-    assert.equal(how({ stateOf: () => null }), 'ask', 'no state is matched to the step');
+    for (const given of [{ from: 'open', to: 'closed' }, { from: 'Todo', to: 'In Progress' }]) assert.equal(of({ ...TO_ANALYSIS, with: { item: null, ...given } }), 'ask', 'it is not a card of a board');
+    assert.equal(how({ maps: mapped({ stepStates: { 'to-do': 'Todo' } }) }), 'ask', 'no state is matched to the step');
     assert.equal(how({ task: null }), 'ask');
+  });
+
+  test('a card is moved only from a state that the group matched to "to do", and to nothing else', () => {
+    const from = (state, more = {}) => how({ change: { ...TO_ANALYSIS, with: { ...TO_ANALYSIS.with, from: state } }, ...more });
+    assert.deepEqual(['Todo', 'Backlog'].map((state) => from(state)), ['alone', 'alone']);
+    for (const state of ['Done', 'On Hold', 'In Progress', 'Elsewhere', 'todo', '', null, undefined]) assert.equal(from(state), 'ask', String(state));
+    for (const state of ['Done', null]) assert.equal(from(state, { kept: NOTHING_KEPT }), 'ask', 'nor does the first time promise it');
+    assert.equal(from('Todo', { maps: mapped({ stepStates: { 'in-analysis': 'In Progress' } }) }), 'ask', 'nothing is matched to "to do"');
+  });
+
+  test('a card is moved only when the person has the task, alone, and this is known', () => {
+    for (const people of [[], ['9'], ['7', '9'], ['9', '7'], null, undefined]) assert.equal(how({ people }), 'ask', String(people));
+  });
+
+  test('the states of the delivery file, or of a file that cannot be read, move nothing', () => {
+    const delivery = json({ tracker: { stateMap: { Todo: 'planned', 'In Progress': 'in-progress' } } });
+    const only = mapped(null, delivery);
+    assert.deepEqual([only.state, only.source], ['known', 'delivery']);
+    for (const maps of [only, mapped(null), mapped({ stepStates: 3 }), mapsOf({ found: { state: 'not-fetched' }, delivery })]) assert.equal(how({ maps }), 'ask', maps.source ?? maps.why);
+    assert.equal(how({ maps: { ...mapped(MAP), source: 'delivery' } }), 'ask', 'whatever it matches');
   });
 
   test('a name that nobody has said the meaning of lets nothing go, and is not told as if it did', () => {
     const rules = onMain({ ...RULES, automatic: Object.fromEntries(NAMES.map((name) => [name, 'alone-and-tell'])) });
     assert.equal(rules.state, 'found');
     assert.deepEqual(strictest(rules, NOTHING_KEPT), { taking: 'alone-and-tell', analysisReady: 'ask', merged: 'ask', done: 'ask' });
-    for (const because of ['analysisReady', 'merged', 'done']) for (const kind of CHANGE_KINDS) assert.equal(how({ rules, change: { ...MOVE, kind, because }, stateOf: () => 'In Progress' }), 'ask', `${because} ${kind}`);
+    for (const because of ['analysisReady', 'merged', 'done']) for (const kind of CHANGE_KINDS) assert.equal(how({ rules, change: { ...MOVE, kind, because } }), 'ask', `${because} ${kind}`);
   });
 
   test('after a failure it asks for that task, and for the others the choice holds', () => {
@@ -165,6 +187,56 @@ describe('the one path for writing, with a rule', () => {
     it.main.rules = RULES;
     assert.equal((await it.press({ task: 73 })).by, 'rule');
     assert.equal(it.said.dialogs.length, 3);
+  });
+
+  test('the states are those of the map that is fetched with the rules, never an older copy or the file of this computer', async () => {
+    const it = await opened();
+    await it.press();
+    const maps = [
+      [null, 'the main branch has none by now'], ['not JSON', 'it cannot be read'],
+      [{ ...MAP, stepStates: { ...MAP.stepStates, 'to-do': 'Ready' } }, 'the group matched another state to "to do"'],
+      [{ ...MAP, stepStates: { ...MAP.stepStates, 'in-analysis': 'Analysis' } }, 'and another one to "in analysis"'],
+    ];
+    for (const [index, [map, what]] of maps.entries()) {
+      it.main.map = map;
+      assert.equal((await it.press({ task: 80 + index })).by, 'press', what);
+    }
+    it.main.map = MAP;
+    const { reads } = it.main;
+    assert.deepEqual([(await it.press({ task: 90 })).by, it.main.reads - reads], ['rule', 1], 'one fetch for both files');
+  });
+
+  test('who has the task is read on the platform for that change; somebody else, or no answer, asks', async () => {
+    const it = await opened();
+    await it.press();
+    for (const [index, people] of [['9'], ['7', '9'], []].entries()) {
+      it.platform.people = people;
+      assert.equal((await it.press({ task: 80 + index })).by, 'press', String(people));
+    }
+    it.platform.people = ['7'];
+    for (const [index, answer] of [{ state: 'not-read', reason: 'no-network' }, { state: 'not-shown' }, { state: 'partial', value: { fields: { assignees: { read: ['7'] } } } }, { state: 'ok', value: { fields: {} } }].entries()) {
+      it.platform.answer = answer;
+      assert.equal((await it.press({ task: 90 + index })).by, 'press', JSON.stringify(answer));
+    }
+    it.platform.answer = null;
+    it.platform.during = () => { throw new Error('no program'); };
+    assert.equal((await it.press({ task: 95 })).by, 'press');
+    it.platform.during = () => {};
+    assert.equal((await it.press({ task: 96 })).by, 'rule');
+    assert.equal(it.platform.asked.at(-1), 'github:example/orders#96');
+  });
+
+  test('the platform is not asked who has a task that no rule can let go', async () => {
+    const it = await opened({ rules: { ...RULES, automatic: {} } });
+    await it.press();
+    assert.deepEqual(it.platform.asked, []);
+  });
+
+  test('another project opened while the platform is asked: it asks', async () => {
+    const it = await opened();
+    await it.press();
+    it.platform.during = () => { it.project.open('/work/other'); };
+    assert.equal((await it.press({ task: 71 })).by, 'press');
   });
 
   test('a refusal and an answer that is not clear bring that task back to asking, also after a restart, and nobody tries again', async () => {

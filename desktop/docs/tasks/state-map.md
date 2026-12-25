@@ -33,7 +33,8 @@ wordsFor(maps, 'In Progress');      // the words of the framework it stands for 
 - **`maps.state` is `unreadable` when what counts could not be read** (`maps.why`). Then both answers are null, and that is not "not matched": say so and write nothing.
 - **Not matched is an answer.** Write no state, and never take the nearest one. A state that the board does not have any more is refused by GitHub: read the options first (`githubRead.states(place)`).
 - `maps.source` is `tracker`, `delivery` or `none`. The delivery file counts only when `tracker.json` says nothing of the steps: a step then has a state only when exactly one of the delivery file means it (`planned` and `ready` are `to-do`, `in-progress` is `in-analysis` and `in-development`, `blocked` is `stopped`, `cancelled` and `done` are themselves; `accepted` and `rejected` are no step). `maps.disagreements` has the states on which the two files differ.
-- The main branch is the one that was fetched last, as for every reading of `tracker.json`.
+- The main branch is the one that was fetched last, as for every `read` of `tracker.json`. A rule that moves a card without asking fetches it (`latest`), and does not use the delivery file ([automatic.md](automatic.md)).
+- `saysOnly(maps, state, step)` is true when that state says this step and no other.
 
 ## What the page writes, and when it writes nothing
 

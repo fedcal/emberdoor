@@ -6,7 +6,8 @@
  *   choose(name, how)   the person asks to be asked (`ask`), or does as the group (null). There is no way to say more than the group
  *
  * It gives the one path for writing its answer, once, when it is made (`writes.giveRules`): so what a part says in `because` is
- * only the name of a rule, and never a yes. The rules are fetched at each change, and an older copy never takes their place.
+ * only the name of a rule, and never a yes. The rules and the matching of the states are fetched at each change, and an older copy
+ * never takes their place. Before a card is moved, who has the task is read on the platform too.
  *
  * Nothing is kept to be done later: it answers when a write asks, and does nothing when the app is opened. That a change goes
  * by itself is on the disk before it is sent, as a task that asks again, and is taken away only when it is done. So a crash, a
@@ -15,7 +16,7 @@
 import { CommandError } from '../../core/command-error.mjs';
 import { ASK, asksHere, howOf, isKept, NAMES, NOTHING_KEPT, strictest, STRICT, withAgreed, withMine, withoutStopped, withStopped } from '../../core/tasks/automatic.mjs';
 import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
-import { mapsOf, stateFor } from '../../core/tasks/state-map.mjs';
+import { mapsOf } from '../../core/tasks/state-map.mjs';
 import { createRecords } from '../records.mjs';
 
 export const COLLECTION = 'task-automatic';
@@ -43,12 +44,22 @@ function createKept(dataStore) {
 
 const stopsOf = (kept) => Object.entries(kept?.stopped ?? {}).flatMap(([name, tasks]) => Object.entries(tasks).map(([task, one]) => ({ name, task, ...one })));
 
-export function createAutomatic({ dataStore, project, mainBranchFile, delivery, tasks: { writes }, now = () => new Date() }) {
+/** The rules and the states of the group, both out of one fetch. The delivery file is that of this computer and not the group's, so it is not asked. */
+async function groupNow(mainBranchFile, folder) {
+  const found = await mainBranchFile.latest(folder, [RULES_NAME, TRACKER_NAME]);
+  return { rules: taskRulesOf(found[RULES_NAME]), maps: mapsOf({ found: found[TRACKER_NAME], delivery: null }) };
+}
+
+/** Who has the task on the platform, or null when it did not say. */
+async function peopleNow(githubRead, task) {
+  const answer = await githubRead.read(task);
+  return answer.state === 'ok' ? answer.value.fields.assignees?.read ?? null : null;
+}
+
+export function createAutomatic({ dataStore, project, mainBranchFile, githubRead, tasks: { writes }, now = () => new Date() }) {
   const { changing = (act) => act } = project;
   const kept = createKept(dataStore);
   const time = () => now().toISOString().replace(/\.\d{3}Z$/, 'Z');
-  const rulesNow = async (folder) => taskRulesOf(await mainBranchFile.read(folder, RULES_NAME));
-  const mapsNow = async (folder) => mapsOf({ found: await mainBranchFile.read(folder, TRACKER_NAME), delivery: await delivery.text(folder) });
 
   /** How it ended. When this cannot be written, what is on the disk already asks. */
   const endOf = (folder, { change: { because: name, kind, place }, task, account }, how) => async (outcome) => {
@@ -68,12 +79,15 @@ export function createAutomatic({ dataStore, project, mainBranchFile, delivery, 
     const folder = project.folder();
     // Who is asked anyway does not wait for the remote.
     if (!folder || asksHere(await kept.read(folder), asked.change.because, asked.task)) return ASKS;
-    const [rules, maps] = [await rulesNow(folder), await mapsNow(folder)];
+    const { change: { because, kind, target }, task } = asked;
+    const { rules, maps } = await groupNow(mainBranchFile, folder);
+    // The platform is not asked for a rule that nobody switched on.
+    if (strictest(rules, NOTHING_KEPT)[because] === ASK) return ASKS;
+    const people = kind === 'state' ? await peopleNow(githubRead, target) : null;
     // The rules of one project say nothing of another, which may have been opened meanwhile.
     if (project.folder() !== folder) return ASKS;
-    const { change: { because }, task } = asked;
     const how = await kept.change(folder, (now) => {
-      const answer = howOf({ rules, kept: now, ...asked, stateOf: (step) => stateFor(maps, step) });
+      const answer = howOf({ rules, maps, people, kept: now, ...asked });
       return { answer, next: answer === 'alone' ? withStopped(now, because, task, { at: time(), outcome: null }) : null };
     });
     return how === ASK ? ASKS : { how, ended: endOf(folder, asked, how) };
@@ -83,7 +97,7 @@ export function createAutomatic({ dataStore, project, mainBranchFile, delivery, 
   return Object.freeze({
     async read() {
       const folder = project.need();
-      const [{ state, wasRead, branch, problems, automatic }, mine] = [await rulesNow(folder), await kept.read(folder)];
+      const [{ state, wasRead, branch, problems, automatic }, mine] = [taskRulesOf(await mainBranchFile.read(folder, RULES_NAME)), await kept.read(folder)];
       return { state, wasRead, branch, problems, group: automatic, mine: mine?.mine ?? {}, mineRead: mine !== null, how: strictest({ automatic }, mine), stopped: stopsOf(mine) };
     },
     async choose(name, how) {
