@@ -47,7 +47,7 @@ function recorded(command) {
   for (const { words } of commands) {
     const at = ['npx', 'node'].includes(words[0]) ? 1 : 0;
     if (COMMAND.test(words[at] ?? '') && words[at + 1] === 'decide') calls.push(words.slice(at + 2));
-    else if (words.length && (words[0] !== 'cd' || words.some((w) => /decide/i.test(w)))) return NOTHING;
+    else if (words[0] !== 'cd' || words.some((w) => /decide/i.test(w))) return NOTHING; // a redirection alone too
   }
   if (calls.length !== 1 || calls[0].some((w) => OPEN.test(w) || /decide/i.test(w))) return NOTHING;
   const { id, answer, problem } = decideArgs(calls[0]);
