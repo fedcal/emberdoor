@@ -15,13 +15,18 @@ export function shown(text, left) {
   return seen;
 }
 
+function push(state, node) {
+  state.nodes();
+  state.into.push(node);
+}
+
 function flush(state) {
   if (state.words.length === 0) return;
   const text = shown(state.words.join(''), state.left);
   state.words = [];
   if (text === '') return;
   const flags = Object.fromEntries(Object.entries(state.on).filter(([, times]) => times > 0).map(([flag]) => [flag, true]));
-  state.into.push({ type: 'text', text, ...flags });
+  push(state, { type: 'text', text, ...flags });
   state.plain.push(text);
 }
 
@@ -31,8 +36,14 @@ function close(state) {
   state.link = null;
   state.into = state.out;
   const words = state.plain.slice(from).join('');
-  // A link with no words is not seen: it is the last node, and goes.
-  if (words === '') { state.out.pop(); leaveOut(state.left, 'links', written); return; }
+  // A link with no words to see is not seen: it is the last node, and goes, with its address written down.
+  if (words.trim() === '') {
+    state.out.pop();
+    state.plain.length = from;
+    if (words !== '') state.words.push(' ');
+    leaveOut(state.left, 'links', written);
+    return;
+  }
   if (node.kind === 'refused') state.left.links += 1;
   // An address that is shown in another form than the written one may have lost words on the way.
   const lower = written.toLowerCase();
@@ -46,14 +57,14 @@ const STEPS = {
   off: (state, { f }) => {
     flush(state);
     // A mark that ends without a beginning in this block says something that is not drawn.
-    if (!state.on[f]) state.left.marks += 1;
+    if (!state.on[f]) state.loose = true;
     else state.on[f] -= 1;
   },
-  break: (state) => { flush(state); state.into.push({ type: 'break' }); state.plain.push(' '); },
+  break: (state) => { flush(state); push(state, { type: 'break' }); state.plain.push(' '); },
   code: (state, { v }) => {
     flush(state);
     const text = shown(v, state.left);
-    state.into.push({ type: 'code', text });
+    push(state, { type: 'code', text });
     state.plain.push(text);
   },
   open: (state, { link, written }) => {
@@ -61,7 +72,7 @@ const STEPS = {
     if (state.link) { state.inside += 1; return; }
     flush(state);
     const node = { type: 'link', ...link, children: [] };
-    state.out.push(node);
+    push(state, node);
     state.link = { node, from: state.plain.length, written };
     state.into = node.children;
   },
@@ -71,13 +82,17 @@ const STEPS = {
   },
 };
 
-/** The nodes, and the words a person reads in them. */
-export function assemble(tokens, left) {
+/**
+ * The nodes, and the words a person reads in them. `nodes` counts them; with `goesOn`, as in HTML, a mark may stay
+ * open at the end, because the next block takes it up.
+ */
+export function assemble(tokens, { left, nodes, goesOn }) {
   const out = [];
-  const state = { left, out, into: out, link: null, inside: 0, words: [], plain: [], on: {} };
+  const state = { left, nodes, out, into: out, link: null, inside: 0, words: [], plain: [], on: {}, loose: false };
   for (const token of tokens) STEPS[token.k](state, token);
   flush(state);
   if (state.link) close(state);
-  if (Object.values(state.on).some((times) => times > 0)) left.marks += 1;
-  return { nodes: out, words: state.plain.join('') };
+  const words = state.plain.join('');
+  if (state.loose || (!goesOn && Object.values(state.on).some((times) => times > 0))) leaveOut(left, 'marks', words);
+  return { nodes: out, words };
 }

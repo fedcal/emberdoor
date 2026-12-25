@@ -4,7 +4,8 @@
  */
 import { DEEPEST } from './blocks.mjs';
 import { WIDEST } from './table.mjs';
-import { attribute } from './tags.mjs';
+import { leaveOut } from './ledger.mjs';
+import { apart, attribute } from './tags.mjs';
 
 const HEADING = /^h([1-6])$/;
 const KINDS = { blockquote: 'quote', ul: 'list', ol: 'list', table: 'table' };
@@ -37,7 +38,7 @@ function place(pile, block) {
 function end(pile) {
   const { state } = pile;
   // In a cell there is one block: what would part two leaves a space between their words.
-  if (inCell(pile)) { state.words.push({ k: 'text', v: ' ' }); return; }
+  if (inCell(pile)) { apart(state.words); return; }
   const words = state.words;
   state.words = carried(state);
   if (state.linked) { words.push({ k: 'close' }); state.linked = false; }
@@ -97,7 +98,8 @@ function structure(pile, { name, closing, attributes }) {
 
 function tablePart(pile, { name, closing }) {
   const table = top(pile);
-  if (table.name !== 'table') return;
+  // A cell or a row with no table round it still parts the words.
+  if (table.name !== 'table') { end(pile); return; }
   cellEnd(pile);
   end(pile);
   if (closing) return;
@@ -140,8 +142,13 @@ export function containers(state) {
     element: (tag) => element(pile, tag),
     pre(text) {
       // A code block has no marks: one that is open around it is not drawn.
-      if (carried(state).length > 0) state.left.marks += 1;
-      if (inCell(pile)) { state.words.push({ k: 'code', v: text.replaceAll('\n', ' ') }); return; }
+      if (carried(state).length > 0) leaveOut(state.left, 'marks', text);
+      if (inCell(pile)) {
+        apart(state.words);
+        state.words.push({ k: 'code', v: text.replaceAll('\n', ' ') });
+        apart(state.words);
+        return;
+      }
       end(pile);
       place(pile, { type: 'code', language: '', text: text.replace(/\n$/, '') });
     },

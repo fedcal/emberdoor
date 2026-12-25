@@ -44,7 +44,8 @@ export function destination(address) {
   return { kind: 'project', address };
 }
 
-const BETWEEN = /[\s()<>[\]{}"'`,;!?|]+/;
+/** Every sign that is in no address of a site parts two words: quotes of any kind, dashes, arrows, `=`. */
+const BETWEEN = /[^\p{L}\p{M}\p{N}.\-:/@_%]+/u;
 const LABEL = /^[\p{L}\p{N}-]+$/u;
 /** A name of a file, which also looks like a site. */
 const FILE = /\.(?:md|txt|json|mjs|js|ts|yml|yaml|html?|pdf|png)$/i;
@@ -59,7 +60,9 @@ function placeIn(word) {
   const at = front.lastIndexOf('@');
   let host = front.slice(at + 1).replace(/:\d*$/, '');
   while (host.endsWith('.') || host.endsWith(':')) host = host.slice(0, -1);
-  if (!(isSite(host.split('.')) || (scheme && host !== ''))) return null;
+  // `site:bank.example` names the place after the colon.
+  host = host.slice(host.lastIndexOf(':') + 1);
+  if (!(isSite(host.split('.')) || /^localhost:\d/i.test(front) || (scheme && host !== ''))) return null;
   return { host, scheme, mail: at > 0 ? `${front.slice(0, at)}@${host}`.toLowerCase() : null, bare: word === host };
 }
 
@@ -86,6 +89,8 @@ function isElsewhere(place, link) {
  * guarantee.
  */
 export function namesAnother(words, link) {
+  // Words that are the address itself name no other place, whatever its query holds.
+  if (words === link.address) return false;
   return words.split(BETWEEN).some((word) => {
     const place = word.includes('.') || word.includes(':') ? placeIn(word) : null;
     return place !== null && isElsewhere(place, link);

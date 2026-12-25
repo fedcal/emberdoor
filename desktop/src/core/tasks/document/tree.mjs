@@ -6,6 +6,7 @@
  * Equal blocks are counted in their order.
  */
 import { assemble, shown } from './assemble.mjs';
+import { budget, MOST_NODES } from './ledger.mjs';
 import { sha256 } from './sha256.mjs';
 
 /** What is not a sight of the block: its own name, and the empty lines between the items of its list. */
@@ -32,7 +33,7 @@ function idOf(state, words) {
   return id;
 }
 
-const read = (state, raw) => assemble(state.tokens(raw), state.left);
+const read = (state, raw) => assemble(state.tokens(raw), state);
 
 const MAKE = {
   paragraph(state, context, { raw }) {
@@ -52,25 +53,26 @@ const MAKE = {
     return marked(state, context, { type: 'code', language: name, text: lines });
   },
   table(state, context, { align, head, rows }) {
-    const cell = (raw) => read(state, raw).nodes;
+    const cell = (raw) => { state.nodes(); return read(state, raw).nodes; };
     return marked(state, context, { type: 'table', align, head: head.map(cell), rows: rows.map((row) => row.map(cell)) });
   },
   quote(state, context, { blocks }) {
-    return { type: 'quote', blocks: made(state, `${context}${holding({ type: 'quote' })}`, blocks) };
+    return { type: 'quote', blocks: made(state, `${context}${holding({ type: 'quote' })}`, blocks, 'first') };
   },
   list(state, context, list) {
     const around = `${context}${holding(list)}`;
-    const items = list.items.map((item) => ({ ...item, blocks: made(state, `${around}${holding(item)}`, item.blocks) }));
+    const items = list.items.map((item) => ({ ...item, blocks: made(state, `${around}${holding(item)}`, item.blocks, 'first') }));
     return { ...list, items };
   },
 };
 
-function made(state, context, blocks) {
-  return blocks.map((block) => MAKE[block.type](state, context, block)).filter(Boolean);
+/** The first block of a quote or of an item says that it begins there. */
+function made(state, context, blocks, first = '') {
+  return blocks.map((block, i) => MAKE[block.type](state, i === 0 ? `${context}${first}` : context, block)).filter(Boolean);
 }
 
 /** `tokens` turns the words of one block into tokens; `left` counts what is left out. */
-export function treeOf(blocks, tokens, left) {
-  const state = { tokens, left, marks: new Map(), ids: new Map(), contents: [] };
+export function treeOf(blocks, { tokens, left, goesOn = false }) {
+  const state = { tokens, left, goesOn, nodes: budget(MOST_NODES, 'too-many-nodes'), marks: new Map(), ids: new Map(), contents: [] };
   return { blocks: made(state, '', blocks), contents: state.contents };
 }

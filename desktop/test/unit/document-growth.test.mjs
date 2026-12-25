@@ -78,6 +78,6 @@ test('the steps of the reading grow with the length of the text', () => {
 test('a text of 1 MiB is read or refused, never anything else', () => {
   for (const name of ['nested lists', 'tables', 'open stars', 'one heading']) {
     const tree = readDocument(SHAPES[name](LARGEST));
-    assert.ok(tree.ok || tree.reason === 'too-many-blocks', `${name}: ${tree.reason}`);
+    assert.ok(tree.ok || /^too-many-(?:blocks|nodes)$/.test(tree.reason), `${name}: ${tree.reason}`);
   }
 });

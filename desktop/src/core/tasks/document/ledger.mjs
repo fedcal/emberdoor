@@ -11,18 +11,24 @@ export const KINDS_LEFT = Object.freeze(['active', 'html', 'comments', 'images',
 
 export const emptyLedger = () => ({ ...Object.fromEntries(KINDS_LEFT.map((kind) => [kind, 0])), omitted: [] });
 
+/** A document with more pieces than this (texts, links, cells, pieces left out) is refused whole too. */
+export const MOST_NODES = 100_000;
+
+/** A limit was passed: `message` is the reason of the refusal. */
+export class TooMany extends Error {}
+
 export function leaveOut(left, kind, text = '') {
   left[kind] += 1;
-  if (/[\p{L}\p{N}]/u.test(text)) left.omitted.push({ kind, text: visible(text.replaceAll('\n', ' ')) });
+  if (!/[\p{L}\p{N}]/u.test(text)) return;
+  left.omitted.push({ kind, text: visible(text.replaceAll('\n', ' ')) });
+  if (left.omitted.length > MOST_NODES) throw new TooMany('too-many-nodes');
 }
 
-export class TooManyBlocks extends Error {}
-
-/** A counter of the blocks of one reading: it stops the reading as soon as there are too many. */
-export function budget() {
-  let blocks = 0;
+/** A counter for one reading: it stops the reading as soon as there is too much. */
+export function budget(most, reason) {
+  let counted = 0;
   return (more = 1) => {
-    blocks += more;
-    if (blocks > MOST_BLOCKS) throw new TooManyBlocks();
+    counted += more;
+    if (counted > most) throw new TooMany(reason);
   };
 }

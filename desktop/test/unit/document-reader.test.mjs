@@ -270,7 +270,7 @@ test('what changes the meaning stays as a mark of the text', () => {
 });
 
 test('words put at random places of both formats are drawn or counted', () => {
-  const pieces = [' ', ' ', '\n', '\n\n', '<', '>', '</', '<b ', '</b ', '<br ', '<!', '<?', '<!--', '-->', '<sup>', '</del>', '<not ', '<a href=', '<img alt=', '<svg>', '</svg>', '<form>', '<script>', '</script', '<pre>', '</pre>', '<table>', '<tr>', '<td>', '<li ', '<ol start=', '"', "'", '=', '[', ']', '(', ')', '![', '](', ']:', '][', '`', '```', '*', '~~', '|', '|-|', '- ', '1. ', '> ', '# ', '    ', ':', '/', '..', 'https://e.org/', 'javascript:', '\\', '&', ';'];
+  const pieces = [' ', ' ', '\n', '\n\n', '<', '>', '</', '<b ', '</b ', '<br ', '<!', '<?', '<!--', '-->', '<sup>', '</del>', '<not ', '<a href=', '<img alt=', '<svg>', '</svg>', '<form>', '<script>', '</script', '<pre>', '</pre>', '<table>', '<tr>', '<td>', '<li ', '<ol start=', '"', "'", '=', '[', ']', '(', ')', '![', '](', ']:', '][', '[ ](', '&nbsp;', '`', '```', '*', '~~', '|', '|-|', '- ', '1. ', '> ', '# ', '    ', ':', '/', '..', 'https://e.org/', 'javascript:', '\\', '&', ';'];
   let seed = 11;
   const next = (below) => { seed = (Math.imul(seed, 48271) + 1) >>> 0; return (seed >>> 8) % below; };
   for (let i = 0; i < 6000; i += 1) {

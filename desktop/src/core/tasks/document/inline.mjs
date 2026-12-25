@@ -60,7 +60,8 @@ function bracketClosed(state, at) {
   if (opener.image) {
     // A picture is never fetched: only its other words stay, which are already among the tokens.
     leaveOut(state.left, 'images', state.text.slice(at + 1, found.end));
-    state.tokens[opener.token] = { k: 'text', v: '' };
+    // With no words for it, it still stands between what is before and after.
+    state.tokens[opener.token] = { k: 'text', v: state.tokens.length === opener.token + 1 ? ' ' : '' };
   } else {
     if (found.label) leaveOut(state.left, 'references', found.label);
     state.tokens[opener.token] = { k: 'open', link: destination(written(found.to)), written: found.to };

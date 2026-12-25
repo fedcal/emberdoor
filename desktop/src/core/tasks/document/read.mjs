@@ -18,9 +18,10 @@
  */
 import { blocksOf } from './blocks.mjs';
 import { pair } from './emphasis.mjs';
+import { shownWhole } from './faithful.mjs';
 import { htmlBlocks } from './html.mjs';
 import { inlineTokens } from './inline.mjs';
-import { budget, emptyLedger, leaveOut, TooManyBlocks } from './ledger.mjs';
+import { budget, emptyLedger, leaveOut, MOST_BLOCKS, TooMany } from './ledger.mjs';
 import { tabsAsSpaces } from './lines.mjs';
 import { treeOf } from './tree.mjs';
 
@@ -28,7 +29,7 @@ import { treeOf } from './tree.mjs';
 export const LARGEST = 1024 * 1024;
 export const BLOCKS = Object.freeze(['heading', 'paragraph', 'list', 'quote', 'code', 'table']);
 export const INLINES = Object.freeze(['text', 'code', 'link', 'break']);
-export { MOST_BLOCKS } from './ledger.mjs';
+export { MOST_BLOCKS, MOST_NODES } from './ledger.mjs';
 
 const refusal = (reason) => ({ ok: false, reason });
 
@@ -51,31 +52,41 @@ function frontMatter(lines) {
   return { head: [{ type: 'code', language: 'yaml', text: lines.slice(1, end).join('\n') }], rest: lines.slice(end + 1) };
 }
 
+const blockBudget = () => budget(MOST_BLOCKS, 'too-many-blocks');
+
 function markdown(text, left) {
-  const shared = { references: new Map(), used: new Set(), definitions: [], left, count: budget() };
+  const shared = { references: new Map(), used: new Set(), definitions: [], left, count: blockBudget() };
   const { head, rest } = frontMatter(text.split('\n').map(tabsAsSpaces));
   const blocks = [...head, ...blocksOf(rest, shared)];
-  const tree = treeOf(blocks, (raw) => inlineTokens(raw, shared), left);
+  const tree = treeOf(blocks, { tokens: (raw) => inlineTokens(raw, shared), left });
   // A definition that no link uses is as hidden as a comment: it is one of them.
   for (const { label, line, first } of shared.definitions) leaveOut(left, first && shared.used.has(label) ? 'references' : 'comments', line);
   return tree;
 }
 
+const html = (text, left) => treeOf(htmlBlocks(text, left, blockBudget()), { tokens: pair, left, goesOn: true });
+
+/** The parser of each format. A test hands `readWith` one with a mistake in it, to see the reader notice. */
+export const PARSERS = Object.freeze({ markdown, html });
+
 /**
  * `{ ok: true, blocks, contents, left }`, or `{ ok: false, reason }` with `not-text`, `too-large`, `not-utf8`,
- * `format`, `too-many-blocks` or `unreadable`. `left` counts, by kind, what is not in the tree as written, and
- * `left.omitted` holds its words: every letter and digit of the document is in the tree or there.
+ * `format`, `too-many-blocks`, `too-many-nodes`, `not-shown-whole` or `unreadable`. `left` counts, by kind, what is
+ * not in the tree as written, and `left.omitted` holds its words. Each reading is checked (faithful.mjs): when a
+ * letter or digit of the document is in neither, the answer is `not-shown-whole`, and nobody approves on it.
  */
-export function readDocument(input, { format = 'markdown' } = {}) {
+export function readWith(parsers, input, { format = 'markdown' } = {}) {
   if (format !== 'markdown' && format !== 'html') return refusal('format');
   const read = textOf(input);
   if (!read.ok) return read;
   const left = emptyLedger();
   try {
-    const tree = format === 'html' ? treeOf(htmlBlocks(read.text, left, budget()), pair, left) : markdown(read.text, left);
-    return { ok: true, ...tree, left };
+    const tree = parsers[format](read.text, left);
+    return shownWhole(read.text, tree.blocks, left) ? { ok: true, ...tree, left } : refusal('not-shown-whole');
   } catch (error) {
     // The page gets an answer whatever happens. The tests hold that no known input ends as `unreadable`.
-    return refusal(error instanceof TooManyBlocks ? 'too-many-blocks' : 'unreadable');
+    return refusal(error instanceof TooMany ? error.message : 'unreadable');
   }
 }
+
+export const readDocument = (input, options) => readWith(PARSERS, input, options);

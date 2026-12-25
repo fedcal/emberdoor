@@ -7,9 +7,10 @@
 import { containers } from './html-containers.mjs';
 import { leaveOut } from './ledger.mjs';
 import { decoded, destination } from './links.mjs';
-import { ALONE, attribute, closer, FLAGS, kindOfRest, KNOWN, lowered, nothingElse, tagAt, WITH_CONTENT } from './tags.mjs';
+import { ALONE, apart, attribute, closer, FLAGS, kindOfRest, KNOWN, lowered, nothingElse, QUIET, SEPARATE, tagAt, WITH_CONTENT } from './tags.mjs';
 
-const BREAKS = new Set('address article aside body caption center dd details div dl dt figcaption figure footer header hr main nav p section summary'.split(' '));
+/** They part cells, and nothing inside one. */
+const CELL_PARTS = new Set(['td', 'th', 'tr']);
 /** The one attribute that the tree keeps of an element. */
 const KEPT = { a: 'href', img: 'alt', ol: 'start' };
 /** What closes these and never comes takes all that follows: the rest of the document is code, not words. */
@@ -35,9 +36,17 @@ function literal(state, inside) {
   return decoded(inside.replace(/<\/?[A-Za-z][^<>]{0,4000}>/g, (whole) => {
     const tag = tagAt(whole, 0);
     if (!tag || !KNOWN.has(tag.name) || Object.hasOwn(FLAGS, tag.name)) return whole;
-    if (!nothingElse(tag)) leaveOut(state.left, kindOfRest(tag), whole);
-    return tag.name === 'br' ? '\n' : '';
+    if (WITH_CONTENT.has(tag.name) || ALONE.has(tag.name)) leaveOut(state.left, 'active', whole);
+    else if (!nothingElse(tag)) leaveOut(state.left, kindOfRest(tag), whole);
+    return inPlaceOf(tag);
   }));
+}
+
+/** What a tag that is left out of literal words leaves in its place. */
+function inPlaceOf({ name, closing }) {
+  if (name === 'br' || SEPARATE.has(name)) return '\n';
+  if (name === 'q') return closing ? '”' : '“';
+  return (WITH_CONTENT.has(name) || ALONE.has(name) || name === 'img') && !QUIET.has(name) ? ' ' : '';
 }
 
 function link(state, tag) {
@@ -60,7 +69,14 @@ function inlineElement(state, tag) {
   if (Object.hasOwn(FLAGS, name)) mark(state, tag);
   else if (name === 'br') state.words.push({ k: 'break' });
   else if (name === 'a') link(state, tag);
-  else if (name === 'img' && !closing) say(state, decoded(attribute(tag.attributes, 'alt') ?? '').replaceAll('\n', ' '));
+  else if (name === 'q') say(state, closing ? '”' : '“');
+  else if (name === 'img') picture(state, tag);
+}
+
+function picture(state, tag) {
+  const words = decoded(attribute(tag.attributes, 'alt') ?? '').replaceAll('\n', ' ');
+  if (words.trim() === '') apart(state.words);
+  else say(state, words);
 }
 
 /** What a tag holds beyond its name and the attribute that is kept: written down as left out. */
@@ -95,6 +111,7 @@ function removed(state, tag, at) {
     }
   }
   leaveOut(state.left, 'active', state.text.slice(at, after));
+  if (!QUIET.has(tag.name)) apart(state.words);
   return after;
 }
 
@@ -104,8 +121,9 @@ function element(state, tag, at) {
   if (WITH_CONTENT.has(name) || ALONE.has(name)) return removed(state, tag, at);
   rest(state, tag, state.text.slice(at, tag.end));
   if (!closing && (name === 'pre' || name === 'code')) return literalElement(state, tag);
-  if (BREAKS.has(name)) state.blocks.end();
-  else if (!state.blocks.element(tag)) inlineElement(state, tag);
+  // Outside a cell the block ends here; inside one, its words are set apart by a space.
+  if (SEPARATE.has(name) && !CELL_PARTS.has(name)) state.blocks.end();
+  if (!state.blocks.element(tag)) inlineElement(state, tag);
   return tag.end;
 }
 
