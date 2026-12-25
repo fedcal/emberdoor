@@ -75,20 +75,18 @@ export function folderView(made) {
   const isDirectory = (at) => { try { return fs.statSync(at).isDirectory(); } catch { return false; } };
   const names = once((dir) => {
     const found = new Set(making('all').get(dir));
-    let open = null;
+    let [open, count, listed] = [null, 0, true];
     try {
       open = fs.opendirSync(dir);
-      let count = 0;
-      for (let e = open.readSync(); e; e = open.readSync()) {
+      for (let e = open.readSync(); e && count <= MAX_ENTRIES; e = open.readSync()) {
         count += 1;
-        if (count > MAX_ENTRIES) return null;
         if (e.isDirectory() || (!e.isFile() && isDirectory(`${dir}/${e.name}`))) found.add(foldName(e.name));
       }
-      step(count);
     } catch (err) {
-      if (err.code !== 'ENOENT' && err.code !== 'ENOTDIR') return null;
+      listed = err.code === 'ENOENT' || err.code === 'ENOTDIR';
     } finally { open?.closeSync(); }
-    return [...found].sort();
+    step(count); // not in the try: its refusal must reach the gate
+    return listed && count <= MAX_ENTRIES ? [...found].sort() : null;
   });
   const has = once((at) => isDirectory(at) || Boolean(making('all').get(path.posix.dirname(at))?.has(foldName(path.posix.basename(at)))));
   return { names, has };

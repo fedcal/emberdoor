@@ -62,7 +62,7 @@
     "lib/shell-writes.mjs": "1916b21f991f450947756d5d16d3568c6ff4ed30c597d3ad2903c468ce6b3d1f",
     "lib/state-folder-rules.mjs": "eabd509874fa0bdf2d0b8f44abe39f2655eb29d4d429a60ab923c39278a2c07f",
     "lib/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28",
-    "lib/state-names.mjs": "bddf40d321ef8af89d6f20fdc10ccbbbe78e63de7fa39b253dc73c0c857e5c48",
+    "lib/state-names.mjs": "c7ad975363e0eb15e0014e009b030b577cf13cf754ec2faaaf4ea78acae6499a",
     "lib/strictest.mjs": "d08f2872772e8f03108640415791c2c2e0763e85f390ff8c6bc29226b9796ee4",
     "lib/strike.mjs": "a9d74cbdac4bb89f188b048356e177ed97d9d575217259ac41de4b2e45b83cde",
     "lib/switchboard-carry.mjs": "d8dfb4b39a466f8204b1375da42c5980dc4d7325c870cad949cb7b2c0688553b",

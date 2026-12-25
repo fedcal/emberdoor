@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stopBudget } from '../lib/judge-budget.mjs';
+import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { ROOT, STATE, askHook, askInTime, failing } from './shell-gate-fixture.mjs';
 import { bashShapes, many, pwshShapes } from './large-command-shapes.mjs';
 
@@ -87,6 +88,24 @@ describe('the budget', () => {
     const said = limits();
     assert.throws(() => refuseTooLarge(), /too large/);
     assert.deepEqual(said, ['steps']);
+  });
+  test('ends while a folder is counted: the command is refused, whatever the folder holds', () => {
+    const inside = path.join(ROOT, STATE, 'scratch', 'counted');
+    fs.mkdirSync(inside, { recursive: true });
+    const where = { policy: { root: ROOT, chain: [ROOT], cfg: { protectedPaths: [] } }, stateRoot: ROOT, cwd: ROOT };
+    const judge = () => judgeShellWrites(`echo x > "${STATE}/scratch/counted/n-$X"`, where);
+    limits();
+    judge();
+    const before = stopBudget();
+    let files = 0;
+    for (const upTo of [1000, 4001]) { // the second is more than a folder may hold to be listed
+      for (; files < upTo; files += 1) fs.writeFileSync(path.join(inside, `f${files}`), '');
+      const said = limits({ maxSteps: before + 500 });
+      assert.throws(judge, /too large/, `${upTo} files`);
+      assert.deepEqual(said, ['steps'], `${upTo} files`);
+      limits({ maxSteps: before + 10_000 });
+      assert.doesNotThrow(judge);
+    }
   });
   test('ends well before the hook does', () => {
     const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8'));
