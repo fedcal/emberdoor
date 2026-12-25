@@ -35,7 +35,9 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `pack.v3` | a stack pack in a plugin's `packs/`: how to recognise a technology, its checks and static tools, and what only a reader can judge; run by `emberdoor stacks check` |
 | `strike.v1` | the trace of one opt-in "Scan wide, strike narrow" pass (M13 pilot, off by default); written with `blackboard_write` under `<agent>.strike` because one agent keeps one file per wave; cross-field rules in `lib/strike.mjs` `strikeProblems()` |
 | `tenant.v1` | the delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor.mjs delivery check`; never emitted by an agent |
-| `environment.v1` | one environment inside `tenant.v1`; never a file of its own |
+| `tenant.v2` | `tenant.v1` with what people say of the record, `reconciliations` and `confirmations`, and the order of the project, `branches` and `oneEnvironment`; written by a person, never by an agent. `tenant.v1` stays valid. Incubating |
+| `environment.v1` | one environment inside `tenant.v1` or `tenant.v2`; never a file of its own |
+| `delivery-step.v1` | one step of a task or a release, one file of the record that `emberdoor.mjs delivery reconcile` keeps on the branch `emberdoor/delivery`; never emitted by an agent, and not evidence by itself. Incubating |
 | `handoff.v3` | incubating: `handoff.v2` with an optional `task` (the key), `run` (the id of the app's run) and `round` (from 1); keep using v2 unless the work belongs to a task of the app |
 | `approval.v1` | incubating: a person's answer about one exact version of an analysis or a trial; never emitted by an agent; the version, the time and the account id are also checked in `lib/contract-rules.mjs`. Valid does not mean approved |
 | `task-rules.v1` | incubating: `.emberdoor/tasks.json`, written by a person; an empty or missing list of approvers means nobody, never anybody |

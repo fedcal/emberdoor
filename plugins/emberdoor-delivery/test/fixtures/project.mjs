@@ -38,11 +38,27 @@ export function tenant(edit = (t) => t) {
 /** Everything the example names, as empty folders and files. */
 const NAMED = { folders: ['backend', 'frontend'], files: ['ci/e2e.mjs', 'ci/functional.mjs', 'deploy/deploy.mjs', 'deploy/observe.mjs', 'deploy/smoke.mjs', '.emberdoor/runbooks/rollback-orders.md'] };
 
+/**
+ * What settle() needs to judge each step with the delivery file of the commit it names, for files that
+ * are given here from the oldest to the newest. The new steps are written with the newest.
+ */
+export function files(...tenants) {
+  const commits = tenants.map((_, i) => String(i + 1).repeat(40));
+  return {
+    tenant: tenants.at(-1),
+    actor: { kind: 'engine', tenantFileCommit: commits.at(-1) },
+    fileOf: (commit) => {
+      const i = commits.indexOf(commit);
+      return i < 0 ? { status: 'could-not-measure', reason: 'not on the default branch' } : { status: 'ok', tenant: tenants[i], place: tenants.length - 1 - i };
+    },
+  };
+}
+
 /** A project directory holding `file` (an object or raw text) as .emberdoor/delivery.json, and what the example names. */
-export function project(file, { files = true } = {}) {
+export function project(file, { files: named = true } = {}) {
   const dir = tempDir();
   fs.mkdirSync(path.join(dir, '.emberdoor'));
-  if (files) {
+  if (named) {
     for (const f of NAMED.folders) fs.mkdirSync(path.join(dir, f));
     for (const f of NAMED.files) {
       const at = path.join(dir, ...f.split('/'));

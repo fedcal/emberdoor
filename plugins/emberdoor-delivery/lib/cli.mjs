@@ -3,49 +3,88 @@
  *
  *   run(args, { root, kernel, env, out, errOut, http }) -> exit code
  *
- * Exit codes: 0 complete, 1 something to fix, 2 could not measure (a wrong argument included: nothing
- * was looked at). With --json the standard output holds one JSON document and nothing else; its shape is
+ * Exit codes: 0 complete or done, 1 something to fix or refused, 2 could not measure (a wrong argument
+ * included: nothing was looked at). With --json the standard output holds one JSON document and nothing else; its shape is
  * documented in references/json-output.md, because other programs read it.
  */
 import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
 import { say } from './messages.mjs';
-import { renderCheck } from './render.mjs';
+import { read } from './read.mjs';
+import { reconcile } from './reconcile.mjs';
+import { isRemoteName } from './record-git.mjs';
+import { renderRead } from './render-read.mjs';
+import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
+import { status } from './status.mjs';
+import { verifyLedger } from './verify-ledger.mjs';
+import { why } from './why.mjs';
 
-export const USAGE = `emberdoor delivery: check the way to production that your own platforms run
+export const USAGE = `emberdoor delivery: check and record the way to production that your own platforms run
 
   emberdoor delivery check [--online] [--plans] [--json]
         what is configured, what is missing, what your platform does not enforce and what costs money.
         Offline by default. --online asks your code platform with your own read-only credential;
-        --plans adds what the vendors' plans offer
+        --plans adds what the vendors' plans offer. Nothing is written
+  emberdoor delivery read [<item or release>] [--repository <owner/name>] [--json]
+        what your platform shows now: items, changes, checks, releases, environments. It only reads,
+        through your own gh or the token your delivery file names, and writes nothing
+  emberdoor delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
+        read the platforms, compute the state again, and add what is new to the record (a branch of
+        your repository) and to the check on the commit. No platform can be read yet: exit 2
+  emberdoor delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
+        the recorded state of every task and release, since when, and who acts next
+  emberdoor delivery why <digest, commit, item or release> [--fetch] [--remote <name>] [--json]
+        how it got where it is: each fact with its link, or missing
+  emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
+        whether the record is as it was written, and what that proves
 
-  Exit: 0 the file is complete, 1 something to fix, 2 could not measure
-  The file is delivery.json (contract tenant.v1) in the project's state folder. Nothing is written.`;
+  Exit: 0 complete or done, 1 something to fix or refused, 2 could not measure
+  The file is delivery.json (contract tenant.v1 or tenant.v2) in the project's state folder.`;
 
-const COMMANDS = { check: { flags: ['online', 'plans', 'json'], run: check, render: renderCheck } };
+/**
+ * `flags` stand alone, `values` take the next argument, `key` is the one word a command may take.
+ * `coded`: the `reason` of its JSON is a message with a code; in the other commands it is a sentence.
+ */
+const COMMANDS = {
+  check: { flags: ['online', 'plans'], run: check, render: renderCheck, coded: true },
+  read: { values: ['repository'], key: 'optional', run: read, render: renderRead },
+  reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
+  status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
+  why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
+  'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
+};
 
-/** The flags of one command as options, or null when an argument is not known. */
+/** The arguments of one command as options, or null when one of them is not known. */
 function parse(command, args) {
-  const names = args.map((a) => (a.startsWith('--') ? a.slice(2) : null));
-  return names.every((n) => command.flags.includes(n)) ? Object.fromEntries(names.map((n) => [n, true])) : null;
+  const options = {};
+  for (let i = 0; i < args.length; i += 1) {
+    const name = args[i].startsWith('--') ? args[i].slice(2) : null;
+    if (name === 'json' || command.flags?.includes(name)) options[name] = true;
+    else if (command.values?.includes(name) && args[i + 1] !== undefined && !args[i + 1].startsWith('-')) options[name] = args[i += 1];
+    else if (name === null && command.key && options.key === undefined && args[i] !== '' && !args[i].startsWith('-')) options.key = args[i];
+    else return null;
+  }
+  if (command.key === 'required' && options.key === undefined) return null;
+  return options.remote === undefined || isRemoteName(options.remote) ? options : null;
 }
 
 export async function run(args, { root, kernel, env = process.env, out = console.log, errOut = console.error, http = {} }) {
   const [name, ...rest] = args;
   if (name === undefined || name === 'help' || name === '--help' || name === '-h') { out(USAGE); return 0; }
   const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null;
-  const options = command ? parse(command, rest) : null;
-  if (!options) { errOut(`Unknown argument.\n\n${USAGE}`); return 2; }
+  const parsed = command ? parse(command, rest) : null;
+  if (!parsed) { errOut(`Unknown argument.\n\n${USAGE}`); return 2; }
+  const { json, ...options } = parsed;
   let report;
   try {
     report = await command.run({ root, kernel, env, http }, options);
   } catch (err) {
     // A crash is never a finding: nothing was measured.
     const reason = say('unexpected-error', { detail: clean(err?.message ?? 'unknown', 300) });
-    if (options.json) out(JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, reason }, null, 2));
+    if (json) out(JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, reason: command.coded ? reason : reason.text }, null, 2));
     else errOut(`emberdoor delivery ${name}: ${reason.text} (exit 2)`);
     return 2;
   }
-  out(options.json ? JSON.stringify(cleanDeep(report), null, 2) : command.render(report, options));
+  out(json ? JSON.stringify(cleanDeep(report), null, 2) : command.render(report, options));
   return report.exitCode;
 }
