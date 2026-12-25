@@ -4,9 +4,8 @@
  * core/tasks/github-paths.mjs: all of them are a GET, so nothing is ever written there.
  *
  * `list` answers as the interface says and adds `rest`: what became of everything received, `next`, from where the
- * reading goes on when it is given back as `filter.from`, and `until`, when a limit of the platform ends. Its `onPage`
- * also gets the page, and is waited for. `filter.known` are the ids already kept, updated also outside the choice, and
- * `filter.since` the date of the oldest of them.
+ * reading goes on when it is given back as `filter.from`, and `until`, when a limit of the platform ends. `rest.moved`
+ * says that the list changed while it was read. `onPage`, `filter.known` and `filter.since` are as the interface says.
  */
 import { answerOf, endsAll } from '../../core/remote-answer.mjs';
 import { argumentsFor, isSameName } from '../../core/remote-paths.mjs';
@@ -25,6 +24,8 @@ const COMMENT_PAGES = 5;
 const BOARD_PAGES = 5;
 /** Boards that are asked whether they hold items of the repository; the others stay where they are. */
 const MOST_ASKED_BOARDS = 30;
+/** Times in one reading that a page is read again because the list moved under it. */
+const MOST_AGAIN = 3;
 const TOO_LONG = 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER';
 const NOTHING = Object.freeze({ received: 0, drafts: 0, leftOut: 0, outside: 0, unseen: 0, duplicates: 0 });
 
@@ -73,39 +74,57 @@ function createCommentReader({ ask, paths }) {
 }
 
 /**
- * One page of the list. `entries` says what each thing received is, so that whoever keeps them counts each one once:
+ * One page of the list. `entries` is everything received on it, so that whoever keeps them counts each one once:
  * `{ key, kind, task }`. A task outside the choice comes with its record, because one that is kept is updated.
+ * `choice` are the tasks of the page that are in the choice, and `tasks` those of them that were not given before.
+ * On a page that is read `again` what was given before is not a second copy: it is given, and not counted.
  */
-async function sortPage(body, { toTask, comments, seen, known }) {
-  const [tasks, entries] = [[], []];
-  const counts = { ...NOTHING, received: body.length };
+async function sortPage(body, { toTask, comments, seen, known, again }) {
+  const [choice, tasks, entries] = [[], [], []];
+  const counts = { ...NOTHING };
   for (const one of body) {
     const { key = null, kind, task = null } = toTask(one);
-    if (key !== null && seen.has(key)) { counts.duplicates += 1; entries.push({ key, kind: 'duplicates', task: null }); continue; }
+    const before = key !== null && seen.has(key);
+    if (before && !again) { counts.received += 1; counts.duplicates += 1; entries.push({ key, kind: 'duplicates', task: null }); continue; }
     if (key !== null) seen.add(key);
     const wanted = task && (kind === 'task' || known.has(task.id));
     const read = wanted ? await comments.read(task) : task;
+    if (kind === 'task') choice.push(read);
+    entries.push({ key, kind, task: read });
+    if (before) continue;
+    counts.received += 1;
     if (kind === 'task') tasks.push(read);
     else counts[kind] += 1;
-    entries.push({ key, kind, task: read });
   }
-  return { tasks, entries, counts };
+  return { choice, tasks, entries, counts };
 }
 
 const added = (one, other) => Object.fromEntries(Object.keys(NOTHING).map((name) => [name, one[name] + other[name]]));
 
 /**
+ * Whether something left the list, or entered it, before the place where the page before ended: what stands there now
+ * is not the last one that was read. A list followed by a cursor keeps its place, and is not asked.
+ */
+async function movedAt(ask, path, cursor, lastRead) {
+  if (lastRead === null || cursor.after || cursor.offset === 0) return { moved: false };
+  const answer = await ask(path({ ...cursor, size: 1, offset: cursor.offset - 1 }));
+  return answer.reason ? answer : { moved: answer.body[0]?.number !== lastRead };
+}
+
+/**
  * Reads page after page from `first`, until there is no other one or the platform, the person or a limit stops it.
  * `next` of a reading that was cut is the last page that was read, not the one after: what moved between them is read
- * again and not lost.
+ * again and not lost. A list that moved while it was read is read again from the page before. When it keeps moving the
+ * reading goes on to the end, is never `ok`, and `next` is the page from which nothing is missing.
  */
 async function readPages({ ask, path, first, resumed, toTask, comments, known, onPage, at }) {
   const [tasks, seen] = [[], new Set()];
   let counts = NOTHING;
   let cursor = first;
-  let last = null;
+  let [last, lastRead, again, rereading, gap] = [null, null, 0, false, null];
+  const restOf = (next, until) => ({ ...counts, next, until, ...(gap && { moved: true }) });
   // A reading that goes on and is refused at once still says from when it can.
-  const cut = (reason, until) => (!last && !resumed ? notRead(reason) : { ...partial(tasks, at, reason), rest: { ...counts, next: last ?? cursor, until } });
+  const cut = (reason, until) => (!last && !resumed ? notRead(reason) : { ...partial(tasks, at, reason), rest: restOf(gap ?? last ?? cursor, until) });
   for (;;) {
     const answer = await ask(path(cursor));
     if (answer.large) {
@@ -113,15 +132,24 @@ async function readPages({ ask, path, first, resumed, toTask, comments, known, o
       if (size) { cursor = { ...cursor, size }; continue; }
     }
     if (answer.reason) return cut(answer.reason, answer.until);
-    const page = await sortPage(answer.body, { toTask, comments, seen, known });
-    last = cursor;
+    const now = await movedAt(ask, path, cursor, lastRead);
+    if (now.reason) return cut(now.reason, now.until);
+    if (now.moved && again < MOST_AGAIN) {
+      [cursor, lastRead, again, rereading] = [last, null, again + 1, true];
+      continue;
+    }
+    if (now.moved) gap ??= last;
+    const page = await sortPage(answer.body, { toTask, comments, seen, known, again: rereading });
+    [last, lastRead, rereading] = [cursor, answer.body.at(-1)?.number ?? null, false];
     tasks.push(...page.tasks);
     counts = added(counts, page.counts);
-    await onPage(tasks.length, { entries: page.entries, from: cursor });
+    await onPage({ tasks: page.choice, read: tasks.length, entries: page.entries, from: cursor });
     const ended = comments.ended();
     if (ended) return cut(ended.reason, ended.until);
     cursor = cursorOf(answer.headers.link, cursor);
-    if (!cursor) return hasNext(answer.headers.link) ? cut('unexpected-answer', null) : { ...readOk(tasks, at), rest: { ...counts, next: null, until: null } };
+    if (cursor) continue;
+    if (gap || hasNext(answer.headers.link)) return { ...partial(tasks, at, 'unexpected-answer'), rest: restOf(gap ?? last, null) };
+    return { ...readOk(tasks, at), rest: restOf(null, null) };
   }
 }
 
@@ -232,7 +260,7 @@ async function readList({ ask, repository, board }, { much, from, since, known, 
 /** How many issues the search finds, or null when it did not say or did not finish. */
 async function countOf(ask, path) {
   const answer = await ask(path, (body) => Number.isSafeInteger(body?.total_count));
-  return answer.reason || answer.body.incomplete_results !== false ? null : answer.body.total_count;
+  return answer.reason || answer.body.incomplete_results !== false || answer.body.total_count < 0 ? null : answer.body.total_count;
 }
 
 /** One issue, asked for directly: a search can lag. */

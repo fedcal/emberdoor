@@ -9,7 +9,7 @@ import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
 import { NewerFormat } from '../../services/records.mjs';
 import { keptOf, keptPage } from './keep.mjs';
-import { emptyTally, tallied } from './tally.mjs';
+import { emptyTally, tallied, withRest } from './tally.mjs';
 
 /** A reading can make many calls, and they count for the person: a page that asks again and again is stopped. */
 const SELDOM = { most: 5, within: 60_000 };
@@ -32,10 +32,10 @@ function recordsOf(store) {
   return { entries: () => store.entries(), save: (tasks) => store.save(tasks), found };
 }
 
-function outcomeOf(run, ended, reason, until) {
+function outcomeOf(run, ended, reason, until, moved = false) {
   const { counts, damaged, noComments, open } = run.tally;
   return {
-    ended, reason, until, at: run.at, counts, damaged, noComments: noComments.size, open,
+    ended, reason, until, moved, at: run.at, counts, damaged, noComments: noComments.size, open,
     canResume: run.next !== null, source: run.choice.place.includes('/projects/') ? 'project' : 'issues',
   };
 }
@@ -49,16 +49,18 @@ async function readOnce(run, { platform, store, signal, left, progress }) {
   const keys = { earlier: run.tally.keys, now: new Set() };
   let now = run;
   let unkept = null;
-  let paged = false;
+  let [paged, bare] = [false, false];
   async function keep(entries) {
     const states = await keptPage(store, entries, guard);
     now = { ...now, tally: tallied(now.tally, entries, states, keys) };
     progress(now.tally.counts.new + now.tally.counts.present);
   }
-  async function onPage(count, page) {
-    if (!page) return progress(count);
+  const entriesOf = (tasks) => tasks.map((task) => ({ key: task.id, kind: 'task', task }));
+  /** A platform that cannot tell what each thing was gives the tasks of the page, and no entries. */
+  async function onPage({ tasks, entries, from }) {
     paged = true;
-    try { await keep(page.entries); } catch (error) { if (!left.aborted) unkept = { from: page.from }; throw error; }
+    bare = !entries;
+    try { await keep(entries ?? entriesOf(tasks)); } catch (error) { if (!left.aborted) unkept = { from }; throw error; }
   }
   let answer;
   try {
@@ -68,15 +70,19 @@ async function readOnce(run, { platform, store, signal, left, progress }) {
   } catch (error) {
     guard();
     if (!unkept) throw error;
-    const stopped = { ...now, next: unkept.from };
+    const stopped = { ...now, next: unkept.from ?? run.next };
     return { run: stopped, outcome: outcomeOf(stopped, 'part', 'not-kept', null) };
   }
   guard();
   if (answer.state === 'not-read') return { run, outcome: run.next ? outcomeOf(run, 'part', answer.reason, null) : failed(answer.reason) };
-  // A platform that says no more than interface 2.1 gives its tasks only here.
-  if (!paged) await keep(answer.value.map((task) => ({ key: task.id, kind: 'task', task })));
+  // One that never called `onPage` gives its tasks only here.
+  if (!paged) await keep(entriesOf(answer.value));
+  if (bare || !paged) now = { ...now, tally: withRest(now.tally, answer.rest) };
   now = { ...now, at: answer.at, next: answer.rest?.next ?? null };
-  return { run: now, outcome: outcomeOf(now, answer.state === 'ok' ? 'done' : 'part', answer.reason ?? null, answer.rest?.until ?? null) };
+  // A list that changed while it was read is never said to be finished.
+  const moved = Boolean(answer.rest?.moved);
+  const ended = answer.state === 'ok' && !moved ? 'done' : 'part';
+  return { run: now, outcome: outcomeOf(now, ended, answer.reason ?? null, answer.rest?.until ?? null, moved) };
 }
 
 /**
@@ -98,7 +104,8 @@ function createImporter({ project, tasks, tell }, platform) {
   }
 
   async function reading(from, left, signal) {
-    const progress = (count) => { read = count; tell('taskImport'); };
+    // Told after each page that was kept, so that the list grows while the import goes on.
+    const progress = (count) => { read = count; tell('taskImport'); tell('tasks'); };
     read = from.tally.counts.new + from.tally.counts.present;
     try {
       const ended = await readOnce(from, { platform, store: recordsOf(tasks.store), signal, left, progress });

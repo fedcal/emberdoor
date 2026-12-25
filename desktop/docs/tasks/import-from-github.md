@@ -13,12 +13,15 @@ REST endpoints of Projects, so GraphQL, which is a POST, is not used. The reposi
 | comments | at most 5 pages for a task, and 500 calls for a reading; a task beyond that says `comments` in `unread` |
 | one reading | 1,200 calls; what is left is read by going on from where it stopped |
 
-`list()` answers as interface 2.1 says and adds `rest`: the counts, `next` (to give back as `filter.from`) and `until`. `onPage` also gets the page, and is waited for. `filter.known` and `filter.since` are what is kept here already.
+`list()` answers as interface 2.1 says and adds `rest`: the counts, `next` (to give back as `filter.from`) and `until`. `onPage`, `filter.known`, `filter.since` and `count` are as the interface says.
 
 ## When a reading says it is finished
 
 Only when nothing can have been missed. Issues are asked with `state=all` also for the usual choice, so that closing one does not move the others up. A reading that was cut goes on from the last page it read, not from the one after; what
 comes twice is kept again and counted once. A next page that cannot be followed, and a stop or a limit among the comments of the last page, make it a part.
+
+After each page from the second on, the one issue at the place where the page before ended is asked for. When it is not the last one that was read, the list moved, and the page before is read again, at most 3 times in one reading. After these the
+reading goes on to the end, is `partial` with `unexpected-answer` and `rest.moved`, and going on starts from the page from which nothing is missing. A list followed by a cursor is not asked: it keeps its place.
 
 ## What is kept
 
@@ -32,4 +35,4 @@ comes twice is kept again and counted once. A next page that cannot be followed,
 ## Not proven
 
 Nothing here was tried with a real account: the fields of the items of a board, `repo:` in the `q` of the items, what an item that the account cannot see looks like, and the header that says which scopes a token has are as docs.github.com
-describes them. An issue that is deleted or moved while a reading goes on can still shift a page.
+describes them.

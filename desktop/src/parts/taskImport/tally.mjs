@@ -7,6 +7,16 @@ const NAMES = ['new', 'present', 'damaged', 'drafts', 'leftOut', 'outside', 'uns
 
 export const emptyTally = () => ({ counts: Object.fromEntries(NAMES.map((name) => [name, 0])), keys: new Set(), damaged: [], noComments: new Set(), open: null });
 
+/** The other numbers of a platform that says nothing of each thing, only the `rest` of interface 2.1. */
+export function withRest(tally, rest = {}) {
+  const counts = { ...tally.counts };
+  for (const name of ['drafts', 'leftOut', 'outside', 'unseen', 'duplicates']) {
+    counts[name] += rest[name] ?? 0;
+    counts.received += rest[name] ?? 0;
+  }
+  return { ...tally, counts };
+}
+
 /** What one entry counts as. `state` is what was found here for its task: absent for one that was not kept. */
 const nameOf = (entry, state) => (state && state !== 'absent' ? state : entry.kind === 'task' ? 'new' : entry.kind);
 
@@ -23,8 +33,10 @@ export function tallied(tally, entries, states, { earlier, now }) {
       else next.noComments.delete(task.id);
     }
     if (key !== null && earlier.has(key)) continue;
+    // A page that was read again gives what was counted already: only a second copy is one more thing received.
+    if (key !== null && now.has(key) && entry.kind !== 'duplicates') continue;
     next.counts.received += 1;
-    if (key !== null && now.has(key)) { next.counts.duplicates += 1; continue; }
+    if (entry.kind === 'duplicates') { next.counts.duplicates += 1; continue; }
     if (key !== null) { now.add(key); next.keys.add(key); }
     const name = nameOf(entry, task && states.get(task.id));
     next.counts[name] += 1;

@@ -56,6 +56,12 @@ describe('the window', () => {
     await session.chooseImportAgain();
     assert.equal(view().outcome, null);
   });
+  test('the choices asked for again stay, though the computer still has the last outcome', async () => {
+    const { session, view } = await open({ 'taskImport.ways': { ...WAYS, last: OUTCOME }, 'taskImport.start': OUTCOME });
+    assert.equal(view().outcome.ended, 'done', 'a window that was loaded again shows it');
+    await session.chooseImportAgain();
+    assert.equal(view().outcome, null);
+  });
   test('goes on from where it stopped, and a refusal leaves what was there', async () => {
     const answers = { 'taskImport.start': PART, 'taskImport.resume': { error: 'too-often' }, 'taskImport.stop': {} };
     const { session, sent, view } = await open(answers);
@@ -109,6 +115,11 @@ describe('the screens E-02 and E-04', { skip: !ON.tasks && 'the screens are buil
   });
   test('a choice that takes nothing says how to widen it', async () => {
     assert.match(await arrived({ ...OUTCOME, open: null, counts: { ...COUNTS, new: 0, present: 0 } }), /No task was taken/);
+  });
+  test('a list that changed while it was read may be incomplete, and can be gone on with', async () => {
+    const page = await arrived({ ...PART, reason: 'unexpected-answer', moved: true, until: null });
+    assert.match(page, /The list changed while it was read[\s\S]*may be incomplete[\s\S]*id="resume-import"/);
+    assert.doesNotMatch(page, /format of the answer|The import is finished/);
   });
   test('how many there are is said for issues, with no number where GitHub gave none', async () => {
     const page = await drawn({ 'taskImport.ways': { ...WAYS, many: { recent: 8, all: null } } }, 'en');

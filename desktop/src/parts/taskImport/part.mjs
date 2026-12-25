@@ -14,7 +14,8 @@ async function load(kit) {
   const places = ways.places ?? [];
   const chosen = kit.get().taskImport?.choice ?? RECENT;
   const place = places.some(({ id }) => id === chosen.place) ? chosen.place : places[0]?.id ?? null;
-  merged(kit, { ways, choice: { ...chosen, place }, outcome: kit.get().taskImport?.outcome ?? ways.last ?? null });
+  // The last outcome of the computer is for a window that was loaded again: it has nothing of its own.
+  merged(kit, { ways, choice: { ...chosen, place }, outcome: taskImport ? kit.get().taskImport.outcome ?? null : ways.last ?? null });
 }
 
 async function progress(kit) {

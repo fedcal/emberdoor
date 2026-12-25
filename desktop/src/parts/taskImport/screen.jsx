@@ -157,10 +157,12 @@ function Counts({ outcome: { counts, damaged = [], noComments = 0, source } }) {
 function Part({ outcome }) {
   const { t, session, state } = useInterface();
   const until = outcome.until ? ` ${t('taskImport.until', { time: when(outcome.until, state.settings.language) })}` : '';
+  // When the change of the list is the only reason, it is what is said; a limit or a stop is said before it.
+  const why = outcome.moved && outcome.reason === 'unexpected-answer' ? t('taskImport.moved') : `${t(`taskImport.reason.${outcome.reason}`)}${until}`;
   return (
-    <PageState id="part" kind="error" level={2} title={t('taskImport.part')} kept={t('taskImport.part.kept')}
+    <PageState id="part" kind="error" level={2} title={t('taskImport.part')} kept={t(outcome.moved ? 'taskImport.part.moved' : 'taskImport.part.kept')}
       actions={outcome.canResume && <Button id="resume-import" primary starts="taskImport.resume" onPress={session.resumeImport}>{t('taskImport.resume')}</Button>}>
-      {`${t(`taskImport.reason.${outcome.reason}`)}${until}`}
+      {why}
     </PageState>
   );
 }

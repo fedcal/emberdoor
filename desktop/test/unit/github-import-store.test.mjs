@@ -23,6 +23,8 @@ const issue = (number, more = {}) => ({
 const next = (query) => ({ Link: `<https://api.github.com/repositories/1/issues?${query}>; rel="next"` });
 const PATHS = pathsOf(REPO);
 const open = (offset = 0, after) => PATHS.issues({ offset, size: 50, since: SINCE, after }, 'recent');
+/** The one item asked at the place where the page before ended. */
+const check = (offset) => PATHS.issues({ offset: offset - 1, size: 1, since: SINCE }, 'recent');
 const note = { id: 1, body: 'Soon', user: { id: 9 }, created_at: '2026-12-22T09:10:00Z' };
 const ASK = { project: '/a' };
 const ISSUES = { ...ASK, place: REPO, much: 'recent' };
@@ -63,7 +65,7 @@ const sum = ({ new: added, present, damaged, drafts, leftOut, outside, unseen, d
 describe('with the records of the tasks of slice T1', () => {
   test('R1: the import runs, keeps page by page, and a second one makes no copy', async () => {
     const saved = [];
-    const host = app({ [open()]: printed(200, [issue(1), issue(2)], next('page=2')), [open(50)]: printed(200, [issue(3)]) }, { after: (tasks) => saved.push(tasks.length) });
+    const host = app({ [open()]: printed(200, [issue(1), issue(2)], next('page=2')), [open(50)]: printed(200, [issue(3)]), [check(50)]: printed(200, [issue(2)]) }, { after: (tasks) => saved.push(tasks.length) });
     const first = await host.run['taskImport.start'](ISSUES);
     assert.deepEqual([first.ended, first.counts.new, first.counts.received, first.open], ['done', 3, 3, idOf(1)]);
     assert.deepEqual([await numbers(host.store), saved], [[1, 2, 3], [2, 1]]);
@@ -90,7 +92,7 @@ describe('with the records of the tasks of slice T1', () => {
     let full = false;
     const write = memory.store.write.bind(memory.store);
     const failing = { ...memory, store: { ...memory.store, write: async (collection, key, ...rest) => { if (full && key === idOf(2)) throw new Error('ENOSPC'); return write(collection, key, ...rest); } } };
-    const host = app({ [open()]: printed(200, [issue(1)], next('page=2')), [open(50)]: printed(200, [issue(2)]) }, { memory: failing });
+    const host = app({ [open()]: printed(200, [issue(1)], next('page=2')), [open(50)]: printed(200, [issue(2)]), [check(50)]: printed(200, [issue(1)]) }, { memory: failing });
     full = true;
     const cut = await host.run['taskImport.start'](ISSUES);
     assert.deepEqual([cut.ended, cut.reason, cut.canResume, cut.counts.new], ['part', 'not-kept', true, 1]);
@@ -105,6 +107,7 @@ describe('a reading that was cut', () => {
     const answers = {
       [open()]: [printed(200, range(1, 50).map((n) => issue(n)), next('page=2')), printed(200, range(3, 52).map((n) => issue(n)), next('page=2'))],
       [open(50)]: [printed(429, {}), printed(200, range(53, 60).map((n) => issue(n)))],
+      [check(50)]: printed(200, [issue(52)]),
     };
     const host = app(answers);
     const cut = await host.run['taskImport.start'](ISSUES);
@@ -200,6 +203,74 @@ describe('what a reading must not lose', () => {
   });
 });
 
+describe('N1: an issue that leaves the list between two pages', () => {
+  const page = (numbers, more) => printed(200, numbers.map((n) => issue(n)), more ? next('page=2') : {});
+  const one = (number) => printed(200, [issue(number)]);
+  /** 120 issues, and #5 is deleted after the first page was read: #51 moves up into it. */
+  const deleted = () => ({
+    [open()]: [page(range(1, 50), true), page([...range(1, 4), ...range(6, 51)], true)],
+    [open(50)]: printed(200, range(52, 101).map((n) => issue(n)), next('page=3')), [check(50)]: one(51),
+    [open(100)]: page(range(102, 120)), [check(100)]: one(101),
+  });
+
+  test('the page before is read again, and nothing is lost', async () => {
+    const host = app(deleted());
+    const answer = await host.run['taskImport.start'](ISSUES);
+    assert.deepEqual([answer.ended, answer.reason, await numbers(host.store)], ['done', null, range(1, 120)]);
+    assert.deepEqual([answer.counts.received, answer.counts.new, answer.counts.duplicates], [120, 120, 0]);
+    assert.equal(sum(answer.counts), 120);
+  });
+
+  test('a list that changes every time is read a few times, is never said to be finished, and can be gone on with', async () => {
+    const host = app({ [open()]: page([1], true), [open(50)]: page([2]), [check(50)]: [one(9), one(9), one(9), one(9), one(1)] });
+    const answer = await host.run['taskImport.start'](ISSUES);
+    assert.deepEqual([answer.ended, answer.reason, answer.moved, answer.canResume, await numbers(host.store)], ['part', 'unexpected-answer', true, true, [1, 2]]);
+    assert.equal(host.asked.filter((path) => path === open()).length, 4, 'once, and three times again');
+    assert.deepEqual([answer.counts.received, answer.counts.duplicates], [2, 0], 'what is read again is counted once');
+    const whole = await host.run['taskImport.resume'](ASK);
+    assert.deepEqual([whole.ended, whole.moved, whole.counts.received], ['done', false, 2]);
+    assert.equal(host.asked.filter((path) => path === open()).length, 5, 'again from the page before the move');
+  });
+
+  test('a check that is refused is a part, and going on starts from the page before', async () => {
+    const host = app({ [open()]: page([1], true), [open(50)]: page([2]), [check(50)]: [printed(429, {}), one(1)] });
+    const cut = await host.run['taskImport.start'](ISSUES);
+    assert.deepEqual([cut.ended, cut.reason, cut.canResume], ['part', 'too-many-requests', true]);
+    const whole = await host.run['taskImport.resume'](ASK);
+    assert.deepEqual([whole.ended, await numbers(host.store)], ['done', [1, 2]]);
+  });
+});
+
+describe('N2: a platform as interface 2.1 says, with onPage({ tasks, read })', () => {
+  const task = (number) => taskOfIssue(issue(number), { repository: REPO, at: '2026-12-25T08:00:00Z' });
+  const rest = { received: 5, duplicates: 0, drafts: 1, leftOut: 1, outside: 0, unseen: 1, next: null, until: null };
+
+  test('each page is kept and told when it arrives, and the other numbers are those of rest', async () => {
+    const memory = createMemoryStore();
+    let folder = '/a';
+    const project = { folder: () => folder, need: () => folder, left: () => new AbortController().signal, seen: () => folder };
+    const store = createStore({ dataStore: memory.store, project, digest: createDigest() });
+    const told = [];
+    const seen = [];
+    const platform = () => ({
+      places: async () => null,
+      async list(_place, _filter, onPage) {
+        await onPage({ tasks: [task(1)], read: 1 });
+        seen.push(await numbers(store), told.includes('tasks'));
+        await onPage({ tasks: [task(2)], read: 2 });
+        return { state: 'ok', value: [task(1), task(2)], at: '2026-12-25T08:00:00Z', rest };
+      },
+    });
+    const run = commands(testHost({ project, tasks: { store }, tell: (name) => told.push(name) }), { platform });
+    const answer = await run['taskImport.start'](ISSUES);
+    assert.deepEqual(seen, [[1], true]);
+    const { new: added, drafts, leftOut, unseen, received } = answer.counts;
+    assert.deepEqual([answer.ended, added, drafts, leftOut, unseen, received], ['done', 2, 1, 1, 1, 5]);
+    assert.equal(sum(answer.counts), received);
+    assert.equal((await run['taskImport.state'](ASK)).read, 2);
+  });
+});
+
 describe('what E-02 asks before importing', () => {
   const ORG = printed(200, { owner: { login: 'acme', type: 'Organization' } });
   const BOARDS = PATHS.boards('Organization', 'acme');
@@ -212,6 +283,10 @@ describe('what E-02 asks before importing', () => {
     const ways = await app(answers).run['taskImport.ways'](ASK);
     assert.deepEqual(ways.many, { recent: 8, all: null });
     assert.match(PATHS.count(REPO, SINCE), /^search\/issues\?q=repo%3Aacme%2Froom-booking%20is%3Aissue%20is%3Aopen%20updated%3A%3E%3D2026-09-26&per_page=1$/);
+  });
+  test('a number below zero is not a number', async () => {
+    const answers = { [PATHS.repository]: ORG, [BOARDS]: printed(200, []), [PATHS.count(REPO, SINCE)]: printed(200, { total_count: -4, incomplete_results: false }) };
+    assert.deepEqual((await app(answers).run['taskImport.ways'](ASK)).many, { recent: null, all: null });
   });
   test('the boards that hold items of this repository come first', async () => {
     const host = app({

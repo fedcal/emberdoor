@@ -43,7 +43,7 @@ function standIn(answers = {}, { repository = REPO, program = true, delivery = '
   const given = { project: { folder: () => '/work/x' }, delivery: { read: async () => ({ state: delivery, repository }) }, env: {}, workbench: { describe: async () => ({}) } };
   return { asked, platform: createGithubRead(given, { find: async () => (program ? start : null), now: () => NOW }), paths: () => asked.map((args) => args.at(-1)) };
 }
-const read = (platform, filter = {}, stop = new AbortController().signal, pages = []) => platform.list(REPO, { much: 'recent', ...filter }, (n) => pages.push(n), stop);
+const read = (platform, filter = {}, stop = new AbortController().signal, pages = []) => platform.list(REPO, { much: 'recent', ...filter }, (page) => pages.push(page.read), stop);
 
 describe('the closed list of questions', () => {
   test('a place is a repository or one of its boards, and nothing else', () => {
@@ -123,6 +123,7 @@ describe('reading the issues of a repository', () => {
       [open()]: printed(200, [issue(1), issue(2, { pull_request: {} }), issue(3, { comments: 1 })], link('page=2')),
       [open({ offset: 50 })]: printed(200, [issue(3, { comments: 1 }), issue(4, { title: 9 })]),
       [PATHS.comments(3, 1)]: printed(200, [note(11)]),
+      [PATHS.issues({ offset: 49, size: 1, since: '2026-09-26T12:00:00Z' }, 'recent')]: printed(200, [issue(3)]),
     });
     const pages = [];
     const answer = await read(platform, {}, new AbortController().signal, pages);
@@ -134,7 +135,7 @@ describe('reading the issues of a repository', () => {
     assert.deepEqual({ received, leftOut, unseen, duplicates, drafts, outside }, { received: 5, leftOut: 1, unseen: 1, duplicates: 1, drafts: 0, outside: 0 });
     assert.equal(answer.value.length + leftOut + unseen + duplicates + drafts + outside, received);
     assert.deepEqual(pages, [2, 2], 'how many tasks there are after each page');
-    assert.equal(paths().length, 3);
+    assert.equal(paths().length, 4, 'two pages, the comments, and where the first page ended');
     for (const args of asked) assert.deepEqual([args.slice(0, 3), args.filter((one) => /^(?:-f|-F|-X|--field|--raw-field|--input)/.test(one))], [['api', '--method', 'GET'], []]);
   });
 
