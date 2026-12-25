@@ -1,8 +1,98 @@
 import { definePart } from '../../core/part.mjs';
+import { formFor, isLinked, signInOf, typedInto } from '../../core/tasks/jira-link.mjs';
+import { aboutOf, headingOf, shownOf, viewOf } from './page.mjs';
 import words from './words.mjs';
 
+const FRESH = Object.freeze({ checking: false, fresh: false, copied: false, shown: null, gone: null });
+const merged = (kit, next) => kit.change({ jiraLink: { ...kit.get().jiraLink, ...next } });
+
+/** Reads what is known here. Jira is not asked. What was typed stays while it is about the same site. */
+async function load(kit) {
+  const { project } = kit.get();
+  if (!project) return;
+  const reply = await kit.request('jira.read', { project: project.path });
+  if (kit.get().project !== project) return;
+  const said = reply.ok ? reply.data : { state: 'failed', error: reply.error };
+  const before = kit.get().jiraLink;
+  const isSame = Boolean(before?.form) && before.said.site === said.site;
+  kit.change({ jiraLink: { ...FRESH, view: viewOf(said), ...before, ...aboutOf(said), form: said.state === 'found' ? (isSame ? before.form : formFor(said)) : null } });
+}
+
+/** The page as it opens: what the last check came to decides which of the two it is. */
+async function open(kit) {
+  await load(kit);
+  const link = kit.get().jiraLink;
+  if (link && !link.checking) merged(kit, { ...FRESH, view: viewOf(link.said), shown: shownOf(link.said) });
+}
+
+/** The words at the top change with the view, so the reader begins there again; not when another page is shown by now. */
+function turned(kit, next) {
+  merged(kit, next);
+  if (kit.get().view === 'jira') kit.moveTo('title');
+}
+
+/** Only after a press. */
+async function check(kit) {
+  const { project, jiraLink } = kit.get();
+  if (jiraLink.view === 'connect') turned(kit, { checking: true, shown: null });
+  let answer = null;
+  await kit.act('jira.check', { project: project.path }, (data) => { answer = data; }, 'jira.status.checking');
+  if (kit.get().project !== project) return;
+  if (!answer) { merged(kit, { checking: false }); return; }
+  const { said, isStopped } = answer;
+  const shown = shownOf(said);
+  turned(kit, { ...aboutOf(said), checking: false, view: isStopped ? 'connect' : viewOf(said), fresh: isLinked(said) && !isStopped, shown });
+  kit.say(isStopped ? 'jira.status.stopped' : shown ? `jira.${shown}.title` : 'jira.status.linked');
+}
+
+/** The email and the name go to the computer's side, which asks the person; the check follows a yes. */
+async function connect(kit) {
+  const { project, jiraLink: { said: { site }, form } } = kit.get();
+  let outcome = null;
+  await kit.act('jira.save', { project: project.path, site, ...signInOf(form) }, (answer) => { ({ outcome } = answer); });
+  if (!outcome || kit.get().project !== project) return;
+  if (outcome === 'written') { await load(kit); await check(kit); return; }
+  if (outcome === 'other-site') await open(kit);
+  kit.say(`jira.status.${['cancelled', 'other-site'].includes(outcome) ? outcome : 'refused'}`);
+}
+
+async function forget(kit) {
+  const { project, jiraLink: { said: { site, email, key } } } = kit.get();
+  let outcome = null;
+  await kit.act('jira.forget', { project: project.path, site }, (answer) => { ({ outcome } = answer); });
+  if (!outcome || kit.get().project !== project) return;
+  if (outcome === 'cancelled') { kit.say('jira.status.cancelled'); return; }
+  await open(kit);
+  if (outcome === 'forgotten') turned(kit, { view: 'gone', gone: { email, key }, form: formFor({ site }) });
+  kit.say(outcome === 'forgotten' ? 'jira.gone.lead' : 'jira.status.other-site');
+}
+
 /**
- * Under which name the person keeps the key for Jira, and with which email. No screen of the approved drawings asks for them yet, so
- * there is none here: the page of the connections only uses this part to know that the app can read Jira.
+ * Connecting Jira (E-48), the connected account (E-49), and what the card of the connections (B-01) says of it. `jiraLink` is null until
+ * it was read, else `{ said, card, view: 'connect' | 'linked' | 'gone', form, shown, checking, fresh, copied, gone }`: `said` is what
+ * `jira.read` answered, `card` how the card looks, `shown` why the last check failed. A key that is pasted by mistake never gets into it.
  */
-export default definePart({ id: 'jira', words, commands: ['jira.read', 'jira.save', 'jira.forget'] });
+export default definePart({
+  id: 'jira', place: 'page', from: 'connect', words, screen: () => import('./screen.jsx'),
+  heading: headingOf,
+  commands: ['jira.read', 'jira.save', 'jira.check', 'jira.stop', 'jira.forget', 'jira.copy', 'jira.keys'],
+  perProject: { jiraLink: null },
+  onProject: (kit) => load(kit),
+  onShow: (kit) => open(kit),
+  actions: (kit) => ({
+    /** For the card: only what is known here. */
+    readJira: () => load(kit),
+    typeSignIn(field, value) {
+      const { form: before, shown } = kit.get().jiraLink;
+      const { form, isKey } = typedInto(before, field, value);
+      merged(kit, { form, copied: false, shown: isKey ? 'pasted' : shown === 'pasted' ? null : shown });
+    },
+    connectJira: () => connect(kit),
+    checkJira: () => check(kit),
+    stopJira: () => kit.request('jira.stop', { project: kit.get().project?.path }),
+    forgetJira: () => forget(kit),
+    useAnotherKey: () => turned(kit, { ...FRESH, view: 'connect', form: formFor(kit.get().jiraLink.said) }),
+    copyKeyCommand: () => kit.act('jira.copy', { project: kit.get().project.path, ...signInOf(kit.get().jiraLink.form) }, () => { merged(kit, { copied: true }); kit.say('jira.put.copied'); }),
+    openAtlassian: () => kit.act('jira.keys', {}),
+  }),
+});

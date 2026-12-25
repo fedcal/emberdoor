@@ -12,6 +12,7 @@ import { createMemoryStore } from '../memory-store.mjs';
 import { fileOf, SIGN_IN, SITE } from '../tasks/jira.mjs';
 
 const PART = EVERY_PART.filter(({ id }) => ['project', 'jira'].includes(id));
+const KEY = 'ATATT3xFfGF0aaaaaaaaaaaaaaaaaaaaaaa';
 const ASK = { project: '/work/orders', site: SITE, ...SIGN_IN };
 
 async function open({ file = fileOf(), yes = () => true, during = () => {}, platform = 'linux' } = {}) {
@@ -24,17 +25,16 @@ async function open({ file = fileOf(), yes = () => true, during = () => {}, plat
 
 test('the name is kept for the site of the project, after a question with the site, the email and the name', async () => {
   const { commands, dialogs, stored } = await open();
-  assert.deepEqual(await commands['jira.read']({ project: '/work/orders' }), { state: 'found', site: SITE, project: 'PRE', email: null, key: null });
+  assert.deepEqual(await commands['jira.read']({ project: '/work/orders' }), { state: 'found', site: SITE, project: 'PRE', platform: 'linux', email: null, key: null, last: null, answeredAt: null });
   assert.deepEqual(await commands['jira.save'](ASK), { outcome: 'written' });
-  assert.deepEqual(dialogs[0].lines.slice(0, 3).map(([, values]) => Object.values(values)[0]), [SITE, SIGN_IN.email, SIGN_IN.key]);
+  assert.deepEqual(dialogs[0].lines.slice(0, 3).map(([, values]) => Object.values(values)[0]), [SITE, SIGN_IN.email, SIGN_IN.key.split(':')[1]]);
   assert.deepEqual(signInFrom(await stored(), SITE), SIGN_IN, 'in the form that the program is given');
-  assert.deepEqual(await commands['jira.read']({ project: '/work/orders' }), { state: 'found', site: SITE, project: 'PRE', ...SIGN_IN });
+  assert.deepEqual(await commands['jira.read']({ project: '/work/orders' }), { state: 'found', site: SITE, project: 'PRE', platform: 'linux', ...SIGN_IN, last: null, answeredAt: null });
 });
 
 test('a key in the place of its name, another site and a no keep nothing', async () => {
   const { commands, dialogs, now, stored } = await open();
-  const key = 'ATATT3xFfGF0aaaaaaaaaaaaaaaaaaaaaaa';
-  const refused = await commands['jira.save']({ ...ASK, key });
+  const refused = await commands['jira.save']({ ...ASK, key: KEY });
   assert.deepEqual(refused, { outcome: 'refused', problems: ['key'] });
   await assert.rejects(commands['jira.save']({ ...ASK, email: 7 }), /unexpected/);
   now.file = fileOf({ site: 'https://other.atlassian.net' });
@@ -46,12 +46,11 @@ test('a key in the place of its name, another site and a no keep nothing', async
   for (const [file, state] of [[null, 'none'], [fileOf({ site: 'https://jira.example.com' }), 'no-site']]) assert.deepEqual(await (await open({ file })).commands['jira.read']({ project: '/work/orders' }), { state });
 });
 
-test('an email with a sign that a shell reads is refused, and the usual ones are taken', async () => {
+test('an email that is not whole, or that hides something, is refused, and an unusual one is taken', async () => {
   const { commands, dialogs } = await open();
-  const inside = ['$', '`', '"', "'", ';', ' ', '\\', '|', '&', '(', '!', '>', '%', '*', '\n', '#', '~', '{', '='];
-  for (const email of [...inside.map((sign) => `a${sign}b@example.com`), 'a@example.com$(id)', 'a@exa`id`.com', '-a@example.com', 'a@-example.com']) assert.deepEqual(await commands['jira.save']({ ...ASK, email }), { outcome: 'refused', problems: ['email'] }, email);
+  for (const email of ['', 'me', 'me@example', 'me @example.com', 'a:b@example.com', 'a\nb@example.com', 'a\u200bb@example.com', 'a\u202eb@example.com', '-a@example.com', 'a@-example.com', 'a@example.com$(id)', 'a@exa`id`.com', `me@${KEY}.com`]) assert.deepEqual(await commands['jira.save']({ ...ASK, email }), { outcome: 'refused', problems: ['email'] }, email);
   assert.equal(dialogs.length, 0);
-  for (const email of ['mia.rossi+jira@example.co.uk', 'mia_rossi-2@example.com', 'josé@example.com']) assert.deepEqual(await commands['jira.save']({ ...ASK, email }), { outcome: 'written' }, email);
+  for (const email of ['mia.rossi+jira@example.co.uk', 'mia_rossi-2@example.com', 'josé@example.com', "anna.d'elia@example.com"]) assert.deepEqual(await commands['jira.save']({ ...ASK, email }), { outcome: 'written' }, email);
 });
 
 test('to disconnect takes the email and the name away for this site, after a question, and nothing else', async () => {
@@ -61,7 +60,7 @@ test('to disconnect takes the email and the name away for this site, after a que
   await commands['jira.save'](ASK);
   assert.deepEqual([await forget({ site: 'other.atlassian.net' }), dialogs.length], [{ outcome: 'other-site' }, 1]);
   assert.deepEqual(await forget(), { outcome: 'forgotten' });
-  assert.deepEqual([dialogs[1].lines[0], await stored()], [['confirm.jira.forget.what', { site: SITE }], null]);
+  assert.deepEqual([dialogs[1].lines[0], await stored()], [['confirm.jira.forget.what'], null]);
   assert.equal((await commands['jira.read']({ project: '/work/orders' })).key, null);
   await assert.rejects(forget({ site: 7 }), /unexpected/);
   let agreed = true;

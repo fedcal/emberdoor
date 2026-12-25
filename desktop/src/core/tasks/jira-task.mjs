@@ -5,7 +5,7 @@
  * Every answer is made again field by field, so what is not known here is dropped, and no sentence of the program or of Jira goes on.
  */
 import { readText, valueOf } from '../json-text.mjs';
-import { looksLikeToken } from '../secrets.mjs';
+import { looksLikeSecret, looksLikeToken } from '../secrets.mjs';
 import { CHANGE_KINDS, notRead, REASONS } from './platform.mjs';
 import { idOf, isTime, problemsOf } from './task.mjs';
 
@@ -62,16 +62,25 @@ export function stepTo(to, offered) {
 
 /** Where the name of a key can say that it is. The same form as in the program, which refuses any other. */
 const KEY_NAME = /^(?:store:[A-Za-z0-9][A-Za-z0-9._-]{0,99}|env:[A-Za-z_][A-Za-z0-9_]{0,99})$/;
-/** Only letters, digits and the signs that no shell reads: the email may stand in a command that a person copies. One with any other sign is refused. */
-const EMAIL = /^[\p{L}\p{N}_][\p{L}\p{N}._+-]{0,63}@[\p{L}\p{N}][\p{L}\p{N}.-]{0,189}$/u;
+/**
+ * A whole email, also with a sign that a shell reads: it is given to programs as an argument, never to a shell. A command to copy is
+ * shown only for one without such signs (jira-link.mjs). It does not begin like an option, and has nothing that is not seen.
+ */
+const EMAIL = /^[^\s:@\p{C}-][^\s:@\p{C}]{0,63}@[\p{L}\p{N}][\p{L}\p{N}.-]{0,180}\.[\p{L}\p{N}-]{2,}$/u;
 const CLOUD = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export const SIGN_INS = 'jira';
+
+/** Whether this is the key itself, or may be: an email is long too, so there only the forms of a platform count. */
+export function looksLikeKey(value) {
+  const text = String(value).trim();
+  return text.includes('@') ? looksLikeToken(text) : looksLikeSecret(text) || /^ATATT/.test(text) || /\S{60,}/.test(text);
+}
 
 /** The names of the fields that are wrong. A value that looks like the key itself is one: it is never kept. */
 export function problemsOfSignIn({ email, key, cloudId = null } = {}) {
   return [
-    ...(isWhole(EMAIL, email) && !looksLikeToken(email) ? [] : ['email']),
-    ...(isWhole(KEY_NAME, key) && !looksLikeToken(key) ? [] : ['key']),
+    ...(isWhole(EMAIL, email) && !looksLikeKey(email) ? [] : ['email']),
+    ...(isWhole(KEY_NAME, key) && !looksLikeKey(key.slice(key.indexOf(':') + 1)) ? [] : ['key']),
     ...(cloudId === null || isWhole(CLOUD, cloudId) ? [] : ['cloudId']),
   ];
 }
@@ -151,8 +160,10 @@ const nextFrom = (next) => (typeof next === 'string' && next !== '' && next.leng
 export function readingFrom(name, answer, about) {
   if (!isObject(answer) || !['ok', 'partial', 'not-read'].includes(answer.state)) return jiraNotRead('unexpected-answer', 'program-error');
   const wait = Number.isInteger(answer.retryAfter) && answer.retryAfter >= 0 && answer.retryAfter <= 86_400 ? { retryAfter: answer.retryAfter } : {};
+  // Who answered is known also when the project is not seen: then the key is right, and the person can be told so.
+  const who = name === 'abilities' && isName(answer.accountName) ? { name: answer.accountName } : {};
   // Jira takes the place in a list for some time only: after that it answers 400, and the list has to begin again.
-  if (answer.state === 'not-read') return { ...jiraNotRead(answer.reason, detailOf(answer.detail)), ...wait, ...(name === 'list' && answer.detail === 'http-400' ? { isStale: true } : {}) };
+  if (answer.state === 'not-read') return { ...jiraNotRead(answer.reason, detailOf(answer.detail)), ...wait, ...who, ...(name === 'list' && answer.detail === 'http-400' ? { isStale: true } : {}) };
   const value = VALUES[name](answer.value, about);
   if (value === null || !isTime(answer.at)) return jiraNotRead('unexpected-answer');
   const next = name === 'list' ? { next: nextFrom(answer.next) } : {};
