@@ -73,6 +73,11 @@ const disagreementsOf = (reads, neutral) => Object.entries(neutral)
   .filter(([state, word]) => reads.has(state) && !reads.get(state).some((step) => NEUTRAL[word].includes(step)))
   .map(([state, word]) => ({ state, delivery: word, steps: reads.get(state) }));
 
+const readsOfChoice = ({ map, others }) => readingsOf([...Object.entries(map).map(([step, state]) => [state, step]), ...Object.entries(others)]);
+
+/** Where the delivery file (its text, or null) says something else than this choice, which is not on the main branch yet. */
+export const disagreementsIn = (choice, delivery) => disagreementsOf(readsOfChoice(choice), deliveryMapIn(delivery));
+
 /** The only state that the delivery file has for a step, or none. */
 function fromDelivery(neutral) {
   const meant = (step) => Object.keys(neutral).filter((state) => NEUTRAL[neutral[state]].includes(step));
@@ -88,7 +93,7 @@ export function mapsOf({ found, delivery }) {
   if (tracker.state === 'damaged') return { state: 'unreadable', why: found.state === 'read' ? 'damaged' : found.state };
   const neutral = deliveryMapIn(delivery);
   if (tracker.state === 'read') {
-    const reads = readingsOf([...Object.entries(tracker.map).map(([step, state]) => [state, step]), ...Object.entries(tracker.others)]);
+    const reads = readsOfChoice(tracker);
     return { state: 'known', source: 'tracker', map: tracker.map, others: tracker.others, reads, disagreements: disagreementsOf(reads, neutral) };
   }
   const reads = readingsOf(Object.entries(neutral).flatMap(([state, word]) => NEUTRAL[word].map((step) => [state, step])));

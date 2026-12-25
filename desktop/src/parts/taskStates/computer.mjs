@@ -12,7 +12,7 @@ import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
 import { COVER, withoutTokens } from '../../core/secrets.mjs';
 import { TRACKER_NAME } from '../../core/tasks/rules.mjs';
-import { chosenOf, extraStates, leftOut,mapsOf, nextText, proposalFor, readMap, wordsFor } from '../../core/tasks/state-map.mjs';
+import { chosenOf, disagreementsIn, extraStates, leftOut, mapsOf,nextText, proposalFor, readMap, wordsFor } from '../../core/tasks/state-map.mjs';
 
 /** A reading asks the platform, and it counts for the person. */
 const SELDOM = { most: 10, within: 60_000 };
@@ -74,14 +74,16 @@ async function pageOf({ delivery, tasks }, { platform, mainBranchFile, projectFi
   const { states, board, boards } = found;
   const counts = await countsIn(tasks?.store);
   const extra = extraStates(states, Object.keys(counts ?? {}));
+  const start = startOf(workingMap, maps, states ?? [], extra);
   return {
-    seen: { folder, main, working: working.text, states: states ?? [], extra, counts },
+    seen: { folder, main, working: working.text, old, states: states ?? [], extra, counts },
     page: {
       state: 'read', boards, board, options: states, extra, counts,
-      ...startOf(workingMap, maps, states ?? [], extra),
+      ...start,
       main: { state: main.state, branch: main.branch ?? null },
       differs: ['read', 'absent'].includes(main.state) ? main.text !== working.text : null,
-      disagreements: maps.disagreements ?? [],
+      // Without a tracker.json on the main branch there is nothing to compare but what the fields start from.
+      disagreements: maps.source === 'tracker' ? maps.disagreements : disagreementsIn(start.choice, old),
     },
   };
 }
@@ -113,7 +115,7 @@ function createPage(given, adapters) {
     const answer = await projectFileWriter.propose(folder, TRACKER_NAME, { before: seen.working, next: nextText(seen.working, chosen) });
     if (answer.outcome === 'changed') return { outcome: 'changed', where: 'folder', lines: linesOf(seen.working, (await projectFileWriter.read(folder, TRACKER_NAME)).text) };
     const unmatched = leftOut([...seen.states, ...seen.extra], chosen.map, chosen.others).map((state) => ({ state, tasks: seen.counts ? seen.counts[state] ?? 0 : null }));
-    return { ...answer, unmatched };
+    return { ...answer, unmatched, disagreements: disagreementsIn(chosen, seen.old) };
   }
 
   async function save(folder, id) {
