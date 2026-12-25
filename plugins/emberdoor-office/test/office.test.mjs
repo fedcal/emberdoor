@@ -109,3 +109,12 @@ test('a call that was refused before it ran has no event of its own, and is over
   assert.equal(person(next, 'a-1', 3).tool, 'Read');
   assert.equal(person(replay([line(0, 'SubagentStart', agent), line(1, 'SubagentStop', agent), line(1, 'PostToolBatch', agent)]), 'a-1', 2).shown, 'ended');
 });
+
+test('one that waits for a permission goes on waiting while its other calls start and return', () => {
+  const asked = [line(0, 'SubagentStart', agent), line(1, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'b' }), line(1, 'PreToolUse', { ...agent, tool_name: 'Read', tool_use_id: 'r' }), line(2, 'PermissionRequest', { ...agent, tool_name: 'Bash', waiting_for: 'permission' })];
+  const others = [...asked, line(3, 'PostToolUse', { ...agent, tool_name: 'Read', tool_use_id: 'r' }), line(3, 'PreToolUse', { ...agent, tool_name: 'Grep', tool_use_id: 'g' })];
+  assert.deepEqual([person(replay(others), 'a-1', 4).shown, person(replay(others), 'a-1', 4).tool], ['waiting', 'Bash']);
+  for (const end of [line(5, 'PostToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'b' }), line(5, 'PostToolBatch', agent)]) {
+    assert.notEqual(person(replay([...others, end]), 'a-1', 5).shown, 'waiting', end.event);
+  }
+});

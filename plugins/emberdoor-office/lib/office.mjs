@@ -12,7 +12,7 @@ const MOST_AGENTS = 500;
 
 export const emptyOffice = () => Object.freeze({ sessions: Object.freeze({}) });
 
-const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, waitingFor: null, outcome: null, runs: 0 });
+const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, waitingFor: null, waitingTool: null, outcome: null, runs: 0 });
 const without = (calls, id) => Object.fromEntries(Object.entries(calls).filter(([key]) => key !== id));
 const working = (calls) => ({ calls, state: Object.keys(calls).length > 0 ? 'tool' : 'active', waitingFor: null });
 const over = (state) => (agent, event) => ({ state, calls: {}, waitingFor: null, outcome: event.outcome ?? null, endedAt: state === 'ended' ? event.ts : null });
@@ -22,8 +22,10 @@ function begin(agent, event) {
   const same = agent.runs > 0 && agent.state !== 'ended';
   return { ...working(agent.calls), since: same ? agent.since : event.ts, runs: same ? agent.runs : agent.runs + 1, parent: event.parent_agent_id ?? agent.parent, outcome: null, endedAt: null };
 }
-const call = (agent, event) => working({ ...agent.calls, [event.tool_use_id ?? event.tool_name ?? '']: event.tool_name ?? null });
-const returned = (agent, event) => working(without(agent.calls, event.tool_use_id ?? event.tool_name ?? ''));
+/** A question names its tool and not its call, so only the return of that tool, or the end of the batch, answers it. */
+const goesOn = (agent, event, calls) => (agent.state === 'waiting' && agent.waitingTool !== null && (event.event === 'PreToolUse' || event.tool_name !== agent.waitingTool) ? { calls } : working(calls));
+const call = (agent, event) => goesOn(agent, event, { ...agent.calls, [event.tool_use_id ?? event.tool_name ?? '']: event.tool_name ?? null });
+const returned = (agent, event) => goesOn(agent, event, without(agent.calls, event.tool_use_id ?? event.tool_name ?? ''));
 
 /** What each event changes in the agent it is about. An event that is not here is only a sign of life. */
 const CHANGES = {
@@ -37,7 +39,7 @@ const CHANGES = {
   // A call that a gate or a person refused has no event of its own: the end of the batch is what closes it.
   PostToolBatch: (agent) => (agent.state === 'ended' ? {} : working({})),
   PermissionWithdrawn: (agent) => (agent.state === 'waiting' ? working(agent.calls) : {}),
-  PermissionRequest: (_agent, event) => ({ state: 'waiting', waitingFor: event.waiting_for ?? 'permission' }),
+  PermissionRequest: (_agent, event) => ({ state: 'waiting', waitingFor: event.waiting_for ?? 'permission', waitingTool: event.tool_name ?? null }),
   SubagentStop: over('ended'),
   Stop: over('idle'),
   StopFailure: over('idle'),
@@ -69,10 +71,10 @@ export function apply(office, event) {
   return Object.freeze({ sessions: Object.freeze(Object.fromEntries(makeRoom(sessions, MOST_SESSIONS, (s) => s.agents[MAIN]?.state === 'ended'))) });
 }
 
-function show({ calls, state, ...agent }, now) {
+function show({ calls, state, waitingTool, ...agent }, now) {
   const quiet = state !== 'ended' && now - Date.parse(agent.heardAt) >= QUIET_AFTER_MS;
   const claimsWork = state === 'active' || state === 'tool';
-  return { ...agent, shown: quiet && claimsWork ? 'unknown' : state, before: state, quiet, tool: Object.values(calls).find(Boolean) ?? null };
+  return { ...agent, shown: quiet && claimsWork ? 'unknown' : state, before: state, quiet, tool: (state === 'waiting' ? waitingTool : null) ?? Object.values(calls).find(Boolean) ?? null };
 }
 
 /** What can be said at the moment `now`, in milliseconds. */

@@ -63,11 +63,16 @@ line holds only what is in the list, **1** some line does not, with its number a
 nothing to read or it could not be read. `check` finds a field or a sentence out of place. It cannot
 know that a name is private.
 
+**To delete it.** Disabling the plugin stops the recording and leaves the files. Claude Code deletes the folder when you
+[uninstall the plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) from its last
+place without `--keep-data`. To delete the record alone, delete `events.jsonl` and `events.1.jsonl` in that folder.
+`emberdoor uninstall` works on one project and does not touch it.
+
 ## What it cannot say
 
 - That Claude Code died: a program that dies reports nothing, so its agents become *unknown*.
 - How an agent ended, who called it, and which gate refused a call. No hook gives these.
-- Which of several calls a permission is for. If another call of the same agent returns first, the agent is shown at work although it still waits.
+- Which call a permission is for, when an agent calls the same tool several times at once. If another of those calls returns first, the agent is shown at work although it still waits.
 - The last moments of `claude -p`, where Claude Code stops the hooks that run in the background.
 - Anything about its `web-fetch` agent, for which Claude Code does not run the hooks of plugins.
 

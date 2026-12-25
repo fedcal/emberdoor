@@ -63,11 +63,16 @@ riga contiene solo ciò che è nell'elenco, **1** qualche riga no, con il suo nu
 c'è nulla da leggere o non è stato possibile leggerlo. `check` trova un campo o una frase fuori posto. Non
 può sapere che un nome è riservato.
 
+**Per cancellarlo.** Disabilitare il plugin ferma la registrazione e lascia i file. Claude Code cancella la cartella quando
+[disinstalli il plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) dall'ultimo posto
+in cui è installato, senza `--keep-data`. Per cancellare solo il registro, elimina `events.jsonl` ed `events.1.jsonl` in
+quella cartella. `emberdoor uninstall` lavora su un progetto e non lo tocca.
+
 ## Che cosa non può dire
 
 - Che Claude Code si è interrotto: un programma che si interrompe non riferisce nulla, quindi i suoi agenti diventano *unknown*.
 - Come è finito un agente, chi lo ha chiamato e quale gate ha rifiutato una chiamata. Nessun hook lo dice.
-- A quale di più chiamate si riferisce un permesso. Se un'altra chiamata dello stesso agente finisce prima, l'agente risulta al lavoro anche se aspetta ancora.
+- A quale chiamata si riferisce un permesso, quando un agente chiama più volte insieme lo stesso strumento. Se un'altra di quelle chiamate finisce prima, l'agente risulta al lavoro anche se aspetta ancora.
 - Gli ultimi istanti di `claude -p`, dove Claude Code ferma gli hook che girano in background.
 - Nulla sul suo agente `web-fetch`, per il quale Claude Code non esegue gli hook dei plugin.
 

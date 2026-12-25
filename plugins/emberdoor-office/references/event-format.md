@@ -46,6 +46,10 @@ In the plugin's own data folder, which Claude Code gives as `${CLAUDE_PLUGIN_DAT
 every project. When `events.jsonl` reaches about 2 MB it becomes `events.1.jsonl`, and the one before is
 deleted: two files at most, with all sessions in them.
 
+Disabling the plugin stops the recording and leaves the files. Claude Code deletes the folder when you
+[uninstall the plugin's last installation](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall)
+without `--keep-data`. To delete the record alone, delete `events.jsonl` and `events.1.jsonl`.
+
 ## What the record cannot say
 
 - **That Claude Code died.** A program that dies runs no hook. After one minute without news an agent
@@ -54,8 +58,9 @@ deleted: two files at most, with all sessions in them.
 - **Who called an agent.**
 - **That a gate or a person refused a call.** The call is seen to start, and its batch to end. The gate
   itself is not named.
-- **Which call a permission is for**, when several run at once: the event has no `tool_use_id`. If another
-  call of the same agent returns first, the agent is shown at work although it still waits.
+- **Which call a permission is for**, when an agent makes several calls of the same tool at once: the event
+  names the tool and has no `tool_use_id`. If another of them returns first, the agent is shown at work
+  although it still waits.
 - **Agents that Claude Code hides from plugins**: for its `web-fetch` agent it runs only the hooks an
   organization manages.
 - **An order finer than some milliseconds.** The hooks run side by side in the background. Readers put the
