@@ -630,7 +630,7 @@ type ProofsAnswer = {
 
 - The ids in `problems`: `no-proofs`, `proofs-damaged`, `proofs-of-another-task`, `proofs-of-another-version`, `no-analysis`, `two-languages`, `other-name`, `not-a-plain-file`, `analysis-not-text`, `analysis-without-conditions`, `condition-missing`, `not-in-the-analysis`, `no-such-file`, `no-such-test`, `file-not-read` and `could-not-judge`. With the first four, `conditions` has every id of the analysis with no proofs: those are "not proven".
 - **`found` means that the name stands in that file at that commit, as a whole name. It is no result.** A test that is skipped, commented out or empty is found too. R1 says "proven" only when a check that ran on the same commit gives the result of that test, and otherwise "not proven", with the proof that is named.
-- `notChecked` always has `result`. It has `version` when the branch of the analysis is gone or its history is not whole: the digest then says alone which version it is. When the branch is there, the number is compared too.
+- `notChecked` always has `result`. It has `version` when the branch of the analysis is gone, never had this text, or its history is not whole: the digest then says alone which version it is. When the branch is there, the number is compared too.
 
 ## 2. A platform, and one write on it
 
