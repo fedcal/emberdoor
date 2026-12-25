@@ -9,7 +9,7 @@
  * result after which nothing is at work, and the program has a minute to leave.
  */
 import { timeOf } from '../../../core/engine/events.mjs';
-import { OPENER, ORDER_VARIABLE, orderText, wordsOf, workOf } from './options.mjs';
+import { factsOf, ORDER_VARIABLE, orderText, skillOf, wordsOf, workOf } from './options.mjs';
 import { createOutcome, hasOtherMode, isFirst, wrongIn } from './outcome.mjs';
 import { launch } from './program.mjs';
 
@@ -61,7 +61,7 @@ function createLeaving({ leaveMs, leave, stays }) {
 }
 
 /** Reads each line of the program. `state` is what the run knows of itself, and `force` ends it. */
-function createHearing({ state, say, note, follow, force, leaving }) {
+function createHearing({ skill, state, say, note, follow, force, leaving }) {
   const outcome = createOutcome();
   const { promise: first, resolve: hasFirst } = Promise.withResolvers();
   function hearWork(message) {
@@ -74,7 +74,7 @@ function createHearing({ state, say, note, follow, force, leaving }) {
     if (state.forced !== null) return;
     // Something was said and nobody can read it: the port has to count it, because it can have been a failure.
     if (message === null) { note('line-unreadable'); if (state.isAtWork) say(null); return; }
-    const wrong = isFirst(message) ? wrongIn(message) : hasOtherMode(message) ? 'mode' : null;
+    const wrong = isFirst(message) ? wrongIn(message, skill) : hasOtherMode(message) ? 'mode' : null;
     if (wrong && state.isAtWork) force(wrong);
     else if (isFirst(message)) hasFirst(message);
     else if (state.isAtWork) hearWork(message);
@@ -89,7 +89,7 @@ function endedBy({ forced, isLast }, said) {
   return isLast && said === 'finished' ? 'stopped' : said;
 }
 
-const whyNot = (message) => (message === null ? 'failed' : wrongIn(message));
+const whyNot = (message, skill) => (message === null ? 'failed' : wrongIn(message, skill));
 
 function sayEnd({ state, say }, said) {
   if (state.forced === 'stopped' && state.isAtWork) say({ kind: 'phase-ended', status: 'stopped' });
@@ -116,7 +116,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
   function force(why) { if (!canWork()) return; state.forced = why; process.end().catch(() => note('not-ended')); }
   const forceIfThere = (why) => { if (!process.hasEnded()) force(why); }; // Gone by itself is not late, however long its children take.
   const leaving = createLeaving({ leaveMs: limits.leaveMs, leave: () => process.leave(), stays: () => forceIfThere('stays') });
-  const hearing = createHearing({ state, say, note, follow, force, leaving });
+  const hearing = createHearing({ skill: skillOf(order.phase), state, say, note, follow, force, leaving });
 
   async function finish({ code }) {
     state.isOver = true;
@@ -141,14 +141,14 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
     async open() {
       await marks.keep({ runId, order, pid: process.pid, born: await process.born(), since: timeOf(Date.now()) });
       if (!canWork()) return 'failed';
-      process.write(OPENER);
-      return whyNot(await inTime(hearing.first, limits.firstMs));
+      process.write(factsOf({ runId, order }));
+      return whyNot(await inTime(hearing.first, limits.firstMs), skillOf(order.phase));
     },
     work() {
       if (!canWork()) return false;
       state.isAtWork = true;
       say({ kind: 'ready' });
-      process.write(workOf({ runId, order }));
+      process.write(workOf({ order }));
       return true;
     },
     tell(text) { if (!state.isAtWork || !canWork() || leaving.isAsked()) return 'over'; process.write(wordsOf(text)); return 'taken'; },

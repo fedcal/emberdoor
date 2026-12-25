@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { PHASES } from '../../src/core/engine/events.mjs';
+import { workOf } from '../../src/computer/engine/claude/options.mjs';
+import { inKernel } from '../repository.mjs';
 import { TIMES } from '../../src/computer/engine/claude/program.mjs';
 import { createBench, first, isThere, later, READY, result, SOON, until, WELL } from './claude-bench.mjs';
 
@@ -21,10 +24,10 @@ test('a run gets its order, its options and its work, and ends once, when the pr
   assert.deepEqual(JSON.parse(order), { v: 1, task: 'PRE-70', run: bench.runId, folder: bench.folder });
   assert.equal(order.includes('\n'), false);
   assert.deepEqual(names.filter((name) => /key|token|secret/i.test(name)), []);
-  const [text, ...more] = await bench.work();
-  assert.deepEqual(more, []);
-  assert.match(text, /emberdoor-core:develop-task/);
-  assert.match(text, /"writtenBySomebodyElse": true/);
+  assert.deepEqual(await bench.work(), ['/emberdoor-core:develop-task code'], 'only fixed words in a line that starts a skill');
+  const given = (await bench.seen()).flatMap(({ given: line }) => line ?? []);
+  assert.deepEqual(given.map(({ shouldQuery, client_composed: composed }) => [shouldQuery, composed]), [[false, true], [undefined, undefined]], 'the facts ask for nothing and start nothing');
+  assert.match(given[0].message.content, /"writtenBySomebodyElse": true/);
   assert.deepEqual(await readdir(bench.data), []);
 });
 
@@ -61,6 +64,7 @@ test('a project that sets the variable of the order starts nothing, nor one whos
 
 test('without its gates or in another mode it is ended before it gets work', async (t) => {
   const CASES = [
+    [{ slash_commands: ['clear', 'emberdoor-core:analyse-task'] }, 'plugins-missing'],
     [{ permissionMode: 'bypassPermissions' }, 'mode'], [{ permissionMode: undefined }, 'mode'], [{ plugins: [] }, 'plugins-missing'], [{ plugins: undefined }, 'plugins-missing'],
     [{ plugin_errors: [{ plugin: 'emberdoor-core@emberdoor', type: 'hook-load-failed', message: 'x' }] }, 'plugins-missing'],
   ];
@@ -242,4 +246,25 @@ test('the file of the process is there before the work, and without it nothing w
   await writeFile(full.data, 'a file where the folder should be');
   assert.deepEqual([await full.start(), full.notes[0], await full.work()], [{ state: 'no', reason: 'failed' }, 'mark-not-written', []]);
   assert.deepEqual(full.pids.map(isThere), [false]);
+});
+
+test('each phase starts its own skill of the plugin, which no model may start by itself', async () => {
+  const command = (phase) => workOf({ order: { phase } }).message.content;
+  for (const phase of ['draft', 'analysis', 'analysis-changes']) assert.equal(command(phase), `/emberdoor-core:analyse-task ${phase}`);
+  for (const phase of ['tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']) assert.equal(command(phase), `/emberdoor-core:develop-task ${phase}`);
+  for (const phase of PHASES) {
+    const [, skill, word] = /^\/emberdoor-core:([a-z-]+) (\S+)$/.exec(command(phase));
+    const text = await readFile(inKernel(`skills/${skill}/SKILL.md`), 'utf8');
+    assert.match(text, /^disable-model-invocation: true$/m, 'asked for in words it would never start');
+    assert.match(text, /^user-invocable: true$/m);
+    assert.ok(/^argument-hint: "(.*)"$/m.exec(text)[1].split(/[^a-z-]+/).includes(word), `${skill} knows the phase ${word}`);
+  }
+});
+
+test('a run starts when the program lists the skill of its phase, or lists nothing at all', async (t) => {
+  for (const more of [{ slash_commands: ['emberdoor-core:develop-task'] }, { slash_commands: undefined }]) {
+    const bench = await createBench(t, { first: [first(more)] });
+    assert.deepEqual(await bench.start(), { state: 'started' });
+    await bench.over();
+  }
 });

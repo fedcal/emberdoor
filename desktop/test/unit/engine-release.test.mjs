@@ -224,9 +224,10 @@ test('a project that sets the variable of the order is named, and starts only wh
 test('an approval holds only as a yes to what is there now, all of it read', async () => {
   const sha = (letter) => `sha256:${letter.repeat(64)}`;
   const analysis = { version: 2, document: sha('a'), blocking: 0, missing: [] };
-  const given = (answer, more, valid = true) => ({ valid, approval: { schema: 'approval.v1', subject: { kind: 'analysis', id: '70', version: 2, document: sha('a'), task: sha('b'), ...more }, answer, by: { provider: 'github', accountId: '1' }, ownWork: false, at: AT, enforcement: 'stated' } });
+  const FILE = 'docs/tasks/70/approvals/1.json';
+  const given = (answer, more, valid = true, file = FILE) => ({ file, valid, approval: { schema: 'approval.v1', subject: { kind: 'analysis', id: '70', version: 2, document: sha('a'), task: sha('b'), ...more }, answer, by: { provider: 'github', accountId: '1' }, ownWork: false, at: AT, enforcement: 'stated' } });
   const task = { id: 'github:example/orders#70', key: '70', source: { provider: 'github' }, fields: { state: { read: 'Done' }, assignees: { read: [] } } };
-  const holds = (more) => createApproved(async () => (more === null ? null : { task, taskNow: sha('b'), analysis, approvals: [given('yes')], delivery: null, mapped: null, run: null, me: null, unread: [], ...more }))({ taskId: task.id });
+  const holds = (more, approval = FILE) => createApproved(async () => (more === null ? null : { task, taskNow: sha('b'), analysis, approvals: [given('yes')], delivery: null, mapped: null, run: null, me: null, unread: [], ...more }))({ taskId: task.id, approval });
   assert.equal(await holds({}), true);
   // The platform, the delivery record and a run say something else, and that is not what is asked.
   assert.equal(await holds({ mapped: ['planned'], delivery: { state: 'cancelled' }, unread: ['delivery'] }), true);
@@ -235,6 +236,11 @@ test('an approval holds only as a yes to what is there now, all of it read', asy
     'another analysis': { approvals: [given('yes', { document: sha('c') })] }, 'another text': { approvals: [given('yes', { task: sha('c') })] }, 'a point is open': { analysis: { ...analysis, blocking: 1 } }, 'a part is missing': { analysis: { ...analysis, missing: ['goal'] } }, 'no analysis': { analysis: null }, 'not read': { unread: ['approvals'] },
   };
   for (const [why, more] of Object.entries(not)) assert.equal(await holds(more), false, why);
+  // The order names the yes that it goes by, and that has to be the one that counts now.
+  const later = { approvals: [given('yes'), given('yes', {}, true, 'docs/tasks/70/approvals/2.json')] };
+  assert.deepEqual([await holds(later), await holds(later, 'docs/tasks/70/approvals/2.json')], [false, true]);
+  for (const other of ['docs/tasks/70/approvals/7.json', 'docs/tasks/71/approvals/1.json', '../70/approvals/1.json', null]) assert.equal(await holds({}, other), false, String(other));
+  assert.equal(await holds({ approvals: [given('yes', {}, true, undefined)] }, 'undefined'), false, 'an answer that names no file proves nothing');
 });
 
 const STAND_IN = fileURLToPath(new URL('../engine/claude.mjs', import.meta.url));

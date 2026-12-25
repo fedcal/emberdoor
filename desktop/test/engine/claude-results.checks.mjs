@@ -1,14 +1,19 @@
 /** What a phase delivered, against a real repository with a worktree and the real program of the plugin that reads the handoffs. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { chmod, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as files from '../../src/computer/files.mjs';
 import { createHandoffs } from '../../src/computer/engine/claude/handoffs.mjs';
 import { inOrder } from '../../src/computer/engine/claude/in-order.mjs';
+import { ORDER_VARIABLE, orderText } from '../../src/computer/engine/claude/options.mjs';
+import { createHandoffFiles } from '../../src/computer/engine/handoff-files.mjs';
+import { pageOf } from '../../src/core/engine/handoffs.mjs';
 import { createTrace } from '../../src/computer/engine/claude/trace.mjs';
 import { skeletonOf } from '../../src/core/tasks/analysis.mjs';
-import { HERE } from '../repository.mjs';
+import { HERE, inKernel } from '../repository.mjs';
 import { createBench, later, result, until } from './claude-bench.mjs';
 import { createProject, DOCUMENT, EARLIER, RUN, STATE, TASK, WHOLE } from './claude-project.mjs';
 
@@ -227,4 +232,45 @@ test('a stop that comes when the process is gone and the handoffs are being read
   await bench.program.stop(bench.runId, 'now');
   assert.ok(Date.now() - from < 2_000);
   assert.deepEqual(bench.ended(), ['stopped']);
+});
+
+/** What the documentation says of a variable in `.mcp.json`: `${NAME:-other}` is the value, or `other` when it is not set. */
+const filled = (text, env) => text.replace(/\$\{(\w+)(?::-([^}]*))?\}/g, (all, name, other) => env[name] ?? other ?? all);
+
+/** Starts the server of the plugin as its `.mcp.json` says, with the environment that the run was started with, and calls one tool. */
+async function callServer(env, folder, name, args) {
+  const root = path.resolve(fileURLToPath(inKernel('')));
+  const { emberdoor: server } = JSON.parse(await readFile(inKernel('.mcp.json'), 'utf8')).mcpServers;
+  const known = { ...env, CLAUDE_PLUGIN_ROOT: root, CLAUDE_PROJECT_DIR: folder };
+  const own = Object.fromEntries(Object.entries(server.env).map(([key, value]) => [key, filled(value, known)]));
+  // Only what the file names, and what a program needs to run: so the order can come from nowhere else.
+  const child = spawn(process.execPath, server.args.map((one) => filled(one, known)), { cwd: folder, env: { PATH: process.env.PATH, HOME: env.HOME, SYSTEMROOT: process.env.SYSTEMROOT ?? '', ...own }, stdio: ['pipe', 'pipe', 'ignore'] });
+  const lines = [{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } } }, { jsonrpc: '2.0', method: 'notifications/initialized' }, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } }];
+  child.stdin.end(lines.map((line) => `${JSON.stringify(line)}\n`).join(''));
+  const said = (await Array.fromAsync(child.stdout.setEncoding('utf8'))).join('').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  return said.find(({ id }) => id === 2).result;
+}
+
+test('the order of the app reaches the server of the plugin as its file hands it on, and the handoff has one name for the event and for the trace', async (t) => {
+  const project = await createProject(t);
+  const seen = [];
+  const watching = createHandoffs({ readerFor: project.readerFor, note: () => {} }).watch({ runId: RUN, order: project.order('code'), say: (news) => seen.push(news) });
+  await watching.ready;
+  const env = { HOME: project.home, [ORDER_VARIABLE]: orderText({ runId: RUN, order: project.order('code') }) };
+  const handoff = { schema: 'handoff.v3', producedBy: 'emberdoor-dev:spring-engineer', to: ['next'], wave: 'one', status: 'complete', artifacts: [{ path: 'src/a.txt' }], summary: 'Done.', task: 'PRE-1', run: 'made-up' };
+  const call = ['blackboard_write', { wave: 'one', agent: 'emberdoor-dev:spring-engineer', schema: 'handoff.v3', data: handoff }];
+  const answer = await callServer(env, project.folder, ...call);
+  assert.notEqual(answer.isError, true, JSON.stringify(answer));
+  await watching.close(false);
+  // The reader of the engine and the one of the page "Passages" (C10) are two: both ask the real program of the plugin.
+  const page = await createHandoffFiles({ workbench: { describe: project.describe } }).read(project.folder, 'PRE-70');
+  assert.equal(page.state, 'read', page.reason);
+  const [{ file, handoff: kept }] = page.handoffs;
+  assert.deepEqual([kept.task, kept.run], ['PRE-70', RUN], 'what the agent typed is replaced by the order');
+  assert.deepEqual(seen, [{ kind: 'handoff', handoff: { file, valid: true } }]);
+  assert.equal(file, `${STATE}/blackboard/tasks/PRE-70/0001.json`);
+  assert.equal(pageOf(page, { file: seen[0].handoff.file }).paper.state, 'read', 'the document that a figure carries opens');
+  // Without the variable nothing is kept with the task: this is how it would look if it did not arrive.
+  await callServer({ HOME: project.home }, project.folder, ...call);
+  assert.equal((await project.readerFor(project.folder)(TASK)).length, 1);
 });
