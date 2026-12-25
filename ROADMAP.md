@@ -3320,11 +3320,15 @@ or M20 has read the official source.
 
 **Exit criteria:**
 
-- [ ] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
-- [ ] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
-      reason.
-- [ ] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
+- [x] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
+      (`check-journal.mjs` in `plugins/emberdoor-accounting/test/journal.test.mjs`; `check-close.mjs`
+      and `check-invoice-intents.mjs` in `test/close.test.mjs`; run `51811327265` on `v0.3.7`,
+      2026-12-25, nine of nine test jobs `success`.)
+- [x] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
+      reason. (6/13 on `v0.3.7`, 2026-12-25; the seven uncovered tasks each carry a `reason`.)
+- [x] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
       literal. Any hit must sit in a test fixture, or be marked as a tolerance read from config.
+      (No output on `v0.3.7`, 2026-12-25; `test/close.test.mjs` asserts the same.)
 
 **Agents:** `domain-modeler`, `requirements-analyst`, `test-strategist`, `cost-engineer` (consumer
 review).
@@ -3812,7 +3816,10 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
 
 - [ ] The brief exists.
 - [ ] An ADR records the decision.
-- [ ] Either a register check with fixtures ships, or a §9 entry records the reason.
+- [x] Either a register check with fixtures ships, or a §9 entry records the reason. (The check
+      ships: the `processes` and `process-steps` registers of `emberdoor-business`, skill
+      `map-process`; `plugins/emberdoor-business/test/process-registers.test.mjs`, 10 of 10,
+      2026-12-25.)
 - [ ] Added by revision 2e: a change-communication consistency check (REQ-K410B-024).
 
 **Agents:** `domain-researcher`, `fleet-architect`, `runbook-author`.
