@@ -6,7 +6,7 @@
   "stacks": [
     { "id": "node-typescript", "name": "Node.js and TypeScript", "planned": "M46", "pack": { "plugin": "emberdoor-dev", "id": "node-typescript" }, "detect": { "stacks": ["node"] } },
     { "id": "java", "name": "Java and the JVM", "planned": "M49", "detect": { "stacks": ["maven", "gradle"] } },
-    { "id": "go", "name": "Go", "planned": "M47", "detect": { "stacks": ["go"] } },
+    { "id": "go", "name": "Go", "planned": "M47", "pack": { "plugin": "emberdoor-dev", "id": "go" }, "detect": { "stacks": ["go"] } },
     { "id": "dotnet", "name": ".NET and C#", "planned": "M48", "detect": { "stacks": ["dotnet"] } },
     { "id": "python", "name": "Python", "planned": "M50", "detect": { "stacks": ["python"] } },
     {

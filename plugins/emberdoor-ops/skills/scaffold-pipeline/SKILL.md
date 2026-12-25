@@ -43,6 +43,7 @@ git remote -v | head -1
 | `package.json`, no `angular.json` | Node | `references/node-angular.yml` (drop the Angular-only steps) |
 | `pom.xml` | Maven | `references/java-maven.yml` |
 | `build.gradle[.kts]` | Gradle | `references/java-gradle.yml` |
+| `go.mod` | Go | `references/go.yml`, image `references/go.Dockerfile` |
 | `Dockerfile` present with any of the above | also containerised | add `references/container-service.yml` |
 | More than one of the above in subdirectories | monorepo | stop; ask which package, or scope with `paths:` filters |
 
@@ -205,6 +206,8 @@ The pipeline is production for the development team.
 - `references/node-angular.yml` — Node/Angular CI with cache, matrix and coverage.
 - `references/java-maven.yml` — Maven CI with dependency cache and JaCoCo gate.
 - `references/java-gradle.yml` — Gradle CI with the build cache and configuration cache notes.
+- `references/go.yml` — Go CI: module verification, vet, race tests, govulncheck as the gate.
+- `references/go.Dockerfile` — static Go binary on a distroless base, images by digest.
 - `references/container-service.yml` — build, scan, SBOM, provenance, push by digest.
 - `references/reusable-deploy.yml` — `workflow_call` deploy with environment gate and rollback.
 - `references/runtime-settings.md` — one build for several environments: settings read at start,

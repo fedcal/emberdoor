@@ -515,3 +515,68 @@ describe('what has not been tried', () => {
     for (const f of [DEPLOY, RELEASE, `${REFS}/pinning-and-oidc.md`]) assert.match(read(f), /_build\.yml/, f);
   });
 });
+
+/* ---------------------------------------------------------------- the CI templates per stack */
+
+// What stands in for actionlint where it is not installed: validate.yml runs no workflow linter, and
+// this file, which its `test` job runs, is the only reader of the templates there. It checks the shape
+// of a workflow, the references between its parts and the shell syntax of each step. It does not check
+// expression types or the inputs of an action, which actionlint does.
+const STACK_CI = ['go.yml'];
+const JOB_KEYS = new Set(['name', 'runs-on', 'needs', 'if', 'timeout-minutes', 'steps', 'permissions', 'environment', 'outputs', 'env', 'strategy', 'defaults', 'concurrency']);
+const STEP_KEYS = new Set(['id', 'name', 'uses', 'run', 'with', 'env', 'if', 'shell', 'working-directory', 'continue-on-error', 'timeout-minutes']);
+const PINNED = /^\s*(?:- )?uses: [\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+\s*$/;
+const UNTRUSTED = /\$\{\{[^}]*github\.(event|head_ref)/;
+
+const bashReads = (script) => spawnSync('bash', ['-n'], { input: script.replace(/\$\{\{[^}]*\}\}/g, 'x'), encoding: 'utf8' });
+
+function workflowProblems(doc, raw) {
+  const out = [];
+  const jobs = Object.entries(doc.jobs ?? {});
+  if (!doc.name || !doc.on || !jobs.length) out.push('name, on and jobs are required');
+  if (doc.permissions?.contents !== 'read') out.push('the workflow-level permissions floor is contents: read');
+  for (const line of raw.split(/\r?\n/)) if (/^\s*(?:- )?uses:/.test(line) && !PINNED.test(line)) out.push(`not pinned by commit with its version: ${line.trim()}`);
+  for (const [id, job] of jobs) {
+    for (const key of Object.keys(job)) if (!JOB_KEYS.has(key)) out.push(`job ${id}: unknown key ${key}`);
+    if (!job['runs-on'] || !job['timeout-minutes'] || !job.steps?.length) out.push(`job ${id}: runs-on, timeout-minutes and steps are required`);
+    const needs = [job.needs ?? []].flat();
+    for (const need of needs) if (!Object.hasOwn(doc.jobs, need)) out.push(`job ${id}: needs ${need}, which is not a job`);
+    const ids = new Set();
+    for (const [n, step] of (job.steps ?? []).entries()) {
+      const at = `job ${id}, step ${n + 1}`;
+      for (const key of Object.keys(step)) if (!STEP_KEYS.has(key)) out.push(`${at}: unknown key ${key}`);
+      if (Boolean(step.uses) === Boolean(step.run)) out.push(`${at}: exactly one of uses and run`);
+      if (step.run && UNTRUSTED.test(step.run)) out.push(`${at}: an untrusted value is written into the script`);
+      if (step.run && process.platform !== 'win32' && bashReads(step.run).status !== 0) out.push(`${at}: bash cannot read the script`);
+      for (const [, ref] of JSON.stringify(step).matchAll(/steps\.([\w-]+)\./g)) if (!ids.has(ref)) out.push(`${at}: no earlier step ${ref}`);
+      if (step.id) ids.add(step.id);
+    }
+    for (const [, ref] of JSON.stringify(job).matchAll(/needs\.([\w-]+)\./g)) if (!needs.includes(ref)) out.push(`job ${id}: reads needs.${ref} without needing it`);
+  }
+  return out;
+}
+
+describe('CI templates per stack', () => {
+  for (const name of STACK_CI) {
+    const path = `${REFS}/${name}`;
+
+    test(`${name}: holds as a workflow, and its aggregation job waits for every other job`, () => {
+      const doc = template(path);
+      assert.deepEqual(workflowProblems(doc, read(path)), []);
+      const others = Object.keys(doc.jobs).filter((j) => j !== 'ci-complete');
+      assert.deepEqual([...doc.jobs['ci-complete'].needs].sort(), others.sort());
+      assert.equal(doc.jobs['ci-complete'].if, 'always()');
+    });
+
+    test(`${name}: the skill names it`, () => {
+      assert.ok(read('skills/scaffold-pipeline/SKILL.md').includes(`references/${name}`));
+    });
+  }
+
+  test('the checks refuse a workflow that is wrong', () => {
+    const bad = 'name: x\non: push\njobs:\n  a:\n    needs: [b]\n    steps:\n      - uses: actions/checkout@v4\n        run: echo "${{ github.event.pull_request.title }}"\n      - run: if then\n        runs: no\n';
+    const said = workflowProblems(parse(bad, 'bad'), bad).join('\n');
+    for (const re of [/permissions floor/, /not pinned/, /runs-on/, /needs b/, /exactly one/, /untrusted/, /unknown key runs/]) assert.match(said, re);
+    if (process.platform !== 'win32') assert.match(said, /bash cannot read/);
+  });
+});
