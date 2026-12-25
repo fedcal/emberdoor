@@ -6194,7 +6194,9 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
 **Exit criteria:**
 
 - [ ] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
-      first screen, both home pages and the "Why Emberdoor" page.
+      first screen, both home pages and the "Why Emberdoor" page. **Met:** the two pages are in the
+      tree; they are linked from `README.md` and `README.it.md` (line 9), from the hero of
+      `site/src/content/docs/{en,it}/index.mdx` and from `start/why-emberdoor.md` in both languages.
 - [ ] Each of the ten limits links to a test, a file or an issue, and a test counts the links.
 - [ ] `guard-claims` raises nothing on the README, the home pages and the limits page, and a grep
       for positioning.md's cut words (§8 claims audit) prints nothing on them.
