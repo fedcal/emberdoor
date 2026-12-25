@@ -4,7 +4,9 @@
  *   entries()     -> { tasks: [{ id, key }], whole }. `whole` is false when the list itself was damaged once: then some may be missing
  *   read(id)      -> the task, or null for one that is not here. One that is here and cannot be read throws `task-damaged`,
  *                    and one from a newer app throws NewerFormat: neither is ever said to be gone
- *   save(tasks)   whole records, new ones and new readings. When it fails, what was not written is not in the list
+ *   save(tasks, { without })   whole records, new ones and new readings. When it fails, what was not written is not in the list.
+ *                 `without` are ids of tasks that are only here and go away when the others are written: one that has moved to a
+ *                 platform takes the place of its old self in one step, and the list never misses it
  *   forget()      deletes all of this project that has a name here, with what was left beside it
  *
  * The files say nothing of which task they have, and a damaged one cannot say it either. So their names are in a list of
@@ -90,7 +92,7 @@ function createFiles(dataStore, digest) {
 }
 
 /** `write(folder, tasks)`: the list is written before and after new names, and after when one was left open. Otherwise not at all. */
-function writerOf({ lists, recordsOf, writtenOf }) {
+function writerOf({ lists, recordsOf, writtenOf }, dataStore) {
   /** The ids of those that were written, and what stopped it, or null. */
   async function writeRecords(folder, tasks) {
     const done = [];
@@ -103,7 +105,7 @@ function writerOf({ lists, recordsOf, writtenOf }) {
     return { done, error: null };
   }
 
-  return async function write(folder, tasks) {
+  return async function write(folder, tasks, without) {
     const { isOpen, ...before } = await writtenOf(folder);
     const had = new Set(before.tasks.map(({ id }) => id));
     const fresh = tasks.filter(({ id }) => !had.has(id));
@@ -111,16 +113,22 @@ function writerOf({ lists, recordsOf, writtenOf }) {
     if (fresh.length > 0) await lists.save(folder, { ...before, tasks: named(fresh), writing: fresh.map(({ id }) => id) });
     const { done, error } = await writeRecords(folder, tasks);
     const written = new Set(done);
+    const gone = error ? [] : before.tasks.filter(({ id }) => without.includes(id)).map(({ id }) => id);
+    const now = named(fresh.filter(({ id }) => written.has(id))).filter(({ id }) => !gone.includes(id));
     // When this fails `writing` stays, and says the same: the next save puts it right.
-    if (fresh.length > 0 || isOpen) await lists.save(folder, { ...before, tasks: named(fresh.filter(({ id }) => written.has(id))), writing: [] }).catch(() => {});
+    const isTold = fresh.length > 0 || isOpen || gone.length > 0 ? await lists.save(folder, { ...before, tasks: now, writing: [] }).then(() => true, () => false) : true;
     if (error) throw error;
+    if (gone.length === 0) return;
+    // The list first: a record without its name is not a task, and a name without its record is a damaged one.
+    if (!isTold) throw new CommandError('task-not-written');
+    for (const id of gone) await dataStore.remove(recordsOf(folder).collection, id).catch(() => {});
   };
 }
 
 export function createStore({ dataStore, project, digest }) {
   const files = createFiles(dataStore, digest);
   const { writtenOf, read, remove } = files;
-  const write = writerOf(files);
+  const write = writerOf(files, dataStore);
   const inTurn = oneByOne();
   return Object.freeze({
     async entries() {
@@ -129,13 +137,14 @@ export function createStore({ dataStore, project, digest }) {
       return { tasks, whole };
     },
     read: async (id) => { const folder = project.folder(); return folder ? read(folder, id) : null; },
-    async save(tasks) {
+    async save(tasks, { without = [] } = {}) {
       const folder = project.need();
       const wrong = tasks.flatMap(problemsOf);
       if (wrong.length > 0) throw new Error(`not the record of a task: ${[...new Set(wrong)].join(', ')}`);
       // A platform can name a task twice in one reading: the last one holds.
       const once = [...new Map(tasks.map((task) => [task.id, task])).values()];
-      await inTurn(() => write(folder, once));
+      if (!without.every((id) => id.startsWith('local:'))) throw new Error('only a task of this computer can go away');
+      await inTurn(() => write(folder, once, without));
     },
     async forget() {
       const folder = project.need();
