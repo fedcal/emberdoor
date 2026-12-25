@@ -93,6 +93,11 @@ versioni nuove, perché non contiene la chiave per verificarle. Guarda la pagina
 La segnalazione si fa su GitHub, serve un account ed è pubblica. L'app non la compila per te. Prima
 di inviare, togli password, nomi e percorsi che non vuoi mostrare.
 
+Quando il problema è risolto, la segnalazione viene chiusa e resta pubblica. Se contiene dati
+personali, scrivi a [info@federicocalo.dev](mailto:info@federicocalo.dev) per farli togliere.
+
 ## Scrivere un'e-mail
 
-Federico Calò riceve il tuo indirizzo e quello che scrivi.
+Federico Calò riceve il tuo indirizzo e quello che scrivi. Nessun altro li legge, e servono solo per
+risponderti. La casella è su un server gestito da Federico Calò. I messaggi vengono cancellati 12
+mesi dopo l'ultimo, tranne quelli su un problema di sicurezza ancora aperto.

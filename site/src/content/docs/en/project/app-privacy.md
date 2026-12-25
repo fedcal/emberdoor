@@ -91,6 +91,11 @@ look for newer versions, because it holds no key to verify them. Look at the rel
 A report is made on GitHub, needs an account and is public. The app does not fill it in for you.
 Before you send it, remove passwords, names and paths you do not want to show.
 
+When the problem is solved, the report is closed and stays public. If it holds personal data, write
+to [info@federicocalo.dev](mailto:info@federicocalo.dev) to have it removed.
+
 ## Writing an e-mail
 
-Federico Calò receives your address and what you write.
+Federico Calò receives your address and what you write. Nobody else reads it, and it is used to
+answer you. The mailbox is on a server run by Federico Calò. Messages are deleted 12 months after
+the last one, except those about a security problem still open.
