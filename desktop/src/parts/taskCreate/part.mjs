@@ -3,7 +3,10 @@ import { plain } from '../../core/plain.mjs';
 import { EMPTY_DRAFT } from '../../core/tasks/create.mjs';
 import { moved, named, withoutPart, withPart } from '../../core/tasks/split.mjs';
 import { back, choose, isDone, itIsThis, keepHere, letGo, loadOpen, loadWays, look, merge, NEW, pendingIn, preview, previewMissing, resume, send, show, typeConditions, viewOf } from './flow.mjs';
-import words from './words.mjs';
+import splitWords from './split-words.mjs';
+import ownWords from './words.mjs';
+
+const words = { en: { ...ownWords.en, ...splitWords.en }, it: { ...ownWords.it, ...splitWords.it } };
 
 const wasTyped = ({ draft, split, typed }) => [...Object.keys(EMPTY_DRAFT).map((name) => draft[name]), typed, ...(split?.parts ?? []).map(({ title }) => title)].some((text) => text.trim() !== '');
 

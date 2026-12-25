@@ -97,12 +97,22 @@ async function whyNotKind(at, kind) {
   return found.names?.includes(kind) ? null : no('not-allowed', 'no-kind');
 }
 
+/** The same is true of a person (rest/issues/issues, "Only users with push access can set assignees for new issues"). */
+async function personFor(at, id) {
+  if (id === null || at.done.length > 0) return { ok: true, more: [] };
+  if (!mayPush(at)) return no('no-right', 'needs-push');
+  const named = await loginsOf(at, [id], []);
+  return named.ok ? { ok: true, more: [{ name: 'assignee', value: named.logins[0] }] } : named;
+}
+
 async function create(at) {
-  const { title, text, project, kind = null } = at.change.with;
+  const { title, text, project, kind = null, assignee: person = null } = at.change.with;
   if (at.repository.has_issues !== true) return no('not-allowed', 'no-issues');
   const wrongKind = kind === null || at.done.length > 0 ? null : await whyNotKind(at, kind);
   if (wrongKind) return wrongKind;
-  const first = { what: 'issue', before: null, after: title, more: [{ name: 'text', value: text }, ...(kind === null ? [] : [{ name: 'kind', value: kind }])] };
+  const given = await personFor(at, person);
+  if (!given.ok) return given;
+  const first = { what: 'issue', before: null, after: title, more: [{ name: 'text', value: text }, ...(kind === null ? [] : [{ name: 'kind', value: kind }]), ...given.more] };
   if (project === null) return { ok: true, calls: [first].slice(at.done.length) };
   const found = await at.calls.ask(QUERIES.project, project.id);
   if (!found.ok) return found;

@@ -8,7 +8,7 @@
 import { EMPTY_DRAFT, problemsIn } from '../../core/tasks/create.mjs';
 import { conditionsFor, fitted, newSplit, problemsOfSplit } from '../../core/tasks/split.mjs';
 
-const CHOICE = Object.freeze({ where: 'there', board: null, status: null, kind: null });
+const CHOICE = Object.freeze({ where: 'there', board: null, status: null, kind: null, assignee: null });
 export const NEW = Object.freeze({ mode: 'new', id: null, task: null, papers: null, ways: null, open: null, choice: CHOICE, draft: EMPTY_DRAFT, problems: {}, typed: '', split: null, items: null, here: null, note: null });
 
 /** Whether something of it is on GitHub, or may be. */
@@ -41,10 +41,11 @@ export async function loadOpen(kit) {
   if (reply) merge(kit, { open: reply.ok ? reply.data : { state: 'not-read', writes: [], placed: [] } });
 }
 
-/** With one board that can be written on, it is that one, with its first status: the page shows both and they can be changed. */
+/** With one board that can be written on, or one of this repository, it is that one, with its first status: the page shows both and they can be changed. */
 function firstChoice(ways, choice) {
   const boards = ways.boards?.state === 'read' ? ways.boards.all.filter(({ can }) => can) : [];
-  const [only] = boards.length === 1 ? boards : [];
+  const own = boards.filter(({ isOwn }) => isOwn);
+  const [only] = [own, boards].find(({ length }) => length === 1) ?? [];
   return { ...choice, where: ways.state === 'no-platform' ? 'here' : choice.where, board: only?.id ?? null, status: only?.statuses[0] ?? null };
 }
 export async function loadWays(kit) {
@@ -76,7 +77,7 @@ export function choose(kit, change) {
   const { choice, ways } = viewOf(kit);
   merge(kit, { choice: { ...choice, ...change, ...(change.board === undefined ? {} : { status: change.board === null ? null : statusOf(ways, change.board) }) }, note: null });
 }
-const chosen = ({ choice: { board, status, kind } }) => ({ board: board && { id: board, status }, kind });
+const chosen = ({ choice: { board, status, kind, assignee } }) => ({ board: board && { id: board, status }, kind, assignee });
 
 export const conditionsNow = ({ task, typed }) => (task && task !== 'gone' ? conditionsFor(task, typed) : []);
 /** What is missing before anything is asked, and the keyboard goes to it. */

@@ -25,6 +25,7 @@ export function pathsIn(place) {
     me: 'user',
     person: (id) => `user/${id}`,
     repository: at,
+    people: `${at}/assignees?per_page=${PER_PAGE}`,
     canBeAssigned: (login) => `${at}/assignees/${encodeURIComponent(login)}`,
     label: (name) => `${at}/labels/${encodeURIComponent(name)}`,
     issues: `${at}/issues`,
@@ -40,12 +41,13 @@ export function pathsIn(place) {
 }
 
 const FIELD = `field(name: "${STATUS}") { ... on ProjectV2SingleSelectField { id options { id name } } }`;
+const BOARDS = `projectsV2(first: 100) { totalCount nodes { id title closed viewerCanUpdate ${FIELD} } }`;
 /** The questions of GraphQL that only read. */
 export const QUERIES = Object.freeze({
   item: `query Item($id: ID!) { node(id: $id) { ... on ProjectV2Item { id updatedAt project { id title closed viewerCanUpdate ${FIELD} } content { ... on Issue { number repository { nameWithOwner } } } fieldValueByName(name: "${STATUS}") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }`,
   project: `query Project($id: ID!) { node(id: $id) { ... on ProjectV2 { id title closed viewerCanUpdate ${FIELD} } } }`,
   types: 'query Types($id: ID!) { node(id: $id) { ... on Repository { issueTypes(first: 100) { totalCount nodes { name isEnabled } } } } }',
-  boards: `query Boards($id: ID!) { node(id: $id) { ... on Repository { owner { ... on ProjectV2Owner { projectsV2(first: 100) { totalCount nodes { id title closed viewerCanUpdate ${FIELD} } } } } } } }`,
+  boards: `query Boards($id: ID!) { node(id: $id) { ... on Repository { ${BOARDS} owner { ... on ProjectV2Owner { ${BOARDS} } } } } }`,
   onProjects: 'query OnProjects($id: ID!) { node(id: $id) { ... on Issue { projectItems(first: 100, includeArchived: true) { totalCount nodes { id project { id title } } } } } }',
 });
 export const MUTATIONS = Object.freeze({
@@ -82,7 +84,7 @@ const WITH = {
   commit: { commit: isSha, expected: orNull(isSha), base: orNull(isSha) },
 };
 /** What a change may leave out: absent is the same as null. */
-const MAY = { create: { kind: orNull(isName) } };
+const MAY = { create: { kind: orNull(isName), assignee: orNull(isNumber) } };
 export const GITHUB_KINDS = Object.freeze([...Object.keys(WITH), 'fields']);
 
 /** The number of the issue that a target names, or null. */

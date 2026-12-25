@@ -25,6 +25,7 @@ function tablesOf() {
     repository: { node_id: 'R_1', full_name: PLACE, default_branch: 'main', archived: false, has_issues: true, permissions: { admin: false, maintain: false, push: true, triage: true, pull: true } },
     issues: new Map([[70, issue(70)], [71, issue(71, { pull_request: {} })]]),
     comments: [], labels: ['bug', 'ui', 'a, b'], branches: new Map([['main', sha('a')]]), commits: [sha('a'), sha('b')],
+    people: [USERS.octocat, USERS.anna, USERS.bianca], boards: null,
     types: [{ name: 'Bug', isEnabled: true }, { name: 'Feature', isEnabled: true }, { name: 'Old one', isEnabled: false }], notToRead: null,
     project: { id: 'PVT_1', title: 'Orders', closed: false, viewerCanUpdate: true, options: OPTIONS },
     items: [{ id: 'PVTI_1', number: 70, status: 'To do', updatedAt: LONG_AGO }],
@@ -32,6 +33,7 @@ function tablesOf() {
   };
 }
 
+const listed = (nodes) => nodes && { totalCount: nodes.length, nodes };
 /** What GraphQL is asked, by the name of the question. */
 function answersOfProject(s, at) {
   const projectOf = ({ options, ...rest } = s.project) => ({ ...rest, field: options ? { id: 'F1', options } : null });
@@ -39,7 +41,7 @@ function answersOfProject(s, at) {
     const item = s.items.find((one) => one.id === id);
     if (item) return { id, updatedAt: item.updatedAt, project: projectOf(), content: { number: item.number, repository: { nameWithOwner: PLACE } }, fieldValueByName: item.status === null ? null : { name: item.status } };
     if (id === s.project.id) return projectOf();
-    if (id === s.repository.node_id) return { issueTypes: s.types && { totalCount: s.types.length, nodes: s.types }, owner: { projectsV2: { totalCount: 1, nodes: [{ number: 3, ...projectOf() }] } } };
+    if (id === s.repository.node_id) return { issueTypes: listed(s.types), projectsV2: listed(s.boards ? s.boards.own : [projectOf()]), owner: { projectsV2: listed(s.boards?.all ?? [projectOf()]) } };
     const issue = [...s.issues.values()].find((one) => one.node_id === id);
     const nodes = s.items.filter(({ number }) => number === issue?.number).map((one) => ({ id: one.id, project: { id: s.project.id, title: s.project.title } }));
     return issue ? { projectItems: { totalCount: nodes.length, nodes } } : null;
@@ -75,6 +77,7 @@ function routesOf(s, me, at) {
     ['GET', /^user$/, () => ok(me())],
     ['GET', /^user\/(\d+)$/, ([id]) => { const user = Object.values(USERS).find((one) => String(one.id) === id); return user ? ok(user) : no(404); }],
     ['GET', /^$/, () => ok(s.repository)],
+    ['GET', /^assignees\?per_page=100$/, () => ok(s.people)],
     ['GET', /^assignees\/(.+)$/, ([login]) => (login === 'guest' ? no(404) : { code: 204, body: '' })],
     ['GET', /^labels\/(.+)$/, ([given]) => { const name = decodeURIComponent(given); return s.labelIs ? ok({ name: s.labelIs }) : s.labels.includes(name) ? ok({ name }) : no(404); }],
     ['GET', /^issues\/comments\/(\d+)$/, ([id]) => { const one = s.comments.find((comment) => String(comment.id) === id); return one ? ok(one) : no(404); }],
@@ -83,7 +86,7 @@ function routesOf(s, me, at) {
     ['GET', /^issues\/(\d+)$/, ([number]) => (issueOf(number) ? ok(issueOf(number)) : no(404))],
     ['PATCH', /^issues\/(\d+)$/, ([number], body) => ok(Object.assign(issueOf(number), changed(s, body), { updated_at: at() }))],
     ['POST', /^issues\/(\d+)\/comments$/, (_, body) => { s.comments.push({ id: 900 + s.comments.length, user: me(), body: body.body, created_at: at() }); return ok(s.comments.at(-1), 201); }],
-    ['POST', /^issues$/, (_, body) => { const number = 72 + s.issues.size; s.issues.set(number, s.issue(number, { ...changed(s, body), user: me(), created_at: at(), updated_at: at() })); return ok(issueOf(number), 201); }],
+    ['POST', /^issues$/, (_, body) => { const number = 72 + s.issues.size; s.issues.set(number, s.issue(number, { assignees: [], ...changed(s, body), user: me(), created_at: at(), updated_at: at() })); return ok(issueOf(number), 201); }],
     ['GET', /^git\/ref\/heads\/(.+)$/, ([name]) => (s.branches.has(name) ? ok({ ref: `refs/heads/${name}`, object: { sha: s.branches.get(name) } }) : no(404))],
     ['GET', /^git\/commits\/(.+)$/, ([id]) => (s.commits.includes(id) ? ok({ sha: id }) : no(404))],
     ['POST', /^git\/refs$/, (_, { ref, sha: id }) => { s.branches.set(ref.slice('refs/heads/'.length), id); return ok({ ref, object: { sha: id } }, 201); }],
