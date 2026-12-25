@@ -48,12 +48,11 @@ const proposal = (touches, installed = everything) => proposeTeam({ touches }, {
 const propose = (changes = {}, installed) => proposal({ ...BOOKING, ...changes }, installed);
 const row = (p, id) => p.agents.find((a) => a.id === id);
 const called = (p, id) => row(p, id).verdict === 'called';
+const working = (p, stage) => p.agents.filter((a) => a.verdict === 'called' && a.stages.includes(stage)).map((a) => a.id);
 const ready = (p, ids = p.team, standIns = []) => checkTeam(p, ids, standIns).state === 'ok';
 const freeze = (v) => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 const backwards = (v) => (Array.isArray(v) ? [...v].reverse().map(backwards) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, backwards(x)])) : v);
 const KINDS = [...new Set(rules.rules.filter((r) => r.writes).flatMap((r) => r.kinds))];
-
-/* ------------------------------------------------------------------ one department each */
 
 test('every shipped agent, also in a subfolder, has exactly one department: the plugin that ships it', () => {
   assert.ok(shipped.length > 50, `only ${shipped.length} agents were found on disk`);
@@ -67,15 +66,14 @@ test('every shipped agent, also in a subfolder, has exactly one department: the 
 
 test('an agent in a subfolder is found by the test and by the program, under the name Claude Code gives it', () => {
   const dir = path.join(temp, 'nested');
-  const at = path.join(dir, 'emberdoor-dev');
-  fs.mkdirSync(path.join(at, '.claude-plugin'), { recursive: true });
-  fs.mkdirSync(path.join(at, 'agents', 'review'), { recursive: true });
-  fs.writeFileSync(path.join(at, '.claude-plugin', 'plugin.json'), '{"name":"emberdoor-dev"}');
-  fs.writeFileSync(path.join(at, 'agents', 'spring-engineer.md'), '---\r\nname: spring-engineer\r\n---\r\n');
-  fs.writeFileSync(path.join(at, 'agents', 'review', 'late.md'), '---\nname: late\n---\n');
-  assert.deepEqual(shippedIn(dir), ['emberdoor-dev:review:late', SPRING]);
-  assert.equal(tableOf(rules).includes('emberdoor-dev:review:late'), false, 'so the comparison above would fail');
-  assert.deepEqual(pluginsHere({ pluginsDir: dir, enabled: 'all' })[0].agents, ['review:late', 'spring-engineer']);
+  const files = { 'emberdoor-dev/.claude-plugin/plugin.json': '{"name":"emberdoor-dev"}', 'emberdoor-dev/agents/spring-engineer.md': '---\r\nname: spring-engineer\r\n---\r\n', 'emberdoor-x/.claude-plugin/plugin.json': '{"name":"emberdoor-x"}', 'emberdoor-x/agents/review/late.md': '---\nname: late\n---\n' };
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), text);
+  }
+  assert.deepEqual(shippedIn(dir), [SPRING, 'emberdoor-x:review:late']);
+  assert.equal(tableOf(rules).includes('emberdoor-x:review:late'), false, 'so the comparison above would fail');
+  assert.deepEqual(pluginsHere({ pluginsDir: dir, enabled: 'all' }).map((p) => p.agents), [['spring-engineer'], ['review:late']]);
   assert.equal(row(propose({}, pluginsHere({ pluginsDir: dir, enabled: 'all' })), ANGULAR).available, 'not-in-plugin');
 });
 
@@ -94,14 +92,10 @@ test('a table that is wrong is named, and is not used', () => {
   assert.throws(() => loadTeamRules(file), /is in no rule/);
 });
 
-/* ------------------------------------------------------------------ who is called */
-
 test('the approved example gives its five workers, in its order', () => {
   const p = propose();
-  assert.equal(p.state, 'proposed');
   assert.deepEqual(p.order, [[E2E], [SPRING, WRITER], [APPSEC], ['emberdoor-ops:release-engineer']]);
-  assert.deepEqual([p.gaps, p.doubts, p.notUnderstood, p.team.length], [[], [], [], 5]);
-  assert.ok(ready(p));
+  assert.deepEqual([p.state, ready(p), p.gaps, p.doubts, p.notUnderstood, p.team.length], ['proposed', true, [], [], [], 5]);
 });
 
 test('the stages are phases of the interface, in its order', () => {
@@ -127,14 +121,11 @@ test('the assignments that were decided', () => {
 test('without a journey the tests go to the specialist of that code, and somebody else reads them', () => {
   for (const kind of KINDS) {
     const p = proposal({ ...NOTHING, ...made(kind) });
-    const testers = p.agents.filter((a) => a.verdict === 'called' && a.stages.includes('tests')).map((a) => a.id);
-    assert.equal(called(p, E2E), false, kind);
-    assert.equal(testers.length, 1, `${kind}: ${testers}`);
-    const checkers = p.agents.filter((a) => a.verdict === 'called' && a.stages.includes('checks') && !testers.includes(a.id)).map((a) => a.id);
-    assert.ok(checkers.some((id) => id !== APPSEC), `${kind} is read by ${checkers}`);
+    const testers = working(p, 'tests');
+    const checkers = working(p, 'checks').filter((id) => !testers.includes(id) && id !== APPSEC);
+    assert.deepEqual([testers.length, testers.includes(E2E), checkers.length > 0], [1, false, true], `${kind}: ${testers}, read by ${checkers}`);
   }
-  assert.ok(called(propose(made('terraform')), E2E), 'with a journey it is called');
-  assert.ok(called(propose(made('terraform')), READER), 'and the plan of the infrastructure is still read by another');
+  for (const id of [E2E, READER]) assert.ok(called(propose(made('terraform')), id), 'with a journey it is tested too, and the plan is still read by another');
 });
 
 test('who writes the code never checks it, whatever is touched', () => {
@@ -143,18 +134,14 @@ test('who writes the code never checks it, whatever is touched', () => {
   }
 });
 
-/* ------------------------------------------------------------------ who cannot be removed */
-
 test('whoever writes the code cannot be removed, for each kind of code', () => {
   assert.ok(KINDS.length > 5);
   for (const kind of KINDS) {
     const p = propose(made(kind));
-    const writers = p.agents.filter((a) => a.verdict === 'called' && a.stages.includes('code'));
-    assert.equal(writers.length, 1, `${kind} has ${writers.length} writers`);
-    const [{ id }] = writers;
+    const [id, ...others] = working(p, 'code');
+    assert.deepEqual(others, [], `${kind} has one writer`);
     const change = changeTeam(p, { remove: [id] });
-    assert.deepEqual([change.state, change.refused[0].why], ['refused', 'locked']);
-    assert.deepEqual(change.team.map((m) => m.id), p.team);
+    assert.deepEqual([change.state, change.refused[0].why, change.team.map((m) => m.id)], ['refused', 'locked', p.team]);
     assert.ok(rules.rules.find((r) => r.id === change.refused[0].rule).writes);
     assert.deepEqual(checkTeam(p, p.team.filter((x) => x !== id)).lacking.map((l) => l.id), [id]);
   }
@@ -163,16 +150,12 @@ test('whoever writes the code cannot be removed, for each kind of code', () => {
 });
 
 test('security cannot be removed where customers\' data is touched, also when no code changes', () => {
-  for (const p of [propose(), propose({ code: no() })]) {
-    assert.equal(p.customersData, 'yes');
-    assert.equal(changeTeam(p, { remove: [APPSEC] }).refused[0].rule, 'customer-data-needs-security');
-  }
+  for (const p of [propose(), propose({ code: no() })]) assert.deepEqual([p.customersData, changeTeam(p, { remove: [APPSEC] }).refused[0].rule], ['yes', 'customer-data-needs-security']);
 });
 
 test('only a plain "no" with its place lets security go: anything else is said, and security stays', () => {
   const free = propose({ 'customer-data': no() });
-  assert.equal(free.customersData, 'no');
-  assert.equal(changeTeam(free, { remove: [APPSEC] }).state, 'changed');
+  assert.deepEqual([free.customersData, changeTeam(free, { remove: [APPSEC] }).state], ['no', 'changed']);
   assert.equal(called(propose({ 'customer-data': no(), code: no() }), APPSEC), false);
   const at = (answer) => ({ answer, point: 'Risks' });
   const unclear = [undefined, null, false, 0, '', 'no', [], {}, at(null), at(false), at('No'), at('NO'), at('no '), at(['no']), at('not-known'), at('none'), at(new String('no')), Object.create(no()), JSON.parse('{"__proto__":{"answer":"no","point":"x"}}'), // eslint-disable-line no-new-wrappers
@@ -180,16 +163,13 @@ test('only a plain "no" with its place lets security go: anything else is said, 
   for (const value of unclear) for (const code of [BOOKING.code, no()]) {
     const p = propose({ 'customer-data': value, code });
     const label = JSON.stringify(value)?.slice(0, 60);
-    assert.equal(p.customersData, 'not-known', label);
-    assert.ok(p.notAnswered.includes('customer-data'), label);
+    assert.deepEqual([p.customersData, p.notAnswered.includes('customer-data')], ['not-known', true], label);
     assert.match(row(p, APPSEC).reasons.find((r) => r.rule === 'customer-data-needs-security').text, /customers' data.*so the security check stays/, label);
     assert.equal(changeTeam(p, { remove: [APPSEC] }).state, 'refused', label);
     assert.ok(checkTeam(p, []).lacking.some((l) => l.id === APPSEC), label);
   }
   for (const facts of [{}, null, undefined, [], 'no', { touches: [] }]) assert.equal(proposeTeam(facts, { installed: everything, rules }).customersData, 'not-known');
 });
-
-/* ------------------------------------------------------------------ what is not understood */
 
 test('a kind of code that is not understood is a named gap, and the team is never ready', () => {
   for (const strange of ['Angular', ' angular', 'angular ', 'node js', 'Cobol', '__proto__', 7, null, '', 'a\u001b[2Kb', ['angular']]) {
@@ -234,18 +214,14 @@ test('what the rule does not understand is listed, not dropped', () => {
 test('an analysis that does not say what it touches gives no proposal, only the base group with an open place', () => {
   for (const touches of [undefined, {}, { code: { answer: 'yes' } }, { code: yes('x', []) }, { code: { answer: 'no' } }]) {
     const p = proposal(touches);
-    assert.equal(p.state, 'cannot-propose');
-    assert.deepEqual(p.team, [E2E, APPSEC]);
+    assert.deepEqual([p.state, ready(p), p.team], ['cannot-propose', false, [E2E, APPSEC]]);
     assert.deepEqual(p.gaps.map((g) => [g.rule, g.needs, g.kind]), [['code-not-known', 'writes-code', null]]);
-    assert.equal(ready(p), false);
     const filled = changeTeam(p, { standIn: [{ agent: PYTHON, kind: null }] });
     assert.deepEqual(filled.team.find((m) => m.id === PYTHON).standsIn, [{ kind: null, specialist: 'not-known' }]);
     assert.ok(ready(p, filled.team.map((m) => m.id), [{ agent: PYTHON, kind: null }]));
   }
   assert.equal(ready(proposal(NOTHING)), false, 'a team with nobody in it does not start');
 });
-
-/* ------------------------------------------------------------------ missing, never replaced */
 
 test('an agent that is not there is named with the right word, keeps its place and is not replaced', () => {
   const research = (change) => everything.map((p) => (p.plugin === 'emberdoor-research' ? { ...p, ...change } : p));
@@ -257,8 +233,7 @@ test('an agent that is not there is named with the right word, keeps its place a
     const p = propose({}, installed);
     assert.equal(row(p, WRITER).available, word);
     assert.deepEqual(p.team, propose().team, `${word}: the team changed`);
-    assert.ok(checkTeam(p, p.team).missing.some((m) => m.id === WRITER && m.available === word));
-    assert.equal(ready(p), false);
+    assert.deepEqual([ready(p), checkTeam(p, p.team).missing.some((m) => m.id === WRITER && m.available === word)], [false, true]);
     assert.equal(/general-purpose|"claude"/.test(JSON.stringify(p)), false);
   }
   const noDev = propose({}, everything.filter((x) => x.plugin !== 'emberdoor-dev'));
@@ -269,8 +244,8 @@ test('an agent that is not there is named with the right word, keeps its place a
 test('settings: a project that turns a plugin off wins, and what cannot be read is not known', () => {
   const [home, root] = ['home', 'project'].map((n) => path.join(temp, 'settings', n));
   for (const d of [home, root]) fs.mkdirSync(path.join(d, '.claude'), { recursive: true });
-  const put = (dir, value, name = 'settings.json') => fs.writeFileSync(path.join(dir, '.claude', name), typeof value === 'string' ? value : JSON.stringify(value));
-  const plugins = (on) => ({ enabledPlugins: { 'emberdoor-dev@emberdoor': on } });
+  const put = (dir, text, name = 'settings.json') => fs.writeFileSync(path.join(dir, '.claude', name), text);
+  const plugins = (on) => JSON.stringify({ enabledPlugins: { 'emberdoor-dev@emberdoor': on } });
   const dev = (env = {}) => pluginsHere({ pluginsDir, root, home, env }).find((p) => p.plugin === 'emberdoor-dev').enabled;
   assert.equal(dev(), null, 'no settings at all');
   put(home, plugins(true));
@@ -288,14 +263,11 @@ test('settings: a project that turns a plugin off wins, and what cannot be read 
   assert.equal(pluginsHere({ pluginsDir: path.join(temp, 'nowhere'), enabled: 'all' }), null);
 });
 
-/* ------------------------------------------------------------------ standing in */
-
 test('code that no shipped agent writes is a named gap, until a person gives it to a shipped agent', () => {
   const p = propose(made('go'));
   assert.deepEqual(p.gaps.map((g) => [g.rule, g.kind]), [['no-writer', 'go']]);
   assert.equal(p.agents.some((a) => a.verdict === 'called' && a.stages.includes('code')), false, 'no other engineer is proposed');
-  assert.equal(ready(p), false);
-  assert.equal(ready(p, [...p.team, PYTHON]), false, 'being in the team is not standing in');
+  assert.deepEqual([ready(p), ready(p, [...p.team, PYTHON])], [false, false], 'being in the team is not standing in');
   const change = changeTeam(p, { standIn: [{ agent: PYTHON, kind: 'go' }] });
   assert.deepEqual(change.team.at(-1), { id: PYTHON, by: 'person', stages: ['code'], standsIn: [{ kind: 'go', specialist: 'no' }] });
   const check = checkTeam(p, change.team.map((m) => m.id), [{ agent: PYTHON, kind: 'go' }]);
@@ -322,8 +294,6 @@ test('who stands in is never a checker, a generic agent, or for code that has a 
     assert.equal(checkTeam(p, p.team, [go(id)]).state, 'not-ready');
   }
 });
-
-/* ------------------------------------------------------------------ reasons */
 
 /** What a rule says of these facts, worked out here and not by the code under test. */
 function expected(rule, touches) {
@@ -377,13 +347,10 @@ test('a department says why it was not called, and that it is not known when the
   assert.deepEqual([row(p, PRIVACY).verdict, row(p, PRIVACY).reasons[0].point, p.team.includes(PRIVACY)], ['maybe', 'Data that is kept', false]);
 });
 
-/* ------------------------------------------------------------------ changing, and being the same */
-
 test('removing says what is lost and by which rule, adding says when they work, and no change is the proposal again', () => {
   const p = propose();
   const change = changeTeam(p, { remove: [WRITER], add: [PRIVACY, 'emberdoor-growth:audience-builder'] });
-  assert.equal(change.state, 'changed');
-  assert.deepEqual([change.loses[0].id, change.loses[0].rule], [WRITER, 'documents-are-updated']);
+  assert.deepEqual([change.state, change.loses[0].id, change.loses[0].rule], ['changed', WRITER, 'documents-are-updated']);
   assert.deepEqual(change.team.slice(-2).map((m) => [m.by, m.stages]), [['person', ['checks']], ['person', ['checks']]]);
   assert.deepEqual(change.order[2], [APPSEC, PRIVACY, 'emberdoor-growth:audience-builder']);
   assert.equal(changeTeam(p, { remove: [PRIVACY] }).refused[0].why, 'not-in-team');
@@ -399,8 +366,6 @@ test('the same facts give the same answer, in any order, and nothing given is ch
   assert.equal(JSON.stringify(proposeTeam(backwards(facts), { installed: backwards(everything), rules })), first);
   assert.equal(changeTeam(freeze(proposeTeam(facts, options)), { remove: [WRITER] }).state, 'changed');
 });
-
-/* ------------------------------------------------------------------ the program */
 
 const change = (agent, what, more = {}) => ({ agent, change: what, by: { provider: 'github', accountId: '1' }, at: '2026-12-25T09:40:00Z', ...more });
 const choice = (...changes) => ({ schema: 'task-team.v1', task: 'PRE-70', analysis: `sha256:${'a'.repeat(64)}`, changes });
