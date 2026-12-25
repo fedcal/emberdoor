@@ -94,7 +94,7 @@ describe('which of the newer releases answers', () => {
     const facts = { ...taskOf(commits), id };
     const unread = await look(p, root, { task: id, facts });
     assert.deepEqual([unread.exitCode, taskIn(unread).problems.map((x) => [x.code, x.release])], [2, [['unread', 'r-913']]], JSON.stringify(unread));
-    assert.match(renderReconcile(unread), /release r-913 is live since .* cannot be told whether it still holds every change/);
+    assert.match(renderReconcile(unread), /release r-913 \(commit [0-9a-f]{12}\) is live since .* cannot be told whether it still holds change\/\d+ of this task/);
     await look(p, root, newer('r-914', commits.later, 400));
     await look(p, root, newer('r-914', commits.later, 400, (f) => { f.tests.push(inProduction(200, { skipped: 1 })); }));
     const skipped = await look(p, root, { task: id });

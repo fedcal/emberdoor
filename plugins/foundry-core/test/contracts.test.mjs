@@ -174,6 +174,7 @@ const VALID = {
     environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1, label: 'Sviluppo' }],
     stateLabels: [{ kind: 'task', state: 'planned', label: 'Da fare' }],
     reconciliations: [{ subject: { kind: 'task', id: 'ORD-142' }, late: [{ ref: 'run/77', at: '2026-12-24T09:00:00Z' }], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the result was written an hour late' }],
+    confirmations: [{ task: 'ORD-142', release: { id: 'r-8', commit: 'b'.repeat(40) }, laterCommits: ['c'.repeat(40)], meaning: 'replaced', replacedBy: 'ORD-150', by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the new form does the same work' }],
   },
 };
 
@@ -369,7 +370,13 @@ const INVALID = {
     ['a request that names no step', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], upTo: 'all' }] }), '#/reconciliations/0/upTo'],
     ['a request with no late fact', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], late: [] }] }), '#/reconciliations/0/late'],
     ['a request that says which state it wants', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], to: 'live' }] }), 'unexpected property "to"'],
-    ['a word for a run that the platform deleted', (d) => ({ ...d, statements: [] }), 'unexpected property "statements"'],
+    ['a confirmation that names nobody', (d) => ({ ...d, confirmations: [without(d.confirmations[0], 'by')] }), 'missing required property "by"'],
+    ['a confirmation of a release without its commit', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], release: { id: 'r-8' } }] }), 'missing required property "commit"'],
+    ['a confirmation that names no later commit', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], laterCommits: [] }] }), '#/confirmations/0/laterCommits'],
+    ['a confirmation with a short commit id', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], laterCommits: ['abc1234'] }] }), '#/confirmations/0/laterCommits/0'],
+    ['a confirmation without a reason', (d) => ({ ...d, confirmations: [without(d.confirmations[0], 'reason')] }), 'missing required property "reason"'],
+    ['a confirmation that means something else', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], meaning: 'delivered' }] }), '#/confirmations/0/meaning: must be one of'],
+    ['a word for a run that the platform deleted',(d) => ({ ...d, statements: [] }), 'unexpected property "statements"'],
     ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
     ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
     ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],

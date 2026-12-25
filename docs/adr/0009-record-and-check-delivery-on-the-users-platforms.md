@@ -193,9 +193,11 @@ stateDiagram-v2
   mergeable --> merged: merged on the forge
   merged --> in_release: a release contains it
   in_release --> delivered: the release is live
+  in_release --> replaced: it is live, and a person says that another task took the place of this one
   in_release --> merged: the release was superseded, expired or rolled back
   in_release --> in_development: the release was rejected
   delivered --> [*]
+  replaced --> [*]
 ```
 
 - **`blocked`** (read from the tracker) and **`cancelled`** can come from any state before `merged`.
@@ -252,11 +254,20 @@ stateDiagram-v2
   `status` and `reconcile` show it in the history of the task: "release 1.5.0 failed verify in production; delivered with release 1.5.1". A release that is live but cannot be judged is exit 2.
 - **A change that is merged later is part of the task too.** Each release is asked for all the merged changes that are known at the time of the look, so also for one that was merged after that release was live. While one is missing, the task does not become `delivered`, and `reconcile` names the change and the release.
   A task that was recorded as `delivered` before that merge keeps its step, because the record is history. Its exit code and its check are the same as if nobody had looked before. When nothing went wrong in the first release, the task only waits for the next one, with exit 0.
-- **That a release holds a change is proven with git,** not with the list of items of the platform. The merge has to be in the history of the commit of the release, and everything that the change did has to stand: each line as it was written, each name and mode of a file, and nothing that it took out may be there again.
+- **That a release holds a change is proven with git,** not with the list of items of the platform. The merge has to be in the history of the commit of the release, and everything that the change did has to stand: each line as it was written, each name and mode of a file, and nothing that it took out may be there again at its place.
+  Lines that it took out and that are back at another place of the file are not looked for.
   Only another merged change of the same task may write on those lines, because that one is asked for as well. "It does not hold it" needs a proof too: every place is again what it was before. Everything else is "could not measure".
   So work of somebody else on the very lines of the change is exit 2, also when it is a repair: a repair, and a revert with other work on top, can leave the same files and, when they were merged as one commit, the same history. The same answer is given when a file is gone, or when the clone has not the commits or left files out. Nothing is fetched for it.
   A second change that does the work in another way after a revert of the first one is not enough: that a part of the task is missing looks the same. That the lines stand does not say that they still run: code around them can turn them off, and only the tests of the release can show it.
   A copy of the change on another branch is another commit and is not recognised. When a merge puts several commits on the branch without a commit of its own, only the last one is compared. For the first release that goes live with the task, the list of the platform is still believed for the changes that were merged before it was live.
+- **Where other work is on the lines of a change, a person can say what git cannot.** `reconcile` names the file, the lines, each later commit with its task and change when the record holds them, and the release it looked at. It gives one cause for each place, and prints the entry to write.
+  The entry goes into the delivery file (`confirmations`), so it counts only from the default branch, and only from an account that the file expects for production, like a stated approval. Claude is always asked before it writes there. The account is what the file says; no text calls it proven.
+  - It is bound to the task, to the release with its commit, and to the complete list of the later commits on those lines. Another commit of the release, or another list, counts for nothing.
+  - "Still there" delivers the task, and every text says "delivered, confirmed by" and the account. "Replaced" names the task that did it, and gives a state of its own, `replaced`, which is an end and is not `delivered`. Both give exit 0.
+  - It answers that one question. A merge that is not in the release, a change that was taken back whole, a clone that cannot tell and a result that failed, was skipped or was deleted stay what they are, also for `replaced`.
+  - It stops to count when a later live release has one more commit on the same lines, or one that this clone has not. A step that was recorded with it stays, because the record is history; the exit code and the check follow the later release, which can be confirmed on its own.
+  - The step names the release, its commit, the account and the meaning. The reason is free text, so it stays in the delivery file of the commit that the step names. After that the entry may leave the file.
+  - Acceptance of a release is not such a word: it is about the release and an environment, and the record holds none about the conditions of a single task.
 - **A `success` can always be taken away.** Without a written record no check gets better, but one that says `success` is lowered when it is not proven now: a result is bad, or the record was changed, was rewritten or is incomplete.
   This holds for the last commit of every change of the task, because each can be merged on its own. The check follows the change that was opened last, and on the others it is never raised.
 - **Nothing makes up for a result that is gone,** in the task or the release that it belongs to. A task whose release lost a result can still be delivered by a newer release, which stands on results of its own. A state that was already recorded stays, because the record is history, but the check on the commit is no longer `success`. The subject can still end without success, by a rejection or a cancelled item.

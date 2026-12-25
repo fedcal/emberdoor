@@ -155,11 +155,39 @@ The bad result stays in the record. `status` shows it in the history of the task
 | holds the change, and nothing stands against it | becomes `delivered`, also when a later release goes wrong | 0 |
 | holds the change, and one of its own results is bad | stays `in_release` | 1 when a test failed, otherwise 2 |
 | does not hold it: the change was reverted, was merged later, or the release comes from another branch | stays `in_release` | the one of the old release: 1 when a test failed there, otherwise 2 |
-| cannot be read: lines of the change were written again, only a part of it is there, or your clone has not the commit | stays `in_release` | 2 |
+| cannot be read: lines of the change were written again, only a part of it is there, or your clone has not the commit | stays `in_release`, until you settle it as described below or a later release answers | 2 |
 
-A release holds a change when each line that the change wrote is there as it was written, and nothing that it took out is back. Work elsewhere in the same files does not matter.
+A release holds a change when each line that the change wrote is there as it was written, and nothing that it took out is back at its place. Lines that come back at another place of the file are not looked for. Work elsewhere in the same files does not matter.
 
 **Repair a failed release with a change of the same task.** That change may write on the lines of the first one, and the task becomes `delivered` with the release that holds both. When a change of another task writes on those lines, the answer is exit code 2: git cannot tell a repair from a revert with other work on top.
+
+**When another task wrote on the same lines, you can settle it.** `reconcile` names the release, the file, the lines and each later commit, with its task and change when the record knows them. It also prints the start of the entry to write. Look at the release, then put the entry into `.foundry/delivery.json`, in a reviewed commit on the default branch:
+
+```json
+{
+  "confirmations": [{
+    "task": "ORD-142",
+    "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
+    "laterCommits": ["2222222222222222222222222222222222222222"],
+    "meaning": "still-there",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "I placed an order in production, and it is sent as before"
+  }]
+}
+```
+
+| `meaning` | The task | Exit code |
+|---|---|---|
+| `still-there`: what the task did still works in that release | `delivered`, always shown as *delivered, confirmed by* the account | 0 |
+| `replaced`: another task does it in another way on purpose. Name that task in `replacedBy` | `replaced`, which is an end and not `delivered` | 0 |
+
+- **It answers for one release only,** built from that commit, and for that complete list of later commits. When a later live release has one more commit on the same lines, the entry no longer counts, and the exit code is 2 again. You can write a new entry for the later release.
+- **It covers nothing else.** A merge that is not in the release, a test that failed, was skipped or was deleted, and a clone without the whole history stay what they are.
+- **A person writes it.** The account must be one of `approvers.production` when that lists somebody. Claude asks you before it writes in this file. Nothing proves who wrote the entry, so every text says *not verified*. The author of the change cannot be recognised either: ask for a review of this file by somebody else.
+- After the step is recorded, the entry may leave the file. A task that an earlier release had already delivered gets no new step: keep the entry there.
+
+That a person accepted the release does not count as this answer, because it says nothing about the conditions of one task.
 
 When a task has more than one merged change, the release has to hold all of them. If you revert the first one and do the work in another way, the task stays `in_release`: nobody can tell that from a task with a part missing.
 

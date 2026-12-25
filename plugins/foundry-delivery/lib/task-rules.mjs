@@ -11,12 +11,14 @@
  *   before        the state a blocked task was in
  *   reworkSince   when a rejected release sent the task back; a change merged before it does not count
  *   releases      the steps of the releases that contain the task, as facts { id, to, at, ref, listed }
- *   delivers      (release, { since, first }) => boolean: it holds every merged change with nothing against it, or the
- *                 record already names it for this (lib/production.mjs)
+ *   delivers      (release, { since, first }) => falsy, or { confirmed }: it holds every merged change with nothing against
+ *                 it, or the record already names it for this (lib/production.mjs). `confirmed` are the words of a person
+ *                 where git cannot tell (lib/confirmations.mjs), or null
  *   enteredAt, enteredBy   when the present state began, and the reference of what caused it
  *   receipt       (candidate) => { status, ref?, at? }: lib/seams.mjs
  */
 import { BEFORE_MERGE } from './states.mjs';
+import { evidenceFor, stateFor } from './confirmations.mjs';
 import { firstOf, lastOf, outcomeOf, passed, sameDigests } from './facts.mjs';
 import { inProduction } from './production.mjs';
 
@@ -120,8 +122,11 @@ const RULES = {
     const { first, newer } = inProduction(c.releases, c);
     // Once a release is live with it, what becomes of another one that is not live sends the task nowhere.
     if (first) {
-      const by = [first, ...newer].find((r) => c.delivers(r, { since: c.reworkSince, first: r === first }));
-      return by ? step('delivered', ['release', by]) : null;
+      for (const r of [first, ...newer]) {
+        const answer = c.delivers(r, { since: c.reworkSince, first: r === first });
+        if (answer) return step(stateFor(answer.confirmed), ['release', r], ...(answer.confirmed ? evidenceFor(r.ref, answer.confirmed) : []));
+      }
+      return null;
     }
     const r = lastOf(c.releases);
     if (r?.to === 'rejected') return step('in_development', ['release', r]);

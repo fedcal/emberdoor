@@ -29,7 +29,9 @@ import { utcSeconds } from './text.mjs';
 import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting } from './history.mjs';
 import { pastFiles } from './past-files.mjs';
-import { createContains } from './contains.mjs';
+import { createLook } from './contains.mjs';
+import { createTouched } from './touched.mjs';
+import { stateWords } from './confirmations.mjs';
 import { plan, recordedIds } from './plan.mjs';
 import { isSuccess } from './results.mjs';
 
@@ -104,13 +106,13 @@ function readRecord(record, tip, tenant, kernel) {
 }
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
-async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, seams, actor, contains, now }, firstTip) {
+async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, seams, actor, look, touched, now }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
-    const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, fileOf: tenantAt, readFacts, seams, actor, contains });
+    const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, fileOf: tenantAt, readFacts, seams, actor, look, touched });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
     if (!files.length) return done('ok', null);
@@ -139,7 +141,7 @@ function unusableTip({ status, reason, tip = null, rewritten }, read) {
  * What the check on the last commit of a task says: its state, and what it waits for. It is never
  * `success` when this run could not say so again: another run may have written that before.
  */
-export function checkFor({ steps, outcome = 'ok', problems = [] }) {
+export function checkFor({ steps, outcome = 'ok', problems = [], confirmed = null }) {
   const { to, cause } = counting(steps).at(-1);
   if (isSuccess('task', to) && (outcome !== 'ok' || problems.length)) {
     const red = problems.some((p) => p.code === 'failed');
@@ -148,7 +150,7 @@ export function checkFor({ steps, outcome = 'ok', problems = [] }) {
   const failed = to === 'in_development' && ['test', 'deployment', 'release'].includes(cause.kind);
   const conclusion = failed ? 'failure' : isSuccess('task', to) ? 'success' : 'pending';
   const waits = waitsFor('task', to);
-  return { conclusion, summary: waits ? `${to}: waits for ${waits.needs}` : to };
+  return { conclusion, summary: waits ? `${to}: waits for ${waits.needs}` : stateWords(to, confirmed) };
 }
 
 /** Make the check on one commit say `wanted`. With `onlyLower` it does nothing but take a `success` away. */
@@ -199,7 +201,8 @@ function shown(r, check, tenant) {
   const decisions = decisionsIn(counting(r.steps), tenant);
   return {
     kind: r.kind, id: r.id, asked: r.asked ?? true, outcome, reason: r.reason ?? check.reason ?? null, state: last?.to ?? null, cause: last?.cause ?? null,
-    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) } : { production: r.production ?? [], missing: r.missing ?? [] }),
+    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) }
+      : { confirmed: r.confirmed ?? null, production: r.production ?? [], missing: r.missing ?? [], unproven: r.unproven ?? null }),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
     newResults: r.results.length, unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, problems: r.problems, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
   };
@@ -223,14 +226,15 @@ export async function reconcile(ctx, options = {}) {
   const run = opened.adapter.runRef?.(ctx.env) ?? null;
   const actor = { kind: 'engine', ...(run ? { run } : {}), tenantFileCommit: from.commit };
   const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
+  const look = createLook(git);
   const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
-    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, seams: ctx.seams, actor, contains: createContains(git), now }, first.tip);
+    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, seams: ctx.seams, actor, look, touched: createTouched(git, look), now }, first.tip);
   const recorded = w.outcome === 'ok';
   const subjects = [];
   for (const r of w.results) {
     const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
     // What was not written is not shown as the state of the record.
-    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], production: [], missing: [] }, check, tenant));
+    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
   }
   if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];

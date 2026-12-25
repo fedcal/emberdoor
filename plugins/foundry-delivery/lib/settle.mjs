@@ -24,7 +24,8 @@
 import { advance, bytesOf, confirms, evidenceOf, hashOf, linkTo, sameContent } from './advance.mjs';
 import { RECONCILED, counting, isHeld, isReconciled } from './history.mjs';
 import { datedIn, lateEvidence, releaseFacts, requestIn, without } from './late.mjs';
-import { NOBODY } from './production.mjs';
+import { REPLACED_BY } from './confirmations.mjs';
+import { NOBODY, deliveredBy } from './production.mjs';
 
 /** With more facts than this, nobody looks for the late one: the search computes the history once for each. */
 const MAX_CANDIDATES = 300;
@@ -38,8 +39,8 @@ function referencesIn(value, found = new Set()) {
   return found;
 }
 
-/** What is never gone from a platform: what Foundry says, the record itself, and the items a release lists. */
-const neverGone = (kind) => ['receipt', 'promotion', RECONCILED, ...(kind === 'release' ? ['item'] : [])];
+/** What is never gone from a platform: what Foundry says, what a person said, the record itself, and the items a release lists. */
+const neverGone = (kind) => ['receipt', 'promotion', REPLACED_BY, RECONCILED,...(kind === 'release' ? ['item'] : [])];
 
 /** The facts a step names and the platform does not give. */
 const goneFrom = ({ kind }, step, known) => [...new Set([step.cause, ...step.evidence]
@@ -84,17 +85,22 @@ function stretches(steps, files) {
 /**
  * Which release may deliver a task: one that holds every merged change of it, with nothing against it. A result or
  * one more change can come later, so a recorded step goes on naming the release that did it. That it was live, and
- * held what was merged by then, is asked again.
+ * held what was merged by then, is asked again. The words of a person count as the file of that step has them. Gives
+ * null, or { confirmed } with the words that it rests on.
  */
-function deliversFor({ releases, holds = NOBODY }, recorded) {
-  const said = recorded.findLast((s) => s.to === 'delivered')?.cause.ref;
-  if (said) return (r, how) => r.ref === said && holds(r, { ...how, then: true }).has === 'yes';
-  return (r, how) => !releases.find((x) => x.id === r.id)?.problems?.length && holds(r, how).has === 'yes';
+function deliversFor({ releases, holds = NOBODY }, recorded, tenant) {
+  const said = recorded.findLast((s) => deliveredBy([s]).size)?.cause.ref;
+  const isOut = said ? (r) => r.ref !== said : (r) => releases.find((x) => x.id === r.id)?.problems?.length > 0;
+  return (r, how) => {
+    if (isOut(r)) return null;
+    const { has, confirmed = null } = holds(r, { ...how, then: Boolean(said), by: [tenant] });
+    return has === 'yes' ? { confirmed } : null;
+  };
 }
 
 /** `recorded` are the steps that the record holds at these places, when it does. */
 const compute = (input, sources, tenant, steps, limit, recorded = []) => advance({
-  ...input, tenant, facts: sources.facts, releases: releaseFacts(sources.releases), delivers: deliversFor(input, recorded), steps, limit,
+  ...input, tenant, facts: sources.facts, releases: releaseFacts(sources.releases), delivers: deliversFor(input, recorded, tenant), steps, limit,
 });
 
 /** What the facts give at the places from `start` to `end`. The old form of a hold says only that a result was there: lib/results.mjs asks whether it is. */

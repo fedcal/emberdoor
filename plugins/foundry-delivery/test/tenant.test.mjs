@@ -112,6 +112,21 @@ describe('a file that is wrong', () => {
     assert.equal(cap(skipped, 'end-to-end').state, 'skipped');
   });
 
+  test('a confirmation says one thing about one release, and names the other task only when that one replaced it', () => {
+    const one = (more = {}) => ({
+      task: 'ORD-142', release: { id: 'r-8', commit: 'b'.repeat(40) }, laterCommits: ['c'.repeat(40)], meaning: 'still-there',
+      by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the form still sends the order', ...more,
+    });
+    const said = (...list) => check(tenant((t) => { t.confirmations = list; }));
+    const elsewhere = { release: { id: 'r-9', commit: 'd'.repeat(40) } };
+    assert.equal(said(one(), one(elsewhere), one({ task: 'ORD-150' })).status, 0);
+    assert.equal(said(one({ meaning: 'replaced', replacedBy: 'ORD-150' })).status, 0);
+    assert.match(problem(said(one(), one({ meaning: 'replaced', replacedBy: 'ORD-150' })), 'confirmations').message, /more than one/);
+    assert.match(problem(said(one({ meaning: 'replaced' })), 'confirmations.0').message, /replacedBy/);
+    assert.match(problem(said(one({ replacedBy: 'ORD-150' })), 'confirmations.0').message, /replacedBy/);
+    assert.match(problem(said(one({ meaning: 'replaced', replacedBy: 'ORD-142' })), 'confirmations.0').message, /itself/);
+  });
+
   test('a path that leaves the repository is refused, with either separator', () => {
     for (const p of ['../x', 'a/../../x', '/etc/x', 'C:\\x', 'a\\..\\..\\x']) {
       assert.equal(check(tenant((t) => { t.components[0].path = p; })).status, 1, p);

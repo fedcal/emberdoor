@@ -24,7 +24,8 @@
  * For a task the results of a release count as well, from the moment it is in one: it is not `delivered`. Which
  * release that is, lib/production.mjs says. One that went wrong is answered by any later live one that holds every
  * merged change of the task with nothing against it, and by nothing else; what stands against the old one stays there.
- *   unread     a release is live, and it cannot be told whether it holds the changes: "could not measure"
+ *   unread     a release is live, and it cannot be told whether it holds the changes: "could not measure". Where other
+ *              work on the same lines is the cause, a person can say it (lib/confirmations.mjs). That answers this one and no other
  */
 import { createHash } from 'node:crypto';
 import { digestsKey, isAfter, passed, problemInTest, verdictOf } from './facts.mjs';
@@ -32,8 +33,8 @@ import { isHeld } from './history.mjs';
 import { standsAgainst } from './production.mjs';
 import { isFinal } from './states.mjs';
 
-/** The states that say that all went well. Nothing enters them against the rule. */
-const SUCCESS = Object.freeze({ release: ['live'], task: ['mergeable', 'merged', 'in_release', 'delivered'] });
+/** The states that say that all went well. Nothing enters them against the rule, and a task that was replaced is no way around it. */
+const SUCCESS = Object.freeze({ release: ['live'], task: ['mergeable', 'merged', 'in_release', 'delivered', 'replaced'] });
 export const isSuccess = (kind, state) => SUCCESS[kind].includes(state);
 /** Ended without success: there is nothing left that a bad result could forbid. */
 const endedOtherwise = (kind, state) => Boolean(state) && isFinal(kind, state) && !isSuccess(kind, state);

@@ -2,6 +2,8 @@
  * The text form of each report. Pure functions of the same object that --json prints, so the two
  * cannot say different things. Everything that came from outside passes through `clean`.
  */
+import { stateWords } from './confirmations.mjs';
+import { unprovenLines } from './render-unproven.mjs';
 import { clean } from './text.mjs';
 
 const WIDTH = 18;
@@ -61,14 +63,29 @@ function storyLines(production) {
   const parts = production.map((x) => {
     const name = `release ${clean(x.release)}`;
     const wrong = x.problems.length ? `${wentWrong(x.problems[0])}${x.problems.length > 1 ? ` and ${x.problems.length - 1} more` : ''}` : null;
-    if (x.delivered) return `delivered with ${name}${wrong ? `, which ${wrong}` : ''}`;
-    return wrong ? `${name} ${wrong}` : `${name} is live and holds the change`;
+    if (x.delivered) return `delivered with ${name}${x.confirmed ? ', as a person says' : ''}${wrong ? `, which ${wrong}` : ''}`;
+    if (wrong) return `${name} ${wrong}`;
+    return `${name} is live${x.confirmed === 'replaced' ? ', and another task took its place there, as a person says' : ` and holds the change${x.confirmed ? ', as a person says' : ''}`}`;
   });
   return [`      in production: ${parts.join('; ')}`];
 }
-const UNREAD = (p) => `      problem: release ${clean(p.release)} is live since ${p.at}, and it cannot be told whether it still holds every change of this task. Look at the release: somebody else wrote on the same lines, a part is gone, or this clone has not the whole history`;
+/** Whose word a state rests on. Nobody proved who wrote it, so it is what the file says. */
+function confirmedLine({ release, commit, at, reason, statedIn }) {
+  const where = statedIn ? `the delivery file of commit ${clean(statedIn).slice(0, 12)}` : 'the delivery file';
+  return `      confirmed for release ${clean(release)}, built from commit ${clean(commit ?? 'unknown').slice(0, 12)}${at ? `, said on ${at}` : ', said'} in ${where}, not verified${reason ? `: ${clean(reason, 300)}` : ''}`;
+}
+const confirmedLines = (x) => (x.confirmed ? [confirmedLine(x.confirmed)] : []);
+/** The record alone does not say why: git and the platforms have to be asked. */
+const notYetLines = (x) => (x.state === 'in_release' && x.production?.length ? [`      live, and not delivered: foundry delivery reconcile --task ${clean(x.id)} says what is in the way`] : []);
 const MISSING = (m) => `      missing: ${clean(m.change)} is not proven to be in release ${clean(m.release)}, the live one that misses the least. The task is delivered with a release that holds every merged change`;
-const wrongLine = (p) => (p.code === 'unread' ? UNREAD(p) : badLine(p));
+/** What is in the way of a task, each thing once. */
+function wrongLines({ id, problems, missing = [], unproven = null }) {
+  const isSaid = (m) => unproven?.release === m.release && unproven.changes.some((c) => c.change === m.change);
+  return {
+    problems: problems.flatMap((p) => (p.code !== 'unread' ? [badLine(p)] : unproven ? unprovenLines(unproven, id, p.at) : [])),
+    missing: missing.filter((m) => !isSaid(m)).map(MISSING),
+  };
+}
 const badLine = (p) => `      problem: ${p.release ? `release ${clean(p.release)}, ` : ''}${clean(p.ref)}${p.test ? ` (${clean(p.test)}${p.environment ? ` in ${clean(p.environment)}` : ''})` : ''} ${WRONG[p.code]}, ${p.at}`;
 /** Exit 1 of a run that did all its work: the words say what is red, and not that the command went wrong. */
 const redWords = (r) => (r.reason || r.subjects.some((s) => s.outcome !== 'ok') ? 'A test is red' : 'A test is red, and no later complete run made up for it. The command itself worked: everything was read and written');
@@ -86,10 +103,10 @@ export function renderStatus(r) {
     out.push(title);
     for (const x of list) {
       const who = x.assignee ? `, assignee ${x.assignee.provider} ${x.assignee.accountId}` : '';
-      out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${x.state})` : x.state}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
+      out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${clean(stateWords(x.state, x.confirmed))})` : clean(stateWords(x.state, x.confirmed))}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
-      out.push(...storyLines(x.production ?? []), ...x.reconciled.map(againLine));
+      out.push(...confirmedLines(x), ...notYetLines(x), ...storyLines(x.production ?? []), ...x.reconciled.map(againLine));
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
     }
     out.push('');
@@ -126,13 +143,14 @@ export function renderVerify(r) {
 export function renderReconcile(r) {
   const out = [...rejectedLines(r.subjects.filter((s) => s.kind === 'release')), `Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
   for (const s of r.subjects) {
-    out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ?? (s.outcome === 'ok' ? 'nothing recorded' : 'no state to show')}  [${s.outcome}]`, ...behind(s));
+    out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ? clean(stateWords(s.state, s.confirmed)) : (s.outcome === 'ok' ? 'nothing recorded' : 'no state to show')}  [${s.outcome}]`, ...behind(s));
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
     if (s.canReconcile) out.push(askLine(s.canReconcile));
+    const wrong = wrongLines(s);
     // With one release, the lines of the problems say it all.
-    out.push(...s.problems.map(wrongLine), ...(s.production?.length > 1 ? storyLines(s.production) : []), ...(s.missing ?? []).map(MISSING));
+    out.push(...confirmedLines(s), ...wrong.problems, ...(s.production?.length > 1 ? storyLines(s.production) : []), ...wrong.missing);
     if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
   }
   out.push('', ending(r, { ok: 'Done', refused: 'Refused', findings: redWords(r), 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));

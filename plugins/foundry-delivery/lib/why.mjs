@@ -10,11 +10,12 @@
 import { RECORD_BRANCH } from './record-git.mjs';
 import { openLedger } from './verify-ledger.mjs';
 import { counting } from './history.mjs';
+import { recordedIn } from './confirmations.mjs';
 import { linkFor } from './links.mjs';
 import { clean } from './text.mjs';
 
-/** Facts that no platform holds: a receipt, a verdict of Foundry, a word given by hand. */
-const RECORD_ONLY = ['receipt', 'promotion'];
+/** Facts that no platform holds: a receipt, a verdict of Foundry, a word given by hand or in the delivery file. */
+const RECORD_ONLY = ['receipt', 'promotion', 'confirmation'];
 const by = (kind, more = () => true) => (e) => e.kind === kind && more(e);
 const passed = (more) => by('test', (e) => e.status === 'pass' && more(e));
 const decidedIn = (env, word) => by('decision', (e) => e.status === word && e.environment === env);
@@ -45,7 +46,9 @@ function factsOf(kind, tenant) {
 function explain(kind, id, recorded, tenant) {
   const steps = counting(recorded);
   const all = steps.flatMap((s) => s.evidence.map((e) => ({ e, s })));
-  const facts = factsOf(kind, tenant).map(([name, matches]) => {
+  // Only a task that git cannot judge has one, so nobody is told that it is missing.
+  const said = steps.some(recordedIn) ? [['confirmation', by('confirmation')]] : [];
+  const facts = [...factsOf(kind, tenant), ...said].map(([name, matches]) => {
     const hit = all.findLast(({ e }) => matches(e));
     if (!hit) return { fact: name, status: 'missing', ref: null, link: null, at: null, heldBy: null };
     const { kind: evidenceKind, ref, ...detail } = hit.e;

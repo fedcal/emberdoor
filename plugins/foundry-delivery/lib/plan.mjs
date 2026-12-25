@@ -1,7 +1,7 @@
 /**
  * What to write for everything that one run of `reconcile` looks at. Node standard library only.
  *
- *   plan({ wanted, ledger, tenant, fileOf, readFacts, seams, actor, contains }) -> [{ kind, id, asked, ...standing }]
+ *   plan({ wanted, ledger, tenant, fileOf, readFacts, seams, actor, look, touched }) -> [{ kind, id, asked, ...standing }]
  *   recordedIds(ledger, kind)   every id the record holds something about
  *
  * `wanted` = { task: [id], release: [id] }. The releases that a task needs are judged as well, with
@@ -11,9 +11,11 @@
 import { isFinal } from './states.mjs';
 import { caseTwin } from './ids.mjs';
 import { settle } from './settle.mjs';
-import { counting } from './history.mjs';
+import { counting, reworkSince } from './history.mjs';
+import { recordedIn } from './confirmations.mjs';
+import { holdsFor, mergesIn } from './holds.mjs';
 import { releaseRef } from './late.mjs';
-import { asksForNewer, cannotTell, deliveredBy, lists, missingFrom, storyOf } from './production.mjs';
+import { asksForNewer, cannotTell, confirmedBy, deliveredBy, lists, missingFrom, storyOf } from './production.mjs';
 import { standing } from './results.mjs';
 
 /** Everything the record holds something about: a result can be there before the first step. */
@@ -30,21 +32,11 @@ const liveAt = (steps) => counting(steps).findLast((s) => s.to === 'live')?.at ?
 /** Later than any time: the place in the line of a release that is not live yet. */
 const NOT_YET = '9';
 
-/**
- * Whether a release has every merged change of a task, and which ones it has not (lib/production.mjs says what
- * `since`, `first` and `then` are). Git is asked, with the commit of the first step of the release. Only the first
- * release is believed when the platform lists the task in it, for what was merged before it was live.
- */
-function holdsIn(contains, stepsOf, facts) {
-  return (release, { since = null, first = false, then = false }) => {
-    const commit = stepsOf(release.id)[0]?.evidence.find((e) => e.kind === 'release')?.commit;
-    const merged = facts.changes.filter((c) => c.merged && !(since && c.merged.at <= since) && !(then && c.merged.at > release.at));
-    const ofTask = merged.map((c) => c.merged.commit);
-    const inTime = (c) => (c.merged.at <= release.at ? 'yes' : 'no');
-    const answers = merged.map((c) => ({ ref: c.ref, has: first ? inTime(c) : contains(commit, c.merged.commit, ofTask) }));
-    const all = (first || answers.length > 0) && answers.every((a) => a.has === 'yes');
-    return { has: answers.some((a) => a.has === 'no') ? 'no' : all ? 'yes' : 'unknown', missing: answers.filter((a) => a.has !== 'yes').map((a) => a.ref) };
-  };
+/** The delivery files whose words count for a task: the one of today, and before it the one that its last step rests on. */
+function filesFor(steps, { tenant, fileOf }) {
+  const last = counting(steps).at(-1);
+  const then = last && recordedIn(last) ? fileOf(last.actor.tenantFileCommit) : null;
+  return [...(then?.status === 'ok' ? [then.tenant] : []), tenant];
 }
 
 /** Why the place of a task cannot be computed. What the results of its releases say is not one of these: that is for the one rule. */
@@ -52,7 +44,7 @@ function doubtIn(found, steps, given, holds) {
   const doubtful = found.find((r) => !r.trusted);
   if (doubtful) return { outcome: doubtful.outcome, reason: `release ${doubtful.id}: ${doubtful.reason}` };
   const lost = cannotTell(steps, given, holds);
-  return lost ? { outcome: 'could-not-measure', reason: `release ${lost} delivered it, and this clone cannot tell any more whether that release holds its changes: it needs the whole history, with the commit of the release` } : null;
+  return lost ? { outcome: 'could-not-measure', reason: `the record says that release ${lost} delivered it, and this clone cannot tell any more whether that release holds its changes` } : null;
 }
 
 const stopped = ({ outcome, reason }, steps) => ({ outcome, reason, added: [], steps, unconfirmed: [], canReconcile: null });
@@ -72,9 +64,13 @@ function judge({ ledger, tenant, fileOf, seams, actor }, kind, id, facts, { rele
 function releasesOf(ctx) {
   const { ledger, readFacts } = ctx;
   const known = new Map();
+  const stepsOf = (id) => known.get(id)?.steps ?? ledger.subjects.release.get(id) ?? [];
   return {
     known,
-    stepsOf: (id) => known.get(id)?.steps ?? ledger.subjects.release.get(id) ?? [],
+    stepsOf,
+    /** The releases that went live after that moment, the oldest first: [{ id, at }]. */
+    liveAfter: (at) => [...new Set([...ledger.subjects.release.keys(), ...known.keys()])].map((id) => ({ id, state: stateOf(stepsOf(id)), at: liveAt(stepsOf(id)) }))
+      .filter((r) => r.state === 'live' && r.at > at).sort((a, b) => (a.at < b.at ? -1 : 1)).map((r) => ({ id: r.id, at: r.at })),
     get: async (id) => {
       if (!known.has(id)) {
         const read = twinOf(ledger, 'release', id) ?? await readFacts('release', id);
@@ -117,15 +113,29 @@ async function carriersOf(id, steps, { ledger }, releases) {
   return [...releases.known.values()].filter((r) => concerns(r.id, r.steps));
 }
 
+/** Whose word a good answer rests on, and what to show of a release that cannot be judged. */
+function wordsIn({ outcome, problems, steps }, given, holds) {
+  const unread = problems.find((p) => p.code === 'unread');
+  const against = (id) => given.some((r) => r.id === id && r.problems.length > 0);
+  return {
+    confirmed: outcome === 'ok' && !problems.length ? confirmedBy(steps, given, holds) : null,
+    unproven: unread ? holds({ id: unread.release, at: unread.at }, { since: reworkSince(counting(steps)) }).why(against(unread.release)) : null,
+  };
+}
+
 async function task(id, ctx, releases) {
   const steps = ctx.ledger.subjects.task.get(id) ?? [];
   const read = twinOf(ctx.ledger, 'task', id) ?? await ctx.readFacts('task', id);
   if (read.outcome !== 'ok') return { kind: 'task', id, ...nothing(read, steps) };
-  const holds = holdsIn(ctx.contains, releases.stepsOf, read.facts);
+  const { look, touched, ledger } = ctx;
+  const holds = holdsFor({ id, facts: read.facts, files: filesFor(steps, ctx), look, touched, releases, merges: mergesIn(ledger.subjects.task) });
   const judged = (found, without) => {
     const given = found.map((r) => ({ id: r.id, steps: r.steps, problems: r.problems, listed: lists(r.steps, id) }));
     const r = judge(ctx, 'task', id, read.facts, { doubt: doubtIn(found, steps, given, holds), releases: given, holds });
-    return { kind: 'task', id, ...r, production: storyOf(r.steps, given, holds), missing: missingFrom(r.steps, given, holds, without), asks: asksForNewer(r.steps, given, holds) };
+    return {
+      kind: 'task', id, ...r, ...wordsIn(r, given, holds), production: storyOf(r.steps, given, holds),
+      missing: missingFrom(r.steps, given, holds, without), asks: asksForNewer(r.steps, given, holds),
+    };
   };
   const carriers = await carriersOf(id, steps, ctx, releases);
   const first = judged(carriers, []);

@@ -22,8 +22,9 @@ const TASK = Object.freeze({
   in_functional_test: next(['in_development', 'mergeable'], 'pipeline', 'the functional tests passed on those digests'),
   mergeable: next(['in_verification', 'merged'], 'reviewer', 'the merge on the forge'),
   merged: next(['in_release'], 'release owner', 'a release that contains it'),
-  in_release: next(['delivered', 'merged', 'in_development'], 'release owner', 'the end of the release'),
+  in_release: next(['delivered', 'replaced', 'merged', 'in_development'], 'release owner', 'the end of the release'),
   delivered: end(),
+  replaced: end(),
   blocked: next([], 'tracker', 'the block removed in the tracker'),
   cancelled: end(),
 });

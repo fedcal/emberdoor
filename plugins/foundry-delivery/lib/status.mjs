@@ -12,7 +12,8 @@ import { linkFor } from './links.mjs';
 import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting, entries, reconciledIn } from './history.mjs';
 import { releaseRef } from './late.mjs';
-import { deliveredBy, lists, storyOf } from './production.mjs';
+import { recordedIn } from './confirmations.mjs';
+import { deliveredBy, isInRelease, lists, storyOf } from './production.mjs';
 import { recordedProblems } from './results.mjs';
 import { clean } from './text.mjs';
 
@@ -27,7 +28,7 @@ function releasePart(steps, tenant) {
 
 /** The releases that were live with a task, and the bad results that the record holds against each. The platforms are not asked. */
 function productionPart(id, steps, { subjects, results }) {
-  if (!['in_release', 'delivered'].includes(counting(steps).at(-1).to)) return [];
+  if (!isInRelease(counting(steps).at(-1).to)) return [];
   const named = deliveredBy(steps);
   const releases = [...subjects.release].filter(([rid, s]) => s.length && (lists(s, id) || named.has(releaseRef(rid))))
     .map(([rid, s]) => ({ id: rid, steps: s, listed: lists(s, id), problems: recordedProblems(results.release.get(rid) ?? [], s) }));
@@ -46,7 +47,7 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     reconciled: reconciledIn(recorded),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, confirmed: recordedIn(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
   };
 }
 

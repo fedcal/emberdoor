@@ -105,7 +105,7 @@ commit, release }` with `status` one of `succeeded`, `failed`, `started`, `waiti
 step. A program that shows the record must not draw a step as verified.
 
 States of a task: `planned`, `assigned`, `in_development`, `in_verification`, `dev_queued`, `in_functional_test`,
-`mergeable`, `merged`, `in_release`, `delivered`, `blocked`, `cancelled`. States of a release: `cut`,
+`mergeable`, `merged`, `in_release`, `delivered`, `replaced`, `blocked`, `cancelled`. States of a release: `cut`,
 `in_acceptance`, `accepted`, `awaiting_approval`, `approval_expired`, `deploying`, `verifying`, `live`,
 `rolling_back`, `rolled_back`, `rollback_failed`, `rejected`, `superseded`. Environments and kinds of test have the
 names the project gave them: do not expect a fixed list.
@@ -128,7 +128,8 @@ names the project gave them: do not expect a fixed list.
 | `steps` | number | how many steps are recorded, also those that no longer count. Everything else here comes from the steps that count |
 | `link` | string or null | the page of the item or release |
 | `assignment`, `assignee` | number, object or null | tasks only. `assignee` is `{ provider, accountId }`; the record has no name |
-| `production[]` | `{ release, at, delivered, problems[] }` | tasks only: the releases that were live with the task, the oldest first. `delivered` is true for the one that delivered it, and `problems[]` has the form of `reconcile`, from the record alone. Show it as the history of the task: one release can have failed and a newer one delivered. Empty before the task is in a release |
+| `confirmed` | `{ release, commit, meaning, replacedBy, by, statedIn }` or null | tasks only: git could not tell whether the release still holds the change, and a person said it. **Never show the state without it:** write "delivered, confirmed by" and the account, and never as verified. `meaning` is `still-there` or `replaced`; `replacedBy` is the other task or null. `statedIn` is the commit whose delivery file has the words and the reason |
+| `production[]` | `{ release, at, delivered, confirmed, problems[] }` | tasks only: the releases that were live with the task, the oldest first. `delivered` is true for the one that delivered it, `confirmed` is the `meaning` of what a person said of that release or null, and `problems[]` has the form of `reconcile`, from the record alone. Show it as the history of the task: one release can have failed and a newer one delivered. Empty before the task is in a release |
 | `items[]` | string | releases only: the keys it carries |
 | `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
 | `cannotPromote` | `stated-acceptance` or null | releases only: why the release will not reach production on the acceptance it has. `stated-acceptance`: a person only stated it, and that does not open production. Null does not mean that it can be promoted |
@@ -169,6 +170,8 @@ that has not ended and at the release that went live last.
 | `asked` | boolean | false for a release that was read only because a task needs it. What is wrong with it is listed, and does not change the exit code by itself: it counts through the task |
 | `production[]` | as in `status` | tasks only. Here the platforms were asked, so it also holds a newer live release that has every merged change |
 | `missing[]` | `{ change, release }` | tasks only: the merged changes that `release` does not have, or is not proven to have, while no release delivers the task as it is now. `release` is the live one that misses the least, and the latest of those. Also for a task that was recorded as `delivered` before one more change was merged. It does not change the exit code by itself |
+| `confirmed` | `{ release, commit, meaning, replacedBy, by, at, reason }` or null | tasks only, as in `status`, with the time and the reason of the entry. It can be there for a task that an older release had delivered: the state stays, and the answer of today rests on these words |
+| `unproven` | object or null | tasks only: with the code `unread`, why the live `release`, built from `commit`, cannot be said to hold the changes. The fields are below |
 | `outcome` | `ok`, `refused`, `could-not-measure` | |
 | `reason` | string or null | why it was not `ok` |
 | `cause` | `{ kind, ref }` or null | the fact behind the last step |
@@ -180,3 +183,15 @@ that has not ended and at the release that went live last.
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |
 | `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit. When the record could not be written or used, `written` means that a `success` was taken away; then a task can be listed with `state` null |
+
+`unproven`. Names of files come from the repository and are hostile text:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `release`, `commit` | string | the live release that was looked at, and the commit it was built from |
+| `changes[]` | `{ change, cause, places[] }` | the merged changes that are not proven. `cause` is one: `lines` (see `places[]`), `clone` (this clone cannot show it), `empty` (the change altered no file) or `absent` (its merge is not in the release) |
+| `changes[].places[]` | `{ file, lines, is, commits[] }` | one place and what became of it. `is` is `rewritten`, `back` (again as it was before the change) or `gone` (the file is not there). `lines` is `{ from, to }` in the release, or null |
+| `laterCommits[]` | `{ commit, task, change }` | all the commits that wrote there. `task` and `change` are null when the record does not know them |
+| `lapsed` | `{ code, release, by }` or null | the delivery file has an entry for this task and release, and it does not count. `code` is `commit` (another commit of the release), `later-commits` (another list), `account` (not among the approvers of production) or `later-release` (`release` went live since, with another commit on the lines, or one that this clone has not) |
+| `canConfirm` | `{ task, release: { id, commit }, laterCommits[] }` or null | the fields that an entry of `confirmations` in the delivery file has to begin with. A person adds `meaning`, `replacedBy`, `by`, `at` and `reason`. Never write the entry for them |
+| `blocked` | string or null | why nobody can confirm it: `cause` (it is not other work on the lines, or no commit could be named), `results` (a result stands against that release too) or `later-release` |

@@ -99,7 +99,7 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
       const next = JSON.parse(fs.readFileSync(file, 'utf8'));
       edit(next);
       fs.writeFileSync(file, JSON.stringify(next));
-      git(work, ['commit', '-q', '-a', '-m', 'change']);
+      git(work, ['commit', '-q', '-a', '--allow-empty', '-m', 'change']);
       git(work, ['push', '-q', remote, 'main']);
     },
     /** From now on a rule of the remote refuses every push, or no longer does. */

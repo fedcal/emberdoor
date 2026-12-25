@@ -43,6 +43,19 @@ function strings(value, at = []) {
 
 const repeated = (list) => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
 
+/** What is wrong with what people said about releases that git cannot judge (lib/confirmations.mjs). */
+function confirmationProblems(list) {
+  const twice = repeated(list.map((c) => `${c.task} ${c.release.id}`)).length > 0;
+  const wrongIn = ({ task, meaning, replacedBy }) => {
+    if ((meaning === 'replaced') !== Boolean(replacedBy)) return 'the meaning replaced needs replacedBy, the task that replaced it, and no other meaning has it';
+    return replacedBy === task ? 'a task is not replaced by itself' : null;
+  };
+  return [
+    ...(twice ? [{ path: 'confirmations', message: 'more than one for the same task and release: keep the one that is meant' }] : []),
+    ...list.flatMap((c, i) => (wrongIn(c) ? [{ path: `confirmations.${i}`, message: wrongIn(c) }] : [])),
+  ];
+}
+
 /** The rules between fields. Runs only on a document the schema accepted. */
 function crossRules(t) {
   const out = [];
@@ -71,7 +84,7 @@ function crossRules(t) {
   t.components.forEach((c, i) => {
     if (c.stack === 'custom' && !c.verify) add(`components.${i}`, 'the stack custom needs verify');
   });
-  return out;
+  return [...out, ...confirmationProblems(t.confirmations ?? [])];
 }
 
 /** Parse and check one tenant file. The parser's own message is never used: it echoes its input. */

@@ -156,11 +156,39 @@ Il risultato negativo resta nel registro. `status` lo mostra nella storia dell'a
 | contiene la modifica e non ha nulla contro | diventa `delivered`, anche se un rilascio successivo va male | 0 |
 | contiene la modifica e un suo risultato non è buono | resta `in_release` | 1 se un test è fallito, altrimenti 2 |
 | non la contiene: la modifica è stata annullata, è stata unita dopo, o il rilascio viene da un altro branch | resta `in_release` | quello del vecchio rilascio: 1 se lì un test è fallito, altrimenti 2 |
-| non si può leggere: le righe della modifica sono state riscritte, ce n'è solo una parte, o il tuo clone non ha il commit | resta `in_release` | 2 |
+| non si può leggere: le righe della modifica sono state riscritte, ce n'è solo una parte, o il tuo clone non ha il commit | resta `in_release`, finché non decidi tu come descritto sotto o non risponde un rilascio successivo | 2 |
 
-Un rilascio contiene una modifica quando ogni riga che la modifica ha scritto c'è ancora, com'era stata scritta, e nulla di ciò che ha tolto è tornato. Il lavoro in altri punti degli stessi file non conta.
+Un rilascio contiene una modifica quando ogni riga che la modifica ha scritto c'è ancora, com'era stata scritta, e nulla di ciò che ha tolto è tornato al suo posto. Le righe che tornano in un altro punto del file non vengono cercate. Il lavoro in altri punti degli stessi file non conta.
 
 **Ripara un rilascio fallito con una modifica della stessa attività.** Quella modifica può riscrivere le righe della prima, e l'attività diventa `delivered` con il rilascio che le contiene entrambe. Quando a riscriverle è la modifica di un'altra attività, il codice di uscita è 2: git non può distinguere una riparazione da un annullamento con altro lavoro sopra.
+
+**Quando un'altra attività ha riscritto le stesse righe, puoi decidere tu.** `reconcile` indica il rilascio, il file, le righe e ogni commit successivo, con la sua attività e la sua modifica se il registro le conosce. Mostra anche l'inizio della voce da scrivere. Guarda il rilascio, poi metti la voce in `.foundry/delivery.json`, in un commit revisionato sul branch predefinito:
+
+```json
+{
+  "confirmations": [{
+    "task": "ORD-142",
+    "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
+    "laterCommits": ["2222222222222222222222222222222222222222"],
+    "meaning": "still-there",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "Ho fatto un ordine in produzione e parte come prima"
+  }]
+}
+```
+
+| `meaning` | L'attività | Codice di uscita |
+|---|---|---|
+| `still-there`: ciò che l'attività ha fatto funziona ancora in quel rilascio | `delivered`, mostrata sempre come *delivered, confirmed by* e l'account | 0 |
+| `replaced`: un'altra attività lo fa apposta in un altro modo. Indicala in `replacedBy` | `replaced`: è uno stato finale, e non è `delivered` | 0 |
+
+- **Vale per un solo rilascio,** costruito da quel commit, e per quell'elenco completo di commit successivi. Quando un rilascio successivo in produzione ha un altro commit sulle stesse righe, la voce non conta più e il codice di uscita torna 2. Per il rilascio successivo puoi scrivere una voce nuova.
+- **Non copre altro.** Un'unione che manca nel rilascio, un test fallito, saltato o eliminato e un clone senza tutta la storia restano quello che sono.
+- **La scrive una persona.** L'account deve essere in `approvers.production`, se lì c'è qualcuno. Claude ti chiede il permesso prima di scrivere in questo file. Nulla dimostra chi ha scritto la voce, quindi ogni testo dice *not verified* (non verificato). Non si riconosce nemmeno l'autore della modifica: fai revisionare questo file da un'altra persona.
+- Dopo che il passo è registrato, la voce può uscire dal file. Un'attività che un rilascio precedente aveva già consegnato non riceve un passo nuovo: in quel caso lascia la voce nel file.
+
+Che una persona abbia accettato il rilascio non vale come questa risposta, perché non dice nulla sulle condizioni della singola attività.
 
 Quando un'attività ha più di una modifica unita, il rilascio deve contenerle tutte. Se annulli la prima e rifai il lavoro in un altro modo, l'attività resta `in_release`: nessuno può distinguerla da un'attività a cui manca una parte.
 

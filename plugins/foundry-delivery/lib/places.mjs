@@ -10,14 +10,17 @@
  * that another merged change of the same task wrote.
  *
  *   held      every line that the change wrote stands as it was written, or an `own` segment wrote on it, and no line
- *             that the change took out is there again
+ *             that the change took out is there again at its place
  *   back      the place is what it was before the change, and no more what the change made of it
  *   unknown   everything else. That somebody else wrote on the lines can be a repair, or a return to what was
  *             there before with other work on top: the two look the same, so neither is proven
+ *
+ *   spanOf(side) -> { from, to }, touches(span, tookOut, hunks), moved(span, hunks)   the parts of that answer, for the
+ *             ones who look for the commits that wrote on the lines (lib/touched.mjs)
  */
 
 /** The first and the last line. Without lines it is the gap before `from`, and `to` is the line before that. */
-const spanOf = ({ start, count }) => {
+export const spanOf = ({ start, count }) => {
   const from = count ? start : start + 1;
   return { from, to: from + count - 1 };
 };
@@ -31,7 +34,7 @@ export const WHOLE_FILE = Object.freeze({ old: { start: 0, count: 0 }, now: { st
  * Whether hunks touch what the change wrote. Where it also took lines out, new lines right beside the place count:
  * they can be the ones that it took out.
  */
-const touches = (span, tookOut, hunks) => hunks.some(({ old, now }) => (old.count > 0 && overlaps(spanOf(old), span)) || (tookOut && now.count > 0 && isNear(spanOf(old), span)));
+export const touches = (span, tookOut, hunks) => hunks.some(({ old, now }) => (old.count > 0 && overlaps(spanOf(old), span)) || (tookOut && now.count > 0 && isNear(spanOf(old), span)));
 
 /** Whether every one of these lines is taken out by `hunks`. */
 function areOut({ from, to }, hunks) {
@@ -40,7 +43,7 @@ function areOut({ from, to }, hunks) {
 }
 
 /** Where the lines are after `hunks`, together with what was written on them. */
-function moved(span, hunks) {
+export function moved(span, hunks) {
   const all = hunks.map(({ old, now }) => ({ old: spanOf(old), now: spanOf(now), more: now.count - old.count }));
   const sum = (list) => list.reduce((n, h) => n + h.more, 0);
   const inside = all.filter((h) => overlaps(h.old, span));

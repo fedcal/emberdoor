@@ -46,7 +46,7 @@
     "evidence": {
       "type": "array",
       "maxItems": 1000,
-      "description": "The facts the step was computed from. The first step of a release also names every item it contains. A step whose cause is `reconciled` names the facts that arrived late and, as step/<seq>, the last earlier step that still counts: the state is computed again from there, and the steps between stay in the record and no longer count",
+      "description": "The facts the step was computed from. The first step of a release also names every item it contains. A step whose cause is `reconciled` names the facts that arrived late and, as step/<seq>, the last earlier step that still counts: the state is computed again from there, and the steps between stay in the record and no longer count. An entry of the kind `confirmation` is the word of a person about a release that git cannot judge: `status` says what it means, and the reason is in the delivery file of `tenantFileCommit`",
       "items": {
         "type": "object",
         "additionalProperties": false,

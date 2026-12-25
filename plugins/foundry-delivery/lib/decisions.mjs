@@ -3,7 +3,8 @@
  * Node standard library only.
  *
  *   opens(word, environment, approvers) -> boolean   may this yes move a release on?
- *   decisionsIn(steps, tenant)          -> [{ environment, decision, enforcement, account, listed }]
+ *   mayConfirm(account, approvers)      -> boolean   may this account say that a task is still in production?
+ *   decisionsIn(steps, tenant)         -> [{ environment, decision, enforcement, account, listed }]
  *   weakestOf(decisions)                -> 'enforced' | 'stated' | 'manual' | null
  *
  * `enforcement` says what stood behind the word: `enforced`, a platform held the job until it was given;
@@ -31,6 +32,9 @@ export function opens(word, environment, approvers) {
   if (word.enforcement === 'enforced') return true;
   return environment.approval !== 'platform' && isListed(approvers, environment.role, word.by) !== false;
 }
+
+/** Whose word can settle what git cannot tell of a live release: the rule of a stated yes, for production. */
+export const mayConfirm = (account, approvers) => isListed(approvers, 'production', account) !== false;
 
 /** The words that the recorded steps rest on, in their order. */
 export function decisionsIn(steps, tenant) {

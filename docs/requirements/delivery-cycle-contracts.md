@@ -74,6 +74,7 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 | `endToEnd` | a command as a list of arguments, or `{ "skip": true, "reason": "…" }` |
 | `approvers` | who is expected to approve. Where it lists somebody, an approval that was only stated counts only from one of them. The platform stops a merge or a deployment, this file does not: the check compares it with the platform's reviewers and reports a difference |
 | `reconciliations` | requests to compute a state again because a fact arrived late: `subject`, `late` (each `ref` and `at`), `upTo` (the hash of the last recorded step), `by`, `at`, `reason`. A request names no state. Once the step is recorded it may leave the file: later runs read it in the commit that the step names |
+| `confirmations` | what a person says of a task whose lines another task wrote again: `task`, `release` (`id` and `commit`), `laterCommits` (all of them), `meaning` (`still-there`, or `replaced` with `replacedBy`), `by`, `at`, `reason`. It answers for that release and those commits only, and never for a missing merge or a result. Once the step is recorded it may leave the file |
 | `limits` | `modelUsdPerRun` is passed to Claude Code. With no value, a headless paid run does not start. CI limits are set on the platform |
 | `tasks.overlap` | `warn` or `refuse`. M101's default for agents working in parallel is `refuse`; between people it is `warn`, because the source-tree rule already protects the merge |
 
