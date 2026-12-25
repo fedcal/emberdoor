@@ -12,6 +12,9 @@ const problemIn = (name, text) => {
   return hidesSomething(text) ? 'hidden' : null;
 };
 
+/** Whether the form, or the task it has just made, is in the place of the list. */
+export const isCreating = ({ newTask }) => Boolean(newTask?.open || newTask?.made);
+
 /** `{ field: 'missing' | 'hidden' }`, in the order of the form; empty when it can be created. */
 export const problemsIn = (draft) => Object.fromEntries(FIELDS.map((name) => [name, problemIn(name, draft[name])]).filter(([, problem]) => problem));
 

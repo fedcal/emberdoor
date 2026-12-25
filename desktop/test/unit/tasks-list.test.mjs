@@ -248,9 +248,10 @@ test('creating one writes it, with a key drawn at random and drawn again when it
   const { 'tasks.create': stuck } = commands({ ...given, draw: () => '22222' });
   await assert.rejects(stuck({ project: folder, draft: DRAFT }), /no free key/);
   const { 'tasks.create': real } = commands(given);
-  const keys = await Promise.all(Array.from({ length: 40 }, () => real({ project: folder, draft: DRAFT })));
+  const keys = await Promise.all(Array.from({ length: 30 }, () => real({ project: folder, draft: DRAFT })));
   assert.ok(keys.every(({ key }) => isLocalKey(key)));
-  assert.equal(new Set(keys.map(({ key }) => key)).size, 40);
+  assert.equal(new Set(keys.map(({ key }) => key)).size, 30);
+  await assert.rejects(real({ project: folder, draft: DRAFT }), /too-often/, 'a page that asks without end does not fill the disk');
 });
 
 test('nothing is created from a request that is not a draft, for another project, under the example, or when the disk says no', async () => {
@@ -262,6 +263,13 @@ test('nothing is created from a request that is not a draft, for another project
   await assert.rejects(shut['tasks.create']({ project: PROJECT, draft: DRAFT }), /example-open/);
   const full = commands({ ...given, tasks: { ...given.tasks, store: { ...store, save: async () => { throw new Error('ENOSPC'); } } } });
   await assert.rejects(full['tasks.create']({ project: PROJECT, draft: DRAFT }), (error) => error instanceof CommandError && error.message === 'task-not-written');
+  assert.deepEqual((await store.entries()).tasks, []);
+});
+
+test('a project opened while a task is being created never gets the task of the one before', async () => {
+  const { given, store, at } = opened();
+  const { 'tasks.create': create } = commands({ ...given, draw: () => { at('/work/other'); return '22222'; } });
+  await assert.rejects(create({ project: PROJECT, draft: DRAFT }), /other-project/);
   assert.deepEqual((await store.entries()).tasks, []);
 });
 
