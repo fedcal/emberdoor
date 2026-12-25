@@ -63,6 +63,7 @@ Validate every artifact with `contract_validate` before you use it. One that fai
 Subagents cannot ask, so they hand you their questions, and you ask with `AskUserQuestion`. Five in all for the whole run: the ones
 whose answer changes the conditions, the risks or the files. Each question names the word it comes from, what changes with each
 answer, and the answer you would give, with the reason.
+A question that the analysis depends on begins with `[blocks] `: the app tells the person that it stops the approval.
 
 | What happened | In "Questions" |
 |---|---|
