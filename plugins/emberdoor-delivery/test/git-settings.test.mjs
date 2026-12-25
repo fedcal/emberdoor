@@ -239,11 +239,21 @@ describe('a clone that borrows objects from another folder', () => {
     });
   }
 
-  test('a clone made with --reference is one, and a second worktree borrows from nobody', async () => {
+  test('a clone made with --reference is one, also from its second worktree and with an empty list; a worktree alone borrows from nobody', async () => {
     const root = await delivered();
     const other = path.join(tempDir(), 'other');
     git(path.dirname(other), ['clone', '-q', '--reference', root, pathToFileURL(p.remote).href, other]);
-    assert.match((await reconcile(p.ctx(other), { task: 'ORD-142' })).reason, /^this clone borrows objects/);
+    const refused = async (at) => {
+      const r = await reconcile(p.ctx(at), { task: 'ORD-142' });
+      assert.deepEqual([r.exitCode, /^this clone borrows objects/.test(r.reason)], [2, true], JSON.stringify(r));
+    };
+    await refused(other);
+    const second = path.join(tempDir(), 'second');
+    git(other, ['worktree', 'add', '-q', '--detach', second]);
+    await refused(second);
+    fs.writeFileSync(path.join(objectsOf(root), 'info', 'alternates'), '');
+    await refused(root);
+    fs.rmSync(path.join(objectsOf(root), 'info', 'alternates'));
     const tree = path.join(tempDir(), 'tree');
     git(root, ['worktree', 'add', '-q', '--detach', tree]);
     assert.equal(status(p.ctx(tree)).exitCode, 0);
