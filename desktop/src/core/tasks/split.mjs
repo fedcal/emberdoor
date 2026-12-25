@@ -6,6 +6,11 @@
  */
 import { LONGEST_TITLE, problemOf } from './create.mjs';
 
+/** Where the parts of a task are made: `here` with one that is only here, `there` with one of GitHub, null where the app cannot. */
+export const partsGoTo = ({ source: { provider } }) => ({ local: 'here', github: 'there' })[provider] ?? null;
+/** One of GitHub has no conditions, and the person writes them. With a single one there is nothing to divide. */
+export const canDivide = (task) => partsGoTo(task) !== null && task.fields.conditions?.read?.length !== 1;
+
 export const FEWEST_PARTS = 2;
 export const MOST_PARTS = 10;
 export const MOST_CONDITIONS = 100;

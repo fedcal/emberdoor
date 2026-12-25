@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { plain } from '../../core/plain.mjs';
+import { canDivide } from '../../core/tasks/split.mjs';
 import { placesIn, visibleLine, visibleText } from '../../core/tasks/suspect-text.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Row, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Row, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { cutAt, LongText, Sign, Timeline } from '../../ui/task-pieces.jsx';
 import { laterOf, oldestFirst, pageOf, valueOf } from './facts.mjs';
@@ -182,9 +183,17 @@ function Comments({ places }) {
   );
 }
 
+/** A way to the page of slice W3, once it is there: `begin` is the action that says what for. */
+function ToCreate({ id, begin, word }) {
+  const { session, parts } = useInterface();
+  const { task, say } = useTask();
+  if (!parts.some((part) => part.id === 'taskCreate' && part.place)) return null;
+  return <Row><Button id={id} onPress={() => { session[begin](task.id); return session.show('taskCreate'); }}>{say(word)}</Button></Row>;
+}
+
 function OnlyHere() {
   const { say } = useTask();
-  return <Message id="only-here" tone="warning" body={<><Row><Badge tone="info">{say('local')}</Badge></Row><Words>{say('local.explain')}</Words></>} />;
+  return <Message id="only-here" tone="warning" body={<><Row><Badge tone="info">{say('local')}</Badge></Row><Words>{say('local.explain')}</Words><ToCreate id="send-task" begin="beginSending" word="send" /></>} />;
 }
 
 function ForTheGroup() {
@@ -201,7 +210,7 @@ export default function TaskFacts() {
       {task.unread.length > 0 && <Message id="task-unread" tone="unmeasured">{say('unread', { names: asLine(task.unread) })}</Message>}
       <Suspect id="unread" all={places} places={places.filter(({ place }) => place === 'unread')} />
       <Panels>
-        <Panel as="main"><Needed places={places} /><Conditions places={places} /><Later /></Panel>
+        <Panel as="main"><Needed places={places} /><Conditions places={places} />{canDivide(task) && <ToCreate id="split-task" begin="beginSplit" word="split" />}<Later /></Panel>
         <Panel as="side">{isLocal ? <ForTheGroup /> : <><Where places={places} /><Comments places={places} /></>}</Panel>
       </Panels>
     </Stack>

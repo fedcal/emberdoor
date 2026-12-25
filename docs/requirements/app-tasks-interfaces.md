@@ -560,7 +560,7 @@ interface PlatformWrites {
   /** What is left of a write that ended half way: a new preview, with the same writeId, of the calls that are proven not to have arrived. */
   resume(writeId: string): Promise<Prepared>;
   /** The writes that are not over, also after a restart. `not-read`: the list on the disk cannot be read, and nothing is sent. */
-  open(): Promise<{ state: 'ok', writes: (WriteResult & { task: string | null, kind: ChangeKind })[] } | { state: 'not-read' }>;
+  open(): Promise<{ state: 'ok', writes: (WriteResult & { task: string | null, kind: ChangeKind, place: string })[] } | { state: 'not-read' }>;
   /** The way out when `look` cannot tell: the person looked on the platform and says so in a dialog. Sends nothing. null: a list that cannot be read. */
   letGo(writeId: string | null): Promise<'let-go' | 'cancelled' | 'too-early' | 'still-running' | 'not-there'>;
 }
