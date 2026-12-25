@@ -48,6 +48,7 @@ import { registerCommand } from '../lib/registers-cli.mjs';
 import { noticeCommand } from '../lib/notice-cli.mjs';
 import { decideCommand, decisionsCommand, signoffCommand } from '../lib/decisions-cli.mjs';
 import { departmentsCommand } from '../lib/departments.mjs';
+import { recordsCommand } from '../lib/records-cli.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
@@ -106,6 +107,7 @@ const commands = {
   decide: async (args) => { process.exitCode = await decideCommand(args, { root: ROOT }); },
   notice: (args) => { process.exitCode = noticeCommand(args, { root: process.cwd() }); },
   document: async (args) => { process.exitCode = await (await import('../lib/documents/cli.mjs')).documentCommand(args, { root: ROOT }); },
+  records: (args) => { process.exitCode = recordsCommand(args, { root: ROOT }); },
   transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
@@ -1135,6 +1137,7 @@ function help() {
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
+  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
