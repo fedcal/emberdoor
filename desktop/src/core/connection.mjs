@@ -57,6 +57,12 @@ function ofProduct({ project, programs, doctor }) {
   return { ...after, checkedAt: doctor.at ?? null };
 }
 
+/**
+ * The word of the sentence for `why`. A platform that has a part of its own in this build, by the name of its guide, is read by the
+ * app with a key of which it knows only the name: then "never handles a token" would not be the whole truth.
+ */
+export const whyShown = (id, why, parts) => (why === 'no-check' && parts.some((part) => part.id === id) ? 'by-key-name' : why);
+
 /** For a guide by its id, from what the window knows. `checkedAt` is null when no check was made. */
 export function connectionOf(id, known) {
   if (id === FIRST) return { checkedAt: null, ...ofProduct(known) };

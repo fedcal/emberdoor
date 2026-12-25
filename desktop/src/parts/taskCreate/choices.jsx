@@ -1,15 +1,16 @@
-/** Where a new task goes on GitHub, what it is and whose: the board, its status, the type and the person. What could not be read says so, and nothing is sent in its place. */
+/** Where a new task goes on a platform, what it is and whose: the board, its status, the type and the person. What could not be read says so, and nothing is sent in its place. */
 import { visibleLine } from '../../core/tasks/suspect-text.mjs';
 import { Button, Choice, Message, Row, Words } from '../../ui/kit.jsx';
-import { useInterface } from '../../ui/platform.mjs';
+import { wayOf } from './flow.mjs';
 import { Why } from './outcome.jsx';
+import { useSay } from './say.jsx';
 
 const NONE = '';
 const named = (names) => names.map((name) => ({ value: name, text: visibleLine(name) }));
 const orNull = (value) => (value === NONE ? null : value);
 
-function Board({ boards, choice }) {
-  const { t, session } = useInterface();
+function Board({ way: { provider, boards }, choice }) {
+  const { t, session } = useSay(provider);
   if (boards.state !== 'read') return <Message id="boards-not-read" tone="unmeasured" body={<><Words>{t('taskCreate.boards.not-read')}</Words><Why call={boards} /></>} />;
   const mine = boards.all.filter(({ can }) => can);
   const closed = boards.all.length - mine.length;
@@ -25,15 +26,17 @@ function Board({ boards, choice }) {
   );
 }
 
-function Kind({ kinds, choice }) {
-  const { t, session } = useInterface();
-  if (kinds.state === 'read') return <Choice name="create-kind" label={t('taskCreate.kind')} hint={t('taskCreate.kind.hint')} value={choice.kind ?? NONE} options={[{ value: NONE, text: t('taskCreate.kind.no') }, ...named(kinds.names)]} onChange={(value) => session.chooseCreate({ kind: orNull(value) })} />;
+/** GitHub says its types by name and can do without; Jira gives each a number and always wants one. */
+function Kind({ way: { provider, kinds }, choice, problem }) {
+  const { t, session } = useSay(provider);
+  const all = kinds.all?.map(({ id, name }) => ({ value: id, text: visibleLine(name) })) ?? named(kinds.names ?? []);
+  if (kinds.state === 'read') return <Choice name="create-kind" label={t('taskCreate.kind')} hint={t(kinds.isNeeded ? 'taskCreate.kind.needed' : 'taskCreate.kind.hint')} problem={problem && t('taskCreate.kind.missing')} value={choice.kind ?? NONE} options={[{ value: NONE, text: t(kinds.isNeeded ? 'taskCreate.kind.choose' : 'taskCreate.kind.no') }, ...all]} onChange={(value) => session.chooseCreate({ kind: orNull(value) })} />;
   return <Message id="no-kind" tone={kinds.state === 'none' ? 'info' : 'unmeasured'} body={<><Words>{t(`taskCreate.kind.${kinds.state}`)}</Words>{kinds.reason && <Why call={kinds} />}</>} />;
 }
 
-function Person({ people, choice }) {
-  const { t, session } = useInterface();
-  if (people.state !== 'read') return <Message id="no-person" tone={people.state === 'none' ? 'info' : 'unmeasured'} body={<><Words>{t(`taskCreate.person.${people.state}`)}</Words>{people.reason && <Why call={people} />}</>} />;
+function Person({ way: { provider, people }, choice }) {
+  const { t, session } = useSay(provider);
+  if (people.state !== 'read') return <Message id="no-person" tone={['none', 'later'].includes(people.state) ? 'info' : 'unmeasured'} body={<><Words>{t(`taskCreate.person.${people.state}`)}</Words>{people.reason && <Why call={people} />}</>} />;
   return (
     <>
       <Choice name="create-person" label={t('taskCreate.person')} hint={t('taskCreate.person.hint')} value={choice.assignee ?? NONE} options={[{ value: NONE, text: t('taskCreate.person.no') }, ...people.all.map(({ id, name }) => ({ value: id, text: visibleLine(name) }))]} onChange={(value) => session.chooseCreate({ assignee: orNull(value) })} />
@@ -42,19 +45,25 @@ function Person({ people, choice }) {
   );
 }
 
-export function NoWays({ ways }) {
-  const { t, session } = useInterface();
-  if (ways.state === 'no-platform') return <Message id="no-platform" tone="info">{t('taskCreate.no-platform')}</Message>;
+/** There is no platform, it could not be read, or the file of the project does not say enough. */
+export function NoWays({ view }) {
+  const way = wayOf(view);
+  const { t, session } = useSay(way?.provider);
+  const { error } = view.ways;
+  if (!way && !error) return <Message id="no-platform" tone="info">{t('taskCreate.no-platform')}</Message>;
+  if (way && !way.place) return <Message id="ways-failed" focusable tone="warning">{t(`taskCreate.ways.${way.state}`)}</Message>;
   return (
-    <Message id="ways-failed" tone="danger" body={(
-      <><Words>{t('taskCreate.ways.failed')}</Words>{ways.error ? <Words>{t(`error.${ways.error}`)}</Words> : <Why call={ways} />}<Row><Button id="ways-again" onPress={session.askCreateWays}>{t('taskCreate.again')}</Button></Row></>
+    <Message id="ways-failed" focusable tone="danger" body={(
+      <><Words>{t(way ? 'taskCreate.ways.failed' : 'taskCreate.ways.error')}</Words>{way ? <Why call={way} /> : <Words>{t(`error.${error}`)}</Words>}<Row><Button id="ways-again" onPress={session.askCreateWays}>{t('taskCreate.again')}</Button></Row></>
     )} />
   );
 }
 
-export function Choices({ view: { ways, choice } }) {
-  const { t } = useInterface();
+export function Choices({ view }) {
+  const { ways, choice, problems } = view;
+  const { t } = useSay();
   if (!ways) return <Words>{t('taskCreate.loading')}</Words>;
-  if (ways.state !== 'ok') return <NoWays ways={ways} />;
-  return <><Board boards={ways.boards} choice={choice} /><Kind kinds={ways.kinds} choice={choice} /><Person people={ways.people} choice={choice} /></>;
+  const way = wayOf(view);
+  if (way?.state !== 'ok') return <NoWays view={view} />;
+  return <>{way.boards && <Board way={way} choice={choice} />}<Kind way={way} choice={choice} problem={problems.kind} /><Person way={way} choice={choice} /></>;
 }

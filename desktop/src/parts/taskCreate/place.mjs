@@ -1,16 +1,16 @@
 /**
- * What happens to a task of this computer once GitHub has given it a number: it takes the new key, its history goes with it, and
+ * What happens to a task of this computer once a platform has given it a number: it takes the new key, its history goes with it, and
  * the list has one of them. Given the services, so that the tests need no disk.
  *
- * Making the issue is the one step that cannot be taken back. Everything here comes after it, only reads GitHub, and can be done
+ * Making it there is the one step that cannot be taken back. Everything here comes after it, only reads the platform, and can be done
  * again from the start: `placeAll` does so for a task whose history has a number and that is still here, because the app
  * was closed in between or a file could not be written.
  */
-import { carriedLines, isOnlyHere, movedLine, numberOf, placedBy, placedRecord } from '../../core/tasks/create.mjs';
+import { carriedLines, isOnlyHere, movedLine, numberOf, placedBy, placedRecord, sourceAt } from '../../core/tasks/create.mjs';
 import { allKept, idOf } from '../../core/tasks/task.mjs';
 
 /** A reading that found nothing and one that failed are the same here: what is not proven is said to be not known. */
-const readFrom = (platform, id) => platform.read(id).then((answer) => (answer.state === 'ok' || answer.state === 'partial' ? answer.value : null), () => null);
+const readFrom = (platforms, id) => platforms[id.split(':')[0]].read(id).then((answer) => (answer.state === 'ok' || answer.state === 'partial' ? answer.value : null), () => null);
 
 /** Where a task is now: under its own id, or under the one that it got on the platform. */
 export async function idNow(history, id) {
@@ -28,10 +28,10 @@ async function tellWhole(history, entries, local, { id, key, fields }) {
  * `made` is `{ place, calls, at }`, of the write that made it. Answers the new record. `guard` throws once another project is open:
  * the store writes in the one that is open at that moment.
  */
-export async function placeOne(local, made, { store, history, platform, guard }) {
+export async function placeOne(local, made, { store, history, platforms, guard }) {
   const number = numberOf(made);
-  const id = idOf({ provider: 'github', place: made.place, sourceId: number });
-  const read = await readFrom(platform, id);
+  const id = idOf(sourceAt(made.place, number));
+  const read = await readFrom(platforms, id);
   guard();
   const before = await store.read(id);
   const task = placedRecord(local, { ...made, number, read, before });
@@ -47,11 +47,11 @@ export async function placeOne(local, made, { store, history, platform, guard })
 }
 
 /** The same task after more of its write was done: on the board now, or with its status. It is told under the old key, so its lines are carried again. */
-export async function placeAgain(from, made, { store, history, platform, guard }) {
+export async function placeAgain(from, made, { store, history, platforms, guard }) {
   const id = await idNow(history, from);
   const task = await store.read(id);
   if (!task || id === from) return task;
-  const read = await readFrom(platform, id);
+  const read = await readFrom(platforms, id);
   const next = placedRecord(task, { ...made, number: task.key, read: read ?? task, before: task });
   guard();
   allKept(await store.save([next]));

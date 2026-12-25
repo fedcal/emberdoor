@@ -10,7 +10,10 @@ import { ANSWERS } from '../allowed/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
 
-const WAYS = ANSWERS['taskCreate.ways'];
+const [WAYS] = ANSWERS['taskCreate.ways'].ways;
+/** What the project has: each of these, or nothing. */
+const only = (...ways) => ({ 'taskCreate.ways': { ways } });
+const JIRA = { provider: 'jira', place: 'example.atlassian.net/PRE', state: 'ok', kinds: { state: 'read', isNeeded: true, all: [{ id: '10001', name: 'Story' }, { id: '10002', name: 'Bug' }] }, boards: null, people: { state: 'later' } };
 const AT = '2026-12-25T10:41:00Z';
 const PROJECT = '/work/orders';
 const DRAFT = { title: 'Mark who did not come', text: 'On paper.', first: 'The day shows it', second: '' };
@@ -18,7 +21,7 @@ const MINE = localTask('LOCAL-t7kq4m', { ...DRAFT, second: 'It can be searched' 
 const THERE = taskFrom({ title: 'Too large' });
 const call = (what, after, outcome = 'done', more = {}) => ({ what, before: null, after, outcome, ...more });
 const planned = (title) => [{ what: 'issue', before: null, after: title, more: [{ name: 'text', value: 'Whole text\n\n- [ ] The day shows it' }] }, { what: 'project', before: null, after: 'Orders' }, { what: 'status', before: null, after: 'To do' }];
-const ready = (key = 'LOCAL-t22222', title = DRAFT.title, more = {}) => ({ state: 'ready', id: `local:#${key}`, key, preview: { id: `p-${key}`, writeId: `w-${key}`, account: 'maria', calls: planned(title), done: 0, ...more } });
+const ready = (key = 'LOCAL-t22222', title = DRAFT.title, more = {}) => ({ state: 'ready', id: `local:#${key}`, key, provider: 'github', preview: { id: `p-${key}`, writeId: `w-${key}`, account: 'maria', calls: planned(title), done: 0, ...more } });
 const sent = (outcome, calls, more = {}) => ({ result: { writeId: 'w-1', outcome, account: 'maria', at: AT, by: 'press', calls }, placed: null, ...more });
 const DONE = sent('done', [call('issue', DRAFT.title, 'done', { made: '74' }), call('project', 'Orders'), call('status', 'To do')], { placed: { id: 'github:example/orders#74', key: '74' } });
 const PARTLY = sent('partly', [call('issue', DRAFT.title, 'done', { made: '74' }), call('project', 'Orders'), call('status', 'To do', 'refused', { reason: 'not-allowed', detail: 'no-status' })], { placed: DONE.placed });
@@ -52,17 +55,45 @@ async function after1(answer, language) {
 
 describe('the window', { skip: !ON.tasks && 'the page is there only with the switch tasks' }, () => {
   test('with one board it is chosen with its first status, and without a repository a task stays here', async () => {
-    assert.deepEqual((await open()).view().choice, { where: 'there', board: 'PVT_1', status: 'To do', kind: null, assignee: null });
+    assert.deepEqual((await open()).view().choice, { where: 'github', board: 'PVT_1', status: 'To do', kind: null, assignee: null });
     const two = { ...WAYS, boards: { ...WAYS.boards, all: [...WAYS.boards.all, { ...WAYS.boards.all[0], id: 'PVT_2', statuses: ['New'] }] } };
     const other = { ...two, boards: { ...two.boards, all: two.boards.all.map((board, i) => ({ ...board, isOwn: i === 1 })) } };
-    assert.equal((await open({ 'taskCreate.ways': other })).view().choice.board, 'PVT_2', 'the only one of this repository');
-    const { session, view } = await open({ 'taskCreate.ways': two });
+    assert.equal((await open(only(other))).view().choice.board, 'PVT_2', 'the only one of this repository');
+    const { session, view } = await open(only(two));
     assert.equal(view().choice.board, null, 'of two the person chooses');
     session.chooseCreate({ board: 'PVT_2' });
     assert.deepEqual([view().choice.board, view().choice.status], ['PVT_2', 'New']);
     session.chooseCreate({ board: null });
     assert.equal(view().choice.status, null);
-    assert.equal((await open({ 'taskCreate.ways': { state: 'no-platform' } })).view().choice.where, 'here');
+    assert.equal((await open(only())).view().choice.where, 'here');
+  });
+
+  test('on Jira the type has to be chosen before anything is asked, and another platform has its own choices', async () => {
+    const { session, view, given } = await open({ ...only(JIRA, WAYS), 'taskCreate.prepare': ready() });
+    assert.deepEqual(view().choice, { where: 'jira', board: null, status: null, kind: null, assignee: null }, 'the first is where the project keeps its tasks');
+    typed(session);
+    await session.previewCreate();
+    assert.deepEqual([view().problems.kind, session.getState().focus.id, given('taskCreate.prepare')], ['missing', 'create-kind', []]);
+    session.chooseCreate({ kind: '10002' });
+    assert.equal(view().problems.kind, null);
+    await session.previewCreate();
+    assert.deepEqual(given('taskCreate.prepare'), [{ project: PROJECT, id: null, draft: DRAFT, provider: 'jira', board: null, kind: '10002', assignee: null }]);
+    await session.leavePreview();
+    session.chooseCreate({ where: 'github' });
+    assert.deepEqual([view().choice.board, view().choice.kind], ['PVT_1', null]);
+    session.chooseCreate({ where: 'here' });
+    session.beginSending(MINE.id);
+    await session.show('taskCreate');
+    assert.equal(view().choice.where, 'jira', 'what is sent goes to a platform');
+  });
+  test('a platform that could not be read is asked again, and nothing is shown to be sent while it cannot', async () => {
+    const no = { ...JIRA, state: 'no', reason: 'not-signed-in', detail: 'no-key-name' };
+    const { session, given } = await open({ 'taskCreate.ways': [{ ways: [no] }, { ways: [no] }, { ways: [JIRA] }], 'taskCreate.prepare': ready() });
+    typed(session);
+    await session.previewCreate();
+    assert.deepEqual([given('taskCreate.ways').length, given('taskCreate.prepare').length, session.getState().focus.id], [2, 0, 'ways-failed']);
+    await session.previewCreate();
+    assert.deepEqual([given('taskCreate.ways').length, session.getState().focus.id], [3, 'create-kind']);
   });
 
   test('nothing is asked while something is missing, and nothing is sent before it was shown', async () => {
@@ -73,7 +104,7 @@ describe('the window', { skip: !ON.tasks && 'the page is there only with the swi
     typed(session);
     assert.equal(session.isUnsaved(), true);
     await session.previewCreate();
-    assert.deepEqual(given('taskCreate.prepare'), [{ project: PROJECT, id: null, draft: DRAFT, board: { id: 'PVT_1', status: 'To do' }, kind: null, assignee: null }]);
+    assert.deepEqual(given('taskCreate.prepare'), [{ project: PROJECT, id: null, draft: DRAFT, provider: 'github', board: { id: 'PVT_1', status: 'To do' }, kind: null, assignee: null }]);
     assert.deepEqual(given('taskCreate.send'), []);
     await session.sendCreate();
     assert.deepEqual(given('taskCreate.send'), [{ project: PROJECT, previewId: 'p-LOCAL-t22222' }]);
@@ -91,7 +122,7 @@ describe('the window', { skip: !ON.tasks && 'the page is there only with the swi
 
   test('a write that is not over is looked for or taken up again, and never prepared as a new one', async () => {
     const unknown = await after1(UNKNOWN);
-    const write = { ...UNKNOWN.result, id: 'local:#LOCAL-t22222', key: 'LOCAL-t22222', title: DRAFT.title };
+    const write = { ...UNKNOWN.result, id: 'local:#LOCAL-t22222', key: 'LOCAL-t22222', title: DRAFT.title, provider: 'github' };
     assert.deepEqual([unknown.view().draft.title, unknown.said()], ['', 'taskCreate.said.unknown'], 'it is in the list now');
     const later = await open({ 'taskCreate.open': { state: 'ok', writes: [write], placed: [] }, 'taskCreate.look': DONE });
     await later.session.lookForCreate('w-1');
@@ -152,13 +183,37 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
   test('the form says where it goes, that nothing is created yet, and what cannot be sent', async () => {
     assert.match(await drawn(await open()), /GitHub, example\/orders[\s\S]*Title[\s\S]*Board[\s\S]*Type[\s\S]*Who has it[\s\S]*Nobody for now[\s\S]*Nothing is created yet/);
     assert.match(await drawn(await open({}, 'it')), /Dove nasce[\s\S]*Bacheca[\s\S]*Ancora non viene creato nulla/);
-    for (const [kinds, words] of [[{ state: 'none' }, /has no types on GitHub/], [{ state: 'not-allowed' }, /only from who may write/], [{ state: 'not-read', reason: 'no-network' }, /types could not be read[\s\S]*No answer came/]]) assert.match(await drawn(await open({ 'taskCreate.ways': { ...WAYS, kinds } })), words);
-    for (const [people, words] of [[{ state: 'none' }, /says nobody who can have it/], [{ state: 'not-allowed' }, /person only from who may write/], [{ state: 'not-read', reason: 'no-network' }, /people could not be read[\s\S]*No answer came/], [{ ...WAYS.people, isWhole: false }, /more people than the app reads/]]) assert.match(await drawn(await open({ 'taskCreate.ways': { ...WAYS, people } })), words);
-    assert.match(await drawn(await open({ 'taskCreate.ways': { ...WAYS, boards: { state: 'not-read', reason: 'no-right' } } })), /boards could not be read/);
-    assert.match(await drawn(await open({ 'taskCreate.ways': { state: 'no', reason: 'not-signed-in' } })), /GitHub could not be read[\s\S]*Nobody is signed in/);
+    for (const [kinds, words] of [[{ state: 'none' }, /has no types on GitHub/], [{ state: 'not-allowed' }, /only from who may write/], [{ state: 'not-read', reason: 'no-network' }, /types could not be read[\s\S]*No answer came/]]) assert.match(await drawn(await open(only({ ...WAYS, kinds }))), words);
+    for (const [people, words] of [[{ state: 'none' }, /says nobody who can have it/], [{ state: 'not-allowed' }, /person only from who may write/], [{ state: 'not-read', reason: 'no-network' }, /people could not be read[\s\S]*No answer came/], [{ ...WAYS.people, isWhole: false }, /more people than the app reads/]]) assert.match(await drawn(await open(only({ ...WAYS, people }))), words);
+    assert.match(await drawn(await open(only({ ...WAYS, boards: { state: 'not-read', reason: 'no-right' } }))), /boards could not be read/);
+    assert.match(await drawn(await open(only({ provider: 'github', place: 'example/orders', state: 'no', reason: 'not-signed-in' }))), /GitHub could not be read[\s\S]*Nobody is signed in/);
+  });
+  test('on Jira the page says Jira, its types and its key, and never the sign of a number of GitHub', async () => {
+    const page = await drawn(await open(only(JIRA, WAYS)));
+    assert.match(page, /Jira, example\.atlassian\.net\/PRE[\s\S]*GitHub, example\/orders[\s\S]*Jira always wants one[\s\S]*Story[\s\S]*gives a new task of Jira to nobody[\s\S]*writes on Jira with your account/);
+    assert.doesNotMatch(page, /create-board/);
+    for (const [state, words] of [['no-project', /no project of it/], ['bad-site', /address of Jira/]]) assert.match(await drawn(await open(only({ provider: 'jira', place: null, state }))), words);
+    assert.match(await drawn(await open(only({ ...JIRA, state: 'no', reason: 'not-signed-in', detail: 'no-key-name' }))), /Jira could not be read[\s\S]*under which name you keep your key/);
+    const calls = [{ what: 'create', before: null, after: DRAFT.title, more: [{ name: 'kind', value: 'Story' }, { name: 'text', value: 'Whole text' }] }];
+    const done = sent('done', [call('create', DRAFT.title, 'done', { made: 'PRE-71' })], { placed: { id: 'jira:example.atlassian.net/PRE#PRE-71', key: 'PRE-71' } });
+    const one = await open({ ...only(JIRA), 'taskCreate.prepare': { ...ready(undefined, undefined, { calls }), provider: 'jira' }, 'taskCreate.send': done });
+    typed(one.session);
+    one.session.chooseCreate({ kind: '10001' });
+    await one.session.previewCreate();
+    assert.match(await drawn(one), /A new task on Jira, as maria[\s\S]*Title: Mark who did not come[\s\S]*Type: Story[\s\S]*nobody for now[\s\S]*Create on Jira/);
+    await one.session.sendCreate();
+    const made = await drawn(one);
+    assert.match(made, /Created: task PRE-71\. Read again on Jira[\s\S]*Open PRE-71 on Jira/);
+    assert.doesNotMatch(made, /#PRE/);
+    await one.session.openCreated('jira', 'PRE-71');
+    assert.deepEqual(one.given('taskCreate.page'), [{ project: PROJECT, provider: 'jira', number: 'PRE-71' }]);
+  });
+  test('a task of this computer goes to the platform that the person says', async () => {
+    const page = await drawn(await open({ ...only(JIRA, WAYS), 'taskCreate.task': { task: MINE, papers: null } }, 'it', (s) => s.beginSending(MINE.id)));
+    assert.match(page, /Manda al gruppo: LOCAL-t7kq4m[\s\S]*Da adesso l’originale sta su[\s\S]*prende il numero di Jira/);
   });
   test('only here: that nobody else sees it, and no type is asked', async () => {
-    const page = await drawn(await open({ 'taskCreate.ways': { state: 'no-platform' } }));
+    const page = await drawn(await open(only()));
     assert.match(page, /no repository on GitHub[\s\S]*The group does not see it[\s\S]*id="save-task"/);
     assert.doesNotMatch(page, /create-kind|id="preview"/);
   });
@@ -204,7 +259,7 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     assert.doesNotMatch(page, /Read again on GitHub/);
   });
   test('one of this computer that is sent shows its words, and papers that do not follow it', async () => {
-    assert.match(await drawn(await open({ 'taskCreate.task': { task: MINE, papers: 'docs/tasks/LOCAL-t7kq4m' } }, 'en', (s) => s.beginSending(MINE.id))), /Send to GitHub: LOCAL-t7kq4m[\s\S]*It can be searched[\s\S]*There is no copy[\s\S]*docs\/tasks\/LOCAL-t7kq4m/);
+    assert.match(await drawn(await open({ 'taskCreate.task': { task: MINE, papers: 'docs/tasks/LOCAL-t7kq4m' } }, 'en', (s) => s.beginSending(MINE.id))), /Send to the group: LOCAL-t7kq4m[\s\S]*It can be searched[\s\S]*There is no copy[\s\S]*docs\/tasks\/LOCAL-t7kq4m/);
     assert.match(await drawn(await open({}, 'en', (s) => s.beginSending('local:#LOCAL-tzzzzz'))), /no longer here/);
   });
   test('a task is divided by hand: each condition has a menu, and one without conditions asks for them', async () => {
@@ -217,7 +272,7 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     assert.match(await drawn(await split(localTask('LOCAL-t22222', DRAFT))), /nothing to divide[\s\S]*The day shows it/);
   });
   test('those of before are over the form, and one that is found has its number', async () => {
-    const write = { ...PARTLY.result, id: DONE.placed.id, key: '74', title: DRAFT.title };
+    const write = { ...PARTLY.result, id: DONE.placed.id, key: '74', title: DRAFT.title, provider: 'github' };
     assert.match(await drawn(await open({ 'taskCreate.open': { state: 'ok', writes: [write], placed: [{ id: 'x', key: '75' }] } })), /#75[\s\S]*not over[\s\S]*74 · Mark who did not come[\s\S]*id="new-title"/);
     assert.match(await drawn(await open({ 'taskCreate.open': { state: 'not-read', writes: [], placed: [] } })), /cannot be read[\s\S]*id="let-go-list"/);
   });
