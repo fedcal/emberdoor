@@ -289,7 +289,10 @@
       "status": "planned",
       "milestone": "M24",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-sales:revenue-analyst", "reason": "Reads price and promotion findings; business-case-analyst models a price already chosen."}
+      ]
     },
     {
       "id": "emberdoor-support",
@@ -328,7 +331,10 @@
       "status": "planned",
       "milestone": "M34",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-security:alert-triager", "reason": "Gives each saved alert a disposition with its evidence; appsec-reviewer reviews code, not an alert queue."}
+      ]
     },
     {
       "id": "emberdoor-infra",
@@ -444,7 +450,12 @@
       "status": "planned",
       "milestone": "M125",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-risk:obligations-analyst", "reason": "Starts from the organisation's own obligations; compliance-engine starts from a pack."},
+        {"agent": "emberdoor-risk:resilience-planner", "reason": "Plans business continuity; sre-planner plans the reliability of a service."},
+        {"agent": "emberdoor-pmo:risk-manager", "reason": "Already ships and covers the enterprise risk register work; no second risk agent is written."}
+      ]
     },
     {
       "id": "emberdoor-tax",
@@ -465,7 +476,10 @@
       "status": "planned",
       "milestone": "M126",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-deals:transaction-coordinator", "reason": "Keeps a transaction's data room index consistent; no other agent keeps a transaction's records."}
+      ]
     },
     {
       "id": "emberdoor-games",

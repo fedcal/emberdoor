@@ -18,6 +18,12 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Deciding what to charge. That is `emberdoor-economics`.
 - Saying an offer is lawful. It never does.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `revenue-analyst`: Do not use to choose a price (business-case-analyst) or write the announcement.
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -47,7 +53,9 @@ Declared input → output: `price list and offers -> registers, checked`.
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | `sonnet` | `medium` | all tools | none |
 <!-- gen:agents:end -->
 
 ## Skills

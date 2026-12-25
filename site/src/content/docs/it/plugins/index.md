@@ -29,7 +29,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 | [`emberdoor-delivery`](/it/plugins/delivery/) | In incubazione. Un controllo della consegna sulle piattaforme dell'utente: che cosa manca, non è imposto o si paga. | in incubazione | no | 0 | 1 |
 | [`emberdoor-ai`](/it/plugins/ai/) | Ingegneria dell'AI: pipeline di retrieval, valutazione di LLM, prompt e progettazione di agenti. | stabile | no | 4 | 4 |
 | [`emberdoor-data`](/it/plugins/data/) | Data science e machine learning classico: analisi, addestramento, valutazione e MLOps. | stabile | no | 4 | 4 |
-| [`emberdoor-security`](/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. | in incubazione | no | 0 | 4 |
+| [`emberdoor-security`](/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. | in incubazione | no | 1 | 4 |
 | [`emberdoor-infra`](/it/plugins/infra/) | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. | in incubazione | no | 0 | 2 |
 | [`emberdoor-service`](/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. | in incubazione | no | 1 | 1 |
 | [`emberdoor-platforms`](/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. | in incubazione | no | 0 | 1 |
@@ -44,7 +44,7 @@ Calcolano i costi, pianificano e governano il lavoro.
 | [`emberdoor-economics`](/it/plugins/economics/) | Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti. | stabile | no | 6 | 6 |
 | [`emberdoor-accounting`](/it/plugins/accounting/) | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. | in incubazione | no | 2 | 2 |
 | [`emberdoor-tax`](/it/plugins/tax/) | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. | in incubazione | no | 1 | 1 |
-| [`emberdoor-deals`](/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. | in incubazione | no | 0 | 1 |
+| [`emberdoor-deals`](/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. | in incubazione | no | 1 | 1 |
 | [`emberdoor-pmo`](/it/plugins/pmo/) | Gestione dei progetti: roadmap, backlog, requisiti, rischio, metriche di flusso e reportistica. | stabile | no | 10 | 12 |
 | [`emberdoor-business`](/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 3 | 7 |
 | [`emberdoor-people`](/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. | in incubazione | no | 1 | 1 |
@@ -56,7 +56,7 @@ Posizionano il progetto e lo gestiscono insieme ad altre persone.
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
 | [`emberdoor-growth`](/it/plugins/growth/) | Posizionamento, lancio, pubblico e raccolta fondi per il progetto attorno al codice. | stabile | no | 6 | 7 |
-| [`emberdoor-sales`](/it/plugins/sales/) | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. | in incubazione | no | 0 | 1 |
+| [`emberdoor-sales`](/it/plugins/sales/) | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. | in incubazione | no | 1 | 1 |
 | [`emberdoor-support`](/it/plugins/support/) | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. | in incubazione | no | 0 | 1 |
 | [`emberdoor-marketing`](/it/plugins/marketing/) | Controlli su post, immagini e video prima che una persona li pubblichi. | in incubazione | no | 0 | 3 |
 | [`emberdoor-oss`](/it/plugins/oss/) | Governance open source: flusso di contribuzione, RFC, triage delle issue, versioning, avvisi di sicurezza. | stabile | no | 4 | 5 |
@@ -70,7 +70,7 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 | [`emberdoor-research`](/it/plugins/research/) | Ricerca di dominio, valutazione delle tecnologie e ingegneria della documentazione. | stabile | no | 5 | 7 |
 | [`emberdoor-legal`](/it/plugins/legal/) | Motore di conformità con pack di giurisdizione. | stabile | no | 6 | 5 |
 | [`emberdoor-assurance`](/it/plugins/assurance/) | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. | in incubazione | no | 3 | 3 |
-| [`emberdoor-risk`](/it/plugins/risk/) | Rischi, obblighi e continuità dell'intera attività. | in incubazione | no | 0 | 3 |
+| [`emberdoor-risk`](/it/plugins/risk/) | Rischi, obblighi e continuità dell'intera attività. | in incubazione | no | 2 | 3 |
 | [`emberdoor-standards`](/it/plugins/standards/) | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. | in incubazione | no | 0 | 1 |
 
 ## Come leggere lo stato

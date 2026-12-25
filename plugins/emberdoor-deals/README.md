@@ -18,6 +18,12 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Negotiating, valuing a company or advising on an offer.
 - Deciding whether to raise money. That is `prepare-fundraise` in `emberdoor-growth`.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `transaction-coordinator`: Do not use for valuation, negotiation, or to share files.
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -47,7 +53,9 @@ Declared input → output: `project documents -> .emberdoor/registers/data-room.
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `transaction-coordinator` | Use to keep a data room index consistent before a sale, purchase or funding round: each requested item with its document and fingerprint or the person who says none exists. Do not use for valuation, negotiation, or to share files. | `sonnet` | `medium` | all tools | none |
 <!-- gen:agents:end -->
 
 ## Skills

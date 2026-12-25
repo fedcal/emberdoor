@@ -88,7 +88,15 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `obligations-analyst` | `sonnet` | `medium` | 40 | all tools |  |
+| `resilience-planner` | `sonnet` | `medium` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `obligations-analyst` | Use to tie each rule a business must follow to a control, an owner and evidence, and list the rules with nothing behind them. Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates. | none |
+| `resilience-planner` | Use to record what a business cannot stop doing, how fast each activity must return, what it depends on and when a recovery was last tried. Do not use for software service targets (sre-planner), a live incident or backup configuration. | none |
 <!-- gen:agents:end -->
 
 ## Hooks

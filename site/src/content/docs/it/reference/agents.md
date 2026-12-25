@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-92 agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
+97 agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
 
 Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server MCP `emberdoor`, che lo valida contro il contratto prima che il file arrivi in `.emberdoor/blackboard/<wave>/<agent>.json`. I contratti sono elencati in [Contratti](/it/reference/contracts/). "Turni max" è il valore `maxTurns` del file al momento della generazione.
 
@@ -272,9 +272,15 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 
 ## emberdoor-deals
 
-0 agenti. [Pagina del plugin](/it/plugins/deals/)
+1 agente. [Pagina del plugin](/it/plugins/deals/)
 
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `transaction-coordinator` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `transaction-coordinator` | Use to keep a data room index consistent before a sale, purchase or funding round: each requested item with its document and fingerprint or the person who says none exists. Do not use for valuation, negotiation, or to share files. | nessuno |
 
 ## emberdoor-legal
 
@@ -350,15 +356,29 @@ Questo plugin non ha agenti.
 
 ## emberdoor-risk
 
-0 agenti. [Pagina del plugin](/it/plugins/risk/)
+2 agenti. [Pagina del plugin](/it/plugins/risk/)
 
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `obligations-analyst` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+| `resilience-planner` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `obligations-analyst` | Use to tie each rule a business must follow to a control, an owner and evidence, and list the rules with nothing behind them. Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates. | nessuno |
+| `resilience-planner` | Use to record what a business cannot stop doing, how fast each activity must return, what it depends on and when a recovery was last tried. Do not use for software service targets (sre-planner), a live incident or backup configuration. | nessuno |
 
 ## emberdoor-sales
 
-0 agenti. [Pagina del plugin](/it/plugins/sales/)
+1 agente. [Pagina del plugin](/it/plugins/sales/)
 
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `revenue-analyst` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | nessuno |
 
 ## emberdoor-support
 
@@ -398,9 +418,15 @@ Questo plugin non ha agenti.
 
 ## emberdoor-security
 
-0 agenti. [Pagina del plugin](/it/plugins/security/)
+1 agente. [Pagina del plugin](/it/plugins/security/)
 
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `alert-triager` | `haiku` | `low` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | nessuno |
 
 ## emberdoor-infra
 
