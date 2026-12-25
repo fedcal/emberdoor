@@ -1,4 +1,8 @@
 import { definePart } from '../../core/part.mjs';
+import words from './words.mjs';
 
-/** Empty until slice J2 fills it (docs/requirements/app-tasks-plan.md): Jira in the app. */
-export default definePart({ id: 'jira' });
+/**
+ * Under which name the person keeps the key for Jira, and with which email. No screen of the approved drawings asks for them yet, so
+ * there is none here: the page of the connections only uses this part to know that the app can read Jira.
+ */
+export default definePart({ id: 'jira', words, commands: ['jira.read', 'jira.save'] });
