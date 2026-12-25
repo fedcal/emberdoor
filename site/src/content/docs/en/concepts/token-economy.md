@@ -159,7 +159,7 @@ It measures two things and compares each with a ceiling:
 
 | Figure | Ceiling | Measured on 2026-12-25 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 28,300 with all 30 plugins; about 1,370 with `emberdoor-core` alone | **over by about 23,300** with everything enabled; within with the kernel alone |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 29,100 with all 31 plugins; about 1,370 with `emberdoor-core` alone | **over by about 24,100** with everything enabled; within with the kernel alone |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 127, the mean of 20 fixed prompts against this repository's 44 facts (534 with the scoring of 0.3.7) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
@@ -172,37 +172,38 @@ warning there, not a failure.
 
 | Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 5,032 | 5,124 |
-| `emberdoor-pmo` | 2,771 | 2,819 |
-| `emberdoor-growth` | 2,698 | 2,731 |
-| `emberdoor-legal` | 1,624 | 1,651 |
-| `emberdoor-business` | 1,512 | 1,534 |
-| `emberdoor-quality` | 1,481 | 1,513 |
-| `emberdoor-research` | 1,464 | 1,495 |
-| `emberdoor-data` | 1,406 | 1,419 |
-| `emberdoor-economics` | 1,334 | 1,367 |
-| `emberdoor-core` | 1,256 | 1,279 |
-| `emberdoor-ai` | 1,175 | 1,187 |
-| `emberdoor-oss` | 1,039 | 1,059 |
-| `emberdoor-ops` | 952 | 979 |
-| `emberdoor-security` | 558 | 560 |
-| `emberdoor-assurance` | 429 | 430 |
-| `emberdoor-marketing` | 423 | 425 |
-| `emberdoor-risk` | 419 | 421 |
-| `emberdoor-workflow` | 349 | 358 |
-| `emberdoor-infra` | 280 | 281 |
-| `emberdoor-accounting` | 268 | 269 |
-| `emberdoor-people` | 167 | 168 |
-| `emberdoor-deals` | 146 | 146 |
-| `emberdoor-games` | 141 | 141 |
-| `emberdoor-delivery` | 137 | 137 |
-| `emberdoor-standards` | 137 | 138 |
-| `emberdoor-support` | 129 | 130 |
-| `emberdoor-tax` | 129 | 129 |
-| `emberdoor-sales` | 127 | 128 |
-| `emberdoor-platforms` | 100 | 100 |
-| `emberdoor-service` | 95 | 95 |
-| **All 30 plugins** | **27,778** | **28,213** |
+| `emberdoor-dev` | 6,713 | 5,774 |
+| `emberdoor-pmo` | 3,694 | 2,819 |
+| `emberdoor-growth` | 3,266 | 2,731 |
+| `emberdoor-legal` | 1,853 | 1,651 |
+| `emberdoor-business` | 1,947 | 1,534 |
+| `emberdoor-quality` | 1,925 | 1,513 |
+| `emberdoor-research` | 1,582 | 1,495 |
+| `emberdoor-data` | 1,796 | 1,419 |
+| `emberdoor-economics` | 1,568 | 1,367 |
+| `emberdoor-core` | 1,623 | 1,279 |
+| `emberdoor-ai` | 1,568 | 1,187 |
+| `emberdoor-oss` | 1,373 | 1,059 |
+| `emberdoor-ops` | 1,273 | 979 |
+| `emberdoor-security` | 705 | 560 |
+| `emberdoor-assurance` | 540 | 430 |
+| `emberdoor-marketing` | 544 | 425 |
+| `emberdoor-risk` | 541 | 421 |
+| `emberdoor-workflow` | 452 | 358 |
+| `emberdoor-infra` | 369 | 281 |
+| `emberdoor-accounting` | 336 | 269 |
+| `emberdoor-people` | 225 | 168 |
+| `emberdoor-deals` | 180 | 146 |
+| `emberdoor-games` | 179 | 141 |
+| `emberdoor-standards` | 171 | 138 |
+| `emberdoor-delivery` | 176 | 137 |
+| `emberdoor-support` | 160 | 130 |
+| `emberdoor-tax` | 169 | 129 |
+| `emberdoor-sales` | 162 | 128 |
+| `emberdoor-office` | 146 | 117 |
+| `emberdoor-platforms` | 137 | 100 |
+| `emberdoor-service` | 117 | 95 |
+| **All 31 plugins** | **35,490** | **28,980** |
 
 *Method.* 2026-12-25, Emberdoor 0.3.7 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
