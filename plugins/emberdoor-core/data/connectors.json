@@ -138,7 +138,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "Reads return search queries and page URLs; either can hold personal data. Google omits rare 'anonymized queries' for privacy but does not say the rest are free of it. Store counts and outcomes; never query strings or URLs with a query part. get_site_details fields are undocumented: do not store them."
+    "note": "Reads return search queries and page URLs; either can hold personal data. Google omits rare 'anonymized queries' for user privacy, but does not say the remaining ones are free of personal data. Store counts per check and pass or fail; never query strings, or URLs with their query part. get_site_details fields are undocumented: do not store its output."
    }
   },
   {
@@ -154,7 +154,7 @@
     "M25"
    ],
    "expires": "2027-03-25",
-   "verified": true,
+   "verified": false,
    "server": {
     "value": "official",
     "source": [
@@ -275,7 +275,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "Reports can return full page URLs with query strings, search terms, transaction ids, city, age bracket and custom user dimensions, depending on the property. For UTM checks request campaign dimensions only; store counts and outcomes, never rows or raw tag values, since a tag can carry an email address."
+    "note": "Reports can return full page URLs with query strings, site search terms, transaction ids, city, age bracket and custom user-scoped dimensions; what these hold depends on the property. Thresholding covers only demographic and audience dimensions. For UTM checks request campaign dimensions only; store counts and outcomes, never rows or raw tag values, since a tag can carry an email address."
    }
   },
   {
@@ -430,7 +430,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "get_reviews returns author name, review text and device; orders can carry buyer postcode, state and purchase token. get_testers returns group addresses, not individual testers. M51 and M54 need only releases, tracks and listings: do not call the rest. Store version codes, rollout state and counts, never report rows."
+    "note": "get_reviews returns author name, review text and device; orders can carry buyer postcode, state and purchase token; voided purchases carry order ids and tokens. get_testers returns Google Group addresses, not individual testers. M51 and M54 need only releases, tracks and listings: do not call the others. Store version codes, rollout state and counts. Report exports return raw rows."
    }
   },
   {
@@ -446,7 +446,7 @@
     "M54"
    ],
    "expires": "2027-03-25",
-   "verified": true,
+   "verified": false,
    "server": {
     "value": "community",
     "source": [
@@ -457,10 +457,10 @@
     "name": "asc-mcp (zelentsov-dev/asc-mcp)"
    },
    "auth": {
-    "value": "An App Store Connect API key: a private key file (.p8), a key id and an issuer id",
+    "value": "An App Store Connect API key: a private key file, a key id and an issuer id",
     "source": [
      "https://github.com/zelentsov-dev/asc-mcp",
-     "https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api"
+     "https://developer.apple.com/tutorials/data/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api.json"
     ],
     "checkedOn": "2026-12-25"
    },
@@ -539,12 +539,12 @@
       "ASC_PRIVATE_KEY_PATH"
      ],
      "fileShapes": [
-      ".p8 private key file"
+      "private key file"
      ]
     },
     "source": [
      "https://github.com/zelentsov-dev/asc-mcp",
-     "https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api"
+     "https://developer.apple.com/tutorials/data/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api.json"
     ],
     "checkedOn": "2026-12-25",
     "note": "Apple says not to keep the key in a code repository; it can be downloaded once."
@@ -576,7 +576,7 @@
    "price": {
     "value": "unknown",
     "searched": [
-     "https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api",
+     "https://developer.apple.com/tutorials/data/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api.json",
      "https://developer.apple.com/support/terms/apple-developer-program-license-agreement/"
     ],
     "checkedOn": "2026-12-25",
@@ -585,7 +585,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "Apple documents tester names and email, and review nickname, title and body. The server also lists devices, team members, crash logs and feedback screenshots, with no documented fields. M52 and M54 need builds, versions and metadata only: run --read-only and avoid other reads. Store states and counts."
+    "note": "Apple documents tester first name, last name and email, and review nickname, title and body. The server also lists devices, team members, sandbox testers, crash logs and feedback screenshots; it documents no returned fields or redaction. M52 and M54 need builds, versions and metadata only: run --read-only, avoid the other reads, store states and counts."
    }
   },
   {
@@ -708,7 +708,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "search_search accepts any GAQL resource, including lead form submissions (submitted answers), click ids and user email addresses. Redaction is documented for the audit log, not results. M25 needs final URLs: query only URL fields. Store counts and outcomes, never rows, click ids or lead data."
+    "note": "search_search accepts any listed GAQL resource, including lead_form_submission_data (submitted form answers), click_view (click ids), customer_user_access (user emails) and local_services_lead_conversation. Redaction is documented for the audit log, not for results. M25 needs final URLs: query only ad and campaign URL fields; store counts and outcomes, never rows, click ids or lead data."
    }
   },
   {
@@ -830,7 +830,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "The described tools return products, data sources, upload status, account issues and programs; no response fields are given, so whether a read returns personal data is not settled. A sole trader's account name may name a person. Store counts and outcomes per product check, never account rows."
+    "note": "The tools read described return products, data sources, upload status, account issues and programs. The Account resource lists business name and homepage, no email. The page gives no response fields, so whether another read returns personal data is not settled; a sole trader's account name may name a person. Store counts and outcomes per product check, never account rows."
    }
   },
   {
@@ -846,7 +846,7 @@
     "M27"
    ],
    "expires": "2027-03-25",
-   "verified": true,
+   "verified": false,
    "server": {
     "value": "official",
     "source": [
@@ -958,7 +958,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "stripe_api_read reaches customers (name, email, phone, addresses, metadata), charges, payment methods, disputes and cardholders; stripe_analytics runs SQL over reporting tables. Store counts, totals and outcomes; never object ids, emails, metadata or card details. Use a sandbox or a key limited to the needed reads."
+    "note": "stripe_api_read reaches customers (name, email, phone, addresses, free-form metadata), charges, payment methods, disputes and cardholders; stripe_analytics runs SQL over reporting tables. Store counts, totals and outcomes; never object ids, emails, metadata or card details. Use a sandbox or an agent key limited to the needed reads. A platform key can also reach connected accounts' customers."
    }
   },
   {
@@ -1067,7 +1067,8 @@
     "source": [
      "https://pypi.org/project/mcp-server-bwt/"
     ],
-    "checkedOn": "2026-12-25"
+    "checkedOn": "2026-12-25",
+    "note": "The gate asks for fetch_url only on a server whose name holds bing, bwt or webmaster; under another name, set through connectors.map or not, it reads as a read."
    },
    "irreversible": {
     "value": [
@@ -1134,7 +1135,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "get_site_roles returns email addresses of site users and delegators. Query and URL reads return search terms and page addresses; no page read says personal queries are removed, so treat them as possibly personal. M25 does not need get_site_roles: do not call it. Store counts and outcomes, never queries, URLs or emails."
+    "note": "get_site_roles returns email addresses of site users, including delegators. Query statistics and URL reads return search terms and page addresses; no Microsoft page read says whether rare or personal queries are removed, so treat them as possibly personal. M25 does not need get_site_roles: do not call it. Store counts and outcomes, never queries, full URLs or emails."
    }
   },
   {
@@ -1153,7 +1154,7 @@
    "server": {
     "value": "official",
     "source": [
-     "https://developers.hubspot.com/mcp",
+     "https://developers.hubspot.com/ai-tools/mcp",
      "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
     ],
     "checkedOn": "2026-12-25",
@@ -1162,7 +1163,7 @@
    "auth": {
     "value": "OAuth with PKCE, acting as the user who authorised it",
     "source": [
-     "https://developers.hubspot.com/mcp",
+     "https://developers.hubspot.com/ai-tools/mcp",
      "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
     ],
     "checkedOn": "2026-12-25"
@@ -1250,14 +1251,14 @@
      ]
     },
     "source": [
-     "https://developers.hubspot.com/mcp"
+     "https://developers.hubspot.com/ai-tools/mcp"
     ],
     "checkedOn": "2026-12-25"
    },
    "personalData": {
     "value": "yes",
     "source": [
-     "https://developers.hubspot.com/mcp",
+     "https://developers.hubspot.com/ai-tools/mcp",
      "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
     ],
     "checkedOn": "2026-12-25",
@@ -1273,7 +1274,7 @@
    "licence": {
     "value": "unknown",
     "searched": [
-     "https://developers.hubspot.com/mcp",
+     "https://developers.hubspot.com/ai-tools/mcp",
      "https://legal.hubspot.com/developer-terms"
     ],
     "checkedOn": "2026-12-25",
@@ -1282,14 +1283,14 @@
    "price": {
     "value": "Included with every HubSpot seat for AI tools; what you build yourself counts toward the API capacity of the plan.",
     "source": [
-     "https://developers.hubspot.com/mcp"
+     "https://developers.hubspot.com/ai-tools/mcp"
     ],
     "checkedOn": "2026-12-25"
    },
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "Reads return contacts, owner names and emails, email engagement and the content of calls, emails, notes and conversations. Vendor pages differ on Sensitive Data access: assume it is possible. Access follows the signed-in user. Store counts and outcomes, never records, ids or message text; avoid conversation searches."
+    "note": "Reads return contacts, owners' names and emails, per-contact email engagement, and the content of calls, emails, notes and inbox conversations. Vendor pages differ on Sensitive Data: 'never available', yet a Super Admin can grant Claude's connector read access. Access follows the signed-in user. Store counts and outcomes, never records, ids or message text; avoid the conversation and communication searches."
    }
   },
   {
@@ -1391,7 +1392,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "The announcement says the server exposes tickets, knowledge and customer data; tool names and fields are not published. Assume ticket text, requester identity and attachments until shown otherwise. Store counts and outcomes only. Zendesk's API licence bars persistent copies and asks prompt deletion."
+    "note": "The announcement says the server exposes tickets, knowledge and customer data; tools and returned fields are not published, so what a read returns is not settled. Assume ticket text, requester identity and attachments until shown otherwise. Store counts and outcomes only, never ticket text, ids or requesters. Zendesk's API licence bars persistent copies and asks prompt deletion."
    }
   },
   {
@@ -1528,7 +1529,7 @@
    "privacyNote": {
     "reviewedBy": "privacy-engineer",
     "checkedOn": "2026-12-25",
-    "note": "The server documents reads of customers, vendors, employees, time activities, attachments, invoices and ledger reports; fields are not documented and reports may name people. Only writes can be switched off. Store counts, control totals and outcomes, never names, lines or attachments; do not call employee or time reads."
+    "note": "The server documents reads of customers, vendors, employees, time activities, attachments, invoices and ledger reports; returned fields are not documented. Ledger and receivables reports may name people. Read tools cannot be switched off, only writes. Store counts, control totals and outcomes; never names, invoice lines, attachments or employee and time records. Do not call employee or time reads."
    }
   }
  ]

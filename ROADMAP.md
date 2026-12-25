@@ -3025,10 +3025,11 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
 **Progress (2026-12-25, branch work/m70-connectors).** Seven of the eight boxes are ticked on `connectors.test.mjs`,
 `connector-credentials.test.mjs` and `check-connectors.mjs`. Facts were read at the pages named in
 `data/connectors.json` on 2026-12-25; `evidence-verifier` confirmed the eleven official or community claims, and the
-notes are `privacy-engineer`'s. Seven entries count as verified; Merchant Center, Bing, Zendesk and QuickBooks say
-what was not established. Read tool lists are partial where the entry says so. The second test of the box on
+notes are `privacy-engineer`'s. Four entries count as verified (Search Console, Play, Ads, HubSpot); the other seven
+have a server, sign-in or terms that were not established, or terms read only in part. Tool lists, read and outward,
+are partial where the entry says so (among them App Store Connect and QuickBooks). The second test of the box on
 `outwardTools` fails on fixtures, so it does not rest on empty lists. The gate now asks for `fetch_data_source`, and
-for `fetch_url` on a server named for Bing. Open: the `doctor` box. `doctor` prints `configured`, `absent` and
+for `fetch_url` only on a server whose name holds `bing`, `bwt` or `webmaster`: under another name it passes as a read. Open: the `doctor` box. `doctor` prints `configured`, `absent` and
 `could-not-measure` from the server names alone, and section 4.13 defines `configured` as present **and healthy**:
 health would mean starting a server of the user's, which `doctor` does not do. A maintainer decision is needed:
 accept "named" as the meaning, or ask for an opt-in probe. Also not done: the six platforms of revision 2o (in no

@@ -54,7 +54,9 @@ export function validateOutwardTools(t) {
   for (const [i, a] of (Array.isArray(t.actions) ? t.actions : []).entries()) {
     if (!isObj(a) || typeof a.operation !== 'string' || !a.operation || !GATED.has(a.class)) {
       problems.push(`actions[${i}] needs an "operation" and a "class" of outward or irreversible`);
+      continue;
     }
+    try { new RegExp(a.server ?? ''); } catch (e) { problems.push(`actions[${i}].server does not compile: ${e.message}`); }
   }
   return problems;
 }

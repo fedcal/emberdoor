@@ -151,3 +151,18 @@ describe('findApproval', () => {
     assert.equal(findApproval(d, base.tool, T).state, 'active');
   });
 });
+
+describe('actions that a read verb leads (M70)', () => {
+  const { table } = loadOutwardTools(TABLE_FILE);
+  const of = (name) => classifyTool(name, table).class;
+  test('a Merchant fetch and a Bing fetch are gated; a web-fetch server only reads', () => {
+    assert.equal(of('mcp__merchant__fetch_data_source'), 'outward');
+    assert.equal(of('mcp__mcp-server-bwt__fetch_url'), 'outward');
+    assert.equal(of('mcp__web-fetch__fetch_url'), 'read');
+  });
+  test('a malformed entry, or a server expression that does not compile, is rejected', () => {
+    for (const actions of [[{ class: 'outward' }], [{ operation: 'x', class: 'read' }], [{ operation: 'x', class: 'outward', server: '(' }]]) {
+      assert.notDeepEqual(validateOutwardTools({ ...table, actions }), [], JSON.stringify(actions));
+    }
+  });
+});

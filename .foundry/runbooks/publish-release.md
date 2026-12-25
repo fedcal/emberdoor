@@ -211,7 +211,7 @@ Expected, in order:
   (two test files fail until the READMEs are regenerated).
 - `release-tags --check`: "30 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
-- Site: `npm run gen` runs 31 generators; `gen:check` ends clean; the build ends with "Complete!". The
+- Site: `npm run gen` runs 32 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
 
 Generators read review dates from git history, and the bump edits generator inputs such as
