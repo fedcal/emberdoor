@@ -15,6 +15,18 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **`emberdoor-office`** (M66, first part), incubating and off by default: which agents are working, on which tool,
+  for how long, and which one waits for a permission. Its hooks record names, times and results for every session
+  on the computer, never a text or a path, in the plugin's own data folder. The skill `office` shows the record as text, checks that it holds
+  nothing else (exit 0 clean, 1 a line that must not be there, 2 nothing to read) and exports one session. It
+  has no control over an agent, and the build refuses a hook of this plugin that could have one. An agent with no news for a
+  minute is shown as unknown. Not in this part: the browser page, the pane beside the chat, the panels, and any measure on Windows
+  or Linux. Not yet watched in a live session.
+- A dated table of the projects that already draw an office of agents, with the condition under which ours stops
+  (`docs/research/agent-office-prior-art.md`).
+
 ## [0.3.7] — 2026-12-25
 
 ### Added

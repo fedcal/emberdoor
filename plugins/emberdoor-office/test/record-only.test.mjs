@@ -20,7 +20,9 @@ function tree(t, { hook = HOOK, event = 'PreToolUse', script = '', imported = ''
 }
 
 test('the plugin as it is only records', () => {
-  assert.deepEqual(checkRecordOnly({ root: REPO }), { status: 'clean', errors: [], unmeasured: [] });
+  const { hookFiles, ...result } = checkRecordOnly({ root: REPO });
+  assert.deepEqual(result, { status: 'clean', errors: [], unmeasured: [] });
+  assert.equal(hookFiles, 4, 'the recorder and the three files it imports');
 });
 
 test('a hook that could answer, block or wait is refused, also through a file it imports', (t) => {

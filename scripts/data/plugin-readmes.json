@@ -758,6 +758,32 @@
       "note": "No duration, end marker or refused licence list is proposed: without them the answer is 2."
     }
   },
+  "emberdoor-office": {
+    "summary": "emberdoor-office is a plugin that shows which agents are working in your Claude Code sessions, on which tool, for how long, and which one waits for a permission.",
+    "forWho": [
+      "Several agents work at once and nobody can say which one waits for you.",
+      "You want to look at a past session, or attach one to a bug report, without giving away what was said in it."
+    ],
+    "notFor": [
+      "Judging the work of an agent. It shows that something was reported, not that it is right.",
+      "Starting, stopping or answering an agent. It has no control of any kind.",
+      "A drawn office. This version shows text."
+    ],
+    "example": {
+      "skill": "emberdoor-office:office",
+      "text": "Who is working? The skill prints each session with its agents, their tool, their time and who waits for a permission."
+    },
+    "limits": [
+      "While the plugin is enabled its hooks record names of agents and tools, times and results, for every session on this computer. No text, no path.",
+      "An agent with no news for a minute is shown as unknown: it may be inside a long command.",
+      "Which gate refused a call, who called an agent and how an agent ended are not in the record.",
+      "Tried with inputs written by hand from the hooks reference, on macOS, and not yet in a live session."
+    ],
+    "config": {
+      "keys": [],
+      "note": "Enabling the plugin is the switch: its hooks record while it is enabled."
+    }
+  },
   "emberdoor-workflow": {
     "summary": "emberdoor-workflow is a plugin with engineering habits for any stack: shaping a change, planning, test-first work, root-cause debugging, code review and finishing a branch.",
     "forWho": [

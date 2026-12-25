@@ -33,7 +33,7 @@ export function checkRecordOnly({ root, plugin = PLUGIN }) {
   const dir = path.join(root, 'plugins', plugin);
   const file = path.join(dir, 'hooks', 'hooks.json');
   const label = path.relative(root, file);
-  if (!fs.existsSync(dir)) return { status: 'clean', errors: [], unmeasured: [] };
+  if (!fs.existsSync(dir)) return { status: 'clean', errors: [], unmeasured: [], hookFiles: 0 };
   try {
     const entries = Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')).hooks).flatMap(([event, list]) => list.flatMap((e) => e.hooks).map((hook) => ({ event, hook })));
     const wiring = entries.flatMap(({ event, hook }) => entryFaults(event, hook).map((fault) => `${label}: ${event} ${fault}`));
@@ -41,8 +41,8 @@ export function checkRecordOnly({ root, plugin = PLUGIN }) {
     const files = [...new Set([...scripts].flatMap((script) => [...withImports(script)]))];
     const code = files.flatMap((one) => ANSWERS.filter(([, sign]) => sign.test(fs.readFileSync(one, 'utf8'))).map(([what]) => `${path.relative(root, one)}: a hook of ${plugin} only records, and this file has ${what}`));
     const errors = [...wiring, ...code];
-    return { status: errors.length > 0 ? 'drift' : 'clean', errors, unmeasured: files.length > 0 ? [] : [`${label}: no hook script found`] };
+    return { status: errors.length > 0 ? 'drift' : 'clean', errors, unmeasured: files.length > 0 ? [] : [`${label}: no hook script found`], hookFiles: files.length };
   } catch (e) {
-    return { status: 'unmeasured', errors: [], unmeasured: [`${label}: ${e.message}`] };
+    return { status: 'unmeasured', errors: [], unmeasured: [`${label}: ${e.message}`], hookFiles: 0 };
   }
 }

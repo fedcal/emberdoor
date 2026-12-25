@@ -86,6 +86,7 @@
   "emberdoor-marketing:prepare-post": "social/post-2027-01-12",
   "emberdoor-marketing:prepare-video": "social/demo-video",
   "emberdoor-games:verify-game": "./my-game",
+  "emberdoor-office:office": "show",
   "emberdoor-oss:bootstrap-oss": ". --band B1 --dry-run",
   "emberdoor-oss:rfc": "new retry-budget",
   "emberdoor-oss:security-advisory": "intake report-2026-014",
