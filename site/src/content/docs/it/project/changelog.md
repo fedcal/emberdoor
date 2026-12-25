@@ -109,6 +109,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Changed
 
+- `emberdoor scan` also stops after 10,000 folders, as it does after 5,000 files, and says so in the report. It
+  follows links inside a project, so a few of them can stand for millions of folders.
 - `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
   `design-tokens`, `ux-review` and `ux-architect` name the new owners.
 - `design-direction`, `design-palette`, `design-typography`, `check-rendered-page` and `check-claim-sources` name

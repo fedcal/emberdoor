@@ -119,6 +119,7 @@ I file esistenti non vengono mai sovrascritti, quindi rieseguirlo ripara anzich√
 
 ```
 Initialised Emberdoor state in .emberdoor
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 ```
 

@@ -63,8 +63,20 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
 
    ```
    Initialised Emberdoor state in .emberdoor
+   Stacks found here, and the files that show it:
+     Node.js and TypeScript: frontend/package.json
+       pack node-typescript, in the plugin emberdoor-dev, which is not enabled here
+     Java and the JVM: pom.xml
+       no pack yet
+     Angular: frontend/package.json (it has $.dependencies['@angular/core'])
+       no pack yet
+   Nothing was switched on.
    Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
    ```
+
+   Le righe sugli stack dipendono dai file del tuo progetto e dai plugin che hai abilitato. Queste valgono per un
+   servizio con un `pom.xml` e un'applicazione Angular in `frontend/`, con il solo `emberdoor-core` abilitato.
+   La pagina [sugli stack](/it/how-to/check-a-stack/) dice che cosa fa un pacchetto.
 
    Quel singolo comando crea `.emberdoor/{scratch,memory/facts,runbooks,blackboard,metrics}`, scrive
    un `config.json` di default e un `overrides.json` vuoto, aggiunge `.emberdoor/scratch/`,
