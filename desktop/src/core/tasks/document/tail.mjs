@@ -1,5 +1,6 @@
 /**
- * What follows the `]` of a link: `(address "title")`, `[label]` or nothing, which may name a reference.
+ * What follows the `]` of a link: `(address "title")`, `[label]` or nothing, which may name a reference. Every answer
+ * is places in the text, never a copy of it: `{ from, to }` of the address, of the title and of the label.
  * Every search has a limit, so that a thousand links that never end cost a thousand times the limit at most.
  */
 import { LONGEST_ADDRESS } from './links.mjs';
@@ -7,22 +8,22 @@ import { LONGEST_ADDRESS } from './links.mjs';
 const TITLE = 1000;
 const spaces = (text, at) => { let end = at; while (text[end] === ' ' || text[end] === '\n') end += 1; return end; };
 
-/** `<in angle brackets>`, or up to a space or the bracket that was not opened inside it. */
+/** `<in angle brackets>`, or up to a space or the bracket that was not opened inside it. `end` is after it all. */
 export function addressAt(text, at) {
   if (text[at] === '<') {
     const ahead = text.slice(at + 1, at + LONGEST_ADDRESS);
     const length = ahead.search(/[<>\n]/);
-    return ahead[length] === '>' ? { to: ahead.slice(0, length), end: at + length + 2 } : null;
+    return ahead[length] === '>' ? { from: at + 1, to: at + 1 + length, end: at + length + 2 } : null;
   }
   let open = 0;
   let end = at;
   for (; end < text.length && !/\s/.test(text[end]); end += 1) {
     if (end - at > LONGEST_ADDRESS || open > 32) return null;
-    if (text[end] === '\\') end += 1;
+    if (text[end] === '\\' && end + 1 < text.length && !/\s/.test(text[end + 1])) end += 1;
     else if (text[end] === '(') open += 1;
     else if (text[end] === ')') { if (open === 0) break; open -= 1; }
   }
-  return { to: text.slice(at, end), end };
+  return { from: at, to: end, end };
 }
 
 /** The place after a title, the same place when there is none, or -1 when it does not close. */
@@ -35,13 +36,13 @@ export function titleEnd(text, at) {
 }
 
 function inBrackets(text, at) {
-  const found = addressAt(text, spaces(text, at + 1));
-  if (!found) return null;
-  const title = spaces(text, found.end);
+  const address = addressAt(text, spaces(text, at + 1));
+  if (!address) return null;
+  const title = spaces(text, address.end);
   const after = titleEnd(text, title);
-  if (after === -1) return null;
+  if (after === -1 || (after > title && title === address.end)) return null;
   const end = spaces(text, after);
-  return text[end] === ')' ? { to: found.to, title: text.slice(title, after), end: end + 1 } : null;
+  return text[end] === ')' ? { address, title: after > title ? { from: title, to: after } : null, end: end + 1 } : null;
 }
 
 export function tailAt(text, at) {
@@ -52,7 +53,7 @@ export function tailAt(text, at) {
   if (text[at] === '[') {
     const ahead = text.slice(at + 1, at + TITLE);
     const length = ahead.search(/[[\]]/);
-    if (ahead[length] === ']') return { label: ahead.slice(0, length), end: at + length + 2 };
+    if (ahead[length] === ']') return { label: { from: at + 1, to: at + 1 + length }, end: at + length + 2 };
   }
-  return { label: '', end: at };
+  return { label: { from: at, to: at }, end: at };
 }

@@ -73,20 +73,27 @@ function tableBlock(pile, { rows, before }) {
   place(pile, { type: 'table', align: Array(columns).fill(null), head: joined(head), rows: filled.map((row) => joined(row.cells)) });
 }
 
+/** A first number that no list is drawn with is written down as left out. */
+function numberLost(pile, { name, closing, attributes, raw }) {
+  if (name === 'ol' && !closing && attribute(attributes, 'start') !== null) leaveOut(pile.state.left, 'numbers', raw);
+}
+
 function close(pile) {
   const done = pile.open.pop();
+  if (done.name === 'list' && done.items.length === 0) numberLost(pile, done.tag);
   if (done.name === 'quote') place(pile, { type: 'quote', blocks: done.blocks });
   else if (done.name === 'list') place(pile, { type: 'list', ordered: done.ordered, start: done.ordered ? done.start : null, tight: true, items: done.items });
   else tableBlock(pile, done);
 }
 
-function structure(pile, { name, closing, attributes }) {
+function structure(pile, tag) {
+  const { name, closing, attributes } = tag;
   const kind = KINDS[name];
   const start = /^\d{1,9}$/.test(attribute(attributes, 'start') ?? '') ? Number(attribute(attributes, 'start')) : 1;
   end(pile);
   if (!closing) {
-    if (pile.open.length > DEEPEST) { pile.state.left.deep += 1; return; }
-    pile.open.push({ name: kind, ordered: name === 'ol', start, blocks: [], items: [], item: null, rows: [], row: null, cell: false, before: [] });
+    if (pile.open.length > DEEPEST) { pile.state.left.deep += 1; numberLost(pile, tag); return; }
+    pile.open.push({ tag, name: kind, ordered: name === 'ol', start, blocks: [], items: [], item: null, rows: [], row: null, cell: false, before: [] });
     return;
   }
   if (!pile.open.some((one) => one.name === kind)) return;
@@ -126,7 +133,7 @@ function element(pile, tag) {
   const { name, closing } = tag;
   if (CELLS.has(name)) tablePart(pile, tag);
   // In a cell there are only words; the end of its table still counts.
-  else if (inCell(pile) && !(name === 'table' && closing)) return false;
+  else if (inCell(pile) && !(name === 'table' && closing)) { numberLost(pile, tag); return false; }
   else if (Object.hasOwn(KINDS, name)) structure(pile, tag);
   else if (name === 'li') itemPart(pile, tag);
   else if (HEADING.test(name)) { end(pile); pile.level = closing ? 0 : Number(HEADING.exec(name)[1]); }

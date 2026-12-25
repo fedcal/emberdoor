@@ -4,10 +4,10 @@
  * The address of a `web` link is the one that would be opened, as the URL standard writes it.
  */
 import { hidesSomething, visible } from '../../plain.mjs';
+import { NAMED } from './entities.mjs';
 
 export const LONGEST_ADDRESS = 2048;
 const SCHEME = /^([A-Za-z][A-Za-z0-9+.-]*):/;
-const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', colon: ':', sol: '/', period: '.', num: '#', lpar: '(', rpar: ')', tab: '\t', newline: '\n', hellip: '…', mdash: '—', ndash: '–', copy: '©', rarr: '→', larr: '←', times: '×' };
 export const ENTITY = /&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z]{2,8});/y;
 
 export function entity(name) {

@@ -5,25 +5,22 @@
  * Blocks: `heading { level, id, mark, children }`, `paragraph { mark, children }`,
  * `list { ordered, start, tight, items: [{ checked, blocks }] }`, `quote { blocks }`,
  * `code { mark, language, text }`, `table { mark, align, head, rows }`, where a cell is a list of inline nodes.
- * Inline: `text { text, strong?, emphasis?, struck?, raised?, lowered?, inserted? }`, `code { text }`, `break`,
- * `link { kind, address, host?, differs?, children }` with a kind of links.mjs.
+ * Inline: `text { text, strong?, emphasis?, struck? }`, `code { text, strong?, emphasis?, struck? }`, `break`,
+ * `link { kind, address, host?, differs?, children }` with a kind of links.mjs. Texts of an HTML file may also be
+ * `raised`, `lowered` or `inserted`.
  *
  * Words of the document are only ever in `text`, `code` and `address`: what they say decides nothing.
  *
- * Unlike GitHub, on purpose: no picture, only its other words; no rule line; no HTML, so no `<details>` or link
- * written as a tag, only the marks of the words; comments are left out and counted; footnotes, emoji names and names of people and issues are
- * shown as written; front matter is shown as code; a line of a table with too many cells keeps them in the last one;
- * a tag that is not HTML, or an element that never closes, stays in sight; only the common named entities are read;
- * titles and the words after the language of a fence are not shown, and are counted as `asides`.
+ * Unlike GitHub, on purpose: a tag in Markdown is shown as it is written, and does nothing, but for the exact tag of
+ * a line break; no picture, only its other words; no rule line; footnotes, emoji names and names of people and
+ * issues are shown as written; front matter is shown as code; a line of a table with too many cells keeps them in
+ * the last one; only the common named entities are read. Comments, titles, the words after the language of a fence,
+ * the addresses of pictures and the lines of definitions are not in the blocks: `left.omitted` lists them.
  */
-import { blocksOf } from './blocks.mjs';
-import { pair } from './emphasis.mjs';
-import { shownWhole } from './faithful.mjs';
-import { htmlBlocks } from './html.mjs';
-import { inlineTokens } from './inline.mjs';
-import { budget, emptyLedger, leaveOut, MOST_BLOCKS, TooMany } from './ledger.mjs';
-import { tabsAsSpaces } from './lines.mjs';
-import { treeOf } from './tree.mjs';
+import { shownWhole } from './check/whole.mjs';
+import { html } from './html.mjs';
+import { TooMany } from './ledger.mjs';
+import { markdown } from './markdown.mjs';
 
 /** In bytes for bytes, in characters for a text. */
 export const LARGEST = 1024 * 1024;
@@ -38,51 +35,39 @@ function textOf(input) {
   if ((typeof input === 'string' ? input.length : input.byteLength) > LARGEST) return refusal('too-large');
   let text;
   try {
-    text = typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true }).decode(input);
+    text = typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(input);
   } catch {
     return refusal('not-utf8');
   }
-  return { ok: true, text: text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n') };
+  return { ok: true, text };
 }
-
-/** YAML at the top is shown as it is written: GitHub makes a table of it. */
-function frontMatter(lines) {
-  const end = lines[0] === '---' ? lines.indexOf('---', 1) : -1;
-  if (end === -1) return { head: [], rest: lines };
-  return { head: [{ type: 'code', language: 'yaml', text: lines.slice(1, end).join('\n') }], rest: lines.slice(end + 1) };
-}
-
-const blockBudget = () => budget(MOST_BLOCKS, 'too-many-blocks');
-
-function markdown(text, left) {
-  const shared = { references: new Map(), used: new Set(), definitions: [], left, count: blockBudget() };
-  const { head, rest } = frontMatter(text.split('\n').map(tabsAsSpaces));
-  const blocks = [...head, ...blocksOf(rest, shared)];
-  const tree = treeOf(blocks, { tokens: (raw) => inlineTokens(raw, shared), left });
-  // A definition that no link uses is as hidden as a comment: it is one of them.
-  for (const { label, line, first } of shared.definitions) leaveOut(left, first && shared.used.has(label) ? 'references' : 'comments', line);
-  return tree;
-}
-
-const html = (text, left) => treeOf(htmlBlocks(text, left, blockBudget()), { tokens: pair, left, goesOn: true });
 
 /** The parser of each format. A test hands `readWith` one with a mistake in it, to see the reader notice. */
 export const PARSERS = Object.freeze({ markdown, html });
 
+/** Markdown is proven whole or refused; an HTML text is read as well as it can be, and nobody approves on it. */
+const ANSWERS = {
+  markdown(source, { pieces, ...page }) {
+    return shownWhole(source, pieces, page) ? { ok: true, approvable: true, ...page } : refusal('not-shown-whole');
+  },
+  html: (source, page) => ({ ok: true, approvable: false, warning: 'html-not-proven', ...page }),
+};
+
 /**
- * `{ ok: true, blocks, contents, left }`, or `{ ok: false, reason }` with `not-text`, `too-large`, `not-utf8`,
- * `format`, `too-many-blocks`, `too-many-nodes`, `not-shown-whole` or `unreadable`. `left` counts, by kind, what is
- * not in the tree as written, and `left.omitted` holds its words. Each reading is checked (faithful.mjs): when a
- * letter or digit of the document is in neither, the answer is `not-shown-whole`, and nobody approves on it.
+ * `{ ok: true, approvable, blocks, contents, left }`, or `{ ok: false, reason }` with `not-text`, `too-large`,
+ * `not-utf8`, `format`, `too-many-blocks`, `too-many-nodes`, `not-shown-whole` or `unreadable`.
+ *
+ * `left` counts, by kind, what is not in the tree as written, and `left.omitted` holds its words: for Markdown every
+ * piece, in order, with its place `from` and `to` in the source.
+ * With `approvable: false` there is a `warning`: words may be missing with nothing that says so, and the page must
+ * not offer to approve what it shows.
  */
 export function readWith(parsers, input, { format = 'markdown' } = {}) {
   if (format !== 'markdown' && format !== 'html') return refusal('format');
   const read = textOf(input);
   if (!read.ok) return read;
-  const left = emptyLedger();
   try {
-    const tree = parsers[format](read.text, left);
-    return shownWhole(read.text, tree.blocks, left) ? { ok: true, ...tree, left } : refusal('not-shown-whole');
+    return ANSWERS[format](read.text, parsers[format](read.text));
   } catch (error) {
     // The page gets an answer whatever happens. The tests hold that no known input ends as `unreadable`.
     return refusal(error instanceof TooMany ? error.message : 'unreadable');

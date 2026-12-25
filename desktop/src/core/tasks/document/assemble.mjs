@@ -1,19 +1,22 @@
 /**
- * From tokens to the inline nodes of the tree: `text`, `code`, `link` and `break`, and no other. The tokens are
- * `text`, `code`, `break`, `on` and `off` (strong, emphasis, struck), and `open` and `close` of a link.
- * Every text passes here: what is not seen becomes a mark, and is counted.
+ * From the tokens of a Markdown block to the inline nodes of the tree: `text`, `code`, `link` and `break`, and no
+ * other. Every token says here, too, to which piece of the source its characters belong, and in which form.
  */
 import { visible } from '../../plain.mjs';
-import { leaveOut } from './ledger.mjs';
-import { namesAnother } from './links.mjs';
+import { LONGEST_ADDRESS, namesAnother } from './links.mjs';
 
+const FLAGS = ['strong', 'emphasis', 'struck'];
+const flagsOf = (on) => FLAGS.filter((flag) => on[flag] > 0);
 const marks = (text) => text.split('\ufffd').length - 1;
 
+/** The text as it is drawn. What is not seen becomes a mark, and is counted. */
 export function shown(text, left) {
   const seen = visible(text);
   left.hidden += marks(seen) - marks(text);
   return seen;
 }
+
+const say = (state, as, { i, j }, more) => state.said.say(as, state.raw.at(i), state.raw.at(j), more);
 
 function push(state, node) {
   state.nodes();
@@ -23,76 +26,79 @@ function push(state, node) {
 function flush(state) {
   if (state.words.length === 0) return;
   const text = shown(state.words.join(''), state.left);
-  state.words = [];
-  if (text === '') return;
-  const flags = Object.fromEntries(Object.entries(state.on).filter(([, times]) => times > 0).map(([flag]) => [flag, true]));
-  push(state, { type: 'text', text, ...flags });
+  push(state, { type: 'text', text, ...Object.fromEntries(state.flags.map((flag) => [flag, true])) });
   state.plain.push(text);
+  state.words = [];
 }
 
-function close(state) {
+/** A new node only where a word has other marks than the one before. */
+function word(state, v) {
+  if (v === '') return;
+  const flags = flagsOf(state.on);
+  if (flags.join() !== state.flags.join()) flush(state);
+  state.flags = flags;
+  state.words.push(v);
+}
+
+/** An address that is drawn character by character is in sight. In any other form, the written one is listed. */
+function address(state, token) {
+  const { link } = state;
+  const slice = state.raw.text.slice(token.i, token.j);
+  if (slice.length <= LONGEST_ADDRESS && link.address.toLowerCase().includes(slice.toLowerCase())) say(state, 'address', token);
+  else state.list('rewritten', state.raw.at(token.i), state.raw.at(token.j));
+}
+
+function close(state, token) {
   flush(state);
-  const { node, from, written } = state.link;
-  state.link = null;
-  state.into = state.out;
-  const words = state.plain.slice(from).join('');
-  // A link with no words to see is not seen: it is the last node, and goes, with its address written down.
-  if (words.trim() === '') {
-    state.out.pop();
-    state.plain.length = from;
-    if (words !== '') state.words.push(' ');
-    leaveOut(state.left, 'links', written);
-    return;
-  }
+  const { node, from, target } = state.open;
   if (node.kind === 'refused') state.left.links += 1;
-  // An address that is shown in another form than the written one may have lost words on the way.
-  const lower = written.toLowerCase();
-  if (!node.address.toLowerCase().includes(lower) && !words.toLowerCase().includes(lower)) leaveOut(state.left, 'rewritten', written);
-  if (namesAnother(words, node)) node.differs = true;
+  if (namesAnother(state.plain.slice(from).join(''), node)) node.differs = true;
+  say(state, 'close', token, { target });
+  Object.assign(state, { open: null, link: null, into: state.out });
 }
 
 const STEPS = {
-  text: (state, { v }) => state.words.push(v),
-  on: (state, { f }) => { flush(state); state.on[f] = (state.on[f] ?? 0) + 1; },
-  off: (state, { f }) => {
+  text: (state, token) => { say(state, token.as, token); word(state, token.v); },
+  quiet: (state, token) => say(state, token.as, token),
+  on: (state, token) => { say(state, 'on', token); state.on[token.f] += 1; },
+  off: (state, token) => { say(state, 'off', token); state.on[token.f] -= 1; },
+  break: (state, token) => { say(state, 'break', token); flush(state); push(state, { type: 'break' }); state.plain.push(' '); },
+  code: (state, { parts }) => {
     flush(state);
-    // A mark that ends without a beginning in this block says something that is not drawn.
-    if (!state.on[f]) state.loose = true;
-    else state.on[f] -= 1;
-  },
-  break: (state) => { flush(state); push(state, { type: 'break' }); state.plain.push(' '); },
-  code: (state, { v }) => {
-    flush(state);
-    const text = shown(v, state.left);
-    push(state, { type: 'code', text });
+    for (const part of parts) say(state, part.as, part);
+    const text = shown(parts.map((part) => part.v).join(''), state.left);
+    push(state, { type: 'code', text, ...Object.fromEntries(flagsOf(state.on).map((flag) => [flag, true])) });
     state.plain.push(text);
   },
-  open: (state, { link, written }) => {
-    // A link inside a link is only its words.
-    if (state.link) { state.inside += 1; return; }
-    flush(state);
-    const node = { type: 'link', ...link, children: [] };
-    push(state, node);
-    state.link = { node, from: state.plain.length, written };
-    state.into = node.children;
+  left: (state, { kind, i, j, apart }) => {
+    state.list(kind, state.raw.at(i), state.raw.at(j), apart ? { apart } : undefined);
+    if (apart) word(state, ' ');
   },
-  close: (state) => {
-    if (state.inside > 0) state.inside -= 1;
-    else if (state.link) close(state);
+  open: (state, token) => {
+    // An address inside the words of a link is only words, its angle brackets too.
+    if (state.link) { state.inside += 1; if (token.j > token.i) STEPS.text(state, { ...token, as: 'same', v: '<' }); return; }
+    flush(state);
+    say(state, 'open', token);
+    const node = { type: 'link', ...token.link, children: [] };
+    push(state, node);
+    Object.assign(state, { open: { node, from: state.plain.length, target: token.target }, link: node, into: node.children });
+  },
+  address,
+  close: (state, token) => {
+    if (state.inside === 0) { close(state, token); return; }
+    state.inside -= 1;
+    if (token.j > token.i) STEPS.text(state, { ...token, as: 'same', v: '>' });
   },
 };
 
-/**
- * The nodes, and the words a person reads in them. `nodes` counts them; with `goesOn`, as in HTML, a mark may stay
- * open at the end, because the next block takes it up.
- */
-export function assemble(tokens, { left, nodes, goesOn }) {
+/** The nodes, and the words a person reads in them. `shared` is what markdown.mjs makes for the whole text. */
+export function assemble(tokens, raw, shared) {
   const out = [];
-  const state = { left, nodes, out, into: out, link: null, inside: 0, words: [], plain: [], on: {}, loose: false };
+  const state = {
+    raw, out, into: out, left: shared.left, said: shared.said, list: shared.list, nodes: shared.nodes,
+    open: null, link: null, inside: 0, words: [], flags: [], plain: [], on: { strong: 0, emphasis: 0, struck: 0 },
+  };
   for (const token of tokens) STEPS[token.k](state, token);
   flush(state);
-  if (state.link) close(state);
-  const words = state.plain.join('');
-  if (state.loose || (!goesOn && Object.values(state.on).some((times) => times > 0))) leaveOut(left, 'marks', words);
-  return { nodes: out, words };
+  return { nodes: out, words: state.plain.join('') };
 }

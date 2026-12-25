@@ -21,13 +21,24 @@ function take(piles, run) {
     if (run.mark === '~' && opening.rest !== run.rest) break;
     const used = run.mark === '~' ? run.rest : Math.min(opening.rest, run.rest) > 1 ? 2 : 1;
     const f = FLAG_OF[run.mark][used - 1];
-    opening.on.push({ k: 'on', f });
-    run.off.push({ k: 'off', f });
+    opening.on.push({ k: 'on', f, used });
+    run.off.push({ k: 'off', f, used });
     opening.rest -= used;
     run.rest -= used;
     for (const other of Object.values(piles)) while (other.length > 0 && other.at(-1).place > opening.place) other.pop();
     if (opening.rest === 0) pile.pop();
   }
+}
+
+/** The signs of a run, from the left: those that close, those that stay in sight, those that open. */
+function marksOf(token, run) {
+  let at = token.i;
+  const placed = (sign) => { const i = at; at += sign.used; return { k: sign.k, f: sign.f, i, j: at }; };
+  const off = run.off.map(placed);
+  const i = at;
+  at += run.rest;
+  const left = run.rest > 0 ? [{ k: 'text', as: 'same', v: run.mark.repeat(run.rest), i, j: at }] : [];
+  return [...off, ...left, ...run.on.map(placed)];
 }
 
 export function pair(tokens) {
@@ -41,10 +52,5 @@ export function pair(tokens) {
     if (opens && run.rest > 0) piles[run.mark].push(run);
     return run;
   });
-  return tokens.flatMap((token, place) => {
-    const run = runs[place];
-    if (!run) return [token];
-    const left = run.rest > 0 ? [{ k: 'text', v: run.mark.repeat(run.rest) }] : [];
-    return [...run.off, ...left, ...run.on];
-  });
+  return tokens.flatMap((token, place) => (runs[place] ? marksOf(token, runs[place]) : [token]));
 }

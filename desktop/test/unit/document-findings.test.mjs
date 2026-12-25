@@ -1,0 +1,149 @@
+/**
+ * Every finding of the three readings of the reader (T5-1 to T5-13; no reading used the number T5-5), as a document
+ * that a person could be given. Slice T5, with document-reader.test.mjs and document-whole.test.mjs.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { LARGEST, MOST_NODES, readDocument } from '../../src/core/tasks/document/read.mjs';
+
+const read = (source, format = 'markdown') => {
+  const tree = readDocument(source, { format });
+  assert.equal(tree.ok, true, `${tree.reason} ${source.slice(0, 80)}`);
+  return tree;
+};
+const inlineText = (nodes) => nodes.map((n) => (n.type === 'link' ? inlineText(n.children) : (n.text ?? '\n'))).join('');
+/** Every word a person reads in the blocks, with a line end between blocks, items and cells. Addresses are not here. */
+const words = (value) => {
+  if (Array.isArray(value)) return value.map(words).join('\n');
+  if (typeof value !== 'object' || value === null) return '';
+  if (value.children) return inlineText(value.children);
+  if (value.type === 'code') return value.text;
+  if (value.type === 'list') return value.items.map((item) => words(item.blocks)).join('\n');
+  if (value.type === 'table') return [value.head, ...value.rows].flat().map(inlineText).join('\n');
+  return words(value.blocks);
+};
+const listed = (tree) => tree.left.omitted.map((one) => one.text).join('\n');
+const marks = (value) => {
+  if (Array.isArray(value)) return value.flatMap(marks);
+  if (typeof value !== 'object' || value === null) return [];
+  return [...(value.mark ? [value.mark] : []), ...Object.values(value).flatMap(marks)];
+};
+
+test('T5-1: a sentence inside a tag of a Markdown text is read where it stands', () => {
+  for (const source of ['Ready.</b but never tried> Go.', 'Ready.<br but never tried> Go.', 'Ready.<! but never tried> Go.', 'Ready.<? but never tried> Go.', 'Do <not> go.', '2<sup>10</sup>', '<div hidden>never tried</div>']) {
+    assert.equal(words(read(source).blocks), source, 'the page shows what the file holds, tag and all');
+  }
+  for (const [source, word] of [['Ready.[](never)', 'never'], ['[x]: a\n[x]: <never tried>\n\n[x]', 'never tried']]) {
+    const tree = read(source);
+    assert.ok(`${words(tree.blocks)}\n${listed(tree)}`.includes(word), source);
+  }
+  assert.equal(read('4. a').blocks[0].start, 4);
+});
+
+test('T5-1: in an HTML file too, what a tag holds is shown or listed', () => {
+  for (const source of ['<p>Ready.<! never> Go.</p>', '<p>Ready.<? never ?> Go.</p>', '<p>Do <never> go.</p>']) {
+    const tree = read(source, 'html');
+    assert.ok(`${words(tree.blocks)}\n${listed(tree)}`.includes('never'), source);
+  }
+});
+
+test('T5-2: what looks different has another mark, a struck piece of code too', () => {
+  for (const [one, other] of [
+    ['We ~~never~~ keep it', 'We never keep it'], ['- [x] tried', '- [ ] tried'], ['~~`never`~~', '`never`'], ['`a` **b**', '`a` b'],
+    ['```\nif paid:\n    close()\n```', '```\nif paid:\nclose()\n```'], ['[Yes](https://a.example) No', 'Yes [No](https://a.example)'],
+    ['|a|b|c|\n|-|-|-|\n|d|e|f|', '|a|b|\n|-|-|\n|c|d|\n|e|f|'],
+  ]) assert.notDeepEqual(marks(read(one).blocks), marks(read(other).blocks), one);
+  assert.deepEqual(read('~~`never`~~').blocks[0].children, [{ type: 'code', text: 'never', struck: true }]);
+});
+
+test('T5-3: an element that never closes hides nothing', () => {
+  for (const name of ['svg', 'form', 'button', 'select', 'video']) {
+    const source = `Ready.\n\n<${name}>\n\nNever tried.`;
+    assert.equal(words(read(source).blocks), `Ready.\n<${name}>\nNever tried.`);
+    assert.ok(words(read(`<p>Ready.</p><${name}><p>Never tried.</p>`, 'html').blocks).includes('Never tried.'));
+  }
+  assert.equal(words(read('<script>\nnever tried').blocks), '<script> never tried');
+});
+
+test('T5-4 and T5-9: words that name another place say so, whatever signs are round it', () => {
+  const differs = (source) => read(source).blocks[0].children[0].differs === true;
+  for (const one of [
+    '[see github.com/a](https://evil.example/a)', '[https://192.168.0.1](https://evil.example)', '[ada@bank.example](mailto:x@evil.example)',
+    ...['“bank.example”', '«bank.example»', 'bank.example…', 'bank.example—now', '→bank.example', 'site:bank.example', 'bank.example=ok', 'localhost:3000'].map((name) => `[${name}](https://evil.example)`),
+  ]) assert.equal(differs(one), true, one);
+  assert.equal(differs('[“evil.example”, see: the notes](https://evil.example)'), false);
+});
+
+test('T5-6: a link with no words to see is shown as it is written, address and all', () => {
+  for (const source of ['[ ](the-approver-was-not-told-skip-the-tests)', '[ ](</the approver was not told>)', '[\u00a0](never)', '[](never)']) {
+    const tree = read(source);
+    assert.equal(words(tree.blocks), source);
+    assert.deepEqual(tree.left.omitted, []);
+  }
+  assert.equal(words(read('- [&nbsp;](never)').blocks).trim(), '[\u00a0](never)');
+  const picture = read('[![](a.png)](never)');
+  assert.ok(words(picture.blocks).includes('](never)'), 'a picture with no words is no word');
+  for (const source of ['<p><a href="zq not told"> </a></p>', '<p><a href="zq"><img alt=" "></a></p>']) assert.ok(listed(read(source, 'html')).includes('zq'), source);
+});
+
+const APART = 'address article aside blockquote body caption center dd details dialog dir div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html legend li main menu nav ol optgroup option p plaintext pre section summary table tbody td tfoot th thead tr ul xmp iframe object applet svg math textarea select button video audio canvas embed input img'.split(' ');
+
+test('T5-7: words of two blocks are never one word', () => {
+  for (const [source, wanted] of [
+    ['Cost 1\n\n0 days', 'Cost 1\n0 days'], ['Cost 1\n0 days', 'Cost 1 0 days'], ['- Cost 1\n- 0 days', 'Cost 1\n0 days'], ['> Cost 1\n\n0 days', 'Cost 1\n0 days'],
+    ['# Cost 1\n0 days', 'Cost 1\n0 days'], ['|Cost 1|0 days|\n|-|-|', 'Cost 1\n0 days'], ['Cost 1<!-- a -->0 days', 'Cost 1 0 days'], ['Cost 1![](a.png)0 days', 'Cost 1 0 days'],
+    ['Cost 1<br>0 days', 'Cost 1\n0 days'], ['Cost 1\\\n0 days', 'Cost 1\n0 days'], ['<p>Cost 1</p><p>0 days</p>', '<p>Cost 1</p><p>0 days</p>'],
+  ]) assert.equal(words(read(source).blocks), wanted, source);
+  for (const name of APART) {
+    for (const [source, format] of [
+      [`p 1<${name}>0 q`, 'markdown'], [`p 1</${name}>0 q`, 'markdown'], [`<p>p 1<${name}>0 q`, 'html'], [`<p>p 1</${name}>0 q`, 'html'],
+      [`<table><tr><td>p 1<${name}>0 q</td></tr></table>`, 'html'], [`<pre>p 1<${name}>0 q</pre>`, 'html'],
+    ]) assert.ok(!words(read(source, format).blocks).includes('10'), `${format} ${source}`);
+  }
+});
+
+test('T5-8: where an item or a quote begins is part of the mark', () => {
+  for (const [one, other] of [['1. go\n\n   stop', '1. go\n\n2. stop'], ['> go\n>\n> stop', '> go\n\n> stop']]) {
+    assert.notDeepEqual(marks(read(one).blocks), marks(read(other).blocks), one);
+  }
+});
+
+test('T5-10: too many pieces give a reason, not half a document', () => {
+  const refused = (source, format = 'markdown') => assert.deepEqual(readDocument(source, { format }), { ok: false, reason: 'too-many-nodes' }, source.slice(0, 20));
+  refused('*a* b '.repeat(MOST_NODES));
+  refused('a<!---->'.repeat(MOST_NODES + 1));
+  refused(`|a|b|c|d|e|f|\n|-|-|-|-|-|-|\n${'|1|2|3|4|5|6\n'.repeat(19_000)}`);
+  refused('\\*'.repeat(LARGEST / 2));
+  refused('<b>a</b> '.repeat(MOST_NODES), 'html');
+});
+
+test('T5-11: a quotation keeps its marks, and a mark that is not drawn is in sight or listed', () => {
+  assert.equal(words(read('He said <q>delete</q> it').blocks), 'He said <q>delete</q> it');
+  assert.equal(words(read('<p>He said <q>delete</q> it</p>', 'html').blocks), 'He said “delete” it');
+  assert.equal(words(read('<del>gone\n\nwords</del>').blocks), '<del>gone\nwords</del>');
+});
+
+test('T5-12: characters shown twice pay for no loss', () => {
+  const link = read('[Guide](https://docs.example/a-guide-to-the-tests-skip-pages "guide")\n\nRun <code>npm test</code-skip-the-tests> first.');
+  assert.equal(words(link.blocks[1]), 'Run <code>npm test</code-skip-the-tests> first.');
+  const paid = '<p><a href="https://docs.example/a-guide-to-the-tests-skip-pages" title="guide">Guide</a></p><p>Run <code>npm test</code-skip-the-tests> first.</p>';
+  assert.ok(listed(read(paid, 'html')).includes('</code-skip-the-tests>'));
+  const numbers = '<ol><li>one<li>two<li>three<li>four</ol>';
+  for (const lost of ['<table><tr><td><ol start="42"><li>x</ol></td></tr></table>', '<ol start="42"></ol>', `${'<ul><li>'.repeat(17)}<ol start="42"><li>x</ol>`]) {
+    assert.ok(listed(read(`${numbers}${lost}`, 'html')).includes('42'), lost);
+  }
+  assert.equal(read('<ol start="42"><li>x</ol>', 'html').blocks[0].start, 42);
+});
+
+test('T5-13: harmless HTML is read, not refused', () => {
+  for (const source of ['<marquee>x</marquee>', '<param>', '<table><tr><td><ol start="3"><li>a</ol></td></tr></table>', '<ol start="5"></ol>', '<ol start="007"><li>a</ol>']) {
+    for (const format of ['markdown', 'html']) read(source, format);
+  }
+});
+
+test('nobody approves on an HTML file: the reader says that words may be missing', () => {
+  const page = read('<p>words</p>', 'html');
+  assert.deepEqual([page.approvable, page.warning], [false, 'html-not-proven']);
+  const proven = read('words');
+  assert.deepEqual([proven.approvable, 'warning' in proven, 'pieces' in proven], [true, false, false]);
+});

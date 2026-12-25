@@ -5,8 +5,6 @@
  * added later is in it too. It does not come from the place: it stays when text is added or moved around the block.
  * Equal blocks are counted in their order.
  */
-import { assemble, shown } from './assemble.mjs';
-import { budget, MOST_NODES } from './ledger.mjs';
 import { sha256 } from './sha256.mjs';
 
 /** What is not a sight of the block: its own name, and the empty lines between the items of its list. */
@@ -33,31 +31,24 @@ function idOf(state, words) {
   return id;
 }
 
-const read = (state, raw) => assemble(state.tokens(raw), state);
-
 const MAKE = {
   paragraph(state, context, { raw }) {
-    const inline = read(state, raw);
-    if (inline.words.trim() === '') return null;
-    return marked(state, context, { type: 'paragraph', children: inline.nodes });
+    const inline = state.reader.words('paragraph', raw, state);
+    return inline && marked(state, context, { type: 'paragraph', children: inline.nodes });
   },
   heading(state, context, { level, raw }) {
-    const inline = read(state, raw);
+    const inline = state.reader.words('heading', raw, { ...state, level });
     const id = idOf(state, inline.words);
     state.contents.push({ id, level, text: inline.words.trim() });
     return marked(state, context, { type: 'heading', level, id, children: inline.nodes });
   },
-  code(state, context, { language, text }) {
-    const lines = text.split('\n').map((line) => shown(line.replaceAll('\t', '    '), state.left)).join('\n');
-    const name = /^[\w+#.-]{1,30}$/.test(language) ? language : '';
-    return marked(state, context, { type: 'code', language: name, text: lines });
-  },
+  code: (state, context, block) => marked(state, context, { type: 'code', language: block.language, text: state.reader.code(block, state.quotes) }),
   table(state, context, { align, head, rows }) {
-    const cell = (raw) => { state.nodes(); return read(state, raw).nodes; };
+    const cell = (raw) => { state.reader.nodes(); return state.reader.words('cell', raw, state).nodes; };
     return marked(state, context, { type: 'table', align, head: head.map(cell), rows: rows.map((row) => row.map(cell)) });
   },
   quote(state, context, { blocks }) {
-    return { type: 'quote', blocks: made(state, `${context}${holding({ type: 'quote' })}`, blocks, 'first') };
+    return { type: 'quote', blocks: made({ ...state, quotes: state.quotes + 1 }, `${context}${holding({ type: 'quote' })}`, blocks, 'first') };
   },
   list(state, context, list) {
     const around = `${context}${holding(list)}`;
@@ -71,8 +62,8 @@ function made(state, context, blocks, first = '') {
   return blocks.map((block, i) => MAKE[block.type](state, i === 0 ? `${context}${first}` : context, block)).filter(Boolean);
 }
 
-/** `tokens` turns the words of one block into tokens; `left` counts what is left out. */
-export function treeOf(blocks, { tokens, left, goesOn = false }) {
-  const state = { tokens, left, goesOn, nodes: budget(MOST_NODES, 'too-many-nodes'), marks: new Map(), ids: new Map(), contents: [] };
+/** `reader` reads the words of a block and the text of a code block, for the format of the source. */
+export function treeOf(blocks, reader) {
+  const state = { reader, quotes: 0, marks: new Map(), ids: new Map(), contents: [] };
   return { blocks: made(state, '', blocks), contents: state.contents };
 }

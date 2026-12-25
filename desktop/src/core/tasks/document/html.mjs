@@ -4,10 +4,12 @@
  * link, the other words for a picture and the first number of a list. Everything else is written down as left out,
  * and a name that is not HTML is shown as written.
  */
+import { assemble, shown } from './html-assemble.mjs';
 import { containers } from './html-containers.mjs';
-import { leaveOut } from './ledger.mjs';
+import { budget, emptyLedger, leaveOut, MOST_BLOCKS, MOST_NODES } from './ledger.mjs';
 import { decoded, destination } from './links.mjs';
 import { ALONE, apart, attribute, closer, FLAGS, kindOfRest, KNOWN, lowered, nothingElse, QUIET, SEPARATE, tagAt, WITH_CONTENT } from './tags.mjs';
+import { treeOf } from './tree.mjs';
 
 /** They part cells, and nothing inside one. */
 const CELL_PARTS = new Set(['td', 'th', 'tr']);
@@ -91,7 +93,8 @@ function literalElement(state, tag) {
   const { inside, end, after } = contentOf(state, tag);
   if (end !== -1) {
     const closed = tagAt(state.text.slice(end, after), 0);
-    if (!closed || !nothingElse(closed)) leaveOut(state.left, 'html', state.text.slice(end, after));
+    // The search finds any name that begins so: another one is no end of this element, and its words are written down.
+    if (closed?.name !== tag.name || !nothingElse(closed)) leaveOut(state.left, 'html', state.text.slice(end, after));
   }
   if (tag.name === 'code') state.words.push({ k: 'code', v: literal(state, inside).replace(/\s+/g, ' ') });
   else state.blocks.pre(literal(state, inside).replace(/^\n/, ''));
@@ -119,11 +122,12 @@ function element(state, tag, at) {
   const { name, closing } = tag;
   if (!KNOWN.has(name)) { say(state, '<'); return at + 1; }
   if (WITH_CONTENT.has(name) || ALONE.has(name)) return removed(state, tag, at);
-  rest(state, tag, state.text.slice(at, tag.end));
+  const raw = state.text.slice(at, tag.end);
+  rest(state, tag, raw);
   if (!closing && (name === 'pre' || name === 'code')) return literalElement(state, tag);
   // Outside a cell the block ends here; inside one, its words are set apart by a space.
   if (SEPARATE.has(name) && !CELL_PARTS.has(name)) state.blocks.end();
-  if (!state.blocks.element(tag)) inlineElement(state, tag);
+  if (!state.blocks.element({ ...tag, raw })) inlineElement(state, tag);
   return tag.end;
 }
 
@@ -145,7 +149,7 @@ function angle(state, at) {
   return at + 1;
 }
 
-export function htmlBlocks(source, left, count) {
+function htmlBlocks(source, left, count) {
   const state = { text: source, left, count, words: [], linked: false, on: {}, find: closer(lowered(source)) };
   state.blocks = containers(state);
   let at = 0;
@@ -155,4 +159,24 @@ export function htmlBlocks(source, left, count) {
   }
   if (at < source.length) text(state, source.slice(at));
   return state.blocks.all();
+}
+
+/** How the tree reads the words of a block of HTML: they are tokens already. */
+function reader(left) {
+  const state = { left, nodes: budget(MOST_NODES, 'too-many-nodes'), goesOn: true };
+  return {
+    nodes: state.nodes,
+    words(type, tokens) {
+      const read = assemble(tokens, state);
+      return type === 'paragraph' && read.words.trim() === '' ? null : read;
+    },
+    code: ({ text: words }) => words.split('\n').map((line) => shown(line.replaceAll('\t', '    '), left)).join('\n'),
+  };
+}
+
+/** An HTML text as the tree. Nothing proves that it holds every word: read.mjs says so with `approvable: false`. */
+export function html(source) {
+  const left = emptyLedger();
+  const text = source.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+  return { ...treeOf(htmlBlocks(text, left, budget(MOST_BLOCKS, 'too-many-blocks')), reader(left)), left };
 }

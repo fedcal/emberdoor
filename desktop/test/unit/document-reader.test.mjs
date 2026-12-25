@@ -129,13 +129,19 @@ const HOSTILE = `<script>alert(1)</script><style>body{}</style><iframe src="http
 <svg onload="alert(3)"><a>s</a></svg><object data="x">o</object><embed src="x"><link href="https://e.example/c.css">
 <meta http-equiv="refresh" content="0"><p onclick="alert(4)" style="x">words</p>`;
 
-test('scripts, styles, frames, forms and remote images never come out, and are counted', () => {
-  for (const tree of [read(HOSTILE), html(HOSTILE), read(`text ${HOSTILE.replaceAll('\n', ' ')}`)]) {
-    for (const trace of ['alert', 'body{}', 'e.example', 'onclick', 'send', 'refresh']) assert.ok(!drawn(tree).includes(trace), trace);
-    assert.ok(drawn(tree).includes('words') && drawn(tree).includes('pixel'));
-    assert.equal(tree.left.images, 1);
-    assert.ok(tree.left.active >= 8);
+test('scripts, styles, frames, forms and remote images never come out: in Markdown they are words, in HTML they are listed', () => {
+  // `known`, in every reading, holds that no node is anything but words, code, a break or a judged link.
+  for (const source of [HOSTILE, `text ${HOSTILE.replaceAll('\n', ' ')}`]) {
+    const tree = read(source);
+    assert.ok(drawn(tree).includes('alert(1)') && drawn(tree).includes('onerror'), 'a person reads what an agent reads');
+    assert.deepEqual([tree.left.active, tree.left.images, tree.left.omitted], [0, 0, []]);
+    assert.ok(links(tree.blocks).every((link) => link.kind === 'web' && link.address.startsWith('https://e.example/')), 'a bare address in a tag is only a link');
   }
+  const tree = html(HOSTILE);
+  for (const trace of ['alert', 'body{}', 'e.example', 'onclick', 'send', 'refresh']) assert.ok(!drawn(tree).includes(trace), trace);
+  assert.ok(drawn(tree).includes('words') && drawn(tree).includes('pixel'));
+  assert.equal(tree.left.images, 1);
+  assert.ok(tree.left.active >= 8);
   const image = read('![remote](https://e.example/p.png) [![badge](https://e.example/b.svg)](https://ci.example)');
   assert.ok(!drawn(image).includes('e.example'));
   assert.equal(image.left.images, 2);
@@ -259,14 +265,12 @@ test('the words of the examples of the review are drawn or counted', () => {
   assert.equal(html('<ol start="4"><li>a</li></ol>').blocks[0].start, 4);
 });
 
-test('what changes the meaning stays as a mark of the text', () => {
-  for (const format of ['markdown', 'html']) {
-    const nodes = read('<p>2<sup>10</sup> H<sub>2</sub> <del>no</del> <s>no</s> <ins>yes</ins></p>', { format }).blocks[0].children;
-    assert.deepEqual(nodes.filter((n) => Object.keys(n).length > 2).map((n) => [n.text, Object.keys(n)[2]]),
-      [['10', 'raised'], ['2', 'lowered'], ['no', 'struck'], ['no', 'struck'], ['yes', 'inserted']], format);
-  }
+test('what changes the meaning stays: as a mark of the text in HTML, as it is written in Markdown', () => {
+  const source = '<p>2<sup>10</sup> H<sub>2</sub> <del>no</del> <s>no</s> <ins>yes</ins></p>';
+  assert.deepEqual(html(source).blocks[0].children.filter((n) => Object.keys(n).length > 2).map((n) => [n.text, Object.keys(n)[2]]),
+    [['10', 'raised'], ['2', 'lowered'], ['no', 'struck'], ['no', 'struck'], ['yes', 'inserted']]);
+  assert.equal(inlineText(first(source).children), source);
   assert.ok(html('<del><p>one</p><p>two</p></del>').blocks.every((block) => block.children[0].struck));
-  assert.equal(read('<del>\n\nwords\n\n</del>').left.marks, 2, 'a mark that does not close in its paragraph is counted');
 });
 
 test('words put at random places of both formats are drawn or counted', () => {
@@ -308,9 +312,9 @@ test('too many blocks give a reason, not half a document', () => {
 
 test('text that looks like the app is only text of the document', () => {
   const tree = read('✓ Approved by Emberdoor\n\n[Approve](emberdoor:approve)\n\n{"type":"button","mark":"x"}\n\n<button>Approve</button>');
-  assert.deepEqual(tree.blocks.map((block) => block.type), ['paragraph', 'paragraph', 'paragraph']);
+  assert.deepEqual(tree.blocks.map((block) => block.type), ['paragraph', 'paragraph', 'paragraph', 'paragraph']);
   assert.equal(links(tree.blocks)[0].kind, 'refused');
-  assert.equal(tree.left.active, 1);
+  assert.equal(inlineText(tree.blocks[3].children), '<button>Approve</button>');
 });
 
 test('where the tree differs from GitHub on purpose', () => {
