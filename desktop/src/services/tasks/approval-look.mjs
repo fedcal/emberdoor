@@ -79,6 +79,14 @@ function changeOf({ lapsed, last, found, task, yes, digest }) {
   return { by: null, at: null, lines: changesIn(linesOf(yes.words), linesOf(wordsOf(task))).lines };
 }
 
+/** The address of this person, or why there is none: a git that did not answer never makes them somebody who is not the author. */
+async function emailOf(analysisBranch, folder) {
+  try {
+    const author = await analysisBranch.author(folder);
+    return author ? { email: author.email } : { email: null, whyNoEmail: 'no-author' };
+  } catch { return { email: null, whyNoEmail: 'author-not-read' }; }
+}
+
 export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile, githubRead, delivery, project, tasks, waiting, now }) {
   const rulesOf = shared(async (folder) => taskRulesOf(await mainBranchFile.read(folder, RULES_NAME)), now, (rules) => rules.wasRead);
   /** The account on the forge, for a task of any platform: only those count for an approval. */
@@ -90,8 +98,8 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
   }, now, (me) => me !== null);
 
   async function judging(folder, task, { fresh = false } = {}) {
-    const [rules, me, author, found] = await Promise.all([rulesOf(folder, fresh), meOf(folder, fresh).catch(() => null), analysisBranch.author(folder), analysisBranch.read(folder, task.key)]);
-    return { rules, me, email: author?.email ?? null, work: found.versions ?? [], task };
+    const [rules, me, author, found] = await Promise.all([rulesOf(folder, fresh), meOf(folder, fresh).catch(() => null), emailOf(analysisBranch, folder), analysisBranch.read(folder, task.key)]);
+    return { rules, me, ...author, work: found.versions ?? [], task };
   }
 
   /** The last yes of this person that is on the branch, also when nobody can be asked who they are. */

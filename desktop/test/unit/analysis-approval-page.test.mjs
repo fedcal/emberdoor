@@ -123,6 +123,24 @@ describe('before a yes', () => {
     }
   });
 
+  test('when git does not say who the person is the page says that, before a yes and when theirs cannot be judged', async () => {
+    const silent = () => { throw new CommandError('analysis-git-silent'); };
+    for (const [author, en, it] of [[silent, /git did not say what your name is/, /git non ha detto come ti chiami/], [() => null, /git does not know your name/, /git non conosce il tuo nome/]]) {
+      for (const [language, words] of [['en', en], ['it', it]]) {
+        const world = approvalsWorld({ writer: 'marta@example.invalid', unread: { author } });
+        const s = await page(world, { language });
+        assert.match(s.words(), words);
+        assert.equal(s.byId('approve-analysis').props.disabled, true);
+        world.add({});
+        await s.read();
+        assert.match(s.words(), /The answers that are there cannot be read|Le risposte che ci sono non si riescono a leggere/);
+        assert.match(s.words(), words);
+        assert.equal(s.byId('approve-analysis'), undefined);
+        assert.doesNotMatch(s.words(), /It takes the network|Serve la rete/);
+      }
+    }
+  });
+
   test('what stops it at the press is said, and nothing is written', async () => {
     const s = await page();
     s.world.platformTask = taskFrom({ text: 'Another.' });

@@ -67,7 +67,7 @@ A row that is not known does not stop the approval: it is shown, and lets nobody
 - The message of the commit has `Task-Text:`, the digest of the text of the task that was read when it was saved.
 
 **A save sends nothing.** Sending is `tasks.writes` with the kind `commit`, one version at a time. A task that is only on this computer is refused before anything is prepared.
-After `done` the clone notes where the platform's branch is, as `git push` does.
+After `done` the clone notes where the platform's branch is, as `git push` does, also when git does not say who the person is. When it cannot be noted the version is sent all the same, and until the next `git fetch` the page says that the others do not see it yet.
 
 The fact `analysis` of the step is null with no analysis and in a folder that is no repository. It throws when there is one that cannot be read, two languages included, and when git did not say:
 `no-git`, `git-silent` (no answer in time) and `git-refused`. `no-repository` is only what git itself said. `author` throws in the same three cases, and is null only when git has no name. Many tasks ask together: they share one look at the branches for two seconds, and

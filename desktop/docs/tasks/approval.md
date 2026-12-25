@@ -27,6 +27,8 @@ again; an older copy never counts.
 
 - **What is not known counts against the approval.** The group is made of everybody in the rules, everybody who made a version, and who has the task. An address that nobody can match is another person. An assignee on Jira is never compared with an account of GitHub, so there the answer is `not-known`.
 - Own work is told by the address that git signs with here, and by the numbered address that GitHub gives to who keeps theirs private.
+- **When git does not say who the person is, nobody knows whether it is their own work.** Then somebody on the list may not approve (`author-not-read` when git did not answer, `no-author` when it has no name), unless every version has a numbered address, which says who made it.
+  An answer of theirs that is there already cannot be judged either: `of` throws, as for a list that was not read. The answers of the others do not depend on it.
 - Without a repository on the platform there is no list, so nobody can approve.
 
 ## Giving a yes
@@ -42,7 +44,7 @@ dialog and after it, and a difference stops it. `whyNotYes` in `services/tasks/a
 
 What comes back is `{ outcome, reason?, detail? }`: `done`, `cancelled`, `refused`, `unknown`, and for a withdrawal `waits`. **A yes is on the platform
 or nowhere**: after a no or a refusal its commit is taken away here too. After `unknown` the commit stays, and `finish` looks first: when it
-did not arrive, its commit goes away then, and the person can answer again.
+did not arrive, its commit goes away then, and the person can answer again. What arrived is `done` also when this clone cannot note it: then the page says that something was not sent until the next `git fetch`.
 
 ## It lapses, and it is taken back
 

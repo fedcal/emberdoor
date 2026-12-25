@@ -3,7 +3,8 @@
  *
  *   read(project, key)            what is there: `{ state: 'found', … }` as below, `{ state: 'absent' }`, or why nobody can say
  *   save(project, version)        one more version, as a commit on that branch of this computer. Nothing leaves it
- *   sent(project, { key, commit, author })   the platform showed this commit on the branch: this clone notes it, as `git push` does
+ *   sent(project, { key, commit, author })   the platform showed this commit on the branch: this clone notes it, as `git push` does.
+ *                               `author` can be null, and git then signs the note as it does its own
  *   author(project)               the name and the address that the person gave to git, or null when there is none. It throws when git does not say
  *
  * What is read is what git has here: the branch of this computer, or the one that was last fetched when that is further on. The
@@ -253,7 +254,7 @@ function createWriting({ git, objects, known, read, forget }) {
 
   async function sent(project, { key, commit, author }) {
     const { there = null } = await read(project, key);
-    const noted = await git.inOwn(project, ({ theirs }) => theirs(['update-ref', '--no-deref', `${THERE}${key}`, commit, there ?? '0'.repeat(commit.length)], { env: signedBy(author) }));
+    const noted = await git.inOwn(project, ({ theirs }) => theirs(['update-ref', '--no-deref', `${THERE}${key}`, commit, there ?? '0'.repeat(commit.length)], author ? { env: signedBy(author) } : {}));
     forget();
     return noted.code === 0;
   }

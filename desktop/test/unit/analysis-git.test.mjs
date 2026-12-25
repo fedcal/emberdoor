@@ -129,7 +129,7 @@ test('a version that arrived is sent, also when git does not say who the person 
   const tasks = { store: { read: async () => task }, drafts: {}, facts: { give() {} }, writes: { send: async () => ({ outcome: 'done', calls: [{ after: '1'.repeat(40) }] }) } };
   const all = commands({ project, tasks, tell() {}, askToConfirm: async () => true }, { branch });
   assert.equal((await all['analysis.send']({ id: task.id, preview: 'p' })).outcome, 'done');
-  assert.equal(noted.length, 0);
+  assert.equal(noted[0][1].author, null, 'and it is noted without a name');
 });
 
 describe('the page', () => {

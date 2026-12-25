@@ -73,8 +73,7 @@ function createSending({ tasks, delivery, branch, authorOf, tell }) {
       const result = await tasks.writes.send(preview);
       // What the platform showed is noted here, so that the next one goes on from it. When that fails the page only looks behind.
       if (result.outcome === 'done') {
-        const author = await authorOf(folder).catch(() => null);
-        if (author) await branch.sent(folder, { key: task.key, commit: result.calls[0].after, author });
+        await branch.sent(folder, { key: task.key, commit: result.calls[0].after, author: await authorOf(folder).catch(() => null) }).catch(() => false);
       }
       tell('task');
       return result;
