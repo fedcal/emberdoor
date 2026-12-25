@@ -17,6 +17,7 @@
  *
  * Node standard library only. Reads the disk (realpath, lstat, readlink); never writes.
  */
+import { step } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SECRETS, DOCUMENTED_EXAMPLES, secretMatches } from './secrets.mjs';
@@ -51,6 +52,7 @@ const posix = (p) => p.replace(/\\/g, '/');
 // with a double-star-slash, the default `**/*.lock` included, never matched anything.
 export function globMatch(glob, target, foldCase = false) {
   if (foldCase) return globMatch(foldName(glob), foldName(target));
+  step(glob.length + target.length);
   let re = '';
   for (let i = 0; i < glob.length; i += 1) {
     const c = glob[i];
@@ -84,6 +86,7 @@ export function realRelative(rootDir, abs) {
   let real = null;
   let hops = 0;
   while (real === null) {
+    step(cur.length + tail.length);
     try { real = fs.realpathSync.native(cur); } catch {
       // A dangling symlink (`y.json -> .emberdoor/approvals.json` before that file exists) still
       // says where the write lands: follow it (re-review of fdbe3cf).
@@ -145,6 +148,7 @@ export const secretExempt = ({ rel }) => EXAMPLE_FILE.test(rel);
  * pattern anchored on its key name (aws_secret_access_key = …) matches more than the credential.
  */
 export function findSecret(content) {
+  step(content.length * SECRETS.length);
   for (const s of SECRETS) {
     if (secretMatches(s, content).some((m) => !DOCUMENTED_EXAMPLES.some((example) => m.includes(example)))) return s;
   }

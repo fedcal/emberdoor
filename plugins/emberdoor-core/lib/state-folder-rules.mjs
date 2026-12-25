@@ -11,6 +11,7 @@
  * exist these functions say nothing and the other rules decide.
  * Node standard library only.
  */
+import { step } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { foldName } from './fold-name.mjs';
@@ -25,6 +26,7 @@ import { FOLD_CASE } from './write-rules.mjs';
  */
 export function secondFolder(target) {
   for (let at = path.resolve(target); path.dirname(at) !== at; at = path.dirname(at)) {
+    step(at.length);
     const other = path.basename(at);
     // Where the disk ignores letter case, `.X` and `.x` are one folder (write-rules.mjs).
     const named = FOLD_CASE ? foldName(other) : other;

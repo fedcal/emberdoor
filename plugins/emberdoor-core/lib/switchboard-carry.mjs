@@ -13,6 +13,7 @@
  *
  * `commands` come from scan() of lib/heredoc-data.mjs. Node standard library only; reads nothing from disk.
  */
+import { step } from './judge-budget.mjs';
 import path from 'node:path';
 
 const ASSIGNED = /^([A-Za-z_]\w*)\+?=/;
@@ -50,7 +51,7 @@ const STARTED_BY_OTHERS = /(?:^|\/)\.[^/]+(?:\/[^/]*)?$|hook|husky/i;
 const MAX_ROUNDS = 12;
 
 const base = (text) => path.posix.basename(text);
-const after = (words) => { let at = 0; while (at < words.length && words[at].plain && KEYWORDS.has(words[at].text)) at += 1; return words.slice(at); };
+const after = (words) => { step(words.length); let at = 0; while (at < words.length && words[at].plain && KEYWORDS.has(words[at].text)) at += 1; return words.slice(at); };
 /** The command itself: without `then`, `time`, and values given to it alone. */
 function body(words) {
   const rest = after(words);
@@ -97,6 +98,7 @@ function rewritesProject(own) {
 
 /** Can this command run a document called `name`? */
 function runsDocument(own, name) {
+  step(own.length);
   if (!own.length) return false;
   const texts = own.map((w) => w.text);
   const has = own.some((w) => standsFor(w, name));
@@ -112,6 +114,7 @@ function runsDocument(own, name) {
 
 /** The files the command writes its text to, null when one of them is not spelled out. */
 function storedIn({ words, targets }) {
+  step(targets.length);
   const own = body(words);
   const files = [...targets, ...(own[0]?.text === 'tee' ? own.slice(1).filter((w) => !/^-./.test(w.text)) : [])];
   const known = files.every((w) => { const slash = w.text.lastIndexOf('/'); return !w.text.includes('$()') && !w.glob && w.refs.every((r) => r.at < slash); });
@@ -129,7 +132,7 @@ export function otherLanguage(command) {
 
 /** The heredocs, delimiter in quotes, that no shell of the call reads: a backtick or a `$(` in them is only text. */
 export function notShell(commands) {
-  const others = (c) => commands.filter((o) => o !== c).map((o) => body(o.words));
+  const others = (c) => step(commands.length) ?? commands.filter((o) => o !== c).map((o) => body(o.words));
   return commands.filter((c) => c.heredocs.length && otherLanguage(c) && (isOtherProgram(body(c.words)[0])
     || (storedIn(c) ?? []).length > 0 && storedIn(c).every((name) => others(c).every((own) => isOtherProgram(own[0]) || !runsDocument(own, name)))))
     .flatMap((c) => c.heredocs.filter((h) => h.quoted));
@@ -138,6 +141,7 @@ export function notShell(commands) {
 /** The text of `command` is stored in files that no other command of the call can run. */
 function storedIsData(command, commands) {
   const names = storedIn(command);
+  step(commands.length);
   if (!names?.length) return false;
   const rest = commands.filter((c) => c !== command);
   const others = rest.map((c) => body(c.words));
@@ -154,6 +158,7 @@ function storedIsData(command, commands) {
 
 /** Does the word stand for this file? `*.md` does when the pattern can be its name. */
 function standsFor(word, name) {
+  step(word.glob ? 20 * (word.text.length + name.length) : word.text.length + 4);
   const last = base(word.text);
   if (word.text.includes(name) || last === '') return word.text.includes(name);
   if (!word.glob) return false;
@@ -173,11 +178,13 @@ function carriers(commands, holds, bodyNames) {
     if (round > MAX_ROUNDS) return null;
     before = found.size + files.size + Number(printed);
     for (const c of commands) {
+      step(c.words.length);
       const own = after(c.words);
       const naming = [...c.words, ...c.targets, ...c.given].some((w) => holds(w, found)) || bodyNames(c);
       printed ||= functions.size > 0 && naming;
       if (naming || gives(c)) for (const f of storedIn(c) ?? []) files.add(f);
       if (c.read.some((w) => [...files].some((f) => standsFor(w, f)))) {
+        step(commands.length);
         for (const o of commands) if (TAKES_LINES.has(body(o.words)[0]?.text)) for (const w of body(o.words).slice(1)) if (/^\w+$/.test(w.text)) found.add(w.text);
       }
       if (c.inside && (gives(c) || [...c.words, ...c.given].some((w) => holds(w, found)) || bodyNames(c))) found.add(c.inside);

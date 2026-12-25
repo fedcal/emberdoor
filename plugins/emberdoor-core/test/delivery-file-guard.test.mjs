@@ -70,6 +70,43 @@ describe('a write to the tenant file is asked', () => {
     ask(outcome(await runShell(dir, `echo x > .github/workflows/new.yml; echo x > ${FILE}`)), 'two files');
   });
 
+  test('a file that cannot be told, in a command that holds the name of the tenant file, is asked, override or not', async () => {
+    const held = [`F=${FILE}; echo x > "$(echo "$F" | cat)"`, `F=.github/workflows/new.yml; G=${FILE}; echo x > "$(echo "$F" "$G" | cut -d' ' -f2)"`,
+      `echo x > .github/workflows/new.yml; F=${FILE}; echo x > "$(echo "$F" | cat)"`];
+    for (const overrides of [[], [overrideFor('protected-path')]]) {
+      const dir = root({ overrides });
+      for (const command of held) {
+        const o = outcome(await runShell(dir, command));
+        assert.deepEqual([o.decision, o.rule], ['ask', 'protected-path'], `${command}: ${JSON.stringify(o)}`);
+        assert.ok(o.reason.includes(FILE), o.reason);
+        const skill = outcome(await runShell(dir, command, { event: 'PreSkillShellCommand' }));
+        assert.equal(skill.decision, 'deny', command);
+        assert.doesNotMatch(skill.reason, /overrides\.json/);
+      }
+    }
+    const covered = root({ overrides: [overrideFor('protected-path')] });
+    assert.equal(outcome(await runShell(covered, 'F=.github/workflows/new.yml; echo x > "$(echo "$F" | cat)"')).decision, 'none');
+  });
+
+  test('a command that was not judged whole is asked, override or not, and is offered none', async () => {
+    const deep = (command) => Array.from({ length: 5 }).reduce((inner) => `sh -c ${JSON.stringify(inner)}`, command);
+    // About 1.5 s of work: on a busy machine the clock of the gate can end first, and that stops it too.
+    const many = Array.from({ length: 1200 }, (_, i) => `X=n${i}.a.b.c.d.e.f; `).join('');
+    const commands = [deep(`echo x > ${FILE}`), deep('echo x > docs/a.md'), `${many}F=${FILE}; echo x > "$(echo "$F" | cat)"`];
+    for (const overrides of [[], [overrideFor('protected-path')]]) {
+      const dir = root({ overrides });
+      for (const command of commands) {
+        const o = outcome(await runShell(dir, command));
+        const late = command.startsWith(many) && o.decision === 'deny' && /too large to judge in the time/.test(o.reason);
+        if (!late) assert.deepEqual([o.decision, o.rule], ['ask', 'protected-path'], `${command.slice(0, 60)}: ${JSON.stringify(o)}`);
+        assert.doesNotMatch(o.reason, /overrides\.json/);
+        const skill = outcome(await runShell(dir, command, { event: 'PreSkillShellCommand' }));
+        assert.equal(skill.decision, 'deny', command.slice(0, 60));
+        assert.doesNotMatch(skill.reason, /overrides\.json/);
+      }
+    }
+  });
+
   test('the reason offers no override for this file', async () => {
     const o = outcome(await runShell(root(), SHELL_WRITES[0][1], { event: 'PreSkillShellCommand' }));
     assert.equal(o.decision, 'deny', 'a command a skill injects cannot be asked');
