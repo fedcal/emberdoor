@@ -175,3 +175,12 @@ test('a backslash, a bar or a line break in a value stays inside its cell of the
   assert.equal(row.replace(/\\./g, '').split('|').length - 1, 7, row);
   assert.ok(row.includes('| one two |') && !row.includes('\r'), JSON.stringify(row));
 });
+
+test('two comments on one line give both licences and both authors', () => {
+  for (const [open, close] of [['<!--', '-->'], ['<!--', '--!>'], ['/*', '*/']]) {
+    const say = (words) => `${open} ${words} ${close}`;
+    const tags = parseTags(`${say('SPDX-License-Identifier: CC0-1.0')}${say('SPDX-License-Identifier: CC-BY-NC-4.0')}\n${say('SPDX-FileCopyrightText: 2026 A')}${say('SPDX-FileCopyrightText: 2026 B')}\n`);
+    assert.deepEqual(tags.licences, ['CC0-1.0', 'CC-BY-NC-4.0']);
+    assert.deepEqual(tags.authors, ['2026 A', '2026 B']);
+  }
+});
