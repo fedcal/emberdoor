@@ -1,13 +1,14 @@
-/** The two stand-ins that the slices of the tasks are tested against: a `gh`, and a platform in memory. */
+/** The stand-ins that the slices of the tasks are tested against: a `gh`, a `git` whose platform is a folder, and a platform in memory. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { execFile, execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { REASONS } from '../../src/core/tasks/platform.mjs';
 import { problemsOf } from '../../src/core/tasks/task.mjs';
 import { answerAsPlatform } from '../e2e/stand-in-gh.mjs';
+import { addressOf, folderAsPlatform, setPlatform } from '../e2e/stand-in-git.mjs';
 import { ANSWERS as OF_THE_REMOTE, PATHS } from '../github.mjs';
 import { createStandInPlatform, taskFrom } from '../tasks/platform.mjs';
 
@@ -55,6 +56,37 @@ test('it can change its answer between two questions, refuse, be late, and give 
   assert.deepEqual([silent.code, silent.stdout], [1, '']);
   assert.deepEqual(await lines(s, 'gh-sent.txt'), [{ asked: `PATCH ${issue}`, input: '{"state":"closed"}' }]);
   assert.ok((await lines(s, 'gh.txt')).every(Array.isArray));
+});
+
+test('it gives what a file has at that moment, and the time of every answer', async (t) => {
+  const s = await home(t);
+  const [file, ref] = [path.join(s.home, 'tip'), 'repos/example/orders/git/ref/heads/analysis/70'];
+  await answerAsPlatform(s, { answers: { [ref]: { fill: file, body: { object: { sha: '@fill' } } } } });
+  assert.equal((await gh(s, ['api', ref])).code, 1, 'nothing is there yet');
+  await writeFile(file, 'abc\n');
+  const { stdout, ...there } = await gh(s, ['api', ref]);
+  assert.deepEqual([bodyOf({ stdout, ...there }).object.sha, there.code], ['abc', 0]);
+  assert.ok(Math.abs(Date.now() - Date.parse(/^Date: (.+)$/m.exec(stdout)[1])) < 60_000);
+});
+
+test('the stand-in for git reaches the folder of the platform and no other place', { skip: process.platform === 'win32' && 'the stand-in is a shell script' }, async (t) => {
+  const s = await home(t);
+  const bare = path.join(s.home, 'platform.git');
+  execFileSync('git', ['init', '-q', '--bare', bare]);
+  await folderAsPlatform(s, { place: 'example/orders', bare });
+  const git = (args, env = {}) => new Promise((resolve) => { execFile(path.join(s.home, 'bin', 'git'), args, { env: { HOME: s.home, GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C', ...env } }, (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stderr })); });
+  const mine = addressOf('example/orders');
+  assert.equal((await git(['ls-remote', mine.replace('//', '//marta@')])).code, 0, 'the address of a push');
+  assert.equal((await git(['--git-dir', bare, 'ls-remote', 'origin'], { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'remote.origin.url', GIT_CONFIG_VALUE_0: mine })).code, 0, 'the address of a fetch');
+  for (const other of ['https://example.invalid/a/b.git', 'ssh://example.invalid/a', bare]) {
+    const { code, stderr } = await git(['-c', 'protocol.allow=always', 'ls-remote', other]);
+    assert.deepEqual([code, /transport '\w+' not allowed/.test(stderr)], [128, true], stderr);
+  }
+  await setPlatform(s, false);
+  assert.equal((await git(['ls-remote', mine.replace('//', '//marta@')])).code, 128);
+  await setPlatform(s, true);
+  assert.equal((await git(['ls-remote', mine.replace('//', '//marta@')])).code, 0);
+  assert.deepEqual((await readFile(path.join(s.home, 'git.txt'), 'utf8')).trim().split('\n'), ['ls-remote file', 'ls-remote file', 'ls-remote none', 'ls-remote none', 'ls-remote none', 'ls-remote file', 'ls-remote file']);
 });
 
 const TASKS = [taskFrom({ sourceId: '70', title: 'Export' }), taskFrom({ sourceId: '71', title: 'Import', assignees: ['9919'] }), taskFrom({ sourceId: '72', title: 'Print' })];

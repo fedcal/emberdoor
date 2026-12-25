@@ -5,6 +5,7 @@
  *                                      ask together, or within a few seconds, share one answer, and `fresh` asks again
  *   shown(of).look(task)               for the page. A thing that nobody can say is null
  */
+import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { branchOf, folderOf, readAnalysis, touchesIn } from '../../core/tasks/analysis.mjs';
 import { lettingGo, mayApprove } from '../../core/tasks/may-approve.mjs';
@@ -73,10 +74,18 @@ function changeOf({ lapsed, last, found, task, yes, digest }) {
     // A number can be of another text: what is shown as before is what was approved, or nothing.
     if (!approved || approved.text === null || digest.sha256(approved.text) !== last.subject.document) return null;
     const { by, at } = found.versions.at(-1);
-    return { by, at, lines: changesIn(approved.text, found.text).lines };
+    return { by, at, mark: markBetween(approved.text, found.text), lines: changesIn(withoutMark(approved.text), withoutMark(found.text)).lines };
   }
   if (lapsed !== 'task-changed' || !yes?.text.includes(last.subject.task)) return null;
-  return { by: null, at: null, lines: changesIn(linesOf(yes.words), linesOf(wordsOf(task))).lines };
+  return { by: null, at: null, mark: null, lines: changesIn(linesOf(yes.words), linesOf(wordsOf(task))).lines };
+}
+
+/** The address of this person, or why there is none: a git that did not answer never makes them somebody who is not the author. */
+async function emailOf(analysisBranch, folder) {
+  try {
+    const author = await analysisBranch.author(folder);
+    return author ? { email: author.email } : { email: null, whyNoEmail: 'no-author' };
+  } catch { return { email: null, whyNoEmail: 'author-not-read' }; }
 }
 
 export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile, githubRead, delivery, project, tasks, waiting, now }) {
@@ -90,8 +99,8 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
   }, now, (me) => me !== null);
 
   async function judging(folder, task, { fresh = false } = {}) {
-    const [rules, me, author, found] = await Promise.all([rulesOf(folder, fresh), meOf(folder, fresh).catch(() => null), analysisBranch.author(folder), analysisBranch.read(folder, task.key)]);
-    return { rules, me, email: author?.email ?? null, work: found.versions ?? [], task };
+    const [rules, me, author, found] = await Promise.all([rulesOf(folder, fresh), meOf(folder, fresh).catch(() => null), emailOf(analysisBranch, folder), analysisBranch.read(folder, task.key)]);
+    return { rules, me, ...author, work: found.versions ?? [], task };
   }
 
   /** The last yes of this person that is on the branch, also when nobody can be asked who they are. */
@@ -118,7 +127,7 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
         stop: whyNotYes({ facts, found, right, isHeld: Boolean(held) }),
         gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, letting: lettingGo(touchesIn(found.text).touches),
         right, me: given.me && person(given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,
-        isRead: facts.approvals !== null, notValid, lapsed,
+        isRead: facts.approvals !== null && (!held || given.rules.wasRead), notValid, lapsed,
         last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, reason: last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),

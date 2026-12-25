@@ -6,7 +6,10 @@
  *
  *   asked   the path, which the app always gives last; before it the method, unless it is GET: `PATCH repos/a/b/issues/1`
  *   reply   { body, code, headers, wait }: 200 at once unless it says otherwise. { ends: 1 } is a program that ends without
- *           any answer of the platform. A list of replies is given in turn, and the last one stays
+ *           any answer of the platform. A list of replies is given in turn, and the last one stays. With `fill`, the path of
+ *           a file, `@fill` in the body is what that file has at that moment, and without the file the thing is not found
+ *
+ * Every answer has the time in `Date`, as those of the platform have.
  *
  * What nobody wrote an answer for is not found. In the home of the test, `gh.txt` has the arguments of each call, one list
  * for each line, and `gh-sent.txt` what was sent with `--input -`, as { asked, input }.
@@ -23,7 +26,7 @@ const OF_THE_SLICES = joinOnce('answer of gh', files.map((file) => file.default)
 
 const fileOf = (s) => path.join(s.home, 'bin', 'gh');
 const inTurn = (reply) => (Array.isArray(reply) ? reply : [reply]);
-const asPrinted = (wait) => (reply) => ({ wait: reply.wait ?? wait, ...(reply.ends ? { code: reply.ends, stdout: '', stderr: 'error connecting' } : printed(reply.code ?? 200, reply.body ?? '', reply.headers)) });
+const asPrinted = (wait) => (reply) => ({ wait: reply.wait ?? wait, fill: reply.fill, ...(reply.ends ? { code: reply.ends, stdout: '', stderr: 'error connecting' } : printed(reply.code ?? 200, reply.body ?? '', reply.headers)) });
 
 /** The program itself, written out whole: it runs apart from the test, and is given only texts. */
 function program({ log, sent, replies, missing }) {
@@ -35,7 +38,10 @@ function program({ log, sent, replies, missing }) {
   if (args.includes('--input')) appendFileSync(sent, `${JSON.stringify({ asked, input: readFileSync(0, 'utf8') })}\n`);
   const times = readFileSync(log, 'utf8').trim().split('\n').filter((line) => askedBy(JSON.parse(line)) === asked).length;
   const turns = Object.hasOwn(replies, asked) ? replies[asked] : [missing];
-  const { code, stdout, stderr, wait } = turns[Math.min(times, turns.length) - 1];
+  const turn = turns[Math.min(times, turns.length) - 1];
+  const filled = () => { try { return { ...turn, stdout: turn.stdout.replaceAll('@fill', readFileSync(turn.fill, 'utf8').trim()) }; } catch { return missing; } };
+  const { code, stdout: said, stderr, wait } = turn.fill ? filled() : turn;
+  const stdout = said.replace('\r\n', () => `\r\nDate: ${new Date().toUTCString()}\r\n`);
   setTimeout(() => { process.stdout.write(stdout); process.stderr.write(stderr); process.exitCode = code; }, wait);
 }
 

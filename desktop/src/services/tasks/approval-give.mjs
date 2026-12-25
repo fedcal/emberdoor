@@ -24,9 +24,16 @@ const say = (key, values = {}) => [`confirm.analysisApproval.${key}`, values];
 export const refused = (reason, detail) => ({ outcome: 'refused', reason, ...(detail ? { detail } : {}) });
 const timeOf = (date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
+const pairsOf = (values) => JSON.stringify(values).slice(1, -1);
+/** In few lines: the question before the sending has room for all of them, and no page shows the ones that it would leave out. */
+function written({ schema, subject: { document: fingerprint, task, ...subject }, answer, by, ownWork, at, enforcement, ...more }) {
+  const lines = [pairsOf({ schema, answer, ownWork, enforcement }), pairsOf({ by, at }), `"subject":{${pairsOf(subject)}`, `${pairsOf({ document: fingerprint, task })}}`, pairsOf(more)];
+  return `{${lines.filter(Boolean).join(',\n')}}\n`;
+}
+
 /** The text of a file, only when the app's own reader takes it. */
 function fileOf(approval, now) {
-  const text = `${JSON.stringify(approval, null, 2)}\n`;
+  const text = written(approval);
   if (approvalIn(text, { now }).problems.length > 0) throw new CommandError('unexpected');
   return text;
 }
@@ -106,7 +113,7 @@ function createWriting({ analysisBranch, tasks, waiting, looking }, { put, takeA
     for (const { writeId } of open) {
       const { outcome, calls } = await tasks.writes.look(writeId);
       if (outcome === 'unknown' || outcome === 'partly') return 'unknown';
-      if (outcome === 'done') await analysisBranch.sent(folder, { key: task.key, commit: calls.at(-1).after, author: await analysisBranch.author(folder) });
+      if (outcome === 'done') await analysisBranch.sent(folder, { key: task.key, commit: calls.at(-1).after, author: await analysisBranch.author(folder).catch(() => null) }).catch(() => false);
       else { found = 'refused'; await takeAway(folder, task, calls.at(-1).after); }
     }
     return found;
