@@ -503,11 +503,38 @@ Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent until `look` has found out. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
+- **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: the program of the earlier write has ended, or was ended, before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
+- The times of the first and of the last attempt are saved on disk *before* the adapter is started, and given to the next attempt (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
 - Approving an analysis and answering a trial are **not** kinds. They go through the service of approvals, which alone holds the function that writes an `approval.v1`, and uses `commit` underneath.
 - **git runs nothing of the project.** A commit is made without the working folder: objects written directly, the reference sent with its expected old value, hooks and filters of the repository switched off. A project that refuses unsigned commits refuses these, and the page says so.
 
 The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is changed once, by F2: it then reads its answers from one file for each slice.
+
+### 2.3 The program for Jira
+
+`plugins/emberdoor-pmo/scripts/jira-task.mjs` (slice J1) reads one JSON object and writes one; its own header holds the whole form. What its caller, W1 and J2, must know:
+
+- **The name of the key and the email come from the person's own settings, never from a file of the project.** The site comes from the committed file. Who chooses the name chooses which secret is sent to the site as a password.
+- A write is given `writeId`, new for each change, 16 characters or more and never used by another computer, and `sentAt`, the times of the attempts *before* this one:
+
+```ts
+/** null: no attempt is left in the record. Otherwise both times were saved before the program was started. */
+type SentAt = null | { first: string, last: string };
+```
+
+| The attempt answered | Its time in the record | What may follow |
+|---|---|---|
+| `done` | no longer needed | nothing |
+| `not-sent`, `refused` | taken out | another attempt, after a press |
+| `unknown`, or no answer at all | stays | `look`; the same write again looks first and sends only what is proven not to have arrived |
+
+- Three minutes after the last attempt began, and with the clocks of the computer and of Jira less than five minutes apart, a state, a person or a comment can be proven not to have arrived. **A new task never can**: Jira's search may lag. It stays `unknown` until the search shows it, so the page needs a way out: "look in Jira yourself, then make it as a new change".
+- `null` for a new task whose earlier attempt is `unknown` can make it twice. The program cannot see this; the record on disk prevents it.
+- A run lasts up to 160 seconds, and `read` answers with 4 MiB at most. After its input the caller closes the channel.
+- 2.1 has no reason for a time limit, so it is `no-network` with the `detail` `time-limit`. `detail` comes from a closed list of the program and tells such cases apart. For an input it does not accept the `reason` is `not-allowed`, also when reading.
+- Texts of Jira reach `fields`, `accountName`, `unread` and the names of states: they are drawn as text of others.
 
 ## 3. The engine
 
