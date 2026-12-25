@@ -150,6 +150,15 @@ function finishing({ tasks: { store, history, writes } }, road) {
       road.news();
       return answer;
     },
+    /** The person points at one that looks the same. `said` and `ended` are the only answers after which the task may have a number. */
+    async itIsThis(writeId, number) {
+      const { task, place } = await find(writeId);
+      const guarded = road.withGuard();
+      const { answer, result } = await writes.itIsThis(writeId, number);
+      const known = ['said', 'ended'].includes(answer) ? await after(task, place, result, guarded) : { placed: null };
+      road.news();
+      return { answer, result, ...known };
+    },
     /** Null is for a list that cannot be read: it begins anew, after a question of its own. */
     async letGo(writeId) { if (writeId !== null) await find(writeId); return { answer: await writes.letGo(writeId) }; },
   };
@@ -175,6 +184,7 @@ export function commands(given, { places = createGithubPlaces(given), platform =
     'taskCreate.send': project.changing(here((folder, { previewId }) => road.send(folder, previewId))),
     'taskCreate.resume': here((folder, { writeId }) => finish.resume(folder, writeId)),
     'taskCreate.look': here((_, { writeId }) => finish.look(writeId)),
+    'taskCreate.itIsThis': limited(here((_, { writeId, number }) => finish.itIsThis(writeId, number)), SELDOM),
     'taskCreate.letGo': here((_, { writeId }) => finish.letGo(writeId)),
     /** The address is made here: the window says only a number. */
     'taskCreate.page': here(async (folder, { number }) => {

@@ -72,10 +72,13 @@ export function placedBy(entries) {
   return found ? { writeId: found.id, place: found.write.place, calls: found.write.calls, at: found.at } : null;
 }
 
-/** What is proven of it when GitHub could not be read: its words were read back when it was made. The rest is not known. */
+/**
+ * What is proven of it when GitHub could not be read: its words were read back when it was made, unless a person said which one it
+ * is. The rest is not known.
+ */
 function provenRecord(local, { place, number, calls, at }) {
   const source = { provider: 'github', place, sourceId: number, projectItem: null, url: `https://github.com/${place}/issues/${number}` };
-  const isSame = calls[0].outcome === 'done';
+  const isSame = calls[0].outcome === 'done' && !calls[0].saidBy;
   return {
     id: idOf(source), key: number, source,
     fields: { title: { read: isSame ? calls[0].after : null }, text: { read: null }, state: { read: null }, assignees: { read: null } },

@@ -23,17 +23,21 @@ function Calls({ calls }) {
   return (
     <List kind="lines" items={calls.map((call) => ({
       key: call.what,
-      content: <Line title={t(`taskCreate.call.${CALLS[call.what]}`, { name: visibleLine(call.after ?? '') })} under={call.outcome === 'done' ? undefined : <Why call={call} />} end={<Row><Badge tone={TONES[call.outcome]} data={{ call: call.outcome }}>{t(`taskCreate.call.${call.outcome}`)}</Badge></Row>} />,
+      content: <Line title={t(`taskCreate.call.${CALLS[call.what]}`, { name: visibleLine(call.after ?? '') })} under={call.outcome === 'done' ? undefined : <Why call={call} />} end={<Row><Badge tone={call.saidBy ? 'info' : TONES[call.outcome]} data={{ call: call.outcome }}>{t(call.saidBy ? 'taskCreate.call.said' : `taskCreate.call.${call.outcome}`)}</Badge></Row>} />,
     }))} />
   );
 }
 
 /** Those that look the same. The app never says that one of them is it: the person looks. */
-function Candidates({ calls }) {
+function Candidates({ writeId, calls }) {
   const { t, session } = useInterface();
   const numbers = calls.flatMap(({ candidates = [] }) => candidates);
   if (numbers.length === 0) return null;
-  return <><Words>{t('taskCreate.candidates')}</Words><Row>{numbers.map((number) => <Link key={number} id={`candidate-${number}`} onPress={() => session.openCreated(number)}>{`#${number}`}</Link>)}</Row></>;
+  const lineOf = (number) => (
+    <Line title={<Row><Link id={`candidate-${number}`} onPress={() => session.openCreated(number)}>{t('taskCreate.open-page', { key: number })}</Link></Row>}
+      end={<Row><Button id={`this-${number}`} name={t('taskCreate.this.name', { number })} starts="taskCreate.itIsThis" onPress={() => session.itIsThisOne(writeId, number)}>{t('taskCreate.this')}</Button></Row>} />
+  );
+  return <><Words>{t('taskCreate.candidates')}</Words><List kind="lines" items={numbers.map((number) => ({ key: number, content: lineOf(number) }))} /></>;
 }
 
 /** One write that is not over. `primary` where it is what the page is about. */
@@ -49,7 +53,7 @@ export function Unfinished({ item, primary = false }) {
       <Words>{t(isPart ? 'taskCreate.half.explain' : 'taskCreate.unknown.explain', { count: calls.length })}</Words>
       <Calls calls={calls} />
       {item.looked && !isPart && <Message tone="unmeasured">{t('taskCreate.looked.unknown')}</Message>}
-      <Candidates calls={calls} />
+      <Candidates writeId={writeId} calls={calls} />
       {historyNotRead && <Message tone="unmeasured">{t('task.write.history-not-read')}</Message>}
       <Words quiet>{t(isPart ? 'taskCreate.half.again' : 'taskCreate.unknown.again')}</Words>
       <Row>
@@ -69,10 +73,10 @@ function Next({ children, primary }) {
 function Made({ item: { title, key, placed, notKept, result } }) {
   const { t, state: { settings: { language } }, session } = useInterface();
   const number = placed?.key ?? notKept?.key;
-  const [, board, status] = result.calls;
+  const [issue, board, status] = result.calls;
   return (
     <>
-      <Message tone="success">{t('taskCreate.done', { key: number, time: when(result.at, language) })}</Message>
+      {issue.saidBy ? <Message id="said-by-person" tone="info">{t('taskCreate.done.said', { key: number })}</Message> : <Message tone="success">{t('taskCreate.done', { key: number, time: when(result.at, language) })}</Message>}
       <Facts pairs={[
         [t('tasks.new.name'), visibleLine(title)], [t('taskCreate.done.before'), t('taskCreate.done.before.say', { key: plain(key) })],
         ...(board ? [[t('taskCreate.field.board'), visibleLine(board.after)]] : []), ...(status ? [[t('taskCreate.field.status'), visibleLine(status.after)]] : []),

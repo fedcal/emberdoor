@@ -2,7 +2,7 @@ import { definePart } from '../../core/part.mjs';
 import { plain } from '../../core/plain.mjs';
 import { EMPTY_DRAFT } from '../../core/tasks/create.mjs';
 import { moved, named, withoutPart, withPart } from '../../core/tasks/split.mjs';
-import { back, choose, isDone, keepHere, letGo, loadOpen, loadWays, look, merge, NEW, pendingIn, preview, previewMissing, resume, send, show, typeConditions, viewOf } from './flow.mjs';
+import { back, choose, isDone, itIsThis, keepHere, letGo, loadOpen, loadWays, look, merge, NEW, pendingIn, preview, previewMissing, resume, send, show, typeConditions, viewOf } from './flow.mjs';
 import words from './words.mjs';
 
 const wasTyped = ({ draft, split, typed }) => [...Object.keys(EMPTY_DRAFT).map((name) => draft[name]), typed, ...(split?.parts ?? []).map(({ title }) => title)].some((text) => text.trim() !== '');
@@ -32,7 +32,7 @@ const split = (kit, next) => merge(kit, { split: next(viewOf(kit).split), proble
 export default definePart({
   id: 'taskCreate', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'),
   heading: headingOf,
-  commands: ['ways', 'task', 'open', 'prepare', 'prepareParts', 'keepParts', 'send', 'resume', 'look', 'letGo', 'page'].map((name) => `taskCreate.${name}`),
+  commands: ['ways', 'task', 'open', 'prepare', 'prepareParts', 'keepParts', 'send', 'resume', 'look', 'itIsThis', 'letGo', 'page'].map((name) => `taskCreate.${name}`),
   perProject: { taskCreate: null },
   unsaved: ({ taskCreate }) => taskCreate !== null && wasTyped(taskCreate) && !taskCreate.here && !taskCreate.items?.every(isDone),
   onProject: loadOpen,
@@ -58,6 +58,7 @@ export default definePart({
     keepCreateHere: () => keepHere(kit),
     resumeCreate: (writeId) => resume(kit, writeId),
     lookForCreate: (writeId) => look(kit, writeId),
+    itIsThisOne: (writeId, number) => itIsThis(kit, writeId, number),
     letGoCreate: (writeId) => letGo(kit, writeId),
     openCreated: (number) => kit.act('taskCreate.page', { project: kit.get().project.path, number }),
   }),

@@ -69,6 +69,12 @@ export function dialogOf({ account, change: { kind, place, target }, calls, done
   return { title: say(`title.${kind}`), lines: [...top, ...said.flatMap(({ line, text }) => [line, ...(text === undefined ? [] : linesWithin(text, room))])], button: say('button') };
 }
 
+/** The one that a person points at. `isWhole` is false when some lines about earlier writes could not be read: it may be of one of those. */
+export function itIsThisDialog({ change: { kind, place } }, { number, after, isWhole }) {
+  const platform = PLATFORM_NAMES[providerOf(place)];
+  return { title: say('it-is-this', { number }), lines: [say(`title.${kind}`), say('place', { place }), ...(isShort(after ?? '') && after ? [say('line', { text: after })] : []), ...(isWhole ? [] : [say('it-is-this.not-whole')]), say('it-is-this.explain', { platform })], button: say('it-is-this.button') };
+}
+
 /** `record` is the write that nobody knows the end of, or null for a list that cannot be read. `timeKnown`: whether it can be true when it began. `programThere`: a program has the number of the one that sent it. */
 export function letGoDialog(record, { timeKnown = true, programThere = false } = {}) {
   if (record === null) return { title: say('let-go.list'), lines: [say('let-go.list.explain')], button: say('let-go.button') };

@@ -161,6 +161,19 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     assert.doesNotMatch(unknown, /id="(create|preview|preview-missing|save-task)"/);
     assert.match(await drawn(await after1(NOTHING('refused', { reason: 'no-right' }))), /GitHub did not create it[\s\S]*may not do it/);
   });
+  test('beside each one that looks the same there is the button, and what the person said is never called proven', async () => {
+    assert.match(await drawn(await after1({ ...UNKNOWN, result: { ...UNKNOWN.result, historyNotRead: true } })), /Open #81 on GitHub[\s\S]*id="this-81"[\s\S]*Some lines about what was written before cannot be read/);
+    const said = { ...DONE, answer: 'said', result: { ...DONE.result, outcome: 'done', calls: [{ ...call('issue', DRAFT.title, 'done', { made: '81' }), saidBy: 'person' }] }, placed: { id: 'github:example/orders#81', key: '81' } };
+    const one = await open({ 'taskCreate.prepare': ready(), 'taskCreate.send': UNKNOWN, 'taskCreate.itIsThis': said });
+    typed(one.session);
+    await one.session.previewCreate();
+    await one.session.sendCreate();
+    await one.session.itIsThisOne('w-1', '81');
+    assert.deepEqual([one.given('taskCreate.itIsThis'), one.said()], [[{ project: PROJECT, writeId: 'w-1', number: '81' }], 'taskCreate.this.said']);
+    const page = await drawn(one);
+    assert.match(page, /You said that it is task #81\. The app could not prove it/);
+    assert.doesNotMatch(page, /Read again on GitHub/);
+  });
   test('one of this computer that is sent shows its words, and papers that do not follow it', async () => {
     assert.match(await drawn(await open({ 'taskCreate.task': { task: MINE, papers: 'docs/tasks/LOCAL-t7kq4m' } }, 'en', (s) => s.beginSending(MINE.id))), /Send to GitHub: LOCAL-t7kq4m[\s\S]*It can be searched[\s\S]*There is no copy[\s\S]*docs\/tasks\/LOCAL-t7kq4m/);
     assert.match(await drawn(await open({}, 'en', (s) => s.beginSending('local:#LOCAL-tzzzzz'))), /no longer here/);

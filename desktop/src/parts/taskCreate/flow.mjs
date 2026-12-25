@@ -193,15 +193,26 @@ export async function resume(kit, writeId) {
   showItems(kit, withItem(view, { ...item, preview: answer.preview }));
 }
 
-export async function look(kit, writeId) {
-  const answer = await ask(kit, 'taskCreate.look', { writeId }, 'taskCreate.looking');
-  if (!answer) return;
+/** The write is as the computer's side has just found it, or as the person said, and the page is about it. */
+async function heardOf(kit, writeId, answer, said) {
   const view = viewOf(kit);
   const item = itemOf(view, writeId);
   merge(kit, { items: withItem(view, { ...item, ...heard(item, answer), looked: true }), note: null });
-  kit.say(`taskCreate.looked.${answer.result.outcome}`);
+  kit.say(said);
   kit.moveTo('title');
   await loadOpen(kit);
+}
+export async function look(kit, writeId) {
+  const answer = await ask(kit, 'taskCreate.look', { writeId }, 'taskCreate.looking');
+  if (answer) await heardOf(kit, writeId, answer, `taskCreate.looked.${answer.result.outcome}`);
+}
+
+/** The person says which of those that look the same is the task. Whatever the answer, what the app has just read is on the page. */
+export async function itIsThis(kit, writeId, number) {
+  const answer = await ask(kit, 'taskCreate.itIsThis', { writeId, number }, 'taskCreate.looking');
+  if (!answer) return;
+  if (answer.result) await heardOf(kit, writeId, answer, `taskCreate.this.${answer.answer}`);
+  else { kit.say(`taskCreate.this.${answer.answer}`); await loadOpen(kit); }
 }
 
 export async function letGo(kit, writeId) {

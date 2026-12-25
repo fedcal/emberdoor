@@ -35,7 +35,7 @@ function setup({ memory = createMemoryStore(), github = createGithub(), reposito
   const history = createHistory({ dataStore: memory.store, now });
   const store = createStore({ dataStore: memory.store, project, digest: createDigest() });
   const askToConfirm = async () => { said.dialogs += 1; await said.during(said.dialogs); return said.answers.length > 0 ? said.answers.shift() : true; };
-  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: createGithubWrite(given, { startProgram: github.startProgram, now, wait: async () => {} }), project, tasks: { history }, now, uptime: () => said.uptime ?? 0 });
+  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: createGithubWrite(given, { startProgram: github.startProgram, now, wait: async () => {} }), project, tasks: { history, store }, now, uptime: () => said.uptime ?? 0 });
   const platform = { read: async (id) => { const issue = github.issues.get(Number(id.split('#')[1])); if (said.cannotRead) throw new Error('no'); return { state: 'ok', value: taskOfIssue({ ...issue, html_url: `https://github.com/${PLACE}/issues/${issue.number}`, comments: 0 }, { repository: PLACE, at: github.at() }) }; } };
   const letters = '23456789bcdf';
   let count = 0;
@@ -132,11 +132,36 @@ test('after no answer the task stays only here, the button looks and does not cr
   }
 });
 
+test('a person says which one it is: the task takes that number, the rest can go on, and nobody else can take it', async () => {
+  const s = setup();
+  await s.store.save([MINE]);
+  s.github.fate = 'lost-after';
+  const lost = await s.press({ id: MINE.id, board: BOARD });
+  s.github.fate = null;
+  s.github.clock.at += 10 * 60_000;
+  const { writeId } = lost.result;
+  assert.equal((await s.run('itIsThis', { writeId, number: '70' })).answer, 'gone', 'one that does not look the same');
+  s.said.answers = [false];
+  assert.equal((await s.run('itIsThis', { writeId, number: '74' })).answer, 'cancelled');
+  assert.deepEqual(await s.keys(), ['LOCAL-t7kq4m']);
+  const { answer, placed, result } = await s.run('itIsThis', { writeId, number: '74' });
+  assert.deepEqual([answer, placed.key, result.outcome, await s.keys()], ['said', '74', 'partly', ['74']]);
+  const { entries } = await s.history.read(placed.id);
+  assert.deepEqual([entries[0].from.key, entries.at(-1).write.calls[0].saidBy], ['LOCAL-t7kq4m', 'person']);
+  const { preview } = await s.run('resume', { writeId });
+  assert.deepEqual(preview.calls.map(({ what }) => what), ['project', 'status']);
+  assert.equal((await s.run('send', { previewId: preview.id })).result.outcome, 'done');
+  assert.equal(issues(s).length, 1);
+  s.github.fate = 'lost-after';
+  const second = await s.press();
+  s.github.fate = null;
+  assert.deepEqual((await s.run('look', { writeId: second.result.writeId })).result.calls[0].candidates.includes('75'), true);
+  assert.equal((await s.run('itIsThis', { writeId: second.result.writeId, number: '74' })).answer, 'gone', 'the first is not among those of the second');
+});
+
 test('a number that was told and not kept here is put in its place at the next start, without sending', async () => {
   const s = setup();
   await s.store.save([MINE]);
-  s.said.cannotRead = false;
-  s.memory.failWrites?.();
   const { preview } = await s.run('prepare', { id: MINE.id });
   s.said.during = () => { s.said.during = () => {}; s.openOther(); };
   const gone = await s.run('send', { previewId: preview.id, project: PROJECT });
