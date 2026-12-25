@@ -149,7 +149,8 @@ Analysis is one phase. Development is several: tests, code, checks, documents. E
 limit is not reached; then it resumes the same conversation by its id (S1). This is what makes "stop at the end of this step" true, and it says which phase is going on without guessing it from texts.
 
 - **A phase is done when its document or its commit is there and passes its check,** not when the text says so.
-- **Stop now** ends the turn with an interrupt signal; then the input is closed; after 5 seconds the process is asked to end, which stops running commands, and after 5 more it is ended (S1 describes both signals). What was already written stays, and the page counts it.
+- **Stop now** ends the turn with an interrupt signal; then the input is closed; after 4 seconds the process is asked to end, which stops running commands, and after 4 more it is ended (S1 describes both signals). So the person has an answer within 10 seconds, and it is "not known" when the end was not seen. What was already written stays, and the page counts it.
+- **The end of a phase is the end of its process.** Workers go on in the background by default and one run can give several results (S5), so a result alone ends nothing: the app looks at the branch and at what was delivered once nobody can write any more.
 - **Closing the app** stops what it started, and nothing else. A run that ended badly is resumed only by a person.
 - **An open conversation is not opened twice:** two programs on one conversation lose messages (S7).
 
@@ -172,7 +173,7 @@ Only what one of these said, with its time. Everything else is "not known".
 | Shown | The fact behind it |
 |---|---|
 | The engine is ready, with these plugins | the first message of the run |
-| A worker sits down, and what trade it has | a task started, with the kind of agent |
+| A worker sits down, and what trade it has | a task of the kind "subagent" started, with the name of its agent, which is compared with the team. Commands and what Claude Code runs for itself (`ambient`, S5) are not workers |
 | It is using a tool, by the tool's name | a call in a message that carries that worker's id |
 | Raised hand | a question reached the tool of the app, and is not answered |
 | It finished, failed or was stopped | the notice that the task ended, and its status |
@@ -181,6 +182,9 @@ Only what one of these said, with its time. Everything else is "not known".
 | Not known | no news for 60 seconds, or the process is gone |
 
 Figures walk only between two such facts. Texts of the conversation stay in memory and are never in an event.
+
+**The same worker can start again.** A resumed subagent keeps its `task_id`, and each of its runs has a `run_id`. A notice of an earlier run can arrive after the next one has started, and carries the id of the earlier one; compared as text, the ids of one task are in the order of the runs (S5). The adapter counts them and gives each event the number of its run,
+so a late end never ends the later run. S5 gives the first version with `run_id` for the Agent SDK only (0.3.292). Which version of the program has it is settled by the trial, and until then a run without it counts as described in interface 3.
 
 **Sign-in.** `claude auth status` answers with an exit code (S2). The app may use that code and no part of the text, which can hold the account. When nobody is signed in, the app opens Claude Code's own sign-in in the person's terminal.
 
