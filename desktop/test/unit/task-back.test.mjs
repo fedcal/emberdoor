@@ -4,10 +4,13 @@ import { describe, test } from 'node:test';
 import { changeFor, draftFor, isHalf, leftAfter, waysOf, whyNotReason } from '../../src/core/tasks/back.mjs';
 import { LONGEST_TITLE } from '../../src/core/tasks/create.mjs';
 import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
+import { trackerOf } from '../../src/core/tasks/jira-task.mjs';
 import { mapsOf, wordsFor } from '../../src/core/tasks/state-map.mjs';
 import { stepOf } from '../../src/core/tasks/step-of.mjs';
 import { HALTS, LINE, STEPS } from '../../src/core/tasks/steps.mjs';
 import { commands } from '../../src/parts/taskBack/computer.mjs';
+import { createHistory, HISTORY } from '../../src/services/tasks/history.mjs';
+import { createMemoryStore } from '../memory-store.mjs';
 
 const ME = { provider: 'github', accountId: '7' };
 const sha = (letter) => `sha256:${letter.repeat(64)}`;
@@ -133,7 +136,7 @@ describe('the reason, what is left, and the new task', () => {
 });
 
 /** The computer's side of the panel, with the facts worked out from the record as the app does. */
-function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepStates = STATES, disk = false, file = null } = {}) {
+function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepStates = STATES, disk = false, file = null, history = null } = {}) {
   const records = new Map([[task.id, structuredClone(task)]]);
   const log = { sent: [], told: [], prepared: [] };
   const lines = [];
@@ -149,11 +152,11 @@ function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepSta
         },
         send: async (id) => { log.sent.push(id); return { calls: [], writeId: `w-${id}`, outcome: 'done', ...results[id] }; },
       },
-      history: {
+      history: history ?? {
         read: async () => ({ state: 'found', entries: structuredClone(lines) }),
         add: async (id, line) => { const at = lines.findIndex((one) => one.id === line.id); if (at < 0) lines.push(line); else lines[at] = line; },
       },
-      facts: { read: async (id) => { const now = records.get(id); return now ? { ...factsOf({ task: now, ...facts }), mapped: wordsFor(own, now.fields.state.read) } : null; } },
+      facts: { read: async (id) => { const now = records.get(id); return now ? { ...factsOf({ task: now, ...facts }), mapped: trackerOf(file) === now.source.provider ? wordsFor(own, now.fields.state.read) : null } : null; } },
       store: {
         read: async (id) => records.get(id) ?? null,
         save: async (some) => { if (disk) throw new Error('ENOSPC'); some.forEach((one) => records.set(one.id, one)); return { repaired: [], refused: [] }; },
@@ -265,7 +268,32 @@ describe('the panel, on the computer', () => {
   test('the states of a project on Jira say nothing of a task of GitHub, even when they have the same names', async () => {
     const file = JSON.stringify({ tracker: { provider: 'jira', site: 'https://example.atlassian.net', project: 'PRE' } });
     const view = await app({ file }).run('read');
-    assert.deepEqual([view.can, view.cannot.filter(({ why }) => why === 'no-map').map(({ way }) => way)], [[], ['pause', 'cancel']]);
+    assert.deepEqual([view.unsure, view.can, view.cannot], ['not-known', [], []]);
+    // The analysis says how far it is, so there are ways, and none that writes a state of the other platform.
+    const placed = await app({ file, facts: { analysis } }).run('read');
+    assert.deepEqual([placed.unsure, placed.can, placed.cannot.filter(({ why }) => why === 'no-map').map(({ way }) => way)], [null, [], ['pause', 'cancel']]);
+  });
+  test('a history that was lost is read, and where the task was is then not recorded', async () => {
+    const { store, plant } = createMemoryStore();
+    const history = createHistory({ dataStore: store });
+    const host = app({ history });
+    await host.run('prepare', REASON);
+    await host.run('send');
+    assert.deepEqual((await host.run('read')).can[0], { way: 'resume', from: 'Blocked', to: 'In Progress' });
+    await plant(HISTORY, taskOf().id, '{');
+    assert.equal((await history.read(taskOf().id)).state, 'damaged');
+    const view = await host.run('read');
+    assert.deepEqual([view.half, view.cannot.find(({ way }) => way === 'resume')], [null, { way: 'resume', why: 'not-recorded' }]);
+    // What is added after it is read again, beside the place of what was lost.
+    host.move('In Progress');
+    await host.run('prepare', REASON);
+    await host.run('send');
+    assert.deepEqual([(await history.read(taskOf().id)).state, (await host.run('read')).can[0]], ['damaged', { way: 'resume', from: 'Blocked', to: 'In Progress' }]);
+  });
+  test('when the platform has that state already nothing is sent, the reason neither, and it is said', async () => {
+    const host = app({ prepared: { state: { state: 'no', reason: 'already-so', writeId: 'w-1' } } });
+    assert.deepEqual(await host.run('prepare', REASON), { state: 'refused', reason: 'already-so', detail: null });
+    assert.deepEqual([(await host.run('send')).outcome, host.log.sent, host.lines], ['stale', [], []]);
   });
   test('a full disk after the first write is said, and the second is not sent', async () => {
     const host = app({ disk: true });
