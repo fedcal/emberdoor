@@ -189,7 +189,8 @@ test('a no takes the other way, and a question told twice is not another questio
 
 test('when the program is gone nobody is at work and nobody has finished', async () => {
   const it = await started({ run: CRASH });
-  await it.clock.advance(LONG);
+  await it.clock.advance(8_500);
+  assert.equal(it.kinds().at(-1), 'run-ended', 'looked at in the same moment, before any silence');
   assert.deepEqual([it.now().ended, it.now().state, it.now().phase, it.now().workers.map(({ state, status }) => [state, status])], ['program-ended', 'ended', 'not-known', [['not-known', null], ['not-known', null]]]);
   assert.deepEqual([await it.engine.tell('r-1', 'Go on'), it.clock.counts().live], ['over', 0]);
 });
