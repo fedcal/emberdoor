@@ -138,7 +138,7 @@ describe('one detector for the gate, the inventory and the stack packs', () => {
   test('a folder on disk and a list of its names get the same answer, for each marker', () => {
     const finder = stackFinder();
     for (const marker of data.stacks.flatMap((s) => s.markers)) {
-      const names = ['README.md', marker.replace('*', 'x')];
+      const names = ['README.md', marker.replaceAll('*', 'x')];
       const root = project({ files: Object.fromEntries(names.map((n) => [n, ''])) });
       const onDisk = detectStacks(root, data);
       assert.ok(onDisk.length, marker);

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-service",
   "displayName": "Emberdoor Service",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Service management: what each running service promises, and a readiness review before it is declared in service.",
   "author": {
     "name": "Federico Calò",

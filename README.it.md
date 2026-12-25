@@ -20,7 +20,7 @@ Emberdoor è un framework costruito su Claude. Riproduce i reparti tecnici, econ
 </div>
 
 
-Versione 0.3.6, pre-1.0, un solo maintainer.
+Versione 0.3.7, pre-1.0, un solo maintainer.
 
 ## I reparti
 
@@ -129,7 +129,7 @@ ls plugins/emberdoor-core/schemas | wc -l # 25 schemas
 node --test 'plugins/*/test/*.test.mjs' # 10465 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 235 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 205 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Requisiti
 

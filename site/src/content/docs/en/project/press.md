@@ -23,7 +23,7 @@ For anyone who writes, talks or makes a video about Emberdoor. Every text on thi
 
 ### In 150 words
 
-> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Emberdoor is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. It denies destructive commands it recognises, blocks secrets in formats it knows, refuses an answer that claims in English that the tests pass when no test, build or lint run succeeded in that turn, and validates the handoffs between agents. Its desktop app is a first version, not yet downloadable: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Emberdoor improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
+> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Emberdoor is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. It denies destructive commands it recognises, blocks secrets in formats it knows, refuses an answer with certain English phrases, such as “all tests pass”, when no test, build or lint succeeded in that turn, and validates the handoffs between agents. Its desktop app is a first version, not yet downloadable: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Emberdoor improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
 
 ## Download the kit
 
@@ -46,7 +46,7 @@ Each figure is read from the repository when this page is made.
 
 | Fact | Value | Date | Source |
 | --- | --- | --- | --- |
-| Latest version of the framework | 0.3.6, before 1.0 | 25 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Latest version of the framework | 0.3.7, before 1.0 | 25 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licence | Apache-2.0 | 25 December 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugins | 30 | 25 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Checks on what the agent does | 22 | 25 December 2026 | [list of the checks](/en/reference/gates/) |

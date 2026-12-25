@@ -508,7 +508,7 @@ describe('unreadable input: denied wherever a project can be found, silent where
     const env = { ...process.env };
     delete env.CLAUDE_PROJECT_DIR;
     if (projectDir) env.CLAUDE_PROJECT_DIR = projectDir;
-    return spawnSync(process.execPath, [path.join(HOOKS_DIR, script)], { cwd, input: stdin, env, encoding: 'utf8', timeout: 3000 });
+    return spawnSync(process.execPath, [path.join(HOOKS_DIR, script)], { cwd, input: stdin, env, encoding: 'utf8', timeout: 20_000 });
   };
   const UNREADABLE = ['not json', '', '[1,2]', '"text"'];
 

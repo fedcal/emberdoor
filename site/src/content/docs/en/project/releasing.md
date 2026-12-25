@@ -30,7 +30,7 @@ Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 Numbering rolls over after patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` … `0.3.10`, `0.4.0` …, so
 a minor holds at most eleven releases and there is no `0.2.11`. A version number does not mark a
 roadmap phase; phases are named in the roadmap. Because a caret on `0.x` pins the minor, **every
-release that starts a new minor rewrites all thirteen `emberdoor-core` ranges in the same commit** (`^0.3.0`
+release that starts a new minor rewrites every `emberdoor-core` range in the same commit** (`^0.3.0`
 now, `^0.4.0` at the next minor), and users update the kernel and the verticals together
 (`ADR-0007`, `docs/adr/`). Work out the number from this rule before the bump commit.
 

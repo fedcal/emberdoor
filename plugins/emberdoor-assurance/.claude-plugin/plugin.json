@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-assurance",
   "displayName": "Emberdoor Assurance",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Prepares work for an examination: the requested files, the control tests, the audit plan. It gives no opinion.",
   "author": {
     "name": "Federico Calò",

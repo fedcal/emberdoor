@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-deals",
   "displayName": "Emberdoor Deals",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",
   "author": {
     "name": "Federico Calò",
