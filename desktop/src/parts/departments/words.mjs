@@ -43,6 +43,7 @@ const keysOf = (all) => Object.fromEntries(Object.entries(all).flatMap(([id, [na
 
 export default {
   en: {
+    'log.departments.read': 'Read the departments',
     ...keysOf(EN),
     'departments.title': 'The departments',
     'departments.lead': 'What each department can do. A department is a plugin of {product} for Claude Code.',
@@ -64,6 +65,7 @@ export default {
     'departments.switch.on': 'Switch off, on the page of the plugins',
   },
   it: {
+    'log.departments.read': 'Leggere i reparti',
     ...keysOf(IT),
     'departments.title': 'I reparti',
     'departments.lead': 'Che cosa sa fare ogni reparto. Un reparto è un plugin di {product} per Claude Code.',

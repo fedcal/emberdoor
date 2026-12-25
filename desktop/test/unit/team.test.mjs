@@ -130,6 +130,10 @@ test('every id of the rules has both texts, and an unknown one shows the plugin\
     assert.deepEqual(named.filter((key) => !departments[language][key]), [], language);
     assert.deepEqual(rules.directory.filter(({ id }) => !departments[language][`departments.name.${shortOf(id)}`]).map(({ id }) => id), [], language);
   }
+  const { JOBS } = await import('../../src/core/engine/jobs.mjs');
+  const shipped = Object.values(rules.departments).flat();
+  assert.deepEqual(shipped.filter((name) => !JOBS[name]), [], 'every shipped agent has a job title');
+  for (const language of ['en', 'it']) assert.deepEqual(shipped.filter((name) => !words[language][`team.job.${name}`]), [], language);
   const say = sayId((key, values) => (key === 'team.english' ? `${values.text} (in English)` : key), words.en);
   assert.equal(say('team.rule.a-newer-rule.why', 'Something new.'), 'Something new. (in English)');
 });

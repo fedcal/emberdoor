@@ -1,139 +1,112 @@
-import { useState } from 'react';
-import { Badge, Button, Choice, Link, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
-import { useInterface } from '../../ui/platform.mjs';
-import { Line, PageState } from '../../ui/task-pieces.jsx';
-import { areasSaid, reasonSaid, sayId } from './said.mjs';
-import { KNOWN } from './words.mjs';
+import { useEffect, useRef, useState } from 'react';
+import { Badge, Button, Choice, Link, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { useIsThere } from '../../ui/room.jsx';
+import { PageState } from '../../ui/task-pieces.jsx';
+import { jobOf } from '../../core/engine/jobs.mjs';
+import { Removing, Standing } from './panels.jsx';
+import { AnalysisTeam, Gap, Member, Off, useSay } from './rows.jsx';
+import { areasSaid } from './said.mjs';
 
-const REASONS = ['no-account', 'no-author', 'no-analysis'];
+const REASONS = ['no-account', 'no-author', 'no-analysis', 'not-assigned', 'team-file-not-read', 'not-allowed', 'too-many', 'branch-moved'];
 const FAILURES = ['team-no-program', 'team-no-answer', 'team-not-read'];
+const STAGES = { after: 'team.after', unknown: 'team.unknown-stage' };
 
-function useSay() {
-  const { t, session, state } = useInterface();
-  return { t, session, state, say: sayId(t, KNOWN) };
-}
-
-const nameOf = (id) => id.split(':').slice(1).join(':');
-const depOf = (say, id) => say(`departments.name.${id.replace(/^[a-z]+-/, '')}`, null) ?? id;
-
-function Unavailable({ available }) {
-  const { t, session } = useSay();
-  if (available === 'yes') return null;
-  return (
-    <Stack space="tight">
-      <Message tone="warning">{`${t(`team.unavailable.${available}`)} ${t('team.unavailable.hint')}`}</Message>
-      <Row><Button onPress={() => session.show('plugins')}>{t('team.plugins')}</Button></Row>
-    </Stack>
-  );
-}
-
-function Member({ row, onDrop }) {
-  const { t, say } = useSay();
-  const [standIn] = row.standsIn;
-  const why = row.reasons.map((one) => reasonSaid(say, one, t));
-  const point = row.reasons.map((one) => one.point).find(Boolean);
-  return (
-    <Stack space="tight" data={{ agent: row.id }}>
-      <Line title={`${nameOf(row.id)} · ${depOf(say, row.department)}`}
-        under={[...why, point && t('team.from', { point }), row.by === 'person' && t('team.by-you')].filter(Boolean).join(' ')}
-        end={!row.lock && <Row><Button name={`${t('team.remove')} ${nameOf(row.id)}`} onPress={onDrop}>{t('team.remove')}</Button></Row>} />
-      {row.lock && <Words quiet small>{say(`team.rule.${row.lock.rule}.lock`, row.lock.text)}</Words>}
-      {standIn && <Badge tone="warning">{standIn.kind === null ? t('team.stand-in.unknown') : t('team.stand-in', { kind: standIn.kind })}</Badge>}
-      <Unavailable available={row.available} />
-    </Stack>
-  );
-}
-
-/** What is lost is read before anything is taken off, and nothing is changed until the second press. */
-function Removing({ row, onClose }) {
-  const { t, say, session } = useSay();
-  return (
-    <Section id="team-removing" title={t('team.remove.title')} calls>
-      <Words>{nameOf(row.id)}</Words>
-      {row.loses && <Words>{say(`team.rule.${row.loses.rule}.loses`, row.loses.text)}</Words>}
-      <Words quiet>{t('team.remove.record')}</Words>
-      <Row>
-        <Button starts="team.change" onPress={() => { onClose(); return session.changeTeam({ act: 'remove', agent: row.id }); }}>{t('team.remove.yes')}</Button>
-        <Button onPress={onClose}>{t('team.keep')}</Button>
-      </Row>
-    </Section>
-  );
-}
-
-/** A gap: the place is empty until a person chooses. Nobody is chosen or suggested beforehand. */
-function Gap({ gap, candidates, index }) {
-  const { t, say, session } = useSay();
-  const [agent, setAgent] = useState('');
-  const kind = gap.kind ?? null;
-  const options = [{ value: '', text: t('team.pick.none') }, ...candidates.map(({ id }) => ({ value: id, text: id }))];
-  return (
-    <Stack space="tight" data={{ gap: gap.rule }}>
-      <Message tone="warning">{say(`team.gap.${gap.rule}`, gap.text, { kind: kind ?? t('team.kind.unknown'), given: gap.given })}</Message>
-      {gap.rule !== 'kind-not-known' && (
-        <>
-          <Choice name={`team-pick-${index}`} label={t('team.pick')} hint={t('team.pick.record')} value={agent} options={options} onChange={setAgent} />
-          <Row><Button disabled={!agent} starts="team.change" onPress={() => session.changeTeam({ act: 'stand-in', agent, kind })}>{t('team.pick.yes')}</Button></Row>
-        </>
-      )}
-    </Stack>
-  );
-}
-
-function Off({ view }) {
-  const { t, say, session } = useSay();
-  const [agent, setAgent] = useState('');
-  const line = (row) => ({
-    key: row.id, data: { agent: row.id },
-    content: <Line title={`${nameOf(row.id)} · ${depOf(say, row.department)}`}
-      under={row.isRemoved ? say(`team.rule.${row.loses?.rule}.loses`, row.loses?.text) : t(`team.verdict.${row.verdict}`)}
-      end={<Row><Button name={`${t(row.isRemoved ? 'team.put-back' : 'team.add')} ${nameOf(row.id)}`} starts="team.change" onPress={() => session.changeTeam({ act: 'add', agent: row.id })}>{t(row.isRemoved ? 'team.put-back' : 'team.add')}</Button></Row>} />,
-  });
-  return (
-    <Section id="team-off" title={t('team.off')}>
-      {view.off.length > 0 && <List kind="lines" items={view.off.map(line)} />}
-      <Choice name="team-other" label={t('team.others')} value={agent} options={[{ value: '', text: t('team.pick.none') }, ...view.others.map(({ id }) => ({ value: id, text: id }))]} onChange={setAgent} />
-      <Row><Button disabled={!agent} starts="team.change" onPress={() => { setAgent(''); return session.changeTeam({ act: 'add', agent }); }}>{t('team.add')}</Button></Row>
-    </Section>
-  );
-}
-
-function Notices({ view }) {
+function Notices({ view, can }) {
   const { t, say, session } = useSay();
   return (
     <>
+      {STAGES[view.stage] && <Message id="team-read-only" tone={view.stage === 'unknown' ? 'unmeasured' : 'info'}>{t(STAGES[view.stage])}</Message>}
+      {view.isUnreadable && <Message id="team-unreadable" tone="warning">{t('team.file-unreadable')}</Message>}
       {view.state === 'cannot-propose' && <Message id="team-cannot" tone="unmeasured">{`${t('team.cannot')} ${t('team.base')}`}</Message>}
       {view.isStale && (
         <Stack space="tight">
           <Message tone="warning">{t('team.confirm-again')}</Message>
-          <Row><Button starts="team.change" onPress={() => session.changeTeam({ act: 'confirm' })}>{t('team.confirm')}</Button></Row>
+          {can && <Row><Button starts="team.change" onPress={() => session.changeTeam({ act: 'confirm' })}>{t('team.confirm')}</Button></Row>}
         </Stack>
       )}
-      {view.refused.length > 0 && <Message id="team-refused" tone="warning">{[t('team.refused'), ...view.refused.map((one) => `${one.id ? `${nameOf(one.id)}: ` : ''}${t(one.why === 'locked' ? 'team.refused.locked' : 'team.refused.rule')}`)].join(' ')}</Message>}
+      {view.refused.length > 0 && !view.isUnreadable && <Message id="team-refused" tone="warning">{[t('team.refused'), ...view.refused.map((one) => `${one.id ? `${jobOf(t, one.id)}: ` : ''}${t(one.why === 'locked' ? 'team.refused.locked' : 'team.refused.rule')}`)].join(' ')}</Message>}
       {view.notAnswered.length > 0 && <Words quiet small>{t('team.unanswered', { areas: areasSaid(say, view.notAnswered) })}</Words>}
       {view.doubts.map((doubt) => <Words key={`${doubt.rule}-${doubt.areas.join()}`} quiet small>{say(`team.doubt.${doubt.rule}`, doubt.text, { area: areasSaid(say, [doubt.areas[0]]) })}</Words>)}
     </>
   );
 }
 
-function Team({ view }) {
+function Others({ view }) {
   const { t, session } = useSay();
-  const [dropping, setDropping] = useState(null);
-  const row = view.rows.find((one) => one.id === dropping);
+  const [agent, setAgent] = useState('');
+  const options = [{ value: '', text: t('team.pick.none') }, ...view.others.map(({ id }) => ({ value: id, text: `${jobOf(t, id)} · ${id}` }))];
   return (
     <>
-      <Notices view={view} />
-      {row && <Removing row={row} onClose={() => setDropping(null)} />}
-      <Section id="team-members" title={t('team.members')}>
-        {view.rows.map((one) => <Member key={one.id} row={one} onDrop={() => setDropping(one.id)} />)}
-        {view.gaps.length > 0 && <Words label>{t('team.gap.title')}</Words>}
-        {view.gaps.map((gap, i) => <Gap key={`${gap.rule}-${gap.kind}`} gap={gap} index={i} candidates={view.candidates} />)}
-        {view.covered.map((gap) => <Row key={gap.by}><Button starts="team.change" onPress={() => session.changeTeam({ act: 'no-stand-in', kind: gap.kind })}>{t('team.pick.undo')}</Button></Row>)}
-        {view.changes.length > 0 && <Row><Button starts="team.change" onPress={() => session.changeTeam({ act: 'reset' })}>{t('team.reset')}</Button></Row>}
-      </Section>
-      <Off view={view} />
+      <Choice name="team-other" label={t('team.others')} value={agent} options={options} onChange={setAgent} />
+      <Row><Button id="team-other-add" disabled={!agent} starts="team.change" onPress={() => { setAgent(''); return session.changeTeam({ act: 'add', agent }); }}>{t('team.add')}</Button></Row>
+    </>
+  );
+}
+
+/** The panel that is open, or null. The keyboard goes into it, and back to what opened it, or to the title after a write. */
+function usePanel() {
+  const { platform } = useSay();
+  const [panel, setPanel] = useState(null);
+  const back = useRef(null);
+  useEffect(() => {
+    if (panel) platform.focus('team-panel');
+    else if (back.current) { platform.focus(back.current); back.current = null; }
+  }, [panel, platform]);
+  return {
+    panel,
+    open(what, from) { back.current = from; setPanel(what); },
+    close() { setPanel(null); },
+    done() { back.current = 'title'; setPanel(null); },
+  };
+}
+
+function Members({ view, can, panel }) {
+  const { t, session } = useSay();
+  const gaps = view.gaps.length;
+  /** Who was added by a person is taken off at once, as drawn; who is there by rule is asked about first. */
+  const drop = (row, from) => (row.by === 'person' && row.standsIn.length === 0 ? session.changeTeam({ act: 'remove', agent: row.id }) : panel.open({ drop: row.id }, from));
+  const change = (kind, from) => panel.open({ kind, isChosen: true }, from);
+  return (
+    <Section id="team-members" title={t(gaps ? 'team.members.gap' : 'team.members', { count: view.rows.length })}>
+      {view.rows.map((row) => <Member key={row.id} row={row} can={can} onDrop={drop} onChange={change} />)}
+      {view.gaps.map((gap) => <Gap key={`${gap.rule}-${gap.kind}`} gap={gap} can={can} onPick={(kind, from) => panel.open({ kind, isChosen: false }, from)} />)}
+      {can && view.changes.length > 0 && <Row><Button id="team-reset" starts="team.change" onPress={() => session.changeTeam({ act: 'reset' })}>{t('team.reset')}</Button></Row>}
+    </Section>
+  );
+}
+
+/** E-19 is where this leads. Until that page exists the button is not there. */
+function Confirm({ view }) {
+  const { t, session } = useSay();
+  const isThere = useIsThere();
+  if (!isThere('devStart')) return null;
+  const why = (view.gaps.length > 0 && 'team.confirm-team.gap') || (view.rows.some((row) => row.available !== 'yes') && 'team.confirm-team.missing');
+  return (
+    <Stack space="tight">
+      <Row><Button id="team-go" primary disabled={Boolean(why)} onPress={() => session.show('devStart')}>{t('team.confirm-team')}</Button></Row>
+      {why && <Words quiet small>{t(why)}</Words>}
+    </Stack>
+  );
+}
+
+function Team({ view }) {
+  const { t } = useSay();
+  const panel = usePanel();
+  const can = view.stage === 'assigned' && !view.isUnreadable;
+  const open = can ? panel.panel : null;
+  const dropping = view.rows.find((one) => one.id === open?.drop);
+  return (
+    <>
+      <Notices view={view} can={can} />
+      {dropping && <Removing row={dropping} onDone={panel.done} onClose={panel.close} />}
+      {open && 'kind' in open && <Standing kind={open.kind} isChosen={open.isChosen} candidates={view.candidates} onDone={panel.done} onClose={panel.close} />}
+      <Members view={view} can={can} panel={panel} />
+      <Off view={view} can={can} others={<Others view={view} />} />
+      {can && <Confirm view={view} />}
+      <AnalysisTeam agents={view.analysisTeam} />
       <Section id="team-cost" title={t('team.cost.title')}>
         <Words>{t('team.cost')}</Words>
-        <Badge tone="unmeasured">{t('team.cost.unknown')}</Badge>
+        <Row><Badge tone="unmeasured">{t('team.cost.unknown')}</Badge></Row>
       </Section>
     </>
   );
@@ -147,6 +120,7 @@ function Body({ task, project, team }) {
   if (view.state === 'failed') {
     return <PageState id="team-failed" kind="error" title={t('team.failed')} actions={<><Button onPress={session.readTeam}>{t('team.again')}</Button><Button onPress={() => session.show('engineCheck')}>{t('team.engine')}</Button></>}>{t(FAILURES.includes(view.error) ? `team.failed.${view.error}` : 'team.failed.unlisted', { reason: view.error })}</PageState>;
   }
+  if (view.state === 'before') return <AnalysisTeam agents={view.analysisTeam} />;
   if (view.state === 'no-analysis') return <PageState id="team-empty" kind="empty" title={t('team.no-analysis')} actions={<Button primary onPress={() => session.show('task')}>{t('team.open-task')}</Button>} />;
   return (
     <>

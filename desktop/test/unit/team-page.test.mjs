@@ -8,6 +8,8 @@ import { createSession } from '../../src/core/session.mjs';
 import { ON, PARTS } from '../../src/parts/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 
+/** As the computer's side gives it: the view, and where the task is. */
+const staged = (view, stage) => ({ ...view, stage, analysisTeam: [{ id: 'emberdoor-core:context-broker', available: 'yes' }] });
 const OFF = ON.engine ? false : 'the switch engine is off';
 const rules = loadTeamRules();
 const installed = Object.entries(rules.departments).map(([plugin, agents]) => ({ plugin, enabled: true, agents }));
@@ -34,13 +36,30 @@ async function page(id, language, state) {
   return bundled.drawing.draw(shown, ask);
 }
 
+test('the team is changed only while assigned, and each worker has a title with the id beside it', { skip: OFF }, async () => {
+  const open = { project: { path: '/p', name: 'p' }, task: { id: 't', state: 'reading' } };
+  const view = viewFor({ code: { answer: 'yes', point: 'C1', kinds: ['go'] }, documents: { answer: 'yes', point: 'C1' } });
+  const [changing, reading] = await Promise.all(['assigned', 'after'].map((stage) => page('team', 'en', { ...open, team: { id: 't', view: staged(view, stage) } })));
+  for (const markup of [changing, reading]) {
+    assert.match(markup, /Who writes the documents/);
+    assert.match(markup, /emberdoor-research:technical-writer/);
+    assert.match(markup, /Who writes an analysis/);
+    assert.match(markup, /Who looks for the context/);
+  }
+  assert.match(changing, /team-remove-emberdoor-research:technical-writer/);
+  assert.match(changing, /Choose another agent/);
+  assert.doesNotMatch(reading, /team-remove-|Choose another agent|>Add</);
+  assert.match(reading, /The work has already started/);
+});
+
 test('the team and the departments have every text, in both languages', { skip: OFF }, async () => {
   const views = [viewFor({ code: { answer: 'yes', point: 'C1', kinds: ['go'] } }), viewFor({})];
   const open = { project: { path: '/p', name: 'p' }, task: { id: 't', state: 'reading' } };
   const departments = { view: { departments: proposeTeam({ touches: {} }, { rules, installed }).departments } };
   for (const language of ['en', 'it']) {
     const drawn = [
-      ...await Promise.all(views.map((view) => page('team', language, { ...open, team: { id: 't', view, refused: 'no-account' } }))),
+      ...await Promise.all(views.map((view) => page('team', language, { ...open, team: { id: 't', view: staged(view, 'assigned'), refused: 'no-account' } }))),
+      await page('team', language, { ...open, team: { id: 't', view: { state: 'before', stage: 'before', analysisTeam: null } } }),
       await page('team', language, { ...open, team: { id: 't', view: { state: 'failed', error: 'other' } } }),
       await page('departments', language, { departments }),
     ];

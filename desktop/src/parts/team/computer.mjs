@@ -1,7 +1,7 @@
 /**
- * The team of the open task: read from the analysis and from `team.json`, judged by the program of the plugin, and changed
+ * The team of the open task: read from the analysis and from the team file, judged by the program of the plugin, and changed
  * only by what the person presses, and only while the task is assigned. A change is a commit on the branch of the analysis on
- * this computer; sending it is the step of the analysis. It also tells the engine what `team.json` says, so a worker is moved only by a written choice.
+ * this computer; sending it is the step of the analysis. It also tells the engine what the team file says, so a worker is moved only by a written choice.
  */
 import { createTeamFile } from '../../computer/engine/team-file.mjs';
 import { giveTeamReader } from '../../computer/engine/team-of.mjs';

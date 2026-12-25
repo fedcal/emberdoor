@@ -1,6 +1,8 @@
 import { definePart } from '../../core/part.mjs';
 import words from './words.mjs';
 
+const LEADS = Object.freeze({ before: 'team.lead.before', after: 'team.lead.after' });
+
 /** Whether the answer is still for the task and the project that are on the page. */
 const isFor = (kit, project, id) => kit.get().project === project && kit.get().team?.id === id;
 
@@ -9,7 +11,9 @@ async function load(kit) {
   const id = task?.id;
   if (!project || !id) return;
   const refused = kit.get().team?.id === id ? kit.get().team.refused : null;
-  kit.change({ team: { id, view: null, refused } });
+  // What is on the page stays while it is read again: the keyboard is not thrown off it after a press.
+  const view = kit.get().team?.id === id ? kit.get().team.view : null;
+  kit.change({ team: { id, view, refused } });
   const reply = await kit.request('team.read', { project: project.path, id });
   if (isFor(kit, project, id)) kit.change({ team: { id, refused, view: reply.ok ? reply.data : { state: 'failed', error: reply.error } } });
 }
@@ -30,7 +34,7 @@ async function change(kit, what) {
  */
 export default definePart({
   id: 'team', place: 'page', from: 'workspace', words, screen: () => import('./screen.jsx'),
-  heading: () => ({ title: ['team.title'], lead: ['team.lead'] }),
+  heading: (state) => ({ title: ['team.title'], lead: [LEADS[state.team?.view?.stage] ?? 'team.lead'] }),
   commands: ['team.read', 'team.change'],
   perProject: { team: null },
   onShow: load,

@@ -1,6 +1,7 @@
 import { Badge, Button, Disclosure, Link, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
+import { jobOf } from '../../core/engine/jobs.mjs';
 import { PRODUCT } from '../../core/identity.mjs';
 import { shortOf } from './words.mjs';
 
@@ -22,7 +23,7 @@ function Department({ row }) {
     <Section id={key} title={t(`departments.name.${id}`)} level={3} badge={<Badge tone={TONE[row.state]}>{t(`departments.state.${row.state}`)}</Badge>}>
       <Words>{t(`departments.does.${id}`)}</Words>
       {row.room && <Words small>{t('departments.same-plugin')}</Words>}
-      <Disclosure id={`${key}-agents`} title={t('departments.agents')}><Words quiet>{row.agents.join(', ')}</Words></Disclosure>
+      <Disclosure id={`${key}-agents`} title={t('departments.agents')}>{row.agents.map((agent) => <Words key={agent} quiet>{`${jobOf(t, agent)} · ${agent}`}</Words>)}</Disclosure>
       <Switch row={row} />
     </Section>
   );
