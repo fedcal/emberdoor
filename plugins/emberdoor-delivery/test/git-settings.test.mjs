@@ -126,6 +126,8 @@ describe('a remote that is not the repository of the delivery file', () => {
     'another host with the same path': () => 'https://github.example.org/example/orders.git',
     'a path that only ends like it': () => 'https://github.com/x/example/orders.git',
     'an address without encryption': () => 'http://github.com/example/orders.git',
+    'an address that names two hosts, with #': () => 'https://example.org#@github.com/example/orders.git',
+    'an address that names two hosts, with ?': () => 'https://example.org?@github.com/example/orders.git',
     'an address with a password in it': () => 'https://user:SECRET@example.org/example/orders.git',
   };
   for (const [what, make] of Object.entries(ELSEWHERE)) {
@@ -152,6 +154,12 @@ describe('a remote that is not the repository of the delivery file', () => {
     assert.deepEqual(conclusions(), ['pending']);
     git(root, ['config', 'remote.mine.url', 'https://github.com/somebody/orders.git']);
     await allRefuse(root, /^the remote "mine" is not/, { remote: 'mine' });
+  });
+
+  test('a line end in the address is a part of it', async () => {
+    const root = await delivered();
+    git(root, ['config', 'remote.origin.url', `${ADDRESS}\r`]);
+    await allRefuse(root, /is not example\/orders on GitHub/);
   });
 
   test('a second address of the same remote counts too', async () => {

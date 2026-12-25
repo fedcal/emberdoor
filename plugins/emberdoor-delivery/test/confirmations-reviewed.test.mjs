@@ -2,11 +2,14 @@
 // default branch could. So it counts only while the platform is seen to ask a listed person for a yes to every change of the file.
 import { describe, test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import { check } from '../lib/check.mjs';
+import { reconcile } from '../lib/reconcile.mjs';
 import { renderReconcile } from '../lib/render.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
-import { cleanTemps, emberdoorJson, project, tenant } from './fixtures/project.mjs';
+import { cleanTemps, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { kernel } from './fixtures/kernel.mjs';
 import { adapterFor, git, platform } from './fixtures/platform.mjs';
 import { person } from './fixtures/history.mjs';
@@ -106,6 +109,61 @@ describe('a confirmation, and the review of the file that holds it', () => {
     assert.deepEqual([(await ask()).exitCode, conclusions()], [0, ['success']]);
   });
 
+  test('nothing is named: while the rule is not seen, a task that rests on words is looked at again each time, and only then', async () => {
+    const own = await platform();
+    try {
+      const at = own.clone();
+      const [words, plain] = [storyOn(own, 1), storyOn(own, 2)];
+      git(at, ['fetch', '-q', 'origin']);
+      for (const step of [words.first(), words.first(RED), words.newer(2, words.commits.rewritten)]) await look(own, at, step);
+      say(own, words.entry());
+      own.state.review = ENFORCED;
+      assert.equal(taskIn(await look(own, at, { task: words.id, facts: words.facts })).confirmed.by.accountId, APPROVER.accountId);
+      await look(own, at, plain.first());
+      assert.equal((await look(own, at, { task: plain.id, facts: plain.facts })).exitCode, 0);
+      const all = () => reconcile(own.ctx(at));
+      const read = (r, operation) => r.calls.filter((c) => c.operation === operation).map((c) => c.path.split('/').at(-1));
+      const said = () => Object.fromEntries([words, plain].map((x) => [x.id, own.state.checks[x.commits.head].conclusion]));
+
+      const seen = await all();
+      assert.deepEqual([seen.exitCode, read(seen, 'task.read'), read(seen, 'review.read').length], [0, [], 1], 'the rule is asked for once, and no finished task is read');
+      const steps = Object.keys(own.record());
+      for (const review of [{ ...ENFORCED, required: false }, { ...ENFORCED, bypass: null }, { raw: { status: 404, json: {} } }]) {
+        own.state.review = review;
+        own.state.checks[words.commits.head].conclusion = 'success';
+        const r = await all();
+        assert.deepEqual([r.exitCode, r.verdict, read(r, 'task.read'), said()], [2, 'could-not-measure', [words.id], { [words.id]: 'pending', [plain.id]: 'success' }], JSON.stringify(r));
+        assert.deepEqual([taskIn(r).id, taskIn(r).state, taskIn(r).outcome], [words.id, 'delivered', 'could-not-measure']);
+      }
+      assert.deepEqual([(await all()).exitCode, said()[words.id]], [2, 'pending'], 'and again on the next run');
+      assert.deepEqual(Object.keys(own.record()), steps, 'nothing is added to the record');
+      own.state.review = ENFORCED;
+      assert.deepEqual([(await all()).exitCode, said()[words.id]], [0, 'pending'], 'the rule is back: the check changes when the task is named');
+      assert.deepEqual([(await reconcile(own.ctx(at), { task: words.id })).exitCode, said()[words.id]], [0, 'success']);
+    } finally { await own.close(); }
+  });
+
+  test('nothing is named: the same for a task that an earlier release had delivered, where only the file holds the words', async () => {
+    const own = await platform();
+    try {
+      const at = own.clone();
+      const x = storyOn(own, 1);
+      git(at, ['fetch', '-q', 'origin']);
+      await look(own, at, x.first());
+      assert.equal((await look(own, at, { task: x.id, facts: x.facts })).exitCode, 0);
+      await look(own, at, x.first(RED));
+      await look(own, at, x.newer(2, x.commits.rewritten));
+      say(own, x.entry());
+      own.state.review = ENFORCED;
+      const r = await look(own, at, { task: x.id, facts: x.facts });
+      const said = () => own.state.checks[x.commits.head].conclusion;
+      assert.deepEqual([r.exitCode, taskIn(r).added.length, taskIn(r).confirmed?.by, said()], [0, 0, APPROVER, 'success'], JSON.stringify(r));
+      own.state.review = { ...ENFORCED, required: false };
+      const later = await reconcile(own.ctx(at));
+      assert.deepEqual([later.exitCode, said()], [2, 'pending'], JSON.stringify(later));
+    } finally { await own.close(); }
+  });
+
   test('a task that was replaced keeps no neutral check either', async () => {
     await doubtful();
     say(p, s.entry((e) => { e.meaning = 'replaced'; e.replacedBy = 'ORD-150'; }));
@@ -134,6 +192,24 @@ describe('a confirmation, and the review of the file that holds it', () => {
     const r = await ask();
     assert.deepEqual([r.exitCode, taskIn(r).state], [0, 'delivered'], JSON.stringify(r));
     assert.ok(!r.calls.some((c) => c.operation === 'review.read'), 'and nothing is asked about it');
+  });
+});
+
+describe('the delivery file is the one of the commit, not one that the clone shows in its place', () => {
+  test('its object was replaced in this clone: the words that only this clone shows count for nothing', async () => {
+    await doubtful();
+    p.state.review = ENFORCED;
+    assert.equal((await ask()).exitCode, 2, 'nobody said anything in the real one');
+    const own = p.clone();
+    const object = git(own, ['rev-parse', 'origin/main:.emberdoor/delivery.json']);
+    const file = path.join(tempDir(), 'other.json');
+    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(git(own, ['cat-file', 'blob', object])), schema: 'tenant.v2', confirmations: [s.entry()] }));
+    git(own, ['replace', object, git(own, ['hash-object', '-w', '--no-filters', file])]);
+    assert.match(git(own, ['show', 'origin/main:.emberdoor/delivery.json']), /still-there/, 'plain git shows the other one');
+    const steps = Object.keys(p.record());
+    const r = await reconcile(p.ctx(own), { task: s.id });
+    assert.deepEqual([r.exitCode, taskIn(r).state, taskIn(r).confirmed, conclusions()], [2, 'in_release', null, ['pending']], JSON.stringify(r));
+    assert.deepEqual(Object.keys(p.record()), steps, 'and nothing was added to the record');
   });
 });
 

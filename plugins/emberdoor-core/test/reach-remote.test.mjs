@@ -75,7 +75,7 @@ test('a plain clone is fetched from, listed and pushed to, with a clean environm
   assert.equal(w.ran(), false);
   for (const { env } of seen) {
     assert.deepEqual(Object.keys(env).filter((k) => /^(MY_TOKEN|SSH_ASKPASS)$/.test(k)), []);
-    assert.deepEqual(Object.keys(env).filter((k) => /^GIT_/.test(k)).sort(), ['GIT_ALLOW_PROTOCOL', 'GIT_NO_LAZY_FETCH', 'GIT_OPTIONAL_LOCKS', 'GIT_TERMINAL_PROMPT']);
+    assert.deepEqual(Object.keys(env).filter((k) => /^GIT_/.test(k)).sort(), ['GIT_ALLOW_PROTOCOL', 'GIT_GRAFT_FILE', 'GIT_NO_LAZY_FETCH', 'GIT_NO_REPLACE_OBJECTS', 'GIT_OPTIONAL_LOCKS', 'GIT_TERMINAL_PROMPT']);
   }
   assert.deepEqual(seen.map((s) => s.env.GIT_ALLOW_PROTOCOL), [...seen.slice(1).map(() => 'none'), 'https:ssh'], 'only the last one may reach anything');
   assert.match(ask(w, { command: 'ls-remote', remote: 'origin', refs: ['HEAD'] }).out.toString(), /\tHEAD\n$/);
