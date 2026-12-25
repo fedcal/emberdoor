@@ -6920,8 +6920,9 @@ together; each key name is fixed when the milestone ships it):
       revision 2i (D63):** the box tested `debug` at `gate` and a stop.
 - [ ] A fix loop on a fixture stops at the configured round cap and writes an adjudication record;
       a `review.v2` with a finding that has no disposition fails `finish-branch`.
-- [ ] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
-      hash-pinned, and no discipline `SKILL.md` exceeds the byte ceiling the validator prints.
+- [x] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
+      hash-pinned, and no discipline `SKILL.md` exceeds the byte ceiling the validator prints. **Met:**
+      `plugins/emberdoor-workflow/test/workflow-assets.test.mjs` and `plugins/emberdoor-core/test/skill-ceiling.test.mjs`.
 - [ ] `emberdoor tokens --budget` (M88) passes with the new skills installed, **or** the budget has
       been revised by a §11 entry before the first V12 datum (§5.14.2).
 - [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix.
