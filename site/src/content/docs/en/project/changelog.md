@@ -186,7 +186,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - Hooks now end in one common way, after their whole answer is written.
 - The shell gate judges more writes and deletions, and asks where it cannot tell which file is meant.
 - For the tenant file `delivery.json` the shell gate asks, also where the command works on many files.
-- The shell gate has one budget for each command, and says how to split a command that is too large to judge.
+- The shell gate has one budget for each command, the same on every machine, and says how to split a command that
+  is too large to judge.
 - gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
 - `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
 - **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
