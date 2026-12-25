@@ -522,7 +522,7 @@ describe('what has not been tried', () => {
 // this file, which its `test` job runs, is the only reader of the templates there. It checks the shape
 // of a workflow, the references between its parts and the shell syntax of each step. It does not check
 // expression types or the inputs of an action, which actionlint does.
-const STACK_CI = ['go.yml', 'python.yml'];
+const STACK_CI = ['dotnet.yml', 'go.yml', 'python.yml'];
 const JOB_KEYS = new Set(['name', 'runs-on', 'needs', 'if', 'timeout-minutes', 'steps', 'permissions', 'environment', 'outputs', 'env', 'strategy', 'defaults', 'concurrency']);
 const STEP_KEYS = new Set(['id', 'name', 'uses', 'run', 'with', 'env', 'if', 'shell', 'working-directory', 'continue-on-error', 'timeout-minutes']);
 const PINNED = /^\s*(?:- )?uses: [\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+\s*$/;

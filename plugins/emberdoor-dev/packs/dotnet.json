@@ -1,0 +1,126 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "dotnet",
+    "kind": "stack",
+    "name": ".NET and C#",
+    "scope": "A .NET solution: the frameworks it targets, nullable analysis, how NuGet audits it and what the last restore said.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "starts dotnet or MSBuild, restores a package or changes a file of the project",
+      "reads NuGet's silence as no vulnerabilities: a restore with no warning is review, and one with no data is could-not-measure"
+    ],
+    "notCovered": [
+      "C# coding conventions: not fetched, so no rule comes from them",
+      "What global.json rollForward selects: the SDK version it names is judged by the support dates only",
+      "packages.config projects",
+      "An audit source left undefined: NuGet then suppresses NU1905, so a silent restore may have had no data",
+      "Whether obj/project.assets.json is from the commit that is checked",
+      "Properties that only an evaluation by MSBuild gives"
+    ]
+  },
+  "stack": {
+    "detect": {
+      "stacks": [
+        "dotnet"
+      ]
+    },
+    "verify": [
+      {
+        "kind": "build",
+        "command": "dotnet build"
+      },
+      {
+        "kind": "test",
+        "command": "dotnet test"
+      },
+      {
+        "kind": "lint",
+        "command": "dotnet format --verify-no-changes"
+      },
+      {
+        "kind": "audit",
+        "command": "dotnet restore -p:NuGetAuditMode=all"
+      }
+    ],
+    "lifecycle": [
+      "dotnet"
+    ],
+    "checks": [
+      {
+        "id": "nullable",
+        "title": "Nullable reference types are not enabled",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/dotnet/check.mjs",
+        "args": [
+          "nullable"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.{cs,fs,vb}proj"
+          }
+        ],
+        "failureMode": "A null reaches code that does not expect it, and it throws at run time where the compiler could have warned.",
+        "remedy": "Set <Nullable>enable</Nullable> in the project or in Directory.Build.props and clear the warnings.",
+        "source": {
+          "title": "Nullable reference types, C#",
+          "url": "https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "audit-settings",
+        "title": "NuGet Audit is off, partial or silenced",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/dotnet/check.mjs",
+        "args": [
+          "audit-settings"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.{cs,fs,vb}proj"
+          }
+        ],
+        "failureMode": "A package with a published vulnerability arrives through another package and restore never says so.",
+        "remedy": "Set NuGetAuditMode to all, keep NuGetAudit on, and give each suppression a comment with its reason and end.",
+        "source": {
+          "title": "Auditing package dependencies, NuGet",
+          "url": "https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "audit-report",
+        "title": "The last restore reported a vulnerable package, or had no data",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/dotnet/check.mjs",
+        "args": [
+          "audit-report"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.{cs,fs,vb}proj"
+          }
+        ],
+        "failureMode": "A build ships a package with a published vulnerability, or ships believing it was audited when no data was read.",
+        "remedy": "Update the package restore names; for NU1900 and NU1905 give restore an audit source that answers and run it again.",
+        "source": {
+          "title": "Auditing package dependencies, NuGet",
+          "url": "https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages",
+          "checkedOn": "2026-12-25"
+        }
+      }
+    ],
+    "tools": [],
+    "reading": []
+  }
+}

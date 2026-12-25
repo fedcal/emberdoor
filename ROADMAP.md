@@ -4386,8 +4386,14 @@ measured by C12–C15 moving from **0 to 4**.
 
 **Exit criteria:**
 
-- [ ] An NU1905 fixture exits 2, never 0.
-- [ ] A `direct` mode below net10.0 is reported as transitive-blind.
+- [x] An NU1905 fixture exits 2, never 0. **Met:**
+      `node --test plugins/emberdoor-dev/test/dotnet-pack.test.mjs` printed 10 passed, 0 failed
+      (2026-12-25): the fixture exits 2 from `scripts/dotnet/check.mjs audit-report` and from
+      `emberdoor stacks check dotnet`. The assets file is written by the test in the shape restore
+      writes; the .NET SDK is not on the machine used.
+- [x] A `direct` mode below net10.0 is reported as transitive-blind. **Met:** the same run: `direct`
+      written out on net8.0 and net9.0, and `direct` by default, give a finding that says
+      "transitive-blind" (`check.mjs audit-settings`).
 
 **Agents:** `supply-chain-guardian`, `pipeline-engineer`.
 
