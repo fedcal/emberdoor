@@ -8,11 +8,11 @@ import { NO_STAND_IN } from './start.mjs';
 import { SOURCE as CONTRIBUTORS } from '../../scripts/bundle-contributors.mjs';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
-import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
+import { INNER_VIEWS, MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
 
 const WINDOWS = process.platform === 'win32';
 /** Every page the app has, so that a new one is looked at too. */
-const VIEWS = [...MAIN_VIEWS, ...MORE_VIEWS];
+const VIEWS = [...MAIN_VIEWS, ...MORE_VIEWS, ...INNER_VIEWS];
 
 describe('a project, from opening it to a decision', () => {
   let s;
@@ -205,7 +205,7 @@ describe('without Claude Code, Emberdoor and Node.js', () => {
         await s.page.locator(`html[data-theme=${theme}]`).waitFor();
         for (const view of [...VIEWS, 'example']) {
           if (view === 'example') { await s.page.locator('#view-cycle').click(); await s.page.locator('#open-example').click(); await s.page.locator('#example').waitFor(); }
-          else await s.page.locator(`#view-${view}`).click();
+          else await goTo(s.page, view);
           if (view === 'config') { await s.page.locator('#review-form').click(); await s.page.locator('#config-errors').waitFor(); }
           if (view === 'connect' && !(await s.page.locator('[id^=guide-]').count())) await s.page.locator('[id^=toggle-]').nth(1).click();
           const found = await runAxe(s);

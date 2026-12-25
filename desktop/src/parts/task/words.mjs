@@ -1,7 +1,6 @@
 /** `task.why.*` are the reasons of core/tasks/step-of.mjs and steps.mjs: test/unit/task-frame.test.mjs compares the two. */
 export default {
   en: {
-    'task.view': 'Open task',
     'task.title': 'Open task',
     'task.title.open': '{title}',
     'task.lead': '{key}, from {place}',
@@ -63,6 +62,7 @@ export default {
     'task.fact.me': 'your account',
     'task.fact.text': 'the text of the task',
     'task.fact.assignees': 'who has the task',
+    'task.fact.withdrawal': 'the approval that was taken back, written where the others can see it',
     'task.why.planned': 'Nobody has started on it yet.',
     'task.why.drafting': 'The analysis is being written.',
     'task.why.to-approve': 'The analysis is ready. Somebody has to read it and answer.',
@@ -99,7 +99,6 @@ export default {
     'task.why.unknown': 'The app does not know the state “{state}”.',
   },
   it: {
-    'task.view': 'Attività aperta',
     'task.title': 'Attività aperta',
     'task.title.open': '{title}',
     'task.lead': '{key}, da {place}',
@@ -161,6 +160,7 @@ export default {
     'task.fact.me': 'il tuo account',
     'task.fact.text': 'il testo dell’attività',
     'task.fact.assignees': 'chi ha l’attività',
+    'task.fact.withdrawal': 'il ritiro dell’approvazione, scritto dove gli altri lo vedono',
     'task.why.planned': 'Nessuno ha ancora cominciato.',
     'task.why.drafting': 'Si sta scrivendo l’analisi.',
     'task.why.to-approve': 'L’analisi è pronta. Qualcuno deve leggerla e rispondere.',

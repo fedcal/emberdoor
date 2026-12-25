@@ -30,8 +30,7 @@ function headingOf({ project, task }) {
  * (core/tasks/step-of.mjs), and `task` has the last answer: `{ id, state, task, step, unread }`.
  */
 export default definePart({
-  id: 'task', place: 'main', words, screen: () => import('./screen.jsx'),
-  icon: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h4',
+  id: 'task', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'),
   heading: headingOf,
   commands: ['task.read'],
   perProject: { task: null },

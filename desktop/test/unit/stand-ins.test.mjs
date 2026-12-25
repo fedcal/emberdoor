@@ -67,9 +67,38 @@ test('the platform in memory answers as interface 2.1 says, with records that ar
   const { value } = await platform.abilities('example/orders');
   assert.deepEqual([value.account.provider, value.can.merge], ['github', true]);
   const pages = [];
-  assert.equal((await platform.list('example/orders', {}, (n) => pages.push(n), new AbortController().signal)).value.length, 3);
-  assert.deepEqual(pages, [2, 3]);
+  assert.equal((await platform.list('example/orders', {}, async (page) => { pages.push(page); }, new AbortController().signal)).value.length, 3);
+  assert.deepEqual(pages, [{ tasks: TASKS.slice(0, 2), read: 2 }, { tasks: TASKS.slice(2), read: 3 }], 'the tasks of each page, and how many were read so far');
   assert.deepEqual(platform.asked.map(([name]) => name), ['read', 'read', 'places', 'abilities', 'list']);
+});
+
+test('each page of a list is waited for, and what fails there stops the reading', async () => {
+  const { signal } = new AbortController();
+  const kept = [];
+  let going = 0;
+  const slow = async ({ tasks }) => {
+    going += 1;
+    assert.equal(going, 1, 'one page at a time');
+    await new Promise(setImmediate);
+    kept.push(...tasks.map(({ id }) => id));
+    going -= 1;
+  };
+  await createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, slow, signal);
+  assert.deepEqual(kept, TASKS.map(({ id }) => id), 'all kept by the time the list is answered');
+
+  const seen = [];
+  await assert.rejects(createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, async ({ read }) => { seen.push(read); throw new Error('the disk is full'); }, signal), /the disk is full/);
+  assert.deepEqual(seen, [2], 'no page after the one that failed');
+
+  const changing = createStandInPlatform({ tasks: TASKS });
+  await changing.list('example/orders', {}, async ({ tasks }) => { for (const task of tasks) task.fields.title.read = 'mine'; }, signal);
+  assert.equal((await changing.read(ONE.id)).value.fields.title.read, 'Export', 'what a page gives is a copy');
+});
+
+test('a task made for a test can have its kind and the names of its people', () => {
+  const task = taskFrom({ sourceId: '73', kind: 'bug', assignees: ['9919'], names: { 9919: 'Luca Verdi' } });
+  assert.deepEqual([problemsOf(task), task.fields.kind, task.names], [[], { read: 'bug' }, { 9919: 'Luca Verdi' }]);
+  assert.equal(Object.hasOwn(ONE, 'names'), false);
 });
 
 test('it can refuse, be late, change between two readings, answer twice, and be stopped half way', async () => {
@@ -92,12 +121,11 @@ test('it can refuse, be late, change between two readings, answer twice, and be 
   assert.equal((await reading).state, 'ok');
 
   const twice = [];
-  createStandInPlatform({ tasks: TASKS, twice: true }).list('example/orders', {}, (n) => twice.push(n), new AbortController().signal);
-  await new Promise(setImmediate);
+  await createStandInPlatform({ tasks: TASKS, twice: true }).list('example/orders', {}, async ({ read }) => { twice.push(read); }, new AbortController().signal);
   assert.deepEqual(twice, [2, 2, 3, 3], 'the same page is announced again');
 
   const stop = new AbortController();
-  const stopped = await createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, () => stop.abort(), stop.signal);
+  const stopped = await createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, async () => { await new Promise(setImmediate); stop.abort(); }, stop.signal);
   assert.deepEqual([stopped.state, stopped.reason, stopped.value.length], ['partial', 'stopped', 2]);
   assert.ok(REASONS.includes(stopped.reason));
 });

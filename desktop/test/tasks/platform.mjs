@@ -6,6 +6,9 @@
  *   late     no answer leaves until `answerNow()`
  *   twice    each page of a list is announced twice
  *
+ * `onPage` of a list gets `{ tasks, read }`, the tasks of that page and how many were read so far, and is waited for. When it
+ * fails the reading stops, and `list` rejects.
+ *
  * `change(id, fields)` is what somebody else does between two readings. `asked` has every call, in order.
  */
 import { CHANGE_KINDS, notRead, partial, readOk } from '../../src/core/tasks/platform.mjs';
@@ -16,10 +19,10 @@ const AT = '2026-12-25T08:00:00Z';
 const PLACE = 'example/orders';
 
 /** A whole record of interface 1.1, out of what a test wants to say. */
-export function taskFrom({ sourceId = '70', provider = 'github', place = PLACE, title = 'Export the bookings of a month', text = '', state = 'Todo', assignees = [], ...more } = {}) {
+export function taskFrom({ sourceId = '70', provider = 'github', place = PLACE, title = 'Export the bookings of a month', text = '', state = 'Todo', assignees = [], names, ...more } = {}) {
   const source = { provider, place, sourceId, projectItem: null, url: `https://example.com/${place}/${sourceId}` };
   const fields = { title: { read: title }, text: { read: text }, state: { read: state }, assignees: { read: assignees }, ...Object.fromEntries(Object.entries(more).map(([name, read]) => [name, { read }])) };
-  return { id: idOf(source), key: sourceId, source, fields, comments: [], unread: [], readAt: AT };
+  return { id: idOf(source), key: sourceId, source, fields, ...(names && { names }), comments: [], unread: [], readAt: AT };
 }
 
 export function createStandInPlatform({ id = 'github', tasks = [], account = { provider: id, accountId: '583231' }, can = {}, refuse = {}, late = false, twice = false } = {}) {
@@ -37,7 +40,7 @@ export function createStandInPlatform({ id = 'github', tasks = [], account = { p
     const all = inPlace(place);
     for (let end = PAGE; ; end += PAGE) {
       const read = all.slice(0, end);
-      for (let times = twice ? 2 : 1; times > 0; times -= 1) onPage(read.length);
+      for (let times = twice ? 2 : 1; times > 0; times -= 1) await onPage({ tasks: structuredClone(all.slice(end - PAGE, end)), read: read.length });
       if (stop.aborted) return partial(read, AT, 'stopped');
       if (end >= all.length) return readOk(read, AT);
     }
