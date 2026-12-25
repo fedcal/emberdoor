@@ -20,7 +20,7 @@ const NONE = Object.freeze([]);
 const MOST_PAST = 50;
 export const emptyPlaces = () => Object.freeze({ made: 0, tasks: Object.freeze({}), last: null });
 const EMPTY_TASK = Object.freeze({ room: emptyRoom(), past: NONE, desks: NONE });
-const NOBODY = Object.freeze({ state: 'seated', status: null, document: null, handed: false, over: false, at: null, walk: null, fresh: false, left: false, worker: null });
+const NOBODY = Object.freeze({ state: 'seated', status: null, document: null, handed: false, over: false, late: false, at: null, walk: null, fresh: false, left: false, worker: null });
 
 const newDesk = (places, taskId, agent, more) => {
   const id = `desk-${places.made + 1}`;
@@ -78,15 +78,15 @@ const abandoned = (desk) => (desk.worker === null || desk.over || desk.left ? de
 const GOES_ON = Object.freeze(['worker-started', 'worker-busy', 'question', 'waiting-for-service']);
 
 /**
- * A desk after an event. Once its worker has ended it takes no more news of that run, but for one: a document is told when
- * the program has read it, and that can be after the end. Without it the desk would say that there is none.
+ * A desk after an event. Once its worker has ended it takes no more news of that run, but for one valid document, and that
+ * once: it is told when the program has read it, which can be after the end. Without it the desk would say that there is none.
  */
 function changed(desk, room, event) {
   const { worker } = desk;
   const record = worker && !desk.left && worker.runId === room.runId ? room.workers.find(({ id, run }) => id === worker.id && run === worker.run) : undefined;
-  const isMine = event.worker?.id === worker?.id && event.worker !== undefined;
+  const isMine = event.worker !== undefined && event.worker.id === worker?.id && event.worker.run === worker.run;
   const given = isMine && event.kind === 'handoff' && event.handoff.valid;
-  if (record === undefined || (desk.over && !given)) return desk;
+  if (record === undefined || (desk.over && (!given || desk.late))) return desk;
   if (room.ended !== null) return abandoned(desk);
   const paper = given ? event.handoff.file : desk.document;
   const handed = given || (desk.handed && !(isMine && GOES_ON.includes(event.kind)));
@@ -94,7 +94,7 @@ function changed(desk, room, event) {
   const heard = given || (isMine && record.heardAt === event.at);
   if (!heard && state === desk.state) return desk;
   const over = record.state === 'ended';
-  return Object.freeze({ ...desk, state, document: paper, handed, over, status: over ? record.status : null, at: heard ? event.at : desk.at, walk: null, fresh: state !== desk.state && state !== 'not-known' });
+  return Object.freeze({ ...desk, state, document: paper, handed, over, late: desk.over, status: over ? record.status : null, at: heard ? event.at : desk.at, walk: null, fresh: state !== desk.state && state !== 'not-known' });
 }
 
 /** The desk of a worker that starts: the one it had, or a free one of its agent, or a new one beside them. */
@@ -115,7 +115,7 @@ function toldOf(event, before, desks) {
   if (kind === 'run-ended') return Object.freeze({ kind, taskId, agent: null, at, ended: event.ended });
   if (!TOLD.includes(kind) || !event.worker) return null;
   const desk = desks.find((one) => isAt(one, event.runId, event.worker));
-  if (!desk || desk.left || (before.includes(desk) && kind !== 'handoff')) return null;
+  if (!desk || desk.left || (before.includes(desk) && (desk.over || kind !== 'handoff'))) return null;
   const more = { 'worker-ended': { status: event.status }, handoff: { document: event.handoff?.file, valid: event.handoff?.valid } }[kind] ?? {};
   return Object.freeze({ kind, taskId, agent: desk.agent, at, ...more });
 }
