@@ -76,7 +76,8 @@ async function freshOf({ githubRead, card }, task) {
 async function preparedOf(writes, changes) {
   const made = [];
   for (const change of changes) {
-    const answer = await writes.prepare(change);
+    // Only the name of a rule: whether it goes without the dialog is said by the service of the rules, when it is sent.
+    const answer = await writes.prepare({ ...change, because: 'taking' });
     if (answer.state !== 'ready') {
       if (answer.reason === 'already-so') continue;
       return { reason: answer.reason, detail: answer.detail ?? null, writeId: answer.writeId ?? null };
@@ -154,11 +155,15 @@ async function holderMoved(githubRead, id, expected) {
   return same ? null : { reason: 'changed', detail: 'changed-by-another' };
 }
 
-/** One change after the other; after one that is not done, nothing else is sent. `left` is what was not. */
+/**
+ * One change after the other; after one that is not done, nothing else is sent. `left` is what was not, `alone` what a rule
+ * let go without the dialog.
+ */
 async function send(given, githubRead, { id, task, made }) {
   const done = [];
   let holders = task.fields.assignees.read;
-  const stopped = (outcome, more) => ({ outcome, done, failed: made[done.length].change.kind, left: made.slice(done.length).map(({ change }) => change.kind), ...more });
+  const alone = [];
+  const stopped = (outcome, more) => ({ outcome, done, alone, failed: made[done.length].change.kind, left: made.slice(done.length).map(({ change }) => change.kind), ...more });
   for (const { change, preview } of made) {
     const moved = change.kind === 'state' ? await holderMoved(githubRead, id, holders) : null;
     if (moved) return stopped('refused', moved);
@@ -169,9 +174,10 @@ async function send(given, githubRead, { id, task, made }) {
     }
     done.push(change.kind);
     if (change.kind === 'assignee') holders = change.with.to;
+    if (result.by === 'rule') alone.push(change.kind);
     await keep(given, id, AFTER[change.kind](change));
   }
-  return { outcome: 'done', done };
+  return { outcome: 'done', done, alone };
 }
 
 function createTaking(given, used) {
