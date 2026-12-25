@@ -11,6 +11,7 @@ import { createStore } from '../../src/services/tasks/store.mjs';
 import { printed } from '../github.mjs';
 import { testHost } from '../host.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
+import { createStandInPlatform, taskFrom } from '../tasks/platform.mjs';
 
 const REPO = 'acme/room-booking';
 const NOW = new Date('2026-12-25T12:00:00Z');
@@ -30,8 +31,8 @@ const ASK = { project: '/a' };
 const ISSUES = { ...ASK, place: REPO, much: 'recent' };
 const BOARD = `${REPO}/projects/3`;
 
-/** The app's records over a disk in memory, a `gh` in memory, and a project that a test can close. */
-function app(answers, { memory = createMemoryStore(), seen = () => {}, after = () => {} } = {}) {
+/** The app's records over a disk in memory, a `gh` in memory or a platform of the test, and a project that a test can close. */
+function app(answers, { memory = createMemoryStore(), seen = () => {}, after = () => {}, platform: own } = {}) {
   const asked = [];
   const turns = new Map();
   let folder = '/a';
@@ -51,10 +52,10 @@ function app(answers, { memory = createMemoryStore(), seen = () => {}, after = (
     return given[turn];
   };
   const store = createStore({ dataStore: memory.store, project, digest: createDigest() });
-  const watched = { ...store, save: async (tasks) => { await store.save(tasks); after(tasks, other); } };
+  const watched = { ...store, save: async (tasks) => { const kept = await store.save(tasks); after(tasks, other); return kept; } };
   const delivery = { read: async () => ({ state: 'found', repository: REPO }) };
   const given = testHost({ project, delivery, tasks: { store: watched }, tell: () => {} });
-  const platform = () => createGithubRead({ project, delivery, env: {}, workbench: { describe: async () => ({}) } }, { find: async () => start, now: () => NOW });
+  const platform = () => own ?? createGithubRead({ project, delivery, env: {}, workbench: { describe: async () => ({}) } }, { find: async () => start, now: () => NOW });
   return { run: commands(given, { platform }), store, memory, asked, other };
 }
 const idOf = (number) => `github:${REPO}#${number}`;
@@ -85,6 +86,15 @@ describe('with the records of the tasks of slice T1', () => {
     assert.deepEqual([answer.ended, answer.damaged, answer.counts.damaged, answer.counts.present], ['done', ['1'], 1, 1]);
     assert.equal(sum(answer.counts), answer.counts.received);
     assert.equal(await memory.raw(collection, idOf(1)), '{ broken');
+  });
+
+  test('a record that the store refuses is counted with those not updated and named, and never as new', async () => {
+    const mine = (sourceId, more) => ({ ...taskFrom({ sourceId, place: REPO }), ...more });
+    const stray = taskFrom({ sourceId: '3', place: REPO, assignees: ['9'], names: { 8: 'Not in this task' } });
+    const host = app({}, { platform: createStandInPlatform({ tasks: [mine('1'), mine('2', { readAt: 'yesterday' }), stray] }) });
+    const answer = await host.run['taskImport.start'](ISSUES);
+    assert.deepEqual([answer.ended, answer.counts.new, answer.counts.damaged, answer.damaged, answer.counts.received], ['done', 2, 1, ['2'], 3]);
+    assert.deepEqual(await numbers(host.store), [1, 3]);
   });
 
   test('R6: a disk that fails keeps what was written, says so, and goes on from there', async () => {

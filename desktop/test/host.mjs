@@ -1,3 +1,4 @@
+import * as noEngine from '../src/core/no-engine.mjs';
 import { readDelivery } from '../src/core/delivery-file.mjs';
 import { PRODUCT } from '../src/core/identity.mjs';
 import { createMemoryStore } from './memory-store.mjs';
@@ -7,6 +8,7 @@ import { createMemoryStore } from './memory-store.mjs';
  * here, so a new part needs no change in the tests of the others. `more` replaces what a test looks at.
  */
 export const testHost = (more = {}) => ({
+  ...noEngine,
   electron: {}, dataStore: createMemoryStore().store, source: '/app', checking: false, translate: () => (key) => key,
   window: () => null, tell: () => {}, onQuit: () => {}, onClosed: () => {}, isWorking: () => false,
   about: { version: '0.0.0', person: 'maria' }, recovery: { takeNews: () => false }, guides: null, contributors: null, notices: null,
@@ -22,3 +24,9 @@ export const testHost = (more = {}) => ({
   openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, showFile: () => {}, chooseFolder: async () => null,
   ...more,
 });
+
+/** The same for `assemble`, which joins the engine itself (src/main/wiring.mjs): it is not given one. */
+export function hostToAssemble(more) {
+  const { engine, runs, ...host } = testHost(more);
+  return host;
+}

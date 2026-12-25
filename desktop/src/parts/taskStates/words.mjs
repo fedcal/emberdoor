@@ -1,7 +1,6 @@
 /** The texts of screen E-03. `taskImport.reason.*` say why the platform was not read. */
 export default {
   en: {
-    'taskStates.view': 'States',
     'taskStates.title': 'Match the states',
     'taskStates.lead': 'Each step of the app is one of your own words.',
     'log.taskStates.read': 'Read the states of a board on GitHub',
@@ -70,7 +69,6 @@ export default {
     'confirm.taskStates.write': 'Save',
   },
   it: {
-    'taskStates.view': 'Stati',
     'taskStates.title': 'Fai corrispondere gli stati',
     'taskStates.lead': 'A ogni passo dell’app corrisponde una delle vostre parole.',
     'log.taskStates.read': 'Lette le voci di stato di una bacheca su GitHub',

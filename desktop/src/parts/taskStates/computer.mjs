@@ -12,7 +12,7 @@ import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
 import { COVER, withoutTokens } from '../../core/secrets.mjs';
 import { TRACKER_NAME } from '../../core/tasks/rules.mjs';
-import { chosenOf, leftOut, mapsOf, nextText, proposalFor, readMap, wordsFor } from '../../core/tasks/state-map.mjs';
+import { chosenOf, disagreementsIn, extraStates, leftOut, mapsOf,nextText, proposalFor, readMap, wordsFor } from '../../core/tasks/state-map.mjs';
 
 /** A reading asks the platform, and it counts for the person. */
 const SELDOM = { most: 10, within: 60_000 };
@@ -49,14 +49,27 @@ async function boardsOf({ places, states }, wanted) {
 }
 
 /** What the fields start from: the file of the folder, else what counts, else a proposal by the names. */
-function startOf(working, maps, states) {
+function startOf(working, maps, options, extra) {
+  const states = options ?? [];
+  const readable = [...states, ...extra];
   const from = (source, { map, others }) => ({
-    source, choice: { map: kept(map, states), others: Object.fromEntries(Object.entries(others).filter(([state]) => states.includes(state))) },
-    gone: [...new Set([...Object.values(map), ...Object.keys(others)])].filter((state) => !states.includes(state)),
+    source, choice: { map: kept(map, states), others: Object.fromEntries(Object.entries(others).filter(([state]) => readable.includes(state))) },
+    // Without the options of a board nobody knows what it has, so nothing is said to be gone.
+    gone: options ? [...new Set([...Object.values(map), ...Object.keys(others)])].filter((state) => !readable.includes(state)) : [],
   });
   if (working.state === 'read') return from('file', working);
   if (maps.state === 'known' && maps.source !== 'none') return from(maps.source, maps);
   return from('proposal', { map: proposalFor(states), others: {} });
+}
+
+/**
+ * What is written for a choice. Without the options of a board no step can be chosen, so what the file says of the steps
+ * stays, and so does the meaning of a state that the page did not offer.
+ */
+function toWrite(chosen, { filed, extra }) {
+  if (!filed) return chosen;
+  const unoffered = Object.entries(filed.others).filter(([state]) => !extra.includes(state));
+  return { map: filed.map, others: { ...Object.fromEntries(unoffered), ...chosen.others } };
 }
 
 /** `{ page, seen }`: what the window draws, and what a choice made on it is checked against. */
@@ -72,14 +85,17 @@ async function pageOf({ delivery, tasks }, { platform, mainBranchFile, projectFi
   const maps = mapsOf({ found: main, delivery: old });
   const { states, board, boards } = found;
   const counts = await countsIn(tasks?.store);
+  const extra = extraStates(states, Object.keys(counts ?? {}));
+  const start = startOf(workingMap, maps, states, extra);
   return {
-    seen: states && { folder, main, working: working.text, states, counts },
+    seen: { folder, main, working: working.text, old, states: states ?? [], extra, counts, filed: states ? null : workingMap },
     page: {
-      state: 'read', boards, board, options: states, counts,
-      ...(states && startOf(workingMap, maps, states)),
+      state: 'read', boards, board, options: states, extra, counts,
+      ...start,
       main: { state: main.state, branch: main.branch ?? null },
       differs: ['read', 'absent'].includes(main.state) ? main.text !== working.text : null,
-      disagreements: maps.disagreements ?? [],
+      // Without a tracker.json on the main branch there is nothing to compare but what the fields start from.
+      disagreements: maps.source === 'tracker' ? maps.disagreements : disagreementsIn(start.choice, old),
     },
   };
 }
@@ -104,14 +120,15 @@ function createPage(given, adapters) {
 
   async function preview(folder, sent) {
     if (seen?.folder !== folder) return { outcome: 'stale' };
-    const chosen = chosenOf(sent, seen.states);
-    if (!chosen) throw new CommandError('unexpected');
+    const given = chosenOf(sent, seen.states, seen.extra);
+    if (!given) throw new CommandError('unexpected');
+    const chosen = toWrite(given, seen);
     const other = await moved(folder);
     if (other) return other;
     const answer = await projectFileWriter.propose(folder, TRACKER_NAME, { before: seen.working, next: nextText(seen.working, chosen) });
     if (answer.outcome === 'changed') return { outcome: 'changed', where: 'folder', lines: linesOf(seen.working, (await projectFileWriter.read(folder, TRACKER_NAME)).text) };
-    const unmatched = leftOut(seen.states, chosen.map, chosen.others).map((state) => ({ state, tasks: seen.counts ? seen.counts[state] ?? 0 : null }));
-    return { ...answer, unmatched };
+    const unmatched = leftOut([...seen.states, ...seen.extra], chosen.map, chosen.others).map((state) => ({ state, tasks: seen.counts ? seen.counts[state] ?? 0 : null }));
+    return { ...answer, unmatched, disagreements: disagreementsIn(chosen, seen.old) };
   }
 
   async function save(folder, id) {
@@ -129,12 +146,20 @@ function createPage(given, adapters) {
   return { read: limited(read, SELDOM), preview, save };
 }
 
+/** A list asks for one task after the other: the files read for the one before serve, if they were asked for so lately. */
+const STILL_MS = 2_000;
+
 /** The words of the framework for the state of a task on the platform; it throws when what counts could not be read. */
-function mappedReader({ project, delivery }, { mainBranchFile }) {
+function mappedReader({ project, delivery }, { mainBranchFile, clock }) {
+  /** `{ folder, at, maps }` of the last reading; `at` is when it was last used. */
+  let last = null;
+  const read = async (folder) => mapsOf({ found: await mainBranchFile.read(folder, TRACKER_NAME), delivery: await delivery.text(folder) });
   return async (task) => {
     if (task.source.provider !== 'github') return null;
     const folder = project.folder();
-    const maps = mapsOf({ found: await mainBranchFile.read(folder, TRACKER_NAME), delivery: await delivery.text(folder) });
+    const serves = last?.folder === folder && clock() - last.at < STILL_MS;
+    last = { folder, at: clock(), maps: serves ? last.maps : read(folder) };
+    const maps = await last.maps;
     if (maps.state !== 'known') throw new Error('the map of the states could not be read');
     return wordsFor(maps, task.fields.state.read);
   };
@@ -146,6 +171,7 @@ export function commands(given, adapters = {}) {
     platform: (adapters.platform ?? createGithubRead)(given),
     mainBranchFile: adapters.mainBranchFile ?? createMainBranchFile(given),
     projectFileWriter: adapters.projectFileWriter ?? createProjectFileWriter(given),
+    clock: adapters.clock ?? (() => performance.now()),
   };
   tasks?.facts?.give('mapped', mappedReader(given, used));
   const page = createPage(given, used);

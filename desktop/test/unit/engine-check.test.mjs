@@ -24,7 +24,7 @@ import { assemble } from '../../src/main/wiring.mjs';
 import { commands as makeCommands } from '../../src/parts/engineCheck/computer.mjs';
 import { ON, PARTS } from '../../src/parts/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
-import { testHost } from '../host.mjs';
+import { hostToAssemble, testHost } from '../host.mjs';
 import { inKernel } from '../repository.mjs';
 
 const NOW = '2026-12-25T10:24:00.000Z';
@@ -243,7 +243,7 @@ test('the app makes one check, in the engine, and gives it to the page, which ma
   const probe = definePart({ id: 'probe', commands: ['probe.read'] });
   const src = new URL('../../src/', import.meta.url);
   const load = async (file) => (file === 'parts/probe/computer.mjs' ? { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } : import(new URL(file, src).href));
-  const wire = (on) => assemble({ ...testHost(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
+  const wire = (on) => assemble({ ...hostToAssemble(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
   await wire({ tasks: true, engine: true });
   assert.deepEqual(Object.keys(given.engineCheck ?? {}).sort(), ['check', 'look']);
   await wire({ tasks: true, engine: false });

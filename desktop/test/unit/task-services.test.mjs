@@ -14,7 +14,7 @@ import { commands as taskCommands } from '../../src/parts/task/computer.mjs';
 import { createFacts, FACTS } from '../../src/services/tasks/facts.mjs';
 import { createTaskServices, MAKERS } from '../../src/services/tasks/index.mjs';
 import { ANSWERS } from '../allowed/index.mjs';
-import { testHost } from '../host.mjs';
+import { hostToAssemble, testHost } from '../host.mjs';
 
 const SRC = new URL('../../src/', import.meta.url);
 const sources = readdirSync(SRC, { recursive: true }).map((name) => name.replaceAll('\\', '/')).filter((name) => /\.(?:mjs|jsx|cjs)$/.test(name));
@@ -96,7 +96,7 @@ test('through the real wiring no part gets it, and one file alone names where it
   const probe = definePart({ id: 'probe', commands: ['probe.read'] });
   const files = { 'computer/tasks/index.mjs': { createAdapters: () => ({ approvalFiles: { read: async () => [], write } }) }, 'parts/probe/computer.mjs': { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } };
   const load = async (file) => files[file] ?? import(new URL(file, SRC).href);
-  await assemble({ ...testHost(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on: { tasks: true, engine: true }, load });
+  await assemble({ ...hostToAssemble(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on: { tasks: true, engine: true }, load });
   assert.ok(given.tasks.facts);
   assert.equal(reaches(given, write), false);
   assert.deepEqual(sources.filter((name) => /approval-files/.test(text(name))), ['computer/tasks/index.mjs']);
@@ -118,7 +118,7 @@ test('the parts are made with both switches off, with the tasks alone and with b
     let given;
     const probe = definePart({ id: 'probe', commands: ['probe.read'] });
     const load = async (file) => { loaded.push(file); return file === 'parts/probe/computer.mjs' ? { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } : import(new URL(file, SRC).href); };
-    await assemble({ ...testHost(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
+    await assemble({ ...hostToAssemble(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
     assert.equal(Boolean(given.tasks), on.tasks);
     assert.equal(loaded.some((file) => file.includes('/tasks/')), on.tasks, 'nothing of a switch that is off is asked for');
     assert.equal(loaded.includes('main/engine.mjs'), on.engine);
@@ -145,7 +145,7 @@ test('with the engine off, every call that a part makes to it answers as switche
     let given;
     const probe = definePart({ id: 'probe', commands: ['probe.read'] });
     const load = async (file) => (file === 'parts/probe/computer.mjs' ? { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } : import(new URL(file, SRC).href));
-    await assemble({ ...testHost(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
+    await assemble({ ...hostToAssemble(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
     const answers = async () => Object.fromEntries(await Promise.all(Object.keys(SWITCHED_OFF).map(async (call) => [call, await given.engine[call]('/p', {})])));
     assert.deepEqual(await answers(), SWITCHED_OFF);
     await given.project.showExample(async () => null);
@@ -163,7 +163,7 @@ test('the run of a task comes from the engine, which is made after the services 
   let given;
   const probe = definePart({ id: 'probe', commands: ['probe.read'] });
   const load = async (file) => (file === 'parts/probe/computer.mjs' ? { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } : files[file] ?? import(new URL(file, SRC).href));
-  await assemble({ ...testHost({ tell: (name) => told.push(name) }), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on: { tasks: true, engine: true }, load });
+  await assemble({ ...hostToAssemble({ tell: (name) => told.push(name) }), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on: { tasks: true, engine: true }, load });
   assert.deepEqual((await given.tasks.facts.read(TASK.id)).run, { phase: 'code', waiting: 1 });
   assert.equal(engineGot.tasks, given.tasks);
   heard(TASK.id);
