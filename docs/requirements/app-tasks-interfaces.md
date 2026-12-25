@@ -805,6 +805,34 @@ What `subscribe` tells besides, made only by the port. It has no run and no numb
 { "v": 1, "kind": "holds-changed", "at": "2026-12-25T10:20:10Z" }
 ```
 
+**When a figure leaves its desk.** Who has delivered stays seated, at rest: `worker-ended` ends the work and not the place. Only two facts free a place, and neither is of a run, because a task has many runs. So they are no engine events: `runs` tells them (3.10), and a room does not read them.
+
+```json schema=seat-freed
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "kind", "taskId", "agent", "because", "at"],
+  "properties": {
+    "v": { "const": 1 },
+    "kind": { "const": "seat-freed" },
+    "taskId": { "type": "string" },
+    "agent": { "type": ["string", "null"], "description": "Name of an agent of the team, as in task-team.v1. null: everybody of this task" },
+    "because": { "enum": ["task-ended", "taken-off"] },
+    "at": { "type": "string" }
+  }
+}
+```
+
+```json example=seat-freed
+{ "v": 1, "kind": "seat-freed", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "agent": "emberdoor-research:technical-writer", "because": "taken-off", "at": "2026-12-25T11:02:00Z" }
+```
+
+- `task-ended`: the step (1.3) has become `done` or `cancelled`, with `agent: null`. The end of a run or of a phase, `stopped`, and a step that could not be read free nobody.
+- `taken-off`: a person's change `removed` is written in `team.json` (1.4), so not while the write is unknown. All the workers of that agent leave.
+- While a run of the task is held (3.9) nothing is told: it comes after the `run-ended`. Nobody leaves a desk where they may be at work.
+- It is told once, when the fact changes while the app is open. What was so already when the app opens is drawn without a movement: who has a valid handoff of the task (3.12) and is still in the team sits at rest.
+- An agent that sits and starts again, in the next phase too, goes on at the same desk.
+
 ### 3.3 The phases, and who is in each
 
 This table is the list; the stages of the rule of K3 use these words and no others.
@@ -978,11 +1006,12 @@ interface EngineSide {
   runs: {
     of(taskId: string): { phase: string, waiting: number } | null;   // `run` of TaskFacts: all that core/tasks ever gets
     watch(listener: (taskId: string) => void): () => void;           // something changed for this task: ask again
+    seats(listener: (news: SeatFreed) => void): () => void;          // `seat-freed` (3.2)
   };
 }
 ```
 
-- `no-engine.mjs` answers when the engine is switched off: `start` with `switched-off`, `check` with `not-known` for each piece, `question` and `of` with null, `answer` with `too-late`, `tell` and `stop` with `over`, `holds` with an empty list, `release` with `free`. It imports nothing; a test compares its parts and its reason with those of the port.
+- `no-engine.mjs` answers when the engine is switched off: `start` with `switched-off`, `check` with `not-known` for each piece, `question` and `of` with null, `answer` with `too-late`, `tell` and `stop` with `over`, `holds` with an empty list, `release` with `free`; `seats` never tells anything. It imports nothing; a test compares its parts and its reason with those of the port.
 - `desktop/src/main/wiring.mjs` takes one or the other, by the switch, and hands it to the parts. It loads `main/engine.mjs`, `services/tasks/index.mjs` and the adapters of `computer/tasks/index.mjs` by a name made while the app runs, as `commands.mjs` loads the `computer.mjs` of a part, and only when their switch is on. No other file does this.
 - The services of the tasks are made first and given `of`; the engine is made after them, because it needs their approvals.
 - **Code that only the engine uses is named `engine`,** also when it is about a task: `core/engine/`, `computer/engine/`, `services/engine/`. It may import `core/tasks/`, and it leaves the package with the engine.

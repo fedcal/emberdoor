@@ -2,7 +2,7 @@
 
 How the desktop app gets from "it shows and approves an example" to "it takes a task from Jira or GitHub to production", cut into slices that one agent or person can finish, and that several can build at the same time.
 The reasons are in [ADR-0013](../adr/0013-merge-to-a-development-branch-then-try.md) and [ADR-0014](../adr/0014-drive-the-installed-claude-code.md) (both proposed), and the shared
-signatures in [the interfaces](app-tasks-interfaces.md). The screens (E-01 to E-38) were approved on 2026-12-25. **Nothing here is available today.**
+signatures in [the interfaces](app-tasks-interfaces.md). The screens (E-01 to E-39) were approved on 2026-12-25. **Nothing here is available today.**
 
 ## 1. Apart from the preview
 
@@ -368,10 +368,10 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### C3. The adapter for Claude Code
 - **Outcome:** the real program behind interface 3, first without questions, then with the question tool.
-- **Covers:** 223, 252, part of 226 and 227
+- **Covers:** 223, 252, part of 226, 227 and 275
 - **Owns:** `src/computer/engine/claude/`, `src/main/engine.mjs`, `src/services/engine/runs.mjs`, `test/unit/claude-adapter.test.mjs`, `test/unit/engine-release.test.mjs`, `docs/engine.md`
-- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Of 3.9 it builds the adapter's side: an id that is spent, `left` and `forget`; and in `main/engine.mjs` the dialog before a release and its line in the history, or in the list of releases when the hold has no task. Of 3.5 it builds `resultsNow` and `delivered`, which read the program of K5, and gives the order to the run in its variable (3.12). In `main/engine.mjs` it makes the one `createEngineCheck` and gives it to the page of C0 and to `EngineProgram.check`
-- **Proof:** `too-old` and a missing piece refuse the start, `not-known` does not; the page and a start that ask together start one `claude auth status`. Against a stand-in program: wrong mode, plugin not loaded, stop in time, an answer with a used mark; the real program only in X2.
+- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Of 3.9 it builds the adapter's side: an id that is spent, `left` and `forget`; and in `main/engine.mjs` the dialog before a release and its line in the history, or in the list of releases when the hold has no task. Of 3.5 it builds `resultsNow` and `delivered`, which read the program of K5, and gives the order to the run in its variable (3.12). In `main/engine.mjs` it makes the one `createEngineCheck` and gives it to the page of C0 and to `EngineProgram.check`. `runs.mjs` tells `seat-freed` (3.2), and `no-engine.mjs` gets `seats`
+- **Proof:** `seat-freed` once for a task that is done or cancelled and for an agent taken off, after the run that holds the task; never for a phase that ended, a task that stopped, a step that was not read or a write that is unknown. `too-old` and a missing piece refuse the start, `not-known` does not; the page and a start that ask together start one `claude auth status`. Against a stand-in program: wrong mode, plugin not loaded, stop in time, an answer with a used mark; the real program only in X2.
   **Ends:** a process that is killed, that crashes, that closes its output and stays, or that never says a first word: each time `run-ended` is said once, after the process is gone, and the task can be started again; a stop settles within 9 seconds also when the program ignores both signals. **Runs:** two runs of one worker with a late end; commands and `ambient` tasks are not workers. **Names:** tools and ids come only from the program's own fields for them, never from a description; a tool's name that is too long is left out.
   **Links:** a handoff is `valid: true` only when its real path, with every link followed, is in the folder of the handoffs of that task; a link that leads out of the project, for the file or for a folder above it, is refused.
   **Questions:** a permission for a tool without an input has one line; a command of several lines arrives with all of them, in order. the text in the dialog and the `shown` of the yes come from one reading of the question. **A program that does not leave:** a stop asked before, during and just after the launch: no process gets work; a no, a closed dialog and a history that cannot be written release nothing; after a crash of the app a process that is still there holds its folder, and none is ended by its number; once released it is not named again.
@@ -412,9 +412,9 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### C2. Ask for the analysis and follow it
 - **Outcome:** I start the analysis with a depth, see what it will read, answer its questions, and can stop it.
-- **Covers:** 200, 201, 202, 203, 204, 205, 206 · screens E-11, E-12
+- **Covers:** 200, 201, 202, 203, 204, 205, 206, 275 · screens E-11, E-12, E-39
 - **Owns:** `src/parts/analysisRun/`, `src/parts/runHeld/`, `src/core/engine/analysis-run.mjs`, `src/computer/engine/worktree.mjs`, `test/unit/analysis-run.test.mjs`, `test/unit/worktree.test.mjs`
-- **Contracts:** interface 3, phase `analysis`; asks the program of K3 for the team of the chosen depth (1.4); makes the worktree of a task and gives its real path, which C5 and C8 use too. `runHeld` is the panel of a folder that `may-still-run`, in every step, with `holds`, `stop`, `release` and `holds-changed` (3.9), also for a hold without a folder, a task, a phase or a time; its screen is new and is approved before the code
+- **Contracts:** interface 3, phase `analysis`; asks the program of K3 for the team of the chosen depth (1.4); makes the worktree of a task and gives its real path, which C5 and C8 use too. `runHeld` is the panel of a folder that `may-still-run`, in every step, with `holds`, `stop`, `release` and `holds-changed` (3.9), also for a hold without a folder, a task, a phase or a time; its screen is E-39, approved on 2026-12-25, reached from the development (E-20)
 - **Proof:** a held folder says which run may still be there and since when, offers the stop again and the release, and starts nothing before it is free; one folder reached by a link or with other capitals gives one path; a question that is not whole offers only a no; an existing branch or folder is never overwritten, and the person's working folder is untouched; the security check is in every depth; a repository that cannot be read: no start; a marked sentence left out is written in the document; questions that block are told from those that do not; stopped: what exists is kept as a draft
 - **After:** C1, C3, K2, T7 · **Needs:** Claude · **Size:** L
 
@@ -462,8 +462,8 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I see who works on my task, as figures or as a list, and every movement comes from an event.
 - **Covers:** 250, 251, 252, 253, 273 · screen E-31
 - **Owns:** `src/parts/workspace/`, `src/ui/room.jsx`, `src/ui/figures.jsx`, `src/ui/theme/room.mjs`, `src/core/engine/places.mjs`, `test/unit/workspace.test.mjs`, `test/e2e/workspace.test.mjs`
-- **Contracts:** events of interface 3; the figures of G1
-- **Proof:** no event, no movement, and "works" ends after 60 seconds without news; a button stops all movements, and it and the computer's setting for less motion both give the still version; the list says the same as the picture; 6 and 40 workers, by keyboard; security in a room of its own; each figure has the word "agent"
+- **Contracts:** events of interface 3 and `seat-freed`; the figures of G1. A desk belongs to an agent of the task and stays from one run to the next
+- **Proof:** who has ended is seated after `phase-ended`, after `run-ended` and in the next phase, and leaves only with `seat-freed`; opened again, the app shows the same desks without a movement; no event, no movement, and "works" ends after 60 seconds without news; a button stops all movements, and it and the computer's setting for less motion both give the still version; the list says the same as the picture; 6 and 40 workers, by keyboard; security in a room of its own; each figure has the word "agent"
 - **After:** C1, F2, F5, G1, K3, K4 · **Needs:** new graphics (G1); Claude for X2 · **Size:** L
 
 #### C10. One worker, and the path of a document
@@ -494,8 +494,8 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** drawn human figures for the trades and their states, which move, in the colours of the app. The figures were approved on 2026-12-25, on condition that they move.
 - **Covers:** part of 250 and 273
 - **Owns:** `/brand/source/figures/`
-- **Contracts:** adds a name for each figure and state, which C9 draws: working, waiting, raised hand, ended, not known. Each movement has the name of the event of interface 3 that it stands for, and there is no other movement:
-  `worker-started` sits down, `worker-busy` works, `question` raises the hand, `question-closed` lowers it, `handoff` carries the document to another desk, `waiting-for-service` waits, `worker-ended` gets up, `quiet` stops and fades. Each figure has a still pose for each state
+- **Contracts:** adds a name for each figure and state, which C9 draws: working, waiting, raised hand, ended (seated, at rest), not known. Each movement has the name of the event of interface 3 that it stands for, and there is no other movement:
+  `worker-started` sits down, `worker-busy` works, `question` raises the hand, `question-closed` lowers it, `handoff` carries the document to another desk, `waiting-for-service` waits, `worker-ended` puts the work down and stays seated, at rest, `seat-freed` gets up and leaves, `quiet` stops and fades. So who has delivered keeps the desk until the task ends or a person takes them off the team (3.2; decided on 2026-12-25). Each figure has a still pose for each state
 - **Proof:** a movement without an event in the list, or a state without a still pose, fails the test; every state is told apart in the still version too; readable in light and dark and without colour; no likeness of a real person; no photograph; the size of all of them has a limit
 - **After:** nothing · **Needs:** new graphics · **Size:** M
 
@@ -609,6 +609,7 @@ The ids are those of the approved screens. This table is their only public copy,
 | 272 | I work on a task that is only mine without telling anybody; before another person can approve it, it is sent to the group | T7, T8, W2 |
 | 273 | I recognise an agent by its figure, and always know that it is not a person | G1, C9 |
 | 274 | If the specialist for a language is missing I read it, and decide myself whether to use another | K3, C11 |
+| 275 | When nobody knows whether a program still works, the folder stays held until it stops or I free it, with my name and the time in the history | C3, C2 |
 
 **Two of them cannot be met as written today.** 267 asks for the sign-in to be "not known until it starts", while the documentation has a command that answers it without starting a model: C0 follows the command and says so.
 266 asks to stop one worker: no documented way exists for another program, so C12 offers the team only until X2 has found one.
