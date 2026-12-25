@@ -28,10 +28,10 @@ async function sendCall({ keeper, isLeaving, record, call, writer }) {
   return ended;
 }
 
-/** `(preview) => WriteResult`. After a call that is not done, the others are not sent. */
-export const createSender = ({ keeper, isLeaving }) => async function sendAll({ shown, plan, writer, done }) {
+/** `(preview, by) => WriteResult`; `by` is `press` or `rule`. After a call that is not done, the others are not sent. */
+export const createSender = ({ keeper, isLeaving }) => async function sendAll({ shown, plan, writer, done }, by) {
   const { writeId, change, task } = shown;
-  let record = { writeId, change, task, account: plan.account, by: 'press', at: keeper.time(), calls: done, attempts: [], program: null };
+  let record = { writeId, change, task, account: plan.account, by, at: keeper.time(), calls: done, attempts: [], program: null };
   keeper.running.add(writeId);
   try {
     for (const call of plan.calls) {
