@@ -46,7 +46,8 @@ describe('importing from GitHub', { skip: !ON.tasks && 'the switch tasks is off'
     await s.page.locator('#open-menu').waitFor();
     assert.deepEqual(await s.script("[...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).length"), 0, what);
     await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.webContents.setZoomFactor(1); w.setContentSize(1280, 800); });
-    await s.page.locator('#view-taskImport').waitFor();
+    await s.page.locator('#view-tasks[aria-current=true]').waitFor();
+    assert.equal(await s.page.locator('#view-taskImport').count(), 0, 'it has no entry in the menu');
   }
   before(async () => {
     s = await launch({ claude: false });
@@ -59,7 +60,8 @@ describe('importing from GitHub', { skip: !ON.tasks && 'the switch tasks is off'
   after(() => s?.close());
 
   test('an import goes from the window to the records, with GET only', async () => {
-    await goTo(s.page, 'taskImport');
+    await goTo(s.page, 'tasks');
+    await s.page.locator('#import-tasks').click();
     await s.page.locator('#import-much-all').click();
     await s.page.getByText('about 2').first().waitFor();
     await s.page.locator('#import').click();

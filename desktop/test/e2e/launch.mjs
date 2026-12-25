@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { _electron } from 'playwright-core';
 import { APP as NAMED, FORMER, PRODUCT } from '../../src/core/identity.mjs';
+import { INNER_VIEWS } from '../../src/parts/index.mjs';
 import { QUIET, quietEngine, usualEngine } from '../quiet/engine.mjs';
 import { HERE } from '../repository.mjs';
 import { openings } from './opening.mjs';
@@ -49,8 +50,19 @@ async function writeClaude(bin, home, installed, { plugin, marketplace }, versio
   await chmod(program, 0o755);
 }
 
+/**
+ * A page without an entry is opened by its id, whatever leads to it. The app has no command for that, so the session is
+ * taken from what React keeps beside the root. A page that is reached with the mouse has a test of its own.
+ */
+const openInner = (page, view) => page.evaluate((id) => {
+  const root = document.getElementById('root');
+  const { child } = root[Object.keys(root).find((key) => key.startsWith('__reactContainer$'))];
+  return child.memoizedProps.session.show(id);
+}, view);
+
 /** Goes to a page as a person does: in a narrow window the pages are behind a button. */
 export async function goTo(page, view) {
+  if (INNER_VIEWS.includes(view)) { await openInner(page, view); return; }
   const menu = page.locator('#open-menu');
   if (await menu.count()) await menu.click();
   await page.locator(`#view-${view}`).click();

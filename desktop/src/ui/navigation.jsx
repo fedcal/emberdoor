@@ -20,11 +20,14 @@ function Brand() {
   );
 }
 
+/** Whether the entry `id` is marked: true for the page that is shown, 'true' for the one that a page without an entry is reached from. */
+const markOf = (id, view, parts) => id === view || (parts.some((part) => part.id === view && part.from === id) && 'true');
+
 function Page({ part, onOpen }) {
-  const { t, state, platform, colour, styles } = useInterface();
+  const { t, state, parts, platform, colour, styles } = useInterface();
   const [over, setOver] = useState(false);
   const { id, icon } = part;
-  const current = id === state.view;
+  const current = markOf(id, state.view, parts);
   const count = part.count(state);
   return (
     <Pressable role="button" id={`view-${id}`} onPress={() => onOpen(id)} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)}

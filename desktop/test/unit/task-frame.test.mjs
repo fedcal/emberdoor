@@ -91,7 +91,7 @@ test('where the button would be the page names what is missing, and an answer th
   assert.doesNotMatch(held.markup, /Nothing to press|does not know enough|id="not-valid"/);
   assert.match((await page({ answer: { step: { ...step, notValid: 2 } } })).markup, /id="not-valid"[\s\S]*Not valid[\s\S]*2/);
   assert.match((await page({ language: 'it', answer: { step: { ...step, notValid: 1 } } })).markup, /id="not-valid"[\s\S]*non valid/i);
-  const names = new Set([...Object.values(NEEDS).flatMap(({ there, read }) => [...there, ...read]), 'me', 'assignees', ...FACTS, 'approvals', 'run']);
+  const names = new Set([...Object.values(NEEDS).flatMap(({ there, read }) => [...there, ...read]), 'me', 'assignees', ...FACTS, 'approvals', 'run', 'withdrawal']);
   for (const language of ['en', 'it']) for (const name of names) assert.ok(words[language][`task.fact.${name}`], `${language}: ${name}`);
   for (const action of Object.keys(NEEDS)) assert.ok(ACTIONS.includes(action), action);
 });

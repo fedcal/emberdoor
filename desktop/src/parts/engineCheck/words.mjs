@@ -1,7 +1,6 @@
 /** The names that the approved screens give: "the engine" is Claude Code with our plugins, "the Coordination" is {plugin}. */
 export default {
   en: {
-    'engineCheck.view': 'Engine',
     'engineCheck.title': 'The engine',
     'engineCheck.lead': 'Whether Claude Code and the plugins are ready for the agents to work.',
     'engineCheck.lead.no-answer': 'Claude Code is there, and gave no answer: whether the agents can work is not known.',
@@ -136,7 +135,6 @@ export default {
     'log.engineCheck.signIn': 'Open Claude Code to sign in',
   },
   it: {
-    'engineCheck.view': 'Motore',
     'engineCheck.title': 'Il motore',
     'engineCheck.lead': 'Se Claude Code e i plugin sono pronti per far lavorare gli agenti.',
     'engineCheck.lead.no-answer': 'Claude Code c’è, ma non ha risposto: non è noto se gli agenti possono lavorare.',

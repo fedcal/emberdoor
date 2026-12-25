@@ -5,8 +5,8 @@ import { cp, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
-import { MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
-import { launch } from './launch.mjs';
+import { INNER_VIEWS, MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
+import { goTo, launch } from './launch.mjs';
 import { NO_STAND_IN } from './start.mjs';
 
 const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.url));
@@ -30,8 +30,8 @@ test('a plugin that was not updated is shown as it was found, with how to update
     const found = [update, FORMER.plugin, FORMER.folder, `“${FORMER.marketplace}”`];
     const project = await read(s.page);
     for (const one of [update, FORMER.plugin]) assert.ok(project.includes(one), one);
-    for (const view of [...VIEWS, ...MORE_VIEWS]) {
-      await s.page.locator(`#view-${view}`).click();
+    for (const view of [...VIEWS, ...MORE_VIEWS, ...INNER_VIEWS]) {
+      await goTo(s.page, view);
       assert.doesNotMatch(found.reduce((text, one) => text.replaceAll(one, ''), await read(s.page)), EARLIER_NAME, view);
     }
   } finally { await s.close(); }
@@ -49,8 +49,8 @@ describe('the name', () => {
 
   test('no page, with every guide open, has the earlier one, in either language', async () => {
     const look = async (when) => {
-      for (const view of [...VIEWS, ...MORE_VIEWS]) {
-        await s.page.locator(`#view-${view}`).click();
+      for (const view of [...VIEWS, ...MORE_VIEWS, ...INNER_VIEWS]) {
+        await goTo(s.page, view);
         const said = await read(s.page);
         assert.doesNotMatch(said, EARLIER_NAME, `${when}, ${view}`);
       }
