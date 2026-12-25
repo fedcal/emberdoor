@@ -3,7 +3,7 @@ title: "Riferimento"
 description: "Ogni pagina di riferimento del sito di Emberdoor con ciò che copre: gate, hook, contratti, configurazione, riga di comando, agenti e skill."
 sidebar:
   order: 0
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Le pagine di riferimento descrivono che cosa fa Emberdoor e nient'altro. La maggior parte è generata dal codice, quindi non può divergere da esso; i tutorial e le guide operative sono sotto [Documentazione](/it/start/).
