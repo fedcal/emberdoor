@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
+import { ENGINE_PARTS } from '../../src/core/engine/port.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { textToHash } from '../../src/core/tasks/task.mjs';
 import { createAdapters } from '../../src/computer/tasks/index.mjs';
@@ -114,6 +115,33 @@ test('the parts are made with both switches off, with the tasks alone and with b
     assert.equal(loaded.includes('main/engine.mjs'), on.engine);
     assert.equal(given.runs.of('github:example/orders#70'), null);
     assert.equal(typeof given.runs.watch(() => {}), 'function');
+  }
+});
+
+/** Every call of the engine's port, and what it answers when the engine is switched off. */
+const SWITCHED_OFF = {
+  check: { program: 'not-known', signedIn: 'not-known', plugins: 'not-known', version: null },
+  start: { state: 'no', reason: 'switched-off' },
+  question: null,
+  answer: 'too-late',
+  tell: 'over',
+  stop: 'over',
+  holds: [],
+  release: 'free',
+};
+
+test('with the engine off, every call that a part makes to it answers as switched off, under the example too', async () => {
+  assert.deepEqual([...Object.keys(SWITCHED_OFF), 'subscribe'].sort(), [...ENGINE_PARTS].sort(), 'a new call needs its answer here');
+  for (const on of [{ tasks: false, engine: false }, { tasks: true, engine: false }]) {
+    let given;
+    const probe = definePart({ id: 'probe', commands: ['probe.read'] });
+    const load = async (file) => (file === 'parts/probe/computer.mjs' ? { commands: (all) => { given = all; return { 'probe.read': async () => null }; } } : import(new URL(file, SRC).href));
+    await assemble({ ...testHost(), cycle: createDemoCycle(), person: 'maria', askPerson: async () => false, parts: [probe], on, load });
+    const answers = async () => Object.fromEntries(await Promise.all(Object.keys(SWITCHED_OFF).map(async (call) => [call, await given.engine[call]('/p', {})])));
+    assert.deepEqual(await answers(), SWITCHED_OFF);
+    await given.project.showExample(async () => null);
+    assert.deepEqual(await answers(), SWITCHED_OFF, 'under the example');
+    assert.equal(given.engine.subscribe(() => { throw new Error('nobody calls this'); })(), undefined);
   }
 });
 
