@@ -29,7 +29,12 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   through `in_analysis` and `analysis_ready`, and starts only from an analysis that somebody on the list approved. `tenant.v2` can name the development branch and
   the branches a person may merge into, or say that there is one environment only. The answer of a trial given in the app is read from the record: it is always
   `stated` and never opens production. `.emberdoor/tracker.json` counts for the states of the tracker, and a different one in the delivery file is an error. A project
-  with none of these keeps its order. No version reads these facts from a real platform yet.
+  with none of these keeps its order. `reconcile` reads these facts from GitHub (below).
+- `emberdoor delivery reconcile` reads tasks and releases from GitHub, with GET only, through your own `gh` or the token that the delivery file names: the issue, its
+  changes with every push, every attempt of every check on each commit, the analysis with its versions and answers, releases and deployments. A list that is not
+  given whole is exit code 2, never a shorter history. A receipt is now what GitHub says of the checks on that very commit. How many tests ran is known only where the
+  pipeline says it with a status, `emberdoor/tests/<kind>`. A task can reach `mergeable`, `merged` and `in_release`. With an environment of development it stops at
+  `dev_queued`, and a release stays at `cut`. No check is written on a commit.
 - `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
   `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
   compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
