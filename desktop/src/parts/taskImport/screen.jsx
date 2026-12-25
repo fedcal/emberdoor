@@ -1,18 +1,24 @@
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Choice, Code, ExampleNote, Facts, Frame, Heading, Message, OpenProject, Panel, Panels, Row, Section, Table, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
-import { PageState } from '../../ui/task-pieces.jsx';
+import { ByWhom, PageState } from '../../ui/task-pieces.jsx';
 
 /** A field, and where its original is. */
 const FIELDS = [['text', 'there'], ['state', 'there'], ['assignee', 'there'], ['labels', 'there'], ['comments', 'there'], ['files', 'there'], ['documents', 'repository'], ['results', 'repository']];
 const ALWAYS = ['new', 'present'];
-const WHEN_THERE = ['drafts', 'leftOut', 'outside', 'unseen', 'duplicates'];
+const WHEN_THERE = ['damaged', 'drafts', 'leftOut', 'outside', 'unseen', 'duplicates'];
 
 /** A button to the page of the tasks, once there is one. */
 function ToTasks() {
   const { t, session, parts } = useInterface();
   if (!parts.some(({ id, place }) => id === 'tasks' && place)) return null;
   return <Button id="all-tasks" onPress={() => session.show('tasks')}>{t('taskImport.all')}</Button>;
+}
+
+/** The program that reads, and that no AI is used. */
+function Who() {
+  const { t } = useInterface();
+  return <ByWhom id="who" title={t('taskImport.who')} items={[{ key: 'program', kind: 'agent', word: t('taskImport.who.word'), say: t('taskImport.who.say') }]} />;
 }
 
 function Originals() {
@@ -40,6 +46,19 @@ function NoBoards({ reason }) {
   );
 }
 
+/** The two choices, each with its number where GitHub gave one. A board has none. */
+function HowMany({ many, choice }) {
+  const { t, session } = useInterface();
+  const count = (value) => (choice.place.includes('/projects/') ? null : many?.[value] ?? null);
+  const textOf = (value) => (count(value) === null ? t(`taskImport.many.${value}`) : t('taskImport.many.about', { text: t(`taskImport.many.${value}`), count: count(value) }));
+  return (
+    <Section id="many" title={t('taskImport.many')}>
+      <Choice inSight name="import-much" label={t('taskImport.many.label')} value={choice.much} options={['recent', 'all'].map((value) => ({ value, text: textOf(value) }))} onChange={(much) => session.chooseImport({ much })} />
+      {count(choice.much) === null && <Message tone="unmeasured">{t('taskImport.many.unknown')}</Message>}
+    </Section>
+  );
+}
+
 function Choices({ ways, choice }) {
   const { t, session, state } = useInterface();
   const chosen = ways.places.find(({ id }) => id === choice.place);
@@ -55,10 +74,7 @@ function Choices({ ways, choice }) {
         ]} />}
         {ways.reason && <NoBoards reason={ways.reason} />}
       </Section>
-      <Section id="many" title={t('taskImport.many')}>
-        <Choice inSight name="import-much" label={t('taskImport.many.label')} value={choice.much} options={['recent', 'all'].map((value) => ({ value, text: t(`taskImport.many.${value}`) }))} onChange={(much) => session.chooseImport({ much })} />
-        <Message tone="unmeasured">{t('taskImport.many.unknown')}</Message>
-      </Section>
+      <HowMany many={ways.many} choice={choice} />
       <Originals />
     </>
   );
@@ -76,6 +92,7 @@ function Choose({ view }) {
           <Message tone="info">{t('taskImport.only-reads')}</Message>
         </Section>
         <Section id="kept" title={t('taskImport.kept')}><Words>{t('taskImport.kept.say')}</Words></Section>
+        <Who />
       </Panel>
     </Panels>
   );
@@ -83,9 +100,16 @@ function Choose({ view }) {
 
 /** Why there is nothing to choose from. */
 function NoWays({ ways }) {
-  const { t, session } = useInterface();
+  const { t, session, parts } = useInterface();
   if (ways.state === 'no-platform') {
-    return <PageState id="no-platform" kind="empty" level={2} title={t('taskImport.none')} actions={<Button id="connect" primary onPress={() => session.show('connect')}>{t('taskImport.none.connect')}</Button>}>{t('taskImport.none.explain')}</PageState>;
+    const create = async () => { await session.show('tasks'); session.startTask(); };
+    const actions = (
+      <>
+        <Button id="connect" primary onPress={() => session.show('connect')}>{t('taskImport.none.connect')}</Button>
+        {parts.some(({ id, place }) => id === 'tasks' && place) && <Button id="create-task" onPress={create}>{t('taskImport.none.create')}</Button>}
+      </>
+    );
+    return <PageState id="no-platform" kind="empty" level={2} title={t('taskImport.none')} actions={actions}>{t('taskImport.none.explain')}</PageState>;
   }
   if (ways.state === 'no-store') {
     return <PageState id="no-store" kind="unknown" level={2} title={t('taskImport.no-store')} actions={<Button id="leave-import" onPress={() => session.show('project')}>{t('taskImport.leave')}</Button>}>{t('taskImport.no-store.explain')}</PageState>;
@@ -108,7 +132,7 @@ function Reading({ read }) {
   );
 }
 
-function Counts({ counts }) {
+function Counts({ outcome: { counts, damaged = [], noComments = 0, source } }) {
   const { t } = useInterface();
   const shown = [...ALWAYS, ...WHEN_THERE.filter((name) => counts[name] > 0)];
   return (
@@ -117,10 +141,12 @@ function Counts({ counts }) {
         {shown.map((name) => (
           <Frame key={name} well card data={{ count: name }}>
             <Heading level={3}>{t(`taskImport.count.${name}`, { count: counts[name] })}</Heading>
-            <Words quiet>{t(`taskImport.count.${name}.say`)}</Words>
+            <Words quiet>{t(`taskImport.count.${name}.say`, { keys: damaged.map((key) => `#${key}`).join(', ') })}</Words>
           </Frame>
         ))}
       </Tiles>
+      {source === 'project' && counts.unseen > 0 && <Message tone="unmeasured">{t('taskImport.unseen.ask')}</Message>}
+      {noComments > 0 && <Message tone="warning">{t('taskImport.no-comments', { count: noComments })}</Message>}
       {counts.new === 0 && counts.present > 0 && <Message tone="success">{t('taskImport.nothing-new')}</Message>}
       {counts.new + counts.present === 0 && <Message id="nothing-taken" tone="warning">{t('taskImport.nothing-taken')}</Message>}
     </Section>
@@ -141,13 +167,13 @@ function Part({ outcome }) {
 
 /** Screen E-04: what arrived. */
 function Arrived({ outcome }) {
-  const { t, session } = useInterface();
+  const { t, session, state } = useInterface();
   const openFirst = async () => { await session.openTask(outcome.open); await session.show('task'); };
   return (
     <Panels>
       <Panel as="main">
         {outcome.ended === 'part' && <Part outcome={outcome} />}
-        <Counts counts={outcome.counts} />
+        <Counts outcome={outcome} />
       </Panel>
       <Panel as="side">
         <Section id="next-task" title={t('taskImport.again')}>
@@ -155,8 +181,10 @@ function Arrived({ outcome }) {
           <ToTasks />
           <Words>{t('taskImport.again.say')}</Words>
           <Button id="import-again" starts="taskImport.start" onPress={session.startImport}>{t('taskImport.again')}</Button>
+          {outcome.at && <Words quiet small>{t('taskImport.last', { time: when(outcome.at, state.settings.language) })}</Words>}
           <Button id="choose-import" onPress={session.chooseImportAgain}>{t('taskImport.change')}</Button>
         </Section>
+        <Who />
       </Panel>
     </Panels>
   );

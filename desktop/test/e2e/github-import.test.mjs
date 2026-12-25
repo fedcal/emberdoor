@@ -1,12 +1,13 @@
 /**
- * Screens E-02 and E-04 in the real app, hidden. Until the records of the tasks are there (slice T1) the real computer's
- * side can only say that it cannot keep them, so the two screens are given invented answers in its place.
+ * Screens E-02 and E-04 in the real app, hidden. The first import goes all the way, from the window to a stand-in `gh` and
+ * to the records on the disk; the states that need a platform to misbehave are given invented answers in its place.
  */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
+import { pathsOf } from '../../src/core/tasks/github-paths.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { ON } from '../../src/parts/index.mjs';
 import { ANSWERS } from '../allowed/index.mjs';
@@ -17,6 +18,19 @@ import { answerAsPlatform } from './stand-in-gh.mjs';
 
 const COUNTS = { new: 2, present: 8, drafts: 2, leftOut: 3, outside: 1, unseen: 2, duplicates: 0, received: 18 };
 const PART = { ended: 'part', reason: 'too-many-requests', until: '2026-12-25T11:05:00Z', counts: COUNTS, open: 'github:example/orders#70', canResume: true, source: 'project' };
+
+const REPO = 'acme/room-booking';
+const PATHS = pathsOf(REPO);
+const issue = (number) => ({
+  number, title: `Invented task ${number}`, body: 'Words', state: 'open', state_reason: null, updated_at: new Date().toISOString(),
+  html_url: `https://github.com/${REPO}/issues/${number}`, assignees: [], labels: [], milestone: null, comments: 0,
+});
+const GITHUB = {
+  [PATHS.repository]: { body: { owner: { login: 'acme', type: 'Organization' } } },
+  [PATHS.boards('Organization', 'acme')]: { body: [] },
+  [PATHS.count(REPO, null)]: { body: { total_count: 2, incomplete_results: false } },
+  [PATHS.issues({ offset: 0, size: 50, since: null }, 'all')]: { body: [issue(1), issue(2)] },
+};
 
 describe('importing from GitHub', { skip: !ON.tasks && 'the switch tasks is off' }, () => {
   let s;
@@ -38,22 +52,32 @@ describe('importing from GitHub', { skip: !ON.tasks && 'the switch tasks is off'
     s = await launch({ claude: false });
     await mkdir(path.join(s.project, PRODUCT.folder), { recursive: true });
     await writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), deliveryText());
-    await answerAsPlatform(s);
+    await answerAsPlatform(s, { answers: GITHUB });
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
   });
   after(() => s?.close());
 
-  test('with nowhere to keep tasks the page says so, and nothing is asked of the platform', async () => {
+  test('an import goes from the window to the records, with GET only', async () => {
     await goTo(s.page, 'taskImport');
-    await s.page.getByText('The app cannot keep tasks yet').first().waitFor();
-    assert.equal(await readFile(path.join(s.home, 'gh.txt'), 'utf8').catch(() => ''), '');
+    await s.page.locator('#import-much-all').click();
+    await s.page.getByText('about 2').first().waitFor();
+    await s.page.locator('#import').click();
+    await s.page.getByText('Items received: 2').waitFor();
+    const asked = (await readFile(path.join(s.home, 'gh.txt'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+    for (const args of asked) assert.deepEqual(args.slice(0, 3), ['api', '--method', 'GET']);
+    await goTo(s.page, 'tasks');
+    await s.page.getByText('Invented task 2').first().waitFor();
+    await goTo(s.page, 'taskImport');
+    await s.page.locator('#choose-import').click();
+    await s.page.locator('#import').waitFor();
   });
 
   test('the choices are reached and taken with the keyboard, in both themes', async () => {
     await answer('taskImport.ways', { ...ANSWERS['taskImport.ways'], reason: 'no-right' });
-    await goTo(s.page, 'project');
     await goTo(s.page, 'taskImport');
+    await s.page.locator('#import').click();
+    await s.page.locator('#choose-import').click();
     await s.page.locator('#import').waitFor();
     await s.page.locator('#import-much-all').focus();
     await s.page.keyboard.press('Space');

@@ -4,12 +4,14 @@
  * core/tasks/github-paths.mjs: all of them are a GET, so nothing is ever written there.
  *
  * `list` answers as the interface says and adds `rest`: what became of everything received, `next`, from where the
- * reading goes on when it is given back as `filter.from`, and `until`, when a limit of the platform ends.
+ * reading goes on when it is given back as `filter.from`, and `until`, when a limit of the platform ends. Its `onPage`
+ * also gets the page, and is waited for. `filter.known` are the ids already kept, updated also outside the choice, and
+ * `filter.since` the date of the oldest of them.
  */
 import { answerOf, endsAll } from '../../core/remote-answer.mjs';
 import { argumentsFor, isSameName } from '../../core/remote-paths.mjs';
 import { commentOf, isRecent, sinceOf, sortItem, taskOfIssue, withComments } from '../../core/tasks/github-task.mjs';
-import { cursorOf, headersOf, LOGIN, pathsOf, placeOf, scopesMayRead, SIZES } from '../../core/tasks/github-paths.mjs';
+import { cursorOf, hasNext, headersOf, LOGIN, pathsOf, placeOf, scopesMayRead, SIZES } from '../../core/tasks/github-paths.mjs';
 import { CHANGE_KINDS, notRead, partial, readOk } from '../../core/tasks/platform.mjs';
 import { ownProgram } from '../own-program.mjs';
 
@@ -21,6 +23,8 @@ const MOST_COMMENT_CALLS = 500;
 const COMMENT_PAGES = 5;
 /** Of 100 boards each. */
 const BOARD_PAGES = 5;
+/** Boards that are asked whether they hold items of the repository; the others stay where they are. */
+const MOST_ASKED_BOARDS = 30;
 const TOO_LONG = 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER';
 const NOTHING = Object.freeze({ received: 0, drafts: 0, leftOut: 0, outside: 0, unseen: 0, duplicates: 0 });
 
@@ -61,37 +65,47 @@ function createCommentReader({ ask, paths }) {
       const comments = answer.body.map(commentOf);
       if (comments.includes(null)) break;
       found.push(...comments);
-      if (!cursorOf(answer.headers.link, { offset: 0, size: 1, since: null })) return withComments(task, found, true);
+      if (!hasNext(answer.headers.link)) return withComments(task, found, true);
     }
     return withComments(task, found, false);
   }
   return { ended: () => ended, read: async (task) => (task.unread.includes('comments') ? commentsOf(task) : task) };
 }
 
-/** One page of the list: the tasks it adds, and what became of everything in it. */
-async function sortPage(entries, { toTask, comments, seen }) {
-  const tasks = [];
-  const counts = { ...NOTHING, received: entries.length };
-  for (const entry of entries) {
-    const { kind, task } = toTask(entry);
-    if (kind !== 'task') counts[kind] += 1;
-    else if (seen.has(task.id)) counts.duplicates += 1;
-    else { seen.add(task.id); tasks.push(await comments.read(task)); }
+/**
+ * One page of the list. `entries` says what each thing received is, so that whoever keeps them counts each one once:
+ * `{ key, kind, task }`. A task outside the choice comes with its record, because one that is kept is updated.
+ */
+async function sortPage(body, { toTask, comments, seen, known }) {
+  const [tasks, entries] = [[], []];
+  const counts = { ...NOTHING, received: body.length };
+  for (const one of body) {
+    const { key = null, kind, task = null } = toTask(one);
+    if (key !== null && seen.has(key)) { counts.duplicates += 1; entries.push({ key, kind: 'duplicates', task: null }); continue; }
+    if (key !== null) seen.add(key);
+    const wanted = task && (kind === 'task' || known.has(task.id));
+    const read = wanted ? await comments.read(task) : task;
+    if (kind === 'task') tasks.push(read);
+    else counts[kind] += 1;
+    entries.push({ key, kind, task: read });
   }
-  return { tasks, counts };
+  return { tasks, entries, counts };
 }
 
 const added = (one, other) => Object.fromEntries(Object.keys(NOTHING).map((name) => [name, one[name] + other[name]]));
 
-/** Reads page after page from `first`, until there is no other one or the platform, the person or a limit stops it. */
-async function readPages({ ask, path, first, resumed, toTask, comments, onPage, at }) {
-  const tasks = [];
-  const seen = new Set();
+/**
+ * Reads page after page from `first`, until there is no other one or the platform, the person or a limit stops it.
+ * `next` of a reading that was cut is the last page that was read, not the one after: what moved between them is read
+ * again and not lost.
+ */
+async function readPages({ ask, path, first, resumed, toTask, comments, known, onPage, at }) {
+  const [tasks, seen] = [[], new Set()];
   let counts = NOTHING;
   let cursor = first;
-  let pages = 0;
+  let last = null;
   // A reading that goes on and is refused at once still says from when it can.
-  const cut = (reason, until) => (pages === 0 && !resumed ? notRead(reason) : { ...partial(tasks, at, reason), rest: { ...counts, next: cursor, until } });
+  const cut = (reason, until) => (!last && !resumed ? notRead(reason) : { ...partial(tasks, at, reason), rest: { ...counts, next: last ?? cursor, until } });
   for (;;) {
     const answer = await ask(path(cursor));
     if (answer.large) {
@@ -99,15 +113,15 @@ async function readPages({ ask, path, first, resumed, toTask, comments, onPage, 
       if (size) { cursor = { ...cursor, size }; continue; }
     }
     if (answer.reason) return cut(answer.reason, answer.until);
-    const page = await sortPage(answer.body, { toTask, comments, seen });
-    pages += 1;
+    const page = await sortPage(answer.body, { toTask, comments, seen, known });
+    last = cursor;
     tasks.push(...page.tasks);
     counts = added(counts, page.counts);
-    onPage(tasks.length);
-    cursor = cursorOf(answer.headers.link, cursor);
-    if (!cursor) return { ...readOk(tasks, at), rest: { ...counts, next: null, until: null } };
+    await onPage(tasks.length, { entries: page.entries, from: cursor });
     const ended = comments.ended();
     if (ended) return cut(ended.reason, ended.until);
+    cursor = cursorOf(answer.headers.link, cursor);
+    if (!cursor) return hasNext(answer.headers.link) ? cut('unexpected-answer', null) : { ...readOk(tasks, at), rest: { ...counts, next: null, until: null } };
   }
 }
 
@@ -133,10 +147,26 @@ async function readBoards(ask, paths, owner) {
     boards.push(...answer.body);
     scopes = answer.headers['x-oauth-scopes'];
     after = cursorOf(answer.headers.link, { offset: 0, size: 1, since: null })?.after ?? null;
+    if (!after && hasNext(answer.headers.link)) return { boards, reason: 'unexpected-answer' };
     // A token without the scope can be given an empty list: that is not "there is no board".
     if (!after) return { boards, reason: boards.length === 0 && scopesMayRead(scopes) === false ? 'no-right' : null };
   }
   return { boards, reason: 'too-large' };
+}
+
+/**
+ * All the boards of the owner, those that hold items of the repository first. A board that cannot be asked, or an
+ * answer that does not say so, only stays further down.
+ */
+async function heldFirst(ask, paths, owner, repository, boards) {
+  const holding = new Set();
+  const ofHere = (item) => isSameName(String(item?.content?.repository_url), `https://api.github.com/repos/${repository}`);
+  for (const { number } of boards.slice(0, MOST_ASKED_BOARDS)) {
+    const answer = await ask(paths.holds(owner.type, owner.login, number, repository));
+    if (answer.ends) break;
+    if (!answer.reason && answer.body.some(ofHere)) holding.add(number);
+  }
+  return [...boards.filter(({ number }) => holding.has(number)), ...boards.filter(({ number }) => !holding.has(number))];
 }
 
 async function readPlaces({ ask, repository, at }) {
@@ -144,7 +174,8 @@ async function readPlaces({ ask, repository, at }) {
   const owner = await ownerOf(ask, paths);
   if (owner.reason) return notRead(owner.reason);
   const { boards, reason } = await readBoards(ask, paths, owner);
-  const open = boards.filter(({ state }) => state !== 'closed').map(({ number, title }) => ({ id: `${repository}/projects/${number}`, name: title, kind: 'project' }));
+  const ordered = await heldFirst(ask, paths, owner, repository, boards.filter(({ state }) => state !== 'closed'));
+  const open = ordered.map(({ number, title }) => ({ id: `${repository}/projects/${number}`, name: title, kind: 'project' }));
   const places = [{ id: repository, name: repository, kind: 'issues' }, ...open];
   return reason ? partial(places, at, reason) : readOk(places, at);
 }
@@ -153,29 +184,35 @@ async function readPlaces({ ask, repository, at }) {
 async function boardList({ ask, repository, board, much, at, now }) {
   const paths = pathsOf(repository);
   const owner = await ownerOf(ask, paths);
-  if (owner.reason) return { reason: owner.reason };
+  if (owner.reason) return { reason: owner.reason, until: owner.until };
   const fields = await ask(paths.fields(owner.type, owner.login, board));
-  if (fields.reason) return { reason: boardsReason(fields) };
+  if (fields.reason) return { reason: boardsReason(fields), until: fields.until };
   const status = fields.body.find((one) => one?.name === 'Status' && one.data_type === 'single_select' && isAccountId(one.id))?.id ?? null;
   const toTask = (item) => {
     const { kind, issue, status: word, projectItem } = sortItem(item, { repository });
-    if (kind !== 'task') return { kind: kind === 'left' ? 'leftOut' : kind === 'draft' ? 'drafts' : 'unseen' };
+    const key = Number.isSafeInteger(item?.id) ? String(item.id) : null;
+    if (kind !== 'task') return { key, kind: kind === 'left' ? 'leftOut' : kind === 'draft' ? 'drafts' : 'unseen' };
     const task = taskOfIssue(issue, { repository, at, status: word, projectItem });
-    if (!task) return { kind: 'unseen' };
-    return much === 'recent' && !isRecent(issue, now) ? { kind: 'outside' } : { kind: 'task', task };
+    if (!task) return { key, kind: 'unseen' };
+    return { key, kind: much === 'recent' && !isRecent(issue, now) ? 'outside' : 'task', task };
   };
   return { path: (cursor) => paths.items(owner.type, owner.login, board, status, cursor), toTask };
 }
 
-function issueList({ repository, much, at }) {
+function issueList({ repository, much, at, now }) {
   const paths = pathsOf(repository);
   const toTask = (issue) => {
-    if (issue?.pull_request) return { kind: 'leftOut' };
+    const key = Number.isSafeInteger(issue?.number) ? String(issue.number) : null;
+    if (issue?.pull_request) return { key, kind: 'leftOut' };
     const task = taskOfIssue(issue, { repository, at });
-    return task ? { kind: 'task', task } : { kind: 'unseen' };
+    if (!task) return { key, kind: 'unseen' };
+    return { key, kind: much === 'recent' && !isRecent(issue, now) ? 'outside' : 'task', task };
   };
   return { path: (cursor) => paths.issues(cursor, much), toTask };
 }
+
+/** The date from which changes are asked: 90 days back, or further when something kept here was read before that. */
+const reachingBack = (now, since) => [sinceOf(now), since].filter(Boolean).sort()[0];
 
 async function readAbilities({ ask, repository, at }) {
   const answer = await ask(pathsOf(repository).user, (body) => isAccountId(body?.id) && LOGIN.test(body.login));
@@ -185,11 +222,17 @@ async function readAbilities({ ask, repository, at }) {
   return readOk({ account: { provider: 'github', accountId: String(answer.body.id) }, can }, at);
 }
 
-async function readList({ ask, repository, board }, { much, from, onPage, at, now }) {
-  const list = board ? await boardList({ ask, repository, board, much, at, now }) : issueList({ repository, much, at });
-  if (list.reason) return notRead(list.reason);
-  const first = from ?? { offset: 0, size: SIZES[0], since: !board && much === 'recent' ? sinceOf(now) : null };
-  return readPages({ ...list, ask, first, resumed: from !== null, onPage, at, comments: createCommentReader({ ask, paths: pathsOf(repository) }) });
+async function readList({ ask, repository, board }, { much, from, since, known, onPage, at, now }) {
+  const list = board ? await boardList({ ask, repository, board, much, at, now }) : issueList({ repository, much, at, now });
+  if (list.reason) return from ? { ...partial([], at, list.reason), rest: { ...NOTHING, next: from, until: list.until } } : notRead(list.reason);
+  const first = from ?? { offset: 0, size: SIZES[0], since: !board && much === 'recent' ? reachingBack(now, since) : null };
+  return readPages({ ...list, ask, first, resumed: from !== null, known: new Set(known), onPage, at, comments: createCommentReader({ ask, paths: pathsOf(repository) }) });
+}
+
+/** How many issues the search finds, or null when it did not say or did not finish. */
+async function countOf(ask, path) {
+  const answer = await ask(path, (body) => Number.isSafeInteger(body?.total_count));
+  return answer.reason || answer.body.incomplete_results !== false ? null : answer.body.total_count;
 }
 
 /** One issue, asked for directly: a search can lag. */
@@ -232,9 +275,16 @@ export function createGithubRead({ project, delivery, env, workbench }, { find =
       const opened = await open();
       return opened.reason ? notRead(opened.reason) : readPlaces({ ...opened, at: atNow() });
     },
-    async list(place, { much = 'recent', from = null } = {}, onPage = () => {}, stop = null) {
+    /** How many issues of the repository each choice has: null where it is not known. A board has no such count. */
+    async count(place) {
+      const opened = await openPlace(place);
+      if (opened.reason || opened.board) return { recent: null, all: null };
+      const paths = pathsOf(opened.repository);
+      return { recent: await countOf(opened.ask, paths.count(opened.repository, sinceOf(now()))), all: await countOf(opened.ask, paths.count(opened.repository, null)) };
+    },
+    async list(place, { much = 'recent', from = null, since = null, known = [] } = {}, onPage = () => {}, stop = null) {
       const opened = await openPlace(place, stop);
-      return opened.reason ? notRead(opened.reason) : readList(opened, { much, from, onPage, at: atNow(), now: now() });
+      return opened.reason ? notRead(opened.reason) : readList(opened, { much, from, since, known, onPage, at: atNow(), now: now() });
     },
     async read(id) {
       const [, repository, number] = /^github:([^#\n]+)#([1-9][0-9]{0,9})$/.exec(String(id)) ?? [];

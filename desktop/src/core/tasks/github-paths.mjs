@@ -11,6 +11,8 @@
  *   rest/projects/fields    GET .../projectsV2/{project_number}/fields
  *   rest/projects/items     GET .../projectsV2/{project_number}/items: fields, per_page, after
  *   rest/repos/repos        GET /repos/{owner}/{repo}: owner.login, owner.type
+ *   rest/search/search      GET /search/issues: q, per_page; total_count, incomplete_results; 30 questions a minute
+ *   issues/planning-and-tracking-with-projects/.../filtering-projects   `repo:owner/name`, for `q` of the items of a board
  *   rest/users/users        GET /user: id, login
  *   rest/using-the-rest-api/using-pagination-in-the-rest-api   the Link header, rel="next"
  *   apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps  read:project, project, X-OAuth-Scopes
@@ -44,10 +46,15 @@ export function pathsOf(repository) {
     user: 'user',
     issue: (number) => `${at}/issues/${number}`,
     issues: (cursor, much) => {
-      const filter = much === 'recent' ? `state=open&since=${encodeURIComponent(cursor.since)}` : 'state=all';
+      // Closed ones too, also with the usual choice: an issue that leaves a list by being closed would move the others up.
+      const filter = much === 'recent' ? `state=all&since=${encodeURIComponent(cursor.since)}` : 'state=all';
       const page = cursor.after ? afterPart(cursor) : `&page=${Math.floor(cursor.offset / cursor.size) + 1}`;
       return `${at}/issues?${filter}&sort=created&direction=asc&per_page=${cursor.size}${page}`;
     },
+    /** How many issues there are; with `since`, the open ones touched from that day on. */
+    count: (name, since) => `search/issues?q=${encodeURIComponent(`repo:${name} is:issue${since ? ` is:open updated:>=${since.slice(0, 10)}` : ''}`)}&per_page=1`,
+    /** One item of a board that is of the repository, if it has any. */
+    holds: (type, owner, board, name) => `${ownerPath(type, owner)}/${board}/items?per_page=1&q=${encodeURIComponent(`repo:${name}`)}`,
     comments: (number, page) => `${at}/issues/${number}/comments?per_page=${PER_PAGE}&page=${page}`,
     boards: (type, owner, after = null) => `${ownerPath(type, owner)}?per_page=${PER_PAGE}${afterPart({ after })}`,
     fields: (type, owner, board) => `${ownerPath(type, owner)}/${board}/fields?per_page=${PER_PAGE}`,
@@ -60,6 +67,9 @@ export function headersOf(printed) {
   const [head] = String(printed).split(/\r?\n\r?\n/);
   return Object.fromEntries(head.split(/\r?\n/).slice(1).map((line) => { const at = line.indexOf(':'); return [line.slice(0, at).trim().toLowerCase(), line.slice(at + 1).trim()]; }));
 }
+
+/** Whether the answer says that there is a next page, followed or not. */
+export const hasNext = (link) => /;\s*rel="next"/.test(link ?? '');
 
 /** The cursor of the next page, by the `Link` header; null when there is none that can be followed. */
 export function cursorOf(link, cursor) {

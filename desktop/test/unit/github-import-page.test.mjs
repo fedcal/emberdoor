@@ -110,6 +110,20 @@ describe('the screens E-02 and E-04', { skip: !ON.tasks && 'the screens are buil
   test('a choice that takes nothing says how to widen it', async () => {
     assert.match(await arrived({ ...OUTCOME, open: null, counts: { ...COUNTS, new: 0, present: 0 } }), /No task was taken/);
   });
+  test('how many there are is said for issues, with no number where GitHub gave none', async () => {
+    const page = await drawn({ 'taskImport.ways': { ...WAYS, many: { recent: 8, all: null } } }, 'en');
+    assert.match(page, /last 90 days: about 8[\s\S]*All, the closed ones too</);
+    assert.match(page, /Who does this[\s\S]*No AI is used/);
+  });
+  test('with no platform a task can still be created', async () => {
+    assert.match(await drawn({ 'taskImport.ways': { state: 'no-platform' } }, 'en'), /id="connect"[\s\S]*id="create-task"/);
+  });
+  test('what arrived says when it was read, who read it, and what is missing', async () => {
+    const page = await arrived({ ...OUTCOME, at: '2026-12-25T08:00:00Z', source: 'project', damaged: ['3', '5'], noComments: 4, counts: { ...COUNTS, damaged: 2 } });
+    for (const words of [/Not updated: 2[\s\S]*#3, #5/, /Comments not read for tasks: 4/, /ask who runs the board/, /Last read on/, /Who does this/]) assert.match(page, words);
+    assert.doesNotMatch(await arrived({ ...OUTCOME, source: 'issues' }), /runs the board|Comments not read/);
+    assert.match(await arrived({ ...PART, reason: 'not-kept' }), /could not write/);
+  });
   test('the numbers that arrived are all there, and add up', async () => {
     const page = await arrived(OUTCOME);
     for (const words of ['Items received: 11', 'New: 2', 'Already here: 1', 'Drafts: 1', 'Left out: 3', 'Outside the choice: 1', 'Not read: 2', 'Received twice: 1']) assert.ok(page.includes(words), words);

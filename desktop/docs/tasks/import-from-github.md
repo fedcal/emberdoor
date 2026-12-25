@@ -5,7 +5,7 @@ Slice T2 of [the plan](../../../docs/requirements/app-tasks-plan.md): screens E-
 ## What it asks, and how
 
 All calls are a GET, made by the person's `gh`; the list is `src/core/tasks/github-paths.mjs`, with the pages of docs.github.com that were read for it. Boards are read through the
-REST endpoints of Projects, so GraphQL, which is a POST, is not used. The repository is the one of the delivery file of the project; the boards are those of its owner.
+REST endpoints of Projects, so GraphQL, which is a POST, is not used. The repository is the one of the delivery file of the project; the boards are all those of its owner, the ones that hold items of this repository first (the first 30 are asked). How many issues each choice has comes from the search; a board has no such number.
 
 | Reading | Limit |
 |---|---|
@@ -13,20 +13,23 @@ REST endpoints of Projects, so GraphQL, which is a POST, is not used. The reposi
 | comments | at most 5 pages for a task, and 500 calls for a reading; a task beyond that says `comments` in `unread` |
 | one reading | 1,200 calls; what is left is read by going on from where it stopped |
 
-`list()` answers as interface 2.1 says and adds `rest`: the counts, `next` (to give back as `filter.from`) and `until`.
+`list()` answers as interface 2.1 says and adds `rest`: the counts, `next` (to give back as `filter.from`) and `until`. `onPage` also gets the page, and is waited for. `filter.known` and `filter.since` are what is kept here already.
+
+## When a reading says it is finished
+
+Only when nothing can have been missed. Issues are asked with `state=all` also for the usual choice, so that closing one does not move the others up. A reading that was cut goes on from the last page it read, not from the one after; what
+comes twice is kept again and counted once. A next page that cannot be followed, and a stop or a limit among the comments of the last page, make it a part.
 
 ## What is kept
 
 - A task from GitHub has the key of its issue number. So from a board only the issues of the repository of the project are taken: another repository's `#70` would be the same folder.
 - `state` is the word of the board; without a board `open`, or `closed:` and the reason GitHub gives, so that cancelled is never read as done.
-- A task that is there already keeps what the person wrote: only `read` changes.
-- Drafts of a board are counted and not imported: interface 1.1 has no key for them.
-
-## What it needs from the records of the tasks (slice T1)
-
-`tasks.store.list()` answers every record that can be read, and `tasks.store.save(task)` writes one. Without them the page says that the app cannot keep tasks, and asks nothing.
+- Each page is kept as it arrives, with the records of slice T1, under the project that was open when the import started.
+- A task that is there already keeps what the person wrote: only `read` changes. It is updated also when the choice leaves it out, for example because it was closed.
+- A record that cannot be read, or is of a newer app, is counted and named, and left as it is.
+- Drafts of a board are counted and not imported: interface 1.1 has no key for them. Attached files stay links in the text.
 
 ## Not proven
 
-Nothing here was tried with a real account: the fields of the items of a board, what an item that the account cannot see looks like, and the header that says which scopes a token has
-are as docs.github.com describes them.
+Nothing here was tried with a real account: the fields of the items of a board, `repo:` in the `q` of the items, what an item that the account cannot see looks like, and the header that says which scopes a token has are as docs.github.com
+describes them. An issue that is deleted or moved while a reading goes on can still shift a page.

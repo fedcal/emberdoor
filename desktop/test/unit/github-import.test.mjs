@@ -150,8 +150,8 @@ describe('reading the issues of a repository', () => {
     const cut = await read(platform);
     assert.deepEqual([cut.state, cut.reason, cut.value.length, cut.rest.until], ['partial', 'too-many-requests', 1, '2026-12-25T12:10:00.000Z']);
     const rest = await read(platform, { from: cut.rest.next });
-    assert.deepEqual([rest.state, rest.value.map(({ key }) => key)], ['ok', ['2']]);
-    assert.equal(paths().filter((path) => path === open()).length, 1, 'nothing already read is asked again');
+    assert.deepEqual([rest.state, rest.value.map(({ key }) => key)], ['ok', ['1', '2']]);
+    assert.equal(paths().filter((path) => path === open()).length, 2, 'the last page is read again');
   });
 
   test('going on too early is refused at once, and still says from when it can', async () => {
@@ -165,7 +165,7 @@ describe('reading the issues of a repository', () => {
     const { platform, paths } = standIn({ [open()]: printed(200, [issue(1)], link('page=2')) }, { signal: () => stop.abort() });
     const cut = await read(platform, {}, stop.signal);
     assert.deepEqual([cut.state, cut.reason, cut.value.length], ['partial', 'stopped', 1]);
-    assert.deepEqual(cut.rest.next, { offset: 50, size: 50, since: '2026-09-26T12:00:00Z' });
+    assert.deepEqual(cut.rest.next, { offset: 0, size: 50, since: '2026-09-26T12:00:00Z' });
     assert.equal(paths().length, 1);
   });
 
@@ -221,7 +221,7 @@ describe('boards', () => {
     const { state, value } = await platform.places();
     assert.equal(state, 'ok');
     assert.deepEqual(value.map(({ id, name, kind }) => [id, name, kind]), [[REPO, REPO, 'issues'], [BOARD, 'Shop work', 'project']]);
-    assert.deepEqual(paths(), ['repos/acme/room-booking', 'orgs/acme/projectsV2?per_page=100']);
+    assert.deepEqual(paths(), ['repos/acme/room-booking', 'orgs/acme/projectsV2?per_page=100', PATHS.holds('Organization', 'acme', 3, REPO)], 'a closed board is not asked');
   });
 
   test('the boards of every page are offered', async () => {
@@ -272,11 +272,16 @@ describe('boards', () => {
   });
 });
 
-/** What slice T1 keeps: the app has no store of the tasks until it is joined, so this one stands in. */
+/** Records as slice T1 keeps them, in memory: the real ones are in github-import-store.test.mjs. */
 function memoryStore(tasks = []) {
   let known = new Map(tasks.map((task) => [task.id, task]));
-  return { list: async () => [...known.values()], save: async (task) => { known = new Map([...known, [task.id, task]]); }, read: async (id) => known.get(id) ?? null };
+  return {
+    entries: async () => ({ tasks: [...known.values()].map(({ id, key }) => ({ id, key })), whole: true }),
+    read: async (id) => known.get(id) ?? null,
+    save: async (some) => { known = new Map([...known, ...some.map((task) => [task.id, task])]); },
+  };
 }
+const kept = async (store) => (await store.entries()).tasks;
 
 function importer(answers, { store = memoryStore(), signal, repository = REPO, delivery = 'found', changed } = {}) {
   const gh = standIn(answers, { signal, repository, delivery });
@@ -297,7 +302,7 @@ describe('the import', () => {
     assert.equal(first.open, `github:${REPO}#1`);
     const second = await run['taskImport.start'](ISSUES);
     assert.deepEqual([second.counts.new, second.counts.present, second.open], [0, 2, null]);
-    assert.equal((await store.list()).length, 2);
+    assert.equal((await kept(store)).length, 2);
     assert.ok(told.includes('taskImport') && told.includes('task'));
   });
 
@@ -314,9 +319,9 @@ describe('the import', () => {
     const { commands: run, store } = importer(answers);
     const cut = await run['taskImport.start'](ISSUES);
     assert.deepEqual([cut.ended, cut.reason, cut.canResume, cut.counts.new], ['part', 'too-many-requests', true, 1]);
-    assert.equal((await store.list()).length, 1);
+    assert.equal((await kept(store)).length, 1);
     const whole = await run['taskImport.resume'](ASK);
-    assert.deepEqual([whole.ended, whole.canResume, whole.counts.new, whole.counts.present, whole.counts.duplicates, whole.counts.received], ['done', false, 2, 0, 1, 3]);
+    assert.deepEqual([whole.ended, whole.canResume, whole.counts.new, whole.counts.present, whole.counts.duplicates, whole.counts.received], ['done', false, 2, 0, 0, 2]);
   });
 
   test('a reading that does not come says why, keeps the old record, and is not an empty import', async () => {
@@ -339,7 +344,7 @@ describe('the import', () => {
     const { commands: run, store, left } = importer({ [open()]: printed(200, [issue(1)]) }, { signal: () => gone.abort() });
     gone = left;
     await assert.rejects(run['taskImport.start'](ISSUES), /other-project/);
-    assert.deepEqual(await store.list(), []);
+    assert.deepEqual(await kept(store), []);
   });
 
   test('a platform that says nothing more than interface 2.1 is counted by what came', async () => {

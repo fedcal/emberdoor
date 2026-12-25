@@ -23,7 +23,8 @@ export function taskOfIssue(issue, { repository, at, status = null, projectItem 
   if (!isRecord(issue) || !isId(issue.number)) return null;
   const { number, title, body, milestone, html_url: url } = issue;
   const assignees = textsOf(issue.assignees, 'id');
-  const labels = textsOf(issue.labels, 'name');
+  // GitHub's schema allows a label that is only its name.
+  const labels = textsOf(Array.isArray(issue.labels) ? issue.labels.map((one) => (isText(one) ? { name: one } : one)) : issue.labels, 'name');
   const state = stateOf(issue);
   const good = isText(title) && (body === null || isText(body)) && state && assignees && labels && isText(url) && url.startsWith('https://github.com/');
   if (!good) return null;
@@ -34,7 +35,7 @@ export function taskOfIssue(issue, { repository, at, status = null, projectItem 
       title: { read: title }, text: { read: body ?? '' }, state: { read: status ?? state }, assignees: { read: assignees },
       labels: { read: labels }, milestone: { read: isText(milestone?.title) ? milestone.title : null },
     },
-    comments: [], unread: issue.comments > 0 ? ['comments'] : [], readAt: at,
+    comments: [], unread: issue.comments === 0 ? [] : ['comments'], readAt: at,
   };
   return problemsOf(task).length === 0 ? task : null;
 }
