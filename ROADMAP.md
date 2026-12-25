@@ -2345,9 +2345,10 @@ lines from **1 to 3** (22, 24 and 26 as read on 2026-11-29).
 
 **Exit criteria:**
 
-- [ ] `gh run list --workflow validate.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'`
+- [x] `gh run list --workflow validate.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'`
       returns `success` for a run that contains **9** test jobs (3 operating systems × 3 Node
-      lines).
+      lines). (Run `51811327265` on the `v0.3.7` commit `4da9f8a5`, 2026-12-25: `success`, nine
+      `Unit tests` jobs, all `success`.)
 - [x] `grep -rn 'runs-on' .github/workflows/validate.yml` shows the matrix expression, not a single
       `ubuntu-latest` for the test job.
 - [x] The documented floor in `README.md`, `AUTHORING.md` and `compatibility.md` equals the oldest
@@ -2380,7 +2381,9 @@ routes from **2 (skill-injected commands and `mcp__*` tools) to 1**. M17 closes 
       an expression evaluator. It asserts `deny` on both events, exit 0 and empty stderr.
 - [x] The test fails if any `Bash` gate lacks its `PowerShell` twin.
 - [x] The ledger test asserts one `skill-injection` row per injected command.
-- [ ] The Windows legs of M04 run these tests.
+- [x] The Windows legs of M04 run these tests. (`validate.yml` runs every
+      `plugins/*/test/*.test.mjs` on the three Windows legs, `powershell-gate.test.mjs` and
+      `skill-shell-command.test.mjs` among them; run `51811327265`, 2026-12-25.)
 
 **Agents:** `appsec-reviewer` (rule review), `test-strategist`, `agent-architect` (hook design
 review).
