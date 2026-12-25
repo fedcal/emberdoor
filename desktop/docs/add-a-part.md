@@ -1,6 +1,6 @@
 # Add a part to the app
 
-A part is a folder in `src/parts` and one line in `src/parts/index.mjs`. The page, the texts, the commands,
+A part is a folder in `src/parts` and one line in `src/parts/index.mjs`, or in the list of its switch (`task-parts.mjs`, `engine-parts.mjs`). The page, the texts, the commands,
 the state and the tests that look at every page are put together from that list. No other file changes.
 
 ```
@@ -37,6 +37,7 @@ export default definePart({
 ```
 
 - **`place`**: `main` is a page in the navigation, `more` a page in the second group, about the app, `about` a piece of the About page, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
+- **`place: 'task'`** is a panel on the page of a task, with `panel: { steps: ['to-try'], order: 10 }` in place of the icon: [the page of a task](tasks/frame.md).
 - **`icon`** is the path of a line drawing on a grid of 24. Every page has one, and only a page.
 - **`heading`** is `(state) => ({ title: [key, values], lead: [key, values] })`, for a page whose title or first sentence depends on what is open. Without it the title is the text `<id>.title`.
 - **`count`** is `(state) => number`: how many things wait for this person. The navigation shows it, and more than none lights the copper light behind the page. Never return 0 for what the app has not asked about without saying so on the page.
@@ -58,7 +59,7 @@ Different commands go on side by side; the same one twice does not, and the pers
 
 ## 2. `words.mjs`
 
-`export default { en: {…}, it: {…} }`, with the same keys. A key begins with the name of the part. Each
+`export default { en: {…}, it: {…} }`, with the same keys. A key begins with the name of the part, or with `confirm.` and that name when a dialog says it. Each
 command needs `log.<command>`, because "What the app did" shows it.
 
 The names of the app and of the product may still change. Write `{app}`, `{product}`, `{plugin}`, `{command}`, `{folder}` and
@@ -94,6 +95,9 @@ It returns exactly the commands that `part.mjs` declares, or the app does not st
 | `tell(name)` | the window is told that `name` has changed, and asks |
 | `onQuit(finish)` | the app waits for `finish()` before it leaves |
 | `isWorking(except)` | whether another command is going on |
+| `askToConfirm({ title, lines, button })` | a dialog of the system, true for a yes. Each of the three is `[key, values]`, and `lines` a list of them. The keys begin with `confirm.`, such as `confirm.taskMerge.title`: the package keeps only those texts for the main process |
+| `env` | the variables the app was started with, for a program that is started with `workbench.describe` |
+| `tasks`, `engine`, `runs` | the services of the tasks and the engine, only with their switches: [the page of a task](tasks/frame.md) |
 | `openListed(page)` | opens an address of a list of ours; nothing means a refusal |
 | `electron`, `window()`, `translate()`, `source`, `checking` | the system, the window or null, the texts, the folder of the code, and whether this is `--self-check` |
 

@@ -13,7 +13,7 @@ export const testHost = (more = {}) => ({
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
   delivery: { read: async () => readDelivery(null) },
-  writer: { read: async () => ({ text: null, problem: null, folder: PRODUCT.folder, other: null }), write: async () => 'changed' }, askToWrite: async () => false,
+  writer: { read: async () => ({ text: null, problem: null, folder: PRODUCT.folder, other: null }), write: async () => 'changed' }, askToWrite: async () => false, askToConfirm: async () => false, env: {},
   workbench: { inspect: async (p) => p, doctor: async (p) => p, checkDelivery: async () => ({ verdict: 'not-checked', reason: 'no-check', count: 0 }) },
   connections: { check: async () => null },
   remote: { read: async () => ({ state: 'no-program' }) },
