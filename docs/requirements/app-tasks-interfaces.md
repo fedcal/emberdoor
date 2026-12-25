@@ -602,8 +602,8 @@ interface EngineProgram {
    * when its start has not answered: that start launches nothing more, and answers no.
    */
   stop(runId: string, when: 'now' | 'after-this-phase'): Promise<void>;
-  /** The programs of an earlier start of the app that are still there, or about which this cannot be known (3.9). */
-  left(): Promise<Omit<Hold, 'state'>[]>;
+  /** The programs of an earlier start of the app that are still there, or about which this cannot be known (3.9). The adapter gives every part; null is only how the port reads a bad one. */
+  left(): Promise<{ folder: string, taskId: string, phase: string, runId: string, since: string }[]>;
   /** A person released the folder of this run: `left` does not name it again. */
   forget(runId: string): Promise<void>;
 }
@@ -748,7 +748,7 @@ only when every process is gone, nothing more is taken from it. The port looks, 
 | 5 | the program did not say how the phase ended | `not-known` | `not-told` |
 | 6 | news of the run was refused or left out: it may have been the one that said "failed" | `not-known` | `news-lost` |
 | 7 | it said `completed`, and then something else, or a worker had not ended, or a question was open | `not-known` | `work-not-over` |
-| 8 | the document, the commit or the handoff of that phase is not there, or was there before the start | `failed` | `no-result` |
+| 8 | the document, the commit or the handoff of that phase is not there, or was there before the start, or no new handoff names this run | `failed` | `no-result` |
 | 9 | it is there and does not pass its check | `failed` | `result-invalid` |
 | 10 | the handoff itself has the status `blocked`, and says by what | `failed` | `blocked` |
 | 11 | the result or the branch could not be looked at | `not-known` | `could-not-check` |
@@ -858,7 +858,7 @@ Several can follow each other, so a page asks `holds()` again each time and coun
 
 1. The page says that a program may still be running, in which folder, for which run and since when. Its first button asks for the stop again.
 2. Its second button opens a dialog of the system: the person confirms that no program is running in that folder; two at once can damage the work. The safe button is the first one, and there is no "always".
-3. After a yes, `main/engine.mjs` writes in the history of the task who released which folder and run, and when. If that cannot be written, nothing is released. Then it calls `release`.
+3. After a yes, `main/engine.mjs` writes in the history of the task who released which folder and run, and when. If that cannot be written, nothing is released. Then it calls `release`. A hold whose task is null has no such history: then the same line goes into a list of releases that C3 keeps in the app's data folder, beside the files of the processes, with the same rule.
 4. `release` frees the folder only from the run named in the confirmation, and only if it `may-still-run`: `running` for one that is at work, `other-run` for one that does not hold this folder, `free` when nothing does. A run that had started is told as `phase-ended` with `cut-short`, then `run-ended` with `given-up`. What its program still says is dropped, and the program is told to `forget` it. What it still writes carries its own run id, so it is never the result of the next run (3.5).
 5. The next phase looks at the branch before and after as always, and the page asks the person to read what changed.
 
