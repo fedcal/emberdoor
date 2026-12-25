@@ -3,15 +3,27 @@ import { LINE } from '../../core/tasks/steps.mjs';
 import { isInConflict, isToSend, shownOf } from '../../core/tasks/task.mjs';
 
 /**
- * A field as one of four things: `none` when the platform has no such field, `unknown` when nobody could read it, `empty`,
- * or `there`. `change` says that the value is the person's own: `to-send`, or `conflict` when the platform changed too.
+ * A field as one of five things: `none` when the platform has no such field, `unknown` when nobody could read it, `empty`,
+ * `emptied` when only the person's own value is empty, or `there`. `change` says that the value is the person's own:
+ * `to-send`, `conflict` when the platform changed too, or `not-known` when nobody could read what the platform has.
  */
 export function valueOf(field) {
   if (!field) return { state: 'none' };
-  const change = isInConflict(field) ? 'conflict' : isToSend(field) ? 'to-send' : null;
+  const change = changeOf(field);
   const value = shownOf(field);
-  const state = value === null && !change ? 'unknown' : value === null || value.length === 0 ? 'empty' : 'there';
-  return { state, value, change, read: field.read };
+  return { state: stateOf(value, change), value, change, read: field.read };
+}
+
+function changeOf(field) {
+  if (!isInConflict(field) && !isToSend(field)) return null;
+  if (field.read === null) return 'not-known';
+  return isInConflict(field) ? 'conflict' : 'to-send';
+}
+
+function stateOf(value, change) {
+  if (value !== null && value.length > 0) return 'there';
+  if (change) return 'emptied';
+  return value === null ? 'unknown' : 'empty';
 }
 
 /** What a task gets on its way, and the step from which another part of the page has it. */
@@ -37,5 +49,5 @@ export function pageOf(task) {
   return protocol === 'https:' && !username && !password ? { address: href, host } : null;
 }
 
-/** The newest first. Each keeps its place in the record, by which `placesIn` names it. */
-export const newestFirst = (comments) => comments.map((comment, index) => ({ ...comment, index })).toSorted((one, other) => Date.parse(other.at) - Date.parse(one.at) || other.index - one.index);
+/** The oldest first, as `Timeline` takes them. Each keeps its place in the record, by which `placesIn` names it. */
+export const oldestFirst = (comments) => comments.map((comment, index) => ({ ...comment, index })).toSorted((one, other) => Date.parse(one.at) - Date.parse(other.at) || one.index - other.index);
