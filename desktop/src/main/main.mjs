@@ -27,7 +27,7 @@ import { PARTS } from '../parts/index.mjs';
 import { createLog } from '../services/log.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
-import { createAskPerson, createAskToConfirm, createAskToWrite, createMayLeave } from './confirm.mjs';
+import { createAskPerson, createAskToConfirm, createAskToWrite, createIssueWords, createMayLeave } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { watchPage } from './page-watch.mjs';
@@ -156,6 +156,7 @@ async function start() {
     writer: createDeliveryWriter(),
     askToWrite: createAskToWrite({ dialog, window: () => window, translate }),
     askToConfirm: createAskToConfirm({ dialog, window: () => window, translate }),
+    issueWords: createIssueWords({ translate }),
     env: process.env,
     log,
     workbench,

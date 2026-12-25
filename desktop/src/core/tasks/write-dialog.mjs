@@ -14,7 +14,7 @@ const WIDTH = 190;
 export const PLATFORM_NAMES = Object.freeze({ github: 'GitHub', jira: 'Jira' });
 /** Every `what` of a call and every name of its `more` that the texts have a word for. A slice that adds one adds its line here and there. */
 export const WHATS = Object.freeze(['state', 'status', 'assignees', 'title', 'text', 'labels', 'comment', 'issue', 'project', 'branch', 'commit']);
-export const MORES = Object.freeze(['text', 'message', 'author', 'commits', 'files']);
+export const MORES = Object.freeze(['text', 'kind', 'message', 'author', 'commits', 'files']);
 
 const say = (name, values) => [`confirm.task.write.${name}`, values];
 const lengthOf = (text) => [...text].length;
@@ -67,6 +67,12 @@ export function dialogOf({ account, change: { kind, place, target }, calls, done
   const long = said.filter(({ text }) => text !== undefined);
   const room = long.length === 0 ? 0 : Math.max(1, Math.floor((MOST_LINES - top.length - said.length) / long.length));
   return { title: say(`title.${kind}`), lines: [...top, ...said.flatMap(({ line, text }) => [line, ...(text === undefined ? [] : linesWithin(text, room))])], button: say('button') };
+}
+
+/** The one that a person points at. `isWhole` is false when some lines about earlier writes could not be read: it may be of one of those. */
+export function itIsThisDialog({ change: { kind, place } }, { number, after, isWhole }) {
+  const platform = PLATFORM_NAMES[providerOf(place)];
+  return { title: say('it-is-this', { number }), lines: [say(`title.${kind}`), say('place', { place }), ...(isShort(after ?? '') && after ? [say('line', { text: after })] : []), ...(isWhole ? [] : [say('it-is-this.not-whole')]), say('it-is-this.explain', { platform })], button: say('it-is-this.button') };
 }
 
 /** `record` is the write that nobody knows the end of, or null for a list that cannot be read. `timeKnown`: whether it can be true when it began. `programThere`: a program has the number of the one that sent it. */

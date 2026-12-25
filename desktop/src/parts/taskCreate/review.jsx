@@ -1,0 +1,46 @@
+/** What is about to be created, whole, and with the account that does it. It is what the computer's side has ready, and nothing else is sent. */
+import { visibleText } from '../../core/tasks/suspect-text.mjs';
+import { Button, Facts, Message, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
+import { useInterface } from '../../ui/platform.mjs';
+import { WriteReview } from '../../ui/task-pieces.jsx';
+import { isOut, pendingIn } from './flow.mjs';
+
+const NAMES = { issue: 'title', project: 'board', status: 'status' };
+
+function One({ item: { id, title, preview, result } }) {
+  const { t } = useInterface();
+  const { account, calls } = preview;
+  const lineOf = (name, value) => t('taskCreate.line', { name: t(`taskCreate.field.${name}`), value: visibleText(value) });
+  const lines = calls.flatMap(({ what, after, more = [] }) => [lineOf(NAMES[what], after), ...more.map(({ name, value }) => lineOf(name, value === '' ? t('taskCreate.nothing') : value))]);
+  const isNew = calls[0].what === 'issue';
+  const hasKind = calls[0].more?.some(({ name }) => name === 'kind');
+  const absent = isNew ? [...(hasKind ? [] : [lineOf('kind', t('taskCreate.none-sent'))]), lineOf('who', t('taskCreate.nobody.short'))] : [];
+  return (
+    <WriteReview id={`review-${id}`} title={visibleText(title)} what={t(isNew ? 'taskCreate.review.new' : 'taskCreate.review.rest', { account, key: result?.calls[0].made ?? '' })}
+      adds={{ title: t('taskCreate.review.adds'), items: [...lines, ...absent] }} facts={[[t('taskCreate.review.back'), t(isNew ? 'taskCreate.review.back.say' : 'taskCreate.review.back.rest')], [t('taskCreate.review.cannot'), t('taskCreate.review.cannot.say')]]} />
+  );
+}
+
+export function Review({ view: { items, task, mode } }) {
+  const { t, session } = useInterface();
+  const pending = pendingIn(items);
+  const there = items.filter(isOut).filter(({ preview }) => !preview);
+  const count = pending.length;
+  const calls = Math.max(...pending.map(({ preview }) => preview.calls.length));
+  const isRest = pending.every(({ preview }) => preview.done > 0);
+  const word = isRest ? 'taskCreate.create.rest' : count > 1 ? 'taskCreate.create.parts' : 'taskCreate.create';
+  return (
+    <Panels>
+      <Panel as="main"><Section id="review" lead title={t('taskCreate.review')}>{pending.map((item) => <One key={item.id} item={item} />)}</Section></Panel>
+      <Panel as="side">
+        <Section id="task-next" title={t('tasks.next')} calls>
+          <Words>{t(count > 1 ? 'taskCreate.review.each' : 'taskCreate.review.right')}</Words>
+          <Row><Button id="create" primary starts="taskCreate.send" onPress={session.sendCreate}>{t(word, { count })}</Button><Button id="back-to-form" onPress={session.leavePreview}>{t('taskCreate.back')}</Button></Row>
+          {calls > 1 && <Message tone="info">{t('taskCreate.review.calls', { count: calls })}</Message>}
+        </Section>
+        {mode === 'split' && <Section id="whole" title={t('taskCreate.whole')}><Words>{t('taskCreate.whole.stays', { key: task.key })}</Words></Section>}
+        {there.length > 0 && <Section id="there" title={t('taskCreate.there')}><Facts pairs={there.map((item) => [visibleText(item.title), item.placed ? `#${item.placed.key}` : t('taskCreate.there.not-over')])} /></Section>}
+      </Panel>
+    </Panels>
+  );
+}

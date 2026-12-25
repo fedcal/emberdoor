@@ -21,10 +21,12 @@ const hasPage = (parts, id) => parts.some((part) => part.id === id && part.place
 function Ways({ primary }) {
   const { t, session, parts } = useInterface();
   const canImport = hasPage(parts, 'taskImport');
+  /** The page that can send it to GitHub too, once it is there. Until then the form of this one, for a task that stays here. */
+  const create = () => { if (!hasPage(parts, 'taskCreate')) return session.startTask(); session.beginTask(); return session.show('taskCreate'); };
   return (
     <>
       {canImport && <Button id="import-tasks" primary={primary} name={t('tasks.import.name')} onPress={() => session.show('taskImport')}>{t('tasks.import')}</Button>}
-      <Button id="create-task" primary={primary && !canImport} onPress={session.startTask}>{t('tasks.create')}</Button>
+      <Button id="create-task" primary={primary && !canImport} onPress={create}>{t('tasks.create')}</Button>
     </>
   );
 }

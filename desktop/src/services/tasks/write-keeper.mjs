@@ -13,6 +13,7 @@ function writersIn({ githubWrite, githubMerge, githubDeploy, githubProduction, j
 
 /**
  * `running` has the writes that this app is sending at this moment: they are on the disk as unknown, and are not unknown yet.
+ * `begun` has all that this run of the app has sent, also when they are over: of the others nobody here has seen the end.
  * `uptime()` is how many milliseconds this run of the app has lasted, whatever the clock of the computer says.
  */
 export function createKeeper({ dataStore, history, now, uptime, adapters }) {
@@ -22,6 +23,7 @@ export function createKeeper({ dataStore, history, now, uptime, adapters }) {
   const list = () => open.list().catch(() => null);
   return {
     running,
+    begun: new Set(),
     now,
     uptime,
     time: () => now().toISOString().replace(/\.\d{3}Z$/, 'Z'),

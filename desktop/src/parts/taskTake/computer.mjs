@@ -11,7 +11,7 @@ import { plain } from '../../core/plain.mjs';
 import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';
-import { accountsOf } from '../../core/tasks/task.mjs';
+import { accountsOf, allKept } from '../../core/tasks/task.mjs';
 import { isOpenWork, overLimit, TAKEN, takeOf } from '../../core/tasks/take.mjs';
 
 /** A reading asks the platform, and it counts for the person. */
@@ -121,7 +121,7 @@ async function keep({ tasks, tell }, id, fields) {
   const next = { ...task, fields: { ...task.fields, ...Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { ...task.fields[name], ...value }])) } };
   // A name for an account that the record no longer has would make it a damaged one.
   const known = names ? Object.entries(names).filter(([account]) => accountsOf(next).includes(account)) : [];
-  await tasks.store.save([known.length > 0 ? { ...next, names: Object.fromEntries(known) } : next]);
+  allKept(await tasks.store.save([known.length > 0 ? { ...next, names: Object.fromEntries(known) } : next]));
   tell('task');
   tell('tasks');
 }

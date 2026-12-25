@@ -14,7 +14,7 @@ const CHANGED = no('changed', 'changed-by-another');
 const setting = (what, now, { from, to }) => (now === to ? no('already-so') : now !== from ? CHANGED : one(what, now, to));
 /** Without it GitHub says yes to a change of people or labels and drops it (rest/issues/issues, "silently dropped"). */
 const mayTriage = ({ repository: { permissions } }) => ['admin', 'maintain', 'push', 'triage'].some((name) => permissions?.[name] === true);
-const mayPush = ({ repository: { permissions } }) => ['admin', 'maintain', 'push'].some((name) => permissions?.[name] === true);
+export const mayPush = ({ repository: { permissions } }) => ['admin', 'maintain', 'push'].some((name) => permissions?.[name] === true);
 const isSameList = (some, others) => listOf(some) === listOf(others);
 
 /** The names that the platform has now for these accounts, or why not: one of them may not be asked to do anything here. */
@@ -81,10 +81,28 @@ async function fields(at) {
   return { ok: true, calls: wanted.map(([what, , to]) => ({ what, before: now[what], after: to })) };
 }
 
+/** The types that the repository has switched on: `{ ok, names }`. Null in their place is an answer that nobody can read. */
+export async function kindsIn(at) {
+  const answer = await at.calls.ask(QUERIES.types, at.repository.node_id);
+  if (!answer.ok) return answer;
+  const { nodes } = Object(answer.body.issueTypes);
+  if (!Array.isArray(nodes) || !nodes.every((one) => typeof one?.name === 'string' && typeof one.isEnabled === 'boolean')) return at.calls.odd;
+  return { ok: true, names: nodes.filter(({ isEnabled }) => isEnabled).map(({ name }) => name) };
+}
+/** GitHub makes the issue and drops its type in silence when the account may not push, so it is refused before anybody is asked. */
+async function whyNotKind(at, kind) {
+  if (!mayPush(at)) return no('no-right', 'needs-push');
+  const found = await kindsIn(at);
+  if (!found.ok && found.reason !== 'unexpected-answer') return found;
+  return found.names?.includes(kind) ? null : no('not-allowed', 'no-kind');
+}
+
 async function create(at) {
-  const { title, text, project } = at.change.with;
+  const { title, text, project, kind = null } = at.change.with;
   if (at.repository.has_issues !== true) return no('not-allowed', 'no-issues');
-  const first = { what: 'issue', before: null, after: title, more: [{ name: 'text', value: text }] };
+  const wrongKind = kind === null || at.done.length > 0 ? null : await whyNotKind(at, kind);
+  if (wrongKind) return wrongKind;
+  const first = { what: 'issue', before: null, after: title, more: [{ name: 'text', value: text }, ...(kind === null ? [] : [{ name: 'kind', value: kind }])] };
   if (project === null) return { ok: true, calls: [first].slice(at.done.length) };
   const found = await at.calls.ask(QUERIES.project, project.id);
   if (!found.ok) return found;

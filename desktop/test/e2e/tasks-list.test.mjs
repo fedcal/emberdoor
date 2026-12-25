@@ -51,7 +51,7 @@ describe('the tasks of this computer', { skip }, () => {
     await s.page.locator('#create-task').press('Enter');
     await s.page.locator('#new-title').waitFor();
     assert.equal(await focused(), 'title');
-    assert.match(await main(), /Only on this computer[\s\S]*The group does not see it\.[\s\S]*If you lose this computer, you lose the task\./);
+    assert.match(await main(), /no repository on GitHub[\s\S]*The group does not see it\.[\s\S]*If you lose this computer, you lose the task\./);
     await s.page.locator('#new-first').fill(CONDITION);
     await s.page.locator('#save-task').press('Enter');
     await s.page.locator('#new-title-error').waitFor();
@@ -60,6 +60,7 @@ describe('the tasks of this computer', { skip }, () => {
     assert.deepEqual((await runAxe(s)).wrong, []);
     await goTo(s.page, 'project');
     await goTo(s.page, 'tasks');
+    await s.page.locator('#create-task').press('Enter');
     assert.equal(await s.page.locator('#new-first').inputValue(), CONDITION);
     await s.page.locator('#leave-form').press('Enter');
     await s.page.locator('#create-task').waitFor();

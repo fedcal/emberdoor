@@ -114,12 +114,14 @@ const comment = {
   },
 };
 
+const kindOf = ({ change }) => change.with.kind ?? null;
 const issue = {
-  send: (at, now, started) => at.calls.send('POST', at.paths.issues, { title: at.call.after, body: at.change.with.text }, started),
+  send: (at, now, started) => at.calls.send('POST', at.paths.issues, { title: at.call.after, body: at.change.with.text, ...(kindOf(at) === null ? {} : { type: kindOf(at) }) }, started),
   madeIn: (body) => (Number.isSafeInteger(body?.number) ? String(body.number) : null),
   async back(at, made) {
     const found = await issueAt(at, made);
-    return found.ok ? { ok: true, value: found.issue.title, differs: (found.issue.body ?? '') !== at.change.with.text, by: idOf(found.issue.user) } : found;
+    const isDropped = kindOf(at) !== null && found.issue?.type?.name !== kindOf(at);
+    return found.ok ? { ok: true, value: found.issue.title, differs: isDropped || (found.issue.body ?? '') !== at.change.with.text, by: idOf(found.issue.user) } : found;
   },
   /** That it is not in a list proves nothing: nobody says how soon a new task is there. */
   async find(at, since) {

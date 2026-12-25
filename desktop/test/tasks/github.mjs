@@ -22,9 +22,10 @@ function tablesOf() {
     created_at: LONG_AGO, updated_at: LONG_AGO, repository_url: `https://api.github.com/repos/${PLACE}`, ...more,
   });
   return {
-    repository: { full_name: PLACE, default_branch: 'main', archived: false, has_issues: true, permissions: { admin: false, maintain: false, push: true, triage: true, pull: true } },
+    repository: { node_id: 'R_1', full_name: PLACE, default_branch: 'main', archived: false, has_issues: true, permissions: { admin: false, maintain: false, push: true, triage: true, pull: true } },
     issues: new Map([[70, issue(70)], [71, issue(71, { pull_request: {} })]]),
     comments: [], labels: ['bug', 'ui', 'a, b'], branches: new Map([['main', sha('a')]]), commits: [sha('a'), sha('b')],
+    types: [{ name: 'Bug', isEnabled: true }, { name: 'Feature', isEnabled: true }, { name: 'Old one', isEnabled: false }], notToRead: null,
     project: { id: 'PVT_1', title: 'Orders', closed: false, viewerCanUpdate: true, options: OPTIONS },
     items: [{ id: 'PVTI_1', number: 70, status: 'To do', updatedAt: LONG_AGO }],
     issue,
@@ -38,12 +39,15 @@ function answersOfProject(s, at) {
     const item = s.items.find((one) => one.id === id);
     if (item) return { id, updatedAt: item.updatedAt, project: projectOf(), content: { number: item.number, repository: { nameWithOwner: PLACE } }, fieldValueByName: item.status === null ? null : { name: item.status } };
     if (id === s.project.id) return projectOf();
+    if (id === s.repository.node_id) return { issueTypes: s.types && { totalCount: s.types.length, nodes: s.types }, owner: { projectsV2: { totalCount: 1, nodes: [{ number: 3, ...projectOf() }] } } };
     const issue = [...s.issues.values()].find((one) => one.node_id === id);
     const nodes = s.items.filter(({ number }) => number === issue?.number).map((one) => ({ id: one.id, project: { id: s.project.id, title: s.project.title } }));
     return issue ? { projectItems: { totalCount: nodes.length, nodes } } : null;
   };
   return {
-    read: ({ id }) => { const node = nodeOf(id); return ok(node ? { data: { node } } : { data: { node: null }, errors: [{ type: 'NOT_FOUND', message: PLANTED }] }); },
+    read: ({ id }, query) => { const node = nodeOf(id);
+      if (s.notToRead && query.includes(s.notToRead)) return ok({ data: { node: null }, errors: [{ type: 'INSUFFICIENT_SCOPES', message: PLANTED }] });
+      return ok(node ? { data: { node } } : { data: { node: null }, errors: [{ type: 'NOT_FOUND', message: PLANTED }] }); },
     AddToProject({ content }) {
       const { number } = [...s.issues.values()].find((one) => one.node_id === content);
       s.items.push({ id: `PVTI_${number}`, number, status: s.firstStatus ?? null, updatedAt: at() });
@@ -59,9 +63,9 @@ function answersOfProject(s, at) {
 const byLogin = (login) => USERS[decodeURIComponent(login)];
 const since = (query) => Date.parse(new URLSearchParams(query).get('since'));
 function changed(s, given) {
-  const { labels, assignees, ...rest } = given;
+  const { labels, assignees, type, ...rest } = given;
   if (s.drops) return rest;
-  return { ...rest, ...(labels ? { labels: labels.map((name) => ({ name })) } : {}), ...(assignees ? { assignees: assignees.map(byLogin) } : {}) };
+  return { ...rest, ...(type ? { type: { id: 1, name: type } } : {}), ...(labels ? { labels: labels.map((name) => ({ name })) } : {}), ...(assignees ? { assignees: assignees.map(byLogin) } : {}) };
 }
 
 /** `[method, path, (parts, body) => answer]`. The path is without the place. */
@@ -79,7 +83,7 @@ function routesOf(s, me, at) {
     ['GET', /^issues\/(\d+)$/, ([number]) => (issueOf(number) ? ok(issueOf(number)) : no(404))],
     ['PATCH', /^issues\/(\d+)$/, ([number], body) => ok(Object.assign(issueOf(number), changed(s, body), { updated_at: at() }))],
     ['POST', /^issues\/(\d+)\/comments$/, (_, body) => { s.comments.push({ id: 900 + s.comments.length, user: me(), body: body.body, created_at: at() }); return ok(s.comments.at(-1), 201); }],
-    ['POST', /^issues$/, (_, body) => { const number = 72 + s.issues.size; s.issues.set(number, s.issue(number, { ...body, user: me(), created_at: at(), updated_at: at() })); return ok(issueOf(number), 201); }],
+    ['POST', /^issues$/, (_, body) => { const number = 72 + s.issues.size; s.issues.set(number, s.issue(number, { ...changed(s, body), user: me(), created_at: at(), updated_at: at() })); return ok(issueOf(number), 201); }],
     ['GET', /^git\/ref\/heads\/(.+)$/, ([name]) => (s.branches.has(name) ? ok({ ref: `refs/heads/${name}`, object: { sha: s.branches.get(name) } }) : no(404))],
     ['GET', /^git\/commits\/(.+)$/, ([id]) => (s.commits.includes(id) ? ok({ sha: id }) : no(404))],
     ['POST', /^git\/refs$/, (_, { ref, sha: id }) => { s.branches.set(ref.slice('refs/heads/'.length), id); return ok({ ref, object: { sha: id } }, 201); }],
@@ -108,7 +112,7 @@ export function createGithub({ clock = { at: Date.parse('2026-12-25T10:00:00Z') 
   const root = `repos/${PLACE}`;
 
   function answer(method, path, body) {
-    if (path === 'graphql') return graph[/^mutation (\w+)/.exec(body.query)?.[1] ?? 'read'](body.variables);
+    if (path === 'graphql') return graph[/^mutation (\w+)/.exec(body.query)?.[1] ?? 'read'](body.variables, body.query);
     const inside = path.startsWith(root) ? path.slice(root.length).replace(/^\//, '') : path;
     for (const [on, pattern, reply] of routes) { const found = on === method && pattern.exec(inside); if (found) return reply(found.slice(1), body); }
     return no(404);

@@ -16,6 +16,7 @@ import { CommandError } from '../../core/command-error.mjs';
 import { dialogOf } from '../../core/tasks/write-dialog.mjs';
 import { areInTheWay, namesItsItems } from '../../core/tasks/write-holds.mjs';
 import { detailFrom, doneOf, notSent, reasonFrom, resultOf, taskOf, whyNotChange, whyNotSame } from '../../core/tasks/write-rules.mjs';
+import { createItIsThis } from './write-chooser.mjs';
 import { createKeeper } from './write-keeper.mjs';
 import { createLetGo, createLook } from './write-looker.mjs';
 import { createSender } from './write-sender.mjs';
@@ -81,7 +82,7 @@ async function whyNot({ keeper, askToConfirm }, { shown, plan, writer, done }) {
 }
 
 /** `project.changing` refuses what is made with it while the page shows the example (createProject in src/main/commands.mjs). */
-export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history }, now = () => new Date(), uptime = () => performance.now(), ...adapters }) {
+export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history, store }, now = () => new Date(), uptime = () => performance.now(), ...adapters }) {
   const keeper = createKeeper({ dataStore, history, now, uptime, adapters });
   const previews = new Map();
   const busy = new Set();
@@ -89,6 +90,7 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
   let leaving = false;
   onQuit(() => { leaving = true; return Promise.allSettled([...going]); });
   // Asked again here: the example can be opened while the question is there.
+  const look = createLook(keeper);
   const sendAll = changing(createSender({ keeper, isLeaving: () => leaving }));
 
   async function sendOne(one) {
@@ -114,11 +116,12 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
       one.result ??= sendOne(one).catch((error) => { one.result = null; throw error; });
       return one.result;
     },
-    look: createLook(keeper),
+    look,
+    itIsThis: createItIsThis({ keeper, look, askToConfirm, history, store }),
     letGo: createLetGo({ keeper, askToConfirm }),
     async open() {
       const list = await keeper.list();
-      return list === null ? { state: 'not-read' } : { state: 'ok', writes: list.map((one) => ({ ...resultOf(one), task: one.task, kind: one.change.kind })) };
+      return list === null ? { state: 'not-read' } : { state: 'ok', writes: list.map((one) => ({ ...resultOf(one), task: one.task, kind: one.change.kind, place: one.change.place })) };
     },
   };
 }

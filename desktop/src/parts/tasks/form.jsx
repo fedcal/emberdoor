@@ -18,7 +18,7 @@ function Typed({ field: [name, word, required, lines], newTask: { draft, problem
   const problem = problems[name];
   return (
     <Field name={`new-${name}`} label={t(`tasks.new.${word}`)} hint={required ? t(`tasks.new.${word}.hint`) : undefined} required={required} lines={lines} value={draft[name]}
-      problem={problem && t(problem === 'missing' ? `tasks.new.${word}.missing` : 'tasks.new.hidden')} onChange={(value) => session.typeTask(name, value)} />
+      problem={problem && t(problem === 'missing' ? `tasks.new.${word}.missing` : `tasks.new.${problem}`)} onChange={(value) => session.typeTask(name, value)} />
   );
 }
 

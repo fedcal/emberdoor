@@ -561,9 +561,14 @@ interface PlatformWrites {
   /** What is left of a write that ended half way: a new preview, with the same writeId, of the calls that are proven not to have arrived. */
   resume(writeId: string): Promise<Prepared>;
   /** The writes that are not over, also after a restart. `not-read`: the list on the disk cannot be read, and nothing is sent. */
-  open(): Promise<{ state: 'ok', writes: (WriteResult & { task: string | null, kind: ChangeKind })[] } | { state: 'not-read' }>;
+  open(): Promise<{ state: 'ok', writes: (WriteResult & { task: string | null, kind: ChangeKind, place: string })[] } | { state: 'not-read' }>;
   /** The way out when `look` cannot tell: the person looked on the platform and says so in a dialog. Sends nothing. null: a list that cannot be read. */
   letGo(writeId: string | null): Promise<'let-go' | 'cancelled' | 'too-early' | 'still-running' | 'not-there'>;
+  /**
+   * The person says that one of the `candidates` is what was sent. Looks again first, and asks in a dialog. Sends nothing. `said`: the call is `done` with `made` and `saidBy`.
+   * `ended`: a look has found out by itself. `gone`: the platform does not show that one now. `taken`: it is of another task here; `taken-not-known`: that could not be read.
+   */
+  itIsThis(writeId: string, candidate: string): Promise<{ answer: 'said' | 'ended' | 'cancelled' | 'gone' | 'taken' | 'taken-not-known' | 'still-running' | 'not-kept' | 'not-there', result: (WriteResult & { historyNotRead?: true }) | null }>;
 }
 type Prepared = { state: 'ready', preview: Preview } | { state: 'no', reason: Reason | 'already-so' | 'changed' | 'not-allowed', detail?: string, writeId?: string };  // writeId: the write to look at first, with the detail one-is-unknown
 interface Preview {
@@ -616,12 +621,13 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
           "what": { "type": "string" },
           "before": { "type": ["string", "null"] },
           "after": { "type": ["string", "null"] },
-          "readBack": { "type": ["string", "null"], "description": "Absent: not read back, so the outcome cannot be done" },
+          "readBack": { "type": ["string", "null"], "description": "Absent: not read back, so the outcome cannot be done, unless saidBy says that a person decided it" },
           "outcome": { "enum": ["done", "refused", "unknown", "not-sent"] },
           "reason": { "type": "string" },
           "detail": { "type": "string", "maxLength": 60, "description": "From a closed list of the adapter; the app has a sentence for each. by-anybody: it is as asked, and another person may have done it" },
           "made": { "type": ["string", "null"], "maxLength": 300, "description": "What the call created: the key of a new task or the id of a comment. Kept also when the outcome is unknown" },
-          "candidates": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "pattern": "^\\w[\\w./#-]{0,99}$" }, "description": "With unknown only: the numbers of things that look like this one and may be others. The page shows them with their links, for the person to look at. Nothing is concluded from them. With the detail too-many there are more" }
+          "candidates": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "pattern": "^\\w[\\w./#-]{0,99}$" }, "description": "With unknown only: the numbers of things that look like this one and may be others. The page shows them with their links, for the person to look at. The app concludes nothing from them, also when there is only one. With the detail too-many there are more" },
+          "saidBy": { "enum": ["person"], "description": "With done only: a person said that made is the thing that was sent. The app has no proof of it, so there is no readBack, and no page may call it proven or read again" }
         }
       }
     }
@@ -648,7 +654,7 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
 }
 ```
 
-`detail` and `made` were added to `write-result` on 2026-12-25 for J1. W1 wrote them as code, and added `resume`, `open`, `letGo`, `Preview` and the port below on the same day, and then `candidates`, `known` and the `source` of a merge.
+`detail` and `made` were added to `write-result` on 2026-12-25 for J1. W1 wrote them as code, and added `resume`, `open`, `letGo`, `Preview` and the port below on the same day, and then `candidates`, `known` and the `source` of a merge. W3 added `place` to what `open` says, and `itIsThis` with `saidBy`, which the maintainer approved on 2026-12-25.
 
 **What a platform gives W1.** One object for some kinds, found under its adapter: `githubWrite`, `githubMerge`, `githubDeploy`, `githubProduction`, or `jiraProgram.writes`. It keeps nothing and never asks the person.
 
@@ -678,21 +684,23 @@ type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before
 | `comment` | a task | `{ text }` |
 | `fields` | a task | `{ title?, text?, labels? }`, each `{ from, to }`. One call for each |
 | `close` | a task | `{ reason }`: `completed` or `not_planned` |
-| `create` | null | `{ title, text, project }`, with `project: null` or `{ id, status }` |
+| `create` | null | `{ title, text, project, kind? }`, with `project: null` or `{ id, status }`. `kind` is the name of one of the types that the repository has now; null or absent sends none |
 | `branch` | a branch | `{ commit }`, which the platform has already |
 | `commit` | a branch | `{ commit, expected, base }`: a commit made on this computer by `gitObjects`. `expected` is where the branch is on the platform, or null for a new one, which starts at `base`. **It is exactly one commit after that**: several, or one that joins two branches, are refused, because only the last state of the files would be shown. Several saved versions are sent one by one, each with its own yes |
+
+**The kind of a new task (W3, 2026-12-25).** GitHub takes it as `type`, by its name, in the same call that makes the issue, and *drops it without a word* for an account that may not push (docs.github.com, rest/issues/issues, version 2026-03-10). So a `kind` is planned only for an account that may push and when the repository has that type switched on, it is shown with the title and the text, and the task is `done` only when the type is read back. A type is never guessed from `story`, `task` or `bug`: the person chooses from the list of the repository. Where that list cannot be read, none is sent, and the page says so.
 
 A branch is written only when its name carries the key of the task, and never when it is the default one.
 
 Rules that W1 proves once, for everybody:
 
-- `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
+- `done` needs a `readBack` equal to `after`. The only other `done` is that of `itIsThis`, which has `saidBy` and no `readBack`; no adapter can answer it. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task and have different titles. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
 - **Until D7 there is no rule:** a change with a `because` is refused, with the detail `no-rule`. D7 adds the way to ask for one, and changes this line.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. For a comment and a new task W1 holds this for every platform: a `not-sent` of a look becomes `unknown`, `not-seen`.
-- **Nothing is recognised by its words, its account and its time.** GitHub keeps no mark of ours, so a comment or a new task whose number was never told stays `unknown`, also when one that looks the same is there: its number is in `candidates`, never in `made`. Numbers that other open writes, or earlier ones of the same task, have as `made` are left out. A call that has a `made` did arrive, and is never `not-sent`, whichever the platform. A look by another account than the one of the write answers `unknown`.
+- **Nothing is recognised by its words, its account and its time.** GitHub keeps no mark of ours, so a comment or a new task whose number was never told stays `unknown`, also when one that looks the same is there: its number is in `candidates`, never in `made`. **Only a person can say that one of them is it** (`itIsThis`): one that the platform shows at that moment and that is of no other task here. The history says who said so, and nothing is sent. Numbers that other open writes, or earlier ones of the same task, have as `made` are left out. A call that has a `made` did arrive, and is never `not-sent`, whichever the platform. A look by another account than the one of the write answers `unknown`.
 - **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
 - W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
@@ -730,8 +738,8 @@ type SentAt = null | { first: string, last: string };
 
 - The program's `call` becomes one entry of `calls`, and its `detail` and `made`, which stand beside `call`, go into that entry. Its `account` is `{ provider, accountId }` with `accountName` beside it; the `account` of `write-result` is the text of the dialog.
 - Five minutes after the last attempt began, and with the clocks of the computer and of Jira at most one minute apart, a state or a person can be proven not to have arrived, because Jira keeps their history. A write with clocks further apart sends nothing and answers `not-sent`, `clocks-differ`. **A comment and a new task never can**, as on GitHub (2.2). The mark that they carry proves that they arrived, never that they did not: a comment that was deleted leaves nothing, and Jira's search may lag.
-  So `look` finds the mark and says `done`, or says `unknown`, and the write is not sent again. The way out is `letGo`: the person looks in Jira, and makes it as a new change if it is not there.
-- **Two new tasks or two comments with the same words are never told apart by their words,** on any platform. Only the mark, or the number that the platform gave, says which one is of this write. One with the same words and without them may be somebody else's, or of another write: it is never taken for this one, and the answer stays `unknown`.
+  So `look` finds the mark and says `done`, or says `unknown`, and the write is not sent again. There are two ways out. With `itIsThis` the person says which of those that Jira shows is the one that was sent. With `letGo` the person has looked in Jira, and makes it as a new change if it is not there.
+- **Two new tasks or two comments with the same words are never told apart by their words,** on any platform. Only the mark, or the number that the platform gave, says which one is of this write. One with the same words and without them may be somebody else's, or of another write: the app never takes it for this one, and the answer stays `unknown`. A person may say which one it is, with `itIsThis` (2.2).
 - `null` for a new task whose earlier attempt is `unknown` can make it twice. The program cannot see this; the list on disk prevents it.
 - **Limit:** a request that a network or a proxy holds back for more than those five minutes, and that is sent again in between, is written twice. The same happens to a comment or a task that the person let go and asked for again while the first was still under way.
 - A run lasts up to 160 seconds: the caller does not end it before, and ended means that the caller has seen its process end, not only asked it to. `read` answers with 4 MiB at most. After its input the caller closes the channel.

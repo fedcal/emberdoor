@@ -83,6 +83,12 @@ export function callFromLook(call, answer, timeKnown) {
   return entry.outcome === 'not-sent' && NEVER_MISSING.includes(call.what) ? unknownCall(call, 'no-network', 'not-seen') : entry;
 }
 
+/**
+ * A person says that this number is the thing that was sent. The app has no proof, so it is not said as if it had one: `saidBy` tells
+ * who did, and there is no `readBack`. Only src/services/tasks/write-chooser.mjs makes one, and an adapter cannot: `callFrom` drops it.
+ */
+export const saidByPerson = ({ what, before, after }, made) => ({ what, before, after, made, outcome: 'done', saidBy: 'person' });
+
 /** How the whole ended. Nothing done and nothing unknown is `refused`: no change was made, and each call says why. */
 export function overallOf(calls) {
   const has = (outcome) => calls.some((call) => call.outcome === outcome);
@@ -115,7 +121,7 @@ export function whyNotSame(shown, now) {
   return told(shown) === told(now) ? null : 'changed-by-another';
 }
 
-const isCall = (call) => isObject(call) && typeof call.what === 'string' && isText(call.before) && isText(call.after) && CALL_OUTCOMES.includes(call.outcome) && isText(call.made ?? null) && (call.candidates === undefined || isListOfNames(call.candidates));
+const isCall = (call) => isObject(call) && typeof call.what === 'string' && isText(call.before) && isText(call.after) && CALL_OUTCOMES.includes(call.outcome) && isText(call.made ?? null) && [undefined, 'person'].includes(call.saidBy) && (call.candidates === undefined || isListOfNames(call.candidates));
 /** Whether what the history tells of a write is that: where it was, and each of its calls. */
 export const isToldWrite = (one) => isObject(one) && typeof one.place === 'string' && Array.isArray(one.calls) && one.calls.every(isCall);
 /** Whether a record of the disk is one of a write. A list with one that is not is a list that cannot be read: it may be the unknown one. */
