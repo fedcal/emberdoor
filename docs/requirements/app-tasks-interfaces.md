@@ -45,6 +45,7 @@ interface Task {
   comments: { id: string, author: string, at: string, text: string }[];   // at most 500
   unread: string[];      // what could not be read, by name: an attachment, a page of comments. Never silently absent
   readAt: string | null; // null for local
+  notFoundSince?: string; // since when the platform, asked for this very task, does not show it. Never for local
 }
 /** `read`: the last value read, spelled as on the platform, at most 256 KiB. `base`: what `read` was when the person changed it here. `mine`: their value, not sent yet. */
 type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
@@ -72,6 +73,7 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 
 - A field is **in conflict** when `mine` is there, `base` differs from `read`, and `mine` does too: the same change on both sides leaves nothing to choose. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
 - **`mine: null` means that the person emptied the value**, as `''` and `[]` do: it is a value of theirs, in conflict or to be sent like any other. When they changed nothing, `mine` is absent. `read: null` is something else: nobody knows the value (1.3).
+- **`notFoundSince` is written only by `read(id)` of that task,** when it answers `notShown: true` (2.1), and the first time stays. Any reading that has the task takes it away. It never says that the task was deleted: it may have been moved, or be out of sight of this account. The copy and what the person wrote stay.
 - `mine` without a conflict is *to be sent*. Nothing sends it without a press (REQ-DESK-199).
 - A task on this computer only has `provider: "local"`, a key such as `LOCAL-t7kq4m` (`^LOCAL-t[2-9b-df-hjkmnp-tv-xz]{5}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
   The `t` is what tells it apart: a Jira key is a project key, a hyphen and a number, so `LOCAL-1` belongs to a Jira project called `LOCAL`; a GitHub issue has a number alone.
@@ -529,8 +531,11 @@ type Entry = { key: string | null, kind: 'task' | 'outside' | 'duplicates' | 'dr
 type Cursor = object;   // only the adapter that made it can read it
 type Rest = { received: number, duplicates: number, drafts: number, leftOut: number, outside: number, unseen: number, next: Cursor | null, until: string | null, moved?: true };
 type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
-/** `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list. */
-type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason };
+/**
+ * `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list.
+ * `notShown`: only from `read(id)`, with `not-found-or-no-right`. The platform was asked for this very task, in a place that the account can read, and does not show it.
+ */
+type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason, notShown?: true };
 type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-right' | 'too-many-requests' | 'unexpected-answer' | 'stopped' | 'too-large' | 'program-missing';
 ```
 

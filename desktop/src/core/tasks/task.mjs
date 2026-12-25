@@ -74,6 +74,8 @@ const RECORD = {
   comments: (value) => Array.isArray(value) && value.length <= MOST_COMMENTS && value.every(isComment),
   unread: (value) => Array.isArray(value) && value.every((one) => isText(one) && one !== ''),
   readAt: (value, local) => (local ? value === null : isTime(value)),
+  /** Absent in most records: since when the platform, asked for this very task, does not show it. */
+  notFoundSince: (value, local) => value === undefined || (!local && isTime(value)),
 };
 
 const wrongIn = (value, rules, local, before = '') => [...new Set([...Object.keys(rules), ...Object.keys(value)])].filter((name) => !Object.hasOwn(rules, name) || !rules[name](value[name], local)).map((name) => `${before}${name}`);

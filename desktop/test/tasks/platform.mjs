@@ -14,7 +14,7 @@
  *
  * `change(id, fields)` is what somebody else does between two readings. `asked` has every call, in order.
  */
-import { CHANGE_KINDS, notRead, partial, readOk } from '../../src/core/tasks/platform.mjs';
+import { CHANGE_KINDS, notRead, notShown, partial, readOk } from '../../src/core/tasks/platform.mjs';
 import { idOf } from '../../src/core/tasks/task.mjs';
 
 const PAGE = 2;
@@ -31,6 +31,7 @@ export function taskFrom({ sourceId = '70', provider = 'github', place = PLACE, 
 export function createStandInPlatform({ id = 'github', tasks = [], account = { provider: id, accountId: '583231' }, can = {}, refuse = {}, outside = [], late = false, twice = false } = {}) {
   for (const reason of Object.values(refuse)) notRead(reason);
   let known = new Map(tasks.map((task) => [task.id, structuredClone(task)]));
+  const gone = new Set();
   const asked = [];
   const waiting = [];
   const answer = async (name, given, act) => {
@@ -64,10 +65,13 @@ export function createStandInPlatform({ id = 'github', tasks = [], account = { p
       return { recent, all };
     },
     list: (place, filter, onPage, stop) => answer('list', [place, filter], () => pagesOf(place, filter, onPage, stop)),
-    read: (task) => answer('read', [task], () => (known.has(task) ? readOk(known.get(task), AT) : notRead('not-found-or-no-right'))),
+    read: (task) => answer('read', [task], () => (known.has(task) && !gone.has(task) ? readOk(known.get(task), AT) : notShown())),
     asked,
     /** Lets go of everything that waits. */
     answerNow: () => { for (const go of waiting.splice(0)) go(); },
+    /** The task is no longer shown, and `find` brings it back. */
+    lose(task) { gone.add(task); },
+    find(task) { gone.delete(task); },
     change(task, fields) { const before = known.get(task); known = new Map([...known, [task, { ...before, fields: { ...before.fields, ...fields } }]]); },
   });
 }
