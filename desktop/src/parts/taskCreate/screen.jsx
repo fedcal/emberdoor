@@ -1,10 +1,12 @@
 import { Button, ExampleNote, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
+import { shownKey } from '../../core/tasks/create.mjs';
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
 import { isOpen, NEW, pendingIn } from './flow.mjs';
 import { NewTask, SendTask } from './form.jsx';
 import { MadeHere, Outcome, Unfinished, Why } from './outcome.jsx';
 import { Review } from './review.jsx';
+import { useSay } from './say.jsx';
 import { SplitTask } from './split.jsx';
 
 /** Those of before, over the form. The one that the page is about has its own place. */
@@ -16,8 +18,8 @@ function Before({ open }) {
   }
   return (
     <>
-      {open.placed.length > 0 && <Message id="placed" tone="success">{t('taskCreate.placed', { keys: open.placed.map(({ key }) => `#${key}`).join(', ') })}</Message>}
-      {open.writes.length > 0 && <Section id="not-over" title={t('taskCreate.not-over')}><Words>{t('taskCreate.not-over.explain')}</Words>{open.writes.map(({ key, title, id, ...result }) => <Unfinished key={result.writeId} item={{ id, key, title, result }} />)}</Section>}
+      {open.placed.length > 0 && <Message id="placed" tone="success">{t('taskCreate.placed', { keys: open.placed.map(({ key }) => shownKey(key)).join(', ') })}</Message>}
+      {open.writes.length > 0 && <Section id="not-over" title={t('taskCreate.not-over')}><Words>{t('taskCreate.not-over.explain')}</Words>{open.writes.map(({ key, title, id, provider, ...result }) => <Unfinished key={result.writeId} item={{ id, key, title, provider, result }} />)}</Section>}
     </>
   );
 }
@@ -39,9 +41,9 @@ function Page({ view }) {
   return <><Before open={view.open} /><Note note={view.note} /><Form view={view} /></>;
 }
 
-/** Why the last try left nothing on GitHub. What was typed is under it. */
+/** Why the last try left nothing on the platform. What was typed is under it. */
 function Note({ note }) {
-  const { t, session } = useInterface();
+  const { t, session } = useSay(note?.provider);
   if (!note) return null;
   const call = note.of === 'send' ? note.result.calls.find(({ outcome }) => outcome === 'refused') : note;
   const isStopped = note.of === 'send' && note.result.outcome === 'cancelled';

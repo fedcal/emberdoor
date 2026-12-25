@@ -1,13 +1,13 @@
 /**
  * The analysis of the open task: read from its branch, kept as a draft while it is corrected, and saved as a version. A save is a
- * commit on this computer. Sending it is another step, with its own preview and its own yes (`tasks.writes`), and a task that is only
+ * commit on this computer. Sending it is another step, with its own preview and its own yes (the `writes` of the tasks), and a task that is only
  * on this computer never gets there.
  */
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
 import { createDigest } from '../../computer/tasks/digest.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
-import { branchOf, isClean, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
+import { branchOf, isCleanFile, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
 import { createDrafting } from './drafting.mjs';
 import { judged, shownOf } from './page.mjs';
 
@@ -35,7 +35,7 @@ function createSave({ tasks, branch, authorOf, now, tell }) {
     const { state, draft } = await tasks.drafts.read(task.id);
     if (state !== 'found') throw new CommandError('analysis-no-draft');
     if (draft.typing) throw new CommandError('analysis-still-typing');
-    if (!isClean(draft.text)) throw new CommandError('analysis-hidden-signs');
+    if (!isCleanFile(draft.text)) throw new CommandError('analysis-hidden-signs');
     const [author, before, { taskNow }] = [await authorOf(folder), await branch.read(folder, task.key), await tasks.facts.read(task.id)];
     const versions = before.versions ?? [];
     const said = judged({ language: draft.language, versions, text: draft.text });
@@ -72,7 +72,9 @@ function createSending({ tasks, delivery, branch, authorOf, tell }) {
       needsPlatform(task);
       const result = await tasks.writes.send(preview);
       // What the platform showed is noted here, so that the next one goes on from it. When that fails the page only looks behind.
-      if (result.outcome === 'done') await branch.sent(folder, { key: task.key, commit: result.calls[0].after, author: await authorOf(folder) });
+      if (result.outcome === 'done') {
+        await branch.sent(folder, { key: task.key, commit: result.calls[0].after, author: await authorOf(folder).catch(() => null) }).catch(() => false);
+      }
       tell('task');
       return result;
     },
@@ -98,7 +100,8 @@ export function commands(given, { branch = createAnalysisBranch(given), now = ()
   async function read({ folder, task }, { version }) {
     const [found, { state, at }] = [await branch.read(folder, task.key), await tasks.drafts.read(task.id)];
     const shown = found.state === 'found' ? shownOf(found, version) : { state: found.state };
-    return { ...shown, where: { branch: branchOf(task.key), files: LANGUAGES.map((language) => pathOf(task.key, language)) }, isLocal: isLocal(task), draft: { state, at } };
+    const { hasPlatform = false, fetched = null } = found;
+    return { ...shown, platform: hasPlatform && !isLocal(task) ? { fetched } : null, where: { branch: branchOf(task.key), files: LANGUAGES.map((language) => pathOf(task.key, language)) }, isLocal: isLocal(task), draft: { state, at } };
   }
 
   return {
@@ -107,7 +110,7 @@ export function commands(given, { branch = createAnalysisBranch(given), now = ()
     'analysis.type': about((task, { field, text }) => drafting.type(task, { field: String(field), text: text === null ? null : String(text) })),
     'analysis.keep': about((task, { field, text }) => drafting.keep(task, { field: String(field), text: String(text) })),
     'analysis.back': about((task, { part }) => drafting.putBack(task, { part: String(part) })),
-    'analysis.join': about((task, { choices }) => drafting.join(task, { choices: { ...choices } })),
+    'analysis.join': about((task, { choices, seen }) => drafting.join(task, { choices: { ...choices }, seen })),
     'analysis.discard': about(drafting.discard),
     'analysis.save': project.changing(limited(about((task) => drafting.inTurn(() => save(task))), SELDOM)),
     'analysis.prepare': about(sending.prepare),

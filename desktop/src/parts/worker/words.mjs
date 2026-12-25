@@ -33,7 +33,7 @@ export default {
     'worker.will.nothing': 'Nothing yet: it has not started.',
     'worker.will.over': 'It ended without a document.',
     'worker.wrote': 'Has written',
-    'worker.wrote.says': 'Says its document. It was not compared with the branch.',
+    'worker.wrote.says': 'Its document says so. It was not compared with the branch.',
     'worker.wrote.unknown': 'Which files it wrote is known only when it has delivered its document.',
     'worker.read-by': 'Has read',
     'worker.read-by.answers': 'The document it answers',

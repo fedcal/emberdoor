@@ -1,19 +1,20 @@
 /**
- * A new task: what a person types, what is missing in it, the record of one that is only on this computer, what GitHub gets of
+ * A new task: what a person types, what is missing in it, the record of one that is only on this computer, what GitHub or Jira gets of
  * it, and the record it has once it is there. Plain functions; who asks and sends is src/parts/taskCreate/.
  *
- * A task that goes to GitHub is the same task: it takes the key of the platform, and its history has both (interface 1.1).
+ * A task that goes to a platform is the same task: it takes the key of the platform, and its history has both (interface 1.1).
  */
 import { hidesSomething } from '../plain.mjs';
 import { keptWith } from './github-task.mjs';
+import { isJiraKey, isJiraPlace } from './jira-task.mjs';
 import { idOf, isLocalKey, LOCAL_KINDS } from './task.mjs';
 
 /** `first` and `second` are the conditions. */
 export const EMPTY_DRAFT = Object.freeze({ title: '', text: '', first: '', second: '' });
 const FIELDS = Object.keys(EMPTY_DRAFT);
 const NEEDED = ['title', 'first'];
-/** What GitHub takes as a title. A task that is only here can have the same, so that it can go there. */
-export const LONGEST_TITLE = 256;
+/** What both platforms take as a title: Jira one character less than GitHub. A task that is only here has no more, so that it can go to either. */
+export const LONGEST_TITLE = 255;
 
 /** `missing`, `hidden`, `long`, or null. `lines`: it may have more than one. */
 export function problemOf(text, { needed = false, lines = false, most = Infinity } = {}) {
@@ -46,25 +47,41 @@ export function localRecord(key, { title, text, conditions, kind = null }) {
 export const localTask = (key, { title, text, first, second, kind }) => localRecord(key, { title, text, conditions: [first, second], kind });
 
 /**
- * The text of the issue. GitHub has no place for conditions, so they are a list of boxes under a heading, and a part says which
- * task it is a part of. `words` is `{ conditions, partOf }`, already in the person's language: all of it is shown before it goes.
+ * The text of the task. Neither platform has a place for conditions that this app writes, so they are a list in it, and a part says
+ * which task it is a part of. `words` is `{ conditions, partOf }`, already in the person's language: all of it is shown before it goes.
+ * `isPlain` is for Jira, where the signs of a heading and of a box would be read as they are written.
  */
-export function bodyOf({ text, conditions }, words) {
-  const list = conditions.length === 0 ? null : [`## ${words.conditions}`, '', ...conditions.map((one) => `- [ ] ${one}`)].join('\n');
-  return [text, list, words.partOf].filter(Boolean).join('\n\n');
+export function bodyOf({ text, conditions }, words, { isPlain = false } = {}) {
+  const lines = isPlain ? [`${words.conditions}:`, ...conditions.map((one) => `- ${one}`)] : [`## ${words.conditions}`, '', ...conditions.map((one) => `- [ ] ${one}`)];
+  return [text, conditions.length > 0 && lines.join('\n'), words.partOf].filter(Boolean).join('\n\n');
 }
 
-/** The change of slice W1 that makes it. `board` is `{ id, status }` or null, `kind` a type of the repository or null, `assignee` the number of an account or null. */
+/**
+ * The change of slice W1 that makes it. For GitHub `board` is `{ id, status }` or null, `kind` a type of the repository or null, and
+ * `assignee` the number of an account or null. For Jira `kind` is the number of a type, which it always wants, and there is no more.
+ */
 export function createChange(task, { place, board = null, kind = null, assignee = null }, words) {
   const { title, text, conditions } = task.fields;
-  return {
-    kind: 'create', place, target: null, because: '',
-    with: { title: title.read, text: bodyOf({ text: text.read, conditions: conditions?.read ?? [] }, words), project: board, ...(kind === null ? {} : { kind }), ...(assignee === null ? {} : { assignee }) },
-  };
+  const isPlain = isJiraPlace(place);
+  const body = bodyOf({ text: text.read, conditions: conditions?.read ?? [] }, words, { isPlain });
+  const github = () => ({ title: title.read, text: body, project: board, ...(kind === null ? {} : { kind }), ...(assignee === null ? {} : { assignee }) });
+  return { kind: 'create', place, target: null, because: '', with: isPlain ? { type: kind, title: title.read, text: body.replaceAll('\t', '  ') } : github() };
 }
 
+const isNumber = (made) => /^[1-9]\d{0,14}$/.test(made ?? '');
+/** What the call that makes a task answers with, on each platform. */
+const MADE = Object.freeze({ issue: isNumber, create: isJiraKey });
 /** The number that the platform gave to the task of a `create`, or null. It is told as soon as the first call was answered, whatever came after. */
-export const numberOf = ({ calls = [] } = {}) => { const [first] = calls; return first?.what === 'issue' && /^[1-9]\d{0,14}$/.test(first.made ?? '') ? first.made : null; };
+export const numberOf = ({ calls = [] } = {}) => { const [first] = calls; return Object.hasOwn(MADE, first?.what ?? '') && MADE[first.what](first.made) ? first.made : null; };
+/** A number as people write it: `#74` on GitHub, `PRE-70` on Jira. */
+export const shownKey = (key) => (isNumber(key) ? `#${key}` : key);
+
+/** Where the task with this number of a place is: the `source` of its record. */
+export function sourceAt(place, number) {
+  const isJira = isJiraPlace(place);
+  const url = isJira ? `https://${place.split('/')[0]}/browse/${number}` : `https://github.com/${place}/issues/${number}`;
+  return { provider: isJira ? 'jira' : 'github', place, sourceId: number, projectItem: null, url };
+}
 
 /** The last write of a history that gave this task a number: `{ id, place, calls }`, or null. A task has only one. */
 export function placedBy(entries) {
@@ -73,11 +90,11 @@ export function placedBy(entries) {
 }
 
 /**
- * What is proven of it when GitHub could not be read: its words were read back when it was made, unless a person said which one it
+ * What is proven of it when the platform could not be read: its words were read back when it was made, unless a person said which one it
  * is. The rest is not known.
  */
 function provenRecord(local, { place, number, calls, at }) {
-  const source = { provider: 'github', place, sourceId: number, projectItem: null, url: `https://github.com/${place}/issues/${number}` };
+  const source = sourceAt(place, number);
   const isSame = calls[0].outcome === 'done' && !calls[0].saidBy;
   return {
     id: idOf(source), key: number, source,
@@ -87,8 +104,8 @@ function provenRecord(local, { place, number, calls, at }) {
 }
 
 /**
- * The record of a task that was only here and now has a number. `read` is what GitHub says of it now, or null when it could not be
- * asked, and `before` the record that the app may have of it already. The conditions stay: GitHub has them only as words of the text.
+ * The record of a task that was only here and now has a number. `read` is what the platform says of it now, or null when it could not be
+ * asked, and `before` the record that the app may have of it already. The conditions stay: the platform has them only as words of the text.
  */
 export function placedRecord(local, { place, number, calls, at, read = null, before = null }) {
   const [, onBoard, status] = calls;

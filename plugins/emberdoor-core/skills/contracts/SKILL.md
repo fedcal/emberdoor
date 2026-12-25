@@ -42,6 +42,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `approval.v1` | incubating: a person's answer about one exact version of an analysis or a trial; never emitted by an agent; the version, the time and the account id are also checked in `lib/contract-rules.mjs`. Valid does not mean approved |
 | `task-rules.v1` | incubating: `.emberdoor/tasks.json`, written by a person; an empty or missing list of approvers means nobody, never anybody |
 | `task-team.v1` | incubating: what a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`; never emitted by an agent; what a stand-in has to say is checked in `lib/contract-rules.mjs` |
+| `task-proofs.v1` | incubating: where the proofs of each condition of an analysis are, `docs/tasks/<key>/proofs.json`; written by `develop-task`, with no field for a result; compared with a commit by `skills/develop-task/scripts/proofs.mjs` |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 
