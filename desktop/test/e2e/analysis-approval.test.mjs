@@ -164,7 +164,7 @@ describe('the answer to an analysis', { skip }, () => {
     await press('approve-analysis');
     await at('approval-given').waitFor();
     const [first, second] = await said();
-    assert.match(first, /^Approve version 1 of the analysis of 70\?\n[\s\S]*The yes is of marta\.[\s\S]*\nApprove version 1$/);
+    assert.match(first, /^Approve version 1 of the analysis of 70\?\n[\s\S]*You answer as marta\.[\s\S]*\nApprove version 1$/);
     assert.match(second, /On GitHub, as marta\nIn example\/orders, on analysis\/70\n[\s\S]*Message: “Approve version 1 of the analysis of 70”/);
     const [yes, ...others] = project.answers();
     assert.deepEqual([yes.answer, yes.by, yes.ownWork, yes.subject.version, others], ['yes', MARTA, false, 1, []]);
