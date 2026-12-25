@@ -7,15 +7,17 @@ export function createMemoryStore() {
   const keyOf = (collection, id) => JSON.stringify([collection, id ?? null]);
   const parse = (text) => { try { return { state: 'found', content: JSON.parse(text) }; } catch { return { state: 'damaged', content: null }; } };
   const read = (key) => (kept.has(key) ? parse(kept.get(key)) : { state: 'absent', content: null });
+  function readStored(collection, id) {
+    const key = keyOf(collection, id);
+    const last = kept.has(key) ? undefined : aside.findLast((one) => one.key === key);
+    if (!last) return read(key);
+    const old = parse(last.text);
+    return old.state === 'found' ? { ...old, aside: true } : old;
+  }
   return {
     store: {
-      async read(collection, id) {
-        const key = keyOf(collection, id);
-        const last = kept.has(key) ? undefined : aside.findLast((one) => one.key === key);
-        if (!last) return read(key);
-        const old = parse(last.text);
-        return old.state === 'found' ? { ...old, aside: true } : old;
-      },
+      read: async (collection, id) => readStored(collection, id),
+      readAll: async (collection, ids) => new Map(ids.map((id) => [id, readStored(collection, id)])),
       async write(collection, id, content, { keep = false } = {}) {
         const key = keyOf(collection, id);
         if (keep || read(key).state === 'damaged') aside.push({ key, text: kept.get(key) });

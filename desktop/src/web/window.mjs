@@ -27,7 +27,7 @@ export function followWindow(given) {
   }, { passive: false });
 
   // The main process asks the person, whether the window, the app or the computer is being closed.
-  window.addEventListener('beforeunload', (event) => { if (session.getState().unsaved) event.preventDefault(); });
+  window.addEventListener('beforeunload', (event) => { if (session.isUnsaved()) event.preventDefault(); });
 
   // Read while the key goes down, before what is open has closed, and again after it had its turn.
   let wasOpen = false;

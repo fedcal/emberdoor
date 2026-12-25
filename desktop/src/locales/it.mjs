@@ -19,7 +19,7 @@ export default {
   'path.answer.nothing': 'Se non si fa nulla',
   'path.answer.back': 'Per tornare indietro',
   'app.unsaved': 'Chiudere senza salvare?',
-  'app.unsaved.explain': 'La configurazione ha modifiche non salvate. Se chiudi adesso, vanno perse.',
+  'app.unsaved.explain': 'Ci sono modifiche non salvate. Se chiudi adesso, vanno perse.',
   'app.unsaved.stay': 'Torna indietro',
   'app.unsaved.leave': 'Chiudi senza salvare',
   'app.restarted': 'La pagina aveva smesso di funzionare, quindi l’app l’ha riaperta. Quello che era stato digitato e non scritto è perso; i tuoi file sono com’erano.',

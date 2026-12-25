@@ -3,7 +3,11 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createJsonStore } from '../../src/computer/json-store.mjs';
+import { createDigest } from '../../src/computer/tasks/digest.mjs';
 import { ON } from '../../src/parts/index.mjs';
+import { createStore } from '../../src/services/tasks/store.mjs';
+import { taskFrom } from '../tasks/platform.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
 import { NO_STAND_IN } from './start.mjs';
@@ -60,6 +64,35 @@ describe('the tasks of this computer', { skip }, () => {
     await s.page.locator('#create-task').waitFor();
   });
 
+  test('why it is needed takes three lines, and Enter starts another one', async () => {
+    await s.page.locator('#create-task').press('Enter');
+    const why = s.page.locator('#new-text');
+    const [high, low] = await Promise.all(['#new-text', '#new-title'].map(async (id) => (await s.page.locator(id).boundingBox()).height));
+    assert.ok(high >= 3 * 24 && high > low, `${high} and ${low}`);
+    await why.focus();
+    for (const key of ['O', 'n', 'e', 'Enter', 'T', 'w', 'o']) await s.page.keyboard.press(key);
+    assert.equal(await why.inputValue(), 'One\nTwo');
+    assert.equal(await s.page.locator('#task-made').count(), 0, 'and creates nothing');
+    assert.deepEqual((await runAxe(s)).wrong, []);
+  });
+
+  test('the window does not close over what was typed without asking, also from the list; another project asks first', async () => {
+    await s.page.locator('#leave-form').press('Enter');
+    await s.answerClosing(0);
+    await s.app.evaluate(({ BrowserWindow }) => { globalThis.asked = null; BrowserWindow.getAllWindows()[0].close(); });
+    for (let i = 0; i < 100 && !(await s.asked()); i += 1) await new Promise((go) => { setTimeout(go, 50); });
+    const { message, detail } = await s.asked();
+    assert.equal(message, 'Close without saving?');
+    assert.doesNotMatch(detail, /configuration/i);
+    assert.equal(await s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1);
+    await s.page.locator('#change-project').press('Enter');
+    await s.page.locator('#status', { hasText: /changes you did not save/ }).waitFor();
+    await s.page.locator('#create-task').press('Enter');
+    assert.equal(await s.page.locator('#new-text').inputValue(), 'One\nTwo');
+    for (const id of ['new-text', 'new-first']) await s.page.locator(`#${id}`).fill('');
+    await s.page.locator('#leave-form').press('Enter');
+  });
+
   test('it is written in the data of the app and not in the project, and is on the list with its mark', async () => {
     const key = await create(TITLE);
     assert.deepEqual((await runAxe(s)).wrong, []);
@@ -101,5 +134,22 @@ describe('the tasks of this computer', { skip }, () => {
     await goTo(s.page, 'task');
     await s.page.locator('#leave-task').press('Enter');
     await s.page.locator('#tasks-all').waitFor();
+  });
+
+  test('showing more takes the keyboard to the first new one, also when nothing more is left to show', async () => {
+    const { home, data, project } = s;
+    await s.stop();
+    const store = createStore({ dataStore: createJsonStore(data), project: { folder: () => project, need: () => project }, digest: createDigest() });
+    await store.save(Array.from({ length: 60 }, (_, i) => taskFrom({ sourceId: String(i + 1), title: `Invented ${i + 1}` })));
+    s = await launch({ again: home });
+    await openProject();
+    const more = s.page.getByRole('button', { name: 'Show more: All' });
+    await more.press('Enter');
+    await s.page.locator('#tasks-row-50:focus').waitFor();
+    assert.equal(await more.count(), 0);
+    await s.page.locator('#tasks-look-columns').press('Space');
+    const column = s.page.locator('[data-column=not-recognised]');
+    await column.getByRole('button').press('Enter');
+    await s.page.locator('#column-not-recognised-10:focus').waitFor();
   });
 });
