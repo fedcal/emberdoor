@@ -60,6 +60,8 @@ flowchart LR
   F1 --> F2 --> T1 & T2 & T4 & T6 & W1
   F1 --> F4
   F1 --> F5 --> T1 & T2 & T4 & T6
+  F2 --> F6 --> T1 & T2 & T4 & T8 & C0
+  T1 --> T2
   F3 --> K4 --> K5 --> C3
   F3 --> F4
   T5 --> T6 --> T7 --> T8
@@ -78,7 +80,7 @@ flowchart LR
 | Wave | Slices | What a person can do after it |
 |---|---|---|
 | **0, can start now** | F1, F3, T5, C1, J1, G1, K3 | nothing yet; no two of them touch a file in common |
-| **1** | F2, F4, F5, K4 | see an empty task page in a build of a developer |
+| **1** | F2, F4, F5, F6, K4 | see an empty task page in a build of a developer |
 | **2** | T1, T2, T4, T6, W1, C0, K5 | **make a task on this computer, import from GitHub, read a task and the project's documents** |
 | **3** | T3, T7, T8, W2, W3, W4 | **match the states, write and approve an analysis, take a task, create it on GitHub**. Useful without Claude and without Jira |
 | **4** | J2, D7, K1, K2 | the same with Jira |
@@ -137,11 +139,19 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Proof:** each piece in light and dark, with contrast measured, by keyboard, at the largest letter size, in both languages; the rule that screens hold no style still passes
 - **After:** F1 · **Needs:** nothing · **Size:** M
 
+#### F6. What the first screens found missing in the frame
+- **Outcome:** a page can be there without an entry in the menu, and the record of a task has its kind and the names of its people.
+- **Covers:** none by itself
+- **Owns:** `src/ui/navigation.jsx`, `test/unit/inner-pages.test.mjs`
+- **Contracts:** 1.1 and 1.3 as settled on 2026-12-25, in the files of F2, which nobody else has open: `task.mjs` accepts `kind` and `names`; `part.mjs` has the place `page` with `from`; the part `task` takes it; `step-of.mjs` knows a withdrawal with `written: false`. In `src/parts/index.mjs` a list of these pages, which the tests that go through every page use too. `desktop/docs/tasks/frame.md` and `docs/add-a-part.md` say it
+- **Proof:** with both switches on the menu gains `tasks` and `workspace` and nothing else; every page with `from` names a part that exists, and its entry is the marked one; a name for an id that the record does not have is refused; a withdrawal that is not written leaves no action but that of T8, in every step
+- **After:** F2, F5 · **Needs:** nothing · **Size:** S
+
 #### F4. Files of the project, read from the main branch and written with a difference
 - **Outcome:** one reader and one writer for `.emberdoor/tasks.json` and `.emberdoor/tracker.json`.
 - **Covers:** part of 184, 217 and 249
 - **Owns:** `src/core/tasks/rules.mjs`, `src/computer/tasks/main-branch-file.mjs`, `src/computer/tasks/project-file-writer.mjs`, `test/unit/task-files.test.mjs`
-- **Contracts:** reads `task-rules.v1`; copies the way of `src/computer/delivery-writer.mjs`
+- **Contracts:** reads `task-rules.v1`; copies the way of `src/computer/delivery-writer.mjs`; `approvalIn(text, now)` finds an answer that is dated more than 5 minutes ahead (1.2)
 - **Proof:** a rule that is only in the working folder does not count; a file changed during the dialog is not written; a link is refused; missing, damaged and empty are three different answers, and all of them mean "nobody may approve"
 - **After:** F1, F3 · **Needs:** nothing · **Size:** M
 
@@ -151,17 +161,17 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I make a task that is only here, and see all tasks with mine first.
 - **Covers:** 180, part of 187, part of 199, 270 · screens E-01, E-05
 - **Owns:** `src/parts/tasks/`, `src/services/tasks/store.mjs`, `src/core/tasks/order.mjs`, `test/unit/tasks-list.test.mjs`, `test/e2e/tasks-list.test.mjs`
-- **Contracts:** the record of 1.1
-- **Proof:** a local task carries its mark and the sentence that the group does not see it; the order holds with 5,000 tasks; a damaged record hides only itself and is named
-- **After:** F2, F5 · **Needs:** nothing · **Size:** M
+- **Contracts:** the record of 1.1, with `kind` in the form of E-05; its store is the one that every slice uses (2.1). Leads to E-02 and E-03, which are no entries of the menu (1.3)
+- **Proof:** a local task carries its mark and the sentence that the group does not see it; the order holds with 5,000 tasks; a damaged record hides only itself and is named; without `me` no task of a platform is "mine", and the list says for how many it is not known
+- **After:** F2, F5, F6 · **Needs:** nothing · **Size:** M
 
 #### T2. Import from GitHub
 - **Outcome:** I choose a Project or the issues of a repository, see what will come, and import without writing anything there.
 - **Covers:** 181, 182, 183, 185 · screens E-02, E-04
 - **Owns:** `src/parts/taskImport/`, `src/core/tasks/github-paths.mjs`, `src/core/tasks/github-task.mjs`, `src/computer/tasks/github-read.mjs`, `test/unit/github-import.test.mjs`, `test/e2e/github-import.test.mjs`
-- **Contracts:** `TaskPlatform` of interface 2.1, for GitHub
-- **Proof:** every call is a `GET` from a closed list; a read cut in the middle says how far it got and goes on from there; new, present, duplicate and unread add up to the total; the usual filter is open items touched in the last 90 days
-- **After:** F2, F5 · **Needs:** nothing · **Size:** L
+- **Contracts:** `TaskPlatform` of interface 2.1, for GitHub, with `rest`, `from` and the kind of a place; fills `kind` and `names`; keeps what it reads in the store of T1, page by page. Reached from E-01 only
+- **Proof:** every call is a `GET` from a closed list; a read cut in the middle says how far it got and goes on from there; all the counts add up to what was received; a stop after the second page leaves the first two in the list; what the person changed in a task stays; a damaged record does not stop the import; the usual filter is open items touched in the last 90 days
+- **After:** F2, F5, F6, T1 · **Needs:** nothing · **Size:** L
 
 #### T3. Match the steps to the platform's states
 - **Outcome:** I say once which state of the platform each step is.
@@ -175,9 +185,9 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I understand a task in ten seconds and find everything about it in one place.
 - **Covers:** 191, 193, 194 · screen E-08
 - **Owns:** `src/parts/taskFacts/`, `src/core/tasks/suspect-text.mjs`, `test/unit/task-facts.test.mjs`, `test/unit/suspect-text.test.mjs`
-- **Contracts:** 1.1, read only
+- **Contracts:** 1.1, read only: people by `names`, and by id where there is none; `kind` among the facts
 - **Proof:** what is not known says so; the published cases for hidden orders are marked, and a list of honest sentences is not; hidden characters are visible. The ten seconds are measured with people in X1, not claimed before
-- **After:** F2, F5 · **Needs:** nothing · **Size:** M
+- **After:** F2, F5, F6 · **Needs:** nothing · **Size:** M
 
 #### T5. The reader, as pure logic
 - **Outcome:** a Markdown or HTML text becomes a safe tree with a table of contents.
@@ -207,23 +217,23 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I approve exactly the version I read, if I may.
 - **Covers:** 216, 217, 218, part of 272 · screens E-16, E-17
 - **Owns:** `src/parts/analysisApproval/`, `src/core/tasks/may-approve.mjs`, `src/services/tasks/approvals.mjs`, `src/computer/tasks/approval-files.mjs`, `test/unit/may-approve.test.mjs`, `test/unit/analysis-approval.test.mjs`, `test/e2e/analysis-approval.test.mjs`
-- **Contracts:** writes `approval.v1`
-- **Proof:** every combination of one or more people, own work or not, on the list or not, list missing; a list with one name and a second person who worked is a group of two; in a group, or when that is not known, a local task answers `send-first` and nothing is written; one changed letter of the analysis or of the task lapses it; a blocking question stops it; before the yes the page names each `no` of the analysis that lets the tests or the security check go; no command approves without the dialog
-- **After:** T7, F4 · **Needs:** nothing · **Size:** L
+- **Contracts:** writes `approval.v1`; the order of the answers, the date ahead and a withdrawal that is not written yet as in 1.2 and 1.3
+- **Proof:** every combination of one or more people, own work or not, on the list or not, list missing; a list with one name and a second person who worked is a group of two; in a group, or when that is not known, a local task answers `send-first` and nothing is written; one changed letter of the analysis or of the task lapses it; a blocking question stops it; before the yes the page names each `no` of the analysis that lets the tests or the security check go; no command approves without the dialog; a clock that is an hour ahead: its yes does not count, its withdrawal does; 10 comes after 9; without a network a withdrawal holds every step of the app for that task, also after a restart, and the page says that the others do not see it
+- **After:** T7, F4, F6 · **Needs:** nothing · **Size:** L
 
 #### W1. The one path for writing on a platform
 - **Outcome:** a change is seen before, sent once, read back, and written in the history.
 - **Covers:** 197
 - **Owns:** `src/services/tasks/writes.mjs`, `src/services/tasks/history.mjs`, `src/core/tasks/write-rules.mjs`, `src/core/tasks/github-write-paths.mjs`, `src/computer/tasks/github-write.mjs`, `src/computer/tasks/git-objects.mjs`, `test/unit/writes.test.mjs`, `test/unit/git-objects.test.mjs`
 - **Contracts:** interface 2.2 as code, with the kinds for issues, Projects, branches and commits
-- **Proof:** no answer, a late answer, a double answer, a refusal in the middle; nothing sent twice; a hook and a filter put in a test repository never run; the account in the dialog is the one that wrote
+- **Proof:** no answer, a late answer, a double answer, a refusal in the middle; nothing sent twice; a hook and a filter put in a test repository never run; the account in the dialog is the one that wrote; an `unknown` write holds its task and its item, and a write for another task goes out meanwhile; two tasks that share a branch or an environment, and a second `create` in one place, are held
 - **After:** F2 · **Needs:** nothing · **Size:** L
 
 #### W2. Take a task
 - **Outcome:** I choose a task, and its state and person change on GitHub too.
 - **Covers:** 195, 196, part of 272 · screen E-09
 - **Owns:** `src/parts/taskTake/`, `src/core/tasks/take.mjs`, `test/unit/task-take.test.mjs`, `test/e2e/task-take.test.mjs`
-- **Contracts:** kinds `state` and `assignee`; `limits.openTasksEach`
+- **Contracts:** kinds `state` and `assignee`; `limits.openTasksEach`; gives the fact `me`, for every platform (1.3)
 - **Proof:** taken by another between the preview and the yes: nothing is sent; one call of two fails: only that one is repeated; the limit warns and does not forbid; taking a local task counts in the limit, sends nothing and says so
 - **After:** W1, T3 · **Needs:** nothing · **Size:** M
 
@@ -231,7 +241,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** a task born here gets its place on the platform.
 - **Covers:** 187, parts of 189 and 190, 271 · screens E-05, E-07
 - **Owns:** `src/parts/taskCreate/`, `src/core/tasks/create.mjs`, `src/core/tasks/split.mjs`, `test/unit/task-create.test.mjs`, `test/e2e/task-create.test.mjs`
-- **Contracts:** kind `create`, then the Project, then the state
+- **Contracts:** kind `create`, then the Project, then the state. The kind of a task goes with it where the platform has kinds: W3 finds out how and adds it to `with`
 - **Proof:** a local task that is sent takes the platform's key, its analysis moves to that folder and only then is pushed, and an approval under the old key does not count; each of the three calls failing alone; after "not known" the button searches and does not create; the original of a split stays open
 - **After:** W1, T1, T2 · **Needs:** nothing · **Size:** M
 
@@ -352,16 +362,16 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** six checks, the one thing to do, and what works without it.
 - **Covers:** 267, 268 · screen E-37
 - **Owns:** `src/parts/engineCheck/`, `src/core/engine/readiness.mjs`, `src/computer/engine/check.mjs`, `test/unit/engine-check.test.mjs`
-- **Contracts:** `check` of interface 3. `too-old` is what is below the first version with the run of a worker (`run_id`, ADR-0014); until X2 has found it, the version reads "not known" and never "fine"
+- **Contracts:** `check` of interface 3. `too-old` is what is below the first version with the run of a worker (`run_id`, ADR-0014); until X2 has found it, the version reads "not known" and never "fine", and a start is allowed (3.1). The page is given the one check of the app and makes none; it is reached from the pages in 1.3, not from the menu
 - **Proof:** no model is started; of `claude auth status` only the exit code is used; each piece missing alone; tasks, documents and approvals are said to work without it
-- **After:** F2, F5, C1 · **Needs:** Claude Code installed, no model · **Size:** M
+- **After:** F2, F5, F6, C1 · **Needs:** Claude Code installed, no model · **Size:** M
 
 #### C3. The adapter for Claude Code
 - **Outcome:** the real program behind interface 3, first without questions, then with the question tool.
 - **Covers:** 223, 252, part of 226 and 227
 - **Owns:** `src/computer/engine/claude/`, `src/main/engine.mjs`, `src/services/engine/runs.mjs`, `test/unit/claude-adapter.test.mjs`, `test/unit/engine-release.test.mjs`, `docs/engine.md`
-- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Of 3.9 it builds the adapter's side: an id that is spent, `left` and `forget`; and in `main/engine.mjs` the dialog before a release and its line in the history, or in the list of releases when the hold has no task. Of 3.5 it builds `resultsNow` and `delivered`, which read the program of K5, and gives the order to the run in its variable (3.12)
-- **Proof:** against a stand-in program: wrong mode, plugin not loaded, stop in time, an answer with a used mark; the real program only in X2.
+- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Of 3.9 it builds the adapter's side: an id that is spent, `left` and `forget`; and in `main/engine.mjs` the dialog before a release and its line in the history, or in the list of releases when the hold has no task. Of 3.5 it builds `resultsNow` and `delivered`, which read the program of K5, and gives the order to the run in its variable (3.12). In `main/engine.mjs` it makes the one `createEngineCheck` and gives it to the page of C0 and to `EngineProgram.check`
+- **Proof:** `too-old` and a missing piece refuse the start, `not-known` does not; the page and a start that ask together start one `claude auth status`. Against a stand-in program: wrong mode, plugin not loaded, stop in time, an answer with a used mark; the real program only in X2.
   **Ends:** a process that is killed, that crashes, that closes its output and stays, or that never says a first word: each time `run-ended` is said once, after the process is gone, and the task can be started again; a stop settles within 9 seconds also when the program ignores both signals. **Runs:** two runs of one worker with a late end; commands and `ambient` tasks are not workers. **Names:** tools and ids come only from the program's own fields for them, never from a description; a tool's name that is too long is left out.
   **Links:** a handoff is `valid: true` only when its real path, with every link followed, is in the folder of the handoffs of that task; a link that leads out of the project, for the file or for a folder above it, is refused.
   **Questions:** a permission for a tool without an input has one line; a command of several lines arrives with all of them, in order. the text in the dialog and the `shown` of the yes come from one reading of the question. **A program that does not leave:** a stop asked before, during and just after the launch: no process gets work; a no, a closed dialog and a history that cannot be written release nothing; after a crash of the app a process that is still there holds its folder, and none is ended by its number; once released it is not named again.
