@@ -123,6 +123,16 @@ describe('taking a task in the app', () => {
     assert.deepEqual([kept.fields.assignees.read, kept.fields.state.read], [['7'], 'In Progress']);
     assert.ok(host.log.told.includes('tasks'));
   });
+  test('each change names the rule of taking, and what went by itself is told', async () => {
+    const byRule = (id) => ({ outcome: 'done', writeId: `w-${id}`, by: 'rule' });
+    const host = app({ results: { state: byRule('state') } });
+    await host.run('read');
+    assert.deepEqual(host.log.prepared.map(({ because }) => because), ['taking', 'taking']);
+    assert.deepEqual(await host.run('take'), { outcome: 'done', done: ['assignee', 'state'], alone: ['state'] });
+    const pressed = app();
+    await pressed.run('read');
+    assert.deepEqual((await pressed.run('take')).alone, []);
+  });
   test('who has it is read again from the platform before anything is planned', async () => {
     const host = app({ fresh: () => ({ state: 'ok', value: task({ assignees: ['9'] }) }) });
     assert.deepEqual([(await host.run('read')).state, host.log.prepared], ['taken', []]);

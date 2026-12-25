@@ -48,6 +48,14 @@ test('one write through the services of the app is in the history of its task, a
   assert.deepEqual([(await tasks.history.read(TASK)).entries.map(({ write }) => write.outcome), await tasks.writes.open(), writer.sent.length], [['done'], { state: 'ok', writes: [] }, 1]);
 });
 
+test('a change that names a rule is asked in a folder whose main branch gives none, and the service of the rules is the one of the app', async () => {
+  let asked = 0;
+  const { tasks } = await wired({ during: () => { asked += 1; } });
+  const { preview } = await tasks.writes.prepare({ ...MOVE, because: 'taking' });
+  assert.deepEqual([(await tasks.writes.send(preview.id)).by, asked, (await tasks.automatic.read()).wasRead], ['press', 1, false]);
+  assert.throws(() => tasks.writes.giveRules(() => {}), /twice/);
+});
+
 test('under the example nothing is written, also when it is opened while the question is there', async () => {
   const open = (given) => given.project.showExample(async () => []);
   const before = await wired();

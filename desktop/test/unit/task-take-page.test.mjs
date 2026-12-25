@@ -40,6 +40,12 @@ describe('the window of "I work on this"', { skip: !ON.tasks }, () => {
     assert.equal(session.getState().status.key, 'taskTake.said.done');
     assert.equal(view().why, 'urgent');
   });
+  test('what was written without asking is told, each time', async () => {
+    const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['assignee', 'state'], alone: ['assignee', 'state'] } });
+    await session.readTake(ID);
+    await session.take();
+    assert.equal(session.getState().status.key, 'taskTake.said.alone');
+  });
   test('a half done take stays said after the new reading', async () => {
     const half = { outcome: 'refused', done: ['assignee'], failed: 'state', reason: 'no-right', detail: null };
     const { session, view } = await open({ 'taskTake.take': half });
