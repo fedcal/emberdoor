@@ -199,6 +199,20 @@ test('a task of this computer is divided here: nothing is sent, and the parts na
   assert.equal((await s.history.read(`github:${PLACE}#74`)).entries.find(({ what, part }) => what === 'split' && part.title === 'Show it').part.key, '75');
 });
 
+test('what is left of a write of one project cannot be gone on with, looked at or let go from another', async () => {
+  const s = setup();
+  s.github.before = () => { if (s.github.sent.length === 1) s.github.fate = 'refused'; };
+  const { result: { writeId, outcome } } = await s.press({ board: BOARD });
+  s.github.before = () => {};
+  s.github.fate = null;
+  assert.equal(outcome, 'partly');
+  s.openOther();
+  const [asked, sent, dialogs] = [s.github.asked.length, s.github.sent.length, s.said.dialogs];
+  for (const name of ['resume', 'look', 'itIsThis', 'letGo']) await assert.rejects(s.run(name, { writeId, number: '74' }), /unexpected/, name);
+  assert.deepEqual([s.github.asked.length, s.github.sent.length, s.said.dialogs], [asked, sent, dialogs]);
+  assert.deepEqual((await s.run('open')).writes, []);
+});
+
 test('what the window makes up is refused, and only an issue of this repository is opened', async () => {
   const s = setup();
   for (const wrong of [{ draft: {} }, { draft: DRAFT, board: 'PVT_1' }, { draft: DRAFT, kind: 7 }, { draft: DRAFT, assignee: 11 }, { id: 'local:#LOCAL-tzzzzz' }]) await assert.rejects(s.run('prepare', wrong), /unexpected/);

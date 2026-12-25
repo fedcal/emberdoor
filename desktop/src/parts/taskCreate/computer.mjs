@@ -30,15 +30,17 @@ async function placeOn(given, folder, provider) {
   return (await placesIn(given, folder))[provider];
 }
 
+/** The task of a write, as the project that is open has it, or null. The list of the writes is one for all the projects. */
+const recordOf = async ({ store, history }, task) => (task?.startsWith('local:') ? store.read(await idNow(history, task)).catch(() => null) : null);
+
 /**
  * What is not over: `{ writeId, id, key, title, provider, account, at, outcome, calls }`, only of the tasks of the project that is open. One
  * that is all done is here only while its task has no place under its number: after that nothing of it is left to say.
  */
-async function unfinished({ store, history }, writes) {
+async function unfinished(services, writes) {
   const found = [];
   for (const { task, ...write } of writes) {
-    if (!task?.startsWith('local:')) continue;
-    const record = await store.read(await idNow(history, task)).catch(() => null);
+    const record = await recordOf(services, task);
     if (record && (write.outcome !== 'done' || isOnlyHere(record))) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read, provider: sourceAt(write.place).provider });
   }
   return found;
@@ -139,7 +141,7 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
   async function find(writeId) {
     const open = await writes.open();
     const one = open.state === 'ok' ? open.writes.find((write) => write.writeId === writeId && write.kind === 'create') : null;
-    if (!one) throw new CommandError('unexpected');
+    if (!one || !await recordOf({ store, history }, one.task)) throw new CommandError('unexpected');
     return one;
   }
   return {
