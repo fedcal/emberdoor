@@ -97,6 +97,9 @@ makes the approval stale.
 That the post is true, good or lawful, that the declarations in it are true, or that the platform
 will show it. Quote the `Not covered` line to the person. This is not legal or professional advice.
 
+For numbers, quotations, logos and ratings on a web page, use `emberdoor-growth:check-claim-sources`, when that plugin
+is installed. It reads its own `claims.json` and accepts a source written in words, which this check does not.
+
 ## Names of people
 
 This package names people (who approved it), so it stays out of git unless the user decides otherwise. Say so before

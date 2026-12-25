@@ -27,6 +27,8 @@ e i plugin abilitati. Ogni rilievo indica il livello, il file e la riga, e dice 
 | 1 | Almeno un rilievo pari o superiore alla soglia, anche se altro non è leggibile |
 | 2 | Nulla pari o superiore alla soglia, ma qualcosa è stato saltato, è illeggibile o fuori portata, ed è indicato per nome; oppure non c'era alcuna configurazione di agente; oppure l'analisi non è potuta girare |
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1.
+
 `--scope user` o `--scope project` restringe l'analisi. `--fail-on medium` abbassa la soglia, che di
 norma è `high`. Una regola euristica non cambia mai il codice di uscita.
 

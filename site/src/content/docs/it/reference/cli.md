@@ -832,7 +832,7 @@ un carattere di escape, e la CLI non fa affidamento su di essa.
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | tutti e nove | `gate`, con `indexTokenBudget: 6000` |
+| `full` | tutti i plugin stabili e `emberdoor-workflow` | `gate`, con `indexTokenBudget: 6000` |
 
 ## Output catturato
 

@@ -173,6 +173,8 @@ del numero. Non controlla l'aritmetica (è `emberdoor-economics`), non dà parer
 un'affermazione dalla sua citazione. Un'esecuzione silenziosa significa "niente di evidente", mai
 "documentato".
 
+`check-claims.mjs`: quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1.
+
 ## Limiti
 
 - `emberdoor doctor` controlla il tipo di `growth.claimGuard` (dichiarata in `data/config-keys.json`) solo finché

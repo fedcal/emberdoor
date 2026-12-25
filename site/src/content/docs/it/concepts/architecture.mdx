@@ -1,6 +1,6 @@
 ---
 title: Architettura
-description: Un kernel e tredici verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
+description: Un kernel e 29 verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -9,12 +9,12 @@ last_reviewed: "2026-12-24"
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
 Emberdoor è un solo marketplace con 30 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri 29 possiedono il proprio ambito, e nessuno stato del kernel.
+e tutto il meccanismo. Gli altri 29 verticali possiedono il proprio ambito, e nessuno stato del kernel.
 
 ## Kernel e verticali
 
 La separazione non è ordine organizzativo. Esiste perché un verticale possa essere scritto da chi
-non ha mai letto il kernel e interoperare comunque con gli altri 25: il verticale produce JSON che
+non ha mai letto il kernel e interoperare comunque con gli altri verticali: il verticale produce JSON che
 soddisfa uno schema del kernel, lo scrive dove il kernel se lo aspetta ed è soggetto ai gate del
 kernel.
 
@@ -55,7 +55,7 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | `emberdoor-research` | 5 | 7 | Ricerca di dominio, valutazione tecnologica, verifica delle evidenze, ingegneria della documentazione |
 | `emberdoor-ai` | 4 | 4 | Pipeline di retrieval misurate su set di query etichettate, suite di valutazione LLM, architettura di agenti e strumenti, prompt engineering |
 | `emberdoor-data` | 4 | 4 | Analisi esplorativa che arriva a un verdetto, baseline prima dei modelli, valutazione oltre l'accuratezza, MLOps dal notebook alla produzione |
-| `emberdoor-dev` | 19 | 20 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
+| `emberdoor-dev` | 19 | 23 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
 | `emberdoor-quality` | 6 | 5 | Strategia di test, contract ed E2E testing, performance, observability, pratica SRE |
 | `emberdoor-workflow` | 1 | 7 | Design prima del codice, piani con passi di test, test-first, debug fino alla causa, revisione con disposizioni, chiusura del branch |
 | `emberdoor-ops` | 6 | 5 | GitHub Actions, container, Kubernetes, Terraform, target cloud e PaaS, release engineering |
@@ -63,7 +63,7 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | `emberdoor-business` | 3 | 7 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
 | `emberdoor-economics` | 5 | 6 | Ingegneria dei costi di progetto, FinOps, controllo della spesa AI, business case, finanziamenti |
 | `emberdoor-legal` | 5 | 5 | Motore di compliance più cinque pacchetti di giurisdizione: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
-| `emberdoor-growth` | 6 | 6 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
+| `emberdoor-growth` | 6 | 7 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
 | `emberdoor-oss` | 4 | 5 | Governance, processo RFC, triage delle issue, versionamento semantico, advisory di sicurezza, comunicazione dei rilasci |
 | `emberdoor-delivery` | 0 | 1 | In incubazione: un controllo della consegna che le piattaforme dell'utente eseguono |
 | `emberdoor-security` | 0 | 4 | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. |

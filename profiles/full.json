@@ -16,8 +16,7 @@
     "emberdoor-legal",
     "emberdoor-growth",
     "emberdoor-oss",
-    "emberdoor-workflow",
-    "emberdoor-delivery"
+    "emberdoor-workflow"
   ],
   "emberdoorConfig": {
     "enforcement": "gate",

@@ -120,7 +120,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **A limit that is a business decision has no default.** A price floor, the number of answers, weekly hours,
   audit thresholds and the alert queue limits (`security.alertQueue.escalationMaxHours`,
   `security.alertQueue.maxFalsePositives`) answer 2, could not measure, until you set them. When a run has
-  both findings and something it could not measure, it exits 2.
+  both findings and something it could not measure, these checks exit 2; each plugin page says which of the two wins.
 - **Registers that name people** are listed in the reference, with the `.gitignore` lines that keep them out
   of git. Emberdoor does not edit your ignore file.
 - **What waits for you** (`emberdoor decisions`, `emberdoor decide`). Questions addressed to the user and

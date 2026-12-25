@@ -174,7 +174,7 @@ before asserting which is true here.
 
 Model facts (aliases, effort support, retirement dates, tokenizer) come from
 `data/models.json` of the `emberdoor-core` plugin, read from the vendor pages it cites on its `checkedOn` date; run
-`emberdoor models audit` before recommending a change. It holds no prices: those come only from
+`emberdoor.mjs models audit` before recommending a change. It holds no prices: those come only from
 `pricing.json`. `haiku` is Haiku 5.5 on the Anthropic API but Haiku 4.5 (no effort) on every
 other provider, so an effort lever on a `haiku` agent may not exist where it
 runs. `fable` is assigned to no agent by default (AUTHORING.md §2). A change to an agent in a gated

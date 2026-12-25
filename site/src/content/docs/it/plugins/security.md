@@ -45,6 +45,8 @@ emberdoor.mjs register check alert-queue
 
 Il controllo esce con 0 se è pulito, 1 con rilievi e 2 quando non può misurare.
 
+Per ogni controllo di questo plugin: quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+
 ## Smistare le vulnerabilità segnalate
 
 Il rapporto di uno scanner o l'avviso di un fornitore elenca molte voci. `/emberdoor-security:triage-vulnerabilities` mette

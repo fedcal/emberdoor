@@ -42,6 +42,8 @@ revisione è un rilievo.
 
 I controlli escono con 0 se sono puliti, 1 con rilievi e 2 quando non possono misurare.
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+
 ## Agenti
 
 <!-- gen:agents:start -->
