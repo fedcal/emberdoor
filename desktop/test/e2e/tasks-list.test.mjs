@@ -20,9 +20,10 @@ describe('the tasks of this computer', { skip }, () => {
   let s;
   const main = () => s.page.locator('main').innerText();
   const openProject = async () => { await s.chooseFolder(s.project); await s.page.locator('#choose').press('Enter'); await goTo(s.page, 'tasks'); };
-  const create = async (title) => {
+  const create = async (title, why = '') => {
     await s.page.locator('#create-task').press('Enter');
     await s.page.locator('#new-title').fill(title);
+    await s.page.locator('#new-text').fill(why);
     await s.page.locator('#new-first').fill(CONDITION);
     await s.page.locator('#save-task').press('Enter');
     await s.page.locator('#task-made').waitFor();
@@ -94,7 +95,7 @@ describe('the tasks of this computer', { skip }, () => {
   });
 
   test('it is written in the data of the app and not in the project, and is on the list with its mark', async () => {
-    const key = await create(TITLE);
+    const key = await create(TITLE, 'They change.\nAsk in July.');
     assert.deepEqual((await runAxe(s)).wrong, []);
     await s.page.locator('#to-tasks').press('Enter');
     await s.page.locator('#open-first').waitFor();
@@ -105,7 +106,8 @@ describe('the tasks of this computer', { skip }, () => {
     assert.deepEqual((await runAxe(s)).wrong, []);
     await s.page.locator('#tasks-look-list').press('Space');
     const [record] = await records();
-    assert.equal(JSON.parse(record.text).value.fields.title.read, TITLE);
+    const { title, text } = JSON.parse(record.text).value.fields;
+    assert.deepEqual([title.read, text.read], [TITLE, 'They change.\nAsk in July.']);
     const written = await readdir(s.project, { recursive: true });
     assert.deepEqual(written, [], 'nothing of it is in the project');
     const log = await s.script("window.emberdoor.ask('log.read')");

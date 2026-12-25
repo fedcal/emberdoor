@@ -57,13 +57,13 @@ function createFiles(dataStore, digest) {
     return { tasks: found.map(({ value: task }) => task).filter(isEntry).map(entryOf), whole: false, writing: [] };
   }
 
-  /** The list without those that were never written, or are not yet. */
+  /** The list without those that were never written, or are not yet. `isOpen`: a save has not ended, or was cut before it could say so. */
   async function writtenOf(folder) {
     const { tasks, whole, writing } = await listOf(folder);
     const { collection } = recordsOf(folder);
     const never = new Set();
     for (const ids of parted(writing, AT_ONCE)) for (const [id, { state }] of await dataStore.readAll(collection, ids)) if (state === 'absent') never.add(id);
-    return { tasks: tasks.filter(({ id }) => !never.has(id)), whole };
+    return { tasks: tasks.filter(({ id }) => !never.has(id)), whole, isOpen: writing.length > 0 };
   }
 
   async function read(folder, id) {
@@ -89,7 +89,7 @@ function createFiles(dataStore, digest) {
   return { lists, recordsOf, writtenOf, read, remove };
 }
 
-/** `write(folder, tasks)`: the list is written before and after, and not at all when it has every name already. */
+/** `write(folder, tasks)`: the list is written before and after new names, and after when one was left open. Otherwise not at all. */
 function writerOf({ lists, recordsOf, writtenOf }) {
   /** The ids of those that were written, and what stopped it, or null. */
   async function writeRecords(folder, tasks) {
@@ -104,7 +104,7 @@ function writerOf({ lists, recordsOf, writtenOf }) {
   }
 
   return async function write(folder, tasks) {
-    const before = await writtenOf(folder);
+    const { isOpen, ...before } = await writtenOf(folder);
     const had = new Set(before.tasks.map(({ id }) => id));
     const fresh = tasks.filter(({ id }) => !had.has(id));
     const named = (some) => [...before.tasks, ...some.map(entryOf)];
@@ -112,7 +112,7 @@ function writerOf({ lists, recordsOf, writtenOf }) {
     const { done, error } = await writeRecords(folder, tasks);
     const written = new Set(done);
     // When this fails `writing` stays, and says the same: the next save puts it right.
-    if (fresh.length > 0) await lists.save(folder, { ...before, tasks: named(fresh.filter(({ id }) => written.has(id))), writing: [] }).catch(() => {});
+    if (fresh.length > 0 || isOpen) await lists.save(folder, { ...before, tasks: named(fresh.filter(({ id }) => written.has(id))), writing: [] }).catch(() => {});
     if (error) throw error;
   };
 }
@@ -123,7 +123,11 @@ export function createStore({ dataStore, project, digest }) {
   const write = writerOf(files);
   const inTurn = oneByOne();
   return Object.freeze({
-    entries: async () => { const folder = project.folder(); return folder ? writtenOf(folder) : { tasks: [], whole: true }; },
+    async entries() {
+      const folder = project.folder();
+      const { tasks, whole } = folder ? await writtenOf(folder) : NONE;
+      return { tasks, whole };
+    },
     read: async (id) => { const folder = project.folder(); return folder ? read(folder, id) : null; },
     async save(tasks) {
       const folder = project.need();

@@ -248,6 +248,21 @@ test('one that was written and then lost is damaged, and one written when the li
   assert.deepEqual((await commands(after.given)['tasks.read']({ project: PROJECT })).broken.map(({ key }) => key), ['LOCAL-t22222', 'LOCAL-t33333']);
 });
 
+test('saving the same ones again closes a list that was left open, so one that is lost later is named', async () => {
+  const memory = createMemoryStore();
+  const { write } = memory.store;
+  let left = 3;
+  memory.store.write = async (...given) => { if (left === 0) throw new Error('ENOSPC'); left -= 1; return write(...given); };
+  const both = ['70', '71'].map((sourceId) => taskFrom({ sourceId }));
+  await opened({ memory }).store.save(both);
+  memory.store.write = write;
+  const after = opened({ memory });
+  const places = await placesOf(memory, () => after.store.save(both));
+  await memory.lose(places.find(({ id }) => id === both[0].id).collection, both[0].id);
+  const { rows, broken } = await commands(after.given)['tasks.read']({ project: PROJECT });
+  assert.deepEqual([rows.map(({ key }) => key), broken], [['71'], [{ key: '70', newer: false }]]);
+});
+
 test('a page of an import looks at the folder once for each batch, and writes the list twice', async () => {
   const memory = createMemoryStore();
   const { store } = opened({ memory });
@@ -314,6 +329,9 @@ test('creating one writes it, with a key drawn at random and drawn again when it
   const { 'tasks.create': create } = commands({ ...given, draw: () => draws.shift() });
   assert.deepEqual(await create({ project: folder, draft: DRAFT }), { key: 'LOCAL-t44444' }, 'one is among its own, one is a folder of an analysis');
   assert.equal((await store.read('local:#LOCAL-t44444')).fields.title.read, DRAFT.title);
+  const { 'tasks.create': lines } = commands({ ...given, draw: () => '55555' });
+  await lines({ project: folder, draft: { ...DRAFT, text: 'They change.\nAsk in July.' } });
+  assert.equal((await store.read('local:#LOCAL-t55555')).fields.text.read, 'They change.\nAsk in July.');
   const { 'tasks.create': stuck } = commands({ ...given, draw: () => '22222' });
   await assert.rejects(stuck({ project: folder, draft: DRAFT }), /no free key/);
   const { 'tasks.create': real } = commands(given);
