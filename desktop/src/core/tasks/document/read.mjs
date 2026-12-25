@@ -47,7 +47,7 @@ function textOf(input) {
 export const PARSERS = Object.freeze({ markdown, html });
 
 /**
- * Markdown is proven whole or refused, and nobody approves on it when a link may lead elsewhere than on GitHub. An
+ * Markdown is proven whole or refused, and nobody approves on it in the known cases where a link may lead elsewhere than on GitHub. An
  * HTML text is read as well as it can be, and nobody approves on it.
  */
 const ANSWERS = {

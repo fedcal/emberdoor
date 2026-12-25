@@ -38,7 +38,10 @@ What else is not proven is listed at the top of `src/core/tasks/document/check/w
 ## Links that may lead elsewhere on GitHub
 
 The address in the tree is the one to follow, with its escapes and references (`&amp;`) read once. Follow it as it is, and decode nothing again.
-Where GitHub may take another one, the document is not approvable, even if that is only possible:
+The two warnings below stop the common ways in which GitHub may take another one, even if that is only possible. They do not stop all of them: a
+document can still be approvable here and have a link that leads elsewhere on another reader. What holds is that every address of the document is
+in sight, as a link, as words or in `left.omitted`. So a page says that the person approves what this application shows, and never that every
+reader shows the same.
 
 - **`label-defined-twice`.** The reader takes definitions on one line. GitHub also reads those with the address, the title or the label on more
   lines, indented under another one, or in a footnote, and takes the first. So every line that begins like a definition counts, in code and
