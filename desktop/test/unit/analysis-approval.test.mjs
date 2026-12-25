@@ -52,6 +52,24 @@ describe('the files of the answers', () => {
     assert.deepEqual([repo.git('rev-parse', 'analysis/70'), await made.undo()], [commit, false]);
   });
 
+  test('an answer that never arrived is taken away also after a restart, and nothing else ever is', async () => {
+    const other = await repository();
+    try {
+      const version = await other.commit('analysis/70', { [PATH]: whole() });
+      const answers = () => createApprovalFiles(other.given);
+      const take = (commit) => answers().write(other.folder, { key: '70', takeAway: commit });
+      assert.equal(await take(version), false, 'a version of the analysis stays');
+      other.git('push', '-q', 'origin', 'analysis/70');
+      other.git('fetch', '-q');
+      const made = await answers().write(other.folder, one(version));
+      assert.deepEqual([await take(version), await take(made.commit), other.git('rev-parse', 'analysis/70')], [false, true, version]);
+      const sent = await answers().write(other.folder, one(version));
+      other.git('push', '-q', 'origin', 'analysis/70');
+      other.git('fetch', '-q');
+      assert.deepEqual([await take(sent.commit), other.git('rev-parse', 'analysis/70')], [false, sent.commit], 'one that the others have stays');
+    } finally { await other.done(); }
+  });
+
   test('what the platform has is told from what is only here, and a branch that was not here goes away again', async () => {
     repo.git('push', '-q', 'origin', 'analysis/70');
     repo.git('fetch', '-q');
@@ -104,7 +122,7 @@ describe('a yes', () => {
   test('nothing is written without the dialog, nor when something changed under it', async () => {
     const changes = [['no', (w) => { w.agreed = false; }, 'cancelled'], ['another version', (w) => { w.onAsk = () => w.save(whole({ risks: 'Newer.' })); }, 'changed'],
       ['a list without them', (w) => { w.onAsk = () => { w.rules = { ...w.rules, text: w.rules.text.replace(/"analysis":\[.*?\]/, '"analysis":[]') }; }; }, 'nobody'],
-      ['a list that is not there any more', (w) => { w.onAsk = () => { w.rules = { state: 'not-fetched' }; }; }, 'rules-not-read'], ['another account', (w) => { w.onAsk = () => { w.me = LUCA; }; }, 'not-on-the-list']];
+      ['a list that is not there any more', (w) => { w.onAsk = () => { w.rules = { state: 'not-fetched' }; }; }, 'rules-not-read'], ['another text on the platform', (w) => { w.onAsk = () => { w.platformTask = taskFrom({ text: 'Another.' }); }; }, 'task-changed'], ['another account', (w) => { w.onAsk = () => { w.me = LUCA; }; }, 'not-on-the-list']];
     for (const [what, change, reason] of changes) {
       const world = approvalsWorld();
       change(world);
@@ -125,6 +143,9 @@ describe('a yes', () => {
       const world = Object.assign(approvalsWorld(given), state);
       assert.deepEqual([await world.approve(), world.dialogs.length, world.here], [{ outcome: 'refused', reason }, 0, []], what);
     }
+    const noText = approvalsWorld();
+    noText.task.fields.text.read = null;
+    for (const world of [noText, approvalsWorld({ unread: { delivery: 'unread' } })]) assert.deepEqual([(await world.look()).stop, (await world.approve()).reason, (await world.step()).action], ['facts-not-read', 'facts-not-read', null]);
     assert.equal((await approvalsWorld().approve({ version: 2 })).reason, 'changed');
     assert.equal((await approvalsWorld().approve({ taskNow: `sha256:${'0'.repeat(64)}` })).reason, 'changed');
   });
@@ -181,6 +202,9 @@ describe('it lapses', () => {
     other.task.fields.text.read = 'By hand.';
     const seen = await other.look();
     assert.deepEqual([seen.lapsed, seen.change.lines.some(({ text }) => text === 'By hand.')], ['task-changed', true]);
+    const forged = approvalsWorld();
+    forged.add({ subject: { ...JSON.parse(world.there[0]).subject, document: `sha256:${'d'.repeat(64)}` } });
+    assert.deepEqual([(await forged.look()).lapsed, (await forged.look()).change], ['analysis-changed', null], 'a number that is of another text is not shown as what was approved');
     const elsewhere = approvalsWorld({ task: taskFrom() });
     elsewhere.add({ subject: { ...JSON.parse(other.there[0]).subject, task: `sha256:${'c'.repeat(64)}` } });
     assert.deepEqual([(await elsewhere.look()).lapsed, (await elsewhere.look()).change], ['task-changed', null], 'the words of then are on another computer');
@@ -248,6 +272,10 @@ describe('a withdrawal', () => {
     assert.equal((await world.look()).canWithdraw, true);
     assert.deepEqual(await world.withdraw(), { outcome: 'waits', reason: 'rules-not-read' });
     world.restart();
+    for (const state of [null, 'in_development', 'mergeable', 'merged', 'in_acceptance', 'accepted']) {
+      world.delivery = state;
+      assert.ok([null, 'result'].includes((await world.step()).action), `still without a network, ${state}`); // the result is only read
+    }
     Object.assign(world, { me: MARTA, rules: approvalsWorld().rules });
     for (const state of [null, 'in_development', 'mergeable', 'merged', 'in_acceptance', 'accepted']) {
       world.delivery = state;
@@ -258,6 +286,29 @@ describe('a withdrawal', () => {
     assert.deepEqual([(await world.look()).waits, world.there.length], [{ reason: 'I read it wrong' }, 1], 'the others do not see it');
     assert.equal((await world.approve()).reason, 'withdrawal-waits');
     assert.deepEqual([await world.finish(), world.there.length, (await world.look()).waits], [{ outcome: 'done' }, 2, null]);
+  });
+
+  test('what is proven not to have arrived is taken away here too, and can be given again', async () => {
+    const world = approvalsWorld();
+    Object.assign(world, { outcome: 'unknown', looked: 'refused' });
+    await world.approve();
+    assert.equal(world.here.length, 1);
+    assert.deepEqual([await world.finish(), world.here], [{ outcome: 'refused', reason: 'did-not-arrive' }, []]);
+    world.outcome = 'done';
+    assert.deepEqual(await world.approve(), { outcome: 'done' });
+    world.outcome = 'unknown';
+    await world.withdraw();
+    world.outcome = 'done';
+    assert.deepEqual([await world.finish(), world.there.length, (await world.look()).waits], [{ outcome: 'done' }, 2, null], 'the withdrawal is written again');
+  });
+
+  test('a sending that breaks before anything left leaves nothing here', async () => {
+    const world = approvalsWorld();
+    world.breaks = true;
+    await assert.rejects(world.approve(), /broken/);
+    assert.deepEqual(world.here, []);
+    world.open = [{ writeId: 'w', task: world.task.id, kind: 'commit', commit: '21'.padStart(40, '0') }];
+    assert.deepEqual([await world.approve(), world.here.length], [{ outcome: 'unknown' }, 1], 'when a call is on the disk nobody knows');
   });
 
   test('it can be dropped as long as nothing was sent; after an answer that nobody knows it is looked for first', async () => {

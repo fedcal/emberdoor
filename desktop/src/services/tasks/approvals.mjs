@@ -26,26 +26,39 @@ const SAID = Object.freeze(['branch-in-use', 'branch-moved']);
 
 /** One commit, sent when the task is of a platform. When it does not arrive it is taken away here too. */
 function createSending({ write, analysisBranch, delivery, tasks, now }) {
+  /** When the sending itself broke: a call is on the disk before it leaves, so without one there nothing left. */
+  async function sent(id, made) {
+    try { return await tasks.writes.send(id); } catch (error) {
+      const { state, writes } = await tasks.writes.open();
+      if (state !== 'ok' || writes.some(({ calls }) => calls.some(({ after }) => after === made.commit))) return { outcome: 'unknown' };
+      throw error;
+    }
+  }
   async function send(folder, task, { found, made, author }) {
     const { state, repository } = await delivery.read(folder);
     const change = { kind: 'commit', place: repository, target: branchOf(task.key), with: { commit: made.commit, expected: found.there, base: found.there ? null : found.start }, because: '' };
     const prepared = state === 'found' && repository ? await tasks.writes.prepare(change, { task: task.id }) : { state: 'no', reason: 'not-allowed' };
     if (prepared.state !== 'ready') { await made.undo(); return refused(prepared.reason, prepared.detail); }
-    const { outcome, calls } = await tasks.writes.send(prepared.preview.id);
+    const { outcome, calls } = await sent(prepared.preview.id, made);
     if (outcome === 'done') { await analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }); return { outcome }; }
     if (outcome === 'unknown' || outcome === 'partly') return { outcome: 'unknown' };
     await made.undo();
-    return outcome === 'cancelled' ? { outcome } : refused(calls.at(-1).reason, calls.at(-1).detail);
+    const { reason = 'unexpected-answer', detail } = calls?.at(-1) ?? {};
+    return outcome === 'cancelled' ? { outcome } : refused(reason, detail);
   }
   /** `saved` is told the commit before anything leaves this computer. */
-  return async function put(folder, task, { found, text, message, saved = async () => {} }) {
+  async function put(folder, task, { found, text, message, saved = async () => {} }) {
     const author = await analysisBranch.author(folder);
     if (!author) return refused('no-author');
     const made = await write(folder, { key: task.key, seen: found.commit, make: () => text, message, author, at: now().toISOString() });
     if (!made.ok) return made.detail === 'apart' ? refused('apart') : refused(made.reason, SAID.find((one) => one === made.detail));
-    await saved(made.commit);
-    return isLocal(task) ? { outcome: 'done' } : send(folder, task, { found, made, author });
-  };
+    try {
+      await saved(made.commit);
+      return isLocal(task) ? { outcome: 'done' } : await send(folder, task, { found, made, author });
+    } catch (error) { await made.undo(); throw error; }
+  }
+  /** An answer that is proven not to have arrived. False for anything that is not one, such as a version of the analysis. */
+  return { put, takeAway: (folder, task, commit) => write(folder, { key: task.key, takeAway: commit }) };
 }
 
 /** The function that writes stays in this file: the others of this service get `put`, or only the reading. */

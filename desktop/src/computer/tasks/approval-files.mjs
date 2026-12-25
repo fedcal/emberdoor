@@ -7,6 +7,8 @@
  *                         and neither counts. Any other `state` is why nobody can say
  *   write(project, { key, seen, make, message, author, at })
  *                         one more, as a commit on the branch of this computer: `{ ok, commit, undo }`. `make(number)` gives its text
+ *   write(project, { key, takeAway })
+ *                         the commit of an answer that never arrived is taken away, also after a restart: true when it was
  *
  * `write` reaches the service `approvals` only. It never writes over a file: the number is the one after the highest of both branches.
  * `undo` takes that one commit away again, when it is still the last one and was not sent: an answer is on the platform or nowhere.
@@ -68,8 +70,25 @@ export function createApprovalFiles(given, options) {
     return code === 0;
   };
 
-  async function write(project, { key, seen, make, message, author, at }) {
+  /** Only the last commit of this computer's branch, only when it has nothing but answers, and only when the platform does not have it. */
+  async function takeAway(project, key, commit) {
+    const found = await work.known(project);
+    if (found.state !== 'ok' || found.here.get(key) !== commit) return false;
+    const there = found.there.get(key);
+    const names = await work.git.inOwn(project, async ({ own }) => {
+      if (there && (await own(['merge-base', '--is-ancestor', commit, there])).code !== 1) return null;
+      const [parent, changed] = [await own(['rev-parse', '--verify', '-q', `${commit}^`]), await own(['diff-tree', '--no-commit-id', '--name-only', '-r', '-z', commit])];
+      return parent.code === 0 && changed.code === 0 ? { parent: parent.stdout.trim(), changed: changed.stdout.split('\0').filter(Boolean) } : null;
+    });
+    const folder = `${found.prefix}${folderOf(key)}/approvals/`;
+    if (!names?.changed?.length || !names.changed.every((name) => name.startsWith(folder))) return false;
+    // A branch that was made only for this answer goes away with it.
+    return undoing(project, { key, commit, expected: names.parent === found.main ? null : names.parent })();
+  }
+
+  async function write(project, { key, seen, make, message, author, at, takeAway: old }) {
     work.forget();
+    if (old) return takeAway(project, key, old);
     const found = await read(project, key);
     if (found.state !== 'ok') return no('not-allowed', found.state);
     const number = Math.max(0, ...[...found.there, ...found.here].map((file) => file.number ?? 0)) + 1;

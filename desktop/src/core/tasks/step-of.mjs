@@ -159,7 +159,7 @@ const isThere = (name, facts) => (IS_THERE[name] ? IS_THERE[name](facts) : facts
 const wasRead = (name, facts, answers) => !facts.unread.includes(name) && !(name === 'analysis' && !isWhole(facts.analysis) && (facts.analysis || answers > 0));
 
 /** The facts that would have to be known before `action` is offered. */
-function lackingFor(action, facts, answers) {
+export function lackingFor(action, facts, answers) {
   const { there, read } = NEEDS[action] ?? { there: [], read: [] };
   return [...there.filter((name) => !isThere(name, facts)), ...read.filter((name) => !wasRead(name, facts, answers))];
 }

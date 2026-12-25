@@ -192,6 +192,11 @@ describe('after a yes', () => {
     await s.press('send-withdrawal');
     assert.match(s.words(), /the others do not see it yet[\s\S]*The computers of the others can go on[\s\S]*The reason: Wrong[\s\S]*You did not agree to sending it/);
     assert.equal(s.byId('approve-analysis').props.disabled, true);
+    Object.assign(s.world, { me: null, rules: { state: 'not-fetched' }, now: new Date('2026-12-25T10:05:00Z') });
+    await s.read();
+    assert.match(s.words(), /the others do not see it yet[\s\S]*The answers that are there cannot be read/, 'without a network too');
+    assert.ok(s.byId('write-withdrawal'));
+    Object.assign(s.world, { me: MARTA, rules: approvalsWorld().rules, now: new Date('2026-12-25T10:10:00Z') });
     await s.press('drop-withdrawal');
     assert.match(s.words(), /Version 1 is approved/);
   });

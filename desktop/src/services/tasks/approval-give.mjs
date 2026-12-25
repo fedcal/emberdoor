@@ -70,6 +70,8 @@ function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, no
     const { stop, task, taskNow, found, right, me } = await situation(folder, id);
     if (stop) return refused(stop);
     if (!isSeen({ found, taskNow }, seen) || !isSame(me, before.me) || right.ownWork !== before.right.ownWork) return refused('changed');
+    const since = await whyNotThatText({ task, taskNow });
+    if (since) return refused(since);
     const [at, version] = [now(), found.versions.length];
     const subject = { kind: 'analysis', id: task.key, version, document: found.document, task: taskNow };
     const text = fileOf({ schema: 'approval.v1', subject, answer: 'yes', by: { provider: me.provider, accountId: me.accountId }, ownWork: right.ownWork, at: timeOf(at), enforcement: 'stated' }, at.getTime());
@@ -78,7 +80,7 @@ function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, no
 }
 
 /** Putting a withdrawal that was agreed to where the others see it. */
-function createWriting({ analysisBranch, tasks, waiting, looking }, put) {
+function createWriting({ analysisBranch, tasks, waiting, looking }, { put, takeAway }) {
   /** The remote has to answer for this too. What is agreed to stays, whatever happens here. */
   async function write(folder, task, { text }) {
     const wait = ({ reason, detail }) => ({ outcome: 'waits', reason, ...(detail ? { detail } : {}) });
@@ -94,22 +96,24 @@ function createWriting({ analysisBranch, tasks, waiting, looking }, put) {
   }
   /** The writes of this task that nobody knows about, or null when the list cannot be read. */
   const openOf = async ({ id }) => { const open = await tasks.writes.open(); return open.state === 'ok' ? open.writes.filter((one) => one.task === id && one.kind === 'commit') : null; };
-  /** Looks at each of them. False when one is still not known. */
+  /** Looks at each of them: `unknown` when one still is, `refused` when one did not arrive. The commit of an answer that did not is taken away. */
   async function settled(folder, task) {
     const open = await openOf(task);
-    if (open === null) return false;
+    if (open === null) return 'unknown';
+    let found = 'done';
     for (const { writeId } of open) {
       const { outcome, calls } = await tasks.writes.look(writeId);
-      if (outcome === 'unknown' || outcome === 'partly') return false;
+      if (outcome === 'unknown' || outcome === 'partly') return 'unknown';
       if (outcome === 'done') await analysisBranch.sent(folder, { key: task.key, commit: calls.at(-1).after, author: await analysisBranch.author(folder) });
+      else { found = 'refused'; await takeAway(folder, task, calls.at(-1).after); }
     }
-    return true;
+    return found;
   }
   return { write, openOf, settled };
 }
 
-function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking, ...ports }, put) {
-  const { write, openOf, settled } = createWriting({ ...ports, tasks, waiting, looking }, put);
+function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking, ...ports }, sending) {
+  const { write, openOf, settled } = createWriting({ ...ports, tasks, waiting, looking }, sending);
   return {
     async withdraw(task, { reason }) {
       const folder = looking.folder();
@@ -132,20 +136,25 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
     /** Looks first, and writes again only what is proven not to be there. */
     async finish(task) {
       const folder = looking.folder();
-      if (!await settled(folder, task)) return { outcome: 'unknown' };
+      const found = await settled(folder, task);
+      if (found === 'unknown') return { outcome: found };
       const held = await waiting.read(folder, task.id);
-      if (!held) return { outcome: 'done' };
+      if (!held) return found === 'done' ? { outcome: found } : refused('did-not-arrive');
       const files = await filesOf(folder, task.key);
       if ((isLocal(task) ? files.here : files.there)?.some(({ text }) => text === held.text)) { await waiting.remove(folder, task.id); return { outcome: 'done' }; }
+      // The app stopped between the commit and the sending: it is written again, from the start.
+      if (held.commit) await sending.takeAway(folder, task, held.commit);
       return write(folder, task, held);
     },
     /** Only what never left this computer. */
     async drop(task) {
       const folder = looking.folder();
-      if (!await waiting.read(folder, task.id)) return { outcome: 'done' };
+      const held = await waiting.read(folder, task.id);
+      if (!held) return { outcome: 'done' };
       if ((await openOf(task))?.length !== 0) return refused('look-first');
       if (!await askToConfirm({ title: say('drop', { key: task.key }), button: say('drop.do'), lines: [say('drop.what')] })) return { outcome: 'cancelled' };
       if ((await openOf(task))?.length !== 0) return refused('look-first');
+      if (held.commit) await sending.takeAway(folder, task, held.commit);
       await waiting.remove(folder, task.id);
       return { outcome: 'done' };
     },
@@ -153,11 +162,11 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
 }
 
 /** `put` writes an answer, and asks nobody: it is called only after the dialog, or for a withdrawal that was agreed to in one. */
-export function createGiving(ports, put) {
+export function createGiving(ports, sending) {
   /** One at a time, so that two presses never give two answers. */
   let last = Promise.resolve();
   const inTurn = (act) => (...given) => { const done = last.then(() => act(...given)); last = done.catch(() => {}); return done; };
-  const { withdraw, finish, drop } = createWithdrawal(ports, put);
+  const { withdraw, finish, drop } = createWithdrawal(ports, sending);
   const guarded = (act) => inTurn(ports.project.changing ? ports.project.changing(act) : act);
-  return { approve: guarded(createYes(ports, put)), withdraw: guarded(withdraw), finish: guarded(finish), drop: guarded(drop) };
+  return { approve: guarded(createYes(ports, sending.put)), withdraw: guarded(withdraw), finish: guarded(finish), drop: guarded(drop) };
 }

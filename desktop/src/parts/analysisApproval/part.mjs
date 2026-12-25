@@ -1,5 +1,5 @@
 import { definePart } from '../../core/part.mjs';
-import { LINE, TO_READ } from '../../core/tasks/steps.mjs';
+import { HALTS, LINE, TO_READ } from '../../core/tasks/steps.mjs';
 import words from './words.mjs';
 
 const ANALYSIS = `panel-${TO_READ['in-analysis']}`;
@@ -40,8 +40,8 @@ function press(kit, command, more = () => ({})) {
  */
 export default definePart({
   id: 'analysisApproval', place: 'task', words, screen: () => import('./screen.jsx'),
-  // Until the end, and for a task that is stopped: a yes can be taken back, and a withdrawal that waits is shown.
-  panel: { steps: [...LINE.filter((step) => step !== 'to-do'), 'stopped'], order: 30 },
+  // Until the end, and for a task that is stopped or that nobody will do: a yes can be taken back, and a withdrawal that waits is shown.
+  panel: { steps: [...LINE.filter((step) => step !== 'to-do'), ...HALTS], order: 30 },
   commands: ['analysisApproval.read', 'analysisApproval.approve', 'analysisApproval.withdraw', 'analysisApproval.finish', 'analysisApproval.drop'],
   quiet: ['analysisApproval.read'],
   perProject: { analysisApproval: null },

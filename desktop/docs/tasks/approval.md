@@ -15,7 +15,8 @@ a withdrawal is one more file. The order is that of the numbers, so 10 comes aft
 ## Who may
 
 `mayApprove` in `src/core/tasks/may-approve.mjs` answers `{ may, reason, group, ownWork }`. The list is `approvers.analysis` in `tasks.json`,
-read from the main branch of the platform at each judgement; an older copy never counts.
+fetched from the main branch of the platform. Those who ask within ten seconds share one answer, and a yes or a withdrawal always asks
+again; an older copy never counts.
 
 | Who | One person alone | A group, or not known |
 |---|---|---|
@@ -39,7 +40,8 @@ dialog and after it, and a difference stops it. `whyNotYes` in `services/tasks/a
 4. The file is one commit. For a task of a platform it is sent at once, with the second dialog that every write has (`tasks.writes`).
 
 What comes back is `{ outcome, reason?, detail? }`: `done`, `cancelled`, `refused`, `unknown`, and for a withdrawal `waits`. **A yes is on the platform
-or nowhere**: after a no or a refusal its commit is taken away here too. After `unknown` the commit stays, and `finish` looks first.
+or nowhere**: after a no or a refusal its commit is taken away here too. After `unknown` the commit stays, and `finish` looks first: when it
+did not arrive, its commit goes away then, and the person can answer again.
 
 ## It lapses, and it is taken back
 
@@ -48,7 +50,8 @@ shows the lines before and after. For the task it needs the words of then, which
 
 A withdrawal needs a reason of 200 characters at most, which is what the dialog shows whole. It is written in the data of the app first
 (`approval-withdrawals`), so it holds every step at once, also without a network and after a restart. Then it is sent. Until it arrives the page says
-that the others do not see it. `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
+that the others do not see it. While the rules cannot be read either, `of` throws, so the step has no `lapsed` but its approvals are not read, which
+holds the same steps. `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
 
 ## For who builds on it
 

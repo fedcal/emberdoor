@@ -4,7 +4,7 @@
  */
 export const OWN_REASONS = Object.freeze([
   'analysis-not-read', 'open-question', 'incomplete', 'rules-not-read', 'rules-damaged', 'nobody', 'account-not-known', 'send-first', 'not-on-the-list', 'own-work', 'approvals-not-read',
-  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'no-yes', 'look-first', 'cancelled',
+  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive',
 ]);
 
 export default {
@@ -138,6 +138,8 @@ export default {
     'analysisApproval.stop.no-yes': 'There is no yes of yours to take back.',
     'analysisApproval.stop.look-first': 'First look whether the last thing sent arrived.',
     'analysisApproval.stop.cancelled': 'You did not agree to sending it.',
+    'analysisApproval.stop.facts-not-read': 'A part of the task was not read: its text, or how far the work is. Read it again first.',
+    'analysisApproval.stop.did-not-arrive': 'It did not arrive on the platform. You can do it again.',
     'confirm.analysisApproval.yes': 'Approve version {version} of the analysis of {key}?',
     'confirm.analysisApproval.yes.do': 'Approve version {version}',
     'confirm.analysisApproval.what': '“{title}”, fingerprint {digest}',
@@ -296,6 +298,8 @@ export default {
     'analysisApproval.stop.no-yes': 'Non c’è un tuo sì da ritirare.',
     'analysisApproval.stop.look-first': 'Prima guarda se l’ultima cosa mandata è arrivata.',
     'analysisApproval.stop.cancelled': 'Non hai accettato di mandarlo.',
+    'analysisApproval.stop.facts-not-read': 'Una parte dell’attività non è stata letta: il suo testo, o a che punto è il lavoro. Prima rileggi.',
+    'analysisApproval.stop.did-not-arrive': 'Non è arrivato sulla piattaforma. Puoi rifarlo.',
     'confirm.analysisApproval.yes': 'Approvare la versione {version} dell’analisi di {key}?',
     'confirm.analysisApproval.yes.do': 'Approva la versione {version}',
     'confirm.analysisApproval.what': '«{title}», impronta {digest}',

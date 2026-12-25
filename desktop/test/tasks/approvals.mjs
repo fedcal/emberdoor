@@ -24,11 +24,12 @@ const latest = (world) => world.versions.at(-1);
 const writesOf = (world) => ({
   prepare: async (change) => ({ state: 'ready', preview: { id: change.with.commit, change } }),
   send: async (commit) => {
+    if (world.breaks) throw new Error('broken');
     if (world.outcome === 'unknown') world.open = [{ writeId: 'w', task: world.task.id, kind: 'commit', commit }];
     return { outcome: world.outcome, calls: [{ outcome: world.outcome, after: commit, ...(world.outcome === 'refused' ? { reason: 'changed', detail: 'branch-moved' } : {}) }] };
   },
-  look: async () => { const [{ commit }] = world.open; if (world.looked === 'done') world.open = []; return { outcome: world.looked, calls: [{ after: commit }] }; },
-  open: async () => ({ state: 'ok', writes: world.open }),
+  look: async () => { const [{ commit }] = world.open; if (world.looked !== 'unknown') world.open = []; return { outcome: world.looked, calls: [{ after: commit }] }; },
+  open: async () => ({ state: 'ok', writes: world.open.map((one) => ({ ...one, calls: [{ after: one.commit }] })) }),
 });
 
 /** The ports of the service. The platform has the branch when the task is of one. */
@@ -50,7 +51,8 @@ function portsOf(world, { store, isLocal }) {
     },
     approvalFiles: {
       read: async () => ({ state: 'ok', there: listed(world.there), here: listed(world.here) }),
-      write: async (_, { make }) => {
+      write: async (_, { make, takeAway }) => {
+        if (takeAway) { const isLast = takeAway === id(20 + world.here.length); if (isLast) world.here = world.here.slice(0, -1); return isLast; }
         const before = [...world.here];
         world.here = [...world.here, make(world.here.length + 1)];
         return { ok: true, commit: id(20 + world.here.length), number: world.here.length, undo: async () => { world.here = before; return true; } };
@@ -74,7 +76,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   const tasks = { store: { read: async () => task }, writes };
   tasks.facts = createFacts({ ...ports, tasks, approvalsOf: (one) => service.of(one) });
   tasks.facts.give('analysis', async () => { const { open, missing } = readAnalysis(latest(world).text, { language: 'en' }); return { version: world.versions.length, document: digest.sha256(latest(world).text), blocking: open.length, missing }; });
-  tasks.facts.give('delivery', async () => world.delivery && { state: world.delivery, since: NOW });
+  tasks.facts.give('delivery', async () => { if (world.delivery === 'unread') throw new Error('unread'); return world.delivery && { state: world.delivery, since: NOW }; });
   tasks.facts.give('me', async () => world.me);
   /** The app starts again: what is on the disk stays. */
   const restart = () => { service = createApprovals({ ...ports, tasks }); return service; };
