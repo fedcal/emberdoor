@@ -61,6 +61,14 @@ test('every platform has every field, filled', () => {
   }
 });
 
+/** The permissions of a guide that do not say, in both languages, why they are asked. */
+const unexplained = (platform) => platform.permissions.filter((x) => !LANGS.every((l) => nonEmpty(x.why?.[l]))).map((x) => `${platform.id}: ${x.name}`);
+
+test('every permission says why it is asked', () => {
+  assert.deepEqual(DOC.platforms.flatMap(unexplained), []);
+  assert.deepEqual(unexplained({ id: 'x', permissions: [{ name: 'repo' }] }), ['x: repo']);
+});
+
 test('what is not available carries no steps', () => {
   assert.deepEqual(DOC.unavailable.map((u) => u.id), ['teams', 'azure-devops', 'delivery-cycle']);
   for (const u of DOC.unavailable) assert.deepEqual(Object.keys(u).sort(), ['id', 'name', 'reason']);
