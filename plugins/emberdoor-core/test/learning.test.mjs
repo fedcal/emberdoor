@@ -302,6 +302,7 @@ describe('through the hook', () => {
     assert.match(out.systemMessage, new RegExp(`${fact.id}`));
     assert.match(out.systemMessage, /Delete \.emberdoor\/memory\/facts\//);
     assert.match(out.hookSpecificOutput.additionalContext, /without a review/);
+    assert.match(out.hookSpecificOutput.additionalContext, /deleting the file in `\.emberdoor\/memory\/facts\/` undoes it/);
     assert.equal(hook(RULE, 's-four').systemMessage, undefined, 'afterwards it is recalled like any fact');
     assert.equal(listCandidates(root).length, 0);
   });
@@ -374,7 +375,9 @@ describe('a project that keeps its state in the folder of the earlier name', () 
     ensureDirs(root);
     setConfig({ learning: { correctionSessions: 3 } });
     hook(RULE, 'a'); hook(RULE, 'b');
-    assert.match(hook(RULE, 'c').systemMessage, new RegExp(`Delete \\${earlier}/memory/facts/`));
+    const out = hook(RULE, 'c');
+    assert.match(out.systemMessage, new RegExp(`Delete \\${earlier}/memory/facts/`));
+    assert.ok(out.hookSpecificOutput.additionalContext.includes(`deleting the file in \`${earlier}/memory/facts/\``));
     const [fact] = activeFacts(root);
     const body = fs.readFileSync(path.join(paths(root).facts, `${fact.id}.md`), 'utf8');
     assert.match(body, new RegExp(`\\${earlier}/memory/learned\\.jsonl`));

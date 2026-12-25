@@ -377,7 +377,7 @@ Codici di uscita: `0` ogni modello dichiarato coincide con la sua classe, `1` ri
 
 ## `emberdoor memory candidates`
 
-Elenca i candidati di correzione in attesa, le frasi che `prompt-context` ha catturato dai tuoi prompt. Non sono memoria: l'agente `memory-curator` li smista, e uno diventa un fatto solo dopo il tuo sì esplicito. L'eccezione: una preferenza innocua (lingua, formato, nomi o strumento) che esprimi in tre sessioni diverse [diventa un fatto da sola](/it/concepts/memory/#una-correzione-che-ripeti). Ogni riga dice quante sessioni ha raggiunto. `0 candidates pending.` quando non ce ne sono. Vedi l'output catturato qui sotto.
+Elenca i candidati di correzione in attesa, le frasi che `prompt-context` ha catturato dai tuoi prompt. Non sono memoria: l'agente `memory-curator` li smista, e uno diventa un fatto solo dopo il tuo sì esplicito. L'eccezione, spenta finché non la accendi con `learning.correctionSessions`: una preferenza innocua (lingua, formato, nomi o strumento) che esprimi in quel numero di sessioni diverse [diventa un fatto da sola](/it/concepts/memory/#una-correzione-che-ripeti). Ogni riga dice quante sessioni ha raggiunto. `0 candidates pending.` quando non ce ne sono. Vedi l'output catturato qui sotto.
 
 ## `emberdoor usage ingest`
 
