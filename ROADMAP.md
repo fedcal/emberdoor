@@ -11795,7 +11795,7 @@ settings, package manager and test runner, and assumes none. It uses the checks 
 commands, read from the project by `scripts/node-typescript/commands.mjs`; the hand-over with `angular-engineer`. The
 routing set is committed (`evals/routing/typescript.v1.jsonl`, 29 requests) and **has not been run**: both runs are paid.
 The baseline is taken from the tag `v0.3.7`, which has no such agent. Not done: those two runs, and the reading by a
-person. Q225 has no recorded answer yet.
+person. The name was confirmed on 2026-12-25; the rest of Q225 has no recorded answer.
 
 **Owner.** Agents build and review; the maintainer answers Q225, because the name of an agent in a stable plugin is not changed later.
 **If not met:** the limits page (M89) says that TypeScript without Angular has checks and no specialist.
