@@ -1,10 +1,10 @@
 /**
  * The one way Emberdoor's code lets git reach a remote: to list, to fetch and to push.
  *
- *   askRemote(cwd, { command, options, remote, refs }, { accepts, env, ... })
+ *   askRemote(cwd, { command, options, remote, refs }, { accepts, ofItsHost, env, ... })
  *     -> { ok, status, out }                    what askGit gives (lib/safe-git.mjs)
  *     or { ok: false, refused: { code, names } }   git was not started for the remote:
- *          'settings'   the repository's own files hold settings that are not in OF_A_CLONE: `names`
+ *          'settings'   the repository's own files hold settings that are not in HARMLESS: `names`
  *          'address'    `accepts` says no to an address that git would use
  *          'unread'     git could not say what the settings or the addresses are
  *
@@ -15,6 +15,9 @@
  *
  *  - Names are read, never values: a value can be a credential. So can a part of a name, which is an
  *    address in `url.<address>.insteadOf`: `names` never shows that part.
+ *  - A file that the settings include is read by git with them, so each name in it is asked about like any other.
+ *  - `ofItsHost(address)` says whether an https address is on the host of the expected repository. A header is
+ *    allowed only for such an address, and only its name is looked at. Without the function none is allowed.
  *  - The addresses of the remote are the one value that has to be read, after what git makes of them
  *    (`insteadOf`). They go to `accepts`, in this process, and nowhere else.
  *  - What can be switched off on the command line is switched off always, also when the person's account sets it.
@@ -26,10 +29,10 @@
 import { askGit } from './safe-git.mjs';
 
 /**
- * What `git init` and `git clone` write by themselves, and why each does no harm. In this list `*` is the part
- * between the first and the last point. A new name needs its reason here.
+ * What `git init`, `git clone` and `actions/checkout` with its default token write, and why each does no harm. In
+ * this list `*` is the part between the first and the last point. A new name needs its reason here.
  */
-export const OF_A_CLONE = Object.freeze({
+export const HARMLESS = Object.freeze({
   'core.repositoryformatversion': 'the format of the folder: git refuses one that it does not know',
   'core.bare': 'whether there are working files',
   'core.filemode': 'how the files of this disk are compared',
@@ -45,7 +48,16 @@ export const OF_A_CLONE = Object.freeze({
   'branch.*.remote': 'for a push or a pull that names no remote: every call here names one',
   'branch.*.merge': 'for a pull, which is never made here',
   'branch.*.rebase': 'for a pull, which is never made here',
+  'include.path': 'brings other settings, and each of them is asked about as if it stood here',
+  'includeif.*.path': 'the same, and only while its condition holds: git reads it, or not, in the same way for the question and for the call',
+  'user.name': 'a text for new commits: nothing is started and nothing is asked',
+  'user.email': 'a text for new commits: nothing is started and nothing is asked',
+  'gc.auto': 'when git tidies up by itself, which is switched off in every call here',
+  'submodule.*.url': 'the address of a submodule: no call here goes into one',
+  'submodule.*.active': 'whether a submodule is used: no call here goes into one',
 });
+/** Allowed when the address between the points is on the host of the expected repository: that host gets what it is sent anyway. */
+const HEADER = 'http.*.extraheader';
 
 /** Given on the command line of every call, so they win over every file. */
 const OFF = Object.freeze([
@@ -56,7 +68,12 @@ const OFF = Object.freeze([
   'transfer.bundleURI=false',
   'gc.auto=0',
   'maintenance.auto=false',
+  'submodule.recurse=false',
+  'fetch.recurseSubmodules=false',
+  'push.recurseSubmodules=no',
 ]);
+/** The commands that may be asked for. The option wins also over what `.gitmodules` says of one submodule. */
+const COMMANDS = Object.freeze({ 'ls-remote': [], fetch: ['--no-recurse-submodules'], push: ['--recurse-submodules=no'] });
 
 /** What git and the person's own ssh or credential helper need: where they are, who the person is, and the way out. */
 const ENVIRONMENT = new Set([
@@ -78,13 +95,15 @@ const kindOf = (name) => {
   return first === last ? name : `${name.slice(0, first)}.*${name.slice(last)}`;
 };
 
-/** The kinds of setting that the repository's own files hold and that no clone has; null when git cannot say. */
-function unknownIn(ask) {
+const isHarmless = (name, ofItsHost) => (kindOf(name) === HEADER ? ofItsHost(name.slice('http.'.length, name.lastIndexOf('.'))) : Object.hasOwn(HARMLESS, kindOf(name)));
+
+/** The kinds of setting that the repository's own files hold and that are not in the list; null when git cannot say. */
+function unknownIn(ask, ofItsHost) {
   const r = ask(['config', '--list', '--name-only', '--show-scope', '--includes', '-z']);
   const parts = r.out.toString('utf8').split('\0');
   if (!r.ok || parts.pop() !== '' || parts.length % 2) return null;
-  const kinds = parts.flatMap((scope, i) => (i % 2 || NOT_OF_THE_REPOSITORY.has(scope) ? [] : [kindOf(parts[i + 1])]));
-  return [...new Set(kinds)].filter((k) => !Object.hasOwn(OF_A_CLONE, k)).sort();
+  const names = parts.flatMap((scope, i) => (i % 2 || NOT_OF_THE_REPOSITORY.has(scope) ? [] : [parts[i + 1]]));
+  return [...new Set(names.filter((n) => !isHarmless(n, ofItsHost)).map(kindOf))].sort();
 }
 
 /** Every address that git would fetch from or push to; null when git cannot say. */
@@ -94,15 +113,16 @@ function addressesOf(ask, remote) {
   return lists.every((l) => l.length) ? lists.flat() : null;
 }
 
-export function askRemote(cwd, { command, options = [], remote, refs = [] }, { accepts, env = process.env, ...more }) {
+export function askRemote(cwd, { command, options = [], remote, refs = [] }, { accepts, ofItsHost = () => false, env = process.env, ...more }) {
+  if (!Object.hasOwn(COMMANDS, command)) throw new Error('not a command for a remote');
   const same = { ...more, env: needed(env), settings: OFF };
   const no = (code, names = []) => ({ ok: false, status: null, out: Buffer.alloc(0), refused: { code, names } });
   const local = (args) => askGit(cwd, args, { ...same, input: '' });
-  const unknown = unknownIn(local);
+  const unknown = unknownIn(local, ofItsHost);
   if (!unknown) return no('unread');
   if (unknown.length) return no('settings', unknown);
   const addresses = addressesOf(local, remote);
   if (!addresses) return no('unread');
   if (!addresses.every((a) => accepts(a))) return no('address');
-  return askGit(cwd, [command, ...options, remote, ...refs], { ...same, extra: WAYS });
+  return askGit(cwd, [command, ...COMMANDS[command], ...options, remote, ...refs], { ...same, extra: WAYS });
 }

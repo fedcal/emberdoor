@@ -1,61 +1,228 @@
-// What the project's own git settings name is not started, and a remote that needs it is could-not-measure.
-import { test, afterEach, after } from 'node:test';
+// M153 · what a repository's own files say to git: a setting that is not known to do no harm, or a remote that is not the
+// repository of the delivery file, and nothing is read from there. The kernel's reach-remote.test.mjs has the settings one by one.
+import { test, describe, afterEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { hunksOf } from '../lib/diff.mjs';
 import { createGit } from '../lib/git.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
+import { status } from '../lib/status.mjs';
+import { verifyLedger } from '../lib/verify-ledger.mjs';
+import { why } from '../lib/why.mjs';
 import { kernel } from './fixtures/kernel.mjs';
-import { cleanTemps, tempDir } from './fixtures/project.mjs';
-import { git, platform } from './fixtures/platform.mjs';
-import { releaseFacts } from './fixtures/history.mjs';
+import { cleanTemps, emberdoorJson, tempDir, tenant } from './fixtures/project.mjs';
+import { ADDRESS, git, platform } from './fixtures/platform.mjs';
+import { releaseFacts, taskFacts } from './fixtures/history.mjs';
 
 let p;
 afterEach(async () => { await p?.close(); p = null; });
 after(cleanTemps);
 
-/** A clone whose own settings hold `key`, which names a program that leaves a mark. */
-async function withProgram(set) {
-  p = await platform({ releases: { 'r-7': releaseFacts() } });
-  const root = p.clone();
+const posix = (at) => at.replaceAll('\\', '/');
+/** A program that leaves a mark, and whether it ran. */
+function marker() {
   const mark = path.join(tempDir(), 'ran');
   const program = path.join(tempDir(), 'program.sh');
-  fs.writeFileSync(program, `#!/bin/sh\necho x > "${mark}"\n`, { mode: 0o755 });
-  set(root, program);
-  return { r: await reconcile(p.ctx(root), { release: 'r-7' }), ran: fs.existsSync(mark) };
+  fs.writeFileSync(program, `#!/bin/sh\necho x > "${posix(mark)}"\n`, { mode: 0o755 });
+  return { program: posix(program), ran: () => fs.existsSync(mark) };
+}
+/** A project whose task is delivered, with `success` on the commit that was tested. */
+async function delivered(options = {}) {
+  p = await platform({ tasks: { 'ORD-142': taskFacts() }, releases: { 'r-7': releaseFacts() }, ...options });
+  const root = p.clone();
+  assert.equal((await reconcile(p.ctx(root), { task: 'ORD-142', release: 'r-7' })).exitCode, 0);
+  assert.deepEqual(conclusions(), ['success']);
+  return root;
+}
+const conclusions = () => Object.values(p.state.checks).map((c) => c.conclusion);
+
+/** Every command that can go to the remote. */
+const COMMANDS = {
+  reconcile: (ctx) => reconcile(ctx, { task: 'ORD-142' }),
+  'status --fetch': (ctx) => status(ctx, { fetch: true }),
+  'why --fetch': (ctx) => why(ctx, { key: 'ORD-142', fetch: true }),
+  'verify-ledger --fetch': (ctx) => verifyLedger(ctx, { fetch: true }),
+};
+/** All of them end with exit 2 and this reason, and nothing was written. */
+async function allRefuse(root, reason, { env = {}, options = {} } = {}) {
+  const before = p.record();
+  for (const [name, start] of Object.entries(COMMANDS)) {
+    const ctx = p.ctx(root);
+    const r = await (options.remote ? reconcile(ctx, { task: 'ORD-142', ...options }) : start({ ...ctx, env: { ...ctx.env, ...env } }));
+    assert.deepEqual([r.exitCode, r.verdict], [2, 'could-not-measure'], `${name}: ${JSON.stringify(r)}`);
+    assert.match(r.reason, reason, name);
+    assert.doesNotMatch(JSON.stringify(r), /SECRET/, name);
+  }
+  assert.deepEqual(p.record(), before);
 }
 
-for (const key of ['core.sshCommand', 'credential.helper', 'credential.https://example.org.helper', 'remote.origin.uploadpack', 'core.gitProxy']) {
-  test(`${key} in the repository: exit 2 with the reason, nothing started, nothing recorded`, async () => {
-    const { r, ran } = await withProgram((root, program) => git(root, ['config', key, program]));
-    assert.deepEqual([r.exitCode, r.verdict, ran], [2, 'could-not-measure', false], JSON.stringify(r));
-    assert.match(r.reason, /name a program/);
-    assert.deepEqual(p.record(), {});
+describe('a setting in the files of the repository', () => {
+  for (const [key, shown] of Object.entries({
+    'core.sshCommand': 'core.sshcommand', 'credential.https://user:SECRET@example.org.helper': 'credential.*.helper', 'remote.origin.uploadpack': 'remote.*.uploadpack',
+    'core.alternateRefsCommand': 'core.alternaterefscommand', 'push.gpgSign': 'push.gpgsign', 'fetch.bundleURI': 'fetch.bundleuri', 'core.fsmonitor': 'core.fsmonitor',
+    'http.https://example.org/.extraheader': 'http.*.extraheader', 'url.https://user:SECRET@example.org/.insteadOf': 'url.*.insteadof',
+  })) {
+    test(`${shown}: exit 2 for every command, the name and the way out are said, and it works again without it`, async () => {
+      const root = await delivered();
+      const m = marker();
+      git(root, ['config', key, key === 'push.gpgSign' ? 'true' : m.program]);
+      await allRefuse(root, new RegExp(`${shown.replaceAll('.', '\\.').replaceAll('*', '\\*')}\\. .*"git config --show-origin --name-only --list".*"git config --global"`));
+      assert.deepEqual([m.ran(), conclusions()], [false, ['pending']], 'nothing was started, and what was said is not proven now');
+      git(root, ['config', '--unset-all', key]);
+      assert.equal((await reconcile(p.ctx(root), { task: 'ORD-142' })).exitCode, 0);
+      assert.deepEqual(conclusions(), ['success']);
+    });
+  }
+
+  test('in a file of the project that the settings include', async () => {
+    const root = await delivered();
+    const m = marker();
+    fs.writeFileSync(path.join(root, 'team.gitconfig'), `[core]\n\tsshCommand = ${m.program}\n`);
+    git(root, ['config', 'include.path', '../team.gitconfig']);
+    await allRefuse(root, /core\.sshcommand/);
+    assert.equal(m.ran(), false);
+    fs.writeFileSync(path.join(root, 'team.gitconfig'), '[user]\n\tname = somebody\n');
+    assert.equal((await reconcile(p.ctx(root), { task: 'ORD-142' })).exitCode, 0, 'the same file with a harmless name');
   });
-}
+
+  test('what actions/checkout writes with its default token does not stop the check; with an ssh key it does', async () => {
+    const root = await delivered();
+    const secret = path.join(tempDir(), 'git-credentials.config');
+    fs.writeFileSync(secret, '[http "https://github.com/"]\n\textraheader = AUTHORIZATION: basic SECRET\n');
+    git(root, ['config', 'gc.auto', '0']);
+    for (const at of [posix(path.join(root, '.git')), '/github/workspace/.git']) git(root, ['config', `includeIf.gitdir:${at}.path`, posix(secret)]);
+    for (const start of Object.values(COMMANDS)) {
+      const r = await start(p.ctx(root));
+      assert.equal(r.exitCode, 0, JSON.stringify(r));
+      assert.doesNotMatch(JSON.stringify(r), /SECRET/);
+    }
+    git(root, ['config', 'core.sshCommand', marker().program]);
+    await allRefuse(root, /core\.sshcommand/);
+  });
+
+  test('a hook of the repository is not started, and the record is written', async () => {
+    p = await platform({ releases: { 'r-7': releaseFacts() } });
+    const root = p.clone();
+    const m = marker();
+    fs.mkdirSync(path.join(root, '.git', 'hooks'), { recursive: true });
+    for (const hook of ['pre-push', 'reference-transaction', 'post-index-change']) fs.copyFileSync(m.program, path.join(root, '.git', 'hooks', hook));
+    const r = await reconcile(p.ctx(root), { release: 'r-7' });
+    assert.deepEqual([r.exitCode, r.subjects[0].state, m.ran()], [0, 'live', false], JSON.stringify(r));
+  });
+});
+
+describe('a remote that is not the repository of the delivery file', () => {
+  /** A copy of the remote where somebody else may write whatever they like. */
+  const copyOf = () => { const dir = path.join(tempDir(), 'copy.git'); git(tempDir(), ['clone', '-q', '--mirror', p.remote, dir]); return dir; };
+  const ELSEWHERE = {
+    'the project itself': () => '.',
+    'a folder in the project': (root) => { git(root, ['clone', '-q', '--mirror', p.remote, 'assets.git']); return './assets.git'; },
+    'the folder where the real one is': () => `${posix(p.remote)}/.`, // the fixture gives its own spelling the real address
+    'a file: address': () => pathToFileURL(copyOf()).href,
+    'an ext: address': () => 'ext::sh -c true',
+    'somebody else on the platform': () => 'https://github.com/somebody/orders.git',
+    'another host with the same path': () => 'https://github.example.org/example/orders.git',
+    'a path that only ends like it': () => 'https://github.com/x/example/orders.git',
+    'an address without encryption': () => 'http://github.com/example/orders.git',
+    'an address with a password in it': () => 'https://user:SECRET@example.org/example/orders.git',
+  };
+  for (const [what, make] of Object.entries(ELSEWHERE)) {
+    test(`${what}: exit 2 for every command, no hook runs there, and success becomes pending`, async () => {
+      const root = await delivered();
+      const m = marker();
+      const address = make(root);
+      for (const dir of ['.git', 'assets.git'].map((d) => path.join(root, d)).filter((d) => fs.existsSync(d))) {
+        fs.mkdirSync(path.join(dir, 'hooks'), { recursive: true });
+        for (const hook of ['pre-receive', 'update', 'post-receive']) fs.copyFileSync(m.program, path.join(dir, 'hooks', hook));
+      }
+      git(root, ['config', 'remote.origin.url', address]);
+      const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+      if (address !== '.') assert.ok(!JSON.stringify(r).includes(address), 'the address is not shown');
+      await allRefuse(root, /^the remote "origin" is not example\/orders on GitHub, which the delivery file names/);
+      assert.deepEqual([m.ran(), conclusions()], [false, ['pending']]);
+    });
+  }
+
+  test('a second remote, named with --remote: the good one does not vouch for it', async () => {
+    const root = await delivered();
+    git(root, ['remote', 'add', 'mine', copyOf()]);
+    await allRefuse(root, /^the remote "mine" is not example\/orders on GitHub/, { options: { remote: 'mine' } });
+    assert.deepEqual(conclusions(), ['pending']);
+    git(root, ['config', 'remote.mine.url', 'https://github.com/somebody/orders.git']);
+    await allRefuse(root, /^the remote "mine" is not/, { options: { remote: 'mine' } });
+  });
+
+  test('a second address of the same remote counts too', async () => {
+    const root = await delivered();
+    git(root, ['config', '--add', 'remote.origin.url', copyOf()]);
+    await allRefuse(root, /is not example\/orders on GitHub/);
+  });
+
+  test('variables cannot send git to a copy, and the account of the person cannot either', async () => {
+    const root = await delivered();
+    const copy = posix(copyOf());
+    const env = { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${copy}.insteadOf`, GIT_CONFIG_VALUE_0: ADDRESS };
+    const ctx = p.ctx(root);
+    assert.equal((await reconcile({ ...ctx, env: { ...ctx.env, ...env } }, { task: 'ORD-142' })).exitCode, 0, 'the variables are not given to git');
+    const own = p.ctx(root);
+    fs.appendFileSync(path.join(own.env.HOME, '.gitconfig'), `[url "${copy}"]\n\tinsteadOf = ${ADDRESS}\n`);
+    const r = await reconcile(own, { task: 'ORD-142' });
+    assert.deepEqual([r.exitCode, /is not example\/orders on GitHub/.test(r.reason), conclusions()], [2, true, ['pending']], JSON.stringify(r));
+  });
+
+  test('the file on the default branch names another repository: nobody can say which one is meant', async () => {
+    const root = await delivered();
+    p.changeTenant((t) => { t.forge.repository = 'somebody/orders'; });
+    const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+    assert.deepEqual([r.exitCode, conclusions()], [2, ['pending']], JSON.stringify(r));
+    assert.match(r.reason, /names another repository than example\/orders on GitHub/);
+  });
+
+  test('a real process, with a folder as the remote', async () => {
+    const root = await delivered();
+    git(root, ['config', 'remote.origin.url', p.remote]);
+    for (const args of [['reconcile', '--task', 'ORD-142'], ['status', '--fetch'], ['why', 'ORD-142', '--fetch'], ['verify-ledger', '--fetch']]) {
+      const r = emberdoorJson(root, args, { env: p.home() });
+      assert.deepEqual([r.status, r.data?.exitCode], [2, 2], `${args}: ${r.all}`);
+      assert.match(r.data.reason, /is not example\/orders on GitHub/);
+    }
+  });
+});
+
+describe('the clone does not say where the record is', () => {
+  const inClone = (root) => path.join(root, '.emberdoor', 'delivery.json');
+
+  test('no delivery file in it, one that cannot be read, or one that names no repository: exit 2', async () => {
+    const root = await delivered();
+    const without = tenant((t) => { delete t.forge.repository; });
+    for (const text of ['{', JSON.stringify(without), null]) {
+      if (text === null) fs.rmSync(inClone(root)); else fs.writeFileSync(inClone(root), text);
+      const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+      assert.deepEqual([r.exitCode, r.verdict], [2, 'could-not-measure'], JSON.stringify(r));
+      assert.match(r.reason, /nobody can say where the record is: run emberdoor delivery check/);
+    }
+  });
+
+  test('another part of it is wrong: the file of the default branch is the one that counts', async () => {
+    const root = await delivered();
+    fs.writeFileSync(inClone(root), JSON.stringify(tenant((t) => { t.environments = []; })));
+    const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+    assert.equal(r.exitCode, 0, JSON.stringify(r));
+  });
+});
 
 test('comparing two versions of a file starts no filter, no text converter and no other diff program', () => {
   const root = tempDir();
   git(root, ['init', '-q']);
-  const mark = path.join(tempDir(), 'ran');
-  const program = path.join(tempDir(), 'program.sh');
-  fs.writeFileSync(program, `#!/bin/sh\necho x > "${mark}"\n`, { mode: 0o755 });
+  const m = marker();
   const save = (body) => { fs.writeFileSync(path.join(root, 'a.txt'), body); git(root, ['add', '.']); return git(root, ['rev-parse', ':a.txt']); };
   fs.writeFileSync(path.join(root, '.gitattributes'), '* diff=x filter=x\n');
-  const [one, two] = [save('1\n2\n'), save('1\n3\n')].map(String).map((s) => s.trim());
-  for (const key of ['diff.external', 'diff.x.command', 'diff.x.textconv', 'filter.x.clean', 'filter.x.smudge', 'core.fsmonitor', 'core.pager']) git(root, ['config', key, program]);
+  const [one, two] = [save('1\n2\n'), save('1\n3\n')];
+  for (const key of ['diff.external', 'diff.x.command', 'diff.x.textconv', 'filter.x.clean', 'filter.x.smudge', 'core.fsmonitor', 'core.pager']) git(root, ['config', key, m.program]);
   assert.deepEqual(hunksOf(createGit({ root, kernel }), one, two), [{ old: { start: 2, count: 1 }, now: { start: 2, count: 1 } }]);
   assert.equal(hunksOf(createGit({ root, kernel }), one, 'a.txt'), null);
-  assert.equal(fs.existsSync(mark), false);
-});
-
-test('a hook and a file monitor of the repository are not started, and the record is written', async () => {
-  const { r, ran } = await withProgram((root, program) => {
-    fs.mkdirSync(path.join(root, '.git', 'hooks'), { recursive: true });
-    for (const hook of ['pre-push', 'reference-transaction', 'post-index-change']) fs.copyFileSync(program, path.join(root, '.git', 'hooks', hook));
-    git(root, ['config', 'core.fsmonitor', program]);
-  });
-  assert.deepEqual([r.exitCode, r.subjects[0].state, ran], [0, 'live', false], JSON.stringify(r));
+  assert.equal(m.ran(), false);
 });
