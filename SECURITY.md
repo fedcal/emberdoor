@@ -55,7 +55,7 @@ These settings are on in GitHub. They were read with `gh api` on 2026-12-24.
 
 In scope:
 
-- the kernel: `plugins/foundry-core/lib/`, `mcp/`, `hooks/`, `bin/`;
+- the kernel: `plugins/emberdoor-core/lib/`, `mcp/`, `hooks/`, `bin/`;
 - gate bypasses — a way to make any gate in [the gate list](#the-gates) fail open when it should
   block;
 - contract validation bypasses that let a non-conforming artifact through;
@@ -67,51 +67,51 @@ Out of scope:
 - vulnerabilities in Claude Code itself — report those to Anthropic;
 - vulnerabilities in third-party MCP servers this repository merely documents;
 - the deliberate design decision that most gates can be overridden through
-  `.foundry/overrides.json` (see [Which gates have no override](#which-gates-have-no-override)).
+  `.emberdoor/overrides.json` (see [Which gates have no override](#which-gates-have-no-override)).
   An override is explicit and expiring, and a Bash-rule override is recorded as a
   `gate_override_used` event. That is the intended behaviour;
 - advice quality. A prompt that gives imperfect guidance is a bug, not a vulnerability.
 
 ## The gates
 
-Foundry registers 16 hook scripts across three plugins (`plugins/*/hooks/hooks.json`). Seven of
+Emberdoor registers 16 hook scripts across three plugins (`plugins/*/hooks/hooks.json`). Seven of
 them can deny a call or ask before it runs:
 
 | Script | Plugin | Event | What it gates |
 |---|---|---|---|
-| `guard-bash.mjs` | foundry-core | `PreToolUse` and `PreSkillShellCommand` (Bash, PowerShell) | Nine destructive-command rules, including writes to Foundry's own configuration |
-| `guard-write.mjs` | foundry-core | `PreToolUse` (Write, Edit, NotebookEdit) | Credentials in written content, protected paths, first write to a file never read |
-| `connector-gate.mjs` | foundry-core | `PreToolUse` (`mcp__.*`) | MCP tools classified outward or irreversible |
-| `subagent-firewall.mjs` | foundry-core | `SubagentStop` | Subagent replies over the token budget |
-| `strike-check.mjs` | foundry-core | `SubagentStop` | Pilot agents that omit the `STRIKE:` line (off by default) |
-| `stop-verify.mjs` | foundry-core | `Stop` | A turn that claims completion without a passing verification command |
-| `guard-claims.mjs` | foundry-growth | `PreToolUse` (Write, Edit) | Outbound copy carrying an unsourced claim |
+| `guard-bash.mjs` | emberdoor-core | `PreToolUse` and `PreSkillShellCommand` (Bash, PowerShell) | Nine destructive-command rules, including writes to Emberdoor's own configuration |
+| `guard-write.mjs` | emberdoor-core | `PreToolUse` (Write, Edit, NotebookEdit) | Credentials in written content, protected paths, first write to a file never read |
+| `connector-gate.mjs` | emberdoor-core | `PreToolUse` (`mcp__.*`) | MCP tools classified outward or irreversible |
+| `subagent-firewall.mjs` | emberdoor-core | `SubagentStop` | Subagent replies over the token budget |
+| `strike-check.mjs` | emberdoor-core | `SubagentStop` | Pilot agents that omit the `STRIKE:` line (off by default) |
+| `stop-verify.mjs` | emberdoor-core | `Stop` | A turn that claims completion without a passing verification command |
+| `guard-claims.mjs` | emberdoor-growth | `PreToolUse` (Write, Edit) | Outbound copy carrying an unsourced claim |
 
 The other nine scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,
 `validate-contract.mjs` (reports contract errors back to the agent), `track-read.mjs`,
 `lateral-inject.mjs`, `precompact-persist.mjs`, `session-end.mjs` and `model-switch.mjs` in
-foundry-core, and `action-ledger.mjs` in foundry-business. Per-gate behaviour is on the site under
-[Gates](https://fedcal.github.io/foundry/en/reference/gates/).
+emberdoor-core, and `action-ledger.mjs` in emberdoor-business. Per-gate behaviour is on the site under
+[Gates](https://emberdoor.federicocalo.dev/en/reference/gates/).
 
 ## Which gates have no override
 
-An entry in `.foundry/overrides.json` releases only these gates: the nine `guard-bash` rules,
+An entry in `.emberdoor/overrides.json` releases only these gates: the nine `guard-bash` rules,
 `protected-path`, `read-before-write`, `growth-claim-substantiation` and `runtime-unsupported` (the denial
 that `runtime.unsupported: "block"` turns on for an unchecked Claude Code version). These have no override id:
 credential detection in `guard-write`, `stop-verify`, `subagent-firewall`, `connector-gate`,
-`strike-check`, and the denial of unreadable hook input. Writes to Foundry's own configuration
+`strike-check`, and the denial of unreadable hook input. Writes to Emberdoor's own configuration
 files are always escalated to you, and no override covers them.
 
-"No override" does not mean "cannot be disabled". Whoever edits `.foundry/config.json` can set
+"No override" does not mean "cannot be disabled". Whoever edits `.emberdoor/config.json` can set
 `secretScan: false`, `verifyOnStop: false`, `connectors.gate: false` or `enforcement: "off"`. The
 gates constrain the agent, not the project owner. See
-[Override or disable a gate](https://fedcal.github.io/foundry/en/how-to/override-a-gate/).
+[Override or disable a gate](https://emberdoor.federicocalo.dev/en/how-to/override-a-gate/).
 
-## A note on what Foundry is
+## A note on what Emberdoor is
 
-Foundry configures an AI agent that runs commands on your machine. Its gates reduce the chance of a
+Emberdoor configures an AI agent that runs commands on your machine. Its gates reduce the chance of a
 destructive action; they do not make an agent safe to run unattended on a system you care about.
 Most gates match patterns in command text, so a command the pattern does not describe passes.
 
-The hook scripts total about 2,700 lines, and most of the logic sits in `plugins/foundry-core/lib/`.
+The hook scripts total about 2,700 lines, and most of the logic sits in `plugins/emberdoor-core/lib/`.
 Read both before you trust them.

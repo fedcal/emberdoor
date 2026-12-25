@@ -7,12 +7,12 @@ the verdict its own analysis gave it. It is written by roadmap revision **2g** a
 traceability table behind it. The parity requirements of revisions 2e and 2f are in
 [`parity-register.md`](parity-register.md).
 
-**What is decided** (`ROADMAP.md` §7.2): Foundry reproduces the services and departments of the
+**What is decided** (`ROADMAP.md` §7.2): Emberdoor reproduces the services and departments of the
 major business and IT consulting firms (D38); research and construction of all departments start
 now (D39); each service line is a complete department (D40); every service line is a priority
 (D41); no firm is named in public text, and regulated work states its limits (D42). Revision 2g-a added: industries
-are packs, with `foundry-industry` and `foundry-robotics` as the only two new departments on that
-line (D43); eight of the nine plugins the analyses name are approved and `foundry-embedded` is not
+are packs, with `emberdoor-industry` and `emberdoor-robotics` as the only two new departments on that
+line (D43); eight of the nine plugins the analyses name are approved and `emberdoor-embedded` is not
 created now (D44). **What is open** is a numbered question there (Q137 to Q148): the thresholds
 the analyses left without a value, and which text governs where two analyses specify one
 mechanism, first among them. A home written here is the milestone that carries the requirement.
@@ -102,9 +102,9 @@ more than once" column names the duplicates. Which text becomes the requirement 
 | CC-45 | Research and insight: research desk, research brief, survey reporting, respondent data | M131 | 4 | STRAT-020, MKT-033, MKT-034, MKT-035 | — |
 | CC-46 | The industry-pack mechanism: profile facts, a pack kind, references not contents, questions for unknown facts, role lenses, glossary candidates, expected records, scale notes, authoring skill and lint, init proposal, limits, signals, configuration | M132 | 13 | IND-001, IND-002, IND-003, IND-004, IND-005, IND-006, IND-007, IND-014, IND-015, IND-016, IND-017, IND-019, IND-028 | — |
 | CC-47 | Two kernel rules for regulated products: declared health-data paths are not read into context; commands that can move a physical system always ask | M132 | 2 | IND-011, IND-012 | — |
-| CC-48 | The `foundry-industry` department: plugin, three agents, skills, how it communicates | M132 | 7 | IND-020, IND-021, IND-022, IND-023, IND-024, IND-025, IND-027 | — |
+| CC-48 | The `emberdoor-industry` department: plugin, three agents, skills, how it communicates | M132 | 7 | IND-020, IND-021, IND-022, IND-023, IND-024, IND-025, IND-027 | — |
 | CC-49 | The healthcare and life-sciences pack | M133 | 13 | IND-030, IND-031, IND-032, IND-033, IND-034, IND-035, IND-036, IND-037, IND-038, IND-039, IND-040, IND-041, IND-042 | — |
-| CC-50 | The robotics and embedded department: plugin, agents, skills, configuration, communication, the four-step use-case assessment | M134 | 7 | IND-043, IND-044, IND-045, IND-046, IND-047, IND-048, IND-050 | overlaps `foundry-embedded` of the technology analysis (CC-22) |
+| CC-50 | The robotics and embedded department: plugin, agents, skills, configuration, communication, the four-step use-case assessment | M134 | 7 | IND-043, IND-044, IND-045, IND-046, IND-047, IND-048, IND-050 | overlaps `emberdoor-embedded` of the technology analysis (CC-22) |
 | CC-51 | The robotics pack: platform release data, simulation before a control-path change, safety functions, package quality, embedded profile, machinery and industrial security indexes, the aerial profile | M134 | 8 | IND-051, IND-052, IND-053, IND-054, IND-055, IND-056, IND-057, IND-058 | — |
 | CC-52 | Twelve further industry packs, as data: media, financial services, public sector, energy and utilities, retail and consumer, telecom, automotive, aerospace, transport and logistics, real estate and construction, education, agriculture and food | M132 | 12 | IND-060, IND-061, IND-062, IND-063, IND-064, IND-065, IND-066, IND-067, IND-068, IND-069, IND-070, IND-071 | — |
 
@@ -175,18 +175,18 @@ Source paths are under `docs/research/`.
 | REQ-CONS-IND-013 | Every reference in a pack is dated, and an undated edition is `unknown` | consulting/industries.md | must | CC-10 | M112 |
 | REQ-CONS-IND-014 | Each pack says what applies at personal-project scale | consulting/industries.md | should | CC-46 | M132 |
 | REQ-CONS-IND-015 | Packs are authored through one skill and one lint | consulting/industries.md | should | CC-46 | M132 |
-| REQ-CONS-IND-016 | `foundry init` proposes industry packs from repository evidence and enables none without confirmation | consulting/industries.md | should | CC-46 | M132 |
+| REQ-CONS-IND-016 | `emberdoor init` proposes industry packs from repository evidence and enables none without confirmation | consulting/industries.md | should | CC-46 | M132 |
 | REQ-CONS-IND-017 | The limits page lists industries without a pack and standards without a reading | consulting/industries.md | should | CC-46 | M132 |
 | REQ-CONS-IND-018 | Every artefact generated under an industry pack carries the same fixed statement | consulting/industries.md | must | CC-09 | M112 |
 | REQ-CONS-IND-019 | A change of an industry fact is signalled to the departments | consulting/industries.md | could | CC-46 | M132 |
-| REQ-CONS-IND-020 | A plugin `foundry-industry` hosts the industry packs and the assurance roles | consulting/industries.md | must | CC-48 | M132 |
+| REQ-CONS-IND-020 | A plugin `emberdoor-industry` hosts the industry packs and the assurance roles | consulting/industries.md | must | CC-48 | M132 |
 | REQ-CONS-IND-021 | Agent `industry-profiler` | consulting/industries.md | should | CC-48 | M132 |
 | REQ-CONS-IND-022 | Agent `regulatory-evidence-analyst` | consulting/industries.md | should | CC-48 | M132 |
 | REQ-CONS-IND-023 | Agent `product-assurance-engineer` | consulting/industries.md | must | CC-48 | M132 |
-| REQ-CONS-IND-024 | Skill `/foundry-industry:index-evidence` | consulting/industries.md | must | CC-48 | M132 |
+| REQ-CONS-IND-024 | Skill `/emberdoor-industry:index-evidence` | consulting/industries.md | must | CC-48 | M132 |
 | REQ-CONS-IND-025 | Skills for traces, decisions and packs | consulting/industries.md | must | CC-48 | M132 |
 | REQ-CONS-IND-026 | Contract `evidence-index.v1` | consulting/industries.md | must | CC-11 | M113 |
-| REQ-CONS-IND-027 | How `foundry-industry` communicates with the other departments | consulting/industries.md | should | CC-48 | M132 |
+| REQ-CONS-IND-027 | How `emberdoor-industry` communicates with the other departments | consulting/industries.md | should | CC-48 | M132 |
 | REQ-CONS-IND-028 | Configuration surface of the mechanism | consulting/industries.md | should | CC-46 | M132 |
 | REQ-CONS-IND-029 | Each proposed agent carries a usage signal and a retire rule in data | consulting/industries.md | must | CC-03 | M110 |
 | REQ-CONS-IND-030 | The healthcare pack links the health-data law controls and adds fixture provenance | consulting/industries.md | should | CC-49 | M133 |
@@ -199,16 +199,16 @@ Source paths are under `docs/research/`.
 | REQ-CONS-IND-037 | Requirement, design, test and release are linked by identifiers that a command checks | consulting/industries.md | must | CC-49 | M133 |
 | REQ-CONS-IND-038 | A learning component has dated data, evaluation and change records | consulting/industries.md | should | CC-49 | M133 |
 | REQ-CONS-IND-039 | Security lifecycle records are part of the release index | consulting/industries.md | should | CC-49 | M133 |
-| REQ-CONS-IND-040 | A route's expected documents are listed from dated data, and Foundry authors none of the regulated ones | consulting/industries.md | should | CC-49 | M133 |
+| REQ-CONS-IND-040 | A route's expected documents are listed from dated data, and Emberdoor authors none of the regulated ones | consulting/industries.md | should | CC-49 | M133 |
 | REQ-CONS-IND-041 | Device quality-system records reuse the management-system core | consulting/industries.md | could | CC-49 | M133 |
 | REQ-CONS-IND-042 | Validation evidence for a regulated computerised system is indexed | consulting/industries.md | could | CC-49 | M133 |
-| REQ-CONS-IND-043 | A plugin `foundry-robotics` hosts robot and embedded engineering roles | consulting/industries.md | should | CC-50 | M134 |
+| REQ-CONS-IND-043 | A plugin `emberdoor-robotics` hosts robot and embedded engineering roles | consulting/industries.md | should | CC-50 | M134 |
 | REQ-CONS-IND-044 | Agent `robotics-engineer` | consulting/industries.md | should | CC-50 | M134 |
 | REQ-CONS-IND-045 | Agent `embedded-engineer` | consulting/industries.md | could | CC-50 | M134 |
-| REQ-CONS-IND-046 | Skills of `foundry-robotics` | consulting/industries.md | should | CC-50 | M134 |
-| REQ-CONS-IND-047 | Configuration surface of `foundry-robotics` | consulting/industries.md | could | CC-50 | M134 |
-| REQ-CONS-IND-048 | How `foundry-robotics` communicates | consulting/industries.md | should | CC-50 | M134 |
-| REQ-CONS-IND-049 | Usage signals for the `foundry-robotics` agents | consulting/industries.md | must | CC-03 | M110 |
+| REQ-CONS-IND-046 | Skills of `emberdoor-robotics` | consulting/industries.md | should | CC-50 | M134 |
+| REQ-CONS-IND-047 | Configuration surface of `emberdoor-robotics` | consulting/industries.md | could | CC-50 | M134 |
+| REQ-CONS-IND-048 | How `emberdoor-robotics` communicates | consulting/industries.md | should | CC-50 | M134 |
+| REQ-CONS-IND-049 | Usage signals for the `emberdoor-robotics` agents | consulting/industries.md | must | CC-03 | M110 |
 | REQ-CONS-IND-050 | A robot use case is assessed in four gated steps | consulting/industries.md | should | CC-50 | M134 |
 | REQ-CONS-IND-051 | The robot platform's release status is dated data | consulting/industries.md | should | CC-51 | M134 |
 | REQ-CONS-IND-052 | A change to the control path needs a simulation result newer than the change before any hardware command | consulting/industries.md | must | CC-51 | M134 |
@@ -266,9 +266,9 @@ Source paths are under `docs/research/`.
 | REQ-CONS-MKT-034 | Survey reporting rules with synthetic exclusion | consulting/market-customers.md | must | CC-45 | M131 |
 | REQ-CONS-MKT-035 | Respondent data handling | consulting/market-customers.md | should | CC-45 | M131 |
 | REQ-CONS-ORG-001 | A mandate record with eight required fields | consulting/operating-model.md | must | CC-01 | M110 |
-| REQ-CONS-ORG-002 | Mandate status changes only through `foundry mandate`, with the human verbs gated | consulting/operating-model.md | must | CC-01 | M110 |
+| REQ-CONS-ORG-002 | Mandate status changes only through `emberdoor mandate`, with the human verbs gated | consulting/operating-model.md | must | CC-01 | M110 |
 | REQ-CONS-ORG-003 | Intake conditions decide whether a request is proposed as a mandate | consulting/operating-model.md | should | CC-01 | M110 |
-| REQ-CONS-ORG-004 | Acceptance is checked against what Foundry can actually do | consulting/operating-model.md | should | CC-01 | M110 |
+| REQ-CONS-ORG-004 | Acceptance is checked against what Emberdoor can actually do | consulting/operating-model.md | should | CC-01 | M110 |
 | REQ-CONS-ORG-005 | A directory of departments as data | consulting/operating-model.md | must | CC-02 | M110 |
 | REQ-CONS-ORG-006 | A staffing proposal is computed from the existing registries | consulting/operating-model.md | should | CC-02 | M110 |
 | REQ-CONS-ORG-007 | A mandate's waves are found by name | consulting/operating-model.md | must | CC-01 | M110 |
@@ -307,9 +307,9 @@ Source paths are under `docs/research/`.
 | REQ-CONS-ORG-040 | Role agent `engagement-quality-reviewer` | consulting/operating-model.md | should | CC-07 | M111 |
 | REQ-CONS-ORG-041 | Five skills for the mandate lifecycle | consulting/operating-model.md | should | CC-05 | M110 |
 | REQ-CONS-ORG-042 | The term "mandate" names this record, leaving "engagement" to M34 | consulting/operating-model.md | must | CC-01 | M110 |
-| REQ-CONS-ORG-043 | A conflict-of-interest register between clients | consulting/operating-model.md | wont | CC-14 | §9: deliberately deferred trade, as the operating-model analysis records them (`wont`); revisit when Foundry serves more than one client in one installation |
-| REQ-CONS-ORG-044 | Utilisation targets for roles | consulting/operating-model.md | wont | CC-14 | §9: deliberately deferred trade, as the operating-model analysis records them (`wont`); revisit when Foundry serves more than one client in one installation |
-| REQ-CONS-ORG-045 | Commercial pricing of a mandate | consulting/operating-model.md | wont | CC-14 | §9: deliberately deferred trade, as the operating-model analysis records them (`wont`); revisit when Foundry serves more than one client in one installation |
+| REQ-CONS-ORG-043 | A conflict-of-interest register between clients | consulting/operating-model.md | wont | CC-14 | §9: deliberately deferred trade, as the operating-model analysis records them (`wont`); revisit when Emberdoor serves more than one client in one installation |
+| REQ-CONS-ORG-044 | Utilisation targets for roles | consulting/operating-model.md | wont | CC-14 | §9: deliberately deferred trade, as the operating-model analysis records them (`wont`); revisit when Emberdoor serves more than one client in one installation |
+| REQ-CONS-ORG-045 | Commercial pricing of a mandate | consulting/operating-model.md | wont | CC-14 | §9: deliberately deferred trade, as the operating-model analysis records them (`wont`); revisit when Emberdoor serves more than one client in one installation |
 | REQ-CONS-ORG-046 | A sign-off counts only when a hook observed its producer | consulting/operating-model.md | must | CC-07 | M111 |
 | REQ-CONS-ORG-047 | The project files that can loosen the operating model are switchboard files | consulting/operating-model.md | must | CC-04 | M110 |
 | REQ-CONS-STRAT-001 | Department registry as data | consulting/strategy-management.md | must | CC-02 | M110 |
@@ -395,7 +395,7 @@ Source paths are under `docs/research/`.
 
 | Cluster | Rows | Reason (allowed list of the roadmap) | Revisit when |
 |---|---|---|---|
-| CC-14 | REQ-CONS-ORG-043, -044, -045 | deliberately deferred trade: a conflict-of-interest register between clients, utilisation targets and commercial pricing are functions of a firm with many clients | Foundry serves more than one client in one installation |
+| CC-14 | REQ-CONS-ORG-043, -044, -045 | deliberately deferred trade: a conflict-of-interest register between clients, utilisation targets and commercial pricing are functions of a firm with many clients | Emberdoor serves more than one client in one installation |
 | CC-22 | REQ-CONS-TECH-080, -081 | insufficient evidence of value: the technology analysis records embedded firmware as "not recommended now" | a device project exists; M134 covers the robot and embedded roles |
 | CC-23 | REQ-CONS-STRAT-009, REQ-CONS-FIN-010 | deliberately deferred trade: the offerings those analyses mark out of reach or outside personal-project scale stay excluded, and the two requirements are the record of that | the maintainer names an offering to reopen |
 

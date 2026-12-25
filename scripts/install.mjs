@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Install Foundry into a project.
+ * Install Emberdoor into a project.
  *
  * Two modes:
  *
- *   marketplace (default) — configure the project to pull Foundry from the plugin
+ *   marketplace (default) — configure the project to pull Emberdoor from the plugin
  *     marketplace. Nothing is copied; updates arrive through `/plugin update`.
  *
  *   local — copy the selected plugins' agents, skills, hooks and MCP config into the
@@ -12,7 +12,7 @@
  *     marketplace, or that vendor their tooling. Updates require re-running this.
  *
  *   node scripts/install.mjs --profile angular-spring-enterprise --target ../my-app
- *   node scripts/install.mjs --mode local --plugins foundry-core,foundry-dev --target ../my-app
+ *   node scripts/install.mjs --mode local --plugins emberdoor-core,emberdoor-dev --target ../my-app
  */
 
 import fs from 'node:fs';
@@ -20,23 +20,23 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { resolveMacros } from './lib/macros.mjs';
-import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../plugins/foundry-core/lib/profile-guard.mjs';
-import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/foundry-core/lib/foundry.mjs';
+import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../plugins/emberdoor-core/lib/profile-guard.mjs';
+import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/emberdoor-core/lib/emberdoor.mjs';
 import {
   STATE_VERSION, recordRel, readState, sha256, toPosix, confined, inspectFile, pruneEmptyDirs,
   mkdirConfined,
-} from '../plugins/foundry-core/lib/install-record.mjs';
-import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/foundry-core/lib/safe-write.mjs';
-import { MARKETPLACE_ID, ownPlugin, pluginNamed, profileConfig } from '../plugins/foundry-core/lib/names.mjs';
-import { installHeldBy } from '../plugins/foundry-core/lib/migrate.mjs';
-import { withRejections } from '../plugins/foundry-core/lib/rule-twins.mjs';
-import { hasState, stateBase, stateName } from '../plugins/foundry-core/lib/state-folders.mjs';
+} from '../plugins/emberdoor-core/lib/install-record.mjs';
+import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/emberdoor-core/lib/safe-write.mjs';
+import { MARKETPLACE_ID, ownPlugin, pluginNamed, profileConfig } from '../plugins/emberdoor-core/lib/names.mjs';
+import { installHeldBy } from '../plugins/emberdoor-core/lib/migrate.mjs';
+import { withRejections } from '../plugins/emberdoor-core/lib/rule-twins.mjs';
+import { hasState, stateBase, stateName } from '../plugins/emberdoor-core/lib/state-folders.mjs';
 import {
   currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordedPathNamed,
   repointHooks, repointRecord, repointServers, rewireInstructions,
-} from '../plugins/foundry-core/lib/own-entries.mjs';
+} from '../plugins/emberdoor-core/lib/own-entries.mjs';
 
-// Set by runFoundry when a step fails, so the installer cannot end on "Done." after an error.
+// Set by runEmberdoor when a step fails, so the installer cannot end on "Done." after an error.
 let failed = false;
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,14 +48,14 @@ const target = path.resolve(args.target || process.cwd());
 const mode = args.mode || 'marketplace';
 if (!['marketplace', 'local'].includes(mode)) usage(1, `unknown mode "${mode}"`);
 if (!fs.existsSync(target)) usage(1, `target directory does not exist: ${target}`);
-if (path.resolve(target) === REPO) usage(1, 'refusing to install Foundry into the Foundry repository itself');
+if (path.resolve(target) === REPO) usage(1, 'refusing to install Emberdoor into the Emberdoor repository itself');
 // Never the home directory, a settings.json that is the user's own, or a directory that is not a
 // project: the installer writes .claude/settings.json at the target (re-review of 03a6e37, F1d).
 {
   const unsafe = unsafeProjectRoot(target);
   if (unsafe) usage(1, `refusing to install: ${unsafe}. Nothing was written`);
 }
-// Initialised means any governing .foundry/, as in the CLI, decided before this run creates one.
+// Initialised means any governing .emberdoor/, as in the CLI, decided before this run creates one.
 const initialised = hasState(target) || gatePolicy(target) !== null;
 
 // The name this checkout ships under, and where each hook script of ours is now. An earlier run may
@@ -64,7 +64,7 @@ const PRODUCT = currentProduct();
 const locateHook = hookLocator(path.join(REPO, 'plugins'), PRODUCT);
 const recorded = readState(target).state || null;
 const previous = recorded ? repointRecord(recorded, { product: PRODUCT, locate: locateHook }) : null;
-// What this run added to files it does not own, kept for `foundry uninstall` (M06).
+// What this run added to files it does not own, kept for `emberdoor uninstall` (M06).
 const merged = {
   settings: { created: false, enabledPlugins: [], marketplace: false, hooks: [], permissions: [] },
   mcp: { created: false, servers: [] },
@@ -77,14 +77,14 @@ const retired = new Set();
 const profile = args.profile ? readProfile(args.profile) : null;
 // A plugin of ours may be asked for by a former name; it is installed under the present one.
 const presentPlugin = (name) => (ownPlugin(name) === null ? name : pluginNamed(PRODUCT, ownPlugin(name)));
-const plugins = unique((args.plugins ? String(args.plugins).split(',') : profile?.plugins || ['foundry-core']).map((p) => presentPlugin(p.trim())));
+const plugins = unique((args.plugins ? String(args.plugins).split(',') : profile?.plugins || ['emberdoor-core']).map((p) => presentPlugin(p.trim())));
 
 for (const p of plugins) {
   if (!fs.existsSync(path.join(REPO, 'plugins', p))) usage(1, `unknown plugin "${p}"`);
 }
-if (!plugins.includes('foundry-core')) plugins.unshift('foundry-core');
+if (!plugins.includes('emberdoor-core')) plugins.unshift('emberdoor-core');
 
-console.log(`Installing Foundry into ${target}`);
+console.log(`Installing Emberdoor into ${target}`);
 console.log(`  mode:    ${mode}`);
 console.log(`  profile: ${profile ? profile.id : '(none)'}`);
 console.log(`  plugins: ${plugins.join(', ')}\n`);
@@ -108,10 +108,10 @@ merged.settings.created = !fs.existsSync(settingsPath);
 const settings = readJson(settingsPath) || {};
 
 if (mode === 'marketplace') {
-  merged.settings.marketplace = !settings.extraKnownMarketplaces?.foundry;
+  merged.settings.marketplace = !settings.extraKnownMarketplaces?.emberdoor;
   settings.extraKnownMarketplaces = {
     ...(settings.extraKnownMarketplaces || {}),
-    foundry: { source: { source: 'github', repo: 'fedcal/foundry' } },
+    emberdoor: { source: { source: 'github', repo: 'fedcal/emberdoor' } },
   };
   // Same record-vs-array mismatch as the CLI: read either shape, write the record. A plugin the
   // project switched off stays off, unless this run was asked to install it.
@@ -123,7 +123,7 @@ if (mode === 'marketplace') {
   installLocally();
 }
 
-// Any profile applies only what tightens or is neutral, here as in `foundry profile` (F1c, F1d):
+// Any profile applies only what tightens or is neutral, here as in `emberdoor profile` (F1c, F1d):
 // `allow` rules, `defaultMode` and a lower enforcement are printed for the person, never written.
 const withheld = [];
 let edits = null;
@@ -136,8 +136,8 @@ if (profile) {
 writeJson(settingsPath, settings);
 console.log(`  wrote ${path.relative(target, settingsPath)}`);
 
-// Foundry project state
-runFoundry(['init']);
+// Emberdoor project state
+runEmberdoor(['init']);
 const profileCfg = profileConfig(profile);
 if (profileCfg) {
   const cfgPath = path.join(stateBase(target), 'config.json');
@@ -171,12 +171,12 @@ if (failed) {
 }
 if (mode === 'marketplace') {
   console.log('\nIn Claude Code, run:');
-  console.log('  /plugin marketplace add fedcal/foundry');
-  for (const p of plugins) console.log(`  /plugin install ${p}@foundry`);
+  console.log('  /plugin marketplace add fedcal/emberdoor');
+  for (const p of plugins) console.log(`  /plugin install ${p}@emberdoor`);
 } else {
   console.log('\nRestart Claude Code (or run /reload-plugins) to pick up the copied assets.');
 }
-console.log('\nThen verify with:  foundry doctor');
+console.log('\nThen verify with:  emberdoor doctor');
 if (profile?.notes?.length) {
   console.log('\nProfile notes:');
   for (const n of profile.notes) console.log(`  - ${n}`);
@@ -274,11 +274,11 @@ function installLocally() {
 }
 
 /**
- * Union Foundry's hook entries into the project's own, per event, and report what happened.
+ * Union Emberdoor's hook entries into the project's own, per event, and report what happened.
  *
  * A shallow spread (`{ ...settings.hooks, ...hooks }`) merges only at the top level: each hook
  * EVENT is a key whose value is an array, so spreading replaced the project's entire `PreToolUse`
- * array with Foundry's. A project that had its own audit, lint or secret-scanning hook on a shared
+ * array with Emberdoor's. A project that had its own audit, lint or secret-scanning hook on a shared
  * event lost it silently — the exact class of thing this repository exists to protect.
  *
  * Entries are deduped on event, matcher, command and args, so re-running the installer stays
@@ -357,7 +357,7 @@ function wireClaudeMd() {
     return;
   }
   if (wired.state !== 'absent') {
-    console.log(`  CLAUDE.md already references Foundry, left unchanged${wired.state === 'edited' ? ' (the section was edited: check that the names in it are the present ones)' : ''}`);
+    console.log(`  CLAUDE.md already references Emberdoor, left unchanged${wired.state === 'edited' ? ' (the section was edited: check that the names in it are the present ones)' : ''}`);
     return;
   }
   try { safeWrite(target, file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`); } catch (err) {
@@ -370,16 +370,16 @@ function wireClaudeMd() {
   console.log(`  ${current ? 'updated' : 'created'} ${path.relative(target, file)}`);
 }
 
-function runFoundry(cliArgs) {
+function runEmberdoor(cliArgs) {
   try {
-    const out = execFileSync(process.execPath, [path.join(REPO, 'plugins', 'foundry-core', 'bin', 'foundry.mjs'), ...cliArgs], {
+    const out = execFileSync(process.execPath, [path.join(REPO, 'plugins', 'emberdoor-core', 'bin', 'emberdoor.mjs'), ...cliArgs], {
       cwd: target,
       encoding: 'utf8',
       env: { ...process.env, CLAUDE_PROJECT_DIR: target },
     });
     for (const line of out.trim().split('\n')) console.log(`  ${line}`);
   } catch (err) {
-    console.error(`  foundry ${cliArgs.join(' ')} failed: ${err.message}`);
+    console.error(`  emberdoor ${cliArgs.join(' ')} failed: ${err.message}`);
     // Without this the installer went on to print "Done." and exit 0 after a step
     // that actually failed, leaving the state directory missing.
     failed = true;
@@ -398,8 +398,8 @@ function copyTree(from, to, plugin, rel) {
 
 /**
  * Copy one file and record it. A destination that already existed and was not put there by an
- * earlier Foundry install is flagged `preexisting`: it is overwritten (as before), but
- * `foundry uninstall` will never delete it.
+ * earlier Emberdoor install is flagged `preexisting`: it is overwritten (as before), but
+ * `emberdoor uninstall` will never delete it.
  */
 function copyRecorded(src, dst, plugin, rel) {
   const recordedPath = toPosix(path.relative(target, dst));
@@ -422,7 +422,7 @@ function copyRecorded(src, dst, plugin, rel) {
   });
 }
 
-/** Write .foundry/install-state.json, unioning with what an earlier run recorded. */
+/** Write .emberdoor/install-state.json, unioning with what an earlier run recorded. */
 function writeInstallState() {
   const union = (a, b, key = (x) => JSON.stringify(x)) => {
     const seen = new Map();
@@ -435,7 +435,7 @@ function writeInstallState() {
     version: STATE_VERSION,
     installedAt: new Date().toISOString(),
     mode,
-    // Informational only: `foundry repair` restores from its own plugin tree, never from here.
+    // Informational only: `emberdoor repair` restores from its own plugin tree, never from here.
     repo: REPO,
     plugins: unique([...(previous?.plugins || []), ...plugins]),
     files: [...kept, ...recordedFiles.values()].sort((a, b) => a.path.localeCompare(b.path)),
@@ -533,7 +533,7 @@ function parseArgs(argv) {
 }
 function usage(code, message) {
   if (message) console.error(`error: ${message}\n`);
-  console.log(`Install Foundry into a project.
+  console.log(`Install Emberdoor into a project.
 
   node scripts/install.mjs [options]
 

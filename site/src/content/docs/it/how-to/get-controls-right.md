@@ -9,7 +9,7 @@ last_reviewed: "2026-12-24"
 Usa questa pagina quando scrivi un modulo, un menu a tendina, un pulsante o un messaggio, oppure quando
 un'interfaccia funziona ma sembra ancora incompiuta.
 
-Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo. Non si installa nulla.
+Prerequisiti: il plugin `emberdoor-dev` e Node.js 22 o successivo. Non si installa nulla.
 
 ## Costruire con le regole
 
@@ -17,7 +17,7 @@ Chiedi ciò che ti serve. Claude usa la skill da solo quando il lavoro tocca que
 chiamarla:
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:design-controls  Aggiungi il campo cliente al modulo della fattura. I clienti sono circa 400.
+/emberdoor-dev:design-controls  Aggiungi il campo cliente al modulo della fattura. I clienti sono circa 400.
 ```
 
 Le regole sono brevi e si può rispondere con un sì o un no. Eccone alcune:
@@ -32,7 +32,7 @@ Le regole sono brevi e si può rispondere con un sì o un no. Eccone alcune:
 | Feedback | Ogni pressione riceve subito una risposta. Un messaggio dice di che tipo è con una parola e un'icona, non solo con un colore. |
 
 Ogni regola riporta il motivo e la fonte, e dice se la fonte è uno standard, una linea guida o un giudizio
-di Foundry.
+di Emberdoor.
 
 ## Partire dal riferimento
 
@@ -82,13 +82,13 @@ risposta vecchia non passa inosservata.
 
 - Lo script legge la pagina. Non preme tasti e non ascolta uno screen reader: fallo a mano.
 - Un menu che uno script disegna più tardi non viene visto, e nemmeno un elemento cliccabile senza ruolo.
-- Senza il controllo di pagina di Foundry e un browser Chromium, le misure vengono dagli stili. Una misura che
+- Senza il controllo di pagina di Emberdoor e un browser Chromium, le misure vengono dagli stili. Una misura che
   gli stili non stabiliscono è segnalata come `NOT CHECKED`.
 - Negli stili sono riconosciuti i modi più comuni di nascondere un'etichetta, non tutti.
 - Lo stesso verbo sugli elementi di un elenco conta come una sola azione. "OK" passa in una finestra di dialogo che
   chiede qualcosa senza punto interrogativo.
 - Gli elenchi di parole vaghe coprono inglese, italiano, francese, tedesco, spagnolo e portoghese, e sono un
-  giudizio di Foundry. Puoi aggiungere i tuoi con `--words`.
+  giudizio di Emberdoor. Puoi aggiungere i tuoi con `--words`.
 - Un risultato pulito non è una dichiarazione di accessibilità. Per quella usa
-  `/foundry-dev:audit-accessibility`.
+  `/emberdoor-dev:audit-accessibility`.
 - Non c'è un riferimento per calendari, tabelle o caricamento di file.

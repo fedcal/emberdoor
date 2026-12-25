@@ -9,7 +9,7 @@ last_reviewed: "2026-12-24"
 Use this page when you write a form, a dropdown, a menu, a button or a message, or when an interface works
 and still feels unfinished.
 
-Prerequisites: the `foundry-dev` plugin and Node.js 22 or later. Nothing is installed.
+Prerequisites: the `emberdoor-dev` plugin and Node.js 22 or later. Nothing is installed.
 
 ## Build with the rules
 
@@ -17,7 +17,7 @@ Ask for what you need. Claude uses the skill on its own when the work touches th
 call it:
 
 ```text title="Claude Code prompt"
-/foundry-dev:design-controls  Add a customer field to the invoice form. There are about 400 customers.
+/emberdoor-dev:design-controls  Add a customer field to the invoice form. There are about 400 customers.
 ```
 
 The rules are short and can be answered with yes or no. Some of them:
@@ -32,7 +32,7 @@ The rules are short and can be answered with yes or no. Some of them:
 | Feedback | Every press is answered at once. A message says its kind with a word and an icon, not only a colour. |
 
 Each rule gives its reason and its source, and says whether that source is a standard, a guideline or
-Foundry's own judgement.
+Emberdoor's own judgement.
 
 ## Start from the reference
 
@@ -80,12 +80,12 @@ A finding cannot be excused. An answer that fits no line is reported, so that an
 
 - The script reads the page. It does not press keys, and it does not hear a screen reader. Do both by hand.
 - A menu that a script draws later is not seen. Neither is a clickable element that has no role.
-- Without the page check of Foundry and a Chromium browser, sizes come from the styles. A size they do not
+- Without the page check of Emberdoor and a Chromium browser, sizes come from the styles. A size they do not
   settle is reported as `NOT CHECKED`.
 - The common ways to hide a label are recognised in the styles, not all of them.
 - The same verb on the items of a list counts as one action. "OK" passes in a dialog that asks something without a
   question mark.
-- The lists of vague words cover English, Italian, French, German, Spanish and Portuguese, and are Foundry's
+- The lists of vague words cover English, Italian, French, German, Spanish and Portuguese, and are Emberdoor's
   judgement. You can add yours with `--words`.
-- A clean result is not a statement of accessibility. For that, use `/foundry-dev:audit-accessibility`.
+- A clean result is not a statement of accessibility. For that, use `/emberdoor-dev:audit-accessibility`.
 - There is no reference for date pickers, tables or file upload.

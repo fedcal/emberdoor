@@ -1,14 +1,14 @@
 ---
 title: Contabilità dei token e budget
-description: "Come Foundry registra l'uso misurato dei token, etichetta ogni cifra stimata o misurata, riporta il rapporto di cache-read e avvisa se si supera il budget."
+description: "Come Emberdoor registra l'uso misurato dei token, etichetta ogni cifra stimata o misurata, riporta il rapporto di cache-read e avvisa se si supera il budget."
 sidebar:
   order: 10
 last_reviewed: "2026-12-08"
 ---
 
-Foundry stampava un solo tipo di numero: una stima a circa quattro caratteri per token. Da M69 ogni
-cifra è etichettata `[estimated]` o `[measured]`, e `foundry usage ingest` è il modo in cui entra un
-numero misurato. Il denaro non si calcola qui: resta in `foundry-economics` e in `pricing.json`.
+Emberdoor stampava un solo tipo di numero: una stima a circa quattro caratteri per token. Da M69 ogni
+cifra è etichettata `[estimated]` o `[measured]`, e `emberdoor usage ingest` è il modo in cui entra un
+numero misurato. Il denaro non si calcola qui: resta in `emberdoor-economics` e in `pricing.json`.
 
 ## Che cosa conta come misurato, e da dove
 
@@ -19,12 +19,12 @@ numero misurato. Il denaro non si calcola qui: resta in `foundry-economics` e in
 | `/cost` e `/usage` | Solo interattivi | non leggibili da macchina qui |
 
 La forma della trascrizione può cambiare a ogni release. Preferisci la fonte OpenTelemetry e usa le
-trascrizioni come ripiego. Se entrambe coprono una sessione, Foundry conta le righe OpenTelemetry e
+trascrizioni come ripiego. Se entrambe coprono una sessione, Emberdoor conta le righe OpenTelemetry e
 ignora quelle della trascrizione di quella sessione: nulla è contato due volte.
 
 ## Raccogliere le metriche OpenTelemetry su file
 
-Foundry legge solo file e non ascolta sulla rete. Serve un collector che scriva OTLP/JSON su disco.
+Emberdoor legge solo file e non ascolta sulla rete. Serve un collector che scriva OTLP/JSON su disco.
 Le variabili di Claude Code qui sotto sono documentate; l'exporter `file` del collector è descritto
 nella documentazione dell'OpenTelemetry Collector. **I test di questo repository girano su fixture
 della forma OTLP/JSON, non su un export di un collector reale**: controlla il primo export prima di
@@ -63,15 +63,15 @@ richieste `plugin_model_*` sono contate solo da 2.1.324: i totali salgono a quel
 ## Ingestione
 
 ```bash
-foundry usage ingest otel-metrics.jsonl --wave audit-2026-12
-foundry usage ingest ~/.claude/projects/<progetto>/<sessione>.jsonl
-foundry tokens
+emberdoor usage ingest otel-metrics.jsonl --wave audit-2026-12
+emberdoor usage ingest ~/.claude/projects/<progetto>/<sessione>.jsonl
+emberdoor tokens
 ```
 
 Il formato è riconosciuto dal contenuto. `--wave` e `--workflow` etichettano le righe perché un
 budget le trovi. Ingerire due volte lo stesso contenuto non scrive nulla la seconda volta.
 
-**Conteggi, mai contenuto.** Ogni riga è un evento `usage` in `.foundry/metrics/events.jsonl`
+**Conteggi, mai contenuto.** Ogni riga è un evento `usage` in `.emberdoor/metrics/events.jsonl`
 costruito da una lista di chiavi ammesse: `session`, `agent`, `skill`, `plugin`, `model`, `source`,
 `wave`, `workflow`, `input`, `output`, `cacheRead`, `cacheCreation` e `batch`. I campi nome devono
 sembrare identificatori, quindi una frase in un campo nome viene scartata. I lettori non aprono mai
@@ -84,22 +84,22 @@ La fixture è un trascritto sintetico con due risposte dell'assistente; i conteg
 
 <!-- gen:ingest -->
 ```text
-$ foundry usage ingest session.jsonl --wave audit-2026-12
+$ emberdoor usage ingest session.jsonl --wave audit-2026-12
 Recorded 1 usage event(s) from the transcript source. Counts only; no prompt or tool content is read.  [exit 0]
 
-$ foundry usage ingest session.jsonl --wave audit-2026-12
+$ emberdoor usage ingest session.jsonl --wave audit-2026-12
 Already ingested (same content): transcript source, nothing written.  [exit 0]
 
-$ foundry usage ingest
-usage: foundry usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]  [exit 1]
+$ emberdoor usage ingest
+usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]  [exit 1]
 ```
 <!-- /gen:ingest -->
 
-Ogni riga `[measured]` di `foundry tokens` ha la forma `<gruppo> <nome>  in N  out N  cache-read N  cache-write N  cache-read ratio R [measured]`, con una riga per sessione, agente, modello, plugin, skill, wave e workflow presenti negli eventi ingeriti:
+Ogni riga `[measured]` di `emberdoor tokens` ha la forma `<gruppo> <nome>  in N  out N  cache-read N  cache-write N  cache-read ratio R [measured]`, con una riga per sessione, agente, modello, plugin, skill, wave e workflow presenti negli eventi ingeriti:
 
 <!-- gen:measured -->
 ```text
-$ foundry tokens   (measured section only)
+$ emberdoor tokens   (measured section only)
 Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   total                          in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   session s1                     in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
@@ -111,7 +111,7 @@ Measured usage (from OpenTelemetry metrics or transcripts you ingested)
 
 ## Etichette e rapporto di cache-read
 
-`foundry tokens` e l'MCP `token_report` marcano ogni cifra `estimated` o `measured`
+`emberdoor tokens` e l'MCP `token_report` marcano ogni cifra `estimated` o `measured`
 (`"basis": "estimated"` in `token_report`). Senza ingestione tutte le cifre sono stime e l'output lo
 dice.
 
@@ -122,7 +122,7 @@ Il rapporto di cache-read è i token di cache-read divisi per tutti i token di i
 ## Costo
 
 ```bash
-node plugins/foundry-economics/skills/ai-spend-report/scripts/aggregate-events.mjs
+node plugins/emberdoor-economics/skills/ai-spend-report/scripts/aggregate-events.mjs
 ```
 
 Il report aggiunge una tabella di uso misurato: uso per la voce corrispondente di `pricing.json`. Un
@@ -137,19 +137,19 @@ resta senza prezzo.
 { "tokenBudgets": { "audit-2026-12": { "tokens": 2000000, "scope": "wave" } } }
 ```
 
-`scope` è `wave` (predefinito) o `workflow`. A `SessionEnd` Foundry confronta il totale misurato
+`scope` è `wave` (predefinito) o `workflow`. A `SessionEnd` Emberdoor confronta il totale misurato
 delle righe etichettate con quel nome; se non ce ne sono, stima dagli artefatti in
-`.foundry/blackboard/<nome>/`. Oltre il budget stampa una riga su stderr e registra `budgetWarnings`
+`.emberdoor/blackboard/<nome>/`. Oltre il budget stampa una riga su stderr e registra `budgetWarnings`
 sull'evento `session_end` esistente, dichiarando `measured` o `estimated`. Non esiste un terzo tipo
 di evento.
 
 **I budget avvisano soltanto.** Nessun hook è verificato nel fermare un'ondata o un workflow in corso,
 in modalità interattiva e headless. `"mode": "stop"` è quindi rifiutato dalla validazione della
-configurazione con un messaggio (lo mostra `foundry doctor`) e la voce non viene applicata. Non viene
+configurazione con un messaggio (lo mostra `emberdoor doctor`) e la voce non viene applicata. Non viene
 mai accettato e poi ignorato.
 
 ## Cambi di modello
 
 `PostModelSwitch` scrive un evento `model_switch` con `session`, `from`, `to` e l'origine del cambio
 quando Claude Code ne riporta una fra `command`, `picker`, `sdk`, `auto` o `resume`. Se un cambio
-invalidi la cache del prompt non è stabilito, quindi Foundry non stampa alcun avviso sulla cache.
+invalidi la cache del prompt non è stabilito, quindi Emberdoor non stampa alcun avviso sulla cache.

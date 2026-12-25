@@ -1,7 +1,7 @@
 /**
  * Renders plugins/<name>/README.md. Node standard library only.
  *
- * Generated from the plugin's own files: manifest, agents, skills, hooks, and (for foundry-core)
+ * Generated from the plugin's own files: manifest, agents, skills, hooks, and (for emberdoor-core)
  * the kernel's config defaults. The hand-written part lives in scripts/data/plugin-readmes.json.
  * Every function takes the repository root so tests can point it at a throwaway tree.
  */
@@ -11,12 +11,12 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseFrontmatter, outputContract, splitDescription, table, code } from '../../site/scripts/lib/catalog.mjs';
 
-export const SITE = 'https://fedcal.github.io/foundry/en';
-export const REPO_URL = 'https://github.com/fedcal/foundry';
+export const SITE = 'https://emberdoor.federicocalo.dev/en';
+export const REPO_URL = 'https://github.com/fedcal/emberdoor';
 
 const readJson = (root, ...p) => JSON.parse(fs.readFileSync(path.join(root, ...p), 'utf8'));
 const list = (v) => (Array.isArray(v) ? v : String(v ?? '').split(/[,\s]+/).filter(Boolean));
-const MCP = /^mcp__plugin_foundry-core_foundry__/;
+const MCP = /^mcp__plugin_emberdoor-core_emberdoor__/;
 
 export function pluginNames(root) {
   return readJson(root, '.claude-plugin', 'marketplace.json').plugins.map((p) => p.name);
@@ -45,7 +45,7 @@ export function loadSkills(root, plugin) {
   return fs.readdirSync(dir).sort().filter((d) => fs.existsSync(path.join(dir, d, 'SKILL.md'))).map((d) => {
     const { data } = parseFrontmatter(fs.readFileSync(path.join(dir, d, 'SKILL.md'), 'utf8'));
     const meta = data.metadata || {};
-    return { plugin, name: data.name, description: data.description, hint: data['argument-hint'] ?? '', io: meta['foundry.io'] || null };
+    return { plugin, name: data.name, description: data.description, hint: data['argument-hint'] ?? '', io: meta['emberdoor.io'] || null };
   });
 }
 
@@ -120,19 +120,19 @@ export function renderHooks(rows, purposes, plugin) {
 }
 
 export function renderInstall(plugin, manifest) {
-  const lines = ['/plugin marketplace add fedcal/foundry', `/plugin install ${plugin}@foundry`];
-  if (manifest.defaultEnabled !== true) lines.push(`/plugin enable ${plugin}@foundry`);
+  const lines = ['/plugin marketplace add fedcal/emberdoor', `/plugin install ${plugin}@emberdoor`];
+  if (manifest.defaultEnabled !== true) lines.push(`/plugin enable ${plugin}@emberdoor`);
   const dep = (manifest.dependencies || []).map((d) => d.name).join(', ');
   const intro = manifest.defaultEnabled === true
     ? 'Run these in Claude Code. The plugin ships `defaultEnabled: true`, so no `/plugin enable` is needed. Restart Claude Code or run `/reload-plugins` afterwards.'
-    : `Run these in Claude Code. The plugin ships \`defaultEnabled: false\`, so nothing loads until \`/plugin enable\` runs. It depends on \`${dep || 'foundry-core'}\`, which the install pulls in. Restart Claude Code or run \`/reload-plugins\` afterwards.`;
+    : `Run these in Claude Code. The plugin ships \`defaultEnabled: false\`, so nothing loads until \`/plugin enable\` runs. It depends on \`${dep || 'emberdoor-core'}\`, which the install pulls in. Restart Claude Code or run \`/reload-plugins\` afterwards.`;
   return `${intro}\n\n\`\`\`text\n${lines.join('\n')}\n\`\`\``;
 }
 
 async function coreConfig(root) {
   const keys = readJson(root, 'site', 'scripts', 'data', 'config-keys.json');
-  const { config } = await import(pathToFileURL(path.join(root, 'plugins', 'foundry-core', 'lib', 'foundry.mjs')).href);
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-readme-'));
+  const { config } = await import(pathToFileURL(path.join(root, 'plugins', 'emberdoor-core', 'lib', 'emberdoor.mjs')).href);
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-readme-'));
   try {
     const defaults = config(empty);
     const names = [...Object.keys(defaults), 'scale', 'connectors'].filter((k, i, a) => a.indexOf(k) === i);
@@ -152,19 +152,19 @@ async function coreConfig(root) {
 
 async function renderConfig(root, plugin, spec) {
   if (spec.config.core) {
-    return `\`foundry init\` writes the project config file under \`.foundry/\`. The kernel reads these keys, with these defaults.\n\n${await coreConfig(root)}`;
+    return `\`emberdoor init\` writes the project config file under \`.emberdoor/\`. The kernel reads these keys, with these defaults.\n\n${await coreConfig(root)}`;
   }
   const keys = spec.config.keys || [];
   const lead = keys.length
-    ? `${plugin} has no configuration file of its own. It reads ${keys.map(code).join(', ')} from the project config under \`.foundry/\`.`
-    : `${plugin} reads no key of its own from the project config under \`.foundry/\`.`;
+    ? `${plugin} has no configuration file of its own. It reads ${keys.map(code).join(', ')} from the project config under \`.emberdoor/\`.`
+    : `${plugin} reads no key of its own from the project config under \`.emberdoor/\`.`;
   return `${lead}${spec.config.note ? ` ${spec.config.note}` : ''} Key reference: [Configuration](${SITE}/reference/configuration/).`;
 }
 
 /** The whole README for one plugin, as a string. */
 export async function renderReadme(root, plugin, spec, purposes, examples) {
   const manifest = readJson(root, 'plugins', plugin, '.claude-plugin', 'plugin.json');
-  const short = plugin.replace('foundry-', '');
+  const short = plugin.replace('emberdoor-', '');
   const agents = loadAgents(root, plugin);
   const skills = loadSkills(root, plugin);
   const exKey = spec.example.skill;
@@ -174,7 +174,7 @@ export async function renderReadme(root, plugin, spec, purposes, examples) {
   const exCmd = `/${exKey}${examples[exKey] ? ` ${examples[exKey]}` : ''}`;
   const notFor = [];
   for (const a of agents) for (const s of notForSentences(a.description)) notFor.push(`\`${a.name}\`: ${s}`);
-  const status = manifest.metadata?.foundry?.status ?? 'unspecified';
+  const status = manifest.metadata?.emberdoor?.status ?? 'unspecified';
 
   const out = [];
   out.push(`# ${plugin}`, '', spec.summary, '');

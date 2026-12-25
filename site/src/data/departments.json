@@ -48,8 +48,8 @@
   ],
   "plugins": {
     "core": {
-      "en": "The kernel: the gates, the contracts between agents, governed memory and the `foundry` command.",
-      "it": "Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`."
+      "en": "The kernel: the gates, the contracts between agents, governed memory and the `emberdoor` command.",
+      "it": "Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `emberdoor`."
     },
     "dev": {
       "en": "Engineering: architecture, API design, security, integrations, UX and accessibility.",

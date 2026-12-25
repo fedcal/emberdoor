@@ -1,9 +1,9 @@
 {
-  "name": "foundry-docs",
+  "name": "emberdoor-docs",
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Documentation site for Foundry for Claude Code",
+  "description": "Documentation site for Emberdoor for Claude Code",
   "scripts": {
     "dev": "astro dev",
     "gen": "node scripts/run-gen.mjs",
