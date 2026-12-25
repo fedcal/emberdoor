@@ -1,0 +1,70 @@
+# The analysis of a task
+
+For slice T7 of [the plan](../../../docs/requirements/app-tasks-plan.md), and for whoever writes or reads an analysis after it: T8, K2, C3 and C4.
+The only file of the app that knows the form is `src/core/tasks/analysis.mjs`.
+
+## The document
+
+One file for each task: `docs/tasks/<key>/analysis.md` or `analisi.md`, on the branch `analysis/<key>`. The file that is there says the language.
+**Both files together are an error**, and so is one of the two names with other capital letters: nobody could say which one was approved.
+
+It has twelve parts. Each is a heading of the second level with exactly this name; capital letters and spaces do not matter.
+
+| Id | `analysis.md` | `analisi.md` |
+|---|---|---|
+| `goal` | Goal | Obiettivo |
+| `outcome` | What a person will be able to do | Che cosa potrà fare la persona |
+| `changes` | What changes | Che cosa cambia |
+| `files` | Files that change | File toccati |
+| `discarded` | Alternatives set aside | Alternative scartate |
+| `risks` | Risks | Rischi |
+| `outside` | Outside this task | Fuori da questa attività |
+| `proofs` | Planned proofs | Prove previste |
+| `documents` | Documents to update | Documenti da aggiornare |
+| `estimate` | Estimate | Stima |
+| `questions` | Questions | Domande |
+| `unknown` | What is not known | Che cosa non so |
+
+- A part with no words is empty, and so is one with only a comment, headings, the names of columns, or "to do". What is empty on purpose is written: "No risk was found".
+- Other headings of the first or second level are allowed. They end the part before them.
+- Everything is read from the tree of the [reader of documents](document-reader.md), so a heading in a quote, a list or a block of code is not a part.
+
+## The conditions
+
+**Every row of every table in `proofs` is a condition**, with three columns: `**C1.** what has to be true`, the proof of the code, and the proof in the product.
+
+- A number is `C1` to `C999` and never changes. `nextCondition(texts)` gives a new one, above every number of every version and of the draft, so the number of a condition that was taken away is not used again. `movedNumbers` finds a number that now stands for another condition.
+- A proof that is not needed says why: "None: the proof of the code is enough". "None" alone is a proof that is missing.
+- That one condition is about what goes wrong and one about a limit (REQ-DESK-210) cannot be read from the words. The page asks for it, and nothing checks it.
+
+## The questions
+
+In `questions`, `- [ ] …` is a question without an answer, and `- [x] … the answer` has one. Any other sentence of that part with a question mark is open as well.
+**An open question stops the approval.** Its number is `blocking` in the fact of the step.
+
+## What the task touches
+
+The table of [interface 1.4](../../../docs/requirements/app-tasks-interfaces.md) can be in any part, and the app writes it in `changes`. `touchesIn(text)` answers `{ problem, touches, doubts, bare }`, always with the
+sixteen areas. K2 writes a second reader in the plugin, and `plugins/emberdoor-core/test/fixtures/task-touches.json` holds the two together. The rules that a reader without a tree can follow too:
+
+- The words `emberdoor:touches` are in the whole document once, in `<!-- emberdoor:touches -->`. Twice is two tables, also in a sentence.
+- The mark is alone on its line, from the first column, outside a block of code. The table begins on the next line and has four columns. Every line under it, up to an empty one, is a row.
+- Names, answers and kinds are read as they are written, with one pair of backticks taken away. A name that only looks like one of ours when it is drawn is a name that is not understood.
+- *Where* counts when it has a letter or a digit, no character that is not seen, and at most 1,000 characters.
+
+A row that is not known does not stop the approval: it is shown, and lets nobody go.
+
+## What is missing
+
+`readAnalysis(text, { language })` says in `missing` what stops the approval, as `what:which`:
+
+| Code | Means |
+|---|---|
+| `section:<id>` | the part is not there, or is empty |
+| `section-twice:<id>` | the part is there twice |
+| `no-conditions:` | no condition |
+| `no-number:<row>` | a row of a condition without a number |
+| `number-twice:<C1>` | two conditions with the same number |
+| `code-proof:<C1>`, `product-proof:<C1>` | the proof that lacks |
+
+**What is not understood counts as missing.** A text that is not an analysis lacks all twelve parts.

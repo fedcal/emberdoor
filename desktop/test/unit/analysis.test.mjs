@@ -1,0 +1,284 @@
+/** The analysis of a task as a document (slice T7): its parts, its conditions, what it touches, and where it is. */
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  AREAS, branchOf, fileIn, folderOf, isClean, isWholeKind, LANGUAGES, movedNumbers, nextCondition, readAnalysis, SECTIONS, skeletonOf, touchesIn, touchesTable,
+} from '../../src/core/tasks/analysis.mjs';
+import { carriesKey, isBranch } from '../../src/core/tasks/github-write-paths.mjs';
+import { readDocument } from '../../src/core/tasks/document/read.mjs';
+import { loadTeamRules, proposeTeam } from '../../../plugins/emberdoor-core/lib/task-team.mjs';
+
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+const { cases } = readJson('../../../plugins/emberdoor-core/test/fixtures/task-touches.json');
+const rules = loadTeamRules();
+const NOT_KNOWN = { answer: 'not-known', point: null };
+const ids = SECTIONS.map(({ id }) => id);
+
+const CONDITIONS = '| It is done when | Proof of the code | Proof in the product |\n|---|---|---|\n| **C1.** The customer moves it | From the link to the new time | Move one from a message |\n| **C2.** The old time is free again | It can be booked at once | None: the proof of the code is enough |';
+/** A whole document in English. `more` puts another text in a section, or takes it out with null. */
+function whole(more = {}, language = 'en') {
+  const text = { proofs: CONDITIONS, questions: '- [x] Does it count at once? Yes, said by Marta.', ...more };
+  const parts = SECTIONS.filter(({ id }) => text[id] !== null).map(({ id, title }) => `## ${title[language]}\n\n${text[id] ?? `Something about ${id}.`}`);
+  return `${['# Move a booking', ...parts].join('\n\n')}\n`;
+}
+const read = (text, language = 'en') => readAnalysis(text, { language });
+const gapsOf = (text, language) => read(text, language).missing;
+
+describe('what the task touches', () => {
+  test('the areas are those of the one list, in its order', () => {
+    assert.deepEqual([...AREAS], Object.keys(rules.areas));
+  });
+
+  for (const { name, text, problem, touches } of cases) {
+    test(name, () => {
+      const found = touchesIn(text.join('\n'));
+      assert.equal(found.problem, problem);
+      assert.deepEqual(found.touches, Object.fromEntries(AREAS.map((area) => [area, touches[area] ?? NOT_KNOWN])));
+      // The rule of the framework finds nothing more to doubt in what this reader answers: both let the same people go.
+      const { notAnswered } = proposeTeam({ touches: found.touches }, { installed: null, rules });
+      assert.deepEqual(notAnswered.toSorted(), AREAS.filter((area) => found.touches[area].answer === 'not-known').toSorted());
+    });
+  }
+
+  test('every way of being not known has a case', () => {
+    const doubts = new Set(cases.flatMap(({ text }) => Object.values(touchesIn(text.join('\n')).doubts)));
+    assert.deepEqual([...doubts].sort(), ['answer-not-understood', 'area-said-twice', 'name-not-understood', 'no-code-with-kinds', 'no-without-a-place', 'people-data-disagree', 'too-many-cells']);
+  });
+
+  test('a place longer than what the framework reads says nothing', () => {
+    const row = (length) => touchesIn(touchesTable({ code: { answer: 'no', point: 'a'.repeat(length) } })).touches.code.answer;
+    assert.deepEqual([row(1000), row(1001)], ['no', 'not-known']);
+  });
+
+  test('a yes that names nothing is still a yes, and is named', () => {
+    assert.deepEqual(touchesIn(touchesTable({ screens: { answer: 'yes', point: null }, law: { answer: 'yes', point: 'C1' } })).bare, ['screens']);
+  });
+
+  test('the table that the app writes begins with every row not known, and is read back as it was given', () => {
+    const empty = touchesIn(touchesTable());
+    assert.deepEqual(empty, { problem: null, touches: Object.fromEntries(AREAS.map((area) => [area, NOT_KNOWN])), doubts: {}, bare: [] });
+    assert.equal(touchesTable().split('\n').length, 3 + 16);
+    const given = { code: { answer: 'yes', point: 'C1; `a|b`\nand more', kinds: ['spring-boot', 'c++'] }, 'customer-data': { answer: 'no', point: 'Risks' } };
+    const { touches } = touchesIn(touchesTable(given));
+    assert.deepEqual(touches.code, { answer: 'yes', point: 'C1; `a|b` and more', kinds: ['spring-boot', 'c++'] });
+    assert.deepEqual(touches['customer-data'], given['customer-data']);
+  });
+
+  test('a kind is one name in small letters', () => {
+    assert.deepEqual(['spring-boot', 'c++', '.net', 'Spring Boot', 'python\n', ''].map(isWholeKind), [true, true, false, false, false, false]);
+  });
+});
+
+describe('the parts of the document', () => {
+  test('a whole one lacks nothing, in both languages', () => {
+    for (const language of LANGUAGES) {
+      const { ok, approvable, missing, open, sections } = read(whole({}, language), language);
+      assert.deepEqual({ ok, approvable, missing, open }, { ok: true, approvable: true, missing: [], open: [] });
+      assert.deepEqual(sections.map(({ id, state }) => [id, state]), ids.map((id) => [id, 'there']));
+    }
+  });
+
+  test('twelve parts, each with its name in both languages, and no name twice', () => {
+    assert.equal(ids.length, 12);
+    for (const language of LANGUAGES) assert.equal(new Set(SECTIONS.map(({ title }) => title[language].toLowerCase())).size, 12);
+  });
+
+  test('each part that is not there, or is empty, is named', () => {
+    for (const id of ids) {
+      const none = id === 'proofs' ? ['no-conditions:'] : [];
+      assert.deepEqual(gapsOf(whole({ [id]: null })), [`section:${id}`, ...none]);
+      for (const nothing of ['', '<!-- to write -->', '### Later', '…', 'TODO', 'da fare.', '| A | B |\n|---|---|']) {
+        assert.ok(gapsOf(whole({ [id]: nothing })).includes(`section:${id}`), `${id}: ${nothing}`);
+      }
+    }
+  });
+
+  test('what is empty on purpose is written, and is not empty', () => {
+    assert.deepEqual(gapsOf(whole({ risks: 'No risk was found.', questions: 'None.' })), []);
+  });
+
+  test('a part that is there twice is named', () => {
+    assert.deepEqual(gapsOf(`${whole()}\n## Risks\n\nAnother one.\n`), ['section-twice:risks']);
+  });
+
+  test('a name in the other language, in a quote, in a list or in a block of code is no part of this document', () => {
+    assert.equal(gapsOf(whole({}, 'it')).filter((gap) => gap.startsWith('section:')).length, 12);
+    for (const hidden of ['> ## Risks\n>\n> Many.', '- ## Risks\n\n  Many.', '```\n## Risks\n\nMany.\n```']) assert.deepEqual(gapsOf(whole({ risks: null, goal: `Why.\n\n${hidden}` })), ['section:risks']);
+  });
+
+  test('capital letters and spaces in a name do not matter, and another heading ends a part', () => {
+    assert.deepEqual(gapsOf(whole().replace('## Risks', '##   RISKS  ##')), []);
+    assert.deepEqual(gapsOf(whole({ risks: '## Notes\n\nSomething else.' })), ['section:risks']);
+    assert.deepEqual(gapsOf(whole({ risks: '# Notes\n\nSomething else.' })), ['section:risks']);
+  });
+
+  test('the table of what it touches is not a content of its part', () => {
+    assert.deepEqual(gapsOf(whole({ changes: `### What this task touches\n\n${touchesTable()}` })), ['section:changes']);
+  });
+
+  test('nothing that is not understood is ever whole', () => {
+    for (const text of ['', ' ', 'garbage', '\ufeff', '# Only a title', '<html><body>Goal</body></html>', '\u0000'.repeat(50)]) {
+      const found = read(text);
+      if (found.ok) assert.equal(found.missing.filter((gap) => gap.startsWith('section:')).length, 12, JSON.stringify(text));
+    }
+    assert.deepEqual(read('a'.repeat(1024 * 1024 + 1)), { ok: false, reason: 'too-large' });
+    assert.deepEqual(read(new Uint8Array([0xff, 0xfe, 0xfd])), { ok: false, reason: 'not-utf8' });
+    assert.throws(() => readAnalysis('text', { language: 'fr' }));
+  });
+
+  test('each part says where it is in the text, and they can be cut out of it', () => {
+    for (const end of ['\n', '\r\n']) {
+      const text = whole().replaceAll('\n', end);
+      for (const { id, from, body, to } of read(text).sections) {
+        assert.ok(text.slice(from, to).startsWith('## '), id);
+        if (id !== 'proofs' && id !== 'questions') assert.equal(text.slice(body, to).trim(), `Something about ${id}.`);
+      }
+    }
+    const under = read(whole().replace('## Risks', 'Risks\n-----'));
+    const { from, body, to } = under.sections.find(({ id }) => id === 'risks');
+    assert.equal(under.missing.length, 0);
+    assert.equal(whole().replace('## Risks', 'Risks\n-----').slice(from, to).startsWith('Risks'), true);
+    assert.equal(whole().replace('## Risks', 'Risks\n-----').slice(body, to).trim(), 'Something about risks.');
+  });
+
+  test('a document on which nobody may approve says so', () => {
+    const { approvable, warning } = read(whole({ goal: '[a][b]\n\n[b]: https://a.example\n[b]: https://b.example' }));
+    assert.deepEqual({ approvable, warning }, { approvable: false, warning: 'label-defined-twice' });
+  });
+});
+
+describe('the questions', () => {
+  test('one without a tick is open, and one with a tick is answered', () => {
+    const { open } = read(whole({ questions: '- [ ] Does it count at once?\n- [x] How many times? No limit.\n- [ ] And the shop' }));
+    assert.deepEqual(open, ['Does it count at once?', 'And the shop']);
+  });
+
+  test('a question that is written in another way is open as well', () => {
+    for (const text of ['Does it count at once?', '1. Does it count at once?', '> - Does it count at once?', '### Does it count at once?\n\nYes.', '| Q |\n|---|\n| Does it count at once? |', '```\nDoes it count at once?\n```']) {
+      assert.equal(read(whole({ questions: text })).open.length, 1, text);
+    }
+    assert.deepEqual(read(whole({ goal: 'Why? Because.' })).open, []);
+  });
+
+  test('one under a tick, or in a part that is there twice, does not get away', () => {
+    assert.deepEqual(read(whole({ questions: '- [x] First? Yes\n  - [ ] Second' })).open, ['Second']);
+    assert.deepEqual(read(`${whole()}\n## Questions\n\n- [ ] Third\n`).open, ['Third']);
+  });
+});
+
+describe('the conditions', () => {
+  const rows = (...lines) => whole({ proofs: `| Done | Code | Product |\n|---|---|---|\n${lines.join('\n')}` });
+
+  test('each has its number, its words and its two proofs', () => {
+    assert.deepEqual(read(whole()).conditions, [
+      { id: 'C1', text: 'The customer moves it', code: 'From the link to the new time', product: 'Move one from a message' },
+      { id: 'C2', text: 'The old time is free again', code: 'It can be booked at once', product: 'None: the proof of the code is enough' },
+    ]);
+  });
+
+  test('one without a proof is named, with the proof that lacks', () => {
+    assert.deepEqual(gapsOf(rows('| C1. One | a test | |', '| C2. Two | | by hand |', '| C3. Three |', '| C4. Four | a | b |')), ['product-proof:C1', 'code-proof:C2', 'code-proof:C3', 'product-proof:C3']);
+  });
+
+  test('a proof that is not needed says why: the word alone is not enough', () => {
+    for (const word of ['None', 'none.', 'No', 'Nessuna', 'niente', 'n/a', '-', '—', 'TODO', '**None**']) assert.deepEqual(gapsOf(rows(`| C1. One | a test | ${word} |`)), ['product-proof:C1'], word);
+    assert.deepEqual(gapsOf(rows('| C1. One | a test | Nessuna: basta la prova del codice |')), []);
+  });
+
+  test('a row without a number, a number that is there twice, and no condition at all', () => {
+    assert.deepEqual(gapsOf(rows('| One | a | b |', '| C0. Two | a | b |', '| C1000. Three | a | b |', '| C1. | a | b |', '| C2. Four | a | b |')), ['no-number:1', 'no-number:2', 'no-number:3', 'no-number:4']);
+    assert.deepEqual(gapsOf(rows('| C1. One | a | b |', '| C1. Two | a | b |')), ['number-twice:C1']);
+    assert.deepEqual(gapsOf(whole({ proofs: 'We will see.' })), ['no-conditions:']);
+  });
+
+  test('every table of that part has conditions, also the second one and one in a quote', () => {
+    const other = '| Done | Code | Product |\n|---|---|---|\n| C3. Later | | |';
+    assert.deepEqual(gapsOf(whole({ proofs: `${CONDITIONS}\n\n${other}` })), ['code-proof:C3', 'product-proof:C3']);
+    assert.deepEqual(gapsOf(whole({ proofs: `${CONDITIONS}\n\n${other.replace(/^/gm, '> ')}` })), ['code-proof:C3', 'product-proof:C3']);
+  });
+
+  test('a new number is above every one that any version had, also of one that was taken away', () => {
+    const [first, second] = [rows('| **C1.** One | a | b |', '| C5. Two | a | b |'), rows('| C1. One | a | b |')];
+    assert.equal(nextCondition([]), 'C1');
+    assert.equal(nextCondition([second]), 'C2');
+    assert.equal(nextCondition([first, second]), 'C6');
+    assert.equal(nextCondition([first, 'cannot be read \u0000', second]), 'C6');
+    assert.equal(nextCondition([rows('| C999. One | a | b |')]), null);
+  });
+
+  test('a number that has become another condition is found, and other words for the same one are not', () => {
+    const [one, two, three] = [{ id: 'C1', text: 'One' }, { id: 'C2', text: 'Two' }, { id: 'C3', text: 'Three' }];
+    assert.deepEqual(movedNumbers([[one, two, three]], [one, { id: 'C2', text: 'Three' }]), ['C2']);
+    assert.deepEqual(movedNumbers([[one, two]], [one, { id: 'C2', text: 'Two, but better' }]), []);
+    assert.deepEqual(movedNumbers([[one, two], [one]], [one, { id: 'C2', text: 'Another' }]), ['C2']);
+    assert.deepEqual(movedNumbers([[one, two], [one]], [one, two]), []);
+    assert.deepEqual(movedNumbers([[one, two]], [{ id: 'C1', text: 'Two' }, { id: 'C2', text: 'One' }]), ['C1', 'C2']);
+    assert.deepEqual(movedNumbers([], [one]), []);
+  });
+});
+
+describe('where it is', () => {
+  test('one file for each task, in the language that is there; two languages are an error', () => {
+    assert.equal(folderOf('PRE-70'), 'docs/tasks/PRE-70');
+    assert.deepEqual(fileIn('PRE-70', []), { state: 'absent' });
+    assert.deepEqual(fileIn('PRE-70', ['approvals', 'analisi.md', 'team.json']), { state: 'found', path: 'docs/tasks/PRE-70/analisi.md', language: 'it' });
+    assert.deepEqual(fileIn('70', ['analysis.md']), { state: 'found', path: 'docs/tasks/70/analysis.md', language: 'en' });
+    assert.deepEqual(fileIn('70', ['analysis.md', 'analisi.md']), { state: 'two-languages' });
+    // On a disk that does not tell capital letters apart these are one file, and in git they are two.
+    assert.deepEqual(fileIn('70', ['Analysis.md']), { state: 'other-name' });
+    assert.deepEqual(fileIn('70', ['Analysis.md', 'analysis.md']), { state: 'two-languages' });
+  });
+
+  test('the branch carries the key of the task, as the writing on a platform asks', () => {
+    for (const [key, task] of [['70', 'github:example/orders#70'], ['PRE-70', 'jira:PRE#PRE-70'], ['LOCAL-t7kq2m', 'local:#LOCAL-t7kq2m']]) {
+      assert.equal(branchOf(key), `analysis/${key}`);
+      assert.ok(isBranch(branchOf(key)));
+      assert.ok(carriesKey(branchOf(key), task));
+    }
+    for (const key of ['', '../x', 'a/b', 'a..b', '-a', 'a\n', 'con', null]) assert.throws(() => branchOf(key), `${key}`);
+    assert.throws(() => folderOf('../x'));
+  });
+});
+
+describe('a new one', () => {
+  test('has the twelve parts and sixteen rows, and says of all of them that they lack', () => {
+    for (const language of LANGUAGES) {
+      const text = skeletonOf({ language, title: 'Move a booking' });
+      const { ok, approvable, missing, open, touches } = read(text, language);
+      assert.deepEqual({ ok, approvable, open }, { ok: true, approvable: true, open: [] });
+      assert.deepEqual(missing, [...ids.map((id) => `section:${id}`), 'no-conditions:']);
+      assert.deepEqual(Object.values(touches.touches), AREAS.map(() => NOT_KNOWN));
+    }
+  });
+
+  test('the title of the task is only words: it makes no link, no part and no hidden sign', () => {
+    const text = skeletonOf({ language: 'en', title: 'A [link](https://evil.example) `x` <b>\n## Risks\n\nNone \u202e| *y* emberdoor:touches' });
+    const { blocks, contents } = readDocument(text);
+    assert.equal(contents[0].text, 'A [link](https://evil.example) `x` <b> ## Risks None \uFFFD| *y* emberdoor:touches'.replace('emberdoor:touches', 'emberdoor touches'));
+    assert.ok(blocks[0].children.every(({ type }) => type === 'text'));
+    assert.equal(read(text).missing.length, 13);
+    assert.equal(read(text).touches.problem, null);
+  });
+});
+
+test('a text with a sign that is not seen cannot be kept', () => {
+  assert.ok(isClean('One\r\n\ttwo — tre è 👍🏽'));
+  for (const text of ['a\u200bb', 'a\u202eb', 'a\u0007b', '\ud800']) assert.ok(!isClean(text));
+});
+
+test('the time to read it grows with its length, and not faster', () => {
+  const time = (size) => {
+    const row = `| C1. ${'a '.repeat(20)}| b | c |\n`;
+    const text = whole({ proofs: `| A | B | C |\n|---|---|---|\n${row.repeat(size)}`, goal: '## x\n\n- [ ] ?\n\n'.repeat(size) });
+    const start = process.cpuUsage();
+    assert.equal(read(text).conditions.length, size);
+    nextCondition([text]);
+    const { user, system } = process.cpuUsage(start);
+    return (user + system) / 1000;
+  };
+  time(200);
+  const best = (size) => Math.min(...Array.from({ length: 5 }, () => time(size)));
+  const ratio = best(1600) / best(200);
+  assert.ok(ratio < 28, `8 times as long took ${ratio.toFixed(1)} times as much`);
+});
