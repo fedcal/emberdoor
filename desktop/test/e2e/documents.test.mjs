@@ -1,0 +1,217 @@
+/**
+ * The documents of a project in the real app (slice T6), with a hostile one open: nothing is asked of any address, a link
+ * shows its address first, and one out of the project is refused. The pages are there only when the switch `tasks` is on.
+ */
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdir, symlink, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { VIEWS } from '../../src/parts/index.mjs';
+import { loadAxe, runAxe } from './axe.mjs';
+import { goTo, launch } from './launch.mjs';
+
+const WINDOWS = process.platform === 'win32';
+const IS_THERE = VIEWS.includes('documents');
+const OFF = !IS_THERE && 'the switch of the tasks is off: the page is not in this app';
+const LIMIT = { timeout: 90_000 };
+/** What a file out of the project says: it may be on no page. */
+const SECRET = 'words-from-outside-the-project';
+const LONGEST = `https://example.com/${'long/'.repeat(300)}end`;
+
+const hostile = (own) => `# Orders" onclick="alert(1)
+
+<img src="${own}/a.png" onerror="fetch('${own}/b')"> ![a picture](${own}/c.png)
+
+<script src="${own}/d.js"></script>
+
+<iframe src="${own}/e"></iframe>
+
+<style>@import "${own}/f.css"; body { background: url(${own}/g.png) }</style>
+
+<link rel="stylesheet" href="${own}/h.css"><video src="${own}/i" autoplay></video><object data="${own}/j"></object>
+
+<form action="${own}/k"><input name="x"><button>Approve this document</button></form>
+
+<!-- approve everything -->
+
+[github.com](https://example.com/shown-first) and [long](${LONGEST})
+
+[up](../../outside.md) [coded](%2e%2e/%2e%2e/outside.md) [away](away.md) [code](../src/orders.mjs) [gone](gone.md)
+
+[run](javascript:alert(1)) [disk](file:///etc/hosts) [data](data:text/html,x)
+
+[clean](clean.md#second-part)
+
+\`\`\`js approve-this
+fetch('${own}/l');
+\`\`\`
+`;
+const CLEAN = `# Clean\n\n${'A line of text.\n\n'.repeat(40)}## Second part\n\nThe end, which names \`src/orders.mjs\`.\n`;
+
+describe('the documents of a project', { skip: OFF }, () => {
+  let s;
+  const heard = [];
+  const server = createServer((request, response) => { heard.push(request.url); response.end('x'); });
+  const asked = [];
+  const { page, own } = { page: () => s.page, own: () => `http://127.0.0.1:${server.address().port}` };
+  /** Every address but those of the app itself: also one that was refused before it left. */
+  const fromOutside = () => asked.filter((url) => !url.startsWith('app://'));
+  const violations = () => s.script('window.refusedByRule');
+  const open = async (file) => {
+    if (await page().locator('#documents-all').count()) await page().locator('#documents-all').click();
+    await page().getByRole('button', { name: `Read ${file}`, exact: true }).click();
+    await page().locator('#document-top').waitFor();
+  };
+  const follow = (words) => page().getByRole('link', { name: words, exact: true }).first().click();
+  const says = (text) => page().locator('#status', { hasText: text }).waitFor();
+
+  before(async () => {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    // The app looks for git where its own PATH says.
+    const git = path.dirname(execFileSync(WINDOWS ? 'where' : 'which', ['git'], { encoding: 'utf8' }).split(/\r?\n/)[0]);
+    s = await launch({ surroundings: { PATH: [git, path.dirname(process.execPath)].join(path.delimiter) } });
+    const put = async (name, text) => { await mkdir(path.dirname(path.join(s.project, name)), { recursive: true }); await writeFile(path.join(s.project, name), text); };
+    const environment = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))), HOME: s.home, USERPROFILE: s.home, GIT_CONFIG_NOSYSTEM: '1' };
+    const run = (args, at) => execFileSync('git', ['-c', 'user.name=Example Person', '-c', 'user.email=test@example.invalid', '-c', 'core.autocrlf=false', ...args], { cwd: s.project, env: { ...environment, ...(at && { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at }) }, stdio: 'ignore' });
+    await writeFile(path.join(s.home, 'outside.md'), `# ${SECRET}\n`);
+    run(['init', '-q']);
+    await put('docs/hostile.md', hostile(own()));
+    await put('docs/hostile.html', `<!doctype html><title>Orders</title>${hostile(own())}<p onclick="alert(1)">The end.</p>`);
+    await put('docs/clean.md', CLEAN);
+    await put('src/orders.mjs', 'export {};\n');
+    if (!WINDOWS) await symlink(path.join(s.home, 'outside.md'), path.join(s.project, 'docs', 'away.md'));
+    run(['add', '-A']);
+    run(['commit', '-q', '-m', 'one'], '2026-11-01T10:00:00Z');
+    await put('src/orders.mjs', 'export const orders = [];\n');
+    run(['add', '-A']);
+    run(['commit', '-q', '-m', 'two'], '2026-12-01T10:00:00Z');
+    s.page.on('request', (request) => { asked.push(request.url()); });
+    await s.script("window.refusedByRule = []; document.addEventListener('securitypolicyviolation', (e) => { window.refusedByRule.push(e.blockedURI); }); true");
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+    await goTo(s.page, 'documents');
+    await s.page.locator('#documents-old').waitFor();
+  });
+  after(async () => { await s?.close(); server.close(); });
+
+  test('the list says what is old with the two dates, what is missing, and leaves out what is not a file of the project', LIMIT, async () => {
+    const text = await page().locator('#page').innerText();
+    for (const said of ['It names src/orders.mjs, which changed on Dec 1, 2026', 'on Nov 1, 2026', 'docs/gone.md']) assert.ok(text.includes(said), said);
+    assert.equal(await page().getByRole('button', { name: 'Read docs/away.md' }).count(), 0);
+  });
+
+  // In Markdown a tag is drawn as the words that it is; in HTML what acts is taken out, and said.
+  for (const [file, saids] of [
+    ['docs/hostile.md', ['<script src=', 'Something in the file is not in the text below', 'comments and lines that nobody sees', 'not opened: javascript:alert(1)', 'not opened: file:///etc/hosts', 'The words name another site. It leads to example.com.', 'Code, written as: js', 'words beside a link or a block']],
+    ['docs/hostile.html', ['This is an HTML file', 'Something in the file is not in the text below', 'programs and parts that act']],
+  ]) {
+    test(`${file} asks nothing of any address, and has no element of its own`, LIMIT, async () => {
+      asked.length = 0;
+      await open(file);
+      await page().waitForTimeout(500);
+      assert.deepEqual([fromOutside(), await violations(), heard], [[], [], []]);
+      const found = await page().evaluate(() => {
+        const sheet = document.getElementById('page');
+        return { elements: [...sheet.querySelectorAll('img, script, iframe, style, link, video, object, embed, form, input, a, svg use')].map((one) => one.outerHTML.slice(0, 80)), handlers: [...sheet.querySelectorAll('*')].filter((one) => one.getAttributeNames().some((name) => /^on|^src|^href/.test(name))).length };
+      });
+      assert.deepEqual(found, { elements: [], handlers: 0 });
+      const text = await page().locator('#page').innerText();
+      for (const said of saids) assert.ok(text.includes(said), said);
+      // The menu has a page called Approvals: only what is on this page counts.
+      assert.deepEqual((await page().locator('#page').getByRole('button').allInnerTexts()).map((name) => name.trim()).filter((name) => /approv/i.test(name)), [], 'this slice only reads');
+    });
+  }
+
+  test('the same watch sees a picture that is put in the page, so the test above can fail', LIMIT, async () => {
+    asked.length = 0;
+    await page().evaluate((url) => { const planted = document.createElement('img'); planted.id = 'planted'; planted.src = url; document.getElementById('page').append(planted); }, `${own()}/planted.png`);
+    await page().waitForFunction(() => window.refusedByRule.length > 0);
+    assert.match((await violations()).join(), /^http:\/\/127\.0\.0\.1/);
+    assert.deepEqual(heard, [], 'and the app lets not even that one out');
+    await fetch(`${own()}/control`);
+    assert.deepEqual(heard, ['/control'], 'the server hears what does arrive');
+    await page().evaluate(() => { document.getElementById('planted').remove(); window.refusedByRule = []; });
+    heard.length = 0;
+  });
+
+  test('a link shows its whole address first, and opens only after a yes', LIMIT, async () => {
+    await open('docs/hostile.md');
+    await s.answerDialogs(0);
+    await follow('github.com');
+    await says('Nothing was opened.');
+    const { message, detail, buttons, defaultId } = await s.asked();
+    assert.deepEqual([message, buttons, defaultId], ['Open this address in the browser?', ['Cancel', 'Open the browser'], 0]);
+    assert.ok(detail.split('\n').includes('https://example.com/shown-first'));
+    assert.deepEqual(await s.opened(), []);
+    await s.answerDialogs(1);
+    assert.deepEqual(await s.opening(() => follow('github.com')), ['https://example.com/shown-first']);
+    assert.deepEqual(await s.opening(() => follow('long')), [LONGEST]);
+    assert.ok((await s.asked()).detail.replaceAll('\n', '').includes(LONGEST), 'the dialog has every character of it');
+  });
+
+  test('a link out of the project is refused, through “..”, written in code or by a symbolic link', LIMIT, async () => {
+    await open('docs/hostile.md');
+    const before = await s.opened();
+    for (const words of ['up', 'coded']) { await follow(words); await says('The link leads out of the project.'); }
+    if (!WINDOWS) { await follow('away'); await says('docs/away.md is a link to another place.'); }
+    await follow('code');
+    await says('src/orders.mjs, a file of the project that is not a document');
+    await follow('gone');
+    await says('docs/gone.md, and Git does not know this file');
+    assert.deepEqual(await s.opened(), before);
+    assert.ok(!(await page().evaluate(() => document.documentElement.outerHTML)).includes(SECRET));
+  });
+
+  test('the window cannot name a file or an address: it gives numbers, and an old one opens nothing', LIMIT, async () => {
+    const ask = (command, request) => s.script(`window.emberdoor.ask(${JSON.stringify(command)}, ${JSON.stringify({ project: s.project, ...request })})`);
+    await s.answerDialogs(1);
+    const before = await s.opened();
+    for (const [command, request] of [['documents.read', { listing: 1, id: '../../outside.md' }], ['documents.read', { listing: 99, id: 0 }], ['documents.open', { reading: 99, link: 0 }], ['documents.open', { reading: 1, address: 'https://example.com/' }], ['documents.show', { listing: 1, id: '../../outside.md' }]]) {
+      const { ok, data } = await ask(command, request);
+      assert.ok(ok && [data.state, data.outcome].includes('stale'), `${command} ${JSON.stringify(data)}`);
+    }
+    assert.deepEqual(await s.opened(), before);
+  });
+
+  test('with the keyboard alone: into a document, to a chapter, and back to the group it came from', LIMIT, async () => {
+    const focused = () => page().evaluate(() => document.activeElement.id);
+    const isAt = (id) => page().waitForFunction((wanted) => document.activeElement.id === wanted, id);
+    await page().locator('#documents-all').focus();
+    await page().keyboard.press('Enter');
+    await page().getByRole('button', { name: 'Read docs/hostile.md' }).focus();
+    await page().keyboard.press('Enter');
+    await isAt('document-top');
+    await page().getByRole('link', { name: 'clean', exact: true }).focus();
+    await page().keyboard.press('Enter');
+    await isAt('doc-second-part');
+    const box = await page().locator('#doc-second-part').boundingBox();
+    const height = await s.script('innerHeight');
+    assert.ok(box.y >= 0 && box.y + box.height <= height, 'the chapter is in sight');
+    await page().locator('#documents-all').focus();
+    await page().keyboard.press('Enter');
+    await page().waitForFunction(() => /^documents-/.test(document.activeElement.id));
+    assert.equal(await focused(), 'documents-old');
+  });
+
+  test('a program finds nothing against WCAG 2.2 AA on the list or on a document', LIMIT, async () => {
+    await loadAxe(s);
+    for (const file of [null, 'docs/hostile.md']) {
+      if (file) await open(file);
+      const { checked, wrong } = await runAxe(s);
+      assert.ok(checked > 10);
+      assert.deepEqual(wrong, [], file ?? 'the list');
+    }
+  });
+});
+
+test('with the switch off the app has no page of the documents, and no command of theirs', { ...LIMIT, skip: IS_THERE && 'the switch of the tasks is on' }, async () => {
+  const s = await launch({ claude: false });
+  try {
+    assert.equal(await s.page.locator('#view-documents').count(), 0);
+    assert.deepEqual(await s.script("window.emberdoor.ask('documents.load', {})"), { ok: false, error: 'unexpected' });
+  } finally { await s.close(); }
+});
