@@ -64,7 +64,7 @@ When a run has both findings and something it could not measure, it exits 2 and 
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | none |
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills

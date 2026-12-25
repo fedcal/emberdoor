@@ -60,7 +60,7 @@ Declared input → output: `saved alerts -> alert-queue register, escalations as
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `haiku` | `low` | all tools | none |
+| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `haiku` | `low` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
 <!-- gen:agents:end -->
 
 ## Skills

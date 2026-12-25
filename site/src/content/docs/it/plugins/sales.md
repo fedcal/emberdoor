@@ -66,7 +66,7 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | nessuno |
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skill

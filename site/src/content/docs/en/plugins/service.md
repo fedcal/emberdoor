@@ -52,7 +52,7 @@ When a run has both findings and something it could not measure, it exits 2 and 
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `service-manager` | Use when a system is about to be, or already is, relied on by someone other than its author: its service definition, readiness review and periodic review. Do not use to set objectives (sre-planner), deploy, run an incident, or write a change record. | none |
+| `service-manager` | Use when a system is about to be, or already is, relied on by someone other than its author: its service definition, readiness review and periodic review. Do not use to set objectives (sre-planner), deploy, run an incident, or write a change record. | `handoff.v2` → `.emberdoor/blackboard/<wave>/service-manager.json` |
 <!-- gen:agents:end -->
 
 ## Skills

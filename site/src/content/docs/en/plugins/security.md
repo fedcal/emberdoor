@@ -210,7 +210,7 @@ These registers name people and say where systems are weak: keep `.emberdoor/reg
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | none |
+| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
 <!-- gen:agents:end -->
 
 ## Skills

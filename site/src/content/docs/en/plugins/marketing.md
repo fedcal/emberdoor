@@ -93,7 +93,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `content-editor` | Use when outbound copy (a release announcement, a post) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, or publish anything. | none |
+| `content-editor` | Use when outbound copy (a release announcement, a post) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, or publish anything. | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
 <!-- gen:agents:end -->
 
 ## Skills

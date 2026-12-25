@@ -56,7 +56,7 @@ Il calendario `obligations` arriva con `emberdoor-core`, che l'installazione ha 
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `tax-position-analyst` | Use when a choice touches tax and an adviser needs the facts, the official text read today and the question to answer. Do not use to give tax advice, fill or file a return, or assess code against a law (compliance-engine). | nessuno |
+| `tax-position-analyst` | Use when a choice touches tax and an adviser needs the facts, the official text read today and the question to answer. Do not use to give tax advice, fill or file a return, or assess code against a law (compliance-engine). | `handoff.v2` → `.emberdoor/blackboard/<wave>/tax-position-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skill

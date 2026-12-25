@@ -182,7 +182,9 @@
         "requirement.v1"
       ],
       "roles": [
-        {"agent": "emberdoor-research:technology-strategist", "reason": "Sequences taken decisions into a dated adopt, hold and retire plan; tech-scout compares candidates."}
+        {"agent": "emberdoor-research:technology-strategist", "reason": "Sequences taken decisions into a dated adopt, hold and retire plan; tech-scout compares candidates."},
+        {"agent": "emberdoor-research:domain-researcher", "reason": "Already ships and covers the research desk of M131; no research agent is written for it."},
+        {"agent": "emberdoor-research:evidence-verifier", "reason": "Already ships and covers checking a claim of the research desk; no second verifier is written."}
       ]
     },
     {

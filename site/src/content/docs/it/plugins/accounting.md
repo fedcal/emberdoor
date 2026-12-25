@@ -121,8 +121,8 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `close-controller` | Use to close a month, quarter or year in order: journal, trial balance, then each account against its statement, stopping at the first failed check. Do not use to record entries (ledger-preparer) or to produce financial statements. | nessuno |
-| `ledger-preparer` | Use when invoices, receipts, bank lines or an accounting export must become journal entries that balance and point to their document. Do not use to close a period (close-controller), for tax questions (tax-position-analyst), or to plan cash (treasury-analyst). | nessuno |
+| `close-controller` | Use to close a month, quarter or year in order: journal, trial balance, then each account against its statement, stopping at the first failed check. Do not use to record entries (ledger-preparer) or to produce financial statements. | `handoff.v2` → `.emberdoor/blackboard/<wave>/close-controller.json` |
+| `ledger-preparer` | Use when invoices, receipts, bank lines or an accounting export must become journal entries that balance and point to their document. Do not use to close a period (close-controller), for tax questions (tax-position-analyst), or to plan cash (treasury-analyst). | `handoff.v2` → `.emberdoor/blackboard/<wave>/ledger-preparer.json` |
 <!-- gen:agents:end -->
 
 ## Skill

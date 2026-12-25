@@ -57,7 +57,7 @@ Declared input → output: `landscape, runbooks and SLO files -> services and re
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `service-manager` | Use when a system is about to be, or already is, relied on by someone other than its author: its service definition, readiness review and periodic review. Do not use to set objectives (sre-planner), deploy, run an incident, or write a change record. | `sonnet` | `medium` | all tools | none |
+| `service-manager` | Use when a system is about to be, or already is, relied on by someone other than its author: its service definition, readiness review and periodic review. Do not use to set objectives (sre-planner), deploy, run an incident, or write a change record. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/service-manager.json` |
 <!-- gen:agents:end -->
 
 ## Skills

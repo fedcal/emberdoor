@@ -52,8 +52,8 @@ When a run has both findings and something it could not measure, it exits 2 and 
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `platform-configuration-engineer` | Use when metadata, configuration or extension code of a packaged platform is being changed, so it goes through the vendor's export tooling and is recorded with a regression test. Do not use to decide whether to customise (platform-fit-analyst). | none |
-| `platform-fit-analyst` | Use when a requirement is about to be met by customising a packaged platform (SAP, Salesforce, ServiceNow and the like): use the standard, configure, extend, or change the process. Do not use to make the change (platform-configuration-engineer) or choose a platform. | none |
+| `platform-configuration-engineer` | Use when metadata, configuration or extension code of a packaged platform is being changed, in the project's files, to record it with its reason and a test. Do not use to deploy, to sign in to a tenant, or to decide whether to customise (platform-fit-analyst). | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-configuration-engineer.json` |
+| `platform-fit-analyst` | Use when a requirement is about to be met by customising a packaged platform (SAP, Salesforce, ServiceNow and the like): use the standard, configure, extend, or change the process. Do not use to make the change (platform-configuration-engineer) or choose a platform. | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-fit-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills

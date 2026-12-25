@@ -95,8 +95,8 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `obligations-analyst` | Use to tie each rule a business must follow to a control, an owner and evidence, and list the rules with nothing behind them. Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates. | nessuno |
-| `resilience-planner` | Use to record what a business cannot stop doing, how fast each activity must return, what it depends on and when a recovery was last tried. Do not use for software service targets (sre-planner), a live incident or backup configuration. | nessuno |
+| `obligations-analyst` | Use to tie each rule a business must follow to a control, an owner and evidence, and list the rules with nothing behind them. Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates. | `handoff.v2` → `.emberdoor/blackboard/<wave>/obligations-analyst.json` |
+| `resilience-planner` | Use to record what a business cannot stop doing, how fast each activity must return, what it depends on and when a recovery was last tried. Do not use for software service targets (sre-planner), a live incident or backup configuration. | `handoff.v2` → `.emberdoor/blackboard/<wave>/resilience-planner.json` |
 <!-- gen:agents:end -->
 
 ## Hook
