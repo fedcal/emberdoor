@@ -19,6 +19,7 @@ const STARTED = {
   'plugins/emberdoor-business/scripts/fleet-lint.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/metric-compute.mjs': [],
   'plugins/emberdoor-pmo/scripts/jira-read.mjs': ['--no-such-option'],
+  'plugins/emberdoor-pmo/scripts/jira-task.mjs': ['--help'],
   'scripts/contributors.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/review-due.mjs': ['--no-such-option'],
   'plugins/emberdoor-games/scripts/check-assets.mjs': [],
