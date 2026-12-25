@@ -25,6 +25,7 @@ import { STATE_DIRS } from './names.mjs';
 const MAX_PATH = 4096;
 const MAX_LEVELS = 64;
 const DRIVE = /^[A-Za-z]:(?:\/|$)/;
+const DRIVE_ALONE = /^[A-Za-z]:$/;
 /** Where Claude Code keeps the worktrees it makes: known by its name when the directory is gone. */
 const OWN_WORKTREE = /(?:^|\/)\.claude\/worktrees\/[^/]+$/;
 const trimmed = (p) => (p.length > 1 && !/^[A-Za-z]:\/$/.test(p) ? p.replace(/\/{1,64}$/, '') : p);
@@ -55,7 +56,10 @@ export function projectPlaces(root) {
     return trimmed(path.posix.normalize(s));
   };
   const fold = (p) => (windows ? p.toLowerCase() : p);
-  /** The real path of a directory, or of its deepest ancestor that exists with the rest appended. */
+  /**
+   * The real path of a directory, or of its deepest ancestor that exists with the rest appended. The top of a drive is
+   * asked as `C:/`: `C:` alone is, for Windows, the directory the process is in on that drive.
+   */
   const realDir = (dir) => {
     if (reals.has(dir)) return reals.get(dir);
     let out = dir;
@@ -63,7 +67,8 @@ export function projectPlaces(root) {
     const rest = [];
     for (let n = 0; n < MAX_LEVELS; n += 1) {
       try {
-        out = trimmed([toPosix(fs.realpathSync.native(at)), ...rest].join('/').replace(/^\/\//, '/'));
+        const real = toPosix(fs.realpathSync.native(DRIVE_ALONE.test(at) ? `${at}/` : at));
+        out = rest.length ? `${real.replace(/\/$/, '')}/${rest.join('/')}` : trimmed(real);
         break;
       } catch { /* this level does not exist: try the one above */ }
       const up = path.posix.dirname(at);
@@ -71,11 +76,11 @@ export function projectPlaces(root) {
       rest.unshift(path.posix.basename(at));
       at = up;
     }
-    reals.set(dir, fold(out));
+    reals.set(dir, out);
     return reals.get(dir);
   };
   const within = (p, top) => p === top || p.startsWith(top.endsWith('/') ? top : `${top}/`);
-  const home = root ? { text: fold(absolute(root)), real: realDir(absolute(root)) } : null;
+  const home = root ? { text: fold(absolute(root)), real: fold(realDir(absolute(root))) } : null;
 
   const checkouts = new Map();
   /** Is this directory of the project the top of a checkout of its own: a linked worktree, or a clone? */
@@ -100,18 +105,19 @@ export function projectPlaces(root) {
 
   /**
    * Where a path is. `inside`: in the project, by its spelling or by its real path. `state`:
-   * under a state folder (lib/names.mjs). `rel`: the path inside the project. `checkout`: which checkout holds it.
+   * under a state folder (lib/names.mjs). `rel`: the path inside the project, to compare. `shown`: the same as it is written, for a person. `checkout`: which checkout holds it.
    */
   const place = (p, cwd = null, { directory = false } = {}) => {
     if (!home) return { inside: true, state: false, rel: null, checkout: '' };
     const abs = absolute(p, cwd);
     const text = fold(abs);
-    const real = directory ? realDir(abs) : `${realDir(path.posix.dirname(abs)).replace(/\/$/, '')}/${fold(path.posix.basename(abs))}`;
+    const real = directory ? realDir(abs) : `${realDir(path.posix.dirname(abs)).replace(/\/$/, '')}/${path.posix.basename(abs)}`;
     const inText = within(text, home.text);
-    const inReal = within(real, home.real);
+    const inReal = within(fold(real), home.real);
     if (!inText && !inReal) return { inside: false, state: false, rel: null };
-    const rel = inReal ? real.slice(home.real.length).replace(/^\//, '') : text.slice(home.text.length).replace(/^\//, '');
-    return { inside: true, state: isStatePath(rel), rel, checkout: checkoutOf(rel, directory) };
+    const shown = (inReal ? real.slice(home.real.length) : abs.slice(home.text.length)).replace(/^\//, '');
+    const rel = fold(shown);
+    return { inside: true, state: isStatePath(rel), rel, shown, checkout: checkoutOf(rel, directory) };
   };
   return { root, windows, absolute, place };
 }
