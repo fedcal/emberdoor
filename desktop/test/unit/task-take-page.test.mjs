@@ -50,7 +50,24 @@ describe('the window of "I work on this"', { skip: !ON.tasks }, () => {
     const half = await open({ 'taskTake.take': { outcome: 'refused', done: ['assignee'], alone: ['assignee'], failed: 'state', reason: 'no-right', detail: null } });
     await half.session.readTake(ID);
     await half.session.take();
-    assert.equal(half.session.getState().status.key, 'taskTake.said.half-alone', 'it never says that the task is theirs');
+    const { status } = half.session.getState();
+    assert.deepEqual([status.key, status.beside?.key], ['taskTake.said.half', 'taskTake.said.sent.assignee'], 'it never says that the task is theirs');
+  });
+  test('what a rule sent is said beside the outcome, whatever the outcome', async () => {
+    for (const [answer, key, beside] of [
+      [{ outcome: 'unknown', done: [], alone: ['assignee'], left: ['assignee', 'state'], writeId: 'w' }, 'taskTake.said.unknown', 'taskTake.said.sent.assignee'],
+      [{ outcome: 'refused', done: [], alone: ['state'], left: ['state'], reason: 'no-right', detail: null }, 'taskTake.said.refused', 'taskTake.said.sent.state'],
+      [{ outcome: 'unknown', done: ['assignee'], alone: ['assignee', 'state'], left: ['state'], writeId: 'w' }, 'taskTake.said.half', 'taskTake.said.sent.both'],
+      [{ outcome: 'not-kept', done: ['assignee'], alone: ['assignee'], left: ['state'] }, 'error.take-not-kept', 'taskTake.said.sent.assignee'],
+    ]) {
+      const { session, view } = await open({ 'taskTake.take': answer });
+      await session.readTake(ID);
+      await session.take();
+      const { status } = session.getState();
+      assert.deepEqual([status.key, status.beside?.key], [key, beside], answer.outcome);
+      assert.deepEqual(view().answer, answer);
+      for (const language of ['en', 'it']) assert.ok(TEXTS[language][beside], `${beside} in ${language}`);
+    }
   });
   test('a rule let the state go and somebody else has the task: both are said, and not that it is theirs', async () => {
     const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['state'], alone: ['state'], holders: ['bob'] } });

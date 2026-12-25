@@ -77,6 +77,39 @@ describe('who approves, on the side of the computer', () => {
     assert.deepEqual(await it.run('preview', { members: ['1'], approvers: [] }), { outcome: 'stale' });
   });
 
+  test('without a file in the folder, a new one is prepared only when the main branch answers that it has none', async () => {
+    for (const state of ['not-fetched', 'no-main-branch', 'main-branch-differs', 'unreadable', 'size', 'link', 'no-git', 'no-repository', 'sign-in-in-address']) {
+      const it = await app({ main: { state, text: null, branch: null } });
+      await it.run('read');
+      assert.deepEqual(await it.run('preview', { members: ['1'], approvers: ['1'] }), { outcome: 'stale' }, state);
+    }
+    const there = await app({ file: json({ schema: 'task-rules.v1', members: [], approvers: { analysis: [] } }), main: { state: 'not-fetched', text: null, branch: null } });
+    await there.run('read');
+    assert.equal((await there.run('preview', { members: ['1'], approvers: [] })).outcome, 'shown', 'a file that is there is changed all the same');
+  });
+
+  test('the main branch is asked again before a new file is prepared', async () => {
+    const it = await app();
+    await it.run('read');
+    it.branch.found = { state: 'not-fetched', text: null, branch: 'main' };
+    assert.deepEqual(await it.run('preview', { members: ['1'], approvers: ['1'] }), { outcome: 'held', main: { state: 'not-fetched', branch: 'main' } });
+    assert.equal(await it.written(), null);
+  });
+
+  test('approvers of another platform are counted, and the dialog says that they stay', async () => {
+    const jira = { provider: 'jira', accountId: 'abc' };
+    const file = json({ schema: 'task-rules.v1', members: [jira], approvers: { analysis: [jira] } });
+    const it = await app({ file });
+    const page = await it.run('read');
+    assert.deepEqual([page.others, page.otherApprovers], [1, 1], 'one account, though it is in both lists');
+    await it.run('save', { id: (await it.run('preview', { members: ['1'], approvers: [] })).id });
+    assert.deepEqual(it.asked[0].lines.slice(3, 5), [['confirm.taskApprovers.nobody-here'], ['confirm.taskApprovers.others', { count: 1 }]]);
+    const also = await app({ file });
+    await also.run('read');
+    await also.run('save', { id: (await also.run('preview', { members: ['1'], approvers: ['1'] })).id });
+    assert.deepEqual(also.asked[0].lines.slice(3, 5), [['confirm.taskApprovers.approvers', { people: 'marta-riva' }], ['confirm.taskApprovers.others', { count: 1 }]]);
+  });
+
   test('only accounts that were listed, approvers among the members, and somebody in the group', async () => {
     const it = await app();
     await it.run('read');

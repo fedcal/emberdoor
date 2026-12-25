@@ -73,6 +73,28 @@ describe('the window of who approves', () => {
     await session.show('taskApprovers');
     assert.equal(sent('taskApprovers.read').length, 2, 'what was saved is read again by who comes back');
   });
+  test('a difference that comes back after another tick is dropped', async () => {
+    const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN });
+    session.tickApprover('1001', { isIn: true, isOk: false });
+    const going = session.previewApprovers();
+    session.tickApprover('1002', { isIn: true, isOk: false });
+    await going;
+    assert.equal(view().review, null);
+  });
+  test('the same for a choice of E-30', async () => {
+    const { session, view } = await open('taskRules', { 'taskRules.preview': SHOWN });
+    session.chooseGroupRule('done', 'alone-and-tell');
+    const going = session.previewRules();
+    session.chooseGroupRule('merged', 'alone-and-tell');
+    await going;
+    assert.equal(view().review, null);
+  });
+  test('a main branch that stopped answering is said on the page, and no difference is shown', async () => {
+    const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': { outcome: 'held', main: { state: 'not-fetched', branch: 'main' } } });
+    session.tickApprover('1001', { isIn: true, isOk: false });
+    await session.previewApprovers();
+    assert.deepEqual([view().review, view().page.main.state, view().page.behind, view().chosen.members], [null, 'not-fetched', false, ['1001']]);
+  });
   test('a file that appeared is said, and reading it keeps the ticks', async () => {
     const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'changed' } });
     session.tickApprover('1002', { isIn: true, isOk: false });
@@ -135,6 +157,31 @@ describe('the screens drawn', { skip: !ON.tasks && 'the screens are built only w
     assert.ok(offline.includes('id="approvers-unknown-title"') && !offline.includes('id="person-'));
     assert.ok((await people({ behind: true })).includes(said('en', 'taskApprovers.behind')));
     assert.ok((await people({ trial: { state: 'none', people: [] } })).includes(said('en', 'taskApprovers.trial.nobody')));
+  });
+
+  const filled = (language, key, values) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), said(language, key));
+
+  test('E-46: a main branch that is not known says that nothing is prepared, with a way to read again', async () => {
+    const tree = await people({ main: { state: 'not-fetched', branch: null } });
+    assert.ok(tree.includes(said('en', 'taskApprovers.main.unknown')) && tree.includes('id="read-approvers"'));
+  });
+
+  test('E-46: approvers of another platform are not "nobody"', async () => {
+    const none = await people({ others: 1, otherApprovers: 1, chosen: { members: ['1001'], approvers: [] } });
+    assert.ok(none.includes(filled('en', 'taskApprovers.means.elsewhere', { count: 1 })));
+    assert.ok(!none.includes(said('en', 'taskApprovers.means.nobody')));
+    const some = await people({ others: 1, otherApprovers: 1, chosen: { members: ['1001'], approvers: ['1001'] } });
+    assert.ok(some.includes(filled('en', 'taskApprovers.means.also', { names: 'Marta Riva', count: 1 })));
+  });
+
+  test('E-46: a trial approver of another platform gets no name of GitHub', async () => {
+    const tree = await people({ trial: { state: 'read', people: [{ provider: 'gitlab', id: '1001' }] } });
+    assert.ok(tree.includes(filled('en', 'taskApprovers.trial.elsewhere', { id: '1001', platform: 'gitlab' })));
+  });
+
+  test('E-46: with a list that was cut short, nobody is said to be unable to write', async () => {
+    const tree = await people({ people: { state: 'read', reason: null, isWhole: false }, rows: [{ id: '77', login: null, name: null, me: false, listed: false }] });
+    assert.ok(tree.includes(said('en', 'taskApprovers.unlisted.part')) && !tree.includes(said('en', 'taskApprovers.unlisted.say')));
   });
 
   test('E-47: the file before saving, after it, and when it was not written', async () => {

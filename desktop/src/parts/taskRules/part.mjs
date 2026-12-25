@@ -34,6 +34,8 @@ async function chooseMine(kit, name, how) {
 async function preview(kit) {
   const { project, taskRules } = kit.get();
   await kit.act('taskRules.preview', { project: project.path, choice: changedIn(taskRules) }, (review) => {
+    // A choice made meanwhile: the difference is of another one.
+    if (kit.get().taskRules?.choice !== taskRules.choice) return;
     if (review.outcome === 'shown') merged(kit, { review });
     else sayOutcome(kit, review.outcome);
   });

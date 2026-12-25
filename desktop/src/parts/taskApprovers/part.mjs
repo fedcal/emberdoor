@@ -29,7 +29,11 @@ export function ticked({ members, approvers }, id, { isIn, isOk }) {
 async function preview(kit) {
   const { project, taskApprovers: { chosen } } = kit.get();
   await kit.act('taskApprovers.preview', { project: project.path, members: chosen.members, approvers: chosen.approvers }, (review) => {
-    if (review.outcome === 'shown') merged(kit, { review });
+    // A tick made meanwhile: the difference is of another choice than the one on the page.
+    if (kit.get().taskApprovers?.chosen !== chosen) return;
+    const { page } = kit.get().taskApprovers;
+    if (review.outcome === 'held') merged(kit, { page: { ...page, main: review.main, behind: review.main.state === 'read' } });
+    else if (review.outcome === 'shown') merged(kit, { review });
     else if (review.outcome === 'changed') merged(kit, { refused: true });
     else sayOutcome(kit, review.outcome);
   });

@@ -44,6 +44,12 @@ function rowsOf(people, file) {
 
 const isChosen = (list, among, most) => Array.isArray(list) && list.length <= most && new Set(list).size === list.length && list.every((id) => among.includes(id));
 
+/**
+ * A new file has only the two lists, so it is prepared only when the main branch answered that it has none. One that was
+ * not read may have the file, with the other rules of the group.
+ */
+const isNewAllowed = (main) => main.state === 'absent';
+
 /** `{ page, seen }`: what the window draws, and what a choice made on it is checked against. */
 async function pageOf({ delivery }, { writers, mainBranchFile, projectFileWriter }, folder) {
   const none = (page) => ({ page, seen: null });
@@ -57,16 +63,33 @@ async function pageOf({ delivery }, { writers, mainBranchFile, projectFileWriter
   // A new file beside one that the main branch has already would take its other rules away when it is merged.
   const behind = working.text === null && main.state === 'read';
   return {
-    seen: { folder, before: working.text, rows, mayWrite: people.state === 'read' && !behind },
+    seen: { folder, before: working.text, rows, mayWrite: people.state === 'read' && (working.text !== null || isNewAllowed(main)) },
     page: {
       state: 'read', folder: working.folder, exists: working.text !== null, behind,
       people: { state: people.state, reason: people.reason ?? null, isWhole: people.isWhole ?? null },
       // Who approves is in the group, also in a file that somebody wrote by hand without listing them there.
-      rows, chosen: { members: [...new Set([...(file?.members ?? []), ...(file?.approvers ?? [])])], approvers: file?.approvers ?? [] }, others: file?.others ?? 0,
+      rows, chosen: { members: [...new Set([...(file?.members ?? []), ...(file?.approvers ?? [])])], approvers: file?.approvers ?? [] },
+      others: file?.others ?? 0, otherApprovers: file?.otherApprovers ?? 0,
       main: { state: main.state, branch: main.branch ?? null }, trial: trialIn(text),
     },
   };
 }
+
+/** The people by their login, or by the number where GitHub named none: the names are not in the file. */
+const called = (rows, ids) => ids.map((id) => rows.find((row) => row.id === id)?.login ?? id).join(', ');
+
+/** The question of the system before the file is written. `others`: the approvers of another platform, who stay. */
+const questionOf = (asked) => ({ file, added, removed }) => ({
+  title: ['confirm.taskApprovers.title'], button: ['confirm.taskApprovers.write'],
+  lines: [
+    ['confirm.taskApprovers.file', { file }], ['confirm.taskApprovers.size', { added, removed }],
+    ['confirm.taskApprovers.members', { people: called(asked.rows, asked.members) }],
+    asked.approvers.length > 0 ? ['confirm.taskApprovers.approvers', { people: called(asked.rows, asked.approvers) }]
+      : [asked.others > 0 ? 'confirm.taskApprovers.nobody-here' : 'confirm.taskApprovers.nobody'],
+    ...(asked.others > 0 ? [['confirm.taskApprovers.others', { count: asked.others }]] : []),
+    ['confirm.taskApprovers.counts'],
+  ],
+});
 
 function createPage(given, used) {
   const { mainBranchFile, projectFileWriter } = used;
@@ -84,27 +107,21 @@ function createPage(given, used) {
     if (seen?.folder !== folder || !seen.mayWrite) return { outcome: 'stale' };
     const ids = seen.rows.map(({ id }) => id);
     if (!isChosen(members, ids, MEMBERS.maxItems) || members.length === 0 || !isChosen(approvers, members, APPROVERS.properties.analysis.maxItems)) throw new CommandError('unexpected');
+    // The page may be old, and the main branch with it.
+    if (seen.before === null) {
+      const main = await mainBranchFile.read(folder, RULES_NAME);
+      if (!isNewAllowed(main)) return { outcome: 'held', main: { state: main.state, branch: main.branch ?? null } };
+    }
     const next = nextApproversText(seen.before, { members, approvers });
     const answer = await projectFileWriter.propose(folder, RULES_NAME, { before: seen.before, next });
-    shown = answer.outcome === 'shown' ? { id: answer.id, folder, next, members, approvers, rows: seen.rows } : null;
+    shown = answer.outcome === 'shown' ? { id: answer.id, folder, next, members, approvers, rows: seen.rows, others: approversIn(next).otherApprovers } : null;
     return answer;
   }
-
-  /** The people by their login, or by the number where GitHub named none: the names are not in the file. */
-  const called = (rows, ids) => ids.map((id) => rows.find((row) => row.id === id)?.login ?? id).join(', ');
 
   async function save(folder, id) {
     const asked = shown;
     if (!asked || asked.id !== id || asked.folder !== folder) return { outcome: 'stale' };
-    const { outcome } = await projectFileWriter.confirm(folder, id, ({ file, added, removed }) => ({
-      title: ['confirm.taskApprovers.title'], button: ['confirm.taskApprovers.write'],
-      lines: [
-        ['confirm.taskApprovers.file', { file }], ['confirm.taskApprovers.size', { added, removed }],
-        ['confirm.taskApprovers.members', { people: called(asked.rows, asked.members) }],
-        asked.approvers.length > 0 ? ['confirm.taskApprovers.approvers', { people: called(asked.rows, asked.approvers) }] : ['confirm.taskApprovers.nobody'],
-        ['confirm.taskApprovers.counts'],
-      ],
-    }));
+    const { outcome } = await projectFileWriter.confirm(folder, id, questionOf(asked));
     if (outcome === 'written') written = { folder, text: asked.next };
     return { outcome };
   }

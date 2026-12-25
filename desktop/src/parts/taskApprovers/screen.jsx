@@ -1,4 +1,5 @@
-import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
+import { isListedPlatform } from '../../core/tasks/approvers-file.mjs';
+import { PLATFORM_NAMES }from '../../core/tasks/write-dialog.mjs';
 import { Badge, Button, Difference, ExampleNote, Facts, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line, PageState, TickList } from '../../ui/task-pieces.jsx';
@@ -6,24 +7,33 @@ import { Line, PageState, TickList } from '../../ui/task-pieces.jsx';
 const callOf = (t, row) => (row.listed ? row.name ?? row.login : t('taskApprovers.unlisted', { id: row.id }));
 const bullets = (t, keys) => <List kind="bullets" items={keys.map((key) => ({ key, content: <Words>{t(key)}</Words> }))} />;
 
-/** What the choice means, said before it is saved. */
-function meaning({ rows, chosen }, t) {
+/** What the choice means, said before it is saved. `count`: the approvers of another platform, who stay in the file. */
+function meaning({ rows, chosen, count = 0 }, t) {
   const names = chosen.approvers.map((id) => callOf(t, rows.find((row) => row.id === id)));
   if (chosen.members.length === 0) return ['neutral', t('taskApprovers.means.empty')];
+  if (count > 0) {
+    return names.length === 0 ? ['warning', t('taskApprovers.means.elsewhere', { count })] : ['info', t('taskApprovers.means.also', { names: names.join(', '), count })];
+  }
   if (names.length === 0) return ['warning', t('taskApprovers.means.nobody')];
   if (chosen.members.length === 1) return ['info', t('taskApprovers.means.alone', { name: names[0] })];
   if (names.length === 1) return ['warning', t('taskApprovers.means.one', { name: names[0], count: chosen.members.length })];
   return ['success', t('taskApprovers.means.many', { names: names.join(', ') })];
 }
 
-function Person({ row, chosen }) {
+/** With a list that was cut short, an account that is not in it may still be able to write. */
+const unlistedSay = (isWhole) => (isWhole === false ? 'taskApprovers.unlisted.part' : 'taskApprovers.unlisted.say');
+
+/** Whether a new file would have to be written without knowing that the main branch has none. */
+const isHeld = ({ exists, behind, main }) => behind || (!exists && main.state !== 'absent');
+
+function Person({ row, chosen, isWhole }) {
   const { t, session } = useInterface();
   const [isIn, isOk] = [chosen.members.includes(row.id), chosen.approvers.includes(row.id)];
   const name = callOf(t, row);
   const now = [isIn && 'in', isOk && 'ok'].filter(Boolean);
   return (
     <>
-      <Line title={row.me ? t('taskApprovers.you', { name }) : name} under={row.listed ? t('taskApprovers.login', { login: row.login }) : t('taskApprovers.unlisted.say')} />
+      <Line title={row.me ? t('taskApprovers.you', { name }) : name} under={row.listed ? t('taskApprovers.login', { login: row.login }) : t(unlistedSay(isWhole))} />
       <TickList id={`person-${row.id}`} label={name} chosen={now} onChange={(next) => session.tickApprover(row.id, { isIn: next.includes('in'), isOk: next.includes('ok') })}
         items={[{ id: 'in', label: t('taskApprovers.in') }, { id: 'ok', label: t('taskApprovers.ok') }]} />
     </>
@@ -32,16 +42,16 @@ function Person({ row, chosen }) {
 
 function Group({ page, chosen }) {
   const { t, session } = useInterface();
-  const [tone, say] = meaning({ rows: page.rows, chosen }, t);
+  const [tone, say] = meaning({ rows: page.rows, chosen, count: page.otherApprovers }, t);
   const again = <Button id="read-approvers" starts="taskApprovers.read" onPress={session.readApproversAgain}>{t('taskApprovers.again')}</Button>;
   return (
     <Section id="approvers-group" title={t('taskApprovers.group')}>
       {page.behind && <Message tone="warning">{t('taskApprovers.behind')}</Message>}
-      {!page.exists && !['read', 'absent'].includes(page.main.state) && <Message tone="unmeasured">{t('taskApprovers.main.unknown')}</Message>}
+      {!page.exists && !['read', 'absent'].includes(page.main.state) && <Message tone="unmeasured" body={<><Words>{t('taskApprovers.main.unknown')}</Words><Row>{again}</Row></>} />}
       {page.people.state === 'read' ? (
         <>
           <Words quiet small>{`${t('taskApprovers.group.say')} ${t(page.exists ? 'taskApprovers.group.file' : 'taskApprovers.group.new')}`}</Words>
-          <List kind="lines" items={page.rows.map((row) => ({ key: row.id, content: <Person row={row} chosen={chosen} /> }))} />
+          <List kind="lines" items={page.rows.map((row) => ({ key: row.id, content: <Person row={row} chosen={chosen} isWhole={page.people.isWhole} /> }))} />
           {page.people.isWhole === false && <Message tone="warning">{t('taskApprovers.group.part')}</Message>}
           {page.others > 0 && <Words quiet small>{t('taskApprovers.group.others', { count: page.others })}</Words>}
           <Message id="approvers-means" tone={tone} role="status">{say}</Message>
@@ -56,7 +66,12 @@ function Group({ page, chosen }) {
 function Trial({ page }) {
   const { t, session } = useInterface();
   const { state, people } = page.trial;
-  const call = ({ id }) => { const row = page.rows.find((one) => one.id === id); return row ? callOf(t, row) : t('taskApprovers.unlisted', { id }); };
+  // The rows are accounts of GitHub: the same number on another platform is somebody else.
+  const call = ({ provider, id }) => {
+    if (!isListedPlatform(provider)) return t('taskApprovers.trial.elsewhere', { id, platform: PLATFORM_NAMES[provider] ?? provider });
+    const row = page.rows.find((one) => one.id === id);
+    return row ? callOf(t, row) : t('taskApprovers.unlisted', { id });
+  };
   return (
     <Section id="approvers-trial" title={t('taskApprovers.trial')}>
       {state === 'read' && <List kind="lines" items={people.map((one) => ({ key: `${one.provider}-${one.id}`, content: <Line title={call(one)} end={[<Badge key="may" tone="success">{t('taskApprovers.trial.may')}</Badge>]} /> }))} />}
@@ -70,7 +85,7 @@ function Trial({ page }) {
 
 function Form({ page, chosen }) {
   const { t, session } = useInterface();
-  const why = page.people.state !== 'read' || page.behind || chosen.members.length === 0;
+  const why = page.people.state !== 'read' || isHeld(page) || chosen.members.length === 0;
   return (
     <Panels>
       <Panel as="main">
@@ -104,7 +119,7 @@ function Review({ page, chosen, review }) {
           <Row><Button id="save-approvers" primary starts="taskApprovers.save" onPress={session.saveApprovers}>{t('taskApprovers.save')}</Button></Row>
           <Words quiet small>{t('taskApprovers.save.say')}</Words>
         </Section>
-        {chosen.approvers.length === 0 && <Message tone="warning">{t('taskApprovers.means.nobody')}</Message>}
+        {chosen.approvers.length === 0 && <Message tone="warning">{meaning({ rows: page.rows, chosen, count: page.otherApprovers }, t)[1]}</Message>}
         <Section id="approvers-file" title={t(review.creates ? 'taskApprovers.file.new' : 'taskApprovers.file.changes')}>
           <Difference label={t('taskApprovers.file.new')} lines={review.lines} />
           <Row><Button id="leave-approvers" onPress={session.leaveApprovers}>{t('taskApprovers.back')}</Button></Row>
@@ -130,6 +145,11 @@ const lookedKey = ({ state, same }) => {
 function Stored({ page, chosen, looked }) {
   const { t, session } = useInterface();
   const names = (ids) => ids.map((id) => callOf(t, page.rows.find((row) => row.id === id))).join(', ');
+  const count = page.otherApprovers ?? 0;
+  const here = chosen.approvers.length > 0 ? names(chosen.approvers) : null;
+  const approve = count > 0
+    ? t(here ? 'taskApprovers.says.also' : 'taskApprovers.says.elsewhere', { names: here, count })
+    : here ?? t('taskApprovers.says.nobody');
   return (
     <Panels>
       <Panel as="main">
@@ -151,7 +171,7 @@ function Stored({ page, chosen, looked }) {
         <Section id="approvers-says" title={t('taskApprovers.says')}>
           <Facts pairs={[
             [t('taskApprovers.says.group'), names(chosen.members)],
-            [t('taskApprovers.says.approvers'), chosen.approvers.length > 0 ? names(chosen.approvers) : t('taskApprovers.says.nobody')],
+            [t('taskApprovers.says.approvers'), approve],
             [t('taskApprovers.says.counts'), <Badge key="counts" tone={looked?.same ? 'success' : 'neutral'}>{t(looked?.same ? 'taskApprovers.says.yes' : 'taskApprovers.says.not-yet')}</Badge>],
           ]} />
         </Section>
