@@ -112,7 +112,7 @@ facts.
 | Fact type is `decision` or `constraint` | × 1.2 |
 | Confidence `high` / `medium` / `low` | × 1.15 / × 1.0 / × 0.8 |
 
-Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.emberdoor/config.json`). The `UserPromptSubmit` hook is stricter: it takes at most 5 facts (or `maxFacts` if lower) scoring at least `memoryRetrieval.promptMinScore` (default 3). It does not read `minScore`.
+Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.emberdoor/config.json`). The `UserPromptSubmit` hook is stricter: it takes at most 5 facts (or `maxFacts` if lower) scoring at least `memoryRetrieval.promptMinScore` (default 3). It does not read `minScore`, leaves out words such as "the" or "for", and matches a term only at the start of a word; [how it weighs common words](/en/concepts/token-economy/#6-targeted-prompt-time-retrieval).
 
 The consequence is worth stating plainly: **synonyms do not match**. A query about "our data store"
 will not find a fact titled "PostgreSQL 16 …" unless one of those words is in the title, tags or

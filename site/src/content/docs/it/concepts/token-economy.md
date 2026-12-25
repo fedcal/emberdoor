@@ -74,7 +74,9 @@ skill scatta; i reference si caricano solo se la skill ne ha davvero bisogno.
 **Meccanismo:** l'hook `UserPromptSubmit` `prompt-context.mjs` cerca in memoria con le parole
 dell'utente e inietta al massimo cinque fatti con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3), più ogni runbook il cui
 trigger compare nel prompt. Parole come "il" o "per" restano fuori dalla ricerca, una parola conta solo dal suo inizio
-("map" non trova "roadmap") e conta meno quanti più fatti la contengono. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
+("map" non trova "roadmap") e una parola presente in più di cinque fatti conta meno man mano
+che la memoria cresce da 10 a 40 fatti. Quindi, quando quasi tutti i fatti, da 18 in su, riguardano un solo argomento, la sola parola di quell'argomento
+può non trovare nulla; `memory_search` li trova ancora. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
 raggiunge la soglia l'hook termina senza produrre alcun output.
 
 La scelta progettuale qui è la moderazione: iniettare i cinque fatti migliori è economico e di
@@ -161,10 +163,10 @@ emberdoor tokens --budget
 
 Misura due cose e confronta ciascuna con un tetto:
 
-| Cifra | Tetto | Misurata il 2026-12-24 | Esito |
+| Cifra | Tetto | Misurata il 2026-12-25 | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 22.300 con tutti i 13 plugin; circa 1.130 con il solo `emberdoor-core` | **oltre di circa 17.300** con tutto abilitato; entro il tetto con il solo kernel <!-- count-exempt --> |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 100, media di 20 prompt fissi sui 43 fatti di questo repository (533 prima della modifica dello stesso giorno) | entro il tetto |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 28.300 con tutti i 30 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 23.300** con tutto abilitato; entro il tetto con il solo kernel |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 127, media di 20 prompt fissi sui 44 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa
@@ -176,22 +178,39 @@ lì il superamento è un avviso, non un errore.
 
 | Plugin | Stima di Claude Code | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 4.481 | 4.563 |
-| `emberdoor-pmo` | 2.765 | 2.809 |
-| `emberdoor-growth` | 2.563 | 2.592 |
-| `emberdoor-legal` | 1.481 | 1.503 |
-| `emberdoor-quality` | 1.478 | 1.507 |
-| `emberdoor-data` | 1.404 | 1.415 |
-| `emberdoor-research` | 1.243 | 1.271 |
-| `emberdoor-economics` | 1.202 | 1.231 |
-| `emberdoor-ai` | 1.173 | 1.181 |
-| `emberdoor-business` | 1.056 | 1.073 |
-| `emberdoor-oss` | 1.036 | 1.053 |
-| `emberdoor-core` | 1.029 | 1.050 |
-| `emberdoor-ops` | 949 | 974 |
-| **Tutti i 13** | **21.860** | **22.222** |
+| `emberdoor-dev` | 5.032 | 5.124 |
+| `emberdoor-pmo` | 2.771 | 2.819 |
+| `emberdoor-growth` | 2.698 | 2.731 |
+| `emberdoor-legal` | 1.624 | 1.651 |
+| `emberdoor-business` | 1.512 | 1.534 |
+| `emberdoor-quality` | 1.481 | 1.513 |
+| `emberdoor-research` | 1.464 | 1.495 |
+| `emberdoor-data` | 1.406 | 1.419 |
+| `emberdoor-economics` | 1.334 | 1.367 |
+| `emberdoor-core` | 1.256 | 1.279 |
+| `emberdoor-ai` | 1.175 | 1.187 |
+| `emberdoor-oss` | 1.039 | 1.059 |
+| `emberdoor-ops` | 952 | 979 |
+| `emberdoor-security` | 558 | 560 |
+| `emberdoor-assurance` | 429 | 430 |
+| `emberdoor-marketing` | 423 | 425 |
+| `emberdoor-risk` | 419 | 421 |
+| `emberdoor-workflow` | 349 | 358 |
+| `emberdoor-infra` | 280 | 281 |
+| `emberdoor-accounting` | 268 | 269 |
+| `emberdoor-people` | 167 | 168 |
+| `emberdoor-deals` | 146 | 146 |
+| `emberdoor-games` | 141 | 141 |
+| `emberdoor-delivery` | 137 | 137 |
+| `emberdoor-standards` | 137 | 138 |
+| `emberdoor-support` | 129 | 130 |
+| `emberdoor-tax` | 129 | 129 |
+| `emberdoor-sales` | 127 | 128 |
+| `emberdoor-platforms` | 100 | 100 |
+| `emberdoor-service` | 95 | 95 |
+| **Tutti i 30 plugin** | **27.778** | **28.213** |
 
-*Metodo.* 2026-12-24, Emberdoor 0.3.4 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+*Metodo.* 2026-12-25, Emberdoor 0.3.7 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)

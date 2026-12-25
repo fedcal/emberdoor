@@ -141,6 +141,27 @@ describe('emberdoor tokens --budget', () => {
   });
 });
 
+describe('the published cost of each plugin', () => {
+  // The figures are written by hand with their date. This notices when they are no longer those of this tree.
+  const allowed = (measured) => Math.max(25, measured * 0.05);
+  const surface = eagerSurface({ pluginsDir: path.join(REPO, 'plugins') });
+  const near = (published, measured, what) => assert.ok(Math.abs(published - measured) <= allowed(measured),
+    `${what}: ${published} is published, ${measured} is measured now. Measure both columns again and change the date`);
+  const number = (text) => Number(text.replace(/[.,]/g, ''));
+
+  for (const loc of ['en', 'it']) {
+    test(`${loc}: one row for each plugin, the total and the README agree with a measurement now`, () => {
+      const page = fs.readFileSync(path.join(REPO, 'site', 'src', 'content', 'docs', loc, 'concepts', 'token-economy.md'), 'utf8');
+      const rows = new Map([...page.matchAll(/^\| `([\w-]+)` \| [\d.,]+ \| ([\d.,]+) \|$/gm)].map((m) => [m[1], number(m[2])]));
+      assert.deepEqual([...rows.keys()].sort(), surface.byPlugin.map((p) => p.plugin).sort());
+      for (const p of surface.byPlugin) near(rows.get(p.plugin), p.tokens, p.plugin);
+      near(number(/^\| \*\*[^|]*\*\* \| \*\*[\d.,]+\*\* \| \*\*([\d.,]+)\*\* \|$/m.exec(page)[1]), surface.total, 'total');
+      const readme = fs.readFileSync(path.join(REPO, loc === 'en' ? 'README.md' : 'README.it.md'), 'utf8');
+      near(number(/(?:about|circa) ([\d.,]+) (?:tokens per session|token per sessione)/.exec(readme)[1]), surface.total + sessionStartTokens(), 'README');
+    });
+  }
+});
+
 describe('recall on every prompt', () => {
   const cfg = config(REPO);
   const recalled = (p) => recallText(REPO, p, cfg);

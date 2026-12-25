@@ -72,10 +72,24 @@ describe('the published limits', () => {
 });
 
 describe('limit 10: the code of the plugins sends nothing', () => {
-  const NETWORK = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"](?:node:)?(?:http|https|http2|net|tls|dgram|dns)(?:\/promises)?['"]|\bfetch\(|\bnew WebSocket\b|\bXMLHttpRequest\b/;
-  const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
+  const NETWORK = new RegExp([
+    /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"](?:node:)?(?:http|https|http2|net|tls|dgram|dns)(?:\/promises)?['"]/,
+    /\bfetch\(|\bglobalThis\.fetch\b|[=,:?|(]\s*fetch\s*[,;)}\]]/, // called, or handed on under another name
+    /\bnew WebSocket\b|\bXMLHttpRequest\b/,
+    /^\s*(?:import|from)\s+(?:urllib|requests|httpx|aiohttp|socket|http\.client)\b/, // Python
+    /^\s*(?:curl|wget)\s/, // shell
+  ].map((r) => r.source).join('|'), 'm');
+  /** Functions of `node:net` that look at the text of an address and open nothing. */
+  const ADDRESS_CHECKS = new Set(['isIP', 'isIPv4', 'isIPv6']);
+  const NET_IMPORT = /^import\s*\{([^}]*)\}\s*from\s*['"](?:node:)?net['"];?/gm;
+  const withoutAddressChecks = (text) => text.replace(NET_IMPORT, (line, names) => (
+    names.split(',').map((n) => n.trim().split(/\s+as\s+/)[0]).filter(Boolean).every((n) => ADDRESS_CHECKS.has(n)) ? '' : line));
+  const connects = (text) => NETWORK.test(withoutAddressChecks(text));
 
+  /** The three clients limit 10 names. The page check opens the user's browser and loads no network module. */
+  const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
   const DELIVERY = 'plugins/emberdoor-delivery/lib/http.mjs';
+  const JIRA = 'plugins/emberdoor-pmo/scripts/jira-read.mjs';
 
   const scripts = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
@@ -83,10 +97,21 @@ describe('limit 10: the code of the plugins sends nothing', () => {
     return /\.(?:mjs|cjs|js|ts|py|sh)$/.test(e.name) ? [rel] : [];
   });
 
-  test('only the latency probe and the delivery client load a network module', () => {
+  test('only the latency probe, the delivery client and the Jira reader use the network', () => {
     const files = scripts('plugins');
     assert.ok(files.length > 50, `${files.length} scripts found`);
-    assert.deepEqual(files.filter((f) => NETWORK.test(read(...f.split('/')))), [DELIVERY, PROBE]);
+    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, JIRA, PROBE]);
+  });
+
+  test('checking the text of an address is allowed; anything else of node:net, and a renamed fetch, is not', () => {
+    for (const text of ["import { isIPv4, isIPv6 } from 'node:net';", "import { isIP as valid } from 'net';", "const line = 'git fetch origin';"]) {
+      assert.equal(connects(text), false, text);
+    }
+    for (const text of ["import net from 'node:net';", "import * as net from 'node:net';", "import { isIPv4, connect } from 'node:net';", "import { connect as isIP } from 'node:net';",
+      "import { isIP } from 'node:net';\nimport { Socket } from 'node:net';", "const net = await import('node:net');", "const net = require('net');",
+      'async function get({ fetchImpl = fetch }) {}', 'const send = fetch;', 'import urllib.request', 'curl https://example.com']) {
+      assert.equal(connects(text), true, text);
+    }
   });
 });
 

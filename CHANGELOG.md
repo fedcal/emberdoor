@@ -11,8 +11,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 - **`emberdoor tokens --budget`: what Emberdoor itself adds to a session, against a ceiling** (M88). Exit 0 within, 1 over,
   2 when a figure could not be measured; `--enabled` counts only your enabled plugins; the ceilings are `overheadBudget`
-  in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With the 13 plugins of 0.3.4 the
-  per-session figure is about 22,300 tokens, **over** the ceiling, so in CI being over is a warning for now.
+  in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With all 30 plugins the
+  per-session figure is about 28,300 tokens (2026-12-25), **over** the ceiling, so in CI being over is a warning for now.
 - **"Your first gate" on the quickstart page** (M85): three commands and one prompt that make the completion gate refuse a
   claim, with its real message. `scripts/quickstart-timing.mjs` times that path too, and with `--marketplace` the two install
   commands: 7.6 to 8.2 s of commands on macOS, three runs, 2026-12-24. Windows, Linux and a person's own time: not measured.
@@ -25,9 +25,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
 ### Changed
 
 - **Recall on every prompt adds less that is irrelevant.** The `UserPromptSubmit` hook ignores function words (English and
-  Italian), matches a word only from its beginning, and gives less weight to words found in many facts. On this repository
-  (43 facts, 2026-12-24) a prompt no fact answers now adds 100 tokens on average instead of 533, and 38 of 40 questions a
-  fact does answer still find it (36 before). `memory_search` is unchanged.
+  Italian), matches a word only from its beginning, and, as a memory grows from 10 facts to 40, gives less weight to a word
+  found in more than five of them. On this repository (44 facts, 2026-12-25) a prompt no fact answers adds 127 tokens on average
+  instead of 534. Of the questions a fact does answer, 18 of 20 on a held-out set find it (16 before), and 20 of 20 on the set the
+  scoring was adjusted to (20 before). If you raised `promptMinScore`, fewer facts may pass it than before. `memory_search` is unchanged.
 
 ### Fixed
 

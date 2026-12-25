@@ -13,7 +13,7 @@ mostrano che la superficie si sta ancora chiudendo. L'elenco non è stato rivist
 
 ## I limiti noti, ciascuno con la sua prova
 
-Verificati sul codice il 2026-12-24. Ogni riga rimanda al test, al file o alla issue che mostra il
+Verificati sul codice il 2026-12-24, e i limiti 4, 5, 10 e 12 di nuovo il 2026-12-25. Ogni riga rimanda al test, al file o alla issue che mostra il
 limite. Un limite con una issue resta qui finché quella issue non è chiusa.
 
 | # | Limite | Prova |
@@ -27,9 +27,9 @@ limite. Un limite con una issue resta qui finché quella issue non è chiusa.
 | 7 | **Nessuno ha misurato se con Emberdoor il lavoro viene meglio.** La valutazione è progettata e non è stata eseguita. | [valutazione](https://github.com/fedcal/emberdoor/blob/main/evals/outcome/README.md), [#111](https://github.com/fedcal/emberdoor/issues/111) |
 | 8 | **Solo Claude Code.** Gli altri agenti di programmazione non sono supportati. | [roadmap, sezione 9](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) |
 | 9 | **Un solo maintainer**, e nessun piano di successione. | [governance](https://github.com/fedcal/emberdoor/blob/main/GOVERNANCE.md) |
-| 10 | **Nessuna telemetria, quindi nessuno vede un guasto che non segnali.** Emberdoor scrive le sue registrazioni nel tuo progetto, sotto `.emberdoor/metrics/` e `.emberdoor/audit/`, e non le manda da nessuna parte. I plugin si collegano solo dove glielo chiedi: la sonda di latenza, verso l'indirizzo che le dai; `emberdoor delivery check --online`, verso GitHub; e il controllo di una pagina, che apre nel tuo browser l'indirizzo che gli dai. Claude Code e i comandi che esegui usano la rete per conto loro. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) |
+| 10 | **Nessuna telemetria, quindi nessuno vede un guasto che non segnali.** Emberdoor scrive le sue registrazioni nel tuo progetto, sotto `.emberdoor/metrics/` e `.emberdoor/audit/`, e non le manda da nessuna parte. I plugin si collegano solo dove glielo chiedi: la sonda di latenza, verso l'indirizzo che le dai; `emberdoor delivery check --online`, verso GitHub; il lettore di Jira, verso il sito Jira che indichi; e il controllo di una pagina, che apre nel tuo browser l'indirizzo che gli dai. Claude Code e i comandi che esegui usano la rete per conto loro. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) |
 | 11 | **Nessun gate giudica se un test è buono o se una revisione è approfondita.** | [#140](https://github.com/fedcal/emberdoor/issues/140) |
-| 12 | **Alcuni domini e stack non sono coperti.** Sono [elencati sotto](#che-cosa-non-è-coperto). Non ci sono ancora pacchetti per stack. | [registro](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151) |
+| 12 | **Alcuni domini e stack non sono coperti.** Sono [elencati sotto](#che-cosa-non-è-coperto). La maggior parte degli stack non ha un proprio pacchetto: [questa tabella](#stack-senza-pacchetto) mostra quali lo hanno. | [registro](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151) |
 | 13 | **Non c'è un firewall in uscita.** La regola di rete cerca pattern nel testo di un comando. In modalità headless (`claude -p`) una domanda non può essere mostrata, quindi diventa un rifiuto. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/connector-gate.test.mjs), [#144](https://github.com/fedcal/emberdoor/issues/144) |
 | 14 | **Un artefatto valido non è un artefatto corretto.** Il controllo di un contratto dimostra la forma, non che il contenuto sia vero. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/contracts.test.mjs) |
 | 15 | **Nessuno ha misurato quanto spesso una richiesta a parole comuni carica la skill o l'agente giusto.** | [#150](https://github.com/fedcal/emberdoor/issues/150) |

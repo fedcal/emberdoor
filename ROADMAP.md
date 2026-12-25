@@ -6094,18 +6094,18 @@ positioning.md §5.
 - [x] `emberdoor tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
       runs it.
       Proved 2026-12-24: `node --test plugins/emberdoor-core/test/token-overhead.test.mjs`; job
-      `token-budget` in `validate.yml`. The figure is over (about 22,300 against 5,000), so the job
+      `token-budget` in `validate.yml`. The figure is over (about 28,300 against 5,000 on 2026-12-25), so the job
       warns and does not fail until the maintainer decides.
 - [ ] The eager figure is confirmed by measured `usage` events (`emberdoor usage ingest`) from an
       empty-prompt session with and without the showcase set, recorded with the Claude Code version
       and date.
 - [x] The recall figure is measured over a fixture set of 20 irrelevant prompts.
-      Measured 2026-12-24: 100 tokens on average against a ceiling of 150, on this repository's 43
+      Measured 2026-12-25: 127 tokens on average against a ceiling of 150, on this repository's 44
       active facts; the set is `plugins/emberdoor-core/data/irrelevant-prompts.json`, its hash pinned by
       `token-overhead.test.mjs`.
 - [ ] The B1 ÷ B0 ratio from M84 is published beside the M84 verdict.
 - [x] The README states the figures with their method and date.
-      Done 2026-12-24 in `README.md` and `README.it.md`; every figure is an estimate and says so.
+      Done 2026-12-24, measured again 2026-12-25, in `README.md` and `README.it.md`; every figure is an estimate and says so.
 - [x] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
       non-zero naming the file (REQ-BENCH-E-006).

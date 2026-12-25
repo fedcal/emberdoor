@@ -12,7 +12,7 @@ stop. The list of bypass classes was last reviewed on 2026-12-05; the security f
 
 ## The known limits, each with its evidence
 
-Checked against the code on 2026-12-24. Each row links the test, the file or the issue that shows the
+Checked against the code on 2026-12-24, and limits 4, 5, 10 and 12 again on 2026-12-25. Each row links the test, the file or the issue that shows the
 limit. A limit with an issue stays here until that issue is closed.
 
 | # | Limit | Evidence |
@@ -26,9 +26,9 @@ limit. A limit with an issue stays here until that issue is closed.
 | 7 | **Nobody has measured whether Emberdoor leads to better work.** The evaluation is designed and has not been run. | [evaluation](https://github.com/fedcal/emberdoor/blob/main/evals/outcome/README.md), [#111](https://github.com/fedcal/emberdoor/issues/111) |
 | 8 | **Claude Code only.** Other coding agents are not supported. | [roadmap, section 9](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) |
 | 9 | **One maintainer**, and no succession plan. | [governance](https://github.com/fedcal/emberdoor/blob/main/GOVERNANCE.md) |
-| 10 | **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; and the page check, which opens in your browser the address you give it. Claude Code and the commands you run have their own network use. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) |
+| 10 | **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira reader, to the Jira site you name; and the page check, which opens in your browser the address you give it. Claude Code and the commands you run have their own network use. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) |
 | 11 | **No gate judges whether a test is good or a review is deep.** | [#140](https://github.com/fedcal/emberdoor/issues/140) |
-| 12 | **Some domains and stacks are not covered.** They are [listed below](#what-is-not-covered). There are no stack packs yet. | [register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151) |
+| 12 | **Some domains and stacks are not covered.** They are [listed below](#what-is-not-covered). Most stacks have no pack of their own: [this table](#stacks-with-no-pack) shows which ones do. | [register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151) |
 | 13 | **There is no egress firewall.** The network rule matches the text of a command. In headless mode (`claude -p`) a question cannot be shown, so it becomes a denial. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/connector-gate.test.mjs), [#144](https://github.com/fedcal/emberdoor/issues/144) |
 | 14 | **A valid artifact is not a correct one.** A contract check proves the shape, not that the content is true. | [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/contracts.test.mjs) |
 | 15 | **Nobody has measured how often a request in plain words loads the right skill or agent.** | [#150](https://github.com/fedcal/emberdoor/issues/150) |
