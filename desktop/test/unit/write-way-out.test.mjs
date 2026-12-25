@@ -1,6 +1,10 @@
 /** Nothing on this computer may lock a person out of a write that is unknown: not a damaged line, and not a clock that was wrong (T32). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { isRunning, runProgram } from '../../src/computer/tasks/program.mjs';
 import { createHistory, HISTORY } from '../../src/services/tasks/history.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 import { app, PLACE, TASK } from '../tasks/writes-app.mjs';
@@ -84,7 +88,36 @@ test('an attempt from a clock that was ahead has no known time: a look concludes
   }
 });
 
-test('a program that is still there does not lock a person out for ever either', async () => {
+test('while a program of the app before this one still sends, nobody can let go, wherever the clock went', async (t) => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-way-out-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const [platform, go] = [path.join(folder, 'platform.txt'), path.join(folder, 'go')];
+  await writeFile(platform, '');
+  // A slow request: it arrives when the test says so, and ends by itself when the test is gone.
+  const code = `const fs = require('node:fs'); setTimeout(() => process.exit(1), 60000);
+    setInterval(() => { if (fs.existsSync(${JSON.stringify(go)})) { fs.appendFileSync(${JSON.stringify(platform)}, 'Done\\n'); process.exit(0); } }, 10);`;
+  const s = lost();
+  Object.assign(s.writer, {
+    isRunning,
+    write: async ({ call: { after } }, started) => { await runProgram(process.execPath, ['-e', code], { env: {}, timeoutMs: 60_000, started }); return { outcome: 'done', readBack: after, made: '900' }; },
+  });
+  const { preview } = await s.writes.prepare(SAY);
+  const sending = s.writes.send(preview.id);
+  const numberOf = async () => JSON.parse(await s.memory.raw('task-writes') ?? '{"value":[]}').value[0]?.program ?? null;
+  while (await numberOf() === null) await new Promise((resolve) => { setTimeout(resolve, 10); });
+  s.clock.at -= 10 * MINUTE;
+  // The app was ended from outside and started again. Its program is in a group of its own and went on.
+  const again = s.again();
+  const { writeId } = (await again.writes.open()).writes[0];
+  const seen = [isRunning(await numberOf()), (await again.writes.look(writeId)).calls[0].detail, await again.writes.letGo(writeId)];
+  const asked = again.press(SAY);
+  await writeFile(go, '');
+  const [{ detail }] = await Promise.all([asked, sending]);
+  assert.equal(await readFile(platform, 'utf8'), 'Done\n', 'it is there once');
+  assert.deepEqual([...seen, detail], [true, 'still-running', 'still-running', 'one-is-unknown']);
+});
+
+test('a program with that number locks nobody out for longer than an hour of this run', async () => {
   const s = lost();
   s.clock.at += 400 * DAY;
   const { writeId } = await s.press(SAY);
@@ -93,7 +126,11 @@ test('a program that is still there does not lock a person out for ever either',
   await s.memory.plant('task-writes', undefined, JSON.stringify({ ...file, value: file.value.map((one) => ({ ...one, program: 4242 })) }));
   s.writer.isRunning = () => true;
   const again = s.again();
-  assert.equal((await again.writes.look(writeId)).calls[0].detail, 'still-running');
+  again.run.ms = 60 * MINUTE - 1;
+  assert.equal(await again.writes.letGo(writeId), 'still-running');
+  assert.deepEqual(again.said.dialogs, []);
+  again.run.ms += 1;
+  assert.equal((await again.writes.look(writeId)).calls[0].detail, 'still-running', 'a look goes on concluding nothing');
   assert.equal(await again.writes.letGo(writeId), 'let-go');
 });
 

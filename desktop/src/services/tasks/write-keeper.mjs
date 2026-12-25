@@ -11,8 +11,11 @@ function writersIn({ githubWrite, githubMerge, githubDeploy, githubProduction, j
   return [githubWrite, githubMerge, githubDeploy, githubProduction, jiraProgram?.writes].filter(Boolean);
 }
 
-/** `running` has the writes that this app is sending at this moment: they are on the disk as unknown, and are not unknown yet. */
-export function createKeeper({ dataStore, history, now, adapters }) {
+/**
+ * `running` has the writes that this app is sending at this moment: they are on the disk as unknown, and are not unknown yet.
+ * `uptime()` is how many milliseconds this run of the app has lasted, whatever the clock of the computer says.
+ */
+export function createKeeper({ dataStore, history, now, uptime, adapters }) {
   const open = createOpenWrites(dataStore);
   const running = new Set();
   const writers = writersIn(adapters);
@@ -20,6 +23,7 @@ export function createKeeper({ dataStore, history, now, adapters }) {
   return {
     running,
     now,
+    uptime,
     time: () => now().toISOString().replace(/\.\d{3}Z$/, 'Z'),
     writerOf: ({ kind, place }) => writers.find(({ provider, kinds }) => provider === providerOf(place) && kinds.includes(kind)) ?? null,
     list,

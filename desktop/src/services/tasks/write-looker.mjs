@@ -5,9 +5,20 @@ import { callFromLook, FORGOTTEN_MS, isSettled, isTimeKnown, resultOf, sentAtOf,
 
 /** A program from before the restart may still send: nobody can say what happened while it is there. */
 const isStillRunning = (keeper, { writeId, program }, writer) => keeper.running.has(writeId) || (program !== null && Boolean(writer?.isRunning(program)));
-/** After an hour, or when nobody knows since when, its number may be that of another program. The app goes on concluding nothing, and a person may decide. */
-const mayStillSend = (keeper, record, writer) => isStillRunning(keeper, record, writer)
-  && (keeper.running.has(record.writeId) || (isTimeKnown(record.attempts, keeper.now()) && keeper.now().getTime() - Date.parse(record.attempts.at(-1)) < FORGOTTEN_MS));
+/**
+ * After an hour its number may be that of another program. The app goes on concluding nothing, and a person may decide.
+ *
+ * When the date of the attempt cannot be used, the hour is counted from the start of this run of the app, by a clock that nobody can
+ * set. A program that is not in `running` was started before this run, so the count never begins too early, and nobody waits longer.
+ * It is not a shorter time, because the limit of a program is a timer of the app that started it: when that app has gone, nothing
+ * ends the program, and nobody can show that it has stopped sending.
+ */
+function mayStillSend(keeper, record, writer) {
+  if (!isStillRunning(keeper, record, writer)) return false;
+  if (keeper.running.has(record.writeId)) return true;
+  const since = isTimeKnown(record.attempts, keeper.now()) ? keeper.now().getTime() - Date.parse(record.attempts.at(-1)) : keeper.uptime();
+  return since < FORGOTTEN_MS;
+}
 
 async function lookOnce(keeper, writeId) {
   const record = await keeper.find(writeId);

@@ -11,17 +11,18 @@ export const MOVE = { kind: 'state', place: PLACE, target: TASK, with: { item: n
 export const MAKE = { kind: 'create', place: PLACE, target: null, with: { title: 'Export', text: 'By hand', project: null } };
 export const THREE = [{ what: 'issue', after: 'Export', makes: '70' }, { what: 'project', after: 'Orders' }, { what: 'status', after: 'To do' }];
 
-/** An app over one disk. `again()` is the same computer after the app was started anew. */
+/** An app over one disk. `again()` is the same computer after the app was started anew. `run.ms` is how long this run of it has lasted. */
 export function app({ answer = true, memory = createMemoryStore(), clock = { at: Date.parse('2026-12-25T10:00:00Z') }, ...given } = {}) {
+  const run = { ms: 0 };
   const writer = given.writer ?? createStandInWriter(given);
   const said = { answer, dialogs: [], during: () => {} };
   const leaving = [];
   const now = () => new Date(clock.at);
   const history = createHistory({ dataStore: memory.store, now });
   const askToConfirm = async (dialog) => { said.dialogs.push(dialog); await said.during(); if (said.answer instanceof Error) throw said.answer; return said.answer; };
-  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: writer, onQuit: (finish) => leaving.push(finish), tasks: { history }, now });
+  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: writer, onQuit: (finish) => leaving.push(finish), tasks: { history }, now, uptime: () => run.ms });
   return {
-    writes, writer, history, memory, clock, said, leave: () => Promise.all(leaving.map((finish) => finish())),
+    writes, writer, history, memory, clock, run, said, leave: () => Promise.all(leaving.map((finish) => finish())),
     again: (more = {}) => app({ writer, memory, clock, ...more }),
     async press(change = MOVE, about = undefined) {
       const { preview, ...no } = await writes.prepare(change, about);
