@@ -1,6 +1,7 @@
 import { definePart } from '../../core/part.mjs';
 import { NO_FILTER, waitsForMe } from '../../core/tasks/order.mjs';
 import { EMPTY_DRAFT, isCreating, isTyped, problemsIn } from './new-task.mjs';
+import { placeIn } from './places.mjs';
 import words from './words.mjs';
 
 /**
@@ -18,16 +19,36 @@ async function load(kit) {
   else kit.change({ tasks: { ...now.tasks, state: 'failed', error: reply.error ?? 'unexpected' } });
 }
 
-/** The page of a task just created is seen once. What was typed for another one stays. */
-async function onShow(kit) {
+/** The task that was open, for who comes back from its page, and where on this one it was opened. */
+function backFrom(from, { task, tasksBack }) {
+  if (from !== 'task' || !task) return null;
+  return { id: task.id, where: tasksBack?.id === task.id ? tasksBack.where : 'all' };
+}
+
+/**
+ * The page of a task just created is seen once. What was typed for another one stays. Who comes back from a task lands on it at
+ * once, on the list of before, and again when the new list has it elsewhere, unless they have gone on meanwhile.
+ */
+async function onShow(kit, from) {
   if (kit.get().newTask?.made) kit.change({ newTask: null });
+  const tasksBack = backFrom(from, kit.get());
+  kit.change({ tasksBack });
+  const before = placeIn(kit.get());
+  if (before) kit.moveTo(before);
+  const { focus } = kit.get();
   await load(kit);
+  const now = kit.get();
+  if (!tasksBack || now.view !== 'tasks' || now.focus !== focus) return;
+  const after = placeIn(now);
+  if (after !== before) kit.moveTo(after ?? 'title');
 }
 
 const LOOK = Object.freeze({ filter: NO_FILTER, view: 'list' });
 
 const actions = (kit) => ({
   readTasks: () => load(kit),
+  /** `where` is the part of the page that a task is opened from: the person comes back there. */
+  leaveTasksAt: (id, where) => kit.change({ tasksBack: { id, where } }),
   filterTasks(more) { const { tasksLook: look } = kit.get(); kit.change({ tasksLook: { ...look, filter: { ...look.filter, ...more } } }); },
   /** The link goes away with the filter, so the keyboard goes to the first field. */
   showAllTasks() { kit.change({ tasksLook: { ...kit.get().tasksLook, filter: NO_FILTER } }); kit.moveTo('tasks-text'); },
@@ -74,7 +95,7 @@ export default definePart({
   count: ({ tasks }) => (tasks?.rows ?? []).filter(waitsForMe).length,
   unsaved: isTyped,
   commands: ['tasks.read', 'tasks.create'],
-  perProject: { tasks: null, tasksLook: LOOK, newTask: null },
+  perProject: { tasks: null, tasksLook: LOOK, tasksBack: null, newTask: null },
   onProject: load,
   onShow,
   onNews: { tasks: load, task: load },

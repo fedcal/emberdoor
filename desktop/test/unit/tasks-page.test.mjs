@@ -163,6 +163,71 @@ test('5,000 tasks are drawn a part at a time, and the page says how many are in 
   assert.ok(byId('column-done-10'));
 });
 
+test('coming back from a task lands on it, where it was opened from; when it is not there any more, on the title', async () => {
+  const one = await page();
+  const focus = () => one.session.getState().focus.id;
+  const back = async (press) => { await press(); assert.equal(one.session.getState().view, 'task'); await one.session.show('tasks'); return focus(); };
+  const asBefore = async () => { one.replies['tasks.read'] = READ; await one.session.readTasks(); };
+  const inList = (i) => () => one.byId(`tasks-row-${i}`).props.onPress();
+  assert.equal(await back(inList(3)), 'tasks-row-3');
+  assert.equal(await back(() => one.byId('open-first').props.onPress()), 'open-first');
+  assert.equal(await back(() => one.byId('open-others-0').props.onPress()), 'open-others-0');
+  // It went up in the list, or away from the ones that wait, while it was open.
+  assert.equal(await back(async () => { await inList(3)(); one.replies['tasks.read'] = { ...READ, rows: READ.rows.slice(2) }; }), 'tasks-row-1');
+  await asBefore();
+  assert.equal(await back(async () => { await one.byId('open-first').props.onPress(); one.replies['tasks.read'] = { ...READ, rows: READ.rows.map((row, i) => (i === 0 ? { ...row, waitsFor: 'nobody' } : row)) }; }), 'tasks-row-0');
+  await asBefore();
+  assert.equal(await back(async () => { await inList(4)(); one.replies['tasks.read'] = { ...READ, rows: READ.rows.slice(0, 4) }; }), 'title', 'it is gone');
+  await asBefore();
+  one.session.lookAtTasks('columns');
+  assert.equal(await back(() => one.byId('column-done-0').props.onPress()), 'column-done-0');
+  await one.byId('column-done-0').props.onPress();
+  one.session.filterTasks({ text: 'bookings' });
+  await one.session.show('tasks');
+  assert.equal(focus(), 'title', 'the filter hides it');
+  assert.equal(await back(() => one.session.openTask(READ.rows[0].id).then(() => one.session.show('task'))), 'column-analysis-ready-0', 'one that another page opened');
+});
+
+test('only who comes from the page of the task lands on it, and who has gone on meanwhile is left there', async () => {
+  const one = await page({ more: [taskStatesPart], answers: { 'taskStates.read': { state: 'no-platform' } } });
+  const focus = () => one.session.getState().focus.id;
+  await one.byId('tasks-row-3').props.onPress();
+  await one.session.show('taskStates');
+  await one.session.show('tasks');
+  assert.equal(focus(), 'title');
+  await one.byId('tasks-row-3').props.onPress();
+  let answer;
+  one.replies['tasks.read'] = new Promise((resolve) => { answer = resolve; });
+  const coming = one.session.show('tasks');
+  assert.equal(focus(), 'tasks-row-3', 'at once, on the list of before');
+  one.session.moveTo('tasks-text');
+  answer({ ...READ, rows: READ.rows.slice(2) });
+  await coming;
+  assert.equal(focus(), 'tasks-text');
+  one.replies['tasks.read'] = READ;
+  await one.session.show('tasks');
+  await one.byId('tasks-row-3').props.onPress();
+  await one.session.show('tasks');
+  one.byId('create-task').props.onPress();
+  await one.session.show('task');
+  await one.session.show('tasks');
+  assert.equal(focus(), 'title', 'the form is in the place of the list');
+});
+
+test('a task far down a long list is drawn again for who comes back to it', async () => {
+  const rows = Array.from({ length: 200 }, (_, i) => ({ ...READ.rows[4], id: `github:example/orders#${i}`, key: String(i) }));
+  const one = await page({ answers: { 'tasks.read': { ...NOTHING, rows } } });
+  await one.session.openTask(rows[120].id);
+  await one.session.show('task');
+  await one.session.show('tasks');
+  assert.equal(one.session.getState().focus.id, 'tasks-row-120');
+  assert.ok(one.byId('tasks-row-120'));
+  assert.equal(one.byId('tasks-row-121'), undefined);
+  one.screen.find((node) => node.props?.['aria-label'] === 'Show more: All')[0].props.onPress();
+  assert.equal(one.session.getState().focus.id, 'tasks-row-121');
+  assert.ok(one.byId('tasks-row-121'));
+});
+
 test('no tasks, a first reading, one that fails and a list of before each say what they are', async () => {
   const empty = await page({ answers: { 'tasks.read': NOTHING } });
   assert.match(empty.words(), /No tasks yet\nWrite the first one\. It stays on this computer\.\nCreate a task/);

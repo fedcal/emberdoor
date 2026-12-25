@@ -24,7 +24,7 @@
  *   actions      (kit) => what its screen can do
  *   onStart      (kit) => before the first page is drawn     onReady   (kit) => after it
  *   onProject    (kit, project, here) => a project was opened; `here()` is false once it is no longer the one
- *   onShow       (kit) => its page is shown
+ *   onShow       (kit, from) => its page is shown, and `from` is the one that was shown before
  *   onNews       { name: (kit) => ask again }: what the computer's side can say has changed
  */
 export const PLACES = Object.freeze(['main', 'more', 'page', 'about', 'foot', 'task']);

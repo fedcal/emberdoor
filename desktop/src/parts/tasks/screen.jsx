@@ -1,6 +1,6 @@
 import { firstOf } from '../../core/first-of.mjs';
 import { plain } from '../../core/plain.mjs';
-import { inOtherHands, UNPLACED, waitsForMe } from '../../core/tasks/order.mjs';
+import { UNPLACED } from '../../core/tasks/order.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, ExampleNote, Frame, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -8,10 +8,9 @@ import { Line, PageState } from '../../ui/task-pieces.jsx';
 import { AllTasks } from './all.jsx';
 import { NewTask } from './form.jsx';
 import { isCreating } from './new-task.mjs';
+import { topId, topOf } from './places.mjs';
 import { HereMark, isHere, useOpenTask, useTaskWords } from './row.jsx';
 
-/** How many are shown above the list, which has them all in the same order. */
-const MOST = 5;
 const MOST_KEYS = 10;
 const [STRANGER] = UNPLACED;
 
@@ -29,12 +28,13 @@ function Ways({ primary }) {
   );
 }
 
-function OpenButton({ row, primary }) {
+/** `at` is where it stands among those of `where`, a part of the page above the list. */
+function OpenButton({ row, where, at, primary }) {
   const { t } = useInterface();
-  const open = useOpenTask();
+  const open = useOpenTask(where);
   const { titleOf } = useTaskWords();
   const key = plain(row.key);
-  return <Button id={primary ? 'open-first' : undefined} primary={primary} name={t('tasks.open.name', { key, title: titleOf(row) })} onPress={() => open(row)}>{t('tasks.open', { key })}</Button>;
+  return <Button id={topId(where, at)} primary={primary} name={t('tasks.open.name', { key, title: titleOf(row) })} onPress={() => open(row)}>{t('tasks.open', { key })}</Button>;
 }
 
 /** Where it is and why, and for one that is only here its mark. */
@@ -43,22 +43,23 @@ function Under({ row }) {
   return <><Words quiet>{sayOf(row)}</Words>{isHere(row) && <Row><HereMark /></Row>}</>;
 }
 
-function Waiting({ rows }) {
+/** `from` is how many of them stand before these. */
+function Waiting({ rows, where, from = 0 }) {
   const { nameOf } = useTaskWords();
-  return <List kind="lines" items={rows.map((row) => ({ key: row.id, content: <Line title={nameOf(row)} under={<Under row={row} />} end={<OpenButton row={row} />} /> }))} />;
+  return <List kind="lines" items={rows.map((row, i) => ({ key: row.id, content: <Line title={nameOf(row)} under={<Under row={row} />} end={<OpenButton row={row} where={where} at={from + i} />} /> }))} />;
 }
 
 /** What waits for this person, as far as anybody knows: what is not known is counted, and never taken for nothing. */
 function Yours({ rows }) {
   const { t } = useInterface();
   const { nameOf } = useTaskWords();
-  const { first: [first, ...next], more } = firstOf(rows.filter(waitsForMe), MOST);
+  const { first: [first, ...next], more } = topOf('yours', rows);
   const unknown = rows.filter(({ waitsFor }) => waitsFor === 'not-known').length;
   return (
     <Section id="tasks-yours" lead calls={Boolean(first)} title={t('tasks.yours')}>
-      {first && <Frame well><Line title={<><Words quiet small>{t('tasks.next')}</Words><Words strong>{nameOf(first)}</Words></>} under={<Under row={first} />} end={<OpenButton row={first} primary />} /></Frame>}
+      {first && <Frame well><Line title={<><Words quiet small>{t('tasks.next')}</Words><Words strong>{nameOf(first)}</Words></>} under={<Under row={first} />} end={<OpenButton row={first} where="yours" at={0} primary />} /></Frame>}
       {!first && <Words>{t('tasks.yours.none')}</Words>}
-      {next.length > 0 && <Waiting rows={next} />}
+      {next.length > 0 && <Waiting rows={next} where="yours" from={1} />}
       {more > 0 && <Words quiet>{t('tasks.yours.more', { count: more })}</Words>}
       {unknown > 0 && <Message id="turn-not-known" tone="unmeasured">{t('tasks.yours.not-known', { count: unknown })}</Message>}
     </Section>
@@ -67,9 +68,9 @@ function Yours({ rows }) {
 
 function OthersHave({ rows }) {
   const { t } = useInterface();
-  const { first, more } = firstOf(rows.filter(inOtherHands), MOST);
+  const { first, more } = topOf('others', rows);
   if (first.length === 0) return null;
-  return <Section id="tasks-others-have" title={t('tasks.others-have')}><Waiting rows={first} />{more > 0 && <Words quiet>{t('tasks.others-have.more', { count: more })}</Words>}</Section>;
+  return <Section id="tasks-others-have" title={t('tasks.others-have')}><Waiting rows={first} where="others" />{more > 0 && <Words quiet>{t('tasks.others-have.more', { count: more })}</Words>}</Section>;
 }
 
 /** What the list cannot show, or shows without knowing where it belongs. */

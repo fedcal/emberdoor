@@ -33,6 +33,13 @@ The window gets rows, not records: a text can be 256 KiB, and there can be thous
 - A task waits for me only when `waitsFor` is `me`. Until a part gives the fact `me`, no task of a platform does, and the page says how many are not known.
 - Each row asks every reader of facts for its task, 16 tasks at a time. A reader that starts a program or calls a platform makes the list slow: read once, and answer from memory.
 
+## Coming back from a task
+
+Who comes back from the page of a task lands on that task, where it was opened from: a button above the list, or its name in the
+list or in its column. `src/parts/tasks/places.mjs` says the id of each place, and nothing else makes one. When the task is gone, or
+the filter hides it, the keyboard is on the title, as on every page. So it is too for who comes from any other page. A list that is
+longer than what is drawn is drawn as far as the task.
+
 ## A task that is only here
 
 - Its key is `LOCAL-t` and five characters from `crypto.randomInt`. It is drawn again when it is among the project's own tasks or is a folder of `docs/tasks`. Branches are not looked at: nothing in the app lists them yet.
