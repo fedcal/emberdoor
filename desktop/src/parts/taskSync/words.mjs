@@ -99,6 +99,10 @@ const en = {
   'taskSync.moved': 'It changed again while you were choosing',
   'taskSync.moved.explain': 'If your choice were kept now, a text that you have not seen would be lost. Your choices are still here, and nothing was written on {platform}.',
   'taskSync.moved.see': 'Look at the new text',
+  'taskSync.left': 'What you typed for “{field}” was not used',
+  'taskSync.left.explain': 'One of the two sides changed, and there is nothing left to choose there. Your text is only on this page: copy it if you need it.',
+  'taskSync.left.away': 'Put it away',
+  'taskSync.left.away.name': 'Put away what I typed for “{field}”',
 
   'taskSync.waiting': 'Changed here, not sent',
   'taskSync.waiting.explain': 'It stays here when you close the app too. It does not go by itself.',
@@ -249,6 +253,10 @@ const it = {
   'taskSync.moved': 'È cambiata ancora mentre sceglievi',
   'taskSync.moved.explain': 'Se tenessi adesso la tua scelta, andrebbe perso un testo che non hai visto. Le tue scelte sono ancora qui, e su {platform} non è stato scritto nulla.',
   'taskSync.moved.see': 'Guarda il testo nuovo',
+  'taskSync.left': 'Quello che hai scritto per «{field}» non è stato usato',
+  'taskSync.left.explain': 'Una delle due parti è cambiata, e lì non c’è più niente da scegliere. Il tuo testo è solo in questa pagina: copialo, se ti serve.',
+  'taskSync.left.away': 'Metti via',
+  'taskSync.left.away.name': 'Metti via quello che ho scritto per «{field}»',
 
   'taskSync.waiting': 'Cambiato qui, non inviato',
   'taskSync.waiting.explain': 'Resta qui anche se chiudi l’app. Non parte da solo.',

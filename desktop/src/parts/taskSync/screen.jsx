@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Button, Frame, Heading, List, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState, TaskList } from '../../ui/task-pieces.jsx';
-import { Conflicts } from './conflicts.jsx';
+import { Conflicts, Left } from './conflicts.jsx';
 import { OpenWrites, Result, Review, ToSend } from './sending.jsx';
 import { useSync, Value } from './values.jsx';
 
@@ -80,7 +80,7 @@ function ChangedThere() {
 
 function Read() {
   const { view: { notFoundSince } } = useSync();
-  return <Stack>{notFoundSince && <Gone />}<Copy /><OpenWrites /><Conflicts /><Result /><Review /><ToSend /><ChangedThere /></Stack>;
+  return <Stack>{notFoundSince && <Gone />}<Copy /><OpenWrites /><Left /><Conflicts /><Result /><Review /><ToSend /><ChangedThere /></Stack>;
 }
 
 export default function TaskSync({ taskId }) {

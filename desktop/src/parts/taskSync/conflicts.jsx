@@ -50,6 +50,21 @@ function Moved() {
   );
 }
 
+/** What the person typed for a conflict that ended by itself. It is in no record, so it is shown until they put it away. */
+export function Left() {
+  const { session, left, field, say } = useSync();
+  return Object.entries(left).map(([name, text]) => (
+    <Message key={name} id={`sync-left-${name}`} tone="warning" body={(
+      <Stack space="close">
+        <Words strong>{say('left', { field: field(name) })}</Words>
+        <Words>{say('left.explain')}</Words>
+        <Value id={`sync-left-${name}-text`} name={name} value={text} what={field(name)} />
+        <Row><Button id={`sync-left-${name}-away`} name={say('left.away.name', { field: field(name) })} onPress={() => session.putAwaySync(name)}>{say('left.away')}</Button></Row>
+      </Stack>
+    )} />
+  ));
+}
+
 function Save() {
   const { session, view, picks, asked, why, say } = useSync();
   const missing = missingIn({ view, picks }).length;

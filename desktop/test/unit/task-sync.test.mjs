@@ -183,6 +183,26 @@ describe('choosing', () => {
     assert.equal((await it.history.read(TASK)).entries[0].mine, 'B');
     assert.deepEqual(it.said.dialogs[0].lines[0], ['confirm.taskSync.field.title', { mine: 'B' }]);
   });
+
+  test('a change that became another one while the question was there is not thrown away', async () => {
+    const it = await opened();
+    await it.here('title', 'B');
+    const { toSend: [{ seen }] } = await it.call('state');
+    it.said.whileAsking = () => it.here('title', 'Better');
+    assert.deepEqual(await it.call('drop', { name: 'title', seen }), { state: 'changed' });
+    assert.deepEqual([(await it.field('title')).mine, (await it.history.read(TASK)).entries], ['Better', []]);
+  });
+
+  test('a record that the store refuses is never said to be saved', async () => {
+    const it = await opened();
+    await it.here('title', 'B');
+    it.there('title', 'C');
+    const { conflicts: [{ name, seen }] } = await it.call('read');
+    it.said.refuses = true;
+    await assert.rejects(it.call('choose', { choices: [{ name, seen, keep: 'mine' }] }), /sync-not-kept/);
+    await assert.rejects(it.call('read'), /sync-not-kept/);
+    assert.deepEqual(await it.field('title'), { read: 'C', base: 'A', mine: 'B' });
+  });
 });
 
 describe('sending', () => {

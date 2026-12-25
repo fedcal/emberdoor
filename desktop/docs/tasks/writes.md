@@ -28,6 +28,8 @@ A call is saved as `unknown` before its program starts. So a crash, a full disk 
 | every other new task in that place, unless both are of a local task of their own and have different titles | `create`, until it has a number. Then that number |
 
 A change that does not say these is refused with `bad-change`. A held one is refused with `one-is-unknown`, and `prepare` and `resume` say in `writeId` which write has to be looked at.
+**A task of this computer is made once.** When a `create` of it was given a number, by the history of the task or by the open list, every other one is refused with `made-already`, in whichever place and also when all of that write is over. When the history cannot be read it is refused with `made-not-known`. It is looked at for the preview, before the question and right before the call. The rest of the write that made it can go on.
+
 Two writes that hold the same thing are never under way together. **When the list of the open writes cannot be read, nothing at all is sent**, because nobody knows what is held.
 
 There are three ways out, and no time ends it:

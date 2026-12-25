@@ -94,6 +94,8 @@ test('two parts with one title are refused, and so is a split that the window ma
   assert.ok(isSplit(good, conditions));
   for (const wrong of [null, {}, { ...good, put: [0] }, { ...good, put: [0, 2] }, { ...good, put: [0, '1'] }, { ...good, parts: [good.parts[0]] }, { ...good, parts: [good.parts[0], {}] }, { ...good, parts: [good.parts[0], { title: '' }] }]) assert.equal(isSplit(wrong, conditions), false, JSON.stringify(wrong));
   assert.equal(isSplit({ ...good, put: [1] }, ['A']), false, 'one condition cannot be divided');
+  // Both parts have a condition here, so only the place of the third is wrong.
+  for (const lost of [2, -1, 0.5, null, '1', undefined]) assert.equal(isSplit({ ...good, put: [0, 1, lost] }, ['A', 'B', 'C']), false, `a condition in no part: ${lost}`);
   assert.deepEqual(conditionsFor(LOCAL, 'not used'), [DRAFT.first, DRAFT.second]);
   assert.deepEqual(conditionsFor(taskFrom({}), ' one \n\ntwo'), ['one', 'two']);
 });

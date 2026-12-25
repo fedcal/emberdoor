@@ -159,14 +159,14 @@ describe('the window', { skip: !ON.tasks && 'the page is there only with the swi
     const { session, view, given, said } = await open({
       'taskCreate.task': { task: { ...THERE, fields: { ...THERE.fields, conditions: { read: ['A', 'B', 'C'] } } }, papers: null },
       'taskCreate.prepareParts': { state: 'ready', parts: titles.map((title, i) => ready(`LOCAL-t${i}`, title)) },
-      'taskCreate.send': [DONE, NOTHING('refused', { reason: 'no-right' }), DONE], 'taskCreate.prepare': [ALREADY, ready('LOCAL-t2', 'Three')],
+      'taskCreate.send': [{ ...NOTHING('refused', { reason: 'not-allowed', detail: 'made-already' }), already: '73' }, NOTHING('refused', { reason: 'no-right' }), DONE], 'taskCreate.prepare': [ALREADY, ready('LOCAL-t2', 'Three')],
     }, 'en', (one) => one.beginSplit(THERE.id));
     session.addPart();
     titles.forEach((title, i) => { session.typePart(i, title); session.putCondition(i, i); });
     await session.previewCreate();
     await session.sendCreate();
     await session.previewMissing();
-    assert.deepEqual(view().items.map(({ already = null, preview }) => [already, preview !== null]), [[null, false], ['74', false], [null, true]]);
+    assert.deepEqual(view().items.map(({ already = null, preview }) => [already, preview !== null]), [['73', false], ['74', false], [null, true]]);
     await session.sendCreate();
     assert.deepEqual([given('taskCreate.send').length, said()], [3, 'taskCreate.said.done']);
   });
@@ -282,13 +282,16 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     const page = await drawn(one);
     assert.match(page, /Created in part[\s\S]*Look first[\s\S]*id="look-w-1"/);
     assert.doesNotMatch(page, /id="resume-w-1"/);
-    const late = await open({ 'taskCreate.prepare': ready(), 'taskCreate.send': PARTLY, 'taskCreate.resume': { state: 'no', reason: 'not-allowed', detail: 'one-is-unknown', writeId: 'w-9' } });
+    const other = { ...UNKNOWN.result, writeId: 'w-9', id: 'local:#LOCAL-t99999', key: 'LOCAL-t99999', title: 'Another' };
+    const late = await open({ 'taskCreate.open': { state: 'ok', writes: [other], placed: [] }, 'taskCreate.look': HALF_KNOWN, 'taskCreate.prepare': ready(), 'taskCreate.send': PARTLY, 'taskCreate.resume': { state: 'no', reason: 'not-allowed', detail: 'one-is-unknown', writeId: 'w-9' } });
     typed(late.session);
     await late.session.previewCreate();
     await late.session.sendCreate();
     await late.session.resumeCreate('w-1');
     assert.match(await drawn(late), /id="create-note"[\s\S]*Nobody knows yet how an earlier write[\s\S]*id="look-first"[\s\S]*id="outcome"/);
     assert.equal(late.session.getState().focus.id, 'create-note');
+    await late.session.lookForCreate('w-9');
+    assert.deepEqual([late.view().items.map(({ title }) => title), late.said()], [[DRAFT.title, 'Another'], 'taskCreate.looked.unknown'], 'the first is not lost, and a step is still not known');
   });
   test('one that is there already has its number and no button that sends', async () => {
     for (const [notKept, words] of [[undefined, /#74 is on GitHub already[\s\S]*Open #74/], [{ key: '74' }, /#74 is on GitHub already[\s\S]*could not write that here/]]) {

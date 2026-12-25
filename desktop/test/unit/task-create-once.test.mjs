@@ -105,6 +105,47 @@ describe('GitHub made it, and the person asks again', () => {
     const answer = await s.run('send', { previewId: preview.id });
     assert.deepEqual([issues(s).length, answer.placed.key, await s.keys()], [1, '74', ['74']]);
   });
+
+  test('nor is it when the writes say then that it was made before', async () => {
+    const s = setup();
+    const { preview } = await s.run('prepare', { draft: DRAFT });
+    const { send } = s.writes;
+    s.writes.send = async (id) => {
+      const { calls, ...result } = await send(id);
+      s.writes.send = async () => ({ ...result, outcome: 'refused', calls: calls.map(({ what, after }) => ({ what, after, before: null, outcome: 'not-sent', reason: 'not-allowed', detail: 'made-already' })) });
+      throw new Error('later');
+    };
+    await assert.rejects(s.run('send', { previewId: preview.id }), /later/);
+    const answer = await s.run('send', { previewId: preview.id });
+    await isOnce(s, answer);
+    assert.deepEqual([answer.placed.key, await s.keys()], ['74', ['74']]);
+  });
+});
+
+describe('while a task takes its place', () => {
+  test('another project that is opened at the last moment gets nothing of it', async () => {
+    const s = await withMine();
+    const { preview } = await s.run('prepare', { id: MINE.id });
+    const { write } = s.memory.store;
+    let isOther = false;
+    s.memory.store.write = async (collection, ...rest) => {
+      if (!isOther && collection.startsWith('task-history') && JSON.stringify(rest).includes('"moved"')) { isOther = true; s.openOther(); }
+      return write(collection, ...rest);
+    };
+    await s.run('send', { previewId: preview.id, project: PROJECT });
+    assert.deepEqual([isOther, await s.keys()], [true, []], 'the store writes in the project that is open');
+    const later = s.again();
+    assert.deepEqual([await later.keys(), (await later.run('open')).placed.map(({ key }) => key)], [['LOCAL-t7kq4m'], ['74']]);
+  });
+
+  test('a page that asks what is open does not move a task that is on its way', async () => {
+    const s = await withMine();
+    const { preview } = await s.run('prepare', { id: MINE.id });
+    let asked = null;
+    s.said.whileReading = async () => { s.said.whileReading = async () => {}; asked = await s.run('open'); };
+    const { placed } = await s.run('send', { previewId: preview.id });
+    assert.deepEqual([asked.placed, asked.writes, placed.key, await s.keys()], [[], [], '74', ['74']]);
+  });
 });
 
 describe('the one path for writing', () => {
@@ -139,6 +180,21 @@ describe('the one path for writing', () => {
     const { writeId, outcome } = await s.press(MAKE, LOCAL);
     const { preview } = await s.writes.resume(writeId);
     assert.deepEqual([outcome, preview.calls.length, (await s.writes.send(preview.id)).outcome], ['partly', 1, 'done']);
+  });
+
+  test('and also when the history cannot be read: the write itself says that it made it', async () => {
+    const s = app({ steps: [...steps, { what: 'project', after: 'Orders' }], goes: { project: ['refused', 'done'] } });
+    const { writeId } = await s.press(MAKE, LOCAL);
+    await s.memory.plant('task-history', LOCAL.task, '{');
+    assert.equal((await s.writes.resume(writeId)).state, 'ready');
+  });
+
+  test('a task of the platform can have more than one that is made for it', async () => {
+    const s = app({ steps });
+    const about = { task: `github:${MAKE.place}#70` };
+    assert.equal((await s.press(MAKE, about)).outcome, 'done');
+    s.writer.set('issue', null);
+    assert.equal((await s.writes.prepare(MAKE, about)).state, 'ready');
   });
 
   test('one that a person let go, and that has no number, can be made', async () => {
