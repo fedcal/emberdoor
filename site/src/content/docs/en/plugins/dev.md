@@ -169,7 +169,7 @@ Each rule below separates an agent from its closest neighbour.
 | `apply-visual-style` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `check-rendered-page` | `sonnet` | `medium` | you or Claude | all tools |  | no |
-| `choose-pattern` | `opus` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `Skill` |  | no |
+| `choose-pattern` | `opus` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Skill` |  | no |
 | `decompose-service` | inherited | inherited | you or Claude | all tools |  | no |
 | `design-api-contract` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
 | `design-controls` | `sonnet` | `medium` | you or Claude | all tools |  | no |
@@ -178,7 +178,7 @@ Each rule below separates an agent from its closest neighbour.
 | `design-tokens` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `design-typography` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evolve-schema` | inherited | inherited | you or Claude | all tools |  | no |
-| `find-existing-code` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Edit`, `Write` |  | no |
+| `find-existing-code` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob` |  | no |
 | `harden-headers` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
 | `keep-technology-registers` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `optimise-query` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-dev:persistence-engineer` | no |
