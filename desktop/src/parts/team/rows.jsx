@@ -82,7 +82,7 @@ export function Off({ view, can, others }) {
         <Stack space="tight">
           <Line title={job} under={whoOf(t, row.id)}
             end={can && <Row><Button name={`${word} ${job}`} starts="team.change" onPress={() => session.changeTeam({ act: 'add', agent: row.id })}>{word}</Button></Row>} />
-          <Words small>{row.isRemoved ? say(`team.rule.${row.loses?.rule}.loses`, row.loses?.text) : t(`team.verdict.${row.verdict}`)}</Words>
+          <Words small>{row.isRemoved ? [t('team.removed'), say(`team.rule.${row.loses?.rule}.loses`, row.loses?.text)].filter(Boolean).join(' ') : t(`team.verdict.${row.verdict}`)}</Words>
           {!row.isRemoved && row.verdict === 'maybe' && <Row><Badge tone="warning">{t('team.badge.maybe')}</Badge></Row>}
         </Stack>
       ),
