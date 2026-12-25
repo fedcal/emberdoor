@@ -46,6 +46,26 @@ test('a phase is never completed when anything was said after its end, or somebo
   for (const ended of ['program-ended', 'limit', 'signed-out', 'no-network', 'plugins-missing', 'mode', 'refused']) assert.equal((await endOf([DONE, say('run-ended', { ended })])).phase, 'not-known', ended);
 });
 
+test('a phase in which any news was refused is never completed, whatever is said later', async () => {
+  const spaced = { ...ARCHITECT, agent: 'solution architect' };
+  const asked = say('question', { question: { id: 'q-1', about: 'permission' } });
+  const refused = [say('phase-ended'), say('phase-ended', { status: 'failed', cause: 'blocked' }), say('worker-started', { worker: spaced }), say('quiet'), say('dance'), { after: 10, news: null }];
+  for (const one of refused) {
+    for (const run of [[one, SAT, LEFT, DONE, OVER], [SAT, one, LEFT, DONE, DONE, OVER]]) {
+      const { it, notes } = await endOf(run);
+      assert.deepEqual([it.now().phase, it.now().cause, notes], ['not-known', 'work-not-over', ['news-refused']], JSON.stringify(one));
+    }
+  }
+  assert.equal((await endOf([say('phase-ended'), FAILED, DONE, OVER])).phase, 'failed', 'what is worse is still told');
+  const twice = withProgram({ answer: async () => 'taken' });
+  await twice.engine.start(ORDER);
+  for (let i = 0; i < 2; i += 1) twice.say(asked.news, PERMISSION);
+  await twice.engine.answer('q-1', { allow: true });
+  for (const { news } of [DONE, OVER]) twice.say(news);
+  await byNow(never());
+  assert.deepEqual([twice.room().phase, twice.room().cause], ['not-known', 'work-not-over'], 'a second question that nobody saw');
+});
+
 test('once a phase has failed or was stopped, a later "completed" does not change it', async () => {
   assert.equal((await endOf([FAILED, DONE, OVER])).phase, 'failed');
   assert.equal((await endOf([DONE, FAILED, OVER])).phase, 'failed');
@@ -138,7 +158,7 @@ test('a stop at the end of the phase says that it was asked, and one that fails 
 async function lateStart() {
   const [stops, starts] = [[], []];
   const it = withProgram({
-    start: () => new Promise((resolve, reject) => { starts.push({ resolve, reject }); }),
+    start: ({ say: tell }) => new Promise((resolve, reject) => { starts.push({ resolve, reject, tell }); }),
     stop: (...given) => new Promise((resolve, reject) => { stops.push({ given, resolve, reject }); }),
   });
   const answer = it.engine.start(ORDER);
@@ -149,33 +169,23 @@ async function lateStart() {
   return { ...it, stops, starts, tries: async () => { await byNow(never()).catch(() => {}); return byNow(it.engine.start(ORDER)); } };
 }
 
-test('after a start that never returned the task is free only when its stop has settled', async () => {
-  const it = await lateStart();
-  await it.clock.advance(LONG);
-  assert.deepEqual([await it.tries(), it.clock.counts().live], [no('running'), 0], 'two programs must never work in one folder');
-  it.stops[0].resolve();
-  assert.equal(await it.tries(), 'pending', 'a second program is started');
-  assert.equal(it.starts.length, 2);
-  it.starts[1].resolve({ state: 'started' });
-  await byNow(never());
-  it.say(SAT.news);
-  assert.deepEqual([it.events.length, it.events[0].runId], [1, 'r-2']);
-});
-
 test('what comes of a late start is told to nobody, is stopped, and never frees the task of the next one', async () => {
   const it = await lateStart();
-  const sayOfFirst = it.say;
+  const sayOfFirst = it.starts[0].tell;
   it.starts[0].resolve({ state: 'started' });
   await byNow(never());
   assert.deepEqual([it.stops.map(({ given }) => given), await it.tries()], [[['r-1', 'now'], ['r-1', 'now']], no('running')], 'it did start: it is asked again to go');
   sayOfFirst(SAT.news);
   assert.deepEqual([it.events, it.notes.at(-1)], [[], 'news-too-late']);
-  it.stops[0].resolve();
+  it.stops[1].resolve();
   assert.equal(await it.tries(), 'pending');
   it.starts[1].resolve({ state: 'started' });
   await byNow(never());
-  it.stops[1].resolve();
+  it.stops[0].resolve();
+  sayOfFirst(OVER.news);
   assert.deepEqual(await it.tries(), no('running'), 'the second run goes on');
+  it.say(SAT.news);
+  assert.deepEqual([it.events.length, it.events[0].runId], [1, 'r-2']);
 });
 
 test('a late start whose stop fails holds the task until the program says that it is gone', async () => {
@@ -187,7 +197,7 @@ test('a late start whose stop fails holds the task until the program says that i
 });
 
 test('a start that fails, or whose answer cannot be read, frees the task when its stop has settled', async () => {
-  for (const start of [async () => { throw new Error('x'); }, () => { throw new Error('x'); }, async () => undefined, async () => ({ state: 'begun' })]) {
+  for (const start of [async () => { throw new Error('x'); }, () => { throw new Error('x'); }, async () => undefined, async () => ({ state: 'begun' }), async () => ({ state: 'constructor' })]) {
     let settle;
     const it = withProgram({ start, stop: () => new Promise((resolve) => { settle = resolve; }) });
     assert.deepEqual([await it.engine.start(ORDER), await it.engine.start(ORDER)], [no('failed'), no('running')], String(start));

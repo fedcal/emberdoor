@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { engine, runs } from '../../src/core/no-engine.mjs';
-import { ENGINE_PARTS, PIECES, REASONS } from '../../src/core/engine/port.mjs';
+import { PIECES } from '../../src/core/engine/events.mjs';
+import { ENGINE_PARTS, REASONS } from '../../src/core/engine/port.mjs';
 import { holdersOf } from '../../src/core/switches.mjs';
 import { createStandIn, ORDER } from './stand-in.mjs';
 

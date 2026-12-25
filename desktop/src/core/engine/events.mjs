@@ -127,12 +127,13 @@ function keeper() {
 
 const sameKeys = (value, keys) => isObject(value) && Object.keys(value).toSorted().join() === keys.toSorted().join();
 const isText = (value) => typeof value === 'string';
-const isFull = (value) => isText(value) && value !== '';
-const isLine = (value) => sameKeys(value, ['name', 'text']) && isFull(value.name) && isText(value.text);
+/** Something that can be seen: not only spaces of any width, or the braille sign without dots. */
+const isVisible = (value) => isText(value) && /[^\s\u2800]/u.test(value);
+const isLine = (value) => sameKeys(value, ['name', 'text']) && isVisible(value.name) && isText(value.text);
 /** At least one, each right and with a key of its own. */
 const areKeyed = (list, isRight) => Array.isArray(list) && list.length > 0 && list.every((one) => isRight(one) && isName(one.key)) && new Set(list.map(({ key }) => key)).size === list.length;
-const isOption = (value) => sameKeys(value, ['key', 'label', 'more']) && isFull(value.label) && isText(value.more);
-const isAsk = (value) => sameKeys(value, ['key', 'text', 'several', 'options']) && isFull(value.text) && typeof value.several === 'boolean' && areKeyed(value.options, isOption);
+const isOption = (value) => sameKeys(value, ['key', 'label', 'more']) && isVisible(value.label) && isText(value.more);
+const isAsk = (value) => sameKeys(value, ['key', 'text', 'several', 'options']) && isVisible(value.text) && typeof value.several === 'boolean' && areKeyed(value.options, isOption);
 
 function readPermission(raw, tool) {
   const isRight = sameKeys(raw, ['about', 'tool', 'lines', 'whole']) && raw.about === 'permission' && isTool(raw.tool) && Array.isArray(raw.lines) && raw.lines.every(isLine);
@@ -143,7 +144,9 @@ function readPermission(raw, tool) {
     if (wasCut()) break;
     lines.push(Object.freeze({ name: keep(name), text: keep(text) }));
   }
-  return Object.freeze({ about: 'permission', tool: raw.tool, lines: Object.freeze(lines), whole: raw.whole === true && lines.length > 0 && !wasCut() });
+  // A line that shows nothing was not shown: who has nothing to say in it has to say that, as in "(empty)".
+  const isShown = lines.length > 0 && lines.every(({ text }) => isVisible(text));
+  return Object.freeze({ about: 'permission', tool: raw.tool, lines: Object.freeze(lines), whole: raw.whole === true && isShown && !wasCut() });
 }
 
 function readChoice(raw) {
@@ -173,7 +176,15 @@ export function readReply(about, raw) {
   return isRight ? Object.freeze({ choices: Object.freeze(Object.fromEntries(asks.map(({ key }) => [key, Object.freeze([...raw.choices[key]])]))) }) : null;
 }
 
-export const PHASES = Object.freeze(['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']);
+export const PIECES = Object.freeze(['ok', 'missing', 'too-old', 'not-known']);
+/** A check: only what is on the list, and a version only when it looks like one. The rest is not known, never fine. */
+export function readCheck(raw) {
+  const piece = (name) => (PIECES.includes(raw?.[name]) ? raw[name] : 'not-known');
+  const version = isText(raw?.version) && /^\d[0-9A-Za-z.+-]{0,63}$/.test(raw.version) ? raw.version : null;
+  return Object.freeze({ program: piece('program'), signedIn: piece('signedIn'), plugins: piece('plugins'), version });
+}
+
+export const PHASES =Object.freeze(['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']);
 const LEAST_USD = 0.01;
 const ORDER_NEEDS = ['taskId', 'phase', 'folder', 'team', 'materials'];
 const isMaterial = (value) => sameKeys(value, ['what', 'outside']) && isText(value.what) && typeof value.outside === 'boolean';

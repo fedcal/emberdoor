@@ -83,7 +83,15 @@ test('a question that was cut, or could not be read, takes only a no', async () 
     await refuses(it, { allow: true });
     assert.equal(await it.engine.answer('q-1', { allow: false }), 'taken');
   }
-  const unread = [undefined, null, 'npm test', {}, CHOICE, permission({ lines: [] }), permission({ lines: 'npm test' }), permission({ lines: [{ name: 'command' }] }), permission({ lines: [line(7)] }), permission({ lines: [line('x', '')] }), permission({ whole: 'yes' }), permission({ tool: 'rm -rf /' }), permission({ input: 'x' })];
+  for (const blank of ['', ' ', '\u00a0\u2003', '\u2800', ' \u2800 ']) {
+    for (const lines of [[line(blank)], [line(blank), line(blank, 'folder')], [line('npm test'), line(blank, 'folder')]]) {
+      const it = await asked(permission({ lines }));
+      assert.deepEqual(await it.engine.question('q-1'), permission({ lines, whole: false }), 'a line that shows nothing was not shown');
+      await refuses(it, { allow: true });
+      assert.equal(await it.engine.answer('q-1', { allow: false }), 'taken');
+    }
+  }
+  const unread = [permission({ lines: [line('x', ' ')] }), undefined, null, 'npm test', {}, CHOICE, permission({ lines: [] }), permission({ lines: 'npm test' }), permission({ lines: [{ name: 'command' }] }), permission({ lines: [line(7)] }), permission({ lines: [line('x', '')] }), permission({ whole: 'yes' }), permission({ tool: 'rm -rf /' }), permission({ input: 'x' })];
   for (const about of unread) {
     const it = await asked(about, 'permission');
     assert.deepEqual({ ...(await it.engine.question('q-1')), tool: 'Bash' }, permission({ lines: about?.whole === 'yes' ? PERMISSION.lines : [], whole: false }), JSON.stringify(about));
@@ -97,7 +105,7 @@ test('a choice that was cut or could not be read has nothing to choose, and take
   const [ask, other] = CHOICE.asks;
   const wrong = [
     undefined, PERMISSION, { about: 'choice' }, { about: 'choice', asks: [] }, { about: 'choice', asks: [{ ...ask, options: [] }] }, { about: 'choice', asks: [ask, ask] }, { about: 'choice', asks: [{ ...ask, options: [ask.options[0], ask.options[0]] }] },
-    { about: 'choice', asks: [{ ...ask, key: '__proto__' }] }, { about: 'choice', asks: [{ ...ask, several: 'no' }] }, { about: 'choice', asks: [{ ...ask, text: '' }] }, { about: 'choice', asks: [{ ...ask, options: [{ key: 'csv', label: '', more: '' }] }] },
+    { about: 'choice', asks: [{ ...ask, key: '__proto__' }] }, { about: 'choice', asks: [{ ...ask, several: 'no' }] }, { about: 'choice', asks: [{ ...ask, text: '' }] }, { about: 'choice', asks: [{ ...ask, options: [{ key: 'csv', label: '', more: '' }] }] }, { about: 'choice', asks: [{ ...ask, options: [{ key: 'csv', label: ' \u2800', more: '' }] }] },
     { about: 'choice', asks: [ask, { ...other, text: 'x'.repeat(LONGEST_QUESTION) }] },
   ];
   for (const about of wrong) {

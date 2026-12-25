@@ -12,6 +12,7 @@ import { ANALYSIS, ANALYST, ARCHITECT, CRASH, crowd, HANDOFF, NO_GATES, PERMISSI
 import { createStandIn, ORDER } from '../engine/stand-in.mjs';
 import { LONG, started } from '../engine/started.mjs';
 import '../engine/ends.checks.mjs';
+import '../engine/holds.checks.mjs';
 import '../engine/no-engine.checks.mjs';
 import '../engine/questions.checks.mjs';
 import '../engine/rows.checks.mjs';
