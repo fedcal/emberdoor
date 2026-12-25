@@ -8,12 +8,14 @@ import { flipFuses, FuseV1Options, FuseVersion } from '@electron/fuses';
 import { packager } from '@electron/packager';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readGuides } from '../src/core/guides.mjs';
 import { APP as APP_IDENTITY, COPYRIGHT } from '../src/core/identity.mjs';
+import { EMPTY_LIST, idsOf, isLeftOut, LIST_FILES, readSwitches, SWITCHES } from '../src/core/switches.mjs';
+import { SWITCHED } from '../src/parts/index.mjs';
 import { systemIcon } from './icons.mjs';
 import { slimDown } from './slim.mjs';
 
@@ -23,8 +25,25 @@ const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8')
 const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data|parts)($|\/)|^\/build\/(?:icon\.png$|window($|\/))/;
 /** Only the window uses them, and it has them inside its own file. If the rest of the app needs one, it does not start and the check says so. */
 const IN_THE_WINDOW = new Set(['form-places', 'next-step', 'when'].map((name) => `/src/core/${name}.mjs`));
+/** The switches of a package are the committed ones, whatever a developer chose for a run of the sources. */
+const committedIn = (app) => readSwitches(JSON.parse(readFileSync(path.join(app, 'src', 'data', 'switches.json'), 'utf8')));
+export const COMMITTED = committedIn(APP);
 /** By the name alone: no hidden file, and no kind of file that the app does not read. A name without an ending is a folder. */
-export const isShipped = (file) => SHIPPED.test(file) && !IN_THE_WINDOW.has(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
+export const shippedWith = (on, ids) => (file) => !isLeftOut(file, on, ids) && SHIPPED.test(file) && !IN_THE_WINDOW.has(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
+export const isShipped = shippedWith(COMMITTED, idsOf(SWITCHED));
+
+/** `src` is the copy that is packed: the list of a switch that is off names folders that are not in it. */
+export async function emptyLists(src, on) {
+  await Promise.all(SWITCHES.filter((name) => !on[name]).map((name) => writeFile(path.join(src, LIST_FILES[name]), EMPTY_LIST)));
+}
+
+/** A package is made from the committed switches only: no choice of a developer, and a window built with them. */
+export function refuseOwnChoice(app = APP) {
+  if (existsSync(path.join(app, 'out', 'switches.json'))) throw new Error('there is a choice of switches of your own in out/switches.json: remove it, then package');
+  const built = path.join(app, 'build', 'switches.json');
+  const on = existsSync(built) ? readSwitches(JSON.parse(readFileSync(built, 'utf8'))) : null;
+  if (!on || SWITCHES.some((name) => on[name] !== committedIn(APP)[name])) throw new Error('the window was not built with the committed switches: run `npm run window`');
+}
 /** Made when the app is built, so git does not have them. */
 const MADE = ['/src/data/guides.json', '/src/data/contributors.json', '/src/data/build.json'];
 /** What is inside `src` and nobody committed: `inside` are the paths in the package, `tracked` those that git has. */
@@ -127,6 +146,7 @@ function signAgain(directory) {
 
 /** `--distribute` refuses the examples, and guides this app cannot show: they are for development. */
 async function build() {
+  refuseOwnChoice();
   const guides = path.join(APP, 'src', 'data', 'guides.json');
   if (process.argv.includes('--distribute') && (!existsSync(guides) || readGuides(JSON.parse(readFileSync(guides, 'utf8'))).newer)) throw new Error('the real integration guides are not here, or this app cannot show them');
   if (process.argv.includes('--distribute') && !existsSync(path.join(APP, 'src', 'data', 'contributors.json'))) throw new Error('the real list of contributors is not here');
@@ -135,7 +155,10 @@ async function build() {
     platform: TARGET.platform, arch: TARGET.arch, name: manifest.productName, executableName: manifest.productName,
     appBundleId: APP_IDENTITY.id, appCopyright: COPYRIGHT, electronVersion: manifest.devDependencies.electron,
     icon: systemIcon(TARGET.platform), ignore: (file) => !isShipped(file),
-    afterCopy: [({ buildPath }) => slimDown(path.join(buildPath, 'src'))],
+    afterCopy: [async ({ buildPath }) => {
+      await slimDown(path.join(buildPath, 'src'));
+      await emptyLists(path.join(buildPath, 'src'), COMMITTED);
+    }],
   });
   if (TARGET.platform === 'darwin') askForLess(directory);
   await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: false });
