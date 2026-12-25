@@ -41,17 +41,16 @@ const conclusions = () => Object.values(p.state.checks).map((c) => c.conclusion)
 
 /** Every command that can go to the remote. */
 const COMMANDS = {
-  reconcile: (ctx) => reconcile(ctx, { task: 'ORD-142' }),
-  'status --fetch': (ctx) => status(ctx, { fetch: true }),
-  'why --fetch': (ctx) => why(ctx, { key: 'ORD-142', fetch: true }),
-  'verify-ledger --fetch': (ctx) => verifyLedger(ctx, { fetch: true }),
+  reconcile: (ctx, options) => reconcile(ctx, { task: 'ORD-142', ...options }),
+  'status --fetch': (ctx, options) => status(ctx, { fetch: true, ...options }),
+  'why --fetch': (ctx, options) => why(ctx, { key: 'ORD-142', fetch: true, ...options }),
+  'verify-ledger --fetch': (ctx, options) => verifyLedger(ctx, { fetch: true, ...options }),
 };
 /** All of them end with exit 2 and this reason, and nothing was written. */
-async function allRefuse(root, reason, { env = {}, options = {} } = {}) {
+async function allRefuse(root, reason, options = {}) {
   const before = p.record();
   for (const [name, start] of Object.entries(COMMANDS)) {
-    const ctx = p.ctx(root);
-    const r = await (options.remote ? reconcile(ctx, { task: 'ORD-142', ...options }) : start({ ...ctx, env: { ...ctx.env, ...env } }));
+    const r = await start(p.ctx(root), options);
     assert.deepEqual([r.exitCode, r.verdict], [2, 'could-not-measure'], `${name}: ${JSON.stringify(r)}`);
     assert.match(r.reason, reason, name);
     assert.doesNotMatch(JSON.stringify(r), /SECRET/, name);
@@ -149,10 +148,10 @@ describe('a remote that is not the repository of the delivery file', () => {
   test('a second remote, named with --remote: the good one does not vouch for it', async () => {
     const root = await delivered();
     git(root, ['remote', 'add', 'mine', copyOf()]);
-    await allRefuse(root, /^the remote "mine" is not example\/orders on GitHub/, { options: { remote: 'mine' } });
+    await allRefuse(root, /^the remote "mine" is not example\/orders on GitHub/, { remote: 'mine' });
     assert.deepEqual(conclusions(), ['pending']);
     git(root, ['config', 'remote.mine.url', 'https://github.com/somebody/orders.git']);
-    await allRefuse(root, /^the remote "mine" is not/, { options: { remote: 'mine' } });
+    await allRefuse(root, /^the remote "mine" is not/, { remote: 'mine' });
   });
 
   test('a second address of the same remote counts too', async () => {
