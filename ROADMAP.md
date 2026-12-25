@@ -3384,7 +3384,8 @@ Not in scope: XML schema validation (§4.7).
 - [ ] The research gaps are listed in the pack's `verificationRequired` sentence: the Codice civile
       accounting articles (Normattiva was unreadable), OIC 34 effective date `[UNVERIFIED]`, and
       K-05 (how ViDA combines with the SdI derogation).
-- [ ] A Track E row requests review by a *commercialista*.
+- [x] A Track E row requests review by a *commercialista*. **Met:** the request is in E1 (§5.9), open
+      since 2026-12-25. It asks; no review has been given.
 
 **Agents:** `domain-researcher`, `evidence-verifier`, `compliance-engine`.
 
@@ -5241,6 +5242,10 @@ opinion, and these two rows are where that changes.
       §2.6 rule 7 opens for each domain. **Changed by revision 2i (D55):** a practitioner review is
       recorded here when one is offered; its absence keeps neither this box, nor a pack, nor a
       department from passing.
+      **Review requested, open since 2026-12-25 (M20): a *commercialista*.** To read: when an invoice
+      sent through SdI counts as issued, what a *notifica di scarto* means for it, which FatturaPA
+      version holds from which day, *conservazione a norma*, and the Codice civile articles on
+      accounting records, which could not be read at the source. Nobody has reviewed any of it yet.
 - [ ] **E2. Contracts re-read.** Every contract that a real run produced has been re-read against
       its schema. Fields that went unused, and fields that were missing and had to be worked
       around, are both recorded.
