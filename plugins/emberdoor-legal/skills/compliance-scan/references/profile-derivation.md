@@ -110,6 +110,8 @@ evidence of a market.
 | `markets.*` | "In which countries do you have users, customers or employees today — not in which countries is the product reachable?" |
 | `sector.*` | "Does the organisation operate in, or supply services to, a regulated sector: health, finance, insurance, public administration, energy, transport, telecoms, water, digital infrastructure?" |
 | `org.*` | "Is the organisation a controller, a processor, or both, for each activity? Is it a public body? Is it a US-listed issuer? Does it sell to public sector buyers? Does it employ people in the EU?" |
+| `adopts.*` | "Which standards has the organisation decided to follow, and in which edition?" One fact for each, for example `adopts.iso27001`. A policy that names a standard is a reason to ask, not an answer. |
+| `site.*` | "Does the organisation run a place of work (`site.operates-premises`)? Does it have people who work for it (`site.has-employees`)?" |
 | `users.minors` | "Is the service directed at, or in practice used by, people under 18?" |
 
 Subagents cannot use `AskUserQuestion`. When running inside an agent, put the question verbatim into

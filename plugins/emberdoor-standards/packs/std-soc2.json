@@ -1,0 +1,195 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-soc2",
+    "kind": "standard",
+    "name": "SOC 2 — 2017 Trust Services Criteria with revised points of focus 2022",
+    "scope": "For an organisation that faces a SOC 2 examination. The outcome is a report with the opinion of an independent accountant: an attestation, not a certificate, so nobody is \"SOC 2 certified\". A category counts only when it is in the scope of the examination. The controls on governance, access and availability stay in global-baseline and are linked from here.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "AICPA: 2017 Trust Services Criteria (With Revised Points of Focus – 2022), page of the publication. The document asks for an account and was not opened",
+        "url": "https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2017 (points of focus 2022)",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.soc2"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-soc2-2017-cc7-operations",
+      "theme": "security",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC7 (system operations)",
+      "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: new vulnerabilities and unusual events are noticed, judged and answered, and what was done is recorded.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.soc2"
+        ]
+      },
+      "evidenceHints": [
+        "config: the alerts and who receives them",
+        "doc: the record of the last incidents",
+        "code: the scan for vulnerabilities and how its findings are closed"
+      ],
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2017 (points of focus 2022)",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-soc2-cc-governance",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-soc2-2017-cc8-change",
+      "theme": "security",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC8 (change management)",
+      "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: every change to the system is requested, reviewed, tested and approved before it is released, and the trace can be shown for a sample.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.soc2"
+        ]
+      },
+      "evidenceHints": [
+        "code: merged changes with a review and passing tests",
+        "config: the rule that stops an unreviewed change",
+        "doc: how an urgent change is approved afterwards"
+      ],
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2017 (points of focus 2022)",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-soc2-cc-governance",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-soc2-2017-cc9-mitigation",
+      "theme": "security",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC9 (risk mitigation and suppliers)",
+      "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: suppliers the service depends on are listed, assessed before they are used and again at planned times.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.soc2"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the list of suppliers and the day each was assessed",
+        "doc: what happens to the service when a supplier stops"
+      ],
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2017 (points of focus 2022)",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-soc2-cc-governance",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-soc2-2017-pi-processing",
+      "theme": "security",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Processing Integrity",
+      "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: input is checked, errors are found and corrected, and results are complete. Only if this category is in the scope of the examination.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.soc2"
+        ]
+      },
+      "evidenceHints": [
+        "code: checks on input, and tests of the results",
+        "ask: is Processing Integrity in the scope of the examination"
+      ],
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2017 (points of focus 2022)",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-soc2-availability",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-soc2-2017-c-confidentiality",
+      "theme": "security",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Confidentiality",
+      "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: confidential information is marked, protected and destroyed when its time is over. Only if this category is in the scope of the examination.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.soc2"
+        ]
+      },
+      "evidenceHints": [
+        "doc: how information is classified",
+        "code: the job that deletes it",
+        "ask: is Confidentiality in the scope of the examination"
+      ],
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2017 (points of focus 2022)",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-soc2-cc6-logical-access",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-soc2-2017-p-privacy",
+      "theme": "privacy",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Privacy",
+      "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: personal information is collected, used, kept and disclosed as the notice to the people concerned says. Only if this category is in the scope of the examination.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.soc2"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the notice, compared with what the code collects",
+        "ask: is Privacy in the scope of the examination"
+      ],
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2017 (points of focus 2022)",
+      "unverifiedCitation": true
+    }
+  ]
+}

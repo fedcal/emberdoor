@@ -1,0 +1,139 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-pcidss",
+    "kind": "standard",
+    "name": "PCI DSS v4.0.1",
+    "scope": "For an entity that stores, processes or transmits payment card data, or can affect its security. The outcome is an assessment of an environment, by a self-assessment or an assessor: not a certificate of the software. The checks here are signals that help to keep a repository out of the scope; none shows that it is.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "PCI SSC blog: the future-dated requirements of PCI DSS v4.x and the date they take effect",
+        "url": "https://blog.pcisecuritystandards.org/now-is-the-time-for-organizations-to-adopt-the-future-dated-requirements-of-pci-dss-v4-x",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "PCI SSC blog: information supplement on requirements 6.4.3 and 11.6.1",
+        "url": "https://blog.pcisecuritystandards.org/new-information-supplement-payment-page-security-and-preventing-e-skimming",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "PCI SSC, document library: the current version of PCI DSS",
+        "url": "https://www.pcisecuritystandards.org/document_library/",
+        "checkedOn": "2026-12-24"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "4.0.1",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.pci-dss"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-pcidss-4-0-1-pan-in-files",
+      "theme": "security",
+      "instrument": "PCI DSS v4.0.1 (protection of stored account data)",
+      "requirement": "Not verified: the text of the standard was not opened. Our own check, not what a requirement says: no payment card number stands in code, in test data or in logs.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.pci-dss"
+        ]
+      },
+      "evidenceHints": [
+        "cmd: node scripts/check-card-numbers.mjs --root <project> [folder of logs], from emberdoor-standards",
+        "ask: where card numbers are stored, if anywhere, and who may see one whole"
+      ],
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "4.0.1",
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "luhn",
+          "kind": "script",
+          "target": "scripts/check-card-numbers.mjs",
+          "args": [
+            "--allow",
+            "images"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-pcidss-4-0-1-6-4-3-scripts",
+      "theme": "security",
+      "instrument": "PCI DSS v4.0.1 requirement 6.4.3 (scripts of the payment page)",
+      "requirement": "Not verified: the text of the standard was not opened. Our own check, not what a requirement says: there is a list of the scripts that the payment page loads, each with the reason it is there and who authorised it, and their integrity is assured.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.pci-dss"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the list of scripts, compared with the page as a browser loads it",
+        "code: integrity attributes and the content security policy of the payment page",
+        "ask: which party serves the payment page, and which self-assessment applies"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "4.0.1"
+    },
+    {
+      "controlId": "std-pcidss-4-0-1-11-6-1-tampering",
+      "theme": "security",
+      "instrument": "PCI DSS v4.0.1 requirement 11.6.1 (changes to the payment page)",
+      "requirement": "Not verified: the text of the standard was not opened. Our own check, not what a requirement says: a change to the scripts or to the security headers of the payment page, as the browser receives it, raises an alert that somebody answers.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.pci-dss"
+        ]
+      },
+      "evidenceHints": [
+        "config: the monitor of the payment page and who receives its alerts",
+        "ask: how often it runs, and why that is enough"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "4.0.1"
+    },
+    {
+      "controlId": "std-pcidss-4-0-1-scope",
+      "theme": "security",
+      "instrument": "PCI DSS v4.0.1 (scope of the assessment)",
+      "requirement": "Not verified: the text of the standard was not opened. Our own check, not what a requirement says: the systems that touch card data, and those connected to them, are drawn and the drawing is confirmed at planned times.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.pci-dss"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the diagram of the flow of card data and its date",
+        "ask: who confirmed the scope last, and when"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "4.0.1",
+      "unverifiedCitation": true
+    }
+  ],
+  "changes": [
+    {
+      "date": "2025-03-31",
+      "description": "The future-dated requirements of PCI DSS v4.x, 6.4.3 and 11.6.1 among them, take effect.",
+      "source": "https://blog.pcisecuritystandards.org/now-is-the-time-for-organizations-to-adopt-the-future-dated-requirements-of-pci-dss-v4-x",
+      "sourceDate": "2026-12-25"
+    }
+  ]
+}

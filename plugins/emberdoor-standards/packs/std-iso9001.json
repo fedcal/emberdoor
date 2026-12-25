@@ -1,0 +1,131 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso9001",
+    "kind": "standard",
+    "name": "ISO 9001:2026 — quality management systems",
+    "scope": "For an organisation that has adopted ISO 9001:2026, the edition published on 16 September 2026. The last day of a certificate to the edition before it is [UNVERIFIED]: ask the certification body.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO 9001:2026: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2026",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso9001"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso9001-2026-processes",
+      "theme": "quality",
+      "instrument": "ISO 9001:2026 (processes of the system)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the processes that make the product are named, with an owner, what goes in and out, and how each is measured.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso9001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the list of processes",
+        "code: the pipeline and the rules for contributing, where the process is code"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso9001-2026-requirements",
+      "theme": "quality",
+      "instrument": "ISO 9001:2026 (requirements for the product)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: what the customer needs is written down before the work starts, reviewed, and a change is traced.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso9001"
+        ]
+      },
+      "evidenceHints": [
+        "code: requirement.v1 artifacts and what they trace to",
+        "code: the history of the requirements"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso9001-2026-release",
+      "theme": "quality",
+      "instrument": "ISO 9001:2026 (release of the product)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: nothing is released until the planned checks passed, and it is known who released it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso9001"
+        ]
+      },
+      "evidenceHints": [
+        "config: the required checks before a release",
+        "code: tags, release notes and who approved them"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso9001-2026-nonconformity",
+      "theme": "quality",
+      "instrument": "ISO 9001:2026 (nonconforming output and correction)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a defect is recorded, its cause is looked for, and the correction is checked.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso9001"
+        ]
+      },
+      "evidenceHints": [
+        "code: the defects and how they were closed",
+        "doc: the review of causes for the serious ones"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso9001-2026-review",
+      "theme": "quality",
+      "instrument": "ISO 9001:2026 (internal audit and management review)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the system was audited and reviewed at planned times, and the decisions are recorded.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso9001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the last audit report",
+        "doc: the minutes of the last management review"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    }
+  ]
+}

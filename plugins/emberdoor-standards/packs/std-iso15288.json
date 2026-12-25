@@ -1,0 +1,68 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso15288",
+    "kind": "standard",
+    "name": "ISO/IEC/IEEE 15288:2023 — system life cycle processes",
+    "scope": "For an organisation that has adopted the edition of 2023, where the product is a system and not only software.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC/IEEE 15288:2023: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2023",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso15288"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso15288-2023-needs",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 15288:2023 (needs and requirements)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the needs of the people the system serves lead to its requirements, and each requirement to a check.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso15288"
+        ]
+      },
+      "evidenceHints": [
+        "code: requirement.v1 artifacts with tracesTo filled",
+        "doc: the list of the people and groups the system serves"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2023",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso15288-2023-decisions",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 15288:2023 (architecture and decisions)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: decisions about the architecture are recorded with the options that were weighed.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso15288"
+        ]
+      },
+      "evidenceHints": [
+        "code: the architecture decision records",
+        "ask: who keeps this up to date"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2023",
+      "unverifiedCitation": true
+    }
+  ]
+}

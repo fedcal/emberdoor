@@ -1,0 +1,281 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-ai",
+    "kind": "standard",
+    "name": "AI management: ISO/IEC 42001:2023, 23894:2023, 22989:2022 and 42005:2025",
+    "scope": "For an organisation that has adopted one of the four standards on artificial intelligence. The dates of the EU AI Act in \"changes\" are the ones the eu pack of emberdoor-legal states; what the Act asks is in that pack, not here. Following these standards does not show that the Act is met.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC 42001:2023: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC 23894:2023: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC 22989:2022: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC 42005:2025: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "EU AI Act, consolidated version of 27 July 2026 (CELEX 02024R1689-20260727): Art. 111 and 113",
+        "url": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "42001:2023",
+    "appliesWhen": {
+      "anyOf": [
+        "adopts.iso42001",
+        "adopts.iso23894",
+        "adopts.iso22989",
+        "adopts.iso42005"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso42001-2023-inventory",
+      "theme": "ai",
+      "instrument": "ISO/IEC 42001:2023 (AI systems in the scope of the management system)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: every AI system the organisation makes or uses is listed, with its purpose, its owner, the model and the data behind it. Required as soon as the product has an AI system.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso42001",
+          "product.ai-system"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the list of AI systems and its date",
+        "code: the calls to a model, compared with the list",
+        "ask: which AI systems people use that are not in the list"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "ai",
+      "edition": "2023",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistairmf-govern",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-nistairmf-map",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso42001-2023-evals",
+      "theme": "ai",
+      "instrument": "ISO/IEC 42001:2023 (evaluation of performance)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each AI system has a set of evaluations that runs when the model, the prompt or the data changes, and the results are kept. Required as soon as the product has an AI system.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso42001",
+          "product.ai-system"
+        ]
+      },
+      "evidenceHints": [
+        "code: the evaluations and the job that runs them",
+        "code: the results, with the version of the model and the day",
+        "ask: which result would stop a release"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "ai",
+      "edition": "2023",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistairmf-measure",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso42001-2023-policy",
+      "theme": "ai",
+      "instrument": "ISO/IEC 42001:2023 (policy and roles)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a policy for artificial intelligence is approved, and each AI system has a person who can stop it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso42001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the policy and its approval",
+        "ask: who can switch an AI system off, and how fast"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "ai",
+      "edition": "2023",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistairmf-govern",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso23894-2023-risk",
+      "theme": "ai",
+      "instrument": "ISO/IEC 23894:2023 (guidance on risk management)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the risks of an AI system are in the same register as the others, and are looked at again when the model or its use changes.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso23894"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the entries of the risk register for AI systems",
+        "cmd: emberdoor.mjs validate risk.v1 <file>, for each risk.v1 artifact"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "ai",
+      "edition": "2023",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistairmf-manage",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso22989-2022-terms",
+      "theme": "ai",
+      "instrument": "ISO/IEC 22989:2022 (concepts and terminology)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the documents use one set of words for the system, the model, the training and the people involved.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso22989"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the glossary, and whether the documents follow it",
+        "ask: who keeps this up to date"
+      ],
+      "severity": "low",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "ai",
+      "edition": "2022",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso42005-2025-impact",
+      "theme": "ai",
+      "instrument": "ISO/IEC 42005:2025 (AI system impact assessment)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: before an AI system is used, its effect on people and groups is assessed, recorded, and looked at again after a change.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso42005"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the impact assessment, its author and its date",
+        "ask: were people who are affected heard"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "ai",
+      "edition": "2025",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistairmf-map",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "date": "2025-02-02",
+      "description": "Art. 113, point (a): the prohibited practices of Art. 5 and the duty of AI literacy of Art. 4 apply, apart from Art. 5(1), points (ba) and (bb).",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2025-08-02",
+      "description": "Art. 113, point (b): the duties of providers of general-purpose AI models apply.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2026-08-02",
+      "description": "Art. 113: the general day of application; the transparency duties of Art. 50 apply.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2026-12-02",
+      "description": "Art. 113, point (a): the prohibitions of Art. 5(1), points (ba) and (bb), apply.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2026-12-02",
+      "description": "Art. 111(4): the marking of Art. 50(2) is due for generative systems placed on the market before 2 August 2026.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2027-08-02",
+      "description": "Art. 111(3): general-purpose AI models placed on the market before 2 August 2025 comply.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2027-12-02",
+      "description": "Art. 113, point (c): the rules for high-risk systems of Annex III apply.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2028-08-02",
+      "description": "Art. 113, point (c): the rules for high-risk systems of Annex I apply.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2030-08-02",
+      "description": "Art. 111(2): high-risk systems intended for public authorities, already on the market before their day of application, comply.",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "sourceDate": "2026-12-25"
+    }
+  ]
+}

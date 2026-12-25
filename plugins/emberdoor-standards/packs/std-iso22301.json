@@ -1,0 +1,108 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso22301",
+    "kind": "standard",
+    "name": "ISO 22301:2019 — business continuity management systems",
+    "scope": "For an organisation that has adopted ISO 22301:2019 with Amendment 1:2024. A new edition is a committee draft.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO 22301:2019: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO 22301:2019/Amd 1:2024: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2019",
+    "watch": {
+      "stage": "ISO/CD 22301, stage 30.60",
+      "nextEdition": null,
+      "checkedOn": "2026-12-25"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso22301"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso22301-2019-impact",
+      "theme": "continuity",
+      "instrument": "ISO 22301:2019 (business impact analysis)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the activities that must not stop are listed, each with the longest time it can be down and what it needs.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso22301"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the impact analysis and its date",
+        "doc: the critical-activities register of emberdoor-risk, where it is used",
+        "ask: who set the longest time, and on what grounds"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "risk",
+      "edition": "2019",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso22301-2019-plans",
+      "theme": "continuity",
+      "instrument": "ISO 22301:2019 (continuity plans)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a plan for each of them says who does what in the first hours, and it can be read when the systems are down.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso22301"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the continuity plans",
+        "ask: where a copy is kept outside the systems it covers"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "risk",
+      "edition": "2019",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso22301-2019-exercise",
+      "theme": "continuity",
+      "instrument": "ISO 22301:2019 (exercises and tests)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the plans were tried, a restore from backup included, and what failed was corrected.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso22301"
+        ]
+      },
+      "evidenceHints": [
+        "cmd: the result of the last restore drill, for example from the prove-backups skill of emberdoor-infra",
+        "doc: the record of the last exercise and what changed after it"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "risk",
+      "edition": "2019",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-30-continuity",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    }
+  ]
+}

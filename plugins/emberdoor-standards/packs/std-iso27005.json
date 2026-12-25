@@ -1,0 +1,73 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso27005",
+    "kind": "standard",
+    "name": "ISO/IEC 27005:2022 — guidance on managing information security risks",
+    "scope": "Guidance on information security risk. It never yields non-compliant. The register it speaks of can be kept as risk.v1 artifacts.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC 27005:2022: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2022",
+    "watch": {
+      "stage": "Open Data names a successor, project 94941, no stage",
+      "nextEdition": null,
+      "checkedOn": "2026-12-25"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso27005"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso27005-2022-method",
+      "theme": "security",
+      "instrument": "ISO/IEC 27005:2022 (risk assessment)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: one written method says how likelihood and consequence are rated and which level is accepted, and the register follows it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27005"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the method and its date",
+        "cmd: emberdoor.mjs validate risk.v1 <file>, for each risk.v1 artifact"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso27005-2022-treatment",
+      "theme": "security",
+      "instrument": "ISO/IEC 27005:2022 (risk treatment)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each risk above the accepted level has a treatment, an owner and a day of review.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27005"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the register, with mitigation, owner and reviewBy for each open risk",
+        "ask: who accepted the risks that stay"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true
+    }
+  ]
+}

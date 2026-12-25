@@ -1,0 +1,95 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso37301",
+    "kind": "standard",
+    "name": "ISO 37301:2021 — compliance management systems",
+    "scope": "For an organisation that has adopted ISO 37301:2021 with Amendment 1:2024. A register of obligations is the one part of it that fits in a repository.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO 37301:2021: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO 37301:2021/Amd 1:2024: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2021",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso37301"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso37301-2021-obligations",
+      "theme": "integrity",
+      "instrument": "ISO 37301:2021 (compliance obligations)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: every obligation is in a register, with its source, the day it was read, an owner, the control that answers it and what shows it. Obligations that come from a law point at a control of a loaded pack, where there is one.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso37301"
+        ]
+      },
+      "evidenceHints": [
+        "cmd: emberdoor.mjs register check obligation-controls, with the register of emberdoor-risk",
+        "cmd: emberdoor.mjs packs list, to compare the controls the register names with the ones that are loaded",
+        "ask: which obligations are not in the register yet"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "legal",
+      "edition": "2021",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso37301-2021-culture",
+      "theme": "integrity",
+      "instrument": "ISO 37301:2021 (leadership and culture)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: management answers for compliance, and a person with the task has the authority and the time for it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso37301"
+        ]
+      },
+      "evidenceHints": [
+        "ask: who answers for compliance, and to whom does that person report",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "legal",
+      "edition": "2021",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso37301-2021-concerns",
+      "theme": "integrity",
+      "instrument": "ISO 37301:2021 (raising concerns and investigating)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a concern can be raised and is looked into, and the person who raised it is protected.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso37301"
+        ]
+      },
+      "evidenceHints": [
+        "ask: how is a concern raised, and how many were looked into in the last year",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "legal",
+      "edition": "2021",
+      "unverifiedCitation": true
+    }
+  ]
+}
