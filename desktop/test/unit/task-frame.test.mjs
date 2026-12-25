@@ -96,6 +96,28 @@ test('where the button would be the page names what is missing, and an answer th
   for (const action of Object.keys(NEEDS)) assert.ok(ACTIONS.includes(action), action);
 });
 
+test('where nobody knows the step there is no path, and the main button leads to where it is chosen', async () => {
+  const states = definePart({ id: 'taskStates', place: 'page', from: 'tasks', screen: async () => ({}) });
+  const native = ANSWERS['task.read'].task.fields.state.read;
+  const step = (why, state) => ({ step: 'to-do', at: 'to-do', waitsFor: 'not-known', action: null, why: [why, state === undefined ? {} : { state }], lapsed: null });
+  const of = (why, state, more = {}) => page({ parts: [states], answer: { step: step(why, state) }, ...more });
+  const chosen = await of('task.why.unmapped', native);
+  assert.match(chosen.markup, /Which step it is at is not known[\s\S]*Choose what it stands for/);
+  assert.doesNotMatch(chosen.markup, /Not yet|Production|>To do</);
+  assert.equal(primary(chosen.markup), 1);
+  assert.match((await of('task.why.unknown', native, { language: 'it' })).markup, /Scegli a che cosa corrisponde/);
+  for (const [why, state] of [['task.why.unread'], ['task.why.unknown', 'a word of the delivery record']]) {
+    const { markup } = await of(why, state);
+    assert.doesNotMatch(markup, /Not yet|Production/, why);
+    assert.equal(primary(markup), 0, `${why}: that page would not help`);
+    assert.match(markup, /Read again/);
+  }
+  const alone = await page({ answer: { step: step('task.why.unmapped', native) } });
+  assert.equal(primary(alone.markup), 0, 'no button to a page that is not in the app');
+  const known = await page({ parts: [states], answer: { step: { ...step('task.why.planned'), waitsFor: 'me' } } });
+  assert.match(known.markup, /Production[\s\S]*Not yet/);
+});
+
 test('every step, reason and turn has its words in both languages, and a lapsed approval is always said', async () => {
   const turns = ['me', 'someone-else', 'platform', 'engine', 'nobody', 'not-known'];
   const values = { state: 'Boh', version: 2, count: 3 };
@@ -158,7 +180,7 @@ test('the parts that are on a list can be put on this page, and no panel has a m
   assert.ok(switched.length > 30);
   const page = readFileSync(new URL('../../src/parts/task/screen.jsx', import.meta.url), 'utf8');
   assert.match(page, /<Button id="next" primary /);
-  assert.equal(page.match(/\bprimary\b/g).length, 2, 'the other one is on the page of a task that was not read, which has no next step');
+  assert.equal(page.match(/\bprimary\b/g).length, 3, 'the others are where the step is chosen, and on the page of a task that was not read: neither has a next step');
   for (const { id, place, panel: at, words: { en } } of switched.filter((part) => part.place === 'task')) {
     assert.deepEqual(at.steps.filter((step) => !STEPS.includes(step)), [], `${id}: steps that there are not`);
     assert.ok(Object.hasOwn(en, `${id}.title`), `${id} has no title, in the ${place}`);

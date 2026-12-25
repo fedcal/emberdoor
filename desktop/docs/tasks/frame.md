@@ -79,6 +79,9 @@ always take it back. Every service is frozen once it is made, so keep what chang
 action that changes something gets a line there. The page names what is missing where the button would be. Merge, publication, trial
 and production need the delivery record: the first of those slices to be built gives `delivery`.
 
+**Where nobody knows the step there is no path.** `isPlaced` in `src/core/tasks/page.mjs` says so. When it is the state of the platform that the app does
+not know, the main button opens `taskStates`, where a person says which step it is; otherwise there is only "Read again".
+
 ## Services and adapters
 
 `src/main/wiring.mjs` makes them only when the switch is on. The parts find the services in `given.tasks`.
