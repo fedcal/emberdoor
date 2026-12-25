@@ -71,7 +71,7 @@ async function pageOf({ delivery, tasks }, { platform, mainBranchFile, projectFi
   if (!workingMap || workingMap.state === 'damaged') return none({ state: 'unreadable', problem: working.problem ?? 'damaged' });
   const maps = mapsOf({ found: main, delivery: old });
   const { states, board, boards } = found;
-  const counts = await countsIn(tasks.store);
+  const counts = await countsIn(tasks?.store);
   return {
     seen: states && { folder, main, working: working.text, states, counts },
     page: {
@@ -146,7 +146,7 @@ export function commands(given, adapters = {}) {
     mainBranchFile: adapters.mainBranchFile ?? createMainBranchFile(given),
     projectFileWriter: adapters.projectFileWriter ?? createProjectFileWriter(given),
   };
-  tasks.facts?.give('mapped', mappedReader(given, used));
+  tasks?.facts?.give('mapped', mappedReader(given, used));
   const page = createPage(given, used);
   return {
     'taskStates.read': async (request) => page.read(project.seen(request), request.place),
