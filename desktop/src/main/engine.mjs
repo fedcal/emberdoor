@@ -37,8 +37,8 @@ const clock = Object.freeze({ now: Date.now, after(ms, act) { const timer = setT
 /** Names only: nothing that a task, a project or a program said. */
 const note = (name) => console.error(`engine: ${name}`);
 
-/** The port in front of the person's own Claude Code. `start` replaces what starts a program, in a test. */
-function createPort({ describe, directory, engineCheck, sources, read, approved, asks, start }) {
+/** The port in front of the person's own Claude Code. `start` replaces what starts a program: a test, and scripts/engine-trial.mjs, which writes down what the program says. */
+export function createPort({ describe, directory, engineCheck, sources, read, approved, asks, start }) {
   const branch = createBranch({ describe });
   const readerFor = createTrace({ describe, mainOf: branch.mainOf });
   const node = async () => (await locateNode(await describe({ project: null }))).program ?? null;
