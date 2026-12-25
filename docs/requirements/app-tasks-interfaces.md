@@ -602,7 +602,9 @@ interface PlatformWrites {
 Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
-- After `unknown` nothing is sent **for that task and that item** until `look` has found out or the person has let it go ("What an `unknown` write holds", below). Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- **Until D7 there is no rule:** a change with a `because` is refused, with the detail `no-rule`. D7 adds the way to ask for one, and changes this line.
+- `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
 - W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
@@ -613,7 +615,7 @@ Rules that W1 proves once, for everybody:
 **What an `unknown` write holds.** Only its task and its item on the platform; everything else goes on. If it held the whole app, one card that does not answer would stop the work on every other task.
 
 - The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) is an item too, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
-- A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell.
+- A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task can go side by side.
 - What is held is refused by `prepare`, and again by `send` and `resume`, with the detail `one-is-unknown`, and the page names the write that has to be looked at. Reading is never held.
 - It ends with `look` or with `letGo`. No time ends it.
 - **One case still stops everything:** the list of the open writes cannot be read. Then nobody knows which tasks and items are held (`list-not-read`).

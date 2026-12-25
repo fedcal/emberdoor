@@ -226,7 +226,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Covers:** 197
 - **Owns:** `src/services/tasks/writes.mjs`, `src/services/tasks/history.mjs`, `src/core/tasks/write-rules.mjs`, `src/core/tasks/github-write-paths.mjs`, `src/computer/tasks/github-write.mjs`, `src/computer/tasks/git-objects.mjs`, `test/unit/writes.test.mjs`, `test/unit/git-objects.test.mjs`
 - **Contracts:** interface 2.2 as code, with the kinds for issues, Projects, branches and commits
-- **Proof:** no answer, a late answer, a double answer, a refusal in the middle; nothing sent twice; a hook and a filter put in a test repository never run; the account in the dialog is the one that wrote; an `unknown` write holds its task and its item, and a write for another task goes out meanwhile; two tasks that share a branch or an environment, and a second `create` in one place, are held
+- **Proof:** no answer, a late answer, a double answer, a refusal in the middle; nothing sent twice; a hook and a filter put in a test repository never run; the account in the dialog is the one that wrote; an `unknown` write holds its task and its item, and a write for another task goes out meanwhile; two tasks that share a branch or an environment, and a second `create` in one place that is not of another local task, are held
 - **After:** F2 · **Needs:** nothing · **Size:** L
 
 #### W2. Take a task
