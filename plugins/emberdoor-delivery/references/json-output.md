@@ -55,7 +55,7 @@ A capability:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | `tracker`, `chat:<provider>` (`chat` when there is none), `automation:tracker`, `automation:chat:<provider>`, `forge`, `ci`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `rollback:<id>`, or a part of Emberdoor. For an environment that is not there, `<id>` is its role. A second chat of the same vendor ends in `:2` |
+| `id` | string | `tracker`, `chat:<provider>` (`chat` when there is none), `automation:tracker`, `automation:chat:<provider>`, `forge`, `ci`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `confirmations` (only when the file has some; always `could-not-measure` today), `rollback:<id>`, or a part of Emberdoor. For an environment that is not there, `<id>` is its role. A second chat of the same vendor ends in `:2` |
 | `role`, `label` | string, string or null | only on what belongs to an environment. `label` is the project's own name for it: show it when there is one |
 | `state` | string | below |
 | `finding` | boolean | the reason for exit 1 |
@@ -204,7 +204,7 @@ that has not ended and at the release that went live last.
 | `problems[]` | `{ code, release, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `release` is null for a result of the subject itself. For a task it can name a release: the last live one that holds every merged change or may hold them, or else the first one that was live with it. That result keeps the task from `delivered`, and from no other state. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured), `gone` (the platform does not give it any more as it was recorded) or, for a task only, `unread` (the newer release `release` is live, and it cannot be told whether it holds every merged change; `ref` is that release). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |
-| `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit. For a task that is `replaced`, or that was delivered and then replaced, its conclusion is `neutral`, never `success`. When the record could not be written or used, `written` means that a `success` was taken away; then a task can be listed with `state` null |
+| `check` | `written`, `unchanged`, `none`, `could-not-measure` | the checks on the last commit of each change. `success` is only for a commit that was tested. For a task that is `replaced`, or that was delivered and then replaced, the conclusion is `neutral` on what was tested or merged, and `pending` on the rest; a platform can count `neutral` like `success` for a required check. When the record could not be written or used, `written` means that a `success` was taken away; then a task can be listed with `state` null |
 
 `unproven`. Names of files come from the repository and are hostile text:
 
@@ -214,9 +214,9 @@ that has not ended and at the release that went live last.
 | `changes[]` | `{ change, cause, places[] }` | the merged changes that are not proven. `cause` is one: `lines` (see `places[]`), `clone` (this clone cannot show it), `empty` (the change altered no file) or `absent` (its merge is not in the release) |
 | `changes[].places[]` | `{ file, lines, is, commits[] }` | one place and what became of it. `is` is `rewritten`, `back` (again as it was before the change) or `gone` (the file is not there). `lines` is `{ from, to }` in the release, or null |
 | `laterCommits[]` | `{ commit, task, change }` | all the commits that wrote there. `task` and `change` are null when the record does not know them |
-| `lapsed` | `{ code, release, by }` or null | the delivery file has an entry for this task and release, and it does not count. `code` is `commit` (another commit of the release), `later-commits` (another list), `account` (not among the approvers of production), `nobody` (production lists no approver, so nobody may confirm) or `later-release` (`release` went live since, with another commit on the lines, or one that this clone has not) |
+| `lapsed` | `{ code, release, by }` or null | the delivery file has an entry for this task and release, and it does not count. `code` is `commit` (another commit of the release), `later-commits` (another list), `account` (not among the approvers of production), `nobody` (production lists no approver, so nobody may confirm), `review-not-seen` or `review-not-enforced` (as in `blocked`) or `later-release` (`release` went live since, with another commit on the lines, or one that this clone has not) |
 | `canConfirm` | `{ task, release: { id, commit }, laterCommits[] }` or null | the fields that an entry of `confirmations` in the delivery file has to begin with. A person adds `meaning`, `replacedBy`, `by`, `at` and `reason`. Never write the entry for them |
-| `blocked` | string or null | why nobody can confirm it: `cause` (it is not other work on the lines, or no commit could be named), `results` (a result stands against that release too), `approvers` (production lists nobody) or `later-release` |
+| `blocked` | string or null | why nobody can confirm it: `cause` (it is not other work on the lines, or no commit could be named), `results` (a result stands against that release too), `approvers` (production lists nobody), `review-not-seen` (it could not be seen whether the platform asks an approver of production for a yes to every change of the delivery file), `review-not-enforced` (it does not, or somebody else can say it, or go around it) or `later-release` |
 
 ## Codes
 
@@ -289,6 +289,8 @@ that has not ended and at the release that went live last.
 | `team-reviewer` |  | A team is a reviewer; its members were not read. |
 | `approver-not-on-platform` | `accounts` | In the delivery file but not a reviewer on the platform: &lt;accounts>. |
 | `reviewer-not-in-file` | `accounts` | A reviewer on the platform but not in the delivery file: &lt;accounts>. |
+| `review-not-read` |  | This version does not read which rule of the platform covers the delivery file. |
+| `confirmations-need-review` |  | The file holds what a person said of a release. It counts only while the platform lets no change of this file reach the default branch without the yes of an approver of production, with nobody who can go around that. `reconcile` exits 2 where it cannot see such a rule. Without one, whoever can write to the branch can write a confirmation, an agent too. |
 | `part-record` |  | One history of tasks and releases, on the branch emberdoor/delivery of your repository. No platform can be read into it yet: the readers come with later versions of this plugin. |
 | `part-promotion-rule` |  | May this exact version go to this environment? It comes with a later version of this plugin: today nothing refuses a build that was not tested. |
 | `part-plan-and-cost-check` |  | This command. |

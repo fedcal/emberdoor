@@ -35,6 +35,7 @@ export const adapterFor = (url) => ({
     readRelease: async (id) => conclude(await client.request('release.read', `/releases/${id}`), ({ title, author, ...facts }) => ({ status: 'ok', facts })),
     readCheck: async (commit) => conclude(await client.request('check.read', `/checks/${commit}`), (check) => ({ status: 'ok', check })),
     writeCheck: (commit, check) => client.request('check.write', `/checks/${commit}`, { method: 'POST', body: check }),
+    readReview: async ({ file }) => conclude(await client.request('review.read', `/review/${encodeURIComponent(file)}`), (review) => ({ status: 'ok', review })),
     runRef: (env) => (env.FIXTURE_RUN ? `run/${env.FIXTURE_RUN}` : null),
   }),
 });
@@ -79,13 +80,17 @@ function answerFrom(state, key) {
   const [, kind, id] = url.split('/');
   if (kind === 'checks' && method === 'POST') return (call) => { state.checks[id] = JSON.parse(call.body); return { json: {} }; };
   if (kind === 'checks') return { json: state.checks[id] ?? null };
+  if (kind === 'review') return state.review?.raw ?? { json: state.review ?? state.reviewed() };
   const facts = state[kind]?.[id];
   if (!facts) return { status: 404, json: {} };
   return facts.raw ?? { json: dress(facts) };
 }
 
 export async function platform({ tenant = example(), tasks = {}, releases = {} } = {}) {
-  const state = { tasks: { ...tasks }, releases: { ...releases }, checks: {} };
+  let current = tenant;
+  /** The rule of a platform that is set up well: the approvers of production have to say yes to every change of the delivery file. */
+  const reviewed = () => ({ required: true, bypass: false, reviewers: current.environments?.find((e) => e.role === 'production')?.approvers ?? [] });
+  const state = { tasks: { ...tasks }, releases: { ...releases }, checks: {}, review: undefined, reviewed };
   const server = await recordingServer((key) => answerFrom(state, key));
   const remote = remoteWith(tenant);
   const time = fakeTime();
@@ -128,6 +133,7 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
       const file = path.join(work, ...TENANT_FILE.split('/'));
       const next = JSON.parse(fs.readFileSync(file, 'utf8'));
       edit(next);
+      current = next;
       fs.writeFileSync(file, JSON.stringify(next));
       git(work, ['commit', '-q', '-a', '--allow-empty', '-m', 'change']);
       git(work, ['push', '-q', remote, 'main']);

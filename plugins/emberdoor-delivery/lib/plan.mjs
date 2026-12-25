@@ -1,7 +1,7 @@
 /**
  * What to write for everything that one run of `reconcile` looks at. Node standard library only.
  *
- *   plan({ wanted, ledger, tenant, fileOf, readFacts, seams, actor, look, touched }) -> [{ kind, id, asked, ...standing }]
+ *   plan({ wanted, ledger, tenant, fileOf, readFacts, review, seams, actor, look, touched }) -> [{ kind, id, asked, ...standing }]
  *   recordedIds(ledger, kind)   every id the record holds something about
  *
  * `wanted` = { task: [id], release: [id] }. The releases that a task needs are judged as well, with
@@ -13,6 +13,7 @@ import { caseTwin } from './ids.mjs';
 import { settle } from './settle.mjs';
 import { counting, reworkSince } from './history.mjs';
 import { recordedIn } from './confirmations.mjs';
+import { REVIEW_SAYS } from './review.mjs';
 import { holdsFor, mergesIn } from './holds.mjs';
 import { releaseRef } from './late.mjs';
 import { asksForNewer, cannotTell, confirmedBy, deliveredBy, lists, missingFrom, storyOf } from './production.mjs';
@@ -40,10 +41,11 @@ function filesFor(steps, { tenant, fileOf }) {
 }
 
 /** Why the place of a task cannot be computed. What the results of its releases say is not one of these: that is for the one rule. */
-function doubtIn(found, steps, given, holds) {
+function doubtIn(found, steps, given, holds, review) {
   const doubtful = found.find((r) => !r.trusted);
   if (doubtful) return { outcome: doubtful.outcome, reason: `release ${doubtful.id}: ${doubtful.reason}` };
   const lost = cannotTell(steps, given, holds);
+  if (lost && review && steps.some(recordedIn)) return { outcome: 'could-not-measure', reason: REVIEW_SAYS[review] };
   return lost ? { outcome: 'could-not-measure', reason: `the record says that release ${lost} delivered it, and this clone cannot tell any more whether that release holds its changes` } : null;
 }
 
@@ -123,15 +125,24 @@ function wordsIn({ outcome, problems, steps }, given, holds) {
   };
 }
 
+/** Nobody is asked for words that would not count. */
+async function onlyIfTheyCount(result, ctx) {
+  const review = result.unproven?.canConfirm ? await ctx.review() : null;
+  return review ? { ...result, unproven: { ...result.unproven, blocked: review, canConfirm: null } } : result;
+}
+
 async function task(id, ctx, releases) {
   const steps = ctx.ledger.subjects.task.get(id) ?? [];
   const read = twinOf(ctx.ledger, 'task', id) ?? await ctx.readFacts('task', id);
   if (read.outcome !== 'ok') return { kind: 'task', id, ...nothing(read, steps) };
   const { look, touched, ledger } = ctx;
-  const holds = holdsFor({ id, facts: read.facts, files: filesFor(steps, ctx), look, touched, releases, merges: mergesIn(ledger.subjects.task) });
+  const files = filesFor(steps, ctx);
+  const said = steps.some(recordedIn) || files.some((t) => t.confirmations?.some((c) => c.task === id));
+  const review = said ? await ctx.review() : null;
+  const holds = holdsFor({ id, facts: read.facts, files, look, touched, releases, merges: mergesIn(ledger.subjects.task), review });
   const judged = (found, without) => {
     const given = found.map((r) => ({ id: r.id, steps: r.steps, problems: r.problems, listed: lists(r.steps, id) }));
-    const r = judge(ctx, 'task', id, read.facts, { doubt: doubtIn(found, steps, given, holds), releases: given, holds });
+    const r = judge(ctx, 'task', id, read.facts, { doubt: doubtIn(found, steps, given, holds, review), releases: given, holds });
     return {
       kind: 'task', id, ...r, ...wordsIn(r, given, holds), production: storyOf(r.steps, given, holds),
       missing: missingFrom(r.steps, given, holds, without), asks: asksForNewer(r.steps, given, holds),
@@ -139,9 +150,9 @@ async function task(id, ctx, releases) {
   };
   const carriers = await carriersOf(id, steps, ctx, releases);
   const first = judged(carriers, []);
-  if (!first.asks) return first;
+  if (!first.asks) return onlyIfTheyCount(first, ctx);
   const { found, without } = await newerThan(first.asks, ctx, releases, carriers, holds);
-  return found.length || without.length ? judged([...carriers, ...found], without) : first;
+  return onlyIfTheyCount(found.length || without.length ? judged([...carriers, ...found], without) : first, ctx);
 }
 
 /** Settle the releases first, then the tasks they carry. */

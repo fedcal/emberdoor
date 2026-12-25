@@ -126,8 +126,20 @@ in the same way, and nothing is recorded. `emberdoor delivery check` names an en
 check on the commit, and nothing more. The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.
 GitHub lets only an app write a check, and the token of GitHub Actions counts as one; a personal token cannot. The commands of the record need git 2.31 or later.
 
-**Programs in the settings of the repository.** When the repository's own git settings name a program for reaching the remote, such as `core.sshCommand` or `credential.helper`,
-the commands that ask the remote do not start it: they end with exit code 2. Put that setting in your own account's git settings, with `git config --global`. No hook of the repository is started.
+**Where the record is read from.** Only from the repository that the delivery file names, over https or ssh, whatever the remote is called and whatever `--remote` says. For a folder, `file:`, a fork or another
+host, the answer is exit code 2, and a check that said `success` becomes `pending`. The delivery file on the default branch has to name the same repository. A host alias from `~/.ssh/config` is another name, so it is refused too.
+
+**Git settings in the repository.** A setting can start a program or send git somewhere else. So before each call to the remote, the names of the settings in the repository's own files are read, never their values, and only the ones known to do no harm are let through.
+Any other one ends the command with exit code 2 and its name. Take it out of the repository, or set it for your own account with `git config --global`: the settings of your account are your choice. No hook is started, no submodule is entered, and variables such as `GIT_CONFIG_COUNT` are not passed on.
+
+| How the clone was made | The commands that ask the remote |
+|---|---|
+| `git clone`, also with `--depth`, `--single-branch` or `--origin` | work |
+| `actions/checkout` with its default token, also with `submodules` | work |
+| `actions/checkout` with `ssh-key` | exit code 2: it writes `core.sshCommand` into the repository. Use the default token |
+| `git clone` with `--filter`, `--sparse` or `--recurse-submodules`, and `actions/checkout` with `filter` or `sparse-checkout` | exit code 2 |
+
+A setting for one address, `http.<address>.extraheader`, is let through only for the host of your repository over https: it is how `actions/checkout` passes its token.
 
 **When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
 `git update-ref -d refs/emberdoor/delivery`: the clone starts again from what the branch holds now.
@@ -151,6 +163,7 @@ With no task or release named, one open task with a red test is enough for exit 
 
 **When a task has two changes,** a pass on one counts for a result of the other only after the other was merged, and only when it ran on code that holds that merge: on a later merge, or on a source tree
 that the platform gave after it. When you close a change without merging it, a later pass on the other change is enough. The check of the task follows the change that was opened last.
+`success` is only for the commit that was tested. A new commit on a task that is merged or delivered is `pending` and stays so, also when it is tested: open a task for that work.
 On the other change `success` is only ever taken away, so to merge that one after a bad result, open it again as a new change.
 
 **When a release is live and one of its results is bad,** its tasks stay `in_release` and do not become `delivered`. A task that was `delivered` before stays so, and its check is not `success` any more.
@@ -194,11 +207,13 @@ A release holds a change when each line that the change wrote is there as it was
 | `meaning` | The task | Exit code |
 |---|---|---|
 | `still-there`: what the task did still works in that release | `delivered`, always shown as *delivered, confirmed by* the account | 0 |
-| `replaced`: another task does it in another way on purpose. Name that task in `replacedBy` | `replaced`, which is an end and not `delivered`. The check on its commit is `neutral`, never `success` | 0 |
+| `replaced`: another task does it in another way on purpose. Name that task in `replacedBy` | `replaced`, which is an end and not `delivered`. The check on the commits that were tested or merged is `neutral`, never `success` | 0 |
 
 - **It answers for one release only,** built from that commit, and for that complete list of later commits. When a later live release has one more commit on the same lines, the entry no longer counts, and the exit code is 2 again. You can write a new entry for the later release.
 - **It covers nothing else.** A merge that is not in the release, a test that failed, was skipped or was deleted, and a clone without the whole history stay what they are.
-- **A person writes it.** The account must be one of the `approvers` of the production environment; when that lists nobody, no entry counts. No command writes the entry, and Claude asks you before it writes in this file: do not let it sign for you. Nothing proves who wrote the entry, so every text says *not verified*. The author of the change cannot be recognised either: ask for a review of this file by somebody else.
+- **A person writes it.** The account must be one of the `approvers` of the production environment; when that lists nobody, no entry counts. No command writes the entry, and Claude asks you before it writes in this file: do not let it sign for you. Nothing in the entry proves who wrote it, so every text says *not verified*.
+- **It counts only while your platform protects the file.** Every change of `.emberdoor/delivery.json` on the default branch has to need the yes of an `approver` of production, of nobody else, and nobody may go around that. Where `reconcile` cannot see such a rule, or sees that there is none, the entry does not count and the exit code is 2. `emberdoor delivery check` answers 2 as well for a file with such an entry, because it does not read the rule yet.
+  Without that rule, anybody who can write to the branch can write an entry, an agent too. An agent that works with the account of a listed person is that person for the platform. The rule is looked at as it is today, not as it was when the entry was merged.
 - After the step is recorded, the entry may leave the file. A task that an earlier release had already delivered gets no new step: keep the entry there.
 
 That a person accepted the release after a trial does not count as this answer. It could count only if the record held the conditions of that task and the exact release that was tried. Today it does not hold them.
@@ -213,6 +228,8 @@ For this, run `reconcile` in a clone with the whole history and with the commit 
 
 An older release that is no longer the last one to go live is looked at only when you name it, or while one of its tasks is not `delivered`.
 
+**`neutral` lets a change be merged.** GitHub counts it like `success` for a required check. So `neutral` is given only to commits that were tested or are already merged: another open commit of a replaced task stays `pending`.
+
 **When the record cannot be written or used,** no check becomes `success`. One that said `success` loses it when a result is bad, and always when the record was changed, was rewritten or is there only in part.
 The next run with the whole record gives it back. If you name no task and the branch of the record is gone, `reconcile` does not know the tasks: name them.
 
@@ -226,6 +243,7 @@ No command of this version gives that permission. It stays with the approval on 
 **When you change the delivery file.** Each recorded step is judged with the file of the commit it names, so the old steps stay valid and only new ones follow the new file.
 An acceptance that the new file does not take, for example from a person who is no longer on the list of approvers, does not move a waiting release on: it has to be accepted again.
 Only commits of the default branch count. `reconcile` therefore needs the whole history: in GitHub Actions, set `fetch-depth: 0` for `actions/checkout`. A partial clone ends with exit code 2.
+One change can add an approver and an entry that this approver signs. Whoever reviews the file has to look at both.
 
 **When the platform deleted an old run.** `reconcile` stops with exit code 2 and names what is missing. You cannot make up for it in the delivery file.
 A release needs a new release in its place; until then this also holds for the one in production. A task keeps its last recorded state, and new tests do not change that:

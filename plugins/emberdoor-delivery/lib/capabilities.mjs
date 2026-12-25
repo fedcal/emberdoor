@@ -181,6 +181,10 @@ function roleWithout(t, role) {
   });
 }
 
+/** What people said of releases rests on a rule of the platform that no adapter of `check` reads yet. */
+const wordsOf = (t, name) => (t.confirmations?.length
+  ? [cap('confirmations', 'could-not-measure', name, { reason: say('review-not-read'), notes: [say('confirmations-need-review')] })] : []);
+
 export function buildCapabilities(t, { platforms, facts, known, files, remotes = [], online = null }) {
   const name = t.forge ? platform(t.forge.provider, platforms.forge[t.forge.provider].name) : platform('code-platform', 'your code platform');
   const chats = chatsOf(t);
@@ -197,6 +201,7 @@ export function buildCapabilities(t, { platforms, facts, known, files, remotes =
     ...t.environments.flatMap((e, i) => environmentParts(e, i, { name, files })),
     ...empty.map((role) => roleWithout(t, role)),
     ...t.environments.filter(needsApproval).map((e) => approval(t, e, { facts, online, name })),
+    ...wordsOf(t, name),
     ...EMBERDOOR_PARTS.map((p) => cap(p.id, p.state, EMBERDOOR, { notes: [say(`part-${p.id}`), ...(p.id === 'record' ? recordNotes(t, platforms, online) : [])] })),
   ];
 }
