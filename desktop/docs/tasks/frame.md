@@ -23,7 +23,7 @@ export default definePart({
 - If your part is an `action` in that file, it also has the text `<id>.next`, the word of the main button. The button brings the person to your panel, and nothing happens before they have read it.
 - **No `primary` in a panel.** The main button is the page's, and a test looks for it.
 - To open a task: `await session.openTask(id); await session.show('task');`. When something about a task has changed, call `tell('task')` in `computer.mjs`, and the page asks again.
-- With no task open, the page has one button, `leave-task`, to the project. When the list of the tasks is there, T1 turns it to the list.
+- With no task open, the page has one button, `leave-task`, to the [list of the tasks](list.md).
 - With the switches on, also run `test/e2e/window.test.mjs`: it goes through every page with the keyboard, small and at 200%.
 - Answers for the drawing tests go in `test/allowed/<id>.mjs`.
 

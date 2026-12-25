@@ -130,7 +130,7 @@ describe('detection', () => {
 
   test('every listed stack is recognised by one marker file of the marker data', () => {
     for (const { id, markers } of loadStacks().stacks) {
-      const name = markers[0].replace('*', 'x');
+      const name = markers[0].replaceAll('*', 'x');
       const known = knownStacks().filter((s) => !s.detect?.evidence && s.detect?.stacks.includes(id)).map((s) => s.id);
       assert.deepEqual(findStacks(project({ [name]: '' })).found.map((f) => f.id).filter((f) => known.includes(f)), known, id);
     }
@@ -254,7 +254,8 @@ describe('the project\'s own tools', () => {
       ['console.error("SyntaxError: bad config\\n    at x"); process.exitCode = 2;', /SyntaxError: bad config/],
       [prints('fatal: no config\n', 0), /it stopped: fatal: no config/],
       [prints('src/a.x:1: strange E1 x\n', 1), /severity the pack does not know, "strange"/],
-      ['process.kill(process.pid, "SIGKILL");', /ended by SIGKILL|could not do its work/],
+      // Windows gives a killed process exit 1 and no signal.
+      ['process.kill(process.pid, "SIGKILL");', process.platform === 'win32' ? /could not do its work|\(exit 1\) and none could be read/ : /ended by SIGKILL|could not do its work/],
     ];
     for (const [body, why] of cases) {
       const r = await run(body);
@@ -347,6 +348,11 @@ describe('running a pack', () => {
     assert.deepEqual([told.items[0].status, told.items[0].why, told.findings.length, told.exitCode], ['could-not-measure', 'no lock', 1, 2]);
     const crashed = await runWith({ checks: [SCRIPT] }, {}, { 'scripts/c.mjs': 'throw new Error("x");' });
     assert.equal(crashed.exitCode, 2);
+    // Ended from outside, a script can leave exit 1 and no signal (Windows): no answer printed, no result.
+    for (const source of ['process.exit(1);', 'process.exit(0);', 'console.log("{\\"find"); process.exit(1);']) {
+      const gone = await runWith({ checks: [SCRIPT] }, {}, { 'scripts/c.mjs': source });
+      assert.deepEqual([gone.items[0].status, gone.findings.length, gone.exitCode], ['could-not-measure', 0, 2], source);
+    }
   });
 
   test('needs: not here is skipped, not readable is could-not-measure', async () => {

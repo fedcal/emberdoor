@@ -36,6 +36,12 @@ export function isAsRecorded(file, record, writtenAt) {
     && BigInt(record.ino) === (st.ino & LOW_32) && BigInt(record.size) === (st.size & LOW_32);
 }
 
+/** Whether the file has another size than git recorded. It needs no time stamp and no file number. */
+export function isResized(file, record) {
+  if (!record) return false;
+  try { return BigInt(record.size) !== (fs.lstatSync(file, { bigint: true }).size & LOW_32); } catch { return false; }
+}
+
 /** The bytes git would hold for a link: where it points. Null when the file is not what git recorded. */
 export function linkBytes(file, mode) {
   if (mode !== LINK) return null;

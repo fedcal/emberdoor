@@ -2,7 +2,8 @@
  * Enough of React and of React Native to press what a piece draws and to draw it again, in Node.js with no DOM and no
  * further package. A test bundles the pieces with `react`, `react/jsx-runtime` and `react-native` all pointing here.
  * State belongs to a place in the tree (the types and keys that lead to it), as in React, so the `path` of a drawn node
- * tells whether React would keep it or make a new one. It is not React: no effect runs, and there is one context value.
+ * tells whether React would keep it or make a new one. It is not React: there is no effect hook, there is one context value, the state of what is
+ * no longer drawn is kept, and the order and number of hooks are not checked.
  */
 let context = null;
 let running = null;
@@ -43,7 +44,7 @@ function drawn(element, path, states) {
   if (Array.isArray(element)) return element.flatMap((one, i) => drawn(one, `${path}/${one?.key ?? i}`, states));
   if (typeof element !== 'object') return [{ text: String(element), path }];
   const { type, props } = element;
-  const here = `${path}>${nameOf(type)}`;
+  const here = `${path}>${nameOf(type)}:${element.key ?? ''}`;
   if (typeof type === 'function') {
     const before = running;
     running = { states, path: here, at: { next: 0 } };

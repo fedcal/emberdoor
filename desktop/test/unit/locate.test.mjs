@@ -117,6 +117,7 @@ test('a plugin path outside Claude Code\'s plugin directory is refused', async (
 
 test('without Claude Code, or with a list nobody can read, the answer is unknown; with none installed it is absent', async () => {
   assert.deepEqual(await locateEmberdoor(machine(), { state: 'absent' }, '/p'), { state: 'unknown', reason: 'no-claude' });
+  assert.deepEqual(await locateEmberdoor(machine(), { state: 'unknown', reason: 'timeout' }, '/p'), { state: 'unknown', reason: 'timeout' });
   assert.deepEqual(await locateEmberdoor(machine({ answers: { 'plugin list --json': reply('oops') } }), claude, '/p'), { state: 'unknown', reason: 'no-list' });
   assert.deepEqual(await locateEmberdoor(machine({ answers: list() }), claude, '/p'), { state: 'absent' });
 });

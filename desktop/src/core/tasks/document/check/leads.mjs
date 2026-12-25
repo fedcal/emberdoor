@@ -9,8 +9,8 @@ import { must } from './rules.mjs';
 
 const LONGEST = 2048;
 
-/** An address with its escapes and then its entities read. */
-const readAs = (characters) => characters.replace(/\\([!-/:-@[-`{-~])/g, '$1').replace(/&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|[A-Za-z]{2,8});/g, (one) => meaning(one) ?? one);
+/** An address with its escapes and its entities read, from left to right and each once. */
+const readAs = (characters) => characters.replace(/\\[!-/:-@[-`{-~]|&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|[A-Za-z]{2,8});/g, (one) => (one[0] === '\\' ? one[1] : meaning(one) ?? one));
 
 /** The address that these characters are, by the sign the link begins with: `[`, `<`, or none for a bare address. */
 function addressOf(characters, sign) {

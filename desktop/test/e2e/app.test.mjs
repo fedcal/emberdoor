@@ -86,6 +86,7 @@ describe('a project, from opening it to a decision', () => {
     assert.deepEqual(await s.opening(() => s.page.locator('#author').click()), ['https://federicocalo.dev/en/']);
     await s.page.locator('#view-about').click();
     assert.deepEqual(await s.opening(() => s.page.locator('#about-problem', { hasText: 'Report a problem' }).click()), ['https://github.com/fedcal/emberdoor/issues/new/choose']);
+    assert.deepEqual(await s.opening(() => s.page.locator('#about-privacy', { hasText: 'Read the privacy page' }).click()), ['https://emberdoor.federicocalo.dev/en/project/app-privacy/']);
     assert.match(await s.page.locator('main').innerText(), /not affiliated with Anthropic or endorsed by it[\s\S]*Apache License 2\.0/);
     await s.page.locator('#toggle-notices').click();
     await s.page.getByText('Permission is hereby granted').waitFor();

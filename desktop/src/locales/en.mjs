@@ -19,7 +19,7 @@ export default {
   'path.answer.nothing': 'If nothing is done',
   'path.answer.back': 'To go back',
   'app.unsaved': 'Close without saving?',
-  'app.unsaved.explain': 'The configuration has changes that are not saved. If you close now, they are lost.',
+  'app.unsaved.explain': 'There are changes that are not saved. If you close now, they are lost.',
   'app.unsaved.stay': 'Go back',
   'app.unsaved.leave': 'Close without saving',
   'app.restarted': 'The page had stopped working, so the app opened it again. What was typed and not written is lost; your files are as they were.',

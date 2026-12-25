@@ -36,6 +36,12 @@ test('one question, the official one, in the folder of the project or at home wh
   }
 });
 
+test('Claude Code is never cut off: each short command of it may come to its end', async () => {
+  const { started, plugins } = computer();
+  await plugins.read({ folder: null });
+  assert.deepEqual(started.map(({ args, toEnd }) => [args[0], toEnd]), [['--version', true], ['plugin', true]]);
+});
+
 test('a program that was installed meanwhile is looked for again', async () => {
   const { looked, plugins } = computer();
   await plugins.read({ folder: null });
@@ -84,7 +90,8 @@ test('a page that asks for the list or for the programs again and again is stopp
 test('when the list did not come the page hears why, with the version that was found, and nothing that was printed', async () => {
   const why = async (options) => { const found = await computer(options).plugins.read({ folder: null }); assert.ok(!JSON.stringify(found).includes('planted')); return [found.state, found.reason, found.claude]; };
   assert.deepEqual(await why({ present: false }), ['unknown', 'no-claude', null]);
-  assert.deepEqual(await why({ version: said('', null, 'timeout') }), ['unknown', 'silent', null]);
+  assert.deepEqual(await why({ version: said('', null, 'timeout') }), ['unknown', 'timeout', null]);
+  assert.deepEqual(await why({ version: said('', 1) }), ['unknown', 'silent', null]);
   assert.deepEqual(await why({ platform: 'win32' }), ['unknown', 'cannot-ask', '2.1.358']);
   assert.deepEqual(await why({ list: said('', 1) }), ['unknown', 'refused', '2.1.358'], 'an older one may not have the command');
   assert.deepEqual(await why({ list: said(JSON.stringify(LIST), 1) }), ['unknown', 'refused', '2.1.358']);

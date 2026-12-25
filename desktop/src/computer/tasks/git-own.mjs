@@ -1,0 +1,56 @@
+/**
+ * Runs git so that nothing of the project runs with it: in a repository of our own, empty and thrown away afterwards, over the
+ * store of objects of the project. The project's settings, hooks, filters and attributes are in its repository, which is not
+ * this one, so they are not even read. The person's own settings are left out as well.
+ */
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { ownWriter } from './program.mjs';
+
+const LOCAL_MS = 20_000;
+const QUIET = {
+  GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', LC_ALL: 'C',
+};
+/** For the few steps in the project's own repository, whose settings are read. */
+export const HOOKS_OFF = Object.freeze(['-c', `core.hooksPath=${os.devNull}`, '-c', 'core.fsmonitor=false']);
+
+/** The project can keep a list of its commits beside them (`objects/info/commit-graph`), and git believes it without looking at the commits. */
+const NO_LIST = Object.freeze(['-c', 'core.commitGraph=false']);
+
+export const no =(reason, detail) => ({ ok: false, reason, detail });
+class GitFailed extends Error {}
+
+/** Where the project keeps its objects and references, or null when it is no repository of this person. */
+async function storeOf(run, project) {
+  const { code, stdout } = await run([...HOOKS_OFF, '-C', project, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--show-object-format']);
+  const [common, format] = stdout.split('\n');
+  return code === 0 && path.isAbsolute(common) ? { common, format } : null;
+}
+
+/** `run` answers as runProgram does. `inOwn(project, work)` gives `work` what it needs for our repository, and answers with what it answers. */
+export function createOwnGit(given, startProgram) {
+  const git = ownWriter('git', given, startProgram);
+  const run = (args, more = {}) => git.start([...NO_LIST, ...args], { timeoutMs: LOCAL_MS, ...more, env: { ...QUIET, ...more.env } });
+  async function must(args, more) {
+    const { code, stdout } = await run(args, more);
+    if (code !== 0) throw new GitFailed('git ended with an error');
+    return stdout;
+  }
+  async function inOwn(project, work) {
+    const store = await storeOf(run, project);
+    if (!store) return no('not-allowed', 'no-repository');
+    const own = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-git-'));
+    const env = { GIT_DIR: own, GIT_OBJECT_DIRECTORY: path.join(store.common, 'objects'), GIT_INDEX_FILE: path.join(own, 'index') };
+    const at = (more = {}) => ({ ...more, env: { ...env, ...more.env } });
+    const inProject = (args) => [...HOOKS_OFF, '--git-dir', store.common, ...args];
+    try {
+      await must(['init', '--quiet', '--bare', '--template=', `--object-format=${store.format}`, own]);
+      return await work({ own: (args, more) => run(args, at(more)), ask: (args, more) => must(args, at(more)), theirs: (args, more) => run(inProject(args), more), askTheirs: (args) => must(inProject(args)) });
+    } catch (error) {
+      if (!(error instanceof GitFailed)) throw error;
+      return no('not-allowed', 'git-refused');
+    } finally { await rm(own, { recursive: true, force: true }).catch(() => {}); }
+  }
+  return { inOwn };
+}
