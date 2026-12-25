@@ -1,0 +1,28 @@
+{
+  "algorithm": "sha256",
+  "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
+  "files": {
+    "hooks/hooks.json": "71ab4db480d31ee945399a29051ce4a7582eeab53efc5fbcd98176006cb91f91",
+    "hooks/record.mjs": "d6b9411151dfcce16a9941d41cbdcb048a88d3690d97bd4e50695a7b339c8fd6",
+    "lib/from-hook.mjs": "a7c6045d9461b9a5337d749e29636a907fd445679be34561da2e1b52feef7d68",
+    "lib/office-event.mjs": "dcac0c925867fc73ee010f7d3e928a5d0ae1c328918792367c6cfe919128350f",
+    "lib/record.mjs": "a25d759116bd63500ec7e468f9432e058c8765faa7a7d06ca1c0350d50d64263"
+  },
+  "entries": {
+    "PermissionDenied#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "PermissionRequest#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "PostToolBatch#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "PostToolUse#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "PostToolUseFailure#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "PreToolUse#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "SessionEnd#0.0": "1b2057deedf5233e5c51395a8ebcea8af582f3dcac190be9381ad63627190d9b",
+    "SessionStart#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "Stop#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "StopFailure#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "SubagentStart#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "SubagentStop#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "TaskCompleted#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "TaskCreated#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9",
+    "UserPromptSubmit#0.0": "144dda057b24abcea262f60856a9eef75f4c1f6d875c9880edad6d14256929b9"
+  }
+}

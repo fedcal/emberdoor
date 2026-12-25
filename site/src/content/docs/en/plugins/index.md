@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-Emberdoor ships 30 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Emberdoor ships 31 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -34,6 +34,7 @@ Build, test, ship and run the software.
 | [`emberdoor-service`](/en/plugins/service/) | Service management: service definitions and the readiness review. | incubating | no | 0 | 1 |
 | [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 0 | 1 |
 | [`emberdoor-games`](/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. | incubating | no | 0 | 1 |
+| [`emberdoor-office`](/en/plugins/office/) | Shows which agents are working, on what tool and who waits. It only looks. | incubating | no | 0 | 1 |
 
 ## Economic and management departments
 

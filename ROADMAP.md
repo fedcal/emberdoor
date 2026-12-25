@@ -3212,7 +3212,7 @@ reads **documented hook fields**, not undocumented session files and transcripts
 
 **2. Browser renderer.**
 
-- A `/emberdoor-office:office` command starts `bin/office.mjs`: a `node:http` server bound to
+- A `/emberdoor-office:office` command starts `scripts/office.mjs` (not `bin/`, which AUTHORING.md §1.1 keeps for the kernel): a `node:http` server bound to
   **127.0.0.1 only**. It checks `Origin` and `Host`, requires a per-run token in the printed
   URL, and pushes events over **Server-Sent Events**.
 - The page is one canvas with original procedural sprites, using system fonts only. It makes no
@@ -3251,9 +3251,12 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       The ADR's threshold is ≤ 100 ms on Windows. Above it, the milestone does not ship.
 - [ ] **Nothing fetched from outside.** A test loads the page and asserts zero requests other than
       to 127.0.0.1. The mod is checked for network calls. The CSP is asserted.
-- [ ] **No tool input or message recorded.** A fixture session whose `tool_input` and messages
+- [x] **No tool input or message recorded.** A fixture session whose `tool_input` and messages
       contain marker strings is replayed through the hooks, and a test asserts that no marker appears
       in `events.jsonl` and that every recorded key is in the allowlist.
+      **Met on 2026-12-25:** `node --test plugins/emberdoor-office/test/record.test.mjs`, test 1, starts the hook as
+      a process for each of the fifteen events it is registered on. The inputs were written from the hooks reference,
+      on macOS; no live session was recorded.
 - [ ] **Opt-in, and clean removal.** With the plugin not enabled, no hook runs and no file is
       written. The plugin never edits `~/.claude/settings.json`. Disabling or uninstalling it
       leaves no hook registered, no process running and no event file. `emberdoor uninstall` (M06)
@@ -3269,10 +3272,12 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       a wrong `Origin`, `Host` or token is rejected.
 - [ ] **Docs.** A bilingual page documents the event format, both renderers and their limits, and
       states that the office shows work but proves nothing about it (§10).
-- [ ] Added by revision 2e: before any build, a prior-art table covers the visualiser projects
+- [x] Added by revision 2e: before any build, a prior-art table covers the visualiser projects
       of the competitors analysis §3.5 and the console of the swarm-orchestration project the
       external review named, with a differentiated scope and a **stop condition** under which M66
       is not built (REQ-MKT-012).
+      **Met on 2026-12-25:** `docs/research/agent-office-prior-art.md`, eight projects read that day. The condition was not met,
+      so the build began. Three differences REQ-MKT-012 proposed no longer hold, and the page says so.
 - [ ] Added by revision 2e: panels, each with a fixture test: which gates stopped whom and why;
       tokens, cost and context pressure per session and per agent, labelled `estimated` or
       `measured`; memory and handoff state; what is installed and whether it is intact; replay of
@@ -3290,6 +3295,10 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       written, each event gets the version of the format, a mark of the project that is not its path, and the events that say an agent waits for
       a person, was refused, failed or ended. A field that only one source can fill may be missing, and is then shown as unknown. One
       recorded session gives the same state in all three readers, and a test fails when a second format appears.
+      *Partly there on 2026-12-25:* the format is version 1 of `plugins/emberdoor-office/references/event-format.md`, with the
+      fields `v`, `project`, `outcome`, `waiting_for` and `parent_agent_id`. It is the one the application's branch
+      `work/desktop-agents` reads, plus the event `PostToolBatch`; when that branch is joined, its two files become a copy of the
+      plugin's, with a test that they are equal. The page and the pane do not exist yet.
 
 **Agents:** `ux-architect` (design brief and review), `accessibility-engineer`,
 `frontend-performance-engineer` (frame budget), `test-strategist` (replay fixtures and latency

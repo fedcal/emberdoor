@@ -58,5 +58,6 @@ Ogni pagina di plugin elenca i suoi agenti (modello, effort, limite di turni, re
 | [`emberdoor-support`](/it/plugins/support/) | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. |
 | [`emberdoor-marketing`](/it/plugins/marketing/) | Controlli su post, immagini e video prima che una persona li pubblichi. |
 | [`emberdoor-games`](/it/plugins/games/) | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. |
+| [`emberdoor-office`](/it/plugins/office/) | Mostra quali agenti lavorano, con quale strumento e chi aspetta. Guarda e basta. |
 
 `node scripts/validate-assets.mjs` controlla la struttura di agenti e skill delle estensioni, non come si comportano. Vedi i [Limiti](/it/start/limits/).

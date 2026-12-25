@@ -685,6 +685,24 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
+## emberdoor-office
+
+1 skill. [Pagina del plugin](/it/plugins/office/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `office` | `/emberdoor-office:office [show \| check \| export <session>]` | `/emberdoor-office:office show` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `office` | Use when someone asks who is working, whether an agent is stuck or waiting, or what a past session did. Not for judging the work of an agent, and not for commanding one. | local event record -> who is working, as text (0/1/2) |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `office` | `haiku` | `low` | tu o Claude | Strumenti consentiti: `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *)`; Strumenti vietati: `mcp__*`, `Write`, `Edit`, `NotebookEdit` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
 ## emberdoor-oss
 
 5 skill. [Pagina del plugin](/it/plugins/oss/)

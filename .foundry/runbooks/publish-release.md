@@ -115,7 +115,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 29 verticals' `emberdoor-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the 30 verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -148,7 +148,7 @@ If a sub-agent produced part of the work with `isolation: worktree`, it may have
 
 ### 3. Lockstep bump, in `$REL`
 
-All thirty plugins and the marketplace move to `VERSION` in one commit.
+All thirty-one plugins and the marketplace move to `VERSION` in one commit.
 
 1. `version` in each of the 30 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
@@ -209,7 +209,7 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "30 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "31 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs 32 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
@@ -354,7 +354,7 @@ Expected: four jobs, all `success`:
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
-| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty plugins on the same commit |
+| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty-one plugins on the same commit |
 | GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 

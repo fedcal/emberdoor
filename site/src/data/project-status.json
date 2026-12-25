@@ -16,7 +16,7 @@
     "seconds": 205
   },
   "gates": 22,
-  "pluginCount": 30,
+  "pluginCount": 31,
   "plugins": [
     {
       "id": "emberdoor-accounting",
@@ -152,6 +152,15 @@
       "defaultEnabled": false,
       "agents": 0,
       "skills": 3
+    },
+    {
+      "id": "emberdoor-office",
+      "slug": "office",
+      "version": "0.3.7",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
     },
     {
       "id": "emberdoor-ops",

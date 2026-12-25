@@ -5,7 +5,7 @@
     "url": "https://federicocalo.dev"
   },
   "metadata": {
-    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, standards, infra, service, platforms, people, accounting, tax, deals, sales, support, marketing, games).",
+    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, standards, infra, service, platforms, people, accounting, tax, deals, sales, support, marketing, games, office).",
     "version": "0.3.7"
   },
   "plugins": [
@@ -294,6 +294,19 @@
         "testing",
         "assets",
         "licences"
+      ]
+    },
+    {
+      "name": "emberdoor-office",
+      "source": "./plugins/emberdoor-office",
+      "description": "[incubating] Shows which agents are working, on what tool and who waits. It only looks: it records names and times, never text.",
+      "category": "monitoring",
+      "tags": [
+        "agents",
+        "monitor",
+        "subagents",
+        "hooks",
+        "local"
       ]
     },
     {

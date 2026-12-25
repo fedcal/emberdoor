@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: One kernel and 29 verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
+description: One kernel and 30 verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor is one marketplace containing 30 plugins. One of them, `emberdoor-core`, owns all the
-state and all the mechanism. The other 29 verticals own their own domain and no kernel state at all.
+Emberdoor is one marketplace containing 31 plugins. One of them, `emberdoor-core`, owns all the
+state and all the mechanism. The other 30 verticals own their own domain and no kernel state at all.
 
 ## Kernel and verticals
 
@@ -21,7 +21,7 @@ kernel's gates.
 | Layer | Plugin | Owns |
 |---|---|---|
 | Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-three contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
-| Vertical | the other 29 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
+| Vertical | the other 30 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `emberdoor-growth`, `emberdoor-business` and `emberdoor-office` add hooks of their own: an advisory claim-substantiation gate, an action ledger and a recorder of who is working. |
 
 `emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
 
@@ -80,6 +80,7 @@ working against the old kernel.
 | `emberdoor-support` | 0 | 1 | Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer. |
 | `emberdoor-marketing` | 0 | 3 | Checks for posts, images and videos before a person publishes them. |
 | `emberdoor-games` | 0 | 1 | Checks for a Godot game: a run that can be believed and a licence for every asset. |
+| `emberdoor-office` | 0 | 1 | Shows which agents are working, on what tool and who waits. It only looks. |
 
 <Aside type="note" title="Every installed plugin costs something">
 Agent and skill descriptions stay resident so Claude can route to them. That cost is modest per

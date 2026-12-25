@@ -70,5 +70,9 @@
   "permission-denied.mjs": {
     "en": "Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks.",
     "it": "Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata a uno strumento (solo la categoria, mai il comando). Non stampa nulla e non blocca mai."
+  },
+  "record.mjs": {
+    "en": "Writes one line about the event for the agent office: names, time, result; never a text or a path. Runs in the background, never prints and never blocks.",
+    "it": "Scrive una riga sull'evento per l'ufficio degli agenti: nomi, ora, esito; mai un testo o un percorso. Gira in background, non stampa e non blocca mai."
   }
 }

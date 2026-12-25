@@ -346,6 +346,12 @@ This plugin has no agents.
 
 This plugin has no agents.
 
+## emberdoor-office
+
+0 agents. [Plugin page](/en/plugins/office/)
+
+This plugin has no agents.
+
 ## emberdoor-oss
 
 4 agents. [Plugin page](/en/plugins/oss/)

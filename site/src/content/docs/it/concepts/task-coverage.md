@@ -62,6 +62,7 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-infra       2/4 covered (50%)  R 0/0 · H 2/4
   emberdoor-legal       no catalogue
   emberdoor-marketing   no catalogue
+  emberdoor-office      no catalogue
   emberdoor-ops         no catalogue
   emberdoor-oss         no catalogue
   emberdoor-people      1/3 covered (33%)  R 0/1 · H 1/2
