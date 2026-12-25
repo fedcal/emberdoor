@@ -1,13 +1,22 @@
 /** The analysis of a task as a document (slice T7): its parts, its conditions, what it touches, and where it is. */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createJsonStore } from '../../src/computer/json-store.mjs';
 import {
   AREAS, branchOf, fileIn, folderOf, isClean, isWholeKind, LANGUAGES, movedNumbers, nextCondition, readAnalysis, SECTIONS, skeletonOf, touchesIn, touchesTable,
 } from '../../src/core/tasks/analysis.mjs';
 import { carriesKey, isBranch } from '../../src/core/tasks/github-write-paths.mjs';
 import { readDocument } from '../../src/core/tasks/document/read.mjs';
+import { NewerFormat } from '../../src/services/records.mjs';
+import { createDrafts, isDraft } from '../../src/services/tasks/drafts.mjs';
 import { loadTeamRules, proposeTeam } from '../../../plugins/emberdoor-core/lib/task-team.mjs';
+import { createMemoryStore } from '../memory-store.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const { cases } = readJson('../../../plugins/emberdoor-core/test/fixtures/task-touches.json');
@@ -265,6 +274,95 @@ describe('a new one', () => {
 test('a text with a sign that is not seen cannot be kept', () => {
   assert.ok(isClean('One\r\n\ttwo — tre è 👍🏽'));
   for (const text of ['a\u200bb', 'a\u202eb', 'a\u0007b', '\ud800']) assert.ok(!isClean(text));
+});
+
+describe('a draft', () => {
+  const COMMIT = 'a'.repeat(40);
+  const draft = (more = {}) => ({ language: 'en', base: { commit: COMMIT, text: '# One\n' }, text: '# Two\n', typing: { field: 'risks:1', text: 'half a sen' }, place: 'risks', ...more });
+  const drafts = (dataStore, folder = '/work/orders') => createDrafts({ dataStore, project: { need: () => folder }, now: () => new Date('2026-12-25T10:00:00.000Z') });
+  const TASK = 'github:example/orders#70';
+
+  test('is found again as it was, with the open field and the place', async () => {
+    const { store } = createMemoryStore();
+    assert.deepEqual(await drafts(store).read(TASK), { state: 'absent', draft: null, at: null });
+    assert.equal(await drafts(store).save(TASK, draft()), '2026-12-25T10:00:00.000Z');
+    assert.deepEqual(await drafts(store).read(TASK), { state: 'found', draft: draft(), at: '2026-12-25T10:00:00.000Z' });
+  });
+
+  test('belongs to one task of one folder, and goes away when it is removed', async () => {
+    const { store } = createMemoryStore();
+    await drafts(store).save(TASK, draft());
+    assert.equal((await drafts(store, '/work/copy').read(TASK)).state, 'absent');
+    assert.equal((await drafts(store).read('github:example/orders#7')).state, 'absent');
+    await drafts(store).remove(TASK);
+    assert.equal((await drafts(store).read(TASK)).state, 'absent');
+  });
+
+  test('a damaged one is said to be damaged, and is left beside the next one', async () => {
+    const memory = createMemoryStore();
+    const id = JSON.stringify(['/work/orders', TASK]);
+    await memory.plant('analysis-drafts', id, '{"format":1,"id":"x","val');
+    assert.equal((await drafts(memory.store).read(TASK)).state, 'damaged');
+    await drafts(memory.store).save(TASK, draft());
+    assert.deepEqual(await memory.aside(), ['{"format":1,"id":"x","val']);
+    await memory.plant('analysis-drafts', id, JSON.stringify({ format: 1, id, value: { draft: { ...draft(), text: 7 }, at: 'x' } }));
+    assert.equal((await drafts(memory.store).read(TASK)).state, 'damaged');
+  });
+
+  test('one of a newer app is not read and not replaced', async () => {
+    const memory = createMemoryStore();
+    const id = JSON.stringify(['/work/orders', TASK]);
+    const text = JSON.stringify({ format: 2, id, value: {} });
+    await memory.plant('analysis-drafts', id, text);
+    assert.equal((await drafts(memory.store).read(TASK)).state, 'newer');
+    await assert.rejects(drafts(memory.store).save(TASK, draft()), NewerFormat);
+    assert.equal(await memory.raw('analysis-drafts', id), text);
+  });
+
+  test('a disk that is full is said, and the one before stays', async () => {
+    const { store } = createMemoryStore();
+    await drafts(store).save(TASK, draft());
+    const full = { ...store, write: async () => { throw Object.assign(new Error('no space'), { code: 'ENOSPC' }); } };
+    await assert.rejects(drafts(full).save(TASK, draft({ text: 'lost' })), { message: 'draft-not-written' });
+    assert.equal((await drafts(store).read(TASK)).draft.text, '# Two\n');
+  });
+
+  test('of two that are given together the later one stays', async () => {
+    const { store } = createMemoryStore();
+    const slow = { ...store, write: async (...given) => { await new Promise((done) => { setTimeout(done, given[2].value.draft.text === 'first' ? 30 : 0); }); return store.write(...given); } };
+    const service = drafts(slow);
+    await Promise.all([service.save(TASK, draft({ text: 'first' })), service.save(TASK, draft({ text: 'second' }))]);
+    assert.equal((await service.read(TASK)).draft.text, 'second');
+  });
+
+  test('what is not a draft is refused before anything is written', () => {
+    const { store } = createMemoryStore();
+    const wrong = [null, {}, draft({ language: 'fr' }), draft({ more: 1 }), draft({ base: { commit: 'main', text: '' } }), draft({ text: '\ud800' }), draft({ text: 'è'.repeat(600_000) }), draft({ typing: 'x' }), draft({ typing: { field: 'x'.repeat(201), text: '' } }), draft({ place: 'elsewhere' })];
+    for (const one of wrong) assert.throws(() => drafts(store).save(TASK, one), { message: 'unexpected' });
+    assert.ok(isDraft(draft({ base: null, typing: null, place: null })));
+  });
+
+  test('survives the end of the program in the middle of a writing', { timeout: 60_000 }, async () => {
+    const folder = await mkdtemp(path.join(os.tmpdir(), 'analysis-draft-'));
+    try {
+      const program = `
+        const { createDrafts } = await import(${JSON.stringify(new URL('../../src/services/tasks/drafts.mjs', import.meta.url).href)});
+        const { createJsonStore } = await import(${JSON.stringify(new URL('../../src/computer/json-store.mjs', import.meta.url).href)});
+        const drafts = createDrafts({ dataStore: createJsonStore(${JSON.stringify(folder)}), project: { need: () => '/work/orders' } });
+        for (let i = 1; ; i += 1) { await drafts.save(${JSON.stringify(TASK)}, { language: 'en', base: null, text: String(i).padEnd(300000, '.'), typing: null, place: null }); console.log(i); }`;
+      for (let round = 0; round < 3; round += 1) {
+        const child = spawn(process.execPath, ['--input-type=module', '-e', program], { stdio: ['ignore', 'pipe', 'ignore'] });
+        const ended = once(child, 'exit');
+        let said = 0;
+        for await (const lines of child.stdout) { said = Number(String(lines).trim().split('\n').at(-1)); if (said >= 5) child.kill('SIGKILL'); }
+        await ended;
+        const { state, draft: found } = await drafts(createJsonStore(folder)).read(TASK);
+        assert.equal(state, 'found');
+        assert.equal(found.text.length, 300_000);
+        assert.ok(Number.parseInt(found.text, 10) >= said, 'never one that is older than the last that was said to be saved');
+      }
+    } finally { await rm(folder, { recursive: true, force: true }); }
+  });
 });
 
 test('the time to read it grows with its length, and not faster', () => {
