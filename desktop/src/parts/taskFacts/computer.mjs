@@ -1,4 +1,4 @@
-import { pageOf } from './facts.mjs';
+import { pageOf } from '../../core/tasks/page.mjs';
 
 /** The window says which task; its address is taken from the record that the app has. */
 export const commands = ({ project, tasks, openListed }) => ({

@@ -1,6 +1,7 @@
 import { firstOf } from '../../core/first-of.mjs';
 import { plain } from '../../core/plain.mjs';
 import { inOtherHands, UNPLACED, waitsForMe } from '../../core/tasks/order.mjs';
+import { hasPage } from '../../core/tasks/page.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, ExampleNote, Frame, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -16,7 +17,6 @@ const MOST_KEYS = 10;
 const [STRANGER] = UNPLACED;
 
 /** Whether another part has a page to go to. A way that leads nowhere is not shown. */
-const hasPage = (parts, id) => parts.some((part) => part.id === id && part.place === 'page');
 
 function Ways({ primary }) {
   const { t, session, parts } = useInterface();

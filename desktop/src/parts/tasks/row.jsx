@@ -1,6 +1,7 @@
 /** What is said of one task wherever it is shown: its name, its marks, where it is and why. All of it comes from outside, so it is cleaned here. */
 import { plain, plainAll } from '../../core/plain.mjs';
-import { UNPLACED } from '../../core/tasks/order.mjs';
+import { namesIn, peopleIn, UNPLACED } from '../../core/tasks/order.mjs';
+import { sayPeople } from '../../core/tasks/people.mjs';
 import { Badge, Link, Row, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
@@ -13,6 +14,12 @@ export function useOpenTask() {
   return async ({ id }) => { await session.openTask(id); await session.show('task'); };
 }
 
+/** What each account in these rows is called. A name that reads like a word of the filter has its account beside it. */
+export function useCalls(rows) {
+  const { t } = useInterface();
+  return sayPeople(t, plain, peopleIn(rows), namesIn(rows), ['me', 'nobody', 'all'].map((one) => t(`tasks.who.${one}`)));
+}
+
 export function useTaskWords() {
   const { t } = useInterface();
   const titleOf = ({ title }) => (title === null ? t('tasks.no-title') : plain(title));
@@ -20,8 +27,9 @@ export function useTaskWords() {
   const placeOf = (place) => t(UNPLACED.includes(place) ? `tasks.${place}` : `task.step.${place}`);
   const stepOf = ({ place, native }) => (native === null ? placeOf(place) : t('tasks.not-recognised.state', { state: plain(native) }));
   const whyOf = ({ why: [reason, values] }) => t(reason, plainAll(values));
-  const peopleOf = ({ mine, others }) => {
-    const people = [...(mine ? [t('tasks.who.me')] : []), ...(others ?? []).map(plain)];
+  /** `call` is what an account is called in this list, by `useCalls`. */
+  const peopleOf = ({ mine, others }, call) => {
+    const people = [...(mine ? [t('tasks.who.me')] : []), ...(others ?? []).map(call)];
     if (people.length > 0) return people.join(', ');
     return t(others === null ? 'tasks.not-known' : 'tasks.who.nobody');
   };

@@ -100,7 +100,7 @@ describe('the page of a task', { skip }, () => {
     const where = await piece('where');
     assert.match(where, /GitHub, example\/orders/);
     assert.match(where, /State there\s+Todo/);
-    assert.match(where, /Who has it, by account\s+(\?\s+)?Not known/);
+    assert.match(await s.page.locator('main').innerText(), /Who has it is not known\. Read /);
     assert.match(where, /Priority\s+(\?\s+)?Not known/);
     assert.match(where, /Labels\s+desk/);
     assert.match(where, /https:\/\/example\.com\/example\/orders\/70/);
@@ -138,7 +138,7 @@ describe('the page of a task', { skip }, () => {
   test('a task with nothing suspect has no mark, and says that nobody has it', async () => {
     await open(HONEST);
     assert.equal(await s.page.locator('[id^=suspect-], #task-unread').count(), 0);
-    assert.match(await piece('where'), /Nobody has it\./);
+    assert.match(await s.page.locator('main').innerText(), /Nobody has it\. Read /);
   });
 
   test('Tab goes through the page in the order in which it is read, and nothing covers where it is', async () => {
@@ -152,7 +152,7 @@ describe('the page of a task', { skip }, () => {
       stops.push(at);
     }
     assert.deepEqual(stops.filter(({ free }) => !free), []);
-    assert.deepEqual(stops.map(({ id }) => id), ['read-task', 'task-text-words-more', 'open-task-page', 'answer-task']);
+    assert.deepEqual(stops.map(({ id }) => id), ['open-task-page', ...(await s.page.locator('#next').count() ? ['next'] : []), 'read-task', 'task-text-words-more', 'answer-task']);
   });
 
   for (const theme of ['light', 'dark']) {

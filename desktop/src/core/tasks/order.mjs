@@ -4,6 +4,7 @@
  * cleans it first (src/core/plain.mjs).
  */
 import { visible } from '../plain.mjs';
+import { nameIn } from './people.mjs';
 import { STEPS } from './steps.mjs';
 import { isInConflict, isToSend, shownOf } from './task.mjs';
 
@@ -17,17 +18,24 @@ const isLocal = ({ source }) => source.provider === 'local';
 export const UNPLACED = Object.freeze(['not-recognised', 'not-known']);
 const PLACES = Object.freeze({ 'task.why.unmapped': 'not-recognised', 'task.why.unknown': 'not-recognised', 'task.why.unread': 'not-known' });
 
-/** `place` is the column of the task. `mine` is whether this person has it, `others` who else does, or null when nobody read it. */
+const short = (text) => [...visible(text)].slice(0, LONGEST).join('');
+
+/**
+ * `place` is the column of the task. `mine` is whether this person has it, `others` who else does, or null when nobody read it.
+ * `names` are only to show the others: everything else goes by the account.
+ */
 export function rowOf({ task, me }, { step, waitsFor, why }) {
   const { id, key, source, fields, readAt } = task;
   const people = shownOf(fields.assignees);
   const isMe = (one) => me?.provider === source.provider && one === me.accountId;
+  const others = people && people.filter((one) => !isMe(one));
   const title = shownOf(fields.title);
   const place = PLACES[why[0]] ?? step;
   return {
-    id, key, provider: source.provider, title: title === null ? null : [...visible(title)].slice(0, LONGEST).join(''),
+    id, key, provider: source.provider, title: title === null ? null : short(title),
     place, native: place === 'not-recognised' ? why[1].state : null, waitsFor, why,
-    mine: isLocal(task) || Boolean(people?.some(isMe)), others: people && people.filter((one) => !isMe(one)),
+    mine: isLocal(task) || Boolean(people?.some(isMe)), others,
+    names: Object.fromEntries((others ?? []).filter((one) => nameIn(task.names, one)).map((one) => [one, short(task.names[one])])),
     toSend: Object.values(fields).some((field) => isToSend(field) || isInConflict(field)), readAt,
   };
 }
@@ -70,6 +78,8 @@ export function matching(rows, { text, from, who }) {
 
 /** Everybody but me who has a task, once each. */
 export const peopleIn = (rows) => [...new Set(rows.flatMap(({ others }) => others ?? []))].sort(numbers.compare);
+/** The name of each account, as the last reading that has one gives it: the same person is called the same in every row. */
+export const namesIn = (rows) => Object.assign({}, ...rows.toSorted((one, other) => Date.parse(one.readAt ?? 0) - Date.parse(other.readAt ?? 0)).map(({ names }) => names));
 export const providersIn = (rows) => [...new Set(rows.map(({ provider }) => provider))].sort();
 
 /** A column for each step, empty ones too, and at the end those of what has no step, only when something is there. */

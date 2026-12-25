@@ -1,20 +1,19 @@
 /** All the tasks, with the filter, as a list or in columns. Thousands of them are drawn a part at a time. */
 import { useState } from 'react';
-import { plain } from '../../core/plain.mjs';
 import { columnsOf, isFiltered, matching, peopleIn, providersIn, readingsOf } from '../../core/tasks/order.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, Choice, Field, Fields, Frame, Heading, Link, List, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { TaskList } from '../../ui/task-pieces.jsx';
-import { StepBadge, TaskName, TaskWhy, useTaskWords } from './row.jsx';
+import { StepBadge, TaskName, TaskWhy, useCalls, useTaskWords } from './row.jsx';
 
 const IN_LIST = 50;
 const IN_COLUMN = 10;
 
-function Filter({ rows, filter }) {
+function Filter({ rows, filter, call }) {
   const { t, session } = useInterface();
   const from = [{ value: '', text: t('tasks.from.all') }, ...providersIn(rows).map((value) => ({ value, text: t(`tasks.from.${value}`) }))];
-  const people = peopleIn(rows).map((one) => ({ value: `person ${one}`, text: plain(one) }));
+  const people = peopleIn(rows).map((one) => ({ value: `person ${one}`, text: call(one) })).toSorted((one, other) => one.text.localeCompare(other.text));
   const who = [{ value: '', text: t('tasks.who.all') }, { value: 'me', text: t('tasks.who.me') }, ...people, { value: 'nobody', text: t('tasks.who.nobody') }];
   return (
     <Fields>
@@ -39,11 +38,11 @@ function More({ shown, all, name, onMore }) {
   return <><Words quiet small>{t('tasks.shown', { count: shown, all })}</Words><Row><Button name={t('tasks.more.name', { name })} onPress={onMore}>{t('tasks.more')}</Button></Row></>;
 }
 
-function AsList({ rows }) {
+function AsList({ rows, call }) {
   const { t } = useInterface();
   const { peopleOf } = useTaskWords();
   const { most, idOf, onMore } = useShown(IN_LIST, 'tasks-row');
-  const cells = (row, i) => [<TaskName id={idOf(i)} row={row} />, <StepBadge row={row} />, peopleOf(row), <TaskWhy row={row} />];
+  const cells = (row, i) => [<TaskName id={idOf(i)} row={row} />, <StepBadge row={row} />, peopleOf(row, call), <TaskWhy row={row} />];
   return (
     <>
       <TaskList label={t('tasks.all')} columns={['task', 'step'].map((name) => t(`tasks.column.${name}`)).concat(t('tasks.who'), t('tasks.column.why'))} rows={rows.slice(0, most).map((row, i) => ({ key: row.id, cells: cells(row, i) }))} />
@@ -78,10 +77,11 @@ function ReadAt({ rows }) {
 export function AllTasks({ rows }) {
   const { t, session, state: { tasksLook: { filter, view } } } = useInterface();
   const seen = matching(rows, filter);
+  const call = useCalls(rows);
   const looks = ['list', 'columns'].map((value) => ({ value, text: t(`tasks.look.${value}`) }));
   return (
     <Section id="tasks-all" title={t('tasks.all')}>
-      <Filter rows={rows} filter={filter} />
+      <Filter rows={rows} filter={filter} call={call} />
       <Row apart>
         <Row>
           <Stack role="status" id="tasks-count"><Words>{isFiltered(filter) ? t('tasks.count.filtered', { count: seen.length, hidden: rows.length - seen.length }) : t('tasks.count', { count: seen.length })}</Words></Stack>
@@ -90,7 +90,7 @@ export function AllTasks({ rows }) {
         <Choice inSight name="tasks-look" label={t('tasks.look')} value={view} options={looks} onChange={session.lookAtTasks} />
       </Row>
       {seen.length === 0 && rows.length > 0 && <Words quiet>{t('tasks.no-match')}</Words>}
-      {seen.length > 0 && view === 'list' && <AsList rows={seen} />}
+      {seen.length > 0 && view === 'list' && <AsList rows={seen} call={call} />}
       {seen.length > 0 && view === 'columns' && <Tiles>{columnsOf(seen).map(({ id, rows: some }) => <Column key={id} id={id} rows={some} />)}</Tiles>}
       <ReadAt rows={rows} />
     </Section>
