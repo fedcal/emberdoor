@@ -195,6 +195,26 @@ test('T5-18: a link whose only words are a space in code is shown as it is writt
   assert.deepEqual(tree.left.omitted, []);
 });
 
+test('T5-19: nobody approves when the label of a link may name another address on GitHub', () => {
+  const [link, last] = ['[our site][r]\n\n', '\n\n[r]: https://two.example'];
+  for (const source of [
+    '[r]:\nhttps://one.example', '[r]:\n    https://one.example "t"', '[z]: x\n    [r]: https://one.example', '[z]: x\n\t[r]: https://one.example', '[r]: https://one.example "t\nu"', '[\nR\n]: https://one.example',
+    '> [r]:\n> https://one.example', '> [\n> r]: https://one.example', '> [r]:\nhttps://one.example', '> [z]: x\n    [r]: https://one.example', '- [r]:\n  https://one.example', '1. [z]: x\n       [r]: https://one.example',
+    '[r]: https://one.example "a\\"b"', '[r]: https://one.example', '[z]: x\n    ```\n[r]: https://one.example', '<div>\n# a\n[r]: https://one.example',
+  ]) {
+    for (const end of ['\n', '\r\n']) {
+      const tree = read(`${link}${source}${last}`.replaceAll('\n', end));
+      assert.deepEqual([tree.approvable, tree.warning], [false, 'label-defined-twice'], JSON.stringify(source));
+    }
+  }
+});
+
+test('T5-19: a label that names one address, or that no link uses, is no reason to stop', () => {
+  for (const source of [
+    '[a][r]\n\n[r]: x', '[a][r]\n\n[r]: x\n[R]: x', '[a][r]\n\n[r]: x\n[z]: y\n[z]: w', '[a][r], see [r]: it is there\n\n[r]: x', '[a][r]\n\n[r]:\nx', 'a[^1]\n\n[^1]: b\n[^1]: c', '[a](x)\n\n[a]: y\n[a]: z',
+  ]) assert.deepEqual([read(source).approvable, 'warning' in read(source)], [true, false], source);
+});
+
 test('nobody approves on an HTML file: the reader says that words may be missing', () => {
   const page = read('<p>words</p>', 'html');
   assert.deepEqual([page.approvable, page.warning], [false, 'html-not-proven']);

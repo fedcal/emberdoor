@@ -94,7 +94,7 @@ function quote(state) {
   return true;
 }
 
-/** `[label]: address "title"` on one line. The first one of a label counts. */
+/** `[label]: address "title"` on one line. The first one of a label counts. Other forms are words: see labels.mjs. */
 function definition(state) {
   const line = trimmed(body(here(state)) ?? { text: '' });
   const found = DEFINITION.exec(line.text);
@@ -111,9 +111,10 @@ function definition(state) {
   const { references, definitions } = state.shared;
   const label = labelOf(found[1]);
   const first = !references.has(label);
-  if (first) references.set(label, { written: line.text.slice(to.from, to.to), from: line.at + to.from, to: line.at + to.to });
+  const written = line.text.slice(to.from, to.to);
+  if (first) references.set(label, { written, from: line.at + to.from, to: line.at + to.to });
   // Its line is not drawn: it is listed as left out, when it is known whether a link used it.
-  definitions.push({ label, from: line.at, to: endOf(line), first });
+  definitions.push({ label, written, from: line.at, to: endOf(line), first });
   state.at += 1;
   return true;
 }

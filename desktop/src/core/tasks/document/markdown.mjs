@@ -5,6 +5,7 @@
 import { assemble, shown } from './assemble.mjs';
 import { blocksOf } from './blocks.mjs';
 import { inlineTokens } from './inline.mjs';
+import { definedTwice } from './labels.mjs';
 import { budget, emptyLedger, listPiece, MOST_BLOCKS, MOST_NODES } from './ledger.mjs';
 import { endOf, linesOf } from './lines.mjs';
 import { claims, inOrder } from './pieces.mjs';
@@ -66,5 +67,5 @@ export function markdown(source) {
   // A definition that no link uses is as hidden as a comment: it is one of them.
   for (const { label, from, to, first } of shared.definitions) shared.list(first && shared.used.has(label) ? 'references' : 'comments', from, to);
   left.omitted.sort((one, other) => one.from - other.from);
-  return { ...tree, left, pieces: inOrder(said.all(), source.length) };
+  return { ...tree, left, pieces: inOrder(said.all(), source.length), twice: definedTwice(source, shared) };
 }

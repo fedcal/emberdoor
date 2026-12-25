@@ -13,8 +13,9 @@
  * Not proven, so nobody may rely on it as on the rest: to which side a column of a table is set; how many links were
  * refused and how many characters are not seen (`left.links`, `left.hidden`), and any count of what is left out beyond
  * its being there; that two blocks have different marks; which of the definitions a label means; where a quote or a
- * list ends and another one just like it begins; whether a list is tight. The rules that hold are in rules.mjs, each
- * with its name.
+ * list ends and another one just like it begins; whether a list is tight; that a sign of a list is read as one (`1.`
+ * just under `> a` could be drawn as words of the quote, in sight); that an empty item stands outside the quote above
+ * it (`-` just under `> -`, no words). The rules that hold are in rules.mjs, each with its name.
  */
 import { visible } from '../../../plain.mjs';
 import { drawn, headingsIn } from './drawn.mjs';
