@@ -183,7 +183,7 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 (also when the only problems are `unproven`, `gone` or `unread`) or `unsupported` (no adapter reads this platform: every real project today).
 **Exit 0 is not the permission to go to production:** it says that the state was read, and that state can be `rejected`. No command of this version gives
 that permission. The text output opens with a line `REJECTED: ...` for each rejected release; in this document read `state` and `cause`. With no task and no release named, it looks at everything
-that has not ended and at the release that went live last.
+that has not ended and at the release that went live last. While the review rule of the delivery file is not seen, it also looks at every finished task that rests on a confirmation, in the record or in the file.
 `calls[]` has the form of `reads[]` in `check`; a push has `host: null`. `subjects[]`:
 
 | Field | Type | Meaning |
