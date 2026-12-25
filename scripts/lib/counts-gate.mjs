@@ -193,11 +193,11 @@ const ALL_VERTICALS = new RegExp(`\\b(?:kernel and|kernel e|other|altri) ${N} ve
 // "13 stable and 17 incubating", compared with the status each manifest declares.
 const STATUS_SPLIT = new RegExp(`(?<![\\w.,/-])${N} (?:stable and ${N} incubating|stabili e ${N} in incubazione)`, 'iu');
 // Every plugin, named with no noun or as a department: "all fifteen.", "fifteen in all", "the fifteen
-// departments". Below thirteen such words are ordinary prose ("all ten."), so they are not read; after
-// "all" with no noun only a word is read, because "all 120." counts something else.
+// departments". Below thirteen such words are ordinary prose ("all ten."), so they are not read; with
+// no noun only a word is read, because "all 120." and "120 in all" count something else.
 const EVERY_PLUGIN = [
   new RegExp(`\\b(?:all|tutti e) (${WORD_ALT})(?=[.,;:)|]|$| departments| dipartimenti| in a release)`, 'giu'),
-  new RegExp(`(?<![\\w-])${N}(?= in all\\b| in tutto\\b)`, 'giu'),
+  new RegExp(`(?<![\\w-])(${WORD_ALT})(?= in all\\b| in tutto\\b)`, 'giu'),
   new RegExp(`\\b(?:the|i) ${N}(?= departments\\b| dipartimenti\\b)`, 'giu'),
 ];
 const numberOf = (raw) => (/^\d+$/.test(raw) ? Number(raw) : WORDS.get(raw.toLowerCase()));
