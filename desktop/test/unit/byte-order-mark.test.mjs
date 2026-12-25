@@ -127,7 +127,7 @@ describe('what is sent', { skip: process.platform === 'win32' && 'not tried on W
   });
 
   test('a mark that is not at the start of the file is still a sign that nobody sees', () => {
-    for (const difference of ['@@ -4,2 +4,2 @@\n a\n-b\n+\ufeffc', '@@ -1,2 +1,2 @@\n a\n-b\n+\ufeffc', '@@ -0,0 +1 @@\n+\ufeff\ufeffa']) assert.match(marksInDifference(difference).text, /\ufeff/);
+    for (const difference of ['@@ -4,2 +4,2 @@\n a\n-b\n+\ufeffc', '@@ -1,2 +1,2 @@\n a\n-b\n+\ufeffc', '@@ -4,2 +4 @@\n-\ufeffb\n a', '@@ -0,0 +1 @@\n+\ufeff\ufeffa']) assert.match(marksInDifference(difference).text, /\ufeff/);
   });
 
   const files = (value) => ({ state: 'ready', preview: { id: 'p', account: 'marta', change: { kind: 'commit', place: 'example/orders', target: 'analysis/70' }, done: 0, calls: [{ what: 'commit', before: null, after: '1'.repeat(40), more: [{ name: 'files', value }] }] } });
