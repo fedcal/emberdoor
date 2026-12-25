@@ -5,7 +5,8 @@
  *
  *   decideCall(text)             { id, choice } or null. It looks for words and not for a command line:
  *                                the call may sit in `bash -c`, in Python, behind a variable. Whether the
- *                                words are only the message of a commit is asked next (lib/only-reads.mjs); in doubt, the
+ *                                words are only the message of a commit is asked next (lib/only-reads.mjs);
+ *                                in doubt, the
  *                                person is asked. A name put together at run time is not found: the
  *                                command itself refuses a shell opened by Claude Code.
  *   decideReason(call, root)     what the person is asked, with the question that waits and the answer.
