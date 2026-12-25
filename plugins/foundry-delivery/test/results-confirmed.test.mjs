@@ -138,7 +138,7 @@ describe('the words', () => {
     const text = renderReconcile(report);
     assert.match(text, new RegExp(`release ${s.r(2)} \\(commit ${rewritten.slice(0, 12)}\\) is live since .*cannot be told whether it still holds change/318`));
     assert.match(text, new RegExp(`order\\.txt, line 5: written again by commit ${rewritten.slice(0, 12)} \\(change/777 of ${other}\\)`));
-    assert.match(text, /a person .*can settle it.*\.foundry\/delivery\.json.*confirmations/);
+    assert.match(text, /a person .*can settle it.*\.foundry\/delivery\.json.*tenant\.v2.*confirmations/);
     assert.ok(text.includes(JSON.stringify(taskIn(report).unproven.canConfirm).slice(1, -1)), text);
     assert.doesNotMatch(text, /a part is gone|has not the whole history|Look at the release/, 'one cause, and not a list of them');
     assert.match(renderStatus(status(p.ctx(root), { key: s.id })), /live.*not delivered.*reconcile --task/);
@@ -152,16 +152,11 @@ describe('the words', () => {
   });
 
   test('nobody is asked to confirm what a confirmation does not cover', async () => {
-    const missing = await begin();
-    await look(p, root, missing.newer(3, sha('nowhere')));
-    const report = await ask(missing);
-    assert.deepEqual([report.exitCode, taskIn(report).unproven.release, taskIn(report).unproven.canConfirm], [2, missing.r(3), null], JSON.stringify(report));
-    assert.match(renderReconcile(report), /this clone cannot show it/);
-    assert.doesNotMatch(renderReconcile(report), /can settle it/);
-    const failed = await begin({ edit: RED });
-    const red = await ask(failed);
-    assert.deepEqual([red.exitCode, taskIn(red).unproven.canConfirm], [2, null], JSON.stringify(red));
+    const s = await begin({ edit: RED });
+    const red = await ask(s);
+    assert.deepEqual([taskIn(red).unproven.blocked, taskIn(red).unproven.canConfirm], ['results', null], JSON.stringify(red));
     assert.match(renderReconcile(red), /a result stands against that release/);
+    assert.doesNotMatch(renderReconcile(red), /can settle it/);
   });
 
   test('after: never plain delivered, in the text, the JSON, the check and the record', async () => {
@@ -297,4 +292,17 @@ test('nothing went wrong, the task has a second change, and another task wrote o
   say(p, s.entryFor(2, second, unproven.canConfirm.laterCommits));
   const done = await twice(s, facts);
   assert.deepEqual([done.exitCode, taskIn(done).state, taskIn(done).confirmed.by], [0, 'delivered', APPROVER], JSON.stringify(done));
+});
+
+// The last one: a live release with a commit that no clone has stands in the way of every other story after it.
+test('a later live release with a commit that this clone has not takes the words away, and nobody is asked for others', async () => {
+  const s = await begin();
+  say(p, s.entry());
+  assert.equal((await ask(s)).exitCode, 0);
+  await look(p, root, s.newer(3, sha('nowhere')));
+  const report = await twice(s);
+  const { unproven, confirmed } = taskIn(report);
+  assert.deepEqual([report.exitCode, confirmed, unproven.release, unproven.canConfirm, checks()], [2, null, s.r(3), null, ['pending']], JSON.stringify(report));
+  assert.match(renderReconcile(report), /this clone cannot show it/);
+  assert.doesNotMatch(renderReconcile(report), /can settle it/);
 });

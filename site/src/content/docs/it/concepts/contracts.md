@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I diciotto schemi versionati che gli agenti si passano, come un errore di validazione raggiunge chi lo ha causato, come leggere un JSON pointer."
+description: "I diciannove schemi versionati che gli agenti si passano, come un errore di validazione raggiunge chi lo ha causato, come leggere un JSON pointer."
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -39,11 +39,11 @@ lo schema lo rifiuta — senza nessuna persona nel ciclo, perché il rifiuto tor
 all'agente che lo ha scritto.
 
 Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2` descrive un file di dati che un plugin
-distribuisce, quindi richiede solo `schema`. Tutti e diciotto impostano
+distribuisce, quindi richiede solo `schema`. Tutti e diciannove impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
 
-## I diciotto contratti
+## I diciannove contratti
 
 Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
@@ -66,6 +66,7 @@ Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto della lavagna; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
 | `tenant.v1` | In incubazione. Il file di consegna di un progetto, `.foundry/delivery.json`, scritto da una persona e letto da `foundry-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
+| `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna, `reconciliations` e `confirmations`; `tenant.v1` resta valido (niente `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | In incubazione. Un ambiente dentro `tenant.v1`: il ruolo, l'ordine, i comandi e l'approvazione che usa (niente `producedBy`) | `id`, `role`, `order` |
 | `delivery-step.v1` | In incubazione. Un passo di un'attività o di un rilascio nel registro di `foundry-delivery`. Dichiara ciò che è stato letto e non lo dimostra (niente `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 
@@ -152,7 +153,7 @@ posizione in un array.
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 
-Il validatore copre il sottoinsieme di parole chiave usato dai diciotto contratti: `const`, `enum`,
+Il validatore copre il sottoinsieme di parole chiave usato dai diciannove contratti: `const`, `enum`,
 `type`, `required`, `properties`, `additionalProperties: false`,
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.

@@ -117,8 +117,13 @@ describe('a file that is wrong', () => {
       task: 'ORD-142', release: { id: 'r-8', commit: 'b'.repeat(40) }, laterCommits: ['c'.repeat(40)], meaning: 'still-there',
       by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the form still sends the order', ...more,
     });
-    const said = (...list) => check(tenant((t) => { t.confirmations = list; }));
+    const said = (...list) => check(tenant((t) => { t.schema = 'tenant.v2'; t.confirmations = list; }));
     const elsewhere = { release: { id: 'r-9', commit: 'd'.repeat(40) } };
+    for (const key of ['confirmations', 'reconciliations']) {
+      const old = check(tenant((t) => { t[key] = []; }));
+      assert.equal(old.status, 1, old.all);
+      assert.match(problem(old, '').message, new RegExp(`${key}.*tenant\\.v2`), 'the first version has no such list, and the message says which one has');
+    }
     assert.equal(said(one(), one(elsewhere), one({ task: 'ORD-150' })).status, 0);
     assert.equal(said(one({ meaning: 'replaced', replacedBy: 'ORD-150' })).status, 0);
     assert.match(problem(said(one(), one({ meaning: 'replaced', replacedBy: 'ORD-150' })), 'confirmations').message, /more than one/);

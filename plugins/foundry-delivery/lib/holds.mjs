@@ -2,7 +2,7 @@
  * Whether a release has every merged change of one task, from git and, where git cannot tell, from what a person
  * said. Node standard library only.
  *
- *   holdsFor({ id, facts, steps, files, look, touched, releases, merges }) -> holds
+ *   holdsFor({ id, facts, files, look, touched, releases, merges }) -> holds
  *   holds({ id, at }, { since, first, then, by }) ->
  *     { has: 'yes' | 'no' | 'unknown', missing: [ref of a change], confirmed: null | {...}, why(results) }
  *
@@ -11,8 +11,9 @@
  * it was live.
  *
  * `files` are the delivery files whose words count, `by` other ones for one question. A word (lib/confirmations.mjs)
- * answers only where every change that is not proven has other work on its lines and git names the commits. So it
- * never stands for a merge that is missing, for a clone that cannot tell, or for a change that was taken back.
+ * answers only for the changes that git cannot judge, and only where each has other work on its lines and git names
+ * the commits. So it never stands for a merge that is missing, for a clone that cannot tell, or for a change that was
+ * taken back.
  * It stops to count when a later live release has one more commit on those lines. With `then`, for a step that is
  * recorded, that is not asked: the step stays true of its release.
  *
@@ -68,13 +69,16 @@ export function holdsFor({ id, facts, files, look, touched, releases, merges }) 
     const inTime = (c) => (c.merged.at <= release.at ? 'yes' : 'no');
     const answers = merged.map((c) => ({ ref: c.ref, commit: c.merged.commit, has: first ? inTime(c) : look(commitOf(release.id), c.merged.commit, ofTask).has }));
     const open = answers.filter((a) => a.has !== 'yes');
-    const has = open.some((a) => a.has === 'no') ? 'no' : (first || answers.length > 0) && !open.length ? 'yes' : 'unknown';
-    const word = has === 'unknown' && open.length ? wordFor(release, open, ofTask, { then, by }) : { entry: null, lapsed: null };
-    if (word.entry) {
+    const unsure = open.filter((a) => a.has === 'unknown');
+    const word = unsure.length ? wordFor(release, unsure, ofTask, { then, by }) : { entry: null, lapsed: null };
+    // The words answer for the changes that git cannot judge. One that is not there stays missing.
+    const left = word.entry ? open.filter((a) => a.has === 'no') : open;
+    const has = left.some((a) => a.has === 'no') ? 'no' : (first || answers.length > 0) && !left.length ? 'yes' : 'unknown';
+    if (word.entry && has === 'yes') {
       const { release: { commit }, meaning, replacedBy = null, by: account, at, reason } = word.entry;
       return { has: 'yes', missing: [], confirmed: { release: release.id, commit, meaning, replacedBy, by: account, at, reason }, why: () => null };
     }
-    return { has, missing: open.map((a) => a.ref), confirmed: null, why: (results = false) => {
+    return { has, missing: left.map((a) => a.ref), confirmed: null, why: (results = false) => {
       const { commit, changes, laterCommits, asked } = doubtOf(release, open, ofTask);
       const blocked = !asked ? 'cause' : results ? 'results' : word.lapsed?.code === 'later-release' ? 'later-release' : null;
       return {

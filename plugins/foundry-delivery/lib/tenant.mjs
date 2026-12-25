@@ -9,7 +9,7 @@
  * A problem has a dotted `path` and a `message`, and neither ever holds a value of the file: a value
  * in the wrong place may be a credential. Keys are cleaned, and hidden when they look like one.
  *
- * The contract is tenant.v1 and environment.v1 in the kernel's schemas directory. The rules that
+ * The contract is tenant.v1 or tenant.v2, as the file says, and environment.v1 in the kernel's schemas directory. The rules that
  * need two fields are here, because the kernel's validator has no conditionals.
  */
 import fs from 'node:fs';
@@ -19,6 +19,9 @@ import { STATES } from './states.mjs';
 import { clean } from './text.mjs';
 
 export const TENANT_FILE = '.foundry/delivery.json';
+/** The version of the contract that also has what people say: `reconciliations` and `confirmations`. */
+export const WITH_WORDS = 'tenant.v2';
+const needsWords = (key, pointer) => !pointer && ['reconciliations', 'confirmations'].includes(key);
 /** What a tracker's own state may be mapped to. */
 export const ITEM_STATES = Object.freeze(['planned', 'ready', 'in-progress', 'blocked', 'cancelled', 'done', 'accepted', 'rejected']);
 
@@ -99,14 +102,14 @@ export function parseTenant(text, kernel) {
 
   const secrets = strings(data).filter(([, s]) => kernel.findSecret(s))
     .map(([p]) => ({ path: at(p), message: 'holds what looks like a credential. Write the NAME of a variable; the value stays on your platform. The value is not shown here' }));
-  const loaded = kernel.loadSchema('tenant.v1');
+  const loaded = kernel.loadSchema(data?.schema === WITH_WORDS ? WITH_WORDS : 'tenant.v1');
   const errors = kernel.validate(loaded.schema, data, { schemaDir: loaded.dir }).map((e) => {
     const [, pointer, message] = /^#((?:\/[\s\S]*?)?): ([\s\S]*)$/.exec(e) ?? [null, '', e];
     // "unexpected property "x"" is the one message that quotes the file.
     const named = /^unexpected property "([\s\S]*)"$/.exec(message);
     return {
       path: at(pointer.split('/').filter(Boolean)),
-      message: named ? `unknown key "${hide(named[1])}"` : clean(message, 300),
+      message: named ? `unknown key "${hide(named[1])}"${needsWords(named[1], pointer) ? `: it needs "schema": "${WITH_WORDS}"` : ''}` : clean(message, 300),
     };
   });
   const problems = [...secrets, ...errors];

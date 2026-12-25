@@ -32,7 +32,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - `foundry delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - A project can name the states and environments of the cycle in its own words.
-- Three incubating contracts, `tenant.v1`, `environment.v1` and `delivery-step.v1`.
+- Four incubating contracts, `tenant.v1`, `tenant.v2`, `environment.v1` and `delivery-step.v1`. `tenant.v2` is `tenant.v1`
+  with two lists of what people say, `reconciliations` and `confirmations`; a `tenant.v1` file stays valid.
 - `scripts/run-box-tests.mjs` runs the tests of an exit box of the roadmap. It exits 2 when no test ran or any was
   skipped, which Node's own runner reports as a pass.
 - A write to `.foundry/delivery.json`, by a file tool or by a shell command, is always asked. A project's own

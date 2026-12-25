@@ -72,7 +72,9 @@ describe('a change of the task that is merged after the newer release', () => {
         // The commit of the other change does not keep a `success` that is not proven now.
         assert.equal(checksNow().filter((c) => c === 'success').length > 0, exit === 0, said);
         assert.deepEqual(task.missing, how.missing ? [{ change: 'change/400', release: name(how.missing) }] : [], said);
-        if (how.missing) assert.match(renderReconcile(report), new RegExp(`change/400 .*release ${name(how.missing)}`));
+        // One line names both: what is missing there, or why it cannot be told.
+        const both = `missing: change/400 .*release ${name(how.missing)}|problem: release ${name(how.missing)} .*cannot be told whether it still holds change/400 `;
+        if (how.missing) assert.match(renderReconcile(report), new RegExp(both));
       }
     });
   }

@@ -166,6 +166,7 @@ Un rilascio contiene una modifica quando ogni riga che la modifica ha scritto c'
 
 ```json
 {
+  "schema": "tenant.v2",
   "confirmations": [{
     "task": "ORD-142",
     "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
@@ -223,6 +224,7 @@ Se è andata così, chiedi un nuovo calcolo nel file della consegna, in un commi
 
 ```json
 {
+  "schema": "tenant.v2",
   "reconciliations": [{
     "subject": { "kind": "release", "id": "r-7" },
     "late": [{ "ref": "run/77", "at": "2026-12-24T09:00:00Z" }],
@@ -281,7 +283,7 @@ programma che scrive il file da sé, come `node -e` o `python -c`.
 
 ## Contratti
 
-Il file segue `tenant.v1` e ogni suo ambiente segue `environment.v1`. Un passo del registro segue `delivery-step.v1`. I campi sono in
+Il file segue `tenant.v1`, o `tenant.v2` quando ha `reconciliations` o `confirmations`: cambia il valore di `schema`, e nient'altro. Ogni suo ambiente segue `environment.v1`. Un passo del registro segue `delivery-step.v1`. I campi sono in
 [Contratti](/foundry/it/reference/contracts/). Un esempio per Spring Boot, Angular e tre ambienti è in
 `plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. L'output di `--json` è descritto in
 `plugins/foundry-delivery/references/json-output.md`.

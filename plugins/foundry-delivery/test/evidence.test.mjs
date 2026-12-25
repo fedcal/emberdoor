@@ -89,9 +89,11 @@ describe('a fact that the platform deleted', () => {
   });
 
   test('no word in the delivery file makes up for it: the file has no place for one', () => {
-    const { schema, dir } = kernel.loadSchema('tenant.v1');
-    const wrong = kernel.validate(schema, { ...tenant, statements: [] }, { schemaDir: dir });
-    assert.match(wrong.join(), /unexpected property "statements"/);
+    for (const version of ['tenant.v1', 'tenant.v2']) {
+      const { schema, dir } = kernel.loadSchema(version);
+      const wrong = kernel.validate(schema, { ...tenant, schema: version, statements: [] }, { schemaDir: dir });
+      assert.match(wrong.join(), /unexpected property "statements"/);
+    }
     const step = recorded.find((s) => s.evidence.some((e) => e.ref === first));
     const t = { ...tenant, statements: [{ subject: { kind: 'task', id: 'ORD-142' }, refs: [first], upTo: hashOf(bytesOf(step)), by: person('1002'), at: at(200), reason: 'deleted by the platform' }] };
     assert.deepEqual([given('task', less, recorded, t).outcome, given('task', less, recorded, t).added], ['could-not-measure', []]);

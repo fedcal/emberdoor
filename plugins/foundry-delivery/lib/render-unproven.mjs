@@ -2,7 +2,7 @@
  * The words for a live release that cannot be said to hold a change of a task: what is in the way, one cause for each
  * place, and what a person can do about it. Pure functions of what `reconcile --json` prints.
  */
-import { TENANT_FILE } from './tenant.mjs';
+import { TENANT_FILE, WITH_WORDS } from './tenant.mjs';
 import { clean } from './text.mjs';
 
 /** More than these are in the JSON. */
@@ -49,7 +49,7 @@ function askLine({ canConfirm, blocked }) {
   if (blocked === 'results') return 'a result stands against that release too, so what a person says would not be enough';
   if (!canConfirm) return null;
   const entry = canConfirm.laterCommits.length > COMMITS ? 'the fields of unproven.canConfirm in the output of --json' : JSON.stringify(canConfirm).slice(1, -1);
-  return `a person who approves production can settle it, in ${TENANT_FILE} on the default branch, under confirmations: ${entry}, and "meaning" ("still-there", or "replaced" with "replacedBy"), "by", "at" and "reason"`;
+  return `a person who approves production can settle it, in ${TENANT_FILE} on the default branch, with "schema": "${WITH_WORDS}", under confirmations:${entry}, and "meaning" ("still-there", or "replaced" with "replacedBy"), "by", "at" and "reason"`;
 }
 
 /** The lines for one task; `at` is when the release went live. */

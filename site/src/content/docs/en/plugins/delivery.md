@@ -165,6 +165,7 @@ A release holds a change when each line that the change wrote is there as it was
 
 ```json
 {
+  "schema": "tenant.v2",
   "confirmations": [{
     "task": "ORD-142",
     "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
@@ -222,6 +223,7 @@ If that is what happened, ask for a new computation in the delivery file, in a r
 
 ```json
 {
+  "schema": "tenant.v2",
   "reconciliations": [{
     "subject": { "kind": "release", "id": "r-7" },
     "late": [{ "ref": "run/77", "at": "2026-12-24T09:00:00Z" }],
@@ -279,7 +281,7 @@ itself, such as `node -e` or `python -c`, is not seen by those gates.
 
 ## Contracts
 
-The file follows `tenant.v1`, and each environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`. The fields are in
+The file follows `tenant.v1`, or `tenant.v2` when it has `reconciliations` or `confirmations`: change the value of `schema`, and nothing else. Each environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`. The fields are in
 [Contracts](/foundry/en/reference/contracts/). An example for Spring Boot, Angular and three environments is in
 `plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. The output of `--json` is described in
 `plugins/foundry-delivery/references/json-output.md`.

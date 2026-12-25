@@ -59,7 +59,7 @@ export function storyOn(p, n) {
   };
 }
 
-export const say = (p, ...entries) => p.changeTenant((t) => { t.confirmations = entries; });
+export const say = (p, ...entries) => p.changeTenant((t) => { t.schema = 'tenant.v2'; t.confirmations = entries; });
 
 /** The same words where they do not count: on a branch that nobody merged, and in the files of the clone. */
 export function sayElsewhere(p, root, entry, write) {

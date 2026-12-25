@@ -173,7 +173,12 @@ const VALID = {
     components: [{ id: 'api', path: 'backend', stack: 'maven' }],
     environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1, label: 'Sviluppo' }],
     stateLabels: [{ kind: 'task', state: 'planned', label: 'Da fare' }],
-    reconciliations: [{ subject: { kind: 'task', id: 'ORD-142' }, late: [{ ref: 'run/77', at: '2026-12-24T09:00:00Z' }], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the result was written an hour late' }],
+  },
+  'tenant.v2': {
+    schema: 'tenant.v2', tenant: 'orders',
+    components: [{ id: 'api', path: 'backend', stack: 'maven' }],
+    environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1 }],
+    reconciliations:[{ subject: { kind: 'task', id: 'ORD-142' }, late: [{ ref: 'run/77', at: '2026-12-24T09:00:00Z' }], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the result was written an hour late' }],
     confirmations: [{ task: 'ORD-142', release: { id: 'r-8', commit: 'b'.repeat(40) }, laterCommits: ['c'.repeat(40)], meaning: 'replaced', replacedBy: 'ORD-150', by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the new form does the same work' }],
   },
 };
@@ -364,8 +369,7 @@ const INVALID = {
     ['a credential name in lower case', (d) => ({ ...d, credentials: ['prod role'] }), '#/credentials/0'],
     ['unexpected property', (d) => ({ ...d, password: 'x' }), 'unexpected property "password"'],
   ],
-  'tenant.v1': [
-    ['a label with no text', (d) => ({ ...d, stateLabels: [{ kind: 'task', state: 'planned', label: '' }] }), '#/stateLabels/0/label'],
+  'tenant.v2': [
     ['a request that names nobody', (d) => ({ ...d, reconciliations: [without(d.reconciliations[0], 'by')] }), 'missing required property "by"'],
     ['a request that names no step', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], upTo: 'all' }] }), '#/reconciliations/0/upTo'],
     ['a request with no late fact', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], late: [] }] }), '#/reconciliations/0/late'],
@@ -376,7 +380,13 @@ const INVALID = {
     ['a confirmation with a short commit id', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], laterCommits: ['abc1234'] }] }), '#/confirmations/0/laterCommits/0'],
     ['a confirmation without a reason', (d) => ({ ...d, confirmations: [without(d.confirmations[0], 'reason')] }), 'missing required property "reason"'],
     ['a confirmation that means something else', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], meaning: 'delivered' }] }), '#/confirmations/0/meaning: must be one of'],
-    ['a word for a run that the platform deleted',(d) => ({ ...d, statements: [] }), 'unexpected property "statements"'],
+    ['a word for a run that the platform deleted', (d) => ({ ...d, statements: [] }), 'unexpected property "statements"'],
+    ['schema id of v1', (d) => ({ ...d, schema: 'tenant.v1' }), '#/schema: must equal "tenant.v2"'],
+  ],
+  'tenant.v1': [
+    ['a label with no text', (d) => ({ ...d, stateLabels: [{ kind: 'task', state: 'planned', label: '' }] }), '#/stateLabels/0/label'],
+    ['a request, which only v2 has', (d) => ({ ...d, reconciliations: [] }), 'unexpected property "reconciliations"'],
+    ['a confirmation, which only v2 has', (d) => ({ ...d, confirmations: [] }), 'unexpected property "confirmations"'],
     ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
     ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
     ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],
@@ -502,4 +512,13 @@ describe('handoff.v2 against handoff.v1', () => {
     const required = (id) => loadSchema(id, SCHEMA_DIR).schema.required;
     assert.deepEqual(required('handoff.v2').filter((r) => !required('handoff.v1').includes(r)), ['to']);
   });
+});
+
+test('tenant.v2 is tenant.v1 with two more lists, so a v1 file needs only the other id', () => {
+  const [v1, v2] = ['tenant.v1', 'tenant.v2'].map((id) => loadSchema(id, SCHEMA_DIR).schema);
+  const { schema: ignored, reconciliations, confirmations, ...rest } = v2.properties;
+  const { schema: alsoIgnored, ...before } = v1.properties;
+  assert.ok(reconciliations && confirmations);
+  assert.deepEqual([rest, v2.required], [before, v1.required]);
+  assert.deepEqual(check('tenant.v2', { ...VALID['tenant.v1'], schema: 'tenant.v2' }), []);
 });

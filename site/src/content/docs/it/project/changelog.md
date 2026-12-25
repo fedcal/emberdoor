@@ -34,14 +34,18 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   not `mergeable`, while a recorded result is red (exit 1), proves nothing, or is no longer on the platform (exit 2), unless a
   later complete run made up for the first two. Exit 1 then says that a test is red, not that the command failed. A
   task is not `delivered` while such a result stands against its release, unless a newer release is live with nothing
-  against it and git proves that it holds every merged change; the history of the task then names both. A check loses its
+  against it and git proves that it holds every merged change; the history of the task then names both. Where another task
+  wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver of production can
+  say in the delivery file that the behaviour is still there or that the task was replaced; that answers for one release
+  and is always shown with the account. A check loses its
   `success` also when the record cannot be written. For a fact that arrived late, a named person can ask to compute the state
   again; the old steps stay. No platform can be read into it yet, so `reconcile` answers unsupported,
   exit 2, on a real project.
 - `foundry delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - A project can name the states and environments of the cycle in its own words.
-- Three incubating contracts, `tenant.v1`, `environment.v1` and `delivery-step.v1`.
+- Four incubating contracts, `tenant.v1`, `tenant.v2`, `environment.v1` and `delivery-step.v1`. `tenant.v2` is `tenant.v1`
+  with two lists of what people say, `reconciliations` and `confirmations`; a `tenant.v1` file stays valid.
 - `scripts/run-box-tests.mjs` runs the tests of an exit box of the roadmap. It exits 2 when no test ran or any was
   skipped, which Node's own runner reports as a pass.
 - A write to `.foundry/delivery.json`, by a file tool or by a shell command, is always asked. A project's own

@@ -4,6 +4,7 @@
  */
 import { stateWords } from './confirmations.mjs';
 import { unprovenLines } from './render-unproven.mjs';
+import { WITH_WORDS } from './tenant.mjs';
 import { clean } from './text.mjs';
 
 const WIDTH = 18;
@@ -89,7 +90,7 @@ function wrongLines({ id, problems, missing = [], unproven = null }) {
 const badLine = (p) => `      problem: ${p.release ? `release ${clean(p.release)}, ` : ''}${clean(p.ref)}${p.test ? ` (${clean(p.test)}${p.environment ? ` in ${clean(p.environment)}` : ''})` : ''} ${WRONG[p.code]}, ${p.at}`;
 /** Exit 1 of a run that did all its work: the words say what is red, and not that the command went wrong. */
 const redWords = (r) => (r.reason || r.subjects.some((s) => s.outcome !== 'ok') ? 'A test is red' : 'A test is red, and no later complete run made up for it. The command itself worked: everything was read and written');
-const askLine = (c) => `      if ${factsLine(c.late.map((l) => `${l.ref} (${l.at})`))} arrived late, a person can ask in the delivery file, under reconciliations, to compute the state again from step ${c.keeps.seq} (${c.keeps.state}): late ${factsLine(c.late.map((l) => `${l.ref} at ${l.at}`))}, upTo ${c.upTo}`;
+const askLine = (c) => `      if ${factsLine(c.late.map((l) => `${l.ref} (${l.at})`))} arrived late, a person can ask in the delivery file, with "schema": "${WITH_WORDS}", under reconciliations, to compute the state again from step ${c.keeps.seq} (${c.keeps.state}): late ${factsLine(c.late.map((l) => `${l.ref} at ${l.at}`))}, upTo ${c.upTo}`;
 /** Reading a state ends with exit 0 also when it is `rejected`, so the text opens with it: one line for each. */
 const rejectedLines = (releases) => releases.filter((x) => x.state === 'rejected')
   .map((x) => `REJECTED: release ${clean(x.id)}, because of ${x.cause.kind} ${clean(x.cause.ref)}`);

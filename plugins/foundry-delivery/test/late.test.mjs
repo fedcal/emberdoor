@@ -191,7 +191,7 @@ describe('what a request cannot do', () => {
 describe('through the command', () => {
   const release = { release: 'r-7' };
   const task = { task: 'ORD-142' };
-  const ask = (kind, asked) => p.changeTenant((t) => { t.reconciliations = [...(t.reconciliations ?? []), request(kind, asked)]; });
+  const ask = (kind, asked) => p.changeTenant((t) => { t.schema = 'tenant.v2'; t.reconciliations =[...(t.reconciliations ?? []), request(kind, asked)]; });
 
   test('the release is computed again when it was asked for, and every report says who asked and why', async () => {
     p = await platform({ releases: { 'r-7': releaseFacts() } });

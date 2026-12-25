@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I diciotto schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I diciannove schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## I diciotto contratti
+## I diciannove contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -50,6 +50,7 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | In incubazione. Il file di consegna di un progetto | una persona; lo legge `foundry-delivery` |
+| `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna | una persona; lo legge `foundry-delivery` |
 | `environment.v1` | In incubazione. Un ambiente dentro `tenant.v1` | una persona; lo legge `foundry-delivery` |
 | `delivery-step.v1` | In incubazione. Un passo del registro della consegna | `foundry delivery reconcile` |
 
@@ -649,6 +650,30 @@ piattaforme. Da solo non è una prova, perché chi può scrivere sul branch può
 }
 ```
 
+## `tenant.v2`
+
+**In incubazione.** `tenant.v1` con due elenchi in più, `reconciliations` e `confirmations`: ciò che una persona dice del registro della
+consegna. Un file `tenant.v1` resta valido, e cambia solo il valore di `schema` quando gli serve uno dei due elenchi. La
+[pagina del plugin](/foundry/it/plugins/delivery/) dice quando ciascuno conta.
+
+```json
+{
+  "schema": "tenant.v2",
+  "tenant": "orders",
+  "components": [{ "id": "api", "path": "backend", "stack": "maven" }],
+  "environments": [{ "schema": "environment.v1", "id": "development", "role": "development", "order": 1 }],
+  "confirmations": [{
+    "task": "ORD-142",
+    "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
+    "laterCommits": ["2222222222222222222222222222222222222222"],
+    "meaning": "still-there",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "Ho fatto un ordine in produzione e parte come prima"
+  }]
+}
+```
+
 ## `environment.v1`
 
 **In incubazione.** Un ambiente dentro `tenant.v1`. Obbligatori: `schema`, `id`, `role`, `order`. Un comando è un elenco di argomenti, mai una riga
@@ -703,7 +728,8 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
-| `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 13 |
+| `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 12 |
+| `tenant.v2` | `schemas/tenant.v2.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -1032,6 +1058,26 @@ proprietà aggiuntive rifiutate.
 | `limits` | `object` | no | — |
 | `tasks` | `object` | no | — |
 | `stateLabels` | `array<object>` | no | items 0–60 |
+
+### `tenant.v2` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "tenant.v2"` | sì | — |
+| `tenant` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `tracker` | `object` | no | — |
+| `chat` | `object` | no | — |
+| `forge` | `object` | no | — |
+| `components` | `array<object>` | sì | items 1–50 |
+| `endToEnd` | `object` | no | — |
+| `environments` | `array<$ref environment.v1.schema.json>` | sì | items 1–20 |
+| `approvers` | `object` | no | — |
+| `limits` | `object` | no | — |
+| `tasks` | `object` | no | — |
+| `stateLabels` | `array<object>` | no | items 0–60 |
+| `confirmations` | `array<object>` | no | items 0–200 |
 | `reconciliations` | `array<object>` | no | items 0–200 |
 
 ### `tracker-item.v1` campi
