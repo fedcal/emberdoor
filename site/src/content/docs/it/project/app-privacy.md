@@ -1,0 +1,98 @@
+---
+title: Privacy dell'app Emberdoor
+description: Che cosa l'app desktop Emberdoor conserva sul computer, quali programmi esegue e che cosa arriva in rete.
+last_reviewed: "2026-12-25"
+---
+
+Questa pagina riguarda la prima beta dell'app desktop, `0.1.0-beta.1`, per Linux. Non riguarda
+questo sito, né i plugin quando li usi in Claude Code.
+
+## Chi la pubblica
+
+Federico Calò, come persona privata. Scrivi a
+[info@federicocalo.dev](mailto:info@federicocalo.dev).
+
+## Dati d'uso
+
+L'app non raccoglie e non invia dati d'uso. Non ha statistiche e non invia rapporti sugli arresti.
+Non ti chiede un account, una password o un token.
+
+La finestra dell'app non può collegarsi alla rete, e il codice dell'app in questa versione non fa
+richieste di rete. I programmi che l'app avvia sono un'altra cosa: vedi
+[Programmi del tuo computer](#programmi-del-tuo-computer).
+
+## Che cosa resta sul computer
+
+L'app salva i suoi dati in una cartella, `~/.config/dev.federicocalo.emberdoor`, o sotto
+`$XDG_CONFIG_HOME` se l'hai impostata. L'app ci salva:
+
+- le tue impostazioni;
+- dimensione, posizione e zoom della finestra, e se era ingrandita o a schermo intero;
+- le ultime operazioni, al massimo 200: quando, quale operazione e com'è finita;
+- un numero casuale fatto per gli aggiornamenti. Questa versione non lo usa e non lo invia mai.
+
+Electron e Chromium, su cui l'app è costruita, tengono nella stessa cartella anche file loro.
+
+## Come cancellare
+
+Per eliminare l'elenco delle operazioni, premi **Elimina questo elenco** nella pagina Informazioni.
+Per cancellare il resto, chiudi l'app ed elimina la cartella. Se rimuovi il pacchetto Linux, la
+cartella resta.
+
+## Nei tuoi progetti
+
+Della cartella che apri, l'app legge il file di consegna del progetto. Guarda anche se il progetto ha
+una cartella `.emberdoor`, o una cartella `.foundry` di prima del cambio di nome.
+
+L'app scrive il file di consegna solo dopo la tua conferma, e crea la sua cartella se non c'è. Poi
+chiede al plugin installato di controllare il file.
+
+I controlli eseguono il plugin installato dentro il progetto. Nelle nostre prove con i plugin 0.3.5
+e 0.3.6 non hanno modificato nessun file del progetto.
+
+## Programmi del tuo computer
+
+Quando apri una cartella, l'app esegue:
+
+- la tua shell di accesso, con i tuoi file di avvio, per leggere `PATH` e dove Claude Code tiene i
+  suoi file. Dalla shell non prende altro;
+- `node --version` e `claude --version`, per il numero di versione;
+- `claude plugin list --json`, nella cartella che hai aperto, per l'elenco dei plugin: quali sono
+  installati, la versione, se sono accesi e dove si trovano.
+
+Anche la pagina Plugin esegue la shell, `claude --version` e l'elenco dei plugin. Senza un progetto
+chiede dalla tua cartella personale. L'app non salva l'elenco.
+
+Quando premi un pulsante:
+
+- **Esegui i controlli**, e il controllo del file di consegna, chiedono di nuovo le versioni e
+  l'elenco, poi eseguono il programma del plugin. Quel programma può avviare `node`, `claude` e il
+  server locale del plugin;
+- **Leggi da GitHub** esegue `gh`, con il tuo accesso;
+- **Verifica ora**, in Collegamenti, esegue `gh auth status` o `glab auth status`;
+- **Apri Claude Code in questa cartella** chiede al sistema di aprirlo. L'app non gli manda messaggi.
+
+I programmi ricevono un elenco breve di variabili d'ambiente. Chiavi e token presenti nell'ambiente
+dell'app non vengono passati. L'app chiede a `claude` di ridurre il traffico non essenziale e a `gh`
+di non inviare telemetria. Non invia prompt a Claude.
+
+Che cosa la tua shell, `gh`, `glab` e `claude` scrivono, inviano e conservano dipende da loro, dalle
+tue impostazioni e dai tuoi account. Questa pagina non lo copre.
+
+## Collegamenti
+
+I pulsanti che aprono una pagina la aprono nel tuo browser. Da lì valgono le regole di quel sito.
+
+## Scaricare e versioni nuove
+
+Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser. Questa versione non cerca
+versioni nuove, perché non contiene la chiave per verificarle. Guarda la pagina dei rilasci.
+
+## Segnalare un problema
+
+La segnalazione si fa su GitHub, serve un account ed è pubblica. L'app non la compila per te. Prima
+di inviare, togli password, nomi e percorsi che non vuoi mostrare.
+
+## Scrivere un'e-mail
+
+Federico Calò riceve il tuo indirizzo e quello che scrivi.

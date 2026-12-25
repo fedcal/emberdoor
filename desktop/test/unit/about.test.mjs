@@ -32,7 +32,7 @@ test('in every language the documentation is a page the site has', { skip: until
   }
 });
 
-test('in every language the privacy page is a page the site has', { todo: 'the two pages are not in the site yet' }, () => {
+test('in every language the privacy page is a page the site has', () => {
   for (const language of LANGUAGES) assert.ok(existsSync(new URL(`site/src/content/docs/${language}/project/app-privacy.md`, ROOT)), language);
 });
 
