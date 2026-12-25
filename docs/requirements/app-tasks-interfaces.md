@@ -288,7 +288,8 @@ interface TaskFacts {
   mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
   analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
   // Every file, in the order of their numbers, judged by the service `approvals` (below). `written: false`: a withdrawal that is only on this computer so far, always last
-  approvals: { approval: Approval, valid: boolean, written?: false }[] | null;
+  // `file`: its path from the folder of the project, as an order names it. A withdrawal that is not written yet has none
+  approvals: { file?: string, approval: Approval, valid: boolean, written?: false }[] | null;
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
   delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
   run: { phase: string, waiting: number } | null;    // from interface 3; always null while the engine is switched off
@@ -920,14 +921,14 @@ interface TaskEngine {
   /** What a question is about. Null as soon as the person has answered, when it is closed or its run is over, and for an id nobody asked. */
   question(questionId: string): Promise<Question | null>;
   /** The answer comes from a dialog of the system or, for a question with choices, from the page. A reply that does not fit is refused as a mistake of the caller. */
-  answer(questionId: string, reply: Reply): Promise<'taken' | 'too-late' | 'not-known'>;
+  answer(questionId: string, reply: Reply): Promise<'taken' | 'too-late' | 'not-known' | 'declined'>;   // 'declined' only through EngineSide (below)
   tell(runId: string, text: string): Promise<'taken' | 'over' | 'not-known'>;       // to the whole team
   /** 'stopped' only when the run is over. 'asked' only for 'after-this-phase'. 'over': there was nothing to stop. It rejects when the program says that it could not. */
   stop(runId: string, when: 'now' | 'after-this-phase'): Promise<'stopped' | 'asked' | 'over' | 'not-known'>;
   /** Every folder in which a program is at work, or may be (3.9). */
   holds(): Hold[];
   /** Frees a folder that `may-still-run`, after a person's confirmation. 'other-run': it was given for another run than the one that holds it now. */
-  release(folder: string | null, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run'>;
+  release(folder: string | null, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run' | 'declined'>;
   /** The events of every run, and `holds-changed`, which is of no run. */
   subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
@@ -942,6 +943,10 @@ type Question = { whole: boolean, print: Sha } & (
 /** `shown` is the `print` of the question that was on the screen. `choices`: for each `key` that was asked, the keys of the options; one of them unless `several`. */
 type Reply = { allow: false } | { allow: true, shown: Sha } | { choices: Record<string, string[]>, shown: Sha };
 
+/**
+ * `declined`: the person said no in the dialog of the system, or closed it. The port never says it: `main/engine.mjs` asks before it calls the port.
+ * Nothing has changed then: a question still waits and can be answered again, and a folder is still held. A permission that needs more than five dialogs can only be refused.
+ */
 /** What an adapter gives to the port, which numbers the events, checks, and keeps the limits of time. */
 interface EngineProgram {
   check(project: string): Promise<unknown>;                            // read by the port: what it does not know is 'not-known'
@@ -963,6 +968,7 @@ type Say = (news: News, about?: Omit<Question, 'print'>) => void;
 
 /** What the port asks the app, each just before it is needed. */
 interface EngineLooks {
+  /** The last valid yes holds now, `order.approval` is its file, and `order.folder` has that same answer and the analysis with the digest that it names. Anything else is `not-approved`. */
   approved(order: PhaseOrder): Promise<boolean>;
   /** What there is already of the result of this phase, asked before the start: another text whenever a commit, a document or a handoff is another. */
   resultsNow(order: PhaseOrder): Promise<string>;
@@ -1312,7 +1318,7 @@ type TaskOrder = { v: 1, task: string, run: string, folder: string };   // folde
 ```
 
 - It is no secret: it opens nothing and is in no log. It is one of the few variables that ADR-0014 lets through.
-- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. The [MCP page](https://code.claude.com/docs/en/mcp) documents the form with a default for `.mcp.json`, and gives the server of a plugin access to the same variables as any other; its example for a plugin has no default. A reference that is not filled in stays as text and the server still loads: here that means no order. That the value arrives has not been tried: C3 looks at it in X2.
+- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. The [MCP page](https://code.claude.com/docs/en/mcp) documents the form with a default for `.mcp.json`, and gives the server of a plugin access to the same variables as any other; its example for a plugin has no default. A reference that is not filled in stays as text and the server still loads: here that means no order. That the server keeps the handoff with the task when the value is filled in as documented is proven with the real server; that Claude Code fills it in is looked at in X2.
 - One new file reads it, `plugins/emberdoor-core/lib/task-order.mjs`, for the server and for the gates. No tool has a parameter for the task or the run, and what an agent types in `task`, `run` or `round` is replaced, with a note in the answer.
 - `folder` is the `dir` of every call to the library, never the folder where the agent is at that moment: an agent can enter another repository.
 - C3 refuses to start when the project's own settings name this variable in their environment block, and says which file does it.
@@ -1372,6 +1378,7 @@ Its exit code is 0 when the task was read, also when nothing is kept of it yet, 
 | the folder cannot be read, or the program fails | `not-read` with the reason. Never "nothing happened" |
 
 - **For the end of a phase** the last valid handoff that names the run counts. With none, `missing`. When a newer file than it, or any new file when there is none, cannot be read at all, nobody can say whose it is: `delivered` fails, and row 11 of 3.5 follows.
+- `handoff.file` of the event is the `file` of the trace, letter by letter: C10 finds the open document by it. A test writes one with the real server and reads it with both readers.
 - The event `handoff` is told by C3 for each new file that names this run, after the program has read it, and for each new one that is not valid, with `valid: false`. A figure carries a document only when it is `true`.
 - **Limit:** these files are a record, not a proof against the agent. An agent that can run commands can read the variable and write in the folder by hand. That is why the approval, the branch and the artifacts are looked at by the app itself, and why no file here opens a next phase.
 

@@ -6,7 +6,7 @@
  * stop that comes while a start goes on is looked at in the same step as the launch, and again before the work is given.
  */
 import { locateClaude } from '../../locate.mjs';
-import { argumentsOf, isSession, SOURCES } from './options.mjs';
+import { argumentsOf, isSession } from './options.mjs';
 import { inOrder } from './in-order.mjs';
 import { createMarks } from './marks.mjs';
 import { createRun } from './run.mjs';
@@ -23,11 +23,10 @@ function refusedBy({ program, signedIn, plugins }) {
 }
 
 /** What has to be true before a process is started, and the program to start: `{ reason }` or `{ program, env }`. */
-async function lookBefore({ check, project, describe, note }, { runId, order }) {
+async function lookBefore({ check, describe }, { runId, order }) {
   if (!isSession(runId) || (order.resume !== null && !isSession(order.resume))) return { reason: 'failed' };
   const reason = refusedBy(await check(order.folder));
   if (reason) return { reason };
-  if ((await project(order.folder)).setsOrder.length > 0) { note('project-sets-order'); return { reason: 'failed' }; }
   const machine = await describe({ project: order.folder });
   const { program = null } = await locateClaude(machine);
   return program === null ? { reason: 'program-missing' } : { program, env: machine.env };
@@ -62,9 +61,7 @@ function createStarting(given, { runs, spent }) {
     const { run, close, prepare } = assemble(given, asked);
     let isLaunched = false;
     try {
-      const sources = await given.sources(order.folder);
-      if (!SOURCES.includes(sources)) return no('failed');
-      const args = argumentsOf({ runId, order, sources, config: await prepare() });
+      const args = argumentsOf({ runId, order, config: await prepare() });
       // From here to the launch nothing waits: a stop comes before, and nothing is started, or after, and finds the process.
       isLaunched = !spent.has(runId) && run.launch({ program, args, env, start: given.start, times: given.times });
       if (!isLaunched) return no('failed');
@@ -79,8 +76,6 @@ function createStarting(given, { runs, spent }) {
  *   check(project)      the one check of the app (computer/engine/check.mjs)
  *   describe(about)     what the workbench knows of this computer
  *   directory           where the files of the processes are kept
- *   project(folder)     what the project brings (project.mjs), just before a start
- *   sources(folder)     'all' or 'user': what the person has chosen for the settings of the project
  *   questions           what puts the questions of a run to the person (questions.mjs), or null: then what needs a yes is refused
  *   handoffs            what tells the handoffs of a run (handoffs.mjs), or null
  *   note(name)          a name for the log

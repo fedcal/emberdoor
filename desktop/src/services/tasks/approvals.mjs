@@ -2,7 +2,7 @@
  * The answers of people to an analysis (`approval.v1`): which of them count, and the only way in the app to give one or to
  * take it back. This service alone is given `approvalFiles.write`, and hands it on to nobody.
  *
- *   of(task)                   every answer of this task as the step takes it (interface 1.3): `{ approval, valid }`. It throws when nobody can say
+ *   of(task)                   every answer of this task as the step takes it (interface 1.3): `{ file, approval, valid }`. It throws when nobody can say
  *   look(task)                 all that the page shows: see approval-look.mjs
  *   approve(task, seen)        a yes to the version that was seen, and to no other
  *   withdraw(task, { reason }) takes one's own yes back. It holds the app at once, also when it cannot be written yet
@@ -14,7 +14,7 @@
  * path as well. When it does not arrive nothing of it is left on the branch.
  */
 import { CommandError } from '../../core/command-error.mjs';
-import { branchOf } from '../../core/tasks/analysis.mjs';
+import { branchOf, folderOf } from '../../core/tasks/analysis.mjs';
 import { judged } from '../../core/tasks/may-approve.mjs';
 import { approvalIn } from '../../core/tasks/rules.mjs';
 import { createGiving, refused } from './approval-give.mjs';
@@ -78,9 +78,9 @@ export function createApprovals({ approvalFiles, ...ports }) {
     const answers = isLocal(task) ? files.here : files.there;
     const given = answers.length > 0 ? await looking.judging(folder, task) : null;
     if (given && !given.rules.wasRead) throw new CommandError('approvals-not-read');
-    const all = answers.map(({ text }) => {
+    const all = answers.map(({ name, text }) => {
       const read = text === null ? { approval: null, problems: [] } : approvalIn(text, { now: now().getTime() });
-      return { approval: read.approval, valid: judged(given, read) };
+      return { file: `${folderOf(task.key)}/approvals/${name}`, approval: read.approval, valid: judged(given, read) };
     });
     // Its file is there: the withdrawal arrived, although nobody was told.
     const isWaiting = held && !answers.some(({ text }) => text === held.text);

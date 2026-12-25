@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { createApprovalFiles } from '../../src/computer/tasks/approval-files.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
+import { createApproved } from '../../src/services/engine/approved.mjs';
+import { createDigest } from '../../src/computer/tasks/digest.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 import { approvalsWorld, LUCA, MARTA, NOW, withTable } from '../tasks/approvals.mjs';
@@ -117,6 +119,21 @@ describe('a yes', () => {
     assert.deepEqual([subject.id, subject.version, by, answer, ownWork, enforcement, at], ['70', 1, MARTA, 'yes', false, 'stated', NOW]);
     assert.equal((await world.step()).step, 'in-development');
     assert.deepEqual(await world.approve(), { outcome: 'refused', reason: 'already' });
+  });
+
+  test('opens the phases of the engine for the file that it was written in, and for no other', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    const { file } = (await world.of()).at(-1);
+    const [digest, answer] = [createDigest(), world.there.at(-1)];
+    assert.equal(file, `${FOLDER}/1.json`);
+    const holds = (approval, documents = [digest.sha256(world.versions[0].text)]) => createApproved(world.facts, async () => ({ documents, approval: answer }))({ taskId: world.task.id, folder: '/w', approval });
+    assert.deepEqual([await holds(file), await holds(`${FOLDER}/2.json`), await holds(file, [digest.sha256('another')])], [true, false, false]);
+    // A valid yes to something else after it does not take its place.
+    world.add({ subject: { kind: 'trial', id: '0.3.6', version: 1, commit: 'a'.repeat(40) } });
+    assert.equal(await holds(file), true);
+    await world.withdraw();
+    assert.equal(await holds(file), false);
   });
 
   test('nothing is written without the dialog, nor when something changed under it', async () => {
