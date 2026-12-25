@@ -270,11 +270,19 @@ function located(dir, ordered) {
   return place.reason ? place : { key: task.key, place };
 }
 
-/** The detector that matches a text of the document, the name of a field, or the JSON it is stored as. */
+/**
+ * The detector that matches the texts of the document one after the other, the same with the names of the fields, or the
+ * JSON it is stored as. The number of an item in a list is no name.
+ */
 function secretInDocument(project, doc) {
-  const strings = [];
-  const json = JSON.stringify(doc, (name, v) => { strings.push(name); if (typeof v === 'string') strings.push(v); return v; }, 2) ?? '';
-  return secretIn(gatePolicy(project)?.cfg ?? config(project), [...strings, json].join('\n'));
+  const texts = [];
+  const named = [];
+  const json = JSON.stringify(doc, function look(name, v) {
+    if (!Array.isArray(this)) named.push(name);
+    if (typeof v === 'string') { texts.push(v); named.push(v); }
+    return v;
+  }, 2) ?? '';
+  return secretIn(gatePolicy(project)?.cfg ?? config(project), [...texts, ...named, json].join('\n'));
 }
 
 /** Put a rejected handoff on record: who, why and what is next, never its text. */

@@ -194,6 +194,15 @@ describe('a handoff of an ordered run', () => {
     assert.deepEqual([...eventsOf(root), ...eventsOf(tree)].filter((e) => e.kind === 'blackboard_write').length, 2, 'one event for each');
   });
 
+  test('a server that works on another repository keeps it with the task of the order, and the copy where it writes every wave', async () => {
+    const [{ root, tree }, other] = [started(), started()];
+    const [answer] = await tools(other.tree, [write('handoff.v3', WORK)], orderFor(tree));
+    assert.equal(answer.failed, false);
+    assert.equal(fs.readFileSync(copyIn(other.tree), 'utf8'), fs.readFileSync(path.join(placeIn(root, 'PRE-70'), '0001.json'), 'utf8'));
+    assert.equal(fs.existsSync(copyIn(tree)), false);
+    without70(other.root);
+  });
+
   test('what an agent types about the task, the run or the round is replaced, with a note', async () => {
     const { root, tree } = started();
     const [answer] = await tools(tree, [write('handoff.v3', { ...WORK, task: 'PRE-71', run: 'mine', round: 9 })], orderFor(tree));

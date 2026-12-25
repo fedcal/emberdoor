@@ -99,7 +99,7 @@
     "lib/switchboard-reads.mjs": "9002b74a67be25e4287bfb0d00cc7a98af6de2ab6e363a36b2aa75def97d2e25",
     "lib/switchboard-write.mjs": "f48b5f23f61c091b4cf01f9c16124dbdfe504e69e2152f129eeb2517e76922f0",
     "lib/task-order.mjs": "f1f6e490cf2f6a73e3d50ee5247f5ee2ac41c4c31604aa612eab795b51ff1fff",
-    "lib/task-trace.mjs": "0b67891fd55d80fdf636bbc217da5947d15bc714fdafc583f653b2be359419ba",
+    "lib/task-trace.mjs": "b020d03c739fc92f3f0d0f338cd5721c00c5f420ada040934569803c419e2460",
     "lib/test-order.mjs": "59c3f018be9e15c840b2c547270a68773983a88ad6b071b217ae904c41dd3960",
     "lib/test-reach.mjs": "4c4781eb97da96888ed859b11d6904012b7f773d1947bad2ad791781802e46b1",
     "lib/token-budgets.mjs": "6f24f8dbb4948e3e31b69f3e32b12d54acad5a2565ebc895e3120c30b3c39548",
