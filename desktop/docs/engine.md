@@ -24,6 +24,10 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). Of th
 | `trace.mjs`, `handoffs.mjs`, `in-order.mjs`, `branch.mjs`, `results.mjs` | what a phase has delivered |
 | `marks.mjs` | what a start of the app that crashed has left |
 | `src/computer/engine/approved-files.mjs` | the analysis and the answer that the folder of an order has |
+| `src/computer/engine/worktree.mjs` | the folder of a task, outside the project and on a branch of its own |
+| `src/computer/engine/task-text.mjs` | the text of the task as a file for the agents, and the document that they leave |
+| `src/parts/analysisRun/` | the analysis by the team: the start, what is known of it, and the version that the app saves at its end |
+| `src/parts/runHeld/` | a folder that may still be at work: looking again, and freeing it |
 | `src/services/engine/` | the dialogs, whether the approval holds, and what the tasks know of a run |
 | `src/main/engine.mjs` | all of it put together |
 
@@ -139,6 +143,8 @@ can name in its settings.
 
 ## Limits
 
+- The files that the agents get about a task (`docs/tasks/<key>/task-text.md` and `note.md`) stay in its folder and are in no version of the
+  analysis. A later phase that commits in that folder has to leave them out.
 - 60 seconds without a word are shown as "quiet". That does not mean that nothing is going on.
 - Files that git ignores, and changes inside a submodule, are not compared.
 - A program of the same person can read the file with the mark. It protects from others, not from the person's own programs.

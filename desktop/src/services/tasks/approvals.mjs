@@ -84,13 +84,13 @@ export function createApprovals({ approvalFiles, ...ports }) {
       if (waits.length > 0) return waits;
       throw new CommandError('approvals-not-read');
     }
-    const all = answers.map(({ name, text }) => ({ file: `${folderOf(task.key)}/approvals/${name}`, ...(text === null ? { approval: null, problems: [] } : approvalIn(text, { now: now().getTime() })) }));
+    const all = answers.map(({ name, text }) => ({ file: `${folderOf(task.key)}/approvals/${name}`, read: text === null ? { approval: null, problems: [] } : approvalIn(text, { now: now().getTime() }) }));
     // Of an answer of this person nobody can say whether it is to their own work.
-    if (given && isAuthorUnknown(given) && all.some(({ approval }) => isSame(approval?.by, given.me))) {
+    if (given && isAuthorUnknown(given) && all.some(({ read }) => isSame(read.approval?.by, given.me))) {
       if (waits.length > 0) return waits;
       throw new CommandError('approvals-not-read');
     }
-    return [...all.map((read) => ({ file: read.file, approval: read.approval, valid: judged(given, read) })), ...waits];
+    return [...all.map(({ file, read }) => ({ file, approval: read.approval, valid: judged(given, read) })), ...waits];
   }
 
   return { of, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, createSending({ ...ports, write, now })) };

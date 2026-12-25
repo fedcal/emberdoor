@@ -254,6 +254,17 @@ describe('after a yes', () => {
     assert.match((await page(elsewhere)).words(), /The words of then are not on this computer/);
   });
 
+  test('a byte order mark that came is said in words', async () => {
+    for (const [language, words] of [['en', /The analysis changed after the yes[\s\S]*now begins with a byte order mark/], ['it', /adesso comincia con un segno/]]) {
+      const s = await page(approvalsWorld(), { language });
+      await s.press('approve-analysis');
+      s.world.save(`\ufeff${s.world.versions[0].text}`);
+      await s.read();
+      assert.match(s.words(), words);
+      assert.doesNotMatch(s.words(), /[\ufeff\ufffd]/);
+    }
+  });
+
   test('a no and the answers that do not count are said', async () => {
     const world = approvalsWorld();
     world.add({ by: LUCA });
