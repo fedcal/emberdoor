@@ -1,0 +1,22 @@
+{
+  "_": "Who works on the analysis of a task, for each depth (slice K2 of docs/requirements/app-tasks-plan.md; interface 3.3). The team that develops comes from data/task-team.json, which needs an analysis to read; this list is what works before there is one. read by lib/task-analysis.mjs, and given to the app by scripts/task-team.mjs (ask: analysis-team). parts: the sections of the document that an agent answers for, by their ids. contract: what the agent writes on the blackboard. One that is not there is named, its parts say that nobody looked, and nobody takes its place.",
+  "version": 1,
+  "agents": [
+    { "id": "emberdoor-core:context-broker", "does": "Finds the code, the decisions and the procedures that this task concerns, and names what could not be read.", "parts": ["files", "unknown"], "contract": "handoff.v2" },
+    { "id": "emberdoor-pmo:requirements-analyst", "does": "Writes the goal, the conditions with their numbers, the questions, and the table of what the task touches.", "parts": ["goal", "outcome", "outside", "proofs", "questions"], "contract": "requirement.v1" },
+    { "id": "emberdoor-dev:solution-architect", "does": "Compares at least two ways to do it, and says why the others were set aside.", "parts": ["changes", "discarded"], "contract": "adr.v1" },
+    { "id": "emberdoor-dev:ux-architect", "does": "Says what a person sees and does, also when something goes wrong.", "parts": ["outcome", "changes"], "contract": "review.v1" },
+    { "id": "emberdoor-dev:security-architect", "does": "Looks for what can go wrong, and answers about customers' data, new data about people, and who may do what.", "parts": ["risks"], "contract": "risk.v1" },
+    { "id": "emberdoor-quality:test-strategist", "does": "Gives each condition two proofs: one of the code, one to try by hand in the product.", "parts": ["proofs"], "contract": "plan.v1" },
+    { "id": "emberdoor-economics:cost-engineer", "does": "Estimates the work with a least and a most, and says what the estimate rests on.", "parts": ["estimate"], "contract": "estimate.v1" },
+    { "id": "emberdoor-research:technical-writer", "does": "Names the documents and guides that this task makes out of date.", "parts": ["documents"], "contract": "review.v1" }
+  ],
+  "depths": {
+    "short": {
+      "without": ["emberdoor-dev:solution-architect", "emberdoor-dev:ux-architect"],
+      "asks": "One page. Read the task and the files that it names. The parts of who is not here are written from what the others found, and say that no architect looked."
+    },
+    "full": { "without": [], "asks": "Read also the callers of what changes, its tests, and the decisions recorded about it." },
+    "deep": { "without": [], "asks": "As full, and each way of doing it is followed through the code to its last caller. Every risk names the file and the line that shows it." }
+  }
+}
