@@ -86,6 +86,15 @@ describe('recall in a memory with few facts', () => {
     assert.ok(missed.every((prompt) => projects.some((p) => p.questions.some((q) => q.prompt === prompt && q.expect.length))), 'an irrelevant prompt was answered');
   });
 
+  test('where a question with one telling word goes silent: the limit the token page states', (t) => {
+    const shown = (holders, size) => found(recallFrom(t, [...DATABASE.slice(0, holders), ...FILLER.slice(0, size - holders)])('Tell me about the database'), DATABASE);
+    for (const size of [18, 20]) assert.equal(shown(6, size), SHOWN, `6 of ${size}`);
+    for (const size of [25, 44]) {
+      assert.equal(shown(5, size), 5, `5 of ${size}`);
+      assert.equal(shown(6, size), 0, `6 of ${size}: a known limit. When this finds them, correct the token page`);
+    }
+  });
+
   test('the three facts on one subject stay found while the memory grows around them', (t) => {
     for (const size of [6, 10, 15, 19, 20, 21, 30, 45, 63]) {
       const text = recallFrom(t, [...DATABASE.slice(0, 3), ...FILLER.slice(0, size - 3)])('Which database do we use?');

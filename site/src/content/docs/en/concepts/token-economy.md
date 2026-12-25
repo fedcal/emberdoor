@@ -72,8 +72,8 @@ references are loaded only if the skill actually needs them.
 words and injects at most five facts scoring `memoryRetrieval.promptMinScore` (default 3) or higher, plus any runbook whose trigger appears in
 the prompt. Words such as "the" or "for" are left out of the search, a word counts only from its beginning ("map" does
 not match "roadmap"), and a word found in more than five facts counts less as the memory
-grows from 10 facts to 40. So when nearly all of 18 or more facts are on one subject, the word of that subject alone can find nothing; `memory_search`
-still finds them. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
+grows from 10 facts to 40. So from about 20 facts on, a question whose only telling word is in many facts, and from 25 on in more than
+five, can find nothing; one more word of the fact in the question, or `memory_search`, finds them. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
 hook exits with no output at all.
 
 The design choice here is restraint: injecting the five best facts is cheap and usually right;
@@ -109,14 +109,14 @@ emberdoor tokens
 ```text
 Emberdoor token accounting
 
-  memory index (always loaded)   ~49 tokens  (budget 4000) [estimated]
+  memory index (always loaded)   ~51 tokens  (budget 4000) [estimated]
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
   runbooks, retrieved on demand  ~0 tokens [estimated]
   blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
   plugin surface (always loaded)  ~1279 tokens — 4 agent and 10 skill descriptions across 1 enabled plugin [estimated]
 
   eager loading would cost       ~0 tokens per session [estimated]
-  index-first costs              ~49 tokens per session [estimated]
+  index-first costs              ~51 tokens per session [estimated]
 
   The saving above is about memory only. Emberdoor also adds ~1279 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.

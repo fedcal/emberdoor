@@ -809,9 +809,10 @@ const GROWN_MEMORY_FACTS = 40;
 /**
  * What a term found in `holders` of `facts` facts is worth, from 1 down to almost 0 (found in all of
  * them). A term keeps its full weight when all its holders fit in the answer (`limit`), because then there
- * is nothing to choose between. Above that the discount grows with the memory, so no single new fact
- * silences a subject. It does not reach every case: once about 18 facts are all on one subject, the
- * word of that subject alone, found in title and body, no longer passes the default threshold.
+ * is nothing to choose between. Above that the discount grows with the memory. It has a price: a
+ * question with one telling word, found in title and body, passes the default threshold while at most 15
+ * of 18 facts hold it, 9 of 20, and 5 from 25 facts on. A sixth fact on the subject then silences it.
+ * Discounting less there (rarity counted from `limit`) put the recall figure over its ceiling of 150.
  */
 function termWeight(holders, facts, limit) {
   if (holders <= limit) return 1;

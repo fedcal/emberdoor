@@ -75,8 +75,8 @@ skill scatta; i reference si caricano solo se la skill ne ha davvero bisogno.
 dell'utente e inietta al massimo cinque fatti con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3), più ogni runbook il cui
 trigger compare nel prompt. Parole come "il" o "per" restano fuori dalla ricerca, una parola conta solo dal suo inizio
 ("map" non trova "roadmap") e una parola presente in più di cinque fatti conta meno man mano
-che la memoria cresce da 10 a 40 fatti. Quindi, quando quasi tutti i fatti, da 18 in su, riguardano un solo argomento, la sola parola di quell'argomento
-può non trovare nulla; `memory_search` li trova ancora. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
+che la memoria cresce da 10 a 40 fatti. Quindi, da circa 20 fatti in su, una domanda la cui unica parola utile compare in molti fatti, e da 25 in su
+in più di cinque, può non trovare nulla; li trova con un'altra parola del fatto nella domanda, o con `memory_search`. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
 raggiunge la soglia l'hook termina senza produrre alcun output.
 
 La scelta progettuale qui è la moderazione: iniettare i cinque fatti migliori è economico e di
@@ -114,14 +114,14 @@ emberdoor tokens
 ```text
 Emberdoor token accounting
 
-  memory index (always loaded)   ~49 tokens  (budget 4000) [estimated]
+  memory index (always loaded)   ~51 tokens  (budget 4000) [estimated]
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
   runbooks, retrieved on demand  ~0 tokens [estimated]
   blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
   plugin surface (always loaded)  ~1279 tokens — 4 agent and 10 skill descriptions across 1 enabled plugin [estimated]
 
   eager loading would cost       ~0 tokens per session [estimated]
-  index-first costs              ~49 tokens per session [estimated]
+  index-first costs              ~51 tokens per session [estimated]
 
   The saving above is about memory only. Emberdoor also adds ~1279 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.

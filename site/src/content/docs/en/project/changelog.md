@@ -36,7 +36,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   Italian), matches a word only from its beginning, and, as a memory grows from 10 facts to 40, gives less weight to a word
   found in more than five of them. On this repository (44 facts, 2026-12-25) a prompt no fact answers adds 127 tokens on average
   instead of 534. Of the questions a fact does answer, 18 of 20 on a held-out set find it (16 before), and 20 of 20 on the set the
-  scoring was adjusted to (20 before). If you raised `promptMinScore`, fewer facts may pass it than before. `memory_search` is unchanged.
+  scoring was adjusted to (20 before). If you raised `promptMinScore`, fewer facts may pass it than before. Known limit: from 25 facts on, a question whose only
+  telling word is in more than five facts can find nothing. `memory_search` is unchanged.
 
 ### Fixed
 
