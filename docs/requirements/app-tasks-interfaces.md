@@ -327,13 +327,14 @@ No action is offered on a fact that is absent or was not read (review of F2). Th
 
 | Action | Has to be there | May be absent, but not unread |
 |---|---|---|
-| take, start again after a stop | | the delivery record |
+| take | | the delivery record |
+| start again after a stop | | the approvals, the delivery record |
 | write or read the analysis | | the analysis, the delivery record |
 | approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | the delivery record, the run |
 | bring the two sides together | | the analysis, the approvals, the delivery record, the platform's step, the run |
 | merge | the delivery record | the analysis, the approvals, the platform's step, the run. An answer to an analysis that is not there counts as an analysis not read |
-| publish for the trial | the delivery record | the run |
-| try, production | the delivery record | |
+| publish for the trial | the delivery record | the approvals, the run |
+| try, production | the delivery record | the approvals: one that could not be read may be a withdrawal |
 
 So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
 
