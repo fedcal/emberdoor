@@ -51,11 +51,19 @@ export function jiraIn(text) {
 /** On which platform the project keeps its tasks, from the text of its delivery file: the states that are matched are those of this one. */
 export const trackerOf = (text) => (jiraIn(text).state === 'none' ? 'github' : 'jira');
 
+/** On Jira a state is reached by a step that it offers now for this task: `{ step }`, or why there is none. No other one is tried. */
+export function stepTo(to, offered) {
+  const there = offered.filter((one) => one.to === to);
+  const step = there.find(({ needs }) => needs.length === 0);
+  return step ? { step } : { why: there.length > 0 ? 'needs-fields' : 'not-offered' };
+}
+
 /* ---------------------------------------------------------------- who: from the person, one for each site */
 
 /** Where the name of a key can say that it is. The same form as in the program, which refuses any other. */
 const KEY_NAME = /^(?:store:[A-Za-z0-9][A-Za-z0-9._-]{0,99}|env:[A-Za-z_][A-Za-z0-9_]{0,99})$/;
-const EMAIL = /^[^\s:@\u0000-\u001f-][^\s:@\u0000-\u001f]{0,63}@[^\s:@\u0000-\u001f]{1,190}$/;
+/** Only letters, digits and the signs that no shell reads: the email may stand in a command that a person copies. One with any other sign is refused. */
+const EMAIL = /^[\p{L}\p{N}_][\p{L}\p{N}._+-]{0,63}@[\p{L}\p{N}][\p{L}\p{N}.-]{0,189}$/u;
 const CLOUD = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export const SIGN_INS = 'jira';
 
@@ -92,7 +100,7 @@ const withDetail = (detail) => (detail ? { detail } : {});
 /** "Could not read", with the detail that tells apart what the reasons of interface 2.1 do not: no name of a key, no key there, a key refused. */
 export const jiraNotRead = (reason, detail = null) => ({ ...notRead(REASONS.includes(reason) ? reason : 'unexpected-answer'), ...withDetail(detail) });
 /** The word that says why a reading failed, for the sentence of a page. */
-export const TOLD = Object.freeze(['bad-site', 'no-key-name', 'key-not-found', 'key-refused', 'store-not-read', 'plugin-missing', 'node-missing', 'claude-silent', 'other-site']);
+export const TOLD = Object.freeze(['bad-site', 'no-key-name', 'key-not-found', 'key-refused', 'store-not-read', 'plugin-missing', 'not-on-windows', 'node-missing', 'claude-silent', 'other-site']);
 export const whyNotRead = ({ reason, detail }) => (TOLD.includes(detail) ? detail : reason);
 
 /* ---------------------------------------------------------------- what was read */
