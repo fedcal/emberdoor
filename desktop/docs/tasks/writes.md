@@ -46,6 +46,8 @@ A line of the history that cannot be read stays in the file. `history.read` says
 
 While a program from before a restart is there, `look` and `letGo` answer `still-running`: it may be ours and still sending. When this run of the app is an hour old, its number may be of
 another program: a look still says the same, and a person can let go, in a dialog that says that the program is there. The saved date is not looked at, because the clock can have moved.
+**That hour is one of this run of the app: it begins again at each start, and may count only while the computer is awake.** So whoever never keeps the app open for an hour waits for as long as some
+program has that number. For a write from before this run that has no number, `letGo` answers `too-early` for the first five minutes: the app may have ended before it could save the number.
 
 ## What the next slices must do
 

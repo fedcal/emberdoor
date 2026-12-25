@@ -33,6 +33,7 @@ export const createSender = ({ keeper, isLeaving }) => async function sendAll({ 
   const { writeId, change, task } = shown;
   let record = { writeId, change, task, account: plan.account, by: 'press', at: keeper.time(), calls: done, attempts: [], program: null };
   keeper.running.add(writeId);
+  keeper.begun.add(writeId);
   try {
     for (const call of plan.calls) {
       const goesOn = record.calls.every(({ outcome }) => outcome === 'done');
