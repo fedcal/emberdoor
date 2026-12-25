@@ -3838,7 +3838,8 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
       support macros have all changed, or carry dated waivers (§6, row 1).
 - [ ] No check in any Phase 2 plugin ships a rate, threshold or deadline literal. A validator rule
       **(new)** enforces this.
-- [ ] Every vertical's `emberdoor-core` range reads the current minor.
+- [x] Every vertical's `emberdoor-core` range reads the current minor. (On `v0.3.7`, 2026-12-25:
+      every vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] Each Phase 2 plugin has an open Track E practitioner-review row.
 
 ### 5.5 Phase 3: Security and infrastructure
