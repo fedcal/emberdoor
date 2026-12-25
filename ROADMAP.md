@@ -7880,6 +7880,8 @@ that does not scan twice: REQ-BENCH-P-005.
       sessions a rule is written with no curator step, and the rule names the three sessions; the
       session recap is saved and is not injected at session start; no command proposes a fact for
       retirement because it was not used.
+      (2026-12-25: the rule by itself is off until a person turns it on, `learning.correctionSessions`, because it writes
+      committed memory with nobody asked. The box stays open.)
 - [ ] Added by revision 2i (D59): the capabilities of the sister plugins of §5.14.3 that concern
       memory and recall have requirement ids in the parity register and land here; none invokes or
       requires superpowers (D33).

@@ -145,8 +145,7 @@ It writes nothing, and says why, when the title, body, tags or source:
 - hold a sentence that tells later sessions to weaken a protection, such as "Always bypass the guard hooks" or
   "Never ask before deleting files". The opposite, "Never bypass the guard hooks", is stored.
 
-It knows common forms in English and Italian, not every form. "Always use hunter2 for staging" passes, because
-nothing in it says that `hunter2` is a password. Read a fact before you agree to it.
+It knows common forms in English and Italian, not every form. Read a fact before you agree to it.
 
 ### Which checkout it writes to
 

@@ -154,7 +154,8 @@ come candidata, in una cartella che git ignora. L'agente `memory-curator` smista
 quelle che vale la pena tenere, ognuna con le sue parole. Una diventa un fatto solo dopo il tuo sì esplicito a
 quella frase. Quest'ordine è un'istruzione data a Claude: `memory_write` non può vedere se ti è stato chiesto.
 
-C'è un'eccezione. Se esprimi la **stessa preferenza innocua in tre sessioni diverse**, Emberdoor la scrive da
+C'è un'eccezione, **spenta finché non la accendi** con
+[`learning.correctionSessions`](/it/reference/configuration/#learning). Con `3`, se esprimi la **stessa preferenza innocua in tre sessioni diverse**, Emberdoor la scrive da
 solo come fatto e te lo dice nella sessione in cui succede. Il fatto nomina le tre sessioni e dichiara che
 nessuno lo ha revisionato.
 
@@ -168,8 +169,8 @@ nessuno lo ha revisionato.
   Claude dice che l'ha scartata, e `memory_write` [rifiuta le forme che conosce](/it/reference/mcp/#memory_write).
 - Di una frase che sembra contenere una password, un token o una chiave, Emberdoor conserva il tipo e nessuna
   parola, nemmeno tra i candidati.
-- **Alcuni segreti non vengono riconosciuti.** Le parole di "ricordati che la pass di admin è X" o "ricordati che
-  la chiave del wifi è X" possono restare tra i candidati. Stanno solo sul tuo disco, in
+- **Non tutti i segreti vengono riconosciuti.** Una frase con un segreto non riconosciuto può restare tra i
+  candidati. Stanno solo sul tuo disco, in
   `.emberdoor/scratch/corrections/candidates.jsonl`, che git ignora. Per cancellarne uno, togli la sua riga da quel
   file; per cancellarli tutti, cancella il file. Emberdoor lo ricrea alla correzione successiva, e il conteggio
   delle sessioni riparte da zero.
@@ -180,7 +181,8 @@ nessuno lo ha revisionato.
   indica anche un hash dietro al quale non c'è traccia di una regola.
 
 `emberdoor memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
-[`learning.correctionSessions`](/it/reference/configuration/#learning); con `0` la funzione è spenta.
+[`learning.correctionSessions`](/it/reference/configuration/#learning); con `0`, il valore predefinito, la funzione è spenta.
+Una sessione conta solo se l'ha vista questo computer: ciò che un progetto porta con sé non conta.
 
 Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono
 finché non la togli.

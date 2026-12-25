@@ -2,8 +2,7 @@
  * What `memory_write` refuses: a fact that holds a secret, and one that tells later sessions to weaken a
  * protection. Facts are committed and followed. English and Italian. Pure; no I/O.
  *
- * A net for the forms people use, not a proof. A secret that nothing names ("use hunter2 for staging") and
- * a weakening said in other words pass. The person who says yes to a fact is the protection.
+ * A net for the forms people use, not a proof. The person who says yes to a fact is the protection.
  *
  * It is narrower than `secretKind` of lib/corrections.mjs: losing a candidate costs little, while a refused
  * fact is a decision nobody finds again. No fact of this repository may be refused, and a test says so.
