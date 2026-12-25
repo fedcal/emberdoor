@@ -8,8 +8,8 @@ const FIELDS = {
 };
 /** What a call writes: the names of `WHATS` and `MORES` in src/core/tasks/write-dialog.mjs. */
 const CALLS = {
-  en: { state: 'State', status: 'Status in the Project', assignees: 'Who has it', title: 'Title', kind: 'Type', text: 'Text', labels: 'Labels', comment: 'Comment', issue: 'New task', project: 'Place in the Project', branch: 'Branch', commit: 'Commit of the branch', message: 'Message', author: 'Author', commits: 'Number of commits', files: 'Changed lines' },
-  it: { state: 'Stato', status: 'Stato nel Project', assignees: 'Chi la segue', title: 'Titolo', kind: 'Tipo', text: 'Testo', labels: 'Etichette', comment: 'Commento', issue: 'Nuova attività', project: 'Posto nel Project', branch: 'Ramo', commit: 'Commit del ramo', message: 'Messaggio', author: 'Autore', commits: 'Numero di commit', files: 'Righe cambiate' },
+  en: { state: 'State', status: 'Status in the Project', assignees: 'Who has it', assignee: 'Given to', title: 'Title', kind: 'Type', text: 'Text', labels: 'Labels', comment: 'Comment', issue: 'New task', project: 'Place in the Project', branch: 'Branch', commit: 'Commit of the branch', message: 'Message', author: 'Author', commits: 'Number of commits', files: 'Changed lines' },
+  it: { state: 'Stato', status: 'Stato nel Project', assignees: 'Chi la segue', assignee: 'Data a', title: 'Titolo', kind: 'Tipo', text: 'Testo', labels: 'Etichette', comment: 'Commento', issue: 'Nuova attività', project: 'Posto nel Project', branch: 'Ramo', commit: 'Commit del ramo', message: 'Messaggio', author: 'Autore', commits: 'Numero di commit', files: 'Righe cambiate' },
 };
 const named = (group, names, after = '') => Object.fromEntries(Object.entries(names).map(([id, name]) => [`${group}.${id}`, `${name}${after}`]));
 

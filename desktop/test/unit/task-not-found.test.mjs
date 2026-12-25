@@ -130,5 +130,5 @@ test('whoever saves tasks looks at those that were refused', () => {
   const savers = readdirSync(src, { recursive: true }).filter((name) => name.endsWith('.mjs')).map((name) => [name.replaceAll('\\', '/'), readFileSync(new URL(name.replaceAll('\\', '/'), src), 'utf8')]).filter(([, text]) => /store\.save\(/.test(text));
   assert.ok(savers.length >= 3);
   // The import hands its `save` on to keep.mjs, which is the one that looks.
-  assert.deepEqual(savers.filter(([, text]) => !/\{ refused \} = [^\n]*store\.save\(/.test(text)).map(([name]) => name), ['parts/taskImport/computer.mjs']);
+  assert.deepEqual(savers.filter(([, text]) => !/\{ refused \} = [^\n]*store\.save\(|allKept\(await [^\n]*store\.save\(/.test(text)).map(([name]) => name), ['parts/taskImport/computer.mjs']);
 });
