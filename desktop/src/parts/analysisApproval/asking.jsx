@@ -1,5 +1,6 @@
 /** What a person reads before a yes (E-16): the version, what was checked, who may answer, what follows and what is written. */
 import { visible } from '../../core/plain.mjs';
+import { hasPage } from '../../core/tasks/page.mjs';
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, Facts, List, Message, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -83,11 +84,12 @@ function Unplaced({ unplaced }) {
 
 /** Why the button cannot be pressed is always written beside it. */
 function Press({ data: { version, stop, right, isUnknown } }) {
-  const { t, session } = useInterface();
+  const { t, session, parts } = useInterface();
   const why = stop ?? (isUnknown ? 'look-first' : null);
   return (
     <Section bare level={3} id="approval-press" title={t(why ? 'analysisApproval.not-yet' : 'analysisApproval.ready')}>
       {why ? <Words id="approval-why">{t(`analysisApproval.stop.${why}`)}</Words> : <Words>{t(right.ownWork ? 'analysisApproval.ready.own' : 'analysisApproval.ready.explain')}</Words>}
+      {why === 'nobody' && hasPage(parts, 'taskApprovers') && <Row><Button id="write-approvers" onPress={() => session.show('taskApprovers')}>{t('analysisApproval.write-approvers')}</Button></Row>}
       {!why && <Unplaced unplaced={right.unplaced} />}
       <Row><Button id="approve-analysis" disabled={why !== null} meaning={{ describedBy: why ? 'approval-why' : undefined }} starts="analysisApproval.approve" onPress={session.approveAnalysis}>{t('analysisApproval.approve', { version })}</Button></Row>
     </Section>

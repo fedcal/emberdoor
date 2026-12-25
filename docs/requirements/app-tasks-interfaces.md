@@ -847,8 +847,27 @@ Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The only other `done` is that of `itIsThis`, which has `saidBy` and no `readBack`; no adapter can answer it. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task and have different titles. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- **A task of this computer is made once** (agreed on 2026-12-25). As soon as one `create` for a `local:` task has a `made` in its first call, by the history of the task or by the list of the open writes, every other `create` for that task is refused, in every place and on every platform. It is asked at the preview, before the dialog and before each call.
+  The answer is `not-allowed` with one of two details:
+  - `made-already`: it has a number. The page shows that number and offers no second write.
+  - `made-not-known`: the history of the task could not be read, so it may have one. Nothing is sent. The person looks on the platform, and can write the task anew.
+  `resume` of the write that made it goes on, because its calls that are done count. An `unknown` write that never had a number and was let go does not count: the person has said that they looked.
+- **A new task on GitHub that is not as it was sent is `unknown`, and keeps its number.** The reason is `changed`, and the detail names what is different: `text-differs`, `kind-differs`, `person-differs`, or `several-differ` for more than one. When the title is another one it stays `read-back-differs`. The page says that the task was made, with its number.
 - **`because` is the name of a rule, and never a yes** (D7). The names are the four of `automatic` in `task-rules.v1`. Only `taking` lets something go, for `assignee` and `state` (REQ-DESK-195): what the other three are about is not decided. Any other name, or another kind, is refused with `no-rule`, and what only a person does with `never-by-rule`.
   When it is sent, the service `automatic` fetches the rules from the main branch and says whether it goes without the dialog. Then `by` is `rule`. In every other case the dialog asks as for a press, and `by` is `press`. The rest of the path is the same: the second reading, one call once, the reading back and the history.
+- **A rule moves a card only from what was read for that change** (agreed on 2026-12-25). The parts of the service, all in `desktop/src`:
+
+```ts
+/** computer/tasks/main-branch-file.mjs. Every name out of one fetch and one commit. `read(project, name)` stays as it was: its tracker.json may be an older copy. */
+latest(project: string, names: ('tasks.json' | 'tracker.json')[]): Promise<Record<string, Found>>;
+/** core/tasks/automatic.mjs, pure. `maps` is the answer of mapsOf. `people` are the ids of who has the task now, null when that is not known. */
+howOf(given: { rules, kept, change: Change, task: string, account: string, maps, people: string[] | null }): 'alone' | 'first' | 'ask';
+/** services/tasks/automatic.mjs. `githubRead` took the place of `delivery`: the delivery file of this computer never decides here. */
+createAutomatic(given: { dataStore, project, mainBranchFile, githubRead, tasks: { writes }, now? });
+```
+
+  A `state` goes by itself only out of a state that `tracker.json` matches to "to do" and to no other step, only to the one of the step, only when its `provider` is the platform of the task, and only when the person has the task and nobody else does. A card without a state asks. On Jira every change asks. What is not known asks.
+- **Whoever sends the `state` of a taken task reads who has it once more right after**, by a rule and by a press, because the write of a state does not look at it. When they are others, or it could not be read, the page says so and does not say that the task is the person's. Nothing is undone. `taskTake.take` answers it in `holders`: the names, or null for not read, and absent when nothing changed.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. For a comment and a new task W1 holds this for every platform: a `not-sent` of a look becomes `unknown`, `not-seen`.

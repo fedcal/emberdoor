@@ -2,7 +2,8 @@
  * Reads a file of the tasks as it is on the main branch of the project, and nowhere else: not in the working folder, not
  * on a branch of this computer, not on the branch of a task. Who may approve is decided with it.
  *
- *   read(project, name)   { state, text, branch, commit, folder, other }
+ *   read(project, name)      { state, text, branch, commit, folder, other }
+ *   latest(project, names)   { [name]: the same }, all fetched now and out of one commit, also the map of the states
  *
  * `text` is there only when `state` is `read`. The others are `absent`; `link` for what is not a plain file in a plain
  * folder; `size`; `text` for what is not UTF-8; `no-git`; `no-repository`; `no-main-branch`; `not-fetched`, when the remote did not
@@ -16,8 +17,8 @@
  * is fetched into an empty repository in the folder for temporary files, which is removed afterwards, and it has to be the
  * one that the remote named just before. The remote is asked to leave out the files that are too long to be read here, and
  * nothing that is missing is fetched later. Of the project only the address of the remote is taken, over https or ssh, with the
- * sign-in that the person has for git, and none of its objects. The project is only read. The map of the states is the one
- * that was fetched last, from the objects of the project.
+ * sign-in that the person has for git, and none of its objects. The project is only read. For `read` the map of the
+ * states is the one that was fetched last, from the objects of the project: a change that nobody is asked about needs `latest`.
  *
  * latest-branches.mjs asks the remote in the same way, with the pieces that this file gives it.
  *
@@ -171,6 +172,22 @@ async function textOf(from, { holder, file }) {
   return stop(text.includes('\uFFFD') ? 'text' : 'unreadable');
 }
 
+/** The answer for a reason to stop, with what was known by then. Every other error goes on. */
+function stoppedAt(error, known) {
+  if (!(error instanceof Stop)) throw error;
+  return Object.freeze({ ...known, state: error.message });
+}
+
+/** One file out of a commit. That it is not there, or cannot be read, says nothing of the others. */
+async function answerOf(from, project, name) {
+  let known = { ...project, commit: from.commit };
+  try {
+    const { place, ...there } = await placeAt(from, name);
+    known = { ...known, ...place };
+    return Object.freeze({ ...known, state: 'read', text: await textOf(from, there) });
+  } catch (error) { return stoppedAt(error, known); }
+}
+
 /** For the tests: `protocols` are those by which a remote may be asked, for `networkMs` each time, `temporary` is where the copy is made, and `startProgram` starts git. */
 export function createMainBranchFile({ workbench: { describe }, env = {} }, { protocols = 'https:ssh', networkMs = NETWORK_MS, temporary = os.tmpdir(), startProgram } = {}) {
   const signIn = signInOf(env);
@@ -184,25 +201,28 @@ export function createMainBranchFile({ workbench: { describe }, env = {} }, { pr
     }
   }
 
-  async function read(project, name) {
-    needName(name);
+  /** `{ [name]: answer }`. `from` gives `act` what to read from; what stops it is the answer for every name. */
+  async function readAll(project, names, from) {
     let known = NOTHING;
     try {
       const start = await starterOf(project, describe, startProgram) ?? stop('no-git');
       const git = start(['-C', project]);
       known = { ...known, ...await mainOf(git) };
-      const readFrom = async (from) => {
-        known = { ...known, commit: from.commit };
-        const { place, ...there } = await placeAt(from, name);
-        known = { ...known, ...place };
-        return Object.freeze({ ...known, state: 'read', text: await textOf(from, there) });
-      };
-      if (name !== RULES_NAME) return await readFrom({ git, commit: known.commit, prefix: '' });
-      return await withLatest({ start, git, known }, readFrom);
+      return await from({ start, git, known }, async (source) => {
+        const answers = [];
+        for (const name of names) answers.push([name, await answerOf(source, known, name)]);
+        return Object.fromEntries(answers);
+      });
     } catch (error) {
-      if (!(error instanceof Stop)) throw error;
-      return Object.freeze({ ...known, state: error.message });
+      const stopped = stoppedAt(error, known);
+      return Object.fromEntries(names.map((name) => [name, stopped]));
     }
   }
-  return Object.freeze({ read });
+  const asFetchedLast = ({ git, known }, act) => act({ git, commit: known.commit, prefix: '' });
+  const latest = async (project, names) => readAll(project, names.map(needName), withLatest);
+
+  return Object.freeze({
+    latest,
+    read: async (project, name) => (needName(name) === RULES_NAME ? await latest(project, [name]) : await readAll(project, [name], asFetchedLast))[name],
+  });
 }

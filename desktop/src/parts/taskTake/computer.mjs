@@ -14,7 +14,7 @@ import { trackerOf } from '../../core/tasks/jira-task.mjs';
 import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';
-import { accountsOf, allKept } from '../../core/tasks/task.mjs';
+import { allKept, withOwnNames } from '../../core/tasks/task.mjs';
 import { isOpenWork, overLimit, TAKEN, takeOf } from '../../core/tasks/take.mjs';
 
 /** A reading asks the platform, and it counts for the person. */
@@ -92,7 +92,8 @@ async function freshOf({ readers, card }, task) {
 async function preparedOf(writes, changes) {
   const made = [];
   for (const change of changes) {
-    const answer = await writes.prepare(change);
+    // Only the name of a rule: whether it goes without the dialog is said by the service of the rules, when it is sent.
+    const answer = await writes.prepare({ ...change, because: 'taking' });
     if (answer.state !== 'ready') {
       if (answer.reason === 'already-so') continue;
       return { reason: answer.reason, detail: answer.detail ?? null, writeId: answer.writeId ?? null };
@@ -149,17 +150,18 @@ async function lookAt(given, used, folder, { id, takeOver }) {
 /** What the record says after a change that was done. */
 const AFTER = Object.freeze({ assignee: (change) => ({ assignees: { read: [change.with.to].flat() } }), state: (change) => ({ state: { read: change.with.to } }) });
 
-async function keep({ tasks, tell }, id, fields) {
+async function keep({ tasks, tell }, id, fields, called = {}) {
   // The task was found just now, when who has it was read.
   const { names, notFoundSince: _, ...task } = await tasks.store.read(id);
   const next = { ...task, fields: { ...task.fields, ...Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { ...task.fields[name], ...value }])) } };
-  // A name for an account that the record no longer has would make it a damaged one.
-  const known = names ? Object.entries(names).filter(([account]) => accountsOf(next).includes(account)) : [];
+  const known = { ...names, ...called };
   // The change is on the platform by now, so the error does not say that nothing happened.
-  try { allKept(await tasks.store.save([known.length > 0 ? { ...next, names: Object.fromEntries(known) } : next])); } catch (cause) { throw new CommandError('take-not-kept', { cause }); }
+  try { allKept(await tasks.store.save([Object.keys(known).length > 0 ? withOwnNames({ ...next, names: known }) : next])); } catch (cause) { throw new CommandError('take-not-kept', { cause }); }
   tell('task');
   tell('tasks');
 }
+
+const isSamePeople = (some, others) => some !== null && [...some].sort().join() === [...others].sort().join();
 
 /**
  * The write of a state does not look at who has the task, and the yes of the person was for who had it: it is read again.
@@ -168,16 +170,35 @@ async function keep({ tasks, tell }, id, fields) {
 async function holderMoved(reader, id, expected) {
   const answer = await reader.read(id);
   if (answer.state === 'not-read') return { reason: answer.reason, detail: answer.detail ?? null };
-  const holders = answer.value.fields.assignees.read;
-  const same = holders !== null && [...holders].sort().join() === [...expected].sort().join();
-  return same ? null : { reason: 'changed', detail: 'changed-by-another' };
+  return isSamePeople(answer.value.fields.assignees.read, expected) ? null : { reason: 'changed', detail: 'changed-by-another' };
 }
 
-/** One change after the other; after one that is not done, nothing else is sent. `left` is what was not. */
+/**
+ * Somebody can take the task between that reading and the write, which does not look at who has it. So it is read once more
+ * right after: `{ holders }` with their names when they are others, null when that could not be read, and nothing when all is as
+ * it was. The state is written by then and stays: this only tells.
+ */
+async function holdersAfter(given, reader, id, expected) {
+  const answer = await reader.read(id).catch(() => null);
+  const now = answer?.state === 'ok' ? answer.value.fields.assignees.read : null;
+  if (now === null) return { holders: null };
+  if (isSamePeople(now, expected)) return {};
+  const { names = {} } = answer.value;
+  // What has to reach the person is who has it. A record that could not take it is put right by the next reading.
+  await keep(given, id, { assignees: { read: now } }, names).catch(() => {});
+  return { holders: now.map((one) => plain(names[one] ?? one)) };
+}
+
+/**
+ * One change after the other; after one that is not done, nothing else is sent. `left` is what was not, `alone` what a rule
+ * let go without the dialog, `holders` is of holdersAfter.
+ */
 async function send(given, reader, { id, task, made }) {
   const done = [];
   let holders = task.fields.assignees.read;
-  const stopped = (outcome, more) => ({ outcome, done, failed: made[done.length].change.kind, left: made.slice(done.length).map(({ change }) => change.kind), ...more });
+  const alone = [];
+  let after = {};
+  const stopped = (outcome, more) => ({ outcome, done, alone, failed: made[done.length].change.kind, left: made.slice(done.length).map(({ change }) => change.kind), ...more });
   for (const { change, preview } of made) {
     const moved = change.kind === 'state' ? await holderMoved(reader, id, holders) : null;
     if (moved) return stopped('refused', moved);
@@ -188,9 +209,11 @@ async function send(given, reader, { id, task, made }) {
     }
     done.push(change.kind);
     if (change.kind === 'assignee') holders = [change.with.to].flat();
+    if (result.by === 'rule') alone.push(change.kind);
     await keep(given, id, AFTER[change.kind](change));
+    if (change.kind === 'state') after = await holdersAfter(given, reader, id, holders);
   }
-  return { outcome: 'done', done };
+  return { outcome: 'done', done, alone, ...after };
 }
 
 function createTaking(given, used) {

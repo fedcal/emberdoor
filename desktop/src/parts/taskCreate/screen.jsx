@@ -4,7 +4,7 @@ import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
 import { isOpen, NEW, pendingIn } from './flow.mjs';
 import { NewTask, SendTask } from './form.jsx';
-import { MadeHere, Outcome, Unfinished, Why } from './outcome.jsx';
+import { MadeHere, NotHereYet, Outcome, Unfinished, Why } from './outcome.jsx';
 import { Review } from './review.jsx';
 import { useSay } from './say.jsx';
 import { SplitTask } from './split.jsx';
@@ -19,7 +19,7 @@ function Before({ open }) {
   return (
     <>
       {open.placed.length > 0 && <Message id="placed" tone="success">{t('taskCreate.placed', { keys: open.placed.map(({ key }) => shownKey(key)).join(', ') })}</Message>}
-      {open.writes.length > 0 && <Section id="not-over" title={t('taskCreate.not-over')}><Words>{t('taskCreate.not-over.explain')}</Words>{open.writes.map(({ key, title, id, provider, ...result }) => <Unfinished key={result.writeId} item={{ id, key, title, provider, result }} />)}</Section>}
+      {open.writes.length > 0 && <Section id="not-over" title={t('taskCreate.not-over')}><Words>{t('taskCreate.not-over.explain')}</Words>{open.writes.map(({ key, title, id, provider, ...result }) => { const Drawn = result.outcome === 'done' ? NotHereYet : Unfinished; return <Drawn key={result.writeId} item={{ id, key, title, provider, result }} />; })}</Section>}
     </>
   );
 }
@@ -34,7 +34,7 @@ function Page({ view }) {
   const { t } = useInterface();
   const { mode, task, ways, items, here } = view;
   if (here) return <MadeHere made={here} isSplit={mode === 'split'} />;
-  if (items) return pendingIn(items).length > 0 ? <Review view={view} /> : <Outcome view={view} />;
+  if (items) return pendingIn(items).length > 0 ? <Review view={view} /> : <><Note note={view.note} /><Outcome view={view} /></>;
   if (task === 'gone') return <Gone />;
   if ((mode !== 'new' && !task) || (!ways && mode !== 'split')) return <PageState id="create-loading" kind="loading" level={2} title={t('taskCreate.loading')}>{t('taskCreate.loading.explain')}</PageState>;
   const Form = { new: NewTask, send: SendTask, split: SplitTask }[mode];

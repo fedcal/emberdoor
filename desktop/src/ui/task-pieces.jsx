@@ -92,22 +92,30 @@ export function PageState({ id, kind, word, title, children, kept, actions, leve
 }
 
 const LONG = 600;
-/** The beginning of a text that is too long to be shown at once, or null when it is not. No character is cut in two. */
-export function cutAt(text, most) {
+/** Where a cut text begins, so that its character number `from` is in sight with some of what stands before it. 0 is the beginning. */
+export function cutFrom(text, from, most = LONG) {
+  const { length } = Array.from(text);
+  const before = Math.floor(most / 4);
+  return length > most && from > most - before ? Math.min(from, length) - before : 0;
+}
+/** The part of a text that is shown when it is too long to be shown at once, or null when it is not. No character is cut in two. */
+export function cutAt(text, most, from = 0) {
   const characters = Array.from(text);
-  return characters.length > most ? `${characters.slice(0, most).join('')}…` : null;
+  if (characters.length <= most) return null;
+  const start = cutFrom(text, from, most);
+  return `${start > 0 ? '…' : ''}${characters.slice(start, start + most).join('')}${start + most < characters.length ? '…' : ''}`;
 }
 
-/** A text of any length. When it is cut, the button under it says so and shows the rest. `unknown` is said for null. */
-export function LongText({ id, text, limit = LONG, more, less, unknown }) {
+/** A text of any length. When it is cut, the button under it says so and shows the rest. `from` is the character that has to be in sight. `unknown` is said for null. */
+export function LongText({ id, text, from, limit = LONG, more, less, unknown }) {
   const [open, setOpen] = useState(false);
   const { styles } = useInterface();
   if (text === null) return <Sign sign="not-known">{unknown}</Sign>;
-  const start = cutAt(text, limit);
+  const part = cutAt(text, limit, from);
   return (
     <View style={[styles.stack, styles.close]}>
-      <Words id={id}>{start && !open ? start : text}</Words>
-      {start && <Link id={`${id}-more`} role="button" expanded={open} meaning={{ controls: id }} onPress={() => setOpen(!open)}>{open ? less : more}</Link>}
+      <Words id={id}>{part && !open ? part : text}</Words>
+      {part && <Link id={`${id}-more`} role="button" expanded={open} meaning={{ controls: id }} onPress={() => setOpen(!open)}>{open ? less : more}</Link>}
     </View>
   );
 }

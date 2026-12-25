@@ -4,7 +4,7 @@
  *   read(at)          { ok, value, changedAt?, made?, more? }: what is there now. `changedAt` is when it was last touched, if the platform says so
  *   send(at, now, started)   sends once, with what `read` gave; answers as `writingOf` does
  *   madeIn(body)      the name of what was made, for a comment and a new task, which have nothing to `read` before
- *   back(at, made)    that one, read by its name: { ok, value, differs?, by }
+ *   back(at, made)    that one, read by its name: { ok, value, differs?, by }. `differs` is the detail that says what else is not as it was sent, or null
  *   find(at, since)   what an earlier attempt may have made, when nobody knows its name: { ok, candidates, detail? } | { ok: false }.
  *                     GitHub keeps no mark of ours, so words, account and time never say that one of them is it
  *
@@ -117,8 +117,18 @@ const comment = {
 const kindOf = ({ change }) => change.with.kind ?? null;
 /** The name that was shown, and no other: the account may have a new one since. */
 const assigneesOf = ({ call }) => call.more.filter(({ name }) => name === 'assignee').map(({ value }) => value);
-/** GitHub leaves out in silence what the account may not say. Somebody that a rule of the repository added takes nothing away. */
-const isAsAsked = ({ change: { with: { kind = null, assignee = null } } }, issue) => (kind === null || issue.type?.name === kind) && (assignee === null || (issue.assignees ?? []).some((user) => idOf(user) === assignee));
+/**
+ * What is not as it was asked, as a detail of the write, or null. GitHub leaves out in silence what the account may not say. Somebody
+ * that a rule of the repository added takes nothing away. The title is the value itself, so it is not said here.
+ */
+function unlikeAsked({ change: { with: { text, kind = null, assignee = null } } }, issue) {
+  const all = [
+    ...((issue.body ?? '') === text ? [] : ['text-differs']),
+    ...(kind === null || issue.type?.name === kind ? [] : ['kind-differs']),
+    ...(assignee === null || (issue.assignees ?? []).some((user) => idOf(user) === assignee) ? [] : ['person-differs']),
+  ];
+  return all.length > 1 ? 'several-differ' : all[0] ?? null;
+}
 const issue = {
   send(at, now, started) {
     const [kind, assignees] = [kindOf(at), assigneesOf(at)];
@@ -127,7 +137,7 @@ const issue = {
   madeIn: (body) => (Number.isSafeInteger(body?.number) ? String(body.number) : null),
   async back(at, made) {
     const found = await issueAt(at, made);
-    return found.ok ? { ok: true, value: found.issue.title, differs: !isAsAsked(at, found.issue) || (found.issue.body ?? '') !== at.change.with.text, by: idOf(found.issue.user) } : found;
+    return found.ok ? { ok: true, value: found.issue.title, differs: unlikeAsked(at, found.issue), by: idOf(found.issue.user) } : found;
   },
   /** That it is not in a list proves nothing: nobody says how soon a new task is there. */
   async find(at, since) {

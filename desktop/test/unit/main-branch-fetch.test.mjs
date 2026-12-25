@@ -86,6 +86,27 @@ test('the project stays as it was, and only the rules are asked of the remote', 
   assert.equal((await main.read(project, TRACKER)).text, '{}\n', 'the map is the one that was fetched last');
 });
 
+test('several files are asked of the remote together, all from one commit, and each has its own answer', async () => {
+  const { theirs, remote, project } = await group(FILES);
+  const latest = await send(theirs, { [inState(TASKS)]: NOBODY, [inState(TRACKER)]: '{ "a": 1 }\n' });
+  const calls = [];
+  const watching = readerWith({ run: (program, args, options) => { calls.push(args); return run(program, args, options); } });
+  const found = await watching.latest(project, [TASKS, TRACKER]);
+  assert.deepEqual([found[TASKS].text, found[TRACKER].text], [NOBODY, '{ "a": 1 }\n']);
+  assert.deepEqual([found[TASKS].commit, found[TRACKER].commit, found[TRACKER].state, found[TRACKER].branch], [latest, latest, 'read', 'main']);
+  assert.deepEqual(['ls-remote', 'fetch'].map((name) => calls.filter((args) => args.includes(name)).length), [1, 1]);
+  git(theirs, 'rm', '-q', inState(TRACKER));
+  git(theirs, 'commit', '-q', '-m', 'three');
+  git(theirs, 'push', '-q', 'origin', 'main');
+  const without = await main.latest(project, [TRACKER, TASKS]);
+  assert.deepEqual([without[TRACKER].state, without[TRACKER].text, without[TASKS].state], ['absent', null, 'read'], 'one that is not there takes nothing from the other');
+  await rm(remote, { recursive: true });
+  const none = await main.latest(project, [TASKS, TRACKER]);
+  assert.deepEqual([none[TASKS].state, none[TRACKER].state, none[TRACKER].text], ['not-fetched', 'not-fetched', null], 'and the older copy does not take its place');
+  await assert.rejects(main.latest(project, [TASKS, 'other.json']), /no such file/);
+  assert.deepEqual(await readdir(COPIES), []);
+});
+
 test('no program that the project names is started by the fetch', { skip: process.platform === 'win32' && 'the programs are scripts of a shell' }, async () => {
   const { project, remote } = await group(FILES);
   const [program, ran] = [path.join(project, 'program.sh'), path.join(project, 'ran')];

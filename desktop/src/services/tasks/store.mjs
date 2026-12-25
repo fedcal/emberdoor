@@ -157,8 +157,8 @@ export function createStore({ dataStore, project, digest }) {
     async save(tasks, { without = [] } = {}) {
       const folder = project.need();
       const { good, repaired, refused } = sorted(tasks);
-      // A platform can name a task twice in one reading: the last one holds.
       if (!without.every((id) => id.startsWith('local:'))) throw new Error('only a task of this computer can go away');
+      // A platform can name a task twice in one reading: the last one holds.
       const once = [...new Map(good.map((task) => [task.id, task])).values()];
       const gone = refused.length > 0 ? [] : without;
       if (once.length > 0 || gone.length > 0) await inTurn(() => write(folder, once, gone));

@@ -30,13 +30,18 @@ async function placeOn(given, folder, provider) {
   return (await placesIn(given, folder))[provider];
 }
 
-/** What is not over: `{ writeId, id, key, title, provider, account, at, outcome, calls }`, only of the tasks of the project that is open. */
-async function unfinished({ store, history }, writes) {
+/** The task of a write, as the project that is open has it, or null. The list of the writes is one for all the projects. */
+const recordOf = async ({ store, history }, task) => (task?.startsWith('local:') ? store.read(await idNow(history, task)).catch(() => null) : null);
+
+/**
+ * What is not over: `{ writeId, id, key, title, provider, account, at, outcome, calls }`, only of the tasks of the project that is open. One
+ * that is all done is here only while its task has no place under its number: after that nothing of it is left to say.
+ */
+async function unfinished(services, writes) {
   const found = [];
   for (const { task, ...write } of writes) {
-    if (!task?.startsWith('local:')) continue;
-    const record = await store.read(await idNow(history, task)).catch(() => null);
-    if (record) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read, provider: sourceAt(write.place).provider });
+    const record = await recordOf(services, task);
+    if (record && (write.outcome !== 'done' || isOnlyHere(record))) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read, provider: sourceAt(write.place).provider });
   }
   return found;
 }
@@ -64,9 +69,16 @@ async function wholeOf({ tasks }, { id, split, typed = '' }, isThere) {
   return { task, parts: partsOf(split, conditions) };
 }
 
+const fresh = (records, of = null) => ({ records, of, isSaved: false, isOut: false });
+/** The page can still be about a task that has just taken its number: it is told which one. */
+async function movedOn(road, id) {
+  const made = id.startsWith('local:') ? await road.already(id, road.withGuard()) : null;
+  if (!made) throw new CommandError('unexpected');
+  return { state: 'no', reason: 'not-allowed', detail: 'made-already', ...made };
+}
+
 function preparing(given, road, draw) {
   const { project, tasks } = given;
-  const fresh = (records, of = null) => ({ records, of, isSaved: false, isOut: false });
   const recordsFor = async (folder, parts) => {
     const keys = await freeKeys(folder, tasks.store, { count: parts.length, draw });
     project.need();
@@ -83,8 +95,10 @@ function preparing(given, road, draw) {
         const record = localTask(key, { ...request.draft, kind: null });
         return road.prepare(folder, record, fresh([record]), choice);
       }
-      const record = await tasks.store.read(String(request.id));
-      if (!record || !isOnlyHere(record)) throw new CommandError('unexpected');
+      const id = String(request.id);
+      const record = await tasks.store.read(id);
+      if (!record) return movedOn(road, id);
+      if (!isOnlyHere(record)) throw new CommandError('unexpected');
       return road.prepare(folder, record, { ...fresh([]), isSaved: true, isOut: true }, choice);
     },
     /** All the parts are read and shown together; each is sent with a yes of its own. */
@@ -140,9 +154,11 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
       const now = open.filter(({ task }) => !road.sending.has(task));
       return { state: answer.state, writes: await unfinished({ store, history }, now), placed: placed.map(({ id, key }) => ({ id, key })) };
     },
-    /** What is left of one that stopped half way, shown again. The task has its number already. */
+    /** What is left of one that stopped half way, shown again. The task has its number already. Only this sends, so only this asks that the task be of the
+     * open project: a write of another one can hold a task here, and then it must be possible to look at it and to let it go. */
     async resume(folder, writeId) {
       const { task, place } = await find(writeId);
+      if (!await recordOf({ store, history }, task)) throw new CommandError('unexpected');
       const answer = await writes.resume(writeId);
       if (answer.state !== 'ready') return answer;
       road.previews.set(answer.preview.id, { folder, group: { records: [], of: null, isSaved: true, isOut: true }, id: task, place });

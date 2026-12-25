@@ -48,7 +48,9 @@ export async function opened({ steps = [{ what: 'title', after: 'B' }], goes, va
   const clock = { at: Date.parse('2026-12-25T11:50:00Z') };
   const { waiting, again, minute } = createMinutes(clock);
   const told = [];
-  const given = testHost({ project, tasks: { store, writes, history }, tell: (name) => told.push(name), askToConfirm: async (dialog) => { said.dialogs.push(dialog); return said.answer; } });
+  // With `said.refuses` the store takes no record, and says so without an error.
+  const strict = { ...store, save: async (records, more) => (said.refuses ? { repaired: [], refused: records.map(({ id }) => ({ id })) } : store.save(records, more)) };
+  const given = testHost({ project, tasks: { store: strict, writes, history }, tell: (name) => told.push(name), askToConfirm: async (dialog) => { said.dialogs.push(dialog); await said.whileAsking?.(); return said.answer; } });
   const start = () => commands(given, { platforms: { github: platform }, again, now: () => new Date(clock.at) });
   const run = start();
   await store.save(tasks);

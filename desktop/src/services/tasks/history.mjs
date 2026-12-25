@@ -8,7 +8,9 @@
  *                                 lines, or all, could not be read, and `entries` has the others
  *   forget(task)                  with everything that was left beside it
  *
- * A line that cannot be read stays in the file where it is, so it is told each time until the task is forgotten.
+ * A line that cannot be read stays in the file where it is, so it is told each time until the task is forgotten. When it is the
+ * whole file, or the file is gone and only an older copy lies beside it, an empty line (null) takes the place of what was lost: so
+ * what is added later never makes the history look whole. Who must not do a thing twice counts on that (write-keeper.mjs).
  *
  * `task` is the id of the task. A write that nobody said a task for is under its own `writeId`.
  */
@@ -25,10 +27,12 @@ export function createHistory({ dataStore, now = () => new Date() }) {
   let last = Promise.resolve();
   const inTurn = (work) => { const turn = last.then(work); last = turn.catch(() => {}); return turn; };
   async function read(task) {
-    const { state, value } = await records.load(task);
-    const lines = Array.isArray(value) ? value : [];
+    const { state, value, aside } = await records.load(task);
+    const own = Array.isArray(value) ? value : [];
+    const isLost = aside || state === 'damaged' || (state === 'found' && own !== value);
+    const lines = isLost ? [null, ...own] : own;
     const entries = lines.filter(isLine);
-    return { state: state === 'found' && (lines !== value || entries.length < lines.length) ? 'damaged' : state, entries, lines };
+    return { state: state === 'found' && entries.length < lines.length ? 'damaged' : state, entries, lines };
   }
   return {
     read: (task) => inTurn(async () => { const { state, entries } = await read(task); return { state, entries }; }),
