@@ -306,6 +306,23 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     await late.session.lookForCreate('w-9');
     assert.deepEqual([late.view().items.map(({ title }) => title), late.said()], [[DRAFT.title, 'Another'], 'taskCreate.looked.unknown'], 'the first is not lost, and a step is still not known');
   });
+  test('a write of another project says so, with the folder to open, and stays said after a look that cannot tell', async () => {
+    const HELD = { state: 'no', reason: 'not-allowed', detail: 'one-is-unknown', writeId: 'w-9' };
+    for (const [language, words] of [['en', /another project[^<]*\/work\/\uFFFDother/], ['it', /altro progetto[^<]*\/work\/\uFFFDother/]]) {
+      const one = await open({ 'taskCreate.prepare': { ...HELD, elsewhere: '/work/\u202Eother' }, 'taskCreate.look': UNKNOWN }, language);
+      typed(one.session);
+      await one.session.previewCreate();
+      assert.match(await drawn(one), words);
+      await one.session.lookForCreate('w-9');
+      const page = await drawn(one);
+      assert.match(page, words);
+      assert.doesNotMatch(page, /id="let-go/);
+    }
+    const mine = await open({ 'taskCreate.prepare': HELD });
+    typed(mine.session);
+    await mine.session.previewCreate();
+    assert.doesNotMatch(await drawn(mine), /another project/);
+  });
   test('one that is there already has its number and no button that sends', async () => {
     for (const [notKept, words] of [[undefined, /#74 is on GitHub already[\s\S]*Open #74/], [{ key: '74' }, /#74 is on GitHub already[\s\S]*could not write that here/]]) {
       const one = await open({ 'taskCreate.task': { task: MINE, papers: null }, 'taskCreate.prepare': { ...ALREADY, ...(notKept ? { placed: null, notKept } : {}) } }, 'en', (s) => s.beginSending(MINE.id));

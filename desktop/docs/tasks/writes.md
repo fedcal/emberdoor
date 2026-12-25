@@ -42,7 +42,7 @@ There are three ways out, and no time ends it:
    **Without the number nothing is recognised by its words**: those that look the same are in `candidates`, for the person to look at, and the write stays `unknown`. The numbers
    that other open writes, or earlier ones of the same task, have made are left out. One made for another task, and finished, may be among them.
 2. `itIsThis(writeId, candidate)`: the person says that one of the `candidates` is what was sent. The app looks again first, so only one that the platform shows at that moment can be chosen, and
-   then asks in a dialog. One that another task of this computer has is refused (`taken`), and so is one of which that cannot be read (`taken-not-known`). An imported task that is only a copy of it is no obstacle. The call becomes `done` with `saidBy: 'person'` and
+   then asks in a dialog. One that another task of this computer has is refused (`taken`), and so is one of which that cannot be read (`taken-not-known`). An imported task that is only a copy of it is no obstacle. Only the tasks of the open project are compared, so whoever calls it first makes sure that the write is of that project. The call becomes `done` with `saidBy: 'person'` and
    without `readBack`: **said, and not proven**, on the page and in the history. Nothing is sent, and what is left of the write can go on. The app never chooses by itself, also when there is only one.
 3. `letGo(writeId)`: the person looked on the platform and says so in a dialog. After that the app can write the same thing a second time.
 

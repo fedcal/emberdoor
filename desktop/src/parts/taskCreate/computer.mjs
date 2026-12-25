@@ -136,14 +136,29 @@ async function lookedAt({ tasks }, folder, id) {
   return { task, papers: isThere ? papers : null };
 }
 
-/** The writes that are not over, and the three things that a person can do with one. Each names it by its `writeId`. */
-function finishing({ tasks: { store, history, writes } = {} }, road) {
+/** The write of a new task that a request names. */
+function finding({ store, history, writes }) {
   async function find(writeId) {
     const open = await writes.open();
     const one = open.state === 'ok' ? open.writes.find((write) => write.writeId === writeId && write.kind === 'create') : null;
     if (!one) throw new CommandError('unexpected');
     return one;
   }
+  /**
+   * The same, only when the open project has its task: for what sends, and for what says which number the task has, because only the
+   * tasks of the open project are compared then. A write of another one can hold a task here, so it can be looked at and let go from here.
+   */
+  async function findOwn(writeId) {
+    const one = await find(writeId);
+    if (!await recordOf({ store, history }, one.task)) throw new CommandError('unexpected');
+    return one;
+  }
+  return { find, findOwn };
+}
+
+/** The writes that are not over, and the three things that a person can do with one. Each names it by its `writeId`. */
+function finishing({ tasks: { store, history, writes } = {} }, road) {
+  const { find, findOwn } = finding({ store, history, writes });
   return {
     async all() {
       const answer = await writes.open();
@@ -154,11 +169,9 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
       const now = open.filter(({ task }) => !road.sending.has(task));
       return { state: answer.state, writes: await unfinished({ store, history }, now), placed: placed.map(({ id, key }) => ({ id, key })) };
     },
-    /** What is left of one that stopped half way, shown again. The task has its number already. Only this sends, so only this asks that the task be of the
-     * open project: a write of another one can hold a task here, and then it must be possible to look at it and to let it go. */
+    /** What is left of one that stopped half way, shown again. The task has its number already. */
     async resume(folder, writeId) {
-      const { task, place } = await find(writeId);
-      if (!await recordOf({ store, history }, task)) throw new CommandError('unexpected');
+      const { task, place } = await findOwn(writeId);
       const answer = await writes.resume(writeId);
       if (answer.state !== 'ready') return answer;
       road.previews.set(answer.preview.id, { folder, group: { records: [], of: null, isSaved: true, isOut: true }, id: task, place });
@@ -174,7 +187,7 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
     },
     /** The person points at one that looks the same. `said` and `ended` are the only answers after which the task may have a number. */
     async itIsThis(writeId, number) {
-      const { task, place } = await find(writeId);
+      const { task, place } = await findOwn(writeId);
       const guarded = road.withGuard();
       const { answer, result } = await writes.itIsThis(writeId, number);
       const known = ['said', 'ended'].includes(answer) ? await after(task, place, result, guarded) : { placed: null };
@@ -186,6 +199,20 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
   };
 }
 
+/**
+ * A refusal that names a write to look at first, with `elsewhere`: the folder of the project that has its task, when the open one does not.
+ * It can be decided only there. Without one that is known the answer stays as it was: this only tells. What another project can hold here is
+ * a new task without a number, so the one of that write is still under its key of this computer.
+ */
+async function withFolder({ tasks: { store, writes } }, folder, answer) {
+  if (!answer.writeId) return answer;
+  try {
+    const { task } = (await writes.open()).writes.find(({ writeId }) => writeId === answer.writeId);
+    const having = (await store.folders()).filter(({ tasks }) => tasks.some(({ id }) => id === task)).map((one) => one.folder);
+    return having.length === 0 || having.includes(folder) ? answer : { ...answer, elsewhere: having[0] };
+  } catch { return answer; }
+}
+
 /** `places`, `platforms` and `draw` are for the tests. */
 export function commands(given, { places = createGithubPlaces(given), platforms = { github: createGithubRead(given), jira: createJiraProgram(given) }, draw } = {}) {
   const { project, openListed } = given;
@@ -193,12 +220,13 @@ export function commands(given, { places = createGithubPlaces(given), platforms 
   const prepare = preparing(given, road, draw);
   const finish = finishing(given, road);
   const here = (act) => async (request) => act(project.seen(request), request);
+  const told = (act) => async (folder, request) => withFolder(given, folder, await act(request));
   return {
     'taskCreate.ways': limited(here((folder) => waysOf(given, folder, { places, jira: platforms.jira })), SELDOM),
     'taskCreate.task': here((folder, { id }) => lookedAt(given, folder, id)),
     'taskCreate.open': here(() => finish.all()),
-    'taskCreate.prepare': limited(prepare.one, SELDOM),
-    'taskCreate.prepareParts': limited(prepare.parts, SELDOM),
+    'taskCreate.prepare': limited(here(told(prepare.one)), SELDOM),
+    'taskCreate.prepareParts': limited(here(told(prepare.parts)), SELDOM),
     'taskCreate.keepParts': project.changing(limited(prepare.partsHere, SELDOM)),
     'taskCreate.send': project.changing(here((folder, { previewId }) => road.send(folder, previewId))),
     'taskCreate.resume': here((folder, { writeId }) => finish.resume(folder, writeId)),
