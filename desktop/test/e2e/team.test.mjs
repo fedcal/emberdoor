@@ -94,6 +94,7 @@ describe('the team of a task', { skip }, () => {
     await press(`team-remove-${WRITER}`);
     await s.page.locator('#team-panel').waitFor();
     assert.equal(await focused(), 'team-panel');
+    assert.deepEqual((await runAxe(s)).wrong, []);
     await press('team-remove-no');
     await s.page.locator('#team-panel').waitFor({ state: 'detached' });
     assert.equal(await focused(), `team-remove-${WRITER}`);
@@ -113,6 +114,7 @@ describe('the team of a task', { skip }, () => {
     assert.equal(await focused(), 'team-panel');
     assert.equal(await s.page.locator('[id="team-pick-yes"]').getAttribute('aria-disabled'), 'true');
     assert.equal(await s.page.locator('select#team-pick').inputValue(), '');
+    assert.deepEqual((await runAxe(s)).wrong, []);
     await s.page.locator('select#team-pick').selectOption('emberdoor-dev:python-engineer');
     await press('team-pick-yes');
     await s.page.locator('#team-panel').waitFor({ state: 'detached' });
@@ -131,4 +133,22 @@ describe('the team of a task', { skip }, () => {
       if (process.env.TEAM_SHOTS) await s.page.screenshot({ path: path.join(process.env.TEAM_SHOTS, `team-${width}-${scheme}.png`), fullPage: true });
     });
   }
+
+  test('the departments, read by the computer\'s side: by keyboard, at both widths, light and dark, and still', async () => {
+    await act(s.page, 'show', 'departments');
+    const agents = 'emberdoor-research:technical-writer';
+    await s.page.locator('#department-research').waitFor();
+    assert.equal(await s.page.getByText(agents).count(), 0);
+    await press('department-research-agents');
+    await s.page.getByText(`Who writes the documents · ${agents}`).waitFor();
+    for (const [width, scheme] of [[1280, 'light'], [1280, 'dark'], [320, 'light'], [320, 'dark']]) {
+      await s.page.emulateMedia({ colorScheme: scheme, reducedMotion: 'no-preference' });
+      await s.page.setViewportSize({ width, height: 900 });
+      assert.deepEqual((await runAxe(s)).wrong, [], `${width} ${scheme}`);
+      assert.ok(await s.script('document.documentElement.scrollWidth <= innerWidth'), `${width} ${scheme}`);
+      // A change of theme fades the colours once; nothing may go on after it.
+      await s.page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'), null, { timeout: 2000 })
+        .catch(async () => assert.fail(`still moving: ${await s.script("JSON.stringify(document.getAnimations().map((one) => [one.constructor.name, one.animationName ?? one.transitionProperty, one.effect.target?.id, one.effect.target?.className]))")}`));
+    }
+  });
 });

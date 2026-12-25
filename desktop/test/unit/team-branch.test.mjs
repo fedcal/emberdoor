@@ -117,6 +117,10 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     s.now.meanwhile = async () => { folder = '/elsewhere'; };
     await assert.rejects(s.change('add', { agent: ADDED }), { code: 'other-project' });
     assert.equal(s.tip(), at);
+    await assert.rejects(departments(s.given, { ask: s.ask })['departments.read']({ project: s.folder }), { message: 'other-project' });
+    // The engine asks by task, and the records of the tasks are one set for each folder: here only the folder is missing.
+    folder = null;
+    await assert.rejects(teamOf(s.task), { message: 'no-project' });
   });
 
   test('the team changes only while the task is assigned', async () => {
