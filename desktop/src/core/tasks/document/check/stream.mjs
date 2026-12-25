@@ -181,9 +181,19 @@ const READ = {
   escape(state, piece) { quiet(state); must(/[!-/:-@[-`{-~]/.test(state.source[piece.to] ?? '')); },
   join: (state) => say(state, ' '),
   break(state) { quiet(state); put(state, { k: 'break' }); Object.assign(state, { near: false, last: ' ', marked: false }); },
-  on(state, piece, characters) { quiet(state); state.on[flagOf(characters)] += 1; state.marked = true; },
+  // A sign with a space on its inner side marks nothing: it is the sign of a product, or a star.
+  on(state, piece, characters) {
+    quiet(state);
+    must(/\S/.test(state.source[piece.to] ?? ''));
+    state.on[flagOf(characters)] += 1;
+    state.marked = true;
+  },
   // Marks round nothing would be signs that nobody sees go.
-  off(state, piece, characters) { quiet(state); state.on[flagOf(characters)] -= 1; must(!state.marked && state.on[flagOf(characters)] >= 0); },
+  off(state, piece, characters) {
+    quiet(state);
+    state.on[flagOf(characters)] -= 1;
+    must(!state.marked && state.on[flagOf(characters)] >= 0 && /\S/.test(state.source[piece.from - 1]));
+  },
   tick(state, piece, characters) {
     quiet(state);
     const length = characters.split('`').length - 1;

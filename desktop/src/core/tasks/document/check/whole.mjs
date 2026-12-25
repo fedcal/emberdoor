@@ -10,6 +10,7 @@
  */
 import { visible } from '../../../plain.mjs';
 import { drawn, headingsIn } from './drawn.mjs';
+import { meaning } from './grammar.mjs';
 import { stream } from './stream.mjs';
 
 const LONGEST = 2048;
@@ -45,7 +46,10 @@ function isListed(gone, { from, to }) {
   return low < gone.length && gone[low].from <= from && gone[low].to >= to;
 }
 
-/** Whether these characters, as they are written, are this address. */
+/** An address with its escapes and then its entities read. */
+const readAs = (characters) => characters.replace(/\\([!-/:-@[-`{-~])/g, '$1').replace(/&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|[A-Za-z]{2,8});/g, (one) => meaning(one) ?? one);
+
+/** Whether these characters are this address. */
 function writes(characters, { kind, address, host }) {
   if (kind === 'web') {
     try {
@@ -69,9 +73,8 @@ function leadsTo(source, gone, { to, shown, own }, link) {
     // As the words of the link, or as its address: then every character of it is there.
     return writes(characters, link) && (!own || link.address.toLowerCase().includes(characters.toLowerCase()));
   }
-  if (own) return false;
-  // Escapes and entities are not read here: the words are listed as they are written.
-  return isListed(gone, to) && (/[\\&]/.test(characters) || writes(characters, link));
+  // Its characters are listed as they are written; the link goes where they lead once escapes and entities are read.
+  return !own && isListed(gone, to) && writes(readAs(characters), link);
 }
 
 function sameSpot(source, gone, wanted, got) {

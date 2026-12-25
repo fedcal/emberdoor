@@ -101,7 +101,9 @@ test('what the page shows is what the source says, value by value', () => {
     ['another address', '[a](https://e.org/x)', change(type('link'), 'address', 'https://evil.example/')], ['another site', '[a](https://e.org/x)', change(type('link'), 'host', 'e.com')],
     ['another address for a mail', '<me@e.org>', change(type('link'), 'address', 'mailto:you@e.org')], ['another file', '[a](docs/a.md)', change(type('link'), 'address', 'docs/b.md')],
     ['a bare address that goes elsewhere', 'https://e.org/x', change(type('link'), 'address', 'https://e.org/y')], ['another address from a definition', '[a][r]\n\n[r]: https://e.org', change(type('link'), 'address', 'https://e.com/')],
-    ['another language', '```js\na\n```', change(type('code'), 'language', 'py')], ['an indent that is gone', '```\nif:\n    a\n```', change(type('code'), 'text', 'if:\na')],
+    ['another address where the written one has a sign to read', '[a][r]\n\n[r]: https://e.org/?a=1&b=2', change(type('link'), 'address', 'https://e.org/?a=1&b=3')],
+    ['another address where the written one has an escape', '[a](docs/a\\_b.md)', change(type('link'), 'address', 'docs/a_c.md')], ['another address where the written one has an entity', '[a](docs/a&amp;b.md)', change(type('link'), 'address', 'docs/a&c.md')],
+    ['another language','```js\na\n```', change(type('code'), 'language', 'py')], ['an indent that is gone', '```\nif:\n    a\n```', change(type('code'), 'text', 'if:\na')],
     ['another level', '# a', change(type('heading'), 'level', 2)], ['a heading of nothing', 'a\n===', change(type('heading'), 'level', 2)],
     ['a node of another kind', 'a', change(type('text'), 'type', 'html')],
     ['a quote that is no quote', '> a', (page) => { page.blocks = page.blocks[0].blocks; }], ['a quote made of nothing', 'a', (page) => { page.blocks = [{ type: 'quote', blocks: page.blocks }]; }],
@@ -130,6 +132,7 @@ test('a sign that could be markup is no markup where it is not', () => {
   const code = (page) => nodes(page.blocks).find((node) => node.type === 'code' && node.mark);
   for (const [name, source, mistake] of [
     ['a power sign as two marks round nothing', '2 ** 3', (page) => { page.blocks[0].children[0].text = '2  3'; reformed(page, 2, 4, [[1, 'on'], [1, 'off']]); }],
+    ['two signs of a product as marks', 'a * b * c', (page) => { page.blocks[0].children = [{ type: 'text', text: 'a ' }, { type: 'text', text: ' b ', emphasis: true }, { type: 'text', text: ' c' }]; reformed(page, 2, 7, [[1, 'on'], [3, 'same'], [1, 'off']]); }],
     ['the last line of code as a quote', '```\na\n>\n```', (page) => { code(page).text = 'a'; reformed(page, 5, 7, [[1, 'space'], [1, 'quote']]); }],
     ['a second sign in quoted code', '> ```\n> a\n> >\n> ```', (page) => { code(page).text = 'a'; reformed(page, 9, 13, [[1, 'space'], [1, 'quote'], [1, 'space'], [1, 'quote']]); }],
     ['the last line of indented code as a quote', '    a\n    >', (page) => { code(page).text = 'a'; reformed(page, 5, 11, [[5, 'space'], [1, 'quote']]); }],

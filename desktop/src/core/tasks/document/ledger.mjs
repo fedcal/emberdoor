@@ -14,8 +14,11 @@ export const emptyLedger = () => ({ ...Object.fromEntries(KINDS_LEFT.map((kind) 
 /** A document with more pieces than this (texts, links, cells, pieces left out) is refused whole too. */
 export const MOST_NODES = 100_000;
 
-/** The same for the pieces of the source, of which a text may have many: signs, spaces, line ends. */
-export const MOST_PIECES = 1_000_000;
+/**
+ * The same for the pieces of the source: signs, spaces and line ends too. The heaviest document of this repository
+ * has about 97,000 of them in 1 MiB; one of nothing but signs would take several hundred MiB of memory.
+ */
+export const MOST_PIECES = 400_000;
 
 /** A limit was passed: `message` is the reason of the refusal. */
 export class TooMany extends Error {}
