@@ -27,11 +27,11 @@ export const ago = (first, last = first) => ({ first: minutes(first), last: minu
 
 /**
  * A Jira in memory. `faults` maps "METHOD /path" to what happens instead, `lags` hides new items from the search, `marks: false`
- * loses the properties of comments, and `now` is the one clock of the site and of the program.
+ * loses the properties of comments. `now` is the clock of the site; the one of the program is ahead of it by `ahead`.
  */
 export async function stand(faults = {}) {
   const jira = {
-    seen: [], status: 'To Do', assignee: null, comments: [], made: [], changes: [], lags: false, marks: true, now: NOW, faults,
+    seen: [], status: 'To Do', assignee: null, comments: [], made: [], changes: [], lags: false, marks: true, now: NOW, ahead: 0, faults,
     transitions: [{ id: '21', name: 'Start', isAvailable: true, fields: {}, to: { id: '3', name: 'In Progress' } },
       { id: '31', name: 'Close', isAvailable: true, to: { id: '4', name: 'Done' }, fields: { resolution: { required: true, hasDefaultValue: false, name: 'Resolution' } } }],
   };
@@ -85,7 +85,7 @@ export async function stand(faults = {}) {
     assert.ok(url.startsWith(`https://${SITE}/rest/api/3/`), `an address that is not of the site: ${url}`);
     return fetch(url.replace(`https://${SITE}`, `http://127.0.0.1:${port}`), init);
   };
-  const deps = { fetchImpl, readKey: async () => ({ ok: true, value: KEY }), now: () => jira.now, limits: { callMs: 400, totalMs: 5000 }, env: {} };
+  const deps = { fetchImpl, readKey: async () => ({ ok: true, value: KEY }), now: () => jira.now + jira.ahead, limits: { callMs: 400, totalMs: 5000 }, env: {} };
   return { jira, port, deps, writes: () => jira.seen.filter((r) => !r.what.startsWith('GET')).length, run: (input, more) => runTask(input, { ...deps, ...more }), close: () => { server.closeAllConnections(); server.close(); } };
 }
 /** One stand-in for one test, closed whatever happens. */

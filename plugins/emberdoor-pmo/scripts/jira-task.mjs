@@ -43,19 +43,24 @@
  *
  * **Nothing is ever sent twice by itself.** Jira has no key against repetitions, so every write reads first; a comment and a new
  * task carry `writeId` as a property (`emberdoor.write`) that is looked for. After an earlier attempt, "nothing arrived" needs all
- * of this: three minutes since the last one began, a clock that agrees with Jira's within five minutes, and, read directly, the
- * history of the task without that change, or every comment since then with none of this account that could be ours. For a new task
- * there is only Jira's search, which may lag, so it stays `unknown` (detail `search-may-lag`) until the search shows it: the person
- * looks in Jira and, if it is not there, makes it as a new change. A comment that somebody has deleted since is not found.
+ * of this: five minutes since the last one began, a clock that agrees with Jira's within one minute, both then and now, and, read
+ * directly, the history of the task without that change, or every comment since then, newest first, with none of this account that
+ * could be ours. A run whose clock does not agree sends nothing (`not-sent`, detail `clocks-differ`). For a new task there is only
+ * Jira's search, which may lag, so it stays `unknown` (detail `search-may-lag`) until the search shows it: the person looks in Jira
+ * and, if it is not there, makes it as a new change.
+ *
+ * **Two limits of that proof.** A request that a network or a proxy holds back, and that arrives after those five minutes, is not
+ * seen in time: if it is sent again in between, it is written twice. A comment that somebody has deleted since is not found.
  *
  * **What the caller must hold,** because this program keeps nothing and cannot see another run of itself:
- *   1. One write at a time for each task, and for each `writeId` of a new one. The earlier run has ended, or was ended, before the next starts.
- *   2. Before each start, save when it begins: `first` once, `last` each time. The run is given what was saved for the attempts before
- *      it. An attempt that answered `not-sent` or `refused` is taken out again; one that answered `unknown`, or nothing, stays.
- *   3. `sentAt: null` only when no attempt is left in that record. Null after an `unknown`, while the search lags, makes a new task twice.
+ *   1. One write at a time for each task, and for each `writeId` of a new one. The caller has seen the earlier run end before the next starts.
+ *   2. A list of the attempts of each `writeId`. Before each `write`, and never for a `look`, which is not an attempt, it saves when that
+ *      one begins. `sentAt` is made from the attempts that were there before: the first and the last. An answer `unknown`, or none,
+ *      leaves the list as it is; `done`, `refused` or `not-sent`, also from a `look`, settles all of them, and the list is emptied.
+ *   3. `sentAt: null` only when that list is empty. Null after an `unknown`, while the search lags, makes a new task twice.
  *
- * One run takes up to 60 seconds for the key, while the system may ask the person to unlock the store, and 100 for the calls. It sends
- * nothing later than 90 seconds after its start. Its answer is at most 4 MiB for `read`; `list` stops after about 8 MiB.
+ * One run takes up to 60 seconds for the key, while the system may ask the person to unlock the store, and 100 for the calls: it is not
+ * ended from outside before 160 seconds. It sends nothing later than 90 seconds after its start. Its answer is at most 4 MiB for `read`; `list` stops after about 8 MiB.
  *
  * `reason` is one of interface 2.1, or `already-so`, `changed` and `not-allowed` of 2.2. `detail` says more, from a closed list, and
  * `note` puts some of them in a sentence. `retryAfter` is the seconds that Jira asks to wait: this program never waits by itself.
@@ -72,11 +77,14 @@ import {
   readTask, readTransitions, readTypes, utc,
 } from './lib/jira-calls.mjs';
 
-/** A run sends nothing after this long, and one call takes 20 seconds at most, so after SETTLED_MS an attempt can send no more. */
+/** A run sends nothing after this long, and one call takes 20 seconds at most. */
 const SEND_BY_MS = 90_000;
-const SETTLED_MS = 180_000;
-/** How far the clock of Jira and this one may be apart for a time to prove anything. */
-const CLOCKS_MS = 300_000;
+/** How far the clock of Jira and this one may be apart, in the run that sends and in the one that looks. */
+const CLOCKS_MS = 60_000;
+/** How long after its start an attempt can no longer arrive: 110 seconds, twice the clocks, and what is left for the way. */
+const SETTLED_MS = 300_000;
+/** From how long before the first attempt to look. More than the clocks, because Jira's time comes in whole seconds. */
+const LOOK_BACK_MS = 2 * CLOCKS_MS;
 const MAX_INPUT = 1024 * 1024;
 const MAX_CANDIDATES = 20;
 
@@ -94,7 +102,7 @@ const NOTES = {
   'too-late': 'This run waited too long, so it sent nothing.',
   'unmarked-comment': 'There is a comment of this account that may be this one.',
   'changed-since': 'It was changed as asked after the first attempt, and changed again since.',
-  'clocks-differ': 'The clock of this computer and the one of Jira differ by more than five minutes.',
+  'clocks-differ': 'The clock of this computer and the one of Jira differ by more than a minute, or Jira did not say its time.',
   'by-anybody': 'It is as asked. Who made the change is not known.',
 };
 
@@ -133,6 +141,7 @@ async function read(client, input, now) {
 
 const MALFORMED = { ok: false, reason: 'unexpected-answer', detail: 'malformed' };
 const refuse = (reason, detail, fields) => ({ ok: false, reason, detail, ...(fields ? { fields } : {}) });
+const CLOCKS = refuse('unexpected-answer', 'clocks-differ');
 
 const stateOf = (issue) => (isName(issue.fields.status?.name) ? { ok: true, value: issue.fields.status.name } : MALFORMED);
 function assigneeOf({ fields: { assignee } }) {
@@ -188,6 +197,7 @@ async function findComment(client, { key, withWhat: { text }, writeId, since, ac
     unmarked ||= isSince(c) && !isName(id);
   }
   if (unmarked) return cannotTell(null, refuse('changed', 'unmarked-comment'));
+  if (since !== null && !r.ordered) return cannotTell(null, refuse('unexpected-answer', 'comments-not-in-order'));
   const allRead = r.steady && !(r.more && isSince(r.comments[0]));
   return since === null || allRead ? { ok: true, before: null, found: 'as-before' } : cannotTell(null, refuse('too-large', 'too-many-comments'));
 }
@@ -262,6 +272,8 @@ const KINDS = {
 async function sendOnce(client, job, before) {
   const kind = KINDS[job.kind];
   if (job.age() > SEND_BY_MS) return { before, outcome: 'not-sent', failure: refuse('stopped', 'too-late') };
+  // The caller saved the time of this attempt by this clock. With a wrong one, a later look could not trust it.
+  if (client.apart() > CLOCKS_MS) return { before, outcome: 'not-sent', failure: CLOCKS };
   const sent = await kind.send(client, job);
   if (!sent.ok) return { before, outcome: { no: 'not-sent', refused: 'refused' }[sent.arrived] ?? 'unknown', failure: sent };
   const made = kind.made ? kind.made(sent.value, job) : undefined;
@@ -283,7 +295,7 @@ function verdict(client, job, now) {
   if (now.found === 'other') return unknown(refuse('changed', 'changed-by-another'));
   if (now.found === 'cannot-tell') return unknown(now.failure);
   if (!job.sentAt || job.now - Date.parse(job.sentAt.last) <= SETTLED_MS) return unknown(refuse('no-network', 'too-early'));
-  if (client.apart() > CLOCKS_MS) return unknown(refuse('unexpected-answer', 'clocks-differ'));
+  if (client.apart() > CLOCKS_MS) return unknown(CLOCKS);
   return { before, outcome: 'not-sent', failure: refuse('no-network', 'did-not-happen') };
 }
 
@@ -307,7 +319,7 @@ function jobOf(input, now, age) {
   const { kind, place, target, with: withWhat } = input.change;
   const { site, writeId, sentAt, accountId } = input;
   // Where to look from: the first attempt, or a little before it for the clocks.
-  const since = sentAt && Date.parse(sentAt.first) - CLOCKS_MS;
+  const since = sentAt && Date.parse(sentAt.first) - LOOK_BACK_MS;
   return { kind, withWhat, after: KINDS[kind].after(withWhat), project: projectOf(place, site), key: target && taskKeyOf(target, site), writeId, sentAt, since, accountId, now, age };
 }
 

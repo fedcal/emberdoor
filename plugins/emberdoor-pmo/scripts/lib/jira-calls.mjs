@@ -277,10 +277,14 @@ export async function readIssue(client, key, extra = {}) {
   return r.value.key === key ? { ok: true, issue: r.value } : no('not-found-or-no-right', 'moved');
 }
 
-/** The newest comments, oldest first. `more`: there are others before them. `steady`: none came or went while the pages were read. */
+/**
+ * The newest comments, oldest first. `more`: there are others before them. `steady`: none came or went while the pages were read.
+ * `ordered`: they came newest first, as Jira documents. Otherwise the ones that were left out may be the new ones.
+ */
 export async function readComments(client, key) {
   const found = new Map();
   const totals = new Set();
+  let [ordered, before] = [true, Infinity];
   for (let at = 0; at < MAX_COMMENTS;) {
     const r = await client.get(['issue', key, 'comment'], { orderBy: '-created', startAt: String(at), maxResults: PAGE });
     if (!r.ok) return r;
@@ -288,11 +292,15 @@ export async function readComments(client, key) {
     if (!Array.isArray(comments) || !Number.isInteger(total) || !comments.every((c) => isText(c?.id) && isObject(c.body) && Number.isFinite(Date.parse(c.created)))) return malformed();
     if (!comments.length && at < total) return malformed();
     totals.add(total);
-    comments.forEach((c) => found.set(c.id, c));
+    for (const c of comments) {
+      ordered &&= Date.parse(c.created) <= before;
+      before = Date.parse(c.created);
+      found.set(c.id, c);
+    }
     at += comments.length;
-    if (at >= total) return { ok: true, comments: [...found.values()].reverse(), more: false, steady: totals.size === 1 };
+    if (at >= total) return { ok: true, comments: [...found.values()].reverse(), more: false, steady: totals.size === 1, ordered };
   }
-  return { ok: true, comments: [...found.values()].slice(0, MAX_COMMENTS).reverse(), more: true, steady: totals.size === 1 };
+  return { ok: true, comments: [...found.values()].slice(0, MAX_COMMENTS).reverse(), more: true, steady: totals.size === 1, ordered };
 }
 
 export const commentText = (comment) => plainText(comment.body).text;

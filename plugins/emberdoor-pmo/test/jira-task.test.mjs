@@ -186,9 +186,9 @@ test('what did not happen is said only once the request cannot arrive any more, 
   for (const input of [MOVE, TAKE, SAY]) {
     const sent = writes();
     assert.deepEqual(await run({ ...input, sentAt: ago(1) }).then((r) => [r.call.outcome, r.detail]), ['unknown', 'too-early']);
-    assert.deepEqual(await run({ ...input, do: 'look', sentAt: ago(5) }).then((r) => [r.call.outcome, r.detail]), ['not-sent', 'did-not-happen']);
+    assert.deepEqual(await run({ ...input, do: 'look', sentAt: ago(6) }).then((r) => [r.call.outcome, r.detail]), ['not-sent', 'did-not-happen']);
     assert.equal(writes(), sent);
-    assert.equal((await run({ ...input, sentAt: ago(5) })).call.outcome, 'done');
+    assert.equal((await run({ ...input, sentAt: ago(6) })).call.outcome, 'done');
     assert.equal(writes(), sent + 1);
   }
   jira.faults = { 'GET /myself': reply(429, {}) };
@@ -278,6 +278,7 @@ const holdsKey = (text) => [KEY, PAIR, Buffer.from(KEY).toString('base64')].some
 
 test('the key is in no argument, output, error or file, even when Jira sends it back', withJira({}, async ({ jira, port }) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-task-'));
+  jira.now = Date.now(); // the real program has the real clock
   const echo = (status) => (res, answer, req) => reply(status, { errorMessages: [req.headers.authorization, KEY], errors: { [KEY]: KEY } })(res);
   try {
     const env = { TEST_JIRA_KEY: KEY };

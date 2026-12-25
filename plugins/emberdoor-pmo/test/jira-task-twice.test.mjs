@@ -23,12 +23,12 @@ test('B1: a second attempt is protected like the first: its request may still ar
   const { jira, run } = s;
   jira.faults = { [COMMENT]: drop };
   assert.equal((await run(SAY)).call.outcome, 'unknown');
-  jira.now = NOW + 5 * MINUTE;
+  jira.now = NOW + 6 * MINUTE;
   jira.faults = { [COMMENT]: arrivesLater(jira) };
   const first = ago(0).first;
   assert.equal((await run({ ...SAY, sentAt: { first, last: first } })).call.outcome, 'unknown');
   jira.faults = {};
-  const both = { first, last: ago(-5).last };
+  const both = { first, last: ago(-6).last };
   await staysUnknown(s, SAY, both, 'too-early');
   jira.late();
   jira.now = NOW + 20 * MINUTE;
@@ -63,7 +63,7 @@ test('a new task that is found with another text or in another project is not "d
   const made = jira.made[0];
   for (const other of [{ ...made, fields: { ...made.fields, description: doc('Another text') } }, { ...made, key: 'OTHER-1' }]) {
     jira.made = [other];
-    assert.deepEqual(said(await run(look(MAKE, ago(5)))), ['unknown', 'read-back-differs']);
+    assert.deepEqual(said(await run(look(MAKE, ago(10)))), ['unknown', 'read-back-differs']);
   }
 }));
 
@@ -79,9 +79,9 @@ test('S1: a run that has waited too long sends nothing', withJira({}, async ({ j
 
 test('S1: "it did not happen" is believed only after the longest time that an attempt can take', withJira({}, async (s) => {
   for (const input of [MOVE, TAKE, SAY]) {
-    await staysUnknown(s, input, ago(121 / 60), 'too-early');
-    await staysUnknown(s, input, ago(180 / 60), 'too-early');
-    assert.deepEqual(said(await s.run(look(input, ago(181 / 60)))), ['not-sent', 'did-not-happen']);
+    await staysUnknown(s, input, ago(181 / 60), 'too-early');
+    await staysUnknown(s, input, ago(300 / 60), 'too-early');
+    assert.deepEqual(said(await s.run(look(input, ago(301 / 60)))), ['not-sent', 'did-not-happen']);
   }
 }));
 
@@ -95,6 +95,7 @@ test('S2: with more new comments than are read, nobody can tell', withJira({}, a
   jira.comments.push(...Array.from({ length: 500 }, (x, n) => other(n, jira.now)));
   await staysUnknown(s, SAY, ago(0), 'too-many-comments');
   // The same number of comments, but the oldest one read is from long before the attempt: all that came after it were read.
+  jira.now = NOW + 6 * MINUTE;
   jira.comments = Array.from({ length: 501 }, (x, n) => other(n, NOW - 600 * MINUTE));
   assert.deepEqual(said(await run(look(SAY, ago(0)))), ['not-sent', 'did-not-happen']);
 }));
@@ -142,8 +143,68 @@ test('a change that another person made as well is there, and it is not said who
   assert.deepEqual(said(await run(look(MOVE, ago(5)))), ['done', 'by-anybody']);
 }));
 
+/** The time that the caller saves when it starts the program, by its own clock. */
+const saved = (jira) => new Date(jira.now + jira.ahead).toISOString().replace('.000', '');
+for (const [name, ahead, input] of [['K1', -10, SAY], ['K2', -4, SAY], ['K3', 10, SAY], ['K4', 10, MOVE], ['a new task', -10, MAKE], ['a person', 10, TAKE], ['just over a minute', 61 / 60, SAY]]) {
+  test(`${name}: a run whose clock is ${ahead.toFixed(1)} minutes ahead of Jira's sends nothing`, withJira({}, async ({ jira, run, writes }) => {
+    jira.ahead = ahead * MINUTE;
+    const at = saved(jira);
+    assert.deepEqual(said(await run(input)), ['not-sent', 'clocks-differ']);
+    assert.equal(writes(), 0);
+    assert.equal((await run(look(input, { first: at, last: at }))).call.outcome, 'unknown');
+    jira.ahead = 0;
+    assert.equal((await run(input)).call.outcome, 'done');
+    assert.equal(writes(), 1);
+  }));
+}
+
+test('K1 and K2 with a clock that is only a little wrong: what may still arrive is not sent again', withJira({}, async (s) => {
+  const { jira, run } = s;
+  jira.ahead = -59 * 1000;
+  const first = saved(jira);
+  jira.faults = { [COMMENT]: arrivesLater(jira) };
+  assert.equal((await run(SAY)).call.outcome, 'unknown');
+  Object.assign(jira, { faults: {}, ahead: 0, now: NOW + 4 * MINUTE });
+  await staysUnknown(s, SAY, { first, last: first }, 'too-early');
+  jira.late();
+  jira.now = NOW + 10 * MINUTE;
+  assert.equal((await run({ ...SAY, sentAt: { first, last: first } })).call.outcome, 'done');
+  assert.equal(jira.comments.length, 1);
+}));
+
+test('K3 and K4 with a clock that is only a little wrong: what arrived is found', withJira({}, async (s) => {
+  const { jira, run } = s;
+  jira.ahead = 59 * 1000;
+  const first = saved(jira);
+  jira.faults = { [COMMENT]: applied(drop), 'POST /issue/PRE-70/transitions': applied(drop) };
+  for (const input of [SAY, MOVE]) assert.equal((await run(input)).call.outcome, 'unknown');
+  jira.comments[0].body = doc('Edited by a person');
+  Object.assign(jira, { faults: {}, ahead: 0, status: 'To Do', now: NOW + 20 * MINUTE });
+  await staysUnknown(s, SAY, { first, last: first }, 'read-back-differs');
+  await staysUnknown(s, MOVE, { first, last: first }, 'changed-since');
+}));
+
+test('an answer of Jira without its time proves nothing, and nothing is sent', withJira({}, async ({ jira, run, writes }) => {
+  jira.faults = { 'GET /myself': (res, answer) => { res.setHeader('Date', 'not a time'); reply(...answer())(res); } };
+  assert.deepEqual(said(await run(SAY)), ['not-sent', 'clocks-differ']);
+  assert.equal(writes(), 0);
+}));
+
+test('P1: comments that do not come newest first prove nothing', withJira({}, async (s) => {
+  const { jira, run } = s;
+  jira.comments = Array.from({ length: 500 }, (x, n) => other(n, NOW - 600 * MINUTE + n));
+  jira.faults = { [COMMENT]: applied(drop) };
+  await run(SAY);
+  jira.now = NOW + 10 * MINUTE;
+  jira.faults = { 'GET /issue/PRE-70/comment': (res, answer, req, url) => {
+    const at = Number(url.searchParams.get('startAt'));
+    reply(200, { startAt: at, total: jira.comments.length, comments: jira.comments.slice(at, at + 100) })(res);
+  } };
+  await staysUnknown(s, SAY, ago(0), 'comments-not-in-order');
+}));
+
 test('with two clocks that do not agree no time proves anything', withJira({}, async (s) => {
-  s.jira.faults = { 'GET /myself': (res, answer) => { res.setHeader('Date', new Date(NOW - 10 * MINUTE).toUTCString()); reply(...answer())(res); } };
+  s.jira.faults = { 'GET /myself': (res, answer) => { res.setHeader('Date', new Date(NOW - 2 * MINUTE).toUTCString()); reply(...answer())(res); } };
   for (const input of [MOVE, TAKE, SAY]) await staysUnknown(s, input, ago(30), 'clocks-differ');
   s.jira.faults = {};
   assert.deepEqual(said(await s.run(look(SAY, ago(30)))), ['not-sent', 'did-not-happen']);
