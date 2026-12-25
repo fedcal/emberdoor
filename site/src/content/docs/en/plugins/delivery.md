@@ -131,7 +131,9 @@ host, the answer is exit code 2, and a check that said `success` becomes `pendin
 
 The address has to be a plain one: `https://host/path`, `ssh://host/path` or `git@host:path`, with a port, a user or, for https, a password if you need them. In the path, the user and the password only letters without accents, digits, `.`, `_` and `-` are taken, with `~` in a password and `%20` for a space in the path. Anything else is refused, also when git could use it: a `%40` in a user, for example. Then leave the user and the password out of the address and let the credential helper of your account give them.
 
-What `git replace` or `.git/info/grafts` changed in the clone is not used. One thing is not noticed: a file of `.git/objects` that somebody wrote over by hand. Run `reconcile` in a clone that only you or your pipeline can write to.
+What `git replace` or `.git/info/grafts` changed in the clone is not used. A clone that borrows objects from another folder is not read at all: `--reference` and `--shared` make one, and so does a link in `.git/objects`. The answer is exit code 2.
+
+One thing is not noticed: false contents that are already in `.git/objects`, because git does not check an object when it reads it. Somebody can have written them there by hand, or the clone can have copied them from another folder of the same disk, for example with `--dissociate`. So run `reconcile` in a new clone from your platform that only you or your pipeline can write to.
 
 **Git settings in the repository.** A setting can start a program or send git somewhere else. So before each call to the remote, the names of the settings in the repository's own files are read, never their values, and only the ones known to do no harm are let through.
 Any other one ends the command with exit code 2 and its name. Take it out of the repository, or set it for your own account with `git config --global`: the settings of your account are your choice. No hook is started, no submodule is entered, and no variable whose name begins with `GIT_` is passed on. So a key named in `GIT_SSH_COMMAND` or `GIT_SSH` is not used: name it in your account, with `git config --global core.sshCommand` or in `~/.ssh/config`.
@@ -142,6 +144,7 @@ Any other one ends the command with exit code 2 and its name. Take it out of the
 | `actions/checkout` with its default token, also with `submodules` | work |
 | `actions/checkout` with `ssh-key` | exit code 2: it writes `core.sshCommand` into the repository. Use the default token |
 | `git clone` with `--filter`, `--sparse` or `--recurse-submodules`, and `actions/checkout` with `filter`, `sparse-checkout` or `lfs` | exit code 2 |
+| `git clone` with `--reference` or `--shared` | exit code 2, also for the commands that ask no remote |
 
 A setting for one address, `http.<address>.extraheader`, is let through only for the host of your repository over https: it is how `actions/checkout` passes its token.
 
@@ -221,7 +224,9 @@ In this version no confirmation counts on a real project: `reconcile` reads no p
 - **It counts only while your platform protects the file.** Every change of `.emberdoor/delivery.json` on the default branch has to need the yes of an `approver` of production, of nobody else, and nobody may go around that. Where `reconcile` cannot see such a rule, or sees that there is none, the entry does not count and the exit code is 2. `emberdoor delivery check` answers 2 as well for a file with such an entry, because it does not read the rule yet.
   Without that rule, anybody who can write to the branch can write an entry, an agent too. An agent that works with the account of a listed person is that person for the platform. The rule is looked at as it is today, not as it was when the entry was merged.
   One change can add an approver and an entry that this approver signs. Whoever reviews the file has to look at both.
-  While the rule is not seen, every `reconcile` that names no task and no release looks again at the finished tasks that rest on an entry: the exit code is 2 and their check becomes `pending`. One that names a task or a release looks only at that. So run it on a schedule without a name. When the rule is back, name the task to get its check back. Name the task as well when you take out the entry of a task that an earlier release had delivered: no other run notices that.
+  While the rule is not seen, every `reconcile` that names no task and no release looks again at the finished tasks that rest on an entry: the exit code is 2 and their check becomes `pending`. One that names a task or a release looks only at that. So run it on a schedule without a name. One question that the platform does not answer is enough for this, and counts like a rule that is not there. When the rule is back, or the platform answers again, name each of these tasks to get its check back.
+  `status` asks no platform. It still shows `delivered, confirmed by`, as recorded, and says below it that the rule was not looked at.
+  Name the task as well when you take out the entry of a task that an earlier release had delivered: no other run notices that.
 - After the step is recorded, the entry may leave the file. A task that an earlier release had already delivered gets no new step: keep the entry there.
 
 That a person accepted the release after a trial does not count as this answer. It could count only if the record held the conditions of that task and the exact release that was tried. Today it does not hold them.
