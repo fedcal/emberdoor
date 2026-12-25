@@ -6053,7 +6053,10 @@ with a frozen instrument moving from **0 of 4 to 4 of 4**.
 
 **Exit criteria:**
 
-- [ ] The kit files exist and `node scripts/validate-assets.mjs` exits 0.
+- [x] The kit files exist and `node scripts/validate-assets.mjs` exits 0. **Met:**
+      `docs/validation/interview-kit.md`, `tester-kit.md` (day-0 and day-14 check-ins), `results.md` and
+      `.github/ISSUE_TEMPLATE/tester-feedback.yml`; `validate-assets` passed in the CI job "Assets
+      conform to AUTHORING.md" at `4da9f8a5` (`v0.3.7`).
 - [x] A test feeds `emberdoor gates report` a fixture log whose events carry file paths and command
       text, and asserts the output contains neither.
 - [ ] One pilot interview, not counted in V1, is run and the changes it caused are recorded in the
