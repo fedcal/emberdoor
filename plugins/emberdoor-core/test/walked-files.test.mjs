@@ -79,9 +79,13 @@ describe('a walk that can reach the tenant file, and deletes or writes it, is as
 
 describe('what cannot reach it, or does not write it, passes', () => {
   test('another name, another folder, a folder left out', async () => {
-    assert.deepEqual(await others(["find . -name '*.log' -delete", "find . -name '*.tmp' -exec rm {} +", "find docs -name '*.json' -delete", 'find docs -type f -delete', 'find . -type d -empty -delete', 'find . -maxdepth 1 -type f -delete', 'find . -mindepth 3 -type f -delete', "find . -type f ! -name '*.json' -delete",
+    assert.deepEqual(await others(["find . -name '*.log' -delete", "find . -name '*.tmp' -exec rm {} +", "find docs -name '*.json' -delete", 'find docs -type f -delete', 'find . -type d -empty -delete', 'find . -maxdepth 1 -type f -delete', 'find . -mindepth 3 -type f -delete',
       "find . -path './node_modules/*' -name '*.json' -exec rm {} +", "find . -path './.[a-z]*' -prune -o -name a.md -exec rm {} +", "find . -path './.*' -prune -o -type f -exec rm {} +", "find . -not -path '*/.*' -name 'd*.json' -exec rm {} +", "find . -name '*.json' | grep -v '/\\.' | xargs rm", "find . -type f | grep docs/ | xargs sed -i s/a/b/",
       "grep -rl --include='*.md' tenant . | xargs sed -i s/a/b/", "grep -rl --exclude-dir='.*' tenant . | xargs sed -i s/a/b/", 'rg -l tenant | xargs sed -i s/a/b/', "git ls-files '*.md' | xargs sed -i s/a/b/", 'find src -name a.js | while read -r f; do rm "$f"; done'], 'none'), []);
+  });
+  // `decisions.jsonl` is a settings file that `*.json` does not name, so leaving those out does not leave it out.
+  test('all but the .json files still reaches decisions.jsonl', async () => {
+    assert.deepEqual(await others(["find . -type f ! -name '*.json' -delete"], ASKED), []);
   });
   test('a command that reads', async () => {
     assert.deepEqual(await others(['find . -name delivery.json', "find . -name '*.json' -exec cat {} +", 'find . -type f -exec grep -l a {} +', 'find . -name delivery.json -exec cp {} /tmp/ \\;', "find . -name '*.json' -exec sh -c 'wc -l \"$1\"' _ {} \\;", 'find . -type f | xargs wc -l', 'find . -type f -print0 | xargs -0 grep -l a',
