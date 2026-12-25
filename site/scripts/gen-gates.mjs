@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GATES, BASH_HEREDOC } from './gates-prose.mjs';
 import { HEREDOC_SAFE_COMMANDS, HEREDOC_MESSAGE_COMMANDS, HEREDOC_MESSAGE_TOOLS } from '../../plugins/emberdoor-core/lib/heredoc-data.mjs';
+import { SECRETS } from '../../plugins/emberdoor-core/lib/secrets.mjs';
 import { secondFolderReason } from '../../plugins/emberdoor-core/lib/state-folder-rules.mjs';
 import { reviewDate, yamlString } from './lib/gen-util.mjs';
 import { codeCell } from './lib/table-cell.mjs';
@@ -21,7 +22,6 @@ const check = process.argv.includes('--check');
 
 const hooks = JSON.parse(fs.readFileSync(path.join(CORE, 'hooks', 'hooks.json'), 'utf8')).hooks;
 const bashSrc = fs.readFileSync(path.join(CORE, 'hooks', 'guard-bash.mjs'), 'utf8');
-const secretsSrc = fs.readFileSync(path.join(CORE, 'lib', 'secrets.mjs'), 'utf8');
 const writeSrc = fs.readFileSync(path.join(CORE, 'hooks', 'guard-write.mjs'), 'utf8');
 
 // Where each script is registered: [{event, matcher, timeout}].
@@ -37,8 +37,7 @@ for (const m of rulesBlock.matchAll(/id:\s*'([a-z0-9-]+)'/g)) {
   const why = rest.match(/why:\s*'((?:\\'|[^'])*)'/);
   bashRules[m[1]] = why ? why[1].replace(/\\'/g, "'") : '';
 }
-const secrets = [...secretsSrc.matchAll(/\{\s*id:\s*'([a-z-]+)',\s*re:\s*(\/.+\/[a-z]*),\s*label:\s*'([^']+)'/g)]
-  .map((m) => ({ id: m[1], re: m[2], label: m[3] }));
+const secrets = SECRETS.map((s) => ({ id: s.id, re: String(s.shape), label: s.label }));
 
 const NO_OVERRIDE_TEXT = 'This rule has no override: the files it guards decide which rules can be overridden.';
 const problems = [];

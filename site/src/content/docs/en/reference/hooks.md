@@ -168,16 +168,16 @@ Runs only when `secretScan` is `true`. Two exemptions, and no directory is exemp
 <!-- gen:secrets -->
 | Detector id | Detects | Pattern |
 |---|---|---|
-| `aws-access-key` | AWS access key id | `\bAKIA[0-9A-Z]{16}\b` |
-| `aws-secret-key` | AWS secret access key | `\baws_secret_access_key\s*[:=]\s*["']?[A-Za-z0-9/+=]{40,}` |
-| `github-token` | GitHub token | `\b(?:gh[pousr]_[A-Za-z0-9]{36,}\|github_pat_[A-Za-z0-9_]{40,})\b` |
-| `anthropic-key` | Anthropic API key | `\bsk-ant-[A-Za-z0-9_-]{20,}\b` |
-| `openai-key` | OpenAI-style API key | `\bsk-(?:(?:proj\|svcacct\|admin)-[A-Za-z0-9_-]{20,}\|[A-Za-z0-9]{32,})\b` |
-| `stripe-key` | Stripe secret key | `\b(?:sk\|rk)_(?:live\|test)_[A-Za-z0-9]{16,}\b` |
-| `slack-token` | Slack token | `\bxox[baprs]-[A-Za-z0-9-]{10,}\b` |
+| `aws-access-key` | AWS access key id | `AKIA[0-9A-Z]{16}(?![0-9A-Z])` |
+| `aws-secret-key` | AWS secret access key | `\b[Aa][Ww][Ss]_[Ss][Ee][Cc][Rr][Ee][Tt]_[Aa][Cc][Cc][Ee][Ss][Ss]_[Kk][Ee][Yy]\s*[:=]\s*["']?[A-Za-z0-9/+=]{40,}\|[Ss][Ee][Cc][Rr][Ee][Tt][_-]?(?:[Aa][Cc][Cc][Ee][Ss][Ss][_-]?)?[Kk][Ee][Yy](?:\\{0,16}["'\x60])?\]?(?:\s\|\\{1,16}[nrt])*(?:(?:=>\|:=\|[:=>,])(?:(?:\s\|\\{1,16}[nrt])\|[{[(=-])*(?:(?:\\{0,16}["'\x60])?[A-Za-z_]{1,20}(?:\\{0,16}["'\x60])?(?:\s\|\\{1,16}[nrt]){0,8}[:=](?:\s\|\\{1,16}[nrt]){0,8})?\|,?(?:\\{0,16}["'\x60])?[Vv][Aa][Ll][Uu][Ee](?:\\{0,16}["'\x60])?(?:\s\|\\{1,16}[nrt]){0,8}[:=](?:\s\|\\{1,16}[nrt]){0,8}\|(?<=[ \t]))(?:\\{0,16}["'\x60]\|\\{1,16}(?:x[0-9A-Fa-f]{2}\|u[0-9A-Fa-f]{4}\|[A-Za-z0-9])\|\s){0,8}(?=(?:[a-z0-9/+]\|\\{1,16}\/){0,39}[A-Z])(?=(?:[A-Z0-9/+]\|\\{1,16}\/){0,39}[a-z])(?=(?:[A-Za-z/]\|\\{1,16}\/){0,39}[0-9+])(?:[A-Za-z0-9/+]\|\\{1,16}\/){40}(?![A-Za-z0-9/+=]\|\\{1,16}\/)` |
+| `github-token` | GitHub token | `gh[pousr]_[A-Za-z0-9]{36,}\|github_pat_(?:(?<=\bgithub_pat_)\|(?=[a-z_]{0,39}[0-9A-Z]))[A-Za-z0-9_]{40,}` |
+| `anthropic-key` | Anthropic API key | `sk-ant-[A-Za-z0-9_-]{20,}\b` |
+| `openai-key` | OpenAI-style API key | `sk-(?:(?:proj\|svcacct\|admin)-[A-Za-z0-9_-]{20,}\b\|[A-Za-z0-9]{32,})` |
+| `stripe-key` | Stripe secret key | `(?:sk\|rk)_(?:live\|test)_[A-Za-z0-9]{16,}` |
+| `slack-token` | Slack token | `xox[baprs]-[A-Za-z0-9-]{9,}[A-Za-z0-9]` |
 | `private-key` | private key block | `-----BEGIN (RSA \|EC \|OPENSSH \|PGP )?PRIVATE KEY-----` |
-| `jwt` | JWT | `\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b` |
-| `connection-string` | database URL with inline password | `\b(postgres(ql)?\|mysql\|mongodb(\+srv)?):\/\/[^\s:@/]+:[^\s:@/]+@` |
+| `jwt` | JWT | `eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b` |
+| `connection-string` | database URL with inline password | `(postgres(ql)?\|mysql\|mongodb(\+srv)?):(?:\\{0,16}\/){2}[^\s:@/]+:[^\s:@/]+@` |
 
 Values allowed by exact match at any path (`DOCUMENTED_EXAMPLES`): `AKIAIOSFODNN7EXAMPLE`, `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`, `AKIAI44QH8DHBEXAMPLE`.
 <!-- /gen:secrets -->
@@ -308,7 +308,7 @@ It only inspects `.json` files under `.emberdoor/blackboard/`. Four messages, in
 
 | Situation | Message |
 |---|---|
-| Not parseable JSON | `Emberdoor: <file> is not valid JSON (<error>). Blackboard artifacts must be parseable JSON — rewrite it.` |
+| Not parseable JSON | `Emberdoor: <file> is not valid JSON, or not a plain file. Blackboard artifacts must be parseable JSON — rewrite it.` |
 | No `schema` field | `Emberdoor: this blackboard artifact has no \`schema\` field. Every artifact must declare its contract id (e.g. "finding.v1") and \`producedBy\`.` |
 | Unknown contract | `Emberdoor: unknown contract "<id>". Available contracts: adr.v1, compliance-check.v1, …` |
 | Fails validation | `Emberdoor: <file> violates <schema>. Fix it before continuing:` followed by one `- ` line per violation |

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-standards",
   "displayName": "Emberdoor Standards",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "A dated list of standards and EU acts, and two checks: which entries must be read again, and which of your files still cite a withdrawn edition.",
   "author": {
     "name": "Federico Calò",

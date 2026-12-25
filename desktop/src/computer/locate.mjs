@@ -45,12 +45,15 @@ export async function withoutProject(searchPath, { project, platform, home, file
   return folders.filter((_, i) => !inside[i]).join(delimiter);
 }
 
-/** `machine.signal`, when there is one, stops it: nobody waits for the answer any more. */
-async function askVersion(program, machine) {
-  const result = await machine.run(program, ['--version'], { cwd: machine.home, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal: machine.signal });
+/** When `machine.signal`, if there is one, is raised, nobody waits for the answer any more. */
+async function askVersion(program, machine, { toEnd = false } = {}) {
+  const result = await machine.run(program, ['--version'], { cwd: machine.home, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal: machine.signal, toEnd });
   const version = result.code === 0 ? VERSION.exec(result.stdout)?.[1] : null;
   return version ? { state: 'found', version, program } : unknown(result.reason ?? 'no-version');
 }
+
+/** No command of Claude Code is cut off: one that is while it renews its sign-in could sign the person out. */
+const askClaude = (program, machine) => askVersion(program, machine, { toEnd: true });
 
 export async function locateNode(machine) {
   const program = await findProgram([machine.platform === 'win32' ? 'node.exe' : 'node'], machine);
@@ -68,14 +71,14 @@ export async function locateNode(machine) {
 export async function locateClaude(machine) {
   if (machine.platform !== 'win32') {
     const program = await findProgram(['claude'], machine);
-    return program ? askVersion(program, machine) : absent();
+    return program ? askClaude(program, machine) : absent();
   }
   const program = await findProgram(['claude.exe'], machine);
-  if (program) return askVersion(program, machine);
+  if (program) return askClaude(program, machine);
   const shim = await findProgram(['claude.cmd'], machine);
   if (!shim) return absent();
   const beside = (...names) => path.win32.join(path.win32.dirname(shim), 'node_modules', '@anthropic-ai', 'claude-code', ...names);
-  if (await machine.files.isFile(beside('bin', 'claude.exe'))) return askVersion(beside('bin', 'claude.exe'), machine);
+  if (await machine.files.isFile(beside('bin', 'claude.exe'))) return askClaude(beside('bin', 'claude.exe'), machine);
   const version = VERSION.exec((await machine.files.readJson(beside('package.json')))?.version ?? '')?.[1];
   return version ? { state: 'found', version, program: null } : unknown('no-version');
 }
@@ -114,9 +117,9 @@ export async function hereIn(list, folder, files) {
   return (one) => here.has(one);
 }
 
-/** Asks Claude Code which plugins are installed: how the program ended, and its `list`, or null when it gave none. */
+/** Asks Claude Code which plugins are installed: how the program ended, and its `list`, or null when it gave none. It is not cut off (`askClaude`). */
 export async function askForPlugins(machine, program, folder, signal) {
-  const { code, reason, stdout } = await machine.run(program, ['plugin', 'list', '--json'], { cwd: folder, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal });
+  const { code, reason, stdout } = await machine.run(program, ['plugin', 'list', '--json'], { cwd: folder, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal, toEnd: true });
   let list = null;
   try { list = JSON.parse(stdout); } catch { /* It is no list: null says so. */ }
   return { code, reason, list: code === 0 && Array.isArray(list) ? list : null };
@@ -127,7 +130,7 @@ export async function askForPlugins(machine, program, folder, signal) {
  * project cannot point the app at its own code.
  */
 export async function locateEmberdoor(machine, claude, project) {
-  if (claude.state !== 'found') return unknown('no-claude');
+  if (claude.state !== 'found') return unknown(claude.reason === 'timeout' ? 'timeout' : 'no-claude');
   if (!claude.program) return unknown('cannot-ask');
   const { list, reason } = await askForPlugins(machine, claude.program, project);
   if (!list) return unknown(reason ?? 'no-list');

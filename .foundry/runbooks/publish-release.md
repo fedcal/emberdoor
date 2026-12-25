@@ -395,8 +395,13 @@ gh run view --repo "$REPO" <RUN_ID> --log | grep -E "WRITES|DRIFT|exceeds"
 The push-trigger ceiling is 300 (raised from 60 in 0.3.1): a run that fits applies by itself, and a
 run that does not is re-run by hand with `max_writes`, which takes at most 300. Afterwards, confirm there is nothing left:
 
+Run it on the `ROADMAP.md` of the released tree, by its own path. `$MAIN` is not fast-forwarded until step 14, so its
+file is the earlier one. A copy saved under another file name shows every issue as changed: each issue body links the
+file by its name. These commands were not run as written.
+
 ```bash
-node "$MAIN/scripts/github-roadmap-sync.mjs" "$MAIN/ROADMAP.md"      # expect "Nothing to change", exit 0
+git -C "$REL" diff --quiet "$TAG" -- ROADMAP.md                     # exit 0: $REL holds the released roadmap
+node "$REL/scripts/github-roadmap-sync.mjs" "$REL/ROADMAP.md"       # expect "Nothing to change", exit 0
 ```
 
 For drift (exit 1), a failed write, or the rules of the tool, see `sync-roadmap-to-github`.
@@ -442,6 +447,10 @@ sessions are using. Wait until no agent is running, update, then restart Claude 
 that added the marketplace before the rename to Emberdoor, it is still registered under the earlier
 name: `claude plugin marketplace list` shows it. Use that name in these commands (`site/src/content/docs/en/start/updating.md`). This step was **not run**
 for 0.3.5 on the day of the release, for this reason.
+
+After a change of plugin names, `claude plugin update` is not enough: install each plugin under its new name and switch
+it on by hand, as `<plugin>@<marketplace>` with the marketplace name in use on that machine. `claude plugin list` shows
+what is installed and on.
 
 Expected: the fast-forward succeeds; the update prints the new version for each plugin (12 went
 0.2.10 to 0.3.0 on 2026-12-08). A plugin reported as "not installed" is not an error. Restart Claude
@@ -716,6 +725,9 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     appeared a second time under a path that differs only in letter case, and the total read lower than it was. Write
     down both figures, the raw one and the one with each real file counted once, and say which is which.
     The floor is measured by the Linux job.
+43. **On macOS a test that gives a large input to `spawnSync` can stay asleep.** The child is not woken and the job
+    hangs until its time limit. Give a large input through a file. Do not raise the limit, and do not run the job again
+    without having found the test that stopped.
 
 ## Definition of done
 
@@ -742,6 +754,10 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-25 - Released 0.3.7 (pull request #395, tag on its merge commit `4da9f8a5`): `Validate`, `Documentation`
+  and `Roadmap sync` (no drift) green on that commit, the four jobs of the `Release` workflow green, 30 plugin tags:
+  there are thirty plugins now, not fifteen. Added trap 43, the roadmap of the released tree in step 11 and the change
+  of plugin names in step 14.
 - 2026-12-25 - Released 0.3.6 (pull request #394, tag on its merge commit `311f4522`): `Validate`,
   `Documentation` and `Roadmap sync` green on that commit, the `Release` workflow green, 15 plugin tags,
   roadmap sync with no writes and no drift; by the record of the release, the board had nothing to change.

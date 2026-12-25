@@ -86,6 +86,17 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   looked for the sister plugins inside the version directory. It now also counts names and `when_to_use`, and descriptions
   written over several lines.
 - `emberdoor doctor` and `emberdoor validate` accept an artifact that is a list, as `blackboard_write` writes it. Before, a valid list was reported as an error.
+## [0.3.8] — 2026-12-25
+
+### Security
+
+- The checks for credentials recognise more written forms and more field names. They are stricter, so a write can be
+  refused more often.
+
+### Fixed
+
+- **Desktop application:** the Plugins page no longer ends a Claude Code command that is slow to answer. It stops
+  waiting, and says to quit the application and open it again.
 
 ## [0.3.7] — 2026-12-25
 

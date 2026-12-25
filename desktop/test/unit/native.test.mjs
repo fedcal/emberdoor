@@ -196,7 +196,7 @@ test('every item of a list has its own fields, and no id is there twice', async 
 });
 
 test('what the command line says of the file, and that it was not asked, has its words in both languages', async () => {
-  const reasons = ['no-check', 'no-file', 'could-not-measure', 'emberdoor', 'cannot-ask', 'disabled', 'state-unknown', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
+  const reasons = ['no-check', 'no-file', 'could-not-measure', 'emberdoor', 'claude-late', 'cannot-ask', 'disabled', 'state-unknown', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
   const checks = [{ verdict: 'ready', reason: null, count: 0 }, { verdict: 'findings', reason: null, count: 3 }, ...reasons.map((reason) => ({ verdict: 'not-checked', reason, count: 0 }))];
   for (const language of ['en', 'it']) for (const check of checks) {
     const answers = { ...ANSWERS, 'config.check': check, 'app.state': { ...ANSWERS['app.state'], settings: defaultPreferences(language) } };

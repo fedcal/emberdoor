@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-accounting",
   "displayName": "Emberdoor Accounting",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Check bookkeeping before the accountant sees it: balanced entries, closed periods, accounts that tie out.",
   "author": {
     "name": "Federico Calò",
