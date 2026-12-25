@@ -13,6 +13,7 @@ const FOLDER = 'docs/tasks/70/approvals';
 
 const last = (world) => JSON.parse(world.there.at(-1));
 const keysOf = ({ title, lines, button }) => [title, ...lines, button].map(([key]) => key.replace('confirm.analysisApproval.', ''));
+const ANNA = { provider: 'github', accountId: '77' };
 const LOCAL = () => taskFrom({ provider: 'local', place: '', sourceId: 'LOCAL-t7kq2m' });
 
 describe('a yes', () => {
@@ -45,13 +46,25 @@ describe('a yes', () => {
   test('nothing is written without the dialog, nor when something changed under it', async () => {
     const changes = [['no', (w) => { w.agreed = false; }, 'cancelled'], ['another version', (w) => { w.onAsk = () => w.save(whole({ risks: 'Newer.' })); }, 'changed'],
       ['a list without them', (w) => { w.onAsk = () => { w.rules = { ...w.rules, text: w.rules.text.replace(/"analysis":\[.*?\]/, '"analysis":[]') }; }; }, 'nobody'],
-      ['a list that is not there any more', (w) => { w.onAsk = () => { w.rules = { state: 'not-fetched' }; }; }, 'rules-not-read'], ['another text on the platform', (w) => { w.onAsk = () => { w.platformTask = taskFrom({ text: 'Another.' }); }; }, 'task-changed'], ['another account', (w) => { w.onAsk = () => { w.me = LUCA; }; }, 'not-on-the-list']];
+      ['a list that is not there any more', (w) => { w.onAsk = () => { w.rules = { state: 'not-fetched' }; }; }, 'rules-not-read'], ['another text on the platform', (w) => { w.onAsk = () => { w.platformTask = taskFrom({ text: 'Another.' }); }; }, 'task-changed'], ['another account', (w) => { w.onAsk = () => { w.me = LUCA; }; }, 'not-on-the-list'], ['another account that may too', (w) => { w.onAsk = () => { w.me = ANNA; }; }, 'changed']];
     for (const [what, change, reason] of changes) {
-      const world = approvalsWorld();
+      const world = approvalsWorld({ approvers: [MARTA, ANNA] });
       change(world);
       const said = await world.approve();
       assert.equal(said.reason ?? said.outcome, reason, what);
       assert.deepEqual([world.dialogs.length, world.here, world.there], [1, [], []], what);
+    }
+  });
+
+  test('to a task whose conditions are only in the record is about all of its words, and the platform is asked for its own', async () => {
+    const task = taskFrom({ conditions: ['The old time is gone'] });
+    const world = approvalsWorld({ task, unread: { platformTask: taskFrom() } });
+    assert.deepEqual([(await world.look()).stop, await world.approve()], [null, { outcome: 'done' }]);
+    assert.equal(last(world).subject.task, (await world.facts()).taskNow, 'the conditions are in what was approved');
+    assert.equal((await world.step()).step, 'in-development');
+    for (const platformTask of [taskFrom({ text: 'Another.' }), taskFrom({ title: 'Another' }), taskFrom({ conditions: ['Another'] })]) {
+      const other = approvalsWorld({ task, unread: { platformTask } });
+      assert.deepEqual([await other.approve(), other.dialogs.length], [{ outcome: 'refused', reason: 'task-changed' }, 0]);
     }
   });
 
@@ -69,8 +82,10 @@ describe('a yes', () => {
     const noText = approvalsWorld();
     noText.task.fields.text.read = null;
     for (const world of [noText, approvalsWorld({ unread: { delivery: 'unread' } })]) assert.deepEqual([(await world.look()).stop, (await world.approve()).reason, (await world.step()).action], ['facts-not-read', 'facts-not-read', null]);
-    assert.equal((await approvalsWorld().approve({ version: 2 })).reason, 'changed');
-    assert.equal((await approvalsWorld().approve({ taskNow: `sha256:${'0'.repeat(64)}` })).reason, 'changed');
+    for (const other of [{ version: 2 }, { document: `sha256:${'0'.repeat(64)}` }, { taskNow: `sha256:${'0'.repeat(64)}` }]) {
+      const world = approvalsWorld();
+      assert.deepEqual([await world.approve(other), world.dialogs.length], [{ outcome: 'refused', reason: 'changed' }, 0], 'it is not even asked');
+    }
   });
 
   test('the page says the same first thing that stops it as the press', async () => {
@@ -276,9 +291,35 @@ describe('a withdrawal', () => {
     assert.deepEqual([await world.drop(), (await world.step()).step], [{ outcome: 'done' }, 'in-development']);
     world.outcome = 'unknown';
     assert.deepEqual(await world.withdraw(), { outcome: 'unknown' });
-    assert.deepEqual(await world.drop(), { outcome: 'refused', reason: 'look-first' });
+    const asked = world.dialogs.length;
+    assert.deepEqual([await world.drop(), world.dialogs.length], [{ outcome: 'refused', reason: 'look-first' }, asked]);
     world.looked = 'done';
     assert.deepEqual([await world.finish(), (await world.look()).waits, (await world.of()).length], [{ outcome: 'done' }, null, 2]);
+  });
+
+  test('one that begins to leave while the person is asked is not dropped', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    world.outcome = 'cancelled';
+    await world.withdraw();
+    world.onAsk = () => { world.open = [{ writeId: 'w', task: world.task.id, kind: 'commit', target: 'analysis/70', commit: '22'.padStart(40, '0') }]; };
+    assert.deepEqual([await world.drop(), (await world.look()).waits !== null], [{ outcome: 'refused', reason: 'look-first' }, true]);
+  });
+
+  test('a yes that is not the last answer any more is not there to be taken back', async () => {
+    const world = approvalsWorld({ approvers: [MARTA, ANNA] });
+    await world.approve();
+    world.add({ by: ANNA, answer: 'no' });
+    assert.deepEqual([(await world.look()).canWithdraw, await world.withdraw()], [false, { outcome: 'refused', reason: 'no-yes' }]);
+    Object.assign(world, { me: null, rules: { state: 'not-fetched' } });
+    assert.deepEqual([(await world.look()).canWithdraw, await world.withdraw()], [false, { outcome: 'refused', reason: 'no-yes' }], 'also when nobody can judge the two');
+    // Their yes came after the no, and does not count since they are off the list: what holds is the no.
+    const off = approvalsWorld({ approvers: [MARTA, ANNA] });
+    off.add({ by: ANNA, answer: 'no' });
+    await off.approve();
+    off.rules = { ...off.rules, text: off.rules.text.replace(JSON.stringify(MARTA), JSON.stringify(LUCA)) };
+    off.now = new Date('2026-12-25T10:01:00Z');
+    assert.equal((await off.withdraw()).reason, 'no-yes');
   });
 
   test('when nobody can read whether one waits, no answer is given at all', async () => {

@@ -53,8 +53,9 @@ function portsOf(world, { store, isLocal }) {
     approvalFiles: {
       read: async () => ({ state: 'ok', there: [...world.strange, ...listed(world.there)], here: isLocal ? [...world.strange, ...listed(world.here)] : listed(world.here) }),
       /** On the branch of this computer only for a task that is only here; of another one there is just a commit. */
-      write: async (_, { make, isLocal: isHere, record, text }) => {
+      write: async (_, { make, isLocal: isHere, record, text, seen }) => {
         if (record) { world.records.push({ ...record, text }); return { ok: true, commit: id(50 + world.records.length) }; }
+        if (seen !== latest(world).commit) return { ok: false, reason: 'changed', detail: 'other-version' };
         if (isHere && world.openIn) return { ok: false, reason: 'not-allowed', detail: 'branch-in-use', folder: world.openIn };
         const number = Math.max(world.here.length, world.there.length) + 1;
         const commit = id(20 + number);

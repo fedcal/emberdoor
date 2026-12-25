@@ -59,12 +59,13 @@ function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, no
   }
   const isSeen = ({ found, taskNow }, seen) => found.versions.length === seen.version && found.document === seen.document && taskNow === seen.taskNow;
 
-  /** The text on the platform now. */
+  /** The words on the platform now. GitHub has no conditions: those are in the record alone, and are a part of what is approved. */
   async function whyNotThatText({ task, taskNow }) {
     if (!isReadAgain(task)) return null;
     const read = await githubRead.read(task.id);
     if (read.state !== 'ok') return 'task-not-read';
-    return digest.sha256(textToHash(read.value)) === taskNow ? null : 'task-changed';
+    const fields = { ...read.value.fields, conditions: read.value.fields.conditions ?? task.fields.conditions };
+    return digest.sha256(textToHash({ fields })) === taskNow ? null : 'task-changed';
   }
   const dialogOf = ({ task, found, right, me }) => ({
     title: say('yes', { version: found.versions.length, key: task.key }), button: say('yes.do', { version: found.versions.length }),

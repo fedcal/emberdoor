@@ -7,6 +7,7 @@ import { taskFrom } from '../tasks/platform.mjs';
 
 const MARTA = { provider: 'github', accountId: '9919' };
 const LUCA = { provider: 'github', accountId: '583231' };
+const ANNA = { provider: 'github', accountId: '77' };
 const LUCAS_MAIL = '583231+luca@users.noreply.github.com';
 const MINE = 'marta@example.invalid';
 const rulesWith = (approvers, members = []) => taskRulesOf({ state: 'read', branch: 'main', commit: 'a'.repeat(40), text: JSON.stringify({ schema: 'task-rules.v1', members, approvers: { analysis: approvers } }) });
@@ -78,6 +79,8 @@ describe('which answers count', () => {
     assert.equal(judged(given(), file()), true);
     for (const [what, more, about] of [
       ['not on the list', { by: LUCA }, {}],
+      ['not on the list, and wrote nothing of it', { by: ANNA }, {}],
+      ['taken off the list since', {}, { rules: rulesWith([ANNA], [LUCA, MARTA]) }],
       ['who says that it is their own work, in a group', { ownWork: true }, {}],
       ['who does not say so, and wrote it', {}, { work: [by('9919+m@users.noreply.github.com')] }],
       ['a list that nobody could read', {}, { rules: taskRulesOf({ state: 'not-fetched' }) }],
