@@ -39,6 +39,7 @@ const en = {
   'taskSync.nothing': 'Nothing',
   'taskSync.more': 'Show all: {what}',
   'taskSync.less': 'Show less: {what}',
+  'taskSync.same-beginning': 'The beginning is the same. The long texts are shown from a little before the place where they differ.',
 
   'taskSync.copy': 'What you see is the copy of {time}.',
   'taskSync.again': 'Read again from {platform}',
@@ -193,6 +194,7 @@ const it = {
   'taskSync.nothing': 'Nulla',
   'taskSync.more': 'Mostra tutto: {what}',
   'taskSync.less': 'Mostra meno: {what}',
+  'taskSync.same-beginning': 'L’inizio è uguale. I testi lunghi si vedono da poco prima del punto in cui sono diversi.',
 
   'taskSync.copy': 'Quello che vedi è la copia del {time}.',
   'taskSync.again': 'Rileggi da {platform}',

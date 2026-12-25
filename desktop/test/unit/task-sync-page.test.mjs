@@ -103,6 +103,30 @@ test('a choice is saved, shown whole as it would be written, and sent only after
   assert.doesNotMatch(look(), /id="sync-(?:waiting|send)"/);
 });
 
+test('two long texts that differ only far down are both shown from there, and the page says so', async () => {
+  const same = 'All of this is the same. '.repeat(60);
+  const app = await opened({ tasks: [taskFrom({ ...START, text: `${same}Before.` })] });
+  await app.here('text', `${same}In red.`);
+  app.there('text', `${same}In blue.`);
+  const { session, look } = await page(app);
+  await session.readSync();
+  const shown = (side) => new RegExp(`id="sync-text-${side}"[^>]*>([^<]*)<`).exec(look())[1];
+  assert.deepEqual(['base', 'mine', 'theirs'].map((side) => [shown(side).startsWith('…'), shown(side).slice(-8)]), [[true, ' Before.'], [true, ' In red.'], [true, 'In blue.']]);
+  assert.match(look(), /id="sync-text-from"[^>]*>[^<]*beginning is the same/);
+  assert.match(look(), /id="sync-text-mine-more"/);
+  session.pickSync('text', 'mine');
+  await session.saveSync();
+  session.leaveSync();
+  const waiting = look();
+  assert.match(waiting, /id="sync-waiting-text"[^>]*>…[^<]*In red\.</);
+  assert.match(waiting, /id="sync-waiting-text-there"[^>]*>…[^<]*In blue\.</);
+  assert.match(waiting, /id="sync-waiting-text-from"/);
+  const short = await both();
+  const other = await page(short);
+  await other.session.readSync();
+  assert.doesNotMatch(other.look(), /id="sync-title-from"/, 'nothing is said where the difference is in sight');
+});
+
 test('it changed again while the person was choosing: the choice stays, nothing is saved, and the new text is looked at first', async () => {
   const app = await both();
   const { session, look, state } = await page(app);

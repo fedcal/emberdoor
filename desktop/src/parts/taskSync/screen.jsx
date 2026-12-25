@@ -4,7 +4,7 @@ import { useInterface } from '../../ui/platform.mjs';
 import { PageState, TaskList } from '../../ui/task-pieces.jsx';
 import { Conflicts, Left } from './conflicts.jsx';
 import { OpenWrites, Result, Review, ToSend } from './sending.jsx';
-import { useSync, Value } from './values.jsx';
+import { differFrom, SameBeginning, useSync, Value } from './values.jsx';
 
 function Again({ word = 'again' }) {
   const { session, say } = useSync();
@@ -67,11 +67,13 @@ function Copy() {
 function ChangedThere() {
   const { view: { last }, field, say } = useSync();
   if (!last || last.changed.length === 0) return null;
-  const cell = (name, side, value) => <Value id={`sync-changed-${name}-${side}`} name={name} value={value} what={`${field(name)}, ${say(`column.${side}`)}`} />;
-  const rows = last.changed.map(({ name, before, now }) => ({ key: name, cells: [field(name), cell(name, 'before', before), cell(name, 'after', now)] }));
+  const cell = (name, side, value, from) => <Value id={`sync-changed-${name}-${side}`} name={name} value={value} from={from} what={`${field(name)}, ${say(`column.${side}`)}`} />;
+  const all = last.changed.map((one) => ({ ...one, from: differFrom(one.before, one.now) }));
+  const rows = all.map(({ name, before, now, from }) => ({ key: name, cells: [field(name), cell(name, 'before', before, from), cell(name, 'after', now, from)] }));
   return (
     <Section id="sync-changed" level={3} title={say('changed')}>
       <Words>{say('changed.explain')}</Words>
+      {all.map(({ name, before, now, from }) => <SameBeginning key={name} id={`sync-changed-${name}`} values={[before, now]} from={from} />)}
       <TaskList label={say('changed')} columns={['field', 'before', 'after'].map((name) => say(`column.${name}`))} rows={rows} />
       <Words quiet small>{say('changed.who')}</Words>
     </Section>
