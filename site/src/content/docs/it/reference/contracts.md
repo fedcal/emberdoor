@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I ventitré schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I ventisei schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I ventitré contratti
+## I ventisei contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -52,6 +52,9 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
+| `handoff.v3` | In incubazione. `handoff.v2` con attività e giro facoltativi | ancora nessuno |
+| `approval.v1` | In incubazione. La risposta di una persona su una versione precisa di un'analisi o di una prova | una persona, nell'app desktop; ancora nulla lo scrive |
+| `task-rules.v1` | In incubazione. Le regole di un gruppo per le sue attività | una persona; ancora nulla lo legge |
 
 ---
 
@@ -670,6 +673,112 @@ viene segnalato da `emberdoor delivery check`, e non rifiutato qui.
 }
 ```
 
+## `handoff.v3`
+
+In incubazione: può cambiare fino alla prima versione dell'app desktop che ha le pagine delle attività. È `handoff.v2` con due campi
+facoltativi per il lavoro che appartiene a un'attività: `task`, la chiave dell'attività, e `round`, un numero da 1 che dice per quale volta
+il lavoro va al destinatario. `handoff.v1` e `handoff.v2` restano validi, e per ora il lavoro nuovo continua a usare la v2.
+
+```json
+{
+  "schema": "handoff.v3",
+  "producedBy": "test-agent",
+  "to": [
+    "next-agent"
+  ],
+  "wave": "development",
+  "status": "awaiting-reply",
+  "artifacts": [
+    {
+      "path": "docs/tasks/PRE-70/analysis.md"
+    }
+  ],
+  "summary": "The export is written and its tests pass.",
+  "task": "PRE-70",
+  "round": 2
+}
+```
+
+## `approval.v1`
+
+In incubazione, come `handoff.v3`. La risposta di una persona (`yes`, `no` o `withdrawn`) su una versione precisa di un'analisi o di una
+prova, un file per ogni risposta. La dà una persona, quindi non ha `producedBy`. È `stated`, cioè dichiarata: chi può scrivere nel
+repository può scriverne una. L'approvazione della produzione qui non ha una forma, perché la conserva la piattaforma.
+
+**Obbligatori:** `schema`, `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement`. Che cosa indica la versione precisa dipende da
+`kind`: un'analisi (`analysis`) richiede `document` e `task`, una prova (`trial`) richiede `commit`, e nessuna delle due può avere un campo
+dell'altra. Il validatore non implementa parole chiave condizionali, quindi la regola sta in
+`plugins/emberdoor-core/lib/contract-rules.mjs`; la applicano `emberdoor validate`, `contract_validate` e l'hook `PostToolUse`. Lo stesso file
+rifiuta un orario che non esiste e un account di `github` o `gitlab` il cui id non è un numero. Per una piattaforma che non conosce, un nome
+di una sola parola non si distingue da un id.
+
+Valido non vuol dire approvato: il contratto non sa chi è nell'elenco degli approvatori.
+
+Un'attività che vive solo su un computer ha una chiave come `LOCAL-t7kq4m`. Una chiave di Jira finisce con un numero da solo e una issue di GitHub
+è un numero, quindi nessuna delle due può avere quella forma.
+
+```json
+{
+  "schema": "approval.v1",
+  "subject": {
+    "kind": "analysis",
+    "id": "PRE-70",
+    "version": 2,
+    "document": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+    "task": "sha256:fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9"
+  },
+  "answer": "yes",
+  "by": {
+    "provider": "github",
+    "accountId": "583231"
+  },
+  "ownWork": false,
+  "at": "2026-12-25T09:30:00Z",
+  "enforcement": "stated"
+}
+```
+
+## `task-rules.v1`
+
+In incubazione, come `handoff.v3`. Le regole di un gruppo per le sue attività, `.emberdoor/tasks.json`: i membri, chi approva un'analisi,
+quali passi possono andare avanti da soli, e i limiti. Lo scrive una persona. **Obbligatori:** `schema`, `members`, `approvers`.
+
+Un elenco di approvatori vuoto o mancante vuol dire nessuno, mai chiunque. `automatic` ha quattro nomi, `taking`, `analysisReady`, `merged`
+e `done`. Un'approvazione, la risposta di una prova e la produzione lì non hanno un nome, quindi un file che ne accende una viene rifiutato.
+
+```json
+{
+  "schema": "task-rules.v1",
+  "members": [
+    {
+      "provider": "github",
+      "accountId": "583231"
+    },
+    {
+      "provider": "github",
+      "accountId": "9919"
+    }
+  ],
+  "approvers": {
+    "analysis": [
+      {
+        "provider": "github",
+        "accountId": "9919"
+      }
+    ]
+  },
+  "automatic": {
+    "taking": "alone-and-tell",
+    "done": "ask"
+  },
+  "limits": {
+    "openTasksEach": 2,
+    "splitAfterDays": 2
+  },
+  "analysisLanguage": "it"
+}
+```
+
 ## Aggiungere un contratto
 
 1. Aggiungi `<sostantivo>.v<major>.schema.json` a `plugins/emberdoor-core/schemas/`, JSON Schema
@@ -690,6 +799,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | Contratto | File | Campi obbligatori | Campi |
 |---|---|---|---|
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
+| `approval.v1` | `schemas/approval.v1.schema.json` | `schema`, `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement` | 9 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
@@ -700,6 +810,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
+| `handoff.v3` | `schemas/handoff.v3.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 19 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `pack.v3` | `schemas/pack.v3.schema.json` | `schema`, `pack`, `boundary` | 9 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
@@ -710,6 +821,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
+| `task-rules.v1` | `schemas/task-rules.v1.schema.json` | `schema`, `members`, `approvers` | 6 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
@@ -734,6 +846,22 @@ proprietà aggiuntive rifiutate.
 | `decision` | `string` | sì | — |
 | `consequences` | `object` | no | — |
 | `supersedes` | `integer\|null` | no | — |
+
+### `approval.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "approval.v1"` | sì | — |
+| `subject` | `object` | sì | — |
+| `answer` | `any` | sì | `yes` \| `no` \| `withdrawn` |
+| `by` | `object` | sì | — |
+| `ownWork` | `boolean` | sì | — |
+| `at` | `string` | sì | pattern `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$` |
+| `enforcement` | `const "stated"` | sì | — |
+| `reason` | `string` | no | length 0–500 |
+| `points` | `array<object>` | no | items 0–200 |
 
 ### `check-result.v1` campi
 
@@ -944,6 +1072,32 @@ proprietà aggiuntive rifiutate.
 | `blockedBy` | `array<string>` | no | — |
 | `tokensSpent` | `integer` | no | — |
 
+### `handoff.v3` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "handoff.v3"` | sì | — |
+| `producedBy` | `string` | sì | — |
+| `to` | `array<string>` | sì | items 1–∞ |
+| `cc` | `array<string>` | no | — |
+| `wave` | `string` | sì | — |
+| `unit` | `string` | no | — |
+| `status` | `string` | sì | `complete` \| `partial` \| `awaiting-reply` \| `blocked` \| `in-progress` |
+| `inReplyTo` | `string\|null` | no | — |
+| `reviewBy` | `string` | no | format date |
+| `requestedAction` | `string` | no | — |
+| `expectedOutput` | `string` | no | — |
+| `assumptions` | `array<string>` | no | — |
+| `artifacts` | `array<object>` | sì | items 1–∞ |
+| `summary` | `string` | sì | length 0–1200 |
+| `openQuestions` | `array<string>` | no | — |
+| `blockedBy` | `array<string>` | no | — |
+| `tokensSpent` | `integer` | no | — |
+| `task` | `string` | no | pattern `^(?!.*\.\.)(?!.*\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]\|[Pp][Rr][Nn]\|[Aa][Uu][Xx]\|[Nn][Uu][Ll]\|(?:[Cc][Oo][Mm]\|[Ll][Pp][Tt])[0-9])(?:\.\|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$` |
+| `round` | `integer` | no | 1–∞ |
+
 ### `pack.v2` campi
 
 proprietà aggiuntive rifiutate.
@@ -1125,6 +1279,19 @@ proprietà aggiuntive rifiutate.
 | `rejected` | `array<object>` | no | items 0–6 |
 | `invertChecks` | `array<object>` | no | items 0–5 |
 | `reScans` | `integer` | no | 0–1 |
+
+### `task-rules.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "task-rules.v1"` | sì | — |
+| `members` | `array<object>` | sì | items 0–500 |
+| `approvers` | `object` | sì | — |
+| `automatic` | `object` | no | — |
+| `limits` | `object` | no | — |
+| `analysisLanguage` | `any` | no | `en` \| `it` |
 
 ### `tenant.v1` campi
 

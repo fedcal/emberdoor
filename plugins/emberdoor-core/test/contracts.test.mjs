@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { validate, loadSchema } from '../lib/emberdoor.mjs';
 import { DISCIPLINE_VALID, DISCIPLINE_INVALID } from './discipline-fixtures.mjs';
+import { TASK_VALID, TASK_INVALID } from './task-contract-fixtures.mjs';
 
 const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'schemas');
 
@@ -23,6 +24,7 @@ const evidence = { kind: 'file', ref: 'src/example.js:10', excerpt: 'const x = 1
 
 const VALID = {
   ...DISCIPLINE_VALID,
+  ...TASK_VALID,
   'fact.v1': {
     schema: 'fact.v1', producedBy: 'test-agent', id: 'fact-0001', type: 'convention', scope: 'project',
     title: 'Use two-space indent', body: 'All source files use two-space indentation.',
@@ -203,6 +205,7 @@ const VALID = {
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
 const INVALID = {
   ...DISCIPLINE_INVALID,
+  ...TASK_INVALID,
   'fact.v1': [
     ['missing required body', (d) => without(d, 'body'), 'missing required property "body"'],
     ['id breaks its pattern', (d) => ({ ...d, id: 'fact-1' }), 'does not match'],
