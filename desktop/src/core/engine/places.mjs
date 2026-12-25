@@ -170,11 +170,11 @@ export function alreadySeated(places, seats) {
 const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'unsure', 'at', 'walk', 'fresh', 'left']);
 const pageOf = (desk) => Object.fromEntries(FOR_THE_PAGE.map((name) => [name, desk[name]]));
 
-/** Whether agents of a run are at work: `some`, `none-now` when all of them have ended, `none-yet` when none has come. */
+/** Whether agents of a run are at work: `some`, or `none-now` when somebody has a desk and none works in it, or `none-yet`. */
 function agentsOf(tasks, { taskId, runId }) {
-  const came = (tasks[taskId]?.desks ?? []).filter(({ worker }) => worker?.runId === runId);
-  if (came.some((desk) => isBusyIn(desk, runId))) return 'some';
-  return came.length > 0 ? 'none-now' : 'none-yet';
+  const desks = tasks[taskId]?.desks ?? [];
+  if (desks.some((desk) => isBusyIn(desk, runId))) return 'some';
+  return desks.some(({ left, worker }) => !left || worker?.runId === runId) ? 'none-now' : 'none-yet';
 }
 const programOf = (tasks, { taskId, phase, since, state, runId }) => ({ taskId, phase, since, state, agents: agentsOf(tasks, { taskId, runId }) });
 

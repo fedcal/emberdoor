@@ -16,7 +16,7 @@ function open({ homeOf = async (folder) => folder.replace(/\.wt$/, ''), folder =
   let seat;
   const state = { folder, held: [], told: 0, ticks: new Set() };
   const made = commands({
-    project: { folder: () => state.folder }, tell: (name) => { assert.equal(name, 'workspace'); state.told += 1; },
+    project: { folder: () => state.folder }, tell: (name) => { assert.equal(name, 'workspace'); if (state.fails) throw new Error('the window is gone'); state.told += 1; },
     engine: { holds: () => state.held, subscribe: (hear) => { listener = hear; } },
     runs: { homeOf, seats: (hear) => { seat = hear; } },
     everyMinute: (act) => { state.ticks.add(act); return () => state.ticks.delete(act); },
@@ -115,6 +115,17 @@ test('when nobody can say of which checkout a folder is, the folder counts as it
   it.say('worker-started', 'r-1', starts(DEVELOPER));
   assert.deepEqual(await it.agentsIn('/a'), [DEVELOPER]);
   assert.ok(asked > 1);
+});
+
+test('one piece of news that could not be taken stops neither the next nor the page', async () => {
+  const it = open();
+  it.hold(hold('/a'));
+  it.state.fails = true;
+  it.say('worker-started', 'r-1', starts(DEVELOPER));
+  await assert.doesNotReject(it.read());
+  it.state.fails = false;
+  it.say('worker-started', 'r-1', starts(WRITER, 't-2'));
+  assert.deepEqual(await it.agentsIn('/a'), [DEVELOPER, WRITER]);
 });
 
 test('a real worktree and its main checkout are one project', async (t) => {

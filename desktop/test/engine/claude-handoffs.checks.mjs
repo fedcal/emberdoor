@@ -64,6 +64,7 @@ test('without a sure name the document is told all the same, and names nobody', 
     'the answer names no document': [uses(ANALYST, 'c1'), answered('c1', 'Done.')],
     'the answer names another one': [uses(ANALYST, 'c1'), answered('c1', keptAs(7))],
     'the words are in the middle of a line': [uses(ANALYST, 'c1'), answered('c1', `He said: ${keptAs(1).split('\n').at(-1)}`)],
+    'the answer is a refusal, which repeats what the agent wrote': [uses(ANALYST, 'c1'), answered('c1', keptAs(1), { is_error: true })],
     'two answers name the same': [uses(ANALYST, 'c1'), uses(ARCHITECT, 'c2'), answered('c1', keptAs(1)), answered('c2', keptAs(1))],
     'its worker has begun again, and news of its earlier run counts as nothing': [uses(ANALYST, 'c1'), starts(ANALYST), answered('c1', keptAs(1))],
   };

@@ -273,7 +273,9 @@ test('a program that is held is there with its phase, and with whether an agent 
   const works = after([tell('worker-started', starts('t-1', DEVELOPER))], ready);
   const ended = after([tell('worker-ended', { ...who(), status: 'completed' })], works);
   assert.deepEqual([ready, works, ended].map((places) => agents(places)[0]), ['none-yet', 'some', 'none-now']);
-  assert.deepEqual(agents(ended, { runId: 'r-2' }), ['none-yet'], 'who worked in an earlier run is not of this one');
+  assert.deepEqual(agents(works, { runId: 'r-2' }), ['none-now'], 'who works in another run is not of this one, and has a desk all the same');
+  assert.deepEqual(agents(after([seat('seat-taken', WRITER)])), ['none-now'], 'and so has who was brought into the team');
+  assert.deepEqual(agents(after([seat('seat-taken', WRITER), freed(WRITER, 1)])), ['none-yet']);
   assert.deepEqual(shownOf(works, [hold({ taskId: null, phase: null, since: null, folder: null, state: 'may-still-run' })]).programs, [{ taskId: null, phase: null, since: null, state: 'may-still-run', agents: 'none-yet' }]);
 });
 

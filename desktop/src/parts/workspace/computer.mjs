@@ -58,7 +58,7 @@ export function commands({ project, engine, runs, tell, everyMinute = eachMinute
     tell('workspace');
   }
   /** One after the other: finding a project takes a moment, and the news of a run count in their order. */
-  const queue = (news, folder) => { if (folder !== null) last = last.then(() => put(news, folder)); };
+  const queue = (news, folder) => { if (folder !== null) last = last.then(() => put(news, folder)).catch(() => console.error('workspace: news-not-taken')); };
   engine.subscribe((news) => {
     folders.look();
     mindTheTime();

@@ -16,7 +16,8 @@ const KEPT = /^Kept with task \S+ as (.+) of the main checkout, /gm;
 const blocksOf = (message, type) => (Array.isArray(message?.content) ? message.content.filter((one) => one?.type === type) : []);
 
 const textOf = ({ content }) => (Array.isArray(content) ? content.filter((one) => one?.type === 'text').map(({ text }) => text).join('\n') : String(content ?? ''));
-const filesIn = (block) => [...textOf(block).matchAll(KEPT)].map(([, file]) => file);
+/** A refusal can repeat what the agent wrote, so it names no file. */
+const filesIn = (block) => (block.is_error === true ? [] : [...textOf(block).matchAll(KEPT)].map(([, file]) => file));
 
 /** The calls of the tool in one run: which wait for an answer, and which worker each file is of. */
 function createCalls(workerOf) {

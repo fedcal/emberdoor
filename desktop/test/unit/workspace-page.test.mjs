@@ -217,8 +217,10 @@ test('a program at work without an agent is said in words, with its phase and si
     ['it', { since: nowAt(65_000), phase: 'code' }, /sta lavorando al codice, da 1 minuto\./],
     ['en', { since: nowAt(5_000) }, /for less than a minute\./],
     ['en', { since: nowAt(2 * 3_600_000) }, /working on the analysis, since .*\d/],
-    ['en', { agents: 'none-now' }, /No agent is at work any more\./],
-    ['it', { agents: 'none-now' }, /Nessun agente è più al lavoro\./],
+    ['en', { agents: 'none-now' }, /No agent is at work now\./],
+    ['it', { agents: 'none-now' }, /Nessun agente è al lavoro adesso\./],
+    ['en', { state: 'may-still-run', since: '2026-12-25T10:20:00Z' }, /may still be working on the analysis\. It began on Dec 25, 2026, /],
+    ['it', { state: 'may-still-run', since: '2026-12-25T10:20:00Z' }, /ancora lavorando all’analisi\. Ha cominciato il 25 dic 2026, /],
     ['en', { state: 'may-still-run', agents: 'some' }, /Claude Code may still be working on the analysis\. Since when is not known\./],
     ['it', { state: 'may-still-run', phase: null, taskId: null }, /Claude Code potrebbe stare ancora lavorando a qualcosa\. Da quando non si sa\./],
   ];
@@ -239,7 +241,7 @@ test('with an agent at work the figure says it, and two programs are told apart 
   const two = await page(programs({}, { taskId: 'github:example/orders#71', phase: 'code' }));
   assert.match(two.words(), /70: Claude Code is working on the analysis[\s\S]*71: Claude Code is working on the code/);
   const ended = await page({ ...told(TEAM.slice(0, 3)), programs: [{ ...PROGRAM, agents: 'none-now' }] });
-  assert.match(ended.words(), /No agent is at work any more/);
+  assert.match(ended.words(), /No agent is at work now/);
   assert.equal(ended.figures().length, 1, 'who has ended keeps the desk');
 });
 
