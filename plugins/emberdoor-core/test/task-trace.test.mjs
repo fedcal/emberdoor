@@ -1,54 +1,19 @@
 /** A handoff says which task it belongs to (docs/requirements/app-tasks-plan.md, slice K4). Real git worktrees; no network. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { after, describe, test } from 'node:test';
+import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
 import { linkedGitDir, mainCheckoutOf, noteStop, readTrace, taskOfWork, taskPlace, writeHandoff } from '../lib/task-trace.mjs';
-import { execFileSync, spawn } from './bounded-spawn.mjs';
+import { spawn } from './bounded-spawn.mjs';
 import { HANDOFF, LOCAL_KEY, UNSAFE_KEYS } from './task-contract-fixtures.mjs';
+import { ENV, WORK, git, placeIn, project, put, read, tempDir, without, worktree } from './task-trace-fixtures.mjs';
 
 const LIB = new URL('../lib/task-trace.mjs', import.meta.url).href;
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
-const made = [];
-after(() => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true }); });
-
-const tempDir = (label) => {
-  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), `emberdoor-trace-${label}-`)));
-  made.push(dir);
-  return dir;
-};
-const HOME = tempDir('home');
-const ENV = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k))), HOME, USERPROFILE: HOME, XDG_CONFIG_HOME: HOME };
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', env: ENV, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-const put = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
-const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-
-/** A project with Emberdoor, and the analyses of `keys` committed on its main branch. */
-function project({ keys = ['PRE-70', 'PRE-71'], state = '.emberdoor' } = {}) {
-  const root = tempDir('project');
-  git(root, 'init', '-q', '-b', 'main');
-  for (const [k, v] of [['user.name', 'Test'], ['user.email', 'test@example.invalid'], ['maintenance.auto', 'false'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
-  put(path.join(root, 'README.md'), 'x\n');
-  put(path.join(root, '.gitignore'), `${state}/blackboard/\n${state}/metrics/\n`);
-  if (state) put(path.join(root, state, 'config.json'), '{}\n');
-  for (const key of keys) put(path.join(root, 'docs', 'tasks', key, 'analysis.md'), '# Analysis\n');
-  git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'start');
-  return root;
-}
-function worktree(root, branch, ...rest) {
-  const dir = path.join(tempDir('tree'), 'work tree');
-  git(root, 'worktree', 'add', '-q', ...(branch ? ['-b', branch] : ['--detach']), dir, ...rest);
-  return dir;
-}
-const without = (doc, ...keys) => Object.fromEntries(Object.entries(doc).filter(([k]) => !keys.includes(k)));
-const WORK = without(HANDOFF, 'schema', 'task', 'round');
-const placeIn = (root, key, state = '.emberdoor') => path.join(root, state, 'blackboard', 'tasks', key);
 const status = (dir) => git(dir, 'status', '--porcelain', '--untracked-files=all');
 
 describe('the task of the work in progress', () => {
@@ -169,7 +134,7 @@ describe('a project with both state folders is written in one and read in both',
   test('two names of one folder are read once', { skip: process.platform === 'win32' }, () => {
     const root = project({ state: OLD });
     fs.symlinkSync(OLD, path.join(root, NEW));
-    assert.deepEqual([1, 2].map(() => writeHandoff(worktree(root, `w${made.length}/PRE-70`), WORK).round), [1, 2]);
+    assert.deepEqual([1, 2].map((n) => writeHandoff(worktree(root, `w${n}/PRE-70`), WORK).round), [1, 2]);
     assert.equal(readTrace(root, 'PRE-70').handoffs.length, 2);
   });
 });

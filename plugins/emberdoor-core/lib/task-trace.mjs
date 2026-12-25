@@ -31,7 +31,8 @@ import { findSecret, secretIn, secretReason } from './write-rules.mjs';
 
 const WRITES = 'handoff.v3';
 const READS = Object.freeze(['handoff.v1', 'handoff.v2', WRITES]);
-const FILE = /^\d{4,9}\.json$/;
+const FILE = /^\d{4,9}\.json$/i; // some disks take .JSON for the same name
+const MAX_SIZE = 1_000_000; // bytes; well below what readPlain() accepts
 const STOPS = 'stops.jsonl';
 const CONTRACT_GATE = 'handoff-contract';
 const LINK_GATE = 'handoff-link';
@@ -96,16 +97,17 @@ function checkoutOf(dir) {
 
 /* ----------------------------------------------------------------- the key */
 
-/** The names of the folders in `docs/tasks`, spelled as the disk has them. */
+/** The names of the folders in `docs/tasks`, spelled as the disk has them. Null when it is there and cannot be read. */
 function taskFolders(top) {
-  try { return fs.readdirSync(path.join(top, 'docs', 'tasks'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { return []; }
+  try { return fs.readdirSync(path.join(top, 'docs', 'tasks'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch (err) { return ['ENOENT', 'ENOTDIR'].includes(err.code) ? [] : null; }
 }
 
 function keyOfBranch({ top, git }) {
   const branch = /^ref: refs\/heads\/(.+?)\s*$/.exec(textOf(path.join(git, 'HEAD')) ?? '')?.[1];
   if (!branch) return unknown('no-branch', 'No branch is checked out here, so nothing says which task this is.');
-  const folders = new Set(taskFolders(top));
-  const keys = [...new Set(branch.split('/'))].filter((part) => isKey(part) && folders.has(part));
+  const folders = taskFolders(top);
+  if (folders === null) return unknown('tasks-not-read', 'The folder docs/tasks cannot be read, so nothing says which task the branch is for.');
+  const keys = [...new Set(branch.split('/'))].filter((part) => isKey(part) && folders.includes(part));
   const shown = cut(clean(branch), 120);
   if (keys.length > 1) return unknown('two-tasks', `The branch "${shown}" names more than one task: ${keys.join(', ')}.`);
   if (!keys.length) return unknown('no-task-on-branch', `The branch "${shown}" does not name a task that has a folder in docs/tasks.`);
@@ -122,7 +124,7 @@ export function taskOfWork(dir, { ordered = null } = {}) {
   if (branch.key !== null && branch.key !== ordered) {
     return unknown('order-and-branch-differ', `The work was ordered for ${ordered}, and the branch is that of ${branch.key}.`);
   }
-  return branch.reason === 'two-tasks' ? branch : { key: ordered, from: 'order' };
+  return ['two-tasks', 'tasks-not-read'].includes(branch.reason) ? branch : { key: ordered, from: 'order' };
 }
 
 /* --------------------------------------------------------------- the place */
@@ -145,7 +147,7 @@ export function taskPlace(dir, key) {
   if (!isKey(key)) return notAKey(String(key));
   const checkout = checkoutOf(dir);
   if (checkout.reason) return checkout;
-  const project = path.join(checkout.main, path.relative(checkout.top, realOf(projectRoot(dir)) ?? checkout.top));
+  const project = path.join(checkout.main, path.relative(checkout.top, realOf(projectRoot(realOf(dir) ?? dir)) ?? checkout.top));
   if (!emberdoorInitialised(project)) return unknown('not-initialised', 'The main checkout has no Emberdoor folder. Run `emberdoor init` there first.');
   const tasks = tasksFolders(project);
   try {
@@ -158,16 +160,19 @@ export function taskPlace(dir, key) {
 
 /* ----------------------------------------------------------------- reading */
 
-/** One file of the folder: `{ file, valid, why, handoff }`. Valid only as a plain file, reached through no link. */
+/**
+ * One file of the folder: `{ file, valid, readable, why, handoff }`. Valid only as a plain file, reached through no link. The
+ * text of one that is not valid is not given; `readable` says whether it is at least an object in JSON.
+ */
 function readHandoff(project, folder, name) {
   const at = path.join(folder, name);
-  const answer = (why, handoff = null) => ({ file: shownFrom(project, at), valid: why.length === 0, why, handoff });
+  const answer = (why, doc = null) => ({ file: shownFrom(project, at), valid: why.length === 0, readable: isObject(doc), why, handoff: why.length ? null : doc });
   let doc;
   try {
     checkWritable(project, at); // it creates nothing, and names a link
     doc = JSON.parse(readPlain(at));
   } catch (err) { return answer([err.code === REFUSED ? err.message : 'it cannot be read as JSON']); }
-  if (!isObject(doc) || !READS.includes(doc.schema)) return answer(['it is not a handoff']);
+  if (!isObject(doc) || !READS.includes(doc.schema)) return answer(['it is not a handoff'], doc);
   return answer([...strayTask(doc, path.basename(folder)), ...problemsOf(doc.schema, doc)], doc);
 }
 
@@ -181,7 +186,7 @@ const problemsOf = (id, doc) => {
   const { schema, dir } = loadSchema(id);
   return tidy([...validate(schema, doc, { schemaDir: dir }), ...contractProblems(id, doc)]);
 };
-const tidy = (why) => why.slice(0, MAX_WHY).map((text) => cut(clean(text), MAX_TEXT));
+const tidy = (why) => why.slice(0, MAX_WHY).map((text) => (findSecret(text) ? 'not shown: it has the form of a credential' : cut(clean(text), MAX_TEXT)));
 const numberOf = (name) => Number(name.slice(0, -'.json'.length));
 const handoffsIn = (project, folder) => namesIn(folder).filter((name) => FILE.test(name)).sort((a, b) => numberOf(a) - numberOf(b)).map((name) => readHandoff(project, folder, name));
 
@@ -196,7 +201,7 @@ function stopFrom(line) {
   if (!isObject(entry) || typeof entry.gate !== 'string') return null;
   const why = Array.isArray(entry.why) ? tidy(entry.why.map(String)) : [];
   return {
-    at: cut(clean(entry.at ?? ''), 20), gate: gateName(entry.gate), what: nameOr(entry.what),
+    at: /^[\dTZ:-]{1,20}$/.test(entry.at) ? entry.at : '', gate: gateName(entry.gate), what: nameOr(entry.what),
     ...(entry.what === 'handoff' ? { by: nameOr(entry.by), wave: nameOr(entry.wave), why } : {}),
   };
 }
@@ -261,10 +266,10 @@ function located(dir, ordered) {
   return place.reason ? place : { key: task.key, place };
 }
 
-/** The detector that matches a string of the document or the JSON it is stored as, read as every place that stores text does. */
+/** The detector that matches a text of the document, the name of a field, or the JSON it is stored as. */
 function secretInDocument(project, doc) {
   const strings = [];
-  const json = JSON.stringify(doc, (_key, v) => { if (typeof v === 'string') strings.push(v); return v; }, 2) ?? '';
+  const json = JSON.stringify(doc, (name, v) => { strings.push(name); if (typeof v === 'string') strings.push(v); return v; }, 2) ?? '';
   return secretIn(gatePolicy(project)?.cfg ?? config(project), [...strings, json].join('\n'));
 }
 
@@ -285,7 +290,8 @@ function refusalOf(project, doc, typed) {
     recordMetric(project, { kind: 'gate_blocked', gate: `secret:${secret.id}`, tool: 'task_handoff' });
     return { gate: `secret:${secret.id}`, why: tidy([secretReason(secret, 'this handoff')]), next: 'Take the credential out, name where it is kept instead, and hand the work over again.' };
   }
-  const why = isObject(doc) ? problemsOf(WRITES, { ...doc, schema: WRITES }) : ['#: expected object'];
+  const large = Buffer.byteLength(JSON.stringify(doc, null, 2) ?? '') > MAX_SIZE;
+  const why = large ? [`#: larger than ${MAX_SIZE} bytes`] : isObject(doc) ? problemsOf(WRITES, { ...doc, schema: WRITES }) : ['#: expected object'];
   if (!why.length) return null;
   recordMetric(project, { kind: 'contract_violation', schema: WRITES, count: why.length });
   return { gate: CONTRACT_GATE, why, next: `Correct what is named here and hand the work over again. The contract is ${WRITES}.` };
@@ -334,7 +340,9 @@ function keep(place, doc) {
     const last = here.length ? numberOf(path.posix.basename(here.at(-1).file)) : 0;
     const { round, note } = roundOf(elsewhere, here, doc);
     const full = { ...doc, ...(round === null ? {} : { round }) };
-    const at = path.join(place.folder, `${String(last + 1).padStart(4, '0')}.json`);
+    const name = `${String(last + 1).padStart(4, '0')}.json`;
+    if (!FILE.test(name)) throw new Error(`There is no number left after ${here.at(-1).file}. Take that file out of the folder if it was put there by hand.`);
+    const at = path.join(place.folder, name);
     try {
       createWhole(place.project, at, `${JSON.stringify(full, null, 2)}\n`);
       return { file: shownFrom(place.project, at), round, note };
@@ -355,7 +363,7 @@ function typedNotes(handoff, key, run, round) {
 /**
  * Keep a handoff with its task. `handoff` is the document without `schema`, `task`, `run` and `round`, which are set here.
  * `run` is the id given by whoever started the work, as `ordered` is; without it the handoff names no run.
- *   { state: 'written', task, round, file, notes }                  `file` is relative to the main checkout
+ *   { state: 'written', task, round, file, notes }                  `file` is relative to the project (taskPlace)
  *   { state: 'rejected', task, gate, why, next, recorded }          nothing was delivered; `why` is on record
  *   { state: 'not-known', reason, say, next }                       no task is known, or the run is no id: nothing was written
  * An error of the disk is thrown, as by every other write of the kernel.
