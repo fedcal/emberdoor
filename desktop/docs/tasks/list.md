@@ -13,6 +13,7 @@ The list is the part `tasks`, slice T1: screens E-01 and E-05.
 | `read(id)` | the task, or null for one that is not here |
 | `save(tasks)` | a list of whole records, new ones and new readings. One that is not whole refuses all of them |
 | `forget()` | deletes every task of the project that has a name in the list, with the copies left beside it |
+| `folders()` | `[{ folder, tasks, whole }]` of every project with a list that can be read, whichever is open |
 
 - **A damaged record is never "gone".** `read` throws `task-damaged`, and `NewerFormat` for one that a newer app wrote. The list names it and shows all the others.
 - Another reading of a task has the same `id`, so it takes the place of the first. A task named twice in one `save` is one task.
@@ -21,7 +22,17 @@ The list is the part `tasks`, slice T1: screens E-01 and E-05.
 - Each record is on the disk before its file has its real name, so one is whole or not there, and a damaged file is one task. That wait, one for each record, is nearly all the time: on a Mac with an SSD 5,000 new ones took 13 to 15 seconds, and 13 to 15 with no store around the files. One wait for each batch would need the batch in one file, where one damage hides 50 tasks.
 - Save a page as it comes: `save` looks at the folder once for each 50, and writes the list twice when there are new names, or never. A page of 100 new ones took 0.3 to 0.6 seconds. A single task created meanwhile waits for the page, not for the import.
 - When tasks have changed, call `tell('tasks')` in your `computer.mjs`: the list asks again. `tell('task')` does the same for the list and for the open task.
-- Nothing calls `forget()` yet: no approved screen has a button for it.
+
+## Deleting the copy
+
+The part `taskCopy` is a piece of the settings with one button. Its question names, by title, the tasks that are only here and those
+with changes that were not sent, and by key those that cannot be read. When they are more than a dialog holds it counts the others,
+and the page behind it has them all. After the yes everything is read again: when something would be lost that was not named, nothing is deleted.
+
+- It is the copy of **the project that is open**. The copies of other folders stay.
+- The history of each task goes with it, except when a write may still be on its way (`writes.open()`), because without it something could be sent twice, and when another folder has the same task.
+- The history is deleted before the records. When the disk stops it halfway, the tasks are still named and the button can be pressed again.
+- An import that is going on writes its next pages after the deletion, so their tasks come back. Nothing is lost.
 
 ## A row: `src/core/tasks/order.mjs`
 

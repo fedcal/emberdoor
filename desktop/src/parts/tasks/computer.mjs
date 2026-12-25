@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { CommandError } from '../../core/command-error.mjs';
+import { each } from '../../core/each.mjs';
 import { limited } from '../../core/limit.mjs';
 import { inOrder, rowOf } from '../../core/tasks/order.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';
@@ -17,21 +18,10 @@ const drawn = () => Array.from({ length: LENGTH }, () => CHARACTERS[randomInt(CH
 const MOST_DRAWS = 20;
 /** More than a person writes, and too few for a page that asks without end to fill the disk. */
 const SELDOM = { most: 30, within: 60_000 };
-/** Each reads files, and a system lets a program have only some of them open. */
-const AT_ONCE = 16;
 
 /** The folders in docs/tasks: an analysis of another computer of the group can have a key that this one does not know. */
 async function namesIn(folder) {
   try { return await readdir(path.join(folder, 'docs', 'tasks')); } catch (error) { if (['ENOENT', 'ENOTDIR'].includes(error.code)) return []; throw error; }
-}
-
-/** `act(one, i)` on each, a few at a time, with the answers in the order of `all`. */
-async function each(all, act) {
-  const answers = [];
-  let next = 0;
-  const work = async () => { while (next < all.length) { const i = next; next += 1; answers[i] = await act(all[i], i); } };
-  await Promise.all(Array.from({ length: AT_ONCE }, work));
-  return answers;
 }
 
 export function commands({ project, tasks, draw = drawn }) {
