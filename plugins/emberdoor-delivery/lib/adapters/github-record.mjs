@@ -20,7 +20,7 @@
 import { isReleaseId } from '../ids.mjs';
 import { loadPlatforms } from '../data.mjs';
 import { changeOf, deploymentOf, isCommit, isObject, isTime, issueOf, itemHistory, releaseOf } from './github-facts.mjs';
-import { checksOf, deploymentSteps, headsOf, mentionsIn } from './github-history.mjs';
+import { checksOf, commitBefore, deploymentSteps, headsOf, mentionsIn } from './github-history.mjs';
 import { readAnalysis } from './github-analysis.mjs';
 import { Unknown, createAsk, unknown } from './github-ask.mjs';
 
@@ -29,6 +29,7 @@ export { createGhSend as createSend } from './github-cli.mjs';
 /** The client of this adapter refuses anything but GET. */
 export const READ_ONLY = true;
 
+const PAGE = 100;
 const MOST = Object.freeze({ changes: 20, heads: 25, deployments: 10 });
 const NOT_FOUND = Object.freeze({ status: 'not-found' });
 const shape = () => unknown('answer-shape');
@@ -61,11 +62,21 @@ export function create({ tenant, client, kernel, now = null }) {
     return checked.get(commit);
   }
 
+  /** The first commit of a branch whose creation is not listed. It counts only when it was made before the change was opened. */
+  async function creationOf(change, pushes) {
+    const commit = commitBefore(change, pushes, PAGE);
+    if (!commit) return [];
+    const made = (await ask.one('task.read', `/git/commits/${commit}`))?.committer?.date;
+    if (!isTime(made)) shape();
+    return made <= change.createdAt ? [{ id: 1, before: '', after: commit, timestamp: made }] : [];
+  }
+
   async function headsIn(change) {
     // The pushes of a fork are in another repository. A change of one counts only when it is merged, with the commit it had then.
     if (!change.own) return [{ commit: change.head, at: change.createdAt }];
-    const pushes = await ask.one('task.read', `/activity?ref=${encodeURIComponent(`refs/heads/${change.branch}`)}&direction=desc&per_page=100`);
-    const heads = headsOf(change, Array.isArray(pushes) ? pushes : shape());
+    const pushes = await ask.one('task.read', `/activity?ref=${encodeURIComponent(`refs/heads/${change.branch}`)}&direction=desc&per_page=${PAGE}`);
+    if (!Array.isArray(pushes)) shape();
+    const heads = headsOf(change, [...await creationOf(change, pushes), ...pushes]);
     return heads && heads.length <= MOST.heads ? heads : unknown('pushes-not-shown', { change: change.number });
   }
 

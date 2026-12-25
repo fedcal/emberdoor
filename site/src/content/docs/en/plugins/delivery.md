@@ -89,12 +89,13 @@ An item is linked to a change by GitHub's closing keywords in the change's descr
 ## What the record gets from GitHub
 
 `emberdoor delivery reconcile --task 142` reads the history of an issue and writes what it proves into [the record](#the-record). It asks like `read`: GET only, through your own `gh`,
-or with the token in the variable that the delivery file names. GitHub lists no permission for checks for a fine-grained personal token, so use `gh`, or the token of a workflow
+or with the token in the variable that the delivery file names. When that variable is set, `gh` is not used. The token that [Check a delivery](/en/how-to/check-a-delivery/) describes, with **Metadata** and **Actions**, is not enough here, and GitHub's list of permissions for
+a fine-grained personal token names none for checks. So leave the variable empty and use `gh`, or use the token of a workflow
 with `contents: write` for the record and `checks`, `statuses`, `issues`, `pull-requests` and `deployments` on `read`.
 
 | State | When it is reached |
 |---|---|
-| `assigned` | somebody is assigned to the issue. With `tasks.json`, also an approved analysis on the branch `analysis/<key>` |
+| `assigned` | somebody is assigned to the issue: without an assignee it stays `planned`, also when it was closed. With `tasks.json`, also an approved analysis on the branch `analysis/<key>` |
 | `in_development`, `in_verification` | a change says that it closes the issue. A red check sends it back |
 | `mergeable` | every check on the last commit has ended and none is red, and the counted tests passed. Only without an environment of development, with `branches.development` or `oneEnvironment` |
 | `dev_queued` | the same, in a project with an environment of development. It stops here |
@@ -111,11 +112,11 @@ steps:
   - env:
       GH_TOKEN: ${{ github.token }}
       COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-      COUNTS: ran 120, failed 0, skipped 0
+      COUNTS: ${{ steps.unit.outputs.counts }} # for example: ran 120, failed 0, skipped 0
     run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
 ```
 
-Take the three numbers from the report of your test runner: written by hand they prove nothing. One test skipped or none run is not a pass.
+Here the step `unit` read the three numbers from the report of your test runner. Written by hand they prove nothing. One test skipped or none run is not a pass.
 
 **Not known from GitHub, and never guessed:** which build runs in an environment, who approved a deployment and when, a change that was linked to the issue by hand, and whether the target branch
 moved on after the checks. For the last one, turn on *Require branches to be up to date before merging*. A task with more than 25 pushes, or a list that is longer than one run reads, is
@@ -192,9 +193,9 @@ until production is being changed. `status` shows beside each release whether th
 nobody may confirm: no approval counts, not even one that the platform enforced. A task of a release that was deployed anyway is not proven either. `reconcile` then ends with exit code 2 and names the environment. A list that cannot be read stops the whole run
 in the same way, and nothing is recorded. `emberdoor delivery check` names an environment that lists nobody before you need it.
 
-**What it needs.** The job that writes the record needs permission to write to the repository. On GitHub that is `contents: write`, and `checks: write` for the
-check on the commit, and nothing more. The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.
-GitHub lets only an app write a check, and the token of GitHub Actions counts as one; a personal token cannot. The commands of the record need git 2.31 or later.
+**What it needs.** The job that writes the record needs permission to write to the repository. On GitHub that is `contents: write`, beside
+[what it reads](#what-the-record-gets-from-github). The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.
+This version writes no check on GitHub. The commands of the record need git 2.31 or later.
 
 **Where the record is read from.** Only from the repository that the delivery file names, over https or ssh, whatever the remote is called and whatever `--remote` says. For a folder, `file:`, a fork or another
 host, the answer is exit code 2, and a check that said `success` becomes `pending`. The delivery file on the default branch has to name the same repository. A host alias from `~/.ssh/config` is another name, so it is refused too.

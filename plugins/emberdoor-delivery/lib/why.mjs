@@ -14,8 +14,9 @@ import { recordedIn } from './confirmations.mjs';
 import { linkFor } from './links.mjs';
 import { clean } from './text.mjs';
 
-/** Facts that no platform holds: a receipt, a verdict of Emberdoor, a word given by hand or in the delivery file. */
+/** Facts that no platform holds: a receipt that is not a check of one, a verdict of Emberdoor, a word given by hand or in the delivery file. */
 const RECORD_ONLY = ['receipt', 'promotion', 'confirmation'];
+const isOfPlatform = ({ kind, ref }) => kind === 'receipt' && String(ref).startsWith('check/');
 const by = (kind, more = () => true) => (e) => e.kind === kind && more(e);
 const passed = (more) => by('test', (e) => e.status === 'pass' && more(e));
 const decidedIn = (env, word) => by('decision', (e) => e.status === word && e.environment === env);
@@ -55,7 +56,7 @@ function explain(kind, id, recorded, tenant) {
     const byHand = detail.enforcement === 'manual';
     return {
       fact: name, status: 'recorded', ref, link: linkFor(tenant, ref), at: hit.s.at,
-      heldBy: byHand || RECORD_ONLY.includes(evidenceKind) ? 'record-only' : 'platform', step: hit.s.seq, detail,
+      heldBy: byHand || (RECORD_ONLY.includes(evidenceKind) && !isOfPlatform(hit.e)) ? 'record-only' : 'platform', step: hit.s.seq, detail,
     };
   });
   return { kind, id, state: steps.at(-1)?.to ?? null, facts };

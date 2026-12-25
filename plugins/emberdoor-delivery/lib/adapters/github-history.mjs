@@ -2,6 +2,7 @@
  * From GitHub's answers to a history that comes out the same at every run: pure functions, no call. Node standard library only.
  *
  *   headsOf(change, pushes)             [{ commit, at }] | null    each commit that the change had last, from the pushes of its branch
+ *   commitBefore(change, pushes)        the commit that was there before the oldest entry, when the creation of the branch is not listed
  *   checksOf({ runs, suites, statuses }, commit)  { tests, receipt } | null   what the platform says of one commit
  *   mentionsIn(events, repository)      [number] | null             the changes of this repository that speak of the item
  *   deploymentSteps(statuses)           [{ status, at }]            what a deployment went through
@@ -30,11 +31,23 @@ const byTime = (time) => (a, b) => (a[time] < b[time] ? -1 : a[time] > b[time] ?
 
 /* ------------------------------------------------------------------ the pushes */
 
+const isEntry = (p) => isObject(p) && isId(p.id) && isTime(p.timestamp) && typeof p.after === 'string' && typeof p.before === 'string';
+const isNothing = (id) => /^0+$/.test(id);
+
+/** The platform does not list the creation of some branches, such as one that a tool made. A page that is full says nothing of what is behind it. */
+export function commitBefore({ createdAt }, pushes, size) {
+  if (!pushes.length || pushes.length >= size || !pushes.every(isEntry)) return null;
+  const [oldest] = [...pushes].sort(byTime('timestamp'));
+  return oldest.timestamp > createdAt && isCommit(oldest.before) && !isNothing(oldest.before) ? oldest.before : null;
+}
+
 export function headsOf({ createdAt, head, merged, closed }, pushes) {
-  if (!pushes.every((p) => isObject(p) && isId(p.id) && isTime(p.timestamp) && typeof p.after === 'string')) return null;
+  const entries = pushes.every(isEntry) ? [...pushes].sort(byTime('timestamp')) : [];
+  // Each entry begins where the one before it ended. Where it does not, one is missing.
+  if (!entries.length || !entries.every((p, i) => i === 0 || p.before === entries[i - 1].after)) return null;
   const end = (merged ?? closed)?.at ?? null;
   // A branch that was deleted has only zeros after it.
-  const all = pushes.filter((p) => isCommit(p.after) && !/^0+$/.test(p.after) && (!end || p.timestamp <= end)).sort(byTime('timestamp'));
+  const all = entries.filter((p) => isCommit(p.after) && !isNothing(p.after) && (!end || p.timestamp <= end));
   const first = all.findLastIndex((p) => p.timestamp <= createdAt);
   if (first < 0 || all.at(-1).after !== head) return null;
   return all.slice(first).map((p, i) => ({ commit: p.after, at: i === 0 ? createdAt : p.timestamp }));

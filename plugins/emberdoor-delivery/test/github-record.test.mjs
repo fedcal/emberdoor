@@ -4,6 +4,9 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { reconcile } from '../lib/reconcile.mjs';
+import { status as statusOf } from '../lib/status.mjs';
+import { verifyLedger } from '../lib/verify-ledger.mjs';
+import { why } from '../lib/why.mjs';
 import { ANALYSIS_EN } from '../../emberdoor-core/test/task-playbook-fixtures.mjs';
 import { APPROVER, AUTHOR, digest } from './fixtures/analysis.mjs';
 import { at, sha } from './fixtures/history.mjs';
@@ -61,6 +64,22 @@ describe('a task', () => {
     const second = await x.ask();
     assert.deepEqual([second.exitCode, steps(second)], [0, ['merged']], JSON.stringify(second));
     assert.deepEqual([(await x.ask()).exitCode, steps(await x.ask())], [0, []]);
+  });
+
+  test('the commands that read the record know what was written: its state, each fact with who holds it, and the chain', async () => {
+    const x = await project({ edit: merged });
+    await x.ask({ task: '70', release: 'r-7' });
+    const calls = x.server.calls.length;
+    const all = await statusOf(x.ctx(), {});
+    assert.deepEqual([all.exitCode, all.tasks.map((t) => [t.id, t.state]), all.releases.map((r) => [r.id, r.state])], [0, [['70', 'in_release']], [['r-7', 'cut']]], JSON.stringify(all));
+    const told = await why(x.ctx(), { key: '70' });
+    const fact = (name) => told.subjects.find((s) => s.kind === 'task').facts.find((f) => f.fact === name);
+    assert.equal(fact('item').link, 'https://github.com/example/orders/issues/70');
+    assert.equal(fact('change').link, 'https://github.com/example/orders/pull/318');
+    for (const name of ['build', 'tests before the merge', 'receipt', 'merge']) assert.deepEqual([fact(name).status, fact(name).heldBy], ['recorded', 'platform'], JSON.stringify(fact(name)));
+    const chain = await verifyLedger(x.ctx());
+    assert.deepEqual([chain.exitCode, chain.verdict], [0, 'intact'], JSON.stringify(chain));
+    assert.equal(x.server.calls.length, calls);
   });
 
   test('every call is a read, the token is sent and never shown, and the record holds no text of the platform', async () => {
@@ -159,6 +178,13 @@ describe('what is not shown whole is not known: exit 2, and nothing is added', (
     await unknown((d) => { d.activity['feature/70'] = []; }, /pushes of change 318/);
     await unknown((d) => { d.activity['feature/70'] = long(100, (i) => push(500 - i, 'feature/70', i ? 'one' : 'two', 'two', 45)); }, /pushes of change 318/);
   });
+  test('the creation of the branch is not listed, as for one that a tool made: the oldest entry says which commit was there', async () => {
+    const { r, s } = await told((d) => { d.activity['feature/70'].pop(); });
+    assert.deepEqual([r.exitCode, s.state], [0, 'mergeable'], JSON.stringify(r));
+    // That commit is younger than the change, so another one was there first.
+    await unknown((d) => { d.activity['feature/70'].pop(); d.committed = { one: at(30) }; }, /pushes of change 318/);
+  });
+  test('an entry between two pushes is not listed', () => unknown((d) => { d.activity['feature/70'][0].before = sha('other'); }, /pushes of change 318/));
   test('one call that is refused', async () => {
     for (const part of ['/timeline', '/pulls/318', '/activity', '/check-runs', '/check-suites', '/statuses', '/git/commits/']) {
       await unknown(undefined, /403/, { over: (url) => (url.includes(part) ? { status: 403, json: {} } : null) });

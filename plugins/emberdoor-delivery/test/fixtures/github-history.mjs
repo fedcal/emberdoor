@@ -101,7 +101,7 @@ export function routes(d, over = () => null) {
     if (kind === 'deployments') return give(page(rest === 'statuses' ? d.deployed[id] ?? [] : d.deployments.filter((x) => x.sha === q.sha)));
     if (kind === 'git' && id === 'ref' && rest.startsWith('tags/')) return give({ object: { type: 'commit', sha: sha('merge') } });
     if (kind === 'git' && id === 'ref') { const tip = d.tips?.[rest.slice('heads/'.length)]; return tip ? give({ object: { type: 'commit', sha: sha(tip) } }) : undefined; }
-    if (kind === 'git' && id === 'commits') return NAMES.includes(nameOf(rest)) ? give({ sha: rest, tree: { sha: sha(`tree-${nameOf(rest)}`) }, committer: { date: at(1) } }) : undefined;
+    if (kind === 'git' && id === 'commits') return NAMES.includes(nameOf(rest)) ? give({ sha: rest, tree: { sha: sha(`tree-${nameOf(rest)}`) }, committer: { date: d.committed?.[nameOf(rest)] ?? at(1) } }) : undefined;
     return undefined;
   };
 }

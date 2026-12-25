@@ -89,12 +89,13 @@ Un ticket è collegato a una modifica dalle parole chiave di GitHub nella descri
 ## Che cosa riceve il registro da GitHub
 
 `emberdoor delivery reconcile --task 142` legge la storia di una issue e scrive nel [registro](#il-registro) ciò che essa dimostra. Chiede come `read`: solo GET, dal tuo `gh` oppure con
-il token nella variabile che il file della consegna indica. GitHub non elenca un permesso per i controlli nei token personali fine-grained, quindi usa `gh`, o il token di un workflow con
+il token nella variabile che il file della consegna indica. Se quella variabile è impostata, `gh` non viene usato. Il token descritto in [Controllare una consegna](/it/how-to/check-a-delivery/), con **Metadata** e **Actions**, qui non basta, e l'elenco dei permessi
+di GitHub per i token personali fine-grained non ne nomina uno per i controlli. Quindi lascia vuota la variabile e usa `gh`, o usa il token di un workflow con
 `contents: write` per il registro e `checks`, `statuses`, `issues`, `pull-requests` e `deployments` in `read`.
 
 | Stato | Quando si raggiunge |
 |---|---|
-| `assigned` | la issue ha un assegnatario. Con `tasks.json` serve anche un'analisi approvata sul branch `analysis/<chiave>` |
+| `assigned` | la issue ha un assegnatario: senza, resta `planned` anche se è stata chiusa. Con `tasks.json` serve anche un'analisi approvata sul branch `analysis/<chiave>` |
 | `in_development`, `in_verification` | una modifica dice che chiude la issue. Un controllo rosso la rimanda indietro |
 | `mergeable` | tutti i controlli sull'ultimo commit sono finiti e nessuno è rosso, e i test contati sono passati. Solo senza un ambiente di sviluppo, con `branches.development` o `oneEnvironment` |
 | `dev_queued` | lo stesso, in un progetto con un ambiente di sviluppo. Si ferma qui |
@@ -111,11 +112,11 @@ steps:
   - env:
       GH_TOKEN: ${{ github.token }}
       COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-      COUNTS: ran 120, failed 0, skipped 0
+      COUNTS: ${{ steps.unit.outputs.counts }} # per esempio: ran 120, failed 0, skipped 0
     run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
 ```
 
-Prendi i tre numeri dal rapporto del programma che esegue i test: scritti a mano non dimostrano nulla. Un test saltato o nessun test eseguito non valgono come superati.
+Qui il passo `unit` ha letto i tre numeri dal rapporto del programma che esegue i test. Scritti a mano non dimostrano nulla. Un test saltato o nessun test eseguito non valgono come superati.
 
 **Non noti da GitHub, e mai indovinati:** quale build gira in un ambiente, chi ha approvato un deployment e quando, una modifica collegata a mano alla issue, e se il branch di destinazione è
 andato avanti dopo i controlli. Per quest'ultimo attiva *Require branches to be up to date before merging*. Un'attività con più di 25 push, o un elenco più lungo di quanto una esecuzione
@@ -193,9 +194,9 @@ in qualsiasi momento finché la produzione non sta cambiando. `status` mostra ac
 nessuno può confermare: non conta alcuna approvazione, nemmeno una imposta dalla piattaforma. Non è dimostrata nemmeno un'attività di un rilascio distribuito lo stesso. `reconcile` termina con codice di uscita 2 e nomina l'ambiente. Un elenco che non si può leggere ferma
 l'intera esecuzione allo stesso modo, e non viene registrato nulla. `emberdoor delivery check` nomina un ambiente senza nessuno in elenco prima che ti serva.
 
-**Che cosa gli serve.** Il job che scrive il registro ha bisogno del permesso di scrivere nel repository. Su GitHub è `contents: write`, più `checks: write` per il
-controllo sul commit, e nient'altro. Il permesso vale per ogni branch non protetto: proteggi quello principale e tieni questo job separato da build e test.
-Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions vale come tale; un token personale non può. I comandi del registro richiedono git 2.31 o successivo.
+**Che cosa gli serve.** Il job che scrive il registro ha bisogno del permesso di scrivere nel repository. Su GitHub è `contents: write`, oltre a
+[ciò che legge](#che-cosa-riceve-il-registro-da-github). Il permesso vale per ogni branch non protetto: proteggi quello principale e tieni questo job separato da build e test.
+Questa versione non scrive controlli su GitHub. I comandi del registro richiedono git 2.31 o successivo.
 
 **Da dove si legge il registro.** Solo dal repository che il file della consegna indica, via https o ssh, qualunque nome abbia il remote e qualunque cosa dica `--remote`. Per una cartella, `file:`, un fork o un altro
 host il codice di uscita è 2, e un controllo che diceva `success` diventa `pending`. Il file della consegna sul branch predefinito deve indicare lo stesso repository. Un alias di host in `~/.ssh/config` è un altro nome, quindi viene rifiutato anche quello.
