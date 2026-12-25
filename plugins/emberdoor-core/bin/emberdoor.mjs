@@ -114,6 +114,7 @@ const commands = {
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
+  // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   validateCmd,
