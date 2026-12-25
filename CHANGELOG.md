@@ -15,6 +15,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Changed
 
+- **The prohibited AI practices are all listed.** The control `eu-aiact-prohibited` of `eu.json` names each of the ten
+  points of Article 5(1) of the AI Act with the day it applies from. Assessing the risk of a crime from profiling,
+  inferring emotions at work or in education, and real-time biometric identification were not named before.
 - **Channel limits need a published page.** A row of `emberdoor-marketing/data/channels.json` with no `https`
   address of the page that states the limit is not used: the check answers "not measured" (exit 2).
 

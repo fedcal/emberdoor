@@ -4689,9 +4689,13 @@ moving from **0 ISO** (AI RMF only) **to 4**.
 **Exit criteria:**
 
 - [ ] `eu.json` and `std-ai` agree on every date, checked by a test that reads both.
-- [ ] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
+- [x] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
       no entry with its date of application in `eu.json` (REQ-CMP-005). The two points missing today
-      are a defect of the released pack, fixed without waiting for this milestone.
+      are a defect of the released pack, fixed without waiting for this milestone. **Met:**
+      `plugins/emberdoor-legal/test/eu-aiact-prohibited.test.mjs`, "every point of Article 5(1) has an
+      entry with the day it applies from": ten points, read in CELEX 02024R1689-20260727 on 2026-12-25.
+      The entries are in the text of the control; the separate fields the requirement describes need a
+      newer pack format, which is M30's migration.
 
 **Agents:** `ai-governance-analyst`, `llm-evaluator`, `compliance-engine`.
 
