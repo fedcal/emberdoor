@@ -3986,9 +3986,13 @@ to 3**.
 
 **Exit criteria:**
 
-- [ ] A fixture with a stale snapshot exits 2.
-- [ ] A finding with no CVSS suffix is reported as CVSS-B, never as a risk rating.
-- [ ] `finding.v1.severity` is never derived from CVSS alone, and a test asserts it.
+- [x] A fixture with a stale snapshot exits 2. **Met:**
+      `plugins/emberdoor-security/test/vulnerabilities.test.mjs`, "a stale copy of either list is 2, and
+      nothing is compared with it" (released in `0.3.7`).
+- [x] A finding with no CVSS suffix is reported as CVSS-B, never as a risk rating. **Met:** the same
+      file, "a score with no suffix is reported as CVSS-B and never as a risk rating".
+- [x] `finding.v1.severity` is never derived from CVSS alone, and a test asserts it. **Met:** the same
+      file, "finding.v1 severity is never derived from CVSS alone".
 
 **Agents:** `supply-chain-guardian`, `security-architect`, `test-strategist`.
 
@@ -4048,7 +4052,9 @@ steps detected in runbooks moving from **0** to all fixture cases.
 - [x] The calculator emits three separate deadlines with their units for a GDPR-and-NIS2 case. **Met:**
       `plugins/emberdoor-security/test/incident.test.mjs`, "GDPR and NIS2 run side by side, each with its
       own periods and units".
-- [ ] Removing the holiday calendar makes the SEC computation exit 2.
+- [x] Removing the holiday calendar makes the SEC computation exit 2. **Met:**
+      `plugins/emberdoor-security/test/incident.test.mjs`, "business days need the days the office is
+      closed: without them the answer is 2" (released in `0.3.7`).
 - [ ] Added by revision 2e: regulatory clocks beyond the three regimes above are pack data with
       `source` and `checkedOn`, each value read at S1 by `evidence-verifier` before it ships; no
       duration or date is a literal in code (REQ-K410B-025). The legal values the business
@@ -4110,7 +4116,9 @@ exports moving from **0 to 3**.
 
 **Exit criteria:**
 
-- [ ] A UTF-16LE-with-BOM `.inf` fixture parses.
+- [x] A UTF-16LE-with-BOM `.inf` fixture parses. **Met:** `plugins/emberdoor-core/test/parse-tabular.test.mjs`,
+      "UTF-16LE with BOM, as secedit writes it" (the M10 parser,
+      on bytes the test builds, not on a saved export; released in `0.3.7`).
 - [ ] A setting that deviates without a documented exception exits 1, and with one exits 0.
 - [ ] A legacy LAPS indicator exits 1.
 
@@ -5743,9 +5751,9 @@ judgeable protected-path forms escalated and **0 of 22** judgeable secret forms 
       **36 of 36 in each language (2026-12-08).**
 - [x] `grep -rn THRIFTY_SONIC README.md site/src` prints nothing, or only lines that carry the
       official documentation URL and a retrieved date. **Prints nothing, exit 1 (2026-12-08).**
-- [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix. **Open: run
-      on one macOS machine only (2493 tests, 0 fail, 0 todo, on the tree with issues #166, #169 and #180 fixed); no
-      CI leg has run.**
+- [x] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix. **Met:
+      `Validate` run 51811327265 on `main` at `4da9f8a5`, the `v0.3.7` commit: the nine `Unit tests`
+      legs (Ubuntu, Windows and macOS × Node 22, 24 and 26) ended in success on 2026-12-25.**
 
 **Measured 2026-12-07 on the branch, and again 2026-12-08 on the tree merged after release 0.2.10
 (commit `7cd6346` plus the corpus additions), one macOS machine, by
@@ -5777,7 +5785,7 @@ or any other program is still judged in full: 71 cases that must still be decide
 must get no decision, in `plugins/emberdoor-core/test/heredoc-data.test.mjs`), and a property named `emberdoor` in `node -e`
 code is no longer read as the directory. The match-context telemetry of REQ-BENCH-E-002 stays
 with M100. **The M04-matrix box stays open:** no CI leg has run on the
-merged tree.
+merged tree. **Update 2026-12-25:** every leg has run since, and the box above is closed.
 
 **Owner.** Agents build and review it; the maintainer reviews the gate change and releases it.
 **If not met:** the public wording keeps the qualifier "for Write and Edit tool calls; shell writes
@@ -5903,8 +5911,10 @@ design and is not repeated):
 - [ ] Added by revision 2e: every run record carries an `armSpecHash` and a `harnessHash`, and
       changing `armSpec('B1')` changes the hash in the dry-run output, so a run under the old B1
       and one under the new are distinguishable (REQ-BENCH-E-018, REQ-ECCP-034).
-- [ ] Pilot readiness (D35): M82 is merged to `main`, so B1 is not measured with the shell-write
-      bypass open.
+- [x] Pilot readiness (D35): M82 is merged to `main`, so B1 is not measured with the shell-write
+      bypass open. **Met:** M82 is in release `0.3.0` (`CHANGELOG.md`, "Shell writes are judged by the
+      rules a Write or Edit meets (M82)"), and its tests
+      `plugins/emberdoor-core/test/shell-writes.test.mjs` are on `main`.
 - [ ] Pilot readiness (D35): the harness runs only inside a container, a virtual machine or a
       separate operating-system account that holds the checkout, the pinned CLI and one
       credential.
@@ -6060,7 +6070,10 @@ with a frozen instrument moving from **0 of 4 to 4 of 4**.
 
 **Exit criteria:**
 
-- [ ] The kit files exist and `node scripts/validate-assets.mjs` exits 0.
+- [x] The kit files exist and `node scripts/validate-assets.mjs` exits 0. **Met:**
+      `docs/validation/interview-kit.md`, `tester-kit.md` (day-0 and day-14 check-ins), `results.md` and
+      `.github/ISSUE_TEMPLATE/tester-feedback.yml`; `validate-assets` passed in the CI job "Assets
+      conform to AUTHORING.md" at `4da9f8a5` (`v0.3.7`).
 - [x] A test feeds `emberdoor gates report` a fixture log whose events carry file paths and command
       text, and asserts the output contains neither.
 - [ ] One pilot interview, not counted in V1, is run and the changes it caused are recorded in the
@@ -6111,9 +6124,11 @@ positioning.md §5.
 - [ ] The recall figure is measured over a fixture set of 20 irrelevant prompts.
 - [ ] The B1 ÷ B0 ratio from M84 is published beside the M84 verdict.
 - [ ] The README states the figures with their method and date.
-- [ ] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
+- [x] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
-      non-zero naming the file (REQ-BENCH-E-006).
+      non-zero naming the file (REQ-BENCH-E-006). **Met:** `plugins/emberdoor-core/test/usage.test.mjs`,
+      "a transcript whose content mentions resourceMetrics is read as a transcript" and "OTLP metrics
+      with no claude_code.token.usage point: exit 2 naming the file, not "Recorded 0"".
 - [ ] Added by revision 2e: usage is attributed per subagent: `emberdoor tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
 - [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
@@ -6195,8 +6210,10 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
 
 **Exit criteria:**
 
-- [ ] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
-      first screen, both home pages and the "Why Emberdoor" page.
+- [x] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
+      first screen, both home pages and the "Why Emberdoor" page. **Met:** the two pages are in the
+      tree; they are linked from `README.md` and `README.it.md` (line 9), from the hero of
+      `site/src/content/docs/{en,it}/index.mdx` and from `start/why-emberdoor.md` in both languages.
 - [ ] Each of the ten limits links to a test, a file or an issue, and a test counts the links.
 - [ ] `guard-claims` raises nothing on the README, the home pages and the limits page, and a grep
       for positioning.md's cut words (§8 claims audit) prints nothing on them.
@@ -6297,8 +6314,10 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
       each with its milestone, and never described as if they existed (D93, revision 2i).
 - [ ] "Rules applied, not suggested" appears as the proof, linked to its evidence, and carries
       the conditional wording of §5.13.1 until M82 and M83 pass.
-- [ ] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
-      counts gate passes.
+- [x] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
+      counts gate passes. **Met:** `scripts/validate-assets.mjs` fails on a plugin folder that
+      `marketplace.json` does not list ("plugin exists on disk but is not listed in marketplace.json") and
+      on an entry that resolves to no plugin; at `v0.3.7` it counts 30 and the counts gate is clean.
 - [ ] Added by revision 2e: the first screen names the nearest three alternatives and says what
       each does better, and a "Compared with" page includes the swarm-orchestration alternative
       the external review named, with the line that a reader who wants swarm scale should use it
