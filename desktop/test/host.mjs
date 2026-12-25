@@ -3,13 +3,16 @@ import { readDelivery } from '../src/core/delivery-file.mjs';
 import { PRODUCT } from '../src/core/identity.mjs';
 import { createMemoryStore } from './memory-store.mjs';
 
+/** The services of the tasks, which a part may take when it is put together. Nothing in them does anything: a test that uses one gives its own. */
+const NO_TASKS = new Proxy(() => NO_TASKS, { get: (_, name) => (name === 'then' || typeof name === 'symbol' ? undefined : NO_TASKS) });
+
 /**
  * What a part's computer.mjs is given in a test, where nothing is real: every name that main.mjs gives is
  * here, so a new part needs no change in the tests of the others. `more` replaces what a test looks at.
  */
 export const testHost = (more = {}) => ({
   ...noEngine,
-  electron: {}, dataStore: createMemoryStore().store, source: '/app', checking: false, translate: () => (key) => key,
+  tasks: NO_TASKS, electron: {}, dataStore: createMemoryStore().store, source: '/app', checking: false, translate: () => (key) => key,
   window: () => null, tell: () => {}, onQuit: () => {}, onClosed: () => {}, isWorking: () => false,
   about: { version: '0.0.0', person: 'maria' }, recovery: { takeNews: () => false }, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
@@ -25,8 +28,8 @@ export const testHost = (more = {}) => ({
   ...more,
 });
 
-/** The same for `assemble`, which joins the engine itself (src/main/wiring.mjs): it is not given one. */
+/** The same for `assemble`, which joins the engine itself (src/main/wiring.mjs), and the tasks: it is given neither. */
 export function hostToAssemble(more) {
-  const { engine, runs, ...host } = testHost(more);
+  const { engine, runs, tasks, ...host } = testHost(more);
   return host;
 }

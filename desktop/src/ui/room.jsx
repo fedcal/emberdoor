@@ -85,10 +85,10 @@ function Ground({ children, style }) {
 /** The desk of one worker, on a page of its own. */
 export const Stage = ({ desk, word }) => <Ground><Figure desk={desk} word={word} turn={0} alone /></Ground>;
 
-/** The choice "Movement" of the settings, where one needs it. When the computer asks for less motion there is nothing to stop. */
+/** The choice "Movement" of the settings, where one needs it. When the computer asks for less motion there is nothing to stop, unless "Always on" was chosen. */
 export function Movement() {
   const { t, session, moves, platform } = useInterface();
-  if (platform.useLess().motion) return <Words quiet small>{t('workspace.motion.system')}</Words>;
+  if (platform.useLess().motion && !moves) return <Words quiet small>{t('workspace.motion.system')}</Words>;
   return <Button id="workspace-motion" onPress={() => session.changeSetting('motion', moves ? 'none' : 'system')}>{t(moves ? 'workspace.motion.stop' : 'workspace.motion.start')}</Button>;
 }
 
