@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-123 caselle dei criteri di uscita su 1173 sono spuntate (11%).
+123 caselle dei criteri di uscita su 1173 sono spuntate (10%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 0 | 61 | 0% | 0 / 61 |
-| **Tutta la sezione 5** | **123** | **1173** | **11%** | **117 / 1116** |
+| **Tutta la sezione 5** | **123** | **1173** | **10%** | **117 / 1116** |
 
 ## In lavorazione adesso
 
