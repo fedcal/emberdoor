@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { STATE_DIRS } from '../lib/names.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
 import { readTenant } from '../lib/tenant.mjs';
 import { joinMaps } from '../lib/state-map.mjs';
@@ -29,7 +30,7 @@ const commit = (p, name, value, folder) => {
 };
 
 describe('the rules of the tasks', () => {
-  const rulesOf = (value, ...more) => { const dir = project(tenant()); put(dir, 'tasks.json', value); more.forEach((v) => put(dir, 'tasks.json', v, '.foundry')); return readTenant(dir, kernel).tenant.taskRules; };
+  const rulesOf = (value, ...more) => { const dir = project(tenant()); put(dir, 'tasks.json', value); more.forEach((v) => put(dir, 'tasks.json', v, STATE_DIRS[0])); return readTenant(dir, kernel).tenant.taskRules; };
   const NOBODY = { state: 'unreadable', members: [], approvers: [] };
   test('are read with the delivery file; absent is not the same as damaged', () => {
     assert.equal('taskRules' in readTenant(project(tenant()), kernel).tenant, false);
