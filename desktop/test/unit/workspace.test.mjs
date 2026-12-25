@@ -165,6 +165,16 @@ test('a movement belongs to the news that brought it: later news of the same des
   assert.deepEqual(desksAt(other).map(({ at: time }) => time), [at(1), at(3)], 'news of one desk is not news of another');
 });
 
+test('a desk says which tool its worker used last, while that is true, and who called it, when an event says it', () => {
+  const tell = run('r-1');
+  const works = after([tell('worker-started', starts('t-1', WRITER)), tell('worker-started', { worker: { id: 't-2', run: 1, agent: DEVELOPER, parent: 't-1' } }), tell('worker-busy', { ...who('t-2'), tool: 'Edit' })]);
+  const of = (places, second) => desksAt(places, second).map(({ tool, caller }) => [tool, caller]);
+  assert.deepEqual(of(works), [[null, null], ['Edit', WRITER]]);
+  assert.deepEqual(of(works, 70)[1], [null, WRITER], 'after a minute without news it does nothing that is known');
+  const waits = after([tell('waiting-for-service', who('t-2'))], works);
+  assert.deepEqual(of(waits)[1], [null, WRITER]);
+});
+
 test('opened again, the app has the same desks without a movement', () => {
   const places = alreadySeated(emptyPlaces(), [{ taskId: TASK, agent: WRITER, document: DOCUMENT }, { taskId: TASK, agent: DEVELOPER, document: null }]);
   assert.deepEqual(desksAt(places).map(({ agent, state, walk, fresh, live, at: time }) => [agent, state, walk, fresh, live, time]), [[WRITER, 'delivered', null, false, false, null], [DEVELOPER, 'seated', null, false, false, null]]);

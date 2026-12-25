@@ -2,7 +2,7 @@
  * The figures of the agents (brand/source/figures) as pieces of a screen. This is the only file that reads them. They come
  * as text of our own: `nodesOf` turns it into nodes, because the window parses no HTML, and refuses what no figure has.
  */
-import { desk as drawDesk, figureMotion, figureStyle, tradeOf } from '../../../brand/source/figures/index.mjs';
+import { desk as drawDesk, figureMotion, figureStyle, portrait, tradeOf } from '../../../brand/source/figures/index.mjs';
 import { poseOf } from '../core/engine/places.mjs';
 import { useInterface } from './platform.mjs';
 
@@ -50,9 +50,10 @@ export const figureOf = ({ agent, key, at, live = false, fresh = false, walk = n
   agent, word, turn, key, state: poseOf(desk), live, fresh, move: walk, gone: left, since: at,
 });
 
-/** The desk of one agent. Nothing for who has no figure: the words beside it say who it is. */
-export function Figure({ desk, word, turn }) {
+/** The desk of one agent, `alone` on a page of its own. Nothing for who has no figure: the words beside it say who it is. */
+export function Figure({ desk, word, turn, alone = false }) {
   const { platform } = useInterface();
-  const markup = isOurs(desk.agent) ? drawDesk(figureOf(desk, { word, turn })) : null;
+  const draw = alone ? portrait : drawDesk;
+  const markup = isOurs(desk.agent) ? draw(figureOf(desk, { word, turn })) : null;
   return markup ? <platform.Drawing nodes={nodesOf(markup)} /> : null;
 }
