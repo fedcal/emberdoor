@@ -166,14 +166,14 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
 | **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 0 of 61 | 0% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; M194, the TypeScript agent, waits for nothing but Q225 |
-| Phase 2 · Business departments | 0 of 80 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
+| Phase 2 · Business departments | 2 of 80 | 3% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 7 of 40 | 18% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 123 of 1170 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. |
+| **All of §5** | 125 of 1170 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. 125 of 1170 on 2026-12-25 with two boxes of M66. |
 
 
 ---
@@ -3191,7 +3191,7 @@ reads **documented hook fields**, not undocumented session files and transcripts
 
 **2. Browser renderer.**
 
-- A `/emberdoor-office:office` command starts `bin/office.mjs`: a `node:http` server bound to
+- A `/emberdoor-office:office` command starts `scripts/office.mjs` (not `bin/`, which AUTHORING.md §1.1 keeps for the kernel): a `node:http` server bound to
   **127.0.0.1 only**. It checks `Origin` and `Host`, requires a per-run token in the printed
   URL, and pushes events over **Server-Sent Events**.
 - The page is one canvas with original procedural sprites, using system fonts only. It makes no
@@ -3230,9 +3230,12 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       The ADR's threshold is ≤ 100 ms on Windows. Above it, the milestone does not ship.
 - [ ] **Nothing fetched from outside.** A test loads the page and asserts zero requests other than
       to 127.0.0.1. The mod is checked for network calls. The CSP is asserted.
-- [ ] **No tool input or message recorded.** A fixture session whose `tool_input` and messages
+- [x] **No tool input or message recorded.** A fixture session whose `tool_input` and messages
       contain marker strings is replayed through the hooks, and a test asserts that no marker appears
       in `events.jsonl` and that every recorded key is in the allowlist.
+      **Met on 2026-12-25:** `node --test plugins/emberdoor-office/test/record.test.mjs`, test 1, starts the hook as
+      a process for each of the fifteen events it is registered on. The inputs were written from the hooks reference,
+      on macOS; no live session was recorded.
 - [ ] **Opt-in, and clean removal.** With the plugin not enabled, no hook runs and no file is
       written. The plugin never edits `~/.claude/settings.json`. Disabling or uninstalling it
       leaves no hook registered, no process running and no event file. `emberdoor uninstall` (M06)
@@ -3248,10 +3251,12 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       a wrong `Origin`, `Host` or token is rejected.
 - [ ] **Docs.** A bilingual page documents the event format, both renderers and their limits, and
       states that the office shows work but proves nothing about it (§10).
-- [ ] Added by revision 2e: before any build, a prior-art table covers the visualiser projects
+- [x] Added by revision 2e: before any build, a prior-art table covers the visualiser projects
       of the competitors analysis §3.5 and the console of the swarm-orchestration project the
       external review named, with a differentiated scope and a **stop condition** under which M66
       is not built (REQ-MKT-012).
+      **Met on 2026-12-25:** `docs/research/agent-office-prior-art.md`, seven projects read that day. The condition was not met,
+      so the build began. Three differences REQ-MKT-012 proposed no longer hold, and the page says so.
 - [ ] Added by revision 2e: panels, each with a fixture test: which gates stopped whom and why;
       tokens, cost and context pressure per session and per agent, labelled `estimated` or
       `measured`; memory and handoff state; what is installed and whether it is intact; replay of
@@ -3269,6 +3274,10 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       written, each event gets the version of the format, a mark of the project that is not its path, and the events that say an agent waits for
       a person, was refused, failed or ended. A field that only one source can fill may be missing, and is then shown as unknown. One
       recorded session gives the same state in all three readers, and a test fails when a second format appears.
+      *Partly there on 2026-12-25:* the format is version 1 of `plugins/emberdoor-office/references/event-format.md`, with the
+      fields `v`, `project`, `outcome`, `waiting_for` and `parent_agent_id`. It is the one the application's branch
+      `work/desktop-agents` reads, plus the event `PostToolBatch`; when that branch is joined, its two files become a copy of the
+      plugin's, with a test that they are equal. The page and the pane do not exist yet.
 
 **Agents:** `ux-architect` (design brief and review), `accessibility-engineer`,
 `frontend-performance-engineer` (frame budget), `test-strategist` (replay fixtures and latency

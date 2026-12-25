@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-123 caselle dei criteri di uscita su 1170 sono spuntate (11%).
+125 caselle dei criteri di uscita su 1170 sono spuntate (11%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -35,7 +35,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | --- | --- | --- | --- | --- |
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
 | <span lang="en">5.3 Phase 1: Foundation</span> | 66 | 111 | 59% | 66 / 104 |
-| <span lang="en">5.4 Phase 2: Business departments</span> | 0 | 80 | 0% | 0 / 74 |
+| <span lang="en">5.4 Phase 2: Business departments</span> | 2 | 80 | 3% | 2 / 74 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 7 | 40 | 18% | 7 / 35 |
 | <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 4 | 29 | 14% | 4 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 0 | 61 | 0% | 0 / 53 |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 0 | 61 | 0% | 0 / 61 |
-| **Tutta la sezione 5** | **123** | **1170** | **11%** | **117 / 1113** |
+| **Tutta la sezione 5** | **125** | **1170** | **11%** | **119 / 1113** |
 
 ## In lavorazione adesso
 
@@ -148,11 +148,11 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.4 Phase 2: Business departments</span>
 
-17 milestone; 0 caselle su 74 spuntate.
+17 milestone; 2 caselle su 74 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m66"></a>**M66** | <span lang="en">Agent office</span> | non iniziata, 0 di 15 | lavoro in corso | <span lang="en">`0.4.2`</span> | [M04](#m04), [M06](#m06), [M07](#m07) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m66--agent-office--target-042) |
+| <a id="m66"></a>**M66** | <span lang="en">Agent office</span> | in corso, 2 di 15 | lavoro in corso | <span lang="en">`0.4.2`</span> | [M04](#m04), [M06](#m06), [M07](#m07) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m66--agent-office--target-042) |
 | <a id="m18"></a>**M18** | <span lang="en">Accounting core</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.4.3`</span> | [M11](#m11), [M12](#m12) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M18+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m18--accounting-core--target-043) |
 | <a id="m19"></a>**M19** | <span lang="en">Accounting EU</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.4.4`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M19+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m19--accounting-eu--target-044) |
 | <a id="m20"></a>**M20** | <span lang="en">Accounting Italy</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">`0.4.5`</span> | [M19](#m19) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M20+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m20--accounting-italy--target-045) |

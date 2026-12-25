@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-123 of 1170 exit-criteria boxes are ticked (11%).
+125 of 1170 exit-criteria boxes are ticked (11%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -35,7 +35,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | --- | --- | --- | --- | --- |
 | 5.0 Released | 5 | 5 | 100% | — |
 | 5.3 Phase 1: Foundation | 66 | 111 | 59% | 66 / 104 |
-| 5.4 Phase 2: Business departments | 0 | 80 | 0% | 0 / 74 |
+| 5.4 Phase 2: Business departments | 2 | 80 | 3% | 2 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 7 | 40 | 18% | 7 / 35 |
 | 5.6 Phase 4: Stacks and mobile | 4 | 29 | 14% | 4 / 23 |
 | 5.7 Phase 5: Standards | 0 | 61 | 0% | 0 / 53 |
@@ -57,7 +57,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 61 | 0% | 0 / 61 |
-| **All of section 5** | **123** | **1170** | **11%** | **117 / 1113** |
+| **All of section 5** | **125** | **1170** | **11%** | **119 / 1113** |
 
 ## Being worked on now
 
@@ -148,11 +148,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.4 Phase 2: Business departments
 
-17 milestones; 0 of 74 milestone boxes ticked.
+17 milestones; 2 of 74 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m66"></a>**M66** | Agent office | not started, 0 of 15 | current work | `0.4.2` | [M04](#m04), [M06](#m06), [M07](#m07) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m66--agent-office--target-042) |
+| <a id="m66"></a>**M66** | Agent office | in progress, 2 of 15 | current work | `0.4.2` | [M04](#m04), [M06](#m06), [M07](#m07) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m66--agent-office--target-042) |
 | <a id="m18"></a>**M18** | Accounting core | not started, 0 of 3 | current work | `0.4.3` | [M11](#m11), [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M18+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m18--accounting-core--target-043) |
 | <a id="m19"></a>**M19** | Accounting EU | not started, 0 of 3 | current work | `0.4.4` | [M18](#m18) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M19+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m19--accounting-eu--target-044) |
 | <a id="m20"></a>**M20** | Accounting Italy | not started, 0 of 4 | current work | `0.4.5` | [M19](#m19) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M20+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m20--accounting-italy--target-045) |
