@@ -6,6 +6,8 @@
  * The finished program refuses debuggers, on purpose, so nothing can drive it. It is started and
  * closed as it is (`--self-check`); then the same app.asar, byte for byte, is driven with the Electron
  * it was built from. Home, data and project are temporary, and only that one process is ever stopped.
+ *
+ * On Windows every check runs and no picture is taken: the window is not shown, and there a picture of it may never come.
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -166,6 +168,7 @@ function screens(s, watched) {
 
 /** The page scrolls inside the window, so for the picture the window is made as tall as the page. */
 async function picture({ page }, name, mask) {
+  if (WINDOWS) return;
   const usual = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   const height = await page.evaluate(() => document.getElementById('page').scrollHeight + document.getElementById('status').offsetHeight);
   await page.setViewportSize({ width: usual.width, height: Math.max(usual.height, height) });
@@ -179,6 +182,7 @@ async function useTheApp(problems) {
   try {
     s.page.setDefaultTimeout(STEP_MS);
     const watched = await watch(s);
+    if (WINDOWS) say('note', 'pictures: not taken on Windows, where the window is not shown; every check below still runs');
     for (const [i, [name, use, hidden = () => []]] of screens(s, watched).entries()) {
       try {
         await use();
