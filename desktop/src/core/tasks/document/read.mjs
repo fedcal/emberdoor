@@ -12,10 +12,11 @@
  * Words of the document are only ever in `text`, `code` and `address`: what they say decides nothing.
  *
  * Unlike GitHub, on purpose: a tag in Markdown is shown as it is written, and does nothing, but for the exact tag of
- * a line break; no picture, only its other words; no rule line; footnotes, emoji names and names of people and
+ * a line break; no picture, only its other words; no line across the page; footnotes, emoji names and names of people and
  * issues are shown as written; front matter is shown as code; a line of a table with too many cells keeps them in
  * the last one; only the common named entities are read. Comments, titles, the words after the language of a fence,
- * the addresses of pictures and the lines of definitions are not in the blocks: `left.omitted` lists them.
+ * the addresses of pictures, the lines of definitions and those across the page are not in the blocks:
+ * `left.omitted` lists them.
  */
 import { shownWhole } from './check/whole.mjs';
 import { html } from './html.mjs';

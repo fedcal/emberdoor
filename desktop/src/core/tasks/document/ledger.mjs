@@ -7,7 +7,7 @@ import { visible } from '../../plain.mjs';
 /** A document with more blocks than this, list items and table rows included, is refused whole. */
 export const MOST_BLOCKS = 20_000;
 
-export const KINDS_LEFT = Object.freeze(['active', 'html', 'comments', 'images', 'links', 'rewritten', 'references', 'asides', 'numbers', 'marks', 'cut', 'hidden', 'deep']);
+export const KINDS_LEFT = Object.freeze(['active', 'html', 'comments', 'images', 'links', 'rewritten', 'references', 'asides', 'numbers', 'marks', 'cut', 'hidden', 'deep', 'rules']);
 
 export const emptyLedger = () => ({ ...Object.fromEntries(KINDS_LEFT.map((kind) => [kind, 0])), omitted: [] });
 

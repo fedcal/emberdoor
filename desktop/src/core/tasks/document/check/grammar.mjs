@@ -27,7 +27,6 @@ export const BETWEEN = Object.freeze({
   hash: /^#{1,6}$/,
   hashes: /^#+$/,
   underline: /^(?:=+|-+)$/,
-  rule: /^([-*_])(?:[ \t]*\1){2,}$/,
   fence: /^(?:`{3,}|~{3,})$/,
   front: /^---$/,
   bar: /^\|$/,

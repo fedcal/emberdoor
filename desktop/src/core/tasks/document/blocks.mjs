@@ -115,7 +115,8 @@ function rule(state) {
   const line = state.lines[state.at];
   if (!isRule(line)) return false;
   const signs = trimmed(cut(line));
-  state.shared.said.say('rule', signs.at, endOf(signs));
+  // It is not drawn, and it does part what is above from what is below: it is listed.
+  state.shared.list('rules', signs.at, endOf(signs));
   state.at += 1;
   return true;
 }

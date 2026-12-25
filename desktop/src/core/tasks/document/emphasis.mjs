@@ -41,9 +41,15 @@ function marksOf(token, run) {
   return [...off, ...left, ...run.on.map(placed)];
 }
 
+const noPiles = () => ({ '*': [], _: [], '~': [] });
+
 export function pair(tokens) {
-  const piles = { '*': [], _: [], '~': [] };
+  // The words of a link or of a picture are a place of their own: a mark inside never pairs with one outside.
+  const around = [];
+  let piles = noPiles();
   const runs = tokens.map((token, place) => {
+    if (token.k === 'open' || token.as === 'picture') { around.push(piles); piles = noPiles(); }
+    if (token.k === 'close' || token.as === 'shut') piles = around.pop();
     if (token.k !== 'delimiter') return null;
     const run = { mark: token.mark, place, rest: token.length, on: [], off: [] };
     if (token.mark === '~' && token.length > 2) return run;

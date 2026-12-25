@@ -69,6 +69,7 @@ function leadsTo(source, gone, { to, shown, own }, link) {
     // As the words of the link, or as its address: then every character of it is there.
     return writes(characters, link) && (!own || link.address.toLowerCase().includes(characters.toLowerCase()));
   }
+  if (own) return false;
   // Escapes and entities are not read here: the words are listed as they are written.
   return isListed(gone, to) && (/[\\&]/.test(characters) || writes(characters, link));
 }

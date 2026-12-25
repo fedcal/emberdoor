@@ -43,12 +43,12 @@ const SEEN = {
     });
   },
   table(seen, quotes, node) {
-    for (const row of [node.head, ...node.rows]) {
+    [node.head, ...node.rows].forEach((row, line) => {
       row.forEach((cell, i) => {
-        seen.push({ k: 'block', type: 'cell', first: i === 0, quotes });
+        seen.push({ k: 'block', type: 'cell', row: i > 0 ? '' : line === 0 ? 'head' : 'next', quotes });
         inline(seen, cell);
       });
-    }
+    });
   },
 };
 
