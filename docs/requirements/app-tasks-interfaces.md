@@ -576,11 +576,13 @@ interface TaskEngine {
   /** Every folder in which a program is at work, or may be (3.9). */
   holds(): Hold[];
   /** Frees a folder that `may-still-run`, after a person's confirmation. 'other-run': it was given for another run than the one that holds it now. */
-  release(folder: string, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run'>;
-  subscribe(listener: (event: EngineEvent) => void): () => void;
+  release(folder: string | null, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run'>;
+  /** The events of every run, and `holds-changed`, which is of no run. */
+  subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
 type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'running' | 'may-still-run' | 'declined' | 'failed';
-type Hold = { folder: string, taskId: string, phase: string, runId: string, since: string, state: 'running' | 'may-still-run' };
+/** Null only for what an earlier start of the app has left and could not be read (3.9). `runId` is never null: then the port gives a name. */
+type Hold = { folder: string | null, taskId: string | null, phase: string | null, runId: string, since: string | null, state: 'running' | 'may-still-run' };
 
 /** `whole: false`: the only answer is no, for a choice too (3.7). `print`: the fingerprint of all the rest, made by the port. */
 type Question = { whole: boolean, print: Sha } & (
@@ -600,8 +602,8 @@ interface EngineProgram {
    * when its start has not answered: that start launches nothing more, and answers no.
    */
   stop(runId: string, when: 'now' | 'after-this-phase'): Promise<void>;
-  /** The programs of an earlier start of the app that are still there, or about which this cannot be known (3.9). */
-  left(): Promise<Omit<Hold, 'state'>[]>;
+  /** The programs of an earlier start of the app that are still there, or about which this cannot be known (3.9). The adapter gives every part; null is only how the port reads a bad one. */
+  left(): Promise<{ folder: string, taskId: string, phase: string, runId: string, since: string }[]>;
   /** A person released the folder of this run: `left` does not name it again. */
   forget(runId: string): Promise<void>;
 }
@@ -613,8 +615,8 @@ interface EngineLooks {
   approved(order: PhaseOrder): Promise<boolean>;
   /** What there is already of the result of this phase, asked before the start: another text whenever a commit, a document or a handoff is another. */
   resultsNow(order: PhaseOrder): Promise<string>;
-  /** `before` is what `resultsNow` said. What was there already is 'missing', however good it is. */
-  delivered(order: PhaseOrder, before: string): Promise<'passed' | 'missing' | 'invalid' | 'blocked'>;
+  /** `before` is what `resultsNow` said. What was there already is 'missing', however good it is, and so is what does not name `runId` (3.5). */
+  delivered(order: PhaseOrder, before: string, runId: string): Promise<'passed' | 'missing' | 'invalid' | 'blocked'>;
   /** Another text whenever the commit or a file is another, new files too. For the two analysis phases without the folder of that analysis. */
   branchNow(order: PhaseOrder): Promise<string>;
 }
@@ -684,6 +686,25 @@ interface EngineLooks {
 { "v": 1, "runId": "r-4", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "seq": 31, "at": "2026-12-25T10:40:11Z", "kind": "phase-ended", "status": "failed", "cause": "branch-changed" }
 ```
 
+What `subscribe` tells besides, made only by the port. It has no run and no number, says that `holds()` answers another thing now, and changes no room (3.9):
+
+```json schema=holds-changed
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "kind", "at"],
+  "properties": {
+    "v": { "const": 1 },
+    "kind": { "const": "holds-changed" },
+    "at": { "type": "string" }
+  }
+}
+```
+
+```json example=holds-changed
+{ "v": 1, "kind": "holds-changed", "at": "2026-12-25T10:20:10Z" }
+```
+
 ### 3.3 The phases, and who is in each
 
 This table is the list; the stages of the rule of K3 use these words and no others.
@@ -727,7 +748,7 @@ only when every process is gone, nothing more is taken from it. The port looks, 
 | 5 | the program did not say how the phase ended | `not-known` | `not-told` |
 | 6 | news of the run was refused or left out: it may have been the one that said "failed" | `not-known` | `news-lost` |
 | 7 | it said `completed`, and then something else, or a worker had not ended, or a question was open | `not-known` | `work-not-over` |
-| 8 | the document, the commit or the handoff of that phase is not there, or was there before the start | `failed` | `no-result` |
+| 8 | the document, the commit or the handoff of that phase is not there, or was there before the start, or no new handoff names this run | `failed` | `no-result` |
 | 9 | it is there and does not pass its check | `failed` | `result-invalid` |
 | 10 | the handoff itself has the status `blocked`, and says by what | `failed` | `blocked` |
 | 11 | the result or the branch could not be looked at | `not-known` | `could-not-check` |
@@ -738,8 +759,19 @@ These ten words are the whole list, and the page has a sentence for each. The de
 **A result belongs to its order.** When `checks` runs again after `changes`, the handoff of the first time is still there, and it passes. So:
 
 - just before the start, after `approved`, the port asks `resultsNow` and keeps the answer with the run. When it fails or is late, nothing starts (`failed`): afterwards nobody could tell the new result from the old one;
-- at the end it gives that answer to `delivered`, which says `missing` when nothing is new since then;
-- each run writes a handoff of its own and never over an earlier one, so a second check with the same outcome is still a new result. A run that is resumed does the same.
+- at the end it gives that answer to `delivered`, with the id of the run, and `delivered` says `missing` when nothing is new since then;
+- each run writes a handoff of its own and never over an earlier one, so a second check with the same outcome is still a new result. A run that is resumed does the same;
+- **new is not enough: it must be of this run.** A run whose folder a person released can go on and write while the next one works (3.9). So every phase, also one whose result is a document or a commit, ends with a handoff that names its run, and `delivered` says `missing` when no new handoff names `runId`.
+
+What the handoff must hold, and who puts it there:
+
+| What | Field of `handoff.v3` | Who |
+|---|---|---|
+| the id of the run, letter for letter | `run`, optional. **It does not exist yet:** the schema is incubating and refuses other fields, so it is added there before C3 is built | C3 gives the id to the program with the order; the playbooks and skills of K2 copy it, and never make one up |
+| the task | `task` | K2 |
+| what the phase delivers: the document, or the files that its commit changed | `artifacts` | K2. C3 looks that each is there and is another than before the start |
+
+**Limit:** a document and a commit do not name a run themselves. When an earlier run that was released changes the same files while this one works, the handoff of this one can name a change that the other made. That is why the page asks the person to read what changed (3.9, step 5).
 
 ### 3.6 A worker that starts again
 
@@ -776,7 +808,7 @@ The limits are the port's, and each has one timer that ends with the call:
 |---|---|---|
 | `check` | 60 s | every piece is `not-known` |
 | `approved`, `resultsNow`, `delivered`, `branchNow` | 60 s each | before the start: `not-approved` or `failed`, and nothing starts; at the end: the table of 3.5 |
-| `left` | 10 s | the start answers `failed`; the next start asks again |
+| `left` | 10 s | one hold for all that could be there, so a start answers `may-still-run`; the next start asks again (3.9) |
 | `start` of the program | 10 minutes | `failed`, and the port asks the program to stop that run |
 | `answer`, `tell` | 10 s | `not-known`, and the same when the program fails: "too late" and "over" would say something that nobody knows |
 | `stop` | 10 s | `not-known`. A second stop can be asked for |
@@ -797,6 +829,8 @@ The limits are the port's, and each has one timer that ends with the call:
 | the start failed, came late or answered something unreadable: the port asks for the stop of that run | `running` for 10 seconds, then `may-still-run` | when that stop settles, or with `run-ended` |
 | a person's `stop` for now was rejected, or did not settle in 10 seconds | `may-still-run` | when that stop or a later one settles, or with `run-ended` |
 | `left` names a program of an earlier start of the app | `may-still-run` | when a `stop` finds that it is gone |
+| `left` names one without a run id that can be read, or with an id that another hold has | `may-still-run`, under a name of the port (`left-1`) | only when a person releases it: the program could not know which one a `stop` means |
+| `left` failed, was late or gave no list | `may-still-run`, one hold with nothing but a name of the port | when `left` answers a later start or `stop`, or when a person releases it: then it is not asked again |
 
 - A `stop` for now that settles ends the run also when the program never says `run-ended`: the port tells the end itself, as `stopped`.
 - `may-still-run` carries the run and since when, and `of` counts it as one thing that waits for the person. **No time frees it:** only the program that goes, or a person.
@@ -805,12 +839,27 @@ The limits are the port's, and each has one timer that ends with the call:
 **A run id is spent once.** From the moment its stop is asked, that run never works, also when its start answers later: the adapter looks at this just before it launches a process, and again just after, and ends what it launched before it gives it anything to do. The port does not rely on it alone. A `started` that comes late is not a run: the port asks for its stop again,
 and the folder is held for it too until that stop settles. So `holds` can name two runs for one folder, and the next start waits for both.
 
+**The port cannot see whether a spent id works, so the adapter must prove it.** The port sees only what the adapter says; a process that works after its stop has settled, and of which nothing is said, is in a folder that the port gives to the next run. C3 proves with a stand-in program that a spent id never gets work, with a stop asked before the launch, during it, just after it, and before the first word
+of the program; that `stop` settles only when every process of the run is gone, its children too; and that a `start` with an id that was spent launches nothing.
+
+**A run id is of one run only.** `newId` never gives one twice, not even after a restart of the app. The port refuses one that repeats, or that is no name: the start answers `failed`, the program is not asked, and the hold that has the id stays as it is. From `left`, the same row twice counts once, and another folder or task under a used id is held under a name of the port, so nothing that may be there is lost.
+
+**What `left` says badly blocks only what it could mean.** Each row is read by itself, and what cannot be read of it is null. The others stay as they are.
+
+- A row with a folder holds that folder, and its task when that can be read.
+- A row without a folder could be in any, so **no start is allowed anywhere until a person releases it,** with `release(null, …)`. The page says that something was left and that nobody knows where.
+- The port notes `left-unreadable`, or `run-id-repeated`.
+- What has only a name of the port is not given to `forget`, because the program does not know that name. So it can come back at the next start of the app, and C3 writes its files so that this does not happen: whole, or not at all.
+
+**Who draws the holds hears that they changed.** `holds-changed` is told whenever `holds()` answers another thing: a hold that appears, one that becomes `may-still-run` or `running` again, and one that is freed. When a run ends, or is given up, its `run-ended` says it, and nothing is told twice. By then `holds()` has the new answer.
+Several can follow each other, so a page asks `holds()` again each time and counts nothing. All the rows of one answer of `left` are one change, told once, so who starts as soon as it is told meets every row. What `left` said may be there before anybody listens, so a page asks `holds()` once when it opens.
+
 **The way out**
 
 1. The page says that a program may still be running, in which folder, for which run and since when. Its first button asks for the stop again.
 2. Its second button opens a dialog of the system: the person confirms that no program is running in that folder; two at once can damage the work. The safe button is the first one, and there is no "always".
-3. After a yes, `main/engine.mjs` writes in the history of the task who released which folder and run, and when. If that cannot be written, nothing is released. Then it calls `release`.
-4. `release` frees the folder only from the run named in the confirmation, and only if it `may-still-run`: `running` for one that is at work, `other-run` for one that does not hold this folder, `free` when nothing does. A run that had started is told as `phase-ended` with `cut-short`, then `run-ended` with `given-up`. What its program still says is dropped, and the program is told to `forget` it.
+3. After a yes, `main/engine.mjs` writes in the history of the task who released which folder and run, and when. If that cannot be written, nothing is released. Then it calls `release`. A hold whose task is null has no such history: then the same line goes into a list of releases that C3 keeps in the app's data folder, beside the files of the processes, with the same rule.
+4. `release` frees the folder only from the run named in the confirmation, and only if it `may-still-run`: `running` for one that is at work, `other-run` for one that does not hold this folder, `free` when nothing does. A run that had started is told as `phase-ended` with `cut-short`, then `run-ended` with `given-up`. What its program still says is dropped, and the program is told to `forget` it. What it still writes carries its own run id, so it is never the result of the next run (3.5).
 5. The next phase looks at the branch before and after as always, and the page asks the person to read what changed.
 
 **After a crash of the app** a program can go on alone. So the adapter keeps one small file for each process in the app's data folder, written whole or not at all before the process gets its work, with the run, the task, the phase, the folder, the number and the time of its start, and deletes it when the process is gone. `left` reads them; the port asks it when it is made and before a start until it has answered.

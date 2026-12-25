@@ -214,12 +214,18 @@ export function readCheck(raw) {
   return Object.freeze({ program: piece('program'), signedIn: piece('signedIn'), plugins: piece('plugins'), version });
 }
 
-/** A run that holds a folder, as a program names one that an earlier start of the app has left, or null. */
-export function readHold(raw) {
-  if (!sameKeys(raw, ['folder', 'taskId', 'phase', 'runId', 'since'])) return null;
-  const { folder, taskId, phase, runId, since } = raw;
-  return isFullPath(folder) && isTaskId(taskId) && isName(phase) && isName(runId) && isTime(since) ? Object.freeze({ folder, taskId, phase, runId, since }) : null;
+/**
+ * A run that an earlier start of the app has left, as its program names it. What cannot be read of it is null, and it is
+ * never left out: a program may be there.
+ */
+export function readLeft(raw) {
+  const kept = (name, isRight) => (isRight(raw?.[name]) ? raw[name] : null);
+  return Object.freeze({ folder: kept('folder', isFullPath), taskId: kept('taskId', isTaskId), phase: kept('phase', isName), runId: kept('runId', isName), since: kept('since', isTime) });
 }
+const HOLDS_CHANGED = 'holds-changed';
+/** What `holds()` answers is another thing now. It is of no run, so it is no event of one, and a program cannot say it. */
+export const holdsChanged = (now) => Object.freeze({ v: VERSION, kind: HOLDS_CHANGED, at: timeOf(now) });
+export const isHoldsChanged = (raw) => sameKeys(raw, ['v', 'kind', 'at']) && raw.v === VERSION && raw.kind === HOLDS_CHANGED && isTime(raw.at);
 /** The run that a person frees a folder from, with who and when, or null. */
 export function readRelease(raw) {
   const isRight = sameKeys(raw, ['runId', 'by', 'at']) && isName(raw.runId) && isText(raw.by) && visibleOf(raw.by) !== '' && isTime(raw.at);

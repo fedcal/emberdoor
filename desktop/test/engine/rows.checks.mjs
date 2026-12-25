@@ -100,13 +100,27 @@ test('the results are asked for just before the start, after the approval, and g
   for (const { news } of WELL) it.say(news);
   await byNow(never());
   assert.deepEqual(calls.map(([name]) => name), ['approved', 'resultsNow', 'start', 'delivered']);
-  assert.deepEqual([calls[1][1].phase, calls[3][1].phase, calls[3][2]], ['code', 'code', 'commit-7']);
+  assert.deepEqual([calls[1][1].phase, calls[3][1].phase, calls[3][2], calls[3][3]], ['code', 'code', 'commit-7', 'r-1']);
   assert.deepEqual([it.room().phase, it.room().cause], ['failed', 'no-result'], 'what was there before is no result of this run');
   const empty = withProgram({}, { resultsNow: async () => '' });
   assert.equal((await empty.engine.start(ORDER)).state, 'started', 'nothing yet is something that can be said');
 });
 
-test('when nobody can say which results there are, nothing starts', async () => {
+test('a result that another run wrote is not the result of this one', async () => {
+  let writtenBy = 'r-1';
+  const it = withProgram({}, { delivered: async (_order, _before, runId) => (writtenBy === runId ? 'passed' : 'missing') });
+  const ends = [];
+  for (const runId of ['r-1', 'r-2', 'r-3']) {
+    await it.engine.start(ORDER);
+    if (runId === 'r-3') writtenBy = 'r-3';
+    for (const { news } of WELL) it.say(news);
+    await byNow(never());
+    ends.push([it.room(runId).phase, it.room(runId).cause]);
+  }
+  assert.deepEqual(ends, [['completed', null], ['failed', 'no-result'], ['completed', null]]);
+});
+
+test('when nobody can say which results there are, nothing starts',async () => {
   for (const resultsNow of [broken, never, async () => undefined, async () => null, async () => ['commit-7']]) {
     let launched = 0;
     const it = withProgram({ start: async () => { launched += 1; return { state: 'started' }; } }, { resultsNow });

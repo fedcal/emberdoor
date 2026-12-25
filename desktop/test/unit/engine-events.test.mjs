@@ -9,10 +9,11 @@ import { inKernel } from '../repository.mjs';
 import { byNow, withProgram } from '../engine/by-hand.mjs';
 import { OPENING } from '../engine/clock.mjs';
 import { ANALYSIS, ANALYST, ARCHITECT, CRASH, crowd, HANDOFF, NO_GATES, PERMISSION, QUESTIONS, SILENCE, UNTIDY, YES } from '../engine/runs.mjs';
-import { agree, createStandIn, ORDER } from '../engine/stand-in.mjs';
+import { agree, createStandIn, ofRuns, ORDER } from '../engine/stand-in.mjs';
 import { LONG, started } from '../engine/started.mjs';
 import '../engine/ends.checks.mjs';
 import '../engine/holds.checks.mjs';
+import '../engine/left.checks.mjs';
 import '../engine/no-engine.checks.mjs';
 import '../engine/questions.checks.mjs';
 import '../engine/rows.checks.mjs';
@@ -50,7 +51,18 @@ test('the closed lists are those of the interface, and its example is an event',
   assert.deepEqual(Object.keys(FULL), KINDS);
 });
 
-test('every event of every run is one that the interface accepts', async () => {
+test('what is told of the holds is as the interface says', async () => {
+  const schema = JSON.parse(block('schema=holds-changed'));
+  const heard = [];
+  const it = createStandIn({ run: ANALYSIS });
+  it.engine.subscribe((one) => { if (one.kind === 'holds-changed') heard.push(one); });
+  await it.engine.start(ORDER);
+  assert.deepEqual(heard.map((one) => breaks(schema, one)), [NOTHING_WRONG]);
+  assert.notEqual(breaks(schema, { ...heard[0], folder: ORDER.folder }), NOTHING_WRONG);
+  assert.equal(KINDS.includes('holds-changed'), false, 'a program cannot say it');
+});
+
+test('every event of every run is one that the interface accepts',async () => {
   assert.notEqual(breaks(EVENT_SCHEMA, { ...EXAMPLE, text: 'x' }), NOTHING_WRONG, 'the validator does find a mistake');
   for (const run of [ANALYSIS, QUESTIONS, UNTIDY, CRASH, SILENCE, NO_GATES]) {
     const it = await started({ run });
@@ -264,9 +276,9 @@ test('a check says only what is on its list', async () => {
 test('a listener that fails, or has gone, does not stop the others', async () => {
   const it = createStandIn({ run: SILENCE });
   const heard = [];
-  it.engine.subscribe(() => { throw new Error('x'); });
-  const leave = it.engine.subscribe(() => heard.push('one'));
-  it.engine.subscribe(() => heard.push('two'));
+  it.engine.subscribe(ofRuns(() => { throw new Error('x'); }));
+  const leave = it.engine.subscribe(ofRuns(() => heard.push('one')));
+  it.engine.subscribe(ofRuns(() => heard.push('two')));
   await it.engine.start(ORDER);
   await it.clock.advance(500);
   leave();
@@ -278,7 +290,7 @@ test('an event that a listener causes is told after the one that caused it, to e
   const it = createStandIn({ run: SILENCE });
   const heard = [];
   it.engine.subscribe(({ kind, runId }) => { if (kind === 'ready') it.engine.stop(runId, 'now'); });
-  it.engine.subscribe(({ seq }) => heard.push(seq));
+  it.engine.subscribe(ofRuns(({ seq }) => heard.push(seq)));
   await it.engine.start(ORDER);
   await it.clock.advance(1_000);
   assert.deepEqual(heard, [1, 2, 3]);
@@ -311,7 +323,7 @@ test('forty workers and 5,000 events: the work for an event does not grow with t
   const it = createStandIn({ run });
   let [room, told, remade] = [emptyRoom(), 0, 0];
   const [looks, sizes] = [new Map(), new Map()];
-  it.engine.subscribe((one) => {
+  it.engine.subscribe(ofRuns((one) => {
     told += 1;
     if ([500, 4_900].includes(told)) {
       let looked = 0;
@@ -322,7 +334,7 @@ test('forty workers and 5,000 events: the work for an event does not grow with t
     const before = room;
     room = enter(room, one);
     if (one.kind === 'worker-busy') remade += room.workers.filter((w, i) => w !== before.workers[i]).length;
-  });
+  }));
   await it.engine.start(ORDER);
   await it.clock.advance(LONG);
   assert.equal(remade, run.filter(({ news }) => news.kind === 'worker-busy').length, 'only the one it is about is made again');
