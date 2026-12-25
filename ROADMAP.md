@@ -10109,7 +10109,7 @@ loosened, no name changed, and no model or effort of an agent changed: that need
 
 - [x] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107). **Met:** `node --test plugins/emberdoor-dev/test/token-contrast.test.mjs`; the audit table in `docs/requirements/design-and-craft.md` records each as fixed with such a test.
 - [x] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124). **Met:** `node --test plugins/emberdoor-dev/test/asset-commands.test.mjs`.
-- [ ] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123).
+- [x] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123). **Met:** `node --test plugins/emberdoor-dev/test/asset-commands.test.mjs`.
 - [x] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112). **Met:** `node --test plugins/emberdoor-dev/test/static-scan.test.mjs`.
 - [ ] Token adoption is measured for five categories on a mixed fixture, and the token and review skills run on a project with no `src/app` (REQ-CRAFT-109, -110, -115).
 - [ ] A usability review that says "pass" with a critical finding is rejected by a program (REQ-CRAFT-116).
