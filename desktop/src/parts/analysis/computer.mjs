@@ -107,7 +107,7 @@ export function commands(given, { branch = createAnalysisBranch(given), now = ()
     'analysis.type': about((task, { field, text }) => drafting.type(task, { field: String(field), text: text === null ? null : String(text) })),
     'analysis.keep': about((task, { field, text }) => drafting.keep(task, { field: String(field), text: String(text) })),
     'analysis.back': about((task, { part }) => drafting.putBack(task, { part: String(part) })),
-    'analysis.join': about((task, { choices }) => drafting.join(task, { choices: { ...choices } })),
+    'analysis.join': about((task, { choices, seen }) => drafting.join(task, { choices: { ...choices }, seen })),
     'analysis.discard': about(drafting.discard),
     'analysis.save': project.changing(limited(about((task) => drafting.inTurn(() => save(task))), SELDOM)),
     'analysis.prepare': about(sending.prepare),

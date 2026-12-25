@@ -86,6 +86,8 @@ the answer about one task is kept as long as its branches do not move.
 - A piece cannot change another part: a title of a part, a block that is not closed or a character that nobody sees is refused, and the words stay in the field.
 - What is typed is saved half a second after the first letter that is not saved yet. While that fails, the page says so, the words stay in the field, and `unsaved` is true. Another task can be opened meanwhile: the words are there again when the first one is.
 - A version that arrived meanwhile is joined part by part. Only when both changed the same part the person chooses, with both texts whole in sight.
+  The choices are about one version, whose commit goes back with them (`seen`). When another one is there by then, nothing is joined: the page shows the two texts of now, and nothing is chosen.
+- The computer's side keeps the text that was opened until there is a draft. So the first letter is saved also when a version arrived, or the analysis went away or cannot be read, after the page was opened.
 
 ## What is missing
 

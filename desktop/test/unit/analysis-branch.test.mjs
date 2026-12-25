@@ -337,8 +337,11 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     assert.equal((await s.say('analysis.save')).reason, 'other-version');
     const { moved } = await s.press('edit');
     assert.deepEqual([moved.kind, moved.number, moved.by, moved.changed, moved.conflicts.map(({ id }) => id)], ['newer', 2, 'Luca', ['estimate'], ['risks']]);
-    await assert.rejects(s.press('join', { choices: {} }), { message: 'analysis-choose' });
-    await s.press('join', { choices: { risks: 'mine' } });
+    await assert.rejects(s.press('join', { choices: {}, seen: moved.commit }), { message: 'analysis-choose' });
+    assert.match(moved.commit, /^[0-9a-f]{40}$/);
+    const other = await s.press('join', { choices: { risks: 'mine' }, seen: moved.commit.replace(/^./, (one) => (one === '0' ? '1' : '0')) });
+    assert.deepEqual([other.moved.commit, other.moved.conflicts.map(({ id }) => id), s.part('risks').pieces[1].text], [moved.commit, ['risks'], 'Mine.'], 'a choice about another version joins nothing');
+    await s.press('join', { choices: { risks: 'mine' }, seen: moved.commit });
     assert.deepEqual([s.part('risks').pieces[1].text, s.part('estimate').pieces[0].text, s.part('estimate').isChanged], ['Mine.', 'Longer.', false]);
     assert.deepEqual(await s.say('analysis.save'), { outcome: 'saved', number: 3 });
   });
