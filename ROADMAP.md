@@ -5894,8 +5894,10 @@ design and is not repeated):
 - [ ] Added by revision 2e: every run record carries an `armSpecHash` and a `harnessHash`, and
       changing `armSpec('B1')` changes the hash in the dry-run output, so a run under the old B1
       and one under the new are distinguishable (REQ-BENCH-E-018, REQ-ECCP-034).
-- [ ] Pilot readiness (D35): M82 is merged to `main`, so B1 is not measured with the shell-write
-      bypass open.
+- [x] Pilot readiness (D35): M82 is merged to `main`, so B1 is not measured with the shell-write
+      bypass open. **Met:** M82 is in release `0.3.0` (`CHANGELOG.md`, "Shell writes are judged by the
+      rules a Write or Edit meets (M82)"), and its tests
+      `plugins/emberdoor-core/test/shell-writes.test.mjs` are on `main`.
 - [ ] Pilot readiness (D35): the harness runs only inside a container, a virtual machine or a
       separate operating-system account that holds the checkout, the pinned CLI and one
       credential.
