@@ -16,6 +16,7 @@ import { verifyBytes, checkSignature, signedBytes } from '../lib/record-signatur
 import { parseChain } from '../lib/record-chain.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
 
+const OLD = STATE_DIRS.find((d) => d !== '.emberdoor');
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'emberdoor.mjs');
 const LEDGER = '.emberdoor/audit/actions.jsonl';
 const CHAIN = '.emberdoor/audit/chain.jsonl';
@@ -343,14 +344,14 @@ test('a link where an unsealed record would be is listed as not read', { skip: W
     assert.equal(r.code, 2, `${at}: ${r.out}`);
     if (at !== '.emberdoor/audit') unread(r, named);
   }
-  const dir = project(t, { '.foundry/audit/chain.jsonl': '', [LEDGER]: ledger(1) });
-  fs.rmSync(path.join(dir, '.foundry'), { recursive: true });
-  link(dir, '.foundry', path.join(dir, 'nowhere'));
-  unread(run(dir, 'check'), '.foundry/approvals.json');
+  const dir = project(t, { [`${OLD}/audit/chain.jsonl`]: '', [LEDGER]: ledger(1) });
+  fs.rmSync(path.join(dir, OLD), { recursive: true });
+  link(dir, OLD, path.join(dir, 'nowhere'));
+  unread(run(dir, 'check'), `${OLD}/approvals.json`);
 });
 
 test('a folder of records that cannot be listed or entered is listed as not read', { skip: NO_MODES }, (t) => {
-  for (const [locked, named] of [['.foundry/audit', '.foundry/audit/actions.jsonl'], ['.emberdoor/scratch/receipts/s1', '.emberdoor/scratch/receipts/s1'], ['.emberdoor/scratch', '.emberdoor/scratch/receipts']]) {
+  for (const [locked, named] of [[`${OLD}/audit`, `${OLD}/audit/actions.jsonl`], ['.emberdoor/scratch/receipts/s1', '.emberdoor/scratch/receipts/s1'], ['.emberdoor/scratch', '.emberdoor/scratch/receipts']]) {
     const dir = sealed(t, { [APPROVALS]: '{}\n' });
     write(dir, '.emberdoor/config.json', '{}\n'); // stays the main folder, whatever is added
     write(dir, `${locked}/${locked.endsWith('audit') ? 'actions.jsonl' : 'main.json'}`, ledger(1));
@@ -366,22 +367,22 @@ test('a folder of records that cannot be listed or entered is listed as not read
 test('a chain in a second state folder stops the check and the seal, and is named', (t) => {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'records-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  write(dir, '.foundry/audit/actions.jsonl', ledger(1, 2, 3));
+  write(dir, `${OLD}/audit/actions.jsonl`, ledger(1, 2, 3));
   track(dir);
   assert.equal(run(dir, 'seal').code, 0);
-  write(dir, '.foundry/audit/actions.jsonl', ledger(1, 9, 3));
+  write(dir, `${OLD}/audit/actions.jsonl`, ledger(1, 9, 3));
   write(dir, '.emberdoor/config.json', '{}\n');
   const first = run(dir, 'check');
-  unread(first, '.foundry/audit/chain.jsonl');
+  unread(first, `${OLD}/audit/chain.jsonl`);
   assert.doesNotMatch(first.out, /records seal` starts one/);
   const r = run(dir, 'seal');
-  unread(r, '.foundry/audit/chain.jsonl');
+  unread(r, `${OLD}/audit/chain.jsonl`);
   assert.match(r.out, /Nothing was sealed/);
   assert.equal(fs.existsSync(path.join(dir, '.emberdoor', 'audit')), false, 'nothing is created');
   assert.equal(run(dir, 'anchor').code, 2);
   // With a chain of its own in the main folder, the other one is still not passed over.
   write(dir, CHAIN, '');
-  unread(run(dir, 'check'), '.foundry/audit/chain.jsonl');
+  unread(run(dir, 'check'), `${OLD}/audit/chain.jsonl`);
 });
 
 test('a chain that cannot be read is not called empty', { skip: NO_MODES }, (t) => {
@@ -529,7 +530,7 @@ test('when git cannot answer, the answer is 2', (t) => {
 test('a break together with something unread is 2 for every command, with the break still printed', (t) => {
   const dir = sealed(t);
   write(dir, LEDGER, ledger(1, 9, 3));
-  write(dir, '.foundry/audit/chain.jsonl', '');
+  write(dir, `${OLD}/audit/chain.jsonl`, '');
   write(dir, '.emberdoor/config.json', '{}\n');
   for (const command of ['check', 'anchor', 'seal']) {
     const r = run(dir, command);
@@ -561,11 +562,11 @@ test('the chain cannot be named for inclusion under another casing', (t) => {
 test('a renamed state folder is named, with the way to put it right', (t) => {
   const dir = initialised(t, { [LEDGER]: ledger(1, 2), [APPROVALS]: '{}\n' });
   assert.equal(run(dir, 'seal').code, 0);
-  fs.renameSync(path.join(dir, '.emberdoor'), path.join(dir, '.foundry'));
+  fs.renameSync(path.join(dir, '.emberdoor'), path.join(dir, OLD));
   const r = run(dir, 'check');
   assert.equal(r.code, 1, r.out);
-  assert.match(r.out, /the chain expects the folder \.emberdoor\/.*rename \.foundry\/ back to \.emberdoor\//);
-  fs.renameSync(path.join(dir, '.foundry'), path.join(dir, '.emberdoor'));
+  assert.match(r.out, new RegExp(`the chain expects the folder \\.emberdoor/.*rename \\${OLD}/ back to \\.emberdoor/`));
+  fs.renameSync(path.join(dir, OLD), path.join(dir, '.emberdoor'));
   assert.equal(run(dir, 'check').code, 0);
 });
 
