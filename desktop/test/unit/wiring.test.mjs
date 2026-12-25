@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { assemble, connect, createNews } from '../../src/main/wiring.mjs';
-import { testHost } from '../host.mjs';
+import { hostToAssemble, testHost } from '../host.mjs';
 
 test('the stand-in of the tests has every name that the app gives to its parts', () => {
   const main = readFileSync(new URL('../../src/main/main.mjs', import.meta.url), 'utf8');
@@ -19,7 +19,7 @@ async function setup({ says = false, isTrusted = () => true, inspect = async () 
   const noted = [];
   const cycle = createDemoCycle();
   const handlers = new Map();
-  const commands = await assemble(testHost({
+  const commands = await assemble(hostToAssemble({
     cycle, person: 'maria', askPerson: async () => says, workbench: { inspect, doctor }, chooseFolder: async () => '/p',
   }));
   connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, commands, isTrusted, log: () => {}, note: note ?? (async (entry) => { noted.push(entry); }) });
