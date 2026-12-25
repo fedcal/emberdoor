@@ -7,7 +7,7 @@ import { assemble, shown } from './assemble.mjs';
 import { sha256 } from './sha256.mjs';
 
 function markOf(state, type, said) {
-  const mark = `${type}-${sha256(said.replace(/\s+/g, ' ').trim()).slice(0, 16)}`;
+  const mark = `${type}-${sha256(said.replace(/\s+/g, ' ').trim()).slice(0, 32)}`;
   const times = (state.marks.get(mark) ?? 0) + 1;
   state.marks.set(mark, times);
   return times === 1 ? mark : `${mark}-${times}`;

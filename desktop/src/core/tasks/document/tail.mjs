@@ -37,10 +37,11 @@ export function titleEnd(text, at) {
 function inBrackets(text, at) {
   const found = addressAt(text, spaces(text, at + 1));
   if (!found) return null;
-  const after = titleEnd(text, spaces(text, found.end));
+  const title = spaces(text, found.end);
+  const after = titleEnd(text, title);
   if (after === -1) return null;
   const end = spaces(text, after);
-  return text[end] === ')' ? { to: found.to, end: end + 1 } : null;
+  return text[end] === ')' ? { to: found.to, titled: after > title, end: end + 1 } : null;
 }
 
 export function tailAt(text, at) {

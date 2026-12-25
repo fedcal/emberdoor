@@ -3,7 +3,7 @@
  * tree may be. Below that depth, and inside a cell of a table, only the words are kept.
  */
 import { DEEPEST } from './blocks.mjs';
-import { fitted, WIDEST } from './table.mjs';
+import { WIDEST } from './table.mjs';
 
 const HEADING = /^h([1-6])$/;
 const KINDS = { blockquote: 'quote', ul: 'list', ol: 'list', table: 'table' };
@@ -42,10 +42,18 @@ function end(pile) {
 function cellEnd(pile) {
   const table = top(pile);
   if (table.name !== 'table' || !table.cell) return;
+  if (pile.state.linked) pile.state.words.push({ k: 'close' });
   table.row.cells.push(pile.state.words);
   pile.state.words = [];
   pile.state.linked = false;
   table.cell = false;
+}
+
+/** As `fitted` does with written cells: here each cell is a list of tokens. */
+function joined(cells) {
+  if (cells.length <= WIDEST) return cells;
+  const rest = cells.slice(WIDEST - 1).flatMap((cell, i) => (i === 0 ? cell : [{ k: 'text', v: ' | ' }, ...cell]));
+  return [...cells.slice(0, WIDEST - 1), rest];
 }
 
 function tableBlock(pile, { rows, before }) {
@@ -54,7 +62,7 @@ function tableBlock(pile, { rows, before }) {
   before.forEach((block) => place(pile, block));
   if (head.length + filled.length === 0) return;
   const columns = Math.min(WIDEST, Math.max(head.length, filled[0]?.cells.length ?? 0, 1));
-  place(pile, { type: 'table', align: Array(columns).fill(null), head: fitted(head, WIDEST), rows: filled.map((row) => fitted(row.cells, WIDEST)) });
+  place(pile, { type: 'table', align: Array(columns).fill(null), head: joined(head), rows: filled.map((row) => joined(row.cells)) });
 }
 
 function close(pile) {

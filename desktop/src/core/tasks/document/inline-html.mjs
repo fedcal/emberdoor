@@ -20,7 +20,7 @@ function angled(state, at) {
 /** The place after what closes the element, or after its opening tag when nothing does: then its words are shown. */
 function skipped(state, tag) {
   const end = state.find(`</${tag.name}`, tag.end);
-  const after = end === -1 ? -1 : state.text.indexOf('>', end);
+  const after = end === -1 ? -1 : state.find('>', end);
   return after === -1 ? tag.end : after + 1;
 }
 

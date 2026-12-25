@@ -23,15 +23,16 @@ export function attribute(attributes, name) {
 }
 
 /**
- * Finds what closes, and remembers that nothing does: a thousand openings with no end are looked for once.
- * `lower` is the text in small letters.
+ * Finds what closes, and remembers the answer while it holds: a thousand openings with one end far away, or with
+ * none, look for it once. `lower` is the text in small letters.
  */
 export function closer(lower) {
-  const none = new Map();
+  const last = new Map();
   return (end, from) => {
-    if (none.has(end) && from >= none.get(end)) return -1;
+    const known = last.get(end);
+    if (known && from >= known.from && (known.at === -1 || from <= known.at)) return known.at;
     const at = lower.indexOf(end, from);
-    if (at === -1) none.set(end, from);
+    last.set(end, { from, at });
     return at;
   };
 }

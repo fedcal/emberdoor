@@ -25,6 +25,8 @@ function fenced(state) {
     if (leading(line) < 4 && end.length >= fence.length && end === fence[0].repeat(end.length)) { state.at += 1; break; }
     inside.push(line.slice(Math.min(leading(line), indent.length)));
   }
+  // Only the name of the language is kept: anything more on that line is shown nowhere.
+  if (!/^[\w+#.-]{0,30}$/.test(info.trim())) state.shared.left.asides += 1;
   state.out.push({ type: 'code', language: info.trim().split(/\s/, 1)[0], text: inside.join('\n') });
   return true;
 }
@@ -80,6 +82,7 @@ function definition(state) {
   if (title !== '') {
     const end = titleEnd(title, 0);
     if (title === tail || end <= 0 || title.slice(end).trim() !== '') return false;
+    state.shared.left.asides += 1;
   }
   if (!state.shared.references.has(labelOf(label))) state.shared.references.set(labelOf(label), to.to);
   state.at += 1;

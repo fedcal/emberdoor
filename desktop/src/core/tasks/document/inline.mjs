@@ -55,6 +55,7 @@ function bracketClosed(state, at) {
   const live = opener && (opener.image || state.brackets.length >= state.dead);
   const found = live ? targetOf(state, opener, at) : null;
   if (!found) { say(state, ']'); return at + 1; }
+  if (found.titled) state.left.asides += 1;
   if (opener.image) {
     // A picture is never fetched: only its other words stay, which are already among the tokens.
     state.left.images += 1;

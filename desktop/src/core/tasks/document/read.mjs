@@ -13,8 +13,8 @@
  * Unlike GitHub, on purpose: no picture, only its other words; no rule line; no HTML, so no `<details>`, `<sub>` or
  * link written as a tag; comments are left out and counted; footnotes, emoji names and names of people and issues are
  * shown as written; front matter is shown as code; a line of a table with too many cells keeps them in the last one;
- * a tag that is not HTML, or an element that never closes, stays in sight; the title of a link and the words after
- * the language of a fence are in no node and are not counted.
+ * a tag that is not HTML, or an element that never closes, stays in sight; only the common named entities are read;
+ * titles and the words after the language of a fence are not shown, and are counted as `asides`.
  */
 import { blocksOf } from './blocks.mjs';
 import { pair } from './emphasis.mjs';
@@ -67,7 +67,7 @@ export function readDocument(input, { format = 'markdown' } = {}) {
   if (format !== 'markdown' && format !== 'html') return refusal('format');
   const read = textOf(input);
   if (!read.ok) return read;
-  const left = { active: 0, html: 0, comments: 0, images: 0, links: 0, hidden: 0, deep: 0 };
+  const left = { active: 0, html: 0, comments: 0, images: 0, links: 0, asides: 0, hidden: 0, deep: 0 };
   try {
     const tree = format === 'html' ? treeOf(htmlBlocks(read.text, left), pair, left) : markdown(read.text, left);
     return { ok: true, ...tree, left };

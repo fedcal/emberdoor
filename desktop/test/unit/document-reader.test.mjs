@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { BLOCKS, INLINES, LARGEST, readDocument } from '../../src/core/tasks/document/read.mjs';
 import { sha256 } from '../../src/core/tasks/document/sha256.mjs';
+import { closer } from '../../src/core/tasks/document/tags.mjs';
 
 const inlineText = (nodes) => nodes.map((n) => (n.type === 'link' ? inlineText(n.children) : (n.text ?? '\n'))).join('');
 
@@ -168,6 +169,32 @@ test('an HTML table loses no words, however badly it is made', () => {
   assert.deepEqual(tree.blocks.slice(-2).map((block) => block.type), ['heading', 'paragraph']);
 });
 
+test('a row of HTML with too many cells keeps them all in the last one', () => {
+  const cells = Array.from({ length: 70 }, (_, i) => `<td>w${i}</td>`).join('');
+  for (const source of [`<table><tr>${cells}`, `<table><tr>${cells.replaceAll('td>', 'th>')}</table>`]) {
+    const table = html(source).blocks[0];
+    const row = table.rows[0] ?? table.head;
+    assert.equal(row.length, 64);
+    assert.equal(inlineText(row[63]), 'w63 | w64 | w65 | w66 | w67 | w68 | w69');
+  }
+});
+
+test('titles of links and words after the language of a fence are not shown, and are counted', () => {
+  const tree = read('[a](https://e.org "one") ![b](p.png \'two\') [c][r]\n\n[r]: https://e.org (three)\n\n```js four five\nx\n```\n');
+  assert.equal(tree.left.asides, 4);
+  for (const word of ['one', 'two', 'three', 'four']) assert.ok(!drawn(tree).includes(word), word);
+  assert.equal(html('<p title="one"><a href="https://e.org" title="two">a</a></p>').left.asides, 2);
+  assert.equal(read('[a](https://e.org) ```x```\n\n```js\ny\n```').left.asides, 0);
+});
+
+test('what closes is looked for once, also when it is found and never ends', () => {
+  let searches = 0;
+  const lower = { indexOf: (end, from) => { searches += 1; return `${'a'.repeat(50)}</b`.indexOf(end, from); } };
+  const find = closer(lower);
+  assert.deepEqual([find('</b', 1), find('</b', 9), find('>', 2), find('>', 30)], [50, 50, -1, -1]);
+  assert.equal(searches, 2);
+});
+
 test('hidden and direction-changing characters become visible marks, and are counted', () => {
   const source = 'a\u202Eb\u200Bc &#x2066; `d\u0000` [e\u00ad](https://e.org)\n\n```\nf\u2067\n```\n';
   const tree = read(source);
@@ -246,7 +273,8 @@ const SHAPES = {
   'open fence': (size) => `\`\`\`\n${'x\n'.repeat((size - 4) / 2)}`, 'rules that are not': (size) => `${'- '.repeat((size - 1) / 2)}x`, entities: repeated('&#'),
   'one heading': repeated('# a\n'), 'tags of html': repeated('<ul><li><blockquote><table><tr><td>a'), 'closing tags': repeated('</ul></li></table>'),
   spaces: (size) => `a${' '.repeat(size - 2)}b`, definitions: repeated('[a]: b\n'),
-  'elements in one line': repeated('<svg></svg>'), 'headings with names that meet': repeated('# a-1\n# a\n# a\n'),
+  'elements in one line': repeated('<svg></svg>'), 'closers that never end': (size) => `x ${'<script>'.repeat(size / 8 - 2)}</script`,
+  'one row of many cells': (size) => `<table><tr>${'<td>a'.repeat(size / 5 - 3)}`,'headings with names that meet': repeated('# a-1\n# a\n# a\n'),
 };
 
 /** Of the processor, not of the clock. A quarter of the text takes about a quarter of the time when all is well. */
@@ -263,7 +291,7 @@ test('a text of 1 MiB is read in a time that grows with its length', () => {
   /** Below this the measure is mostly noise, and far from what a text read again and again would take. */
   const SMALL_MS = 1_500;
   /** Those that a reader of HTML could read again and again; every shape is read as Markdown. */
-  const AS_HTML = new Set(['open comments', 'open scripts', 'open tags', 'long tag', 'tags of html', 'closing tags', 'elements in one line', 'spaces', 'entities']);
+  const AS_HTML = new Set(['open comments', 'open scripts', 'open tags', 'long tag', 'tags of html', 'closing tags', 'elements in one line', 'spaces', 'entities', 'closers that never end', 'one row of many cells']);
   const cases = Object.keys(SHAPES).flatMap((name) => (AS_HTML.has(name) ? [[name, 'markdown'], [name, 'html']] : [[name, 'markdown']]));
   for (const [name, format] of cases) {
     const shape = SHAPES[name];

@@ -59,6 +59,7 @@ function element(state, tag) {
     return closing || tag.attributes.endsWith('/') ? tag.end : contentOf(state, tag).after;
   }
   if (ALONE.has(name)) { state.left.active += 1; return tag.end; }
+  if (!closing && attribute(tag.attributes, 'title') !== null) state.left.asides += 1;
   if (!closing && (name === 'pre' || name === 'code')) return literalElement(state, tag);
   if (BREAKS.has(name)) state.blocks.end();
   else if (!state.blocks.element(tag)) inlineElement(state, tag);
