@@ -20,6 +20,7 @@ export default definePart({
 
 - The page puts your screen under a heading of its own, the text `<id>.title`, and gives it `{ taskId }`. The page has read the task already: `state.task` is `{ id, state, task, step, unread }`.
 - `steps` are names of `src/core/tasks/steps.mjs`, and a test refuses others. A low `order` is near the top.
+- `panel: { …, cards: true }` is for a screen made of cards, each a `Section` with its heading: the page then puts no sheet and no title around them. The main button cannot lead to such a panel, and a test refuses it.
 - If your part is an `action` in that file, it also has the text `<id>.next`, the word of the main button. The button brings the person to your panel, and nothing happens before they have read it.
 - **No `primary` in a panel.** The main button is the page's, and a test looks for it.
 - To open a task: `await session.openTask(id); await session.show('task');`. When something about a task has changed, call `tell('task')` in `computer.mjs`, and the page asks again.
@@ -44,7 +45,7 @@ export default definePart({ id: 'taskImport', place: 'page', from: 'tasks', word
 `problemsOf` in `src/core/tasks/task.mjs` says what is wrong in one. Three things in it may be absent:
 
 - `fields.kind`, the platform's own word. Of a task that is only here it is one of `LOCAL_KINDS`, which the app translates. Without it the page says "not known". No approval is about it.
-- `names`, `{ [account id]: name }`, only for the ids in `assignees` and in the authors of `comments`. **A name for any other id makes the whole record a damaged one,** so make the names again each time the people change. Show the id where there is no name. Compare, send and approve by id only.
+- `names`, `{ [account id]: name }`, only for the ids in `assignees` and in the authors of `comments`. **A name for any other id makes the whole record a damaged one,** so make the names again each time the people change. Say what a person is called with `sayPeople` of `src/core/tasks/people.mjs`: the account where no name is known, and beside a name that two of them have. A name proves nothing, because anybody can choose theirs, and it stays on this computer: never in a file of the project nor in what is sent. Compare, send and approve by id only.
 - `notFoundSince`, since when the platform does not show the task ([read-again.md](read-again.md)). Only the part `taskSync` writes it.
 
 ## Give a fact to the step
@@ -79,6 +80,9 @@ always take it back. Every service is frozen once it is made, so keep what chang
 **No action on a fact that is absent or was not read.** `NEEDS` in `src/core/tasks/steps.mjs` says what each main button needs. A new
 action that changes something gets a line there. The page names what is missing where the button would be. Merge, publication, trial
 and production need the delivery record: the first of those slices to be built gives `delivery`.
+
+**Where nobody knows the step there is no path.** `isPlaced` in `src/core/tasks/page.mjs` says so. When it is the state of the platform that the app does
+not know, the main button opens `taskStates`, where a person says which step it is; otherwise there is only "Read again".
 
 ## Services and adapters
 

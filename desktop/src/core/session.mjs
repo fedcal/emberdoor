@@ -134,10 +134,11 @@ export function createSession({ ask, listen = () => {}, parts }) {
     },
     /** What was said about the page before is gone; work that is still going on is said again. */
     async show(view) {
+      const from = state.view;
       goOn();
       change({ view, status: waiting() });
       moveTo('title');
-      await parts.find(({ id }) => id === view)?.onShow?.(kit);
+      await parts.find(({ id }) => id === view)?.onShow?.(kit, from);
     },
     /** The button that closes the notice goes away with it, so the keyboard goes back to the page. */
     closeNotice() { goOn(); change({ status: null }); moveTo('page'); },

@@ -44,6 +44,16 @@ ambienti possono avere lo stesso ruolo, ma uno solo può essere di produzione. S
 { "notUsed": [{ "role": "acceptance", "reason": "un solo cliente, che lo prova in sviluppo" }] }
 ```
 
+Più ambienti possono essere `development` o `acceptance`: il lavoro deve allora passare in tutti, nell'ordine dato da `order`. Anche il `kind` di un
+risultato dei test può avere qualsiasi nome, per esempio `security-scan`; ogni tipo che indichi deve passare.
+
+**Chi può approvare.** Elenca gli account in `approvers`, dentro ogni ambiente. Quando l'elenco manca o è vuoto, lì **nessuno** può
+approvare, e per la produzione nessuno può confermare: [`reconcile`](/it/plugins/delivery/#il-registro) termina con codice di uscita 2 e dice perché.
+
+```json
+{ "id": "production", "approvers": [{ "provider": "github", "accountId": "1002" }] }
+```
+
 **Non scrivere mai una credenziale in questo file.** Una chiave come `credentials.token` contiene il *nome* di una variabile.
 Il valore resta tra i segreti della tua piattaforma.
 
@@ -101,7 +111,8 @@ aggiunge ciò che offrono i piani dei fornitori, con la pagina e il giorno in cu
 Il tracker, la chat, la piattaforma del codice e i loro piani sono tuoi. Per una parte mancante il controllo indica l'account da creare e la
 pagina del fornitore. Il tracker e la chat sono facoltativi.
 
-Per la chat, installa l'app del tuo fornitore e invia il comando di iscrizione che il controllo mostra. Emberdoor non invia messaggi.
+Sono le automazioni delle piattaforme a spostare i ticket e a inviare gli avvisi; Emberdoor non fa né l'uno né l'altro. Le righe `automation:tracker` e `automation:chat` dicono come attivarle e
+quale permesso serve. Sono `configured`, `missing`, oppure `not-checkable` quando nessun programma ha potuto leggerle. Questa versione non ne legge alcuna, quindi controllale tu: il controllo le elenca alla fine.
 
 ## Per un altro programma
 

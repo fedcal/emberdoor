@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
 import { plain } from '../../core/plain.mjs';
+import { pageOf, PLATFORMS } from '../../core/tasks/page.mjs';
+import { sayPeople } from '../../core/tasks/people.mjs';
+import { canDivide } from '../../core/tasks/split.mjs';
 import { placesIn, visibleLine, visibleText } from '../../core/tasks/suspect-text.mjs';
+import { accountsOf } from '../../core/tasks/task.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Row, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Facts, Link, List, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { cutAt, LongText, Sign, Timeline } from '../../ui/task-pieces.jsx';
-import { laterOf, oldestFirst, pageOf, valueOf } from './facts.mjs';
+import { laterOf, oldestFirst, valueOf } from './facts.mjs';
 import { Suspect, SuspectMark } from './suspect.jsx';
 
-/** The names of the platforms, the same in every language. */
-const PLATFORMS = Object.freeze({ github: 'GitHub', jira: 'Jira' });
 /** The newest comments, seen without asking, and how much of a long one. */
 const FIRST = 2;
 const LONG = 600;
@@ -18,12 +20,12 @@ const LONG = 600;
 function useTask() {
   const { t, state: { task: { task, step, unread }, settings: { language } } } = useInterface();
   const platform = PLATFORMS[task.source.provider];
-  return { task, step, unread, platform, isLocal: task.source.provider === 'local', time: (at) => when(at, language), say: (key, values) => t(`taskFacts.${key}`, { platform, ...values }) };
+  return { task, step, unread, platform, call: sayPeople(t, visibleLine, accountsOf(task), task.names), isLocal: task.source.provider === 'local', time: (at) => when(at, language), say: (key, values) => t(`taskFacts.${key}`, { platform, ...values }) };
 }
 
-/** A piece with a name of its own. */
+/** A card with a name of its own. */
 function Piece({ id, title, children }) {
-  return <Frame well role="group" labelledBy={`task-${id}`}><Heading level={3} id={`task-${id}`}>{title}</Heading>{children}</Frame>;
+  return <Section id={`task-${id}`} title={title}>{children}</Section>;
 }
 
 const Unknown = () => <Sign sign="not-known">{useTask().say('unknown')}</Sign>;
@@ -114,17 +116,17 @@ function Later() {
   );
 }
 
-const asLine = (value) => [value].flat().map((one) => visibleLine(one)).join(', ');
+const asLine = (value, show = (one) => visibleLine(one)) => [value].flat().map(show).join(', ');
 
 /** One short field of the platform. */
-function Short({ field, empty }) {
+function Short({ field, empty, show }) {
   const { say } = useTask();
   const value = valueOf(field);
-  const SAID = { empty: () => say(empty), emptied: () => say('emptied'), there: () => asLine(value.value) };
+  const SAID = { empty: () => say(empty), emptied: () => say('emptied'), there: () => asLine(value.value, show) };
   return (
     <>
       {value.state === 'unknown' ? <Unknown /> : <Words>{SAID[value.state]()}</Words>}
-      <Changed value={value}>{() => <Words>{asLine(value.read)}</Words>}</Changed>
+      <Changed value={value}>{() => <Words>{asLine(value.read, show)}</Words>}</Changed>
     </>
   );
 }
@@ -140,40 +142,39 @@ function OpenPage({ id, word }) {
 /** The names and labels of this piece. */
 const SHORT = ['place', 'state', 'person', 'priority', 'milestone', 'label'];
 
+/** Who has it, when it was read and the way to its page are at the top of the page. Here is who only where the two sides differ. */
 function Where({ places }) {
-  const { task: { source, fields, readAt }, task, platform, time, say } = useTask();
+  const { task: { source, fields }, task, platform, call, say } = useTask();
   const page = pageOf(task);
   const more = ['priority', 'milestone', 'labels'].filter((name) => fields[name]).map((name) => [say(`where.${name}`), <Short key={name} field={fields[name]} empty="where.empty" />]);
   return (
     <Piece id="where" title={say('where')}>
-      <Suspect id="where" platform={platform} all={places} places={places.filter(({ place }) => SHORT.includes(place))} />
+      <Suspect id="where" platform={platform} call={call} all={places} places={places.filter(({ place }) => SHORT.includes(place))} />
       <Facts pairs={[
         [say('where.place'), say('where.place.value', { place: visibleLine(source.place) })],
         [say('where.state'), <Short key="state" field={fields.state} empty="where.empty" />],
-        [say('where.people'), <Short key="people" field={fields.assignees} empty="where.people.empty" />],
+        ...(valueOf(fields.assignees).change ? [[say('where.people'), <Short key="people" field={fields.assignees} show={call} empty="where.people.empty" />]] : []),
         ...more,
-        [say('where.read'), time(readAt)],
         ...(page ? [[say('where.address'), <Code key="address">{page.address}</Code>]] : []),
       ]} />
-      <OpenPage id="open-task-page" word="open" />
     </Piece>
   );
 }
 
 function Comments({ places }) {
-  const { task: { comments, readAt }, time, say } = useTask();
+  const { task: { comments, readAt }, call, time, say } = useTask();
   const [whole, setWhole] = useState(false);
   const mine = places.filter(({ place }) => place === 'comment' || place === 'author');
   const isMarked = ({ index, author }) => mine.some((one) => (one.place === 'comment' ? one.index === index : one.by === author));
   // Those that are folded away are whole when somebody asks for them. The button is for those in sight.
   const read = oldestFirst(comments).map((one, i) => { const text = visibleText(one.text); return { ...one, text, start: i < comments.length - FIRST ? null : cutAt(text, LONG) }; });
   const items = read.map(({ id, index, author, at, text, start }) => ({
-    key: `${index}-${id}`, when: time(at), title: visibleLine(author), text: whole ? text : start ?? text,
+    key: `${index}-${id}`, when: time(at), title: call(author), text: whole ? text : start ?? text,
     ...(isMarked({ index, author }) && { tone: 'warning', word: say('suspect.mark') }),
   }));
   return (
     <Piece id="comments" title={say('comments')}>
-      <Suspect id="comments" all={places} places={mine} />
+      <Suspect id="comments" call={call} all={places} places={mine} />
       <Timeline id="task-comments" items={items} first={FIRST} earlier={say('comments.before', { count: items.length - FIRST })} none={say('comments.empty')} />
       {read.some(({ start }) => start) && <Link id="task-comments-whole" role="button" expanded={whole} onPress={() => setWhole(!whole)}>{say(whole ? 'comments.short' : 'comments.whole')}</Link>}
       <Words quiet small>{say('comments.who', { time: time(readAt) })}</Words>
@@ -182,9 +183,17 @@ function Comments({ places }) {
   );
 }
 
+/** A way to the page of slice W3, once it is there: `begin` is the action that says what for. */
+function ToCreate({ id, begin, word }) {
+  const { session, parts } = useInterface();
+  const { task, say } = useTask();
+  if (!parts.some((part) => part.id === 'taskCreate' && part.place)) return null;
+  return <Row><Button id={id} onPress={() => { session[begin](task.id); return session.show('taskCreate'); }}>{say(word)}</Button></Row>;
+}
+
 function OnlyHere() {
   const { say } = useTask();
-  return <Message id="only-here" tone="warning" body={<><Row><Badge tone="info">{say('local')}</Badge></Row><Words>{say('local.explain')}</Words></>} />;
+  return <Message id="only-here" tone="warning" body={<><Row><Badge tone="info">{say('local')}</Badge></Row><Words>{say('local.explain')}</Words><ToCreate id="send-task" begin="beginSending" word="send" /></>} />;
 }
 
 function ForTheGroup() {
@@ -201,7 +210,7 @@ export default function TaskFacts() {
       {task.unread.length > 0 && <Message id="task-unread" tone="unmeasured">{say('unread', { names: asLine(task.unread) })}</Message>}
       <Suspect id="unread" all={places} places={places.filter(({ place }) => place === 'unread')} />
       <Panels>
-        <Panel as="main"><Needed places={places} /><Conditions places={places} /><Later /></Panel>
+        <Panel as="main"><Needed places={places} /><Conditions places={places} />{canDivide(task) && <ToCreate id="split-task" begin="beginSplit" word="split" />}<Later /></Panel>
         <Panel as="side">{isLocal ? <ForTheGroup /> : <><Where places={places} /><Comments places={places} /></>}</Panel>
       </Panels>
     </Stack>

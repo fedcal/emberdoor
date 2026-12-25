@@ -6,7 +6,7 @@ that somebody outside the app wrote. The page around the panel is in [frame.md](
 ## What the panel says
 
 The panel is on the page at every step, above the others. It reads the record of the task and changes nothing. Its one command, `taskFacts.open`,
-opens the page of the task in the browser: the window sends only which project and which task, and the address comes from the record.
+opens the page of the task in the browser, from the top of the page and from the comments: the window sends only which project and which task, and the address comes from the record.
 
 A field is one of five things, by `valueOf` in `src/parts/taskFacts/facts.mjs`:
 
@@ -40,7 +40,8 @@ Draw the result as the child of a text, never as anything that reads HTML or Mar
 It says what was measured, and never "safe" or "dangerous". A text with no mark is not proven to be anything, and the page says so once.
 
 - **Hidden characters** are marked wherever they are, except where they do their work: in an emoji, in a flag, in the spelling of a language, and
-  beside a letter that runs from the right.
+  beside a letter that runs from the right. A soft hyphen, a vertical tab or a form feed that stands alone is shown by its number and is no mark:
+  they come along from a document. The search for sentences leaves them out like the others, so an order that they cut is found.
 - **Sentences** are marked for several words together. The rules know some forms in English and Italian. Typing errors, codes such as base64 and
   other languages are not recognised, and `test/unit/suspect-text.test.mjs` lists the published attacks that are missed.
 - **The words of a mark name an AI assistant only when the sentence does.** A name such as Claude has a rule of its own, `named`, because

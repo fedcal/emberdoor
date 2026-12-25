@@ -1,7 +1,7 @@
 /** The two ways out of a write that nobody knows the end of: the app looks, or a person did. Neither of them sends anything. */
 import { CommandError } from '../../core/command-error.mjs';
 import { letGoDialog } from '../../core/tasks/write-dialog.mjs';
-import { callFromLook, FORGOTTEN_MS, isSettled, isTimeKnown, resultOf, sentAtOf, unknownCall } from '../../core/tasks/write-rules.mjs';
+import { callFromLook, FORGOTTEN_MS, isSettled, isTimeKnown, resultOf, sentAtOf, SETTLED_MS, unknownCall } from '../../core/tasks/write-rules.mjs';
 
 /** A program from before the restart may still send: nobody can say what happened while it is there. */
 const isStillRunning = (keeper, { writeId, program }, writer) => keeper.running.has(writeId) || (program !== null && Boolean(writer?.isRunning(program)));
@@ -14,6 +14,11 @@ const isStillRunning = (keeper, { writeId, program }, writer) => keeper.running.
  * app has gone, nothing ends the program, and nobody can show that it has stopped sending.
  */
 const holdsLetGo = (keeper, { writeId }) => keeper.running.has(writeId) || keeper.uptime() < FORGOTTEN_MS;
+/**
+ * From before this run and without a number: the app may have ended before it could save the number of the program, which may still be
+ * sending. Neither the number nor the date can tell, so what counts is how long this run has lasted.
+ */
+const mayHaveNoNumber = (keeper, { writeId, program }) => program === null && !keeper.begun.has(writeId) && keeper.uptime() < SETTLED_MS;
 
 async function lookOnce(keeper, writeId) {
   const record = await keeper.find(writeId);
@@ -30,7 +35,8 @@ async function lookOnce(keeper, writeId) {
   const { numbers: known, isWhole } = await keeper.known(record, call.what);
   const say = (one) => ({ ...resultOf(one), ...(isWhole ? {} : { historyNotRead: true }) });
   try { answer = await writer.look({ change, writeId, account, done: record.calls.slice(0, at), call, sentAt: sentAtOf(attempts), known }); } catch { /* It says nothing: still unknown. */ }
-  const entry = callFromLook(call, answer, isTimeKnown(attempts, keeper.now()));
+  const found = callFromLook(call, answer, isTimeKnown(attempts, keeper.now()));
+  const entry = found.outcome === 'not-sent' && mayHaveNoNumber(keeper, record) ? unknownCall(call, 'no-network', 'too-early') : found;
   const next = as(entry, entry.outcome === 'unknown' ? {} : { attempts: [], program: null });
   try { await keeper.put(next); } catch { return say(as(unknownCall(call, 'not-allowed', 'not-kept'))); }
   await keeper.settle(next).catch(() => {});
@@ -58,7 +64,7 @@ export const createLetGo = ({ keeper, askToConfirm }) => async function letGo(wr
   const programThere = isStillRunning(keeper, record, keeper.writerOf(record.change));
   if (programThere && holdsLetGo(keeper, record)) return 'still-running';
   const timeKnown = isTimeKnown(record.attempts, keeper.now());
-  if (timeKnown && !isSettled(record.attempts, keeper.now())) return 'too-early';
+  if (mayHaveNoNumber(keeper, record) || (timeKnown && !isSettled(record.attempts, keeper.now()))) return 'too-early';
   if (!await askToConfirm(letGoDialog(record, { timeKnown, programThere }))) return 'cancelled';
   // A look may have found out while the dialog was open.
   const still = await keeper.find(writeId);

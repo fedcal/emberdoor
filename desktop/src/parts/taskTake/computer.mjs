@@ -11,7 +11,7 @@ import { plain } from '../../core/plain.mjs';
 import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';
-import { accountsOf } from '../../core/tasks/task.mjs';
+import { accountsOf, allKept } from '../../core/tasks/task.mjs';
 import { isOpenWork, overLimit, TAKEN, takeOf } from '../../core/tasks/take.mjs';
 
 /** A reading asks the platform, and it counts for the person. */
@@ -123,8 +123,7 @@ async function keep({ tasks, tell }, id, fields) {
   // A name for an account that the record no longer has would make it a damaged one.
   const known = names ? Object.entries(names).filter(([account]) => accountsOf(next).includes(account)) : [];
   // The change is on the platform by now, so the error does not say that nothing happened.
-  const { refused } = await tasks.store.save([known.length > 0 ? { ...next, names: Object.fromEntries(known) } : next]).catch((cause) => { throw new CommandError('take-not-kept', { cause }); });
-  if (refused.length > 0) throw new CommandError('take-not-kept');
+  try { allKept(await tasks.store.save([known.length > 0 ? { ...next, names: Object.fromEntries(known) } : next])); } catch (cause) { throw new CommandError('take-not-kept', { cause }); }
   tell('task');
   tell('tasks');
 }

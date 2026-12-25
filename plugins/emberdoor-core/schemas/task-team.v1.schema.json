@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/task-team.v1.schema.json",
+  "title": "Task team",
+  "description": "Incubating: it can change until the first release of the app that has the task pages, then a change is a new version. What a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`. No file means the team as proposed. A person makes the choice and no agent emits it, so it has no producedBy. Who may push can write the file, so scripts/task-team.mjs looks again at every name in it. What a stand-in has to say is in lib/contract-rules.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task",
+    "analysis",
+    "changes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "task-team.v1"
+    },
+    "task": {
+      "type": "string",
+      "maxLength": 63,
+      "description": "The key, with the same form as in approval.v1; lib/contract-rules.mjs refuses another"
+    },
+    "analysis": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "description": "The version the choice was made for. With another one the choice is shown and has to be confirmed again"
+    },
+    "changes": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent",
+          "change",
+          "by",
+          "at"
+        ],
+        "properties": {
+          "agent": {
+            "type": "string",
+            "pattern": "^emberdoor-[a-z-]{1,40}:[a-z][a-z0-9-]{0,62}$",
+            "description": "A shipped agent by its full name, never a generic one"
+          },
+          "change": {
+            "enum": [
+              "added",
+              "removed",
+              "stands-in"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 41,
+            "description": "stands-in only: the code that has no writer; null when the analysis does not say what it is"
+          },
+          "specialist": {
+            "enum": [
+              "no",
+              "not-known"
+            ],
+            "description": "stands-in only: no when the kind is named, not-known when it is null. There is no yes"
+          },
+          "by": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "accountId"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+              },
+              "accountId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
+                "description": "The id that the platform gives the account, never a name or an e-mail address"
+              }
+            }
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          }
+        }
+      }
+    }
+  }
+}

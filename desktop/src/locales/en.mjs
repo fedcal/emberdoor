@@ -53,4 +53,7 @@ export default {
   'menu.zoomOut': 'Smaller',
   'menu.fullScreen': 'Full screen',
   'menu.window': 'Window',
+  // Put by the app in the text of a task that it sends: src/main says it, also in a copy without the tasks.
+  'issue.conditions': 'It is done when',
+  'issue.part-of': 'Part of {key}',
 };

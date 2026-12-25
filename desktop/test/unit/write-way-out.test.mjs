@@ -135,6 +135,39 @@ test('a program with that number locks nobody out for longer than an hour of thi
   assert.ok(again.said.dialogs[0].lines.some(([key]) => key === 'confirm.task.write.let-go.program'), 'and the person is told that it is there');
 });
 
+test('a write from before this run without the number of its program waits five minutes of this run, wherever the clock went', async () => {
+  for (const moved of [-10 * MINUTE, 0, 10 * MINUTE, 400 * DAY]) {
+    const s = lost();
+    const { writeId } = await s.press(SAY);
+    s.clock.at += moved;
+    const again = s.again();
+    again.run.ms = 5 * MINUTE - 1;
+    assert.equal(await again.writes.letGo(writeId), 'too-early', String(moved));
+    assert.deepEqual(again.said.dialogs, []);
+    again.run.ms += 1;
+    if (moved === 0) again.clock.at += 6 * MINUTE;
+    assert.equal(await again.writes.letGo(writeId), 'let-go', String(moved));
+  }
+  const same = lost();
+  const { writeId } = await same.press(SAY);
+  same.clock.at += 6 * MINUTE;
+  assert.equal(await same.writes.letGo(writeId), 'let-go', 'one of this run was seen to end');
+});
+
+test('a look does not say that such a write never arrived either: its program may still send', async () => {
+  const s = app({ goes: { state: 'lost' } });
+  const { writeId } = await s.press();
+  s.clock.at += 10 * MINUTE;
+  const again = s.again();
+  const [early] = (await again.writes.look(writeId)).calls;
+  assert.deepEqual([early.outcome, early.detail], ['unknown', 'too-early']);
+  again.run.ms = 5 * MINUTE;
+  assert.equal((await again.writes.look(writeId)).calls[0].outcome, 'not-sent');
+  const arrived = app({ goes: { state: 'arrives' } });
+  const { writeId: other } = await arrived.press();
+  assert.equal((await arrived.again().writes.look(other)).outcome, 'done', 'what did arrive is found at once');
+});
+
 test('a clock that was only a little ahead does not end the protection: it waits a few minutes', async () => {
   const s = lost();
   s.clock.at += 4 * MINUTE;

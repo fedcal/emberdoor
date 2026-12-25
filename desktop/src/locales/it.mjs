@@ -53,4 +53,7 @@ export default {
   'menu.zoomOut': 'Riduci',
   'menu.fullScreen': 'Schermo intero',
   'menu.window': 'Finestra',
+  // Put by the app in the text of a task that it sends: src/main says it, also in a copy without the tasks.
+  'issue.conditions': 'È fatta quando',
+  'issue.part-of': 'Parte di {key}',
 };

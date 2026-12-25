@@ -80,7 +80,8 @@ export const APPROVE = 'analysisApproval';
 /**
  * What must be known before an action is offered: `there` are facts that must be there, `read` are facts that may be
  * absent, but not because nobody could read them. The word of a platform is a card that somebody moved: from the merge on
- * it takes the framework's own record as well. An action that is not here needs nothing more than its step.
+ * it takes the framework's own record as well. Whatever sends the task on also takes the answers: one that could
+ * not be read may be a withdrawal. An action that is not here needs nothing more than its step.
  */
 export const NEEDS = Object.freeze(Object.fromEntries(Object.entries({
   [TAKE]: { read: ['delivery'] },
@@ -88,10 +89,10 @@ export const NEEDS = Object.freeze(Object.fromEntries(Object.entries({
   [APPROVE]: { there: ['analysis', 'approvals', 'text'], read: ['delivery', 'run'] },
   [SYNC]: { read: ['analysis', 'approvals', 'delivery', 'mapped', 'run'] },
   taskMerge: { there: ['delivery'], read: ['analysis', 'approvals', 'mapped', 'run'] },
-  taskPublish: { there: ['delivery'], read: ['run'] },
-  trial: { there: ['delivery'] },
-  production: { there: ['delivery'] },
-  taskBack: { read: ['delivery'] },
+  taskPublish: { there: ['delivery'], read: ['approvals', 'run'] },
+  trial: { there: ['delivery'], read: ['approvals'] },
+  production: { there: ['delivery'], read: ['approvals'] },
+  taskBack: { read: ['approvals', 'delivery'] },
 }).map(([action, { there = [], read = [] }]) => [action, Object.freeze({ there: Object.freeze(there), read: Object.freeze(read) })])));
 
 /** Every part that can be the main button. Each has the word of it, `<id>.next`. */

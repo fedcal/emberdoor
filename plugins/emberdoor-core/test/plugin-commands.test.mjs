@@ -44,7 +44,7 @@ function run(bin, { settings, plant = false } = {}) {
 test('installed: it runs from the cache layout, with the kernel\'s functions, and its exit code is kept', () => {
   const r = run(cache({ withPlugin: true }));
   assert.equal(r.status, 1, r.all);
-  assert.deepEqual(JSON.parse(r.out), { args: ['check', '--json'], root: r.project, kernel: ['REFUSED', 'checkWritable', 'findSecret', 'loadSchema', 'planSpawn', 'readInside', 'readPlain', 'validate'] });
+  assert.deepEqual(JSON.parse(r.out), { args: ['check', '--json'], root: r.project, kernel: ['REFUSED', 'askGit', 'askRemote', 'checkWritable', 'findSecret', 'loadSchema', 'planSpawn', 'readInside', 'readPlain', 'validate'] });
 });
 
 test('not installed: exit 2 and how to install it; a copy planted in the project is never run', () => {

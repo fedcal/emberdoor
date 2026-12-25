@@ -19,8 +19,11 @@ export function app({ answer = true, memory = createMemoryStore(), clock = { at:
   const leaving = [];
   const now = () => new Date(clock.at);
   const history = createHistory({ dataStore: memory.store, now });
+  /** The tasks that are on this computer: the service only asks for their ids. */
+  const local = given.local ?? [];
+  const store = { entries: async () => { if (local instanceof Error) throw local; return { tasks: local.map((id) => ({ id })) }; } };
   const askToConfirm = async (dialog) => { said.dialogs.push(dialog); await said.during(); if (said.answer instanceof Error) throw said.answer; return said.answer; };
-  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: writer, onQuit: (finish) => leaving.push(finish), tasks: { history }, now, uptime: () => run.ms });
+  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: writer, onQuit: (finish) => leaving.push(finish), tasks: { history, store }, now, uptime: () => run.ms });
   return {
     writes, writer, history, memory, clock, run, said, leave: () => Promise.all(leaving.map((finish) => finish())),
     again: (more = {}) => app({ writer, memory, clock, ...more }),

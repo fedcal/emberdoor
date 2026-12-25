@@ -7,6 +7,7 @@ import path from 'node:path';
 
 import { buildCapabilities } from '../lib/capabilities.mjs';
 import { loadKnownValues, loadPlanFacts, loadPlatforms } from '../lib/data.mjs';
+import { kernel } from './fixtures/kernel.mjs';
 import { PLUGIN, cleanTemps, emberdoor, emberdoorJson, project, tenant } from './fixtures/project.mjs';
 
 after(cleanTemps);
@@ -15,7 +16,7 @@ const cap = (r, id) => r.data?.capabilities.find((c) => c.id === id);
 const check = (file, args = []) => emberdoorJson(project(file), ['check', ...args]);
 
 describe('a partial tenant (-002)', () => {
-  const partial = () => check(tenant((t) => { t.environments = [t.environments[0]]; delete t.approvers; }));
+  const partial = () => check(tenant((t) => { t.environments = [t.environments[0]]; }));
 
   test('no acceptance environment: exit 1, the missing keys listed, tracker and development configured', () => {
     const r = partial();
@@ -80,7 +81,6 @@ describe('who does the work (-067) and with which account (-065)', () => {
 
   test('a part that is not built says so', () => {
     const r = check(tenant());
-    assert.equal(cap(r, 'record').state, 'not-built');
     assert.equal(cap(r, 'promotion-rule').state, 'not-built');
     assert.equal(cap(r, 'throwaway-data').state, 'not-built');
   });
