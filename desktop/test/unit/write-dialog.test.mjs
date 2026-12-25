@@ -48,9 +48,11 @@ test('every kind that this slice writes can be asked for in both languages, with
 test('what changes is said from what to what, and who goes away is seen', async () => {
   const lineOf = async (one, at = 2) => (await shown(dialogOf(one))).lines[at];
   assert.equal(await lineOf(EVERY[0]), 'State: from “open” to “closed”');
-  assert.equal(await lineOf(EVERY[1]), 'People who have it: from “anna | bianca” to “bianca”');
-  assert.equal(await lineOf(EVERY[2]), 'People who have it: nothing any more, before it was “anna”');
-  assert.deepEqual((await shown(dialogOf(EVERY[4]))).lines.slice(2), ['Title: from “Old” to “New”', 'Text: left empty', 'Labels: “bug | ui”']);
+  assert.equal(await lineOf(EVERY[1]), 'People who have it: from "anna", "bianca" to "bianca"');
+  assert.equal(await lineOf(EVERY[2]), 'People who have it: nothing any more, before it was "anna"');
+  assert.deepEqual((await shown(dialogOf(EVERY[4]))).lines.slice(2), ['Title: from “Old” to “New”', 'Text: left empty', 'Labels: "bug", "ui"']);
+  const labels = (after) => lineOf(preview('fields', [call('labels', null, after)]));
+  assert.deepEqual([await labels('a | b'), await labels('a", "b'), await labels('a\nb')], ['Labels: "a | b"', 'Labels: "a\\", \\"b"', 'Labels: "a", "b"'], 'one label never looks like two');
   assert.deepEqual((await shown(dialogOf(EVERY[6]))).lines.slice(1), ['In example/orders', 'New task: “Export”', 'With the text: “By hand”', 'Added to the Project: “Orders”', 'Status in the Project: “To do”']);
   assert.equal((await shown(dialogOf(EVERY[7]))).lines[1], 'In example/orders, on work/70');
   assert.equal((await shown(dialogOf(preview('state', [call('status', 'A', 'B')], { done: 2 })))).lines[2], 'Parts of this change that are done already: 2. This is the rest.');

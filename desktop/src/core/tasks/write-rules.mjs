@@ -52,8 +52,8 @@ export const detailFrom = (detail) => (typeof detail === 'string' && /^[a-z][a-z
 const madeFrom = (made) => (typeof made === 'string' && made !== '' && made.length <= 300 ? made : null);
 const withDetail = (detail) => (detailFrom(detail) ? { detail } : {});
 
-/** The end of a call that nobody has heard of. */
-export const unknownCall = ({ what, before, after }, reason, detail) => ({ what, before, after, outcome: 'unknown', reason, ...withDetail(detail) });
+/** The end of a call that nobody has heard of. What an earlier answer said that it made stays. */
+export const unknownCall = ({ what, before, after, made }, reason, detail) => ({ what, before, after, ...(madeFrom(made) ? { made } : {}), outcome: 'unknown', reason, ...withDetail(detail) });
 export const notSent = ({ what, before, after }, reason, detail) => ({ what, before, after, outcome: 'not-sent', ...(reason ? { reason: reasonFrom(reason) } : {}), ...withDetail(detail) });
 
 /** One entry of `calls` out of what an adapter answered. It is believed only in the words of the interface, and `done` only with the value read back. */
@@ -62,7 +62,9 @@ export function callFrom(call, answer) {
   const { outcome, readBack, reason, detail } = answer;
   const { what, after } = call;
   const wasRead = isText(readBack);
-  const made = madeFrom(answer.made);
+  const made = madeFrom(answer.made) ?? madeFrom(call.made);
+  // What has a number did arrive, whoever cannot find it now.
+  if (made && outcome === 'not-sent') return unknownCall({ ...call, made }, 'no-network', 'not-seen');
   const seen = { what, before: isText(answer.before) ? answer.before : call.before, after, ...(wasRead ? { readBack } : {}), ...(made ? { made } : {}) };
   if (outcome === 'done') return wasRead && readBack === after ? { ...seen, outcome, ...withDetail(detail) } : { ...seen, outcome: 'unknown', reason: 'changed', detail: 'read-back-differs' };
   return { ...seen, outcome, reason: reasonFrom(reason), ...withDetail(detail) };
@@ -84,7 +86,7 @@ export const sentAtOf = (attempts) => (attempts.length === 0 ? null : { first: a
 
 /** How long after it began a request can no longer arrive: 90 seconds to send, a minute for the call, and twice the clocks. */
 export const SETTLED_MS = 5 * 60_000;
-/** After so long the number of a program may be that of another one. */
+/** After so long the number of a program may be that of another one, and a person can let the write go. */
 export const FORGOTTEN_MS = 60 * 60_000;
 export const isSettled = (attempts, now) => attempts.length === 0 || now.getTime() - Date.parse(attempts.at(-1)) > SETTLED_MS;
 

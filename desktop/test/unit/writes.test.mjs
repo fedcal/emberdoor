@@ -2,37 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMemoryStore } from '../memory-store.mjs';
-import { ACCOUNT, createStandInWriter } from '../tasks/writer.mjs';
+import { ACCOUNT } from '../tasks/writer.mjs';
+import { app, endsOf, MAKE, MOVE, OTHER, TASK, THREE } from '../tasks/writes-app.mjs';
 import { OPEN_WRITES } from '../../src/services/tasks/open-writes.mjs';
-import { createHistory } from '../../src/services/tasks/history.mjs';
-import { createWrites } from '../../src/services/tasks/writes.mjs';
 
-const TASK = 'github:example/orders#70';
-const OTHER = 'github:example/orders#71';
-const MOVE = { kind: 'state', place: 'example/orders', target: TASK, with: { item: null, from: 'Todo', to: 'Done' } };
-const MAKE = { kind: 'create', place: 'example/orders', target: null, with: { title: 'Export', text: 'By hand', project: null } };
-const THREE = [{ what: 'issue', after: 'Export', makes: '70' }, { what: 'project', after: 'Orders' }, { what: 'status', after: 'To do' }];
 const MINUTE = 60_000;
-
-/** An app over one disk. `again()` is the same computer after the app was started anew. */
-function app({ answer = true, memory = createMemoryStore(), clock = { at: Date.parse('2026-12-25T10:00:00Z') }, ...given } = {}) {
-  const writer = given.writer ?? createStandInWriter(given);
-  const said = { answer, dialogs: [], during: () => {} };
-  const leaving = [];
-  const now = () => new Date(clock.at);
-  const history = createHistory({ dataStore: memory.store, now });
-  const askToConfirm = async (dialog) => { said.dialogs.push(dialog); await said.during(); if (said.answer instanceof Error) throw said.answer; return said.answer; };
-  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: writer, onQuit: (finish) => leaving.push(finish), tasks: { history }, now });
-  return {
-    writes, writer, history, memory, clock, said, leave: () => Promise.all(leaving.map((finish) => finish())),
-    again: (more = {}) => app({ writer, memory, clock, ...more }),
-    async press(change = MOVE, about = undefined) {
-      const { preview, ...no } = await writes.prepare(change, about);
-      return preview ? writes.send(preview.id) : no;
-    },
-  };
-}
-const endsOf = ({ outcome, calls }) => [outcome, ...calls.map((call) => call.outcome)];
 const linesIn = ({ title, lines, button }) => [title, ...lines, button];
 
 test('a change is seen before, asked for with its account, sent once, read back, and kept in the history', async () => {
@@ -109,14 +83,14 @@ test('a second press on the same preview, during or after, sends nothing more an
   assert.deepEqual([s.writer.sent.length, s.said.dialogs.length], [1, 1]);
 });
 
-test('no answer is unknown, and then nothing is sent for any task until a look has found out', async () => {
+test('no answer is unknown, and then nothing is sent for that task until a look has found out', async () => {
   for (const how of ['arrives', 'lost', 'throws', 'odd']) {
     const s = app({ goes: { state: [how, 'done'] } });
-    const waiting = (await s.writes.prepare({ ...MOVE, target: OTHER })).preview;
+    const waiting = (await s.writes.prepare(MOVE)).preview;
     const result = await s.press();
     assert.deepEqual(endsOf(result), ['unknown', 'unknown'], how);
     const { length } = s.writer.sent;
-    assert.deepEqual(await s.writes.prepare({ ...MOVE, target: OTHER }), { state: 'no', reason: 'not-allowed', detail: 'one-is-unknown' });
+    assert.deepEqual(await s.writes.prepare({ ...MOVE, kind: 'comment', with: { text: 'a' } }), { state: 'no', reason: 'not-allowed', detail: 'one-is-unknown', writeId: result.writeId }, 'and says which one has to be looked at');
     assert.equal((await s.writes.resume(result.writeId)).detail, 'one-is-unknown');
     const late = await s.writes.send(waiting.id);
     assert.deepEqual([...endsOf(late), late.calls[0].detail], ['refused', 'not-sent', 'one-is-unknown'], 'a preview from before too');
@@ -124,8 +98,18 @@ test('no answer is unknown, and then nothing is sent for any task until a look h
     const found = await s.writes.look(result.writeId);
     assert.equal(s.writer.sent.length, length, 'a look only reads');
     assert.deepEqual(endsOf(found), s.writer.value('state') === 'Done' ? ['done', 'done'] : ['refused', 'not-sent'], how);
-    assert.equal((await s.writes.prepare({ ...MOVE, target: OTHER })).detail, undefined, 'the way is free');
+    assert.equal((await s.writes.prepare(MOVE)).detail, undefined, 'the way is free');
   }
+});
+
+test('what an adapter made did arrive: a look that says "not sent" of it is not believed', async () => {
+  const s = app({ steps: [{ what: 'comment', after: 'a' }], values: {} });
+  s.writer.write = async (_, started) => { started(4711); return { outcome: 'unknown', reason: 'changed', detail: 'other-account', made: '900' }; };
+  const { writeId } = await s.press({ ...MOVE, kind: 'comment', with: { text: 'a' } });
+  const { outcome, calls: [call] } = await s.writes.look(writeId);
+  assert.deepEqual([outcome, call.outcome, call.made, call.detail], ['unknown', 'unknown', '900', 'not-seen']);
+  assert.equal(s.writer.jobs.at(-1).call.made, '900', 'the adapter is told the number');
+  assert.equal((await s.writes.open()).writes.length, 1);
 });
 
 test('a late answer is waited for, and "done" without the value read back is not done', async () => {
@@ -225,7 +209,17 @@ test('after a restart an attempt without an answer is unknown, and its program i
   assert.equal(await later.writes.letGo(open.writeId), 'still-running');
   assert.equal(s.writer.asked.length, asked);
   s.clock.at += 61 * MINUTE;
-  assert.equal((await later.writes.look(open.writeId)).outcome, 'done', 'a number is given again to other programs: after an hour it says nothing');
+  assert.equal((await later.writes.look(open.writeId)).calls[0].detail, 'still-running', 'also after an hour the app does not conclude anything while it is there');
+  assert.equal(await later.writes.letGo(open.writeId), 'let-go', 'but the number may be of another program by now, so a person can');
+});
+
+test('when its program has ended, an attempt from before the restart can be looked at', async () => {
+  const s = app({ goes: { state: ['waits', 'done'] } });
+  s.press();
+  while (s.writer.sent.length === 0) await new Promise(setImmediate);
+  const later = s.again();
+  const [open] = (await later.writes.open()).writes;
+  assert.equal((await later.writes.look(open.writeId)).outcome, 'done');
 });
 
 test('the attempt is on the disk before the adapter starts, a look is not one, and an answer that settles empties the list', async () => {
@@ -257,7 +251,7 @@ test('when the attempt cannot be saved nothing is sent, and when the answer cann
   const second = app({ memory: { ...after, store: filling } });
   const unknown = await second.press();
   assert.deepEqual([...endsOf(unknown), unknown.calls[0].detail, second.writer.sent.length], ['unknown', 'unknown', 'not-kept', 1]);
-  assert.equal((await second.press({ ...MOVE, target: OTHER })).detail, 'one-is-unknown');
+  assert.equal((await second.press()).detail, 'one-is-unknown');
 });
 
 test('a list that cannot be read stops every write, and only a person can put it aside', async () => {
@@ -287,7 +281,7 @@ test('when no look can tell, the person looks and lets it go: only after a while
   s.clock.at += 5 * MINUTE + 1000;
   s.said.answer = false;
   assert.equal(await s.writes.letGo(writeId), 'cancelled');
-  assert.equal((await s.writes.prepare(MOVE)).detail, 'one-is-unknown');
+  assert.equal((await s.writes.prepare(MAKE)).detail, 'one-is-unknown');
   s.said.answer = true;
   const sent = s.writer.sent.length;
   assert.equal(await s.writes.letGo(writeId), 'let-go');

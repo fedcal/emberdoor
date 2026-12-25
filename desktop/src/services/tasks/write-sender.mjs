@@ -9,8 +9,8 @@ async function sendCall({ keeper, isLeaving, record, call, writer }) {
   const at = record.calls.length;
   const withCall = (entry, more) => ({ ...record, ...more, calls: [...record.calls, entry] });
   if (isLeaving()) return withCall(notSent(call, 'stopped'));
-  const stopped = await keeper.stop();
-  if (stopped) return withCall(notSent(call, 'not-allowed', stopped));
+  const stopped = await keeper.stop(record);
+  if (stopped) return withCall(notSent(call, 'not-allowed', stopped.detail));
   const { writeId, change, account } = record;
   const attempt = withCall(unknownCall(call, 'unexpected-answer', 'no-answer-yet'), { attempts: [keeper.time()], program: null });
   try { await keeper.put(attempt); } catch { return withCall(notSent(call, 'not-allowed', 'not-kept')); }

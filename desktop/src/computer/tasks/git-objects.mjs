@@ -68,20 +68,31 @@ async function commit(git, { project, expected, base = null, ...given }) {
     if ((await askTheirs(['for-each-ref', '--format=%(worktreepath)', ref])).trim() !== '') return no('not-allowed', 'branch-in-use');
     const made = await makeCommit(ask, { ...given, from });
     if (!made.ok) return made;
-    const moved = await theirs(['update-ref', ref, made.commit, expected ?? '0'.repeat(from.length)], { env: made.who });
+    // A branch can be another name of the main one: then this branch moves, and not that one.
+    const moved = await theirs(['update-ref', '--no-deref', ref, made.commit, expected ?? '0'.repeat(from.length)], { env: made.who });
     return moved.code === 0 ? { ok: true, commit: made.commit } : no('changed', 'branch-moved');
   });
 }
 
-/** What `commit` has that `from` has not: how many commits, who and what they say, and every changed line. */
-const between = (git, { project, from, commit: tip }) => git.inOwn(project, async ({ own, ask }) => {
+/**
+ * Why `tip` cannot be sent after `from`, or null when it is exactly one commit whose only parent is `from`. The page shows the
+ * difference between the two: what an earlier commit added and a later one took away would be sent, and seen by nobody.
+ */
+async function whyNotNext(own, from, tip) {
   if ((await own(['merge-base', '--is-ancestor', from, tip])).code !== 0) return no('changed', 'not-after');
-  const range = `${from}..${tip}`;
-  const [count, authors, messages] = [await ask(['rev-list', '--count', range]), await ask(['log', '--reverse', '--format=%an <%ae>', range]), await ask(['log', '--reverse', '--format=%B%n', range])];
+  const { code, stdout } = await own(['rev-list', '--no-walk', '--parents', tip]);
+  return code === 0 && stdout.trim() === `${tip} ${from}` ? null : no('not-allowed', 'not-one-commit');
+}
+
+/** What the one commit after `from` has: who made it and wrote it, what it says, and every changed line. */
+const between = (git, { project, from, commit: tip }) => git.inOwn(project, async ({ own, ask }) => {
+  const wrong = await whyNotNext(own, from, tip);
+  if (wrong) return wrong;
+  const [people, message] = [await ask(['log', '-1', '--format=%an <%ae>%n%cn <%ce>', tip]), await ask(['log', '-1', '--format=%B', tip])];
   const plain = ['--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--text'];
   const difference = await ask(['-c', 'core.quotePath=false', 'diff-tree', '-r', '-p', '--full-index', ...plain, from, tip]);
   if (difference.length > MOST_TEXT) return no('too-large');
-  return { ok: true, commits: Number(count), authors: [...new Set(authors.trim().split('\n'))].join('\n'), message: messages.trim(), difference: difference.trimEnd() };
+  return { ok: true, commits: 1, authors: [...new Set(people.trim().split('\n'))].join('\n'), message: message.trim(), difference: difference.trimEnd() };
 });
 
 /** What git printed for our one reference: `!` with a reason is a no, and the other marks a yes. */
@@ -102,18 +113,22 @@ function signInWith(program) {
 }
 const never = ({ reason, detail }) => ({ arrived: 'never', reason, ...(detail ? { detail } : {}) });
 
-/** Sends one branch, only from where it is expected to be. `{ arrived, reason, detail }`, as core/tasks/github-answer.mjs says it. */
-async function push({ git, gh, addressOf, protocol }, { project, place, login, branch, commit: tip, expected }, started) {
-  if (!isBranch(branch) || !isSha(tip) || !(expected === null || isSha(expected))) return never(no('not-allowed', 'bad-change'));
+/**
+ * Sends one commit on one branch, only from where the branch is expected to be, or from `base` for a new one: the commit that the
+ * platform has already. `{ arrived, reason, detail }`, as core/tasks/github-answer.mjs says it.
+ */
+async function push({ git, gh, addressOf, protocol }, { project, place, login, branch, commit: tip, expected, base = null }, started) {
+  const from = expected ?? base;
+  if (!isBranch(branch) || !isSha(tip) || !isSha(from)) return never(no('not-allowed', 'bad-change'));
   const helper = signInWith(await gh.where());
   if (!helper) return never({ reason: 'program-missing' });
   // Those of the system stay for the push, because the certificates of Windows are there. One that changes the address stops it.
   const system = { GIT_CONFIG_NOSYSTEM: '0' };
   const answer = await git.inOwn(project, async ({ own }) => {
     if ((await own(['config', '--get-regexp', REWRITES], { env: system })).code !== 1) return never({ reason: 'not-allowed', detail: 'address-rewritten' });
-    // A lease alone would also let a branch go back: only what comes after the expected value is sent.
-    // Of a new branch this says only that the commit is here: another project may have been opened since.
-    if ((await own(['merge-base', '--is-ancestor', expected ?? tip, tip])).code !== 0) return never({ reason: 'changed', detail: 'not-after' });
+    // A lease alone would also let a branch go back, or take with it commits that nobody was shown.
+    const wrong = await whyNotNext(own, from, tip);
+    if (wrong) return never(wrong);
     const settings = [...HOOKS_OFF, ...helper, '-c', 'protocol.allow=never', '-c', `protocol.${protocol}.allow=always`];
     const options = ['--porcelain', '--no-verify', '--no-signed', '--no-follow-tags', '--recurse-submodules=no', `--force-with-lease=refs/heads/${branch}:${expected ?? ''}`];
     return pushed(await own([...settings, 'push', ...options, addressOf(place, login), `${tip}:refs/heads/${branch}`], { timeoutMs: PUSH_MS, started, env: system }));

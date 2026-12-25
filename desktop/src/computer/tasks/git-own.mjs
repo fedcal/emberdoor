@@ -15,7 +15,10 @@ const QUIET = {
 /** For the few steps in the project's own repository, whose settings are read. */
 export const HOOKS_OFF = Object.freeze(['-c', `core.hooksPath=${os.devNull}`, '-c', 'core.fsmonitor=false']);
 
-export const no = (reason, detail) => ({ ok: false, reason, detail });
+/** The project can keep a list of its commits beside them (`objects/info/commit-graph`), and git believes it without looking at the commits. */
+const NO_LIST = Object.freeze(['-c', 'core.commitGraph=false']);
+
+export const no =(reason, detail) => ({ ok: false, reason, detail });
 class GitFailed extends Error {}
 
 /** Where the project keeps its objects and references, or null when it is no repository of this person. */
@@ -28,7 +31,7 @@ async function storeOf(run, project) {
 /** `run` answers as runProgram does. `inOwn(project, work)` gives `work` what it needs for our repository, and answers with what it answers. */
 export function createOwnGit(given, startProgram) {
   const git = ownWriter('git', given, startProgram);
-  const run = (args, more = {}) => git.start(args, { timeoutMs: LOCAL_MS, ...more, env: { ...QUIET, ...more.env } });
+  const run = (args, more = {}) => git.start([...NO_LIST, ...args], { timeoutMs: LOCAL_MS, ...more, env: { ...QUIET, ...more.env } });
   async function must(args, more) {
     const { code, stdout } = await run(args, more);
     if (code !== 0) throw new GitFailed('git ended with an error');

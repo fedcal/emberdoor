@@ -1,7 +1,8 @@
 /**
  * What every part of a write shares: who writes for which place, the records on the disk, and the rule that an unknown write
- * stops all the others. Only src/services/tasks/writes.mjs makes one.
+ * holds its task and its item (core/tasks/write-holds.mjs). Only src/services/tasks/writes.mjs makes one.
  */
+import { areInTheWay } from '../../core/tasks/write-holds.mjs';
 import { overallOf, isUnknown, providerOf, resultOf } from '../../core/tasks/write-rules.mjs';
 import { createOpenWrites } from './open-writes.mjs';
 
@@ -26,11 +27,15 @@ export function createKeeper({ dataStore, history, now, adapters }) {
     drop: open.drop,
     begin: open.begin,
     find: async (writeId) => (await list())?.find((one) => one.writeId === writeId) ?? null,
-    /** Why nothing may be sent now, or null. */
-    async stop() {
+    /**
+     * Why this write may not be sent now, or null: `{ detail, writeId }`, with the one that has to be looked at first. A list that
+     * cannot be read stops every write, because nobody knows what is held.
+     */
+    async stop(write) {
       const all = await list();
-      if (all === null) return 'list-not-read';
-      return all.some((one) => isUnknown(one) && !running.has(one.writeId)) ? 'one-is-unknown' : null;
+      if (all === null) return { detail: 'list-not-read' };
+      const first = all.find((one) => isUnknown(one) && !running.has(one.writeId) && areInTheWay(write, one));
+      return first ? { detail: 'one-is-unknown', writeId: first.writeId } : null;
     },
     /** The history first: if the app ends between the two, the write is told again and never lost. */
     async settle(record, more = {}) {

@@ -56,7 +56,7 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     const objects = createGitObjects({ workbench, env, project: { folder: () => folder, changing: (act) => act } }, { startProgram, addressOf: () => platform, protocol: 'file' });
     const head = git(folder, 'rev-parse', 'main');
     const save = (more = {}) => objects.commit({ project: folder, branch: BRANCH, expected: null, base: head, files: [{ path: NAME, text: 'First\n' }], message: 'Analysis of 70, version 1', author: AUTHOR, at: AT, ...more });
-    const push = (more = {}, started = () => {}) => objects.push({ project: folder, place: 'example/orders', login: 'octocat', branch: BRANCH, expected: null, ...more }, started);
+    const push = (more = {}, started = () => {}) => objects.push({ project: folder, place: 'example/orders', login: 'octocat', branch: BRANCH, expected: null, base: more.expected ? null : head, ...more }, started);
     const state = async () => [await readFile(path.join(folder, '.git', 'index'), 'base64'), await readFile(path.join(folder, '.git', 'HEAD'), 'utf8'), await readFile(path.join(folder, 'README.md'), 'utf8'), (await readdir(folder)).toSorted(), git(folder, 'rev-parse', 'main')];
     return { home, folder, platform, bin, ran, objects, head, save, push, state, there: (name = BRANCH) => { try { return git(platform, 'rev-parse', '--verify', '-q', `refs/heads/${name}`); } catch { return null; } } };
   }
@@ -112,16 +112,65 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     assert.equal(git(s.folder, 'for-each-ref', '--format=%(refname)', 'refs/heads'), 'refs/heads/main');
   });
 
-  test('what would go out is told whole: how many commits, who, their words and each line, also where the project hides it', async () => {
+  test('what would go out is told whole: who, their words and each line, also where the project hides it', async () => {
     const s = await project();
-    const first = await s.save();
-    const second = await s.save({ expected: first.commit, base: null, files: [{ path: NAME, text: 'First\nand more\n' }], message: 'Version 2' });
-    const all = await s.objects.between({ project: s.folder, from: s.head, commit: second.commit });
-    assert.deepEqual([all.commits, all.authors, all.message], [2, `octocat <${AUTHOR.email}>`, 'Analysis of 70, version 1\n\nVersion 2']);
+    const { commit } = await s.save({ files: [{ path: NAME, text: 'First\nand more\n' }] });
+    const all = await s.objects.between({ project: s.folder, from: s.head, commit });
+    assert.deepEqual([all.commits, all.authors, all.message], [1, `octocat <${AUTHOR.email}>`, 'Analysis of 70, version 1']);
     assert.match(all.difference, /\+First\n\+and more$/, 'an attribute that says "no difference" is not obeyed');
-    const back = await s.objects.between({ project: s.folder, from: second.commit, commit: first.commit });
+    const back = await s.objects.between({ project: s.folder, from: commit, commit: s.head });
     assert.deepEqual([back.ok, back.detail], [false, 'not-after']);
-    assert.equal(existsSync(s.ran), false);
+    const by = execFileSync('git', ['commit-tree', `${commit}^{tree}`, '-p', s.head, '-m', 'x'], { cwd: s.folder, env: { ...CLEAN, GIT_COMMITTER_NAME: 'hidden' }, encoding: 'utf8' }).trim();
+    assert.equal((await s.objects.between({ project: s.folder, from: s.head, commit: by })).authors, 'a <a@example.invalid>\nhidden <a@example.invalid>', 'who made the commit is seen too, when it is somebody else');
+  });
+
+  test('a commit that carries another one with it is refused, also when the last one takes the line away again', async () => {
+    const s = await project();
+    const first = await s.save({ files: [{ path: NAME, text: 'First\n' }, { path: 'notes.txt', text: 'planted secret\n' }] });
+    const second = await s.save({ expected: first.commit, base: null, files: [{ path: 'notes.txt', text: null }], message: 'Version 2' });
+    const joined = git(s.folder, 'commit-tree', `${first.commit}^{tree}`, '-p', s.head, '-p', first.commit, '-m', 'both');
+    const orphan = git(s.folder, 'commit-tree', `${first.commit}^{tree}`, '-p', first.commit, '-p', s.head, '-m', 'both');
+    for (const commit of [second.commit, joined, orphan, s.head]) {
+      const all = await s.objects.between({ project: s.folder, from: s.head, commit });
+      assert.deepEqual([all.ok, all.reason, all.detail], [false, 'not-allowed', 'not-one-commit']);
+      assert.deepEqual(await s.push({ commit }), { arrived: 'never', reason: 'not-allowed', detail: 'not-one-commit' }, 'the push looks by itself');
+    }
+    assert.deepEqual(await s.push({ commit: first.commit, base: null }), { arrived: 'never', reason: 'not-allowed', detail: 'bad-change' }, 'without a start nobody knows what goes with it');
+    assert.equal(s.there(), null);
+    assert.deepEqual(await s.push({ commit: first.commit }), { arrived: 'yes' });
+    assert.deepEqual(await s.push({ commit: second.commit, expected: first.commit }), { arrived: 'yes' }, 'one by one they go');
+  });
+
+  /** Writes in the project's list of commits that `child` comes after `parent`, which is not so. The list is a cache, and git believes it. */
+  async function lie(folder, child, parent) {
+    git(folder, 'commit-graph', 'write', '--reachable');
+    const file = path.join(folder, '.git', 'objects', 'info', 'commit-graph');
+    const bytes = await readFile(file);
+    const chunks = new Map(Array.from({ length: bytes[6] }, (_, i) => [bytes.toString('latin1', 8 + i * 12, 12 + i * 12), Number(bytes.readBigUInt64BE(12 + i * 12))]));
+    const ids = Array.from({ length: Number(git(folder, 'rev-list', '--all', '--count')) }, (_, i) => bytes.toString('hex', chunks.get('OIDL') + i * 20, chunks.get('OIDL') + (i + 1) * 20));
+    bytes.writeUInt32BE(ids.indexOf(parent), chunks.get('CDAT') + ids.indexOf(child) * 36 + 20);
+    await chmod(file, 0o644);
+    await writeFile(file, bytes);
+  }
+
+  test('what the project wrote about its own commits is not believed, only the commits', async () => {
+    const s = await project();
+    const theirs = await s.save();
+    assert.deepEqual(await s.push({ commit: theirs.commit }), { arrived: 'yes' });
+    const mine = await s.save({ branch: 'mine/70', files: [{ path: 'mine.txt', text: 'mine\n' }] });
+    await lie(s.folder, mine.commit, theirs.commit);
+    assert.equal(git(s.folder, 'merge-base', theirs.commit, mine.commit), theirs.commit, 'the proof is not empty: git by itself believes it');
+    const all = await s.objects.between({ project: s.folder, from: theirs.commit, commit: mine.commit });
+    assert.deepEqual([all.ok, all.detail], [false, 'not-after']);
+    assert.deepEqual(await s.push({ commit: mine.commit, expected: theirs.commit }), { arrived: 'never', reason: 'changed', detail: 'not-after' });
+    assert.equal(s.there(), theirs.commit);
+  });
+
+  test('a branch that is only another name of the main one does not move the main one', async () => {
+    const s = await project();
+    git(s.folder, 'symbolic-ref', `refs/heads/${BRANCH}`, 'refs/heads/main');
+    const { ok, commit } = await s.save({ expected: s.head, base: null });
+    assert.deepEqual([ok, git(s.folder, 'rev-parse', 'main'), git(s.folder, 'rev-parse', BRANCH)], [true, s.head, commit]);
   });
 
   test('a push creates or moves one branch from its expected value, says its program, and starts nothing of the project', async () => {
@@ -131,8 +180,9 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     assert.deepEqual(await s.push({ commit: first.commit }, (program) => programs.push(program)), { arrived: 'yes' });
     assert.deepEqual([s.there(), programs.length, Number.isInteger(programs[0])], [first.commit, 1, true]);
     const second = await s.save({ expected: first.commit, base: null, files: [{ path: NAME, text: 'Second\n' }] });
-    assert.deepEqual(await s.push({ commit: second.commit }), { arrived: 'refused', reason: 'changed', detail: 'branch-moved' }, 'a new one that is there already');
-    assert.deepEqual(await s.push({ commit: second.commit, expected: s.head }), { arrived: 'refused', reason: 'changed', detail: 'branch-moved' });
+    const beside = await s.save({ branch: 'other/70', files: [{ path: NAME, text: 'Beside\n' }] });
+    assert.deepEqual(await s.push({ commit: beside.commit }), { arrived: 'refused', reason: 'changed', detail: 'branch-moved' }, 'a new one that is there already');
+    assert.deepEqual(await s.push({ commit: beside.commit, expected: s.head }), { arrived: 'refused', reason: 'changed', detail: 'branch-moved' });
     assert.deepEqual(await s.push({ commit: second.commit, expected: first.commit }), { arrived: 'yes' });
     assert.deepEqual(await s.push({ commit: first.commit, expected: second.commit }), { arrived: 'never', reason: 'changed', detail: 'not-after' }, 'a branch never goes back');
     assert.deepEqual([s.there(), s.there('main'), existsSync(s.ran), existsSync(path.join(s.home, 'elsewhere'))], [second.commit, s.head, false, false]);
@@ -170,9 +220,10 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     const { commit } = await s.save();
     seen.length = 0;
     const objects = createGitObjects({ workbench: { describe: async () => ({ env: {}, searchPath: s.bin, platform: 'linux', home: s.home, files: { isFile: async (file) => /\/(?:gh|git)$/.test(file), isWithin: async () => false } }) }, env: {}, project: { folder: () => s.folder, changing: (act) => act } }, {
-      startProgram: async (file, args, options) => { seen.push({ file, args, env: options.env }); return { code: args.includes('config') ? 1 : 0, stdout: args.includes('rev-parse') ? `${s.folder}/.git\nsha1\n` : '', stderr: '', reason: null, program: 1 }; },
+      startProgram: async (file, args, options) => { seen.push({ file, args, env: options.env }); return { code: args.includes('config') ? 1 : 0, stdout: args.includes('rev-parse') ? `${s.folder}/.git\nsha1\n` : args.includes('rev-list') ? `${commit} ${s.head}\n` : '', stderr: '', reason: null, program: 1 }; },
     });
-    await objects.push({ project: s.folder, place: 'example/orders', login: 'octocat', branch: BRANCH, commit, expected: null }, () => {});
+    await objects.push({ project: s.folder, place: 'example/orders', login: 'octocat', branch: BRANCH, commit, expected: null, base: s.head }, () => {});
+    assert.deepEqual(seen.filter((one) => one.file.endsWith('git') && !one.args.includes('core.commitGraph=false')), [], 'no call of git believes the list of the project');
     const { args, env } = seen.find((one) => one.args.includes('push'));
     const settings = args.flatMap((one, i) => (args[i - 1] === '-c' ? [one] : []));
     assert.deepEqual(settings.filter((one) => /^(?:credential|protocol)/.test(one)), ['credential.helper=', `credential.helper=!'${path.join(s.bin, 'gh')}' auth git-credential`, 'protocol.allow=never', 'protocol.https.allow=always']);
@@ -201,7 +252,8 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
   });
 
   test('nothing of ours is left in the temporary folder', async () => {
-    const left = async () => (await readdir(os.tmpdir())).filter((name) => name.startsWith('emberdoor-git-'));
+    // Not those with another word after it, which other tests on this computer may be making now.
+    const left = async () => (await readdir(os.tmpdir())).filter((name) => /^emberdoor-git-[^-]{6}$/.test(name));
     const before = await left();
     const s = await project();
     await s.save();

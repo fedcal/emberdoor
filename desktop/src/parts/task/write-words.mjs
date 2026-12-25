@@ -6,7 +6,9 @@
  * and the six forms once. The forms have a colon after the name: a name of any gender fits in them.
  */
 const formsOf = (group, forms, names) => Object.entries(names).flatMap(([id, name]) => Object.entries(forms).map(([form, text]) => [`confirm.task.write.${group}.${id}.${form}`, text.replace('NAME', name)]));
-const said = (forms, what, more) => Object.fromEntries([...formsOf('what', forms, what), ...formsOf('more', forms, more)]);
+/** A list comes with quotation marks around each of its names, so it has none around the whole. */
+const forLists = (forms) => Object.fromEntries(Object.entries(forms).map(([form, text]) => [form, text.replace(/[“«](\{\w+\})[”»]/g, '$1')]));
+const said = (forms, what, lists, more) => Object.fromEntries([...formsOf('what', forms, what), ...formsOf('what', forLists(forms), lists), ...formsOf('more', forms, more)]);
 
 const en = {
   ...said({
@@ -16,7 +18,8 @@ const en = {
     empty: 'NAME: left empty',
     long: 'NAME, characters: {count}',
     over: 'NAME, characters: {count}. It takes the place of a text with {old}, which is on the page',
-  }, { state: 'State', status: 'Status in the Project', assignees: 'People who have it', title: 'Title', text: 'Text', labels: 'Labels', comment: 'New comment', issue: 'New task', project: 'Added to the Project', branch: 'New branch, at the commit', commit: 'The branch goes to the commit' },
+  }, { state: 'State', status: 'Status in the Project', title: 'Title', text: 'Text', comment: 'New comment', issue: 'New task', project: 'Added to the Project', branch: 'New branch, at the commit', commit: 'The branch goes to the commit' },
+  { assignees: 'People who have it', labels: 'Labels' },
   { text: 'With the text', message: 'Message', author: 'Author', commits: 'Number of commits', files: 'Changed lines' }),
   'confirm.task.write.button': 'Write it',
   'confirm.task.write.title.state': 'Change the state of a task?',
@@ -26,7 +29,7 @@ const en = {
   'confirm.task.write.title.fields': 'Change what a task says?',
   'confirm.task.write.title.close': 'Close a task?',
   'confirm.task.write.title.branch': 'Create a branch?',
-  'confirm.task.write.title.commit': 'Send commits to a branch?',
+  'confirm.task.write.title.commit': 'Send a commit to a branch?',
   'confirm.task.write.account': 'On {platform}, as {account}',
   'confirm.task.write.place': 'In {place}',
   'confirm.task.write.target': 'In {place}, on {target}',
@@ -89,8 +92,10 @@ const en = {
   'task.write.detail.not-kept': 'The app could not save what it was doing on this computer.',
   'task.write.detail.not-of-the-task': 'The name of the branch does not have the key of the task.',
   'task.write.detail.not-there': 'This write is no longer on the list.',
-  'task.write.detail.one-at-a-time': 'Another write for this task is going on.',
-  'task.write.detail.one-is-unknown': 'Nobody knows yet how an earlier write ended. Look at that one first.',
+  'task.write.detail.not-one-commit': 'There is more than one commit to send, or it joins two branches. The app sends one at a time, so that you see all of it.',
+  'task.write.detail.not-seen': 'It is not there now, and that proves nothing: it may have been there. Look on the platform.',
+  'task.write.detail.one-at-a-time': 'Another write for this task, or for the same thing on the platform, is going on.',
+  'task.write.detail.one-is-unknown': 'Nobody knows yet how an earlier write for this task, or for the same thing on the platform, ended. Look at that one first.',
   'task.write.detail.other-account': 'Another account is signed in now.',
   'task.write.detail.other-item': 'This line of the Project is of another task.',
   'task.write.detail.platform-refused': 'The platform refused it.',
@@ -113,7 +118,8 @@ const it = {
     empty: 'NAME: resta senza contenuto',
     long: 'NAME, caratteri: {count}',
     over: 'NAME, caratteri: {count}. Prende il posto di un testo che ne ha {old}, e che è sulla pagina',
-  }, { state: 'Stato', status: 'Stato nel Project', assignees: 'Persone che l’hanno', title: 'Titolo', text: 'Testo', labels: 'Etichette', comment: 'Nuovo commento', issue: 'Nuova attività', project: 'Aggiunta al Project', branch: 'Nuovo ramo, sul commit', commit: 'Il ramo passa al commit' },
+  }, { state: 'Stato', status: 'Stato nel Project', title: 'Titolo', text: 'Testo', comment: 'Nuovo commento', issue: 'Nuova attività', project: 'Aggiunta al Project', branch: 'Nuovo ramo, sul commit', commit: 'Il ramo passa al commit' },
+  { assignees: 'Persone che l’hanno', labels: 'Etichette' },
   { text: 'Con il testo', message: 'Messaggio', author: 'Autore', commits: 'Numero di commit', files: 'Righe cambiate' }),
   'confirm.task.write.button': 'Scrivi',
   'confirm.task.write.title.state': 'Cambiare lo stato di un’attività?',
@@ -123,7 +129,7 @@ const it = {
   'confirm.task.write.title.fields': 'Cambiare quello che dice un’attività?',
   'confirm.task.write.title.close': 'Chiudere un’attività?',
   'confirm.task.write.title.branch': 'Creare un ramo?',
-  'confirm.task.write.title.commit': 'Mandare dei commit su un ramo?',
+  'confirm.task.write.title.commit': 'Mandare un commit su un ramo?',
   'confirm.task.write.account': 'Su {platform}, come {account}',
   'confirm.task.write.place': 'In {place}',
   'confirm.task.write.target': 'In {place}, su {target}',
@@ -186,8 +192,10 @@ const it = {
   'task.write.detail.not-kept': 'L’app non è riuscita a salvare su questo computer quello che faceva.',
   'task.write.detail.not-of-the-task': 'Il nome del ramo non ha la chiave dell’attività.',
   'task.write.detail.not-there': 'Questa scrittura non è più nell’elenco.',
-  'task.write.detail.one-at-a-time': 'È in corso un’altra scrittura per questa attività.',
-  'task.write.detail.one-is-unknown': 'Di una scrittura precedente non si sa ancora come è finita. Prima guarda quella.',
+  'task.write.detail.not-one-commit': 'C’è più di un commit da mandare, oppure il commit unisce due rami. L’app ne manda uno alla volta, così lo vedi tutto.',
+  'task.write.detail.not-seen': 'Adesso non c’è, e questo non prova nulla: può esserci stato. Guarda sulla piattaforma.',
+  'task.write.detail.one-at-a-time': 'È in corso un’altra scrittura per questa attività, o per la stessa cosa sulla piattaforma.',
+  'task.write.detail.one-is-unknown': 'Di una scrittura precedente, per questa attività o per la stessa cosa sulla piattaforma, non si sa ancora come è finita. Prima guarda quella.',
   'task.write.detail.other-account': 'Adesso l’accesso è di un altro account.',
   'task.write.detail.other-item': 'Questa riga del Project è di un’altra attività.',
   'task.write.detail.platform-refused': 'La piattaforma ha detto di no.',

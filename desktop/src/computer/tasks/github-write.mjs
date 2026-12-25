@@ -5,8 +5,9 @@
  *
  * GitHub has no key against repetition. So before a call its thing is read, and after it too; and `look` says that nothing
  * arrived only when five minutes have passed, both clocks agree, and the platform shows the thing untouched since before the
- * first attempt. **A new task can never be proven missing**, so it stays unknown until a person looks. Two limits of that proof:
- * a request that a network holds back for longer is written later, and a comment that somebody deleted since is not found.
+ * first attempt. **What GitHub gives no time for can never be proven missing**: a comment, a new task, a branch, a commit and a
+ * place in a Project may have been there and be gone again. Those are found, or stay unknown until a person looks. One limit of
+ * the proof is left: a request that a network holds back for longer than that is written later.
  */
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -78,9 +79,18 @@ function verdict(at, now, { sentAt, clock }) {
   if (!now.none && now.value !== at.call.before) return unknown('changed', 'changed-by-another', seen);
   if (!sentAt || !isSettled([sentAt.last], clock())) return unknown('no-network', 'too-early');
   if (at.calls.apart() > CLOCKS_MS) return unknown('unexpected-answer', 'clocks-differ');
+  if (now.changedAt === undefined) return unknown('no-network', 'not-seen');
   // It is as before, and was touched since: somebody may have put it back.
-  if (now.changedAt !== undefined && !(Date.parse(now.changedAt) < Date.parse(sentAt.first) - LOOK_BACK_MS)) return unknown('changed', 'changed-since');
+  if (!(Date.parse(now.changedAt) < Date.parse(sentAt.first) - LOOK_BACK_MS)) return unknown('changed', 'changed-since');
   return answer('not-sent', { reason: 'no-network', detail: 'did-not-happen' });
+}
+
+/** Of a call whose answer had a number: it did arrive, so what is asked is only whether it is still as it was sent. */
+function verdictOfMade(at, back, made) {
+  if (!back.ok) return answer('unknown', back, { made });
+  const seen = { made, readBack: back.value };
+  if (back.by !== at.account.accountId) return answer('unknown', { reason: 'changed', detail: 'other-account' }, seen);
+  return back.value === at.call.after && !back.differs ? answer('done', {}, seen) : answer('unknown', { reason: 'changed', detail: 'read-back-differs' }, seen);
 }
 
 /** `startProgram`, `now`, `wait` and `git` are for the tests. */
@@ -116,8 +126,13 @@ export function createGithubWrite(given, { startProgram, now: clock = () => new 
     },
     async look(job) {
       const at = begin(job);
-      const { sentAt } = job;
+      const { sentAt, call: { made } } = job;
       const thing = THINGS[job.call.what];
+      // Another account may not see what this one wrote.
+      const who = await whoIs(at);
+      if (!who.ok) return answer('unknown', who);
+      if (!isSameAccount(who.account, job.account)) return answer('unknown', { reason: 'changed', detail: 'other-account' });
+      if (made && thing.back) return verdictOfMade(at, await thing.back(at, made), made);
       const since = Date.parse(sentAt?.first ?? clock().toISOString()) - LOOK_BACK_MS;
       return verdict(at, await (thing.find ? thing.find(at, since) : thing.read(at)), { sentAt, clock });
     },

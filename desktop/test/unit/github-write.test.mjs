@@ -228,12 +228,70 @@ test('a comment is found by its words and its account, and another one of the sa
   const comment = (user, body) => lost.github.comments.push({ id: 1, user, body, created_at: lost.github.at() });
   comment(USERS.anna, 'Looks good.\n  Thanks');
   lost.github.clock.at += 6 * MINUTE;
-  assert.deepEqual(how(await lost.writer.look(again)), ['not-sent', 'no-network', 'did-not-happen'], 'the same words of somebody else are not it');
+  assert.deepEqual(how(await lost.writer.look(again)), ['unknown', 'no-network', 'not-seen'], 'the same words of somebody else are not it, and one that is not there may have been deleted');
   comment(USERS.octocat, 'Something else');
   assert.deepEqual(how(await lost.writer.look(again)), ['unknown', 'unexpected-answer', 'may-be-ours']);
   lost.github.comments.length = 0;
   for (let i = 0; i < 100; i += 1) comment(USERS.anna, 'x');
   assert.deepEqual(how(await lost.writer.look(again)), ['unknown', 'unexpected-answer', 'too-many']);
+});
+
+test('what GitHub answered with a number did arrive: it is looked for by that number, and never called not sent', async () => {
+  const s = setup();
+  const job = s.attempt(await s.jobOf(SAY));
+  s.github.before = () => { if (s.github.comments.length > 0) s.github.me = USERS.anna; };
+  const first = await s.write(job);
+  assert.deepEqual([...how(first), first.made], ['unknown', 'changed', 'other-account', '900']);
+  s.github.before = () => {};
+  const known = { ...job, call: { ...job.call, made: first.made } };
+  s.github.clock.at += 6 * MINUTE;
+  assert.deepEqual(how(await s.writer.look(known)), ['unknown', 'changed', 'other-account'], 'who looks is another account');
+  s.github.me = USERS.octocat;
+  s.github.comments[0].user = USERS.anna;
+  assert.deepEqual(how(await s.writer.look(known)), ['unknown', 'changed', 'other-account'], 'or who wrote it is');
+  s.github.comments[0].user = USERS.octocat;
+  assert.deepEqual((({ outcome, detail, made, readBack }) => [outcome, detail, made, readBack])(await s.writer.look(known)), ['done', undefined, '900', job.call.after]);
+  s.github.comments[0].body = 'Other';
+  assert.deepEqual(how(await s.writer.look(known)), ['unknown', 'changed', 'read-back-differs']);
+  s.github.comments.length = 0;
+  assert.deepEqual(how(await s.writer.look(known)), ['unknown', 'not-found-or-no-right', undefined], 'deleted since');
+  const make = setup();
+  const task = make.attempt(await make.jobOf(MAKE));
+  await make.write(task);
+  make.github.lags = true;
+  assert.equal((await make.writer.look({ ...task, call: { ...task.call, made: '74' } })).outcome, 'done', 'a new task too, also when the list does not have it');
+});
+
+test('a branch, a commit and a place in a Project that are not there may have been there: a look never says they were not sent', async () => {
+  const inProject = async (s) => { const done = [{ what: 'issue', before: null, after: 'Import', outcome: 'done', made: '74' }]; s.github.issues.set(74, s.github.issue(74, { title: 'Import' })); return s.jobOf(MAKE, { done }); };
+  const git = { between: async () => ({ ok: true, commits: 1, authors: 'a', message: 'm', difference: '+a' }), push: async () => ({ arrived: 'unknown', reason: 'no-network' }) };
+  for (const [name, jobIn, hide] of [
+    ['commit', (s) => s.jobOf(COMMIT), () => {}],
+    ['branch', (s) => s.jobOf(BRANCH), (g) => { g.branches.clear(); }],
+    ['project', inProject, (g) => { g.items.length = 0; }],
+  ]) {
+    const s = setup({ git });
+    const job = s.attempt(await jobIn(s));
+    assert.equal(job.call.what, name);
+    s.github.fate = 'lost-after';
+    await s.write(job);
+    hide(s.github);
+    assert.deepEqual(how(await s.writer.look(job)), ['unknown', 'no-network', 'too-early'], name);
+    s.github.clock.at += 6 * MINUTE;
+    assert.deepEqual(how(await s.writer.look(job)), ['unknown', 'no-network', 'not-seen'], name);
+  }
+});
+
+test('a look is made by the account that wrote, and says nothing when it cannot know who looks', async () => {
+  const s = setup();
+  const job = s.attempt(await s.jobOf(CLOSE));
+  s.github.clock.at += 6 * MINUTE;
+  s.github.me = USERS.anna;
+  assert.deepEqual(how(await s.writer.look(job)), ['unknown', 'changed', 'other-account']);
+  s.github.me = { id: 'x' };
+  assert.deepEqual(how(await s.writer.look(job)), ['unknown', 'unexpected-answer', undefined]);
+  s.github.me = USERS.octocat;
+  assert.deepEqual(how(await s.writer.look(job)), ['not-sent', 'no-network', 'did-not-happen']);
 });
 
 test('a new task that is not in the list stays unknown for ever, and one that is there is found', async () => {
@@ -261,7 +319,7 @@ test('a commit goes out through git with what the dialog said, and its lines are
   assert.deepEqual(job.call, { what: 'commit', before: null, after: sha('c'), more: [{ name: 'message', value: 'Analysis' }, { name: 'author', value: 'octocat' }, { name: 'commits', value: '1' }, { name: 'files', value: '+a' }] });
   s.answer = () => { s.github.branches.set('analysis/70', sha('c')); return { arrived: 'yes' }; };
   assert.equal((await s.write(job)).outcome, 'done');
-  assert.deepEqual(pushes, [{ project: '/work/orders', place: PLACE, login: 'octocat', branch: 'analysis/70', commit: sha('c'), expected: null }]);
+  assert.deepEqual(pushes, [{ project: '/work/orders', place: PLACE, login: 'octocat', branch: 'analysis/70', commit: sha('c'), expected: null, base: sha('a') }]);
   assert.deepEqual(why(await s.plan(COMMIT, [], TASK)), ['no', 'already-so', undefined]);
   const next = { ...COMMIT, with: { commit: sha('d'), expected: sha('c'), base: null } };
   const second = await s.jobOf(next);
@@ -287,7 +345,7 @@ test('only a change of the closed form is one, and a branch is of the task only 
   assert.deepEqual(['work/70', '70-export', 'work/70-x/y', 'work/170', 'work/700', 'work-70', 'v70'].map((name) => carriesKey(name, TASK)), [true, true, true, false, false, false, false]);
 });
 
-test('the whole path over the invented GitHub: no answer, everything stops, a look finds it, and it is there once', async () => {
+test('the whole path over the invented GitHub: no answer, that task stops, a look finds it, and it is there once', async () => {
   const { github, writer } = setup();
   const memory = createMemoryStore();
   const now = () => new Date(github.clock.at);

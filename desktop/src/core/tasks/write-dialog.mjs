@@ -42,9 +42,12 @@ function linesWithin(text, room) {
   return [...all.slice(0, room - 1).map((line) => say('line', { text: line })), say('cut', { count: all.length - room + 1 })];
 }
 
-/** These hold one name on each line. In one sentence they stand side by side, so that who goes away is seen as well as who comes. */
+/**
+ * These hold one name on each line. In one sentence they stand side by side, so that who goes away is seen as well as who comes.
+ * Each one is in its own quotation marks, with those inside a name marked: one label called `a, b` never looks like two.
+ */
 const LISTS = ['assignees', 'labels'];
-const sideBySide = (value) => value?.split('\n').join(' | ') ?? null;
+const sideBySide = (value) => value?.split('\n').map((name) => JSON.stringify(name)).join(', ') ?? null;
 function changeOf({ what, before, after }) {
   return LISTS.includes(what) ? saidOf(`what.${what}`, sideBySide(before), sideBySide(after)) : saidOf(`what.${what}`, before, after);
 }

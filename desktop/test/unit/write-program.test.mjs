@@ -35,6 +35,27 @@ test('what the program started ends with it, so nothing is still sending when th
   assert.equal(isRunning(Number(both.stdout)), false);
 });
 
+test('nobody waits for a program that left the group and holds the output open', { skip: process.platform === 'win32' && 'Windows has no groups of programs' }, async () => {
+  for (const then of ['setInterval(() => {}, 1000)', 'child.unref()']) {
+    const from = Date.now();
+    const both = await node(`const child = require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 8000)'], { stdio: 'inherit', detached: true }); process.stdout.write(String(child.pid)); ${then};`, { timeoutMs: 1500 });
+    const took = Date.now() - from;
+    process.kill(Number(both.stdout), 'SIGKILL');
+    assert.deepEqual([both.code, both.reason, took < 5000, isRunning(both.program)], [null, 'timeout', true, false], then);
+  }
+});
+
+test('who no longer waits says so with a signal, and the program ends as after its time', async () => {
+  const leaving = new AbortController();
+  const asked = node('setInterval(() => {}, 1000)', { signal: leaving.signal, started: () => setTimeout(() => leaving.abort(), 100) });
+  const { code, reason, program } = await asked;
+  assert.deepEqual([code, reason, isRunning(program)], [null, 'stopped', false]);
+  const never = await node('process.exit(0)', { signal: leaving.signal });
+  assert.deepEqual([never.reason, never.program], ['stopped', null], 'nothing is started for somebody who left');
+  const fine = await node('process.exit(0)', { signal: new AbortController().signal });
+  assert.deepEqual([fine.code, fine.reason], [0, null]);
+});
+
 test('two answers printed one after the other are not a yes', () => {
   const one = 'HTTP/2.0 201 Created\r\nDate: Fri, 25 Dec 2026 10:00:00 GMT\r\n\r\n{"id":1}';
   const ended = (stdout) => ({ code: 0, stdout, stderr: '', reason: null, program: 1 });

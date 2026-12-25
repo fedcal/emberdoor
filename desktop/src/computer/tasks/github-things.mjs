@@ -5,7 +5,7 @@
  *   send(at, now, started)   sends once, with what `read` gave; answers as `writingOf` does
  *   madeIn(body)      the name of what was made, for a comment and a new task, which have nothing to `read` before
  *   back(at, made)    that one, read by its name: { ok, value, differs?, by }
- *   find(at, since)   looks for one that an earlier attempt may have made: { ok, value, made } | { ok, none, detail? } | { ok: false }
+ *   find(at, since)   looks for one that an earlier attempt may have made, when nobody knows its name: { ok, value, made } | { ok, none, detail? } | { ok: false }
  *
  * `at` is `{ calls, paths, change, call, done, account, number, git, project }`.
  */
@@ -149,7 +149,7 @@ export const THINGS = Object.freeze({
   project,
   status: statusOf(({ done }) => done[1].made, ({ done }) => done[0].made),
   branch: { read: branchAt, send: (at, now, started) => at.calls.send('POST', at.paths.refs, { ref: `refs/heads/${at.change.target}`, sha: at.call.after }, started) },
-  commit: { read: branchAt, send: (at, now, started) => at.git.push({ project: at.project(), place: at.change.place, login: at.account.name, branch: at.change.target, commit: at.call.after, expected: at.call.before }, started) },
+  commit: { read: branchAt, send: (at, now, started) => at.git.push({ project: at.project(), place: at.change.place, login: at.account.name, branch: at.change.target, commit: at.call.after, expected: at.call.before, base: at.change.with.base }, started) },
 });
 const opening = onIssue(stateOf, (after) => ({ state: after }));
 const closing = onIssue(closedAs, (after, change) => ({ state: 'closed', state_reason: change.with.reason }));
