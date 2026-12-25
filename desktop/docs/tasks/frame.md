@@ -2,7 +2,7 @@
 
 For whoever builds a slice of [the plan](../../../docs/requirements/app-tasks-plan.md). The page is the part `task`. It has the
 strip of steps, whose turn it is, why, and one main button. All the rest are panels of other parts, which do not know each other.
-How a part is made in general is in [Add a part](../add-a-part.md).
+How a part is made in general is in [Add a part](../add-a-part.md). The sentences that no approved drawing has are in [Sentences without an approved drawing](proposed-words.md).
 
 To see it, write `{ "format": 1, "tasks": true }` in `out/switches.json`, and `"engine": true` for the parts of the engine.
 
