@@ -75,6 +75,8 @@ async function withFiles(s) {
 describe('the tasks of Jira', { skip }, () => {
   let s;
   let jira;
+  /** Waits for it, and says what was on the page when it does not come. */
+  const shows = (locator) => locator.waitFor().catch(async (cause) => { throw new Error(`${cause.message}\non the page: ${await s.page.locator('main').innerText()}`, { cause }); });
   before(async () => {
     s = await launch();
     jira = await openJira();
@@ -88,7 +90,7 @@ describe('the tasks of Jira', { skip }, () => {
 
   test('without the name of a key the page says so, and nothing is asked', async () => {
     await goTo(s.page, 'taskImport');
-    await s.page.locator('#not-read').waitFor();
+    await shows(s.page.getByText('The app does not know under which name you keep your key for this site.'));
     assert.deepEqual(jira.asked, []);
     assert.deepEqual((await runAxe(s)).wrong, []);
   });
@@ -97,7 +99,7 @@ describe('the tasks of Jira', { skip }, () => {
     await createJsonStore(s.data).write('jira', SITE, { format: 1, id: SITE, value: SIGN_IN });
     await s.page.locator('#ways-again').press('Enter');
     await s.page.locator('#import').press('Enter');
-    await s.page.locator('#open-imported').waitFor();
+    await shows(s.page.locator('#open-imported'));
     assert.equal(jira.site.writes(), 0);
     assert.ok(jira.asked.length > 0);
     for (const text of jira.asked) assert.equal(JSON.parse(text).key, SIGN_IN.key);
@@ -107,11 +109,12 @@ describe('the tasks of Jira', { skip }, () => {
 
   test('a yes to each question gives it to me and moves it, once each', async () => {
     await s.page.locator('#open-imported').press('Enter');
-    await s.page.locator('#take').waitFor();
+    await shows(s.page.locator('#take'));
     assert.match(await s.page.locator('#page').innerText(), /Mia[\s\S]*In Progress/);
     await s.answerDialogs(1);
     await s.page.locator('#take').press('Enter');
-    await s.page.getByText('It is yours already').waitFor();
+    await shows(s.page.getByText('Mia has it.'));
+    await shows(s.page.getByText('In analysis').first());
     assert.deepEqual([jira.site.writes(), jira.site.jira.assignee, jira.site.jira.status], [2, ME, 'In Progress']);
   });
 });

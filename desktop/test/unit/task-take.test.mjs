@@ -13,9 +13,9 @@ const maps = mapsOf({ found: { state: 'read', text: JSON.stringify({ stepStates:
 const task = ({ key = '1', state = 'Todo', assignees = [], projectItem = 'PVTI_a' } = {}) => ({
   id: `github:example/orders#${key}`, key,
   source: { provider: 'github', place: 'example/orders', sourceId: key, projectItem, url: `https://github.com/example/orders/issues/${key}` },
-  fields: { title: { read: `Task ${key}` }, state: { read: state }, assignees: { read: assignees } },
+  fields: { title: { read: `Task ${key}` }, state: { read: state }, assignees: { read: assignees } }, comments: [],
 });
-const local = (state = null) => ({ id: 'local:#LOCAL-t2222b', key: 'LOCAL-t2222b', source: { provider: 'local', projectItem: null }, fields: { title: { read: 'Mine' }, state: { read: state }, assignees: { read: [] } } });
+const local = (state = null) => ({ id: 'local:#LOCAL-t2222b', key: 'LOCAL-t2222b', source: { provider: 'local', projectItem: null }, fields: { title: { read: 'Mine' }, state: { read: state }, assignees: { read: [] } }, comments: [] });
 
 describe('what taking a task changes', () => {
   test('the person first, then the state of the board', () => {
