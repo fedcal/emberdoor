@@ -18,7 +18,7 @@ const asWords = (content, props) => (typeof content === 'string' ? <Words {...pr
 /** The states of a step are those of `stripOf` and of `CycleLine`. The word of each stands under the name of the step. */
 const NODES = {
   done: { look: 'nodeDone', sign: '✓', ink: 'text-default' }, run: { look: 'nodeRun', ink: 'text-default' }, wait: { look: 'nodeWait', ink: 'text-on-accent' },
-  stop: { look: 'nodeStop', sign: '‖', ink: 'text-on-danger' }, blind: { look: 'nodeBlind', sign: '?', ink: 'text-on-unmeasured' }, todo: { look: 'nodeTodo', ink: 'text-default' },
+  stop: { own: 'nodeHalt', sign: '‖', ink: 'text-on-neutral' }, blind: { look: 'nodeBlind', sign: '?', ink: 'text-on-unmeasured' }, todo: { look: 'nodeTodo', ink: 'text-default' },
 };
 /** What stands in the circle of a step: a sign that says how it is, or else its number. */
 export const signOf = (state, index) => NODES[state].sign ?? String(index + 1);
@@ -30,15 +30,15 @@ const trackOf = (step, next) => {
 
 function Station({ step, index, next, upright }) {
   const { platform, colour, styles } = useInterface();
-  const { look, ink } = NODES[step.state];
+  const { look, own, ink } = NODES[step.state];
   const track = next && trackOf(step, next);
   return (
     <View role="listitem" {...platform.semantics({ data: { step: step.id, state: step.state } })} style={[styles.step, upright && styles.stepUpright]}>
       <View style={[styles.stepLine, upright && styles.stepLineUpright]}>
-        <View aria-hidden style={[styles.node, styles[look]]}><Text style={[styles.text, styles.label, { color: colour(ink) }]}>{signOf(step.state, index)}</Text></View>
+        <View aria-hidden style={[styles.node, own ? taskStyles({ colour })[own] : styles[look]]}><Text style={[styles.text, styles.label, { color: colour(ink) }]}>{signOf(step.state, index)}</Text></View>
         {next && <View aria-hidden style={[upright ? styles.trackUpright : styles.track, track && styles[track]]} />}
       </View>
-      <View style={[styles.stepWords, upright && styles.stepWordsUpright]}><Words label>{step.name}</Words><Words quiet small>{step.say}</Words></View>
+      <View style={[styles.stepWords, upright && styles.stepWordsUpright]}><Words small strong>{step.name}</Words><Words quiet small>{step.say}</Words></View>
     </View>
   );
 }
@@ -66,13 +66,17 @@ const PAGE_STATES = {
   error: { tone: 'danger', role: 'alert' }, offline: { tone: 'warning', role: 'alert' },
 };
 
-/** A part of a page that has nothing to show, and why. `kept` says what was left as it was, `actions` what can be done. */
-export function PageState({ id, kind, title, children, kept, actions, level = 3 }) {
+/**
+ * A part of a page that has nothing to show, and why. `word` names the kind of state beside its sign, `kept` says what
+ * was left as it was, `actions` what can be done.
+ */
+export function PageState({ id, kind, word, title, children, kept, actions, level = 3 }) {
   const { colour, moves, styles } = useInterface();
   const { tone, role } = PAGE_STATES[kind];
   return (
     <View role={role} style={[styles.stack, styles.well]}>
-      {tone ? <Mark tone={tone} /> : <View aria-hidden><ActivityIndicator animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}
+      {!tone && <View aria-hidden><ActivityIndicator animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}
+      {tone && (word ? <Badge tone={tone}>{word}</Badge> : <Mark tone={tone} />)}
       <Heading level={level} id={`${id}-title`}>{title}</Heading>
       {children && asWords(children)}
       {kept && <Words quiet>{kept}</Words>}
@@ -167,7 +171,7 @@ export function WriteReview({ id, title, what, columns, rows, adds, facts, note,
   const { styles } = useInterface();
   const value = (one) => <Value value={one} unknown={unknown} blank={blank} />;
   return (
-    <View role="region" aria-labelledby={`${id}-title`} style={[styles.stack, styles.well]}>
+    <View role="group" aria-labelledby={`${id}-title`} style={[styles.stack, styles.well]}>
       <Heading level={3} id={`${id}-title`}>{title}</Heading>
       {what && <Words>{what}</Words>}
       {rows?.length > 0 && <Grid label={title} columns={columns} rows={rows.map(({ key, field, before, after }) => ({ key, cells: [field, value(before), value(after)] }))} />}
@@ -186,7 +190,7 @@ export function WriteReview({ id, title, what, columns, rows, adds, facts, note,
 export function ByWhom({ id, title, items, details }) {
   const { styles } = useInterface();
   return (
-    <View role="region" aria-labelledby={`${id}-title`} style={[styles.stack, styles.close]}>
+    <View role="group" aria-labelledby={`${id}-title`} style={[styles.stack, styles.close]}>
       <Heading level={3} id={`${id}-title`}>{title}</Heading>
       <List items={items.map(({ key, kind, word, say, missing }) => ({ key, content: <><Sign sign={missing ? 'not-known' : kind}>{word}</Sign><Words>{say}</Words></> }))} />
       {details && <Disclosure id={`${id}-details`} title={details.title}><Facts pairs={details.pairs.map(([say, name]) => [say, <Code key={name}>{name}</Code>])} /></Disclosure>}

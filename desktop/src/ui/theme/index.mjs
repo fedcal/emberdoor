@@ -25,10 +25,14 @@ export const PAIRS = Object.freeze([
   Object.freeze(['action-primary', 'surface-raised', 3]),
   Object.freeze(['action-primary', 'surface-sunken', 3]),
   Object.freeze(['border-strong', 'surface-sunken', 3]),
+  Object.freeze(['text-on-neutral', 'surface-neutral', 4.5]),
+  Object.freeze(['border-neutral', 'surface-raised', 3]),
 ]);
 
 /** `colour(role)` is that of the theme in use. */
 export const taskStyles = ({ colour }) => ({
+  /** Over the node of the path: a task that stopped is no failure, and is not red. */
+  nodeHalt: { borderColor: colour('border-neutral'), backgroundColor: colour('surface-neutral'), borderRadius: RADIUS.tag },
   end: { flexDirection: ROW, flexWrap: WRAP, alignItems: 'center', gap: SPACE.tight },
   tick: { flexDirection: ROW, alignItems: 'center', gap: SPACE.close, minHeight: TARGET.least + SPACE.close, minWidth: TARGET.least, maxWidth: WHOLE, borderRadius: RADIUS.tag },
   box: { width: BOX, height: BOX, flexShrink: NEVER, alignItems: 'center', justifyContent: 'center', borderWidth: EDGE, borderColor: colour('border-strong'), borderRadius: RADIUS.tag, backgroundColor: colour('surface-raised') },

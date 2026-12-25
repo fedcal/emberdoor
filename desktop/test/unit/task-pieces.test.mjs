@@ -84,6 +84,24 @@ test('each state of a page has its own sign, title and words, and a failure is a
   assert.deepEqual(signs, ['–', '✕', '!', '?'], 'no two states look alike without their colour');
 });
 
+test('a state can say its kind in a word beside the sign, so that it does not rest on a sign that is not read', () => {
+  const page = draw('PageState', { id: 'e', kind: 'error', word: 'Not done', title: 'No answer' });
+  assert.match(wordsOf(page), /✕\nNot done\nNo answer/);
+});
+
+test('a stopped step is neutral, as approved: it is no failure', () => {
+  const { nodeHalt } = ui.taskStyles({ colour: (role) => role });
+  assert.deepEqual([nodeHalt.backgroundColor, nodeHalt.borderColor], ['surface-neutral', 'border-neutral']);
+  assert.ok(ui.PAIRS.some(([front, back]) => front === 'text-on-neutral' && back === 'surface-neutral'));
+});
+
+test('a box inside a page is a named group and no landmark of its own', () => {
+  for (const page of [draw('WriteReview', { id: 'w', title: 'Write' }), draw('ByWhom', { id: 'b', title: 'Who', items: [] })]) {
+    assert.match(page, /role="group"/);
+    assert.doesNotMatch(page, /role="region"|<section/);
+  }
+});
+
 test('less motion asked for, nothing turns', () => {
   const still = draw('PageState', { id: 'a', kind: 'loading', title: 'Reading' }, { motion: true });
   const moving = draw('PageState', { id: 'a', kind: 'loading', title: 'Reading' });
