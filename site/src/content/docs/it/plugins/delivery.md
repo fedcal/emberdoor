@@ -132,7 +132,9 @@ host il codice di uscita è 2, e un controllo che diceva `success` diventa `pend
 
 L'indirizzo deve essere semplice: `https://host/percorso`, `ssh://host/percorso` o `git@host:percorso`, con una porta, un utente o, per https, una password se servono. Nel percorso, nell'utente e nella password sono ammessi solo lettere senza accenti, cifre, `.`, `_` e `-`, più `~` nella password e `%20` per uno spazio nel percorso. Tutto il resto viene rifiutato, anche quando git potrebbe usarlo: per esempio `%40` in un utente. In quel caso togli utente e password dall'indirizzo e lascia che li fornisca il credential helper del tuo account.
 
-Ciò che `git replace` o `.git/info/grafts` hanno cambiato nel clone non viene usato. Una cosa non viene notata: un file di `.git/objects` che qualcuno ha riscritto a mano. Esegui `reconcile` in un clone in cui possono scrivere solo tu o la tua pipeline.
+Ciò che `git replace` o `.git/info/grafts` hanno cambiato nel clone non viene usato. Un clone che prende oggetti da un'altra cartella non viene letto affatto: lo creano `--reference` e `--shared`, e anche un collegamento dentro `.git/objects`. Il codice di uscita è 2.
+
+Una cosa non viene notata: un contenuto falso che è già in `.git/objects`, perché git non controlla un oggetto quando lo legge. Può averlo scritto qualcuno a mano, oppure il clone può averlo copiato da un'altra cartella dello stesso disco, per esempio con `--dissociate`. Per questo esegui `reconcile` in un clone nuovo, preso dalla tua piattaforma, in cui possono scrivere solo tu o la tua pipeline.
 
 **Impostazioni git nel repository.** Un'impostazione può avviare un programma o mandare git altrove. Per questo, prima di ogni chiamata al remote, si leggono i nomi delle impostazioni nei file del repository, mai i valori, e passano solo quelle che si sa essere innocue.
 Con qualunque altra il comando termina con codice di uscita 2 e ne dice il nome. Toglila dal repository, oppure mettila nelle impostazioni del tuo account con `git config --global`: quelle sono una tua scelta. Nessun hook viene avviato, non si entra in nessun sottomodulo e nessuna variabile il cui nome comincia con `GIT_` viene passata a git. Quindi una chiave indicata in `GIT_SSH_COMMAND` o `GIT_SSH` non viene usata: indicala nel tuo account, con `git config --global core.sshCommand` o in `~/.ssh/config`.
@@ -143,6 +145,7 @@ Con qualunque altra il comando termina con codice di uscita 2 e ne dice il nome.
 | `actions/checkout` con il suo token predefinito, anche con `submodules` | funzionano |
 | `actions/checkout` con `ssh-key` | codice di uscita 2: scrive `core.sshCommand` nel repository. Usa il token predefinito |
 | `git clone` con `--filter`, `--sparse` o `--recurse-submodules`, e `actions/checkout` con `filter`, `sparse-checkout` o `lfs` | codice di uscita 2 |
+| `git clone` con `--reference` o `--shared` | codice di uscita 2, anche per i comandi che non interrogano il remote |
 
 L'impostazione per un solo indirizzo, `http.<indirizzo>.extraheader`, passa soltanto per l'host del tuo repository via https: è così che `actions/checkout` passa il suo token.
 
@@ -222,7 +225,9 @@ In questa versione nessuna conferma conta su un progetto reale: `reconcile` non 
 - **Conta solo finché la tua piattaforma protegge il file.** Ogni modifica di `.emberdoor/delivery.json` sul branch predefinito deve richiedere il sì di un `approver` di produzione, di nessun altro, e nessuno deve poterlo aggirare. Se `reconcile` non riesce a vedere questa regola, o vede che non c'è, la voce non conta e il codice di uscita è 2. Anche `emberdoor delivery check` risponde 2 per un file con una voce simile, perché non legge ancora la regola.
   Senza quella regola, chiunque possa scrivere sul branch può scrivere una voce, anche un agente. Un agente che lavora con l'account di una persona in elenco, per la piattaforma, è quella persona. La regola si guarda com'è oggi, non com'era quando la voce è stata unita.
   Una sola modifica può aggiungere un approvatore e una voce firmata da lui. Chi revisiona il file deve guardare entrambe le cose.
-  Finché la regola non si vede, ogni `reconcile` senza un'attività o un rilascio indicati ricontrolla le attività concluse che si basano su una voce: il codice di uscita è 2 e il loro controllo diventa `pending`. Se indichi un'attività o un rilascio, guarda solo quello. Per questo eseguilo a intervalli regolari senza indicare nulla. Quando la regola torna, indica l'attività per riavere il suo controllo. Indicala anche quando togli la voce di un'attività che un rilascio precedente aveva già consegnato: nessun'altra esecuzione se ne accorge.
+  Finché la regola non si vede, ogni `reconcile` senza un'attività o un rilascio indicati ricontrolla le attività concluse che si basano su una voce: il codice di uscita è 2 e il loro controllo diventa `pending`. Se indichi un'attività o un rilascio, guarda solo quello. Per questo eseguilo a intervalli regolari senza indicare nulla. Basta una sola domanda a cui la piattaforma non risponde: vale come una regola che non c'è. Quando la regola torna, o la piattaforma risponde di nuovo, indica ognuna di queste attività per riavere il suo controllo.
+  `status` non interroga nessuna piattaforma. Mostra ancora `delivered, confirmed by`, come registrato, e sotto dice che la regola non è stata guardata.
+  Indicala anche quando togli la voce di un'attività che un rilascio precedente aveva già consegnato: nessun'altra esecuzione se ne accorge.
 - Dopo che il passo è registrato, la voce può uscire dal file. Un'attività che un rilascio precedente aveva già consegnato non riceve un passo nuovo: in quel caso lascia la voce nel file.
 
 Che una persona abbia accettato il rilascio dopo averlo provato non vale come questa risposta. Potrebbe valere solo se il registro contenesse le condizioni di quella attività e il rilascio esatto che è stato provato. Oggi non le contiene.
