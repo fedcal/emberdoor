@@ -1,61 +1,18 @@
 /** What a phase delivered, against a real repository with a worktree and the real program of the plugin that reads the handoffs. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { chmod, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as files from '../../src/computer/files.mjs';
-import { createBranch } from '../../src/computer/engine/claude/branch.mjs';
 import { createHandoffs } from '../../src/computer/engine/claude/handoffs.mjs';
-import { createResults } from '../../src/computer/engine/claude/results.mjs';
+import { inOrder } from '../../src/computer/engine/claude/in-order.mjs';
 import { createTrace } from '../../src/computer/engine/claude/trace.mjs';
-import { HERE, inKernel } from '../repository.mjs';
-import { createBench, result, until } from './claude-bench.mjs';
+import { skeletonOf } from '../../src/core/tasks/analysis.mjs';
+import { HERE } from '../repository.mjs';
+import { createBench, later, result, until } from './claude-bench.mjs';
+import { createProject, DOCUMENT, EARLIER, RUN, STATE, TASK, WHOLE } from './claude-project.mjs';
 
-const KERNEL = path.resolve(fileURLToPath(inKernel('')));
-const STATE = HERE.folder;
-const RUN = '5f7f3a52-9f0f-4a44-8a7b-0c4d2f6f1b11';
-const EARLIER = '1c9a5a5e-3a3c-4f0e-9f57-2f8f5d6c7b22';
-const TASK = 'jira:example.atlassian.net/PRE#PRE-70';
-const DOCUMENT = 'docs/tasks/PRE-70/analysis.md';
 const withLinks = { skip: process.platform === 'win32' && 'a link needs a right that the test does not have' };
-
-async function put(file, text) { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, text); }
-
-/** A project with a task, the worktree of the task, and what reads them. */
-async function createProject(t) {
-  const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'engine-results-')));
-  t.after(() => rm(home, { recursive: true, force: true, maxRetries: 5 }));
-  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name))), HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: home };
-  const [main, folder] = [path.join(home, 'orders'), path.join(home, 'orders pre-70')];
-  const git = (at, ...args) => execFileSync('git', args, { cwd: at, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  await mkdir(main);
-  git(main, 'init', '-q', '-b', 'main');
-  for (const [name, value] of [['user.name', 'Test'], ['user.email', 'test@example.invalid'], ['maintenance.auto', 'false'], ['core.autocrlf', 'false']]) git(main, 'config', name, value);
-  await put(path.join(main, '.gitignore'), `${STATE}/blackboard/\n${STATE}/metrics/\nignored/\n`);
-  await put(path.join(main, STATE, 'config.json'), '{}\n');
-  await put(path.join(main, DOCUMENT), '# Analysis\n');
-  await put(path.join(main, 'src', 'a.txt'), 'one\n');
-  git(main, 'add', '-A');
-  git(main, 'commit', '-q', '-m', 'start');
-  git(main, 'worktree', 'add', '-q', '-b', 'PRE-70', folder);
-  const list = [{ id: `${HERE.plugin}@${HERE.marketplace}`, version: '0.3.6', scope: 'user', enabled: true, installPath: KERNEL }];
-  const run = async (_program, args) => ({ code: 0, reason: null, stdout: args[0] === '--version' ? process.versions.node : JSON.stringify(list) });
-  const machine = { env, searchPath: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`, platform: process.platform, home, run, pluginsDirectory: path.dirname(KERNEL), files: { ...files, isFile: async (file) => (path.basename(file).startsWith('claude') ? true : files.isFile(file)) } };
-  const describe = async () => machine;
-  const branch = createBranch({ describe });
-  const readerFor = createTrace({ describe, mainOf: branch.mainOf });
-  const place = path.join(main, STATE, 'blackboard', 'tasks', 'PRE-70');
-  return {
-    home, main, folder, place, readerFor, git: (...args) => git(folder, ...args), put: (name, text) => put(path.join(folder, name), text),
-    results: createResults({ branch, readerFor }), branch,
-    order: (phase) => ({ taskId: TASK, phase, folder, team: [], materials: [], approval: null, resume: null, limitUsd: null }),
-    hand: (number, more = {}) => put(path.join(place, `000${number}.json`), JSON.stringify({ schema: 'handoff.v3', producedBy: 'emberdoor-dev:spring-engineer', to: ['next'], wave: 'one', status: 'complete', artifacts: [{ path: 'src/a.txt' }], summary: 'Done.', task: 'PRE-70', run: RUN, ...more })),
-    commit: (text) => { git(folder, 'add', '-A'); git(folder, 'commit', '-q', '-m', text); },
-  };
-}
 const ANALYSIS = { artifacts: [{ path: DOCUMENT }] };
 
 test('the same handoff before and after is missing, and a second one with the same words is new', async (t) => {
@@ -74,7 +31,7 @@ test('a new handoff that names another run, or none, is missing in every phase',
   const PHASES = ['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release'];
   const before = await results.resultsNow(order('code'));
   await project.put('src/a.txt', 'two\n');
-  await project.put(DOCUMENT, '# Analysis\nmore\n');
+  await project.put(DOCUMENT, WHOLE);
   commit('the work');
   const artifacts = [{ path: 'src/a.txt' }, { path: DOCUMENT }];
   await hand(1, { run: EARLIER, artifacts });
@@ -96,13 +53,25 @@ test('what the handoff names has to be there, new, and for a phase that commits 
   const before = await results.resultsNow(order('code'));
   const said = async (phase, more) => { await hand(1, more); return results.delivered(order(phase), before, RUN); };
   assert.deepEqual([await said('code'), await said('analysis', ANALYSIS)], ['missing', 'missing']);
-  await project.put(DOCUMENT, '# Analysis\nmore\n');
+  await project.put(DOCUMENT, WHOLE);
   await project.put('src/a.txt', 'two\n');
   assert.deepEqual([await said('analysis', ANALYSIS), await said('code')], ['passed', 'missing']);
   commit('the work');
   assert.deepEqual([await said('code'), await said('analysis', ANALYSIS)], ['passed', 'passed']);
   await project.put('ignored/b.txt', 'x');
   for (const where of ['src/not-there.txt', '../orders/src/a.txt', 'ignored/b.txt', '.gitignore', path.join(project.folder, 'src', 'a.txt')]) assert.equal(await said('code', { artifacts: [{ path: 'src/a.txt' }, { path: where }] }), 'missing', where);
+});
+
+test('an analysis that lacks a part is invalid, and one that the handoff does not name is missing', async (t) => {
+  const { results, order, hand, ...project } = await createProject(t);
+  const before = await results.resultsNow(order('analysis'));
+  const said = async (more) => { await hand(1, more); return results.delivered(order('analysis'), before, RUN); };
+  await project.put(DOCUMENT, skeletonOf({ language: 'en', title: 'Move a booking' }));
+  assert.equal(await said(ANALYSIS), 'invalid');
+  await project.put(DOCUMENT, WHOLE);
+  assert.equal(await said(ANALYSIS), 'passed');
+  await project.put('docs/tasks/PRE-70/notes.md', 'x');
+  assert.equal(await said({ artifacts: [{ path: 'docs/tasks/PRE-70/notes.md' }] }), 'missing');
 });
 
 test('when a later handoff cannot be read nobody can say how it ended, and one that is only wrong changes nothing', async (t) => {
@@ -213,4 +182,46 @@ test('each new handoff of this run is told once, one that is not valid as such, 
   await project.hand(5, { run: bench.runId });
   await bench.over();
   assert.deepEqual([told(), notes, bench.kinds().at(-1)], [[['0002.json', true], ['0004.json', false], ['0005.json', true]], [], 'run-ended']);
+});
+
+test('the end of the phase is told after the handoffs that were there by then, and all that follows stays behind it', async () => {
+  const [told, looks] = [[], []];
+  const { say, over } = inOrder({ say: (...news) => told.push(...news), look: () => new Promise((resolve) => { looks.push(resolve); }) });
+  const names = () => told.map((news) => (news === null ? null : news.kind)).join();
+  say({ kind: 'ready' });
+  say({ kind: 'phase-ended', status: 'completed' });
+  say({ kind: 'worker-busy' });
+  say({ kind: 'phase-ended', status: 'failed' });
+  say(null);
+  await later(0);
+  assert.equal(names(), 'ready');
+  told.push({ kind: 'handoff' });
+  looks[0]();
+  await later(0);
+  assert.equal(names(), 'ready,handoff,phase-ended,worker-busy');
+  const rest = over(false);
+  looks[1]();
+  await rest;
+  assert.equal(names(), 'ready,handoff,phase-ended,worker-busy,phase-ended,');
+  told.length = 0;
+  say({ kind: 'phase-ended', status: 'completed' });
+  say({ kind: 'worker-ended' });
+  await over(true);
+  assert.equal(names(), 'phase-ended,worker-ended', 'a person waits: nothing is looked for, and nothing is lost');
+  looks[2]();
+  await later(0);
+  say({ kind: 'phase-ended', status: 'stopped' });
+  assert.equal(names(), 'phase-ended,worker-ended,phase-ended');
+});
+
+test('a stop that comes when the process is gone and the handoffs are being read waits for nobody', async (t) => {
+  let isLast = false;
+  const slow = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: async () => {}, close: (isCut) => { isLast = true; return isCut ? Promise.resolve() : new Promise(() => {}); } }) };
+  const bench = await createBench(t, { handoffs: slow });
+  await bench.start();
+  await until(() => isLast);
+  const from = Date.now();
+  await bench.program.stop(bench.runId, 'now');
+  assert.ok(Date.now() - from < 2_000);
+  assert.deepEqual(bench.ended(), ['stopped']);
 });

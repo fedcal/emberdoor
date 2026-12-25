@@ -7,6 +7,7 @@
  */
 import { locateClaude } from '../../locate.mjs';
 import { argumentsOf, isSession, SOURCES } from './options.mjs';
+import { inOrder } from './in-order.mjs';
 import { createMarks } from './marks.mjs';
 import { createRun } from './run.mjs';
 import { createWorkers } from './workers.mjs';
@@ -33,11 +34,12 @@ async function lookBefore({ check, project, describe, note }, { runId, order }) 
 }
 
 /** One run with what it has besides its process: its workers, its questions and the handoffs that it writes. */
-function assemble({ marks, note, limits, questions, handoffs }, { runId, order, say }) {
+function assemble({ marks, note, limits, questions, handoffs }, { runId, order, say: tell }) {
+  const watching = handoffs?.watch({ runId, order, say: tell }) ?? null;
+  const { say, over } = watching === null ? { say: tell, over: async () => {} } : inOrder({ say: tell, look: watching.look });
   const workers = createWorkers({ say });
   const asked = questions?.open({ runId, workerOf: workers.ofCall, say }) ?? null;
-  const watching = handoffs?.watch({ runId, order, say }) ?? null;
-  const close = async (isCut) => { await Promise.all([asked?.close(), watching?.close(isCut)]); };
+  const close = async (isCut) => { await asked?.close(); await over(isCut); await watching?.close(isCut); };
   const run = createRun({ runId, order, say, marks, note, limits, follow: (message) => { workers.hear(message); watching?.hear(message); }, close });
   /** What has to be there before the launch, and the file of the question tool. */
   const prepare = async () => { await watching?.ready; return await asked?.config() ?? null; };

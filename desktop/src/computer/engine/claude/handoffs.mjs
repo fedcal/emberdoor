@@ -1,7 +1,7 @@
 /**
  * The event `handoff` (interface 3.12): told for each new file that names this run, once the program of the plugin has read
  * it, and for each new one that is not valid, as `valid: false`. It is looked for when the tool that writes one has
- * answered, and once more when the run is over.
+ * answered, when the program says that the phase has ended (in-order.mjs), and once more when the run is over.
  */
 import { isInside } from '../../../core/engine/events.mjs';
 
@@ -36,6 +36,7 @@ export function createHandoffs({ readerFor, note }) {
     }
     return Object.freeze({
       ready,
+      look,
       hear({ message }) {
         for (const { id, name } of blocksOf(message, 'tool_use')) if (WRITES.test(name)) calls.add(id);
         if (blocksOf(message, 'tool_result').some(({ tool_use_id: call }) => calls.delete(call))) look();

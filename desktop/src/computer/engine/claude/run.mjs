@@ -96,6 +96,12 @@ function sayEnd({ state, say }, said) {
   say({ kind: 'run-ended', ended: endedBy(state, said) });
 }
 
+/** A stop can also come when the process is gone and the last handoffs are being read: nobody waits for them then. */
+function createClosing(close) {
+  const { promise: isCut, resolve: cut } = Promise.withResolvers();
+  return { cut, close: async (isStopped) => Promise.race([close(isStopped), isCut.then(() => close(true))]) };
+}
+
 /**
  * `follow(message)` is told every line after the work was given, and `close(isCut)` when nothing is left, where
  * `isCut` says that a person waits for the end: they are for what a run
@@ -104,7 +110,7 @@ function sayEnd({ state, say }, said) {
 export function createRun({ runId, order, say, marks, note, follow, close, limits = LIMITS }) {
   /** `forced`: why this app ends it. `isLast`: the person wants no phase after this one. */
   const state = { forced: null, isAtWork: false, isLast: false, isOver: false };
-  let [process, gone] = [null, null];
+  let [process, gone, closing] = [null, null, createClosing(close)];
 
   const canWork = () => state.forced === null && !state.isOver;
   function force(why) { if (!canWork()) return; state.forced = why; process.end().catch(() => note('not-ended')); }
@@ -116,7 +122,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
     state.isOver = true;
     leaving.end();
     hearing.end();
-    await Promise.resolve().then(() => close(state.forced === 'stopped')).catch(() => note('not-closed'));
+    await closing.close(state.forced === 'stopped').catch(() => note('not-closed'));
     await marks.forget(runId).catch(() => note('mark-not-deleted'));
     sayEnd({ state, say }, hearing.ended(code));
   }
@@ -147,7 +153,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
     },
     tell(text) { if (!state.isAtWork || !canWork() || leaving.isAsked()) return 'over'; process.write(wordsOf(text)); return 'taken'; },
     /** Kept when nothing is left of it; it fails when something is. */
-    async end(why) { state.forced ??= why; if (!state.isOver) await process.end(); await gone; },
+    async end(why) { state.forced ??= why; if (state.forced === 'stopped') closing.cut(); if (!state.isOver) await process.end(); await gone; },
     last() { state.isLast = true; },
   });
 }

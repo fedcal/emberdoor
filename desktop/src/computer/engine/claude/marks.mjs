@@ -23,12 +23,15 @@ async function mayBeThere({ pid, born }) {
   return born === null || now === null || now === born;
 }
 
+/** `directory`: the folder of the files, or what says it when it is needed. */
 export function createMarks(directory) {
-  const fileOf = (runId) => path.join(directory, `${createHash('sha256').update(runId).digest('hex').slice(0, 32)}.json`);
+  const place = () => (typeof directory === 'function' ? directory() : directory);
+  const fileOf = (runId) => path.join(place(), `${createHash('sha256').update(runId).digest('hex').slice(0, 32)}.json`);
   const forget = (runId) => unlink(fileOf(runId)).catch(missing);
   async function all() {
-    const names = await readdir(directory).catch((error) => { missing(error); return []; });
-    return Promise.all(names.filter((name) => name.endsWith('.json')).map((name) => readJson(path.join(directory, name))));
+    const at = place();
+    const names = await readdir(at).catch((error) => { missing(error); return []; });
+    return Promise.all(names.filter((name) => name.endsWith('.json')).map((name) => readJson(path.join(at, name))));
   }
   return Object.freeze({
     keep: ({ runId, order: { taskId, phase, folder }, pid, born, since }) => writeJson(fileOf(runId), { format: FORMAT, runId, taskId, phase, folder, pid, born, since }),

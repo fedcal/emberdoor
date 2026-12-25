@@ -1,13 +1,13 @@
 /**
  * What a phase has delivered (interface 3.5): looked at by the app itself, and never taken from what the program says of it.
  * A result counts when it is new since the start and when the handoff that comes with it names the run.
- *
- * What is not judged here: whether the document of an analysis has all its parts. Its reader is slice T7, which gives
- * `checkDocument`; until then no analysis is `invalid`.
+ * An analysis is read as the page of the approval reads it (core/tasks/analysis.mjs), and one that lacks a part is `invalid`.
  */
 import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { FORMER, PRODUCT } from '../../../core/identity.mjs';
+import { fileIn, folderOf, readAnalysis } from '../../../core/tasks/analysis.mjs';
 import { resolveInside } from '../../files.mjs';
 import { keyOf } from './options.mjs';
 
@@ -28,7 +28,16 @@ function resultIn(handoffs, before, runId) {
   return at < 0 ? null : fresh[at].handoff;
 }
 
-export function createResults({ branch, readerFor, checkDocument = null }) {
+/** Whether the analysis of the task is among the files that were delivered, and has all its parts: 'passed', 'missing' or 'invalid'. */
+async function analysisIn({ folder, taskId }, names) {
+  const key = keyOf(taskId);
+  const { state, path: file, language } = fileIn(key, await readdir(path.join(folder, folderOf(key))));
+  if (state !== 'found' || !names.includes(file)) return 'missing';
+  const read = readAnalysis(await readFile(path.join(folder, file)), { language });
+  return read.ok && read.missing.length === 0 ? 'passed' : 'invalid';
+}
+
+export function createResults({ branch, readerFor }) {
   /** Whether each artifact is a file of the branch, in it and not elsewhere, and another than before the start. */
   async function areNew(order, before, now, names) {
     const [was, is] = [new Map(before.files), new Map(now.files)];
@@ -54,10 +63,10 @@ export function createResults({ branch, readerFor, checkDocument = null }) {
       if (!COMMITS.includes(order.phase) && !ANALYSES.includes(order.phase)) return 'passed';
       const names = result.artifacts.map((one) => tidy(one.path));
       if (!await areNew(order, before, await branch.stateOf(order.folder), names)) return 'missing';
-      return ANALYSES.includes(order.phase) && checkDocument !== null && !await checkDocument(order, names) ? 'invalid' : 'passed';
+      return ANALYSES.includes(order.phase) ? analysisIn(order, names) : 'passed';
     },
     async branchNow(order) {
-      const own = ANALYSES.includes(order.phase) ? [`docs/tasks/${keyOf(order.taskId)}/`] : [];
+      const own = ANALYSES.includes(order.phase) ? [`${folderOf(keyOf(order.taskId))}/`] : [];
       const { head, commit, files } = await branch.stateOf(order.folder);
       // An analysis is committed too: then the commit is another, and only the files say what else has changed.
       return digestOf([head, own.length > 0 ? null : commit, files.filter(([name]) => ![...BESIDE, ...own].some((folder) => name.startsWith(folder)))]);
