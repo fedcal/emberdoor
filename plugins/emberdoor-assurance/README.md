@@ -90,7 +90,7 @@ emberdoor-assurance reads no key of its own from the project config under `.embe
 
 - It does not judge whether a document is right, a sample large enough or a rating correct.
 - A file recorded without a fingerprint passes, and later changes to it are not seen.
-- No role agents, `review.v1` or workpaper output yet.
+- No `review.v1` or workpaper output yet.
 
 ## Documentation
 

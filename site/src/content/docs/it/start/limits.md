@@ -280,6 +280,18 @@ registrazione, e che non è stato cambiato dopo. **Non** dimostrano che il codic
 corretto, sicuro o faccia quello che dicono le sue pagine. Per questo ci sono i test, le revisioni e
 la tua lettura.
 
+## Che cosa un reparto non fa mai
+
+Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno tutti i
+loro agenti di ruolo.
+
+- **Persone** (`emberdoor-people`). Non valuta, non mette in classifica e non confronta nessuno, e non
+  dice mai chi assumere, pagare, promuovere, tenere o allontanare.
+- **Revisione interna** (`emberdoor-assurance`). Non emette mai un giudizio di revisione, un certificato
+  o una conclusione, e non sceglie mai un campione.
+- **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
+  condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
+
 ## Che cosa Emberdoor non è
 
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.

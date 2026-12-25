@@ -453,7 +453,7 @@
     "limits": [
       "It does not judge whether a document is right, a sample large enough or a rating correct.",
       "A file recorded without a fingerprint passes, and later changes to it are not seen.",
-      "No role agents, `review.v1` or workpaper output yet."
+      "No `review.v1` or workpaper output yet."
     ],
     "config": { "keys": [], "note": "It reads no keys. Rows live in `.emberdoor/registers/`." }
   },
@@ -475,8 +475,7 @@
     },
     "limits": [
       "It cannot see a risk, a rule or an activity that nobody wrote down.",
-      "The financial-crime programme file, the investigation file and the model registers are not built yet.",
-      "No role agents yet."
+      "The financial-crime programme file, the investigation file and the model registers are not built yet."
     ],
     "config": { "keys": ["risk.exerciseIntervalDays"], "note": "It has no default: while it is absent, the check of `critical-activities` answers 2." }
   },

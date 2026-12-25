@@ -111,5 +111,5 @@ Questo plugin non registra hook.
 
 - Non giudica se un documento è corretto, se un campione basta o se un livello di rischio è giusto.
 - Non manda nulla a chi controlla. Lo fai tu.
-- Non ha ancora agenti di ruolo e non scrive relazioni di revisione o carte di lavoro.
+- Non scrive ancora relazioni di revisione o carte di lavoro.
 - Un file registrato senza impronta passa il controllo, e le modifiche successive non si vedono.

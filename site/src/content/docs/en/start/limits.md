@@ -262,6 +262,18 @@ A signature, an attestation or a chained record can show where a file or a recor
 it was not changed afterwards. It does **not** show that the published code is correct, safe or does
 what its pages say. That is for the tests, the reviews and your own reading.
 
+## What a department never does
+
+Each department page states what it never does. These are the lines of the departments whose role
+agents are all in place.
+
+- **People** (`emberdoor-people`). It never rates, ranks or compares anyone, and it never says who to
+  hire, pay, promote, keep or let go.
+- **Assurance** (`emberdoor-assurance`). It never issues an audit opinion, a certificate or a
+  conclusion, and it never chooses a sample.
+- **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
+  terms are without a dated source you can open. It does not sign in to a tenant.
+
 ## What Emberdoor is not
 
 - **Not a sandbox.** See the bypass classes above.

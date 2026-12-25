@@ -112,5 +112,5 @@ This plugin registers no hooks.
 
 - It does not judge whether a document is right, a sample large enough or a rating correct.
 - It sends nothing to the examiner. You do.
-- It has no role agents yet, and it does not write review or workpaper records.
+- It does not write review or workpaper records yet.
 - A file recorded without its fingerprint passes, and later changes to it are not seen.

@@ -111,4 +111,4 @@ Questo plugin non registra hook.
 - Non dice che sei in regola, che un controllo basta o che ripartiresti in tempo.
 - Non moltiplica e non ordina: probabilità per costo la mostra la skill, non il controllo.
 - Il fascicolo per le regole contro i reati finanziari, quello delle indagini e i registri dei modelli non sono
-  ancora costruiti, e non ci sono agenti di ruolo.
+  ancora costruiti.

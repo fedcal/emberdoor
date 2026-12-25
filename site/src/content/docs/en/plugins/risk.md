@@ -110,5 +110,4 @@ This plugin registers no hooks.
 - It cannot see a risk, a rule or an activity that nobody wrote down.
 - It does not say that you comply, that a control is enough or that you would recover in time.
 - It does not multiply or rank: the skill shows probability times cost, the check does not.
-- The programme file for financial-crime rules, the investigation file and the model registers are not built yet,
-  and there are no role agents.
+- The programme file for financial-crime rules, the investigation file and the model registers are not built yet.

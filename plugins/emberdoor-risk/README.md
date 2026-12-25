@@ -88,7 +88,6 @@ emberdoor-risk has no configuration file of its own. It reads `risk.exerciseInte
 
 - It cannot see a risk, a rule or an activity that nobody wrote down.
 - The financial-crime programme file, the investigation file and the model registers are not built yet.
-- No role agents yet.
 
 ## Documentation
 
