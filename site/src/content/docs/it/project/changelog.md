@@ -19,6 +19,11 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Desktop application:** the Plugins page no longer ends a Claude Code command that is slow to answer. It stops
+  waiting, and says to quit the application and open it again.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added
