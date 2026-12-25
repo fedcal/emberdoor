@@ -143,6 +143,37 @@ describe('one place for one task', () => {
   });
 });
 
+describe('a project with both state folders is written in one and read in both', () => {
+  const [OLD, NEW] = STATE_DIRS;
+  for (const [what, file, main, other] of [['both have settings', 'config.json', NEW, OLD], ['only the older has settings', 'notes.txt', OLD, NEW]]) {
+    test(what, () => {
+      const root = project({ state: OLD });
+      put(path.join(root, NEW, file), '{}\n');
+      const tree = worktree(root, 'PRE-70');
+      const there = placeIn(root, 'PRE-70', other);
+      for (const round of [1, 2]) put(path.join(there, `000${round}.json`), JSON.stringify({ ...HANDOFF, round }));
+      put(path.join(there, 'stops.jsonl'), '{"gate":"protected-path","what":"Write"}\n{ broken\n');
+      noteStop(tree, { gate: 'protected-path', what: 'Write' });
+      const answer = writeHandoff(tree, WORK);
+      assert.deepEqual([answer.file, answer.round], [`${main}/blackboard/tasks/PRE-70/0001.json`, 3]);
+      const trace = readTrace(tree, 'PRE-70');
+      assert.deepEqual(trace.handoffs.map((h) => h.file), [...[1, 2].map((n) => `${other}/blackboard/tasks/PRE-70/000${n}.json`), answer.file]);
+      assert.deepEqual([trace.folder, trace.counts, trace.unreadLines], [path.posix.dirname(answer.file), [{ gate: 'protected-path', what: 'Write', times: 2 }], 1]);
+      assert.deepEqual(fs.readdirSync(there).sort(), ['0001.json', '0002.json', 'stops.jsonl']);
+      fs.rmSync(there, { recursive: true });
+      put(there, 'a file in the place of the folder');
+      assert.equal(readTrace(tree, 'PRE-70').state, 'not-read', 'never a part of it without a word');
+      assert.deepEqual([writeHandoff(tree, WORK)].map((a) => [a.state, a.round, a.notes.length]), [['written', null, 1]]);
+    });
+  }
+  test('two names of one folder are read once', { skip: process.platform === 'win32' }, () => {
+    const root = project({ state: OLD });
+    fs.symlinkSync(OLD, path.join(root, NEW));
+    assert.deepEqual([1, 2].map(() => writeHandoff(worktree(root, `w${made.length}/PRE-70`), WORK).round), [1, 2]);
+    assert.equal(readTrace(root, 'PRE-70').handoffs.length, 2);
+  });
+});
+
 describe('the paths that git writes, on each system', () => {
   const cases = [
     ['Windows, slashes', path.win32, 'D:\\w\\pre-70', 'gitdir: C:/Users/Ada/orders/.git/worktrees/pre-70\r\n', 'C:\\Users\\Ada\\orders\\.git\\worktrees\\pre-70', 'C:\\Users\\Ada\\orders'],
@@ -184,13 +215,18 @@ describe('what is written', () => {
     assert.equal(fs.readdirSync(placeIn(root, 'PRE-70')).length, 5);
   });
 
-  test('a task or a round that the writer typed is not the source, and the answer says so', () => {
+  test('a task, a run or a round that the writer typed is not the source, and the answer says so', () => {
     const root = project();
-    const answer = writeHandoff(worktree(root, 'PRE-70'), { ...WORK, task: 'PRE-71', round: 9 });
-    assert.deepEqual([answer.task, answer.round], ['PRE-70', 1]);
-    assert.equal(answer.notes.length, 2);
-    assert.match(answer.notes[0], /PRE-71.*PRE-70/);
+    const tree = worktree(root, 'PRE-70');
+    const typed = { ...WORK, task: 'PRE-71', run: 'typed', round: 9 };
+    const [ordered, plain] = [writeHandoff(tree, typed, { run: 'run-1' }), writeHandoff(tree, typed)];
+    const kept = { ...WORK, schema: 'handoff.v3', task: 'PRE-70' };
+    assert.deepEqual([ordered, plain].map((a) => read(path.join(root, a.file))), [{ ...kept, run: 'run-1', round: 1 }, { ...kept, round: 2 }]);
+    for (const [i, form] of [/PRE-71.*PRE-70/, /typed.*run-1/, /round 9.*round 1/].entries()) assert.match(ordered.notes[i], form);
+    assert.match(plain.notes[1], /typed.*none was written/);
     assert.equal(fs.existsSync(placeIn(root, 'PRE-71')), false);
+    for (const run of ['', 7, {}]) assert.equal(writeHandoff(tree, WORK, { run }).reason, 'not-a-run');
+    assert.deepEqual(readTrace(tree, 'PRE-70').stops, [], 'a wrong order is not a fault of the writer');
   });
 
   test('without a known task nothing is written, whatever the writer typed', () => {
@@ -267,6 +303,7 @@ describe('a rejected handoff is on record', () => {
     const files = fs.readdirSync(path.join(root, '.emberdoor'), { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
     const texts = files.map((e) => fs.readFileSync(path.join(e.parentPath ?? e.path, e.name), 'utf8'));
     for (const text of [JSON.stringify(answer), ...texts]) assert.equal(text.includes(token), false);
+    for (const field of ['task', 'run']) assert.equal(JSON.stringify(writeHandoff(tree, { ...WORK, [field]: token })).includes(token), false, `typed as ${field}`);
   });
 
   test('a link in the way is refused and never followed', { skip: process.platform === 'win32' }, () => {
@@ -334,7 +371,15 @@ describe('reading', () => {
     assert.match(handoffs[3].why[0], /not a handoff/);
   });
 
-  test('a file that is a link is not a handoff', { skip: process.platform === 'win32' }, () => {
+  test('a handoff.v3 that names no task, or another than its folder, is not valid', () => {
+    const root = project();
+    for (const [name, doc] of [['0001', HANDOFF], ['0002', { ...HANDOFF, task: 'PRE-71' }], ['0003', without(HANDOFF, 'task')]]) put(path.join(placeIn(root, 'PRE-70'), `${name}.json`), JSON.stringify(doc));
+    const { handoffs } = readTrace(root, 'PRE-70');
+    assert.deepEqual(handoffs.map((h) => h.valid), [true, false, false]);
+    for (const h of handoffs.slice(1)) assert.match(h.why[0], /#\/task: .*PRE-70/);
+  });
+
+  test('a file that is a link is not a handoff',{ skip: process.platform === 'win32' }, () => {
     const root = project();
     const outside = path.join(tempDir('outside'), 'x.json');
     put(outside, JSON.stringify({ ...HANDOFF }));

@@ -116,10 +116,10 @@ test('git agrees that every accepted key can be a branch', () => {
   for (const key of SAFE_KEYS) assert.equal(spawnSync('git', ['check-ref-format', '--branch', key]).status, 0, key);
 });
 
-test('handoff.v3 is v2 with an optional task and round, and nothing else', () => {
+test('handoff.v3 is v2 with an optional task, run and round, and nothing else', () => {
   const [v2, v3] = [bare(schemaOf('handoff.v2')), bare(schemaOf('handoff.v3'))];
-  const { task, round, ...rest } = v3.properties;
-  assert.ok(task && round);
+  const { task, run, round, ...rest } = v3.properties;
+  assert.ok(task && run && round);
   assert.deepEqual({ ...v3, properties: { ...rest, schema: v2.properties.schema } }, v2);
-  assert.deepEqual(check('handoff.v2', { ...HANDOFF, schema: 'handoff.v2' }), ['#: unexpected property "task"', '#: unexpected property "round"']);
+  assert.deepEqual(check('handoff.v2', { ...HANDOFF, schema: 'handoff.v2', run: 'run-1' }), ['task', 'round', 'run'].map((name) => `#: unexpected property "${name}"`));
 });

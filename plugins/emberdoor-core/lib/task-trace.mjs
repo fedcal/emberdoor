@@ -3,7 +3,7 @@
  * REQ-DESK-251, 257, 258, 269). Node standard library only. It starts no program and waits for nothing.
  *   taskOfWork(dir, { ordered })             the task of the work in progress in `dir`, or why it is not known.
  *   taskPlace(dir, key)                      the one folder of that task, for every worktree of the repository.
- *   writeHandoff(dir, handoff, { ordered })  a handoff.v3 with its task and round, in a file of its own.
+ *   writeHandoff(dir, handoff, { ordered, run })  a handoff.v3 with its task, run and round, in a file of its own.
  *   noteStop(dir, { gate, what })            one line for each time a gate stopped something in this task.
  *   readTrace(dir, key)                      the handoffs of a task, what was stopped, and the counts.
  *
@@ -14,17 +14,19 @@
  *
  * THE PLACE is `<state folder>/blackboard/tasks/<key>/` of the main checkout. `init` has git ignore that folder, so no
  * branch gets a file and a worktree that must not change does not. `0001.json`, `0002.json`, ... are the handoffs in the
- * order they came, never written over; `stops.jsonl` holds what was stopped, the rejected handoffs too.
+ * order they came, never written over; `stops.jsonl` holds what was stopped, the rejected handoffs too. A project with two
+ * state folders (state-folders.mjs) is written in one and read in both.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { contractProblems } from './contract-rules.mjs';
-import { config, emberdoorInitialised, gatePolicy, idText, loadSchema, paths, projectRoot, recordMetric, validate } from './emberdoor.mjs';
+import { config, emberdoorInitialised, gatePolicy, idText, loadSchema, projectRoot, recordMetric, validate } from './emberdoor.mjs';
 import { BUILT_IN_GATES } from './gates-report.mjs';
 import { clean, cut } from './printable.mjs';
 import { REFUSED, checkWritable, readPlain, safeAppend, safeWrite } from './safe-write.mjs';
+import { stateFiles } from './state-folders.mjs';
 import { findSecret, secretIn, secretReason } from './write-rules.mjs';
 
 const WRITES = 'handoff.v3';
@@ -128,25 +130,36 @@ export function taskOfWork(dir, { ordered = null } = {}) {
 const namesIn = (dir) => { try { return fs.readdirSync(dir); } catch (err) { if (err.code === 'ENOENT') return []; throw err; } };
 const shownFrom = (project, at) => path.relative(project, at).split(path.sep).join('/');
 
-/** `{ project, folder }`: the folder of the task, there or not yet, and the project it is in. Or a reason. Creates nothing. */
+/** `blackboard/tasks` in every state folder of the project, the one to write in first. Two names of one folder count once. */
+function tasksFolders(project) {
+  const bases = stateFiles(project);
+  const reals = bases.map(realOf);
+  return bases.filter((_, i) => reals.indexOf(reals[i]) === i).map((base) => path.join(base, 'blackboard', 'tasks'));
+}
+
+/**
+ * `{ project, folder, others }`: the folder of the task to write in, there or not yet, the project it is in, and where else
+ * the project may have kept the same task, only to read. Or a reason. Creates nothing.
+ */
 export function taskPlace(dir, key) {
   if (!isKey(key)) return notAKey(String(key));
   const checkout = checkoutOf(dir);
   if (checkout.reason) return checkout;
   const project = path.join(checkout.main, path.relative(checkout.top, realOf(projectRoot(dir)) ?? checkout.top));
   if (!emberdoorInitialised(project)) return unknown('not-initialised', 'The main checkout has no Emberdoor folder. Run `emberdoor init` there first.');
-  const tasks = path.join(paths(project).blackboard, 'tasks');
+  const tasks = tasksFolders(project);
   try {
-    const other = namesIn(tasks).find((name) => name !== key && name.toLowerCase() === key.toLowerCase());
+    const other = tasks.flatMap(namesIn).find((name) => name !== key && name.toLowerCase() === key.toLowerCase());
     if (other) return unknown('other-spelling', `There is already a task spelled "${cut(clean(other), 80)}". On some disks "${key}" would be the same folder.`);
   } catch { return unknown('place-not-read', 'The folder of the tasks cannot be read.'); }
-  return { project, folder: path.join(tasks, key) };
+  const [folder, ...others] = tasks.map((at) => path.join(at, key));
+  return { project, folder, others };
 }
 
 /* ----------------------------------------------------------------- reading */
 
 /** One file of the folder: `{ file, valid, why, handoff }`. Valid only as a plain file, reached through no link. */
-function readHandoff({ project, folder }, name) {
+function readHandoff(project, folder, name) {
   const at = path.join(folder, name);
   const answer = (why, handoff = null) => ({ file: shownFrom(project, at), valid: why.length === 0, why, handoff });
   let doc;
@@ -155,7 +168,13 @@ function readHandoff({ project, folder }, name) {
     doc = JSON.parse(readPlain(at));
   } catch (err) { return answer([err.code === REFUSED ? err.message : 'it cannot be read as JSON']); }
   if (!isObject(doc) || !READS.includes(doc.schema)) return answer(['it is not a handoff']);
-  return answer(problemsOf(doc.schema, doc), doc);
+  return answer([...strayTask(doc, path.basename(folder)), ...problemsOf(doc.schema, doc)], doc);
+}
+
+/** A handoff.v3 says the task of the folder it is in. v1 and v2 are from before the tasks and name none. */
+function strayTask(doc, key) {
+  if (doc.schema !== WRITES || doc.task === key) return [];
+  return [`#/task: ${doc.task === undefined ? 'missing' : 'another task'}, in the folder of ${key}`];
 }
 
 const problemsOf = (id, doc) => {
@@ -164,7 +183,7 @@ const problemsOf = (id, doc) => {
 };
 const tidy = (why) => why.slice(0, MAX_WHY).map((text) => cut(clean(text), MAX_TEXT));
 const numberOf = (name) => Number(name.slice(0, -'.json'.length));
-const handoffsIn = (place) => namesIn(place.folder).filter((name) => FILE.test(name)).sort((a, b) => numberOf(a) - numberOf(b)).map((name) => readHandoff(place, name));
+const handoffsIn = (project, folder) => namesIn(folder).filter((name) => FILE.test(name)).sort((a, b) => numberOf(a) - numberOf(b)).map((name) => readHandoff(project, folder, name));
 
 const gateName = (gate) => (GATES.has(gate) ? gate : 'other');
 /** A name as the metrics keep it. One that holds a credential is no name, whatever its form. */
@@ -188,17 +207,26 @@ function countsOf(stops) {
   return [...times.keys()].sort().map((id) => ({ gate: id.split(' ')[0], what: id.split(' ')[1], times: times.get(id) }));
 }
 
-/** What is kept of a task. `state: 'not-read'` with a reason when it could not be looked at: never an empty list. */
+/** What one folder of a task holds; a line that is not a stop is null. Throws when something is in the way of the folder. */
+function readFolder(project, folder) {
+  const file = path.join(folder, STOPS);
+  checkWritable(project, file);
+  const lines = fs.existsSync(file) ? readPlain(file).split('\n').filter((line) => line.trim() !== '') : [];
+  return { handoffs: handoffsIn(project, folder), lines: lines.map(stopFrom) };
+}
+
+/**
+ * What is kept of a task. `state: 'not-read'` with a reason when it could not be looked at: never an empty list, nor a part.
+ * `folder` is the one that is written, and its handoffs are the last ones of the list; each `file` says where it is.
+ */
 export function readTrace(dir, key) {
   const place = taskPlace(dir, key);
   if (place.reason) return { state: 'not-read', reason: place.reason, say: place.say };
-  const file = path.join(place.folder, STOPS);
   try {
-    checkWritable(place.project, file);
-    const lines = fs.existsSync(file) ? readPlain(file).split('\n').filter((line) => line.trim() !== '') : [];
-    const read = lines.map(stopFrom);
-    const stops = read.filter(Boolean);
-    return { state: 'read', folder: shownFrom(place.project, place.folder), handoffs: handoffsIn(place), stops, counts: countsOf(stops), unreadLines: read.length - stops.length };
+    const read = [...place.others, place.folder].map((folder) => readFolder(place.project, folder));
+    const lines = read.flatMap((r) => r.lines);
+    const stops = lines.filter(Boolean);
+    return { state: 'read', folder: shownFrom(place.project, place.folder), handoffs: read.flatMap((r) => r.handoffs), stops, counts: countsOf(stops), unreadLines: lines.length - stops.length };
   } catch (err) {
     return { state: 'not-read', reason: 'place-not-read', say: err.code === REFUSED ? err.message : 'The folder of the task cannot be read.' };
   }
@@ -247,9 +275,12 @@ function reject({ key, place }, doc, { gate, why, next, now }) {
   return { state: 'rejected', task: key, gate, why, next, recorded };
 }
 
-/** Why this document cannot be kept: `{ gate, why, next }`, or null. A credential first: the errors of a contract quote what they refuse. */
-function refusalOf(project, doc) {
-  const secret = secretInDocument(project, doc);
+/**
+ * Why this document cannot be kept: `{ gate, why, next }`, or null. A credential first: the errors of a contract quote what
+ * they refuse, and the notes quote what was `typed` and replaced.
+ */
+function refusalOf(project, doc, typed) {
+  const secret = secretInDocument(project, [doc, typed]);
   if (secret) {
     recordMetric(project, { kind: 'gate_blocked', gate: `secret:${secret.id}`, tool: 'task_handoff' });
     return { gate: `secret:${secret.id}`, why: tidy([secretReason(secret, 'this handoff')]), next: 'Take the credential out, name where it is kept instead, and hand the work over again.' };
@@ -263,10 +294,17 @@ function refusalOf(project, doc) {
 const sameWork = (a, b) => a.producedBy === b.producedBy && a.wave === b.wave
   && JSON.stringify([...new Set(a.to)].sort()) === JSON.stringify([...new Set(b.to)].sort());
 
+/** The handoffs of this task in the other state folder, or null when it cannot be read: then no round can be told. */
+function handoffsElsewhere({ project, others }) {
+  try { return others.flatMap((folder) => readFolder(project, folder).handoffs); } catch { return null; }
+}
+
 /** Which time this work goes to these addressees, or null with a note when the earlier files do not tell. */
-function roundOf(handoffs, doc) {
+function roundOf(elsewhere, here, doc) {
+  if (elsewhere === null) return { round: null, note: 'The round is not known and was left out: the other state folder of this project cannot be read.' };
+  const handoffs = [...elsewhere, ...here];
   const broken = handoffs.find((h) => !h.valid);
-  if (broken) return { round: null, note: `The round is not known and was left out: ${path.posix.basename(broken.file)} is not a valid handoff.` };
+  if (broken) return { round: null, note: `The round is not known and was left out: ${broken.file} is not a valid handoff.` };
   const earlier = handoffs.map((h) => h.handoff).filter((h) => Array.isArray(h.to) && sameWork(h, doc));
   if (earlier.some((h) => !Number.isInteger(h.round))) return { round: null, note: 'The round is not known and was left out: an earlier handoff of this work has none.' };
   return { round: 1 + earlier.reduce((max, h) => Math.max(max, h.round), 0), note: null };
@@ -290,10 +328,11 @@ function createWhole(project, at, text) {
 
 /** Write `doc` under the next free number. A number is taken by creating its file, so nobody writes over anybody. */
 function keep(place, doc) {
+  const elsewhere = handoffsElsewhere(place);
   for (let left = TRIES; ; left -= 1) {
-    const handoffs = handoffsIn(place);
-    const last = handoffs.length ? numberOf(path.posix.basename(handoffs.at(-1).file)) : 0;
-    const { round, note } = roundOf(handoffs, doc);
+    const here = handoffsIn(place.project, place.folder);
+    const last = here.length ? numberOf(path.posix.basename(here.at(-1).file)) : 0;
+    const { round, note } = roundOf(elsewhere, here, doc);
     const full = { ...doc, ...(round === null ? {} : { round }) };
     const at = path.join(place.folder, `${String(last + 1).padStart(4, '0')}.json`);
     try {
@@ -303,34 +342,41 @@ function keep(place, doc) {
   }
 }
 
-/** What the writer typed about the task and the round, where the work says something else. */
-function typedNotes(handoff, key, round) {
+/** What the writer typed about the task, the run and the round, where the work says something else. */
+function typedNotes(handoff, key, run, round) {
+  const instead = run === null ? 'the work was started without one, and none was written' : `the work in progress is run ${cut(clean(run), 80)}, and that was written`;
   return [
     ...(handoff.task !== undefined && handoff.task !== key ? [`The handoff said task "${cut(clean(handoff.task), 80)}"; the work in progress is ${key}, and that was written.`] : []),
+    ...(handoff.run !== undefined && handoff.run !== run ? [`The handoff said run "${cut(clean(handoff.run), 80)}"; ${instead}.`] : []),
     ...(handoff.round !== undefined && round !== null && handoff.round !== round ? [`The handoff said round ${cut(clean(handoff.round), 20)}; it is round ${round}, and that was written.`] : []),
   ];
 }
 
 /**
- * Keep a handoff with its task. `handoff` is the document without `schema`, `task` and `round`, which are set here.
+ * Keep a handoff with its task. `handoff` is the document without `schema`, `task`, `run` and `round`, which are set here.
+ * `run` is the id given by whoever started the work, as `ordered` is; without it the handoff names no run.
  *   { state: 'written', task, round, file, notes }                  `file` is relative to the main checkout
  *   { state: 'rejected', task, gate, why, next, recorded }          nothing was delivered; `why` is on record
- *   { state: 'not-known', reason, say, next }                       no task is known: nothing was written
+ *   { state: 'not-known', reason, say, next }                       no task is known, or the run is no id: nothing was written
  * An error of the disk is thrown, as by every other write of the kernel.
  */
-export function writeHandoff(dir, handoff, { ordered = null, now = new Date() } = {}) {
+export function writeHandoff(dir, handoff, { ordered = null, run = null, now = new Date() } = {}) {
+  if (run !== null && (typeof run !== 'string' || run === '')) {
+    return { state: 'not-known', reason: 'not-a-run', say: 'The run that was given with the order is not an id.', next: 'Start the work again from the app, which gives the order.' };
+  }
   const found = located(dir, ordered);
   if (found.reason) {
     return { state: 'not-known', reason: found.reason, say: found.say, next: 'Work on the branch of the task, or have the order name it. Work that belongs to no task goes on with handoff.v2 and blackboard_write.' };
   }
   const { key, place } = found;
-  const doc = isObject(handoff) ? Object.fromEntries(Object.entries({ ...handoff, schema: WRITES, task: key }).filter(([k]) => k !== 'round')) : handoff;
-  const refusal = refusalOf(place.project, doc);
+  const own = isObject(handoff) ? Object.fromEntries(Object.entries(handoff).filter(([k]) => k !== 'run' && k !== 'round')) : null;
+  const doc = own ? { ...own, schema: WRITES, task: key, ...(run === null ? {} : { run }) } : handoff;
+  const refusal = refusalOf(place.project, doc, handoff);
   if (refusal) return reject(found, doc, { ...refusal, now });
   try {
     const { file, round, note } = keep(place, doc);
     recordMetric(place.project, { kind: 'blackboard_write', wave: doc.wave, agent: doc.producedBy, schema: WRITES, items: 1 });
-    return { state: 'written', task: key, round, file, notes: [...typedNotes(handoff, key, round), ...(note ? [note] : [])] };
+    return { state: 'written', task: key, round, file, notes: [...typedNotes(handoff, key, run, round), ...(note ? [note] : [])] };
   } catch (err) {
     if (err.code !== REFUSED) throw err;
     return reject(found, doc, { gate: LINK_GATE, why: tidy([err.message]), next: 'Put a real folder in the place of the link, then hand the work over again.', now });
