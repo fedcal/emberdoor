@@ -107,6 +107,7 @@ test('a slow reading does not open again an example that was closed meanwhile, a
 const WRITERS = {
   'computer/delivery-writer.mjs': 'the project', 'computer/files.mjs': 'the data of the app', 'computer/json-store.mjs': 'the data of the app',
   'computer/replace.mjs': 'where its caller says', 'computer/update/downloads.mjs': 'the data of the app', 'main/main.mjs': 'the data of the app',
+  'computer/tasks/project-file-writer.mjs': 'the project', 'computer/tasks/main-branch-file.mjs': 'a temporary folder of its own',
 };
 test('nothing else in the app can change a file', async () => {
   const source = fileURLToPath(new URL('../../src/', import.meta.url));

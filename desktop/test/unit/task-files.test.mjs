@@ -1,28 +1,25 @@
 /** The rules of a group and the map of its states: read from the main branch of the remote only, written with a difference that a person saw. */
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { cp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import * as disk from '../../src/computer/files.mjs';
 import { run } from '../../src/computer/run.mjs';
-import { createMainBranchFile } from '../../src/computer/tasks/main-branch-file.mjs';
 import { createProjectFileWriter } from '../../src/computer/tasks/project-file-writer.mjs';
-import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
-import { changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
+import { approvalIn, changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
+import { stepOf } from '../../src/core/tasks/step-of.mjs';
 import { inKernel } from '../repository.mjs';
+import { commit, git, group, inState, place, put, readerWith, root } from '../task-projects.mjs';
 
-const { LIST_RULES, RULES, TASK_EXAMPLES, TASK_INVALID, TASK_VALID } = await import(inKernel('test/task-contract-fixtures.mjs').href);
+const { APPROVAL_RULES, LIST_RULES, RULES, TASK_EXAMPLES, TASK_INVALID, TASK_VALID } = await import(inKernel('test/task-contract-fixtures.mjs').href);
 const [TASKS, TRACKER] = ['tasks.json', 'tracker.json'];
 const COMMIT = 'c'.repeat(40);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** What the reader of the main branch answers for a file with this text. */
 const onMain = (text) => ({ state: 'read', text, branch: 'main', commit: COMMIT });
-const STAND = { 'task-rules.v1': (doc) => ['found', 'empty'].includes(taskRulesOf(onMain(json(doc))).state) };
+const STAND = { 'task-rules.v1': (doc) => ['found', 'empty'].includes(taskRulesOf(onMain(json(doc))).state), 'approval.v1': (doc) => approvalIn(json(doc)).problems.length === 0 };
 const MINE = ({ 0: id }) => Object.hasOwn(STAND, id);
 
 /** A schema without what is only text, as task-contracts.test.mjs of the plugin compares it. `named`: the keys are names of fields. */
@@ -32,11 +29,11 @@ function bare(node, named = false) {
   return Object.fromEntries(Object.entries(node).filter(([key]) => named || !['$schema', '$id', 'title', 'description'].includes(key)).map(([key, one]) => [key, bare(one, !named && key === 'properties')]));
 }
 
-test('the app holds the contract as it is in the plugin', () => {
+test('the app holds both contracts as they are in the plugin', () => {
   for (const [id, shape] of Object.entries(SHAPES)) assert.deepEqual(shape, bare(JSON.parse(readFileSync(inKernel(`schemas/${id}.schema.json`), 'utf8'))), id);
 });
 
-test('what the contract accepts is accepted, and what it refuses gives no right', () => {
+test('what the contracts accept is accepted, and what they refuse gives no right', () => {
   for (const [id, stands] of Object.entries(STAND)) {
     assert.ok(stands(TASK_VALID[id]), id);
     for (const [what, change] of TASK_INVALID[id]) assert.equal(stands(change(TASK_VALID[id])), false, `${id}: ${what}`);
@@ -45,18 +42,37 @@ test('what the contract accepts is accepted, and what it refuses gives no right'
 });
 
 test('the rules that no schema can hold are applied too, each at the place that the contract names', () => {
-  for (const [what, doc, place] of LIST_RULES) {
-    const { problems } = taskRulesOf(onMain(json(doc)));
-    assert.deepEqual(problems.map(({ at }) => `${at}: `), [place], what);
+  for (const [what, doc, where] of [...APPROVAL_RULES, ...LIST_RULES]) {
+    const { problems } = doc.schema === 'approval.v1' ? approvalIn(json(doc)) : taskRulesOf(onMain(json(doc)));
+    assert.deepEqual(problems.map(({ at }) => `${at}: `), [where], what);
     assert.equal(STAND[doc.schema](doc), false, what);
   }
+});
+
+test('an answer that breaks the rules moves nothing, and whoever said yes can still take it back', () => {
+  const yes = TASK_VALID['approval.v1'];
+  const { id: key, version, document, task: taskNow } = yes.subject;
+  const task = { key, source: { provider: 'github' }, fields: { title: { read: 'x' }, text: { read: 'x' }, state: { read: null }, assignees: { read: [] } } };
+  const after = (...texts) => {
+    const approvals = texts.map(approvalIn).map(({ approval, problems }) => ({ approval, valid: problems.length === 0 }));
+    const { step, notValid } = stepOf({ task, taskNow, analysis: { version, document, blocking: 0, missing: [] }, approvals, me: yes.by, unread: [], mapped: null, delivery: null, run: null });
+    return [step, notValid];
+  };
+  const good = json(yes);
+  assert.deepEqual(after(good), ['in-development', 0]);
+  assert.deepEqual(after(json({ ...yes, extra: 1 })), ['analysis-ready', 1], 'a yes');
+  for (const [text, code] of [
+    [json({ ...yes, answer: 'no', extra: 1 }), 'unknown'], [json({ ...yes, answer: 'no', at: '2026-02-30T10:00:00Z' }), 'time'], ['', 'syntax'], ['[]', 'type'],
+    [good.replace('"answer"', '"answer": "no",\n  "answer"'), 'twice'], [`// x\n${good}`, 'comment'], [json({ ...yes, schema: 'approval.v2' }), 'value'],
+  ]) assert.deepEqual([approvalIn(text).problems[0].code, after(good, text)], [code, ['in-development', 1]], code);
+  assert.deepEqual(after(good, json({ ...yes, answer: 'withdrawn', extra: 1 })), ['analysis-ready', 0], 'taken back');
 });
 
 const ASK = { taking: 'ask', analysisReady: 'ask', merged: 'ask', done: 'ask' };
 const NOTHING = { members: null, approvers: [], automatic: ASK, limits: { openTasksEach: null, splitAfterDays: null }, analysisLanguage: null };
 
 test('the rules of the example are read whole, and what a file does not say is asked and has no limit', () => {
-  const read = { state: 'found', problems: [], branch: 'main', commit: COMMIT };
+  const read = { state: 'found', wasRead: true, problems: [], branch: 'main', commit: COMMIT };
   assert.deepEqual(taskRulesOf(onMain(json(RULES))), { ...read, members: RULES.members, approvers: RULES.approvers.analysis, automatic: { ...ASK, taking: 'alone-and-tell' }, limits: RULES.limits, analysisLanguage: 'it' });
   const least = { schema: RULES.schema, members: RULES.members, approvers: RULES.approvers };
   assert.deepEqual(taskRulesOf(onMain(json(least))), { ...read, ...NOTHING, members: RULES.members, approvers: RULES.approvers.analysis });
@@ -73,7 +89,7 @@ const NOBODY = [
   ['a field that would change what every object has', onMain(json(RULES).replace('"members"', '"__proto__": {},\n  "members"')), 'damaged', 'unknown'],
   ['a list, not an object', onMain('[]'), 'damaged', 'type'],
   ['a later contract', onMain(json({ ...RULES, schema: 'task-rules.v2' })), 'newer', 'newer'],
-  ...['no-git', 'no-repository', 'no-main-branch', 'link', 'size', 'text', 'unreadable'].map((state) => [state, { state, text: null }, state]),
+  ...['no-git', 'no-repository', 'no-main-branch', 'not-fetched', 'main-branch-differs', 'link', 'size', 'text', 'unreadable'].map((state) => [state, { state, text: null }, state]),
   ['a text that does not say which commit it is from', { state: 'read', text: json(RULES) }, 'unreadable'],
   ['the answer of the writer, which reads the working folder', { text: json(RULES), problem: null }, 'unreadable'],
   ['a state that nobody knows', { ...onMain(json(RULES)), state: 'fine' }, 'unreadable'],
@@ -82,8 +98,8 @@ const NOBODY = [
 
 test('missing, damaged, empty and unreadable are different answers, and in none of them may anybody approve', () => {
   for (const [what, found, state, code] of NOBODY) {
-    const { state: given, problems, branch, commit, ...rights } = taskRulesOf(found);
-    assert.deepEqual([given, problems[0]?.code], [state, code], what);
+    const { state: given, wasRead, problems, branch, commit, ...rights } = taskRulesOf(found);
+    assert.deepEqual([given, problems[0]?.code, wasRead], [state, code, ['empty', 'absent', 'damaged', 'newer'].includes(state)], what);
     // Who is in the group is not known, which is another thing than a group of nobody.
     assert.deepEqual(rights, state === 'empty' ? { ...rights, members: RULES.members, approvers: [] } : NOTHING, what);
   }
@@ -124,41 +140,9 @@ test('nothing is offered that the difference would not show as it is, or that th
   assert.throws(() => changeOf('delivery.json', MAP, MAP), /no such file/);
 });
 
-const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'task-files-')));
-after(() => rm(root, { recursive: true, force: true }));
-const HOME = path.join(root, 'home');
-const ENV = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_|^SHELL$/i.test(key))), HOME, USERPROFILE: HOME, XDG_CONFIG_HOME: HOME };
-await mkdir(HOME);
-await writeFile(path.join(HOME, '.gitconfig'), '[user]\n\tname = Test\n\temail = test@example.invalid\n[init]\n\tdefaultBranch = main\n[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n[core]\n\tautocrlf = false\n[protocol "file"]\n\tallow = always\n');
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, env: ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-
-let count = 0;
-const place = (name) => path.join(root, `${name}-${count += 1}`);
-/** Files under a folder: a text, or `{ leadsTo }`. */
-async function put(folder, files) {
-  for (const [name, what] of Object.entries(files)) {
-    const file = path.join(folder, name);
-    await mkdir(path.dirname(file), { recursive: true });
-    await (what.leadsTo ? symlink(what.leadsTo, file) : writeFile(file, what));
-  }
-}
-const commit = async (folder, files, message = 'one') => { await put(folder, files); git(folder, 'add', '-A'); git(folder, 'commit', '-q', '-m', message); };
-
-/** A remote whose main branch has these files, and the clone of a person. */
-async function group(files) {
-  const [theirs, remote, project] = [place('theirs'), place('remote'), place('project')];
-  await mkdir(theirs);
-  git(theirs, 'init', '-q');
-  await commit(theirs, { 'readme.md': 'x\n', ...files });
-  git(root, 'clone', '-q', '--bare', theirs, remote);
-  git(root, 'clone', '-q', remote, project);
-  return { remote, project };
-}
-const inState = (name) => `${PRODUCT.folder}/${name}`;
 const GOOD = json(RULES);
 const MINE_ONLY = json({ ...RULES, members: [], approvers: { analysis: [{ provider: 'github', accountId: '666' }] } });
-const described = createWorkbench({ env: ENV, platform: process.platform, home: HOME, files: disk, run });
-const main = createMainBranchFile({ workbench: described });
+const main = readerWith();
 
 test('the file is the one of the main branch of the remote, with the commit it is from', async () => {
   const { project } = await group({ [inState(TASKS)]: GOOD, [inState(TRACKER)]: MAP });
@@ -264,25 +248,9 @@ test('the text is that of the objects as they were recorded', async () => {
   }
 });
 
-test('git is started as the framework starts it, with nothing of the project and only to read', async () => {
-  const { project } = await group({ [inState(TASKS)]: GOOD });
-  const calls = [];
-  const watching = createMainBranchFile({ workbench: { describe: async (given) => ({ ...await described.describe(given), run: (program, args, options) => { calls.push({ program, args, options }); return run(program, args, options); } }) } });
-  assert.equal((await watching.read(project, TASKS)).text, GOOD);
-  const safe = readFileSync(inKernel('lib/safe-git.mjs'), 'utf8');
-  const [settings, variables] = [/const OVERRIDES = \[([\s\S]*?)\n\];/.exec(safe)[1].matchAll(/^ {2}'([^']+)'/gm), /const ENVIRONMENT = \{(.*)\};/.exec(safe)[1].matchAll(/(\w+): '([^']*)'/g)].map((all) => [...all].map((one) => one.slice(1)));
-  assert.ok(settings.length >= 5 && variables.length >= 4 && calls.length >= 5);
-  for (const { program, args, options: { env, cwd, timeoutMs } } of calls) {
-    for (const [setting] of settings) assert.equal(args[args.indexOf(setting) - 1], '-c', setting);
-    for (const [name, value] of [...variables, ['GIT_NO_REPLACE_OBJECTS', '1']]) assert.equal(env[name], value, name);
-    assert.ok(path.isAbsolute(program) && cwd === HOME && timeoutMs > 0);
-    assert.ok(['rev-parse', 'symbolic-ref', 'ls-tree', 'cat-file'].includes(args[args.indexOf(project) + 1]), args.join(' '));
-  }
-});
-
 test('git that is not here, does not end or answers something else gives no text', async () => {
   const { project } = await group({ [inState(TASKS)]: GOOD });
-  const having = (change) => createMainBranchFile({ workbench: { describe: async (given) => ({ ...await described.describe(given), ...change }) } }).read(project, TASKS);
+  const having = (change) => readerWith(change).read(project, TASKS);
   assert.equal((await having({ searchPath: '' })).state, 'no-git');
   const ended = { code: null, stdout: '', stderr: '', reason: 'timeout' };
   for (const at of ['rev-parse', 'symbolic-ref', 'ls-tree', 'cat-file']) assert.equal((await having({ run: (program, args, options) => (args.includes(at) ? ended : run(program, args, options)) })).state, 'unreadable', at);

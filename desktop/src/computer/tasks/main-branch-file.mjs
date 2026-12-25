@@ -5,28 +5,41 @@
  *   read(project, name)   { state, text, branch, commit, folder, other }
  *
  * `text` is there only when `state` is `read`. The others are `absent`; `link` for what is not a plain file in a plain
- * folder; `size`; `text` for what is not UTF-8; `no-git`; `no-repository`; `no-main-branch`; and `unreadable`, when git gave
- * no answer or not the whole file. `folder` keeps the state of the project there, and `other` is the second one when it has the
- * file as well.
+ * folder; `size`; `text` for what is not UTF-8; `no-git`; `no-repository`; `no-main-branch`; `not-fetched`, when the remote did not
+ * answer; `main-branch-differs`, when it names another main branch than this clone; and `unreadable`, when git gave no answer or not
+ * the whole file. `folder` keeps the state of the project there, and `other` is the second one when it has the file as well.
  *
- * The main branch is the one that the remote `origin` names, as the clone knows it (`refs/remotes/origin/HEAD`), at the commit
- * that was fetched last. No name is guessed and none is taken from a file of the project, which the author of a task can
- * change. Nothing is fetched here, so the answer is as old as the last time that somebody did.
+ * The main branch is the one that the remote `origin` names, as the clone knows it (`refs/remotes/origin/HEAD`). No name is
+ * guessed and none is taken from a file of the project, which the author of a task can change.
+ *
+ * The rules (`tasks.json`) are fetched each time, and an older copy never takes their place. The fetch goes into a
+ * repository of its own in the folder for temporary files, which is removed afterwards: of the project's configuration
+ * only the address of the remote is taken, over https or ssh, with the sign-in that the person has for git. The project
+ * is only read. The map of the states is the one that was fetched last.
  *
  * git is started as lib/safe-git.mjs of the kernel plugin starts it, which the app cannot import; a test compares the two. It
  * reads objects by their id, as they were recorded, and the text is compared with that id.
  */
 import { createHash } from 'node:crypto';
+import { copyFile, mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { FORMER, PRODUCT } from '../../core/identity.mjs';
-import { MAX_BYTES, needName } from '../../core/tasks/rules.mjs';
+import { MAX_BYTES, needName, RULES_NAME } from '../../core/tasks/rules.mjs';
+import { readVariable } from '../environment.mjs';
 import { findProgram } from '../locate.mjs';
 
 const TIMEOUT_MS = 5_000;
+const NETWORK_MS = 20_000;
 /** They win over what the project's own configuration says. */
 const OVERRIDES = ['core.fsmonitor=false', 'core.hooksPath=/dev/null', 'log.showSignature=false', 'merge.renormalize=false', 'safe.bareRepository=explicit'];
 const ENVIRONMENT = Object.freeze({ GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', LC_ALL: 'C' });
+/** Nobody is there to answer a question, and the sign-in is where the person keeps it. */
+const SILENT = Object.freeze({ SSH_ASKPASS_REQUIRE: 'never', GCM_INTERACTIVE: 'never' });
+const SIGN_IN = ['SSH_AUTH_SOCK', 'DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR'];
 
 const REMOTE = 'refs/remotes/origin/';
+const NAMED_THERE = /^ref: refs\/heads\/(.+)\tHEAD$/m;
 /** Oldest first, as in state-folder.mjs. */
 const FOLDERS = Object.freeze([FORMER.folder, PRODUCT.folder]);
 const PLAIN_FILE = /^100(?:644|755)$/;
@@ -37,22 +50,22 @@ const NOTHING = Object.freeze({ state: 'unreadable', text: null, branch: null, c
 class Stop extends Error {}
 const stop = (state) => { throw new Stop(state); };
 
-/** `(...args) => { code, stdout, stderr }` in the project, or null when git is not on this computer. */
-async function gitIn(project, describe) {
+/** `(where, options) => (...args) => { code, stdout, stderr }`, or null when git is not on this computer. `where` says which repository. */
+async function starterOf(project, describe) {
   const machine = await describe({ project });
   const program = await findProgram([machine.platform === 'win32' ? 'git.exe' : 'git'], machine);
   if (!program) return null;
-  const always = ['--no-pager', ...OVERRIDES.flatMap((one) => ['-c', one]), '-C', project];
-  return async (...args) => {
-    const ended = await machine.run(program, [...always, ...args], { cwd: machine.home, env: { ...machine.env, ...ENVIRONMENT }, timeoutMs: TIMEOUT_MS });
-    return ended.code === null ? stop('unreadable') : ended;
+  const always = ['--no-pager', ...OVERRIDES.flatMap((one) => ['-c', one])];
+  return (where, { env = {}, timeoutMs = TIMEOUT_MS, silence = 'unreadable' } = {}) => async (...args) => {
+    const ended = await machine.run(program, [...always, ...where, ...args], { cwd: machine.home, env: { ...machine.env, ...ENVIRONMENT, ...env }, timeoutMs });
+    return ended.code === null ? stop(silence) : ended;
   };
 }
 
 /** What a command printed; one that failed gave no answer. */
-async function whole(asked) {
+async function whole(asked, otherwise = 'unreadable') {
   const { code, stdout } = await asked;
-  return code === 0 ? stdout : stop('unreadable');
+  return code === 0 ? stdout : stop(otherwise);
 }
 
 async function mainOf(git) {
@@ -65,15 +78,45 @@ async function mainOf(git) {
   return at.code === 0 ? { branch: ref.slice(REMOTE.length), commit: at.stdout.trim() } : stop('no-main-branch');
 }
 
-/** `path => { mode, id }` of those paths that the commit has. They are looked for from the folder of the project. */
-async function entriesAt(git, commit, paths) {
-  const listed = (await whole(git('ls-tree', '-z', commit, '--', ...paths))).split('\0').filter(Boolean);
-  return new Map(listed.map((line) => { const [, mode, id, file] = ENTRY.exec(line) ?? stop('unreadable'); return [file, { mode, id }]; }));
+/** Where the project keeps its objects, the list of commits without parents if it has one, the kind of its ids, and its place in the repository. */
+async function layoutOf(git) {
+  const lines = (await whole(git('rev-parse', '--path-format=absolute', '--git-path', 'objects', '--git-path', 'shallow', '--show-object-format', '--show-prefix'))).split('\n');
+  const [objects, shallow, format, prefix] = lines;
+  return lines.length === 5 ? { objects, shallow, format, prefix } : stop('unreadable');
+}
+
+/**
+ * Asks the remote for its main branch, in the empty folder `copy`, and answers `{ git, commit, prefix }` to read it with. The
+ * objects that the project has already are looked up there, so only the new ones come.
+ */
+async function fetchInto(copy, { start, git, known, signIn, protocols }) {
+  const { objects, shallow, format, prefix } = await layoutOf(git);
+  const [address] = (await whole(git('config', '-z', '--get-all', 'remote.origin.url'), 'not-fetched')).split('\0');
+  await whole(start([])('init', '-q', '--bare', '--template=', `--object-format=${format}`, copy), 'not-fetched');
+  await copyFile(shallow, path.join(copy, 'shallow')).catch((error) => { if (error.code !== 'ENOENT') stop('not-fetched'); });
+  const where = ['--git-dir', copy];
+  const borrowed = { GIT_ALTERNATE_OBJECT_DIRECTORIES: JSON.stringify(objects) };
+  // In the environment, because the arguments of a program can be seen by the others and an address may have a password in it.
+  const remote = { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'remote.origin.url', GIT_CONFIG_VALUE_0: address };
+  const ask = start(where, { env: { ...borrowed, ...remote, ...SILENT, ...signIn, GIT_ALLOW_PROTOCOL: protocols }, timeoutMs: NETWORK_MS, silence: 'not-fetched' });
+  const reading = start(where, { env: borrowed });
+  const ref = `${REMOTE}${known.branch}`;
+  await whole(reading('update-ref', ref, known.commit), 'not-fetched');
+  const there = NAMED_THERE.exec(await whole(ask('ls-remote', '--symref', 'origin', 'HEAD'), 'not-fetched'))?.[1] ?? stop('not-fetched');
+  if (there !== known.branch) stop('main-branch-differs');
+  await whole(ask('fetch', '-q', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--no-auto-maintenance', 'origin', `+refs/heads/${there}:${ref}`), 'not-fetched');
+  return { git: reading, commit: (await whole(reading('rev-parse', '--verify', '-q', ref))).trim(), prefix };
+}
+
+/** `path => { mode, id }` of those paths that the commit has. `prefix` is where the project is, for a repository that is not looked at from there. */
+async function entriesAt({ git, commit, prefix }, paths) {
+  const listed = (await whole(git('ls-tree', '-z', commit, '--', ...paths.map((one) => `${prefix}${one}`)))).split('\0').filter(Boolean);
+  return new Map(listed.map((line) => { const [, mode, id, file] = ENTRY.exec(line) ?? stop('unreadable'); return [file.slice(prefix.length), { mode, id }]; }));
 }
 
 /** Which folder keeps the state, by the rule of state-folder.mjs, but in the commit and not on the disk. */
-async function placeAt(git, commit, name) {
-  const [folders, inside] = [await entriesAt(git, commit, FOLDERS), await entriesAt(git, commit, FOLDERS.flatMap((one) => [`${one}/config.json`, `${one}/${name}`]))];
+async function placeAt(from, name) {
+  const [folders, inside] = [await entriesAt(from, FOLDERS), await entriesAt(from, FOLDERS.flatMap((one) => [`${one}/config.json`, `${one}/${name}`]))];
   const present = FOLDERS.filter((one) => folders.has(one));
   const folder = present.findLast((one) => inside.has(`${one}/config.json`)) ?? present[0] ?? PRODUCT.folder;
   const other = present.find((one) => one !== folder && inside.has(`${one}/${name}`)) ?? null;
@@ -94,16 +137,33 @@ async function textOf(git, { holder, file }) {
   return stop(text.includes('\uFFFD') ? 'text' : 'unreadable');
 }
 
-export function createMainBranchFile({ workbench: { describe } }) {
+/** For the tests: `protocols` are those by which a remote may be asked, and `temporary` is where the copy is made. */
+export function createMainBranchFile({ workbench: { describe }, env = {} }, { protocols = 'https:ssh', temporary = os.tmpdir() } = {}) {
+  const signIn = Object.fromEntries(SIGN_IN.map((key) => [key, readVariable(env, key)]).filter(([, value]) => value !== undefined));
+
+  /** `act` is given what to read from, which is there only while it runs. */
+  async function withLatest(asked, act) {
+    const copy = await mkdtemp(path.join(temporary, `${PRODUCT.command}-main-`));
+    try { return await act(await fetchInto(copy, { ...asked, signIn, protocols })); } finally {
+      await rm(copy, { recursive: true, force: true, maxRetries: 3 });
+    }
+  }
+
   async function read(project, name) {
     needName(name);
     let known = NOTHING;
     try {
-      const git = await gitIn(project, describe) ?? stop('no-git');
+      const start = await starterOf(project, describe) ?? stop('no-git');
+      const git = start(['-C', project]);
       known = { ...known, ...await mainOf(git) };
-      const { place, ...there } = await placeAt(git, known.commit, name);
-      known = { ...known, ...place };
-      return Object.freeze({ ...known, state: 'read', text: await textOf(git, there) });
+      const readFrom = async (from) => {
+        known = { ...known, commit: from.commit };
+        const { place, ...there } = await placeAt(from, name);
+        known = { ...known, ...place };
+        return Object.freeze({ ...known, state: 'read', text: await textOf(from.git, there) });
+      };
+      if (name !== RULES_NAME) return await readFrom({ git, commit: known.commit, prefix: '' });
+      return await withLatest({ start, git, known }, readFrom);
     } catch (error) {
       if (!(error instanceof Stop)) throw error;
       return Object.freeze({ ...known, state: error.message });

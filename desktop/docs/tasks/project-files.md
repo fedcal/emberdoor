@@ -8,14 +8,23 @@ branch, what a person changes is written in the working folder**, and counts onl
 
 ```js
 const found = await mainBranchFile.read(project, 'tasks.json');   // computer/tasks/main-branch-file.mjs
-const { state, approvers, members, automatic, limits } = taskRulesOf(found);   // core/tasks/rules.mjs
+const { state, wasRead, approvers, members, automatic, limits } = taskRulesOf(found);   // core/tasks/rules.mjs
 ```
 
-- The main branch is the default branch of the remote `origin`, as this clone knows it, at the commit fetched last. Nothing is fetched here. Say `branch` and `commit` on the page.
-- `approvers` has somebody only when `state` is `found`. The others are `empty`, `absent`, `damaged`, `newer`, `no-git`, `no-repository`, `no-main-branch`, `link`, `size`, `text` and `unreadable`. Each needs a sentence of its own, and none of them lets anybody approve.
+A service gets the two adapters as `mainBranchFile` and `projectFileWriter`.
+
+- The main branch is the default branch of the remote `origin`, as this clone knows it. Say `branch` and `commit` on the page.
+- **`tasks.json` is fetched at every call**, so call it before an approval is judged and again before one is written. It needs the network and can take some seconds: do not call it while a page is drawn. `tracker.json` is the one that was fetched last.
+- **When `wasRead` is false, nothing is judged and nothing is written.** `not-fetched` means that the remote did not answer, `main-branch-differs` that it names another main branch than this clone.
+- The project is only read: the fetch goes into a folder of its own, which is removed. It takes the address of `origin` over https or ssh, and the person's own sign-in for git. Settings that are only in the project, such as a credential helper or a proxy, are not used there: such a project gets `not-fetched`.
+- `approvers` has somebody only when `state` is `found`. The others are `empty`, `absent`, `damaged` and `newer`, and with `wasRead` false `no-git`, `no-repository`, `no-main-branch`, `not-fetched`, `main-branch-differs`, `link`, `size`, `text` and `unreadable`. Each needs a sentence of its own, and none of them lets anybody approve.
 - `members` is null when it is not known. That is not a group of one.
-- For `no-main-branch` the way out is `git remote set-head origin --auto`, which the person runs.
+- For `no-main-branch` and `main-branch-differs` the way out is `git remote set-head origin --auto`, which the person runs, after a `git fetch`.
 - `tracker.json` has no contract yet: `text` is what is there, and its reader is T3's.
+
+## Read an answer
+
+`approvalIn(text)` of `core/tasks/rules.mjs` gives `{ approval, problems }`. No problem means that the file keeps the rules of `approval.v1`, which is the first of the things that `valid` stands for; T8 adds the others. Give `approval` on as it is, also with problems: `stepOf` lets who said yes take it back.
 
 ## Write with a difference
 
