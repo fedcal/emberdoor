@@ -26,7 +26,6 @@
  *
  * This is the only module that spells the local file's name: every other one imports it.
  */
-import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,6 +33,7 @@ import path from 'node:path';
 import { foldName } from './fold-name.mjs';
 import { PRODUCT_NAMES, STATE_DIRS } from './names.mjs';
 import { realPlace } from './real-place.mjs';
+import { runGit } from './safe-git.mjs';
 import { stateBase, stateBases } from './state-folders.mjs';
 import { LOCKS_KEY, getKey, hasKey, withKey, compareStrictness, looser } from './config-keys.mjs';
 
@@ -141,7 +141,7 @@ export const comparable = comparableOn(process.platform);
 /** Where a write to `abs` really lands: its deepest existing ancestor resolved, dangling links followed. */
 export const landing = (abs) => realPlace(abs) ?? path.resolve(abs);
 
-const identity = (file) => {
+export const identity = (file) => {
   try {
     const s = fs.statSync(file, { bigint: true });
     return s.ino ? `${s.dev}:${s.ino}` : null;
@@ -158,17 +158,18 @@ const RECORDS_TAIL = new RegExp(`(^|/)${escapeRe(GLOBAL_DIR)}/+${escapeRe(RECORD
  * to a layer file, or a link in its place, is the file: by the path as written, by where a write
  * to it lands, and by device and inode (a hard link; the local file of the directories in
  * `governing`). `file` is the gated path, never text from the call, so it is safe to show in a reason.
+ * `known`: `{ lands, id }` when the caller has already asked the disk where the path lands and what it is.
  */
-export function personalLayerHit(abs, gated = gatedLayerFiles(), governing = []) {
+export function personalLayerHit(abs, gated = gatedLayerFiles(), governing = [], known = null) {
   const written = comparable(path.resolve(abs));
-  const lands = comparable(landing(abs));
+  const lands = comparable(known ? known.lands : landing(abs));
   const local = (state) => ({ layer: 'local', file: `${state}/${LOCAL_FILE}` });
   const named = LOCAL_TAILS.find(({ tail }) => tail.test(written) || tail.test(lands));
   if (named) return local(named.state);
   const { records, entries } = spellingsOf(gated);
   const record = records.find(({ names }) => names.some((d) => [written, lands].some((p) => p === d || p.startsWith(`${d}/`))));
   if (record || RECORDS_TAIL.test(written) || RECORDS_TAIL.test(lands)) return { layer: 'record', file: record?.dir ?? `${GLOBAL_DIR}/${RECORDS_DIR}` };
-  const id = identity(abs);
+  const id = known ? known.id : identity(abs);
   const linked = id && governing.flatMap((dir) => STATE_DIRS.map((state) => ({ state, file: path.join(dir, state, LOCAL_FILE) }))).find((f) => identity(f.file) === id);
   if (linked) return local(linked.state);
   return entries.find(({ names, at }) => names.includes(written) || names.includes(lands) || (id && id === at))?.entry ?? null;
@@ -181,7 +182,7 @@ function spellingsOf(gated) {
     const both = (p) => [comparable(p), comparable(landing(p))];
     SPELLINGS.set(gated, {
       records: (gated.records ?? []).map((dir) => ({ dir, names: both(dir) })),
-      entries: gated.files.map((entry) => ({ entry, names: [...both(entry.file), ...both(path.dirname(entry.file))], at: identity(entry.file) })),
+      entries: gated.files.map((entry) => ({ entry, names: [...both(entry.file), ...both(flavour(process.platform).dirname(entry.file))], at: identity(entry.file) })),
     });
   }
   return SPELLINGS.get(gated);
@@ -223,9 +224,6 @@ export function repositoryOf(dir) {
     if (path.dirname(cur) === cur) return null;
   }
 }
-// A variable such as GIT_DIR or GIT_INDEX_FILE would make git answer about another repository.
-export const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k) || /^GIT_CONFIG_/i.test(k)));
-
 /**
  * Is the local file of `projectDir` tracked by git? "tracked", "untracked" or "unknown". A local
  * file is one person's, so a tracked one arrived with a clone or a commit and is not read
@@ -252,17 +250,21 @@ export function localFileTracked(projectDir) {
   const local = path.relative(top, path.join(real, LOCAL_FILE)).split(path.sep).join('/');
   // Every tracked file as deep as the local one, whatever its name.
   const spec = `:(top,glob)${local.split('/').map(() => '*').join('/')}`;
-  const ask = (...extra) => spawnSync('git', ['-C', top, 'ls-files', '-z', '--full-name', ...extra, '--', spec], { encoding: 'utf8', timeout: 5000, maxBuffer: MAX_LISTING, windowsHide: true, env: gitEnv(), stdio: ['ignore', 'pipe', 'ignore'] });
-  let r = ask('--with-tree=HEAD');
-  if (!r.error && r.status !== 0) r = ask(); // a repository with no commit yet has no HEAD
-  if (r.error || r.status !== 0) return 'unknown';
+  const ask = (...extra) => runGit(top, ['ls-files', '-z', '--full-name', ...extra, '--', spec], { maxBuffer: MAX_LISTING });
+  let listed;
+  try {
+    listed = ask('--with-tree=HEAD');
+  } catch (err) {
+    if (!Number.isInteger(err.status)) return 'unknown'; // no git, or too slow
+    try { listed = ask(); } catch { return 'unknown'; } // a repository with no commit yet has no HEAD
+  }
   const id = identity(path.join(real, LOCAL_FILE));
   const stateDir = identity(real);
   const beside = new Map(); // each tracked directory, and whether it is the real `.emberdoor/`
   const isBeside = (dir) => { if (!beside.has(dir)) beside.set(dir, stateDir !== null && identity(path.join(top, dir)) === stateDir); return beside.get(dir); };
   const same = (name) => foldName(name) === foldName(local)
     || (id !== null && isBeside(path.posix.dirname(name)) && identity(path.join(top, name)) === id);
-  return r.stdout.split('\0').filter(Boolean).some(same) ? 'tracked' : 'untracked';
+  return listed.split('\0').filter(Boolean).some(same) ? 'tracked' : 'untracked';
 }
 
 /** The name `dir` lists for the file that opens as `name`, or null when it lists none. */

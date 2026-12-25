@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { STATE_DIRS } from '../../lib/names.mjs';
 import * as corpus from './layer-command-corpus.mjs';
 
 const TEAM = '.emberdoor/config.json';
@@ -28,10 +29,17 @@ function combined() {
   return [TEAM, OVERRIDES].flatMap((f) => [...writes(f), ...reads(f)].flatMap((c) => wraps.map((w) => w(c))));
 }
 
+/** The state folder under its first name, put together from two halves beside a read of the file under today's name. */
+function inHalves(f) {
+  const older = f.replace('.emberdoor', STATE_DIRS[0]);
+  const [head, tail] = [`/../${older.slice(0, 5)}`, older.slice(5)];
+  return [`mkdir dist-; printf -v v '%.99s%.99s' ${head} ${tail}; cp e.json "dist-$v"; cat ${f}`, `mkdir dist-; v=${head}; v+=${tail}; cp e.json "dist-$v"; cat ${f}`];
+}
+
 /** Every command, once. The lists of the corpus that are functions are read for two of the files. */
 export function commands() {
   const listed = Object.entries(corpus).filter(([name, list]) => Array.isArray(list) && !name.includes('PWSH')).flatMap(([, list]) => list);
-  return [...new Set([...listed.flatMap((c) => (typeof c === 'function' ? [c(TEAM), c(OVERRIDES)] : typeof c === 'string' ? [c] : [])), ...combined()])].map((c) => c.replaceAll('{NAME}', 'proj'));
+  return [...new Set([...listed.flatMap((c) => (typeof c === 'function' ? [c(TEAM), c(OVERRIDES)] : typeof c === 'string' ? [c] : [])), ...[TEAM, OVERRIDES].flatMap(inHalves), ...combined()])].map((c) => c.replaceAll('{NAME}', 'proj'));
 }
 
 /** The rule of a kernel for the project's own files, as its shell gate asks it: `(command, cwd) => boolean`. */

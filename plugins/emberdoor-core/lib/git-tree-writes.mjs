@@ -20,15 +20,15 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { gitEnv, repositoryOf } from './config-layers.mjs';
+import { repositoryOf } from './config-layers.mjs';
 import { foldName } from './fold-name.mjs';
 import { STATE_DIRS } from './names.mjs';
+import { FILTERS, namedByProject, runGitWhole } from './safe-git.mjs';
 import { GIT_EXCLUDE, isAbsolute, isOption, toPosix } from './shell-tokens.mjs';
 
 const GIT_TIMEOUT_MS = 2000;
 // Variables and options that point git at another repository, index or work tree.
-const ELSEWHERE_ENV = /^GIT_(?:DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|COMMON_DIR|NAMESPACE)$/;
+const ELSEWHERE_ENV = /^GIT_(?:DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|COMMON_DIR|NAMESPACE|GRAFT_FILE|REPLACE_REF_BASE)$/;
 const ELSEWHERE_OPTION = /^(?:-c|--git-dir|--work-tree|--namespace|--super-prefix|--exec-path|--config-env)(?:=|$)/;
 
 // Options that take the next word as their value, per subcommand.
@@ -199,9 +199,26 @@ function coveredBy(specs, files, cwd, topOf) {
 
 /* ------------------------------------------------------------------ asking git */
 
-function git(cwd, args, input) {
-  const r = spawnSync('git', ['-C', cwd, ...args], { input, encoding: 'utf8', timeout: GIT_TIMEOUT_MS, windowsHide: true, env: gitEnv(), stdio: ['pipe', 'pipe', 'ignore'] });
-  return r.error ? { status: -1, out: '' } : { status: r.status, out: r.stdout };
+/** One question to git, by the one way that starts no program of the project (lib/safe-git.mjs). */
+function git(cwd, args, input = '') {
+  try {
+    return { status: 0, out: runGitWhole(cwd, args, { input, timeoutMs: GIT_TIMEOUT_MS }).output.toString('utf8') };
+  } catch (err) {
+    return { status: Number.isInteger(err.status) ? err.status : -1, out: '' };
+  }
+}
+
+/**
+ * Can the answers above differ from what the command would really put in place? They are asked with the project's
+ * filters off and with objects and parents as recorded. A project that has a filter of its own, a replaced object or a
+ * graft file gets no prediction: the command is refused once a layer is covered.
+ */
+function unpredictable(cwd) {
+  if (namedByProject(cwd, FILTERS)) return true;
+  const replaced = git(cwd, ['for-each-ref', '--count=1', 'refs/replace']);
+  if (replaced.status !== 0 || replaced.out.trim() !== '') return true;
+  const common = git(cwd, ['rev-parse', '--git-common-dir']);
+  return common.status !== 0 || fs.existsSync(path.resolve(cwd, common.out.trim(), 'info', 'grafts'));
 }
 
 /** Object ids of `names` (`REV:path`, `:0:path`, `REV^{commit}`), null for each one missing; throws when git fails. */
@@ -318,7 +335,7 @@ export function rewritesLayerTree({ git: parts, args, prefix, dir, lone, ctx }) 
   const covered = coveredBy(plan.specs, files, cwd, topOf);
   if (covered === null) return true;
   if (!covered.length) return false;
-  if (!trusted || !topOf()) return true;
+  if (!trusted || !topOf() || unpredictable(cwd)) return true;
   try {
     let decided = plan;
     let mine = covered;

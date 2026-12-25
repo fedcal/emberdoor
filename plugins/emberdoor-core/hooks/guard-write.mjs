@@ -92,7 +92,8 @@ if (!policy || policy.cfg.enforcement === 'off') {
   if (policy && targets.length) {
     const at = writeNames({ policy, stateRoot, cwd: sessionCwd, file });
     if (isConfiguration(at)) {
-      recordMetric(policy.root, { kind: 'gate_escalated', gate: 'emberdoor-config', file: at.rel });
+      const governed = policy.root;
+      recordMetric(governed, { kind: 'gate_escalated', gate: 'emberdoor-config', file: at.rel });
       decide('PreToolUse', 'ask', configurationReason(at));
     }
   }

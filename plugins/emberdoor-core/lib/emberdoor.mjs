@@ -1136,6 +1136,11 @@ export function recordMetric(root, event) {
 function installHookTimer() {
   const script = process.argv[1];
   if (!script || path.basename(path.dirname(script)) !== 'hooks') return;
+  // A hook of another plugin that asks this kernel for the level times itself, or does not.
+  try {
+    const own = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hooks');
+    if (fs.realpathSync.native(path.dirname(script)) !== fs.realpathSync.native(own)) return;
+  } catch { return; }
   const hook = path.basename(script).replace(/\.mjs$/, '');
   process.once('exit', (code) => {
     try {

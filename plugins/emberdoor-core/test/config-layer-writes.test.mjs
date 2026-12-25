@@ -93,11 +93,13 @@ const writeTool = (root, file, env, tool = 'Write') => {
 
 const EVERY_OVERRIDE = ['emberdoor-config-write', 'emberdoor-config', 'protected-path', 'read-before-write', 'rm-recursive-force', 'git-clean-force', 'guard-bash', 'guard-write']
   .map((id) => overrideFor(id));
+/** `rm -rf` has a rule of its own, which answers first: lifted, so that the answer is the one of the layer rule. */
+const RM_LIFTED = [overrideFor('rm-recursive-force')];
 const verdict = (o) => `${o.decision}/${o.rule}`;
 
 /** The three project states the gate must hold in. */
 const STATES = [
-  ['an initialised project', () => ({})],
+  ['an initialised project', () => ({ overrides: RM_LIFTED })],
   ['enforcement "off" in the team file', () => ({ config: { enforcement: 'off' } })],
   ['every override in place', () => ({ overrides: EVERY_OVERRIDE })],
 ];
@@ -275,7 +277,7 @@ describe('config layers: a shell write to a layer file is denied, with no overri
 
   test('the working directory is followed: cd into the global directory, cd with no argument, cd into .emberdoor', { skip: WIN }, async () => {
     const h = home({ xdg: true });
-    const root = project();
+    const root = project({ overrides: RM_LIFTED });
     const commands = [
       'cd ~/.config/emberdoor && echo x > config.json',
       'cd "$HOME/.config/emberdoor" && echo x > config.json',

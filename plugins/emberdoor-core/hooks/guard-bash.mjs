@@ -338,8 +338,9 @@ const TOO_MANY_PATHS = 'it names more paths than a gate can compare inside its t
 
 /** The one rule that holds with the gates switched off. Ends the run when the command is refused. */
 function judgeLayersOnly(scope) {
+  const governed = policy?.root;
   const unread = (why) => {
-    if (policy) recordMetric(policy.root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
+    if (governed) recordMetric(governed, { kind: 'gate_blocked', gate: 'command-too-long', tool });
     denyUnreadLayerWrite(why);
   };
   if (tooLarge) unread('its hook payload is larger than a gate may read');
@@ -350,7 +351,7 @@ function judgeLayersOnly(scope) {
   const verdict = layerVerdict(read, scope);
   if (verdict === UNCHECKED) unread(TOO_MANY_PATHS);
   if (verdict || (scope === 'all' && writesTeamFiles(read, commandField))) {
-    if (policy) recordMetric(policy.root, { kind: 'gate_blocked', gate: 'emberdoor-config-write', tool });
+    if (governed) recordMetric(governed, { kind: 'gate_blocked', gate: 'emberdoor-config-write', tool });
     decide('PreToolUse', 'deny', blockReason(CONFIG_RULE, fromSkill, fromSkill ? skillName(input.command_name) : null, false));
   }
 }
@@ -495,10 +496,9 @@ if (!configHit && layerVerdict(text, 'all') === UNCHECKED) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool, ...skillFields });
   denyUnreadLayerWrite(TOO_MANY_PATHS);
 }
-// What the layer rule adds to the one above, in front of the other rules as that one is. Only a git rule that denies
-// the same command speaks before it: git beside another command is refused here because it cannot be asked.
+// What the layer rule adds to the one above. A rule that answers the same command under its own name speaks first, and
+// an override of that rule lifts that rule alone: this one still answers after it.
 const layerHit = !configHit && layerVerdict(text, 'all') === true;
-const amongOthers = /[\n;&|`]|\$\(/.test(text);
 const refuse = (rule, asks) => {
   recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
   const reason = blockReason(rule, fromSkill, skill, asks);
@@ -521,7 +521,7 @@ for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
     // command, still answer.
     continue;
   }
-  refuse(layerHit && !(amongOthers && !warn && rule.id.startsWith('git-')) ? CONFIG_RULE : rule, warn);
+  refuse(rule, warn);
 }
 if (layerHit) refuse(CONFIG_RULE, warn);
 finish();

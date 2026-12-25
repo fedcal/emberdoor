@@ -245,14 +245,14 @@ Ogni hook smette inoltre di leggere il proprio input a due limiti, dichiarati pe
 <!-- gen:hook-registry -->
 | Hook | Plugin | Classe | Registrato su | Chiave che lo spegne | Scadenza e limite dell'input | In caso di crash | Con input illeggibile |
 |---|---|---|---|---|---|---|---|
-| `action-ledger` | `emberdoor-business` | `record` | `PostToolUse`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `emberdoor-business` | `record` | `PostToolUse`, `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `action-ledger` | `emberdoor-business` | `record` | `PostToolUse`, `mcp__.*` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
-| `action-ledger` | `emberdoor-business` | `record` | `PostToolUseFailure`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `emberdoor-business` | `record` | `PostToolUseFailure`, `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `action-ledger` | `emberdoor-business` | `record` | `PostToolUseFailure`, `mcp__.*` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `action-ledger` | `emberdoor-business` | `record` | `PreSkillShellCommand`, `Bash\|PowerShell` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `session-start` | `emberdoor-core` | `context` | `SessionStart`, `startup\|resume\|clear\|compact\|fork` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `prompt-context` | `emberdoor-core` | `context` | `UserPromptSubmit`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
-| `guard-bash` | `emberdoor-core` | `gate` | `PreToolUse`, `Bash` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `guard-bash` | `emberdoor-core` | `gate` | `PreToolUse`, `Bash\|Monitor` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
 | `guard-bash` | `emberdoor-core` | `gate` | `PreToolUse`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
 | `guard-write` | `emberdoor-core` | `gate` | `PreToolUse`, `Write\|Edit\|NotebookEdit` | `enforcement` | 2000 ms, 32 MiB | `deny` | `deny` |
 | `connector-gate` | `emberdoor-core` | `gate` | `PreToolUse`, `mcp__.*` | `enforcement`, `connectors.gate` | 2000 ms, 32 MiB | `deny` | `deny` |
@@ -260,12 +260,15 @@ Ogni hook smette inoltre di leggere il proprio input a due limiti, dichiarati pe
 | `guard-bash` | `emberdoor-core` | `gate` | `PreSkillShellCommand`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
 | `validate-contract` | `emberdoor-core` | `context` | `PostToolUse`, `Write\|Edit` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `track-read` | `emberdoor-core` | `record` | `PostToolUse`, `Read\|Grep\|Write\|Edit\|NotebookEdit` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `receipt-relay` | `emberdoor-core` | `context` | `PostToolUse`, `Agent\|Task` | `enforcement`, `verifyOnStop`, `verify.gate`, `verify.subagents` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `lateral-inject` | `emberdoor-core` | `context` | `SubagentStart`, ogni chiamata | `lateral.enabled` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `subagent-firewall` | `emberdoor-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `enforcement` | 2000 ms, 32 MiB | `block-once` | `block-once` |
 | `strike-check` | `emberdoor-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `lateralStrike`, `lateral.enabled` | 2000 ms, 32 MiB | `block-once` | `block-once` |
+| `stop-verify` | `emberdoor-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `enforcement`, `verifyOnStop` | 2000 ms, 32 MiB | `block-once` | `block-once` |
 | `stop-verify` | `emberdoor-core` | `stop-gate` | `Stop`, ogni chiamata | `enforcement`, `verifyOnStop` | 2000 ms, 32 MiB | `block-once` | `block-once` |
 | `precompact-persist` | `emberdoor-core` | `context` | `PreCompact`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `session-end` | `emberdoor-core` | `record` | `SessionEnd`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `model-switch` | `emberdoor-core` | `record` | `PostModelSwitch`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `permission-denied` | `emberdoor-core` | `record` | `PermissionDenied`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `guard-claims` | `emberdoor-growth` | `gate` | `PreToolUse`, `Write\|Edit` | `enforcement`, `growth.claimGuard` | 2000 ms, 32 MiB | `deny` | `deny` |
 <!-- /gen:hook-registry -->

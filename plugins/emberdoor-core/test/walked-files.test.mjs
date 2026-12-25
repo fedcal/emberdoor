@@ -33,9 +33,17 @@ async function others(commands, wanted, { dirs = [plain, covered], ...options } 
     const o = outcome(await runShell(dir, c.replaceAll('{ROOT}', dir), options));
     return [o.decision === 'none' ? 'none' : `${o.decision}/${o.rule}`, c];
   });
-  return said.filter(([a]) => a !== wanted);
+  return said.filter(([a, c], i) => a !== (wanted === ASKED && reachesSettings(c, cases[i][1]) ? REFUSED : wanted));
 }
 const ASKED = 'ask/protected-path';
+const REFUSED = 'deny/emberdoor-config-write';
+/** These come to every file, a settings file too: refused where the project has one (ROADMAP M95), asked where it has none. */
+const COMES_TO_ALL = new Set(["find . -regex '.*y.json' -delete", 'find . -type f -delete', 'find . -mindepth 1 -delete', 'D=.; find $D -type f -delete', 'find . ! -name yarn.lock -type f -delete',
+  "find . -name '*.json' -exec sed -i s/a/b/ {} +", "find . -name '*.json' -exec rm {} +", 'find . -name overrides.json -exec rm {} +', 'find . -type f -print -exec truncate -s 0 {} +',
+  "find . -type f -exec sh -c 'for f; do rm \"$f\"; done' _ {} +", "find . -type f -exec bash -c 'for f in \"$@\"; do sed -i s/a/b/ \"$f\"; done' _ {} +"]);
+const hasSettings = (dir) => STATE_DIRS.some((state) => ['config.json', 'overrides.json'].some((f) => fs.existsSync(path.join(dir, state, f))));
+/** `find . -delete` takes the project folder itself, so it is refused in every project. */
+const reachesSettings = (command, dir) => command === 'find . -delete' || (COMES_TO_ALL.has(command) && hasSettings(dir));
 
 describe('a walk that can reach the tenant file, and deletes or writes it, is asked, override or not', () => {
   test('find with -delete', async () => {

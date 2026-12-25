@@ -34,15 +34,15 @@ const CRASH_PRELOAD = pathToFileURL(path.join(HERE, 'fixtures', 'crash-preload.m
 const tmpRoots = [];
 after(() => { for (const r of tmpRoots) fs.rmSync(r, { recursive: true, force: true }); });
 
-/** An initialised project in which every switch of every hook is on. */
-function project() {
+/** An initialised project in which every switch of every hook is on, with `more` settings. */
+function project(more = {}) {
   const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-policy-')));
   tmpRoots.push(dir);
   fs.mkdirSync(path.join(dir, '.git'));
   ensureDirs(dir);
   fs.writeFileSync(path.join(dir, '.emberdoor', 'config.json'), JSON.stringify({
     enforcement: 'gate', lateral: { enabled: true }, lateralStrike: 'block', verifyOnStop: true,
-    growth: { claimGuard: true }, business: { actionLedger: true },
+    growth: { claimGuard: true }, business: { actionLedger: true }, ...more,
   }));
   return dir;
 }
@@ -140,7 +140,10 @@ for (const [file, hook] of byScript) {
           last_assistant_message: 'All tests pass and the work is complete.', agent_type: 'solution-architect',
           prompt: 'what did we decide about the database schema', trigger: 'auto',
         };
-        const dir = project();
+        // A refused hand-off loses its report, so stop-verify sends a subagent back only where the project asked for that.
+        const onlyIfAsked = hook.id === 'stop-verify' && event === 'SubagentStop';
+        if (onlyIfAsked) assertNoOpinion(spawnHook(file, JSON.stringify(payload), project(), ['--import', CRASH_PRELOAD]), `${name} crashing on ${event}, by default`);
+        const dir = project(onlyIfAsked ? { verify: { refuse: 'claims' } } : {});
         const r = spawnHook(file, JSON.stringify(payload), dir, ['--import', CRASH_PRELOAD]);
         if (hook.failure.crash === 'block-once') {
           assertBlockOnce(r, `${name} crashing on ${event}`);

@@ -32,7 +32,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { GLOBAL_DIR, LOCAL_FILE, RECORDS_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSwitchboard, landing, personalLayerHit } from './config-layers.mjs';
+import { GLOBAL_DIR, LOCAL_FILE, RECORDS_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSwitchboard, identity, landing, personalLayerHit } from './config-layers.mjs';
 import { foldName, plainLetters } from './fold-name.mjs';
 import { readShell } from './shell-plain-reading.mjs';
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
@@ -43,7 +43,7 @@ import { riskyVariable } from './program-environment.mjs';
 import { PLAIN_READERS, onlyAsksAbout, producesNames, readsOnly } from './read-only-commands.mjs';
 import { applyOperator, printfText } from './shell-parameter.mjs';
 import {
-  SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, looseSubstitutions, withoutArithmetic, toPosix, tokenize, withSubst, withoutExclusions,
+  SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, looseSubstitutions, tarFile, withoutArithmetic, toPosix, tokenize, withSubst, withoutExclusions,
 } from './shell-tokens.mjs';
 import {
   CD, DIR_HINT, INTERPRETERS, SHELL_PROGRAMS, componentCouldBe, gitParts, namesSwitchboard, pureSubst, withoutPropertyAccess, writeTargets,
@@ -62,9 +62,9 @@ const GLUED_PATH = new RegExp(`^-[A-Za-z0-9]*?((?:\\.{0,2}/|~|${STATE_DIRS.map((
 const MAX_DIRS = 32;
 const MAX_FORMS = 32;
 const MAX_ROUNDS = 8;
-/** Words looked up on disk. A command past it is denied, like one past MAX_COMPARISONS. */
-const MAX_LOOKUPS = 4000;
-const MAX_DEPTH = 4;
+/** Words looked up on disk. A command past it is denied, like one past MAX_COMPARISONS. The budget of the gate counts them too. */
+const MAX_LOOKUPS = 30_000;
+const MAX_DEPTH = 6;
 /** `${a#$b}`: how deep one parameter is read inside another. */
 const MAX_NESTED = 3;
 const UNKNOWN_DIR = SUBST;
@@ -97,7 +97,9 @@ function layerContext({ cwd, scope, governing }) {
   const places = [...[...roots].flatMap((r) => STATE_DIRS.flatMap((state) => files.map((f) => path.posix.join(r, state, f)))), ...personal.gated.files.map((f) => toPosix(f.file))];
   const kept = places.filter((p) => fs.existsSync(p));
   const hasLocal = governing.some((d) => STATE_DIRS.some((state) => fs.existsSync(path.join(d, state, LOCAL_FILE))));
-  const ctx = { personal, hasLocal, all, files, governing, places, kept, start, roots: [...roots], work: { lookups: 0, comparisons: 0 }, seen: new Map() };
+  // What the gated files are on disk: anything else with a plain name is none of them (plainPlace below).
+  const gatedIds = new Set([...places, ...governing.flatMap((d) => STATE_DIRS.flatMap((state) => ['', ...SWITCHBOARD_FILE_NAMES].map((f) => path.join(d, state, f))))].map(identity).filter(Boolean));
+  const ctx = { personal, hasLocal, all, files, governing, places, kept, gatedIds, folders: new Map(), start, roots: [...roots], work: { lookups: 0, comparisons: 0 }, seen: new Map() };
   // What a command that merely names a file is judged against: the personal files alone.
   ctx.own = all ? { ...ctx, all: false, files: [LOCAL_FILE], seen: new Map() } : ctx;
   return ctx;
@@ -149,6 +151,29 @@ function classifyText(pattern, ctx) {
   return ctx.personal.names.some((name) => patternCouldBe(pattern, name)) ? 'file' : null;
 }
 
+const DRIVE = /^[A-Za-z]:$/;
+/**
+ * Where `pattern` leads when that takes one question to the disk: a name that is not there, or a file or folder that is
+ * no link and none of the gated files, in a folder resolved once for all its names. Null for every other: the caller
+ * then resolves the whole path.
+ */
+function plainPlace(pattern, ctx) {
+  const dir = path.posix.dirname(pattern);
+  if (dir === '/' || dir === '.' || DRIVE.test(dir)) return null;
+  stepDisk();
+  let id = null;
+  try {
+    const s = fs.lstatSync(pattern, { bigint: true });
+    if (!s.ino || (!s.isFile() && !s.isDirectory())) return null;
+    id = `${s.dev}:${s.ino}`;
+    if (ctx.gatedIds.has(id)) return null;
+  } catch (err) {
+    if (err.code !== 'ENOENT' && err.code !== 'ENOTDIR') return null;
+  }
+  if (!ctx.folders.has(dir)) ctx.folders.set(dir, toPosix(landing(dir)).replace(/\/+$/, ''));
+  return { lands: `${ctx.folders.get(dir)}/${path.posix.basename(pattern)}`, id };
+}
+
 /** classifyText() of an absolute path, and of where it leads on disk. */
 function classify(pattern, ctx) {
   step(1);
@@ -158,11 +183,11 @@ function classify(pattern, ctx) {
   let hit = classifyText(pattern, ctx);
   if (!hit && isAbsolute(pattern) && pattern.length <= MAX_PATH && !WILD.test(pattern)) {
     ctx.work.lookups += 1;
-    stepDisk();
     if (ctx.work.lookups > MAX_LOOKUPS) throw new TooMuchToCheck();
-    if (personalLayerHit(pattern, ctx.personal.gated, ctx.governing)) hit = 'file';
-    else if (ctx.all && hardLinkedSwitchboard(pattern, ctx.governing)) hit = 'file';
-    else hit = classifyText(toPosix(landing(pattern)), ctx);
+    const plain = plainPlace(pattern, ctx);
+    if (personalLayerHit(pattern, ctx.personal.gated, ctx.governing, plain)) hit = 'file';
+    else if (!plain && ctx.all && hardLinkedSwitchboard(pattern, ctx.governing)) hit = 'file';
+    else hit = classifyText(plain ? plain.lands : toPosix(landing(pattern)), ctx);
   }
   ctx.seen.set(pattern, hit);
   return hit;
@@ -353,6 +378,8 @@ const riskyPath = (value, ctx) => String(value).split(':').some((e) => e && !/^\
 /** Writers whose every target is on the command line, where lib/switchboard-write.mjs finds it. */
 const UNDERSTOOD = new Set(['cp', 'gcp', 'mv', 'tee', 'touch', 'mkdir', 'rm', 'rmdir', 'install', 'dd', 'rsync', 'scp', 'ditto', 'truncate', 'unlink',
   'copy-item', 'cpi', 'copy', 'move-item', 'mi', 'move', 'remove-item', 'ri', 'del', 'erase', 'set-content', 'add-content', 'ac', 'out-file', 'new-item', 'ni', 'tee-object']);
+/** Programs that write an archive to the file one of their words names. */
+const ARCHIVERS = new Set(['tar', 'gtar', 'bsdtar', 'zip']);
 const COPIERS = new Set(['copy-item', 'cpi', 'copy']);
 const MAKES_LINKS = /^-[A-Za-z]*[ls]|^--(?:link|symbolic-link|link-dest|copy-dest|compare-dest|files-from|backup-dir|partial-dir|log-file|write-batch|temp-dir)(?:=|$)|^-(?:itemtype|type|itemType|ItemType|Type)$/;
 
@@ -489,8 +516,35 @@ function bulkHits(seg, git, dirs, env) {
 const takesOutput = (word, env) => word.includes(SUBST) || /\$\(|`|\$\{?(?:[0-9@*_]|REPLY|MAPFILE)/.test(word)
   || [...String(word).matchAll(/\$\{?(?:env:)?([A-Za-z_]\w*)/gi)].some((m) => [...(env.vars.get(m[1]) ?? env.vars.get(m[1].toLowerCase()) ?? [])].some((v) => v.includes(SUBST) || /[$`]/.test(v)));
 
+/**
+ * Whether a script given to `sh -c` only reads: every command of it is a plain reader, and nothing in it is redirected,
+ * substituted, assigned or defined. A proof, not a search: what is not seen to read counts as a write.
+ */
+const READS_NO_MORE = /[`\\<>={}!#]|\$\(|\(|[^\n\t\x20-\x7e]/;
+const scriptOnlyReads = (script) => !READS_NO_MORE.test(script) && quoteReadings(script).every((reading) => {
+  const lines = tokenize(script, reading).segments.filter((ws) => ws.length);
+  return lines.length > 0 && lines.every((ws) => PLAIN_READERS.has(ws[0]));
+});
+
+const fromSystem = (word) => SYSTEM_BIN.test(toPosix(word).replace(/^\/(?=[^/]+$)/, ''));
 /** Whether a program that `find -exec` runs only reads what it is given. */
-const onlyReads = (program) => PLAIN_READERS.has(commandName(program.split(' ')[0] ?? ''));
+function onlyReads(words, env) {
+  const name = commandName(words[0] ?? '');
+  if (!fromSystem(words[0] ?? '') || env.risky || env.defined.size) return false;
+  if (['sh', 'bash', 'dash', 'zsh', 'ksh'].includes(name) && words[1] === '-c') return scriptOnlyReads(words[2] ?? '');
+  return PLAIN_READERS.has(name);
+}
+
+/**
+ * `find … -exec cp A B ;` where no word stands for the file found: the same copy again and again, to a file that is no
+ * layer and no folder. `-execdir` runs it beside each file found, so it is not this case.
+ */
+function copiesElsewhere(words, action, dirs, env) {
+  const [program, ...operands] = words;
+  if (!/^-(?:exec|ok)$/.test(action) || program !== 'cp' || operands.length !== 2 || !operands.every((w) => /^\w[\w./-]*$/.test(w))) return false;
+  const isFolder = (at) => { stepDisk(); try { return fs.statSync(at).isDirectory(); } catch (err) { return err.code !== 'ENOENT'; } };
+  return !touches(operands[1], dirs, env) && [...dirs].every((d) => isAbsolute(d) && !isFolder(under(d, operands[1])));
+}
 
 /** One command of the text: `{ deny }`, and whether it hands a layer's name to the next one. */
 function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
@@ -507,8 +561,9 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   const git = name === 'git' ? gitParts(args, { cwd: [...here][0] }) : null;
 
   // What it writes, where that can be read.
-  if (name === 'find' && [...here].some((d) => findReaches(args, ctx.kept, (w) => formsOf(w, here, env).map((f) => under(d, toPosix(f))).filter((p) => !WILD.test(p)), onlyReads))) return { deny: true };
+  if (name === 'find' && [...here].some((d) => findReaches(args, ctx.kept, (w) => formsOf(w, here, env).map((f) => under(d, toPosix(f))).filter((p) => !WILD.test(p)), (_, ws, action) => (onlyReads(ws, env) && !inner.prefix.some(riskyAssignment)) || copiesElsewhere(ws, action, here, env)))) return { deny: true };
   if (raw.found.some((t) => touches(t, dirs, env) === 'file')) return { deny: true };
+  if (ARCHIVERS.has(name) && [name === 'zip' ? seg.operands[0] : tarFile(args)].some((w) => w && touches(w, here, env) === 'file')) return { deny: true };
   const opaque = (w) => (env.cuts && w.includes('$')) || (takesOutput(w, env) || /\$\{/.test(w)) && formsOf(w, here, env).some((f) => f.includes(SUBST));
   if (env.nameFlow && raw.found.some(opaque)) return { deny: true };
   if (bulkHits(seg, git, here, env) || tampersWithIndex(seg, git, here, env)) return { deny: true };

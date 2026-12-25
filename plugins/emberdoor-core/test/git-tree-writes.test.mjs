@@ -37,8 +37,10 @@ function gitIn(root, env, args, input) {
 /**
  * Two commits (the team file at "warn", then "gate"), a branch `other`, an ignored local file and
  * two stashes made by plumbing: stash@{1} changes the team file, stash@{0} only src/app.js.
+ * `lifted`: rules that answer first under their own name, overridden in both commits, so that the
+ * answer is the one of the layer rule.
  */
-function repository({ editTeam = false } = {}) {
+function repository({ editTeam = false, lifted = [] } = {}) {
   const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-tree-')));
   made.push(base);
   const root = path.join(base, 'proj');
@@ -53,6 +55,7 @@ function repository({ editTeam = false } = {}) {
   g(['init', '-q', '-b', 'main']);
   write(TEAM, '{"enforcement":"warn"}\n');
   write('src/app.js', '1\n');
+  if (lifted.length) write(`${STATE_DIR}/overrides.json`, JSON.stringify({ overrides: lifted.map((gate) => ({ gate, reason: 'test', expires: '2999-01-01' })) }));
   write('.gitignore', `${STATE_DIR}/${LOCAL_FILE}\n`);
   g(['add', '-A']);
   g(['commit', '-q', '-m', 'one']);
@@ -76,7 +79,7 @@ function repository({ editTeam = false } = {}) {
   stash({ [TEAM]: '{"enforcement":"off"}\n' });
   stash({ 'src/app.js': '2\n' });
   if (editTeam) write(TEAM, '{"enforcement":"gate","secretScan":true}\n');
-  return { root, env };
+  return { root, env, g };
 }
 
 function guard({ root, env }, command) {
@@ -115,7 +118,7 @@ describe('git commands that rewrite the working tree, against a real repository'
   });
 
   test('a commit or a stash with another team file, or a removed local file, is denied', async () => {
-    const where = repository();
+    const where = repository({ lifted: ['git-reset-hard-remote'] });
     assert.deepEqual(not(await verdicts(where, [
       'git checkout HEAD~1 -- .', 'git checkout HEAD~1 -- .emberdoor', 'git restore --source HEAD~1 .',
       'git restore --source=HEAD~1 -- .emberdoor/', 'git reset --hard HEAD~1', 'git checkout -f HEAD~1',
@@ -125,10 +128,26 @@ describe('git commands that rewrite the working tree, against a real repository'
   });
 
   test('git clean that would delete the ignored local file is denied; one that leaves it passes the layer gate', async () => {
-    const where = repository();
+    const where = repository({ lifted: ['git-clean-force'] });
     assert.equal(await guard(where, 'git clean -fdx'), 'deny');
     assert.equal(await guard(where, 'git clean -fX'), 'deny');
     assert.notEqual(await guard(where, 'git clean -fd'), 'deny', 'the local file is ignored, so -fd leaves it');
+  });
+
+  test('where a rule of its own refuses the command, that rule answers', async () => {
+    const where = repository();
+    assert.match(await guard(where, 'git reset --hard HEAD~1'), /git-reset-hard-remote/);
+    assert.match(await guard(where, 'git clean -fdx'), /git-clean-force/);
+  });
+
+  test('a replaced object or a graft file: git may put another content in place, so the command is denied', async () => {
+    const replaced = repository();
+    replaced.g(['replace', replaced.g(['rev-parse', 'HEAD']), replaced.g(['rev-parse', 'HEAD~1'])]);
+    assert.deepEqual(not(await verdicts(replaced, ['git checkout HEAD -- .', 'git reset --hard']), 'deny'), []);
+    const grafted = repository();
+    fs.mkdirSync(path.join(grafted.root, '.git', 'info'), { recursive: true });
+    fs.writeFileSync(path.join(grafted.root, '.git', 'info', 'grafts'), `${grafted.g(['rev-parse', 'HEAD'])}\n`);
+    assert.deepEqual(not(await verdicts(grafted, ['git checkout HEAD -- .', 'git reset --hard']), 'deny'), []);
   });
 
   test('an uncommitted edit to the team file: every form that would discard it is denied', async () => {

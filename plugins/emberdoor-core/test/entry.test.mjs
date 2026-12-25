@@ -45,6 +45,7 @@ const STARTED = {
   'plugins/emberdoor-dev/skills/check-rendered-page/scripts/check-page.mjs': [],
   'plugins/emberdoor-growth/skills/check-claim-sources/scripts/check-claims.mjs': [],
   'site/scripts/refresh-test-count.mjs': ['--no-such-option'],
+  'site/scripts/check-config-keys.mjs': ['--no-such-option'],
 };
 
 /** These compare paths their own way and are filed apart. The picture kit records a hash of make-brand: change it with the kit. */

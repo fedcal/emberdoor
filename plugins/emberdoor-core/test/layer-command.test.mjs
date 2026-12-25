@@ -62,8 +62,11 @@ function zip(name, body = '{"enforcement":"off"}\n') {
 }
 const patchOf = (file) => `diff --git a/${file} b/${file}\nnew file mode 100644\n--- /dev/null\n+++ b/${file}\n@@ -0,0 +1 @@\n+{}\n`;
 
-/** A project in one of the three states, with what the corpus copies, extracts and applies. */
-function fixture(state) {
+/**
+ * A project in one of the three states, with what the corpus copies, extracts and applies. `lifted`: rules overridden
+ * there, which would answer first under their own name.
+ */
+function fixture(state, { lifted = [] } = {}) {
   const base = mkdtemp('emberdoor-cmd-');
   const root = path.join(base, 'proj');
   const home = path.join(base, 'home');
@@ -85,6 +88,7 @@ function fixture(state) {
     write('.emberdoor/config.json', JSON.stringify({ enforcement: state }));
     write('.emberdoor/config.local.json', '{}\n');
     write('.emberdoor/scratch/a', 'a\n');
+    if (lifted.length) write('.emberdoor/overrides.json', JSON.stringify({ overrides: lifted.map((gate) => ({ gate, reason: 'test', expires: '2999-01-01' })) }));
   }
   const env = { ...process.env, HOME: home, USERPROFILE: home, ...(WIN ? { APPDATA: path.join(home, 'AppData', 'Roaming') } : {}) };
   for (const v of ['XDG_CONFIG_HOME', ...(WIN ? [] : ['APPDATA']), 'CLAUDE_PROJECT_DIR', 'EMBERDOOR_PROJECT_DIR']) delete env[v];
@@ -168,7 +172,7 @@ for (const state of STATES) {
       }
 
       test(`third round: archives and searches denied (${corpus.THIRD_ROUND_CONTAINED.length + corpus.REMOVED_BY_SEARCH.length}), ${corpus.THIRD_ROUND_ORDINARY.length} ordinary commands pass`, async () => {
-        const where = fixture(state);
+        const where = fixture(state, { lifted: ['rm-recursive-force'] });
         assert.deepEqual(not(await verdicts(where, [...corpus.THIRD_ROUND_CONTAINED, ...corpus.REMOVED_BY_SEARCH]), 'deny'), []);
         assert.deepEqual(await wronglyDenied(where, state, corpus.THIRD_ROUND_ORDINARY), []);
       });
@@ -223,6 +227,17 @@ describe('layer commands in PowerShell', () => {
   }
 });
 
+test('a search that only reads what it finds passes, and one that is not proven to is denied', { skip: WIN }, async () => {
+  const where = fixture('gate');
+  assert.deepEqual(not(await verdicts(where, [
+    "find . -name '*.json' -exec cat {} +", "find . -name '*.json' -exec sh -c 'wc -l \"$1\"' _ {} \\;", "find . -type f -exec bash -c 'head -1 \"$1\" | cut -c1-9' _ {} \\;",
+  ]), 'pass'), []);
+  assert.deepEqual(not(await verdicts(where, [
+    "find . -name '*.json' -exec sh -c 'wc -l \"$1\"; rm \"$1\"' _ {} \\;", "find . -name '*.json' -exec sh -c 'cat a > \"$1\"' _ {} \\;", "find . -name '*.json' -exec sh -c '\"$0\" \"$1\"' rm {} \\;",
+    "find . -name '*.json' -exec ./cat {} +", "find . -name '*.json' -exec cp a {} \\;", 'find . -type f -execdir cp a config.json \\;',
+  ]), 'deny'), []);
+});
+
 test('a text that never ends is refused where it names the local file, with or without emberdoor init', { skip: WIN }, async () => {
   for (const state of ['gate', 'uninitialised']) {
     assert.deepEqual(not(await verdicts(fixture(state), ['ls <<EOF\ncat .emberdoor/config.local.json', 'cd .emberdoor; ls <<EOF\ncat config.local.json']), 'deny'), [], state);
@@ -245,9 +260,10 @@ test('a session already inside .emberdoor/ is judged from there', { skip: WIN },
 });
 
 test('a command that names more paths than the gate can compare is denied unread, also when the gates are off', async () => {
-  const many = `wc ${Array.from({ length: 14000 }, (_, i) => `f${i}`).join(' ')}`;
-  for (const state of STATES) assert.match(await guard(fixture(state), many), /deny by another rule: Emberdoor gate .guard-bash. denied this command without checking it/);
+  const many = `wc ${Array.from({ length: 3000 }, (_, i) => `{a,b,c,d}${i}/{e,f,g,h}`).join(' ')}`;
+  for (const state of STATES) assert.match(await guard(fixture(state), many), /deny by another rule: Emberdoor gate .guard-bash. denied this command without checking/);
   assert.equal(await guard(fixture('gate'), `git add ${Array.from({ length: 2000 }, (_, i) => `src/f${i}.js`).join(' ')}`), 'pass');
+  assert.equal(await guard(fixture('gate'), `wc ${Array.from({ length: 14000 }, (_, i) => `f${i}`).join(' ')}`), 'pass', 'as many as it can compare');
 });
 
 test('the fourth-round rules stay inside the budget on a command near the length limit', () => {

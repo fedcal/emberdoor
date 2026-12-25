@@ -47,7 +47,8 @@ function branches(expression) {
     if (RUNS.test(a)) {
       const from = i + 1;
       while (i + 1 < expression.length && !/^\\?;$/.test(expression[i + 1]) && !(expression[i + 1] === '+' && expression[i] === '{}')) i += 1;
-      entry.value = expression.slice(from, i + 1).join(' ');
+      entry.words = expression.slice(from, i + 1);
+      entry.value = entry.words.join(' ');
       i += 1;
     } else if (TAKES_VALUE.test(a)) { i += 1; entry.value = expression[i] ?? ''; }
     out[out.length - 1].push(entry);
@@ -66,7 +67,7 @@ export function withoutFindExclusions(args) {
  * @param {string[]} args the words after `find`
  * @param {string[]} files absolute paths of the files to protect, which exist
  * @param {(word: string) => string[]} resolve the absolute paths a starting point may be
- * @param {(program: string) => boolean} reads whether a program run by -exec only reads
+ * @param {(program: string, words: string[], action: string) => boolean} reads whether a program run by -exec leaves the files alone
  */
 export function findReaches(args, files, resolve, reads) {
   let k = 0;
@@ -74,7 +75,7 @@ export function findReaches(args, files, resolve, reads) {
   const starts = [];
   while (k < args.length && !/^(?:-|!$|\\?\($)/.test(args[k])) { starts.push(args[k]); k += 1; }
   const expression = args.slice(k);
-  const acts = (e) => e.test === '-delete' || (RUNS.test(e.test) && !reads(e.value));
+  const acts = (e) => e.test === '-delete' || (RUNS.test(e.test) && !reads(e.value, e.words, e.test));
   const list = branches(expression);
   if (list !== null && !list.some((b) => b.some(acts))) return false;
   if (list === null && !expression.some((a) => a === '-delete' || RUNS.test(a))) return false;
