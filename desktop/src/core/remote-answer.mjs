@@ -23,7 +23,7 @@ function readHeaders(lines) {
 }
 
 /** The status, the headers and the body of what `--include` printed; null when no answer is there. */
-function split(printed) {
+export function split(printed) {
   const status = FIRST_LINE.exec(printed);
   if (!status) return null;
   const end = /\r?\n\r?\n/.exec(printed);
@@ -39,7 +39,7 @@ function untilOf(headers, now) {
   return seconds === null || Math.abs(seconds) > LONGEST_WAIT_S ? null : new Date(now.getTime() + seconds * 1000).toISOString();
 }
 
-const isLimit = ({ status, headers, body }) => status === 429 || (status === 403 && (headers.get('x-ratelimit-remaining') === '0' || headers.has('retry-after') || /secondary rate limit/i.test(body)));
+export const isLimit = ({ status, headers, body }) => status === 429 || (status === 403 && (headers.get('x-ratelimit-remaining') === '0' || headers.has('retry-after') || /secondary rate limit/i.test(body)));
 
 function parse(body) {
   try { return outcome('read', { body: JSON.parse(body) }); } catch { return outcome('unreadable'); }
