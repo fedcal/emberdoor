@@ -25,7 +25,10 @@ through `createRecords` (`desktop/src/services/records.mjs`), and nothing waits 
 ```ts
 interface Task {
   id: string;            // <provider>:<place>#<sourceId>. Two readings of one item give the same id
-  key: string;           // ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ : its folder in docs/tasks and its branches. PRE-70, 70 for a GitHub issue, or LOCAL-t1
+  // The folder of the task in docs/tasks, and its branches: PRE-70, 70 for a GitHub issue, LOCAL-t7kq4m for a local task.
+  // Refused: `..`, a dot or `.lock` at the end, HEAD, and the names that Windows reserves. Git refuses the first four as a branch.
+  // ^(?!.*\.\.)(?!.*\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|(?:[Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])(?:\.|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$
+  key: string;
   source: {
     provider: 'github' | 'jira' | 'local';
     place: string;       // example/orders, or the Jira site and project; empty for local
@@ -65,9 +68,12 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 
 - A field is **in conflict** when `mine` is there and `base` differs from `read`. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
 - `mine` without a conflict is *to be sent*. Nothing sends it without a press (REQ-DESK-199).
-- A task on this computer only has `provider: "local"`, a key `LOCAL-t<number>` (`^LOCAL-t[1-9][0-9]{0,9}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
+- A task on this computer only has `provider: "local"`, a key such as `LOCAL-t7kq4m` (`^LOCAL-t[2-9b-df-hjkmnp-tv-xz]{5}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
   The `t` is what tells it apart: a Jira key is a project key, a hyphen and a number, so `LOCAL-1` belongs to a Jira project called `LOCAL`; a GitHub issue has a number alone.
-  The source is told by `provider`, never by the key.
+- **Two computers of one group (proposed).** A counter would give `LOCAL-t1` to both, and the analyses of both would be in `docs/tasks/LOCAL-t1/`. So the five characters are drawn at random, from a secure source, among 27: digits and small letters
+  without vowels, so that they form no word, and without `0`, `1`, `l` and `y`; no server and no name of a computer is needed. That is 14,348,907 keys: with 100 local tasks in a project the chance that any two are the same is about 1 in 2,900.
+  To close what is left, the app draws again when the key is already among its own tasks, in `docs/tasks/` or in a branch it knows. The first push of a task's branch must create it: if the platform already has it, the push is refused and the task gets a new key, before anybody approves.
+- The source of a task is told by `provider`, never by its key.
 
 ### 1.2 Two contracts that the framework reads too
 
@@ -88,11 +94,11 @@ They are in `plugins/emberdoor-core/schemas/`, incubating, with the header and t
       "required": ["kind", "id", "version"],
       "properties": {
         "kind": { "enum": ["analysis", "trial"] },
-        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$", "description": "The task for an analysis, the release for a trial" },
+        "id": { "type": "string", "pattern": "^(?!.*\\.\\.)(?!.*\\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|(?:[Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])(?:\\.|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$", "description": "The task for an analysis, the release for a trial" },
         "version": { "type": "integer", "minimum": 1, "description": "Version of the analysis, or number of the try" },
         "document": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "analysis: of the bytes that git stores" },
         "task": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "analysis: of the title, text and conditions as read (1.3)" },
-        "commit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$", "description": "trial: the commit the tried version was built from" }
+        "commit": { "type": "string", "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$", "description": "trial: the commit the tried version was built from" }
       }
     },
     "answer": { "enum": ["yes", "no", "withdrawn"] },
@@ -139,11 +145,22 @@ They are in `plugins/emberdoor-core/schemas/`, incubating, with the header and t
 }
 ```
 
-The kernel's validator has no conditions, so three rules are code, in `plugins/emberdoor-core/lib/contract-rules.mjs`. A reader that uses the schema alone, the app included, has to apply them too:
+The kernel's validator has no conditions, so these rules are code, in `plugins/emberdoor-core/lib/contract-rules.mjs`:
 
 - an `analysis` has `document` and `task`; a `trial` has `commit`. Without them nobody knows which version was approved;
 - neither has a field of the other;
-- only a `trial` has `points`.
+- only a `trial` has `points`;
+- `at` is a time that exists: no 30 February, no hour 24;
+- an account, in `by`, `members` and `approvers`, has the form that its platform is known to give. `github` and `gitlab`: a whole number, never a login, which its owner can change and somebody else can take. `jira`: not `unknown`, which Jira answers
+  for a damaged record. Its interface description gives no other form than at most 128 characters, so nothing else is refused, and a platform that is not in this list is not checked.
+  Read on 2026-12-25: [GitHub](https://docs.github.com/en/rest/users/users), [GitLab](https://docs.gitlab.com/api/users/), [Jira](https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json).
+
+**For slices F4 and T8**
+
+- `validate()` applies the schema alone and gives no error for a file that breaks one of these rules. The framework's own entrances apply both: `emberdoor validate`, `contract_validate`, `blackboard_write`, and the hook, which looks only under `blackboard/` and
+  so never at `docs/tasks/` or `.emberdoor/tasks.json`. The app cannot import from a plugin, so it writes the rules again and runs the cases of `APPROVAL_RULES` and `LIST_RULES` (`plugins/emberdoor-core/test/task-contract-fixtures.mjs`) against its own reader.
+- **Valid does not mean approved.** An `approval.v1` is valid whoever answered: the contract does not know the list. Whether the account is among the approvers on the main branch, whether it is their own work, whether the digests are those of now, and
+  whether a later file withdrew it, are decided by T8. Until all four are checked the answer counts for nothing.
 
 `task-rules.v1`: `.emberdoor/tasks.json`, read from the main branch only. A list of approvers that is empty or missing means nobody, never anybody.
 
