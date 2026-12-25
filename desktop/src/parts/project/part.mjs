@@ -25,8 +25,7 @@ export default definePart({
   actions: (kit) => ({
     /** Changes that were not saved are lost only when the person asks twice. */
     async chooseProject() {
-      const { unsaved, leaving } = kit.get();
-      if (unsaved && !leaving) { kit.change({ leaving: true }); kit.say('config.lose'); return; }
+      if (kit.isUnsaved() && !kit.get().leaving) { kit.change({ leaving: true }); kit.say('config.lose'); return; }
       await kit.act('project.choose', undefined, async (project) => {
         if (!project) { kit.change({ leaving: false }); return; }
         if (project.path === kit.get().project?.path) { kit.change({ leaving: false, example: false }); return; }

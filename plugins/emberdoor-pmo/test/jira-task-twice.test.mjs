@@ -21,19 +21,20 @@ async function staysUnknown({ run, writes }, input, sentAt, detail) {
 
 test('B1: a second attempt is protected like the first: its request may still arrive', withJira({}, async (s) => {
   const { jira, run } = s;
-  jira.faults = { [COMMENT]: drop };
-  assert.equal((await run(SAY)).call.outcome, 'unknown');
+  const MOVING = 'POST /issue/PRE-70/transitions';
+  jira.faults = { [MOVING]: drop };
+  assert.equal((await run(MOVE)).call.outcome, 'unknown');
   jira.now = NOW + 6 * MINUTE;
-  jira.faults = { [COMMENT]: arrivesLater(jira) };
+  jira.faults = { [MOVING]: arrivesLater(jira) };
   const first = ago(0).first;
-  assert.equal((await run({ ...SAY, sentAt: { first, last: first } })).call.outcome, 'unknown');
+  assert.equal((await run({ ...MOVE, sentAt: { first, last: first } })).call.outcome, 'unknown');
   jira.faults = {};
   const both = { first, last: ago(-6).last };
-  await staysUnknown(s, SAY, both, 'too-early');
+  await staysUnknown(s, MOVE, both, 'too-early');
   jira.late();
   jira.now = NOW + 20 * MINUTE;
-  assert.equal((await run({ ...SAY, sentAt: both })).call.outcome, 'done');
-  assert.equal(jira.comments.length, 1);
+  assert.equal((await run({ ...MOVE, sentAt: both })).call.outcome, 'done');
+  assert.equal(jira.changes.length, 1);
 }));
 
 test('B1: a comment of the first attempt that was edited since is still found', withJira({}, async (s) => {
@@ -81,8 +82,19 @@ test('S1: "it did not happen" is believed only after the longest time that an at
   for (const input of [MOVE, TAKE, SAY]) {
     await staysUnknown(s, input, ago(181 / 60), 'too-early');
     await staysUnknown(s, input, ago(300 / 60), 'too-early');
-    assert.deepEqual(said(await s.run(look(input, ago(301 / 60)))), ['not-sent', 'did-not-happen']);
+    if (input !== SAY) assert.deepEqual(said(await s.run(look(input, ago(301 / 60)))), ['not-sent', 'did-not-happen']);
   }
+}));
+
+test('a comment that is not there may have been deleted: that it did not arrive is never said, and nothing is sent again', withJira({}, async (s) => {
+  const { jira, run } = s;
+  await staysUnknown(s, SAY, ago(301 / 60), 'not-seen');
+  jira.faults = { [COMMENT]: applied(drop) };
+  await run(SAY);
+  jira.faults = {};
+  jira.comments = [];
+  jira.now = NOW + 600 * MINUTE;
+  await staysUnknown(s, SAY, ago(0), 'not-seen');
 }));
 
 const other = (n, at) => ({ id: String(20000 + n), author: { accountId: 'somebody-else' }, created: new Date(at).toISOString(), body: doc(`Comment ${n}`) });
@@ -97,7 +109,7 @@ test('S2: with more new comments than are read, nobody can tell', withJira({}, a
   // The same number of comments, but the oldest one read is from long before the attempt: all that came after it were read.
   jira.now = NOW + 6 * MINUTE;
   jira.comments = Array.from({ length: 501 }, (x, n) => other(n, NOW - 600 * MINUTE));
-  assert.deepEqual(said(await run(look(SAY, ago(0)))), ['not-sent', 'did-not-happen']);
+  await staysUnknown(s, SAY, ago(0), 'not-seen');
 }));
 
 test('S2: a comment that slips between two pages, because a newer one was deleted, is not taken for missing', withJira({}, async (s) => {
@@ -207,7 +219,7 @@ test('with two clocks that do not agree no time proves anything', withJira({}, a
   s.jira.faults = { 'GET /myself': (res, answer) => { res.setHeader('Date', new Date(NOW - 2 * MINUTE).toUTCString()); reply(...answer())(res); } };
   for (const input of [MOVE, TAKE, SAY]) await staysUnknown(s, input, ago(30), 'clocks-differ');
   s.jira.faults = {};
-  assert.deepEqual(said(await s.run(look(SAY, ago(30)))), ['not-sent', 'did-not-happen']);
+  for (const input of [MOVE, TAKE]) assert.deepEqual(said(await s.run(look(input, ago(30)))), ['not-sent', 'did-not-happen']);
 }));
 
 test('S5: only a connection that was never made is "not sent"', withJira({}, async ({ jira, run, deps, writes }) => {

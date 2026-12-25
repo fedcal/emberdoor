@@ -120,6 +120,46 @@ const runScript = (args, env) => new Promise((done) => {
   child.on('close', (code) => done({ code, result: JSON.parse(out) }));
 });
 
+/** Runs the command against a stand-in with one issue, and with a new empty folder for its file. */
+async function withOneIssue(body) {
+  const answers = { '/myself': ME[1], '/project/PROJ': PROJECT[1], '/search/jql': { issues: [{ key: 'PROJ-1' }], isLast: true } };
+  const server = http.createServer((req, res) => {
+    res.end(JSON.stringify(answers[new URL(req.url, 'http://stand.in').pathname.replace('/rest/api/3', '')]));
+  });
+  await new Promise((up) => server.listen(0, '127.0.0.1', up));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-read-out-'));
+  const env = { JIRA_BASE_URL: `http://127.0.0.1:${server.address().port}`, JIRA_EMAIL: 'a', JIRA_API_TOKEN: 'b', JIRA_PROJECT_KEY: 'PROJ' };
+  try {
+    await body({ dir, env });
+  } finally {
+    server.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('--out writes the issues to the file and says where, and a run that cannot read leaves no older file', async () => {
+  await withOneIssue(async ({ dir, env }) => {
+    const out = path.join(dir, 'issues.json');
+    fs.writeFileSync(out, 'from an earlier run');
+    const { code, result } = await runScript(['--out', out], env);
+    assert.deepEqual([code, result], [0, { status: 'ok', note: '1 issues', out }]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), { status: 'ok', note: '1 issues', warnings: [], issues: [{ key: 'PROJ-1' }] });
+
+    const blocked = await runScript(['--out', out], { ...env, JIRA_API_TOKEN: '' });
+    assert.deepEqual([blocked.code, blocked.result.reason], [2, 'could not read: not set: JIRA_API_TOKEN']);
+    assert.equal(fs.existsSync(out), false);
+  });
+});
+
+test('a file that cannot be written is the reason given, and not a fault of the program', async () => {
+  await withOneIssue(async ({ dir, env }) => {
+    // A folder that is not there: refused with the same code on every system.
+    const out = path.join(dir, 'no-such-folder', 'issues.json');
+    const { code, result } = await runScript(['--out', out], env);
+    assert.deepEqual([code, result], [2, { status: 'blocked', reason: `could not read: ENOENT: no such file or directory, open '${out}'` }]);
+  });
+});
+
 test('a crash or a bad option exits 2 with "could not read", never the code of a partial read', async () => {
   const server = http.createServer((req, res) => {
     res.end(JSON.stringify(req.url.includes('/search/jql') ? ANONYMOUS[1] : req.url.endsWith('/myself') ? ME[1] : PROJECT[1]));

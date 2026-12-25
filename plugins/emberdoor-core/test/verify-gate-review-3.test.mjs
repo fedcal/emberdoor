@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadStacks } from '../lib/stack-data.mjs';
-import { project, tempDir, user, say, call, edit, sh, notification, stop, verdictOn, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, NEUTRAL, SILENT, BUDGET_MS } from './gate-harness.mjs';
+import { project, tempDir, user, say, call, edit, sh, notification, stop, verdictOn, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
 
 after(cleanUp);
 const inSrc = (root) => path.join(root, 'src', 'a.js');
@@ -18,7 +18,7 @@ describe('what a line hides: substitutions, here-documents, builtins that set va
     const root = project();
     const started = Date.now();
     const r = stop(root, CLAIM, [...base(root), ran(root), sh(`echo ${'$('.repeat(20_000)}x${')'.repeat(20_000)}`, SILENT)]);
-    assert.ok(Date.now() - started < BUDGET_MS);
+    assert.ok(Date.now() - started < 3000, `took ${Date.now() - started} ms`);
     assert.equal(r.unproved, true, 'the run is stale: something after it may have written');
   });
   test('a here-document fed to a shell writes what its commands write', () => {

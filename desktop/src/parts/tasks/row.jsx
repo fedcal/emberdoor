@@ -39,15 +39,15 @@ export function HereMark() {
   return <Badge tone="info" data={{ mark: 'local' }}>{t('tasks.from.local')}</Badge>;
 }
 
-/** The name, that opens the task, and under it where it is from. One that is only here says so in words. */
-export function TaskName({ row }) {
+/** The name, that opens the task, and under it where it is from. One that is only here says so in words. `id` is for the keyboard to be taken there. */
+export function TaskName({ row, id }) {
   const { t } = useInterface();
   const open = useOpenTask();
   const { nameOf } = useTaskWords();
   const marks = [isHere(row) && <HereMark key="here" />, row.toSend && <Badge key="send" tone="warning" data={{ mark: 'to-send' }}>{t('tasks.to-send')}</Badge>].filter(Boolean);
   return (
     <Stack space="hair">
-      <Link onPress={() => open(row)}>{nameOf(row)}</Link>
+      <Link id={id} onPress={() => open(row)}>{nameOf(row)}</Link>
       {!isHere(row) && <Words quiet small>{t('tasks.source', { platform: t(`tasks.from.${row.provider}`) })}</Words>}
       {marks.length > 0 && <Row>{marks}</Row>}
     </Stack>

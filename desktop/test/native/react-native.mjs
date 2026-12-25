@@ -16,14 +16,14 @@ const PROPS = {
   Pressable: [...SHARED, 'aria-checked', 'aria-expanded', 'disabled', 'onPress', 'onHoverIn', 'onHoverOut', 'onFocus', 'onBlur'],
   Modal: ['children', 'visible', 'transparent', 'animationType', 'onRequestClose', 'onDismiss'], // `onDismiss` is called on iOS and by the web, so nothing may depend on it alone.
   ActivityIndicator: [...SHARED, 'animating', 'color', 'size', 'hidesWhenStopped'],
-  TextInput: [...SHARED, 'value', 'onChangeText', 'onSubmitEditing', 'submitBehavior', 'autoComplete', 'autoCapitalize', 'autoCorrect', 'spellCheck'],
+  TextInput: [...SHARED, 'value', 'multiline', 'onChangeText', 'onSubmitEditing', 'submitBehavior', 'autoComplete', 'autoCapitalize', 'autoCorrect', 'spellCheck'],
 };
 const BOX = ['alignItems', 'alignSelf', 'backgroundColor', 'borderBottomColor', 'borderBottomWidth', 'borderColor', 'borderLeftColor', 'borderLeftWidth', 'borderRadius', 'borderRightColor', 'borderRightWidth', 'borderStyle', 'borderTopColor', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderTopWidth', 'borderWidth', 'bottom', 'boxShadow', 'columnGap', 'flex', 'flexBasis', 'flexDirection', 'flexGrow', 'flexShrink', 'flexWrap', 'gap', 'height', 'justifyContent', 'left', 'marginRight', 'marginTop', 'maxWidth', 'minHeight', 'minWidth', 'overflow', 'padding', 'paddingBottom', 'paddingHorizontal', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingVertical', 'pointerEvents', 'position', 'right', 'rowGap', 'top', 'transform', 'width', 'zIndex'];
-const TEXT = [...BOX, 'color', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'textAlign', 'textDecorationLine'];
+const TEXT = [...BOX, 'color', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'letterSpacing', 'lineHeight', 'textAlign', 'textDecorationLine'];
 /** What is said with a word; every other text value is a colour, a percentage or `auto`. */
 const WORDS = {
   position: ['absolute', 'relative'], flexDirection: ['row', 'column'], flexWrap: ['wrap', 'nowrap'], alignItems: ['center', 'flex-start', 'stretch'], alignSelf: ['center', 'stretch'], justifyContent: ['center', 'flex-start', 'space-between'], borderStyle: ['dashed'], overflow: ['hidden'], pointerEvents: ['none'],
-  fontWeight: ['300', '400', '500', '600', '700'], textAlign: ['center', 'left', 'right'], textDecorationLine: ['underline'], fontFamily: ['monospace'],
+  fontWeight: ['300', '400', '500', '600', '700'], textAlign: ['center', 'left', 'right'], textDecorationLine: ['underline', 'line-through'], fontStyle: ['italic'], fontFamily: ['monospace'],
 };
 
 /** A shadow is a list of these, and a transform a list of one name each. */

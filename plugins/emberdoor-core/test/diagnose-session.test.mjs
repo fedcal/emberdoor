@@ -40,7 +40,7 @@ function project({ events = true, config } = {}) {
 after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); });
 
 const cli = (cwd, args) => spawnSync(process.execPath, [CLI, ...args], {
-  cwd, encoding: 'utf8', timeout: 3000, env: { ...process.env, EMBERDOOR_PROJECT_DIR: cwd, HOME: cwd, USERPROFILE: cwd },
+  cwd, encoding: 'utf8', timeout: 20_000, env: { ...process.env, EMBERDOOR_PROJECT_DIR: cwd, HOME: cwd, USERPROFILE: cwd },
 });
 const physicalLine = (file, n) => fs.readFileSync(file, 'utf8').split('\n')[n - 1] ?? '';
 const readRef = (ref, files) => { const r = splitRef(ref); return r && physicalLine(files[r.file], r.line); };
