@@ -221,7 +221,13 @@ spiega [Registri](/it/reference/registers/).
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `alert-triager` | `haiku` | `low` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
 <!-- gen:agents:end -->
 
 ## Skill

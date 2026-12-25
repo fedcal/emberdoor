@@ -8889,8 +8889,10 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] A platform access check reads an exported user and permission list (REQ-CONS-TECH-062).
 - [ ] A release plan for the vendor's next version and a regression pack with one test per customisation validate on fixtures (REQ-CONS-TECH-063, -064).
 - [ ] Every vendor fact carries a dated source; none is stated from memory.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
-      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89). **Met:**
+      `node --test plugins/emberdoor-core/test/departments.test.mjs` over the roles in `departments.json`; the
+      "never" line is on the plugin page and on `start/limits`.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `platform-profile-check.mjs` **(new)**, `customisation-check.mjs` **(new)**, `platform-access-check.mjs` **(new)**, `/emberdoor-platforms:plan-platform-release` **(new)**, `platform-regression-check.mjs` **(new)**, `/emberdoor-embedded:review-firmware-update` **(new)**, `update-manifest-check.mjs` **(new)**, `device-secret-check.mjs` **(new)**.
@@ -8961,8 +8963,10 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] A skills and capacity register and a learning plan bound to a skills gap validate on fixtures (REQ-CONS-STRAT-013, -031, -032).
 - [ ] The register is one input to M72's competence record where M72 ships first, never a second file.
 - [ ] A register that names people is flagged for the privacy review of `privacy-engineer` before any outward use.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
-      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89). **Met:**
+      `node --test plugins/emberdoor-core/test/departments.test.mjs` over the roles in `departments.json`; the
+      "never" line is on the plugin page and on `start/limits`.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `skills-lint.mjs` **(new)**, `/emberdoor-people:plan-capacity` **(new)**, `/emberdoor-people:plan-learning` **(new)**, `check-departments.mjs` **(new)**.
@@ -9104,8 +9108,10 @@ this milestone adds to that asset instead of creating a second one.
       Shipped as three registers read by `emberdoor register check` (`audit-requests`, `control-tests`, `audit-units`), not as
       the three scripts the requirement names; its six criteria are tests in `plugins/emberdoor-assurance/test/registers.test.mjs`.
 - [ ] The assurance role agents and skills ship with their reason and signal, and their gates keep preparer and reviewer separate (REQ-CONS-FIN-015, -016).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
-      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89). **Met:**
+      `node --test plugins/emberdoor-core/test/departments.test.mjs` over the roles in `departments.json`; the
+      "never" line is on the plugin page and on `start/limits`.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `control-test-check.mjs` **(new)**, `audit-plan-check.mjs` **(new)**, `/emberdoor-assurance:prepare-audit-file` **(new)**, `/emberdoor-assurance:plan-internal-audit` **(new)**, `/emberdoor-assurance:test-controls` **(new)**, `claims-lint.mjs` **(new)**, `/emberdoor-accounting:reconcile-account` **(new)**, `/emberdoor-accounting:close-period` **(new)**, `/emberdoor-accounting:draft-statements` **(new)**, `/emberdoor-accounting:record-accounting-policy` **(new)**, `scripts/close-checklist-check.mjs` **(new)**, `scripts/statements-tie-check.mjs` **(new)**, and 1 more in the register's requirements.
@@ -9436,6 +9442,7 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] Every artefact carries the fixed statement of M112, and the promotion rules for medicines and devices are not assumed covered (Q147, closed in part by D97 to D99).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+      Stays out: D43 writes no role agent per industry.
 - [ ] Added by revision 2i (D85): the research toward a US healthcare (HIPAA) pack is recorded as a
       brief in which `evidence-verifier` has read every legal value at the official source before it
       becomes data; until the pack exists, the limits page says US healthcare rules are not covered.

@@ -18,6 +18,13 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Signing in to a tenant or calling its API.
 - Licence, roadmap or support terms of a vendor.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `platform-configuration-engineer`: Do not use to deploy, to sign in to a tenant, or to decide whether to customise (platform-fit-analyst).
+- `platform-fit-analyst`: Do not use to make the change (platform-configuration-engineer) or choose a platform.
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -47,7 +54,10 @@ Declared input → output: `repository and owner answers -> platform-profile and
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `platform-configuration-engineer` | Use when metadata, configuration or extension code of a packaged platform is being changed, in the project's files, to record it with its reason and a test. Do not use to deploy, to sign in to a tenant, or to decide whether to customise (platform-fit-analyst). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-configuration-engineer.json` |
+| `platform-fit-analyst` | Use when a requirement is about to be met by customising a packaged platform (SAP, Salesforce, ServiceNow and the like): use the standard, configure, extend, or change the process. Do not use to make the change (platform-configuration-engineer) or choose a platform. | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-fit-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills

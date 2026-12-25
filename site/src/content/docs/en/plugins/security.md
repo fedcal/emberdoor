@@ -216,7 +216,13 @@ These registers name people and say where systems are weak: keep `.emberdoor/reg
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `alert-triager` | `haiku` | `low` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
 <!-- gen:agents:end -->
 
 ## Skills

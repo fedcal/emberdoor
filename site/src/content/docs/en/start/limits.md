@@ -298,6 +298,20 @@ what its pages say. That is for the tests, the reviews and your own reading.
 - It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
 - An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
 
+## What a department never does
+
+Each department page states what it never does. These are the lines of the departments whose role
+agents are all in place.
+
+- **People** (`emberdoor-people`). It never rates, ranks or compares anyone, and it never says who to
+  hire, pay, promote, keep or let go.
+- **Assurance** (`emberdoor-assurance`). It never issues an audit opinion, a certificate or a
+  conclusion, and it never chooses a sample.
+- **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
+  terms are without a dated source you can open. It does not sign in to a tenant.
+
+These lines are instructions given to the agents, not a gate, so a person still checks the output.
+
 ## Asked for and declined
 
 These were proposed as requirements and are not planned. The [requirements register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md) records each one.

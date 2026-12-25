@@ -27,6 +27,15 @@ test('a missing plugin, a missing row, a plan with no milestone and an unknown c
   assert.match(withRows([{ ...core, emits: ['nothing.v9'] }, ...rest]).join(), /the contract nothing\.v9, which does not exist/);
 });
 
+test('a role agent that does not exist, or has no reason, is named', () => {
+  const [core, ...rest] = doc.departments;
+  const roles = (list) => withRows([{ ...core, roles: list }, ...rest]).join('\n');
+  assert.match(roles([{ agent: `emberdoor-core:${'nobody'}`, reason: 'r' }]), /names the role agent \S+:nobody, and there is no such agent/);
+  assert.match(roles([{ agent: 'emberdoor-core:context-broker', reason: ' ' }]), /emberdoor-core:context-broker with no reason/);
+  assert.match(roles([{ agent: 'context-broker', reason: 'r' }]), /is not written plugin:name/);
+  assert.equal(roles([{ agent: 'emberdoor-core:context-broker', reason: 'r' }]), '');
+});
+
 test('a project adds its own department and cannot redefine one of ours', () => {
   const own = path.join(root, '.emberdoor', 'departments.json');
   fs.mkdirSync(path.dirname(own), { recursive: true });

@@ -315,6 +315,20 @@ la tua lettura.
 - Trova un file che cita una politica solo dal testo `policy: <file>@<versione>`. Un prezzo copiato in una pagina non viene trovato.
 - A un agente si chiedono i segnali, ma nulla lo obbliga a inviarne uno. Lo smistamento è stato provato su ondate inventate, non in un'esecuzione con un modello.
 
+## Che cosa un reparto non fa mai
+
+Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno tutti i
+loro agenti di ruolo.
+
+- **Persone** (`emberdoor-people`). Non valuta, non mette in classifica e non confronta nessuno, e non
+  dice mai chi assumere, pagare, promuovere, tenere o allontanare.
+- **Revisione interna** (`emberdoor-assurance`). Non emette mai un giudizio di revisione, un certificato
+  o una conclusione, e non sceglie mai un campione.
+- **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
+  condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
+
+Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
+
 ## Richiesti e rifiutati
 
 Sono stati proposti come requisiti e non sono previsti. Il [registro dei requisiti](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md) li riporta uno per uno.

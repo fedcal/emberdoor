@@ -20,6 +20,12 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Generating images, video or voice.
 - Launch timing and publishing cadence (`emberdoor-growth`).
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `content-editor`: Do not use to set positioning (positioning-strategist), time a launch, or publish anything.
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -49,7 +55,9 @@ Declared input → output: `brief and sources -> post package, checked`.
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `content-editor` | Use when outbound copy (a release announcement, a post) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, or publish anything. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
 <!-- gen:agents:end -->
 
 ## Skills

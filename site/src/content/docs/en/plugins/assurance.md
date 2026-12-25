@@ -89,7 +89,17 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `audit-file-preparer` | `sonnet` | `medium` | 40 | all tools |  |
+| `controls-tester` | `sonnet` | `medium` | 40 | all tools |  |
+| `internal-audit-analyst` | `sonnet` | `medium` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `audit-file-preparer` | Use when an auditor, grant examiner or customer sent a list of requested documents and each item needs its file and fingerprint, or a reason. Do not use to test a control (controls-tester), to plan examinations (internal-audit-analyst), or to send anything. | `handoff.v2` → `.emberdoor/blackboard/<wave>/audit-file-preparer.json` |
+| `controls-tester` | Use to re-perform one control over one period from the records and write the test down so a second person can repeat it. Do not use to choose or size a sample (a person does), to plan what gets examined (internal-audit-analyst), or to test software. | `handoff.v2` → `.emberdoor/blackboard/<wave>/controls-tester.json` |
+| `internal-audit-analyst` | Use to examine another team's work against a named written criterion that you did not help produce, or to plan which areas are examined. Do not use to test one control over a period (controls-tester), to assemble an examiner's request list (audit-file-preparer), or to review code. | `handoff.v2` → `.emberdoor/blackboard/<wave>/internal-audit-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Hooks
@@ -102,5 +112,5 @@ This plugin registers no hooks.
 
 - It does not judge whether a document is right, a sample large enough or a rating correct.
 - It sends nothing to the examiner. You do.
-- It has no role agents yet, and it does not write review or workpaper records.
+- It does not write review or workpaper records yet.
 - A file recorded without its fingerprint passes, and later changes to it are not seen.

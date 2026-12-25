@@ -45,6 +45,9 @@
         "plan.v1",
         "requirement.v1",
         "risk.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-dev:landscape-architect", "reason": "Keeps the record of many systems and their dispositions; solution-architect decides inside one system."}
       ]
     },
     {
@@ -152,6 +155,10 @@
         "adr.v1",
         "finding.v1",
         "plan.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."},
+        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."}
       ]
     },
     {
@@ -173,6 +180,11 @@
         "finding.v1",
         "plan.v1",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-research:technology-strategist", "reason": "Sequences taken decisions into a dated adopt, hold and retire plan; tech-scout compares candidates."},
+        {"agent": "emberdoor-research:domain-researcher", "reason": "Already ships and covers the research desk of M131; no research agent is written for it."},
+        {"agent": "emberdoor-research:evidence-verifier", "reason": "Already ships and covers checking a claim of the research desk; no second verifier is written."}
       ]
     },
     {
@@ -190,6 +202,9 @@
         "estimate.v1",
         "plan.v1",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-economics:treasury-analyst", "reason": "Keeps the weekly cash position and creditors; business-case-analyst works on multi-year cash flow and finops-analyst on cloud spend."}
       ]
     },
     {
@@ -209,6 +224,9 @@
         "handoff.v1",
         "pack.v2",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."}
       ]
     },
     {
@@ -261,7 +279,11 @@
       "status": "planned",
       "milestone": "M18",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-accounting:ledger-preparer", "reason": "Turns documents and bank lines into journal entries; cost-engineer tracks budget consumption, not ledger entries."},
+        {"agent": "emberdoor-accounting:close-controller", "reason": "Runs a period close in order and stops at the first failed check; no other agent owns that order."}
+      ]
     },
     {
       "id": "emberdoor-marketing",
@@ -270,7 +292,10 @@
       "status": "planned",
       "milestone": "M25",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-marketing:content-editor", "reason": "Writes the outbound copy; positioning-strategist states that it does not."}
+      ]
     },
     {
       "id": "emberdoor-sales",
@@ -279,7 +304,10 @@
       "status": "planned",
       "milestone": "M24",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-sales:revenue-analyst", "reason": "Reads price and promotion findings; business-case-analyst models a price already chosen."}
+      ]
     },
     {
       "id": "emberdoor-support",
@@ -297,7 +325,10 @@
       "status": "planned",
       "milestone": "M28",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-people:capability-planner", "reason": "Sets the skills and hours a plan asks for beside what holders have shown; collaborator-scout finds a person once a gap is named and never measures it."}
+      ]
     },
     {
       "id": "emberdoor-procurement",
@@ -315,7 +346,10 @@
       "status": "planned",
       "milestone": "M34",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-security:alert-triager", "reason": "Gives each saved alert a disposition with its evidence; appsec-reviewer reviews code, not an alert queue."}
+      ]
     },
     {
       "id": "emberdoor-infra",
@@ -387,7 +421,10 @@
       "status": "planned",
       "milestone": "M117",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-service:service-manager", "reason": "Owns the service definition and the readiness review; sre-planner sets the objectives the definition refers to."}
+      ]
     },
     {
       "id": "emberdoor-platforms",
@@ -396,7 +433,11 @@
       "status": "planned",
       "milestone": "M118",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-platforms:platform-fit-analyst", "reason": "Decides per requirement how far to customise a packaged platform; no other agent works on that choice."},
+        {"agent": "emberdoor-platforms:platform-configuration-engineer", "reason": "Changes platform configuration through vendor tooling and records it; no other agent owns that register."}
+      ]
     },
     {
       "id": "emberdoor-sustainability",
@@ -414,7 +455,12 @@
       "status": "planned",
       "milestone": "M124",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-assurance:internal-audit-analyst", "reason": "Examines another team's work against a written criterion it did not help produce; compliance-engine assesses code against pack controls, not a process."},
+        {"agent": "emberdoor-assurance:controls-tester", "reason": "Re-performs one control for a period on a sample a person chose; evidence-grader grades a piece of evidence and draws no sample."},
+        {"agent": "emberdoor-assurance:audit-file-preparer", "reason": "Turns an examiner's request list into a fingerprinted index; no other agent works from an external request list."}
+      ]
     },
     {
       "id": "emberdoor-risk",
@@ -423,7 +469,12 @@
       "status": "planned",
       "milestone": "M125",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-risk:obligations-analyst", "reason": "Starts from the organisation's own obligations; compliance-engine starts from a pack."},
+        {"agent": "emberdoor-risk:resilience-planner", "reason": "Plans business continuity; sre-planner plans the reliability of a service."},
+        {"agent": "emberdoor-pmo:risk-manager", "reason": "REQ-CONS-FIN-030 reuses it for identifying and scoring risks, so no second risk agent is written; the enterprise register is kept by its own skill."}
+      ]
     },
     {
       "id": "emberdoor-tax",
@@ -432,7 +483,10 @@
       "status": "planned",
       "milestone": "M123",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-tax:tax-position-analyst", "reason": "Prepares facts, source and question for an adviser; funding-analyst covers incentive principles only."}
+      ]
     },
     {
       "id": "emberdoor-deals",
@@ -441,7 +495,10 @@
       "status": "planned",
       "milestone": "M126",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-deals:transaction-coordinator", "reason": "Keeps a transaction's data room index consistent; no other agent keeps a transaction's records."}
+      ]
     },
     {
       "id": "emberdoor-games",

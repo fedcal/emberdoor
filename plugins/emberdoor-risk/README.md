@@ -20,6 +20,13 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Saying that a business complies, or that a rule applies to it.
 - Security threats in a system (`emberdoor-dev`).
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `obligations-analyst`: Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates.
+- `resilience-planner`: Do not use for software service targets (sre-planner), a live incident or backup configuration.
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -49,7 +56,10 @@ Declared input → output: `the owner's answers + project files -> .emberdoor/re
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `obligations-analyst` | Use to tie each rule a business must follow to a control, an owner and evidence, and list the rules with nothing behind them. Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/obligations-analyst.json` |
+| `resilience-planner` | Use to record what a business cannot stop doing, how fast each activity must return, what it depends on and when a recovery was last tried. Do not use for software service targets (sre-planner), a live incident or backup configuration. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/resilience-planner.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -78,7 +88,6 @@ emberdoor-risk has no configuration file of its own. It reads `risk.exerciseInte
 
 - It cannot see a risk, a rule or an activity that nobody wrote down.
 - The financial-crime programme file, the investigation file and the model registers are not built yet.
-- No role agents yet.
 
 ## Documentation
 

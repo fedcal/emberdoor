@@ -20,6 +20,12 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Deploying, monitoring or running an incident.
 - Stating an availability figure.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `service-manager`: Do not use to set objectives (sre-planner), deploy, run an incident, or write a change record.
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -49,7 +55,9 @@ Declared input → output: `landscape, runbooks and SLO files -> services and re
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `service-manager` | Use when a system is about to be, or already is, relied on by someone other than its author: its service definition, readiness review and periodic review. Do not use to set objectives (sre-planner), deploy, run an incident, or write a change record. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/service-manager.json` |
 <!-- gen:agents:end -->
 
 ## Skills

@@ -117,13 +117,13 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-31 plugin (13 stabili e 18 in incubazione), 83 agenti, 138 skill e venticinque schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+31 plugin (13 stabili e 18 in incubazione), 105 agenti, 138 skill e venticinque schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
 ls -d plugins/*/.claude-plugin | wc -l # 31 plugins
-ls -d plugins/*/agents/* | wc -l        # 83 agents
+ls -d plugins/*/agents/* | wc -l        # 105 agents
 ls -d plugins/*/skills/* | wc -l        # 138 skills
 ls plugins/emberdoor-core/schemas | wc -l # 25 schemas
 node --test 'plugins/*/test/*.test.mjs' # 9128 tests, 0 failures
