@@ -1,46 +1,15 @@
-import { countsOf, nameOf, roomsOf, seen } from '../../core/engine/places.mjs';
+import { countsOf, roomsOf, seen } from '../../core/engine/places.mjs';
 import { plain } from '../../core/plain.mjs';
-import { stripOf } from '../../core/tasks/page.mjs';
 import { when } from '../../core/when.mjs';
 import { departmentOf } from '../../ui/figures.jsx';
-import { Badge, Button, Choice, CycleLine, Disclosure, ExampleNote, Facts, Frame, Link, Message, OpenProject, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Choice, Disclosure, ExampleNote, Facts, Frame, Link, Message, OpenProject, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
-import { House } from '../../ui/room.jsx';
+import { House, Movement, TaskPlace, useIsThere, useSay } from '../../ui/room.jsx';
 import { PageState, TaskList } from '../../ui/task-pieces.jsx';
 
-const TONES = { seated: 'neutral', working: 'info', waiting: 'info', asking: 'warning', delivered: 'success', ended: 'neutral', stopped: 'danger', 'not-known': 'unmeasured' };
 const LEGEND = ['agent', 'working', 'asking', 'delivered', 'resting', 'not-known', 'empty'];
-/** A page that is there: a way that leads nowhere is not shown. */
-const useIsThere = () => { const { parts } = useInterface(); return (id) => parts.some((part) => part.id === id && part.screen); };
 /** `github:owner/repository#70` is called 70. */
 const keyOf = (taskId) => plain(taskId.slice(taskId.lastIndexOf('#') + 1));
-
-/** The word of a state is not enough for two figures that look the same: which of the facts it is stands under it. */
-function factOf({ state, status, at, document: paper }, t, time) {
-  if (state === 'delivered') return paper;
-  if (state === 'stopped') return t(paper ? 'workspace.fact.stopped-with' : 'workspace.fact.stopped', { document: paper, time });
-  if (state === 'not-known') return at && status === null ? t('workspace.fact.silent', { time }) : t('workspace.fact.end-not-known');
-  return t(`workspace.fact.${state}`, { time });
-}
-
-/** What is said of a desk, the same words in the house and in the list. `several` tasks are told apart by their key. */
-function useSay(several) {
-  const { t, state: { settings: { language } } } = useInterface();
-  const nameIn = (agent) => (agent === null ? t('workspace.helper') : plain(nameOf(agent)));
-  const say = (desk) => {
-    const state = t(desk.left ? 'workspace.state.left' : desk.state === 'stopped' ? `workspace.state.${desk.status}` : `workspace.state.${desk.state}`);
-    const fact = desk.left ? t('workspace.fact.left') : factOf({ ...desk, document: desk.document && plain(desk.document) }, t, desk.at && when(desk.at, language, 'hour'));
-    return { name: nameIn(desk.agent), ...(desk.agent === null ? {} : { language: 'en' }), state, tone: desk.left ? 'neutral' : TONES[desk.state], more: several ? t('workspace.of-task', { key: keyOf(desk.taskId), fact }) : fact };
-  };
-  return { say, nameIn };
-}
-
-/** The choice "Movement" of the settings, where one needs it. When the computer asks for less motion there is nothing to stop. */
-function Movement() {
-  const { t, session, moves, platform } = useInterface();
-  if (platform.useLess().motion) return <Words quiet small>{t('workspace.motion.system')}</Words>;
-  return <Button id="workspace-motion" onPress={() => session.changeSetting('motion', moves ? 'none' : 'system')}>{t(moves ? 'workspace.motion.stop' : 'workspace.motion.start')}</Button>;
-}
 
 /** Whose turn it is: who has a hand up, or the task that is open. */
 function YourDesk({ desks, nameIn }) {
@@ -108,13 +77,6 @@ function Looks({ look, tasks }) {
   );
 }
 
-/** Where the open task is, when the desks are of that one alone. */
-function Strip({ tasks }) {
-  const { t, state: { task } } = useInterface();
-  if (task?.state !== 'read' || tasks.length !== 1 || task.id !== tasks[0]) return null;
-  return <CycleLine steps={stripOf(task.step).map(({ id, state }) => ({ id, state, name: t(`task.station.${id}`), say: t(`task.place.${state}`) }))} label={t('task.strip')} />;
-}
-
 function Ways() {
   const { t, session } = useInterface();
   const isThere = useIsThere();
@@ -132,11 +94,11 @@ function Workspace({ workspace: { desks: all, last }, look }) {
   const { say, nameIn } = useSay(tasks.length > 1);
   const only = tasks.length > 1 && (look.only === 'awake' || tasks.includes(look.only)) ? look.only : 'all';
   const shown = now.filter(({ taskId, state, left }) => only === 'all' || (only === 'awake' ? !left && AWAKE.includes(state) : taskId === only));
-  const onOpen = isThere('worker') ? ({ id }) => session.openWorker(id) : undefined;
+  const onOpen = isThere('worker') ? ({ id }) => { session.openWorker(id); return session.show('worker'); } : undefined;
   const Shape = look.view === 'list' ? Rows : Rooms;
   return (
     <>
-      <Strip tasks={tasks} />
+      {tasks.length === 1 && <TaskPlace taskId={tasks[0]} />}
       <Looks look={{ ...look, only }} tasks={tasks} />
       <Legend />
       <YourDesk desks={now} nameIn={nameIn} />

@@ -20,7 +20,7 @@ const NONE = Object.freeze([]);
 const MOST_PAST = 50;
 export const emptyPlaces = () => Object.freeze({ made: 0, tasks: Object.freeze({}), last: null });
 const EMPTY_TASK = Object.freeze({ room: emptyRoom(), past: NONE, desks: NONE });
-const NOBODY = Object.freeze({ state: 'seated', status: null, document: null, handed: false, over: false, at: null, walk: null, fresh: false, left: false, worker: null });
+const NOBODY = Object.freeze({ state: 'seated', status: null, tool: null, caller: null, document: null, handed: false, over: false, late: false, at: null, walk: null, fresh: false, left: false, worker: null });
 
 const newDesk = (places, taskId, agent, more) => {
   const id = `desk-${places.made + 1}`;
@@ -72,21 +72,21 @@ function stateOf({ state, status }, { asking, handed, paper }) {
 
 /** The run is over, or another one has begun, and nobody will say how this work ended. */
 const abandoned = (desk) => (desk.worker === null || desk.over || desk.left ? desk
-  : Object.freeze({ ...desk, state: desk.handed ? 'delivered' : 'not-known', status: 'not-known', over: true, walk: null, fresh: false }));
+  : Object.freeze({ ...desk, state: desk.handed ? 'delivered' : 'not-known', status: 'not-known', tool: null, over: true, walk: null, fresh: false }));
 
 /** News of the worker itself, that says it is at work: what it handed over is no longer the last thing it did. */
 const GOES_ON = Object.freeze(['worker-started', 'worker-busy', 'question', 'waiting-for-service']);
 
 /**
- * A desk after an event. Once its worker has ended it takes no more news of that run, but for one: a document is told when
- * the program has read it, and that can be after the end. Without it the desk would say that there is none.
+ * A desk after an event. Once its worker has ended it takes no more news of that run, but for one valid document, and that
+ * once: it is told when the program has read it, which can be after the end. Without it the desk would say that there is none.
  */
 function changed(desk, room, event) {
   const { worker } = desk;
   const record = worker && !desk.left && worker.runId === room.runId ? room.workers.find(({ id, run }) => id === worker.id && run === worker.run) : undefined;
-  const isMine = event.worker?.id === worker?.id && event.worker !== undefined;
+  const isMine = event.worker !== undefined && event.worker.id === worker?.id && event.worker.run === worker.run;
   const given = isMine && event.kind === 'handoff' && event.handoff.valid;
-  if (record === undefined || (desk.over && !given)) return desk;
+  if (record === undefined || (desk.over && (!given || desk.late))) return desk;
   if (room.ended !== null) return abandoned(desk);
   const paper = given ? event.handoff.file : desk.document;
   const handed = given || (desk.handed && !(isMine && GOES_ON.includes(event.kind)));
@@ -94,18 +94,19 @@ function changed(desk, room, event) {
   const heard = given || (isMine && record.heardAt === event.at);
   if (!heard && state === desk.state) return desk;
   const over = record.state === 'ended';
-  return Object.freeze({ ...desk, state, document: paper, handed, over, status: over ? record.status : null, at: heard ? event.at : desk.at, walk: null, fresh: state !== desk.state && state !== 'not-known' });
+  return Object.freeze({ ...desk, state, tool: state === 'working' ? record.tool : null, document: paper, handed, over, late: desk.over, status: over ? record.status : null, at: heard ? event.at : desk.at, walk: null, fresh: state !== desk.state && state !== 'not-known' });
 }
 
 /** The desk of a worker that starts: the one it had, or a free one of its agent, or a new one beside them. */
-function deskFor(places, desks, { taskId, runId, worker: { id, run }, at }, agent) {
+function deskFor(places, desks, { taskId, runId, worker: { id, run }, at }, { agent, parent }, workers) {
   const isOwn = (desk) => !desk.left && desk.worker?.runId === runId && desk.worker.id === id;
   const mine = desks.filter((desk) => desk.agent === agent && (isOwn(desk) || !isBusyIn(desk, runId)));
   const own = mine.find(isOwn);
   const old = own ?? mine.find(({ left }) => !left) ?? mine[0];
   const desk = old ?? newDesk(places, taskId, agent);
   const arrives = old === undefined || old.left;
-  return Object.freeze({ ...desk, ...NOBODY, key: `${desk.id}-${runId}-${id}-${run}`, state: 'working', at, walk: arrives ? 'sit' : null, fresh: true, worker: Object.freeze({ id, run, runId }) });
+  const caller = workers.find((one) => one.id === parent)?.agent ?? null;
+  return Object.freeze({ ...desk, ...NOBODY, caller, key: `${desk.id}-${runId}-${id}-${run}`, state: 'working', at, walk: arrives ? 'sit' : null, fresh: true, worker: Object.freeze({ id, run, runId }) });
 }
 
 const TOLD = Object.freeze(['worker-started', 'worker-ended', 'question', 'handoff', 'waiting-for-service']);
@@ -115,7 +116,7 @@ function toldOf(event, before, desks) {
   if (kind === 'run-ended') return Object.freeze({ kind, taskId, agent: null, at, ended: event.ended });
   if (!TOLD.includes(kind) || !event.worker) return null;
   const desk = desks.find((one) => isAt(one, event.runId, event.worker));
-  if (!desk || desk.left || (before.includes(desk) && kind !== 'handoff')) return null;
+  if (!desk || desk.left || (before.includes(desk) && (desk.over || kind !== 'handoff'))) return null;
   const more = { 'worker-ended': { status: event.status }, handoff: { document: event.handoff?.file, valid: event.handoff?.valid } }[kind] ?? {};
   return Object.freeze({ kind, taskId, agent: desk.agent, at, ...more });
 }
@@ -131,7 +132,7 @@ function hear(places, event) {
   if (room === task.room) return places;
   const desks = task.desks.map((desk) => changed(desk, room, event));
   const comes = event.kind === 'worker-started' && !desks.some((desk) => !desk.left && isAt(desk, runId, event.worker));
-  const desk = comes ? deskFor(places, desks, event, room.workers.find(({ id }) => id === event.worker.id).agent) : null;
+  const desk = comes ? deskFor(places, desks, event, room.workers.find(({ id }) => id === event.worker.id), room.workers) : null;
   const all = desk ? withDesk(desks, desk) : desks;
   const last = toldOf(event, task.desks, all) ?? places.last;
   return withTask(places, taskId, { ...task, room, desks: all }, { made: places.made + (all.length > desks.length ? 1 : 0), last });
@@ -157,7 +158,7 @@ export function alreadySeated(places, seats) {
 }
 
 /* ---------- For the page ---------- */
-const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'document', 'at', 'walk', 'fresh', 'left']);
+const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'at', 'walk', 'fresh', 'left']);
 const pageOf = (desk) => Object.fromEntries(FOR_THE_PAGE.map((name) => [name, desk[name]]));
 /** What the window is given: the desks of the tasks that `isHere` lets through, and the last thing that happened to them. */
 export function shownOf({ tasks, last }, isHere = () => true) {
@@ -169,7 +170,7 @@ const NEEDS_NEWS = Object.freeze(['working', 'waiting']);
 /** The desks at the moment `now`, in milliseconds. After a minute without news nobody is said to be at work, and who left is gone. */
 export const seen = (desks, now) => desks.map((desk) => ({ ...desk, silent: desk.at === null || isSilent(Date.parse(desk.at), now) }))
   .filter(({ left, silent }) => !(left && silent))
-  .map(({ silent, ...desk }) => (silent && NEEDS_NEWS.includes(desk.state) ? { ...desk, state: 'not-known', walk: null, fresh: false, live: false } : { ...desk, live: !silent && !desk.left }));
+  .map(({ silent, ...desk }) => (silent && NEEDS_NEWS.includes(desk.state) ? { ...desk, state: 'not-known', tool: null, walk: null, fresh: false, live: false } : { ...desk, live: !silent && !desk.left }));
 
 const POSES = Object.freeze({ seated: 'resting', working: 'working', waiting: 'waiting', asking: 'asking', delivered: 'delivered', ended: 'resting', stopped: 'stopped', 'not-known': 'unknown' });
 /** The pose of the figure at a desk, one of STATES in brand/source/figures. Two of ours look the same there: the page writes which. */

@@ -387,6 +387,8 @@ Every page has a way back of its own.
 | `taskImport` (E-02, E-04) | `tasks` | the button "Import" of E-01, which is the main one when there is no task yet | E-01. Without a platform it leads to the Connections |
 | `taskStates` (E-03) | `tasks` | E-01, where states without a step are counted | E-01 |
 | `engineCheck` (E-37) | `workspace` | a page where a piece is missing: the import from Jira (E-02), the draft (E-06), the start of the development (E-19), the team and the departments (E-34, E-35); and the link "Check the engine" of E-31 and E-35 | the task that is open (E-08), or E-01; the departments (E-35) |
+| `worker` (E-32) | `workspace` | a desk or a row of E-31 | E-31 |
+| `handoffs` (E-33) | `workspace` | the link "All the passages" of E-31 and E-32; what a worker delivered (E-32) | E-31 |
 
 Until the first of those is built, no page leads to E-37. That is no reason for an entry: the engine is not published before them, and the tests open the page by its id.
 
