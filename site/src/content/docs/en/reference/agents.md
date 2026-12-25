@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-87 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
+92 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
 
 Agents write their artifact with the `blackboard_write` tool of the `emberdoor` MCP server, which validates it against the contract before the file lands at `.emberdoor/blackboard/<wave>/<agent>.json`. Contracts are listed in [Contracts](/en/reference/contracts/). "Max turns" is the `maxTurns` value in the file at generation time.
 
@@ -224,7 +224,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 
 ## emberdoor-economics
 
-5 agents. [Plugin page](/en/plugins/economics/)
+6 agents. [Plugin page](/en/plugins/economics/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
@@ -233,6 +233,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `cost-engineer` | `opus` | `high` | 60 | all tools | memory: project |
 | `finops-analyst` | `opus` | `high` | 60 | all tools | memory: project |
 | `funding-analyst` | `opus` | `high` | 60 | all tools | memory: project |
+| `treasury-analyst` | `sonnet` | `medium` | 40 | all tools |  |
 
 | Agent | Use it when | Writes |
 |---|---|---|
@@ -241,18 +242,33 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `cost-engineer` | Use when someone asks "how much will this cost", "how long will this take", "what is the TCO", "are we on budget", or wants a build-vs-buy number. Decomposes work into costed items, runs three-point PERT with explicit ranges, applies a reference-class sanity check against the project's own history, prices cost of delay, models multi-year TCO, and tracks consumption against budget with earned-value maths. Produces estimate.v1. | `estimate.v1` → `.emberdoor/blackboard/<wave>/cost-engineer.json` |
 | `finops-analyst` | Use when the bill is rising, when someone asks "why is our cloud spend up", "what does a request cost us", "should we buy reserved capacity", "can we cut this environment", or when cost per tenant is needed for pricing. Builds unit economics, identifies the real cost drivers per service class, evaluates commitment vs on-demand, detects waste, sets up tagging and showback, and prices the operational risk that each saving buys. | `estimate.v1` → `.emberdoor/blackboard/<wave>/finops-analyst.json` |
 | `funding-analyst` | Use when preparing a grant budget, structuring a project for a public call, setting up timesheets and evidence, planning milestone reporting, preparing for audit, or assessing whether work plausibly meets an R&D-type definition. Covers eligible vs ineligible cost structure, co-funding and aid intensity, audit trail and record retention. States the general principles and the questions to ask — never the current rates, thresholds or deadlines of any specific programme. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/funding-analyst.json` |
+| `treasury-analyst` | Use when someone asks how long the money lasts, which week is lowest, or who is owed what, from a bank balance and expected receipts and payments. Do not use for a multi-year business case (business-case-analyst), cloud spend (finops-analyst), or to move money. | none |
 
 ## emberdoor-accounting
 
-0 agents. [Plugin page](/en/plugins/accounting/)
+2 agents. [Plugin page](/en/plugins/accounting/)
 
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `close-controller` | `sonnet` | `medium` | 40 | all tools |  |
+| `ledger-preparer` | `sonnet` | `medium` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `close-controller` | Use to close a month, quarter or year in order: journal, trial balance, then each account against its statement, stopping at the first failed check. Do not use to record entries (ledger-preparer) or to produce financial statements. | none |
+| `ledger-preparer` | Use when invoices, receipts, bank lines or an accounting export must become journal entries that balance and point to their document. Do not use to close a period (close-controller), for tax questions (tax-position-analyst), or to plan cash (treasury-analyst). | none |
 
 ## emberdoor-tax
 
-0 agents. [Plugin page](/en/plugins/tax/)
+1 agent. [Plugin page](/en/plugins/tax/)
 
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `tax-position-analyst` | `opus` | `high` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `tax-position-analyst` | Use when a choice touches tax and an adviser needs the facts, the official text read today and the question to answer. Do not use to give tax advice, fill or file a return, or assess code against a law (compliance-engine). | none |
 
 ## emberdoor-deals
 
@@ -262,13 +278,14 @@ This plugin has no agents.
 
 ## emberdoor-legal
 
-5 agents. [Plugin page](/en/plugins/legal/)
+6 agents. [Plugin page](/en/plugins/legal/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
 | `accessibility-compliance-analyst` | `opus` | `high` | 90 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `ai-governance-analyst` | `opus` | `high` | 100 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `compliance-engine` | `opus` | `high` | 120 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
+| `entity-records-preparer` | `sonnet` | `medium` | 40 | all tools |  |
 | `licence-analyst` | `opus` | `high` | 100 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `privacy-engineer` | `opus` | `high` | 100 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 
@@ -277,6 +294,7 @@ This plugin has no agents.
 | `accessibility-compliance-analyst` | Use for the legal side of accessibility as distinct from technical testing — determine the scope of a conformance claim, decide what may honestly be claimed from the evidence available, draft accessibility statements and conformance reports for procurement (EN 301 549, Section 508 style reports), map WCAG success criteria to the instruments that reference them, and identify where a claim would overstate what was tested. Use before publishing an accessibility statement, before answering a tender accessibility section, or when a complaint or enforcement contact arrives. Do not use to run an accessibility audit, to fix markup, or to substitute for testing with disabled users. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/accessibility-compliance-analyst.json` |
 | `ai-governance-analyst` | Use to govern AI features inside a product — classify the system and the organisation's role (provider, deployer, integrator), determine transparency and disclosure duties, verify human oversight is real rather than nominal, check data governance for training data and prompts, confirm evaluation and monitoring records exist and are current, and assemble the documentation trail a regulator, an enterprise customer or an insurer will ask for. Use before shipping an AI feature, before answering an AI section in a security questionnaire, or when an AI output causes a complaint. Do not use to evaluate model quality, to tune prompts, or to decide whether a system is legally high-risk. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/ai-governance-analyst.json` |
 | `compliance-engine` | Use to assess a codebase against jurisdiction packs and emit one compliance-check.v1 per control. Determines which packs apply from project characteristics, evaluates each control's appliesWhen predicate against a project profile, gathers evidence from the repository, and returns compliant/partial/non-compliant/not-applicable/undetermined with citable evidence. Use when someone asks "are we GDPR/AI Act/SOC 2/WCAG compliant", before a security questionnaire, before a tender, or after a material architecture change. Do not use to draft contracts, to give legal advice, or to decide whether a legal threshold is met. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/compliance-engine.json` |
+| `entity-records-preparer` | Use to record a business's legal entities, officers, addresses and statutory dates, each from the extract it came from. Do not use for contracts, tax returns, filing or signing, or to check code against a law (compliance-engine). | none |
 | `licence-analyst` | Use for open-source licence and IP hygiene — build the dependency licence inventory, reason about compatibility between permissive, weak copyleft, strong copyleft and network copyleft terms, determine which obligations are actually triggered by how the software is conveyed (distributed binary, container image, SaaS, embedded device), produce attribution and NOTICE output, use the SBOM as evidence, and check contributor IP through CLA or DCO. Use before a release, before a funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Do not use to opine on infringement, to interpret a licence in a dispute, or to choose a licence for a business. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/licence-analyst.json` |
 | `privacy-engineer` | Use for data protection by design in the code, not on paper — trace where personal data enters, flows, is stored, replicated, logged and deleted; map each purpose to a lawful basis; check that retention and erasure are executed by a mechanism rather than described in a document; verify subject-rights endpoints for access, erasure and portability actually cover every store; check consent capture and withdrawal, legitimate interest assessments, international transfers and logging that leaks personal data. Use before a launch that touches personal data, when writing a DPIA, or when a data subject request cannot be fulfilled. Do not use to draft a privacy policy for publication or to decide whether a legal basis is legally sound. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/privacy-engineer.json` |
 

@@ -112,7 +112,15 @@ When a run has both findings and something it could not measure, it exits 2 and 
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `close-controller` | `sonnet` | `medium` | 40 | all tools |  |
+| `ledger-preparer` | `sonnet` | `medium` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `close-controller` | Use to close a month, quarter or year in order: journal, trial balance, then each account against its statement, stopping at the first failed check. Do not use to record entries (ledger-preparer) or to produce financial statements. | none |
+| `ledger-preparer` | Use when invoices, receipts, bank lines or an accounting export must become journal entries that balance and point to their document. Do not use to close a period (close-controller), for tax questions (tax-position-analyst), or to plan cash (treasury-analyst). | none |
 <!-- gen:agents:end -->
 
 ## Skills

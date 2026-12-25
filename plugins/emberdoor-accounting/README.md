@@ -19,6 +19,13 @@ Version 0.3.7 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 - Tax rates, invoice rules or filing for any country: none ships yet.
 - Several currencies in one journal.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `close-controller`: Do not use to record entries (ledger-preparer) or to produce financial statements.
+- `ledger-preparer`: Do not use to close a period (close-controller), for tax questions (tax-position-analyst), or to plan cash (treasury-analyst).
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -48,7 +55,10 @@ Declared input → output: `journal + trial-balance + account-reconciliations re
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin ships no agents.
+| Agent | Use it when | Model | Effort | Tools | Writes |
+|---|---|---|---|---|---|
+| `close-controller` | Use to close a month, quarter or year in order: journal, trial balance, then each account against its statement, stopping at the first failed check. Do not use to record entries (ledger-preparer) or to produce financial statements. | `sonnet` | `medium` | all tools | none |
+| `ledger-preparer` | Use when invoices, receipts, bank lines or an accounting export must become journal entries that balance and point to their document. Do not use to close a period (close-controller), for tax questions (tax-position-analyst), or to plan cash (treasury-analyst). | `sonnet` | `medium` | all tools | none |
 <!-- gen:agents:end -->
 
 ## Skills

@@ -41,9 +41,9 @@ Calcolano i costi, pianificano e governano il lavoro.
 
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
-| [`emberdoor-economics`](/it/plugins/economics/) | Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti. | stabile | no | 5 | 6 |
-| [`emberdoor-accounting`](/it/plugins/accounting/) | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. | in incubazione | no | 0 | 2 |
-| [`emberdoor-tax`](/it/plugins/tax/) | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. | in incubazione | no | 0 | 1 |
+| [`emberdoor-economics`](/it/plugins/economics/) | Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti. | stabile | no | 6 | 6 |
+| [`emberdoor-accounting`](/it/plugins/accounting/) | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. | in incubazione | no | 2 | 2 |
+| [`emberdoor-tax`](/it/plugins/tax/) | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. | in incubazione | no | 1 | 1 |
 | [`emberdoor-deals`](/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. | in incubazione | no | 0 | 1 |
 | [`emberdoor-pmo`](/it/plugins/pmo/) | Gestione dei progetti: roadmap, backlog, requisiti, rischio, metriche di flusso e reportistica. | stabile | no | 10 | 12 |
 | [`emberdoor-business`](/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 3 | 7 |
@@ -68,7 +68,7 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
 | [`emberdoor-research`](/it/plugins/research/) | Ricerca di dominio, valutazione delle tecnologie e ingegneria della documentazione. | stabile | no | 5 | 7 |
-| [`emberdoor-legal`](/it/plugins/legal/) | Motore di conformità con pack di giurisdizione. | stabile | no | 5 | 5 |
+| [`emberdoor-legal`](/it/plugins/legal/) | Motore di conformità con pack di giurisdizione. | stabile | no | 6 | 5 |
 | [`emberdoor-assurance`](/it/plugins/assurance/) | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. | in incubazione | no | 3 | 3 |
 | [`emberdoor-risk`](/it/plugins/risk/) | Rischi, obblighi e continuità dell'intera attività. | in incubazione | no | 0 | 3 |
 | [`emberdoor-standards`](/it/plugins/standards/) | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. | in incubazione | no | 0 | 1 |

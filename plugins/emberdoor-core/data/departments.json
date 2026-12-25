@@ -190,6 +190,9 @@
         "estimate.v1",
         "plan.v1",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-economics:treasury-analyst", "reason": "Keeps the weekly cash position and creditors; business-case-analyst works on multi-year cash flow and finops-analyst on cloud spend."}
       ]
     },
     {
@@ -209,6 +212,9 @@
         "handoff.v1",
         "pack.v2",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."}
       ]
     },
     {
@@ -261,7 +267,11 @@
       "status": "planned",
       "milestone": "M18",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-accounting:ledger-preparer", "reason": "Turns documents and bank lines into journal entries; cost-engineer tracks budget consumption, not ledger entries."},
+        {"agent": "emberdoor-accounting:close-controller", "reason": "Runs a period close in order and stops at the first failed check; no other agent owns that order."}
+      ]
     },
     {
       "id": "emberdoor-marketing",
@@ -443,7 +453,10 @@
       "status": "planned",
       "milestone": "M123",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-tax:tax-position-analyst", "reason": "Prepares facts, source and question for an adviser; funding-analyst covers incentive principles only."}
+      ]
     },
     {
       "id": "emberdoor-deals",
