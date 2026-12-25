@@ -1,6 +1,6 @@
 /**
  * Keeps one page of an import in the records of the tasks (slice T1), given with `found(id)`: `{ id, task, damaged }`. A task that is there keeps what the person wrote.
- * A record that cannot be read, or is of a newer app, is left as it is and said to be `damaged`. A task outside the
+ * A record that cannot be read, is of a newer app, or is refused by the store, is left as it is and said to be `damaged`. A task outside the
  * choice is updated when it is here, and not added when it is not.
  */
 import { keptWith } from '../../core/tasks/github-task.mjs';
@@ -23,7 +23,9 @@ export async function keptPage(store, entries, guard) {
     if (state === 'new') records.push(task);
   }
   guard();
-  if (records.length > 0) await store.save(records);
+  const { refused } = records.length > 0 ? await store.save(records) : { refused: [] };
+  // Not kept: what was here before is as it was.
+  for (const { id } of refused) states.set(id, 'damaged');
   return states;
 }
 

@@ -35,7 +35,7 @@ be missing.
 - `names` are those of who has the task and of who wrote its comments: the name when GitHub gives one, which it seldom does, else the login.
 - Each page is kept as it arrives, with the records of slice T1, under the project that was open when the import started.
 - A task that is there already keeps what the person wrote: only `read` changes. It is updated also when the choice leaves it out, for example because it was closed.
-- A record that cannot be read, or is of a newer app, is counted and named, and left as it is.
+- A record that cannot be read, is of a newer app, or came in a form that the store refuses, is counted and named, and left as it is.
 - Drafts of a board are counted and not imported: interface 1.1 has no key for them. Attached files stay links in the text.
 
 ## Not proven

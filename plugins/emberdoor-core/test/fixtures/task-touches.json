@@ -1,0 +1,182 @@
+{
+  "_": "The table of what a task touches (interface 1.4 in docs/requirements/app-tasks-interfaces.md), as text and as what every reader of it must answer. Two readers are held together by these cases: src/core/tasks/analysis.mjs of the app, and the one of slice K2 in this plugin. `text` is the document, one entry for each line. `touches` has only the areas that are not simply { answer: 'not-known', point: null }; every other area of data/task-team.json must be exactly that. `problem` is why there is no table to read, or null. The rules: the words emberdoor:touches are in the document once, in the mark; the mark is alone on its line, from the first column, outside a block of code; the table is on the next line and has four columns; one pair of backticks around an area, an answer and a kind is taken away; `Where` is given as it is written, or null when it says nothing; kinds are separated by commas.",
+  "cases": [
+    {
+      "name": "the example of the interface",
+      "text": ["# Move a booking", "", "<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `yes` | C1, C3; `backend/src/main/java/bookings` | `spring-boot` |", "| `customer-data` | `yes` | Risks | |", "| `new-personal-data` | `no` | What changes: no new field is kept | |", "| `licences` | `not-known` | | |"],
+      "problem": null,
+      "touches": {
+        "code": { "answer": "yes", "point": "C1, C3; `backend/src/main/java/bookings`", "kinds": ["spring-boot"] },
+        "customer-data": { "answer": "yes", "point": "Risks" },
+        "new-personal-data": { "answer": "no", "point": "What changes: no new field is kept" }
+      }
+    },
+    {
+      "name": "lines that end as on Windows",
+      "text": ["<!-- emberdoor:touches -->\r", "| Area | Answer | Where | Made with |\r", "|---|---|---|---|\r", "| `screens` | `yes` | C1 | |\r"],
+      "problem": null,
+      "touches": { "screens": { "answer": "yes", "point": "C1" } }
+    },
+    {
+      "name": "without the marks of code around the words",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| screens | yes | C1 | |", "| code | yes | C1 | angular, python |"],
+      "problem": null,
+      "touches": { "screens": { "answer": "yes", "point": "C1" }, "code": { "answer": "yes", "point": "C1", "kinds": ["angular", "python"] } }
+    },
+    { "name": "no table", "text": ["# Move a booking", "", "Nothing is said of what it touches."], "problem": "no-table", "touches": {} },
+    { "name": "an empty document", "text": [""], "problem": "no-table", "touches": {} },
+    {
+      "name": "a table without its mark",
+      "text": ["| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |"],
+      "problem": "no-table", "touches": {}
+    },
+    {
+      "name": "two tables",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "", "<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `screens` | `yes` | C1 | |"],
+      "problem": "two-tables", "touches": {}
+    },
+    {
+      "name": "a second mark, written in another way",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "", "<!--EMBERDOOR:TOUCHES-->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `yes` | C1 | |"],
+      "problem": "two-tables", "touches": {}
+    },
+    {
+      "name": "the mark is in a block of code",
+      "text": ["```markdown", "<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "```"],
+      "problem": "no-table", "touches": {}
+    },
+    {
+      "name": "the mark is in a quote",
+      "text": ["> <!-- emberdoor:touches -->", "> | Area | Answer | Where | Made with |", "> |---|---|---|---|", "> | `code` | `no` | `src` | |"],
+      "problem": "no-table", "touches": {}
+    },
+    {
+      "name": "the mark is in a list",
+      "text": ["- <!-- emberdoor:touches -->", "  | Area | Answer | Where | Made with |", "  |---|---|---|---|", "  | `code` | `no` | `src` | |"],
+      "problem": "no-table", "touches": {}
+    },
+    {
+      "name": "the mark is not at the beginning of its line",
+      "text": ["  <!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |"],
+      "problem": "no-table", "touches": {}
+    },
+    {
+      "name": "words beside the mark",
+      "text": ["<!-- emberdoor:touches --> as agreed", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |"],
+      "problem": "no-table", "touches": {}
+    },
+    {
+      "name": "an empty line between the mark and the table",
+      "text": ["<!-- emberdoor:touches -->", "", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |"],
+      "problem": "no-table", "touches": {}
+    },
+    { "name": "a mark with no table after it", "text": ["<!-- emberdoor:touches -->", "The task touches nothing."], "problem": "no-table", "touches": {} },
+    {
+      "name": "three columns",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where |", "|---|---|---|", "| `code` | `no` | `src` |"],
+      "problem": "other-columns", "touches": {}
+    },
+    {
+      "name": "five columns",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with | Note |", "|---|---|---|---|---|", "| `code` | `no` | `src` | | |"],
+      "problem": "other-columns", "touches": {}
+    },
+    {
+      "name": "no row",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|"],
+      "problem": null, "touches": {}
+    },
+    {
+      "name": "any other word is not an answer",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `screens` | `Yes` | C1 | |", "| `access` | `NO` | C1 | |", "| `law` | `maybe` | C1 | |", "| `speed` | `no, I think` | C1 | |", "| `release` | | C1 | |", "| `licences` | `sì` | C1 | |"],
+      "problem": null,
+      "touches": {
+        "screens": { "answer": "not-known", "point": "C1" }, "access": { "answer": "not-known", "point": "C1" }, "law": { "answer": "not-known", "point": "C1" },
+        "speed": { "answer": "not-known", "point": "C1" }, "release": { "answer": "not-known", "point": "C1" }, "licences": { "answer": "not-known", "point": "C1" }
+      }
+    },
+    {
+      "name": "the same row twice, with the same answer",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "| `code` | `no` | `src` | |"],
+      "problem": null, "touches": {}
+    },
+    {
+      "name": "the same row twice, written in two ways",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `customer-data` | `no` | `src/people` | |", "| Customer Data | `yes` | C2 | |", "| `screens` | `yes` | C1 | |"],
+      "problem": null, "touches": { "screens": { "answer": "yes", "point": "C1" } }
+    },
+    {
+      "name": "a no that does not say where somebody looked",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | | |", "| `customer-data` | `no` | - | |", "| `screens` | `no` | | |"],
+      "problem": null, "touches": { "screens": { "answer": "no", "point": null } }
+    },
+    {
+      "name": "a name with a character that is not seen lets no no pass for code and customers' data",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "| `customer-data` | `no` | `src/people` | |", "| `screens` | `no` | `src/pages` | |", "| `co\u200bde` | `yes` | C1 | |"],
+      "problem": null,
+      "touches": { "code": { "answer": "not-known", "point": "`src`" }, "customer-data": { "answer": "not-known", "point": "`src/people`" }, "screens": { "answer": "no", "point": "`src/pages`" } }
+    },
+    {
+      "name": "a name with a letter of another alphabet, beside a yes, which stays",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `yes` | C1 | `python` |", "| `customer-data` | `no` | `src/people` | |", "| `c\u043ede` | `no` | `src` | |"],
+      "problem": null,
+      "touches": { "code": { "answer": "yes", "point": "C1", "kinds": ["python"] }, "customer-data": { "answer": "not-known", "point": "`src/people`" } }
+    },
+    {
+      "name": "a name that is written as a reference or as a link is not understood",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "| [code](#risks) | `yes` | C1 | |"],
+      "problem": null, "touches": { "code": { "answer": "not-known", "point": "`src`" } }
+    },
+    {
+      "name": "a row with no name is not understood",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "| | `yes` | C1 | |"],
+      "problem": null, "touches": { "code": { "answer": "not-known", "point": "`src`" } }
+    },
+    {
+      "name": "an area that does not exist, in plain letters, changes nothing",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "| `weather` | `yes` | C1 | |", "| `__proto__` | `yes` | C1 | |"],
+      "problem": null, "touches": { "code": { "answer": "no", "point": "`src`" } }
+    },
+    {
+      "name": "customers' data not touched, and a new kind of data about people: the two disagree",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `customer-data` | `no` | `src/people` | |", "| `new-personal-data` | `yes` | C4 | |"],
+      "problem": null,
+      "touches": { "customer-data": { "answer": "not-known", "point": "`src/people`" }, "new-personal-data": { "answer": "yes", "point": "C4" } }
+    },
+    {
+      "name": "code that changes and is made with nothing that is said",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `yes` | C1 | |"],
+      "problem": null, "touches": { "code": { "answer": "yes", "point": "C1" } }
+    },
+    {
+      "name": "no code changes, and what it is made with is said all the same",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | `python` |"],
+      "problem": null, "touches": { "code": { "answer": "not-known", "point": "`src`", "kinds": ["python"] } }
+    },
+    {
+      "name": "a kind that is not a name is given as it is written, and never corrected",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `yes` | C1 | `Spring Boot`, `python`, , `python` |"],
+      "problem": null, "touches": { "code": { "answer": "yes", "point": "C1", "kinds": ["Spring Boot", "python"] } }
+    },
+    {
+      "name": "a row with too many cells is not known, and one with too few has no place",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `screens` | `no` | C1 | | `yes` |", "| `code` | `no` |", "| `law` | `no` |"],
+      "problem": null, "touches": { "screens": { "answer": "not-known", "point": "C1" }, "law": { "answer": "no", "point": null } }
+    },
+    {
+      "name": "a bar inside a cell",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src/a\\|b` | |"],
+      "problem": null, "touches": { "code": { "answer": "no", "point": "`src/a|b`" } }
+    },
+    {
+      "name": "a line just under the table is a row of it",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `code` | `no` | `src` | |", "This is not so: it does!"],
+      "problem": null, "touches": { "code": { "answer": "not-known", "point": "`src`" } }
+    },
+    {
+      "name": "a place with a character that is not seen says nothing",
+      "text": ["<!-- emberdoor:touches -->", "| Area | Answer | Where | Made with |", "|---|---|---|---|", "| `customer-data` | `no` | src\u202epeople | |", "| `screens` | `yes` | C1\u200b | |"],
+      "problem": null, "touches": { "screens": { "answer": "yes", "point": null } }
+    }
+  ]
+}

@@ -16,7 +16,7 @@ import { NewerFormat } from '../../src/services/records.mjs';
 import { createFacts } from '../../src/services/tasks/facts.mjs';
 import { createStore } from '../../src/services/tasks/store.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
-import { taskFrom } from '../tasks/platform.mjs';
+import { createStandInPlatform, taskFrom } from '../tasks/platform.mjs';
 
 const ME = { provider: 'github', accountId: '583231' };
 const PROJECT = '/work/orders';
@@ -179,10 +179,30 @@ test('a platform that names a task twice in one reading gives one task, as it wa
   assert.equal((await store.read('github:example/orders#70')).fields.title.read, 'After');
 });
 
-test('a record that is not whole is refused, and nothing of the others is written', async () => {
+test('a record that is not whole is refused alone and by name, and the others are written', async () => {
   const { store } = opened();
-  await assert.rejects(store.save([local(), { ...local('LOCAL-t22222'), key: 'LOCAL-1' }]), /key/);
-  assert.deepEqual((await store.entries()).tasks, []);
+  await store.save([taskFrom({ sourceId: '71', title: 'Before' })]);
+  const bad = { ...taskFrom({ sourceId: '71', title: 'After' }), readAt: 'yesterday' };
+  const { repaired, refused } = await store.save([local(), { ...local('LOCAL-t22222'), key: 'LOCAL-1' }, bad, null]);
+  assert.deepEqual([repaired, refused.map(({ id, key, problems }) => [id, key, ...problems])], [[], [['local:#LOCAL-t22222', 'LOCAL-1', 'key'], ['github:example/orders#71', '71', 'readAt'], [null, null, 'task']]]);
+  assert.deepEqual((await store.entries()).tasks.map(({ key }) => key), ['71', 'LOCAL-t7kq4m']);
+  assert.equal((await store.read('github:example/orders#71')).fields.title.read, 'Before', 'the last good one stays');
+  assert.deepEqual(await store.save([taskFrom({ sourceId: '72' })]), { repaired: [], refused: [] });
+});
+
+test('a name that is of nobody in the task goes away and is told, and nothing else of the save is lost', async () => {
+  const { store } = opened();
+  const platform = createStandInPlatform({ tasks: [taskFrom({ sourceId: '70', assignees: ['1', '2'], names: { 1: 'Maria Bianchi', 2: 'Marta Riva' } }), taskFrom({ sourceId: '71' })] });
+  // Somebody leaves the task, and the platform still gives the name.
+  platform.change('github:example/orders#70', { assignees: { read: ['1'] } });
+  const { value: moved } = await platform.read('github:example/orders#70');
+  assert.deepEqual(await store.save([moved, taskFrom({ sourceId: '71' })]), { repaired: ['github:example/orders#70'], refused: [] });
+  assert.deepEqual((await store.read(moved.id)).names, { 1: 'Maria Bianchi' });
+  assert.equal((await store.entries()).tasks.length, 2);
+  for (const names of [{ 1: '' }, { 1: null }, null, ['x'], { 9: 'Nobody here' }]) {
+    assert.deepEqual((await store.save([{ ...moved, names }])).repaired, [moved.id], JSON.stringify(names));
+    assert.equal(Object.hasOwn(await store.read(moved.id), 'names'), false, 'no name is left, so there is no list of them');
+  }
 });
 
 test('two saves at the same time both stay in the list', async () => {
