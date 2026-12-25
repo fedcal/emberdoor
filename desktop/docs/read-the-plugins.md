@@ -68,7 +68,7 @@ The page says "not known" and why. It never shows an empty list instead.
 `plugin list` only the waiting ends, and no signal is sent. Home, the checks and this page share one rule in `run.mjs`: while one command of
 Claude Code is going, no second one starts; it waits for its turn within its own 10 seconds. One that never ends therefore gives "not known" until it is
 stopped by hand or the app is quit and opened again, which asks anew: the page, Home, the checks and Connections say so, only in this case. When the app closes it does not wait: on macOS and Linux the program goes on alone and can save what it has to, but what it prints
-then has no reader. On Windows it ends with the app; this was read, not tried.
+then has no reader. It holds nothing that the app had open: on Linux a program gets all of that unless it is taken away, and `run.mjs` does it. On Windows it ends with the app; this was read, not tried.
 
 Asking twice changes nothing. More than five times in a minute is refused, with `error.too-often`. A `claude` inside the open project is not
 started, unless the project is the home folder or above it.
