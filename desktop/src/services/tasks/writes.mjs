@@ -81,8 +81,18 @@ async function whyNot({ keeper, askToConfirm, rule }, { shown, plan, writer, don
   return differs && { reason: 'changed', detail: differs };
 }
 
-/** What `rules`, the service of what happens by itself, says of a change with a reason: `{ how, ended }`. Every other change asks. */
-const ruleOf = (rules, { shown: { change, task }, plan }) => (change.because && rules ? rules({ change, task, account: plan.account.accountId }) : { how: 'ask', ended: async () => {} });
+/** The service of what happens by itself, and what it says of a change with a reason: `{ how, ended }`. Every other change asks. */
+function createRuling() {
+  let rules = null;
+  return {
+    /** Given once, by services/tasks/automatic.mjs when the app starts: a part that comes later cannot put its own in its place. */
+    giveRules(ask) {
+      if (rules) throw new Error('twice the rules of what happens by itself');
+      rules = ask;
+    },
+    of: ({ shown: { change, task }, plan }) => (change.because && rules ? rules({ change, task, account: plan.account.accountId }) : { how: 'ask', ended: async () => {} }),
+  };
+}
 
 /** `project.changing` refuses what is made with it while the page shows the example (createProject in src/main/commands.mjs). */
 export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history, store }, now = () => new Date(), uptime = () => performance.now(), ...adapters }) {
@@ -96,7 +106,7 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
   const look = createLook(keeper);
   const sendAll = changing(createSender({ keeper, isLeaving: () => leaving }));
 
-  let rules = null;
+  const ruling = createRuling();
 
   async function sendOne(one) {
     const { shown, plan, done } = one;
@@ -106,7 +116,7 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
     if ([...busy].some((other) => areInTheWay(about, other))) return nothing({ reason: 'not-allowed', detail: 'one-at-a-time' });
     busy.add(about);
     try {
-      const rule = await ruleOf(rules, one);
+      const rule = await ruling.of(one);
       const by = rule.how === 'alone' ? 'rule' : 'press';
       const stopped = await whyNot({ keeper, askToConfirm, rule }, one);
       const work = stopped ? Promise.resolve(nothing(stopped, by)) : sendAll(one, by);
@@ -116,11 +126,7 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
   }
   return {
     ...createPreparer({ keeper, previews }),
-    /** Given once, by services/tasks/automatic.mjs when the app starts: a part that comes later cannot put its own in its place. */
-    giveRules(ask) {
-      if (rules) throw new Error('twice the rules of what happens by itself');
-      rules = ask;
-    },
+    giveRules: ruling.giveRules,
     async send(previewId) {
       const one = previews.get(previewId);
       if (!one) throw new CommandError('unexpected');
