@@ -7,6 +7,7 @@
  */
 
 import fs from 'node:fs';
+import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
@@ -1393,6 +1394,8 @@ export function setGateCwd(cwd) {
  */
 export function failClosedOnCrash(gate) {
   const handler = (err) => {
+    // Every ending passes here, as the marker endHook throws.
+    if (hookEnded()) return;
     let armed;
     try {
       const policy = gatePolicy(crashCwd);
@@ -1400,10 +1403,13 @@ export function failClosedOnCrash(gate) {
     } catch {
       armed = true;
     }
-    if (!armed) process.exit(0);
+    // Stdin may still be open here, and an open stdin would keep the process from ending.
+    if (!armed) { settleHook(0); process.stdin.destroy(); return; }
     const name = String((err && err.name) || 'Error').replace(/[^\w]/g, '').slice(0, 40);
-    denyByExit2(`Emberdoor gate \`${gate}\` failed (${name}) while checking this call, so it denied it instead of letting it through.\n` +
+    writeReason(`Emberdoor gate \`${gate}\` failed (${name}) while checking this call, so it denied it instead of letting it through.\n` +
       `This is a defect in the gate. Tell the person running this session; see ${GATE_DOCS_URL}.`);
+    settleHook(2);
+    process.stdin.destroy();
   };
   process.on('uncaughtException', handler);
   process.on('unhandledRejection', handler);
@@ -1427,20 +1433,12 @@ export const printable = (text) => String(text).replace(CONTROL, '');
 export const oneLine = (text) => printable(text).replace(/\s+/g, ' ').trim();
 
 export function emit(payload) {
-  // process.stdout to a pipe is asynchronous on macOS and process.exit() does not wait
-  // for pending writes: a long permissionDecisionReason could be truncated or lost,
-  // and a gate whose output never arrives fails open. writeSync cannot be cut short.
-  const out = JSON.stringify(payload, (_key, v) => (typeof v === 'string' ? printable(v) : v));
-  try {
-    fs.writeSync(1, out);
-  } catch {
-    process.stdout.write(out);
-  }
-  process.exit(0);
+  writeAll(1, JSON.stringify(payload, (_key, v) => (typeof v === 'string' ? printable(v) : v)));
+  endHook(0);
 }
 
 export function noOpinion() {
-  process.exit(0);
+  endHook(0);
 }
 
 /**
@@ -1477,14 +1475,11 @@ const BLOCK_VIA_DECISION = new Set(['Stop', 'SubagentStop']);
  * `ask` has no exit-code form, so it stays exit 0 with hookSpecificOutput.
  */
 function denyByExit2(reason) {
-  const text = `${printable(reason)}\n`;
-  try {
-    fs.writeSync(2, text);
-  } catch {
-    process.stderr.write(text);
-  }
-  process.exit(2);
+  writeReason(reason);
+  endHook(2);
 }
+
+const writeReason = (reason) => writeAll(2, `${printable(reason)}\n`);
 
 export function decide(hookEventName, permissionDecision, permissionDecisionReason, extra = {}) {
   if (!BLOCK_VIA_DECISION.has(hookEventName) && permissionDecision === 'deny') {

@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
@@ -50,7 +50,7 @@ const REPO = path.join(HERE, '..', '..', '..');
 const CLI = path.join(HERE, '..', 'bin', 'emberdoor.mjs');
 const FANOUT = path.join(HERE, '..', 'scripts', 'fanout.mjs');
 const INSTALL = path.join(REPO, 'scripts', 'install.mjs');
-const PROFILES_DIR = path.join(REPO, 'profiles');
+const PROFILES_DIR = path.join(REPO, 'plugins', 'emberdoor-core', 'profiles');
 // scales.json sits beside the context profiles but is the scale axis (M16), not a profile.
 const PROFILE_IDS = fs.readdirSync(PROFILES_DIR).filter((f) => f.endsWith('.json') && f !== 'scales.json').map((f) => f.replace(/\.json$/, ''));
 
@@ -1339,12 +1339,39 @@ describe('fanout.mjs --dry-run', () => {
     assert.equal(dryLines.length, 2, 'one line per item, no more and no less');
 
     // quote() only quotes what a shell would need quoting: the item with a space, not the one without.
-    assert.ok(dryLines.some((l) => l.includes('-p "a b"')), `an argument containing a space must be quoted: ${r.stderr}`);
+    assert.ok(dryLines.some((l) => l.includes("-p 'a b'")), `an argument containing a space must be quoted: ${r.stderr}`);
+    assert.match(r.stderr, /quoted for sh, bash and zsh; not for PowerShell or cmd\.exe/);
     assert.ok(dryLines.some((l) => /-p c(\s|$)/.test(l)), `an argument needing no quoting must be left bare: ${r.stderr}`);
 
     const results = readJson(out);
     assert.equal(results.failures, 0);
     assert.deepEqual(results.results, [{ item: 'a b', dryRun: true }, { item: 'c', dryRun: true }]);
+  });
+});
+
+describe('fanout.mjs --dry-run, pasted into a shell', () => {
+  const shells = [['sh'], ['dash'], ['bash', '--noprofile', '--norc'], ['zsh', '-f']]
+    .filter(([name]) => process.platform !== 'win32' && !spawnSync(name, ['-c', ':']).error);
+  const items = ['a b', 'a $(echo ran) b', 'a `echo ran` b', 'a;echo', '$HOME', '${x:-y}', 'it\'s "x"\\', '=ls', '*', '~', 'a!b !!', 'end\\',
+    'two\nlines\n', 'cr\r\nlf', 'tab\there', 'esc\u001b[2Jx', 'rtl\u202ex', "''", '-n', 'caffè {a,b}'];
+
+  test('the shell receives exactly the arguments the program would be given', { skip: !shells.length && 'no such shell here' }, () => {
+    const dir = makeProject();
+    itemsFile(dir, items);
+    const tools = 'Read,Bash(git log *)';
+    const config = "my dir/o'brien $1.json";
+    const r = runFanout(dir, ['--items', 'items.json', '--prompt', '{{item}}', '--allowed-tools', tools, '--mcp-config', config, '--model', 'a&b',
+      '--concurrency', '1', '--out', path.join(dir, 'out.json'), '--dry-run'], noClaudeDir);
+    const printed = r.stderr.split(/^\[dry-run\] (?=claude )/m).slice(1).map((l) => l.replace(/\nfanout: wrote [\s\S]*$/, '').replace(/\n$/, ''));
+    assert.equal(printed.length, items.length, r.stderr);
+    items.forEach((item, i) => {
+      assert.doesNotMatch(printed[i], /[\u001b\r\t\u202e]/, 'no control character reaches the terminal');
+      for (const [name, ...options] of shells) {
+        const s = spawnSync(name, [...options, '-c', `claude() { printf '%s\\0' "$@"; }\n${printed[i]}`], { cwd: dir, encoding: 'utf8', timeout: 10_000 });
+        assert.deepEqual([s.status, s.stdout.split('\0').slice(0, -1)],
+          [0, ['-p', item, '--output-format', 'json', '--allowedTools', tools, '--mcp-config', config, '--model', 'a&b']], `${name}: ${printed[i]} ${s.stderr}`);
+      }
+    });
   });
 });
 

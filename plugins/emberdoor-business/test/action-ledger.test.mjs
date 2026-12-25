@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../emberdoor-core/test/bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 const HOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hooks', 'action-ledger.mjs');
@@ -590,7 +590,7 @@ describe('contract 10: append-only', () => {
   });
   test('10: concurrent hooks interleave whole lines, never bytes', async () => {
     const root = initRoot();
-    const { spawn } = await import('node:child_process');
+    const { spawn } = await import('../../emberdoor-core/test/bounded-spawn.mjs');
     const runs = Array.from({ length: 12 }, (_, i) => new Promise((resolve) => {
       const child = spawn('node', [HOOK], { stdio: ['pipe', 'ignore', 'ignore'] });
       child.on('close', resolve);

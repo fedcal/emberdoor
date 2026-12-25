@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import {
   classifyLine, summarise, readGateLog, gatesCommand, RULE_ID, BUILT_IN_GATES, OTHER_BUCKET,
