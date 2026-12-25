@@ -6,6 +6,7 @@
  */
 import { StyleSheet } from 'react-native';
 import { joinOnce } from '../core/part.mjs';
+import { isMoving } from '../core/preferences.mjs';
 import { FIELD, GLASS, LIGHTS, ON_FIELD, PATH, SHEET, SOLID } from './aspect.mjs';
 import { MOST_BARS, standsUpright, widthClassOf } from './layout.mjs';
 import { CONTROL, DENSITY, MENU, TINT } from './look.mjs';
@@ -54,5 +55,5 @@ export function lookFor({ dark, width, settings, less }) {
   const theme = more ? (dark ? 'hc-dark' : 'hc') : (dark ? 'dark' : 'light');
   const solid = more || less.transparency || settings.transparency === 'solid';
   const look = kept({ theme, solid, density: settings.density, widthClass: widthClassOf(width) });
-  return { ...look, moves: !(less.motion || settings.motion === 'none') };
+  return { ...look, moves: isMoving(settings, less) };
 }

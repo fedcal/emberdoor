@@ -76,7 +76,7 @@ function wayOf(sheet, view) {
   }));
 }
 
-export function figureMotion(root, { still = '[data-motion=none]' } = {}) {
+export function figureMotion(root, { still = '[data-motion=none]', moving = '[data-motion=on]' } = {}) {
   const page = root.ownerDocument;
   const view = page.defaultView;
   const memory = memoryOf(page);
@@ -84,7 +84,8 @@ export function figureMotion(root, { still = '[data-motion=none]' } = {}) {
   const figures = new Map();
   const flying = new Map();
   const carried = new WeakSet();
-  const isStill = (element) => lessMotion.matches || Boolean(element.closest(still));
+  /** What a person chose for this page counts more than the setting of the computer, and a stop more than all. */
+  const isStill = (element) => Boolean(element.closest(still)) || (lessMotion.matches && !element.closest(moving));
   /** Only the movements of style.mjs: a light that fades is not one of them. */
   const movesOf = (svg) => svg.getAnimations({ subtree: true }).filter((animation) => animation instanceof view.CSSAnimation);
 
