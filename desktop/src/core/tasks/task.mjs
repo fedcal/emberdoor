@@ -84,6 +84,12 @@ function areNames(names, task) {
   return isObject(names) && Object.entries(names).every(([account, name]) => accounts.has(account) && isText(name) && name !== '');
 }
 
+/** The record with the names of its own people only. One for anybody else would make it a damaged one, and says nothing that is needed. */
+export function withOwnNames({ names, ...task }) {
+  const own = isObject(names) ? accountsOf(task).filter((id) => Object.hasOwn(names, id) && isText(names[id]) && names[id] !== '') : [];
+  return own.length > 0 ? { ...task, names: Object.fromEntries(own.map((id) => [id, names[id]])) } : task;
+}
+
 /** The names of what is wrong in a record, or an empty list. A damaged one hides only itself, and is named. */
 export function problemsOf(task) {
   const wrong = problemsBeforeNames(task);

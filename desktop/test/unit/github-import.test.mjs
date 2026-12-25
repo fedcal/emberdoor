@@ -279,7 +279,7 @@ function memoryStore(tasks = []) {
   return {
     entries: async () => ({ tasks: [...known.values()].map(({ id, key }) => ({ id, key })), whole: true }),
     read: async (id) => known.get(id) ?? null,
-    save: async (some) => { known = new Map([...known, ...some.map((task) => [task.id, task])]); },
+    save: async (some) => { known = new Map([...known, ...some.map((task) => [task.id, task])]); return { repaired: [], refused: [] }; },
   };
 }
 const kept = async (store) => (await store.entries()).tasks;

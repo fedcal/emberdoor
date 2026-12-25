@@ -4,7 +4,9 @@
  *   entries()     -> { tasks: [{ id, key }], whole }. `whole` is false when the list itself was damaged once: then some may be missing
  *   read(id)      -> the task, or null for one that is not here. One that is here and cannot be read throws `task-damaged`,
  *                    and one from a newer app throws NewerFormat: neither is ever said to be gone
- *   save(tasks)   whole records, new ones and new readings. When it fails, what was not written is not in the list
+ *   save(tasks)   whole records, new ones and new readings -> { repaired: [id], refused: [{ id, key, problems }] }. One that is
+ *                 not whole is refused alone, so whoever saves looks at `refused`: those are not kept. `repaired` lost only names
+ *                 of nobody in them. It throws when the disk fails, and then what was not written is not in the list
  *   forget()      deletes all of this project that has a name here, with what was left beside it
  *
  * The files say nothing of which task they have, and a damaged one cannot say it either. So their names are in a list of
@@ -13,7 +15,7 @@
  * or the app was stopped: it is not a task. One without a file that is not in `writing` was there once, so it is damaged.
  */
 import { CommandError } from '../../core/command-error.mjs';
-import { problemsOf, TASK_FORMAT } from '../../core/tasks/task.mjs';
+import { problemsOf, TASK_FORMAT, withOwnNames } from '../../core/tasks/task.mjs';
 import { createRecords, NewerFormat } from '../records.mjs';
 
 const LISTS = 'task-lists';
@@ -30,6 +32,18 @@ const isList = (value) => Array.isArray(value?.tasks) && value.tasks.every(isEnt
 const isTheTask = ({ state, value, aside }, id) => state === 'found' && !aside && value?.id === id && problemsOf(value).length === 0;
 const entryOf = ({ id, key }) => ({ id, key });
 const parted = (all, size) => Array.from({ length: Math.ceil(all.length / size) }, (_, i) => all.slice(i * size, (i + 1) * size));
+
+/** Those that can be kept, and by name those that were put right or cannot be: one that is wrong takes no other one with it. */
+function sorted(tasks) {
+  const all = tasks.map((task) => ({ task, problems: problemsOf(task) }));
+  // A name is only for the eye, so one that is of nobody here goes away and the task stays.
+  const isOnlyNames = ({ problems }) => problems.length === 1 && problems[0] === 'names';
+  return {
+    good: all.flatMap((one) => (one.problems.length === 0 ? one.task : isOnlyNames(one) ? withOwnNames(one.task) : [])),
+    repaired: all.filter(isOnlyNames).map(({ task }) => task.id),
+    refused: all.filter((one) => one.problems.length > 0 && !isOnlyNames(one)).map(({ task, problems }) => ({ id: task?.id ?? null, key: task?.key ?? null, problems })),
+  };
+}
 
 /** One after the other: two that add to the list at the same time would each write it without the other's. */
 function oneByOne() {
@@ -131,11 +145,11 @@ export function createStore({ dataStore, project, digest }) {
     read: async (id) => { const folder = project.folder(); return folder ? read(folder, id) : null; },
     async save(tasks) {
       const folder = project.need();
-      const wrong = tasks.flatMap(problemsOf);
-      if (wrong.length > 0) throw new Error(`not the record of a task: ${[...new Set(wrong)].join(', ')}`);
+      const { good, repaired, refused } = sorted(tasks);
       // A platform can name a task twice in one reading: the last one holds.
-      const once = [...new Map(tasks.map((task) => [task.id, task])).values()];
-      await inTurn(() => write(folder, once));
+      const once = [...new Map(good.map((task) => [task.id, task])).values()];
+      if (once.length > 0) await inTurn(() => write(folder, once));
+      return { repaired, refused };
     },
     async forget() {
       const folder = project.need();

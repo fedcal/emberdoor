@@ -11,7 +11,7 @@ The list is the part `tasks`, slice T1: screens E-01 and E-05.
 |---|---|
 | `entries()` | `{ tasks: [{ id, key }], whole }`. `whole: false` means that the list of names was damaged once, so a task may be missing |
 | `read(id)` | the task, or null for one that is not here |
-| `save(tasks)` | a list of whole records, new ones and new readings. One that is not whole refuses all of them |
+| `save(tasks)` | a list of whole records, new ones and new readings. It answers `{ repaired, refused }`. **Look at `refused`**, a list of `{ id, key, problems }`: those are not kept, and what was there before is as it was. The others are written. `repaired` has the ids of those that lost only a name of nobody in them |
 | `forget()` | deletes every task of the project that has a name in the list, with the copies left beside it |
 
 - **A damaged record is never "gone".** `read` throws `task-damaged`, and `NewerFormat` for one that a newer app wrote. The list names it and shows all the others.
