@@ -18,8 +18,32 @@ export function entity(name) {
 }
 
 export const decoded = (text) => text.replace(new RegExp(ENTITY.source, 'g'), (_, name) => entity(name));
-/** An address as written in Markdown: its escapes and entities are read before anything judges it. */
-export const written = (text) => decoded(text.replace(/\\([!-/:-@[-`{-~])/g, '$1'));
+const SIGN_OR_REFERENCE = /\\([!-/:-@[-`{-~])|&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]*);/g;
+/**
+ * An address as written in Markdown: its escapes and entities are read before anything judges it, each once and in
+ * one pass, or the sign that an escape leaves would begin an entity.
+ */
+export const written = (text) => text.replace(SIGN_OR_REFERENCE, (_, sign, name) => sign ?? entity(name));
+
+/** A bracket of a link in an address with nothing around it, or behind it before the next space. */
+const GLUED = new RegExp(`^[^\\s<]{0,${LONGEST_ADDRESS}}?\\[`);
+const isBracket = (closed) => closed.endsWith(')') || closed.endsWith(']');
+
+/**
+ * Whether every reader takes these characters of the source for the same address. `closed` is what ends the link: `)`
+ * or `]` after brackets, `>`, or nothing for a bare address. In brackets a reference must be one that is known here.
+ * Without them there may be none, for only some readers read it, and a bare address may touch no bracket, for they do
+ * not agree on where it ends.
+ */
+export function isCertain(source, { from, to }, closed) {
+  const inBrackets = isBracket(closed);
+  if (closed === '' && (source.slice(from, to).includes(']') || GLUED.test(source.slice(from, to + LONGEST_ADDRESS)))) return false;
+  // A bare address may have lost the `;` at its end.
+  for (const [, , name] of source.slice(from, inBrackets ? to : to + 1).matchAll(SIGN_OR_REFERENCE)) {
+    if (name !== undefined && (!inBrackets || entity(name) === `&${name};`)) return false;
+  }
+  return true;
+}
 
 const refused = (address) => ({ kind: 'refused', address: visible(address.slice(0, LONGEST_ADDRESS)) });
 

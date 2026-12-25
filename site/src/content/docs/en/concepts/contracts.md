@@ -72,7 +72,7 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `review.v2` | The review of one commit range, with what was not judged and a disposition per finding; `review.v1` stays valid | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 | `tenant.v1` | The delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
-| `handoff.v3` | Incubating. `handoff.v2` with an optional `task` (the key) and `round` (from 1); v1 and v2 stay valid | `to`, `wave`, `status`, `artifacts`, `summary` |
+| `handoff.v3` | Incubating. `handoff.v2` with an optional `task` (the key), `run` (the id of the run of the app) and `round` (from 1); v1 and v2 stay valid | `to`, `wave`, `status`, `artifacts`, `summary` |
 | `approval.v1` | Incubating. A person's answer about one exact version of an analysis or a trial, one file for each answer (no `producedBy`) | `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement` |
 | `task-rules.v1` | Incubating. The rules of a group for its tasks, `.emberdoor/tasks.json`; an empty or missing list of approvers means nobody (no `producedBy`) | `members`, `approvers` |
 

@@ -51,6 +51,7 @@ export const TASK_EXAMPLES = [
   ['task-rules.v1', 'an account of Jira', { ...RULES, members: [{ provider: 'jira', accountId: '712020:0a1b-2c3d' }] }],
   ['handoff.v3', 'no task and no round, as in v2', without(without(HANDOFF, 'task'), 'round')],
   ['handoff.v3', 'a local task', { ...HANDOFF, task: LOCAL_KEY }],
+  ['handoff.v3', 'the run it was written in', { ...HANDOFF, run: 'run-1' }],
 ];
 
 const by = (person) => (d) => ({ ...d, by: person });
@@ -106,6 +107,7 @@ export const TASK_INVALID = {
   'handoff.v3': [
     ['an unknown field', (d) => ({ ...d, note: 'x' }), 'unexpected property "note"'],
     ['round zero', (d) => ({ ...d, round: 0 }), '#/round: below minimum 1'],
+    ['a run that is not text', (d) => ({ ...d, run: 7 }), '#/run: expected string'],
     ['half a round', (d) => ({ ...d, round: 1.5 }), '#/round: expected integer'],
     ['a title instead of the key', (d) => ({ ...d, task: 'Export the bookings' }), '#/task: does not match'],
     ['a task that leaves its folder', (d) => ({ ...d, task: '../PRE-70' }), '#/task: does not match'],

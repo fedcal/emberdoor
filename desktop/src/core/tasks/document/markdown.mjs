@@ -5,9 +5,10 @@
 import { assemble, shown } from './assemble.mjs';
 import { blocksOf } from './blocks.mjs';
 import { inlineTokens } from './inline.mjs';
-import { definedTwice } from './labels.mjs';
+import { labelWarning } from './labels.mjs';
 import { budget, emptyLedger, listPiece, MOST_BLOCKS, MOST_NODES } from './ledger.mjs';
-import { endOf, linesOf } from './lines.mjs';
+import { endOf, linesOf, startOf } from './lines.mjs';
+import { isCertain } from './links.mjs';
 import { claims, inOrder } from './pieces.mjs';
 import { treeOf } from './tree.mjs';
 import { viewOf } from './view.mjs';
@@ -54,7 +55,14 @@ function reader(shared) {
   };
 }
 
+/** What a person must know before trusting where the links of this page lead, or nothing. */
+function linkWarning(source, start, pieces, definitions) {
+  const doubtful = pieces.some(({ as, from, to, target }) => as === 'close' && !isCertain(source, target, source.slice(from, to)));
+  return labelWarning(source, start, pieces, definitions) ?? (doubtful ? 'link-not-certain' : null);
+}
+
 export function markdown(source) {
+  const start = startOf(source);
   const [left, said] = [emptyLedger(), claims()];
   const shared = {
     source, left, said, references: new Map(), used: new Set(), definitions: [],
@@ -62,10 +70,11 @@ export function markdown(source) {
     list(kind, from, to, more) { said.say('left', from, to, more); listPiece(left, kind, source, from, to); },
   };
   const { head, rest } = frontMatter(linesOf(source), said);
-  if (source.startsWith('\ufeff')) said.say('first', 0, 1);
+  if (start > 0) said.say('first', 0, start);
   const tree = treeOf([...head, ...blocksOf(viewOf((at) => rest[at]), shared).blocks], reader(shared));
   // A definition that no link uses is as hidden as a comment: it is one of them.
   for (const { label, from, to, first } of shared.definitions) shared.list(first && shared.used.has(label) ? 'references' : 'comments', from, to);
   left.omitted.sort((one, other) => one.from - other.from);
-  return { ...tree, left, pieces: inOrder(said.all(), source.length), twice: definedTwice(source, shared) };
+  const pieces = inOrder(said.all(), source.length);
+  return { ...tree, left, pieces, warning: linkWarning(source, start, pieces, shared.definitions) };
 }
