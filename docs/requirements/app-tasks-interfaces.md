@@ -805,7 +805,26 @@ What `subscribe` tells besides, made only by the port. It has no run and no numb
 { "v": 1, "kind": "holds-changed", "at": "2026-12-25T10:20:10Z" }
 ```
 
-**When a figure leaves its desk.** Who has delivered stays seated, at rest: `worker-ended` ends the work and not the place. Only two facts free a place, and neither is of a run, because a task has many runs. So they are no engine events: `runs` tells them (3.10), and a room does not read them.
+**When a figure takes its desk, and when it leaves.** Who has delivered stays seated, at rest: `worker-ended` ends the work and not the place. Only two facts free a place, and a person who adds an agent to the team fills one. None of them is of a run, because a task has many runs. So they are no engine events: `runs` tells them (3.10), and a room does not read them.
+
+```json schema=seat-taken
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "kind", "taskId", "agent", "at"],
+  "properties": {
+    "v": { "const": 1 },
+    "kind": { "const": "seat-taken" },
+    "taskId": { "type": "string" },
+    "agent": { "type": "string", "description": "Name of an agent of the team, as in task-team.v1" },
+    "at": { "type": "string" }
+  }
+}
+```
+
+```json example=seat-taken
+{ "v": 1, "kind": "seat-taken", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "agent": "emberdoor-research:technical-writer", "at": "2026-12-25T10:58:00Z" }
+```
 
 ```json schema=seat-freed
 {
@@ -827,10 +846,12 @@ What `subscribe` tells besides, made only by the port. It has no run and no numb
 { "v": 1, "kind": "seat-freed", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "agent": "emberdoor-research:technical-writer", "because": "taken-off", "at": "2026-12-25T11:02:00Z" }
 ```
 
+- `seat-taken`: a person's change has brought an agent into the team, and it is written in `team.json` (1.4): `added`, `stands-in`, or a `removed` that was taken back. The figure arrives and sits at rest: it does not work yet. The team as proposed, which nobody changed, tells nothing.
+- `worker-started` of an agent that is seated only starts it working. One that never had a `seat-taken` arrives, sits down and starts working.
 - `task-ended`: the step (1.3) has become `done` or `cancelled`, with `agent: null`. The end of a run or of a phase, `stopped`, and a step that could not be read free nobody.
 - `taken-off`: a person's change `removed` is written in `team.json` (1.4), so not while the write is unknown. All the workers of that agent leave.
-- While a run of the task is held (3.9) nothing is told: it comes after the `run-ended`. Nobody leaves a desk where they may be at work.
-- It is told once, when the fact changes while the app is open. What was so already when the app opens is drawn without a movement: who has a valid handoff of the task (3.12) and is still in the team sits at rest.
+- While a run of the task is held (3.9) neither is told: after the `run-ended` comes what is true then. Nobody leaves a desk where they may be at work.
+- Each is told once, when the fact changes while the app is open. What was so already when the app opens is drawn without a movement: who is in the team, and was brought in by a person or has a valid handoff of the task (3.12), sits at rest, unless the task has ended.
 - An agent that sits and starts again, in the next phase too, goes on at the same desk.
 
 ### 3.3 The phases, and who is in each
@@ -1006,7 +1027,7 @@ interface EngineSide {
   runs: {
     of(taskId: string): { phase: string, waiting: number } | null;   // `run` of TaskFacts: all that core/tasks ever gets
     watch(listener: (taskId: string) => void): () => void;           // something changed for this task: ask again
-    seats(listener: (news: SeatFreed) => void): () => void;          // `seat-freed` (3.2)
+    seats(listener: (news: SeatTaken | SeatFreed) => void): () => void;   // `seat-taken` and `seat-freed` (3.2)
   };
 }
 ```
