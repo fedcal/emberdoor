@@ -1,0 +1,150 @@
+/**
+ * The team file on its branch (slice C11): real git in a temporary folder, the commands of the part, and the real program
+ * of the plugin, which reads back what was written. No model, account or network.
+ */
+import { after, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { teamOf } from '../../src/computer/engine/team-of.mjs';
+import { commands } from '../../src/parts/team/computer.mjs';
+import { commands as departments } from '../../src/parts/departments/computer.mjs';
+import { repository } from '../tasks/analysis-repo.mjs';
+import { whole } from '../tasks/analysis-text.mjs';
+import { taskFrom } from '../tasks/platform.mjs';
+
+const PROGRAM = fileURLToPath(new URL('../../../plugins/emberdoor-core/scripts/task-team.mjs', import.meta.url));
+const FILE = 'docs/tasks/70/team.json';
+const ADDED = 'emberdoor-legal:privacy-engineer';
+const DIGEST = `sha256:${'a'.repeat(64)}`;
+
+describe('the team file on its branch', { skip: process.platform === 'win32' && 'not tried on Windows' }, () => {
+  const made = [];
+  after(() => Promise.all(made.map((one) => one.done())));
+
+  async function open({ signed = true, files = { 'docs/tasks/70/analysis.md': whole() } } = {}) {
+    const repo = await repository({ signed });
+    made.push(repo);
+    await repo.commit('analysis/70', files);
+    const task = taskFrom({ key: '70' });
+    const facts = { task, mapped: null, delivery: null, run: null, me: null, unread: [], taskNow: 't', analysis: { version: 1, blocking: 0, missing: [], document: DIGEST }, approvals: [] };
+    const yes = { valid: true, approval: { subject: { kind: 'analysis', id: task.key, version: 1, document: DIGEST, task: 't' }, by: { provider: 'github', accountId: '1' }, answer: 'yes' } };
+    const now = { facts: { ...facts, approvals: [yes] }, meanwhile: null, asked: [] };
+    const ask = async (folder, question) => {
+      now.asked.push(question.ask);
+      await now.meanwhile?.(question);
+      const run = spawnSync(process.execPath, [PROGRAM], { cwd: folder, input: JSON.stringify(question), env: { PATH: process.env.PATH, HOME: repo.home }, encoding: 'utf8' });
+      return JSON.parse(run.stdout);
+    };
+    const project = { ...repo.given.project, seen: (request) => { if (request.project !== project.folder()) throw Object.assign(new Error('other-project'), { code: 'other-project' }); return repo.folder; } };
+    const given = { ...repo.given, project, tell: () => {}, tasks: { store: { read: async () => task }, facts: { read: async () => now.facts } } };
+    const delivery = { read: async () => ({ state: 'found', repository: 'example/orders' }) };
+    const githubRead = { abilities: async () => ({ state: 'ok', value: { account: { provider: 'github', accountId: '583231' } } }) };
+    const made_ = commands(given, { ask, delivery, githubRead, now: () => new Date('2026-12-25T10:00:00Z') });
+    const request = (more) => ({ project: repo.folder, id: task.id, ...more });
+    const tip = () => repo.git('rev-parse', 'analysis/70');
+    const all = () => repo.git('for-each-ref', '--format=%(refname) %(objectname)');
+    return { ...repo, task, now, ask, given, tip, all, read: () => made_['team.read'](request()), change: (act, more) => made_['team.change'](request({ act, ...more })), commands: made_ };
+  }
+
+  test('a press is one commit on the branch of the analysis that changes the team file and nothing else', async () => {
+    const s = await open();
+    const [before, from, there] = [await s.state(), s.tip(), s.there()];
+    assert.deepEqual(await s.change('add', { agent: ADDED }), { outcome: 'saved' });
+    assert.equal(s.git('rev-parse', `${s.tip()}~1`), from);
+    assert.equal(s.git('diff-tree', '--no-commit-id', '--name-status', '-r', s.tip()), `A\t${FILE}`);
+    assert.deepEqual(await s.state(), before);
+    assert.deepEqual(s.there(), there, 'nothing went to the platform');
+    const saved = JSON.parse(s.git('show', `${s.tip()}:${FILE}`));
+    assert.deepEqual([saved.schema, saved.task, saved.changes.map(({ agent, change, by }) => [agent, change, by.accountId])], ['task-team.v1', '70', [[ADDED, 'added', '583231']]]);
+    const view = await s.read();
+    assert.deepEqual(view.refused, [], 'the program of the plugin takes what was written');
+    assert.ok(view.rows.some((row) => row.id === ADDED && row.by === 'person'));
+    assert.deepEqual((await teamOf(s.task)).map(({ agent }) => agent), [ADDED]);
+  });
+
+  test('reading writes nothing, neither does the page of the departments', async () => {
+    const s = await open();
+    const [before, refs] = [await s.state(), s.all()];
+    const view = await s.read();
+    assert.equal(view.stage, 'assigned');
+    assert.ok(view.analysisTeam.length > 0);
+    await departments(s.given, { ask: s.ask })['departments.read']({ project: s.folder });
+    assert.deepEqual([await s.state(), s.all()], [before, refs]);
+  });
+
+  test('a team file that changed after it was looked at is not written over', async () => {
+    const s = await open();
+    await s.change('add', { agent: ADDED });
+    let theirs;
+    s.now.meanwhile = async (question) => {
+      if (question.ask !== 'proposal') return;
+      s.now.meanwhile = null;
+      theirs = await s.commit('analysis/70', { [FILE]: JSON.stringify({ schema: 'task-team.v1', task: '70', analysis: DIGEST, changes: [] }) });
+    };
+    assert.deepEqual(await s.change('add', { agent: 'emberdoor-quality:performance-engineer' }), { outcome: 'refused', reason: 'branch-moved' });
+    assert.equal(s.tip(), theirs);
+  });
+
+  test('a team file that is a link, or that cannot be read, is never written over', async () => {
+    const s = await open();
+    const blob = s.git('rev-parse', 'main:README.md');
+    const tree = (lines) => execFileSync('git', ['mktree'], { cwd: s.top, input: lines, encoding: 'utf8' }).trim();
+    const listed = (at) => s.git('ls-tree', at).split('\n').map((line) => `${line}\n`).join('');
+    const task70 = tree(`${listed(`${s.tip()}:docs/tasks/70`)}120000 blob ${blob}\tteam.json\n`);
+    const root = [['70', 'docs/tasks'], ['tasks', 'docs'], ['docs', null]].reduce((id, [name, parent]) => {
+      const others = parent ? '' : listed(s.tip()).split('\n').filter((line) => line && !line.endsWith('\tdocs')).map((line) => `${line}\n`).join('');
+      return tree(`${others}040000 tree ${id}\t${name}\n`);
+    }, task70);
+    s.git('update-ref', 'refs/heads/analysis/70', s.git('commit-tree', root, '-p', s.tip(), '-m', 'a link'));
+    const at = s.tip();
+    for (const [act, more] of [['add', { agent: ADDED }], ['reset', {}]]) assert.deepEqual(await s.change(act, more), { outcome: 'refused', reason: 'team-file-not-read' }, act);
+    assert.equal((await s.read()).isUnreadable, true);
+    await assert.rejects(teamOf(s.task), /team-not-read/);
+    assert.equal(s.tip(), at);
+    const bad = await s.commit('analysis/70', { [FILE]: '{ not json' });
+    assert.equal((await s.change('add', { agent: ADDED })).reason, 'team-file-not-read');
+    assert.equal(s.tip(), bad);
+  });
+
+  test('another project on the page is refused, before and while the choice is made', async () => {
+    const s = await open();
+    const at = s.tip();
+    await assert.rejects(s.commands['team.change']({ project: '/elsewhere', id: s.task.id, act: 'add', agent: ADDED }), { code: 'other-project' });
+    await assert.rejects(s.commands['team.read']({ project: '/elsewhere', id: s.task.id }), { code: 'other-project' });
+    let folder = s.folder;
+    s.given.project.folder = () => folder;
+    s.now.meanwhile = async () => { folder = '/elsewhere'; };
+    await assert.rejects(s.change('add', { agent: ADDED }), { code: 'other-project' });
+    assert.equal(s.tip(), at);
+  });
+
+  test('the team changes only while the task is assigned', async () => {
+    const s = await open();
+    const at = s.tip();
+    const answered = s.now.facts;
+    for (const [facts, stage] of [
+      [{ ...answered, approvals: [] }, 'before'],
+      [{ ...answered, delivery: { state: 'in_development' } }, 'after'],
+      [{ ...answered, approvals: null, unread: ['approvals'] }, 'unknown'],
+      [{ ...answered, run: { phase: 'code', waiting: 0 } }, 'after'],
+    ]) {
+      s.now.facts = facts;
+      assert.equal((await s.read()).stage, stage);
+      assert.deepEqual(await s.change('add', { agent: ADDED }), { outcome: 'refused', reason: 'not-assigned' }, stage);
+    }
+    assert.equal(s.tip(), at);
+  });
+
+  test('what the program of the plugin refuses is not written', async () => {
+    const s = await open();
+    const at = s.tip();
+    for (const [act, more] of [
+      ['add', { agent: 'general-purpose' }],
+      ['add', { agent: 'emberdoor-dev:no-such-agent' }],
+      ['remove', { agent: 'emberdoor-dev:appsec-reviewer' }],
+      ['stand-in', { agent: 'emberdoor-dev:appsec-reviewer', kind: 'go' }],
+    ]) assert.equal((await s.change(act, more)).outcome, 'refused', `${act} ${more.agent}`);
+    assert.equal(s.tip(), at);
+  });
+});

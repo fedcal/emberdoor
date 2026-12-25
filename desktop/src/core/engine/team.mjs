@@ -13,23 +13,41 @@ export const changesOf = (saved) => (Array.isArray(saved?.changes) ? saved.chang
 export const choiceFor = ({ state, saved }) => (state === 'absent' ? null : saved ?? {});
 
 /**
- * The changes after one press: `remove`, `add`, `stand-in`, `no-stand-in`, `reset` or `confirm`. `stamp` is
- * `{ by, at }`. A removal that is taken back leaves no entry, and so does an addition that is taken back.
+ * The changes after one press: `remove`, `add`, `stand-in`, `no-stand-in`, `reset` or `confirm`. `stamp` is `{ by, at }`,
+ * `ruled` is `{ team, reader }` of the proposal: who is in the team by rule, and who joins when somebody stands in.
+ *
+ * `task-team.v1` cannot say that an added agent or a stand-in was taken back: the program of the plugin refuses a
+ * removal of who is not in the proposal. So the entry is dropped, and only for who is there by rule a `removed` stays.
  */
-export function nextChanges(changes, { act, agent = null, kind = null }, stamp) {
-  const without = (test) => changes.filter((one) => !test(one));
-  const entryOf = (change) => changes.find((one) => one.agent === agent && one.change === change);
-  const others = () => without((one) => one.agent === agent);
+export function nextChanges(changes, { act, agent = null, kind = null }, stamp, ruled) {
   if (act === 'reset') return [];
   if (act === 'confirm') return [...changes];
-  if (act === 'remove') return entryOf('added') || entryOf('stands-in') ? others() : [...others(), { agent, change: 'removed', ...stamp }];
-  if (act === 'add') return entryOf('removed') ? others() : [...others(), { agent, change: 'added', ...stamp }];
-  const rest = without((one) => one.change === 'stands-in' && (one.kind ?? null) === kind);
-  if (act === 'no-stand-in') return rest;
-  return [...rest.filter((one) => one.agent !== agent), { agent, change: 'stands-in', kind, specialist: kind === null ? 'not-known' : 'no', ...stamp }];
+  const others = changes.filter((one) => one.agent !== agent);
+  const isRemoved = changes.some((one) => one.agent === agent && one.change === 'removed');
+  const standsIn = (list) => list.some((one) => one.change === 'stands-in');
+  const byRule = (list) => ruled.team.includes(agent) || (agent === ruled.reader && standsIn(list));
+  /** The second reader goes with the last stand-in, and a removal of them would then refuse the whole choice. */
+  const tidy = (list) => (standsIn(list) || ruled.team.includes(ruled.reader) ? list : list.filter((one) => !(one.agent === ruled.reader && one.change === 'removed')));
+  if (act === 'remove') return tidy(byRule(changes) ? [...others, { agent, change: 'removed', ...stamp }] : others);
+  if (act === 'add') {
+    if (isRemoved) return byRule(changes) ? others : [...others, { agent, change: 'added', ...stamp }];
+    return byRule(changes) || changes.some((one) => one.agent === agent && one.change === 'added') ? [...changes] : [...changes, { agent, change: 'added', ...stamp }];
+  }
+  const rest = changes.filter((one) => !(one.change === 'stands-in' && (one.kind ?? null) === kind));
+  if (act === 'no-stand-in') return tidy(rest);
+  return [...rest.filter((one) => !(one.agent === agent && one.change === 'removed')), { agent, change: 'stands-in', kind, specialist: kind === null ? 'not-known' : 'no', ...stamp }];
 }
 
-export const choiceFile = (key, analysis, changes) => ({ schema: SCHEMA, task: key, analysis, changes: changes.slice(0, MOST_CHANGES) });
+/** The team is changed only while the task is assigned. `before` it there is only who writes the analysis. */
+export function stageOf(step, unread = [], run = null) {
+  const why = step.why[0];
+  if (['analysis', 'approvals', 'delivery', 'run'].some((fact) => unread.includes(fact)) || why === 'task.why.differs' || !step.step) return 'unknown';
+  if (run) return ['to-do', 'in-analysis'].includes(step.step) ? 'before' : 'after';
+  if (step.step === 'in-development' && why === 'task.why.to-develop' && !step.lapsed) return 'assigned';
+  return ['to-do', 'in-analysis', 'analysis-ready'].includes(step.step) ? 'before' : 'after';
+}
+
+export const choiceFile = (key, analysis, changes) => ({ schema: SCHEMA, task: key, analysis, changes });
 
 /** Seconds and no parts of them, as the schema asks. */
 export const atOf = (date) => `${date.toISOString().slice(0, 19)}Z`;
@@ -62,7 +80,7 @@ export function viewOf({ answer, saved, analysis }) {
     rows: team.filter(({ id }) => agentOf.has(id)).map((member) => ({ ...rowFrom(agentOf.get(member.id), member), stages: member.stages ?? agentOf.get(member.id).stages })),
     off, others: proposal.agents.filter((one) => !shown.has(one.id)).map(({ id, department, available }) => ({ id, department, available })),
     gaps: check.gaps, covered: check.covered, called: change?.called ?? [], refused: check.refused, missing: check.missing,
-    candidates: candidatesOf(proposal), changes: changesOf(saved.saved), isChosen: saved.state !== 'absent',
+    candidates: candidatesOf(proposal), changes: changesOf(saved.saved), isChosen: saved.state !== 'absent', isUnreadable: saved.state === 'unreadable',
     isStale: saved.state === 'found' && saved.saved.analysis !== analysis, isReady: check.state === 'ok',
   };
 }

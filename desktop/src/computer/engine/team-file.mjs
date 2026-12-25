@@ -3,9 +3,11 @@
  * analysis. The path is made from the key and from nothing else, so this can write no other file, and no approval.
  * Whoever can push can write the file: it is read as a stranger's, and the program of the plugin checks it again.
  *
- *   read(project, key)     { state: 'absent' | 'found' | 'unreadable', saved, commit }. It throws when nobody can say
- *   write(project, { key, choice, seen, message, author, at })
- *                          one commit on the branch of this computer: `{ ok }` as `put` of analysis-branch.mjs answers
+ *   read(project, key)     { state: 'absent' | 'found' | 'unreadable', saved, commit, tip }. It throws when nobody can say
+ *   write(project, { key, choice, seen, tip, message, author, at })
+ *                          one commit on the branch of this computer: `{ ok }` as `put` of analysis-branch.mjs answers.
+ *                          `seen` is the version of the analysis and `tip` the commit that the file was read at: when
+ *                          the branch is elsewhere by now, nothing is written
  *   author(project)        who signs it, as git has it, or null
  */
 import { CommandError } from '../../core/command-error.mjs';
@@ -16,6 +18,10 @@ import { createBranchWork } from '../tasks/analysis-branch.mjs';
 const MAX_BYTES = 64 * 1024;
 const PLAIN = ['100644', '100755'];
 const NAME = 'team.json';
+
+const MOVED = Symbol('the branch moved');
+/** Where the file of the branch is read, and where the next commit goes on from. */
+const tipOf = (found) => (found.relation === 'behind' ? found.there : found.here ?? found.there ?? found.start);
 
 const parsed = (text) => { try { return JSON.parse(text); } catch { return null; } };
 
@@ -36,19 +42,30 @@ export function createTeamFile(given, options) {
 
   async function read(project, key) {
     const found = await work.read(project, key);
-    if (found.state === 'absent') return { state: 'absent', saved: null, commit: null };
+    if (found.state === 'absent') return { state: 'absent', saved: null, commit: null, tip: null };
     if (found.state !== 'found') throw new CommandError('team-not-read');
-    const tip = found.relation === 'behind' ? found.there : found.here ?? found.there ?? found.start;
+    const tip = tipOf(found);
     const { prefix } = await work.known(project);
     const file = await textAt(project, tip, `${prefix}${folderOf(key)}/${NAME}`);
-    if (file.state !== 'found') return { state: file.state, saved: null, commit: found.commit };
+    const at = { commit: found.commit, tip };
+    if (file.state !== 'found') return { state: file.state, saved: null, ...at };
     const saved = parsed(file.text);
-    return saved?.task === key ? { state: 'found', saved, commit: found.commit } : { state: 'unreadable', saved: null, commit: found.commit };
+    return saved?.task === key ? { state: 'found', saved, ...at } : { state: 'unreadable', saved: null, ...at };
   }
 
-  const write = (project, { key, choice, ...version }) => work.put(project, {
-    ...version, key, filesFor: ({ prefix }) => [{ path: `${prefix}${folderOf(key)}/${NAME}`, text: `${JSON.stringify(choice, null, 2)}\n` }],
-  });
+  /** `put` asks for the files just before it commits, after its own look at the branch, and moves it from that place only. */
+  async function write(project, { key, choice, tip, ...version }) {
+    const filesFor = ({ before, prefix }) => {
+      if (tipOf(before) !== tip) throw MOVED;
+      return [{ path: `${prefix}${folderOf(key)}/${NAME}`, text: `${JSON.stringify(choice, null, 2)}\n` }];
+    };
+    try {
+      return await work.put(project, { ...version, key, filesFor });
+    } catch (error) {
+      if (error === MOVED) return { ok: false, detail: 'branch-moved' };
+      throw error;
+    }
+  }
 
   async function author(project) {
     const [name, email] = [await work.asked(project, ['config', '--get', 'user.name']), await work.asked(project, ['config', '--get', 'user.email'])];

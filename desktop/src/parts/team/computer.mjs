@@ -1,7 +1,7 @@
 /**
  * The team of the open task: read from the analysis and from `team.json`, judged by the program of the plugin, and changed
- * only by what the person presses. A change is a commit on the branch of the analysis on this computer; sending it is the
- * step of the analysis. It also tells the engine what `team.json` says, so a worker is moved only by a written choice.
+ * only by what the person presses, and only while the task is assigned. A change is a commit on the branch of the analysis on
+ * this computer; sending it is the step of the analysis. It also tells the engine what `team.json` says, so a worker is moved only by a written choice.
  */
 import { createTeamFile } from '../../computer/engine/team-file.mjs';
 import { giveTeamReader } from '../../computer/engine/team-of.mjs';
@@ -9,25 +9,45 @@ import { createTeamProgram } from '../../computer/engine/team-program.mjs';
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
 import { createGithubRead } from '../../computer/tasks/github-read.mjs';
 import { CommandError } from '../../core/command-error.mjs';
-import { atOf, changesOf, choiceFile, choiceFor, nextChanges, viewOf } from '../../core/engine/team.mjs';
+import { atOf, changesOf, choiceFile, choiceFor, MOST_CHANGES, nextChanges, stageOf, viewOf } from '../../core/engine/team.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plainAll } from '../../core/plain.mjs';
 import { touchesIn } from '../../core/tasks/analysis.mjs';
+import { stepOf } from '../../core/tasks/step-of.mjs';
 
 const SELDOM = { most: 30, within: 60_000 };
 const ACTS = ['remove', 'add', 'stand-in', 'no-stand-in', 'reset', 'confirm'];
+const refused = (reason) => ({ outcome: 'refused', reason });
 
-/** `{ view, saved, commit, digest }`, or a view alone when there is nothing to judge. */
-function createLook({ branch, file, ask }) {
+/** Where the task is, and whether its team may be changed now. */
+function createStage({ tasks }) {
+  return async (task) => {
+    const facts = await tasks.facts.read(task.id);
+    if (!facts) throw new CommandError('task-gone');
+    return stageOf(stepOf(facts), facts.unread, facts.run);
+  };
+}
+
+/** Who writes an analysis, asked of the plugin: null when it cannot say, which does not hide the rest of the page. */
+const analysisTeamOf = (ask, folder) => ask(folder, { ask: 'analysis-team', depth: 'full' })
+  .then(({ agents }) => plainAll(agents.map(({ id, available }) => ({ id, available }))), () => null);
+
+/** `{ view }` alone when there is nothing to judge, or all that a change needs. */
+function createLook({ branch, file, ask, stageFor }) {
   return async function look({ folder, task }) {
+    const [stage, analysisTeam] = [await stageFor(task), await analysisTeamOf(ask, folder)];
+    const shown = { stage, analysisTeam };
+    if (stage === 'before') return { view: { ...shown, state: 'before' } };
     const found = await branch.read(folder, task.key);
     if (found.state !== 'found') {
       if (!['absent', 'no-repository'].includes(found.state)) throw new CommandError('team-not-read');
-      return { view: { state: 'no-analysis' } };
+      return { view: { ...shown, state: 'no-analysis' } };
     }
     const saved = await file.read(folder, task.key);
-    const answer = await ask(folder, { ask: 'proposal', facts: { touches: touchesIn(found.text).touches }, choice: choiceFor(saved) });
-    return { view: plainAll(viewOf({ answer, saved, analysis: found.document })), saved, commit: found.commit, digest: found.document };
+    const facts = { touches: touchesIn(found.text).touches };
+    const judge = (choice) => ask(folder, { ask: 'proposal', facts, choice });
+    const answer = await judge(choiceFor(saved));
+    return { view: { ...plainAll(viewOf({ answer, saved, analysis: found.document })), ...shown }, saved, answer, judge, digest: found.document };
   };
 }
 
@@ -41,24 +61,39 @@ function createAccount({ delivery, githubRead }) {
   };
 }
 
+/** The choice as it would be saved, or why it cannot be: the program of the plugin has the last word on every name. */
+async function choiceAfter(seen, task, what, stamp) {
+  const { proposal } = seen.answer;
+  const changes = nextChanges(changesOf(seen.saved.saved), what, stamp, { team: proposal.team, reader: proposal.standIn.reader });
+  if (changes.length > MOST_CHANGES) return { reason: 'too-many' };
+  const choice = choiceFile(task.key, seen.digest, changes);
+  const { change } = await seen.judge(choice);
+  return change?.state === 'refused' ? { reason: 'not-allowed' } : { choice };
+}
+
 /** One press, written as one commit. */
-function createChange({ look, file, meOf, tell, now }) {
-  return async function change({ folder, task }, { act, agent = null, kind = null }) {
+function createChange({ look, file, meOf, project, tell, now }) {
+  return async function change({ folder, task }, request) {
+    const { act, agent = null, kind = null } = request;
     if (!ACTS.includes(act)) throw new CommandError('team-not-read');
     const seen = await look({ folder, task });
-    if (!seen.saved) return { outcome: 'refused', reason: 'no-analysis' };
+    if (seen.view.stage !== 'assigned') return refused('not-assigned');
+    if (!seen.saved) return refused('no-analysis');
+    if (seen.saved.state === 'unreadable') return refused('team-file-not-read');
     const me = await meOf(folder).catch(() => null);
-    if (!me?.accountId) return { outcome: 'refused', reason: 'no-account' };
+    if (!me?.accountId) return refused('no-account');
     const author = await file.author(folder);
-    if (!author) return { outcome: 'refused', reason: 'no-author' };
+    if (!author) return refused('no-author');
     const at = atOf(now());
-    const stamp = { by: { provider: me.provider, accountId: me.accountId }, at };
-    const changes = nextChanges(changesOf(seen.saved.saved), { act, agent, kind }, stamp);
+    const { choice, reason } = await choiceAfter(seen, task, { act, agent, kind }, { by: { provider: me.provider, accountId: me.accountId }, at });
+    if (reason) return refused(reason);
+    // The person may have opened another project while all this was read.
+    project.seen(request);
     const made = await file.write(folder, {
-      key: task.key, choice: choiceFile(task.key, seen.digest, changes), seen: seen.commit, author, at,
+      key: task.key, choice, seen: seen.saved.commit, tip: seen.saved.tip, author, at,
       message: `Team of ${task.key}: ${act}${agent ? ` ${agent}` : ''}`,
     });
-    if (!made.ok) return { outcome: 'refused', reason: made.detail };
+    if (!made.ok) return refused(made.detail);
     tell('task');
     return { outcome: 'saved' };
   };
@@ -80,8 +115,9 @@ export function commands(given, adapters = {}) {
   const branch = adapters.branch ?? createAnalysisBranch(given);
   const file = adapters.file ?? createTeamFile(given);
   const ask = adapters.ask ?? createTeamProgram({ describe: (about) => given.workbench.describe(about) });
-  const look = createLook({ branch, file, ask });
-  const change = createChange({ look, file, meOf: createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) }), tell, now: adapters.now ?? (() => new Date()) });
+  const look = createLook({ branch, file, ask, stageFor: createStage({ tasks }) });
+  const meOf = createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) });
+  const change = createChange({ look, file, meOf, project, tell, now: adapters.now ?? (() => new Date()) });
   giveTeamReader(createReader({ project, file }));
 
   const about = (act) => async (request) => {
