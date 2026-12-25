@@ -1,6 +1,10 @@
-import { definePart } from '../../core/part.mjs';
+import { definePart, joinOnce } from '../../core/part.mjs';
 import { plain } from '../../core/plain.mjs';
-import words from './words.mjs';
+import ownWords from './words.mjs';
+import writeWords from './write-words.mjs';
+
+const wordsIn = (language) => joinOnce('text', [ownWords[language], writeWords[language]]);
+const words = { en: wordsIn('en'), it: wordsIn('it') };
 
 /**
  * Asks for the open task, and keeps the answer only while it is still the one that is open. While it is read again, what
