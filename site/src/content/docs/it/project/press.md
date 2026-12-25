@@ -46,7 +46,7 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 
 | Dato | Valore | Data | Fonte |
 | --- | --- | --- | --- |
-| Ultima versione del framework | 0.3.6, prima della 1.0 | 25 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Ultima versione del framework | 0.3.7, prima della 1.0 | 25 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licenza | Apache-2.0 | 25 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugin | 30 | 25 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Controlli su ciò che fa l’agente | 22 | 25 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |

@@ -46,7 +46,7 @@ Each figure is read from the repository when this page is made.
 
 | Fact | Value | Date | Source |
 | --- | --- | --- | --- |
-| Latest version of the framework | 0.3.6, before 1.0 | 25 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Latest version of the framework | 0.3.7, before 1.0 | 25 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licence | Apache-2.0 | 25 December 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugins | 30 | 25 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Checks on what the agent does | 22 | 25 December 2026 | [list of the checks](/en/reference/gates/) |

@@ -15,6 +15,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+## [0.3.7] — 2026-12-25
+
 ### Added
 
 - **`emberdoor inventory`** (M137, first slice): `build` records one entry for every file git knows and every
