@@ -11,7 +11,7 @@ import { createTeamProgram } from '../../computer/engine/team-program.mjs';
 import { createWorktrees } from '../../computer/engine/worktree.mjs';
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
 import { CommandError } from '../../core/command-error.mjs';
-import { blockedBy, chaptersIn, ordersIn, textFor } from '../../core/engine/analysis-run.mjs';
+import { blockedBy, chaptersIn, isAway, ordersIn, textFor } from '../../core/engine/analysis-run.mjs';
 import { DEPTHS, isHoldsChanged } from '../../core/engine/events.mjs';
 import { emptyRoom, enter } from '../../core/engine/room.mjs';
 import { limited } from '../../core/limit.mjs';
@@ -106,7 +106,7 @@ function createStart({ asking, worktrees, texts, engine, notes, now }) {
     if (blockedBy({ ...it, choices: { ...choices }, note, limit, repository: repositoryOf(it.reading) }).length > 0) throw new CommandError('analysisRun-not-ready');
     const team = await asking.teamOf(folder, depth);
     // Nobody takes the place of who is missing, and the check of the security is in every depth.
-    if (team.some(({ available }) => available !== 'yes')) throw new CommandError('analysisRun-team');
+    if (team.some(isAway)) throw new CommandError('analysisRun-team');
     const place = await worktrees.analysis(folder, task.key);
     if (place.state !== 'ready') return { outcome: 'no-folder', reason: place.reason, folder: place.folder ?? null };
     const without = it.orders.filter(({ id }) => choices[id] === 'without');

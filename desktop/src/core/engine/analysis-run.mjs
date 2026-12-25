@@ -25,6 +25,9 @@ export const ordersIn = (task) => placesIn(task).filter(({ place, found }) => GI
 
 /** Only what is known to be wrong. The page says what is not known before the start, and the run finds it out. */
 const WRONG = ['missing', 'too-old'];
+/** What the plugin says of an agent that a run would not have. `not-known` is not one of them: the check of the engine looks again. */
+const AWAY = ['off', 'not-installed', 'not-in-plugin'];
+export const isAway = ({ available }) => AWAY.includes(available);
 
 /**
  * Why nothing can start, as names in the order in which they are put right; none when it can.

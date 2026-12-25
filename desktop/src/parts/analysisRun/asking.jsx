@@ -1,4 +1,4 @@
-import { blockedBy, depthsShown } from '../../core/engine/analysis-run.mjs';
+import { blockedBy, depthsShown, isAway } from '../../core/engine/analysis-run.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, Choice, Code, Facts, Field, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -58,8 +58,8 @@ function Team({ team }) {
   if (!team) return <Section id="run-team" level={3} title={t('analysisRun.team')}><Message tone="unmeasured">{t('analysisRun.team.unknown')}</Message></Section>;
   return (
     <Section id="run-team" level={3} title={t('analysisRun.team')}>
-      <List kind="bullets" items={team.map(({ id, available }) => ({ key: id, content: <Words>{available === 'yes' ? nameOf(id) : t('analysisRun.team.off', { name: nameOf(id) })}</Words> }))} />
-      {team.some(({ available }) => available !== 'yes') && <Message tone="warning">{t('analysisRun.team.missing')}</Message>}
+      <List kind="bullets" items={team.map((one) => ({ key: one.id, content: <Words>{isAway(one) ? t('analysisRun.team.off', { name: nameOf(one.id) }) : nameOf(one.id)}</Words> }))} />
+      {team.some(isAway) && <Message tone="warning">{t('analysisRun.team.missing')}</Message>}
     </Section>
   );
 }
@@ -67,7 +67,7 @@ function Team({ team }) {
 /** Why the button cannot be pressed: the first thing to put right. The start asks the same again, on the computer's side. */
 function reasonOf({ ask, form }, limit) {
   const repository = ask.reading.state === 'ok' ? null : ask.reading.state;
-  return blockedBy({ ...ask, ...form, limit, repository })[0] ?? (ask.byDepth[form.depth]?.some(({ available }) => available !== 'yes') ? 'team' : null);
+  return blockedBy({ ...ask, ...form, limit, repository })[0] ?? (ask.byDepth[form.depth]?.some(isAway) ? 'team' : null);
 }
 
 export function Asking({ it, again }) {

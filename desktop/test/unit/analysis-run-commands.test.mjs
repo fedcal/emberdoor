@@ -82,6 +82,11 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
     }
   });
 
+  test('a team of which the plugin knows nothing does not forbid the start: the engine looks again', async () => {
+    const s = await open({ available: 'not-known' });
+    assert.equal((await s.start()).outcome, 'started');
+  });
+
   test('a no in the dialog of the start is no error, and there is no run', async () => {
     const s = await open({ engine: { start: async () => ({ state: 'no', reason: 'declined' }) } });
     assert.deepEqual(await s.start(), { outcome: 'declined' });
