@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { loadOperations, loadPlatforms } from '../lib/data.mjs';
 import { EMBERDOOR_PARTS } from '../lib/capabilities.mjs';
-import { PLUGIN } from './fixtures/project.mjs';
+import { PLUGIN, tenant } from './fixtures/project.mjs';
 import { code, importsOf } from './fixtures/source.mjs';
 
 const files = code();
@@ -99,18 +99,28 @@ describe('a real platform is only read', () => {
     for (const id of named) assert.equal(table.get(id).tier, 'read', id);
   });
 
-  test('the only call that could write is asked by reconcile, which has no adapter for a real platform', async () => {
+  test('the only call that could write is asked by reconcile, and the adapters for a real platform only read', async () => {
     assert.deepEqual(holding(/\.writeCheck\(/), ['lib/reconcile.mjs']);
     const { ADAPTERS } = await import('../lib/adapters/index.mjs');
-    assert.deepEqual(ADAPTERS.facts, {});
+    assert.deepEqual(Object.keys(ADAPTERS.facts), ['github']);
+    for (const module of Object.values(ADAPTERS.facts)) assert.equal(module.READ_ONLY, true);
   });
 
   test('every client for a real platform can only read, whatever a caller passes', () => {
     assert.deepEqual(holding(/createClient\(/, files.filter((f) => f.rel !== 'lib/http.mjs')), ['lib/adapters/index.mjs']);
     const { text } = files.find((f) => f.rel === 'lib/adapters/index.mjs');
     assert.equal(text.split('createClient(').length - 1, 2);
-    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: kind !== 'facts' \}/);
+    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: kind !== 'facts' \|\| module\.READ_ONLY === true \}/);
     assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: true \}/);
+  });
+
+  test('the client that fills the record refuses a write, also when a caller asks for one that may', async () => {
+    const { openAdapter } = await import('../lib/adapters/index.mjs');
+    const write = [...loadOperations().entries()].find(([, o]) => o.tier !== 'read')[0];
+    const send = () => { throw new Error('nothing may be sent'); };
+    const { client, adapter } = openAdapter('facts', tenant(), { env: {}, http: { client: { readOnly: false, send } } });
+    assert.equal(adapter.writeCheck, undefined);
+    await assert.rejects(async () => client.request(write, '/x', { method: 'POST', body: {} }), /only reads/);
   });
 
   test('check and read import nothing that can reach git or the record', () => {

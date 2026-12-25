@@ -183,7 +183,7 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 ## `reconcile`
 
 `verdict` is `ok`, `refused`, `findings` (exit 1: a test is red, code `failed` in `problems[]`. With `reason` null and every `outcome` `ok` the command itself worked, and one open task with a red test is enough), `could-not-measure`
-(also when the only problems are `unproven`, `gone` or `unread`) or `unsupported` (no adapter reads this platform: every real project today).
+(also when the only problems are `unproven`, `gone` or `unread`) or `unsupported` (no adapter reads this platform). A list that the platform does not give whole is `could-not-measure`, with the reason on the subject.
 **Exit 0 is not the permission to go to production:** it says that the state was read, and that state can be `rejected`. No command of this version gives
 that permission. The text output opens with a line `REJECTED: ...` for each rejected release; in this document read `state` and `cause`. With no task and no release named, it looks at everything
 that has not ended and at the release that went live last. While the review rule of the delivery file is not seen, it also looks at every finished task that rests on a confirmation, in the record or in the file.
@@ -208,7 +208,7 @@ that has not ended and at the release that went live last. While the review rule
 | `problems[]` | `{ code, release, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `release` is null for a result of the subject itself. For a task it can name a release: the last live one that holds every merged change or may hold them, or else the first one that was live with it. That result keeps the task from `delivered`, and from no other state. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured), `gone` (the platform does not give it any more as it was recorded) or, for a task only, `unread` (the newer release `release` is live, and it cannot be told whether it holds every merged change; `ref` is that release). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |
-| `check` | `written`, `unchanged`, `none`, `could-not-measure` | the checks on the last commit of each change. `success` is only for a commit that was tested. For a task that is `replaced`, or that was delivered and then replaced, the conclusion is `neutral` on what was tested or merged, and `pending` on the rest; a platform can count `neutral` like `success` for a required check. When the record could not be written or used, `written` means that a `success` was taken away; then a task can be listed with `state` null |
+| `check` | `written`, `unchanged`, `none`, `could-not-measure` | the checks on the last commit of each change. Always `none` with GitHub: this version only reads it. `success` is only for a commit that was tested. For a task that is `replaced`, or that was delivered and then replaced, the conclusion is `neutral` on what was tested or merged, and `pending` on the rest; a platform can count `neutral` like `success` for a required check. When the record could not be written or used, `written` means that a `success` was taken away; then a task can be listed with `state` null |
 
 `unproven`. Names of files come from the repository and are hostile text:
 
@@ -295,7 +295,7 @@ that has not ended and at the release that went live last. While the review rule
 | `reviewer-not-in-file` | `accounts` | A reviewer on the platform but not in the delivery file: &lt;accounts>. |
 | `review-not-read` |  | This version does not read which rule of the platform covers the delivery file. |
 | `confirmations-need-review` |  | The file holds what a person said of a release. It counts only while the platform lets no change of this file reach the default branch without the yes of an approver of production, with nobody who can go around that. `reconcile` exits 2 where it cannot see such a rule. Without one, whoever can write to the branch can write a confirmation, an agent too. |
-| `part-record` |  | One history of tasks and releases, on the branch emberdoor/delivery of your repository. No platform can be read into it yet: the readers come with later versions of this plugin. |
+| `part-record` |  | One history of tasks and releases, on the branch emberdoor/delivery of your repository. `reconcile` fills it from the platforms that this version can read. What a platform does not show stays not known. |
 | `part-promotion-rule` |  | May this exact version go to this environment? It comes with a later version of this plugin: today nothing refuses a build that was not tested. |
 | `part-plan-and-cost-check` |  | This command. |
 | `part-machine-gates` |  | Claude asks you before it writes the delivery file with a file tool or a command that names it. |
@@ -344,6 +344,16 @@ that has not ended and at the release that went live last. While the review rule
 | `record-if-public` |  | If the repository is public, the record is public. |
 | `record-fields` | `fields` | It holds &lt;fields>: keys, commits, digests, references and account ids, and no name, address or message. |
 | `record-permission` | `permission` | The job that writes it needs the permission to write to the repository (&lt;permission>), and nothing more. That permission is not limited to one branch: it covers every branch without protection, so protect the main one and keep that job apart from build and test. |
+| `part-not-found` | `platform` | &lt;platform> has not a part of what was asked, or this credential may not see it |
+| `facts-not-whole` | `what` | there are more &lt;what> than this version reads, or a part of them is missing, so what happened is not known |
+| `pushes-not-shown` | `platform`, `change` | &lt;platform> does not show all the pushes of change &lt;change> up to the commit it has now, or there are too many of them |
+| `events-do-not-lead` | `platform`, `item` | the events that &lt;platform> gives of item &lt;item> do not lead to where it is now |
+| `items-on-another-platform` | `tracker` | the items of this project are in &lt;tracker>, which this version cannot read for the record |
+| `items-in-another-repository` |  | the items of this project are in another repository than its code, which this version cannot read |
+| `work-on-analysis-branch` | `change` | change &lt;change> has work on the branch of the analysis, and when that began is not shown: put the work on a branch of its own |
+| `analysis-not-read` | `file` | &lt;file> could not be read as the analysis of a task: a link, a name that is not exact, two languages, or a file that is too large |
+| `versions-not-known` | `item` | how many versions the analysis of &lt;item> had cannot be counted, so it is not known which one an answer is about |
+| `text-changed-after-yes` | `platform`, `item` | the title or the text of &lt;item> is not the one that was approved with its analysis. &lt;platform> does not say when it changed: another yes is needed |
 | `facts-not-supported` | `platform` | this version cannot read tasks and releases from &lt;platform> |
 | `client-only-reads` | `program` | this version only reads through &lt;program> |
 | `client-of-another-host` | `program`, `host` | &lt;program> is asked about &lt;host> only |

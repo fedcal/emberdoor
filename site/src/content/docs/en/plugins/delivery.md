@@ -49,7 +49,7 @@ When a run has both findings and something it could not measure, it exits 1.
 
 ## What it does not do yet
 
-- It cannot fill the record from a real platform: `emberdoor delivery reconcile` answers `unsupported`, exit code 2. `read` shows the platform, and keeps nothing.
+- It fills the record from GitHub only, and [not every state can be reached](#what-the-record-gets-from-github). It writes no check on a commit there.
 - It does not refuse a build that was not tested. Until it does, only the rules of your code platform protect production.
 - It gives no database or files to each task.
 - `--online` and `read` know GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit code 2.
@@ -85,6 +85,43 @@ the state is *not known*, with the reason. So a merged and closed item is not sh
 | a change *from a fork* | anyone can write "closes #1" in a change from a fork, so it counts only once it is merged |
 
 An item is linked to a change by GitHub's closing keywords in the change's description, such as `Closes #142`.
+
+## What the record gets from GitHub
+
+`emberdoor delivery reconcile --task 142` reads the history of an issue and writes what it proves into [the record](#the-record). It asks like `read`: GET only, through your own `gh`,
+or with the token in the variable that the delivery file names. GitHub lists no permission for checks for a fine-grained personal token, so use `gh`, or the token of a workflow
+with `contents: write` for the record and `checks`, `statuses`, `issues`, `pull-requests` and `deployments` on `read`.
+
+| State | When it is reached |
+|---|---|
+| `assigned` | somebody is assigned to the issue. With `tasks.json`, also an approved analysis on the branch `analysis/<key>` |
+| `in_development`, `in_verification` | a change says that it closes the issue. A red check sends it back |
+| `mergeable` | every check on the last commit has ended and none is red, and the counted tests passed. Only without an environment of development, with `branches.development` or `oneEnvironment` |
+| `dev_queued` | the same, in a project with an environment of development. It stops here |
+| `merged`, `in_release` | the change was merged after that, and a release that you name with `--release` lists the issue |
+| `cut` | a release was published. It stops here |
+
+**A green check does not say how many tests ran,** and a run in which none ran is green as well. So the task waits until your pipeline says the count, with a status on the commit that
+it tested. The context is `emberdoor/tests/` and the kind of test, one for each kind that the delivery file names, plus `unit`, and `end-to-end` unless it is skipped there:
+
+```yaml
+permissions:
+  statuses: write
+steps:
+  - env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      COUNTS: ran 120, failed 0, skipped 0
+    run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
+```
+
+Take the three numbers from the report of your test runner: written by hand they prove nothing. One test skipped or none run is not a pass.
+
+**Not known from GitHub, and never guessed:** which build runs in an environment, who approved a deployment and when, a change that was linked to the issue by hand, and whether the target branch
+moved on after the checks. For the last one, turn on *Require branches to be up to date before merging*. A task with more than 25 pushes, or a list that is longer than one run reads, is
+exit code 2. One run makes at most 100 calls, so name one task at a time in a project with many.
+
+A check that failed is made up for by a later pass of the check with the same name. A check that you rename while it is red keeps the task back.
 
 ## Your own names
 
@@ -134,7 +171,7 @@ production. `reconcile` lists the ones that do not count, with the reason.
 ## The record
 
 The record is one history of every task and release, on the branch `emberdoor/delivery` of your own repository. Each step is one small file, chained to the
-one before. The commands that work on it are built and tested against a simulated platform:
+one before. The whole cycle is tested against a simulated platform. From GitHub it gets [a part of it](#what-the-record-gets-from-github):
 
 | Command | What it does |
 |---|---|
@@ -249,7 +286,7 @@ A release holds a change when each line that the change wrote is there as it was
 | `still-there`: what the task did still works in that release | `delivered`, always shown as *delivered, confirmed by* the account | 0 |
 | `replaced`: another task does it in another way on purpose. Name that task in `replacedBy` | `replaced`, which is an end and not `delivered`. The check on the commits that were tested or merged is `neutral`, never `success` | 0 |
 
-In this version no confirmation counts on a real project: `reconcile` reads no platform yet.
+In this version no confirmation counts on a real project: `reconcile` does not read that rule yet.
 
 - **It answers for one release only,** built from that commit, and for that complete list of later commits. When a later live release has one more commit on the same lines, the entry no longer counts, and the exit code is 2 again. You can write a new entry for the later release.
 - **It covers nothing else.** A merge that is not in the release, a test that failed, was skipped or was deleted, and a clone without the whole history stay what they are.

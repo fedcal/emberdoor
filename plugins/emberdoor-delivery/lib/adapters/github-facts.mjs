@@ -39,7 +39,7 @@ export function changeOf(x, repository) {
     merged: x.merged_at ? { commit: x.merge_commit_sha, at: x.merged_at } : null, closed: x.state === 'closed' && !x.merged_at && x.closed_at ? { at: x.closed_at } : null,
     lastAt: x.merged_at ?? x.closed_at ?? (isTime(x.updated_at) ? x.updated_at : x.created_at),
     // A stranger can write "closes #1" in a change from a fork: until somebody merges it, it moves nothing.
-    counts: own || Boolean(x.merged_at), closes: closes(x.body, repository),
+    own, counts: own || Boolean(x.merged_at), closes: closes(x.body, repository),
   };
 }
 

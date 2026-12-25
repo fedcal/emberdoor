@@ -225,7 +225,7 @@ describe('the analysis, in a project with tasks.json', () => {
 
   test('none, one that is not whole, no yes, a yes to another version, of somebody else, or in another form', async () => {
     await stops((d) => { d.tips = {}; }, 'planned');
-    await stops((d) => { d.commits.a3[DOC].shift(); }, 'in_analysis');
+    await stops((d) => { d.commits.a3[DOC].shift(); d.trees.a3[DOC] = d.trees.a1[DOC]; }, 'in_analysis');
     for (const text of [said({}, { version: 1 }), said({ by: AUTHOR }), said({ ownWork: true, by: APPROVER }), '{}', said({ answer: 'no' })]) {
       await stops((d) => { d.trees.a3['docs/tasks/70/approvals/1.json'] = text; }, 'analysis_ready');
     }

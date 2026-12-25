@@ -263,7 +263,8 @@ const NOT_RECORDED = 'not proven now: the last run could not write the record';
  * proven: each of them can be merged on its own. Once the task was replaced, every one of them says so.
  */
 async function writeChecks(adapter, r, recorded, tenant) {
-  if (!r.facts || (recorded && !r.steps.length)) return { status: 'none' };
+  // An adapter that only reads has written no check, so there is none to take back either.
+  if (!adapter.writeCheck || !r.facts || (recorded && !r.steps.length)) return { status: 'none' };
   // A change into another branch is not the work of the task, so it never gets the word of the record.
   const last = lastOf(r.facts.changes, (c) => countsFor(tenant, c));
   const saidOf = (change, head) => {
@@ -285,7 +286,7 @@ async function writeChecks(adapter, r, recorded, tenant) {
 /** A record that nothing may be added to proves nothing either: no task that can still be merged keeps its `success`. */
 async function withoutRecord(adapter, readFacts, { outcome, reason }, ids, tenant) {
   const found = [];
-  for (const id of ids) {
+  for (const id of adapter.writeCheck ? ids : []) {
     const { facts = null } = await readFacts('task', id);
     const r = { kind: 'task', id, outcome, reason, facts, steps: [], added: [], results: [], problems: [], unconfirmed: [], canReconcile: null };
     const check = await writeChecks(adapter, r, false, tenant);

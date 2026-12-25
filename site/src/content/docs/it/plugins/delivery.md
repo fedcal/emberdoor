@@ -49,7 +49,7 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 
 ## Che cosa non fa ancora
 
-- Non può riempire il registro da una piattaforma reale: `emberdoor delivery reconcile` risponde `unsupported`, codice di uscita 2. `read` mostra la piattaforma e non conserva nulla.
+- Riempie il registro solo da GitHub, e [non raggiunge tutti gli stati](#che-cosa-riceve-il-registro-da-github). Lì non scrive controlli sui commit.
 - Non rifiuta una build che non è stata provata. Finché non lo farà, la produzione è protetta solo dalle regole della tua piattaforma del codice.
 - Non dà un database o dei file separati a ogni attività.
 - `--online` e `read` conoscono solo il sito pubblico di GitHub. Con GitLab, Azure DevOps, un tuo server o un'altra pipeline il codice di uscita è 2.
@@ -85,6 +85,43 @@ mostrare, lo stato è *non noto*, con il motivo. Per questo un ticket chiuso con
 | una modifica *from a fork* | chiunque può scrivere "closes #1" in una modifica da un fork, quindi conta solo quando è stata unita |
 
 Un ticket è collegato a una modifica dalle parole chiave di GitHub nella descrizione della modifica, per esempio `Closes #142`.
+
+## Che cosa riceve il registro da GitHub
+
+`emberdoor delivery reconcile --task 142` legge la storia di una issue e scrive nel [registro](#il-registro) ciò che essa dimostra. Chiede come `read`: solo GET, dal tuo `gh` oppure con
+il token nella variabile che il file della consegna indica. GitHub non elenca un permesso per i controlli nei token personali fine-grained, quindi usa `gh`, o il token di un workflow con
+`contents: write` per il registro e `checks`, `statuses`, `issues`, `pull-requests` e `deployments` in `read`.
+
+| Stato | Quando si raggiunge |
+|---|---|
+| `assigned` | la issue ha un assegnatario. Con `tasks.json` serve anche un'analisi approvata sul branch `analysis/<chiave>` |
+| `in_development`, `in_verification` | una modifica dice che chiude la issue. Un controllo rosso la rimanda indietro |
+| `mergeable` | tutti i controlli sull'ultimo commit sono finiti e nessuno è rosso, e i test contati sono passati. Solo senza un ambiente di sviluppo, con `branches.development` o `oneEnvironment` |
+| `dev_queued` | lo stesso, in un progetto con un ambiente di sviluppo. Si ferma qui |
+| `merged`, `in_release` | la modifica è stata unita dopo, e un rilascio che indichi con `--release` contiene la issue |
+| `cut` | un rilascio è stato pubblicato. Si ferma qui |
+
+**Un controllo verde non dice quanti test sono stati eseguiti,** ed è verde anche quando non ne è partito nessuno. Perciò l'attività aspetta che la tua pipeline dica il conteggio, con uno
+stato sul commit che ha provato. Il contesto è `emberdoor/tests/` più il tipo di test, uno per ogni tipo che il file della consegna nomina, più `unit`, e `end-to-end` se lì non è saltato:
+
+```yaml
+permissions:
+  statuses: write
+steps:
+  - env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      COUNTS: ran 120, failed 0, skipped 0
+    run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
+```
+
+Prendi i tre numeri dal rapporto del programma che esegue i test: scritti a mano non dimostrano nulla. Un test saltato o nessun test eseguito non valgono come superati.
+
+**Non noti da GitHub, e mai indovinati:** quale build gira in un ambiente, chi ha approvato un deployment e quando, una modifica collegata a mano alla issue, e se il branch di destinazione è
+andato avanti dopo i controlli. Per quest'ultimo attiva *Require branches to be up to date before merging*. Un'attività con più di 25 push, o un elenco più lungo di quanto una esecuzione
+legge, dà codice di uscita 2. Una esecuzione fa al massimo 100 chiamate, quindi in un progetto con molte attività indicane una alla volta.
+
+Un controllo fallito è compensato da un successo più recente del controllo con lo stesso nome. Se lo rinomini mentre è rosso, l'attività resta ferma.
 
 ## I nomi del tuo progetto
 
@@ -134,7 +171,7 @@ come approvazione della produzione. `reconcile` elenca quelle che non contano, c
 ## Il registro
 
 Il registro è un'unica storia di ogni attività e rilascio, sul branch `emberdoor/delivery` del tuo repository. Ogni passo è un piccolo file, legato a quello
-precedente. I comandi che lo usano sono costruiti e provati su una piattaforma simulata:
+precedente. Il ciclo completo è provato su una piattaforma simulata. Da GitHub ne riceve [una parte](#che-cosa-riceve-il-registro-da-github):
 
 | Comando | Che cosa fa |
 |---|---|
@@ -250,7 +287,7 @@ Un rilascio contiene una modifica quando ogni riga che la modifica ha scritto c'
 | `still-there`: ciò che l'attività ha fatto funziona ancora in quel rilascio | `delivered`, mostrata sempre come *delivered, confirmed by* e l'account | 0 |
 | `replaced`: un'altra attività lo fa apposta in un altro modo. Indicala in `replacedBy` | `replaced`: è uno stato finale, e non è `delivered`. Il controllo sui commit provati o uniti è `neutral`, mai `success` | 0 |
 
-In questa versione nessuna conferma conta su un progetto reale: `reconcile` non legge ancora nessuna piattaforma.
+In questa versione nessuna conferma conta su un progetto reale: `reconcile` non legge ancora quella regola.
 
 - **Vale per un solo rilascio,** costruito da quel commit, e per quell'elenco completo di commit successivi. Quando un rilascio successivo in produzione ha un altro commit sulle stesse righe, la voce non conta più e il codice di uscita torna 2. Per il rilascio successivo puoi scrivere una voce nuova.
 - **Non copre altro.** Un'unione che manca nel rilascio, un test fallito, saltato o eliminato e un clone senza tutta la storia restano quello che sono.

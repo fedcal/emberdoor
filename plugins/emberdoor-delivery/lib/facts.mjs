@@ -36,7 +36,8 @@
  *   approvals    { number, answer, version, document, task, ownWork, by }   made by `approvalFrom` (lib/answers.mjs).
  *                The references of these three name the task and the number, never a branch, which is deleted one day:
  *                analysis/<key>/<version>, approval/<key>/<number>
- *   candidates   { commit, tree, digests }
+ *   candidates   { commit, tree, digests, receipt? }       `receipt` { status: 'pass', ref, at }: the checks on that commit had all
+ *                ended, and none was red. Without digests it can be merged, and nothing that runs anywhere is known to be it
  *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
  *                `kind` is the project's own name; with an `environment` it ran against what is deployed
  *                there, and the kinds that count are the ones of `kindsIn` (lib/tenant.mjs). With no test
@@ -113,7 +114,7 @@ const SHAPES = {
     analyses: maybe(listOf(fact({ version: NUMBER, document: DIGEST, ready: YES_NO, authors: maybe(listOf(account)) }))),
     texts: maybe(listOf(fact({ digest: DIGEST }))),
     approvals: maybe(listOf(fact({ number: NUMBER, answer: oneOf('yes', 'no', 'withdrawn'), version: NUMBER, document: DIGEST, task: DIGEST, ownWork: YES_NO, by: account }))),
-    candidates: listOf(fact({ commit: COMMIT, tree: COMMIT, digests })),
+    candidates: listOf(fact({ commit: COMMIT, tree: COMMIT, digests, receipt: maybe(fact({ status: oneOf('pass') })) })),
     tests: listOf(test), deployments: listOf(deployment), observations: listOf(observation),
   }),
   release: fact({

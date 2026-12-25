@@ -63,7 +63,7 @@ const blob = (text) => createHash('sha1').update(`blob ${Buffer.byteLength(text)
 /** Base64 with a line end after each 60 characters, as the platform sends it. */
 const inBase64 = (text) => Buffer.from(text).toString('base64').replace(/.{60}/g, '$&\n');
 
-function contents(d, path, ref) {
+function contents(d, path, ref = 'main') {
   const tree = d.trees[nameOf(ref)];
   if (!tree) return undefined;
   if (typeof tree[path] === 'string') return { type: 'file', encoding: 'base64', size: tree[path].length, name: path.split('/').at(-1), path, sha: blob(tree[path]), content: inBase64(tree[path]) };

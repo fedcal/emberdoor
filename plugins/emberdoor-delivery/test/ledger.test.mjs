@@ -232,7 +232,7 @@ describe('what is not recorded', () => {
 
   test('without an adapter nothing is guessed: unsupported, exit 2, nothing written', async () => {
     await open();
-    const r = await reconcile(p.ctx(p.clone(), { http: {} }), all);
+    const r = await reconcile(p.ctx(p.clone(), { http: { adapters: { facts: {} } } }), all);
     assert.deepEqual([r.exitCode, r.verdict], [2, 'unsupported']);
     assert.deepEqual(p.record(), {});
   });

@@ -30,7 +30,7 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         through your own gh or the token your delivery file names, and writes nothing
   emberdoor delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
         read the platforms, compute the state again, and add what is new to the record (a branch of
-        your repository) and to the check on the commit. No platform can be read yet: exit 2
+        your repository). It asks your platform like read, and what is not shown whole is exit 2
   emberdoor delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
         the recorded state of every task and release, since when, and who acts next
   emberdoor delivery why <digest, commit, item or release> [--fetch] [--remote <name>] [--json]
