@@ -36,7 +36,7 @@ const isUnwritten = (one) => one?.written === false;
  * one that was taken back, is no longer about what is there now. `notValid` is how many files moved nothing, whatever
  * they answered, with those that are not an approval at all.
  */
-function answerOn({ task, analysis, approvals, taskNow }) {
+export function answerOn({ task, analysis, approvals, taskNow }) {
   const isOfAnother = (approval) => hasSubject(approval) && (approval.subject.kind !== 'analysis' || approval.subject.id !== task.key);
   const given = (approvals ?? []).filter((one) => !isOfAnother(one?.approval));
   const { answers, last } = given.reduce((so, one) => {
