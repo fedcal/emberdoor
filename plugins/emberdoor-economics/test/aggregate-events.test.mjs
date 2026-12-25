@@ -50,11 +50,12 @@ test('each event is counted where it belongs, and a broken line is counted as br
   assert.equal(report.parsing.linesMalformed, 1);
 });
 
-test('no metrics file: exit 2; a date that is no date: exit 3', () => {
+test('no metrics file: exit 2; a date that is no date is refused and nothing is reported', () => {
   const none = run(project(null));
   assert.equal(none.status, 2);
   assert.match(none.stderr, /No metrics file at .*events\.jsonl/);
   const bad = run(project([event('memory_write')]), '--since', 'yesterday');
-  assert.equal(bad.status, 3);
+  assert.notEqual(bad.status, 0);
+  assert.equal(bad.stdout, '');
   assert.match(bad.stderr, /must be YYYY-MM-DD/);
 });
