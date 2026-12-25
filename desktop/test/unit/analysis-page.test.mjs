@@ -75,6 +75,18 @@ describe('correcting', () => {
     assert.match(s.words(), /Two, better\./);
   });
 
+  test('when the branch is open in a folder the page names it, says how to go on, and keeps the corrections', async () => {
+    const s = await page({ texts: [TWO], found: { openIn: '/work/beside' } });
+    await s.press('correct-analysis');
+    await s.press('analysis-piece-risks-1-open');
+    s.type('analysis-piece-risks-1', 'Two, better.');
+    await s.press('keep-piece');
+    await s.press('save-analysis');
+    assert.equal(s.focus(), 'analysis-refused');
+    assert.match(s.words(), /The version was not saved\. Your text is still here\.\n[^\n]*open in this folder: \/work\/beside\.[^\n]*git switch --detach\. It changes no file\./);
+    assert.match(s.words(), /Two, better\./);
+  });
+
   test('what is typed is saved by itself within two seconds, and is there again after the window was lost', async () => {
     const s = await page({ texts: [TWO] });
     await s.press('correct-analysis');

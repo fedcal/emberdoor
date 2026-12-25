@@ -28,7 +28,7 @@ import { branchOf, fileIn, folderOf, LANGUAGES, pathOf } from '../../core/tasks/
 import { LARGEST } from '../../core/tasks/document/read.mjs';
 import { createDigest } from './digest.mjs';
 import { createGitObjects } from './git-objects.mjs';
-import { createOwnGit, HOOKS_OFF, isNoRepository, no } from './git-own.mjs';
+import { createOwnGit, HOOKS_OFF, isNoRepository, no, whyNotMove } from './git-own.mjs';
 import { lastFetch } from './last-fetch.mjs';
 import { ownWriter } from './program.mjs';
 
@@ -179,7 +179,8 @@ const readOne = ({ git, texts, digest }, project, key, known) => reading(git, pr
 
 /** The branch of this computer goes on to where the platform's is, only when it was before it and nobody has it open. */
 const bringUp = (git, project, { key, here, there, author }) => git.inOwn(project, async ({ theirs, askTheirs }) => {
-  if ((await askTheirs(['for-each-ref', '--format=%(worktreepath)', `${HERE}${key}`])).trim() !== '') return no('not-allowed', 'branch-in-use');
+  const wrong = await whyNotMove(askTheirs, `${HERE}${key}`);
+  if (wrong) return wrong;
   const { code } = await theirs(['update-ref', '--no-deref', `${HERE}${key}`, there, here], { env: signedBy(author) });
   return code === 0 ? { ok: true } : no('changed', 'branch-moved');
 });
@@ -227,26 +228,27 @@ function createLook({ git, asked, now }) {
 function createWriting({ git, objects, known, read, forget }) {
   /**
    * One commit after what is there. `seen` is the commit of the version that the person had before them, or null when there was
-   * none; `filesFor({ before, prefix })` gives the files.
+   * none; `filesFor({ before, prefix })` gives the files. With `movesNothing` the commit goes on from what the platform has, and no
+   * branch of this computer is touched: a folder where somebody has the branch open does not matter then.
    */
-  async function put(project, { key, filesFor, seen, message, author, at }) {
+  async function put(project, { key, filesFor, seen, movesNothing = false, message, author, at }) {
     forget();
     const found = await known(project);
     const before = await read(project, key);
     if (!['found', 'absent'].includes(before.state)) return no('not-allowed', before.state);
     if ((before.commit ?? null) !== seen) return no('changed', 'other-version');
     if (before.relation === 'apart') return no('changed', 'apart');
-    const { here, there } = before;
+    if (movesNothing && before.unsent?.length !== 0) return no('changed', 'not-sent');
+    const [here, there] = [movesNothing ? null : before.here, before.there];
     const start = here ? null : there ?? found.main;
     if (!here && !start) return no('not-allowed', found.hasRemote ? 'no-main-branch' : 'no-commit');
     if (here && before.relation === 'behind') {
       const moved = await bringUp(git, project, { key, here, there, author });
       if (!moved.ok) return moved;
     }
-    const expected = here && before.relation === 'behind' ? there : here;
-    const made = await objects.commit({ project, branch: branchOf(key), expected, base: start, files: filesFor({ before, prefix: found.prefix }), message, author, at });
+    const made = await objects.commit({ project, branch: branchOf(key), expected: here && before.relation === 'behind' ? there : here, base: start, movesNothing, files: filesFor({ before, prefix: found.prefix }), message, author, at });
     forget();
-    return made.ok ? { ...made, expected } : made;
+    return made;
   }
   const save = (project, { language, text, ...version }) => put(project, {
     ...version, filesFor: ({ before, prefix }) => [{ path: before.path ?? `${prefix}${pathOf(version.key, language)}`, text }],

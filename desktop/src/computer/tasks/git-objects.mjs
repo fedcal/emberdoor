@@ -11,7 +11,7 @@
  * proxy or a certificate that is only in the person's settings of git is not used; and none of this was tried on Windows.
  */
 import { isBranch, isSha } from '../../core/tasks/github-write-paths.mjs';
-import { createOwnGit, HOOKS_OFF, no } from './git-own.mjs';
+import { createOwnGit, HOOKS_OFF, no, whyNotMove } from './git-own.mjs';
 import { ownWriter } from './program.mjs';
 
 /** Less than what the rule for "nothing arrived" allows to one call (SETTLED_MS in core/tasks/write-rules.mjs). */
@@ -59,15 +59,18 @@ async function makeCommit(ask, { from, files, message, author, at }) {
 /**
  * One commit on a branch of this computer: `{ ok, commit }`. `expected` is where the branch is now, or null for a new one, which
  * starts at `base`. `files` are `{ path, text }`, from the top of the repository, with `text: null` for one that goes away.
+ * With `movesNothing` only the commit is made, for `push` to send: no branch of this computer has it, so it is nowhere until then.
  */
-async function commit(git, { project, expected, base = null, ...given }) {
+async function commit(git, { project, expected, base = null, movesNothing = false, ...given }) {
   const from = expected ?? base;
   if (!isGood(given, from)) return no('not-allowed', 'bad-change');
   const ref = `refs/heads/${given.branch}`;
   return git.inOwn(project, async ({ ask, askTheirs, theirs }) => {
-    if ((await askTheirs(['for-each-ref', '--format=%(worktreepath)', ref])).trim() !== '') return no('not-allowed', 'branch-in-use');
+    const wrong = movesNothing ? null : await whyNotMove(askTheirs, ref);
+    if (wrong) return wrong;
     const made = await makeCommit(ask, { ...given, from });
     if (!made.ok) return made;
+    if (movesNothing) return { ok: true, commit: made.commit };
     // A branch can be another name of the main one: then this branch moves, and not that one.
     const moved = await theirs(['update-ref', '--no-deref', ref, made.commit, expected ?? '0'.repeat(from.length)], { env: made.who });
     return moved.code === 0 ? { ok: true, commit: made.commit } : no('changed', 'branch-moved');

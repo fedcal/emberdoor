@@ -4,7 +4,7 @@
  */
 export const OWN_REASONS = Object.freeze([
   'analysis-not-read', 'open-question', 'incomplete', 'rules-not-read', 'rules-damaged', 'nobody', 'account-not-known', 'send-first', 'not-on-the-list', 'own-work', 'approvals-not-read',
-  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'author-not-read', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive',
+  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'branch-in-use', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'author-not-read', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive',
 ]);
 
 export default {
@@ -130,6 +130,7 @@ export default {
     'analysisApproval.stop.merged': 'The work is merged already.',
     'analysisApproval.stop.apart': 'The branch on this computer and the one of the platform have parted. Join them with git first.',
     'analysisApproval.stop.not-sent': 'There are versions that the others do not see. Send them from the analysis first.',
+    'analysisApproval.stop.branch-in-use': 'The branch of the analysis is open in this folder: {folder}. The app never moves a branch that is open somewhere. Run this command there, which changes no file: git switch --detach. If the folder is not there any more: git worktree prune. Then do it again.',
     'analysisApproval.stop.changed': 'Something changed in the meantime. Read it again before you answer.',
     'analysisApproval.stop.task-gone': 'The task is not in the app any more.',
     'analysisApproval.stop.task-not-read': 'The text of the task was not read from the platform, so nobody knows whether it is still the same.',
@@ -291,6 +292,7 @@ export default {
     'analysisApproval.stop.merged': 'Il lavoro è già unito.',
     'analysisApproval.stop.apart': 'Il ramo su questo computer e quello della piattaforma si sono divisi. Prima uniscili con git.',
     'analysisApproval.stop.not-sent': 'Ci sono versioni che gli altri non vedono. Prima mandale dall’analisi.',
+    'analysisApproval.stop.branch-in-use': 'Il ramo dell’analisi è aperto in questa cartella: {folder}. L’app non sposta mai un ramo aperto da qualche parte. Usa lì questo comando, che non cambia nessun file: git switch --detach. Se la cartella non c’è più: git worktree prune. Poi rifallo.',
     'analysisApproval.stop.changed': 'Nel frattempo qualcosa è cambiato. Rileggi prima di rispondere.',
     'analysisApproval.stop.task-gone': 'L’attività non è più nell’app.',
     'analysisApproval.stop.task-not-read': 'Il testo dell’attività non è stato letto dalla piattaforma, quindi nessuno sa se è ancora lo stesso.',

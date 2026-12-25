@@ -11,9 +11,9 @@ import { OWN_REASONS } from './words.mjs';
 const again = (session, id, t) => <Button id="read-approval" starts="analysisApproval.read" onPress={() => session.readApproval(id)}>{t('analysisApproval.again')}</Button>;
 
 /** Why nothing was written, in the words of this page or of the one path for writing. */
-function Reason({ answer: { reason, detail } }) {
+function Reason({ answer: { reason, detail, folder } }) {
   const { t } = useInterface();
-  return <><Words>{t(OWN_REASONS.includes(reason) ? `analysisApproval.stop.${reason}` : `task.write.reason.${reason}`)}</Words>{detail && <Words quiet>{t(`task.write.detail.${detail}`)}</Words>}</>;
+  return <><Words>{t(OWN_REASONS.includes(reason) ? `analysisApproval.stop.${reason}` : `task.write.reason.${reason}`, { folder: visible(folder ?? '') })}</Words>{detail && <Words quiet>{t(`task.write.detail.${detail}`)}</Words>}</>;
 }
 
 /** What nobody knows: whether the last thing that was sent for this task arrived. It is looked for, and never sent twice. */

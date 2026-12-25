@@ -18,7 +18,15 @@ export const HOOKS_OFF = Object.freeze(['-c', `core.hooksPath=${os.devNull}`, '-
 /** The project can keep a list of its commits beside them (`objects/info/commit-graph`), and git believes it without looking at the commits. */
 const NO_LIST = Object.freeze(['-c', 'core.commitGraph=false']);
 
-export const no =(reason, detail) => ({ ok: false, reason, detail });
+export const no = (reason, detail) => ({ ok: false, reason, detail });
+/**
+ * Why this branch may not move, or null: somebody has it open, and the files in that `folder` would look changed. A folder in
+ * the middle of a rebase is not named by git here; its own check at the end of the rebase then finds the branch elsewhere.
+ */
+export async function whyNotMove(askTheirs, ref) {
+  const folder = (await askTheirs(['for-each-ref', '--format=%(worktreepath)', ref])).replace(/\n$/, '');
+  return folder === '' ? null : { ...no('not-allowed', 'branch-in-use'), folder };
+}
 class GitFailed extends Error {}
 
 /** Whether git itself said that the folder is no repository. It says so in English when it is asked with `LC_ALL=C`. */

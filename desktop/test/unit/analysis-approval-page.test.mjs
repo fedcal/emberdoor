@@ -155,6 +155,15 @@ describe('before a yes', () => {
     assert.deepEqual([s.status(), s.byId('approval-refused'), s.world.here], ['analysisApproval.said.cancelled', undefined, []]);
   });
 
+  test('for a task that is only here, a branch that is open in a folder is named', async () => {
+    for (const [language, words] of [['en', /open in this folder: \/work\/beside\./], ['it', /aperto in questa cartella: \/work\/beside\./]]) {
+      const s = await page(approvalsWorld({ task: taskFrom({ provider: 'local', place: '', sourceId: 'LOCAL-t7kq2m' }), members: [], writer: 'marta@example.invalid' }), { language });
+      s.world.openIn = '/work/beside';
+      await s.press('approve-analysis');
+      assert.match(s.words(), words);
+    }
+  });
+
   test('an answer that nobody knows is looked for, and cannot be given again until then', async () => {
     const s = await page();
     s.world.outcome = 'unknown';

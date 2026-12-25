@@ -55,7 +55,7 @@ const speak = (language) => (key, values = {}) => {
 };
 
 /** A branch in memory: each version is a commit with a number for a name. */
-function branchOf(texts, more) {
+function branchOf(texts, { openIn = null, ...more }) {
   let versions = [];
   /** What git answers from now on, whatever is there. */
   let instead = null;
@@ -66,7 +66,7 @@ function branchOf(texts, more) {
     answer: (state) => { instead = state && { state }; },
     read: async () => instead ?? (versions.length === 0 ? { ...more, state: 'absent' } : { state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: versions.at(-1).commit, text: versions.at(-1).text, versions, relation: 'only-here', isMerged: false, unsent: versions.map(({ commit }) => commit), there: null, start: 'a'.repeat(40), ...more }),
     author: async () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }),
-    save: async (_, { text, seen }) => ((versions.at(-1)?.commit ?? null) === seen ? { ok: true, commit: add(text, 'Marta Riva') } : { ok: false, detail: 'other-version' }),
+    save: async (_, { text, seen }) => (openIn ? { ok: false, detail: 'branch-in-use', folder: openIn } : (versions.at(-1)?.commit ?? null) === seen ? { ok: true, commit: add(text, 'Marta Riva') } : { ok: false, detail: 'other-version' }),
     sent: async () => true,
   };
 }

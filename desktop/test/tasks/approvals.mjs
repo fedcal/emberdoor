@@ -47,15 +47,17 @@ function portsOf(world, { store, isLocal }) {
     analysisBranch: {
       read: async () => ({ state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: latest(world).commit, text: latest(world).text, document: digest.sha256(latest(world).text), versions: world.versions, relation: world.relation, isMerged: world.isMerged, unsent: world.unsent, there: isLocal ? null : id(9), start: id(8) }),
       author: async () => world.author(),
-      sent: async (_, { commit }) => { if (world.isNoted === false) throw new Error('not noted'); world.sent.push(commit); world.there = [...world.here]; },
+      sent: async (_, { commit }) => { if (world.isNoted === false) throw new Error('not noted'); world.sent.push(commit); world.there = [...world.there, world.made.get(commit)]; },
     },
     approvalFiles: {
       read: async () => ({ state: 'ok', there: listed(world.there), here: listed(world.here) }),
-      write: async (_, { make, takeAway }) => {
-        if (takeAway) { const isLast = takeAway === id(20 + world.here.length); if (isLast) world.here = world.here.slice(0, -1); return isLast; }
-        const before = [...world.here];
-        world.here = [...world.here, make(world.here.length + 1)];
-        return { ok: true, commit: id(20 + world.here.length), number: world.here.length, undo: async () => { world.here = before; return true; } };
+      /** On the branch of this computer only for a task that is only here; of another one there is just a commit. */
+      write: async (_, { make, isLocal: isHere }) => {
+        if (isHere && world.openIn) return { ok: false, reason: 'not-allowed', detail: 'branch-in-use', folder: world.openIn };
+        const number = Math.max(world.here.length, world.there.length) + 1;
+        const commit = id(20 + number);
+        if (isHere) world.here = [...world.here, make(number)]; else world.made.set(commit, make(number));
+        return { ok: true, commit, number };
       },
     },
     askToConfirm: async (dialog) => { world.dialogs.push(dialog); world.onAsk(); return world.agreed; },
@@ -67,7 +69,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   const isLocal = task.source.provider === 'local';
   const world = {
     task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
-    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], unsent: [], relation: 'same', isMerged: false,
+    versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
     outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
   };
   const ports = portsOf(world, { store, isLocal });

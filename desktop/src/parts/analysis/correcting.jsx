@@ -107,9 +107,9 @@ function Moved({ edit: { view: { moved, language }, choices, field } }) {
 }
 
 const REFUSED = ['number-moved', 'other-version', 'apart', 'branch-in-use', 'branch-moved', 'same-files', 'no-main-branch', 'no-commit'];
-function Refused({ refused: { reason, numbers } }) {
+function Refused({ refused: { reason, numbers, folder } }) {
   const { t } = useInterface();
-  return <Message id="analysis-refused" role="group" labelledBy="analysis-refused-title" focusable tone="danger" body={<><Words id="analysis-refused-title" strong>{t('analysis.refused')}</Words><Words>{t(`analysis.refused.${REFUSED.includes(reason) ? reason : 'unnamed'}`, { numbers: numbers.join(', ') })}</Words></>} />;
+  return <Message id="analysis-refused" role="group" labelledBy="analysis-refused-title" focusable tone="danger" body={<><Words id="analysis-refused-title" strong>{t('analysis.refused')}</Words><Words>{t(`analysis.refused.${REFUSED.includes(reason) ? reason : 'unnamed'}`, { numbers: numbers.join(', '), folder: visible(folder ?? '') })}</Words></>} />;
 }
 
 /** What is there to save, and when the draft was last written. */

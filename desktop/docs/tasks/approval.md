@@ -9,7 +9,7 @@ One file for each answer, `docs/tasks/<key>/approvals/<number>.json`, on the bra
 a withdrawal is one more file. The order is that of the numbers, so 10 comes after 9, and the last one counts. A broken file keeps its number.
 
 - **For a task of a platform only the answers on the platform count**, as this computer last saw its branch, or the main branch after the merge. The app does not fetch the branch: a colleague's answer is seen after a `git fetch`.
-- For a task that is only here, those in the repository of this computer count, and only for somebody who works alone.
+- For a task that is only here, the answer is a commit on the branch of this computer. When that branch is open in a folder it is refused as `branch-in-use`, with the `folder` (see [the analysis](analysis.md#versions-on-the-branch-of-the-task)). Those in the repository of this computer count, and only for somebody who works alone.
 - It is *stated*: whoever can write in the repository can write or change such a file. The page and the dialog say so.
 
 ## Who may
@@ -43,8 +43,8 @@ dialog and after it, and a difference stops it. `whyNotYes` in `services/tasks/a
    That dialog shows the whole file, because no page does: `written` in `approval-give.mjs` keeps it in a few lines, and a line more would be left out.
 
 What comes back is `{ outcome, reason?, detail? }`: `done`, `cancelled`, `refused`, `unknown`, and for a withdrawal `waits`. **A yes is on the platform
-or nowhere**: after a no or a refusal its commit is taken away here too. After `unknown` the commit stays, and `finish` looks first: when it
-did not arrive, its commit goes away then, and the person can answer again. What arrived is `done` also when this clone cannot note it: then the page says that something was not sent until the next `git fetch`.
+or nowhere**: it is a commit after what the platform has, and no branch of this computer moves for it. So a folder where somebody has the
+branch open is in nobody's way, and after a no or a refusal nothing has to be taken away. After `unknown`, `finish` looks first, and when it did not arrive the person can answer again. What arrived is `done` also when this clone cannot note it: then the page says that something was not sent until the next `git fetch`.
 
 ## It lapses, and it is taken back
 
