@@ -414,7 +414,7 @@ type TeamQuestion = { ask: 'proposal', facts: TeamFacts, choice: TeamChoice | nu
 type TeamAnswer = { format: 1, proposal: Proposal, change: Change | null, check: Check } | { format: 1, agents: { id: string, does: string, available: string }[] } | { format: 1, problem: string };
 ```
 
-The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. Until K2 has written the list for the analysis, that question answers with a `problem`.
+The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. `analysis-team` ends with 0 also when somebody of the list is not available: `available` says it for each.
 When the program is missing or answers something else, the page says that no team can be proposed.
 
 Its exit code follows the rule of the repository, so a caller that looks only at the code starts nothing by mistake:

@@ -20,7 +20,7 @@ kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-six contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
+| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-seven contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
 | Vertical | the other 29 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
@@ -50,7 +50,7 @@ working against the old kernel.
 
 | Plugin | Agents | Skills | Focus |
 |---|---|---|---|
-| `emberdoor-core` | 4 | 10 | Orchestration, memory curation, context brokering, runbook authoring — plus the mechanism everything else runs on |
+| `emberdoor-core` | 4 | 12 | Orchestration, memory curation, context brokering, runbook authoring — plus the mechanism everything else runs on |
 | `emberdoor-research` | 5 | 7 | Domain research, technology evaluation, evidence verification, documentation engineering |
 | `emberdoor-ai` | 4 | 4 | Retrieval pipelines measured on labelled query sets, LLM evaluation suites, agent and tool architecture, prompt engineering |
 | `emberdoor-data` | 4 | 4 | Exploratory analysis with a verdict, baselines before models, evaluation beyond accuracy, notebook-to-production MLOps |
@@ -118,7 +118,7 @@ four exist for work.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Twenty-six JSON Schema 2020-12 contracts, versioned by filename
+  - schemas/ Twenty-seven JSON Schema 2020-12 contracts, versioned by filename
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -135,7 +135,7 @@ answer you get from `emberdoor memory search` on the command line and the answer
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-six
+Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-seven
 contracts use.
 
 ## The repository

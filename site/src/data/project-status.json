@@ -61,7 +61,7 @@
       "status": "stable",
       "defaultEnabled": true,
       "agents": 4,
-      "skills": 10
+      "skills": 12
     },
     {
       "id": "emberdoor-data",
