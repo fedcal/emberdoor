@@ -18,7 +18,7 @@
  *          analyses[]?, texts[]?, approvals[]? }
  *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
  *   branches     { analysis? }                             true while everything the branch adds is in the folder of the
- *                analysis, docs/tasks/<key>/. When work comes on the same branch, it is handed over once more without
+ *                analysis, docs/tasks/<key>/. The app names it analysis/<key>. When work comes on the same branch, it is handed over once more without
  *                the mark, with the time of the first commit of that work
  *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
  *                `merged.commit`: the commit whose difference from its first parent is the whole change. After a

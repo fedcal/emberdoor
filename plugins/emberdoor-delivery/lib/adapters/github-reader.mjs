@@ -100,7 +100,8 @@ export function createReader({ repository, stateMap, client }) {
     const ref = `change/${change.number}`;
     const named = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/.test(change.branch);
     return {
-      ...facts, branches: [{ at: change.createdAt, ref: named ? `branch/${change.branch}` : ref }],
+      ...facts, // The app writes an analysis on a branch of this name, and work on another one.
+      branches: [{ at: change.createdAt, ref: named ? `branch/${change.branch}` : ref, ...(change.branch === `analysis/${task.key}` ? { analysis: true } : {}) }],
       changes: [{ at: change.createdAt, ref, heads: [{ commit: change.head, at: change.at }], bases: [], merged: change.merged, closed: change.closed, ...(change.target ? { targets: [{ branch: change.target, at: change.createdAt }] } : {}) }],
     };
   }

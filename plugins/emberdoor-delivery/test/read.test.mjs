@@ -55,6 +55,25 @@ describe('tasks', () => {
     assert.deepEqual(fact(t, 'assignee').detail, { provider: 'github', accountId: '902' });
   });
 
+  test('a change from the branch of the analysis does not start development', async () => {
+    const { r } = await get({}, { edit: (d) => { for (const p of d.pulls) if (/#12\b/.test(p.body)) p.head.ref = 'analysis/12'; } });
+    assert.deepEqual([task(r, '12').state, task(r, '12').reached], [null, 'assigned']);
+  });
+
+  test('with a development branch, a change into another one is not followed', async () => {
+    const file = (development) => mine((t) => { t.schema = 'tenant.v2'; t.branches = { development }; t.forge.defaultBranch = 'trunk'; });
+    assert.equal(task((await get({}, { file: file('main') })).r, '12').state, 'in_development');
+    assert.equal(task((await get({}, { file: file('develop') })).r, '12').reached, 'in_development');
+  });
+
+  test('where the group has rules for its tasks, a planned one is not known: its analysis is not read', async () => {
+    const s = await setup();
+    fs.writeFileSync(path.join(s.root, '.emberdoor', 'tasks.json'), '{');
+    const t = task(await read(s.ctx, {}), '12');
+    assert.deepEqual([t.state, t.reached], [null, 'planned']);
+    assert.match(t.reason, /goes through an analysis/);
+  });
+
   test('all checks passed does not mean tested: how many tests ran and what was built are not known', async () => {
     const { r } = await get({}, { edit: (d) => { d.checks['head-21'] = [check(1, 'success')]; } });
     const t = task(r, '12');
