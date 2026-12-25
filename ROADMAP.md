@@ -10681,7 +10681,7 @@ systems and publishes nothing.
 
 - [ ] *Script, `npm --prefix desktop test`.* The unit tests pass on the three systems in `.github/workflows/desktop.yml`. The command prints how many ran, and exits 2 with none run or with any skipped.
 - [ ] *Script, `npm --prefix desktop run prove`.* It builds, starts, uses and closes the application, and keeps a picture of each screen. It exits 1 when a screen is wrong and 2 with no build or no display. The three runs are the evidence.
-- [ ] *Script, `npm --prefix desktop test`.* The interface uses React Native components only: a test exits 1 when a screen touches the browser page, imports Electron or calls the shell except through its one bridge. This is what keeps D133 true.
+- [x] *Script, `npm --prefix desktop test`.* The interface uses React Native components only: a test exits 1 when a screen touches the browser page, imports Electron or calls the shell except through its one bridge. This is what keeps D133 true. **Met:** `desktop/test/unit/boundaries.test.mjs`, run on `main` at 0.3.7 by CI run 51811327326.
 - [ ] *Script, `npm --prefix desktop run prove`.* With an invented token in the environment, no file, page or log left by the run holds it, and no address outside the computer is called.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* An automatic accessibility check finds no violation on any screen in either language. It covers only part of WCAG 2.2 AA, and the result says so.
 - [ ] *Person.* Someone does the three tasks of the skeleton with a screen reader and with the keyboard only, and writes down what happened.
@@ -10712,7 +10712,7 @@ with no steps.
 
 **Exit criteria:**
 
-- [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1.
+- [x] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1. **Met:** `site/scripts/gen-integrations.mjs --check`, one of the generators of `gen:check`.
 - [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused.
 - [ ] *Script, `node scripts/trials/integration-guides.mjs` **(new)**.* In a temporary folder it tries every step that needs no account: files, commands, addresses, tool names against the gate. It prints each step it did not try and why. It exits 1 on a step that fails and 2 when it could try none of a guide.
 - [ ] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303).
@@ -10743,10 +10743,10 @@ them**.
 
 **Exit criteria:**
 
-- [ ] *Script, `npm --prefix desktop test`.* The reader accepts the shared file of M166 and refuses what it would not show; no sample file is in the package.
+- [x] *Script, `npm --prefix desktop test`.* The reader accepts the shared file of M166 and refuses what it would not show; no sample file is in the package. **Met:** `desktop/test/unit/guides.test.mjs` and `desktop/test/unit/shared-guides.test.mjs`.
 - [ ] *Script, `npm --prefix desktop run prove`.* Each guide opens in both languages with the network off, with the same steps as the site's page.
-- [ ] *Script, `npm --prefix desktop test`.* No platform is shown as connected without a check, and a test makes each check fail.
-- [ ] *Script, `npm --prefix desktop test`.* The paid plans the application names come from the shared file, and its own list is deleted.
+- [x] *Script, `npm --prefix desktop test`.* No platform is shown as connected without a check, and a test makes each check fail. **Met:** `desktop/test/unit/connection.test.mjs` and `desktop/test/unit/guides.test.mjs`.
+- [x] *Script, `npm --prefix desktop test`.* The paid plans the application names come from the shared file, and its own list is deleted. **Met:** `desktop/test/unit/shared-guides.test.mjs`.
 
 **Owner.** Agents build and review.
 **If not met:** the application links to the pages of the site.
@@ -10772,7 +10772,7 @@ application stops reading prose.
 
 - [ ] *Script, `npm --prefix desktop run prove`.* A file written by the form passes `emberdoor delivery check`, and a file written by hand opens in the form with nothing lost.
 - [ ] *Script, `npm --prefix desktop run prove`.* Nothing is written before the difference has been shown and confirmed; refusing leaves the file byte for byte.
-- [ ] *Script, `npm --prefix desktop test`.* The form has no field for a password or a token: it asks for the name of a credential, and a value shaped like a secret is refused.
+- [x] *Script, `npm --prefix desktop test`.* The form has no field for a password or a token: it asks for the name of a credential, and a value shaped like a secret is refused. **Met:** `desktop/test/unit/delivery-form.test.mjs` and `desktop/test/e2e/config.test.mjs`.
 - [ ] *Script, `emberdoor doctor --json` **(new)**.* The application reads it, and its reader of prose is deleted.
 - [ ] *Person.* Someone who does not write code fills in the form for a sample project, and what they did not understand is rewritten.
 
@@ -10838,7 +10838,7 @@ install itself. A copy from a store is updated by the store (M178). A release as
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* An update with a wrong signature is refused, and the installed version stays.
 - [ ] Added by revision 2p (D141). *Script, `npm --prefix desktop run test:e2e`.* A signed update installs only after the person's press, never while something runs or is not saved, and never goes back to an older version. When it is interrupted, or the disk is full, the installed version still starts.
 - [ ] *Script, `node desktop/scripts/check-support.mjs` **(new)**, on a schedule.* It exits 1 when the Electron in use is out of its support window, and 2 when it cannot learn it.
-- [ ] *Script, `npm --prefix desktop run licences`.* Every third-party component in the package is in the notices with its licence.
+- [x] *Script, `npm --prefix desktop run licences`.* Every third-party component in the package is in the notices with its licence. **Met:** the licences step of CI run 51811327326 on `main` at 0.3.7.
 - [ ] *Person.* The maintainer has answered Q195, Q196 and Q197: the signing accounts, the legal answers and when the name is made public.
 - [ ] *Person.* The runbook has been followed once for a release and once for a withdrawal.
 
@@ -10893,7 +10893,7 @@ maintainer said they like.
 
 **Exit criteria:**
 
-- [ ] *Script, `node desktop/scripts/check-palette.mjs` **(new)**.* Every pair of colours the screens use passes in every theme: 4.5:1 for text, 3:1 for edges and icons. A pair that is not listed or cannot be measured does not count as passed.
+- [x] *Script, `node desktop/scripts/check-palette.mjs` **(new)**.* Every pair of colours the screens use passes in every theme: 4.5:1 for text, 3:1 for edges and icons. A pair that is not listed or cannot be measured does not count as passed. **Met:** `node desktop/scripts/check-palette.mjs` exits 0; `desktop/test/unit/palette.test.mjs`.
 - [ ] *Script, `npm --prefix desktop test`.* A colour, a radius, a shadow or a blur written outside the tokens exits 1. Text on glass is measured with the check of `apply-visual-style`, against the worst background that can pass under it.
 - [ ] *Script, `npm --prefix desktop run prove`.* When the system asks for less transparency, less movement or more contrast, each screen has a solid version with the same content and the same actions.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* On every screen of the prototype, every action is reached and done with the keyboard only, with a focus that can be seen, and at 200% nothing is cut or lost.
@@ -10924,11 +10924,11 @@ only. The page says how to be added, corrected or left out.
 
 **Exit criteria:**
 
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/contributors.test.mjs` **(new)**.* A file with an e-mail address, an unknown kind of contribution, or an automatic account among the people is refused. Someone who asked to be left out is not proposed again.
-- [ ] *Script, `node scripts/contributors.mjs` **(new)**.* It compares the file with the public contributors on GitHub, and exits 0 when no one is missing, 1 with the names when someone is, 2 with no answer from GitHub.
-- [ ] *Script, `npm --prefix site run gen:check`.* The page in both languages comes from the file, and a page edited by hand exits 1.
+- [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/contributors.test.mjs` **(new)**.* A file with an e-mail address, an unknown kind of contribution, or an automatic account among the people is refused. Someone who asked to be left out is not proposed again. **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/contributors.test.mjs`.
+- [x] *Script, `node scripts/contributors.mjs` **(new)**.* It compares the file with the public contributors on GitHub, and exits 0 when no one is missing, 1 with the names when someone is, 2 with no answer from GitHub. **Met:** `node --test plugins/emberdoor-core/test/contributors.test.mjs`.
+- [x] *Script, `npm --prefix site run gen:check`.* The page in both languages comes from the file, and a page edited by hand exits 1. **Met:** `site/scripts/gen-contributors.mjs --check`, one of the generators of `gen:check`.
 - [ ] *Script, `npm --prefix site run build`, then the test of the first box on the built pages.* Every page, in both languages, has the line with its link.
-- [ ] *Script, `npm --prefix desktop test`.* The application shows the line and the list from the same file with the network off; no second list is in its package.
+- [x] *Script, `npm --prefix desktop test`.* The application shows the line and the list from the same file with the network off; no second list is in its package. **Met:** `desktop/test/unit/contributors.test.mjs` and `desktop/test/e2e/app.test.mjs`, run on `main` at 0.3.7 by CI run 51811327326.
 
 **Owner.** Agents build and review; the maintainer reads the page before it is published.
 **If not met:** the site's part ships alone; the first download of the application waits for the last box.
@@ -10966,10 +10966,10 @@ moving from **0** to **every one**.
 
 **Exit criteria:**
 
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/design-direction.test.mjs` **(new)**.* A record with an answer missing, an adjective with nothing concrete behind it, or no approval by a person exits 1; an unreadable one exits 2 (REQ-CRAFT-130).
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/check-type.test.mjs` **(new)**.* A third family, a size outside the scale, a line too long and a font with no licence line are findings; a page with system fonts only passes; a page with no style to read exits 2 (REQ-CRAFT-131).
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/check-look.test.mjs` **(new)**.* No rule of the generated look changes the exit code; a rule with no reason, source, date or expiry is refused; an expired one is not applied and is listed (REQ-CRAFT-132).
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/design-skill-pages.test.mjs` **(new)**.* The three skills name each other, `design-palette` and `apply-visual-style` for what they do not cover, and a test finds no second owner of colour or type.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/design-direction.test.mjs` **(new)**.* A record with an answer missing, an adjective with nothing concrete behind it, or no approval by a person exits 1; an unreadable one exits 2 (REQ-CRAFT-130). **Met:** that test file.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/check-type.test.mjs` **(new)**.* A third family, a size outside the scale, a line too long and a font with no licence line are findings; a page with system fonts only passes; a page with no style to read exits 2 (REQ-CRAFT-131). **Met:** that test file.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/check-look.test.mjs` **(new)**.* No rule of the generated look changes the exit code; a rule with no reason, source, date or expiry is refused; an expired one is not applied and is listed (REQ-CRAFT-132). **Met:** that test file.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/design-skill-pages.test.mjs` **(new)**.* The three skills name each other, `design-palette` and `apply-visual-style` for what they do not cover, and a test finds no second owner of colour or type. **Met:** that test file.
 - [ ] *Person.* The direction was used for one real page by someone who is not a designer, and what they could not answer was rewritten.
 
 **Owner.** Agents build and review; the maintainer chooses the real page.
