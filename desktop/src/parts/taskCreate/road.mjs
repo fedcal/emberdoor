@@ -67,9 +67,10 @@ export function createRoad(given, platform) {
   }
   const partOf = async (id) => (await history.read(id)).entries.find(({ what }) => what === 'part-of')?.of ?? null;
 
-  async function prepare(folder, record, group, { place, board, kind }) {
+  async function prepare(folder, record, group, choice) {
+    const { place } = choice;
     const words = await wordsFor(place, group.of ?? await partOf(record.id));
-    const answer = await writes.prepare(createChange(record, { place, board, kind }, words), { task: record.id });
+    const answer = await writes.prepare(createChange(record, choice, words), { task: record.id });
     if (answer.state !== 'ready') return answer;
     previews.set(answer.preview.id, { folder, group, id: record.id, place });
     cut(previews, MOST_PREVIEWS);

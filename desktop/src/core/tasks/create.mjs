@@ -54,12 +54,12 @@ export function bodyOf({ text, conditions }, words) {
   return [text, list, words.partOf].filter(Boolean).join('\n\n');
 }
 
-/** The change of slice W1 that makes it. `board` is `{ id, status }` or null, `kind` a type of the repository or null. */
-export function createChange(task, { place, board = null, kind = null }, words) {
+/** The change of slice W1 that makes it. `board` is `{ id, status }` or null, `kind` a type of the repository or null, `assignee` the number of an account or null. */
+export function createChange(task, { place, board = null, kind = null, assignee = null }, words) {
   const { title, text, conditions } = task.fields;
   return {
     kind: 'create', place, target: null, because: '',
-    with: { title: title.read, text: bodyOf({ text: text.read, conditions: conditions?.read ?? [] }, words), project: board, ...(kind === null ? {} : { kind }) },
+    with: { title: title.read, text: bodyOf({ text: text.read, conditions: conditions?.read ?? [] }, words), project: board, ...(kind === null ? {} : { kind }), ...(assignee === null ? {} : { assignee }) },
   };
 }
 

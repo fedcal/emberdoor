@@ -13,8 +13,8 @@ function One({ item: { id, title, preview, result } }) {
   const lineOf = (name, value) => t('taskCreate.line', { name: t(`taskCreate.field.${name}`), value: visibleText(value) });
   const lines = calls.flatMap(({ what, after, more = [] }) => [lineOf(NAMES[what], after), ...more.map(({ name, value }) => lineOf(name, value === '' ? t('taskCreate.nothing') : value))]);
   const isNew = calls[0].what === 'issue';
-  const hasKind = calls[0].more?.some(({ name }) => name === 'kind');
-  const absent = isNew ? [...(hasKind ? [] : [lineOf('kind', t('taskCreate.none-sent'))]), lineOf('who', t('taskCreate.nobody.short'))] : [];
+  const has = (wanted) => calls[0].more?.some(({ name }) => name === wanted);
+  const absent = isNew ? [...(has('kind') ? [] : [lineOf('kind', t('taskCreate.none-sent'))]), ...(has('assignee') ? [] : [lineOf('assignee', t('taskCreate.nobody'))])] : [];
   return (
     <WriteReview id={`review-${id}`} title={visibleText(title)} what={t(isNew ? 'taskCreate.review.new' : 'taskCreate.review.rest', { account, key: result?.calls[0].made ?? '' })}
       adds={{ title: t('taskCreate.review.adds'), items: [...lines, ...absent] }} facts={[[t('taskCreate.review.back'), t(isNew ? 'taskCreate.review.back.say' : 'taskCreate.review.back.rest')], [t('taskCreate.review.cannot'), t('taskCreate.review.cannot.say')]]} />

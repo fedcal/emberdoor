@@ -42,11 +42,11 @@ async function unfinished({ store, history }, writes) {
 /** The task that a request names, and what is asked of it. */
 async function wanted(given, request) {
   const folder = given.project.seen(request);
-  const { board = null, kind = null } = request;
+  const { board = null, kind = null, assignee = null } = request;
   const isBoard = board === null || (isWord(board?.id) && (board.status === null || isWord(board.status)));
-  if (!isBoard || (kind !== null && !isWord(kind))) throw new CommandError('unexpected');
+  if (!isBoard || [kind, assignee].some((one) => one !== null && !isWord(one))) throw new CommandError('unexpected');
   const place = await repositoryOf(given, folder);
-  return { folder, choice: { place, board: board && { id: board.id, status: board.status }, kind } };
+  return { folder, choice: { place, board: board && { id: board.id, status: board.status }, kind, assignee } };
 }
 
 /** What is divided and its parts. `isThere` says whether the parts can be made in the place where the task is. */

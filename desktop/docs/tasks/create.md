@@ -26,7 +26,8 @@ is still under its old key. It is asked when a project is opened and when the pa
 
 - The conditions are boxes under a heading in the text, because GitHub has no place for them. The app keeps them beside the text, and never reads them back out of it.
 - **The type** is one that the repository has switched on, and is chosen by the person. GitHub drops it in silence when the account may not push, so then it is not offered, and the page says so. If GitHub drops it all the same, the read back differs and the write is `unknown`.
-- Nobody is given the task: `create` has no field for that yet. The page says so.
+- **The person** is one of those that GitHub says can have a task there, or nobody. It goes by the number of the account, and the name that the preview shows is the name that is sent. GitHub drops it in silence as it does the type, so the same rules hold: not offered without the right, and `unknown` when it is not read back.
+- **The boards** are those linked to the repository, then the others of its owner. When only one of the repository can be written on, it is chosen, and the person can change it.
 - A part says "Part of #68" in its text. GitHub puts a line about it on the task that is divided, which stays open and as it is.
 
 ## Dividing

@@ -73,12 +73,12 @@ test('nothing is sent and nothing is kept before the yes, and a no leaves nothin
 
 test('a task that is typed here is on GitHub, on the board and in its state, and in the list once', async () => {
   const s = setup();
-  const { result, placed } = await s.press({ board: BOARD, kind: 'Bug' });
+  const { result, placed } = await s.press({ board: BOARD, kind: 'Bug', assignee: '11' });
   assert.deepEqual([result.outcome, placed], ['done', { id: `github:${PLACE}#74`, key: '74' }]);
   assert.deepEqual(await s.keys(), ['74']);
   const task = await s.store.read(placed.id);
   assert.deepEqual(problemsOf(task), []);
-  assert.deepEqual([task.fields.kind.read, task.fields.state.read, task.source.projectItem, task.fields.conditions.read], ['Bug', 'To do', 'PVTI_74', ['The day shows it', 'It can be searched']]);
+  assert.deepEqual([task.fields.kind.read, task.fields.state.read, task.source.projectItem, task.fields.assignees.read, task.fields.conditions.read], ['Bug', 'To do', 'PVTI_74', ['11'], ['The day shows it', 'It can be searched']]);
   assert.ok(s.said.told.includes('tasks'));
 });
 
@@ -247,7 +247,7 @@ test('a task of this computer is divided here: nothing is sent, and the parts na
 
 test('what the window makes up is refused, and only an issue of this repository is opened', async () => {
   const s = setup();
-  for (const wrong of [{ draft: {} }, { draft: DRAFT, board: 'PVT_1' }, { draft: DRAFT, kind: 7 }, { id: 'local:#LOCAL-tzzzzz' }]) await assert.rejects(s.run('prepare', wrong), /unexpected/);
+  for (const wrong of [{ draft: {} }, { draft: DRAFT, board: 'PVT_1' }, { draft: DRAFT, kind: 7 }, { draft: DRAFT, assignee: 11 }, { id: 'local:#LOCAL-tzzzzz' }]) await assert.rejects(s.run('prepare', wrong), /unexpected/);
   for (const name of ['send', 'resume', 'look', 'letGo']) await assert.rejects(s.run(name, { previewId: 'x', writeId: 'x' }), /unexpected/, name);
   await assert.rejects(s.run('keepParts', { id: MINE.id, split }), /unexpected/);
   await assert.rejects(s.run('open', { project: '/work/other' }), /other-project/);

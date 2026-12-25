@@ -115,13 +115,19 @@ const comment = {
 };
 
 const kindOf = ({ change }) => change.with.kind ?? null;
+/** The name that was shown, and no other: the account may have a new one since. */
+const assigneesOf = ({ call }) => call.more.filter(({ name }) => name === 'assignee').map(({ value }) => value);
+/** GitHub leaves out in silence what the account may not say. Somebody that a rule of the repository added takes nothing away. */
+const isAsAsked = ({ change: { with: { kind = null, assignee = null } } }, issue) => (kind === null || issue.type?.name === kind) && (assignee === null || (issue.assignees ?? []).some((user) => idOf(user) === assignee));
 const issue = {
-  send: (at, now, started) => at.calls.send('POST', at.paths.issues, { title: at.call.after, body: at.change.with.text, ...(kindOf(at) === null ? {} : { type: kindOf(at) }) }, started),
+  send(at, now, started) {
+    const [kind, assignees] = [kindOf(at), assigneesOf(at)];
+    return at.calls.send('POST', at.paths.issues, { title: at.call.after, body: at.change.with.text, ...(kind === null ? {} : { type: kind }), ...(assignees.length === 0 ? {} : { assignees }) }, started);
+  },
   madeIn: (body) => (Number.isSafeInteger(body?.number) ? String(body.number) : null),
   async back(at, made) {
     const found = await issueAt(at, made);
-    const isDropped = kindOf(at) !== null && found.issue?.type?.name !== kindOf(at);
-    return found.ok ? { ok: true, value: found.issue.title, differs: isDropped || (found.issue.body ?? '') !== at.change.with.text, by: idOf(found.issue.user) } : found;
+    return found.ok ? { ok: true, value: found.issue.title, differs: !isAsAsked(at, found.issue) || (found.issue.body ?? '') !== at.change.with.text, by: idOf(found.issue.user) } : found;
   },
   /** That it is not in a list proves nothing: nobody says how soon a new task is there. */
   async find(at, since) {

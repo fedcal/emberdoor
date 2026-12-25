@@ -53,11 +53,12 @@ test('a type that would be dropped, or that is not there, stops the plan', async
   for (const wrong of ['', ' Bug', 7, ['Bug']]) assert.equal(isGithubChange(make(wrong)), false);
 });
 
-test('where a new task can go: the types that are on, the boards and their states', async () => {
+test('where a new task can go: the types that are on, the boards and their states, and who can have it', async () => {
   const s = setup();
   assert.deepEqual(await s.places.read(PLACE), {
     state: 'ok', place: PLACE, kinds: { state: 'read', names: ['Bug', 'Feature'] },
-    boards: { state: 'read', all: [{ id: 'PVT_1', title: 'Orders', statuses: ['To do', 'Doing', 'Done'], can: true }], isWhole: true },
+    boards: { state: 'read', all: [{ id: 'PVT_1', title: 'Orders', statuses: ['To do', 'Doing', 'Done'], can: true, isOwn: true }], isWhole: true },
+    people: { state: 'read', all: [{ id: '583231', name: 'octocat' }, { id: '11', name: 'anna' }, { id: '12', name: 'bianca' }], isWhole: true },
   });
   assert.deepEqual(s.github.sent, []);
 });

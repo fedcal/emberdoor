@@ -34,10 +34,10 @@ test('a draft says what is missing, and only what can go to GitHub is one', () =
 test('the conditions go to GitHub as a list with boxes under the text, and what is empty leaves nothing', () => {
   assert.equal(bodyOf({ text: 'Why', conditions: ['One', 'Two'] }, { ...WORDS, partOf: 'Part of #68' }), 'Why\n\n## It is done when\n\n- [ ] One\n- [ ] Two\n\nPart of #68');
   assert.equal(bodyOf({ text: '', conditions: ['One'] }, WORDS), '## It is done when\n\n- [ ] One');
-  const change = createChange(LOCAL, { place: PLACE, board: { id: 'PVT_1', status: 'To do' }, kind: 'Bug' }, WORDS);
+  const change = createChange(LOCAL, { place: PLACE, board: { id: 'PVT_1', status: 'To do' }, kind: 'Bug', assignee: '11' }, WORDS);
   assert.ok(isGithubChange(change));
-  assert.deepEqual([change.target, change.with.title, change.with.kind], [null, DRAFT.title, 'Bug']);
-  assert.ok(!Object.hasOwn(createChange(LOCAL, { place: PLACE }, WORDS).with, 'kind'), 'a kind that nobody chose is not a word of ours');
+  assert.deepEqual([change.target, change.with.title, change.with.kind, change.with.assignee], [null, DRAFT.title, 'Bug', '11']);
+  for (const name of ['kind', 'assignee']) assert.ok(!Object.hasOwn(createChange(LOCAL, { place: PLACE }, WORDS).with, name), 'what nobody chose is not a word of ours');
 });
 
 test('a task that was sent has the number of GitHub, keeps its conditions, and is a whole record', () => {
