@@ -13,7 +13,7 @@
  * refusal and an answer that is not clear all leave a task that asks. When anything here cannot be read or written, it asks.
  */
 import { CommandError } from '../../core/command-error.mjs';
-import { ASK, howOf, isKept, NAMES, NOTHING_KEPT, strictest, STRICT, withAgreed, withMine, withoutStopped, withStopped } from '../../core/tasks/automatic.mjs';
+import { ASK, asksHere, howOf, isKept, NAMES, NOTHING_KEPT, strictest, STRICT, withAgreed, withMine, withoutStopped, withStopped } from '../../core/tasks/automatic.mjs';
 import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf, stateFor } from '../../core/tasks/state-map.mjs';
 import { createRecords } from '../records.mjs';
@@ -66,7 +66,8 @@ export function createAutomatic({ dataStore, project, mainBranchFile, delivery, 
   /** `{ how: 'alone' | 'first' | 'ask', ended(outcome) }` for a change that is about to be sent. */
   async function judge(asked) {
     const folder = project.folder();
-    if (!folder) return ASKS;
+    // Who is asked anyway does not wait for the remote.
+    if (!folder || asksHere(await kept.read(folder), asked.change.because, asked.task)) return ASKS;
     const [rules, maps] = [await rulesNow(folder), await mapsNow(folder)];
     // The rules of one project say nothing of another, which may have been opened meanwhile.
     if (project.folder() !== folder) return ASKS;

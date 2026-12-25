@@ -2,9 +2,9 @@
  * What may happen by itself (screen E-30, threat T39), as rules over what others have read. Pure.
  * desktop/docs/tasks/automatic.md says how a part asks for it.
  *
- * Four names and no other, those of `automatic` in `task-rules.v1`. Each is a step of the app, and lets a task be written as
- * being at that step. An approval, the answer of a trial and production have no name, and what only a person does
- * (`NEVER_BY_RULE` in write-rules.mjs) is about none of them.
+ * Four names and no other, those of `automatic` in `task-rules.v1`. An approval, the answer of a trial and production have no
+ * name, and what only a person does (`NEVER_BY_RULE` in write-rules.mjs) is about none of them. Only `taking` lets something go
+ * (REQ-DESK-195). What the other three are about is not decided, so they are read and written, and let nothing go.
  *
  * A change goes by itself only when the group says so on the main branch, the person did not ask to be asked, a first one of
  * the same kind was agreed in the dialog with the same account, and none failed for that task. Everything else asks.
@@ -24,9 +24,8 @@ const eachOf = (table, fits) => isObject(table) && Object.entries(table).every((
 const FITS = Object.freeze({
   assignee: ({ from, to }, { account }) => from?.length === 0 && to?.length === 1 && to[0] === account,
   state: ({ item, to }, { state }) => Boolean(item) && state !== null && to === state,
-  close: ({ reason }) => reason === 'completed',
 });
-const KINDS = Object.freeze({ taking: ['assignee', 'state'], analysisReady: ['state'], merged: ['state'], done: ['state', 'close'] });
+const KINDS = Object.freeze({ taking: ['assignee', 'state'], analysisReady: [], merged: [], done: [] });
 
 /** Whether there is a rule of that name, and it can be about a change of that kind. */
 export const canBeByRule = ({ kind, because }) => own(KINDS, because)?.includes(kind) ?? false;
@@ -52,8 +51,11 @@ export const withAgreed = (kept, name, kind, one) => ({ ...kept, agreed: { ...ke
 export const withStopped = (kept, name, task, one) => ({ ...kept, stopped: { ...kept.stopped, [name]: { ...kept.stopped[name], [task]: one } } });
 export const withoutStopped = (kept, name, task) => ({ ...kept, stopped: { ...kept.stopped, [name]: without(kept.stopped[name] ?? {}, task) } });
 
-/** The stricter of the two for each name. `kept` is null when it could not be read. */
-export const strictest = (rules, kept) => Object.fromEntries(NAMES.map((name) => [name, own(rules.automatic, name) === ALONE && kept && own(kept.mine, name) !== ASK ? ALONE : ASK]));
+/** Whether this computer alone says already that it asks, whatever the group says. `kept` is null when it could not be read. */
+export const asksHere = (kept, name, task) => !kept || own(kept.mine, name) === ASK || own(kept.stopped[name], task) !== undefined;
+
+/** The stricter of the two for each name. */
+export const strictest = (rules, kept) => Object.fromEntries(NAMES.map((name) => [name, KINDS[name].length > 0 && own(rules.automatic, name) === ALONE && !asksHere(kept, name) ? ALONE : ASK]));
 
 /**
  * `alone`, `first` (asked, and after this yes it goes by itself) or `ask`. `rules` is the answer of `taskRulesOf`, `account` the
@@ -61,7 +63,7 @@ export const strictest = (rules, kept) => Object.fromEntries(NAMES.map((name) =>
  */
 export function howOf({ rules, kept, change, task, account, stateOf }) {
   const { kind, because: name, place, with: given } = change;
-  if (!canBeByRule(change) || !task || strictest(rules, kept)[name] !== ALONE || own(kept.stopped[name], task)) return ASK;
+  if (!canBeByRule(change) || !task || strictest(rules, kept)[name] !== ALONE || asksHere(kept, name, task)) return ASK;
   if (!FITS[kind](given, { account, state: stateOf(STEP_OF[name]) })) return ASK;
   const agreed = own(kept.agreed[name], kind);
   return agreed?.account === account && agreed.place === place ? 'alone' : 'first';

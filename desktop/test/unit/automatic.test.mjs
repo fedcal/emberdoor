@@ -1,7 +1,7 @@
 /** What happens by itself (slice D7): what a rule can be about, who can switch it on, and when it asks again. Every name is invented. */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canBeByRule, howOf, isKept, NAMES, nextRules, NOTHING_KEPT, STEP_OF, STRICT, withAgreed, withMine, withStopped, withoutStopped } from '../../src/core/tasks/automatic.mjs';
+import { canBeByRule, howOf, isKept, NAMES, nextRules, NOTHING_KEPT, STEP_OF, STRICT, strictest, withAgreed, withMine, withStopped, withoutStopped } from '../../src/core/tasks/automatic.mjs';
 import { CHANGE_KINDS } from '../../src/core/tasks/platform.mjs';
 import { changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
 import { STEPS } from '../../src/core/tasks/steps.mjs';
@@ -18,7 +18,7 @@ describe('what a rule can be about', () => {
     assert.deepEqual([...NAMES].sort(), Object.keys(SHAPES['task-rules.v1'].properties.automatic.properties).sort());
     for (const name of NAMES) assert.ok(STEPS.includes(STEP_OF[name]), name);
     for (const because of NAMES) for (const kind of NEVER_BY_RULE) assert.equal(canBeByRule({ kind, because }), false, `${because} ${kind}`);
-    assert.deepEqual(CHANGE_KINDS.flatMap((kind) => NAMES.filter((because) => canBeByRule({ kind, because })).map((because) => `${because} ${kind}`)).sort(), ['analysisReady state', 'done close', 'done state', 'merged state', 'taking assignee', 'taking state']);
+    assert.deepEqual(CHANGE_KINDS.flatMap((kind) => NAMES.filter((because) => canBeByRule({ kind, because })).map((because) => `${because} ${kind}`)).sort(), ['taking assignee', 'taking state'], 'the others wait for a decision on E-30');
     for (const because of ['approval', 'approve', 'trial', 'production', 'publish', '__proto__', 'constructor', 'toString', '']) for (const kind of CHANGE_KINDS) assert.equal(canBeByRule({ kind, because }), false, `${because} ${kind}`);
   });
 
@@ -70,9 +70,13 @@ describe('it goes by itself only when everybody agreed', () => {
     assert.equal(of({ ...TO_ANALYSIS, with: { item: null, from: 'open', to: 'closed' } }), 'ask');
     assert.equal(how({ stateOf: () => null }), 'ask', 'no state is matched to the step');
     assert.equal(how({ task: null }), 'ask');
-    const rules = onMain({ ...RULES, automatic: { done: 'alone-and-tell' } });
-    const close = (reason) => how({ rules, kept: NOTHING_KEPT, change: { kind: 'close', place: PLACE, target: TASK, with: { reason }, because: 'done' } });
-    assert.deepEqual([close('completed'), close('not_planned')], ['first', 'ask']);
+  });
+
+  test('a name that nobody has said the meaning of lets nothing go, and is not told as if it did', () => {
+    const rules = onMain({ ...RULES, automatic: Object.fromEntries(NAMES.map((name) => [name, 'alone-and-tell'])) });
+    assert.equal(rules.state, 'found');
+    assert.deepEqual(strictest(rules, NOTHING_KEPT), { taking: 'alone-and-tell', analysisReady: 'ask', merged: 'ask', done: 'ask' });
+    for (const because of ['analysisReady', 'merged', 'done']) for (const kind of CHANGE_KINDS) assert.equal(how({ rules, change: { ...MOVE, kind, because }, stateOf: () => 'In Progress' }), 'ask', `${because} ${kind}`);
   });
 
   test('after a failure it asks for that task, and for the others the choice holds', () => {
@@ -119,6 +123,18 @@ describe('the one path for writing, with a rule', () => {
     const second = await it.press({ task: 71 });
     assert.deepEqual([second.outcome, second.by, it.said.dialogs.length, it.writer.sent.length], ['done', 'rule', 1, 2]);
     assert.deepEqual((await it.history.read('github:example/orders#71')).entries.map(({ write }) => write.by), ['rule']);
+  });
+
+  test('who asks to be asked, or a task that stopped, does not wait for the main branch', async () => {
+    const it = await opened();
+    await it.press();
+    it.writer.goes = 'refused';
+    await it.press({ task: 71 });
+    it.writer.goes = null;
+    const { reads } = it.main;
+    assert.deepEqual([(await it.press({ task: 71 })).by, it.main.reads], ['press', reads]);
+    await it.automatic.choose('taking', 'ask');
+    assert.deepEqual([(await it.press({ task: 72 })).by, it.main.reads], ['press', reads]);
   });
 
   test('a first time that is not agreed sends nothing, and the next one is a first time again', async () => {
