@@ -7,6 +7,7 @@ import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 import { linkedGitDir, mainCheckoutOf, noteStop, readTrace, taskOfWork, taskPlace, writeHandoff } from '../lib/task-trace.mjs';
 import { execFileSync, spawn } from './bounded-spawn.mjs';
 import { HANDOFF, LOCAL_KEY, UNSAFE_KEYS } from './task-contract-fixtures.mjs';
@@ -114,8 +115,8 @@ describe('one place for one task', () => {
   });
 
   test('a project under an earlier name of the product keeps its folder', () => {
-    const root = project({ state: '.foundry' });
-    assert.equal(writeHandoff(worktree(root, 'PRE-70'), WORK).file, '.foundry/blackboard/tasks/PRE-70/0001.json');
+    const root = project({ state: STATE_DIRS[0] });
+    assert.equal(writeHandoff(worktree(root, 'PRE-70'), WORK).file, `${STATE_DIRS[0]}/blackboard/tasks/PRE-70/0001.json`);
     assert.equal(fs.existsSync(path.join(root, '.emberdoor')), false);
   });
 
