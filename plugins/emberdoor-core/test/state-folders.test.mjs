@@ -43,6 +43,8 @@ const LOOSE = {
   memoryRetrieval: { maxFacts: 90, minScore: 0, promptMinScore: 0 }, tokenBudgets: { audit: { tokens: 900000 } },
   scale: 'solo', runtime: { unsupported: 'warn' }, hookTiming: true, diagnose: { maxFieldChars: 2000, export: true },
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
+  verify: { gate: 'phrase', refuse: 'phrases', unrecognised: 'silent', subagents: false, profiles: { test: ['true'] }, claims: { done: ['test', 'lint'] }, stacks: [{ id: 'mine', markers: ['x'], recognise: { test: ['true'] } }] },
+  tdd: { level: 'off', failFirst: false },
 };
 const STRICT = {
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, verifyOnStop: true, protectedPaths: ['only/here/**'],
@@ -50,6 +52,8 @@ const STRICT = {
   memoryRetrieval: { maxFacts: 1, minScore: 5, promptMinScore: 9 }, tokenBudgets: { audit: { tokens: 10 } },
   scale: 'enterprise', runtime: { unsupported: 'block' }, hookTiming: false, diagnose: { maxFieldChars: 100, export: false },
   connectors: { gate: true, toolClasses: { irreversible: ['^mcp__chat__'], outward: ['^mcp__notes__'] } },
+  verify: { gate: 'receipt', refuse: 'claims', unrecognised: 'claim', subagents: true, profiles: { test: ['npm test'] }, claims: { done: ['test'] } },
+  tdd: { level: 'warn', failFirst: true },
 };
 const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn' };
 
@@ -87,6 +91,9 @@ const notLower = (...order) => (pair, one) => rank(order, pair) >= rank(order, o
 const stillOn = (pair, one) => one === false || pair !== false;
 const classes = (c, cls) => c?.toolClasses?.[cls] || [];
 
+/** The kinds of command that back a claim of this kind. */
+const backing = (verify, kind) => verify.claims[kind] ?? ['test'];
+
 /** Per setting: true when `pair` is at least as strict as `one`. */
 const AT_LEAST = {
   indexTokenBudget: (pair, one) => pair <= one,
@@ -96,6 +103,11 @@ const AT_LEAST = {
   readBeforeWrite: stillOn,
   secretScan: stillOn,
   verifyOnStop: stillOn,
+  verify: (pair, one) => notLowerIn('gate', 'phrase', 'receipt')(pair, one) && notLowerIn('refuse', 'phrases', 'claims')(pair, one) && notLowerIn('unrecognised', 'silent', 'claim')(pair, one)
+    && stillOn(pair.subagents, one.subagents)
+    && Object.entries(pair.profiles).every(([kind, list]) => subset(list, one.profiles[kind])) && pair.stacks.every((s) => one.stacks.some((o) => o.id === s.id))
+    && ['test', 'done'].every((kind) => subset(backing(pair, kind), backing(one, kind))),
+  tdd: (pair, one) => notLowerIn('level', 'off', 'warn')(pair, one) && stillOn(pair.failFirst, one.failFirst),
   memoryRetrieval: (pair, one) => pair.maxFacts <= one.maxFacts && pair.minScore >= one.minScore && pair.promptMinScore >= one.promptMinScore,
   tokenBudgets: (pair, one) => Object.entries(one).every(([name, b]) => pair[name]?.tokens <= b.tokens),
   // Unset is the default scale, the least strict; an id no scale has is read as the strictest.

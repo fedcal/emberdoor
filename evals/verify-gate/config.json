@@ -1,0 +1,1 @@
+{ "_": "minSessions is the size the maintainer sets for the TDD replay corpus (ROADMAP Q37). null: not set yet, so replay.mjs reports could-not-measure.", "minSessions": null }

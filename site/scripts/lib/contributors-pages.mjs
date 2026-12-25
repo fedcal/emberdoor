@@ -64,7 +64,7 @@ Pick one of these. You do not need to write code.
 2. **Report a problem.** Use the [bug form](${NEW}?template=bug.yml), [documentation is wrong](${NEW}?template=docs-wrong.yml) or [documentation is missing](${NEW}?template=docs-missing.yml).
 3. **Fix a translation.** The site is in English and Italian. Edit a page under \`site/src/content/docs/it/\` and open a pull request.
 4. **Take an open task.** Choose from the [open bugs](${REPO}/issues?q=is%3Aissue%20is%3Aopen%20label%3Abug) and comment on it before you start. On 2026-12-24 no open issue carried the \`good first issue\` label.
-5. **Send code.** Read [Contributing](/en/project/contributing/) and run the three local checks before you open the pull request.
+5. **Send code.** Read [Contributing](/en/project/contributing/) and run the four local checks before you open the pull request.
 
 ## How a contribution is recognised
 
@@ -108,7 +108,7 @@ Scegline uno. Non serve scrivere codice.
 2. **Segnala un problema.** Usa il [modulo per i bug](${NEW}?template=bug.yml), [documentazione sbagliata](${NEW}?template=docs-wrong.yml) o [documentazione mancante](${NEW}?template=docs-missing.yml).
 3. **Correggi una traduzione.** Il sito è in inglese e in italiano. Modifica una pagina in \`site/src/content/docs/it/\` e apri una pull request.
 4. **Prendi un lavoro aperto.** Scegli tra i [bug aperti](${REPO}/issues?q=is%3Aissue%20is%3Aopen%20label%3Abug) e lascia un commento prima di iniziare. Il 2026-12-24 nessuna issue aperta aveva l'etichetta \`good first issue\`.
-5. **Invia codice.** Leggi [Contribuire](/it/project/contributing/) ed esegui i tre controlli in locale prima di aprire la pull request.
+5. **Invia codice.** Leggi [Contribuire](/it/project/contributing/) ed esegui i quattro controlli in locale prima di aprire la pull request.
 
 ## Come viene riconosciuto un contributo
 

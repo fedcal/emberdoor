@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I ventuno schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I ventidue schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I ventuno contratti
+## I ventidue contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -702,6 +702,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
 | `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
+| `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 22 |
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
@@ -985,6 +986,35 @@ proprietà aggiuntive rifiutate.
 | `closingChecks` | `array<object>` | no | — |
 | `rollback` | `string` | no | — |
 | `outOfScope` | `array<string>` | no | — |
+
+### `receipt.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "receipt.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–∞ |
+| `createdAt` | `string` | sì | format date-time |
+| `event` | `string` | sì | `Stop` \| `SubagentStop` \| `replay` |
+| `taskId` | `string\|null` | sì | — |
+| `agent` | `string\|null` | sì | — |
+| `session` | `string\|null` | sì | — |
+| `state` | `string` | sì | `completed` \| `verified` \| `partly` \| `accepted` \| `blocked` \| `not-verified` |
+| `reason` | `string\|null` | sì | length 0–2000 |
+| `claim` | `object` | sì | — |
+| `git` | `object` | sì | — |
+| `lastEdit` | `object\|null` | sì | — |
+| `commands` | `array<object>` | sì | — |
+| `acceptance` | `object` | no | — |
+| `testOrder` | `object` | sì | — |
+| `failFirst` | `object` | sì | — |
+| `defects` | `array<object>` | sì | — |
+| `limitations` | `array<string>` | sì | — |
+| `acceptedBy` | `string\|null` | sì | — |
+| `blocks` | `integer` | no | 0–∞ |
+| `turn` | `string\|null` | no | — |
+| `turnStart` | `string\|null` | no | length 0–100 |
 
 ### `requirement.v1` campi
 

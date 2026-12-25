@@ -33,9 +33,12 @@ export default defineConfig({
       routeMiddleware: './src/routeData.ts',
       lastUpdated: true,
       pagination: true,
-      customCss: ['./src/styles/emberdoor.css'],
+      customCss: ['tokens', 'frame', 'content', 'home', 'emberdoor', 'motion'].map((f) => `./src/styles/${f}.css`),
       components: {
         Header: './src/components/Header.astro',
+        Hero: './src/components/Hero.astro',
+        PageTitle: './src/components/PageTitle.astro',
+        MarkdownContent: './src/components/MarkdownContent.astro',
         Sidebar: './src/components/Sidebar.astro',
         Footer: './src/components/Footer.astro',
         SocialIcons: './src/components/SocialIcons.astro',
@@ -43,6 +46,8 @@ export default defineConfig({
         LanguageSelect: './src/components/LanguageSelect.astro',
       },
       head: [
+        // The choices of the two buttons at the foot of a page, set before the first paint (src/lib/look.ts).
+        { tag: 'script', content: "for (const n of ['motion', 'glass']) try { if (localStorage.getItem('emberdoor-' + n) === 'off') document.documentElement.dataset[n] = 'off' } catch {}" },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://emberdoor.federicocalo.dev/og.png' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },

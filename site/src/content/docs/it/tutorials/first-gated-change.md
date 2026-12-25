@@ -92,7 +92,7 @@ frase come `all tests pass` o `ready to merge`, l'hook `Stop` legge il trascritt
 test riuscito e risponde così. Claude viene rimandato al lavoro invece di chiudere il turno:
 
 ```json
-{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: the message says \"All tests pass\", and no test, build or lint command this gate knows ended without an error in this turn.\nRun the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write \"Not verified:\" followed by what was not run and why."}
 ```
 
 Quel messaggio è l'output reale di `hooks/stop-verify.mjs`, riprodotto nel passo successivo.
@@ -138,7 +138,7 @@ node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$P
 ```
 
 ```text
-{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: the message says \"All tests pass\", and no test, build or lint command this gate knows ended without an error in this turn.\nRun the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write \"Not verified:\" followed by what was not run and why."}
 [exit 0]
 ```
 
@@ -178,9 +178,9 @@ node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$P
 [exit 0]
 ```
 
-Il gate cerca nel turno corrente una chiamata `Bash` il cui comando corrisponde a un runner (`npm test`, `pytest`, `go test`,
-`cargo test` e simili) e il cui risultato non è un errore. Un comando che si limita a nominare un runner, come
-`echo npm test`, non conta.
+Il gate ha trovato nel turno corrente un comando di test, build o lint che conosce (qui `npm test`) terminato
+senza errori. Ha anche scritto una ricevuta sotto `.emberdoor/`, con una regola più severa: un comando di test di
+questo progetto eseguito dopo l'ultima modifica e uscito con 0, con un output che non contraddice il successo. Un comando che si limita a nominare un runner, come `echo npm test`, non conta.
 
 ## 6. Valida l'artefatto
 
@@ -224,17 +224,15 @@ Un blocco, quello del passo 4. Il report legge `.emberdoor/metrics/events.jsonl`
 
 ## Cosa hai costruito
 
-Un progetto in cui una dichiarazione di completamento viene accettata solo dopo un'esecuzione dei test, con un artefatto
+Un progetto in cui "all tests pass" senza un controllo a sostegno viene rifiutato una volta, con un artefatto
 `adr.v1` che valida e una traccia locale dell'unica volta in cui il gate ha detto no.
 
 ## Limiti di ciò che hai visto
 
-- Il gate confronta un elenco fisso di frasi di dichiarazione e le ultime 400 righe del trascritto. Non giudica se i test
-  coprono la modifica; una dichiarazione formulata diversamente passa senza controllo.
-- Un runner che non riconosce (`bazel`, `tox`, `rspec`) non lo soddisfa mai. Dopo un blocco nel turno si fa da parte
-  (`stop_hook_active`), quindi non blocca mai due volte di fila.
-- Un'esecuzione dei test arrivata al timeout o passata in background può contare come riuscita: il
-  gate controlla solo che il risultato non sia un errore.
+- Il rifiuto cerca una frase e un comando terminato senza errori. Gli basta un'esecuzione dei test prima
+  dell'ultima modifica; solo la ricevuta lo dice. Nessuno dei due giudica se i test coprono la modifica.
+- Uno stack senza dati e senza comandi dichiarati viene segnalato, non indovinato: dichiara `verify.profiles`. Il gate
+  rifiuta uno stop una volta per turno; quello successivo passa.
 - Si spegne con `verifyOnStop: false` o `enforcement: "off"` nella configurazione del progetto, e tace finché non è stato
   eseguito `emberdoor init`.
 

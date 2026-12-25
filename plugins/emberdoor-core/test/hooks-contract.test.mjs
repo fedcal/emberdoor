@@ -724,8 +724,17 @@ describe('session-start: the two arms that only fire on a populated project', ()
  * short-circuits that let a turn through were all unproven, and a gate that lets
  * everything through looks exactly like a gate that is working until it matters.
  */
-describe('stop-verify: the arms that decide whether a completion claim is evidence-backed', () => {
+describe('stop-verify, phrase gate (verify.gate: "phrase"): the arms that decide whether a completion claim is evidence-backed', () => {
   const CLAIM = 'Done — all tests pass.';
+  // M94 replaced this gate with the receipt gate (stop-verify-receipt.test.mjs). It stays selectable so
+  // its V7 rate can be measured beside the new one, and these tests pin that it is the gate it was:
+  // only the project setup changed, no assertion did.
+  const PHRASE = { verify: { gate: 'phrase' } };
+  const phraseRoot = () => {
+    const root = initRoot();
+    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(PHRASE));
+    return root;
+  };
 
   /**
    * A transcript on disk, one JSON entry per line, in the order Claude Code
@@ -750,13 +759,13 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   const stop = (root, extra = {}) => runHook('stop-verify.mjs', { last_assistant_message: CLAIM, ...extra }, root);
 
   test('a successful verification run in the turn lets the claim through', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     const t = transcript(root, 'ok.jsonl', [userSays('please fix the build'), bash('npm test'), result('tu-1')]);
     assert.equal(stop(root, { transcript_path: t }), null, 'a passing `npm test` in this turn is exactly the evidence the gate asks for');
   });
 
   test('a verification run that failed is not evidence of a passing build', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     const t = transcript(root, 'failed.jsonl', [userSays('please fix the build'), bash('npm test'), result('tu-1', true)]);
     const out = stop(root, { transcript_path: t });
     // is_error also covers a call the user rejected at the permission prompt: it never ran.
@@ -764,7 +773,7 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   });
 
   test('a verification run with no recorded result still counts — the gate fails open, not shut', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     // A silent success (eslint) and a run whose result block never made it into the
     // transcript are indistinguishable here, and only is_error:true disqualifies a run.
     const t = transcript(root, 'noresult.jsonl', [userSays('please fix the build'), bash('npm run lint')]);
@@ -772,7 +781,7 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   });
 
   test('a verification run from a previous turn does not back the claim made in this one', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     const t = transcript(root, 'stale.jsonl', [
       bash('npm test', 'tu-old'),
       result('tu-old'),
@@ -783,7 +792,7 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   });
 
   test('a command that only prints the name of a runner has run nothing', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     for (const command of ['echo "npm test is green"', 'git commit -m "npm test green"']) {
       const t = transcript(root, `mentions-${Buffer.from(command).toString('hex').slice(0, 8)}.jsonl`, [userSays('wrap it up'), bash(command), result('tu-1')]);
       assert.equal(stop(root, { transcript_path: t })?.decision, 'block', `\`${command}\` mentions a runner, it does not run one`);
@@ -791,13 +800,13 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   });
 
   test('a Bash command that is not a verification command does not back the claim', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     const t = transcript(root, 'not-verify.jsonl', [userSays('wrap it up'), bash('ls -la src/'), result('tu-1')]);
     assert.equal(stop(root, { transcript_path: t })?.decision, 'block');
   });
 
   test('a contentless entry and a Bash call with no command cannot pass for evidence', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     const t = transcript(root, 'shapes.jsonl', [
       userSays('wrap it up'),
       { role: 'assistant' }, // neither message.content nor content: nothing to inspect
@@ -808,7 +817,7 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   });
 
   test('an unparseable transcript line is skipped, not treated as the end of the evidence', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     // If the per-line parse threw instead of continuing, the outer catch would call
     // noOpinion() and the gate would go silent — so `block` here is what proves the skip.
     // The corrupt line has to sit inside the turn — after the user message the
@@ -818,34 +827,34 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   });
 
   test('an unreadable transcript never blocks: no evidence of evidence is not proof of absence', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     assert.equal(stop(root, {}), null, 'a missing transcript_path must fail open, not block the user out of their session');
     assert.equal(stop(root, { transcript_path: path.join(root, 'does-not-exist.jsonl') }), null);
   });
 
   test('stop_hook_active short-circuits: the gate does not block the continuation it forced', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     const t = transcript(root, 'active.jsonl', [userSays('wrap it up'), bash('ls -la'), result('tu-1')]);
     assert.equal(stop(root, { transcript_path: t, stop_hook_active: true }), null, 'blocking twice only burns turns on a project whose runner this gate cannot recognise');
   });
 
   test('verifyOnStop: false switches the gate off', () => {
-    const root = initRoot();
-    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ verifyOnStop: false }));
+    const root = phraseRoot();
+    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ ...PHRASE, verifyOnStop: false }));
     const t = transcript(root, 'off.jsonl', [userSays('wrap it up'), bash('ls -la'), result('tu-1')]);
     assert.equal(stop(root, { transcript_path: t }), null);
   });
 
   test('enforcement: off switches the gate off', () => {
-    const root = initRoot();
-    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ enforcement: 'off' }));
+    const root = phraseRoot();
+    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ ...PHRASE, enforcement: 'off' }));
     const t = transcript(root, 'enf-off.jsonl', [userSays('wrap it up'), bash('ls -la'), result('tu-1')]);
     assert.equal(stop(root, { transcript_path: t }), null);
   });
 
   test('enforcement: warn does NOT switch it off — verifyOnStop governs this gate (fact-0009)', () => {
-    const root = initRoot();
-    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ enforcement: 'warn', verifyOnStop: true }));
+    const root = phraseRoot();
+    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ ...PHRASE, enforcement: 'warn', verifyOnStop: true }));
     const t = transcript(root, 'warn.jsonl', [userSays('wrap it up'), bash('ls -la'), result('tu-1')]);
     const out = stop(root, { transcript_path: t });
     assert.equal(out?.decision, 'block', 'warn softens the Bash rules and nothing else; a config that reports a gate as on while it does nothing is worse than no gate');
@@ -854,7 +863,7 @@ describe('stop-verify: the arms that decide whether a completion claim is eviden
   });
 
   test('a turn that claims nothing is never inspected at all', () => {
-    const root = initRoot();
+    const root = phraseRoot();
     const t = transcript(root, 'noclaim.jsonl', [userSays('wrap it up'), bash('ls -la'), result('tu-1')]);
     assert.equal(runHook('stop-verify.mjs', { last_assistant_message: 'I verified the file exists, I have not run anything yet.', transcript_path: t }, root), null,
       'truthful hedged prose is exactly what the anchored CLAIM regex exists to let through');

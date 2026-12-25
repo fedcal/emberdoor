@@ -1,0 +1,129 @@
+/* Emberdoor: the values. A role is a name; a theme changes the value and never the name.
+   Cool light is where the work goes on. Copper light is the threshold: a check, or something that waits for you.
+   The same light and the same surfaces as the desktop app. */
+
+:root {
+  --base: #0d0f13;
+  --ambient: rgb(74 122 184 / 0.34);
+  --calling: rgb(214 104 46 / 0.36);
+  --sheet: rgb(30 33 41 / 0.62);
+  --sheet-solid: #1f2127;
+  --read: rgb(20 22 27 / 0.95);
+  --bar: rgb(24 26 32 / 0.74);
+  --well: rgb(8 9 12 / 0.5);
+  --shine: rgb(255 255 255 / 0.16);
+  --edge: rgb(164 172 190 / 0.26);
+  --edge-strong: #8b909d;
+  --text: #e6e8ed;
+  --text-muted: #d2d5dd;
+  --call: #f0b48a;
+  --call-hover: #f7d0b5;
+  --on-call: #0b0c0f;
+  --call-glow: rgb(240 150 90 / 0.55);
+  --lit: #c9dcf7;
+  --glow: rgb(128 176 240 / 0.5);
+  --chosen: #3a2318;
+  --chosen-edge: #e0874f;
+  --shade: rgb(0 0 0 / 0.45);
+
+  --r-card: 22px;
+  --r-inner: 14px;
+  --r-control: 10px;
+  --quick: 160ms;
+  --normal: 420ms;
+  --curve: cubic-bezier(0.2, 0, 0, 1);
+  --measure: 36rem;
+
+  --sl-color-white: #f3f4f7;
+  --sl-color-gray-1: #e6e8ed;
+  --sl-color-gray-2: #d2d5dd;
+  --sl-color-gray-3: #b6bac5;
+  --sl-color-gray-4: #8b909d;
+  --sl-color-gray-5: #3b3f4a;
+  --sl-color-gray-6: #1d2027;
+  --sl-color-black: #101216;
+  --sl-color-accent-low: #2b1a12;
+  --sl-color-accent: #e0874f;
+  --sl-color-accent-high: #f7c9a6;
+  --sl-color-bg-nav: #181a20;
+  --sl-color-bg-inline-code: #2b2f39;
+  --sl-color-hairline-shade: transparent;
+  --sl-color-orange-low: #36290f;
+  --sl-color-orange: #d49b00;
+  --sl-color-orange-high: #ecc676;
+  --sl-color-blue-low: #1b2539;
+  --sl-color-blue: #5f8fe6;
+  --sl-color-blue-high: #b4cfff;
+}
+
+:root[data-theme='light'] {
+  --base: #e9edf4;
+  --ambient: rgb(120 168 224 / 0.42);
+  --calling: rgb(238 142 82 / 0.36);
+  --sheet: rgb(255 255 255 / 0.68);
+  --sheet-solid: #ffffff;
+  --read: rgb(255 255 255 / 0.95);
+  --bar: rgb(255 255 255 / 0.74);
+  --well: rgb(255 255 255 / 0.55);
+  --shine: rgb(255 255 255 / 0.95);
+  --edge: rgb(70 82 108 / 0.22);
+  --edge-strong: #666b77;
+  --text: #17181c;
+  --text-muted: #373b46;
+  --call: #a8481c;
+  --call-hover: #8a3a12;
+  --on-call: #ffffff;
+  --call-glow: rgb(168 72 28 / 0.4);
+  --lit: #33507a;
+  --glow: rgb(70 112 168 / 0.4);
+  --chosen: #fbe6d8;
+  --chosen-edge: #a8481c;
+  --shade: rgb(30 45 70 / 0.3);
+
+  --sl-color-white: #17181c;
+  --sl-color-gray-1: #23262f;
+  --sl-color-gray-2: #373b46;
+  --sl-color-gray-3: #494d58;
+  --sl-color-gray-4: #666b77;
+  --sl-color-gray-5: #c1c3c8;
+  --sl-color-gray-6: #e6eaf1;
+  --sl-color-gray-7: #f4f6f9;
+  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #ffffff;
+  --sl-color-accent: #74300e;
+  --sl-color-accent-high: #52240e;
+  --sl-color-bg-nav: #f8f9fb;
+  --sl-color-bg-inline-code: #e6eaf1;
+  --sl-color-hairline-shade: transparent;
+  --sl-color-orange-low: #faecda;
+  --sl-color-orange: #b07800;
+  --sl-color-orange-high: #5c3e00;
+  --sl-color-blue-low: #e4f0ff;
+  --sl-color-blue: #4670a8;
+  --sl-color-blue-high: #264f84;
+}
+
+/* Less glass: asked of the system, or of the button at the foot of each page (Safari and Firefox do not
+   pass the system's wish on). Surfaces become solid and the light behind them goes out. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root,
+  :root[data-theme='light'] {
+    --sheet: var(--sheet-solid);
+    --read: var(--sheet-solid);
+    --bar: var(--sheet-solid);
+    --well: var(--sheet-solid);
+    --ambient: transparent;
+    --calling: transparent;
+    --edge: var(--edge-strong);
+  }
+}
+:root[data-glass='off'],
+:root[data-glass='off'][data-theme='light'] {
+  --sheet: var(--sheet-solid);
+  --read: var(--sheet-solid);
+  --bar: var(--sheet-solid);
+  --well: var(--sheet-solid);
+  --ambient: transparent;
+  --calling: transparent;
+  --edge: var(--edge-strong);
+}

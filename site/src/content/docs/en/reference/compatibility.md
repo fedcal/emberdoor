@@ -129,7 +129,7 @@ missing any of them will not run it correctly.
 | `dependencies` in `plugin.json` | every vertical | Each vertical declares `emberdoor-core`, so installing one pulls the kernel |
 | `bin/` added to PATH | `emberdoor-core` | Puts `bin/emberdoor.mjs` within reach. Claude Code adds the directory, not a shim, so the name on PATH is `emberdoor.mjs` — see [CLI](/en/reference/cli/) |
 | `mcpServers` merged from `.mcp.json` | `emberdoor-core` | Registers the `emberdoor` MCP server |
-| `hooks` merged from `hooks/hooks.json` | `emberdoor-core` | Registers the fifteen hook scripts |
+| `hooks` merged from `hooks/hooks.json` | `emberdoor-core` | Registers the sixteen hook scripts |
 | `workflows/` | `emberdoor-core` | Three dynamic workflows |
 | `outputStyles` from `output-styles/` | `emberdoor-core` | Three output styles |
 | `metadata` free-form object | every plugin | Carries `emberdoor.vertical` and `emberdoor.contracts` |

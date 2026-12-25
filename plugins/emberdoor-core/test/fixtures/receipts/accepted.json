@@ -1,0 +1,78 @@
+{
+  "schema": "receipt.v1",
+  "producedBy": "emberdoor-core/hooks/stop-verify.mjs",
+  "createdAt": "2026-12-08T10:00:00.000Z",
+  "event": "Stop",
+  "taskId": "M94",
+  "agent": null,
+  "session": "session-1",
+  "state": "accepted",
+  "reason": null,
+  "claim": {
+    "kinds": [
+      "test"
+    ],
+    "source": "lexicon",
+    "requires": [
+      "test"
+    ]
+  },
+  "git": {
+    "commit": "5050c03aa1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "baseCommit": null,
+    "changedFiles": [
+      "src/a.js"
+    ]
+  },
+  "lastEdit": {
+    "tool": "Edit",
+    "file": "src/a.js",
+    "at": "2026-12-08T09:58:00.000Z"
+  },
+  "commands": [
+    {
+      "command": "npm test",
+      "kind": "test",
+      "runner": "node-test",
+      "exitCode": 0,
+      "startedAt": "2026-12-08T09:59:00.000Z",
+      "startedAfterLastEdit": true,
+      "tests": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "acceptance": {
+    "requirement": "REQ-ECCS-011",
+    "met": [
+      "AC-1"
+    ],
+    "unmet": [],
+    "unverified": [
+      "AC-2"
+    ]
+  },
+  "testOrder": {
+    "level": "warn",
+    "verdict": "ok",
+    "detail": null
+  },
+  "failFirst": {
+    "applies": true,
+    "proof": "proved",
+    "testId": "adds two numbers"
+  },
+  "defects": [
+    {
+      "id": "#12",
+      "failingTestId": "adds two numbers"
+    }
+  ],
+  "limitations": [
+    "Writes made by a child process are not visible to the hook.",
+    "AC-2 was not exercised by any command in this receipt."
+  ],
+  "acceptedBy": "maintainer"
+}

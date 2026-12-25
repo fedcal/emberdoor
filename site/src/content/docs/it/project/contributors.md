@@ -35,7 +35,7 @@ Scegline uno. Non serve scrivere codice.
 2. **Segnala un problema.** Usa il [modulo per i bug](https://github.com/fedcal/emberdoor/issues/new?template=bug.yml), [documentazione sbagliata](https://github.com/fedcal/emberdoor/issues/new?template=docs-wrong.yml) o [documentazione mancante](https://github.com/fedcal/emberdoor/issues/new?template=docs-missing.yml).
 3. **Correggi una traduzione.** Il sito è in inglese e in italiano. Modifica una pagina in `site/src/content/docs/it/` e apri una pull request.
 4. **Prendi un lavoro aperto.** Scegli tra i [bug aperti](https://github.com/fedcal/emberdoor/issues?q=is%3Aissue%20is%3Aopen%20label%3Abug) e lascia un commento prima di iniziare. Il 2026-12-24 nessuna issue aperta aveva l'etichetta `good first issue`.
-5. **Invia codice.** Leggi [Contribuire](/it/project/contributing/) ed esegui i tre controlli in locale prima di aprire la pull request.
+5. **Invia codice.** Leggi [Contribuire](/it/project/contributing/) ed esegui i quattro controlli in locale prima di aprire la pull request.
 
 ## Come viene riconosciuto un contributo
 

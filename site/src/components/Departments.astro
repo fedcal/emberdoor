@@ -1,26 +1,34 @@
 ---
-// Every plugin as a department, grouped, one line and a link each. Source: src/data/departments.json.
+// Every plugin as a department, one sheet for each group. Names and lines: src/data/departments.json;
+// agents and skills: src/data/project-status.json, written by scripts/gen-status.mjs.
 import dep from '../data/departments.json';
+import status from '../data/project-status.json';
 import { langOf } from '../lib/nav';
 
 const lang = langOf(Astro.locals.starlightRoute.locale);
 const lines = dep.plugins as Record<string, { en: string; it: string }>;
+const words = { en: { agents: 'agents', agent: 'agent', skills: 'skills', skill: 'skill' }, it: { agents: 'agenti', agent: 'agente', skills: 'skill', skill: 'skill' } }[lang];
 // Inline `code` in the data becomes <code>; nothing else is interpreted.
 const html = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
+const ships = (slug: string) => {
+  const p = status.plugins.find((x) => x.slug === slug);
+  if (!p) return '';
+  return `${p.agents} ${p.agents === 1 ? words.agent : words.agents} · ${p.skills} ${p.skills === 1 ? words.skill : words.skills}`;
+};
 ---
 
-<div class="departments">
+<div class="departments not-content">
   {
     dep.groups.map((g) => (
-      <section>
+      <section class={`sheet sheet--press group group--${g.id}`}>
         <h3>{g.title[lang]}</h3>
+        <p>{g.lead[lang]}</p>
         <ul>
           {g.plugins.map((p) => (
             <li>
-              <a href={`/${lang}/plugins/${p}/`}>
-                <code>emberdoor-{p}</code>
-              </a>
-              <span set:html={' ' + html(lines[p][lang])} />
+              <a href={`/${lang}/plugins/${p}/`}>emberdoor-{p}</a>
+              <span class="group__ships">{ships(p)}</span>
+              <span class="group__line" set:html={html(lines[p][lang])} />
             </li>
           ))}
         </ul>
@@ -28,22 +36,3 @@ const html = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
     ))
   }
 </div>
-
-<style>
-  .departments {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: 1rem 2rem;
-  }
-  h3 {
-    margin-top: 0;
-  }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  li {
-    margin-block: 0.5rem;
-  }
-</style>

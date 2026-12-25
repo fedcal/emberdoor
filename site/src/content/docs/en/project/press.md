@@ -62,7 +62,7 @@ The tests show that the checks do what they are written for, not that projects t
 
 - denies the destructive commands it recognises, such as a force push;
 - blocks the writing of secrets in the formats it knows;
-- refuses an answer that claims, in English, that the tests pass, if no test, build or lint run succeeded in that turn;
+- refuses an answer that uses one of a short list of English phrases, such as "all tests pass", if no test, build or lint run succeeded in that turn;
 - validates the format of the handoffs between agents.
 
 **Emberdoor Desktop, the app**, opens a project, shows what is installed, keeps the configuration on the computer and runs the checks of the framework.

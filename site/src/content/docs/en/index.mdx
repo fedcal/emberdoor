@@ -4,94 +4,95 @@ description: Emberdoor is a framework built on Claude that reproduces the depart
 template: splash
 hero:
   title: The departments of a large IT consulting company, working together on your project.
-  tagline: "Emberdoor is a framework built on Claude. It reproduces the technical, economic, social and other departments of a large IT consulting company and makes them communicate with one another, to develop and strengthen personal projects. The aim is the framework that makes every project stronger."
+  tagline: "Emberdoor is a set of plugins for Claude Code. Each plugin is a department, with its own agents and skills. Some rules are checks that run while the agent works, so they apply even when the model forgets them."
   actions:
-    - text: Quickstart
-      link: /en/start/quickstart/
+    - text: Install
+      link: /en/start/installation/
       icon: right-arrow
       variant: primary
+    - text: Quickstart
+      link: /en/start/quickstart/
+      variant: secondary
     - text: Limits
       link: /en/start/limits/
-      variant: secondary
-    - text: Roadmap
-      link: /en/project/roadmap/
       variant: minimal
-    - text: View on GitHub
+    - text: GitHub
       link: https://github.com/fedcal/emberdoor
       icon: external
       variant: minimal
 last_reviewed: "2026-12-24"
 ---
 
-import { Aside } from '@astrojs/starlight/components';
 import StatusLine from '../../../components/StatusLine.astro';
 import Departments from '../../../components/Departments.astro';
 import status from '../../../data/project-status.json';
 
 <StatusLine />
 
-## What Emberdoor is
+## What happens when you use it
 
-Emberdoor was born as a framework that reproduces the departments of a large IT consulting company and
-makes them communicate with one another. It is built on Claude and integrates ideas from other plugins. The vision is an aim, not a result: no outcome has been
-measured, and the outcome evaluation (milestone M84) has not run. Read [About Emberdoor](/en/project/), the
-[mission and vision](/en/project/mission/), the [project history](/en/project/story/)
-and what Emberdoor [does not do](/en/start/limits/).
+- The agent tries a force push: the command is denied, and the message names the rule and how to allow it until a date you choose.
+- The agent writes a key or token in a format Emberdoor knows into a file: the write is denied.
+- The agent says "all tests pass", in English, and no test, build or lint run succeeded in that turn: the answer is refused.
+- One agent hands work to another in the wrong shape: it is not written, and the author gets the error.
 
-## The departments
+## Is it for you?
 
-Emberdoor ships {status.pluginCount} plugins. Each one is a department with its own agents and skills, and all of them share the kernel,
-`emberdoor-core`. The [plugins page](/en/plugins/) states the status of each one.
+**For:** developers who use Claude Code on a repository with tests and check the agent's work by hand today.
 
-<Departments />
+**Not for:** Cursor, Codex, Gemini CLI or Copilot users. Anyone who needs a sandbox or a certified control: use
+a container or a virtual machine. Anyone who needs more than one maintainer behind a tool.
 
-## How the work is guaranteed
+**You need:** Claude Code (last checked on 2.1.358) and Node.js 22 or later. The tests run on Linux, macOS and Windows.
 
-The departments' work is held to rules that run, not rules that are suggested. A prompt asks; a hook runs
-on every tool call or turn, whether or not the model remembers the prompt.
+**Cost and data:** free, Apache-2.0. You pay your own Claude usage, and enabled plugins add to it. Emberdoor sends nothing; what it records stays on your computer.
 
-- **Gates.** Emberdoor enforces {status.gates} gates, and each gate page states what the gate does not catch. A final
-  message that claims "done" is denied unless a test, build or lint run passed in the same turn.
-  See [Gates](/en/reference/gates/) and [Hooks](/en/reference/hooks/).
-- **Contracts between agents.** A handoff is validated against a versioned JSON Schema before it is
-  written, and the error goes back to the author. See [Contracts](/en/reference/contracts/).
-- **Governed memory.** Facts are stored with a type and a source, and an index stays inside a token budget.
-  See [Memory](/en/concepts/memory/).
+## Install
 
-What is true today, and where it comes from:
-
-- The repository's test suite held {status.tests.passed} passing tests and {status.tests.failed} failures on {status.tests.date}
-  (`node --test 'plugins/*/test/*.test.mjs'`, {status.tests.platform}).
-- {status.roadmap.ticked} of {status.roadmap.total} exit criteria in the [roadmap](/en/project/roadmap/) are met.
-- The kernel has no runtime dependencies.
-- The gate count above is read from the generated [gates index](/en/reference/gates/).
-
-<Aside type="caution" title="Where applied stops">
-Emberdoor enforces its own fixed gates. It does not turn the text of your `CLAUDE.md`
-into rules. The secret and protected-path gates cover the Write and Edit tools and, since milestone
-M82, a file written through the shell when the command itself names the target and the content
-(`sed -i`, a heredoc, `tee`, a redirection): 55 of 55 such protected-path forms and 22 of 22 secret
-forms of a published corpus, measured on one macOS machine. A write made by a child process
-(`npm install`, a script, `make`), by another program's inline code, or through a variable is not
-judged, and Claude Code's auto and bypassPermissions modes route many edits through the shell
-([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open).
-Hooks are a seatbelt, not a sandbox. Read the [Limits](/en/start/limits/).
-</Aside>
-
-## What is measured, and what is not
-
-The test suite shows that the gates do what they are coded to do. No outcome run compares an Emberdoor
-session with a session without it, so this site makes no claim that Emberdoor produces better work.
-Emberdoor is pre-1.0 and one person maintains it.
-
-## Start
+In Claude Code, run these, then restart it or run `/reload-plugins`.
 
 ```text title="Claude Code prompt"
 /plugin marketplace add fedcal/emberdoor
 /plugin install emberdoor-core@emberdoor
 ```
 
-Then follow the [Quickstart](/en/start/quickstart/), or open the [documentation overview](/en/start/) to choose your way in.
+Then create the project's state.
 
-Emberdoor is an independent open source project. It is not affiliated with, endorsed by, or
-sponsored by Anthropic.
+```text title="Claude Code prompt"
+/emberdoor-core:emberdoor-init
+```
+
+Every other plugin is installed and then enabled. Connect GitHub, Jira Cloud, Slack, GitLab or Linear from [Integrations](/en/integrations/).
+
+## The departments
+
+Emberdoor ships {status.pluginCount} plugins. Each one is a department with its own agents and skills, and all of them share the kernel,
+`emberdoor-core`. The [plugins page](/en/plugins/) states the status of each one. More departments are planned and not built: see the [roadmap](/en/project/roadmap/).
+
+<Departments />
+
+## Rules applied, not suggested
+
+Emberdoor enforces {status.gates} gates. It does not turn the text of your `CLAUDE.md` into rules. A gate reads
+a command or a file as text: it does not see what a child process writes. It is a seatbelt, not a sandbox.
+[Every gate](/en/reference/gates/) and [the limits](/en/start/limits/).
+
+## Coming from Foundry?
+
+Emberdoor is the new name of Foundry, from release 0.3.5. Run `claude plugin marketplace update foundry` in your terminal, restart Claude Code, then read [what changes](/en/start/upgrade/).
+
+## A desktop application is planned
+
+The first preview will be for Linux only. Nothing can be downloaded today, and the roadmap gives no date.
+Until then, use the plugins in Claude Code. What the preview must do is milestone
+[M175 in the roadmap](/en/project/roadmap/#m175).
+
+## What is measured
+
+{status.tests.passed} tests passed and {status.tests.failed} failed on {status.tests.date}, on
+{status.tests.platform}. They show that the checks do what they are written to do. Nobody has measured whether
+they make a project better. One person maintains Emberdoor, and it is before 1.0.
+
+## Take part
+
+[Try it and tell us what happened](/en/project/contributors/), [ask a question](https://github.com/fedcal/emberdoor/discussions), or read [the mission and history](/en/project/).

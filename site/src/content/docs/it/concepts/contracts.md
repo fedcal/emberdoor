@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I ventuno schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
+description: "I ventidue schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -43,7 +43,7 @@ distribuisce, quindi richiede solo `schema`. Tutti e ventuno impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
 
-## I ventuno contratti
+## I ventidue contratti
 
 Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
@@ -155,7 +155,7 @@ posizione in un array.
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 
-Il validatore copre il sottoinsieme di parole chiave usato dai ventuno contratti: `const`, `enum`,
+Il validatore copre il sottoinsieme di parole chiave usato dai ventidue contratti: `const`, `enum`,
 `type`, `required`, `properties`, `additionalProperties: false`,
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.

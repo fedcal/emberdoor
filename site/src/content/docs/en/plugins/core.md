@@ -10,8 +10,8 @@ last_reviewed: "2026-12-08"
 `dependencies: [emberdoor-core]`, so installing any vertical pulls the kernel with it.
 
 It ships no domain expertise. What it ships is the machinery the verticals rely on: the memory
-tiers, the JSON Schemas agents hand each other, the hooks that block unverified claims and
-oversized subagent returns, the MCP server that makes memory retrieval cheap, and the `emberdoor`
+tiers, the JSON Schemas agents hand each other, the hooks that refuse "all tests pass" with no check behind it and
+block oversized subagent returns, the MCP server that makes memory retrieval cheap, and the `emberdoor`
 command line.
 
 ## Enable it
@@ -120,10 +120,12 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Validates a file written under `.emberdoor/blackboard/` against its contract and reports the errors back to the agent. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Records which files this session has read or written, for the read-before-write gate. Never prints and never blocks. |
+| `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s |  | With `verify.warnings` or `verify.refuse: "claims"`, tells the parent, once, when a subagent returned without a `verified` receipt, and why; silent as shipped, and never blocks. |
 | `SubagentStart` | (every occurrence) | `lateral-inject.mjs` | 10 s |  | Injects the "Scan wide, strike narrow" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise. |
 | `SubagentStop` | (every occurrence) | `subagent-firewall.mjs` | 15 s |  | Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long. |
 | `SubagentStop` | (every occurrence) | `strike-check.mjs` | 10 s |  | Checks that a pilot agent ends its reply with a `STRIKE:` line; does nothing at `lateralStrike: "off"`. |
-| `Stop` | (every occurrence) | `stop-verify.mjs` | 25 s |  | Denies a turn that claims the work is done or passing when no verification command completed successfully in it. |
+| `SubagentStop` | (every occurrence) | `stop-verify.mjs` | 25 s |  | Refuses a turn that says one of a short list of English phrases, such as "all tests pass", when no check it knows ended without an error in it, as the gate of 0.3.5 did. For every other claim it rebuilds a receipt from the transcript and git: `verified` when a command of the claimed kind passed after the last edit, `partly` or `not-verified` otherwise. The receipt is shown only with `verify.warnings`; `verify.refuse` refuses more. Runs on `Stop` and `SubagentStop`. |
+| `Stop` | (every occurrence) | `stop-verify.mjs` | 25 s |  | Refuses a turn that says one of a short list of English phrases, such as "all tests pass", when no check it knows ended without an error in it, as the gate of 0.3.5 did. For every other claim it rebuilds a receipt from the transcript and git: `verified` when a command of the claimed kind passed after the last edit, `partly` or `not-verified` otherwise. The receipt is shown only with `verify.warnings`; `verify.refuse` refuses more. Runs on `Stop` and `SubagentStop`. |
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | 20 s |  | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | 5 s |  | Records one telemetry line locally; no network. |
 | `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | 5 s |  | Records one `model_switch` metric; never blocks and never prints. |
@@ -134,9 +136,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ### Contracts
 
-Twenty-one JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Twenty-two JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1` and `environment.v1`. The
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1` and `receipt.v1`. The
 `context-broker` and `emberdoor-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/en/reference/contracts/).
 
@@ -220,12 +222,14 @@ kept but reported as `unknown setting`. The table is generated from `readConfig(
 | `protectedPaths` | array of glob strings | 41 globs | Writes to a matching path escalate to the user. The default list holds CI workflows, lockfiles, applied migrations, Emberdoor's own config files and the lint, formatter and coverage-threshold configs. |
 | `readBeforeWrite` | boolean | `true` | Ask on the first write to an existing file the session never read. |
 | `secretScan` | boolean | `true` | Deny writes that put a credential pattern into a tracked file. |
-| `verifyOnStop` | boolean | `true` | Enables the `verify-before-claiming` gate on `Stop`. |
+| `verifyOnStop` | boolean | `true` | Enables the `verify-before-claiming` gate on `Stop` and `SubagentStop`. |
 | `memoryRetrieval` | object { maxFacts, minScore, promptMinScore } | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | `maxFacts` (positive number) caps `memory_search` hits and, as `min(5, maxFacts)`, the facts the `UserPromptSubmit` hook injects. `minScore` (number >= 0, default `1`) filters `memory_search` hits. `promptMinScore` (number >= 0, default `3`) is the score a fact needs before the hook injects it. |
 | `tokenBudgets` | object | `{}` | Per-workflow token budgets. An entry with `mode: "stop"` is rejected with a message. |
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Opt in to the "Scan wide, strike narrow" card injected into pilot subagents. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | What `strike-check` does when a pilot agent's reply lacks the `STRIKE:` line. |
 | `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | What happens when the running Claude Code version does not run a protection this project has switched on (the [compatibility preflight](/en/reference/compatibility/#the-preflight)). `warn`, the default, tells you once per session and in `emberdoor doctor`. `block` also denies every Bash, PowerShell, file-write and MCP call until Claude Code is upgraded or a person records a dated override for `runtime-unsupported`; it also denies when the version cannot be read. `enforcement: "warn"` does not soften it; `enforcement: "off"` switches it off with every other gate. Across governing `.emberdoor/` directories one `block` wins. |
+| `verify` | object { gate, profiles, stacks, claims, unrecognised, refuse, warnings, subagents } | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","warnings":false,"subagents":true}` | The completion gate. `gate`: `receipt` (default) asks for a verification receipt rebuilt by the hook; `phrase` leaves only the refusal of 0.3.5, with no receipt, so both can be measured. What counts as a verification command is decided in this order: `profiles`, the commands the project declares (`test`, `build`, `lint`, `typecheck`, each a list) — for any stack, and a kind named here replaces anything detected; then a recognised stack, one of `stacks` first and one of the shipped list after; then, with neither, the commands the project's CI workflows run; with none of the three the receipt says so (`emberdoor doctor` prints the state as `verify profile`). `stacks`: stacks the project adds without touching a plugin file, each `{ "id", "markers": [files], "profile": { kind: command }, "recognise": { kind: [commands] } }`; one with the id of a shipped stack replaces it. `claims`: which command kinds back which claim kind (`test`, `build`, `lint`, `typecheck`, `done`); by default each claim needs its own kind and `done` needs `test`. `unrecognised`: `claim` (default) treats a turn that edited a file other than documentation as a completion claim whatever its wording; `silent` checks only wording the gate recognises. `refuse`: which claims are refused; what the gate reads of every other one goes into the receipt. `phrases` (default): the stops the gate of 0.3.5 refused, decided by its own code. `claims`: also a message that says tests, a build or checks passed when the record contradicts it or holds nothing. `warnings`: `false` (default) shows nothing of the receipt; `true` shows it to the user and to the agent that started a subagent. Experimental: 8 of 30 sampled warnings were right. [Limits](/en/start/limits/#what-the-completion-gate-refuses) gives the measurements behind both defaults. `subagents`: `false` leaves `SubagentStop` uncovered. |
+| `tdd` | object { level, failFirst } | `{"level":"warn","failFirst":true}` | Test-order evidence read from the transcript. `level`: `warn` (default) records in the receipt and as a `tdd_order_warning` metric when source was written before any failing test run; `off` records the verdict only. It never blocks: `gate` is refused. `failFirst`: `true` (default) looks, on a bug fix, for a test that failed before the fix and a run that passed after it, and records `no fail-first proof` when there is none. |
 | `hookTiming` | boolean | `true` | Write one hook_timing event per hook run (hook name, tool name, exit code and duration only; no command, no path). On by default after emberdoor init. |
 | `scale` | scale id | — | The scale axis (`solo`, `sme`, `enterprise`; see `profiles/scales.json`). No default: an unset scale is reported by `emberdoor doctor`, never invented. |
 | `connectors` | { gate, toolClasses } | `{}` | `gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names. |
@@ -237,5 +241,5 @@ kept but reported as `unknown setting`. The table is generated from `readConfig(
   accurate enough to enforce budgets; for billed usage use `/cost` and `/usage`.
 - `memory_search` is keyword scoring, not semantic search. A fact whose title uses different words
   from your query may not surface.
-- The `Stop` gate reads the last 400 lines of the transcript. A verification command run much
-  earlier in a very long turn may not be seen.
+- The `Stop` gate reads the whole transcript when the last message holds one of its phrases. For the
+  receipt it reads the last 64 KiB, and up to 4 MiB where those do not settle it: a claim whose verification command ran further back is recorded as could-not-measure, not blocked.

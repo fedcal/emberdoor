@@ -56,7 +56,13 @@ fs.writeFileSync(bbFile, JSON.stringify({ schema: 'finding.v1', producedBy: 'age
 const floor = path.join(proj, 'empty.mjs');
 fs.writeFileSync(floor, '');
 
-const line = (cmd) => JSON.stringify({ message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: cmd } }] } });
+// A call and its result, as Claude Code writes them: the receipt gate (M94) reads how a command
+// ended, so a transcript of calls with no results would measure its blocking path instead.
+let lineSeq = 0;
+const line = (cmd) => {
+  const id = `tu-${(lineSeq += 1)}`;
+  return `${JSON.stringify({ message: { role: 'assistant', content: [{ type: 'tool_use', id, name: 'Bash', input: { command: cmd } }] } })}\n${JSON.stringify({ message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: false, content: '' }] } })}`;
+};
 const smallT = path.join(proj, 'transcript-small.jsonl');
 fs.writeFileSync(smallT, Array.from({ length: 50 }, (_, i) => line(i === 49 ? 'npm test' : `ls ${i}`)).join('\n'));
 const bigT = path.join(proj, 'transcript-20mb.jsonl');
@@ -105,6 +111,8 @@ const CASES = [
   C('strike-check', 'emberdoor-core', 'strike-check.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_type: 'emberdoor-dev:solution-architect', last_assistant_message: 'Here is the ADR.', session_id: SESSION }),
   C('stop-verify:transcript-50-lines', 'emberdoor-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: smallT, session_id: SESSION }),
   C('stop-verify:transcript-20MB', 'emberdoor-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: bigT, session_id: SESSION }),
+  C('stop-verify:subagent', 'emberdoor-core', 'stop-verify.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_id: 'agent-1', agent_type: 'emberdoor-dev:solution-architect', last_assistant_message: 'Done - all tests pass.', agent_transcript_path: smallT, session_id: SESSION }),
+  C('receipt-relay', 'emberdoor-core', 'receipt-relay.mjs', 'PostToolUse', 'Agent', post('Agent', { subagent_type: 'emberdoor-dev:solution-architect', prompt: 'x' })),
   C('precompact-persist', 'emberdoor-core', 'precompact-persist.mjs', 'PreCompact', '', { hook_event_name: 'PreCompact', trigger: 'auto', session_id: SESSION }),
   C('session-end', 'emberdoor-core', 'session-end.mjs', 'SessionEnd', '', { hook_event_name: 'SessionEnd', reason: 'other', session_id: SESSION }),
   C('model-switch', 'emberdoor-core', 'model-switch.mjs', 'PostModelSwitch', '', { hook_event_name: 'PostModelSwitch', session_id: SESSION }),

@@ -27,6 +27,8 @@ import {
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
 import { coexistenceChecks } from '../lib/doctor-checks.mjs';
+import { contractProblems } from '../lib/contract-rules.mjs';
+import { verifyProfileCheck } from '../lib/stacks.mjs';
 import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 
 // Node 22 is the oldest LTS line CI runs (site: start/installation).
@@ -240,6 +242,10 @@ async function doctor() {
   let gateCfg = cfg;
   try { gateCfg = gatePolicy(ROOT)?.cfg ?? cfg; } catch { /* the nearest configuration then */ }
   checks.push(...doctorPreflightChecks(runPreflight({ cfg: gateCfg, root: ROOT })));
+
+  // M94: what "verified" means here. No recognised stack and no verify.profiles is
+  // could-not-measure (exit 2), never a clean line: the completion gate would have no command to ask for.
+  checks.push(verifyProfileCheck(ROOT, gateCfg));
 
   // M16 / M68: the active scale, what it drives, and every model override in effect.
   checks.push(...scaleChecks(cfg));
@@ -664,7 +670,8 @@ function validateCmd([schemaId, target]) {
     process.exitCode = 1;
     return;
   }
-  const errors = validate(loaded.schema, data, { schemaDir: loaded.dir });
+  // The rules a contract carries beyond its schema (lib/contract-rules.mjs) are violations too.
+  const errors = [...validate(loaded.schema, data, { schemaDir: loaded.dir }), ...contractProblems(schemaId, data)];
   if (!errors.length) return console.log(`VALID against ${schemaId}`);
   console.error(`INVALID against ${schemaId}:`);
   for (const e of errors) console.error(`  - ${e}`);
@@ -1286,7 +1293,7 @@ function scanBlackboard() {
       if (!data) { out.bad.push(`${wave}/${file}: not valid JSON`); continue; }
       const loaded = data.schema ? loadSchema(data.schema, SCHEMA_DIR) : null;
       if (!loaded) { out.bad.push(`${wave}/${file}: unknown or missing schema`); continue; }
-      const errors = validate(loaded.schema, data, { schemaDir: loaded.dir });
+      const errors = [...validate(loaded.schema, data, { schemaDir: loaded.dir }), ...contractProblems(data.schema, data)];
       if (errors.length) out.bad.push(`${wave}/${file}: ${errors.length} violation(s)`);
     }
   }

@@ -32,12 +32,14 @@ Use Node.js 22 or later. CI runs the unit tests on every supported Node LTS line
 
 ```bash
 node scripts/validate-assets.mjs                    # every asset against AUTHORING.md
+node scripts/rename/rename.mjs --check          # no former product name left behind
 node --test 'plugins/*/test/*.test.mjs'  # unit tests, every plugin
 cd site && npm ci && npm run build                  # documentation site
 ```
 
-All three must exit `0`. `validate-assets.mjs` exits `1` on an error; it also prints warnings, which
-do not fail the run. `node --test` exits non-zero on any failing test. If you changed kernel
+All four must exit `0`. `validate-assets.mjs` exits `1` on an error; it also prints warnings, which
+do not fail the run. `rename.mjs --check` exits `1` when a tracked file holds a former product name outside
+history and compatibility code. `node --test` exits non-zero on any failing test. If you changed kernel
 behaviour, add a test that fails without your change.
 
 If you changed documentation, see [Contributing documentation](#contributing-documentation).
@@ -92,7 +94,7 @@ contributor who submits it is accountable for it.
 
 - State in the description that an agent wrote or substantially edited the change, and name the
   contributor who reviewed it line by line before opening it.
-- Run the three local checks in "Before you open a pull request" and paste their real output. An agent's claim that they pass
+- Run the four local checks in "Before you open a pull request" and paste their real output. An agent's claim that they pass
   is not evidence.
 - Keep the change to one milestone or one defect. An agent that finds an unrelated problem opens
   an issue instead of widening the pull request.

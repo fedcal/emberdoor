@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventuno schemi di contratto, il server MCP, la CLI, tutti i quindici hook, tre workflow, tre output style |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventidue schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
 | Verticale | gli altri quattordici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
@@ -88,7 +88,7 @@ e gli altri quattro per lavorare.
     - server.mjs Server JSON-RPC su stdio che espone nove strumenti e tre tipi di risorsa
   - .mcp.json Registra il server con il nome `emberdoor`
   - hooks/
-    - hooks.json Quattordici script di hook su undici eventi
+    - hooks.json Sedici script di hook su dodici eventi
     - session-start.mjs
     - prompt-context.mjs
     - guard-bash.mjs
@@ -98,12 +98,13 @@ e gli altri quattro per lavorare.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
+    - receipt-relay.mjs
     - connector-gate.mjs
     - track-read.mjs
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Ventuno contratti JSON Schema 2020-12, versionati nel nome del file
+  - schemas/ Ventidue contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js

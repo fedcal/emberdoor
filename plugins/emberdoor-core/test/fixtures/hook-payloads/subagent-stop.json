@@ -1,0 +1,17 @@
+{
+  "session_id": "session-0001",
+  "transcript_path": "/home/user/.claude/projects/-work-project/session-0001.jsonl",
+  "cwd": "/work/project",
+  "prompt_id": "prompt-0002",
+  "permission_mode": "auto",
+  "agent_id": "agent-0003",
+  "agent_type": "general-purpose",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_transcript_path": "/home/user/.claude/projects/-work-project/session-0001/subagents/agent-agent-0003.jsonl",
+  "background_tasks": [],
+  "session_crons": []
+}
