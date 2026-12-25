@@ -3,7 +3,7 @@
  * theme-styles.mjs, so that a build without the task pages does not change by one byte. A slice with a drawing of its
  * own has a style file of its own beside this one, and imports it itself: nothing is added here for it.
  */
-import { RADIUS, SPACE, TARGET } from '../look.mjs';
+import { MENU, RADIUS, SPACE, TARGET } from '../look.mjs';
 
 const LINE = 1;
 const EDGE = 2;
@@ -12,6 +12,7 @@ const WHOLE = '100%';
 const ROW = 'row';
 const WRAP = 'wrap';
 const NEVER = 0;
+const SHARE = 1;
 
 /**
  * The pairs of colours that these pieces add, as `[in front, behind, the least ratio]`: 4.5 for text, 3 for the edge
@@ -33,7 +34,13 @@ export const PAIRS = Object.freeze([
 export const taskStyles = ({ colour }) => ({
   /** Over the node of the path: a task that stopped is no failure, and is not red. */
   nodeHalt: { borderColor: colour('border-neutral'), backgroundColor: colour('surface-neutral'), borderRadius: RADIUS.tag },
-  end: { flexDirection: ROW, flexWrap: WRAP, alignItems: 'center', gap: SPACE.tight },
+  /** The words of a line ask for a readable width: what stands at its end goes under them when both have no room. */
+  lineTitle: { flexGrow: SHARE, flexShrink: SHARE, flexBasis: MENU.least, minWidth: NEVER },
+  end: { flexDirection: ROW, flexWrap: WRAP, alignItems: 'center', gap: SPACE.tight, flexShrink: SHARE, maxWidth: WHOLE },
+  /** A row of a table that has no room: its cells one under the other. */
+  card: { width: WHOLE, gap: SPACE.close, paddingVertical: SPACE.normal, borderBottomWidth: LINE, borderBottomColor: colour('border-strong') },
+  /** Not seen, and still there for a screen reader: the headers of a table that is drawn as cards. */
+  unseen: { position: 'absolute', width: LINE, height: LINE, overflow: 'hidden' },
   tick: { flexDirection: ROW, alignItems: 'center', gap: SPACE.close, minHeight: TARGET.least + SPACE.close, minWidth: TARGET.least, maxWidth: WHOLE, borderRadius: RADIUS.tag },
   box: { width: BOX, height: BOX, flexShrink: NEVER, alignItems: 'center', justifyContent: 'center', borderWidth: EDGE, borderColor: colour('border-strong'), borderRadius: RADIUS.tag, backgroundColor: colour('surface-raised') },
   boxOn: { borderColor: colour('action-primary'), backgroundColor: colour('action-primary') },

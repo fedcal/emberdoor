@@ -129,8 +129,9 @@ test('the list of tasks is a table with headers, and in a narrow window each row
   assert.equal(count(wide, /role="rowheader"/g), 2);
   assert.doesNotMatch(wide, /<img/);
   const narrow = draw('TaskList', { label: 'Tasks', columns: ['Task', 'Step'], rows: ROWS }, { width: 480 });
-  assert.doesNotMatch(narrow, /role="table"/);
+  assert.match(narrow, /aria-label="Tasks" role="table"|role="table"[^>]*aria-label="Tasks"/);
   assert.match(wordsOf(narrow), /Task\nPRE-70 · Move a booking\nStep\nIn analysis/);
+  assert.match(narrow, /role="rowgroup"[^>]*position:absolute/);
 });
 
 test('a line has its title, a sentence under it and what can be done at its end', () => {

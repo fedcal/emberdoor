@@ -15,7 +15,7 @@ import { standsUpright } from './theme.mjs';
 /** A string is drawn as words; anything else is what it is. */
 const asWords = (content, props) => (typeof content === 'string' ? <Words {...props}>{content}</Words> : content);
 
-/** The states of a step are those of `stripOf` and of `CycleLine`. The word of each stands under the name of the step. */
+/** The states of a step are those of `CycleLine`. The word of each stands under the name of the step. */
 const NODES = {
   done: { look: 'nodeDone', sign: '✓', ink: 'text-default' }, run: { look: 'nodeRun', ink: 'text-default' }, wait: { look: 'nodeWait', ink: 'text-on-accent' },
   stop: { own: 'nodeHalt', sign: '‖', ink: 'text-on-neutral' }, blind: { look: 'nodeBlind', sign: '?', ink: 'text-on-unmeasured' }, todo: { look: 'nodeTodo', ink: 'text-default' },
@@ -28,12 +28,15 @@ const trackOf = (step, next) => {
   return ['stop', 'blind', 'wait'].includes(step.state) ? 'trackUnknown' : null;
 };
 
-function Station({ step, index, next, upright }) {
+/** The states in which the task is at a step. */
+const PRESENT = ['run', 'wait', 'stop', 'blind'];
+
+function Station({ step, index, next, upright, current }) {
   const { platform, colour, styles } = useInterface();
   const { look, own, ink } = NODES[step.state];
   const track = next && trackOf(step, next);
   return (
-    <View role="listitem" {...platform.semantics({ data: { step: step.id, state: step.state } })} style={[styles.step, upright && styles.stepUpright]}>
+    <View role="listitem" {...platform.semantics({ data: { step: step.id, state: step.state }, current: current ? 'step' : undefined })} style={[styles.step, upright && styles.stepUpright]}>
       <View style={[styles.stepLine, upright && styles.stepLineUpright]}>
         <View aria-hidden style={[styles.node, own ? taskStyles({ colour })[own] : styles[look]]}><Text style={[styles.text, styles.label, { color: colour(ink) }]}>{signOf(step.state, index)}</Text></View>
         {next && <View aria-hidden style={[upright ? styles.trackUpright : styles.track, track && styles[track]]} />}
@@ -48,9 +51,10 @@ export function TaskStrip({ steps, label }) {
   const { styles, widthClass } = useInterface();
   const [width, setWidth] = useState(null);
   const upright = width === null ? widthClass === 'narrow' : standsUpright(width, steps.length);
+  const present = steps.findIndex(({ state }) => PRESENT.includes(state));
   return (
     <View role="list" aria-label={label} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)} style={[styles.path, upright && styles.pathUpright]}>
-      {steps.map((step, i) => <Station key={step.id} step={step} index={i} next={steps[i + 1]} upright={upright} />)}
+      {steps.map((step, i) => <Station key={step.id} step={step} index={i} next={steps[i + 1]} upright={upright} current={i === present} />)}
     </View>
   );
 }
@@ -92,10 +96,11 @@ export function cutAt(text, most) {
   return characters.length > most ? `${characters.slice(0, most).join('')}…` : null;
 }
 
-/** A text of any length. When it is cut, the button under it says so and shows the rest. */
-export function LongText({ id, text, limit = LONG, more, less }) {
+/** A text of any length. When it is cut, the button under it says so and shows the rest. `unknown` is said for null. */
+export function LongText({ id, text, limit = LONG, more, less, unknown }) {
   const [open, setOpen] = useState(false);
   const { styles } = useInterface();
+  if (text === null) return <Sign sign="not-known">{unknown}</Sign>;
   const start = cutAt(text, limit);
   return (
     <View style={[styles.stack, styles.close]}>
@@ -110,7 +115,7 @@ export function Line({ title, under, end }) {
   const { colour, styles } = useInterface();
   return (
     <View style={[styles.row, styles.apart]}>
-      <View style={[styles.stack, styles.hair, styles.grow]}>
+      <View style={[styles.stack, styles.hair, taskStyles({ colour }).lineTitle]}>
         {asWords(title, { strong: true })}
         {under && asWords(under, { quiet: true })}
       </View>
@@ -122,39 +127,50 @@ export function Line({ title, under, end }) {
 /** A column needs the room of a step and a half, and the first one, which names the row, twice that. */
 export const tooNarrow = (width, columns) => standsUpright(width, (columns + 1) * 1.5);
 
-/** Columns and rows, the first cell of a row naming it. Where they have no room each row is a small card that names its values. */
+/**
+ * Columns and rows, the first cell of a row naming it. Where they have no room each row is a small card that names its
+ * values. It is one tree in both looks, only its styles change: what has the focus keeps it when the window changes.
+ */
 function Grid({ label, columns, rows }) {
-  const { styles, widthClass } = useInterface();
+  const { colour, styles, widthClass } = useInterface();
   const [width, setWidth] = useState(null);
-  const measured = ({ nativeEvent }) => setWidth(nativeEvent.layout.width);
-  if (width === null ? widthClass === 'narrow' : tooNarrow(width, columns.length)) {
-    return (
-      <View onLayout={measured} style={styles.stack}>
-        <List kind="lines" items={rows.map(({ key, cells }) => ({ key, content: <Facts pairs={cells.map((cell, i) => [columns[i], cell])} /> }))} />
-      </View>
-    );
-  }
-  const row = (key, roleOf, cells, strong) => (
-    <View key={key} role="row" style={styles.tableRow}>
+  const cards = width === null ? widthClass === 'narrow' : tooNarrow(width, columns.length);
+  const look = taskStyles({ colour });
+  const row = (key, roleOf, cells, head) => (
+    <View key={key} role="row" style={cards ? look.card : styles.tableRow}>
       {cells.map((cell, i) => (
-        <View key={columns[i]} role={roleOf(i)} style={[styles.cell, i === 0 && styles.wideCell]}>
+        <View key={columns[i]} role={roleOf(i)} style={cards ? [styles.stack, styles.hair] : [styles.cell, i === 0 && styles.wideCell]}>
+          {/* In a card the name of the column is seen here; a reader has it from the header. */}
+          {cards && !head && <View aria-hidden><Words quiet small>{columns[i]}</Words></View>}
           {/* A mark or a link is as wide as its words, not as its column. */}
-          <View style={styles.stack}>{asWords(cell, { strong })}</View>
+          <View style={styles.stack}>{asWords(cell, { strong: head })}</View>
         </View>
       ))}
     </View>
   );
   return (
-    <View role="table" aria-label={label} onLayout={measured} style={styles.table}>
-      <View role="rowgroup">{row('head', () => 'columnheader', columns, true)}</View>
+    <View role="table" aria-label={label} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)} style={cards ? styles.stack : styles.table}>
+      <View role="rowgroup" style={cards && look.unseen}>{row('head', () => 'columnheader', columns, true)}</View>
       <View role="rowgroup">{rows.map(({ key, cells }) => row(key, (i) => (i === 0 ? 'rowheader' : 'cell'), cells, false))}</View>
     </View>
   );
 }
 
-/** Tasks, one to a row. `rows`: `{ key, cells }`, a cell for each column: words, or a link, a mark and words. */
-export function TaskList({ label, columns, rows }) {
-  return <Grid label={label} columns={columns} rows={rows} />;
+/**
+ * Tasks, one to a row. `rows`: `{ key, cells }`, a cell for each column: words, or a link, a mark and words. Of more
+ * than `limit` rows the first are shown: `more` is `{ say, show, less }`, the sentence that counts them and the button.
+ */
+export function TaskList({ label, columns, rows, limit, more }) {
+  const [open, setOpen] = useState(false);
+  const { styles } = useInterface();
+  const long = Boolean(limit) && rows.length > limit;
+  return (
+    <View style={[styles.stack, styles.close]}>
+      <Grid label={label} columns={columns} rows={long && !open ? rows.slice(0, limit) : rows} />
+      {long && !open && <Words quiet>{more.say}</Words>}
+      {long && <Link role="button" expanded={open} onPress={() => setOpen(!open)}>{open ? more.less : more.show}</Link>}
+    </View>
+  );
 }
 
 /** A value of a platform: null is one that nobody knows, and an empty one is said. Neither is ever a blank. */
@@ -166,6 +182,7 @@ function Value({ value, unknown, blank }) {
 /**
  * What is about to be written outside the computer, before and after. `rows`: `{ key, field, before, after }`. `adds` is
  * `{ title, items }`, `facts` pairs such as how to go back, `note` what happens next, `done` what was read again after it.
+ * A `before` or `after` that is null is one nobody knows: where there was or will be nothing, the screen gives ''.
  */
 export function WriteReview({ id, title, what, columns, rows, adds, facts, note, done, unknown, blank }) {
   const { styles } = useInterface();
@@ -176,7 +193,8 @@ export function WriteReview({ id, title, what, columns, rows, adds, facts, note,
       {what && <Words>{what}</Words>}
       {rows?.length > 0 && <Grid label={title} columns={columns} rows={rows.map(({ key, field, before, after }) => ({ key, cells: [field, value(before), value(after)] }))} />}
       {adds && <><Words strong>{adds.title}</Words><List kind="bullets" items={adds.items.map((item, i) => ({ key: i, content: <Words>{item}</Words> }))} /></>}
-      {done && <Message tone="success">{done}</Message>}
+      {/* Its place is always there, so that the words that come into it are announced. */}
+      <View role="status">{done && <Message tone="success">{done}</Message>}</View>
       {facts && <Facts pairs={facts} />}
       {!done && note && <Words quiet small>{note}</Words>}
     </View>
@@ -198,18 +216,21 @@ export function ByWhom({ id, title, items, details }) {
   );
 }
 
-const moment = (styles) => ({ key, when, title, text, tone = 'neutral' }) => ({
+const moment = (styles) => ({ key, when, title, text, word, tone = 'neutral' }) => ({
   key,
   content: (
     <>
-      <View style={[styles.row, styles.tight]}><Mark tone={tone} /><Words quiet small>{when}</Words></View>
+      <View style={[styles.row, styles.tight]}>{word ? <Badge tone={tone}>{word}</Badge> : <Mark tone={tone} />}<Words quiet small>{when}</Words></View>
       <Words strong>{title}</Words>
       {text && <Words>{text}</Words>}
     </>
   ),
 });
 
-/** Facts in the order of time, given oldest first and shown newest first. `first` are seen at once, `earlier` names the rest. */
+/**
+ * Facts in the order of time, given oldest first and shown newest first. `first` are seen at once, `earlier` names the
+ * rest. The sign of a `tone` is not read out, so a fact that has one says it in its `word`.
+ */
 export function Timeline({ id = 'timeline', items, first, earlier, none }) {
   const { styles } = useInterface();
   if (items.length === 0) return <Words quiet>{none}</Words>;
@@ -271,7 +292,8 @@ function Point({ name, point, number, answers, readOnly, noteLabel, onAnswer, on
   return (
     <View style={[styles.stack, styles.close]}>
       <Choice inSight name={`${name}-${id}`} label={label} hint={how} value={answer} options={answers} onChange={(value) => onAnswer(id, value)} />
-      {given?.asks && <Field name={`${name}-${id}-note`} label={noteLabel} value={note} onChange={(value) => onNote(id, value)} />}
+      {/* The name of a note starts with its point: several of them ask the same question. */}
+      {given?.asks && <Field name={`${name}-${id}-note`} within={`${name}-${id}-label`} label={noteLabel} value={note} onChange={(value) => onNote(id, value)} />}
     </View>
   );
 }
