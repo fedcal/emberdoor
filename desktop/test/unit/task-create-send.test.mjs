@@ -53,6 +53,12 @@ function setup({ memory = createMemoryStore(), github = createGithub(), reposito
 }
 const issues = ({ github }) => github.sent.filter(([method, path]) => method === 'POST' && path.endsWith('/issues'));
 
+test('a board can take a task without a status, and then none is sent', async () => {
+  const s = setup();
+  const { preview } = await s.run('prepare', { draft: DRAFT, board: { id: 'PVT_1', status: null } });
+  assert.deepEqual(preview.calls.map(({ what }) => what), ['issue', 'project']);
+});
+
 test('nothing is sent and nothing is kept before the yes, and a no leaves nothing behind', async () => {
   const s = setup();
   s.said.answers = [false];
@@ -150,7 +156,8 @@ test('a person says which one it is: the task takes that number, the rest can go
   assert.deepEqual([entries[0].from.key, entries.at(-1).write.calls[0].saidBy], ['LOCAL-t7kq4m', 'person']);
   const { preview } = await s.run('resume', { writeId });
   assert.deepEqual(preview.calls.map(({ what }) => what), ['project', 'status']);
-  assert.equal((await s.run('send', { previewId: preview.id })).result.outcome, 'done');
+  const ended = (await s.run('send', { previewId: preview.id })).result;
+  assert.deepEqual([ended.outcome, ended.calls[0].saidBy], ['done', 'person'], 'it is still said, and not proven');
   assert.equal(issues(s).length, 1);
   s.github.fate = 'lost-after';
   const second = await s.press();

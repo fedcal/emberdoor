@@ -101,6 +101,20 @@ describe('the window', { skip: !ON.tasks && 'the page is there only with the swi
     assert.equal(half.view().items[0].result.outcome, 'partly', 'a no leaves it half done, and says so');
   });
 
+  test('while one is not over another new task can be begun, and the first is listed over the form', async () => {
+    const one = await open({ 'taskCreate.prepare': ready(), 'taskCreate.send': UNKNOWN });
+    typed(one.session);
+    await one.session.previewCreate();
+    await one.session.sendCreate();
+    one.session.beginTask();
+    assert.deepEqual([one.view().items, one.view().draft.title], [null, '']);
+    typed(one.session);
+    one.session.beginTask();
+    assert.equal(one.view().draft.title, DRAFT.title, 'what was typed stays');
+    await one.session.lookForCreate('nobody');
+    assert.equal(one.view().items, null, 'one that the list does not have breaks nothing');
+  });
+
   test('the parts go one after the other and stop at the first that fails; only the missing one is shown again', async () => {
     const parts = [ready('LOCAL-t22222', 'One'), ready('LOCAL-t33333', 'Two'), ready('LOCAL-t44444', 'Three')];
     const { session, view, given } = await open({

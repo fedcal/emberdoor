@@ -20,7 +20,9 @@ function headingOf({ taskCreate, example }) {
 /** Another task, or the same one again: what was read of GitHub stays, and the words of a new task that were not sent. */
 const begin = (kit, mode, id) => {
   const { ways, open, choice, draft, ...before } = viewOf(kit);
-  const isSame = before.mode === mode && before.id === id && !before.here && !before.items?.every(isDone);
+  // Another new task can always be begun: one that was sent and is not over is in the list above the form.
+  const wasSent = mode === 'new' && before.items?.some(({ result }) => result);
+  const isSame = before.mode === mode && before.id === id && !before.here && !wasSent && !before.items?.every(isDone);
   merge(kit, isSame ? { note: null } : { ...NEW, ways, open, choice, draft, mode, id });
 };
 const split = (kit, next) => merge(kit, { split: next(viewOf(kit).split), problems: {}, note: null });

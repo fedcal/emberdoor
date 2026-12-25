@@ -179,8 +179,14 @@ export async function keepHere(kit) {
   kit.moveTo('title');
 }
 
-const itemOf = ({ items, open }, writeId) => items?.find(({ result }) => result?.writeId === writeId)
-  ?? (({ id, key, title, ...result }) => ({ id, key, title, result, preview: null, placed: null }))(open.writes.find((one) => one.writeId === writeId));
+/** Null when the list of the page does not have it: it is read again before anybody presses once more. */
+function itemOf({ items, open }, writeId) {
+  const mine = items?.find(({ result }) => result?.writeId === writeId);
+  const found = mine ?? open?.writes.find((one) => one.writeId === writeId);
+  if (mine || !found) return mine ?? null;
+  const { id, key, title, ...result } = found;
+  return { id, key, title, result, preview: null, placed: null };
+}
 /** The page of one write that is not over, whether it was begun now or before. */
 const withItem = (view, item) => (view.items?.some(({ id }) => id === item.id) ? view.items.map((one) => (one.id === item.id ? item : one)) : [item]);
 
@@ -190,6 +196,7 @@ export async function resume(kit, writeId) {
   if (answer.state !== 'ready') { refused(kit, answer); return; }
   const view = viewOf(kit);
   const item = itemOf(view, writeId);
+  if (!item) { await loadOpen(kit); return; }
   showItems(kit, withItem(view, { ...item, preview: answer.preview }));
 }
 
@@ -197,8 +204,9 @@ export async function resume(kit, writeId) {
 async function heardOf(kit, writeId, answer, said) {
   const view = viewOf(kit);
   const item = itemOf(view, writeId);
-  merge(kit, { items: withItem(view, { ...item, ...heard(item, answer), looked: true }), note: null });
   kit.say(said);
+  if (!item) { await loadOpen(kit); return; }
+  merge(kit, { items: withItem(view, { ...item, ...heard(item, answer), looked: true }), note: null });
   kit.moveTo('title');
   await loadOpen(kit);
 }
