@@ -27,15 +27,15 @@
   },
   "apple": {
     "sources": [
-      { "what": "NSAllowsArbitraryLoads is ignored when a narrower ATS key is present", "url": "https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads", "checkedOn": "2026-12-25" },
-      { "what": "ITSAppUsesNonExemptEncryption and ITSEncryptionExportComplianceCode", "url": "https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption", "checkedOn": "2026-12-25" },
-      { "what": "required reason API must be described in the privacy manifest", "url": "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api", "checkedOn": "2026-12-25" }
+      { "what": "NSAllowsArbitraryLoads is ignored when a narrower ATS key is present", "url": "https://developer.apple.com/tutorials/data/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads.json", "checkedOn": "2026-12-25" },
+      { "what": "ITSAppUsesNonExemptEncryption and ITSEncryptionExportComplianceCode", "url": "https://developer.apple.com/tutorials/data/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption.json", "checkedOn": "2026-12-25" },
+      { "what": "required reason API must be described in the privacy manifest", "url": "https://developer.apple.com/tutorials/data/documentation/bundleresources/describing-use-of-required-reason-api.json", "checkedOn": "2026-12-25" }
     ],
     "atsNarrowerKeys": [ "NSAllowsArbitraryLoadsForMedia", "NSAllowsArbitraryLoadsInWebContent", "NSAllowsLocalNetworking" ],
     "requiredReason": {
-      "source": "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype",
+      "source": "https://developer.apple.com/tutorials/data/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype.json",
       "checkedOn": "2026-12-25",
-      "note": "Swift names as listed, plus the Objective-C file date and volume capacity spellings the page mentions. A text match: a name in a comment counts, a use through a wrapper is missed.",
+      "note": "Swift names as listed, plus NSFileCreationDate and NSURLVolumeTotalCapacityKey, which the page mentions. NSUserDefaults and NSFileModificationDate are Objective-C spellings added here and not read on the page [UNVERIFIED]. A text match outside comments: a use through a wrapper is missed.",
       "categories": {
         "NSPrivacyAccessedAPICategoryFileTimestamp": [ "creationDate", "modificationDate", "fileModificationDate", "contentModificationDateKey", "creationDateKey", "NSFileCreationDate", "NSFileModificationDate", "getattrlist", "getattrlistbulk", "fgetattrlist", "getattrlistat", "stat(", "fstat(", "fstatat(", "lstat(" ],
         "NSPrivacyAccessedAPICategorySystemBootTime": [ "systemUptime", "mach_absolute_time" ],
@@ -48,11 +48,11 @@
       "note": "The key each name needs is Apple's; matching a name in the source is this plugin's heuristic.",
       "checkedOn": "2026-12-25",
       "keys": [
-        { "key": "NSCameraUsageDescription", "symbols": [ "AVCaptureDevice" ], "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/nscamerausagedescription" },
-        { "key": "NSLocationWhenInUseUsageDescription", "symbols": [ "CLLocationManager" ], "source": "https://developer.apple.com/documentation/uikit/requesting-access-to-protected-resources" },
-        { "key": "NSPhotoLibraryUsageDescription", "symbols": [ "PHPhotoLibrary" ], "alternatives": [ "NSPhotoLibraryAddUsageDescription" ], "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/nsphotolibraryusagedescription" },
-        { "key": "NSContactsUsageDescription", "symbols": [ "CNContactStore" ], "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/nscontactsusagedescription" },
-        { "key": "NSUserTrackingUsageDescription", "symbols": [ "ATTrackingManager" ], "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/nsusertrackingusagedescription" }
+        { "key": "NSCameraUsageDescription", "symbols": [ "AVCaptureDevice" ], "source": "https://developer.apple.com/tutorials/data/documentation/avfoundation/requesting-authorization-to-capture-and-save-media.json" },
+        { "key": "NSLocationWhenInUseUsageDescription", "symbols": [ "CLLocationManager" ], "source": "https://developer.apple.com/tutorials/data/documentation/corelocation/requesting-authorization-to-use-location-services.json" },
+        { "key": "NSPhotoLibraryUsageDescription", "symbols": [ "PHPhotoLibrary" ], "alternatives": [ "NSPhotoLibraryAddUsageDescription" ], "source": "https://developer.apple.com/tutorials/data/documentation/photokit/delivering-an-enhanced-privacy-experience-in-your-photos-app.json" },
+        { "key": "NSContactsUsageDescription", "symbols": [ "CNContactStore" ], "source": "https://developer.apple.com/tutorials/data/documentation/contacts/cncontactstore.json" },
+        { "key": "NSUserTrackingUsageDescription", "symbols": [ "ATTrackingManager" ], "source": "https://developer.apple.com/tutorials/data/documentation/bundleresources/information-property-list/nsusertrackingusagedescription.json" }
       ]
     }
   },
@@ -72,7 +72,7 @@
   },
   "storeListing": {
     "checkedOn": "2026-12-25",
-    "layout": "https://docs.fastlane.tools/actions/deliver/ and https://docs.fastlane.tools/actions/supply/",
+    "layout": "https://docs.fastlane.tools/actions/deliver/ and https://raw.githubusercontent.com/fastlane/fastlane/master/supply/lib/supply.rb",
     "play": [
       { "file": "title.txt", "field": "app name", "max": 30, "unit": "characters" },
       { "file": "short_description.txt", "field": "short description", "max": 80, "unit": "characters" },
@@ -95,6 +95,8 @@
   "storeRelease": {
     "sources": [
       { "what": "a halted Play rollout keeps existing installs; the remedy is a new release with a fixed bundle", "url": "https://support.google.com/googleplay/android-developer/answer/6346149", "checkedOn": "2026-12-25" },
+      { "what": "halting a fully rolled-out release makes the previous version available to new users", "url": "https://support.google.com/googleplay/android-developer/answer/16285429", "checkedOn": "2026-12-25" },
+      { "what": "an Apple phased release can be paused; no revert is described", "url": "https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/", "checkedOn": "2026-12-25" },
       { "what": "account deletion: in-app path and web link", "url": "https://support.google.com/googleplay/android-developer/answer/13327111", "checkedOn": "2026-12-25" },
       { "what": "account deletion within the app (5.1.1(v))", "url": "https://developer.apple.com/app-store/review/guidelines/", "checkedOn": "2026-12-25" }
     ]

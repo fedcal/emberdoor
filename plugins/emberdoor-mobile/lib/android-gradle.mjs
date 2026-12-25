@@ -64,6 +64,8 @@ export function checkTargetSdk(report, root, files, manifests, on) {
     const form = own.map((m) => m.form).find((f) => f !== 'phone') ?? 'phone';
     let values = module.found;
     if (!values.length) values = own.flatMap((m) => (m.targetSdk === undefined ? [] : [{ raw: m.targetSdk, level: /^\d{1,4}$/.test(m.targetSdk) ? Number(m.targetSdk) : null }]));
+    // Gradle is read by pattern and not evaluated: a level taken from it is never a pass.
+    if (module.found.length) report.heuristic = true;
     if (!values.length) unmeasured(report, 'K-A1', module.where, 'no target API level is written here (a convention plugin or a default may set it)');
     for (const { raw, level } of values) {
       if (level === null) unmeasured(report, 'K-A1', module.where, `target API is the expression "${raw}", which is not resolved from repository files`);

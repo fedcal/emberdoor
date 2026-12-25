@@ -30,6 +30,10 @@ describe('Android checks', () => {
     assert.ok(r.out.includes('source manifest; merged manifest not seen'), r.out);
   });
 
+  test('a level read from Gradle is for review, not a pass', () => {
+    assert.equal(JSON.parse(android(app(), ['--json']).out).heuristic, true);
+  });
+
   test('a manifest-only project states that the merged manifest was not seen', () => {
     const r = android({ [MANIFEST]: manifest('', '', '<uses-sdk android:targetSdkVersion="36"/>') });
     assert.equal(r.code, 0, r.out);

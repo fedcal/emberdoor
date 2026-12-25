@@ -1,5 +1,6 @@
 // K-X1, K-X2 and the release plan (ROADMAP M54), run through the programs.
 import { describe, test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { check, project, run } from './helpers.mjs';
 
@@ -62,6 +63,14 @@ describe('K-X2 account deletion', () => {
 
   test('a folder with no source is not measured', () => {
     expect('check-account-deletion.mjs', { 'readme.txt': 'x' }, 2);
+  });
+});
+
+describe('the check-mobile skill', () => {
+  test('check-mobile names every check this plugin ships', () => {
+    const at = (p) => new URL(`../${p}`, import.meta.url);
+    const skill = fs.readFileSync(at('skills/check-mobile/SKILL.md'), 'utf8');
+    for (const script of fs.readdirSync(at('scripts')).filter((n) => n.startsWith('check-'))) assert.ok(skill.includes(`scripts/${script}`), script);
   });
 });
 

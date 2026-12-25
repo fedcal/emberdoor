@@ -1,5 +1,5 @@
-// A release plan for a store build. No store documents a rollback, so a plan that counts on one is
-// wrong; it needs a kill switch and a hotfix lane instead. The plan is read by its words.
+// A release plan for a store build. Neither store's pages read here describe a way to move an
+// installed app back, so a plan that counts on a rollback is wrong; it needs a kill switch and a hotfix lane instead. The plan is read by its words.
 import fs from 'node:fs';
 import { defect, note, unmeasured } from './report.mjs';
 import { MAX_BYTES } from './files.mjs';
@@ -47,7 +47,7 @@ export function checkReleasePlan(report, file, { store }) {
     for (const sentence of text.split(/(?<=[.;!?])\s+|\n+/)) {
       if (!ROLLBACK.test(sentence) || DENIED.test(sentence)) continue;
       if (SERVER_SIDE.test(sentence) && !STORE.test(sentence)) continue;
-      defect(report, 'plan', at, `counts on a rollback ("${sentence.slice(0, 120)}"): a store build has none, the remedy is a new release (${source.url}, read ${source.checkedOn})`);
+      defect(report, 'plan', at, `counts on a rollback ("${sentence.slice(0, 120)}"): no store page read describes moving installed apps back, the remedy is a new release (${source.url}, read ${source.checkedOn})`);
     }
   }
   const whole = all.map((t) => t.text).join('\n');

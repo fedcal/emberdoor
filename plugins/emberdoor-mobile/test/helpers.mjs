@@ -20,7 +20,8 @@ export function project(files) {
 }
 
 export function gitInit(root, tracked) {
-  const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  const plain = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
+  const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', env: { ...plain, GIT_CONFIG_NOSYSTEM: '1' } });
   git('init', '-q');
   git('add', '-f', '--', ...tracked);
 }

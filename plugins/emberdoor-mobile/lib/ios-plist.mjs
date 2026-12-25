@@ -67,7 +67,7 @@ export function checkTransport(report, lists) {
 export function checkEncryption(report, lists) {
   for (const { file, dict } of lists.filter((l) => !l.extension)) {
     if (!(ENCRYPTION in dict)) review(report, 'K-I2', file, `${ENCRYPTION} is absent: the export compliance questionnaire is asked on every upload`);
-    else if (dict[ENCRYPTION] === true && !dict.ITSEncryptionExportComplianceCode) defect(report, 'K-I2', file, `${ENCRYPTION} is true and there is no ITSEncryptionExportComplianceCode`);
+    else if (dict[ENCRYPTION] === true && !dict.ITSEncryptionExportComplianceCode) review(report, 'K-I2', file, `${ENCRYPTION} is true and there is no ITSEncryptionExportComplianceCode: Apple says such an app typically provides one`);
     else if (![true, false].includes(dict[ENCRYPTION])) unmeasured(report, 'K-I2', file, `${ENCRYPTION} is not true or false`);
   }
 }

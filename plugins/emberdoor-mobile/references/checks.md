@@ -3,7 +3,8 @@
 Exit codes of every script: **0** no defect, **1** defects, **2** could not measure (it wins over 1).
 A `REVIEW` line is for a person to judge: it is not a defect and never a pass. A report with one, or
 from a check that only matches names in source text, carries `heuristic: true`, which the kernel check
-runner turns into `review`.
+runner turns into `review` on exit 0 when the
+script is run with `--json`. No pack registers these scripts with the runner yet.
 
 Dated values (levels, limits, versions) live in [`../data/rules.json`](../data/rules.json), each with
 its source and the day it was read. `--on YYYY-MM-DD` chooses the day the question is about.
@@ -25,14 +26,15 @@ its source and the day it was read. `--on YYYY-MM-DD` chooses the day the questi
 
 Only the source manifests are read, and the report says `source manifest; merged manifest not seen`.
 The source sets `debug`, `profile`, `test*` and `androidTest*` are not release source sets; product
-flavours are read as release. The Play Console is not read (Tier 0).
+A level read from Gradle is
+matched by pattern, so that report is for review and never a pass. Product flavours are read as release. The Play Console is not read (Tier 0).
 
 ## iOS: `scripts/check-ios.mjs <project>`
 
 | Row | Reads | Defect (1) | Review | Not measured (2) |
 |---|---|---|---|---|
 | K-I1 | `Info.plist`, `INFOPLIST_KEY_*` in `project.pbxproj` | `NSAllowsArbitraryLoads` true | true beside a narrower key, so ignored | a binary list; no list and none generated |
-| K-I2 | the same | export key true without a compliance code | export key absent | a value that is not true or false |
+| K-I2 | the same | | export key absent, or true without a compliance code | a value that is not true or false |
 | K-I3 | `*.xcprivacy`, Swift and Objective-C sources | a required-reason name in source with no manifest, or its category not declared; no reason; empty file | | a binary framework (each is named); a binary manifest |
 | K-I4 | sources and the lists | a framework named in source without its purpose string, or with an empty or placeholder one | | |
 | K-I5 | `IPHONEOS_DEPLOYMENT_TARGET` | below the dated minimum | | not a number; not written; no project file |
@@ -78,6 +80,8 @@ and finding nothing does not show that there are no accounts. No source: 2.
 
 Reads a `plan.v1` or `plan.v2` artifact that releases a store build (named in its text, or `--store`).
 Defect: a sentence that counts on a rollback or a downgrade, unless it denies one or what is rolled
-back is named as server side; no kill switch; no hotfix lane. No store document describes a rollback:
-a halted Play rollout keeps what is installed, and the remedy is a new release. A plan that names no
+back is named as server side; no kill switch; no hotfix lane. What the store pages say (dates in
+`data/rules.json`): halting a Play rollout leaves what is installed, and the remedy is a new release;
+halting a full Play release gives new users the previous version; an Apple phased release can be
+paused. None describes moving an installed app back. A plan that names no
 store build, or is not a plan: 2. The plan is read by its words, so a clean answer is for review.

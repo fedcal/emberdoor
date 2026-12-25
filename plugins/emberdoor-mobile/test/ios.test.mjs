@@ -51,13 +51,13 @@ describe('iOS checks', () => {
   test('K-I1 and K-I2: keys written as build settings are read, and no plist at all is not measured', () => {
     const generated = (more) => ({ [PBX]: pbx(`GENERATE_INFOPLIST_FILE = YES; ${more}`), '.xcode-version': '26\n' });
     expect(generated('INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;'), 0);
-    expect(generated('INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = YES;'), 1, /K-I2/);
+    expect(generated('INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = YES;'), 0, /REVIEW +K-I2/);
     expect({ [PBX]: pbx(), '.xcode-version': '26\n' }, 2, /no Info.plist/);
   });
 
-  test('K-I2: an absent key is for review; YES without the code is a defect', () => {
+  test('K-I2: an absent key, and YES without the code, are for review', () => {
     expect(app({ [PLIST]: info('', '') }), 0, /REVIEW +K-I2/);
-    expect(app({ [PLIST]: info('', '<key>ITSAppUsesNonExemptEncryption</key><true/>') }), 1, /K-I2/);
+    expect(app({ [PLIST]: info('', '<key>ITSAppUsesNonExemptEncryption</key><true/>') }), 0, /REVIEW +K-I2/);
     expect(app({ [PLIST]: info('<key>ITSEncryptionExportComplianceCode</key><string>abc</string>', '<key>ITSAppUsesNonExemptEncryption</key><true/>') }), 0);
   });
 

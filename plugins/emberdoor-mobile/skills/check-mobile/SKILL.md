@@ -59,7 +59,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-account-deletion.mjs <project>
 node ${CLAUDE_PLUGIN_ROOT}/scripts/check-release-plan.mjs <plan.json>
 ```
 
-A store build has no rollback. When you write or correct a mobile release plan, give it a kill switch
+Neither store describes a way to move an installed app back to an older build. When you write or correct a mobile release plan, give it a kill switch
 for what the release turns on, a staged or phased rollout that can be halted, and a hotfix lane (a new
 build with a higher version through review). Never write a rollback step for the store build. Do not
 publish, halt or change a rollout: those are the user's acts in the store console.
