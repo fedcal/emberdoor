@@ -34,7 +34,7 @@ import { counting } from './history.mjs';
 import { pastFiles } from './past-files.mjs';
 import { createLook } from './contains.mjs';
 import { createTouched } from './touched.mjs';
-import { stateWords } from './confirmations.mjs';
+import { recordedIn, stateWords } from './confirmations.mjs';
 import { REVIEW_SAYS, createReview } from './review.mjs';
 import { plan, recordedIds } from './plan.mjs';
 import { deliveredBy } from './production.mjs';
@@ -120,12 +120,30 @@ function liveNow(releases) {
   return live.reduce((last, r) => (!last || r.at >= last.at ? r : last), null);
 }
 
-/** Everything that was asked, or every subject of the record that has not ended, and the release in production. */
+/** Everything that was asked, or every subject of the record that has not ended, and the release in production. What else is looked at: `onlyOnWords`. */
 function chosen({ task, release }, ledger) {
   if (task || release) return { task: task ? [task] : [], release: release ? [release] : [] };
   const open = (kind) => recordedIds(ledger, kind).filter((id) => !isFinal(kind, ledger.subjects[kind].get(id)?.at(-1)?.to));
   const live = liveNow(ledger.subjects.release);
   return { task: open('task'), release: [...open('release'), ...(live ? [live.id] : [])] };
+}
+
+/**
+ * The finished tasks that rest on what a person said, while the platform is not seen to ask for a review of those words.
+ * Nobody has to name them: their `success` is not proven any more. The words are in a step, or only in the delivery file
+ * when an earlier release had delivered the task. The rule is asked for only when there is such a task.
+ */
+async function onlyOnWords(ledger, tenant, review) {
+  const inFile = new Set((tenant.confirmations ?? []).map((c) => c.task));
+  const said = [...ledger.subjects.task].map(([id, steps]) => [id, counting(steps)])
+    .filter(([id, steps]) => isFinal('task', steps.at(-1)?.to) && isSuccess('task', steps.at(-1).to) && (inFile.has(id) || steps.some(recordedIn))).map(([id]) => id);
+  return said.length && await review() ? said : [];
+}
+
+/** What one run looks at. */
+async function wantedIn(options, ledger, tenant, review) {
+  const wanted = chosen(options, ledger);
+  return options.task || options.release ? wanted : { ...wanted, task: [...wanted.task, ...await onlyOnWords(ledger, tenant, review)] };
 }
 
 const PUSH_REASON = {
@@ -151,7 +169,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
-    const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched });
+    const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
     if (!files.length) return done('ok', null);
