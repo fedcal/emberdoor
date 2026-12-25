@@ -728,7 +728,7 @@ by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the ke
 which nothing reads, until a `v2` has it.
 `handoff.v2` supersedes `handoff.v1` (addressee, `awaiting-reply`); new work uses v2 and `v1` stays
 valid until nothing references it.
-An incubating contract says so at the start of its `description`. `handoff.v3` is v2 with an optional `task` and `round`. `approval.v1` and
+An incubating contract says so at the start of its `description`. `handoff.v3` is v2 with an optional `task`, `run` and `round`. `approval.v1` and
 `task-rules.v1` belong to the tasks of the desktop app: a person writes them and no agent emits them. All three can change until the first
 release of the app that has the task pages; `docs/requirements/app-tasks-interfaces.md` is changed first.
 
