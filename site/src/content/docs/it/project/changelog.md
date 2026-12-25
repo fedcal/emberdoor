@@ -134,7 +134,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   The address has to be a plain one: an encoded character in the user or the password, or an accent in the name, is refused.
   Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
   name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
-  sparse one and one made with `--recurse-submodules` end with exit 2.
+  sparse one and one made with `--recurse-submodules`, `--reference` or `--shared` end with exit 2.
 - `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
