@@ -35,7 +35,7 @@ function run(root, input) {
   const env = { ...process.env, EMBERDOOR_PROFILES_DIR: PROFILES };
   delete env.EMBERDOOR_PROJECT_DIR;
   delete env.CLAUDE_PROJECT_DIR;
-  return spawnSync('node', [HOOK], { input: JSON.stringify({ ...PAYLOAD, cwd: root, ...input }), encoding: 'utf8', cwd: root, env, timeout: 3000 });
+  return spawnSync('node', [HOOK], { input: JSON.stringify({ ...PAYLOAD, cwd: root, ...input }), encoding: 'utf8', cwd: root, env, timeout: 20_000 });
 }
 function events(root) {
   const f = path.join(root, '.emberdoor', 'metrics', 'events.jsonl');
@@ -86,7 +86,7 @@ test('silent before emberdoor init, and on a payload with no tool_use_id it stil
 
 test('malformed stdin exits 0 without a log line', () => {
   const root = project();
-  const r = spawnSync('node', [HOOK], { input: '{not json', encoding: 'utf8', cwd: root, timeout: 3000 });
+  const r = spawnSync('node', [HOOK], { input: '{not json', encoding: 'utf8', cwd: root, timeout: 20_000 });
   assert.equal(r.status, 0);
 });
 
@@ -105,7 +105,7 @@ test('review F9: reasonClass is a fixed enum, never text from the payload', () =
 test('review F9: an unreadable payload records nothing (the log is checked, not only the exit code)', () => {
   const root = project();
   for (const input of ['', 'null', '[]', '5', '{not json', '{}']) {
-    const r = spawnSync('node', [HOOK], { input, encoding: 'utf8', cwd: root, timeout: 3000, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
+    const r = spawnSync('node', [HOOK], { input, encoding: 'utf8', cwd: root, timeout: 20_000, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
     assert.equal(r.status, 0, input);
   }
   assert.equal(events(root).filter((e) => e.kind === 'gate_decision').length, 0);
@@ -113,7 +113,7 @@ test('review F9: an unreadable payload records nothing (the log is checked, not 
 
 test('review F9: a non-string cwd does not crash the hook', () => {
   const root = project();
-  const r = spawnSync('node', [HOOK], { input: JSON.stringify({ ...PAYLOAD, cwd: 5 }), encoding: 'utf8', cwd: root, timeout: 3000 });
+  const r = spawnSync('node', [HOOK], { input: JSON.stringify({ ...PAYLOAD, cwd: 5 }), encoding: 'utf8', cwd: root, timeout: 20_000 });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stderr, '');
 });

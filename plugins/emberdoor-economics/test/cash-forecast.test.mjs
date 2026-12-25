@@ -75,6 +75,17 @@ test('the forecast is computed from the bank balance, and its own check finds no
   assert.match(r.out, /13 weeks add up/);
 });
 
+test('a backslash or a bar in a name of the plan stays inside its cell of the table', () => {
+  const root = project();
+  edit(root, PLAN, (d) => { d.lines[0].name = 'Rent \\| north\\'; });
+  assert.equal(run('cash-forecast.mjs', root).code, 0);
+  const table = fs.readFileSync(path.join(root, '.emberdoor/economics/cash-forecast.md'), 'utf8');
+  const row = table.split('\n').find((l) => l.includes('north'));
+  // Escaped characters taken away, the five cells of the row have six bars.
+  assert.equal(row.replace(/\\./g, '').split('|').length - 1, 6, row);
+  assert.match(row, /Rent \\\\\\\| north\\\\ \|/);
+});
+
 test('a forecast without its two stamps cannot be called current: 2 (review M11)', () => {
   const root = built();
   edit(root, FORECAST, (f) => { delete f.plan; delete f.bankSha256; });
