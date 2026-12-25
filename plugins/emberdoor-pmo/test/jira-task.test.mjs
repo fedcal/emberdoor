@@ -86,6 +86,13 @@ for (const [name, fault, reason, detail] of BROKEN) {
   }));
 }
 
+test('who answered is said also when the account does not see the project, and only then', withJira({ 'GET /mypermissions': reply(404, {}) }, async ({ run }) => {
+  const input = { ...base, do: 'abilities', place: `${SITE}/PRE` };
+  const { state, reason, account, accountName } = await run(input);
+  assert.deepEqual([state, reason, account, accountName], ['not-read', 'not-found-or-no-right', { provider: 'jira', accountId: ME }, 'Mia']);
+  assert.equal('accountName' in await run({ ...base, do: 'types', place: `${SITE}/NONE` }), false);
+}));
+
 test('a refused key is found out first, although Jira answers a search with 200 and nothing', withJira({ 'GET /myself': reply(401, {}) }, async ({ run, jira }) => {
   for (const input of READS) assert.deepEqual(await run(input).then((r) => [r.state, r.detail]), ['not-read', 'key-refused']);
   assert.ok(jira.seen.every((r) => r.what === 'GET /myself'));

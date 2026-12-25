@@ -22,7 +22,8 @@
  *   write, look  change, accountId, writeId, sentAt           see below
  *
  * Reading answers { state: "ok", value, at }, { state: "partial", value, at, reason, detail } or { state: "not-read", reason,
- * detail }. `list` also answers `next`: where to go on, or null at the end.
+ * detail }. `list` also answers `next`: where to go on, or null at the end. `abilities` that Jira answers to an account which does not
+ * see the project is `not-read` with `account` and `accountName`: the key is right, and the project is what is missing.
  *
  * `change` is { kind, place, target, with, because? }. `target` is the id of the task, null for create. `with`, by kind:
  *   state { transition, from, to }    a transition that `transitions` gave, the state it was seen in, the one it leads to
@@ -136,7 +137,7 @@ async function read(client, input, now) {
   const who = await readAccount(client);
   if (!who.ok) return notRead(who);
   const r = await READERS[input.do](client, input, now, who);
-  if (!r.ok) return notRead(r);
+  if (!r.ok) return { ...notRead(r), ...(input.do === 'abilities' ? { account: who.account, accountName: who.name } : {}) };
   return { state: r.partial ? 'partial' : 'ok', value: r.value, at: utc(now), ...(r.partial ? why(r.partial) : {}), ...('next' in r ? { next: r.next } : {}) };
 }
 
