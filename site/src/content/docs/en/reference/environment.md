@@ -50,6 +50,14 @@ You do not set these for Emberdoor. Claude Code provides them to hooks, the MCP 
 | `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS` | Claude Code | `scripts/validate-assets.mjs` | A Claude Code setting for the shared `SessionEnd` budget (1.5 s when unset). Only `scripts/validate-assets.mjs` mentions it, in a warning when a plugin declares a longer `SessionEnd` timeout. |
 <!-- /gen:runtime -->
 
+## The variable the desktop app sets
+
+<!-- gen:app -->
+| Variable | Who sets it | Where it is read | What it does |
+|---|---|---|---|
+| `EMBERDOOR_TASK_ORDER` | the desktop app | `plugins/emberdoor-core/lib/task-order.mjs` | The task, the run and the folder of a run that the desktop app started: one JSON object on one line. With it, `blackboard_write` keeps each `handoff.v3` with its task, and what the gates deny is on record there. Absent, empty, or left as `.mcp.json` writes it, there is no order and nothing is different. Do not set it yourself. A hook inherits the environment of Claude Code. The plugin's `.mcp.json` names the variable for the server, in a form that the documentation of Claude Code describes; that the value arrives there has not been tried yet. |
+<!-- /gen:app -->
+
 ## Repository tooling
 
 Used by scripts in an Emberdoor checkout and by CI. They do not affect an installed plugin.

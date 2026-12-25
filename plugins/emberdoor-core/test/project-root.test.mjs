@@ -78,7 +78,7 @@ describe('resolveProjectRoot (#159)', () => {
 
   test('the plugin starts its server with CLAUDE_PROJECT_DIR, so a session opened in a subdirectory finds the governing .emberdoor/', () => {
     const env = JSON.parse(fs.readFileSync(path.join(CORE, '.mcp.json'), 'utf8')).mcpServers.emberdoor.env;
-    assert.deepEqual(env, { CLAUDE_PROJECT_DIR: '${CLAUDE_PROJECT_DIR}' });
+    assert.deepEqual(env, { CLAUDE_PROJECT_DIR: '${CLAUDE_PROJECT_DIR}', EMBERDOOR_TASK_ORDER: '${EMBERDOOR_TASK_ORDER:-}' });
   });
 
   test('neither entry point resolves the root on its own', () => {

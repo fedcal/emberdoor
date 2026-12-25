@@ -26,6 +26,7 @@ import {
   isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, isAlwaysAsked,
 } from '../lib/write-rules.mjs';
 import { hardLinkedSettings } from '../lib/settings-link.mjs';
+import { noteDeny } from '../lib/task-order.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem } = await readGateInput();
@@ -77,9 +78,13 @@ if (cfg.enforcement === 'off') noOpinion();
 const runtimeBlock = gateRuntimeBlock(policy);
 if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: String(input.tool_name || 'Write').slice(0, 200) });
+  noteDeny('runtime-unsupported', tool || 'Write');
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
-if (unreadable) failClosed(root, 'guard-write', unreadable, input);
+if (unreadable) {
+  noteDeny('unreadable-input', input.tool_name);
+  failClosed(root, 'guard-write', unreadable, input);
+}
 if (!file) noOpinion();
 // Where the write lands, under every name a rule can match it by: relative to the session's
 // working directory as the tool resolves it, to every governing root, and through symlinks
@@ -94,6 +99,7 @@ if (content && !secretExempt(where)) {
   const secret = secretIn(cfg, content);
   if (secret) {
     recordMetric(root, { kind: 'gate_blocked', gate: `secret:${secret.id}`, file: rel });
+    noteDeny(`secret:${secret.id}`, tool || 'Write');
     decide('PreToolUse', 'deny', secretReason(secret));
   }
 }
@@ -102,6 +108,7 @@ if (content && !secretExempt(where)) {
 const second = secondFolder(where.target);
 if (second) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', file: rel });
+  noteDeny('second-state-folder', tool || 'Write');
   decide('PreToolUse', 'deny', secondFolderReason(second));
 }
 
