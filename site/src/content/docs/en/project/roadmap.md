@@ -27,14 +27,14 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-123 of 1170 exit-criteria boxes are ticked (11%).
+130 of 1170 exit-criteria boxes are ticked (11%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
 | Section | Ticked | Boxes | Share | In milestones (ticked of boxes) |
 | --- | --- | --- | --- | --- |
 | 5.0 Released | 5 | 5 | 100% | — |
-| 5.3 Phase 1: Foundation | 66 | 111 | 59% | 66 / 104 |
+| 5.3 Phase 1: Foundation | 73 | 111 | 66% | 73 / 104 |
 | 5.4 Phase 2: Business departments | 0 | 80 | 0% | 0 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 7 | 40 | 18% | 7 / 35 |
 | 5.6 Phase 4: Stacks and mobile | 4 | 29 | 14% | 4 / 23 |
@@ -57,7 +57,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 61 | 0% | 0 / 61 |
-| **All of section 5** | **123** | **1170** | **11%** | **117 / 1113** |
+| **All of section 5** | **130** | **1170** | **11%** | **124 / 1113** |
 
 ## Being worked on now
 
@@ -119,7 +119,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.3 Phase 1: Foundation
 
-22 milestones; 66 of 104 milestone boxes ticked.
+22 milestones; 73 of 104 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m17"></a>**M17** | Connector tiers | done | current work | `0.3.8` | [M05](#m05), [M16](#m16) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M17+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m17--connector-tiers--target-038) |
 | <a id="m68"></a>**M68** | Model registry and routing policy | in progress, 6 of 9 | current work | `0.3.9` | [M11](#m11), [M13](#m13), [M16](#m16) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M68+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m68--model-registry-and-routing-policy--target-039) |
 | <a id="m69"></a>**M69** | Measured token accounting and budgets | in progress, 9 of 11 | current work | `0.3.10` | [M11](#m11), [M68](#m68) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M69+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m69--measured-token-accounting-and-budgets--target-0310) |
-| <a id="m70"></a>**M70** | Connector catalogue | not started, 0 of 8 | current work | `0.4.0` | [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M70+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m70--connector-catalogue--target-040) |
+| <a id="m70"></a>**M70** | Connector catalogue | in progress, 7 of 8 | current work | `0.4.0` | [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M70+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m70--connector-catalogue--target-040) |
 | <a id="m73"></a>**M73** | Code-side flows | not started, 0 of 7 | current work | `0.4.1` | [M11](#m11), [M12](#m12), [M15](#m15), [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M73+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m73--code-side-flows--target-041) |
 
 ### 5.4 Phase 2: Business departments

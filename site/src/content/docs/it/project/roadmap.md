@@ -27,14 +27,14 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-123 caselle dei criteri di uscita su 1170 sono spuntate (11%).
+130 caselle dei criteri di uscita su 1170 sono spuntate (11%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
 | Sezione | Spuntate | Caselle | Quota | Nelle milestone (spuntate su caselle) |
 | --- | --- | --- | --- | --- |
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
-| <span lang="en">5.3 Phase 1: Foundation</span> | 66 | 111 | 59% | 66 / 104 |
+| <span lang="en">5.3 Phase 1: Foundation</span> | 73 | 111 | 66% | 73 / 104 |
 | <span lang="en">5.4 Phase 2: Business departments</span> | 0 | 80 | 0% | 0 / 74 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 7 | 40 | 18% | 7 / 35 |
 | <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 4 | 29 | 14% | 4 / 23 |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 0 | 61 | 0% | 0 / 61 |
-| **Tutta la sezione 5** | **123** | **1170** | **11%** | **117 / 1113** |
+| **Tutta la sezione 5** | **130** | **1170** | **11%** | **124 / 1113** |
 
 ## In lavorazione adesso
 
@@ -119,7 +119,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.3 Phase 1: Foundation</span>
 
-22 milestone; 66 caselle su 104 spuntate.
+22 milestone; 73 caselle su 104 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m17"></a>**M17** | <span lang="en">Connector tiers</span> | completata | lavoro in corso | <span lang="en">`0.3.8`</span> | [M05](#m05), [M16](#m16) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M17+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m17--connector-tiers--target-038) |
 | <a id="m68"></a>**M68** | <span lang="en">Model registry and routing policy</span> | in corso, 6 di 9 | lavoro in corso | <span lang="en">`0.3.9`</span> | [M11](#m11), [M13](#m13), [M16](#m16) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M68+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m68--model-registry-and-routing-policy--target-039) |
 | <a id="m69"></a>**M69** | <span lang="en">Measured token accounting and budgets</span> | in corso, 9 di 11 | lavoro in corso | <span lang="en">`0.3.10`</span> | [M11](#m11), [M68](#m68) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M69+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m69--measured-token-accounting-and-budgets--target-0310) |
-| <a id="m70"></a>**M70** | <span lang="en">Connector catalogue</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">`0.4.0`</span> | [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M70+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m70--connector-catalogue--target-040) |
+| <a id="m70"></a>**M70** | <span lang="en">Connector catalogue</span> | in corso, 7 di 8 | lavoro in corso | <span lang="en">`0.4.0`</span> | [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M70+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m70--connector-catalogue--target-040) |
 | <a id="m73"></a>**M73** | <span lang="en">Code-side flows</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">`0.4.1`</span> | [M11](#m11), [M12](#m12), [M15](#m15), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M73+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m73--code-side-flows--target-041) |
 
 ### <span lang="en">5.4 Phase 2: Business departments</span>
