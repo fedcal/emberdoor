@@ -50,6 +50,7 @@ export function findKeyMaterial(target) {
   };
   try {
     if (fs.statSync(target).isDirectory()) walk(target);
+    else if (fs.lstatSync(target).isSymbolicLink()) unread.push(`${path.basename(target)}: a link, not followed`);
     else look(target);
   } catch (e) {
     unread.push(`${target}: ${e.code || 'could not be read'}`);

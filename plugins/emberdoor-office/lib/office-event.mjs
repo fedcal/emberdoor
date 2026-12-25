@@ -22,7 +22,11 @@ export const WAITS = Object.freeze(['permission', 'input']);
 
 /** A name, never a sentence: this is what keeps prose out of a field that holds a name. */
 const NAME = /^[A-Za-z0-9._:/[\]@-]{1,128}$/;
-const isName = (value) => typeof value === 'string' && NAME.test(value);
+/** Nor a place on disk: from the root, from the home folder or from a drive. */
+const PLACE = /^(?:[/~]|[A-Za-z]:)/;
+const isName = (value) => typeof value === 'string' && NAME.test(value) && !PLACE.test(value);
+/** As `toISOString` writes it, the seconds and their fraction optional, with a zone. */
+const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/;
 /** A project is a mark that says "the same one", not a path. */
 const CHECKS = {
   agent_id: isName, agent_type: isName, tool_name: isName, tool_use_id: isName, task_id: isName, parent_agent_id: isName,
@@ -36,7 +40,7 @@ const ABOUT_AN_AGENT = ['SubagentStart', 'SubagentStop'];
 /** The event in `raw`, with known fields only, or null when it is not one this version can understand. */
 export function readEvent(raw) {
   if (raw === null || typeof raw !== 'object' || (raw.v ?? VERSION) !== VERSION) return null;
-  if (!EVENTS.includes(raw.event) || !isName(raw.session_id) || typeof raw.ts !== 'string' || Number.isNaN(Date.parse(raw.ts))) return null;
+  if (!EVENTS.includes(raw.event) || !isName(raw.session_id) || typeof raw.ts !== 'string' || !TIME.test(raw.ts) || Number.isNaN(Date.parse(raw.ts))) return null;
   if (ABOUT_AN_AGENT.includes(raw.event) && !isName(raw.agent_id)) return null;
   // Claude Code ends agents of its own, such as the one that suggests a prompt, with an empty type.
   if (raw.event === 'SubagentStop' && raw.agent_type === '') return null;

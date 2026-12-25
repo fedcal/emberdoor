@@ -53,3 +53,11 @@ test('the emberdoor command runs the same check, and the skill calls it', () => 
   const skill = fs.readFileSync(path.join(CORE, '..', 'emberdoor-dev', 'skills', 'secret-hygiene', 'SKILL.md'), 'utf8');
   assert.match(skill, /emberdoor connectors credentials/);
 });
+
+test('2 on a link given as the argument: it is not followed, and that is said', (t) => {
+  const dir = tmp({ 'real.json': '{}' });
+  const given = path.join(dir, 'given.json');
+  try { fs.symlinkSync(path.join(dir, 'real.json'), given); } catch { return t.skip('no links here'); }
+  const r = run(given);
+  assert.equal(r.status, 2, r.stdout);
+});
