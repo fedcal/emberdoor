@@ -115,7 +115,7 @@ describe('a choice', () => {
     const own = (name, text) => chosen(task, [pick(task, name, 'own', text), pick(task, name === 'title' ? 'text' : 'title', 'mine')]);
     assert.deepEqual(own('title', 'two\nlines'), { state: 'wrong', problems: { title: 'signs' } });
     assert.deepEqual(own('title', 'x'.repeat(257)), { state: 'wrong', problems: { title: 'long' } });
-    assert.deepEqual(own('text', 'x'.repeat(65_537)), { state: 'wrong', problems: { text: 'long' } });
+    assert.deepEqual(own('text', 'x'.repeat(30_001)), { state: 'wrong', problems: { text: 'long' } });
     assert.deepEqual(own('text', 'a\u0007'), { state: 'wrong', problems: { text: 'signs' } });
     assert.equal(own('text', 'two\nlines').state, 'chosen');
     assert.equal(problemOfOwn('title', 'Export'), null);

@@ -32,8 +32,11 @@ export function changedThere(before, after) {
   return names.filter((name) => !isSameValue(name, readOf(before, name), readOf(after, name))).map((name) => ({ name, before: readOf(before, name), now: readOf(after, name) }));
 }
 
-/** What can be written anew while choosing. Of a list or a state one of the two sides is kept. */
-export const CAN_BE_REWRITTEN = Object.freeze({ title: 256, text: 65_536 });
+/**
+ * What can be written anew while choosing, and how long it may be. Of a list or a state one of the two sides is kept. GitHub takes
+ * a longer text: the shorter limit is that of one request of the window (MAX_REQUEST in src/main/commands.mjs), with line ends.
+ */
+export const CAN_BE_REWRITTEN = Object.freeze({ title: 256, text: 30_000 });
 /** Why a platform would not take this text, or null. A title is one line. */
 export function problemOfOwn(name, text) {
   const signs = name === 'title' ? /[\u0000-\u001f\u007f]/ : /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
