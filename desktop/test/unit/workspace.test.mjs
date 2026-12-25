@@ -125,10 +125,20 @@ test('"works" ends after 60 seconds without news, and lost news or the end of th
   assert.deepEqual([one(works, 60).state, one(works, 60).live], ['working', true]);
   assert.deepEqual([one(works, 61).state, one(works, 61).live, one(works, 61).fresh], ['not-known', false, false]);
   for (const news of [{ kind: 'quiet' }, { kind: 'run-ended', ended: 'program-ended' }]) assert.equal(one(enter(works, { ...tell('ready'), seq: 2, ...news })).state, 'not-known', news.kind);
+  const gone = one(enter(works, tell('run-ended', { ended: 'program-ended' })));
+  assert.deepEqual([gone.state, gone.status], ['not-known', 'not-known'], 'the program is gone: it is no long piece of work');
   const lost = enter(works, { v: 1, runId: 'r-1', taskId: TASK, seq: 9, at: at(9), kind: 'ready' });
   assert.equal(one(lost, 9).state, 'not-known');
   const left = after([run('r-2', 10)('ready')], works);
-  assert.equal(one(left, 11).state, 'not-known', 'another run began, and nobody said how this one ended');
+  assert.deepEqual([one(left, 11).state, one(left, 11).status], ['not-known', 'not-known'], 'another run began, and nobody said how this one ended');
+});
+
+test('a worker that starts again without a word about its first end goes on at the same desk', () => {
+  const tell = run('r-1');
+  const first = after([tell('worker-started', starts('t-1', DEVELOPER))]);
+  const again = one(after([tell('worker-started', starts('t-1', DEVELOPER, 2))], first));
+  assert.deepEqual([again.id, again.state, again.walk], [one(first).id, 'working', null]);
+  assert.notEqual(again.key, one(first).key);
 });
 
 test('a movement belongs to the news that brought it: later news of the same desk has none', () => {

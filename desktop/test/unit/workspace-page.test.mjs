@@ -144,6 +144,12 @@ test('without news nothing moves: the marks of a figure come from the news of it
   assert.match((await page(opened)).words(), /The house is dark: nobody is at work[\s\S]*Choose a task/);
 });
 
+test('when the program is gone the page does not speak of a long piece of work', async () => {
+  const { words } = await page(told([starts('t-1', DEVELOPER), ['run-ended', { ended: 'program-ended' }]]));
+  assert.match(words(), /Not known\nHow the work ended is not known[\s\S]*The work broke off/);
+  assert.doesNotMatch(words(), /long piece of work/);
+});
+
 test('one button stops every movement, as the setting does, and the computer that asks for less needs no button', async () => {
   const open = await page(told(TEAM));
   assert.equal(open.house().props.data.motion, undefined);

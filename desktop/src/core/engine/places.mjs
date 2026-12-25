@@ -70,6 +70,10 @@ function stateOf({ state, status }, { asking, handed, paper }) {
   return handed ? 'delivered' : state;
 }
 
+/** The run is over, or another one has begun, and nobody will say how this work ended. */
+const abandoned = (desk) => (desk.worker === null || desk.over || desk.left ? desk
+  : Object.freeze({ ...desk, state: desk.handed ? 'delivered' : 'not-known', status: 'not-known', over: true, walk: null, fresh: false }));
+
 /** News of the worker itself, that says it is at work: what it handed over is no longer the last thing it did. */
 const GOES_ON = Object.freeze(['worker-started', 'worker-busy', 'question', 'waiting-for-service']);
 
@@ -83,6 +87,7 @@ function changed(desk, room, event) {
   const isMine = event.worker?.id === worker?.id && event.worker !== undefined;
   const given = isMine && event.kind === 'handoff' && event.handoff.valid;
   if (record === undefined || (desk.over && !given)) return desk;
+  if (room.ended !== null) return abandoned(desk);
   const paper = given ? event.handoff.file : desk.document;
   const handed = given || (desk.handed && !(isMine && GOES_ON.includes(event.kind)));
   const state = stateOf(record, { asking: room.questions.some((one) => one.worker === worker.id), handed, paper });
@@ -94,16 +99,14 @@ function changed(desk, room, event) {
 
 /** The desk of a worker that starts: the one it had, or a free one of its agent, or a new one beside them. */
 function deskFor(places, desks, { taskId, runId, worker: { id, run }, at }, agent) {
-  const mine = desks.filter((desk) => desk.agent === agent && !isBusyIn(desk, runId));
-  const own = mine.find((desk) => !desk.left && desk.worker?.runId === runId && desk.worker.id === id);
+  const isOwn = (desk) => !desk.left && desk.worker?.runId === runId && desk.worker.id === id;
+  const mine = desks.filter((desk) => desk.agent === agent && (isOwn(desk) || !isBusyIn(desk, runId)));
+  const own = mine.find(isOwn);
   const old = own ?? mine.find(({ left }) => !left) ?? mine[0];
   const desk = old ?? newDesk(places, taskId, agent);
   const arrives = old === undefined || old.left;
   return Object.freeze({ ...desk, ...NOBODY, key: `${desk.id}-${runId}-${id}-${run}`, state: 'working', at, walk: arrives ? 'sit' : null, fresh: true, worker: Object.freeze({ id, run, runId }) });
 }
-
-/** Another run has begun, and nobody will say how the work of the one before went on. */
-const abandoned = (desk) => (desk.worker === null || desk.over || desk.left ? desk : Object.freeze({ ...desk, state: desk.handed ? 'delivered' : 'not-known', over: true, walk: null, fresh: false }));
 
 const TOLD = Object.freeze(['worker-started', 'worker-ended', 'question', 'handoff', 'waiting-for-service']);
 /** What has just happened, for a page that says it in words. Null when the event is nothing to tell. */
