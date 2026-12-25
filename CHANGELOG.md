@@ -7,6 +7,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`check-ir-runbook.mjs`** in `emberdoor-security` (M39): reads the steps of an incident runbook in their order. It
+  exits 1 naming each step that erases memory before a step saves it, 2 when it recognises no step, when one step says
+  both or when a file cannot be read. It knows English words and does not know which machine a step is about.
+
 ### Changed
 
 - **Channel limits need a published page.** A row of `emberdoor-marketing/data/channels.json` with no `https`

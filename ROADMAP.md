@@ -4035,7 +4035,9 @@ steps detected in runbooks moving from **0** to all fixture cases.
 
 **Exit criteria:**
 
-- [ ] A fixture runbook that reimages before collecting memory exits 1.
+- [x] A fixture runbook that reimages before collecting memory exits 1. **Met:**
+      `plugins/emberdoor-security/test/ir-runbook.test.mjs`, "a runbook that reimages before collecting
+      memory exits 1 and names both lines", on `scripts/check-ir-runbook.mjs` (2026-12-25).
 - [x] The calculator emits three separate deadlines with their units for a GDPR-and-NIS2 case. **Met:**
       `plugins/emberdoor-security/test/incident.test.mjs`, "GDPR and NIS2 run side by side, each with its
       own periods and units".
