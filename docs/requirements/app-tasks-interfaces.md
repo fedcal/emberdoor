@@ -518,13 +518,43 @@ interface TaskEngine {
   check(project: string): Promise<{ program: Piece, signedIn: Piece, plugins: Piece, version: string | null }>;
   /** One phase of one task. The caller has already checked the approval. Asks the person before the first run in a project. */
   start(order: PhaseOrder): Promise<{ state: 'started', runId: string } | { state: 'no', reason: EngineReason }>;
+  /** What a question is about. Null once it is answered or closed, when its run is over, and for an id nobody asked. */
+  question(questionId: string): Promise<Question | null>;
   /** The answer comes from a dialog of the system or, for a question with choices, from the page. */
-  answer(questionId: string, reply: { allow: boolean } | { choices: Record<string, string> }): Promise<'taken' | 'too-late'>;
-  tell(runId: string, text: string): Promise<'taken' | 'over'>;       // to the whole team
-  stop(runId: string, when: 'now' | 'after-this-phase'): Promise<void>;
+  answer(questionId: string, reply: Reply): Promise<'taken' | 'too-late' | 'not-known'>;
+  tell(runId: string, text: string): Promise<'taken' | 'over' | 'not-known'>;       // to the whole team
+  /** 'stopped' only when the run is over. 'asked' only for 'after-this-phase'. 'over': there was nothing to stop. It rejects when the program says that it could not. */
+  stop(runId: string, when: 'now' | 'after-this-phase'): Promise<'stopped' | 'asked' | 'over' | 'not-known'>;
   subscribe(listener: (event: EngineEvent) => void): () => void;
 }
 type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'running' | 'declined' | 'failed';
+
+type Question =
+  /** `whole: false`: something was cut or could not be read, and then the only answer is no. */
+  | { about: 'permission', tool: string, lines: { name: string, text: string }[], whole: boolean }
+  | { about: 'choice', asks: { key: string, text: string, several: boolean, options: { key: string, label: string, more: string }[] }[] };
+/** `choices`: for each `key` that was asked, the keys of the options; one of them unless `several`. */
+type Reply = { allow: boolean } | { choices: Record<string, string[]> };
+
+/** What an adapter gives to the port, which numbers the events, checks, and keeps the limits of time. */
+interface EngineProgram {
+  check(project: string): Promise<unknown>;                            // read by the port: what it does not know is 'not-known'
+  start(given: { runId: string, order: PhaseOrder, say: Say }): Promise<{ state: 'started' } | { state: 'no', reason: EngineReason }>;
+  answer(questionId: string, reply: Reply): Promise<'taken' | 'too-late'>;
+  tell(runId: string, text: string): Promise<'taken' | 'over'>;
+  /** For 'now' it settles only when every process of the run is gone, also of a run whose start has not answered. Rejects when it could not. */
+  stop(runId: string, when: 'now' | 'after-this-phase'): Promise<void>;
+}
+/** An event without `v`, `runId`, `taskId`, `seq`, `at` and `cause`. What a question is about goes beside it, never in it. */
+type Say = (news: News, about?: Question) => void;
+
+/** What the port asks the app, each just before it is needed. */
+interface EngineLooks {
+  approved(order: PhaseOrder): Promise<boolean>;
+  delivered(order: PhaseOrder): Promise<'passed' | 'missing' | 'invalid' | 'blocked'>;
+  /** Another text whenever the commit or a file is another, new files too. For the two analysis phases without the folder of that analysis. */
+  branchNow(order: PhaseOrder): Promise<string>;
+}
 ```
 
 ```json schema=phase-order
@@ -557,9 +587,10 @@ type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out
     "seq": { "type": "integer", "minimum": 1 },
     "at": { "type": "string" },
     "kind": { "enum": ["ready", "worker-started", "worker-busy", "worker-ended", "question", "question-closed", "handoff", "waiting-for-service", "quiet", "phase-ended", "run-ended"] },
-    "worker": { "type": "object", "additionalProperties": false, "required": ["id"], "properties": { "id": { "type": "string" }, "agent": { "type": ["string", "null"] }, "parent": { "type": ["string", "null"] } } },
+    "worker": { "type": "object", "additionalProperties": false, "required": ["id", "run"], "properties": { "id": { "type": "string" }, "run": { "type": "integer", "minimum": 1, "description": "1 when this worker starts, 2 when it is resumed under the same id, and so on" }, "agent": { "type": ["string", "null"], "description": "null: not told, or not one of the team of the order" }, "parent": { "type": ["string", "null"] } } },
     "tool": { "type": "string", "maxLength": 100, "description": "Its name and nothing of what was given to it" },
     "status": { "enum": ["completed", "failed", "stopped", "not-known"] },
+    "cause": { "enum": ["branch-changed", "program-failed", "cut-short", "not-told", "work-not-over", "no-result", "result-invalid", "blocked", "could-not-check"], "description": "Only with phase-ended, and always when its status is failed or not-known" },
     "question": { "type": "object", "additionalProperties": false, "required": ["id", "about"], "properties": { "id": { "type": "string" }, "about": { "enum": ["permission", "choice"] } } },
     "handoff": { "type": "object", "additionalProperties": false, "required": ["file", "valid"], "properties": { "file": { "type": "string" }, "valid": { "type": "boolean" } } },
     "ended": { "enum": ["finished", "stopped", "limit", "signed-out", "no-network", "program-ended", "plugins-missing", "mode", "refused"] }
@@ -581,14 +612,18 @@ type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out
 ```
 
 ```json example=engine-event
-{ "v": 1, "runId": "r-3", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "seq": 14, "at": "2026-12-25T10:12:03Z", "kind": "question", "worker": { "id": "t-2", "agent": "emberdoor-dev:spring-engineer", "parent": null }, "question": { "id": "q-1", "about": "permission" } }
+{ "v": 1, "runId": "r-3", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "seq": 14, "at": "2026-12-25T10:12:03Z", "kind": "question", "worker": { "id": "t-2", "run": 1, "agent": "emberdoor-dev:spring-engineer", "parent": null }, "question": { "id": "q-1", "about": "permission" } }
+```
+
+```json example=engine-event
+{ "v": 1, "runId": "r-4", "taskId": "jira:example.atlassian.net/PRE#PRE-70", "seq": 31, "at": "2026-12-25T10:40:11Z", "kind": "phase-ended", "status": "failed", "cause": "branch-changed" }
 ```
 
 **The phases, and who is in each.** This table is the list; the stages of the rule of K3 use these words and no others.
 
 | Phase | Team | May change the branch |
 |---|---|---|
-| `draft` | the requirements analyst; to split a task, the backlog manager | no |
+| `draft` | the requirements analyst; to split a task, the backlog manager | **no** |
 | `analysis`, `analysis-changes` | the list of K2 for the depth that was chosen, below | the analysis only |
 | `tests` | the stage `tests` | yes |
 | `code` | the stages `code` and `documents`, side by side | yes |
@@ -599,14 +634,82 @@ type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out
 
 - **There is no phase called "release".** Nothing goes out from a phase: a person merges, publishes and approves (slices D1 to D4). `prepare-release` comes after the checks and before the merge. The checked commit must stay as it is, so its result is a handoff kept with the task and not a file of the branch:
   D1 offers it as text for the pull request, and D4 shows the way back. A change log that the project keeps in the repository belongs to `documents`. Whoever judges a *public text* works in `checks`, while it can still be corrected.
-- For a phase that may not change the branch, the port compares the commit and the files before and after. A difference ends the phase as `failed`.
+- **For `draft`, `checks` and `prepare-release` the port compares the commit and the files before and after,** and for `analysis` and `analysis-changes` everything but the folder of that analysis. A difference ends the phase as `failed`. When the state before cannot be read, `start` answers `failed`.
+- **A draft has no branch yet.** Its order names the local key that the app has set aside (1.1), given up when the draft is not kept, and as `folder` a worktree at the commit of the main branch, removed afterwards. Its result is a handoff.
 - **The team of an analysis does not come from the rule of K3,** which needs an analysis to read. K2 has a list for each depth in `plugins/emberdoor-core/data/task-analysis-team.json`, given by the same program (`ask: 'analysis-team'`), so C2 can show it before the start. `full` and `deep`: context broker, requirements analyst, solution
   architect, UX architect, security architect, test strategist, cost engineer, technical writer. `short`: the same without the solution architect and the UX architect; security is in all three. One that is not available is named, its part of the document says "not looked at", and nobody takes its place.
 
-- **An event has no text of the conversation, no path outside the repository and no input of a tool.** What a question is about is asked for by its id, held in memory, and gone when it is answered.
-- `quiet` is sent by the port itself after 60 seconds without news. No screen decides that a worker is still busy.
-- `phase-ended` with `completed` is sent only after the document or the commit of that phase was found and passed its check.
-- The approval is checked twice: by the caller to draw the button, and by the port before `start`. The second one counts.
-- With the engine switched off, `start` answers `switched-off`, and the package holds no other implementation.
+**Events**
 
-The stand-in is `desktop/test/engine/stand-in.mjs`. It replays a list of events with their times: a whole analysis, a question that waits, a crash in the middle, silence, forty workers.
+- **An event has no text of the conversation, no path outside the repository and no input of a tool.**
+- `quiet` is sent by the port itself after 60 seconds without news. No screen decides that a worker is still busy.
+- The approval is checked twice: by the caller to draw the button, and by the port before `start`. The second one counts.
+- **The agent of a worker is compared with the team of the order.** Any other name, a generic agent too, becomes `null`, and the port notes `agent-not-in-team`: the name is an input that a model wrote. The page says "a helper that is not in the team".
+
+**The end of a phase.** One run is one phase, so a phase ends once, and only when the run is over. What the program says with `phase-ended` is its opinion: the port keeps the worst one (`failed`, then `stopped`, `not-known`, `completed`) and tells nobody, because a run can give several results and go on working. When the program says `run-ended`, which it does
+only when every process is gone, nothing more is taken from it. The port looks, tells its one `phase-ended`, then `run-ended`, which is always the last event. So nothing is held back while it looks, and a question is always told at once. The first row that is true decides:
+
+| | What the port finds | `status` | `cause` |
+|---|---|---|---|
+| 1 | the branch had to stay as it was, and is another | `failed` | `branch-changed` |
+| 2 | the program said that it failed | `failed` | `program-failed` |
+| 3 | the program said that it was stopped | `stopped` | — |
+| 4 | the run ended neither as `finished` nor as `stopped`; `run-ended` says how | `not-known` | `cut-short` |
+| 5 | the program did not say how the phase ended | `not-known` | `not-told` |
+| 6 | it said `completed`, and then something else, or a worker had not ended, or a question was open | `not-known` | `work-not-over` |
+| 7 | the document, the commit or the handoff of that phase is not there | `failed` | `no-result` |
+| 8 | it is there and does not pass its check | `failed` | `result-invalid` |
+| 9 | the handoff itself has the status `blocked`, and says by what | `failed` | `blocked` |
+| 10 | the result or the branch could not be looked at | `not-known` | `could-not-check` |
+| 11 | none of these | `completed` | — |
+
+These nine words are the whole list, and the page has a sentence for each. The details are in files: the handoff, the document, the commit.
+
+**A worker that starts again.** Claude Code can resume a worker under the same id, and an end of its earlier run can arrive late (ADR-0014, section 5). So an event names the run too, and `id` with `run` is one piece of work:
+
+- a higher `run` is a new start, also when no `worker-started` was heard: the state, the questions and the time of the last news begin again;
+- news of a lower `run` is told to nobody and counts as nothing, also for row 6, and the port notes `earlier-run`. The room ignores it too;
+- `quiet` of a worker carries the run that is not heard;
+- a worker's end closes only the questions of that run;
+- the adapter counts the runs from the program's own ids. An end without such an id belongs to the only run there is; when there was more than one, it is told of the last with `not-known`.
+
+**Questions**
+
+- **What a question is about is held in memory by the port,** beside the event and never in it, a log or a file. It is gone when the question is closed. More than one can wait, and each has its own answer.
+- It is text written by a model, so it is data. The port keeps at most 20,000 characters of a question (a first value, to be measured) and cuts the rest; control characters, direction marks and characters without a width become visible codes. When something was cut, or nothing readable came, only `{ allow: false }` is taken.
+- The hand goes down as soon as there was an answer. **`question-closed` is not news of a worker:** it changes neither its state nor the time it was last heard. So after a long silence it reads "not known" until the program says something of it, whether the answer was taken, came too late or failed.
+
+**Nothing waits for ever.** The limits are the port's, and each has one timer that ends with the call:
+
+| Call | Limit | Then |
+|---|---|---|
+| `check` | 60 s | every piece is `not-known` |
+| `approved`, `delivered`, `branchNow` | 60 s each | not approved; the table above |
+| `start` of the program | 10 minutes | `failed`, and the port asks the program to stop that run |
+| `answer`, `tell` | 10 s | `not-known`, and the same when the program fails: "too late" and "over" would say something that nobody knows |
+| `stop` | 10 s | `not-known`. A second stop can be asked for |
+
+- **A task is free for another start only when the program of the one before is gone.** Two programs must never work in one folder. After a start, that is when the program says `run-ended`; after a start that did not answer in time, when it has settled the stop. Until then a start answers `running`.
+- So the adapter **always** says `run-ended` when its process is gone, however it went, and ends by force what does not leave.
+- The person's yes for the first run in a project is asked by `main/engine.mjs` before the port is called, and a no is `declined`. So the approval is looked at after the dialog, however long that was open.
+- What a program says before its `start` has answered is held, 200 news at most; what is beyond leaves its number out. A program asks nothing before that moment. What comes after a refused or a late start is dropped.
+
+**Who joins the engine and the tasks.** With the switch off nothing named `engine` is in the package, and nothing under `tasks` may import it (`desktop/src/core/switches.mjs`). The other way is allowed. So:
+
+```ts
+/** The same two things from desktop/src/core/no-engine.mjs, always in the package, and from desktop/src/main/engine.mjs. */
+interface EngineSide {
+  engine: TaskEngine;
+  runs: {
+    of(taskId: string): { phase: string, waiting: number } | null;   // `run` of TaskFacts: all that core/tasks ever gets
+    watch(listener: (taskId: string) => void): () => void;           // something changed for this task: ask again
+  };
+}
+```
+
+- `no-engine.mjs` answers when the engine is switched off: `start` with `switched-off`, `check` with `not-known` for each piece, `question` and `of` with null, `answer` with `too-late`, `tell` and `stop` with `over`. It imports nothing; a test compares its parts and its reason with those of the port.
+- `desktop/src/main/wiring.mjs` takes one or the other, by the switch, and hands it to the parts. It loads `main/engine.mjs` and `services/tasks/index.mjs` by a name made while the app runs, as `commands.mjs` loads the `computer.mjs` of a part, and only when their switch is on. No other file does this.
+- The services of the tasks are made first and given `of`; the engine is made after them, because it needs their approvals.
+- **Code that only the engine uses is named `engine`,** also when it is about a task: `core/engine/`, `computer/engine/`, `services/engine/`. It may import `core/tasks/`, and it leaves the package with the engine.
+
+The stand-in is `desktop/test/engine/stand-in.mjs`. It replays a list of events with their times: a whole analysis, a question that waits, a crash in the middle, silence, forty workers, and one run as Claude Code makes them: workers in the background, two hands up at once, a worker resumed with a late end of its first run, a first result before the last worker ends.
