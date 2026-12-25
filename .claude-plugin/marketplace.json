@@ -38,7 +38,7 @@
     {
       "name": "emberdoor-dev",
       "source": "./plugins/emberdoor-dev",
-      "description": "Engineering: architecture, functional design, protocols, security, integrations, UX/a11y, Angular, Spring Boot, databases, API and service versioning.",
+      "description": "Engineering: architecture, functional design, protocols, security, integrations, UX/a11y, Angular, TypeScript, Spring Boot, databases, API and service versioning.",
       "category": "development",
       "tags": [
         "architecture",

@@ -54,11 +54,11 @@
     }
   },
   "emberdoor-dev": {
-    "summary": "emberdoor-dev is a plugin that adds engineering agents for architecture, protocols, security, UX and accessibility, Angular, Spring, FastAPI and databases, for developers shipping a real service.",
+    "summary": "emberdoor-dev is a plugin that adds engineering agents for architecture, protocols, security, UX and accessibility, Angular, TypeScript, Spring, FastAPI and databases, for developers shipping a real service.",
     "forWho": [
       "You are about to make a decision that is expensive to reverse: component boundaries, a schema, an API contract, an auth flow.",
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
-      "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
+      "Your stack includes Angular, TypeScript, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
       "A site or page is about to be built and nobody has written down what is different about this business, or which fonts it may use.",
         "Forms, dropdowns, buttons and messages must be right in every state, with words that say what happens.",
       "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable.",

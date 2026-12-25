@@ -24,7 +24,7 @@ export const OWN_AGENTS = Object.freeze({
     'fastapi-engineer', 'frontend-performance-engineer', 'identity-engineer', 'integration-architect',
     'migration-engineer', 'persistence-engineer', 'protocol-engineer', 'python-engineer', 'security-architect',
     'service-versioning-engineer', 'solution-architect', 'spring-engineer', 'supply-chain-guardian',
-    'ux-architect',
+    'typescript-engineer', 'ux-architect',
   ],
   economics: [
     'ai-cost-controller', 'business-case-analyst', 'cost-engineer', 'finops-analyst', 'funding-analyst',

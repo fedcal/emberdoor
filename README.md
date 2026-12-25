@@ -117,13 +117,13 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-30 plugins (13 stable and 17 incubating), 82 agents, 137 skills and twenty-three contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
+30 plugins (13 stable and 17 incubating), 83 agents, 137 skills and twenty-three contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
 ls -d plugins/*/.claude-plugin | wc -l # 30 plugins
-ls -d plugins/*/agents/* | wc -l        # 82 agents
+ls -d plugins/*/agents/* | wc -l        # 83 agents
 ls -d plugins/*/skills/* | wc -l        # 137 skills
 ls plugins/emberdoor-core/schemas | wc -l # 23 schemas
 node --test 'plugins/*/test/*.test.mjs' # 9128 tests, 0 failures

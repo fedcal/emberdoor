@@ -165,7 +165,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 0 of 36 | 0% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; parts are built on branches that are not merged |
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
-| **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 0 of 61 | 0% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; M194, the TypeScript agent, waits for nothing but Q225 |
+| **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 2 of 61 | 3% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; two boxes of M194, the TypeScript agent, are ticked; its routing run and its reading by a person are open |
 | Phase 2 · Business departments | 4 of 80 | 5% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 12 of 40 | 30% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; five boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
@@ -11832,10 +11832,16 @@ settings, package manager and test runner, and assumes none. It uses the checks 
 
 **Exit criteria:**
 
-- [ ] `node scripts/validate-assets.mjs` passes with the new agent, whose model and effort follow `AUTHORING.md` §2, and the counts of agents in the READMEs and on the site are updated.
+- [x] `node scripts/validate-assets.mjs` passes with the new agent, whose model and effort follow `AUTHORING.md` §2, and the counts of agents in the READMEs and on the site are updated.
 - [ ] The committed routing set **(new)** is run before the agent exists, and the result is kept. Afterwards requests about TypeScript without Angular reach it, those about Angular reach `angular-engineer`, and no request is claimed by both.
-- [ ] Every command the agent names is run by a test on a fixture project without Angular, and on a fixture with another package manager and another test runner it names theirs.
+- [x] Every command the agent names is run by a test on a fixture project without Angular, and on a fixture with another package manager and another test runner it names theirs. (`plugins/emberdoor-dev/test/typescript-engineer.test.mjs`; the compiler and the linter are stand-ins)
 - [ ] A person who did not write it reads its work on one real change in a TypeScript project, and the outcome is written down.
+
+**Progress (2026-12-25, branch work/typescript-agent).** Done: the agent, with the name proposed in Q225; its
+commands, read from the project by `scripts/node-typescript/commands.mjs`; the hand-over with `angular-engineer`. The
+routing set is committed (`evals/routing/typescript.v1.jsonl`, 29 requests) and **has not been run**: both runs are paid.
+The baseline is taken from the tag `v0.3.7`, which has no such agent. Not done: those two runs, and the reading by a
+person. The name was confirmed on 2026-12-25; the rest of Q225 has no recorded answer.
 
 **Owner.** Agents build and review; the maintainer answers Q225, because the name of an agent in a stable plugin is not changed later.
 **If not met:** the limits page (M89) says that TypeScript without Angular has checks and no specialist.

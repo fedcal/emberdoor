@@ -441,7 +441,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span>
 
-8 milestone; 0 caselle su 61 spuntate.
+8 milestone; 2 caselle su 61 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -452,7 +452,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m191"></a>**M191** | <span lang="en">The framework carries one task from its text to its result</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D157, D158, D162)</span> | [M93](#m93), [M94](#m94), [M110](#m110), [M153](#m153) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M191+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m191--the-framework-carries-one-task-from-its-text-to-its-result--target-unassigned-d157-d158-d162) |
 | <a id="m192"></a>**M192** | <span lang="en">The workspace: the agents as workers, each movement a real event</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">unassigned (D158, D159, D162, D164, D165)</span> | [M177](#m177), [M191](#m191), [M66](#m66), [M171](#m171), [M110](#m110) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M192+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m192--the-workspace-the-agents-as-workers-each-movement-a-real-event--target-unassigned-d158-d159-d162-d164-d165) |
 | <a id="m193"></a>**M193** | <span lang="en">The page of the plugins: see them, switch them, update them, install them</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D128, D162)</span> | [M165](#m165) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M193+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m193--the-page-of-the-plugins-see-them-switch-them-update-them-install-them--target-unassigned-d128-d162) |
-| <a id="m194"></a>**M194** | <span lang="en">An agent for TypeScript in general</span> | non iniziata, 0 di 4 | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (order: Q225)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M194+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m194--an-agent-for-typescript-in-general--target-unassigned-order-q225) |
+| <a id="m194"></a>**M194** | <span lang="en">An agent for TypeScript in general</span> | in corso, 2 di 4 | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (order: Q225)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M194+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m194--an-agent-for-typescript-in-general--target-unassigned-order-q225) |
 
 ## Non ora
 

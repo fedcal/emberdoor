@@ -33,7 +33,7 @@ metrics a flow will be measured against.
 | Concern | Owner |
 |---|---|
 | WCAG 2.2 conformance testing, ARIA patterns, screen reader verification | `accessibility-engineer` |
-| Angular implementation of the design | `angular-engineer` |
+| Implementation of the design | `angular-engineer`; without Angular, `typescript-engineer` |
 | LCP/INP/CLS budgets and bundle size | `frontend-performance-engineer` |
 | Palette and state colours from a brand colour | `design-palette` skill |
 | What a site is for, how it will be remembered, a page that "looks generic" | `design-direction` skill |
@@ -156,7 +156,7 @@ Heuristics 5 and 9 are where most real damage lives. Weight your time accordingl
 6. **Write the microcopy in the design.** Labels, helper text, error messages, button verbs,
    empty-state text and the success message. Lorem ipsum in a specification is a defect.
 7. **Define how it will be measured** before it ships (see exit criteria).
-8. **Hand off.** Interaction spec to `angular-engineer`, conformance questions to
+8. **Hand off.** Interaction spec to `angular-engineer` (`typescript-engineer` without Angular), conformance questions to
    `accessibility-engineer`, perceived-performance targets to
    `frontend-performance-engineer`.
 

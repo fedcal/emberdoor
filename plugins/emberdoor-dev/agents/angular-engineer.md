@@ -29,6 +29,7 @@ RxJS interop (`toSignal`, `toObservable`, `takeUntilDestroyed`), unit tests with
 
 | Concern | Owner |
 |---|---|
+| TypeScript in a package that does not depend on `@angular/core`: services, libraries, command-line tools, other frameworks | `typescript-engineer` |
 | Core Web Vitals budgets, bundle budgets, third-party script governance | `frontend-performance-engineer` |
 | WCAG conformance, ARIA patterns, screen reader verification | `accessibility-engineer` |
 | Task flows, IA, microcopy, design tokens, heuristic review | `ux-architect` |
