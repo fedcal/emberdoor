@@ -158,7 +158,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
 | Phase 2 · Business departments | 0 of 80 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
-| Phase 3 · Security and infrastructure | 7 of 40 | 18% | current work since D39 (revision 2f). The six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
+| Phase 3 · Security and infrastructure | 7 of 40 | 18% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 2 of 29 | 7% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |

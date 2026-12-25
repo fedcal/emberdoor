@@ -218,6 +218,8 @@ Output: `.emberdoor/blackboard/w4/appsec-reviewer.json`, validated against `revi
 
 These checker scripts back the design and accessibility skills. They need Node 22 or later and no packages. Paths are relative to the plugin directory. Each exits `0` when clean, `1` when it found something and `2` when it could not measure, so a CI job must treat `2` as a failure.
 
+When one run of these scripts has both findings and something it could not measure, it exits 1.
+
 | Script | What it checks |
 |---|---|
 | `skills/design-tokens/scripts/check-token-contrast.mjs` | the WCAG 2.2 contrast of every pair in the manifest, per theme; `--complete` also fails a theme that lacks a colour token |

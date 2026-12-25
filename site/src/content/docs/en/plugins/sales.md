@@ -53,6 +53,8 @@ Allowed availability values are `sales.catalogue.availability`.
 
 No setting has a default. Exit 0 is no finding, 1 a finding, 2 could not measure.
 
+When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+
 ## Agents
 
 <!-- gen:agents:start -->

@@ -90,7 +90,7 @@ relative-path sources, so those tags live in `fedcal/emberdoor`, beside the rele
 | Tag | Meaning |
 |---|---|
 | `vX.Y.Z` | The release of the whole repository. The identity of a release; never moved. |
-| `emberdoor-core--vX.Y.Z` (and one per plugin, fifteen in all) | The same commit, named so a dependency range can find it. |
+| `emberdoor-core--vX.Y.Z` (and one for each of the 30 plugins) | The same commit, named so a dependency range can find it. |
 
 What the documentation says happens, and why the tags matter:
 

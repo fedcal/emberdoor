@@ -42,6 +42,8 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 [Check a delivery](/en/how-to/check-a-delivery/) goes through it step by step.
 
+When a run has both findings and something it could not measure, it exits 1.
+
 ## What it does not do yet
 
 - It keeps no record of tasks and releases.

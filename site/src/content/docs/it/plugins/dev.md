@@ -218,6 +218,8 @@ Output: `.emberdoor/blackboard/w4/appsec-reviewer.json`, validato contro `review
 
 Questi script di controllo sostengono le skill di design e accessibilità. Richiedono Node 22 o successivo e nessun pacchetto. I percorsi sono relativi alla directory del plugin. Ognuno esce con `0` se è tutto a posto, `1` se ha trovato qualcosa e `2` se non è riuscito a misurare: in CI il codice `2` va trattato come un fallimento.
 
+Quando una esecuzione di questi script ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1.
+
 | Script | Che cosa controlla |
 |---|---|
 | `skills/design-tokens/scripts/check-token-contrast.mjs` | il contrasto WCAG 2.2 di ogni coppia del manifest, per tema; con `--complete` fallisce anche un tema a cui manca un token di colore |

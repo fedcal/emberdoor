@@ -822,7 +822,7 @@ reached through a symlink, a variable, a glob or an escape, and the CLI does not
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | all fifteen | `gate`, with `indexTokenBudget: 6000` |
+| `full` | every stable plugin and `emberdoor-workflow` | `gate`, with `indexTokenBudget: 6000` |
 
 ## Captured output
 

@@ -47,6 +47,8 @@ Il controllo esce con 0 se è pulito, 1 con rilievi e 2 quando non può misurare
 nessuna riga e nessun motivo. Un registro senza righe e con un `emptyBecause` scritto dà 0: registra che non c'è nulla da
 salvare, e nessuno lo verifica. Un backup che nessuno ha provato a ripristinare non dà mai 0.
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+
 ## Vedere cosa manca su un server Linux
 
 Esegui `/emberdoor-infra:audit-linux-host`. Ti mostra `collect-host.sh`, un breve script da leggere e poi eseguire su un server

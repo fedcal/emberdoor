@@ -15,7 +15,7 @@ Cost control is an engineering problem with measurable levers, not an attitude. 
 
 ## Measured figures first
 
-Run `emberdoor.mjs tokens` and read the `[measured]` block before the `[estimated]` figures; ingest real counts with `emberdoor usage ingest` (docs: reference/token-accounting). Budgets (`tokenBudgets`) only warn.
+Run `emberdoor.mjs tokens` and read the `[measured]` block before the `[estimated]` figures; ingest real counts with `emberdoor.mjs usage ingest` (docs: reference/token-accounting). Budgets (`tokenBudgets`) only warn.
 
 ## report
 

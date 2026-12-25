@@ -60,6 +60,8 @@ comunque stampato, e l'ultima riga lo conta: `excused by hand: 1`.
 Se è finita si giudica sul giorno reale. `--on` sceglie solo il giorno su cui giudicare le edizioni, e quando non è
 oggi l'ultima riga lo dice.
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+
 ## L'elenco
 
 L'elenco è `data/standards.json` nel plugin. Ogni voce ha il numero, l'edizione, il titolo, l'editore, lo

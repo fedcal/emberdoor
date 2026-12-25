@@ -58,6 +58,8 @@ is still printed, and the last line counts it: `excused by hand: 1`.
 Whether it has ended is judged on the real day. `--on` only chooses the day the editions are judged on, and when
 that is not today the last line says so.
 
+When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+
 ## The list
 
 The list is `data/standards.json` in the plugin. Each entry has the number, the edition, the title, the

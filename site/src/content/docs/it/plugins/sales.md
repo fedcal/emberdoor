@@ -55,6 +55,8 @@ dall'esportazione è una segnalazione.
 Nessuna impostazione ha un valore predefinito. Uscita 0: nessuna segnalazione; 1: c'è una
 segnalazione; 2: non è stato possibile misurare.
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+
 ## Agenti
 
 <!-- gen:agents:start -->

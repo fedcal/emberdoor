@@ -17,7 +17,7 @@ A coding agent's configuration is executable. Hooks run shell commands on events
 not trigger deliberately, MCP servers hold credentials and reach the network, and permission rules
 decide what happens without asking.
 
-`emberdoor scan` produces the findings. This skill runs it, explains what it found, decides what to
+`emberdoor.mjs scan` produces the findings. This skill runs it, explains what it found, decides what to
 fix first and says what the scanner could not see. Do not rebuild its findings by reading the
 files yourself: the same configuration must give the same answer every time.
 
@@ -83,7 +83,7 @@ State these as open, and check the ones that matter for this machine:
 
 The scanner is a first slice (M96): its exit-code behaviour awaits an independent review, its SARIF is
 not tested against the official schema, it has not run on Windows, its self-scan in CI is non-blocking,
-and `emberdoor doctor` does not run it.
+and `emberdoor.mjs doctor` does not run it.
 
 ## Step 4 — Emberdoor's own hooks
 

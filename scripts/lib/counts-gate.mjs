@@ -28,6 +28,8 @@
  *
  * WHAT A FIGURE IS COMPARED WITH:
  *   plugins                         the number of directories under plugins/ (always the total).
+ *   "the other N verticals"         also "kernel and N verticals": the plugins but the kernel.
+ *   "N stable and M incubating"     the status each plugin's manifest declares.
  *   table rows and commands         a `| `emberdoor-x` | ... | agents | skills |` row is checked against that
  *                                   plugin; the `# N` after `ls plugins... | wc -l` against the total.
  *   agents, skills, hooks, ...      the repository total, or, because prose legitimately says "the kernel
@@ -176,18 +178,38 @@ function listPlugins(root) {
 }
 
 const PLUGIN_ROW = /^\|\s*`(emberdoor-[a-z]+)`\s*\|[^|]*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*$/;
+// The same two figures before a description, `| `emberdoor-x` | agents | skills | text |`, in a table
+// whose header says so: other tables put other numbers there.
+const LEADING_HEADER = /^\|\s*Plugin\s*\|\s*(?:Agents|Agenti)\s*\|\s*Skills?\s*\|/;
+const LEADING_ROW = /^\|\s*`(emberdoor-[a-z]+)`\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|[^|]*[^|\d\s][^|]*\|\s*$/;
+// "kernel and N verticals", "the other N verticals": every plugin but the kernel. Other sentences about
+// verticals count a part of them, or tell history.
+const ALL_VERTICALS = /\b(?:kernel and|kernel e|other|altri) (\d+) vertical/i;
+// "13 stable and 17 incubating", compared with the status each manifest declares.
+const STATUS_SPLIT = /\b(\d+) (?:stable and (\d+) incubating|stabili e (\d+) in incubazione)/;
 const COUNT_COMMAND = /^\s*ls (?:-d )?plugins(?:\/\*\/(agents|skills)\/\*)? \| wc -l\s+# (\d+)/;
 
 /** Figures that carry no noun: a per-plugin table row, and the comment of a counting command. */
-function bareFigureErrors(lines, { rel, exempt, tally, perPlugin }) {
+function bareFigureErrors(lines, { rel, exempt, tally, perPlugin, statuses }) {
+  let leading = false;
   return lines.flatMap((line, i) => {
+    if (!line.startsWith('|')) leading = false;
+    else if (LEADING_HEADER.test(line)) leading = true;
     if (exempt.has(i + 1)) return [];
-    const row = PLUGIN_ROW.exec(line);
+    const all = ALL_VERTICALS.exec(line);
+    if (all && Number(all[1]) !== tally.plugins - 1) return [`${rel}:${i + 1}: says ${all[1]} verticals, the tree has ${tally.plugins - 1}`];
+    const row = PLUGIN_ROW.exec(line) ?? (leading ? LEADING_ROW.exec(line) : null);
     if (row) {
       const [, name, agents, skills] = row;
       const own = perPlugin[name];
       if (!own || (own.agents === Number(agents) && own.skills === Number(skills))) return [];
       return [`${rel}:${i + 1}: the row says ${agents} agents and ${skills} skills, ${name} has ${own.agents} agents and ${own.skills} skills`];
+    }
+    const split = STATUS_SPLIT.exec(line);
+    if (split) {
+      const [stable, incubating] = [Number(split[1]), Number(split[2] ?? split[3])];
+      if (stable === statuses.stable && incubating === statuses.incubating) return [];
+      return [`${rel}:${i + 1}: says ${stable} stable and ${incubating} incubating, the manifests say ${statuses.stable} and ${statuses.incubating}`];
     }
     const command = COUNT_COMMAND.exec(line);
     if (!command) return [];
@@ -262,6 +284,11 @@ export function checkCounts({ root, tally, perPlugin }) {
   if (marketplace) textFiles.push(marketplacePath);
   const pluginTallies = Object.values(perPlugin);
   const marketplaceVersion = marketplace?.metadata?.version;
+  const statuses = { stable: 0, incubating: 0 };
+  for (const name of listPlugins(root)) {
+    const status = readJson(path.join(root, 'plugins', name, '.claude-plugin', 'plugin.json'))?.metadata?.emberdoor?.status;
+    if (Object.hasOwn(statuses, status)) statuses[status] += 1;
+  }
 
   for (const file of textFiles) {
     const text = fs.readFileSync(file, 'utf8');
@@ -289,7 +316,7 @@ export function checkCounts({ root, tally, perPlugin }) {
       }
     }
 
-    errors.push(...bareFigureErrors(text.split(/\r?\n/), { rel, exempt, tally, perPlugin }));
+    errors.push(...bareFigureErrors(text.split(/\r?\n/), { rel, exempt, tally, perPlugin, statuses }));
 
     for (const claim of parseVersionClaims(text)) {
       if (exempt.has(claim.line)) continue;

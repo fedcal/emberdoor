@@ -24,7 +24,7 @@ Version 0.3.5, pre-1.0, one maintainer.
 
 ## The departments
 
-Each plugin is a department with its own agents and skills; all share the kernel, `emberdoor-core`. Every plugin but `emberdoor-delivery` and `emberdoor-workflow`, which are incubating, is stable in its manifest, which describes the interface, not a measured outcome: the outcome evaluation (milestone M84) has not run. The [plugins page](https://emberdoor.federicocalo.dev/en/plugins/) states the status of each.
+Each plugin is a department with its own agents and skills; all share the kernel, `emberdoor-core`. Each plugin is stable or incubating in its manifest; stable describes the interface, not a measured outcome: the outcome evaluation (milestone M84) has not run. The [plugins page](https://emberdoor.federicocalo.dev/en/plugins/) states the status of each.
 
 - **Kernel:** `emberdoor-core`, the gates, the contracts between agents, governed memory and the `emberdoor` command.
 - **Technical:** `emberdoor-dev` (engineering), `emberdoor-quality` (testing, performance, reliability), `emberdoor-workflow` (design to finished branch; incubating), `emberdoor-ops` (pipelines, containers, cloud, releases), `emberdoor-delivery` (incubating: a check of the way to production), `emberdoor-ai` (LLM systems), `emberdoor-data` (data science).

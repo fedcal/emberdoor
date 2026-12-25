@@ -109,6 +109,8 @@ l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene eme
 | `1` | segnalazioni, ciascuna con la sua scrittura o il suo conto |
 | `2` | non misurabile: un registro manca, ha un nome strano o [supera un limite](#limiti), oppure nessuno ha scelto la valuta o la differenza accettata |
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+
 ## Agenti
 
 <!-- gen:agents:start -->

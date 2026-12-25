@@ -29,6 +29,8 @@ nothing waits, 1 means something does. 2 means something could not be read, and 
 link, a folder without permission or nested too deep, a file a question names, signatures kept under another
 file name than `sign-offs`. It is never reported as "nothing waits".
 
+For `decisions` and `notice`: when there is both something waiting and something that could not be read, the exit code is 2.
+
 ## Answer
 
 Run the command in **your own terminal**, not in the one Claude Code opened. It shows the question and

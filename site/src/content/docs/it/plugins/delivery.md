@@ -42,6 +42,8 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 [Controllare una consegna](/it/how-to/check-a-delivery/) lo spiega passo per passo.
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1.
+
 ## Che cosa non fa ancora
 
 - Non tiene un registro delle attività e dei rilasci.

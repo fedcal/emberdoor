@@ -68,6 +68,8 @@ data-room: 36 rows, 2 findings -> there is something to look at
 The result is **0** when every item is answered, **1** when there is something to look at, **2** when it could not
 measure, for example with an empty list or no folder chosen.
 
+When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+
 ## Agents
 
 <!-- gen:agents:start -->

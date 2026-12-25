@@ -38,6 +38,9 @@ Needs the `landscape` register of `emberdoor-dev` (skill `keep-technology-regist
 No availability figure is stated unless it was computed from the user's own records, and nothing is operated while
 the user is away.
 
+The `restore-tested` line takes the proof a person gives. It does not judge the backup behind it: for that, where the log
+of the backup job is refused as proof, use `emberdoor-infra:prove-backups`, when that plugin is installed.
+
 ## Names of people
 
 These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing

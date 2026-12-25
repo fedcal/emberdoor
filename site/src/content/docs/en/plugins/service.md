@@ -41,6 +41,8 @@ reason and an end date. A service declared `in-service` with no review is a find
 
 The checks exit 0 when clean, 1 with findings and 2 when they cannot measure.
 
+When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+
 ## Agents
 
 <!-- gen:agents:start -->

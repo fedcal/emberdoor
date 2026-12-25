@@ -24,7 +24,7 @@ Versione 0.3.5, pre-1.0, un solo maintainer.
 
 ## I reparti
 
-Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin tranne `emberdoor-delivery` e `emberdoor-workflow`, che sono in incubazione, è stabile nel suo manifest, che descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
+Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin è stabile o in incubazione nel suo manifest; stabile descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
 
 - **Kernel:** `emberdoor-core`, i gate, i contratti tra agenti, la memoria governata e il comando `emberdoor`.
 - **Tecnici:** `emberdoor-dev` (ingegneria), `emberdoor-quality` (test, prestazioni, affidabilità), `emberdoor-workflow` (dal design al branch chiuso; in incubazione), `emberdoor-ops` (pipeline, container, cloud, rilasci), `emberdoor-delivery` (in incubazione: un controllo della strada verso la produzione), `emberdoor-ai` (sistemi LLM), `emberdoor-data` (data science).

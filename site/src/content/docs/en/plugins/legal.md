@@ -131,6 +131,8 @@ example because there is no calendar. The check does not notice a country that n
 you. Emberdoor ships no filing dates. Each date comes from an official page read that day and waits for the officer or an
 adviser to confirm it. Nothing is filed or signed.
 
+For `register check`, 2 wins over 1 when both apply. For `emberdoor.mjs packs check` it is the other way round: a failed control gives 1, also when another could not be measured.
+
 ## Jurisdiction packs
 
 Five packs ship, 147 controls in total. The list, each pack's scope, its control count and every

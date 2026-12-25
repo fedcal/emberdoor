@@ -63,6 +63,9 @@ Close with the boundary sentence.
 - It runs no exercise and touches no system.
 - It does not say that you would recover in time. Only an exercise shows that.
 
+Here a restore is a date a person wrote. For the backups themselves, where only a restore somebody tried counts and the
+log of the backup job is refused as proof, use `emberdoor-infra:prove-backups`, when that plugin is installed.
+
 ## Names of people
 
 These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing

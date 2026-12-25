@@ -69,6 +69,8 @@ data-room: 36 rows, 2 findings -> there is something to look at
 Il risultato è **0** quando ogni voce ha una risposta, **1** quando c'è qualcosa da guardare, **2** quando non si è
 potuto misurare, per esempio con un elenco vuoto o senza una cartella scelta.
 
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+
 ## Agenti
 
 <!-- gen:agents:start -->
