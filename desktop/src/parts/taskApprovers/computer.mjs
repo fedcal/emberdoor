@@ -61,7 +61,8 @@ async function pageOf({ delivery }, { writers, mainBranchFile, projectFileWriter
     page: {
       state: 'read', folder: working.folder, exists: working.text !== null, behind,
       people: { state: people.state, reason: people.reason ?? null, isWhole: people.isWhole ?? null },
-      rows, chosen: { members: file?.members ?? [], approvers: file?.approvers ?? [] }, others: file?.others ?? 0,
+      // Who approves is in the group, also in a file that somebody wrote by hand without listing them there.
+      rows, chosen: { members: [...new Set([...(file?.members ?? []), ...(file?.approvers ?? [])])], approvers: file?.approvers ?? [] }, others: file?.others ?? 0,
       main: { state: main.state, branch: main.branch ?? null }, trial: trialIn(text),
     },
   };

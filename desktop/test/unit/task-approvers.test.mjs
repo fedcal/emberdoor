@@ -55,6 +55,12 @@ describe('who approves, on the side of the computer', () => {
     assert.deepEqual(page.rows.at(-1), { id: '77', login: null, name: null, me: false, listed: false });
   });
 
+  test('who approves in the file counts as in the group, also when the file does not list them there', async () => {
+    const it = await app({ file: json({ schema: 'task-rules.v1', members: [], approvers: { analysis: [github('1')] } }) });
+    assert.deepEqual((await it.run('read')).chosen, { members: ['1'], approvers: ['1'] });
+    assert.equal((await it.run('preview', { members: ['1'], approvers: ['1'] })).outcome, 'shown');
+  });
+
   test('what cannot be read is said', async () => {
     assert.equal((await (await app({ repository: null })).run('read')).state, 'no-platform');
     assert.equal((await (await app({ file: '{ "schema": ' })).run('read')).state, 'unreadable');
@@ -122,7 +128,7 @@ describe('who approves, on the side of the computer', () => {
 });
 
 describe('who may write in the repository', () => {
-  const PAGE = 'repos/example/orders/collaborators?permission=push&per_page=100&page=1';
+  const PAGE = 'repos/example/orders/collaborators?per_page=100&page=1';
   function asking(answers) {
     const asked = [];
     const startProgram = async (file, args) => {
@@ -134,7 +140,7 @@ describe('who may write in the repository', () => {
   }
 
   test('asks only, and gives each by account, login and name', async () => {
-    const { asked, writers } = asking({ user: printed(200, { id: 2, login: 'luca-conti' }), [PAGE]: printed(200, [{ id: 1, login: 'marta-riva' }]), 'user/1': printed(200, { id: 1, name: 'Marta Riva' }) });
+    const { asked, writers } = asking({ user: printed(200, { id: 2, login: 'luca-conti' }), [PAGE]: printed(200, [{ id: 1, login: 'marta-riva', permissions: { push: true } }, { id: 3, login: 'reads-only', permissions: { push: false } }]), 'user/1': printed(200, { id: 1, name: 'Marta Riva' }) });
     assert.deepEqual(await writers.read('example/orders'), { state: 'read', me: '2', all: [{ id: '1', login: 'marta-riva', name: 'Marta Riva' }], isWhole: true });
     assert.equal(asked.some((args) => args.includes('--method') && !args.includes('GET')), false);
   });

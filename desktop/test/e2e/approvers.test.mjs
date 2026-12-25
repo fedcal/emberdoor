@@ -19,7 +19,7 @@ import { answerAsPlatform } from './stand-in-gh.mjs';
 const PATHS = pathsIn('acme/room-booking');
 const GITHUB = {
   [PATHS.me]: { body: { id: 2, login: 'luca-conti' } },
-  [PATHS.writers(1)]: { body: [{ id: 1, login: 'marta-riva' }, { id: 2, login: 'luca-conti' }] },
+  [PATHS.writers(1)]: { body: [{ id: 1, login: 'marta-riva', permissions: { push: true } }, { id: 2, login: 'luca-conti', permissions: { push: true } }] },
   [PATHS.person('1')]: { body: { id: 1, name: 'Marta Riva' } },
   [PATHS.person('2')]: { body: { id: 2, name: null } },
 };

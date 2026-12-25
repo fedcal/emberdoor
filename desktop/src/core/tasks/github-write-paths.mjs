@@ -26,8 +26,11 @@ export function pathsIn(place) {
     person: (id) => `user/${id}`,
     repository: at,
     people: `${at}/assignees?per_page=${PER_PAGE}`,
-    /** Who may write in the repository, one page after the other (rest/collaborators/collaborators). Only somebody who may write is answered. */
-    writers: (page) => `${at}/collaborators?permission=push&per_page=${PER_PAGE}&page=${page}`,
+    /**
+     * Those who have a right on the repository, one page after the other, each with `permissions` (rest/collaborators/collaborators).
+     * Only somebody who may write is answered. Who may write is picked from the answer: the page does not say what its filter holds.
+     */
+    writers: (page) => `${at}/collaborators?per_page=${PER_PAGE}&page=${page}`,
     canBeAssigned: (login) => `${at}/assignees/${encodeURIComponent(login)}`,
     label: (name) => `${at}/labels/${encodeURIComponent(name)}`,
     issues: `${at}/issues`,

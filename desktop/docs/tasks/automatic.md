@@ -62,7 +62,7 @@ Approved on 25 December 2026, drawn again after the first E-30 did not agree wit
 
 - **E-30** (`src/parts/taskRules/`), reached from the list of the tasks: the four names, the choice of the group beside that of the person, what never has a choice, and what stopped. For the three names that let nothing go the page says so, and "now for you" says "ask me first" whatever the group chose. Matching what those three do to what the page says they will do is open until their parts send a reason.
 - **E-46 and E-47** (`src/parts/taskApprovers/`), reached from E-30 and from the panel of the approval when nobody may approve. They write the first `tasks.json`, or change only `members` and `approvers.analysis` of the one that is there. An account of the file that GitHub did not name stays in sight and stays written until the person takes its tick away.
-- The people are those that `GET repos/{owner}/{repo}/collaborators?permission=push` names. GitHub answers it only to somebody who may write, so for everybody else who they are is not known, and nothing is written.
+- The people are those that `GET repos/{owner}/{repo}/collaborators` names with `permissions.push`. GitHub answers it only to somebody who may write, so for everybody else who they are is not known, and nothing is written.
 - No new file is written while the main branch has one that the folder does not have: the other rules of the group would be lost at the merge.
 
 ## What is not proven

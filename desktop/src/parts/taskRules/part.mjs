@@ -65,6 +65,5 @@ export default definePart({
     previewRules: () => preview(kit),
     saveRules: () => save(kit),
     leaveRules: () => merged(kit, { review: null }),
-    openStopped: async (id) => { await kit.openTask(id); },
   }),
 });

@@ -24,7 +24,7 @@ async function writersIn(calls, paths) {
     const answer = await calls.get(paths.writers(page));
     if (!answer.ok) return notRead(answer.reason);
     if (!Array.isArray(answer.body) || !answer.body.every(isPerson)) return notRead(ODD);
-    all.push(...answer.body);
+    all.push(...answer.body.filter((one) => one.permissions?.push === true));
     if (answer.body.length < PER_PAGE) return { state: 'read', all, isWhole: true };
   }
   return { state: 'read', all, isWhole: false };
