@@ -3970,9 +3970,13 @@ to 3**.
 
 **Exit criteria:**
 
-- [ ] A fixture with a stale snapshot exits 2.
-- [ ] A finding with no CVSS suffix is reported as CVSS-B, never as a risk rating.
-- [ ] `finding.v1.severity` is never derived from CVSS alone, and a test asserts it.
+- [x] A fixture with a stale snapshot exits 2. **Met:**
+      `plugins/emberdoor-security/test/vulnerabilities.test.mjs`, "a stale copy of either list is 2, and
+      nothing is compared with it" (released in `0.3.7`).
+- [x] A finding with no CVSS suffix is reported as CVSS-B, never as a risk rating. **Met:** the same
+      file, "a score with no suffix is reported as CVSS-B and never as a risk rating".
+- [x] `finding.v1.severity` is never derived from CVSS alone, and a test asserts it. **Met:** the same
+      file, "finding.v1 severity is never derived from CVSS alone".
 
 **Agents:** `supply-chain-guardian`, `security-architect`, `test-strategist`.
 
