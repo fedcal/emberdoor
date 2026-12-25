@@ -6107,7 +6107,7 @@ positioning.md §5.
 - [ ] The recall figure is measured over a fixture set of 20 irrelevant prompts.
 - [ ] The B1 ÷ B0 ratio from M84 is published beside the M84 verdict.
 - [ ] The README states the figures with their method and date.
-- [ ] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
+- [x] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
       non-zero naming the file (REQ-BENCH-E-006). **Met:** `plugins/emberdoor-core/test/usage.test.mjs`,
       "a transcript whose content mentions resourceMetrics is read as a transcript" and "OTLP metrics
@@ -6193,7 +6193,7 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
 
 **Exit criteria:**
 
-- [ ] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
+- [x] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
       first screen, both home pages and the "Why Emberdoor" page. **Met:** the two pages are in the
       tree; they are linked from `README.md` and `README.it.md` (line 9), from the hero of
       `site/src/content/docs/{en,it}/index.mdx` and from `start/why-emberdoor.md` in both languages.
