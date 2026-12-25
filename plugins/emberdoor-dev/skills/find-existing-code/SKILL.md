@@ -5,7 +5,7 @@ user-invocable: true
 argument-hint: "[what the code should do | --copies]"
 model: sonnet
 effort: medium
-allowed-tools: Read Grep Glob Bash Edit Write
+allowed-tools: Read Grep Glob
 metadata:
   emberdoor.vertical: dev
   emberdoor.io: "what is about to be written -> candidates with path:line -> reuse, extend or write new, with the reason"

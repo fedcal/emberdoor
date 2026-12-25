@@ -5,7 +5,7 @@ user-invocable: true
 argument-hint: "[the problem, or the pattern someone proposed]"
 model: opus
 effort: medium
-allowed-tools: Read Grep Glob Bash Write Edit Skill
+allowed-tools: Read Grep Glob Skill
 metadata:
   emberdoor.vertical: dev
   emberdoor.io: "a design problem inside one program -> forces + options + choice (or none) -> one line or adr.v1"
