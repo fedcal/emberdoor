@@ -32,7 +32,9 @@ const FIELDS = Object.freeze({
 
 /** A name, never a sentence, a path or an option: it begins with a letter or a digit, and has no space and no slash. */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$/;
-const TASK = /^(?:github|jira|local):[A-Za-z0-9._/-]{0,300}#[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+/** `github:owner/repository#70`, `jira:site/PROJECT#PRE-70`, `local:#LOCAL-1`: a place has two parts or none, so it is no path. */
+const PART = '(?!\\.{1,2}[/#])[A-Za-z0-9._-]{1,150}';
+const TASK = new RegExp(`^(?:local:|(?:github|jira):${PART}/${PART})#[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`);
 /** One folder or file, in any alphabet. `.` and `..` are looked for apart. */
 const SEGMENT = /^[\p{L}\p{N}._][\p{L}\p{M}\p{N}._-]*$/u;
 const LONGEST_PATH = 400;

@@ -14,7 +14,7 @@ import { ANALYSIS } from './runs.mjs';
 /** An order that is right: the example of the interface, with an approval that holds. */
 export const ORDER = Object.freeze({
   taskId: 'jira:example.atlassian.net/PRE#PRE-70', phase: 'code', folder: '/Users/example/work/orders-pre-70',
-  team: ['emberdoor-dev:spring-engineer', 'emberdoor-quality:test-strategist'],
+  team: ['emberdoor-dev:spring-engineer', 'emberdoor-research:technical-writer'],
   materials: [{ what: 'docs/tasks/PRE-70/analisi.md', outside: false }, { what: 'text of the task', outside: true }],
   approval: 'docs/tasks/PRE-70/approvals/1.json', resume: null, limitUsd: null,
 });
@@ -88,15 +88,15 @@ function replaying({ run, refuses, ready, clock, calls }) {
 
 /**
  * `run` what is replayed; `ready` what `check` answers; `refuses` a reason, for a start that does not happen;
- * `approved` and `delivered` stand for the two checks that the app gives to the port.
+ * `approved`, `delivered` and `branchNow` stand for what the app gives to the port to look with.
  * Gives back the engine, its clock, `calls`, and `notes`, the names of what the port could not use.
  */
-export function createStandIn({ run = ANALYSIS, ready = READY, refuses = null, approved = async () => true, delivered = async () => true, clock = handClock() } = {}) {
+export function createStandIn({ run = ANALYSIS, ready = READY, refuses = null, approved = async () => true, delivered = async () => true, branchNow = async () => 'commit-1', clock = handClock() } = {}) {
   const calls = [];
   const notes = [];
   let made = 0;
   const program = replaying({ run, refuses, ready, clock, calls });
   const newId = () => { made += 1; return `r-${made}`; };
-  const engine = createEngine({ program, clock, newId, approved, delivered, note: (name) => notes.push(name) });
+  const engine = createEngine({ program, clock, newId, approved, delivered, branchNow, note: (name) => notes.push(name) });
   return Object.freeze({ engine, clock, calls, notes });
 }

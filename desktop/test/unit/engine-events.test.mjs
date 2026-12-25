@@ -87,20 +87,30 @@ test('no event has a text, a path outside the project or an input: neither one t
     assert.doesNotMatch(JSON.stringify([it.room(), it.notes]), /MARK/);
   }
   assert.ok(tried > 1_000, String(tried));
+  for (const taskId of ['local:/Users/MARK/.ssh/id_rsa#1', 'local:Users/MARK#1', 'jira:../../MARK#1', 'github:/MARK#1', 'github:./MARK#1', 'github:a/b/../MARK#1', 'jira:a//MARK#1', 'github:MARK said this#1']) {
+    assert.equal(readEvent({ ...EXAMPLE, taskId }), null, taskId);
+    assert.deepEqual((await started({}, { ...ORDER, taskId })).answer, { state: 'no', reason: 'failed' }, taskId);
+  }
+  for (const taskId of ['local:#LOCAL-1', 'github:example/.github#70', ORDER.taskId]) assert.equal(readEvent({ ...EXAMPLE, taskId }).taskId, taskId);
   assert.equal(readNews({ kind: 'handoff', handoff: { file: 'docs/attività/PRE-70.json', valid: true } }).handoff.file, 'docs/attività/PRE-70.json');
 });
 
 test('an event that is cut short, unknown or malformed is refused', () => {
-  for (const whole of EVERY) {
-    const text = JSON.stringify(whole);
-    for (let end = 0; end < text.length; end += 1) assert.equal(readEvent(text.slice(0, end)), null);
-    for (const key of Object.keys(whole)) {
-      const { [key]: _, ...rest } = whole;
-      const optional = ['ready', 'waiting-for-service', 'quiet', 'question', 'question-closed', 'handoff'].includes(whole.kind) && key === 'worker';
-      if (!optional && key !== 'tool') assert.equal(readEvent(rest), null, `${whole.kind} without ${key}`);
-    }
-  }
-  for (const wrong of [null, undefined, 7, 'x', [], {}, { ...EXAMPLE, v: 2 }, { ...EXAMPLE, v: '1' }, { ...EXAMPLE, kind: 'dance' }, { ...EXAMPLE, kind: 'constructor' }, { ...EXAMPLE, seq: 0 }, { ...EXAMPLE, seq: 1.5 },
+  /** `whole` without one of its values, or with one that is cut, at any depth. */
+  const cuts = (whole) => Object.entries(whole).flatMap(([key, value]) => {
+    const { [key]: _, ...rest } = whole;
+    const shorter = value !== null && typeof value === 'object' ? cuts(value) : [];
+    return [{ key, cut: rest }, ...shorter.map((one) => ({ key: `${key}.${one.key}`, cut: { ...whole, [key]: one.cut } }))];
+  });
+  const MAY_MISS = ['tool', 'worker.agent', 'worker.parent'];
+  const mayMiss = (kind, key) => MAY_MISS.includes(key) || (key === 'worker' && !kind.startsWith('worker-'));
+  const tried = EVERY.flatMap((whole) => cuts(whole).map(({ key, cut }) => {
+    assert.equal(readEvent(cut) === null, !mayMiss(whole.kind, key), `${whole.kind} without ${key}`);
+    return key;
+  }));
+  assert.ok(['question.about', 'handoff.valid', 'worker.id', 'status', 'ended', 'kind', 'seq'].every((key) => tried.includes(key)));
+  for (const wrong of [JSON.stringify(EXAMPLE), JSON.stringify(EXAMPLE).slice(0, 90), { ...EXAMPLE, at: '2026-12-25T10:12' }, { ...EXAMPLE, at: '2026-12-25T10:12:03' }, { ...EXAMPLE, kind: 'quest' }, { ...EXAMPLE, taskId: 'jira:example.atlassian.net/PRE#' },
+    event(1, 'phase-ended', { status: 'comp' }), event(1, 'run-ended', { ended: 'finish' }), event(1, 'handoff', { handoff: { file: HANDOFF, valid: 'tru' } }),null, undefined, 7, 'x', [], {}, { ...EXAMPLE, v: 2 }, { ...EXAMPLE, v: '1' }, { ...EXAMPLE, kind: 'dance' }, { ...EXAMPLE, kind: 'constructor' }, { ...EXAMPLE, seq: 0 }, { ...EXAMPLE, seq: 1.5 },
     { ...EXAMPLE, at: 'yesterday' }, { ...EXAMPLE, at: '2026-02-31T10:00:00Z' }, { ...EXAMPLE, at: '2026-12-25T10:00:00.000Z' }, { ...EXAMPLE, taskId: 'PRE-70' }, { ...EXAMPLE, tool: 'x'.repeat(101) },
     event(1, 'phase-ended', { status: 'success' }), event(1, 'run-ended', { ended: 'ok' }), event(1, 'ready', { status: 'completed' }), event(1, 'worker-busy', { worker: ANALYST, status: 'completed' })]) assert.equal(readEvent(wrong), null, JSON.stringify(wrong));
 });
@@ -126,6 +136,28 @@ test('a phase is completed only when its result was found: what the program says
   }
   const bare = roomOf(event(1, 'ready'), event(2, 'run-ended', { ended: 'finished' }));
   assert.equal(bare.phase, 'not-known', 'a run that ends well and says nothing of its phase');
+});
+
+test('a phase that may not change the branch fails when the branch is another at its end', async () => {
+  const rows = [...DOC.matchAll(/^\| (`[a-z-]+`(?:, `[a-z-]+`)*) \| .+ \| (.+) \|$/gm)].filter(([, names]) => names.split(', ').every((name) => PHASES.includes(name.slice(1, -1))));
+  const fixed = rows.filter(([, , may]) => /^\**no\**$/.test(may)).flatMap(([, names]) => names.split(', ').map((name) => name.slice(1, -1)));
+  assert.deepEqual(fixed, ['draft', 'checks', 'prepare-release'], 'as the table of the interface says');
+  /** How a phase ends when the branch is `before` at its start and `after` at its end. */
+  const ends = async (phase, before, after, run = ANALYSIS) => {
+    const states = [before, after];
+    const it = await started({ run, branchNow: async () => { const now = states.length > 1 ? states.shift() : states[0]; if (now === 'broken') throw new Error('x'); return now; } }, { ...ORDER, phase });
+    await it.clock.advance(LONG);
+    return it.answer.state === 'started' ? it.now().phase : it.answer.reason;
+  };
+  const stopped = [{ after: 1, news: { kind: 'phase-ended', status: 'stopped' } }];
+  for (const phase of PHASES) {
+    const isFixed = fixed.includes(phase);
+    assert.equal(await ends(phase, 'a', 'a'), 'completed', phase);
+    assert.equal(await ends(phase, 'a', 'b'), isFixed ? 'failed' : 'completed', phase);
+    assert.equal(await ends(phase, 'a', 'b', stopped), isFixed ? 'failed' : 'stopped', `${phase}, stopped`);
+    assert.equal(await ends(phase, 'a', 'broken'), isFixed ? 'not-known' : 'completed', `${phase}, and nobody can say how the branch is`);
+    for (const unread of ['broken', '', undefined]) assert.equal(await ends(phase, unread, 'a'), isFixed ? 'failed' : 'completed', `${phase}, not started without knowing how the branch was`);
+  }
 });
 
 test('sixty seconds without news are "not known", by the clock that is given', async () => {
@@ -282,11 +314,11 @@ test('an event that a listener causes is told after the one that caused it, to e
 });
 
 test('a hand goes down once it was answered, also when the program fails or does not say so', async () => {
-  for (const [answer, said] of [[async () => 'taken', 'taken'], [async () => { throw new Error('x'); }, 'too-late'], [async () => 'maybe', 'too-late']]) {
+  for (const [answer, said] of [[async () => 'taken', 'taken'], [async () => { throw new Error('x'); }, 'too-late'], [async () => 'maybe', 'too-late'], [() => 'taken', 'taken'], [() => { throw new Error('x'); }, 'too-late']]) {
     const events = [];
     const notes = [];
     let say;
-    const program = { start: async (given) => { say = given.say; return { state: 'started' }; }, answer };
+    const program = { start: async (given) => { say = given.say; return { state: 'started' }; }, answer, tell: answer, stop: () => { throw new Error('still running'); } };
     const engine = createEngine({ program, clock: handClock(), newId: () => 'r-1', approved: async () => true, delivered: async () => true, note: (name) => notes.push(name) });
     engine.subscribe((one) => events.push(one));
     await engine.start(ORDER);
@@ -296,6 +328,8 @@ test('a hand goes down once it was answered, also when the program fails or does
     assert.equal(await engine.answer('q-1', { allow: true }), said);
     const room = seen(events.reduce(enter, emptyRoom()), OPENING);
     assert.deepEqual([room.questions, room.workers[0].state], [[], 'working']);
+    assert.equal(await engine.tell('r-1', 'Go on'), said === 'taken' ? 'taken' : 'over');
+    await assert.rejects(engine.stop('r-1', 'now'), /still running/, 'who pressed Stop has to know that it did not work');
   }
 });
 
