@@ -7,8 +7,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.6] — 2026-12-25
+
 ### Added
 
+- The source of the desktop application is now in `desktop/`. It has its own version, and no version of it is released.
 - **`emberdoor scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
   configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
   run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
