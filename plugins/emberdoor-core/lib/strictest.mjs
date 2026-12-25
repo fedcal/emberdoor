@@ -31,7 +31,9 @@ function connectors(cfgs) {
   const of = (c, cls) => listOf(c.connectors?.toolClasses?.[cls]);
   const union = (cls) => [...new Set(cfgs.flatMap((c) => of(c, cls)))];
   const everywhere = (cls) => of(cfgs[0], cls).filter((p) => cfgs.every((c) => of(c, cls).includes(p)));
+  const maps = cfgs.map((c) => c.connectors?.map).filter(Boolean);
   return {
+    ...(maps.length ? { map: Object.assign({}, ...[...maps].reverse()) } : {}),
     gate: cfgs.some((c) => c.connectors?.gate !== false),
     toolClasses: { outward: union('outward'), irreversible: union('irreversible'), read: everywhere('read'), local: everywhere('local') },
   };

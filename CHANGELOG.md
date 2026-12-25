@@ -22,6 +22,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **`check-ir-runbook.mjs`** in `emberdoor-security` (M39): reads the steps of an incident runbook in their order. It
   exits 1 naming each step that erases memory before a step saves it, 2 when it recognises no step, when one step says
   both or when a file cannot be read. It knows English words and does not know which machine a step is about.
+- **Connector catalogue** (M70): `data/connectors.json` records eleven platform connectors with sources and
+  dates, checked by `scripts/check-connectors.mjs`. `emberdoor doctor` says which have an MCP server
+  configured, from names alone, with the new key `connectors.map`. `emberdoor connectors credentials` fails on
+  `.p8` files and JSON `private_key` fields. The connector gate now asks for `fetch_data_source`, and for
+  `fetch_url` on a server named for Bing.
 
 ### Changed
 

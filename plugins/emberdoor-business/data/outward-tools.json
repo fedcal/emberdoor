@@ -18,6 +18,19 @@
       "why": "Emberdoor's own MCP server (plugins/emberdoor-core/.mcp.json, and the same server declared in a project .mcp.json). memory_write and blackboard_write write inside .emberdoor/ only; gating them would deny every headless wave its own memory."
     }
   ],
+  "actions": [
+    {
+      "operation": "fetch_data_source",
+      "class": "outward",
+      "why": "Merchant API dataSources.fetch starts an import of product data, although the name reads as a read (developers.google.com/merchant/api/reference/rest/datasources_v1/accounts.dataSources/fetch, read 2026-12-25)"
+    },
+    {
+      "operation": "fetch_url",
+      "server": "bing|bwt|webmaster",
+      "class": "outward",
+      "why": "Bing Webmaster FetchUrl is a POST asking Bing to fetch a page (learn.microsoft.com IWebmasterApi.FetchUrl, read 2026-12-25); limited to servers named for Bing, since a web-fetch server's fetch_url only reads"
+    }
+  ],
   "operations": {
     "irreversible": {
       "anyWord": [

@@ -41,6 +41,8 @@ emberdoor — Emberdoor for Claude Code
   emberdoor tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
+  emberdoor connectors credentials [path]
+                                  fail on a .p8 file or a JSON private_key field
   emberdoor models audit          check every agent's declared model and effort against the model
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
@@ -231,6 +233,18 @@ $ emberdoor doctor
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
          emberdoor: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
+ note  connector google-search-console: could-not-measure
+ note  connector google-analytics: could-not-measure
+ note  connector google-play-console: could-not-measure
+ note  connector app-store-connect: could-not-measure
+ note  connectors proposed in the catalogue
+         google-ads: could-not-measure
+         google-merchant-center: could-not-measure
+         stripe: could-not-measure
+         bing-webmaster-tools: could-not-measure
+         hubspot: could-not-measure
+         zendesk: could-not-measure
+         quickbooks: could-not-measure
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/project/.claude/rules)
   ok   no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)

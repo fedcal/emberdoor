@@ -308,7 +308,7 @@ const CONFIG_RULES = {
   lateralStrike: { check: (v) => ['off', 'warn', 'block'].includes(v), expected: 'one of "off", "warn", "block"' },
   // M17: the Tier 2 connector gate. Absent means on; only `gate: false` (or enforcement "off")
   // switches it off (fact-0009). toolClasses maps a class to expressions over full mcp__ names.
-  connectors: { check: validConnectors, expected: 'an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }' },
+  connectors: { check: validConnectors, expected: 'an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] }, "map": { "<connector id>": "<server name>" } }' },
   // M100: `emberdoor transcript`. `maxFieldChars` caps every excerpt it prints (and the whole of a
   // `slice` line); `export` is false until the person switches it on, and only then may a
   // diagnosis be written to a file. An unknown sub-key is refused, as for `lateral`.
