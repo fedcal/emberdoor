@@ -84,13 +84,13 @@ test('a value of the platform that nobody could read is not known, and never not
   for (const [name, value, none] of [['title', 'Mine', ''], ['text', 'Mine', ''], ['state', 'Mine', ''], ['conditions', ['Mine'], []], ['assignees', ['Mine'], []]]) {
     for (const base of [null, value.concat('x')]) {
       const { markup } = await of(name, { read: null, base, mine: value });
-      assert.match(markup, /Mine[\s\S]*Written here, and not sent yet\. What is on GitHub now:[\s\S]*Not known/, name);
+      assert.match(markup, /Mine[\s\S]*Changed here, and not sent yet\. What is on GitHub now:[\s\S]*Not known/, name);
       assert.doesNotMatch(markup, />Nothing<|Changed here and on the platform/, name);
     }
     assert.match((await of(name, { read: none, base: none, mine: value })).markup, /Mine[\s\S]*On GitHub:[\s\S]*>Nothing</, name);
     const emptied = (await of(name, { read: value, base: value, mine: none })).markup;
     assert.match(emptied, /Left empty here[\s\S]*On GitHub:[\s\S]*Mine/, name);
-    assert.doesNotMatch(emptied, /Nobody (?:wrote|has it)/, name);
+    assert.doesNotMatch(emptied, /Nobody (?:wrote|has it)|Written here/, name);
   }
 });
 
