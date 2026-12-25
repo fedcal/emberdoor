@@ -7,11 +7,17 @@
  * A developer's own choice is out/switches.json, which git ignores, with the same `format` and only the switches to
  * change. A finished app has no way to read it, and packaging refuses to run while it is there.
  *
- * What a switch holds: the parts of its list (src/parts/task-parts.mjs, engine-parts.mjs), and every folder of src
- * with its name (core/tasks, computer/engine). With the switch off none of it is in the package.
+ * What a switch holds: the parts of its list (src/parts/task-parts.mjs, engine-parts.mjs), every folder and file of
+ * src with its name (core/tasks, computer/engine, main/engine.mjs), and the single files of HELD_FILES. With the
+ * switch off none of it is in the package.
  */
 export const SWITCHES = Object.freeze(['tasks', 'engine']);
 export const LIST_FILES = Object.freeze({ tasks: 'parts/task-parts.mjs', engine: 'parts/engine-parts.mjs' });
+/** Screens and styles of one switch whose names do not say so. A new one of their kind is added here. */
+export const HELD_FILES = Object.freeze({
+  tasks: Object.freeze(['ui/task-pieces.jsx', 'ui/document.jsx', 'ui/theme/document.mjs']),
+  engine: Object.freeze(['ui/room.jsx', 'ui/figures.jsx', 'ui/theme/room.mjs']),
+});
 /** What a list file says in a build that leaves its parts out. */
 export const EMPTY_LIST = 'export default Object.freeze([]);\n';
 
@@ -39,7 +45,8 @@ export const mayChoose = (runtime) => typeof runtime?.getBuiltinModule === 'func
 export const partsOf = (base, lists, on) => Object.freeze([...base, ...SWITCHES.flatMap((name) => (on[name] ? lists[name] : []))]);
 
 /** The switches that hold a file, as `/src/core/tasks/order.mjs`. `ids` are the names of the parts of each list. */
-export const holdersOf = (file, ids) => SWITCHES.filter((name) => new RegExp(`^/src/(?:[^/]+/)*${name}(?:/|$)`).test(file)
+export const holdersOf = (file, ids) => SWITCHES.filter((name) => new RegExp(`^/src/(?:[^/]+/)*${name}(?:/|\\.[a-z]+$|$)`).test(file)
+  || HELD_FILES[name].some((held) => file === `/src/${held}`)
   || ids[name].some((id) => file === `/src/parts/${id}` || file.startsWith(`/src/parts/${id}/`)));
 
 export const isLeftOut = (file, on, ids) => holdersOf(file, ids).some((name) => !on[name]);

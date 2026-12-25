@@ -60,6 +60,18 @@ seconds late once its page has changed, so there the tests need a display that n
 xvfb-run npm run test:e2e`. The variable shows nothing on an ordinary desktop; do not
 set it in one that is itself an `xvfb-run` and is watched from elsewhere (`test/quiet/unseen.cjs`).
 
+## The two switches
+
+`src/data/switches.json` holds `tasks` (the task pages) and `engine` (the work of the agents, which needs `tasks`), both
+off. With a switch off, what it holds is not in the package (`src/core/switches.mjs`). Two files go with them:
+
+- **Your own choice**, `out/switches.json`, ignored by git, with only what you change: `{ "format": 1, "tasks": true }`.
+  It is for a run of the sources. Remove it before `npm run package`, which refuses to run while it is there.
+- **Anthropic's answer**, `docs/anthropic-answer.json`, committed. It is not there yet. Without it a release with
+  `engine` on is refused, a dry run too, and so is `npm run package -- --distribute`:
+  `{ "allows": true, "answeredOn": "YYYY-MM-DD", "answer": "what Anthropic said, in at least five words" }`.
+  Only the maintainer writes it, from an answer really received.
+
 ## Releases and updates
 
 `node scripts/rehearse-update.mjs` rehearses an update on this computer: exit 0, 1, or 2 when nothing was

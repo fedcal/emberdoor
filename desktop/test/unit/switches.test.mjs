@@ -10,13 +10,14 @@ import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
 import { commandsOf, definePart, inPlace, newsOf } from '../../src/core/part.mjs';
 import { EMPTY_LIST, holdersOf, idsOf, LIST_FILES, mayChoose, mayReach, partsOf, readSwitches, SWITCHES } from '../../src/core/switches.mjs';
-import { emptyLists, isShipped, refuseOwnChoice, shippedWith } from '../../scripts/package.mjs';
+import { emptyLists, isShipped, refuseOwnChoice, refuseToPackage, shippedWith } from '../../scripts/package.mjs';
 import { ANSWER, guard } from '../../scripts/release/guard.mjs';
 import { leftInside, switched } from '../../scripts/window.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const OFF = { format: 1, tasks: false, engine: false };
 const ON = { tasks: true, engine: true };
+const YES = { allows: true, answeredOn: '2026-12-20', answer: 'Yes, as it was written to us, for this use.' };
 const committed = JSON.parse(readFileSync(path.join(APP, 'src', 'data', 'switches.json'), 'utf8'));
 
 const pretend = (id) => definePart({ id, place: 'main', screen: async () => ({}), icon: 'M0 0', commands: [`${id}.read`], words: { en: { [`${id}.title`]: id }, it: {} }, onNews: { [`${id}.changed`]: () => {} } });
@@ -69,7 +70,11 @@ test('a switch holds its parts and every folder with its name', () => {
   const engine = ['/src/parts/runs/computer.mjs', '/src/core/engine/port.mjs', '/src/computer/engine'];
   for (const file of tasks) assert.deepEqual(holdersOf(file, IDS), ['tasks'], file);
   for (const file of engine) assert.deepEqual(holdersOf(file, IDS), ['engine'], file);
-  for (const file of ['/src/parts/index.mjs', `/src/${LIST_FILES.tasks}`, '/src/parts/tasksOfOthers/part.mjs', '/src/core/tasks.mjs', '/src/core/part.mjs']) assert.deepEqual(holdersOf(file, IDS), [], file);
+  for (const file of ['/src/parts/index.mjs', `/src/${LIST_FILES.tasks}`, '/src/parts/tasksOfOthers/part.mjs', '/src/core/engineCheck.mjs', '/src/core/my-tasks.mjs', '/src/core/part.mjs']) assert.deepEqual(holdersOf(file, IDS), [], file);
+  // A single file is held by its name, or by being on the list of the switch: no folder has to say it.
+  for (const file of ['/src/main/engine.mjs', '/src/services/engine.mjs', '/src/ui/room.jsx', '/src/ui/figures.jsx', '/src/ui/theme/room.mjs']) assert.deepEqual(holdersOf(file, IDS), ['engine'], file);
+  for (const file of ['/src/core/tasks.mjs', '/src/ui/task-pieces.jsx', '/src/ui/document.jsx', '/src/ui/theme/document.mjs']) assert.deepEqual(holdersOf(file, IDS), ['tasks'], file);
+  assert.equal(shippedWith({ tasks: true, engine: false }, IDS)('/src/main/engine.mjs'), false);
   assert.equal(mayReach('/src/core/engine/a.mjs', '/src/core/tasks/b.mjs', IDS), true, 'engine never goes without tasks');
   assert.equal(mayReach('/src/core/tasks/b.mjs', '/src/core/engine/a.mjs', IDS), false);
   assert.equal(mayReach('/src/main/main.mjs', '/src/core/tasks/b.mjs', IDS), false);
@@ -98,6 +103,15 @@ test('packaging refuses a developer’s choice, and a window built with other sw
   refuseOwnChoice(app);
   await put(app, 'out/switches.json', JSON.stringify(OFF));
   assert.throws(() => refuseOwnChoice(app), /out\/switches\.json/);
+});
+
+test('a package to give to others is not made with engine on and no answer', async (t) => {
+  const app = await temporary(t);
+  await put(app, 'src/data/switches.json', JSON.stringify({ format: 1, ...ON }));
+  assert.throws(() => refuseToPackage(['--distribute'], app), /Anthropic/);
+  assert.throws(() => refuseToPackage([], app), /window/, 'by hand, for oneself, only the other checks');
+  await put(app, ANSWER, JSON.stringify(YES));
+  assert.throws(() => refuseToPackage(['--distribute'], app), /window/);
 });
 
 test('git ignores the developer’s choice', () => {
@@ -147,8 +161,9 @@ async function release(t, switches, releasing = true) {
 test('a release with engine on is refused until a file names Anthropic’s answer', async (t) => {
   const { root, check } = await release(t, { format: 1, ...ON });
   assert.throws(check, /Anthropic/);
-  const answer = { allows: true, answeredOn: '2027-01-20', answer: 'Yes, as written to us.' };
-  for (const wrong of ['', '{', '{}', { ...answer, allows: false }, { ...answer, allows: 'true' }, { ...answer, answeredOn: 'soon' }, { ...answer, answer: ' ' }]) {
+  const answer = YES;
+  const tomorrow = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+  for (const wrong of ['', '{', '{}', { ...answer, allows: false }, { ...answer, allows: 'true' }, { ...answer, answeredOn: 'soon' }, { ...answer, answer: ' ' }, { ...answer, answer: '?' }, { ...answer, answer: 'yes yes' }, { ...answer, answer: '?????????????????????????????????????????' }, { ...answer, answeredOn: '9999-99-99' }, { ...answer, answeredOn: '2026-02-30' }, { ...answer, answeredOn: tomorrow }, { ...answer, answeredOn: '9999-01-01' }]) {
     await put(root, ANSWER, typeof wrong === 'string' ? wrong : JSON.stringify(wrong));
     assert.throws(check, /Anthropic/, JSON.stringify(wrong));
   }
@@ -161,10 +176,11 @@ test('a release with engine on is refused until a file names Anthropic’s answe
   assert.equal(check().release, true);
 });
 
-test('engine off asks for no answer, a dry run only warns, and switches that make no sense stop', async (t) => {
+test('engine off asks for no answer, a dry run is refused too, and switches that make no sense stop', async (t) => {
   assert.equal((await release(t, { format: 1, tasks: true, engine: false })).check().release, true);
   const dry = await release(t, { format: 1, ...ON }, false);
-  dry.check();
-  assert.match(dry.warned.join(), /Anthropic/);
+  assert.throws(dry.check, /Anthropic/, 'a dry run uploads packages, so a warning is not enough');
+  await put(dry.root, ANSWER, JSON.stringify(YES));
+  assert.equal(dry.check().release, false);
   assert.throws((await release(t, { format: 1, tasks: false, engine: true })).check, { name: 'Error', message: /engine needs/ });
 });

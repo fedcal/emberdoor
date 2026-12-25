@@ -91,9 +91,11 @@ test('one place answers the window, one tells it, and one writes the data of the
   assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), [...WRITERS]);
 });
 
+/** The path of a screen in quotes, as `'ui/document.jsx'`, is the name of a file and not the object of a browser. */
+const withoutPaths = (text) => text.replace(/'ui\/[\w/-]+\.m?jsx?'/g, "''");
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {
   for (const wrong of ['window.emberdoor', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
-  for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
+  for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutPaths(withoutComments(readFileSync(file, 'utf8'))), FOREIGN, file);
   for (const file of PARTS_OF_APP().filter((f) => !f.endsWith('computer.mjs'))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
 });
 

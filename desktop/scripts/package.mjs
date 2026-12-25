@@ -17,6 +17,7 @@ import { APP as APP_IDENTITY, COPYRIGHT } from '../src/core/identity.mjs';
 import { EMPTY_LIST, idsOf, isLeftOut, LIST_FILES, readSwitches, SWITCHES } from '../src/core/switches.mjs';
 import { SWITCHED } from '../src/parts/index.mjs';
 import { systemIcon } from './icons.mjs';
+import { waitsForAnswer } from './release/guard.mjs';
 import { slimDown } from './slim.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
@@ -53,6 +54,12 @@ export function strays(inside, tracked) {
 }
 /** Put beside the app: from here, and with which name there. Electron adds its own LICENSE and LICENSES.chromium.html. */
 export const PAPERS = Object.freeze([['../LICENSE', `LICENSE.${APP_IDENTITY.slug}.txt`], ['NOTICE', 'NOTICE.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]);
+/** Before anything is built: what is made to be given to others waits for the same answer as a release. */
+export function refuseToPackage(argv, app = APP) {
+  const waiting = argv.includes('--distribute') ? waitsForAnswer(app) : null;
+  if (waiting) throw new Error(waiting);
+  refuseOwnChoice(app);
+}
 /** The system the app is built for: this computer's, or `--platform=win32 --arch=x64`. Only a Mac can build for a Mac. */
 function targetOf(argv) {
   const given = (name, usual) => argv.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3) ?? usual;
@@ -146,7 +153,7 @@ function signAgain(directory) {
 
 /** `--distribute` refuses the examples, and guides this app cannot show: they are for development. */
 async function build() {
-  refuseOwnChoice();
+  refuseToPackage(process.argv);
   const guides = path.join(APP, 'src', 'data', 'guides.json');
   if (process.argv.includes('--distribute') && (!existsSync(guides) || readGuides(JSON.parse(readFileSync(guides, 'utf8'))).newer)) throw new Error('the real integration guides are not here, or this app cannot show them');
   if (process.argv.includes('--distribute') && !existsSync(path.join(APP, 'src', 'data', 'contributors.json'))) throw new Error('the real list of contributors is not here');
