@@ -253,7 +253,7 @@ describe('taking a task in the app', () => {
     assert.deepEqual([(await other.run('take')).holders, other.records.get(task().id).fields.assignees.read], [['bob'], ['9']], 'a reading in part has the people');
     const same = inPart(['7']);
     await same.run('read');
-    assert.deepEqual(await same.run('take'), { outcome: 'done', done: ['state'] }, 'nothing changed, and nothing is said');
+    assert.deepEqual(await same.run('take'), { outcome: 'done', done: ['state'], alone: [] }, 'nothing changed, and nothing is said');
     const nobody = passing(() => ({ state: 'ok', value: task({ assignees: [] }) }));
     await nobody.run('read');
     assert.deepEqual((await nobody.run('take')).holders, []);
