@@ -1,4 +1,4 @@
-// Recall in a memory with few facts (review point T4): when most facts are on one subject, the word of
+// Recall in a memory with few facts: when most facts are on one subject, the word of
 // that subject is in all of them, and a question about it must still find them.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
