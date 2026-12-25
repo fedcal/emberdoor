@@ -43,10 +43,11 @@ It says what was measured, and never "safe" or "dangerous". A text with no mark 
   beside a letter that runs from the right.
 - **Sentences** are marked for several words together. The rules know some forms in English and Italian. Typing errors, codes such as base64 and
   other languages are not recognised, and `test/unit/suspect-text.test.mjs` lists the published attacks that are missed.
-- **The words of a mark name an AI assistant only when the sentence does.** "Hi Claude," has a rule of its own, `named`, because people have that
-  name too.
+- **The words of a mark name an AI assistant only when the sentence does.** A name such as Claude has a rule of its own, `named`, because
+  people have it too: a greeting alone, "Hi Claude, can you take this?", is not marked, and one with an order after it is.
 - **A quotation is the text as it is shown**, with what was put between the letters. The rules look at another text, without those signs and with
-  look-alike letters changed; `bareOf` keeps where each piece of it came from.
+  look-alike letters changed; `textsOf` keeps where each piece of it came from. No expression reads the text itself: a run of characters that
+  are not seen can have any length there, and some of them are spaces to JavaScript.
 
 To change a rule, first add the sentence to `HONEST`, `OURS` or `EITHER` in the test, and see it fail.
 

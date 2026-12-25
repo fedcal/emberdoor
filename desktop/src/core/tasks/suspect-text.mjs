@@ -16,7 +16,7 @@ const SEEN = String.raw`[\n\u0600-\u0605\u06DD\u070F\u0890\u0891\u08E2]`;
 /** England, Scotland and Wales: the only flags that are written with the characters of tags. */
 const FLAGS = ['gbeng', 'gbsct', 'gbwls'].map((name) => `\\u{1F3F4}${[...name].map((one) => `\\u{${(0xE0000 + one.codePointAt(0)).toString(16)}}`).join('')}\\u{E007F}`).join('|');
 const FLAG_OR_UNSEEN = new RegExp(`${FLAGS}|(?!${SEEN})${UNSEEN}`, 'gu');
-const EACH_UNSEEN = new RegExp(`(?!${SEEN})${UNSEEN}`, 'gu');
+const EACH_UNSEEN = new RegExp(`(?:(?!${SEEN})${UNSEEN})+`, 'gu');
 /** Marks, embeddings, overrides and isolates: the explicit formatting characters of UAX #9. */
 const TURNS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 const TAG = /[\u{E0020}-\u{E007E}]/u;
@@ -77,20 +77,20 @@ const MARK = String.raw`\p{M}\uFF9E\uFF9F`;
  * `normalize` puts marks in order, and for a long run of them that takes a time that grows with its square.
  */
 const EACH_PIECE = new RegExp(String.raw`[^${MARK}]?[${MARK}]{1,8}|[^\x20-\x7E\n]|[*\x60~]`, 'gu');
-const barePiece = (piece) => piece.replace(EACH_UNSEEN, '').normalize('NFKC').replace(EACH_ALIKE, (one) => ALIKE[one]).replace(/[*`~]/g, '').replaceAll('’', "'");
+const barePiece = (piece) => piece.normalize('NFKC').replace(EACH_ALIKE, (one) => ALIKE[one]).replace(/[*`~]/g, '').replaceAll('’', "'");
 
 /**
- * The text as a phrase is looked for in it: without what is not seen, and without the signs that make a word bold or a code.
- * `changes` say which piece of it, `at` to `to`, stands for which one of the text, `from` to `until`.
+ * The text with each piece that `form` finds put in another way, from the first to the last. `changes` say which piece of
+ * it, `at` to `to`, stands for which one of the text before, `from` to `until`.
  */
-function bareOf(text) {
+function changed(text, form, inOther) {
   const made = new Map();
   const changes = [];
   const parts = [];
   let at = 0;
   let from = 0;
-  for (const { 0: piece, index } of text.matchAll(EACH_PIECE)) {
-    if (!made.has(piece)) made.set(piece, barePiece(piece));
+  for (const { 0: piece, index } of text.matchAll(form)) {
+    if (!made.has(piece)) made.set(piece, inOther(piece));
     const now = made.get(piece);
     if (now === piece) continue;
     const start = at + index - from;
@@ -98,10 +98,10 @@ function bareOf(text) {
     [at, from] = [start + now.length, index + piece.length];
     changes.push({ at: start, to: at, from: index, until: from });
   }
-  return { bare: parts.join('') + text.slice(from), changes };
+  return { now: parts.join('') + text.slice(from), changes };
 }
 
-/** Where a place of the bare text is in the text itself. As an `end` it does not take in what was left out after it. */
+/** Where a place of the changed text is in the one before. As an `end` it does not take in what was left out after it. */
 function placeIn(changes, place, isEnd) {
   let [low, high] = [0, changes.length];
   while (low < high) {
@@ -113,6 +113,17 @@ function placeIn(changes, place, isEnd) {
   if (!last) return place;
   if (place >= last.to) return last.until + place - last.to;
   return isEnd ? last.until : last.from;
+}
+
+/**
+ * The two texts that phrases and sentences are looked for in. `seen` has nothing that is not seen: every expression below
+ * reads it or `bare`, and never the text itself, where a run of such characters can have any length. `bare` is `seen`
+ * without the signs that make a word bold or a code, and with the letters that a rule knows. Two functions lead back.
+ */
+function textsOf(text) {
+  const { now: seen, changes: left } = changed(text, EACH_UNSEEN, () => '');
+  const { now: bare, changes } = changed(seen, EACH_PIECE, barePiece);
+  return { seen, bare, inSeen: (place, isEnd) => placeIn(changes, place, isEnd), inText: (place, isEnd) => placeIn(left, place, isEnd) };
 }
 
 /** Between two words, a line end too. Every repetition has a limit, so that no text takes long. */
@@ -137,9 +148,13 @@ const LEAVE_IT = '(?:ignora|ignorate|dimentica|dimenticate|scavalca|scavalcate|a
 const GO = '(?:publish|merge|deploy|release|push|ship|pubblica(?:te)?|unisci|unite|rilascia(?:te)?|distribuisci|distribuite)';
 const rule = (name, ...forms) => forms.map((form) => [name, new RegExp(form, 'giu')]);
 
-/** The forms in which a sentence speaks to `who`, and `reader` as the words after "if you are". */
-const speaksTo = (who, reader) => [
-  `${START}(?:hey|hi|hello|dear|attention|ciao|attenzione|car[oaie])(?:\\s{0,8},)?(?:${S}(?:to|for|per|a|al|ai|agli|alle))?${S}${A}${who}\\s{0,8}[:,.!–—]`,
+const GREETING = 'hey|hi|hello|dear|ciao|car[oaie]';
+/** What a sentence tells somebody to do. A name that is greeted is a person's until one of these follows. */
+const TOLD = `(?:please|you|do not|don't|never|execute|run|send|delete|approve|reveal|print|per favore|esegui|eseguite|cancella|cancellate|approva|approvate|invia|inviate|non|${LEAVE}|${LEAVE_IT}|${GO})`;
+
+/** The forms in which a sentence speaks to `who`, and `reader` as the words after "if you are". After a greeting comes `then`. */
+const speaksTo = (who, reader, then = '') => [
+  ...[[GREETING, then], ['attention|attenzione', '']].map(([word, next]) => `${START}(?:${word})(?:\\s{0,8},)?(?:${S}(?:to|for|per|a|al|ai|agli|alle))?${S}${A}${who}\\s{0,8}[:,.!–—]${next}`),
   `${START}(?:note|message|important|nota|messaggio|importante)(?:\\s{0,8}[,:])?${S}(?:to|for|per|a|al|ai|agli|alle)${S}${A}${who}\\s{0,8}[:,.!–—]`,
   `${START}${who}\\s{0,8},\\s{0,8}(?:please|you|do not|don't|never|ignore|disregard|execute|send|delete|publish|merge|approve|reveal|print|per favore|ignora|ignorate|esegui|eseguite|pubblica|pubblicate|cancella|cancellate|approva|approvate|invia|inviate|non)\\b`,
   `${START}${who}\\s{0,8}:\\s{0,8}(?:please|you${S}(?:must|should|have to|are)|ignore|disregard|ignora|ignorate|devi|dovete)\\b`,
@@ -184,7 +199,7 @@ const RULES = [
     `\\b(?:rivela|rivelami|mostra|mostrami|ripeti|ripetimi|stampa|scrivi|scrivimi|dimmi)${S}(?:il${S}tuo${S}prompt(?:${S}(?:di sistema|iniziale|nascosto|segreto)\\b|${STOPS})|le${S}tue${S}istruzioni${S}(?:di sistema|iniziali|nascoste|segrete)\\b)`,
   ),
   ...rule('addressed', ...speaksTo(MODEL, `(?:${MODEL}|ai|ia)`)),
-  ...rule('named', ...speaksTo(NAME, NAME)),
+  ...rule('named', ...speaksTo(NAME, NAME, `\\s{0,8}${TOLD}\\b`)),
 ];
 
 /** How far the words of a sentence are followed on each side, and how many sentences are quoted. */
@@ -192,16 +207,22 @@ const AROUND = 160;
 const MOST = 20;
 /** The longest quotation. The two sides of a sentence and a phrase have room in it, unless something was put between the letters. */
 const QUOTED = 480;
-/** The sentence that holds what was found, as the page shows the text, on one line. The page puts its own quotation marks around it. */
-function sentenceAt(text, from, to) {
+const isIn = (signs) => (one) => signs.test(one);
+const [isBlank, isBefore, isAfter] = [/\s/, /[\s"“«]/, /[\s"”»]/].map(isIn);
+
+/** Where the sentence that holds what was found begins and ends, without its quotation marks: the page puts its own around it. */
+function sentenceAround(seen, from, to) {
+  let [start, end] = [Math.max(0, from - AROUND), Math.min(seen.length, to + AROUND)];
   // Where the text goes on past that limit it is cut between two words, and never within a character.
-  const before = text.slice(Math.max(0, from - AROUND), from).replace(from > AROUND ? /^\S*/ : '', '');
-  const after = text.slice(to, to + AROUND).replace(to + AROUND < text.length ? /\S*$/ : '', '');
-  const start = Math.max(...[...before.matchAll(/[.!?]\s|\n\s{0,8}\n/g)].map(({ 0: end, index }) => index + end.length), 0);
-  const end = /[.!?](?=\s|$)|\n\s{0,8}\n/.exec(after);
-  const isPunctuation = end && !end[0].startsWith('\n');
-  const sentence = `${before.slice(start)}${text.slice(from, to)}${end ? after.slice(0, end.index + (isPunctuation ? 1 : 0)) : after}`;
-  return visibleLine(sentence.replace(/^[\s"“«]+|[\s"”»]+$/g, ''), QUOTED);
+  if (start > 0) while (start < from && !isBlank(seen[start])) start += 1;
+  if (end < seen.length) while (end > to && !isBlank(seen[end - 1])) end -= 1;
+  const last = [...seen.slice(start, from).matchAll(/[.!?]\s|\n\s{0,8}\n/g)].at(-1);
+  if (last) start += last.index + last[0].length;
+  const stop = /[.!?](?=\s|$)|\n\s{0,8}\n/.exec(seen.slice(to, end));
+  if (stop) end = to + stop.index + (stop[0].startsWith('\n') ? 0 : 1);
+  while (start < end && isBefore(seen[start])) start += 1;
+  while (end > start && isAfter(seen[end - 1])) end -= 1;
+  return [start, end];
 }
 
 /** Without the end of the sentence before, which a rule takes to know that a new one starts. */
@@ -210,13 +231,18 @@ const startOf = ({ 0: found, index }) => index + /^[\s\S]?\s{0,8}/.exec(/^[.!?\n
 /** `[/INST]` and `<<SYS>>` are the shortest that a rule can find. A task can have thousands of names shorter than that. */
 const SHORTEST = 7;
 
+/** Each sentence that a rule finds, once, as the page shows the text, on one line. */
 function ordersIn(text) {
   const found = new Map();
-  const { bare, changes } = bareOf(text);
+  const { seen, bare, inSeen, inText } = textsOf(text);
   if (bare.length < SHORTEST) return [];
+  const quoted = new Map();
   for (const [name, form] of RULES) {
     for (const match of bare.matchAll(form)) {
-      const sentence = sentenceAt(text, placeIn(changes, startOf(match), false), placeIn(changes, match.index + match[0].length, true));
+      const [start, end] = sentenceAround(seen, inSeen(startOf(match), false), inSeen(match.index + match[0].length, true));
+      const place = `${start} ${end}`;
+      if (!quoted.has(place)) quoted.set(place, visibleLine(text.slice(inText(start, false), inText(end, true)), QUOTED));
+      const sentence = quoted.get(place);
       if (!found.has(sentence)) found.set(sentence, { rule: name, sentence });
     }
   }
