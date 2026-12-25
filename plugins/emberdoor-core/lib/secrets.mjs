@@ -27,14 +27,23 @@ const wherever = ({ shape, inWord }) => (inWord === undefined ? shape
  * language that writes the pair, which may itself be quoted in another: `NAME=v`, `"NAME": "v"`, `["NAME", "v"]`,
  * `NAME: ["v"]`, `NAME: { current: "v" }`, `{ name: "NAME", value: "v" }`. A `/` in the value may have a backslash.
  * No two repeats beside each other are both unbounded, so that the cost stays linear.
+ *
+ * The first alternative is the plain pair, with any long value. In the other forms a commit, a path or a long name can
+ * stand there too, so the value must be what a key is: 40 characters, with a capital, a small letter and a digit or `+`.
+ * About one key in 1,600 has none of the last two. The case of a letter counts, so there is no `i` flag.
  */
 const QUOTE = String.raw`(?:\\{0,16}["'\x60])?`;
 const SPACE = String.raw`(?:\s|\\{1,16}[nrt])`;
+const anyCase = (word) => word.replace(/[a-z]/g, (c) => `[${c.toUpperCase()}${c}]`);
+const SLASH = String.raw`\\{1,16}\/`;
+const REAL_KEY = `(?=(?:[a-z0-9/+]|${SLASH}){0,39}[A-Z])(?=(?:[A-Z0-9/+]|${SLASH}){0,39}[a-z])(?=(?:[A-Za-z/]|${SLASH}){0,39}[0-9+])`
+  + `(?:[A-Za-z0-9/+]|${SLASH}){40}(?![A-Za-z0-9/+=]|${SLASH})`;
 const AWS_PAIR = new RegExp([
-  `secret[_-]?access[_-]?key${QUOTE}\\]?${SPACE}*`,
-  String.raw`(?:(?:=>|:=|[:=>,])(?:${SPACE}|[{[(-])*(?:${QUOTE}[a-z_]{1,20}${QUOTE}${SPACE}{0,8}[:=]${SPACE}{0,8})?|,?${QUOTE}value${QUOTE}${SPACE}{0,8}[:=]${SPACE}{0,8})`,
-  String.raw`(?:\\{0,16}["'\x60]|\\{1,16}(?:x[0-9a-f]{2}|u[0-9a-f]{4}|[a-z0-9])|\s){0,8}(?:[A-Za-z0-9/+=]|\\{1,16}\/){40,}`,
-].join(''), 'i');
+  String.raw`\b${anyCase('aws_secret_access_key')}\s*[:=]\s*["']?[A-Za-z0-9/+=]{40,}|`,
+  `${anyCase('secret')}[_-]?(?:${anyCase('access')}[_-]?)?${anyCase('key')}${QUOTE}\\]?${SPACE}*`,
+  String.raw`(?:(?:=>|:=|[:=>,])(?:${SPACE}|[{[(=-])*(?:${QUOTE}[A-Za-z_]{1,20}${QUOTE}${SPACE}{0,8}[:=]${SPACE}{0,8})?|,?${QUOTE}${anyCase('value')}${QUOTE}${SPACE}{0,8}[:=]${SPACE}{0,8}|(?<=[ \t]))`,
+  String.raw`(?:\\{0,16}["'\x60]|\\{1,16}(?:x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|[A-Za-z0-9])|\s){0,8}${REAL_KEY}`,
+].join(''));
 
 const SHAPES = [
   { id: 'aws-access-key', shape: /AKIA[0-9A-Z]{16}(?![0-9A-Z])/, label: 'AWS access key id' },

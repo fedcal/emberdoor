@@ -78,6 +78,35 @@ describe('a secret key beside its name', () => {
       for (const d of data) assert.equal(idOf(textsOf(d)), 'aws-secret-key');
     }
   });
+  test('after a blank, and by the shorter name', () => {
+    for (const text of [`ENV ${NAME.toUpperCase()} ${KEY}`, `aws configure set ${NAME} ${KEY}`, `aws configure set ${NAME} "${KEY}" --profile x`, `--secret-access-key ${KEY}`, `if key == ${NAME} == "${KEY}"`,
+      `secret_key = "${KEY}"`, `secret-key: ${KEY}`, `aws.secretKey=${KEY}`, JSON.stringify({ secretKey: KEY })]) {
+      assert.equal(idOf(text), 'aws-secret-key', text.replaceAll(KEY, '<KEY>'));
+      assert.deepEqual(scanned(text), ['aws-secret-key']);
+    }
+  });
+  test('a commit, a path or a long name beside it is not a key', () => {
+    const commit = '0123456789abcdef'.repeat(3).slice(0, 40);
+    const path40 = 'src/components/PaymentMethodSelector/ind';
+    assert.equal(path40.length, 40);
+    for (const name of names) {
+      const texts = [{ key: name, commit }, { list: ['a', name], commit }, { list: ['a', name], file: path40 }, [name, commit], [name, path40], { name, value: path40 }, { name, value: `${path40}/more/of/it` }, { [name]: { file: path40 } }, { [name]: 'x'.repeat(40) }, { name, digest: commit + commit.slice(0, 24) }]
+        .flatMap((d) => [JSON.stringify(d), JSON.stringify(d, null, 2), textsOf([d])]);
+      for (const text of [...texts, `const { ${name}, temporaryCredentialsProviderFactoryRegistry } = c;`, `- name: ${name}\n  value: ${path40}`, `COPY ${name} ${path40}`, `${name} ${commit}`]) {
+        // The two plain pairs that were always refused, whatever the value is.
+        if (/\baws_secret_access_key\s*[:=]\s*["']?[A-Za-z0-9/+=]{40,}/i.test(text)) continue;
+        assert.equal(idOf(text), null, text);
+      }
+    }
+    // What a key needs must be in the value, not in the text after it.
+    for (const next of ['\\nB7', '" B7x', '\nB7x', '-B7']) assert.equal(idOf(`"${names[2]}": "${commit}${next}`), null, next);
+    for (const text of ['secretAccessKey: getRequiredEnvironmentVariableOrThrowError("X")', `secret_key = "${commit}"`, `secretKey: ${path40}`]) assert.equal(idOf(text), null, text);
+  });
+  test('the pair of the first versions is refused whatever its value is', () => {
+    for (const v of [KEY, 'a'.repeat(40), 'A'.repeat(64), '/'.repeat(40), '0123456789'.repeat(5), `${KEY}=`, `==${KEY}`]) {
+      for (const text of [`${NAME}=${v}`, `${NAME} : "${v}`, `x ${NAME.toUpperCase()}\n=\n'${v}'`]) assert.equal(idOf(text), 'aws-secret-key', text);
+    }
+  });
   test('a database URL whose slashes JSON wrote with a backslash', () => {
     assert.equal(idOf(JSON.stringify({ url: VALUES['connection-string'] }).replaceAll('/', '\\/')), 'connection-string');
   });
@@ -121,6 +150,9 @@ describe('through the gates and the scan', () => {
       }
     }
     assert.notEqual(judge(GUARD_WRITE, dir, 'Write', { file_path: path.join(dir, 'a.json'), content: '{"a": "\\tordinary"}' }).decision, 'deny');
+  });
+  test('a digest does not depend on a value that is beside its name in another field', () => {
+    for (const d of [{ name: NAME, value: KEY }, [NAME, KEY], { [NAME]: { current: KEY } }]) assert.equal(maskSecrets(JSON.stringify(d)).includes(KEY), false);
   });
   test('the scan reports the same texts, and does not repeat them', () => {
     assert.deepEqual(texts.map(scanned), [['github-token'], ['anthropic-key'], ['aws-secret-key']]);

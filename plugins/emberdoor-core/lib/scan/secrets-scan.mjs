@@ -24,7 +24,7 @@ const WEAK = new Set(['x', 'xxx', 'password', 'postgres', 'pass', 'passwd', 'sec
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', 'host.docker.internal']);
 
 /** The name of a key that has no shape of its own, at the end of a line: its value can be on one of the next two. */
-const PAIR_NAME_LAST = /secret[_-]?access[_-]?key[^A-Za-z0-9]{0,20}$/i;
+const PAIR_NAME_LAST = /secret[_-]?(?:access[_-]?)?key[^A-Za-z0-9]{0,20}$/i;
 
 /** JSON may write `/` as `\/`. */
 const plainSlashes = (s) => s.replace(/\\{1,16}\//g, '/');

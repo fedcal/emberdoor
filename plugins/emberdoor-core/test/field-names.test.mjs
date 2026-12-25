@@ -95,7 +95,12 @@ describe('the name of a field is refused like its value', () => {
       return findSecret([...strings, json].join('\n'));
     };
     let seed = 7;
-    const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+    const next = (n) => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      const a = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      const b = (a + Math.imul(a ^ (a >>> 7), 61 | a)) ^ a;
+      return ((b ^ (b >>> 14)) >>> 0) % n;
+    };
     const pick = (from) => from[next(from.length)];
     const texts = SECRETS.map(({ id }) => value(id));
     const glue = ['', ' ', '\t', '\n', '"', "'", ':', '=', 'x', '.'];
