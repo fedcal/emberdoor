@@ -18,8 +18,10 @@ async function home(t) {
   return { home: folder };
 }
 /** Started by Node.js itself, so that it runs on a system that does not read the first line of a script. */
-const gh = (s, args, input = '') => new Promise((resolve) => {
+const gh = (s, args, input = '') => new Promise((resolve, reject) => {
   const child = execFile(process.execPath, [path.join(s.home, 'bin', 'gh'), ...args], (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }));
+  // A question without input is answered without reading any, so the program may be gone already when it is closed.
+  child.stdin.on('error', (error) => { if (input !== '' || error.code !== 'EPIPE') reject(error); });
   child.stdin.end(input);
 });
 const lines = async (s, name) => (await readFile(path.join(s.home, name), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
