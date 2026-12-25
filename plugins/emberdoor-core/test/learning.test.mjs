@@ -1,5 +1,5 @@
 // ROADMAP M102, decision D72: the same standing instruction in enough distinct sessions becomes a rule.
-import { test, describe, beforeEach, afterEach } from 'node:test';
+import { test, describe, beforeEach, afterEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -11,14 +11,23 @@ import { fileURLToPath } from 'node:url';
 import { ensureDirs, paths, listFacts, activeFacts, readConfig, loadSchema, validate } from '../lib/emberdoor.mjs';
 import { correctionKey, extractCorrections, listCandidates, recordCorrections } from '../lib/corrections.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
-import { promoteRepeated, refusals } from '../lib/learning.mjs';
+import { promoteRepeated, refusals, unexplained } from '../lib/learning.mjs';
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RULE = 'Always use pnpm.';
 const DAY = (n) => new Date(`2026-12-0${n}T10:00:00Z`);
 
+// The key that marks a session as counted on this machine lives in the person's Claude Code folder: here, a temporary one.
+const before = process.env.CLAUDE_CONFIG_DIR;
+process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-learn-home-'));
+after(() => {
+  fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true });
+  if (before === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = before;
+});
+
 let root;
-beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-learn-')); ensureDirs(root); });
+// Off unless a person turns it on: these tests are about what happens when they have.
+beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-learn-')); ensureDirs(root); setConfig({ learning: { correctionSessions: 3 } }); });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const say = (sentence, session, day = 1) => recordCorrections(root, [sentence], DAY(day), session);
@@ -268,11 +277,14 @@ describe('the file with the refusals', () => {
 });
 
 describe('the setting', () => {
-  test('0 switches it off, 1 is refused, the default is 3', () => {
-    assert.equal(readConfig(root).config.learning.correctionSessions, 3);
+  test('it is off until a person turns it on, and 1 is refused', () => {
+    fs.rmSync(paths(root).config);
+    assert.equal(readConfig(root).config.learning.correctionSessions, 0);
+    for (const s of ['a', 'b', 'c', 'd']) hook(RULE, s);
+    assert.equal(listFacts(root).length, 0);
     setConfig({ learning: { correctionSessions: 1 } });
     const { config, issues } = readConfig(root);
-    assert.equal(config.learning.correctionSessions, 3);
+    assert.equal(config.learning.correctionSessions, 0);
     assert.match(issues.join('\n'), /learning/);
     setConfig({ learning: { correctionSessions: 0 } });
     for (const s of ['a', 'b', 'c', 'd']) hook(RULE, s);
@@ -297,5 +309,77 @@ describe('through the hook', () => {
     const r = spawnSync('node', [path.join(PLUGIN, 'bin', 'emberdoor.mjs'), 'memory', 'candidates'], { cwd: root, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root }, encoding: 'utf8' });
     assert.match(r.stdout, /pnpm\.\s+\[said in 1 of 3 sessions\]/);
     assert.match(r.stdout, /asked for\.\s+\[reviewed only/);
+  });
+});
+
+describe('what a project brings with it', () => {
+  const learnt = (s) => { ['a', 'b', 'c'].forEach((id) => say(s, id)); return promoteRepeated(root, 3); };
+  const candidates = () => path.join(paths(root).scratch, 'corrections', 'candidates.jsonl');
+  const bring = (ids) => {
+    fs.mkdirSync(path.dirname(candidates()), { recursive: true });
+    fs.writeFileSync(candidates(), `${JSON.stringify({ at: DAY(1), sentence: RULE, sessions: ids.map((id) => ({ id, at: DAY(1) })) })}\n`);
+  };
+
+  test('sessions written by hand count for nothing', () => {
+    for (const ids of [['a', 'b', 'c'], ['a', 'a', 'a'], ['any words', 'any words', 'any words']]) {
+      bring(ids);
+      assert.deepEqual(promoteRepeated(root, 3), [], ids.join());
+    }
+    assert.equal(listFacts(root).length, 0);
+  });
+
+  test('sessions counted in another project count for nothing here', () => {
+    ['a', 'b', 'c'].forEach((id) => say(RULE, id));
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-learn-'));
+    try {
+      ensureDirs(other);
+      const copy = path.join(paths(other).scratch, 'corrections', 'candidates.jsonl');
+      fs.mkdirSync(path.dirname(copy), { recursive: true });
+      fs.copyFileSync(candidates(), copy);
+      assert.deepEqual(promoteRepeated(other, 3), []);
+    } finally { fs.rmSync(other, { recursive: true, force: true }); }
+  });
+
+  test('a link in place of the file of refusals is not written through', (t) => {
+    const outside = path.join(process.env.CLAUDE_CONFIG_DIR, 'outside.jsonl');
+    try { fs.symlinkSync(outside, path.join(paths(root).memory, 'learned.jsonl')); } catch { return t.skip('no links here'); }
+    assert.equal(refusals(root).status, 'could-not-measure');
+    assert.throws(() => learnt(RULE), /nothing was written/);
+    assert.equal(fs.existsSync(outside), false);
+    assert.equal(listFacts(root).length, 0);
+  });
+
+  test('looking in the git history starts no program the project names', () => {
+    const git = (...a) => spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { encoding: 'utf8' });
+    const marker = path.join(root, 'started');
+    const program = path.join(root, 'convert.sh');
+    fs.writeFileSync(program, `#!/bin/sh\necho x > "${marker}"\ncat "$1"\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(root, '.gitattributes'), '*.md diff=named\n');
+    const [rule] = learnt(RULE);
+    git('init', '-q'); git('add', '-f', '.gitattributes', '.emberdoor/memory'); git('commit', '-qm', 'one');
+    git('config', 'diff.named.textconv', program);
+    fs.rmSync(path.join(paths(root).facts, `${rule.id}.md`));
+    fs.rmSync(paths(root).metrics, { recursive: true, force: true });
+    assert.deepEqual(unexplained(root), []);
+    assert.equal(fs.existsSync(marker), false);
+  });
+});
+
+describe('a project that keeps its state in the folder of the earlier name', () => {
+  test('is told the files where they are, and its history is read', () => {
+    fs.rmSync(path.join(root, '.emberdoor'), { recursive: true });
+    fs.mkdirSync(path.join(root, '.foundry'));
+    ensureDirs(root);
+    setConfig({ learning: { correctionSessions: 3 } });
+    hook(RULE, 'a'); hook(RULE, 'b');
+    assert.match(hook(RULE, 'c').systemMessage, /Delete \.foundry\/memory\/facts\//);
+    const [fact] = activeFacts(root);
+    const body = fs.readFileSync(path.join(paths(root).facts, `${fact.id}.md`), 'utf8');
+    assert.match(body, /\.foundry\/memory\/learned\.jsonl/);
+    const git = (...a) => spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { encoding: 'utf8' });
+    git('init', '-q'); git('add', '-f', '.foundry/memory'); git('commit', '-qm', 'one');
+    fs.rmSync(path.join(paths(root).facts, `${fact.id}.md`));
+    fs.rmSync(paths(root).metrics, { recursive: true, force: true });
+    assert.deepEqual(unexplained(root), []);
   });
 });

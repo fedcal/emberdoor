@@ -16,6 +16,8 @@
  * most MAX_PROMPT_CHARS (longer prompts are pasted material, not corrections), and begins with or
  * contains one of the anchored cues below. See skills/memory/SKILL.md for the table.
  */
+import os from 'node:os';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './emberdoor.mjs';
@@ -149,10 +151,36 @@ export function correctionKey(sentence) {
 
 const SESSION_ID = /^[\w-]{1,64}$/;
 
+/**
+ * A session counts only when this machine saw it, in this project: the store sits in the project, so
+ * whoever sends a project can put lines in it. The mark is made with a key that stays with the person.
+ */
+function ownKey() {
+  const dir = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'emberdoor');
+  const file = path.join(dir, 'corrections.key');
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(file, crypto.randomBytes(32), { flag: 'wx', mode: 0o600 });
+  } catch { /* already there, or not writable: the read below says which */ }
+  try { const key = fs.readFileSync(file); return key.length >= 32 ? key : null; } catch { return null; }
+}
+function markOf(key, root, sentence, id) {
+  let real = root;
+  try { real = fs.realpathSync.native(root); } catch { /* the folder as named */ }
+  return crypto.createHmac('sha256', key).update([real, correctionKey(sentence), id].join('\0')).digest('hex');
+}
+/** The sessions of `c` that were counted here, each once. */
+function counted(root, c) {
+  const key = Array.isArray(c.sessions) && c.sessions.length ? ownKey() : null;
+  if (!key) return [];
+  const own = c.sessions.filter((s) => SESSION_ID.test(String(s?.id ?? '')) && s.mark === markOf(key, root, c.sentence, s.id));
+  return [...new Map(own.map((s) => [s.id, s])).values()];
+}
+
 export function listCandidates(root) {
   try {
     return (readInside(root, storeFile(root)) ?? '').split('\n').filter(Boolean).flatMap((l) => {
-      try { const c = JSON.parse(l); return typeof c.sentence === 'string' ? [c] : []; } catch { return []; }
+      try { const c = JSON.parse(l); return typeof c.sentence === 'string' ? [{ ...c, sessions: counted(root, c) }] : []; } catch { return []; }
     });
   } catch { return []; }
 }
@@ -170,17 +198,18 @@ export function pendingCount(root) {
 export function recordCorrections(root, sentences, now = new Date(), session = null) {
   const existing = listCandidates(root);
   const at = now.toISOString();
-  const seen = SESSION_ID.test(String(session ?? '')) ? [{ id: session, at }] : [];
+  const key = SESSION_ID.test(String(session ?? '')) ? ownKey() : null;
+  const seenIn = (sentence) => (key ? [{ id: session, at, mark: markOf(key, root, sentence, session) }] : []);
   const clean = new Map(sentences.map((s) => storable(redactUrlCredentials(String(s))).slice(0, MAX_SENTENCE_CHARS))
     .filter(Boolean).reverse().map((s) => [correctionKey(s), s]));
   if (!clean.size) return 0;
   const known = new Set(existing.map((c) => correctionKey(c.sentence)));
   const updated = existing.map((c) => {
     const sessions = Array.isArray(c.sessions) ? c.sessions : [];
-    const again = clean.has(correctionKey(c.sentence)) && seen.length && !sessions.some((s) => s.id === session);
-    return again ? { ...c, sessions: [...sessions, ...seen] } : c;
+    const again = clean.has(correctionKey(c.sentence)) && key && !sessions.some((s) => s.id === session);
+    return again ? { ...c, sessions: [...sessions, ...seenIn(c.sentence)] } : c;
   });
-  const fresh = [...clean].filter(([key]) => !known.has(key)).reverse().map(([, sentence]) => ({ at, sentence, sessions: seen }));
+  const fresh = [...clean].filter(([key]) => !known.has(key)).reverse().map(([, sentence]) => ({ at, sentence, sessions: seenIn(sentence) }));
   if (!fresh.length && updated.every((c, i) => c === existing[i])) return 0;
   saveCandidates(root, [...updated, ...fresh].slice(-MAX_CANDIDATES));
   return fresh.length;

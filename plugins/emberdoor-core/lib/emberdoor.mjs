@@ -215,8 +215,9 @@ function configDefaults() {
     memoryRetrieval: { maxFacts: 8, minScore: 1, promptMinScore: PROMPT_CONTEXT_MIN_SCORE },
     tokenBudgets: {},
     // M102 (D72): in how many distinct sessions the same correction must be given before it is
-    // written as a fact with no review (lib/learning.mjs). 0 = never, the curator decides.
-    learning: { correctionSessions: 3 },
+    // written as a fact with no review (lib/learning.mjs). 0 = never, the curator decides: the
+    // default, because a fact is committed and here nobody is asked. A person turns it on.
+    learning: { correctionSessions: 0 },
     overheadBudget: { ...OVERHEAD_BUDGET },
     // "Scan wide, strike narrow" (ROADMAP §4.1): the protocol is opt-in (decision D3) and its
     // trace check ships switched off. Neither may change without the M13 eval.

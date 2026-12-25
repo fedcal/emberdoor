@@ -4,9 +4,10 @@
  * user just asked, and flags a runbook when the prompt matches its trigger.
  * Budget: 30s timeout, so this stays keyword-based and offline.
  */
-import { readHookInput, projectRoot, config, emit, noOpinion, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { readHookInput, projectRoot, config, emit, noOpinion, emberdoorInitialised, paths } from '../lib/emberdoor.mjs';
 import { extractCorrections, recordCorrections } from '../lib/corrections.mjs';
 import { notRefused, promoteRepeated } from '../lib/learning.mjs';
+import path from 'node:path';
 import { MIN_PROMPT_CHARS, recallText } from '../lib/prompt-recall.mjs';
 
 const input = await readHookInput();
@@ -30,6 +31,7 @@ if (emberdoorInitialised(root)) {
   } catch { /* best effort */ }
   try { if (kept) rules = promoteRepeated(root, cfg.learning.correctionSessions); } catch (e) { stuck = `Emberdoor could not turn a repeated correction into a rule: ${e.message}. It still waits in \`emberdoor memory candidates\`.`; }
 }
+const factsDir = `${path.relative(root, paths(root).memory).split(path.sep).join('/')}/facts`;
 const text = recallText(root, prompt, cfg);
 if (!text && !rules.length && !stuck) noOpinion();
 
@@ -37,8 +39,8 @@ const out = text ? [text] : [];
 if (rules.length) {
   out.push('', '## A repeated correction is now a project rule');
   out.push(...rules.map((r) => `- **${r.id}**: ${r.title} (said in ${r.sessions.length} sessions)`));
-  out.push('Emberdoor wrote it without a review. Tell the user, and that deleting the file in `.emberdoor/memory/facts/` undoes it.');
+  out.push('Emberdoor wrote it without a review. Tell the user, and that deleting the file in `${factsDir}/` undoes it.');
 }
 // Memory changed with nobody asked, so the person is told directly and not only through the model.
-const notice = stuck || rules.map((r) => `Emberdoor saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete .emberdoor/memory/facts/${r.id}.md to undo.`).join('\n');
+const notice = stuck || rules.map((r) => `Emberdoor saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete ${factsDir}/${r.id}.md to undo.`).join('\n');
 emit({ ...(notice && { systemMessage: notice }), hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: out.join('\n').trim() } });

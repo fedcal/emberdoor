@@ -27,22 +27,29 @@ import { listCandidates, removeCandidates, correctionKey } from './corrections.m
 import { mayBecomeRule } from './harmless.mjs';
 import { checkoutInfo, highestFactNumber } from './worktrees.mjs';
 import { runGit } from './safe-git.mjs';
+import { readInside, safeAppend } from './safe-write.mjs';
+import { STATE_DIRS } from './names.mjs';
 
 const TITLE_MAX = 80; // fact.v1
 const GIT_TIMEOUT_MS = 3000;
-/** The file of the refusals, as a person is told where it is. */
-export const LEARNED = '.emberdoor/memory/learned.jsonl';
+/** The file of the refusals, as a person is told where it is: in the state folder this project has. */
+export const learnedName = (root) => path.relative(root, learnedFile(root)).split(path.sep).join('/');
 
 const hashOf = (sentence) => crypto.createHash('sha256').update(correctionKey(sentence)).digest('hex');
 const learnedFile = (root) => path.join(paths(root).memory, 'learned.jsonl');
 
 /** What was a rule once: { status: 'absent' | 'ok' | 'could-not-measure', reason?, entries: [{ words, fact, on }] }. */
 export function refusals(root) {
+  const LEARNED = learnedName(root);
+  const unopened = (why) => ({ status: 'could-not-measure', reason: `${LEARNED} could not be opened (${why})`, entries: [] });
   let text;
-  try { text = fs.readFileSync(learnedFile(root), 'utf8'); } catch (e) {
-    if (e.code === 'ENOENT') return { status: 'absent', entries: [] };
-    return { status: 'could-not-measure', reason: `${LEARNED} could not be opened (${e.code ?? e.message})`, entries: [] };
+  try {
+    fs.lstatSync(learnedFile(root));
+    text = readInside(root, learnedFile(root)); // null: a link that leads out, or no plain file
+  } catch (e) {
+    return e.code === 'ENOENT' ? { status: 'absent', entries: [] } : unopened(e.code ?? e.message);
   }
+  if (text === null) return unopened('a link, or not a regular file');
   const read = text.split('\n').map((line, i) => ({ line, n: i + 1 })).filter(({ line }) => line.trim()).map(({ line, n }) => {
     try {
       const entry = JSON.parse(line);
@@ -68,7 +75,7 @@ function inHistory(root, { fact, words }) {
   if (!/^fact-\d+$/.test(fact)) return false;
   try {
     // --no-textconv: `log -p` would start a converter the project names (lib/safe-git.mjs).
-    const out = runGit(root, ['log', '--all', '--no-color', '--no-ext-diff', '--no-textconv', '-p', '--format=', '--', `:(glob)**/.emberdoor/memory/facts/${fact}.md`], { timeoutMs: GIT_TIMEOUT_MS });
+    const out = runGit(root, ['log', '--all', '--no-color', '--no-ext-diff', '--no-textconv', '-p', '--format=', '--', ...STATE_DIRS.map((dir) => `:(glob)**/${dir}/memory/facts/${fact}.md`)], { timeoutMs: GIT_TIMEOUT_MS });
     return holds(out, words);
   } catch { return false; } // no git, no history: the other two traces decide
 }
@@ -97,7 +104,7 @@ function titleOf(sentence) {
   return `${sentence.slice(0, TITLE_MAX - 12).trimEnd()}... (${hashOf(sentence).slice(0, 6)})`;
 }
 
-function bodyOf(candidate, sessions, today) {
+function bodyOf(candidate, sessions, today, learned) {
   const seen = sessions.map((s) => `\`${s.id}\` (${String(s.at).slice(0, 10)})`).join(', ');
   return [
     `The user's words: "${candidate.sentence}"`,
@@ -105,28 +112,21 @@ function bodyOf(candidate, sessions, today) {
     `**Why:** the user gave this same correction in ${sessions.length} different sessions, so Emberdoor wrote it down on ${today} without asking. Nobody has reviewed it.`,
     `**Sessions:** ${seen}.`,
     '**How to apply:** follow it. If it contradicts a newer fact or the request at hand, say so before acting.',
-    `**To undo:** delete this file, or set \`expires\`. The same words will not write it again as long as \`${LEARNED}\` is kept.`,
+    `**To undo:** delete this file, or set \`expires\`. The same words will not write it again as long as \`${learned}\` is kept.`,
   ].join('\n');
 }
 
 /** One line in one write at the end of the file, on a line of its own even when an editor removed the last newline. */
 function appendRefusal(root, entry) {
-  const file = learnedFile(root);
-  const fd = fs.openSync(file, 'a+');
-  try {
-    const size = fs.fstatSync(fd).size;
-    const last = Buffer.alloc(1);
-    if (size) fs.readSync(fd, last, 0, 1, size - 1);
-    const line = Buffer.from(`${size && last.toString() !== '\n' ? '\n' : ''}${JSON.stringify(entry)}\n`);
-    if (fs.writeSync(fd, line) !== line.length) throw new Error(`${LEARNED} was written in part`);
-  } finally { fs.closeSync(fd); }
+  const before = readInside(root, learnedFile(root)) ?? '';
+  safeAppend(root, learnedFile(root), `${before && !before.endsWith('\n') ? '\n' : ''}${JSON.stringify(entry)}\n`);
 }
 
 /** The fact and the line that will refuse it later: both, or neither. */
 function writeRule(root, c, title, today) {
   const idFloor = checkoutInfo(root).others.reduce((max, w) => Math.max(max, highestFactNumber(w.path)), 0);
   const res = writeFact(root, {
-    title, body: bodyOf(c, c.sessions, today), type: 'convention', tags: ['correction', 'repeated'],
+    title, body: bodyOf(c, c.sessions, today, learnedName(root)), type: 'convention', tags: ['correction', 'repeated'],
     confidence: 'medium', source: `the same correction in ${c.sessions.length} sessions`,
   }, today, null, { idFloor });
   const words = hashOf(c.sentence);
