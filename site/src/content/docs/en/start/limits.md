@@ -256,6 +256,12 @@ does not understand them.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 - It has not been run on Windows.
 
+## What provenance does not show
+
+A signature, an attestation or a chained record can show where a file or a record came from, and that
+it was not changed afterwards. It does **not** show that the published code is correct, safe or does
+what its pages say. That is for the tests, the reviews and your own reading.
+
 ## What Emberdoor is not
 
 - **Not a sandbox.** See the bypass classes above.

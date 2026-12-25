@@ -7521,7 +7521,7 @@ REQ-K410B-026.
 - [x] A ledger fixture with one row altered is reported by `emberdoor gates report` (or the ledger's
       own check) with the first broken link, exit 1. **Met:** `emberdoor records check`;
       `node --test plugins/emberdoor-core/test/records.test.mjs`.
-- [ ] The limits page says what provenance does **not** show: that the published code is correct.
+- [x] The limits page says what provenance does **not** show: that the published code is correct. **Met:** `plugins/emberdoor-core/test/limits-provenance.test.mjs`.
 - [ ] Added by revision 2i (D79, D50): the action ledger is signed with a key held outside the
       repository, in addition to the hash chain, and verification fails on a fixture ledger with a
       broken chain and on one with a bad signature; a release carries a keyless attestation made by

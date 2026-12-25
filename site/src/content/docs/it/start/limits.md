@@ -273,6 +273,13 @@ comprende.
 - Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.
 - Non è mai stato eseguito su Windows.
 
+## Che cosa la provenienza non dimostra
+
+Una firma, un'attestazione o un registro concatenato possono mostrare da dove viene un file o una
+registrazione, e che non è stato cambiato dopo. **Non** dimostrano che il codice pubblicato sia
+corretto, sicuro o faccia quello che dicono le sue pagine. Per questo ci sono i test, le revisioni e
+la tua lettura.
+
 ## Che cosa Emberdoor non è
 
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.
