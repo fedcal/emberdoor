@@ -6,7 +6,9 @@ import { LANGUAGES, CHOICES } from '../../src/core/preferences.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { languageName, TEXTS, translator } from '../../src/locales/index.mjs';
 import { idsOf, isLeftOut } from '../../src/core/switches.mjs';
+import ENGINE_PARTS from '../../src/parts/engine-parts.mjs';
 import { ON, PARTS, SWITCHED } from '../../src/parts/index.mjs';
+import TASK_PARTS from '../../src/parts/task-parts.mjs';
 
 const { en, it } = TEXTS;
 
@@ -58,6 +60,17 @@ test('the full name of a control has the words that are seen on it', () => {
 
 test('no price is written in the app', () => {
   for (const words of [en, it]) for (const [key, text] of Object.entries(words)) assert.doesNotMatch(text, /[$€£]|\b(USD|EUR)\b/, key);});
+
+/** docs/tasks/approved-words.json has what the maintainer approved. The parts are looked at whatever the switches are. */
+test('a sentence that the maintainer approved changes only together with its record', () => {
+  const { approved, words } = JSON.parse(readFileSync(new URL('../../docs/tasks/approved-words.json', import.meta.url), 'utf8'));
+  assert.match(approved, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(Object.keys(words).length > 250);
+  const said = (language) => Object.assign({}, ...[...TASK_PARTS, ...ENGINE_PARTS].map((part) => part.words?.[language]));
+  const now = { en: said('en'), it: said('it') };
+  const changed = Object.entries(words).filter(([key, { en: english, it: italian }]) => now.en[key] !== english || now.it[key] !== italian).map(([key]) => key);
+  assert.deepEqual(changed, [], 'ask the maintainer first, then change docs/tasks/approved-words.json too');
+});
 
 test('every language the app offers has its texts and its own name', () => {
   assert.deepEqual(LANGUAGES.map(languageName), ['English', 'Italiano']);

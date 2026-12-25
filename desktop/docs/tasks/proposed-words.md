@@ -2,39 +2,35 @@
 
 **Every sentence here is proposed.** The parts of the tasks say it, and no approved drawing has it. A sentence leaves this list when the maintainer approves it, and the words of the part follow what they decide.
 
-**1092 sentences**, under 1107 keys: a text that two keys share is one row. State of the parts: the commit that last changed this file, 25 December 2026.
+**890 sentences**, under 899 keys: a text that two keys share is one row. State of the parts: the commit that last changed this file, 25 December 2026.
 
 | Screen | Sentences | Of these, the idea has a yes |
 |---|---|---|
 | E-01, the tasks | 17 | 7 |
-| No drawing: a folder that was renamed or moved (on E-01) | 20 | 20 |
 | E-02, importing | 27 | 2 |
-| E-03, the states | 31 |  |
+| E-03, the states | 29 |  |
 | E-04, what arrived | 17 | 1 |
 | E-05, creating a task (also from E-01) | 78 |  |
 | E-07, dividing a task | 13 |  |
 | E-08, the page of a task | 82 | 17 |
 | E-09, taking a task | 26 |  |
-| E-10, the two sides of a task | 57 |  |
-| No drawing of its own: why a write did not happen, and its dialogs (E-05, E-09, E-10, E-13, E-16) | 153 | 3 |
-| E-13 and E-14, the analysis: reading and correcting | 110 |  |
-| E-16, approving the analysis | 80 |  |
+| E-10, the two sides of a task | 54 |  |
+| The line that says a change, with other names than in the approved dialogs (E-05, E-09, E-10, E-13, E-16) | 45 |  |
+| E-13 and E-14, the analysis: reading and correcting | 107 |  |
+| E-16, approving the analysis | 67 |  |
 | E-17, the approval lapsed | 6 |  |
-| E-18, the documents | 89 |  |
+| E-18, the documents | 85 |  |
 | E-21, the result | 29 |  |
-| E-30, what happens by itself | 1 |  |
-| No drawing: the copy of the tasks (Settings) | 26 | 26 |
-| E-48, the key of Jira (drawing not approved yet) | 3 |  |
 | E-31, the workspace | 40 |  |
 | E-32, a worker | 20 |  |
 | E-33, the handoffs | 44 |  |
 | E-37, the engine | 55 | 55 |
-| E-39, a folder that is still taken | 14 |  |
-| No drawing: the yes to an agent, and to the first run | 5 |  |
 | Lines of the history of the app (no screen of the parts; near E-38) | 49 |  |
-| **All** | **1092** | **131** |
+| **All** | **890** | **82** |
 
-**What the maintainer reads now:** every dialog of the system, because a yes is given in it, and the sentences of screens or states that have no drawing at all. The others stay proposed until the maintainer reads them in the app during the trial.
+**Approved on 25 December 2026, and no longer here:** the dialogs of the system and the sentences of the states that have no drawing at all. They are in [approved-words.json](approved-words.json), by key, and a test (`words.test.mjs`) fails when one of them changes in the app and not there: ask the maintainer first, then change both. The line that says a change is one form with many names (state, title, labels): the names that the approved dialogs show are approved, the others are below, and the form for something left empty was never shown. The dialog for the key of Jira is in neither: it follows its own drawing (E-48), approved on the same day.
+
+The sentences below stay proposed until the maintainer reads them in the app during the trial.
 
 How to read it:
 
@@ -46,7 +42,7 @@ How it was made, and what it cannot say:
 
 - The Italian texts of the parts behind the two switches were compared, by the words they share, with the approved drawings: E-01 to E-39, the pages for writing an analysis by hand (E-40 to E-45) and for what happens by itself (E-30, E-46, E-47). The drawings of the other pages of the app were compared too. A text that shares about half its words with a drawing, or less, counts as missing. Those between that and nearly equal were read by eye.
 - **The drawings are only in Italian**, so no English text has an approved drawing. The English is here only for the sentences whose Italian is missing too.
-- A text counts as a sentence when it ends like one or has more than five words, with 24 shorter ones that state something. **454 short labels and buttons** that have no near equal in a drawing are not listed.
+- A text counts as a sentence when it ends like one or has more than five words, with 24 shorter ones that state something. **412 short labels and buttons** that have no near equal in a drawing are not listed.
 - A sentence can be missing here when a drawing uses nearly the same words for something else.
 - The screen comes from the part and the key. Nobody opened the app to see where each one appears.
 
@@ -71,31 +67,6 @@ How it was made, and what it cannot say:
 | `tasks.strangers` | Tasks in a state that the app does not know: {count}. It does not put them in the step that looks most like it. | Attività in uno stato che l’app non conosce: {count}. Non le mette nel passo più simile. | 12 |
 | `tasks.strangers.choose` | Choose what the states mean | Scegli a che cosa corrispondono gli stati | 12 |
 | `tasks.read-between` | {platform}: read between {from} and {to}. | {platform}: letto tra {from} e {to}. |  |
-
-## No drawing: a folder that was renamed or moved (on E-01)
-
-| Key | English | Italian | Answer |
-|---|---|---|---|
-| `error.tasks-former-changed` | The folder of before is there again, or something else changed meanwhile. Nothing was moved. | La cartella di prima c’è di nuovo, o nel frattempo è cambiato altro. Non è stato spostato nulla. | 1 |
-| `error.tasks-not-brought` | Not all the tasks could be written here. None was deleted from the folder of before: try again. | Non è stato possibile scrivere qui tutte le attività. Dalla cartella di prima non ne è stata cancellata nessuna: riprova. | 1 |
-| `tasks.former`<br>`confirm.tasks.bring.title` | Is it the same project as before? | È lo stesso progetto di prima? | 1 |
-| `tasks.former.explain` | The app keeps tasks for a folder that is no longer there: {folder} | L’app conserva attività per una cartella che non c’è più: {folder} | 1 |
-| `tasks.former.disk` | The disk says that it is this same folder, with another name or in another place. | Il disco dice che è proprio questa cartella, con un altro nome o in un altro posto. | 1 |
-| `tasks.former.repository` | Some of them are from the repository of this project. | Alcune vengono dal repository di questo progetto. | 1 |
-| `tasks.former.name` | It had the same name as this one. That alone does not prove it. | Aveva lo stesso nome di questa. Da solo non basta a provarlo. | 1 |
-| `tasks.former.own`<br>`confirm.tasks.bring.own` | This folder already has tasks of its own: {count}. | Questa cartella ha già attività sue: {count}. | 1 |
-| `tasks.former.both`<br>`confirm.tasks.bring.both` | In both folders: {count}. The one of this folder stays, unless only the other one has changes that were not sent. | In tutte e due le cartelle: {count}. Resta quella di questa cartella, tranne quando solo l’altra ha modifiche non inviate. | 1 |
-| `tasks.former.disconnected` | If that folder is on a disk or a network that is not connected, connect it first. | Se quella cartella è su un disco o una rete non collegati, prima collegali. | 1 |
-| `tasks.former.later` | Nothing was moved. The question stays here. | Non è stato spostato nulla. La domanda resta qui. | 1 |
-| `tasks.former.brought` | Tasks brought here: {count}. | Attività riportate qui: {count}. | 1 |
-| `tasks.former.brought.stays` | Tasks brought here: {count}. Not brought: {left}. These are still in the copy of the folder of before: {keys} | Attività riportate qui: {count}. Non riportate: {left}. Queste sono ancora nella copia della cartella di prima: {keys} | 1 |
-| `tasks.former.refused` | The app will not ask again. Those tasks are still on this computer. | L’app non lo chiederà più. Quelle attività sono ancora su questo computer. | 1 |
-| `confirm.tasks.bring.count` | Tasks of the folder of before: {count} | Attività della cartella di prima: {count} | 1 |
-| `confirm.tasks.bring.local` | Of these, only on this computer: {count} | Di queste, solo su questo computer: {count} | 1 |
-| `confirm.tasks.bring.disk` | Is the folder of before still there, on a disk that is not connected? Then cancel, and connect the disk first. | La cartella di prima c’è ancora, su un disco non collegato? Allora annulla, e prima collega il disco. | 1 |
-| `confirm.tasks.refuse.title` | Is it another project? | È un altro progetto? | 1 |
-| `confirm.tasks.refuse.stay` | The app will not ask again. The tasks of the folder of before stay on this computer, and are not shown here: {folder} | L’app non lo chiederà più. Le attività della cartella di prima restano su questo computer, ma qui non si vedono: {folder} | 1 |
-| `confirm.tasks.refuse.back` | To see them again, put a folder back at that place with that name, and open it. | Per rivederle, rimetti una cartella in quel posto e con quel nome, e aprila. | 1 |
 
 ## E-02, importing
 
@@ -162,8 +133,6 @@ How it was made, and what it cannot say:
 | `taskStates.said.stale` | The page is out of date. Read it again. | La pagina non è aggiornata. Rileggila. |  |
 | `taskStates.who.say` | The gh program reads the board with your account, and the app writes the file of the project. No AI is used. | Il programma gh legge la bacheca col tuo account, e l’app scrive il file del progetto. Non si usa l’IA. |  |
 | `taskStates.who.say.found` | A program of {product} reads Jira with your key, and the app writes the file of the project. No AI is used. | Un programma di {product} legge Jira con la tua chiave, e l’app scrive il file del progetto. Non si usa l’IA. |  |
-| `confirm.taskStates.title` | Write the states of the tasks in the project? | Scrivere nel progetto gli stati delle attività? |  |
-| `confirm.taskStates.platform` | Nothing changes on the platform. | Sulla piattaforma non cambia nulla. |  |
 
 ## E-04, what arrived
 
@@ -411,9 +380,6 @@ How it was made, and what it cannot say:
 | Key | English | Italian | Answer |
 |---|---|---|---|
 | `taskSync.field.conditions` | How to tell that it is done | Come si capisce che è finita |  |
-| `confirm.taskSync.field.conditions` | How to tell that it is done: “{mine}” | Come si capisce che è finita: «{mine}» |  |
-| `confirm.taskSync.drop.title` | Throw your change away? | Buttare via la tua modifica? |  |
-| `confirm.taskSync.drop.explain` | On this computer the value of the platform comes back. What you wrote stays in the history of the task. Nothing is sent. | Su questo computer torna il valore della piattaforma. Quello che hai scritto resta nella storia dell’attività. Non viene inviato nulla. |  |
 | `error.sync-not-kept` | It could not be written on this computer, so nothing was changed. Your choices are still here. | Non si è potuto scrivere su questo computer, quindi non è cambiato nulla. Le tue scelte sono ancora qui. |  |
 | `taskSync.loading` | Looking at what is kept here | Guardo che cosa c’è qui |  |
 | `taskSync.failed` | What is kept here was not read | Quello che c’è qui non si è letto |  |
@@ -468,20 +434,15 @@ How it was made, and what it cannot say:
 | `taskSync.let-go.still-running` | The program that sends it is still running. | Il programma che lo invia è ancora in funzione. |  |
 | `taskSync.let-go.not-there` | It is no longer on the list. | Non è più nell’elenco. |  |
 
-## No drawing of its own: why a write did not happen, and its dialogs (E-05, E-09, E-10, E-13, E-16)
+## The line that says a change, with other names than in the approved dialogs (E-05, E-09, E-10, E-13, E-16)
 
 | Key | English | Italian | Answer |
 |---|---|---|---|
-| `confirm.task.write.mark.added`<br>`task.write.mark.added` | The file now begins with a sign that nobody sees, the byte order mark, which some editors add. It is not part of the text, and is not shown here. | Il file adesso comincia con un segno invisibile, il byte order mark, che alcuni programmi aggiungono. Non fa parte del testo, e qui non si vede. |  |
-| `confirm.task.write.mark.removed`<br>`task.write.mark.removed` | The file no longer begins with the byte order mark, a sign that nobody sees and some editors add. It was not part of the text, and is not shown here. | Il file non comincia più con il byte order mark, un segno invisibile che alcuni programmi aggiungono. Non faceva parte del testo, e qui non si vede. |  |
-| `confirm.task.write.mark.there`<br>`task.write.mark.there` | The file begins with a sign that nobody sees, the byte order mark, which some editors add. It is not part of the text, stays as it is, and is not shown here. | Il file comincia con un segno invisibile, il byte order mark, che alcuni programmi aggiungono. Non fa parte del testo, resta com’è, e qui non si vede. |  |
 | `confirm.task.write.what.state.over` | State, characters: {count}. It replaces a text of {old}, which is on the page | Stato, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
-| `confirm.task.write.what.status.set` | Status in the Project: from “{before}” to “{after}” | Stato nel Project: da «{before}» a «{after}» |  |
 | `confirm.task.write.what.status.none` | Status in the Project: “{before}” is taken away | Stato nel Project: si toglie «{before}» |  |
 | `confirm.task.write.what.status.empty` | Status in the Project: left empty | Stato nel Project: resta senza contenuto |  |
 | `confirm.task.write.what.status.over` | Status in the Project, characters: {count}. It replaces a text of {old}, which is on the page | Stato nel Project, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
 | `confirm.task.write.what.title.over` | Title, characters: {count}. It replaces a text of {old}, which is on the page | Titolo, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
-| `confirm.task.write.what.text.over` | Text, characters: {count}. It replaces a text of {old}, which is on the page | Testo, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
 | `confirm.task.write.what.comment.set` | New comment: from “{before}” to “{after}” | Nuovo commento: da «{before}» a «{after}» |  |
 | `confirm.task.write.what.comment.over` | New comment, characters: {count}. It replaces a text of {old}, which is on the page | Nuovo commento, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
 | `confirm.task.write.what.issue.set`<br>`confirm.task.write.what.create.set` | New task: from “{before}” to “{after}” | Nuova attività: da «{before}» a «{after}» |  |
@@ -495,13 +456,11 @@ How it was made, and what it cannot say:
 | `confirm.task.write.what.branch.empty` | New branch, at the commit: left empty | Nuovo ramo, sul commit: resta senza contenuto |  |
 | `confirm.task.write.what.branch.long` | New branch, at the commit, characters: {count} | Nuovo ramo, sul commit, caratteri: {count} |  |
 | `confirm.task.write.what.branch.over` | New branch, at the commit, characters: {count}. It replaces a text of {old}, which is on the page | Nuovo ramo, sul commit, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
-| `confirm.task.write.what.commit.set` | The branch goes to the commit: from “{before}” to “{after}” | Il ramo passa al commit: da «{before}» a «{after}» |  |
 | `confirm.task.write.what.commit.new` | The branch goes to the commit: “{after}” | Il ramo passa al commit: «{after}» |  |
 | `confirm.task.write.what.commit.none` | The branch goes to the commit: “{before}” is taken away | Il ramo passa al commit: si toglie «{before}» |  |
 | `confirm.task.write.what.commit.empty` | The branch goes to the commit: left empty | Il ramo passa al commit: resta senza contenuto |  |
 | `confirm.task.write.what.commit.long` | The branch goes to the commit, characters: {count} | Il ramo passa al commit, caratteri: {count} |  |
 | `confirm.task.write.what.commit.over` | The branch goes to the commit, characters: {count}. It replaces a text of {old}, which is on the page | Il ramo passa al commit, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
-| `confirm.task.write.what.assignees.set` | Who has it: from {before} to {after} | Chi la segue: da {before} a {after} |  |
 | `confirm.task.write.what.assignees.none` | Who has it: {before} is taken away | Chi la segue: si toglie {before} |  |
 | `confirm.task.write.what.assignees.empty` | Who has it: left empty | Chi la segue: resta senza contenuto |  |
 | `confirm.task.write.what.assignees.over` | Who has it, characters: {count}. It replaces a text of {old}, which is on the page | Chi la segue, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
@@ -524,107 +483,6 @@ How it was made, and what it cannot say:
 | `confirm.task.write.more.commits.over` | Number of commits, characters: {count}. It replaces a text of {old}, which is on the page | Numero di commit, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
 | `confirm.task.write.more.files.set` | Changed lines: from “{before}” to “{after}” | Righe cambiate: da «{before}» a «{after}» |  |
 | `confirm.task.write.more.files.over` | Changed lines, characters: {count}. It replaces a text of {old}, which is on the page | Righe cambiate, caratteri: {count}. Sostituisce un testo di {old}, che è sulla pagina |  |
-| `confirm.task.write.title.state` | Change the state of a task? | Cambiare lo stato di un’attività? |  |
-| `confirm.task.write.title.assignee` | Change who has a task? | Cambiare chi segue un’attività? |  |
-| `confirm.task.write.title.create` | Create a task? | Creare un’attività? |  |
-| `confirm.task.write.title.comment` | Add a comment to a task? | Aggiungere un commento a un’attività? |  |
-| `confirm.task.write.title.fields` | Change the details of a task? | Cambiare i dati di un’attività? |  |
-| `confirm.task.write.title.close` | Close a task? | Chiudere un’attività? |  |
-| `confirm.task.write.title.branch` | Create a branch? | Creare un ramo? |  |
-| `confirm.task.write.title.commit` | Send a commit to a branch? | Mandare un commit su un ramo? |  |
-| `confirm.task.write.rest` | Parts of this change that are done already: {done}. This is the rest. | Parti di questa modifica già fatte: {done}. Questo è il resto. |  |
-| `confirm.task.write.first-rule` | The group decided that this can go without asking. After this yes, in this project the app does it by itself, and tells you each time. | Il gruppo ha deciso che questo può succedere senza chiedere. Dopo questo sì, in questo progetto l’app lo fa da sola, e te lo dice ogni volta. |  |
-| `confirm.task.write.hidden` | It has characters that are not seen. Here a sign takes their place. | Contiene caratteri che non si vedono. Qui al loro posto c’è un segno. |  |
-| `confirm.task.write.cut` | Lines that do not fit here: {count}. The page has all of them. | Righe che qui non ci stanno: {count}. Sulla pagina ci sono tutte. |  |
-| `confirm.task.write.let-go` | Stop waiting for {platform}? | Non aspettare più {platform}? |  |
-| `confirm.task.write.let-go.candidates` | It may be one of these, or these may only look like it: {numbers}. For a comment it is the number at the end of its link. | Può essere uno di questi, oppure questi gli somigliano soltanto: {numbers}. Per un commento è il numero alla fine del suo link. |  |
-| `confirm.task.write.let-go.some-candidates` | It may be one of these, and there may be more: {numbers}. For a comment it is the number at the end of its link. | Può essere uno di questi, e possono essercene altri: {numbers}. Per un commento è il numero alla fine del suo link. |  |
-| `confirm.task.write.let-go.time` | The clock of this computer was ahead when this was sent, so the app cannot tell when that was. If it was a few minutes ago, it may still arrive. | Al momento dell’invio l’orologio di questo computer era avanti, quindi l’app non sa a che ora è stato. Se era pochi minuti fa, può ancora arrivare. |  |
-| `confirm.task.write.let-go.program` | The program that sent this may still be at work: there is one with the same number. It may still be sending, or it may be another program. | Il programma che lo ha inviato può essere ancora al lavoro: ce n’è uno con lo stesso numero. Può stare ancora inviando, oppure è un altro programma. |  |
-| `confirm.task.write.let-go.explain` | The app does not know whether this was written. Look on {platform} first. After this yes the app forgets it: if you ask for the same thing again, it may be there twice. | L’app non sa se questo è stato scritto. Prima guarda su {platform}. Dopo questo sì l’app lo dimentica: se chiedi di nuovo la stessa cosa, può esserci due volte. |  |
-| `confirm.task.write.let-go.list` | Put the list of the writes aside? | Mettere da parte l’elenco delle scritture? |  |
-| `confirm.task.write.let-go.list.explain` | The app cannot read the list of what it was writing. Look on the platform first, whether something is half done. After this yes the app begins a new list, and can write again. | L’app non riesce a leggere l’elenco di quello che stava scrivendo. Prima guarda sulla piattaforma se qualcosa è rimasto a metà. Dopo questo sì l’app comincia un elenco nuovo, e può scrivere di nuovo. |  |
-| `confirm.task.write.it-is-this` | Is number {number} the one that you sent? | È la numero {number} quella che hai mandato? | 2 |
-| `confirm.task.write.it-is-this.explain` | The app cannot prove it. After this yes it takes it for yours, and the history says that you said so. Nothing is sent to {platform}. | L’app non può provarlo. Dopo questo sì la considera tua, e la storia dice che l’hai detto tu. Non parte nulla verso {platform}. | 2 |
-| `confirm.task.write.it-is-this.not-whole` | A part of the history of the writes cannot be read. This one may be of an earlier write. | Una parte della storia delle scritture non si legge. Questa può essere di una scrittura precedente. | 2 |
-| `task.write.reason.no-network` | No answer came from the platform. | Dalla piattaforma non è arrivata risposta. |  |
-| `task.write.reason.not-signed-in` | Nobody is signed in to the program of the platform. | Nel programma della piattaforma nessuno ha fatto l’accesso. |  |
-| `task.write.reason.no-right` | This account may not do it. | Questo account non può farlo. |  |
-| `task.write.reason.not-found-or-no-right` | It is not there, or this account may not see it. | Non c’è, o questo account non può vederlo. |  |
-| `task.write.reason.too-many-requests` | The platform had too many requests. Try again later. | La piattaforma ha avuto troppe richieste. Riprova più tardi. |  |
-| `task.write.reason.unexpected-answer` | The answer was not one that the app knows. | La risposta non è una di quelle che l’app conosce. |  |
-| `task.write.reason.stopped` | It was stopped before it was sent. | È stato fermato prima dell’invio. |  |
-| `task.write.reason.too-large` | It is too large for the app. | È troppo grande per l’app. |  |
-| `task.write.reason.program-missing` | The program of the platform is not on this computer. | Il programma della piattaforma non è su questo computer. |  |
-| `task.write.reason.already-so` | It is already so. There is nothing to write. | È già così. Non c’è nulla da scrivere. |  |
-| `task.write.reason.changed` | Something changed in the meantime. | Nel frattempo qualcosa è cambiato. |  |
-| `task.write.reason.not-allowed` | This cannot be written. | Questo non si può scrivere. |  |
-| `task.write.detail.address-rewritten` | The settings of git on this computer send this address to another one. | Le impostazioni di git di questo computer portano questo indirizzo a un altro. |  |
-| `task.write.detail.archived` | The project is archived on the platform, and can only be read. | Sulla piattaforma il progetto è archiviato, e si può solo leggere. |  |
-| `task.write.detail.bad-change` | The change is not one that the app can make. | La modifica non è una di quelle che l’app sa fare. |  |
-| `task.write.detail.branch-in-use` | Somebody is working on this branch in a folder of this computer. | Qualcuno sta lavorando su questo ramo in una cartella di questo computer. |  |
-| `task.write.detail.branch-is-there` | A branch with this name is there already. | Un ramo con questo nome c’è già. |  |
-| `task.write.detail.branch-moved` | The branch is no longer where it was. | Il ramo non è più dov’era. |  |
-| `task.write.detail.by-anybody` | It is as you asked. It may have been done by somebody else. | È come hai chiesto. Può averlo fatto un’altra persona. |  |
-| `task.write.detail.cannot-be-assigned` | One of these people cannot be given tasks here. | A una di queste persone qui non si possono dare attività. |  |
-| `task.write.detail.changed-by-another` | Somebody changed it in the meantime. Read it again. | Nel frattempo qualcuno l’ha cambiato. Leggi di nuovo. |  |
-| `task.write.detail.changed-since` | It was touched after the attempt, so the app cannot tell what happened. | È stato toccato dopo il tentativo, quindi l’app non può dire che cosa è successo. |  |
-| `task.write.detail.claude-silent` | Claude Code did not say which plugins are on this computer. | Claude Code non ha detto quali plugin ci sono su questo computer. |  |
-| `task.write.detail.clocks-differ` | The clock of this computer and that of the platform are too far apart. | L’orologio di questo computer e quello della piattaforma sono troppo distanti. |  |
-| `task.write.detail.default-branch` | The app never writes on the main branch this way. | L’app non scrive mai in questo modo sul ramo principale. |  |
-| `task.write.detail.did-not-happen` | It did not arrive. You can ask for it again. | Non è arrivato. Puoi chiederlo di nuovo. |  |
-| `task.write.detail.git-refused` | git could not do it. | git non è riuscito a farlo. |  |
-| `task.write.detail.key-not-found` | There is no key under the name that you gave, or the place where the system keeps it is locked. | Con il nome che hai dato non c’è nessuna chiave, oppure il posto dove il sistema la tiene è bloccato. |  |
-| `task.write.detail.key-refused` | Jira does not accept the key with this email. It may have expired. | Jira non accetta la chiave con questa email. Può essere scaduta. |  |
-| `task.write.detail.leads-elsewhere` | That step now leads to another state. | Adesso quel passaggio porta a un altro stato. |  |
-| `task.write.detail.list-may-lag` | The new task is not in the list, but the list can be late. Look on the platform. | La nuova attività non è nell’elenco, ma l’elenco può essere in ritardo. Guarda sulla piattaforma. |  |
-| `task.write.detail.list-not-read` | The list of the writes that are not over cannot be read. | L’elenco delle scritture non finite non si può leggere. |  |
-| `task.write.detail.may-be-ours` | This account made something that may be this one, or may only look like it. Look on the platform. | Questo account ha creato qualcosa che può essere questo, oppure gli somiglia soltanto. Guarda sulla piattaforma. |  |
-| `task.write.detail.moved` | It has another place or another name on the platform now. | Sulla piattaforma adesso ha un altro posto o un altro nome. |  |
-| `task.write.detail.needs-fields` | The platform asks for something more for this step. Do it there. | Per questo passaggio la piattaforma chiede qualcosa in più. Fallo là. |  |
-| `task.write.detail.needs-push` | It takes the right to write in the code of the project. | Serve il diritto di scrivere nel codice del progetto. |  |
-| `task.write.detail.needs-signature` | The project wants signed commits, and those of the app are not signed. | Il progetto vuole commit firmati, e quelli dell’app non lo sono. |  |
-| `task.write.detail.needs-triage` | It takes the right to manage the tasks of the project, which GitHub calls triage. | Serve il diritto di gestire le attività del progetto, che GitHub chiama triage. |  |
-| `task.write.detail.never-by-rule` | A rule may never do this: a person has to press. | Una regola non può mai farlo: deve premere una persona. |  |
-| `task.write.detail.no-answer` | It may have arrived all the same. | Può essere arrivato lo stesso. |  |
-| `task.write.detail.no-answer-yet` | The app stopped while it was waiting for the answer. | L’app si è fermata mentre aspettava la risposta. |  |
-| `task.write.detail.no-commit` | The platform does not have this commit. | La piattaforma non ha questo commit. |  |
-| `task.write.detail.no-issues` | This project keeps no tasks on the platform. | Questo progetto non tiene attività sulla piattaforma. |  |
-| `task.write.detail.no-key-name` | The app does not know under which name you keep your key for this site. | L’app non sa con quale nome tieni la tua chiave per questo sito. |  |
-| `task.write.detail.no-kind` | The project does not have this type of task, or has switched it off. | Il progetto non ha questo tipo di attività, oppure l’ha spento. |  |
-| `task.write.detail.no-label` | One of these labels is not there. Create it on the platform first. | Una di queste etichette non c’è. Prima creala sulla piattaforma. |  |
-| `task.write.detail.no-repository` | The open folder is not a repository that git can read. | La cartella aperta non è un repository che git sa leggere. |  |
-| `task.write.detail.no-rule` | There is no rule that is about this. | Non c’è una regola che riguardi questo. |  |
-| `task.write.detail.no-status` | The Project does not have this status, or has it twice. | Il Project non ha questo stato, o lo ha due volte. |  |
-| `task.write.detail.node-missing` | Node.js is not on this computer, or is too old to run the program. | Su questo computer Node.js non c’è, o è troppo vecchio per far partire il programma. |  |
-| `task.write.detail.not-a-file` | A link or a folder is where the file should go. | Dove deve andare il file c’è un collegamento o una cartella. |  |
-| `task.write.detail.not-after` | The new commit does not come after the one that is there. | Il nuovo commit non viene dopo quello che c’è. |  |
-| `task.write.detail.not-an-issue` | This number is of a pull request. | Questo numero è di una pull request. |  |
-| `task.write.detail.not-kept` | The app could not save what it was doing on this computer. | L’app non è riuscita a salvare su questo computer quello che faceva. |  |
-| `task.write.detail.not-of-the-task` | The name of the branch does not have the key of the task. | Il nome del ramo non ha la chiave dell’attività. |  |
-| `task.write.detail.not-offered` | The platform does not allow this change of state now. The app does not try another one. | La piattaforma adesso non permette questo cambio di stato. L’app non ne prova un altro. |  |
-| `task.write.detail.not-one-commit` | There is more than one commit to send, or it joins two branches. The app sends one at a time, so that you see all of it. | C’è più di un commit da mandare, oppure il commit unisce due rami. L’app ne manda uno alla volta, così lo vedi tutto. |  |
-| `task.write.detail.not-seen` | It is not there now, but it may have been, so nobody knows whether it arrived. Look on the platform. | Adesso non c’è, ma può esserci stato, quindi non si sa se è arrivato. Guarda sulla piattaforma. |  |
-| `task.write.detail.not-there` | This write is no longer on the list. | Questa scrittura non è più nell’elenco. |  |
-| `task.write.detail.one-at-a-time` | Another write for this task, or for the same thing on the platform, is going on. | È in corso un’altra scrittura per questa attività, o per la stessa cosa sulla piattaforma. |  |
-| `task.write.detail.one-is-unknown` | Nobody knows yet how an earlier write ended, for this task or for the same thing on the platform. Look at that one first. | Non si sa ancora come è finita una scrittura precedente, per questa attività o per la stessa cosa sulla piattaforma. Prima guarda quella. |  |
-| `task.write.detail.other-account` | Another account is signed in now. | Adesso l’accesso è di un altro account. |  |
-| `task.write.detail.other-item` | This line of the Project is of another task. | Questa riga del Project è di un’altra attività. |  |
-| `task.write.detail.other-site` | The key is of another site. | La chiave è di un altro sito. |  |
-| `task.write.detail.platform-refused` | The platform refused it. | La piattaforma ha detto di no. |  |
-| `task.write.detail.plugin-missing` | The plugin of {product} that reads Jira is not on this computer, or is switched off. | Il plugin di {product} che legge Jira non è su questo computer, o è spento. |  |
-| `task.write.detail.program-error` | The program of the platform failed. | Il programma della piattaforma non ha funzionato. |  |
-| `task.write.detail.project-closed` | The Project is closed. | Il Project è chiuso. |  |
-| `task.write.detail.project-scope` | This sign-in may not write in the Project. | Con questo accesso non si può scrivere nel Project. |  |
-| `task.write.detail.read-back-differs` | What is there now is not what was sent. | Quello che c’è adesso non è quello che è stato inviato. |  |
-| `task.write.detail.same-files` | The files are already like this. | I file sono già così. |  |
-| `task.write.detail.still-running` | The program that sends it is still running. | Il programma che lo invia è ancora in funzione. |  |
-| `task.write.detail.store-not-read` | The place where the system keeps the keys could not be read. | Non si è potuto leggere il posto dove il sistema tiene le chiavi. |  |
-| `task.write.detail.time-not-known` | The clock of this computer was ahead when this was sent, so the app cannot tell whether it may still arrive. Look on the platform. | L’orologio di questo computer era avanti quando questo è stato inviato, quindi l’app non sa se può ancora arrivare. Guarda sulla piattaforma. |  |
-| `task.write.detail.too-early` | It may still arrive. Look again in a few minutes. | Può ancora arrivare. Guarda di nuovo tra qualche minuto. |  |
-| `task.write.detail.too-late` | Too much time went by before it could be sent. | È passato troppo tempo prima di poterlo inviare. |  |
-| `task.write.detail.too-many` | Too many things there may be this one. Look on the platform. | Là sono troppe le cose che possono essere questa. Guarda sulla piattaforma. |  |
-| `task.write.history-not-read` | A part of the history of the writes cannot be read. What is named here may be of an earlier write. | Una parte della storia delle scritture non si legge. Quello che è nominato qui può essere di una scrittura precedente. |  |
 
 ## E-13 and E-14, the analysis: reading and correcting
 
@@ -715,9 +573,6 @@ How it was made, and what it cannot say:
 | `analysis.refused.no-main-branch` | git does not know the main branch of the platform here. This command tells it: git remote set-head origin --auto | Qui git non conosce il ramo principale della piattaforma. Glielo dice questo comando: git remote set-head origin --auto |  |
 | `analysis.refused.no-commit` | This repository has no commit yet. | Questo repository non ha ancora nessun commit. |  |
 | `analysis.refused.unnamed` | git could not do it. | git non è riuscito a farlo. |  |
-| `confirm.analysis.delete` | Delete this paragraph? | Cancellare questo paragrafo? |  |
-| `confirm.analysis.discard` | Throw your corrections away? | Buttare via le tue correzioni? |  |
-| `confirm.analysis.discard.what` | They are only on this computer, and cannot be brought back. The versions that are saved stay. | Sono solo su questo computer, e non si recuperano. Le versioni salvate restano. |  |
 | `error.task-gone` | The app has no record of this task any more. | L’app non ha più questa attività. |  |
 | `error.draft-not-written` | The draft cannot be written on this computer. Perhaps the disk is full or the folder is locked. | La bozza non si scrive su questo computer. Forse il disco è pieno o la cartella è bloccata. |  |
 | `error.analysis-unreadable` | The app cannot read this text as an analysis. | L’app non riesce a leggere questo testo come un’analisi. |  |
@@ -804,24 +659,11 @@ How it was made, and what it cannot say:
 | `analysisApproval.stop.task-gone` | The task is not in the app any more. | L’attività non è più nell’app. |  |
 | `analysisApproval.stop.task-not-read` | The text of the task was not read from the platform, so nobody knows whether it is still the same. | Il testo dell’attività non è stato letto dalla piattaforma, quindi nessuno sa se è ancora lo stesso. |  |
 | `analysisApproval.stop.task-changed` | The text of the task on the platform is another one. Bring it here with an import, look at the analysis, then answer. | Sulla piattaforma il testo dell’attività è un altro. Portalo qui con un’importazione, guarda l’analisi, poi rispondi. |  |
-| `analysisApproval.stop.author-not-read` | git did not say what your name is on this computer. Without it the app cannot tell whether you wrote a part of this analysis, and cannot sign an answer. Try again. | git non ha detto come ti chiami su questo computer. Senza saperlo l’app non può dire se hai scritto una parte di questa analisi, e non può firmare una risposta. Riprova. |  |
-| `analysisApproval.stop.no-author` | git does not know your name on this computer. Set it with: git config --global user.name and git config --global user.email | Su questo computer git non conosce il tuo nome. Dillo con: git config --global user.name e git config --global user.email |  |
 | `analysisApproval.stop.no-yes` | There is no yes of yours to take back. | Non c’è un tuo sì da ritirare. |  |
 | `analysisApproval.stop.look-first` | First look whether the last thing sent arrived. | Prima guarda se l’ultima cosa mandata è arrivata. |  |
 | `analysisApproval.stop.cancelled` | You did not agree to sending it. | Non hai accettato di mandarlo. |  |
 | `analysisApproval.stop.facts-not-read` | A part of the task was not read: its text, or how far the work is. Read it again first. | Una parte dell’attività non è stata letta: il suo testo, o a che punto è il lavoro. Prima rileggi. |  |
 | `analysisApproval.stop.did-not-arrive` | It did not arrive on the platform. You can do it again. | Non è arrivato sulla piattaforma. Puoi rifarlo. |  |
-| `confirm.analysisApproval.who` | You answer as {name}. | Rispondi come {name}. |  |
-| `confirm.analysisApproval.own` | You wrote a part of it yourself. That stays written too. | Ne hai scritto una parte tu. Resta scritto anche questo. |  |
-| `confirm.analysisApproval.lets.code` | The analysis says that no code changes, so nobody will have to write or run the tests. Where it says so: {point} | L’analisi dice che il codice non cambia, quindi nessuno dovrà scrivere o eseguire le prove. Dove lo dice: {point} |  |
-| `confirm.analysisApproval.lets.customer-data` | The analysis says that no data of customers is touched, so the security check can be left out. Where it says so: {point} | L’analisi dice che non si toccano dati dei clienti, quindi il controllo di sicurezza può mancare. Dove lo dice: {point} |  |
-| `confirm.analysisApproval.yes.there` | After it the development can be started. A second question asks before it is sent to the platform. | Dopo si può avviare lo sviluppo. Una seconda domanda chiede prima di mandarlo alla piattaforma. |  |
-| `confirm.analysisApproval.yes.here` | It is written on this computer only. | Si scrive solo su questo computer. |  |
-| `confirm.analysisApproval.withdraw` | Take back the yes to version {version} of the analysis of {key}? | Ritirare il sì alla versione {version} dell’analisi di {key}? |  |
-| `confirm.analysisApproval.withdraw.what` | In this app, no step of this task that has not begun can begin any more. | In questa app non comincia più nessun passo di questa attività che non sia già cominciato. |  |
-| `confirm.analysisApproval.withdraw.read` | The others read the reason in the repository. A second question asks before it is sent. | Gli altri leggono il motivo nel repository. Una seconda domanda chiede prima di mandarlo. |  |
-| `confirm.analysisApproval.drop` | Keep the yes to the analysis of {key}? | Tenere il sì all’analisi di {key}? |  |
-| `confirm.analysisApproval.drop.what` | You had taken the yes back, but that was never sent. The app forgets it, and the steps of this task can go on. | Avevi ritirato il sì, ma il ritiro non è mai partito. L’app lo dimentica, e i passi di questa attività possono andare avanti. |  |
 | `error.approval-reason` | Write why, in 200 characters at most. | Scrivi perché, in 200 caratteri al massimo. |  |
 | `error.approval-reason-form` | The reason has characters that nobody sees, or something that looks like a key. Write it again by hand. | Nel motivo ci sono caratteri che nessuno vede, o qualcosa che sembra una chiave. Riscrivilo a mano. |  |
 | `error.approvals-not-read` | The answers that are there cannot be read. Nothing was written. | Le risposte che ci sono non si riescono a leggere. Non è stato scritto nulla. |  |
@@ -926,10 +768,6 @@ How it was made, and what it cannot say:
 | `documents.left.cut` | text after a part that never ends | testo dopo una parte che non finisce mai |  |
 | `documents.left.hidden` | characters that are not seen, each shown as a mark | caratteri che non si vedono, ognuno mostrato con un segno |  |
 | `documents.left.deep` | lists and quotes too deep in each other | elenchi e citazioni troppo in profondità |  |
-| `confirm.documents.web` | Open this address in the browser? | Aprire questo indirizzo nel browser? |  |
-| `confirm.documents.web.explain` | It is written in a document of the project, and leads out of the app. This is the whole address: | È scritto in un documento del progetto, e porta fuori dall’app. Questo è l’indirizzo intero: |  |
-| `confirm.documents.mail` | Write to this address? | Scrivere a questo indirizzo? |  |
-| `confirm.documents.mail.explain` | It is written in a document of the project, and opens your e-mail program. This is the whole address: | È scritto in un documento del progetto, e apre il tuo programma di posta. Questo è l’indirizzo intero: |  |
 
 ## E-21, the result
 
@@ -964,51 +802,6 @@ How it was made, and what it cannot say:
 | `result.stood-in.unnamed` | {agent} stood in for {kind} and is not the specialist. The name of who chose it is not known. | {agent} ha sostituito per {kind} e non è lo specialista. Il nome di chi lo ha scelto non è noto. |  |
 | `result.team.unread` | The file of the team could not be read: whether somebody stood in is not known. | Il file della squadra non si legge: se qualcuno ha sostituito non è noto. |  |
 | `result.unreadable` | The branch could not be read. Nothing is said of the conditions. | Non sono riuscito a leggere il ramo. Delle condizioni non dico nulla. |  |
-
-## E-30, what happens by itself
-
-| Key | English | Italian | Answer |
-|---|---|---|---|
-| `confirm.taskRules.title` | Write in the project what happens by itself? | Scrivere nel progetto che cosa succede da solo? |  |
-
-## No drawing: the copy of the tasks (Settings)
-
-| Key | English | Italian | Answer |
-|---|---|---|---|
-| `taskCopy.explain` | The app keeps a copy of the tasks of each project on this computer. Nobody else sees it. | L’app tiene su questo computer una copia delle attività di ogni progetto. Nessun altro la vede. | 14 |
-| `taskCopy.no-project` | Open a project to see its copy here. | Apri un progetto per vedere qui la sua copia. | 14 |
-| `taskCopy.not-read` | The tasks could not be read, so what would be lost is not known. | Le attività non si leggono, quindi non si sa che cosa andrebbe perso. | 14 |
-| `taskCopy.none` | This project has no tasks in the app. | Questo progetto non ha attività nell’app. | 14 |
-| `taskCopy.count` | Tasks of this project: {count}. | Attività di questo progetto: {count}. | 14 |
-| `taskCopy.local` | Only on this computer: {count}. Nobody can recover them once they are deleted. | Solo su questo computer: {count}. Una volta cancellate, nessuno può recuperarle. | 14 |
-| `taskCopy.unsent` | With changes that were not sent: {count}. The changes would be lost. | Con modifiche non inviate: {count}. Le modifiche andrebbero perse. | 14 |
-| `taskCopy.broken` | These cannot be read, so nobody knows what would be lost with them: {keys}. | Queste non si leggono, quindi nessuno sa che cosa andrebbe perso: {keys}. | 14 |
-| `taskCopy.forget` | Delete the copy from this computer | Cancella la copia da questo computer | 14 |
-| `taskCopy.forget.explain` | It asks first. On GitHub and Jira nothing changes. | Prima lo chiede. Su GitHub e Jira non cambia nulla. | 14 |
-| `taskCopy.cancelled` | Nothing was deleted. | Non è stato cancellato nulla. | 14 |
-| `taskCopy.nothing` | There was nothing to delete. | Non c’era nulla da cancellare. | 14 |
-| `taskCopy.deleted` | The copy of the tasks was deleted from this computer. | La copia delle attività è stata cancellata da questo computer. | 14 |
-| `taskCopy.deleted.kept` | The copy was deleted. The app still remembers what it did on the platform for some tasks, so that nothing is sent twice: {count}. | La copia è stata cancellata. Di alcune attività l’app ricorda ancora che cosa ha fatto sulla piattaforma, per non inviare nulla due volte: {count}. | 14 |
-| `error.task-copy-changed` | While you were answering, something new was added that the question did not name. Nothing was deleted: press again to see it. | Mentre rispondevi si è aggiunto qualcosa di nuovo, che la domanda non nominava. Non è stato cancellato nulla: premi di nuovo per vederlo. | 14 |
-| `error.task-copy-not-deleted` | The files could not all be deleted, so some of the copy is still on this computer. Press again to finish. | Non tutti i file si sono potuti cancellare, quindi una parte della copia è ancora su questo computer. Premi di nuovo per finire. | 14 |
-| `confirm.taskCopy.title` | Delete the copy of the tasks from this computer? | Cancellare la copia delle attività da questo computer? | 14 |
-| `confirm.taskCopy.project` | Project: {name}. Tasks in the copy: {count}. | Progetto: {name}. Attività nella copia: {count}. | 14 |
-| `confirm.taskCopy.platform` | On GitHub and Jira nothing changes: the tasks that are there can be imported again. | Su GitHub e Jira non cambia nulla: le attività che sono lì si possono importare di nuovo. | 14 |
-| `confirm.taskCopy.local` | Only on this computer, and nobody can recover them: {count} | Solo su questo computer, e nessuno può recuperarle: {count} | 14 |
-| `confirm.taskCopy.unsent` | Changes that were not sent, and are lost: {count} | Modifiche non inviate, che si perdono: {count} | 14 |
-| `confirm.taskCopy.more` | and {count} more, by name on the page behind this question | e altre {count}, per nome nella pagina dietro questa domanda | 14 |
-| `confirm.taskCopy.unread` | They cannot be read, so nobody knows what is lost with them: {keys} | Non si leggono, quindi nessuno sa che cosa si perde: {keys} | 14 |
-| `confirm.taskCopy.unread.more` | They cannot be read, so nobody knows what is lost with them: {keys} and {count} more, on the page behind this question | Non si leggono, quindi nessuno sa che cosa si perde: {keys} e altre {count}, nella pagina dietro questa domanda | 14 |
-| `confirm.taskCopy.not-whole` | The list of the tasks was damaged once. Tasks that are missing from the list are not deleted, and stay on the disk. | L’elenco delle attività si era danneggiato. Le attività che mancano dall’elenco non vengono cancellate, e restano sul disco. | 14 |
-| `confirm.taskCopy.held` | Tasks with something sent whose outcome is not known: {count}. The app goes on remembering it, so that nothing is sent twice. | Attività con un invio di cui non si sa l’esito: {count}. L’app continua a ricordarlo, per non inviare nulla due volte. | 14 |
-
-## E-48, the key of Jira (drawing not approved yet)
-
-| Key | English | Italian | Answer |
-|---|---|---|---|
-| `confirm.jira.title` | Use this key for Jira? | Usare questa chiave per Jira? |  |
-| `confirm.jira.site` | The key is sent to {site}, and to no other site. | La chiave viene inviata a {site}, e a nessun altro sito. |  |
-| `confirm.jira.explain` | The app keeps only the name. The key stays where you put it. | L’app tiene solo il nome. La chiave resta dove l’hai messa. |  |
 
 ## E-31, the workspace
 
@@ -1188,35 +981,6 @@ How it was made, and what it cannot say:
 | `engineCheck.silent.explain` | Claude Code did not answer within 10 seconds. It may be busy: that does not mean that it is missing. | Claude Code non ha risposto entro 10 secondi. Può essere occupato: non vuol dire che manchi. | 19 |
 | `engineCheck.stopped.explain` | Claude Code is there, but it ended without saying its version. Nothing was changed. | Claude Code c’è, ma si è chiuso senza dire la versione. Niente è cambiato. | 19 |
 | `engineCheck.before` | The check before this one was made on {time}. | Il controllo prima di questo: {time}. | 19 |
-
-## E-39, a folder that is still taken
-
-| Key | English | Italian | Answer |
-|---|---|---|---|
-| `confirm.engine.release.anywhere` | Nobody knows which folder: it could be any of them. | Non si sa quale cartella: può essere una qualsiasi. |  |
-| `confirm.engine.release.since` | A program started there on {since}, and may still be at work. | Un programma è partito lì il {since}, e può essere ancora al lavoro. |  |
-| `confirm.engine.release.since-unknown` | A program may still be at work there. Nobody knows since when. | Un programma può essere ancora al lavoro lì. Non si sa da quando. |  |
-| `confirm.engine.release.look` | With this you state that no program is at work there. Do it only if you have looked. | Così dichiari che lì nessun programma è al lavoro. Fallo solo se hai controllato. |  |
-| `confirm.engine.release.damage` | If one is still there, two programs together can damage the work. Your name and the time are written down. | Se ce n’è ancora uno, due programmi insieme possono rovinare il lavoro. Restano scritti il tuo nome e l’ora. |  |
-| `confirm.engine.phase.draft` | It was preparing a draft. | Stava preparando una bozza. |  |
-| `confirm.engine.phase.analysis` | It was doing the analysis. | Stava facendo l’analisi. |  |
-| `confirm.engine.phase.analysis-changes` | It was correcting the analysis. | Stava correggendo l’analisi. |  |
-| `confirm.engine.phase.tests` | It was writing the tests. | Stava scrivendo i test. |  |
-| `confirm.engine.phase.code` | It was writing the code. | Stava scrivendo il codice. |  |
-| `confirm.engine.phase.documents` | It was writing the documents. | Stava scrivendo i documenti. |  |
-| `confirm.engine.phase.checks` | It was checking the work. | Stava controllando il lavoro. |  |
-| `confirm.engine.phase.changes` | It was making the changes that were asked for. | Stava facendo le modifiche richieste. |  |
-| `confirm.engine.phase.prepare-release` | It was preparing the release. | Stava preparando il rilascio. |  |
-
-## No drawing: the yes to an agent, and to the first run
-
-| Key | English | Italian | Answer |
-|---|---|---|---|
-| `confirm.engine.allow.title` | Allow {tool}, this once? | Consentire {tool}, solo questa volta? |  |
-| `confirm.engine.allow.once` | An agent asks for this. The yes is for this time only. | Lo chiede un agente. Il sì vale solo per questa volta. |  |
-| `confirm.engine.first.title` | Let agents work in this project? | Far lavorare gli agenti in questo progetto? |  |
-| `confirm.engine.first.account` | Claude Code works in a copy of the project, with your account and at your cost. | Claude Code lavora in una copia del progetto, con il tuo account e a tue spese. |  |
-| `confirm.engine.first.left-out` | The app tells Claude Code to use only your settings, and to leave out those that the project has for it: settings, commands that start by themselves, skills, agents and written instructions. | L’app dice a Claude Code di usare solo le tue impostazioni, e di lasciare fuori quelle che il progetto ha per lui: impostazioni, comandi che partono da soli, skill, agenti e istruzioni scritte. |  |
 
 ## Lines of the history of the app (no screen of the parts; near E-38)
 
