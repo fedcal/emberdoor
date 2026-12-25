@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { paths } from './emberdoor.mjs';
+import { KINDS } from './stack-data.mjs';
 
 export const RECEIPT_STATES = Object.freeze(['completed', 'verified', 'partly', 'accepted', 'blocked', 'not-verified']);
 /** The gate refuses a stop at most this many times in one turn. */
@@ -20,6 +21,14 @@ export const MAX_BLOCKS = 2;
 const DONE = new Set(['verified', 'accepted']);
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? v : []);
+const isKind = (v) => KINDS.includes(v);
+const isCriterion = (v) => typeof v === 'string' && /^AC-\d{1,4}$/.test(v);
+/** The values of the expected form, and how many others there are: a free text is not repeated in a message. */
+function namedOnly(values, isExpected) {
+  const expected = values.filter(isExpected);
+  const others = values.length - expected.length;
+  return [expected.join(', '), others ? `${others} not shown` : ''].filter(Boolean).join(' and ');
+}
 
 export const reportableAsDone = (receipt) => DONE.has(receipt?.state) && receiptProblems(receipt).length === 0;
 
@@ -40,14 +49,14 @@ export function receiptProblems(r) {
   if (r.state !== 'accepted' && r.acceptedBy !== null && r.acceptedBy !== undefined) problems.push('#/acceptedBy: only an accepted receipt names an acceptor');
   if (DONE.has(r.state) || r.state === 'partly') {
     const backed = commands.some((c) => (c.exitCode === 0 || c.provedBy === 'output') && c.startedAfterLastEdit === true && (!requires.length || c.kind === 'check' || requires.includes(c.kind)));
-    if (!backed) problems.push(`#/commands: a ${r.state} receipt needs a command of a required kind (${requires.join(', ') || 'any'}) that exited 0 after the last edit`);
-    if (list(acceptance.unmet).length) problems.push(`#/acceptance/unmet: a ${r.state} receipt has no unmet criterion (${list(acceptance.unmet).join(', ')})`);
+    if (!backed) problems.push(`#/commands: a ${r.state} receipt needs a command of a required kind (${namedOnly(requires, isKind) || 'any'}) that exited 0 after the last edit`);
+    if (list(acceptance.unmet).length) problems.push(`#/acceptance/unmet: a ${r.state} receipt has no unmet criterion (${namedOnly(list(acceptance.unmet), isCriterion)})`);
   }
   if (r.acceptance !== undefined && !(typeof acceptance.requirement === 'string' && acceptance.requirement)) {
     problems.push('#/acceptance/requirement: an acceptance block names the requirement.v1 it was attached from; a receipt with none attached has no acceptance block');
   }
   if (list(acceptance.unverified).length && !limitations.length) {
-    problems.push(`#/limitations: must not be empty while an acceptance criterion is unverified (${list(acceptance.unverified).join(', ')})`);
+    problems.push(`#/limitations: must not be empty while an acceptance criterion is unverified (${namedOnly(list(acceptance.unverified), isCriterion)})`);
   }
   commands.forEach((c, i) => {
     if (c.tests !== null && c.tests !== undefined && !c.runner) problems.push(`#/commands/${i}/tests: counts need a known runner; for an unknown runner they are null`);

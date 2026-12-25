@@ -30,6 +30,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defaultPluginsDir, pluginRoots } from './plugins.mjs';
+import { shown, shownJson } from './write-rules.mjs';
 
 export const PLUGIN_CONFIG_FILE = path.join('data', 'config-keys.json');
 export const PLUGIN_KEY_TYPES = Object.freeze(['boolean', 'string', 'number', 'object', 'array']);
@@ -71,13 +72,13 @@ function parseDeclaration(raw, reserved) {
 const expected = (types) => types.map((t) => TYPE_WORDS[t]).join(' or ');
 
 function issuesOf(ns, entry, value) {
-  if (!isObject(value)) return [`config.json: "${ns}" must be an object (the settings of ${entry.plugin}), got ${JSON.stringify(value)}`];
+  if (!isObject(value)) return [`config.json: "${ns}" must be an object (the settings of ${entry.plugin}), got ${shownJson(value)}`];
   const issues = [];
   for (const [key, v] of Object.entries(value)) {
     const decl = Object.hasOwn(entry.keys, key) ? entry.keys[key] : null;
-    if (!decl) issues.push(`config.json: unknown setting "${ns}.${key}" — ${entry.plugin} declares no such key`);
+    if (!decl) issues.push(`config.json: unknown setting "${ns}.${shown(key)}" — ${entry.plugin} declares no such key`);
     else if (!decl.types.some((t) => TYPE_CHECK[t](v))) {
-      issues.push(`config.json: "${ns}.${key}" must be ${expected(decl.types)}, got ${JSON.stringify(v)} — declared by ${entry.plugin}`);
+      issues.push(`config.json: "${ns}.${key}" must be ${expected(decl.types)}, got ${shownJson(v)} — declared by ${entry.plugin}`);
     }
   }
   return issues;

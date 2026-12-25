@@ -966,7 +966,7 @@ INVALID against strike.v1:
 [exit 1]
 
 $ emberdoor validate strike.v1 tmp/broken.json
-INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property name or '}' in JSON at position 1 (line 1 column 2))
+INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json

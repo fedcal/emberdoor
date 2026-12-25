@@ -19,6 +19,7 @@ import {
 } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
 import { safeWrite, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
+import { shown } from '../lib/write-rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
@@ -315,7 +316,7 @@ const handlers = {
     // Authoritative fields last: a data.schema in the caller's payload otherwise
     // overwrote the id the artifact was actually validated against.
     const payload = envelope(data, schema, agent);
-    refuseSecret(ROOT, 'blackboard_write', 'this artifact', payload); // before the contract, whose errors quote values
+    refuseSecret(ROOT, 'blackboard_write', 'this artifact', { wave, payload }); // before anything is said about it; the wave names a folder
     const errors = validateArtifact(loaded, payload);
     if (errors.length) {
       return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
@@ -328,7 +329,7 @@ const handlers = {
     const items = Array.isArray(payload) ? payload.length : 1;
     recordMetric(ROOT, { kind: 'blackboard_write', wave: brief(wave), agent: brief(agent), schema, items, bytes: body.length });
     return text(
-      `Wrote ${path.relative(ROOT, file)} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
+      `Wrote ${shown(path.relative(ROOT, file))} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
         `Return to your caller ONLY this path and a summary of at most ${cfg.handoffSummaryTokenBudget} tokens.`,
     );
   },
@@ -411,7 +412,7 @@ function resourceRead(uri) {
     const book = file && readInside(ROOT, file);
     if (typeof book === 'string') return book;
   }
-  throw new Error(`Unknown resource: ${uri}`);
+  throw new Error(`Unknown resource: ${brief(uri)}`);
 }
 
 /* ---------------------------------------------------------------- helpers */
@@ -422,10 +423,11 @@ function text(value, isError = false) {
 /**
  * Echo a caller-supplied string back into a message without letting it dominate the reply
  * — or the metrics file. Every tool here promises "the smallest useful payload"; reflecting
- * an unbounded argument verbatim broke that promise in the cheapest possible way.
+ * an unbounded argument verbatim broke that promise in the cheapest possible way. A text that
+ * looks like a credential is not repeated at all, judged whole and before it is cut.
  */
 function brief(value, max = ECHO_MAX) {
-  const s = String(value ?? '');
+  const s = shown(value ?? '');
   return s.length > max ? `${s.slice(0, max)}... (${s.length} chars)` : s;
 }
 function bullets(errors, max = 20) {
@@ -600,7 +602,7 @@ function dispatch(msg) {
     // (truthy and callable, returning {}), "__proto__" to Object.prototype.
     const name = params?.name;
     const handler = typeof name === 'string' && Object.hasOwn(handlers, name) ? handlers[name] : null;
-    if (!handler) return respondError(id, -32601, `Unknown tool: ${name}`);
+    if (!handler) return respondError(id, -32601, `Unknown tool: ${brief(name)}`);
     try {
       // The declared inputSchema was advertised and never enforced: a missing required
       // field surfaced as the literal "undefined" inside a result message, or as an
@@ -619,7 +621,7 @@ function dispatch(msg) {
     }
   }
   if (typeof id === 'undefined') return; // notification
-  return respondError(id, -32601, `Unknown method: ${method}`);
+  return respondError(id, -32601, `Unknown method: ${brief(method)}`);
 }
 
 let buffer = '';
