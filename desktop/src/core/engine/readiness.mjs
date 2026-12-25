@@ -36,7 +36,9 @@ export const CHECKS = Object.freeze(['program', 'version', 'signIn', 'core', 'de
 const WRONG = ['missing', 'too-old'];
 const KERNELS = [PRODUCT.plugin, FORMER.plugin];
 
-export const isBefore = (version, floor) => isVersion(version) && compareVersions(version, floor) < 0;
+const isBefore = (version, floor) => isVersion(version) && compareVersions(version, floor) < 0;
+/** A version that cannot be compared is not one that may be asked. */
+export const mayAskSignIn = (version) => isVersion(version) && compareVersions(version, ANSWERS_SIGN_IN) >= 0;
 const row = (state, why, values = {}) => ({ state, why, values });
 const LATER = row('later', 'later');
 
@@ -49,6 +51,7 @@ function programRow({ state, canAsk }) {
 /** Good only when both are known: the first version that can do the work, and that every protection holds. */
 function versionRow({ state, version }, unprotected, first) {
   if (state !== 'found') return LATER;
+  if (!isVersion(version)) return row('not-known', 'odd', { version: version ?? '' });
   const last = PROTECTIONS.at(-1).floor;
   if (first !== null && isBefore(version, first)) return row('too-old', 'too-old', { version, needed: first });
   if (unprotected.length > 0) return row('not-known', 'unprotected', { version, needed: last });
@@ -101,13 +104,15 @@ function othersRow({ state, plugins }) {
 
 /** What puts a row right that is wrong, by its reason or by its name. */
 const REMEDY = { absent: 'install', version: 'update', signIn: 'sign-in', none: 'add', elsewhere: 'add', off: 'turn-on', departments: 'renew' };
+/** Not wrong for certain, and an update is what helps. */
+const UPDATED = ['unprotected', 'cannot-ask', 'odd'];
 /** What the page of the plugins explains better than another look. */
 const EXPLAINED = ['broken', 'unreadable', 'not-written'];
 
 /** The one thing to do. A version without the protections is not called too old, and there is still something to do about it. */
 function firstThing(rows) {
-  const wrong = rows.find(({ state, why }) => WRONG.includes(state) || why === 'unprotected' || why === 'cannot-ask');
-  if (wrong) return wrong.why === 'cannot-ask' ? 'update' : REMEDY[wrong.why] ?? REMEDY[wrong.id];
+  const wrong = rows.find(({ state, why }) => WRONG.includes(state) || UPDATED.includes(why));
+  if (wrong) return UPDATED.includes(wrong.why) ? 'update' : REMEDY[wrong.why] ?? REMEDY[wrong.id];
   const unknown = rows.find(({ state, why }) => state === 'not-known' && why !== 'unproven');
   if (!unknown) return 'go-on';
   return EXPLAINED.includes(unknown.why) ? 'look-at-plugins' : 'check-again';

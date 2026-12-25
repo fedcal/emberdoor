@@ -11,7 +11,7 @@
  * What `auth status` prints can hold the account, so it goes nowhere: there is no pipe to read it from.
  */
 import { spawn } from 'node:child_process';
-import { ANSWERS_SIGN_IN, isBefore, piecesOf } from '../../core/engine/readiness.mjs';
+import { mayAskSignIn, piecesOf } from '../../core/engine/readiness.mjs';
 import { readPlugins } from '../../core/plugin-list.mjs';
 import { askForPlugins, hereIn, locateClaude } from '../locate.mjs';
 
@@ -19,6 +19,7 @@ import { askForPlugins, hereIn, locateClaude } from '../locate.mjs';
 export const GUIDE = 'https://code.claude.com/docs/en/setup';
 const SIGN_IN_MS = 10_000;
 const SAID = { 0: 'yes', 1: 'no' };
+const LATE = 'unfinished';
 const NO_LIST = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much' };
 const noList = (reason) => ({ state: 'unknown', reason, plugins: [], unreadable: 0 });
 
@@ -38,10 +39,10 @@ function createSignIn(ms) {
   return async (machine, program) => {
     going ??= codeOf(program, ['auth', 'status'], { cwd: machine.home, env: machine.env }).finally(() => { going = null; });
     let timer;
-    const late = new Promise((resolve) => { timer = setTimeout(resolve, ms, null); });
+    const late = new Promise((resolve) => { timer = setTimeout(resolve, ms, LATE); });
     const code = await Promise.race([going, late]);
     clearTimeout(timer);
-    return Object.hasOwn(SAID, code) ? { state: SAID[code], reason: null } : { state: 'not-known', reason: 'unfinished' };
+    return Object.hasOwn(SAID, code) ? { state: SAID[code], reason: null } : { state: 'not-known', reason: code === LATE ? LATE : 'no-answer' };
   };
 }
 
@@ -65,11 +66,12 @@ export function createEngineCheck({ describe, now = () => new Date().toISOString
     const machine = await describe({ again: true, project: folder, signal });
     const { state, version = null, reason = null, program = null } = await locateClaude(machine);
     const about = { at: now(), inProject: folder !== null, claude: { state, version, reason, canAsk: Boolean(program) } };
-    const mayAsk = state === 'found' && program !== null && !isBefore(version, ANSWERS_SIGN_IN) && !signal?.aborted;
+    const mayAsk = state === 'found' && program !== null && mayAskSignIn(version) && !signal?.aborted;
     if (!mayAsk) return { ...about, signedIn: { state: 'not-known', reason: 'not-asked' }, list: noList('not-asked') };
     // Outside the project: its settings can name a program that gives a key, and a project can come from anyone.
     const signedIn = await askSignIn(machine, program);
-    return { ...about, signedIn, list: signal?.aborted ? noList('not-asked') : await askList(machine, program, folder ?? machine.home) };
+    const stop = signal?.aborted || signedIn.reason === LATE;
+    return { ...about, signedIn, list: stop ? noList('not-asked') : await askList(machine, program, folder ?? machine.home) };
   }
 
   return Object.freeze({

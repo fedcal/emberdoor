@@ -167,7 +167,8 @@ test('a sign-in that does not answer is not known, is not ended halfway, and is 
   const check = createEngineCheck({ describe: computer.describe, now: () => NOW, signInMs: 50 });
   const [first, second] = [await check.look({ folder: null }), await check.look({ folder: null })];
   assert.deepEqual([first.signedIn, second.signedIn], Array(2).fill({ state: 'not-known', reason: 'unfinished' }));
-  assert.equal((await computer.asked()).filter((line) => line.endsWith('auth status')).length, 1);
+  assert.deepEqual((await computer.asked()).map((line) => line.split('|')[1]), ['--version', 'auth status', '--version'], 'and no list is asked for beside it');
+  assert.deepEqual([first.list.reason, readinessOf(first).todo], ['not-asked', 'check-again']);
   const ended = () => readFile(path.join(computer.home, 'ended.txt'), 'utf8').catch(() => '');
   for (let i = 0; i < 200 && await ended() === ''; i += 1) await new Promise((go) => { setTimeout(go, 50); });
   assert.equal(await ended(), 'ended\n', 'it may be renewing the sign-in: to end it could sign the person out');
@@ -180,6 +181,16 @@ test('a version that may take the words for a request is asked nothing more', { 
   const found = await check.look({ folder: project });
   assert.deepEqual(await asked(), [`${home}|--version`]);
   assert.deepEqual([found.signedIn.reason, found.list.reason, readinessOf(found).todo], ['not-asked', 'not-asked', 'update']);
+});
+
+test('a version that cannot be compared is asked nothing more, and is never fine', { skip: UNIX }, async (t) => {
+  for (const version of ['02.1.358', '2.01.40']) {
+    const { check, asked, home, project } = await computerWith(t, { version });
+    const found = await check.look({ folder: project });
+    assert.deepEqual([found.claude.version, await asked()], [version, [`${home}|--version`]]);
+    assert.deepEqual([states(found, { firstWithRuns: '2.1.340' }).version, readinessOf(found).todo, piecesOf(found).program], ['not-known', 'update', 'not-known'], version);
+  }
+  for (const version of ['2.1', '2.1.358-rc1', '', null]) assert.equal(states(facts(claude({ version })), { firstWithRuns: '2.1.340' }).version, 'not-known', String(version));
 });
 
 test('without the program, with one that says no version, and for the port', { skip: UNIX }, async (t) => {
