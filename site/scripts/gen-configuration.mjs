@@ -47,7 +47,7 @@ const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
   readBeforeWrite: 'boolean', hookTiming: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
-  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object',
+  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', verify: 'object', tdd: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -58,9 +58,11 @@ const READERS = {
   enforcement: { files: ['hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs', 'hooks/subagent-firewall.mjs', 'hooks/stop-verify.mjs'], en: 'every blocking hook', it: 'ogni hook bloccante' },
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
+  verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
+  verify: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs', 'lib/receipt-build.mjs', 'lib/stacks.mjs'], en: 'stop-verify hook (`gate`, `claims`, `unrecognised`, `refuse`, `warnings`, `subagents`) and receipt-relay hook; `emberdoor doctor` (`profiles`, the `verify profile` line)', it: 'hook stop-verify (`gate`, `claims`, `unrecognised`, `refuse`, `warnings`, `subagents`) e hook receipt-relay; `emberdoor doctor` (`profiles`, la riga `verify profile`)' },
+  tdd: { files: ['lib/receipt-build.mjs'], en: 'stop-verify hook, through `lib/receipt-build.mjs` (recorded in the receipt; never blocks)', it: 'hook stop-verify, tramite `lib/receipt-build.mjs` (registrato nella ricevuta; non blocca mai)' },
   hookTiming: { files: ['lib/emberdoor.mjs'], en: 'every hook (hook_timing event, lib/emberdoor.mjs)', it: 'ogni hook (evento hook_timing, lib/emberdoor.mjs)' },
   secretScan: { files: ['lib/write-rules.mjs'], en: 'guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials)', it: 'hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali)' },
-  verifyOnStop: { files: ['hooks/stop-verify.mjs'], en: 'stop-verify hook', it: 'hook stop-verify' },
   memoryRetrieval: { files: ['hooks/prompt-context.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
   scale: { files: ['hooks/connector-gate.mjs', 'bin/emberdoor.mjs'], en: 'connector-gate hook; `emberdoor doctor`, `emberdoor profile --scale`', it: 'hook connector-gate; `emberdoor doctor`, `emberdoor profile --scale`' },
@@ -97,6 +99,8 @@ const ALLOWED = {
   lateralStrike: () => expectedOf('lateralStrike'),
   connectors: () => expectedOf('connectors'),
   runtime: () => expectedOf('runtime'),
+  verify: () => expectedOf('verify'),
+  tdd: () => expectedOf('tdd'),
   diagnose: () => expectedOf('diagnose'),
 };
 function memExpected(sub) {

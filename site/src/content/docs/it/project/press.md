@@ -49,8 +49,8 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 | Ultima versione del framework | 0.3.5, prima della 1.0 | 24 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licenza | Apache-2.0 | 24 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugin | 15 | 24 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
-| Controlli su ciò che fa l’agente | 21 | 24 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
-| Test automatici | 6136 superati, 0 falliti, su macOS | 24 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
+| Controlli su ciò che fa l’agente | 21 | 25 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
+| Test automatici | 7403 superati, 0 falliti, su macOS | 24 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | App desktop | Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
 
@@ -62,7 +62,7 @@ I test mostrano che i controlli fanno quello per cui sono scritti, non che i pro
 
 - nega i comandi distruttivi che riconosce, come un push forzato;
 - blocca la scrittura di segreti nei formati che conosce;
-- rifiuta la risposta che dichiara, in inglese, che i test passano, se in quel turno nessun test, build o lint è riuscito;
+- rifiuta la risposta che usa una frase di un breve elenco in inglese, come "all tests pass", se in quel turno nessun test, build o lint è riuscito;
 - controlla il formato dei passaggi di consegne tra agenti.
 
 **Emberdoor Desktop, l’app**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli del framework.

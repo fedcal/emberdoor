@@ -40,8 +40,12 @@
     "it": "Verifica che un agente pilota chiuda la risposta con una riga `STRIKE:`; non fa nulla con `lateralStrike: \"off\"`."
   },
   "stop-verify.mjs": {
-    "en": "Denies a turn that claims the work is done or passing when no verification command completed successfully in it.",
-    "it": "Nega un turno che dichiara il lavoro finito o funzionante quando in quel turno nessun comando di verifica è terminato con successo."
+    "en": "Refuses a turn that says one of a short list of English phrases, such as \"all tests pass\", when no check it knows ended without an error in it, as the gate of 0.3.5 did. For every other claim it rebuilds a receipt from the transcript and git: `verified` when a command of the claimed kind passed after the last edit, `partly` or `not-verified` otherwise. The receipt is shown only with `verify.warnings`; `verify.refuse` refuses more. Runs on `Stop` and `SubagentStop`.",
+    "it": "Rifiuta un turno che dice una frase di un breve elenco in inglese, come \"all tests pass\", quando nessun controllo che conosce vi è terminato senza errori, come faceva il gate della 0.3.5. Per ogni altra dichiarazione ricostruisce una ricevuta dal transcript e da git: `verified` quando un comando del tipo dichiarato è riuscito dopo l'ultima modifica, altrimenti `partly` o `not-verified`. La ricevuta viene mostrata solo con `verify.warnings`; `verify.refuse` rifiuta di più. Gira su `Stop` e `SubagentStop`."
+  },
+  "receipt-relay.mjs": {
+    "en": "With `verify.warnings` or `verify.refuse: \"claims\"`, tells the parent, once, when a subagent returned without a `verified` receipt, and why; silent as shipped, and never blocks.",
+    "it": "Con `verify.warnings` o `verify.refuse: \"claims\"` avvisa il parent, una sola volta, quando un subagent è tornato senza una ricevuta `verified`, e perché; con le impostazioni predefinite tace, e non blocca mai."
   },
   "precompact-persist.mjs": {
     "en": "Steers the compaction summariser to keep what the session learned; does not block.",

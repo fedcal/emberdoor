@@ -146,11 +146,11 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Requirements.** REQ-SP-015.
 
-**In Emberdoor today.** `plugins/emberdoor-core/hooks/stop-verify.mjs` is a Stop hook. It reads the transcript, looks for a completion phrase in the final message, and blocks the turn if no recognised verification command ran in that turn. A command that only prints or searches (`echo`, `grep`, `git commit`) does not count, and a run whose result is flagged as an error does not count. It stands down when the project is not initialised or the setting is off. The gate page is [verify-before-claiming](/en/reference/gates/verify-before-claiming/). The "Verification before claiming completion, reduced" checklist is in `plugins/emberdoor-quality/references/tdd-fallback.md`.
+**In Emberdoor today.** `plugins/emberdoor-core/hooks/stop-verify.mjs` is a Stop hook. In the main session it refuses one of a short list of English phrases when no check it knows passed in the turn. For every other claim, on `Stop` and `SubagentStop`, it rebuilds a `receipt.v1` from the transcript and git, which says `verified` only when a command of the claimed kind ran and passed after the last edit. The receipt is not shown unless `verify.warnings` is on, and `verify.refuse: "claims"` refuses more. A command that only prints or searches (`echo`, `grep`, `git commit`) does not count, and a run whose result is flagged as an error does not count. It stands down when the project is not initialised or the setting is off. The gate page is [verify-before-claiming](/en/reference/gates/verify-before-claiming/). The "Verification before claiming completion, reduced" checklist is in `plugins/emberdoor-quality/references/tdd-fallback.md`.
 
-**Planned.** M94: a `verify-completion` skill and a receipt gate. The exit criteria require that a lint-only run plus "all tests pass" is blocked, that a test run before the last edit is blocked, that a subagent returning a completion claim without a verified receipt is stopped at `SubagentStop`, and that a project with no recognised stack prints "verify profile: not detected".
+**Planned.** A `verify-completion` skill. The receipt gate of M94 is in the code; with `verify.refuse: "claims"` it also blocks a lint-only run beside "all tests pass" and an unproved claim of a subagent at `SubagentStop`, which by default are only written in the receipt.
 
-**Difference in mechanism.** This is the one difference that exists in code today: a hook denies the claim, where superpowers asks the model to follow a skill. The hook has limits. It matches a fixed list of completion phrases and runner names, it does not check that the command suits the claim or ran after the last edit, and it covers the main session only. M94 targets those limits.
+**Difference in mechanism.** This is the one difference that exists in code today: a hook checks the claim, where superpowers asks the model to follow a skill. The hook asks for a verification receipt: a command of the claimed kind, read in full, run in the project after the last edit, finished, with output that does not contradict a pass, on the main session and on subagents. It does not judge whether the tests cover the change.
 
 **Without superpowers today.** You keep the hook and the six-point checklist. You lose the claim-to-evidence table and the rationalisation list.
 
@@ -460,7 +460,7 @@ Each row ties a requirement to the text of `docs/research/parity/superpowers.md`
 | REQ-SP-012 | A plan is parsed and linted against `plan.v2`, so a malformed plan fails before execution. | Planned, M93 |
 | REQ-SP-013 | The execution ledger is machine-written and re-injected after compaction. | Planned, M93 |
 | REQ-SP-014 | Test-first order is read from the transcript by a gate, and its false-block count is printed. | Planned, M94 |
-| REQ-SP-015 | A completion claim needs a receipt: the right kind of command, success, started after the last edit, subagents covered. The base Stop gate is in code today. | Base gate in code today (`plugins/emberdoor-core/hooks/stop-verify.mjs`); receipts planned, M94 |
+| REQ-SP-015 | A completion claim needs a receipt: the right kind of command, success, started after the last edit, subagents covered. The base Stop gate is in code today. | Base gate in code today (`plugins/emberdoor-core/hooks/stop-verify.mjs`); receipts too; every unproved claim is refused only with `verify.refuse: "claims"`; M94 is not finished |
 | REQ-SP-016 | Hypotheses are recorded and the stop after N failed fixes is counted by a hook. | Planned, M93 |
 | REQ-SP-017 | One reviewer covers spec and quality from a review package with a fixed commit range. | Planned, M93 |
 | REQ-SP-018 | Each finding ends as accepted, rejected with evidence, or deferred. | Planned, M93 |
@@ -534,7 +534,7 @@ Each milestone id below was checked in `ROADMAP.md` on 2026-12-08: the id exists
 | M89 | Published limits | 0 of 6 |
 | M92 | Independence from superpowers | 0 of 7 |
 | M93 | Emberdoor-owned discipline pipeline | 0 of 11 |
-| M94 | Verification receipts and the stack-aware completion gate | 0 of 8 |
+| M94 | Verification receipts and the stack-aware completion gate | 3 of 8 (2026-12-24) |
 | M100 | Gate telemetry and runtime cost, measured | 0 of 10 |
 | M101 | Orchestration that stops safely: budgets, checkpoints, stop reasons, salvage | 0 of 8 |
 | M102 | Learning within the one memory model, and memory that stays fast | 0 of 6 |

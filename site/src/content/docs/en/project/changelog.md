@@ -87,6 +87,40 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   the step that comes next. The line length limit is written in `design-typography` only; `ux-review` gave
   another figure.
 - `npm run refresh:tests` prints the name, the place and the error of each test that failed.
+- **The completion gate also writes a verification receipt** (M94). `stop-verify` rebuilds a `receipt.v1` from the
+  transcript and git on `Stop` and `SubagentStop`, for every stop it does not refuse. `verified` means only that a
+  command that checks the claimed kind ran and passed after the last edit it saw, edits made through the shell or an
+  MCP tool included; where it may have been a part of the checks, or ran fewer tests than a count it reads in the
+  message, the word is `partly`. A turn that edits code claims completion whatever its wording. `verify.gate: "phrase"` writes no receipt.
+- **Only positive evidence counts.** The command must be one the gate reads in full (one simple command, or a
+  list whose exit status is the check's), run in the project, finished, with no option that skips tests,
+  filters them to nothing or ignores failures. Output that contradicts a pass (a failed count above 0, no test
+  run, every test skipped, nothing from a runner that always prints) is not a pass. The receipt says why.
+- **What a verification command is no longer depends on a list of known stacks.** Declared `verify.profiles`
+  come first, then a recognised stack, then the steps the project's CI runs. A CI step that is not a check
+  (`terraform init`, `./configure`) never backs a claim. `emberdoor doctor` reports an undetected profile as a
+  note saying what the gate will do and what it accepts.
+- **The receipt follows what ran, not how the message is worded** (M94). The receipt says
+  `not-verified` when nothing backs a claim: no command of the claimed kind started after the last edit, one
+  failed, or its result cannot be read. It names the run.
+- **As shipped the gate refuses exactly what 0.3.5 refused** (M94): one of a short list of English phrases, such as
+  "all tests pass", when no test, build or lint command it knows ended without an error in the turn. The same code
+  decides, before anything else, and nothing the new reading finds cancels it. So a real pass of a tool 0.3.5 did not
+  know, such as `tox`, is still refused once beside such a phrase. The gate refuses the same in a nested repository
+  without settings of its own, inside a project that has Emberdoor, where 0.3.5 said nothing. `verify.refuse: "claims"` also refuses a message
+  that says in other words, or in a subagent's reply, that tests, a build or checks passed when the record
+  contradicts it or holds nothing. On 628 recorded stops that rule made 6 refusals, of which 1 was right, so it
+  is not the default.
+- **The new reading shows nothing as shipped** (M94). `verify.warnings: true` shows what the receipt says, to you and to
+  the agent that started a subagent. It is experimental: of 30 sampled warnings 8 were right.
+- **A receipt says `verified` only when a check that ran backs the claim, and in doubt it says `not-verified`** (M94).
+  An edit, a run and the commit belong to one checkout, so tests run in another worktree back nothing. A pass
+  clears a failure of the same tool in the same directory only. A runner's summary counts only when no other
+  command of the line may have printed it and no unknown text follows it. An exit code the line prints outranks
+  the summary. Naming `main` or the CI no longer waives a claim. A script such as `npm test` that exits 0 must show a test that ran. A pass speaks for the
+  languages of its stack: the receipt names the edited files that no test which ran covers, and a command declared
+  in `verify.profiles` may cover them all. Whatever may change the files after a pass, such as a removed directory,
+  an install, a script or a subagent, puts that pass in doubt; `git branch -f` does not.
 
 ### Fixed
 
@@ -135,6 +169,28 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   the same marketplace and version, and say so when one is not installed (#384).
 - `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
   nothing (#385).
+- gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
+- `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
+- **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
+  background notice in any wording, an interrupted, timed-out or empty result is no evidence. Once the run
+  has ended, the exit code in the runtime's own notice counts.
+- Runs the gate credited without reading them: lists under `set -e`, escaped quotes, `bash -n`, `cd ~/other`,
+  here-documents fed to a shell, nested substitutions, `make -i`, `-Dmaven.test.failure.ignore`,
+  `go test -run=^$`, `pytest --collectonly`, a line ending in a backslash or a bare redirection.
+- Writes the gate did not see: `git restore <file>`, `npm run format`, `npm pkg set`, MCP tools that write a
+  path, PowerShell `[IO.File]::Write…`, a long interpreter script, and the writes of an interrupted call.
+- Honest work refused: a documentation edit after a passing run, a refusal bound that failed for some agent
+  ids, a sibling worktree or a planted `.git` taken for the project, paths compared without case or drive
+  letter.
+- A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
+- A failing run after a passing one was still called verified. The latest conclusive run decides, and a narrower
+  pass never clears a wider failure.
+- `npm test 2>&1 | tail -20` was refused although it showed the runner's passing summary. A complete summary
+  of a known runner now counts, and the receipt says `provedBy: output` with no exit code.
+- "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.
+- `sed -i '' … README.md` and a one-liner that only prints were taken for edits of code.
+- A claim and a long message no longer take quadratic time; every claim match in the message is read.
+
 
 ## [0.3.5] — 2026-12-24
 

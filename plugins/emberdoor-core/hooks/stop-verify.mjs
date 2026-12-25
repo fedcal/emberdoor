@@ -1,87 +1,114 @@
 #!/usr/bin/env node
 /**
- * Stop — evidence before assertions.
+ * Stop and SubagentStop — evidence beside a completion claim (ROADMAP M94).
  *
- * Blocks a turn that claims work is done, fixed or passing when no verification
- * command was run in it. Reads the transcript rather than trusting the claim.
+ * 1. The floor. The gate of 0.3.5 (lib/verify-phrase.mjs) is asked first, on the same input. What it
+ *    refuses is refused here and now: nothing below is run, so nothing below can cancel it.
+ * 2. The reading. Any other stop is read from the transcript and git (lib/receipt-build.mjs): which
+ *    checks ran in this turn, how each ended, and whether it ran after the last edit. The result goes
+ *    into the receipt, and with the shipped settings nowhere else: too few of its warnings were right
+ *    to show them. `verify.warnings` shows them, `verify.refuse: "claims"` refuses more; both are experimental.
+ *
+ * On SubagentStop the receipt is kept so that hooks/receipt-relay.mjs can tell the parent, where the
+ * settings ask for it. `"verify": { "gate": "phrase" }` leaves the floor alone (ROADMAP 5.14.2).
+ *
+ * A transcript that cannot be read is could-not-measure: the turn is not blocked, and a
+ * `gate_could_not_measure` metric records that nothing was checked.
  */
-import fs from 'node:fs';
-import { readHookInput, projectRoot, config, decide, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { createHash } from 'node:crypto';
+import { readHookInput, projectRoot, policyChain, config, decide, emit, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { refusedPhrase } from '../lib/verify-phrase.mjs';
+import { evaluate } from '../lib/receipt-build.mjs';
+import { readReceipt, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
 
-// `verified` on its own fired on truthful, hedged prose — "I verified the file exists, I have
-// not run anything yet" was blocked — so it is anchored to an actual completion claim.
-const CLAIM = /\b(all tests pass|tests are passing|everything works|it works now|fixed the (bug|issue)|build (is )?(green|passing)|verified (and (working|passing)|that (it|they|everything) (works|pass(es)?))|ready to (merge|ship|deploy)|fully working|done and tested)\b/i;
-// Two independent alternatives. The old single form required a runner AND a later
-// keyword, so every runner whose name already contains the keyword (pytest, go test,
-// dotnet test, ng test, node --test) could never match — including the very command
-// this repository's CLAUDE.md mandates. The bounded {0,200} replaces [^\n]* to keep
-// backtracking linear on long transcript blobs.
-const VERIFY = /\b(?:npm|pnpm|yarn|mvn|gradle|cargo|make)\b[^\n]{0,200}?\b(?:test|verify|check|build|lint|e2e|ci)\b|(?:^|[\s"'`])(?:pytest|go test|dotnet test|ng test|bun test|node --test|\.\/gradlew|\.\/mvnw|npx? (?:jest|vitest|playwright))\b/i;
-// A command that only prints, reads or records the name of a runner has run nothing.
-// `echo skipping npm test for now` and `git commit -m "npm test green"` satisfied the
-// old check, which tested the runner pattern against the whole serialised tool input.
-const MENTIONS_ONLY = /^\s*(?:sudo\s+)?(?:echo|printf|grep|rg|ag|cat|less|more|head|tail|sed|awk|ls|find|git\s+(?:commit|tag|grep|log|show|add|diff|status))\b/;
+const GATE = 'verify-before-claiming';
 
 const input = await readHookInput();
-// Set on a turn that is already a continuation forced by a previous Stop-hook block. The
-// runtime asks hooks to short-circuit on it and overrides the hook after 8 consecutive
-// blocks anyway; blocking twice only burns turns on a project whose runner this gate
-// cannot recognise (bazel, tox, rspec, swift test).
-if (input.stop_hook_active) noOpinion();
-
-const claim = String(input.last_assistant_message || '');
-if (!CLAIM.test(claim)) noOpinion();
-
-const root = projectRoot(input.cwd);
+const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : 'Stop';
+// A directory with a `.git` of its own inside the project (`mkdir -p x/.git && cd x`) must not switch the
+// gate off: the nearest initialised project above it governs (review finding I2).
+const nearest = projectRoot(input.cwd);
+const root = emberdoorInitialised(nearest) ? nearest : policyChain(input.cwd).find((d) => emberdoorInitialised(d)) ?? nearest;
 if (!emberdoorInitialised(root)) noOpinion();
 const cfg = config(root);
 if (!cfg.verifyOnStop || cfg.enforcement === 'off') noOpinion();
 
-let ranVerification = false;
+// The floor: before anything else, and final.
+const phrase = event === 'Stop' ? refusedPhrase(input) : null;
+if (phrase !== null) {
+  recordMetric(root, { kind: 'gate_blocked', gate: GATE, variant: 'phrase' });
+  decide('Stop', 'deny',
+    `Emberdoor gate \`${GATE}\`: the message says "${phrase}", and no test, build or lint command this gate knows ended without an error in this turn.\n` +
+    'Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.');
+}
+if (cfg.verify.gate === 'phrase') noOpinion();
+
+if (event === 'SubagentStop' && cfg.verify.subagents === false) noOpinion();
+
+// One slot per subagent. With no agent id (never seen missing in a capture; the runtime decides)
+// the transcript path tells two agents of one type apart.
+const anonymous = () => `${input.agent_type || 'subagent'}-${createHash('sha256').update(String(input.agent_transcript_path ?? '')).digest('hex').slice(0, 8)}`;
+const slot = event === 'SubagentStop' ? String(input.agent_id || anonymous()) : 'main';
+// How often this stop was already refused in this turn: lib/receipt-build.mjs counts the refusals the
+// transcript records and the one the stored receipt of this slot keeps for the same turn.
+const previous = readReceipt(root, input.session_id, slot);
+const { warnings } = cfg.verify; // off as shipped: the receipt is all the reading leaves behind
+let result;
 try {
-  // Walk backwards and stop at the user message that opened this turn: a verification
-  // run 300 messages ago is not evidence about the claim being made now. Only a real
-  // Bash tool_use counts — prose that merely mentions "npm test" is not a test run.
-  const lines = fs.readFileSync(input.transcript_path, 'utf8').split('\n').slice(-400);
-  // tool_result blocks follow their tool_use in the file, so walking backwards sees the
-  // result first and can pair it by tool_use_id. The result is what turns a command into
-  // evidence: the old check read only the input, so a run that failed still counted.
-  const results = new Map();
-  for (let i = lines.length - 1; i >= 0; i -= 1) {
-    const line = lines[i];
-    if (!line.trim()) continue;
-    let entry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    const role = entry.message?.role ?? entry.role;
-    const content = entry.message?.content ?? entry.content ?? '';
-    const blocks = Array.isArray(content) ? content : [];
-    for (const c of blocks) {
-      if (c?.type === 'tool_result' && c.tool_use_id) results.set(c.tool_use_id, c);
-    }
-    const isToolResult = blocks.some((c) => c?.type === 'tool_result');
-    if (role === 'user' && !isToolResult) break;
-    const ranBash = blocks.some((c) => {
-      if (c?.type !== 'tool_use' || c?.name !== 'Bash') return false;
-      const command = String(c.input?.command ?? '');
-      if (!VERIFY.test(command) || MENTIONS_ONLY.test(command)) return false;
-      // A failed run is not a passing build, and a call the user rejected at the permission
-      // prompt never ran at all — both arrive as a tool_result with is_error:true. A silent
-      // success (eslint, say) is legitimate evidence, so the result text is not inspected.
-      return results.get(c.id)?.is_error !== true;
-    });
-    if (ranBash) { ranVerification = true; break; }
-  }
-} catch {
-  noOpinion(); // no transcript to check: never block on missing evidence of evidence
+  result = evaluate({ input, root, cfg, previous });
+} catch (err) {
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: String(err?.message ?? err).slice(0, 200) });
+  result = { outcome: 'could-not-measure', failed: true };
+}
+if (result.failed) noOpinion();
+// Edits of files outside the project are left out of the verdict; the metric says how often.
+if (result.outside > 0) recordMetric(root, { kind: 'gate_edits_outside_project', gate: GATE, count: result.outside });
+if (result.outcome === 'silent') noOpinion();
+if (result.outcome === 'could-not-measure') {
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'the transcript could not be read' });
+  noOpinion();
 }
 
-if (ranVerification) noOpinion();
+let stored = true;
+try {
+  writeReceipt(root, result.receipt, { session: input.session_id, slot });
+} catch (err) {
+  stored = false;
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: `the receipt could not be stored: ${String(err?.message ?? err).slice(0, 160)}` });
+}
+if (result.tdd === 'warn') recordMetric(root, { kind: 'tdd_order_warning', gate: GATE, note: result.receipt.testOrder.detail });
+if (!warnings && ['degraded', 'not-verified', 'partly'].includes(result.outcome)) noOpinion();
+if (result.outcome === 'degraded') {
+  // No declared command, no recognised stack, no CI step: nothing says what a check is here. The
+  // claim is neither blocked nor waved through in silence.
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'no declared command, no recognised stack and no CI step: the claim was not verified' });
+  emit({ systemMessage: `Emberdoor gate \`${GATE}\`: this turn ends as complete, and nothing could verify it — ${result.note}. Declare the command under "verify": { "profiles": { "test": ["<command>"] } } in .emberdoor/config.json (see \`emberdoor doctor\`: verify profile).` });
+}
+if (result.outcome === 'not-verified' || result.outcome === 'partly') {
+  // Not refused: the person who asked for the warnings reads which run and what is missing.
+  // Where a SubagentStop message is shown is not documented; hooks/receipt-relay.mjs tells the parent.
+  if (result.unmeasuredRun) recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'a check started after the last edit and its result could not be read' });
+  recordMetric(root, { kind: 'gate_not_verified', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
+  emit({ systemMessage: `Emberdoor gate \`${GATE}\`: this ${event === 'SubagentStop' ? 'subagent' : 'turn'} ended and its work is ${result.outcome === 'partly' ? 'verified only in part' : 'not verified'} — ${result.note}. The stop was not refused; do not take the work as checked.` });
+}
+if (result.outcome === 'released') {
+  recordMetric(root, { kind: 'gate_blocks_exhausted', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
+  emit({ systemMessage: `Emberdoor gate \`${GATE}\`: this turn ended without verification. The gate refused the stop ${MAX_BLOCKS} times and no passing check followed; the work is recorded as reported, not verified.` });
+}
+if (result.outcome !== 'blocked') noOpinion();
+// The count of refusals lives in the stored receipt. When it cannot be stored the first stop is
+// still refused — an unwritable store must not switch the gate off — and a forced continuation
+// is released with a warning: one refusal, and no more, without the store.
+if (!stored && input.stop_hook_active === true) {
+  recordMetric(root, { kind: 'gate_blocks_exhausted', gate: GATE, note: 'the receipt store is not writable: refusals cannot be counted' });
+  emit({ systemMessage: `Emberdoor gate \`${GATE}\`: this turn ended without verification. The gate could not store its receipt under .emberdoor/scratch/receipts, so it refused the stop once and released it; the work is not verified.` });
+}
 
-recordMetric(root, { kind: 'gate_blocked', gate: 'verify-before-claiming' });
-decide('Stop', 'deny',
-  'Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\n' +
-  'Run the project verification command and report its real output — including failures — or restate the claim as unverified.');
+recordMetric(root, { kind: 'gate_blocked', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
+const subject = result.receipt.claim.source === 'lexicon'
+  ? 'this turn states the work is complete or passing'
+  : 'this turn edited the code and is ending as if the work were complete';
+decide(event, 'deny',
+  `Emberdoor gate \`${GATE}\`: ${subject}, but no verification receipt backs it — ${result.reason}.\n` +
+  `${result.advice}\n` +
+  `If the work is not verified, say so plainly instead of claiming it: write "Not verified:" followed by what was not run and why, and the stop is accepted as not verified. (Refusal ${result.receipt.blocks} of ${MAX_BLOCKS} for this turn.)`);

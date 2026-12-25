@@ -146,11 +146,11 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Requisiti.** REQ-SP-015.
 
-**In Emberdoor oggi.** `plugins/emberdoor-core/hooks/stop-verify.mjs` è un hook Stop. Legge la trascrizione, cerca una frase di completamento nel messaggio finale e blocca il turno se in quel turno non è stato eseguito alcun comando di verifica riconosciuto. Un comando che si limita a stampare o cercare (`echo`, `grep`, `git commit`) non conta, e un'esecuzione il cui risultato è marcato come errore non conta. Si ritira quando il progetto non è inizializzato o l'impostazione è spenta. La pagina del gate è [verify-before-claiming](/it/reference/gates/verify-before-claiming/). La checklist "Verification before claiming completion, reduced" è in `plugins/emberdoor-quality/references/tdd-fallback.md`.
+**In Emberdoor oggi.** `plugins/emberdoor-core/hooks/stop-verify.mjs` è un hook Stop. Nella sessione principale rifiuta una frase di un breve elenco in inglese quando nel turno non è riuscito alcun controllo che conosce. Per ogni altra dichiarazione, su `Stop` e `SubagentStop`, ricostruisce una `receipt.v1` dalla trascrizione e da git, che dice `verified` solo quando un comando del tipo dichiarato è stato eseguito ed è riuscito dopo l'ultima modifica. La ricevuta non viene mostrata se `verify.warnings` è spento, e `verify.refuse: "claims"` rifiuta di più. Un comando che si limita a stampare o cercare (`echo`, `grep`, `git commit`) non conta, e un'esecuzione il cui risultato è marcato come errore non conta. Si ritira quando il progetto non è inizializzato o l'impostazione è spenta. La pagina del gate è [verify-before-claiming](/it/reference/gates/verify-before-claiming/). La checklist "Verification before claiming completion, reduced" è in `plugins/emberdoor-quality/references/tdd-fallback.md`.
 
-**Pianificato.** M94: una skill `verify-completion` e un gate a ricevute. I criteri di uscita richiedono che un'esecuzione di solo lint seguita da "tutti i test passano" sia bloccata, che un'esecuzione dei test prima dell'ultima modifica sia bloccata, che un subagent che restituisce un'affermazione di completamento senza ricevuta verificata sia fermato a `SubagentStop` e che un progetto senza stack riconosciuto stampi "verify profile: not detected".
+**Pianificato.** Una skill `verify-completion`. Il gate a ricevute di M94 è nel codice; con `verify.refuse: "claims"` blocca anche un'esecuzione di solo lint accanto a "all tests pass" e una dichiarazione non provata di un subagent a `SubagentStop`, che per impostazione predefinita sono soltanto scritte nella ricevuta.
 
-**Differenza di meccanismo.** È l'unica differenza che esiste oggi nel codice: un hook nega l'affermazione, mentre superpowers chiede al modello di seguire una skill. L'hook ha dei limiti. Confronta un elenco fisso di frasi di completamento e di nomi di runner, non controlla che il comando sia adatto all'affermazione né che sia stato eseguito dopo l'ultima modifica e copre solo la sessione principale. M94 punta a questi limiti.
+**Differenza di meccanismo.** È l'unica differenza che esiste oggi nel codice: un hook controlla l'affermazione, mentre superpowers chiede al modello di seguire una skill. L'hook chiede una ricevuta di verifica: un comando del tipo dichiarato, letto per intero, eseguito nel progetto dopo l'ultima modifica, terminato, con un output che non contraddice il successo, sulla sessione principale e sui subagenti. Non giudica se i test coprono la modifica.
 
 **Senza superpowers oggi.** Tieni l'hook e la checklist in sei punti. Perdi la tabella affermazione-prova e l'elenco delle razionalizzazioni.
 
@@ -460,7 +460,7 @@ Ogni riga lega un requisito al testo della sezione 4 di `docs/research/parity/su
 | REQ-SP-012 | Un piano è letto e controllato contro `plan.v2`, quindi un piano malformato fallisce prima dell'esecuzione. | Pianificato, M93 |
 | REQ-SP-013 | Il registro di esecuzione è scritto a macchina e reiniettato dopo la compattazione. | Pianificato, M93 |
 | REQ-SP-014 | L'ordine test-first è letto dalla trascrizione da un gate, e il suo numero di falsi blocchi è stampato. | Pianificato, M94 |
-| REQ-SP-015 | Un'affermazione di completamento richiede una ricevuta: il tipo giusto di comando, riuscito, avviato dopo l'ultima modifica, subagent coperti. Il gate Stop di base esiste oggi nel codice. | Gate di base nel codice oggi (`plugins/emberdoor-core/hooks/stop-verify.mjs`); ricevute pianificate, M94 |
+| REQ-SP-015 | Un'affermazione di completamento richiede una ricevuta: il tipo giusto di comando, riuscito, avviato dopo l'ultima modifica, subagent coperti. Il gate Stop di base esiste oggi nel codice. | Gate di base nel codice oggi (`plugins/emberdoor-core/hooks/stop-verify.mjs`); anche le ricevute; ogni dichiarazione non provata è rifiutata solo con `verify.refuse: "claims"`; M94 non è finita |
 | REQ-SP-016 | Le ipotesi sono registrate e l'arresto dopo N correzioni fallite è contato da un hook. | Pianificato, M93 |
 | REQ-SP-017 | Un solo revisore copre specifica e qualità da un pacchetto di revisione con intervallo di commit fisso. | Pianificato, M93 |
 | REQ-SP-018 | Ogni rilievo finisce come accettato, respinto con prove o rinviato. | Pianificato, M93 |
@@ -534,7 +534,7 @@ Ogni id di milestone qui sotto è stato controllato in `ROADMAP.md` il 2026-12-0
 | M89 | Limiti pubblicati | 0 di 6 |
 | M92 | Indipendenza da superpowers | 0 di 7 |
 | M93 | Pipeline di discipline di proprietà di Emberdoor | 0 di 11 |
-| M94 | Ricevute di verifica e gate di completamento consapevole dello stack | 0 di 8 |
+| M94 | Ricevute di verifica e gate di completamento consapevole dello stack | 3 di 8 (2026-12-24) |
 | M100 | Telemetria dei gate e costo a runtime, misurati | 0 di 10 |
 | M101 | Orchestrazione che si ferma in sicurezza: budget, punti di controllo, motivi di arresto, recupero | 0 di 8 |
 | M102 | Apprendimento dentro l'unico modello di memoria, e memoria che resta veloce | 0 di 6 |

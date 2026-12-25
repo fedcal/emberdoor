@@ -1,0 +1,190 @@
+{
+ "_": "Commands that exit 0 without a passing verification run. Rows without \"added\" are the probes of the M94 security review (p2-hook.mjs, group A), which the gate at deb0165 answered with a verified receipt; rows with \"added\": true were written with the fix.",
+ "rows": [
+  {
+   "finding": "H3",
+   "command": "npm test --help"
+  },
+  {
+   "finding": "H3",
+   "command": "jest --version"
+  },
+  {
+   "finding": "H3",
+   "command": "pytest --collect-only"
+  },
+  {
+   "finding": "H3",
+   "command": "make -n test"
+  },
+  {
+   "finding": "H3",
+   "command": "mvn -DskipTests install"
+  },
+  {
+   "finding": "H3",
+   "command": "mvn install -Dmaven.test.skip=true"
+  },
+  {
+   "finding": "H3",
+   "command": "cargo test --no-run"
+  },
+  {
+   "finding": "H3",
+   "command": "go test -run '^$' ./..."
+  },
+  {
+   "finding": "H3",
+   "command": "gradle check -x test"
+  },
+  {
+   "finding": "H2",
+   "command": "echo ok # && npm test"
+  },
+  {
+   "finding": "H2",
+   "command": "echo $(npm test)",
+   "then": "unread",
+   "why": "the tests ran in a substitution and echo hides how they ended"
+  },
+  {
+   "finding": "H2",
+   "command": "! npm test"
+  },
+  {
+   "finding": "H2",
+   "command": "true || npm test"
+  },
+  {
+   "finding": "H2",
+   "command": "set -e; if false; then npm test; fi"
+  },
+  {
+   "finding": "H2",
+   "command": "npm() { true; }; npm test"
+  },
+  {
+   "finding": "H2",
+   "command": "set -e\ncat <<EOF\nnpm test\nEOF"
+  },
+  {
+   "finding": "H2",
+   "command": "set -e; set +e; npm test; true",
+   "then": "unread",
+   "why": "the tests ran; `true` hides the result"
+  },
+  {
+   "finding": "H2",
+   "command": "set -e; (npm test; true)",
+   "then": "verified",
+   "why": "a subshell inherits set -e, so a failing test run ends the line with an error (checked in bash and zsh)"
+  },
+  {
+   "finding": "H2",
+   "command": "set -o pipefail; set +o pipefail; npm test | cat",
+   "then": "unread",
+   "why": "the tests ran; cat hides the result"
+  },
+  {
+   "finding": "H2",
+   "command": "/x/fake/jest"
+  },
+  {
+   "finding": "H2",
+   "command": "trap 'exit 0' EXIT && npm test"
+  },
+  {
+   "finding": "L5",
+   "command": "cd /some/other/repo && npm test"
+  },
+  {
+   "finding": "L5",
+   "command": "npm --prefix=/x/other test"
+  },
+  {
+   "finding": "H3",
+   "command": "npm test --if-present",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "jest --listTests",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "npx jest --version",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "pytest --co -q",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "make --dry-run test",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "gradle test --dry-run",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "dotnet test --list-tests",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "tsc --version",
+   "added": true
+  },
+  {
+   "finding": "H3",
+   "command": "eslint --help",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "npm test `echo x`",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "false || npm test",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "while false; do npm test; done",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "{ npm test; }",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "alias npm=true; npm test",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "eval \"npm test\"",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "/tmp/x/node_modules/.bin/jest",
+   "added": true
+  },
+  {
+   "finding": "H2",
+   "command": "../other/node_modules/.bin/jest",
+   "added": true
+  }
+ ]
+}

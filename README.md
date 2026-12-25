@@ -34,7 +34,7 @@ Each plugin is a department with its own agents and skills; all share the kernel
 
 ## Who it is for, and who it is not
 
-**For:** developers who run Claude Code on a repository with tests, review the agent's work by hand today, and want a hook to deny an unverified "done".
+**For:** developers who run Claude Code on a repository with tests, review the agent's work by hand today, and want a hook to refuse "all tests pass" when no test ran.
 
 **Not for:**
 
@@ -51,11 +51,11 @@ Rules applied, not suggested: this is how the work of the departments is guarant
 
 | Gate | Fires when | Does not catch |
 |---|---|---|
-| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/en/reference/gates/verify-before-claiming/) | A final message contains one of a fixed list of English claim phrases ("all tests pass", "ready to ship") and no test, build or lint command succeeded in that turn | Whether the tests that ran cover the change; a bare "Done."; claims in other languages; runners such as `bazel` or `rspec` |
+| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/en/reference/gates/verify-before-claiming/) | A final message contains one of a fixed list of English claim phrases ("all tests pass", "ready to ship") and no test, build or lint command succeeded in that turn | Whether the tests that ran cover the change; claims in other words or languages, and those of subagents: these are recorded in a receipt and not refused. A passing run of a tool it does not know, such as `tox`, is refused once |
 | The nine Bash rules, from [`rm-recursive-force`](https://emberdoor.federicocalo.dev/en/reference/gates/rm-recursive-force/) to [`git-push-force`](https://emberdoor.federicocalo.dev/en/reference/gates/git-push-force/) | A Bash or PowerShell command matches a destructive pattern on its text | Indirection through a variable, an alias or a heredoc; what a child process does |
 | [`secrets`](https://emberdoor.federicocalo.dev/en/reference/gates/secrets/) | Write, Edit or NotebookEdit content, or content a shell command writes inline (`echo`, `printf`, a heredoc, a `sed -i` script), matches one of ten secret formats | A secret in another format; content a shell command takes from a variable, a file or a child process |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/en/reference/gates/subagent-firewall/) | A subagent reply exceeds 900 estimated tokens (three times `handoffSummaryTokenBudget`, default 300) | A reply under that line, however long it feels |
-| [Contract validation](https://emberdoor.federicocalo.dev/en/concepts/contracts/) | `blackboard_write` receives an artifact that fails its versioned JSON Schema (twenty-one schemas) | Whether a valid artifact is true |
+| [Contract validation](https://emberdoor.federicocalo.dev/en/concepts/contracts/) | `blackboard_write` receives an artifact that fails its versioned JSON Schema (twenty-two schemas) | Whether a valid artifact is true |
 
 All 21 gates are listed under [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/). Read the [Limits](https://emberdoor.federicocalo.dev/en/start/limits/) before you rely on one: the Bash rules match raw command text, and Claude Code's auto and bypassPermissions modes route many edits through Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open). A file written through the shell is judged by the secret and protected-path rules only when the command itself names the target and the content (`sed -i`, a heredoc, `tee`, a redirection, `cp`, `mv`); a write made by a child process (`npm install`, a script, `make`), by another program's inline code or through a variable is not judged.
 
@@ -116,7 +116,7 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Fifteen plugins, 82 agents, 99 skills and twenty-one contract schemas. `emberdoor-core` is the kernel: gates, contracts, governed memory, MCP server and CLI. The others are departments, listed on the [Plugins page](https://emberdoor.federicocalo.dev/en/plugins/). Every plugin declares `dependencies: [emberdoor-core]`.
+Fifteen plugins, 82 agents, 99 skills and twenty-two contract schemas. `emberdoor-core` is the kernel: gates, contracts, governed memory, MCP server and CLI. The others are departments, listed on the [Plugins page](https://emberdoor.federicocalo.dev/en/plugins/). Every plugin declares `dependencies: [emberdoor-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
@@ -124,11 +124,11 @@ Run from the repository root, each command produces the number beside it:
 ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
 ls -d plugins/*/skills/* | wc -l        # 99 skills
-ls plugins/emberdoor-core/schemas | wc -l # 21 schemas
-node --test 'plugins/*/test/*.test.mjs' # 6136 tests, 0 failures
+ls plugins/emberdoor-core/schemas | wc -l # 22 schemas
+node --test 'plugins/*/test/*.test.mjs' # 7403 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 218 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 695 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 

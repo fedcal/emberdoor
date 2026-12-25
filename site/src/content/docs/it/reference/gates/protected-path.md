@@ -3,7 +3,7 @@ title: protected-path
 description: "Chiede conferma per scrivere su workflow CI, lockfile, migrazioni applicate o configurazioni di lint, formatter e coverage, da strumento file o da shell."
 sidebar:
   order: 15
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Chiede conferma per scrivere su workflow CI, lockfile, migrazioni applicate o configurazioni di lint, formatter e coverage, da strumento file o da shell.

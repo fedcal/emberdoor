@@ -3,7 +3,7 @@ title: "Riferimento"
 description: "Ogni pagina di riferimento del sito di Emberdoor con ciò che copre: gate, hook, contratti, configurazione, riga di comando, agenti e skill."
 sidebar:
   order: 0
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Le pagine di riferimento descrivono che cosa fa Emberdoor e nient'altro. La maggior parte è generata dal codice, quindi non può divergere da esso; i tutorial e le guide operative sono sotto [Documentazione](/it/start/).
@@ -17,7 +17,7 @@ Le pagine di riferimento descrivono che cosa fa Emberdoor e nient'altro. La magg
 | [Variabili d'ambiente](/it/reference/environment/) | Ogni variabile d'ambiente che il codice di Emberdoor legge, chi la imposta e quali puoi usare tu. |
 | [Hook e gate](/it/reference/hooks/) | Ogni hook di Emberdoor — evento, matcher, che cosa blocca, il messaggio esatto che restituisce e il percorso di override documentato. |
 | [Riferimento dei profili](/it/reference/profiles/) | Ogni profilo e scala di Emberdoor, generato da profiles/*.json: insieme di plugin, enforcement, budget dell'indice, percorsi protetti e permessi. |
-| [Schemi dei contratti](/it/reference/contracts/) | I ventuno schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno. |
+| [Schemi dei contratti](/it/reference/contracts/) | I ventidue schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno. |
 | [Scrivere gli asset](/it/reference/authoring/) | Il contratto di authoring per intero, generato da AUTHORING.md, con i controlli che scripts/validate-assets.mjs applica e le regole che non applica. |
 | [Compatibilità](/it/reference/compatibility/) | Quale versione di Claude Code prende di mira Emberdoor, quali campi dello schema dei plugin usa e come verificare la propria installazione. |
 | [Parser condivisi](/it/reference/parsers/) | I parser della libreria standard in emberdoor-core/lib/parse condivisi dai controlli di dominio, la convenzione sui risultati e ciò che rifiutano di indovinare. |

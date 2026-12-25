@@ -113,6 +113,8 @@ const VALID = {
     flow: { enteredInProgress: '2026-01-05T10:00:00Z', enteredReview: '2026-01-06T10:00:00Z', enteredDone: '2026-01-07T09:00:00Z', blockedDays: 0, historyRead: true },
     blockedBy: ['PROJ-2'], tracesTo: ['REQ-1'],
   },
+  // One fixture per state lives in fixtures/receipts/ (receipt.test.mjs); the verified one stands in here.
+  'receipt.v1': JSON.parse(fs.readFileSync(path.join(SCHEMA_DIR, '..', 'test', 'fixtures', 'receipts', 'verified.json'), 'utf8')),
   'check-result.v1': {
     schema: 'check-result.v1', producedBy: 'emberdoor-core/lib/checks.mjs', checkId: 'fleet-lint',
     plugin: 'emberdoor-business', kind: 'script', target: 'scripts/fleet-lint.mjs', args: ['.claude/agents'],
@@ -289,6 +291,16 @@ const INVALID = {
     ['createdAt is not a date-time', (d) => ({ ...d, createdAt: 'last week' }), 'is not a valid date-time'],
     ['historyRead is a string', (d) => ({ ...d, flow: { historyRead: 'yes' } }), 'expected boolean'],
     ['sprint without name', (d) => ({ ...d, sprint: { id: 's1' } }), 'missing required property "name"'],
+  ],
+  'receipt.v1': [
+    ['state outside enum', (d) => ({ ...d, state: 'done' }), '#/state: must be one of'],
+    ['missing limitations', (d) => without(d, 'limitations'), 'missing required property "limitations"'],
+    ['command kind outside enum', (d) => ({ ...d, commands: [{ ...d.commands[0], kind: 'smoke' }] }), 'must be one of'],
+    ['command without startedAfterLastEdit', (d) => ({ ...d, commands: [without(d.commands[0], 'startedAfterLastEdit')] }), 'missing required property "startedAfterLastEdit"'],
+    ['claim source outside enum', (d) => ({ ...d, claim: { ...d.claim, source: 'agent' } }), 'must be one of'],
+    ['fail-first proof outside enum', (d) => ({ ...d, failFirst: { ...d.failFirst, proof: 'probably' } }), 'must be one of'],
+    ['an empty limitation', (d) => ({ ...d, limitations: [''] }), 'shorter than 1'],
+    ['unexpected property', (d) => ({ ...d, verifiedBy: 'the agent itself' }), 'unexpected property "verifiedBy"'],
   ],
   'check-result.v1': [
     ['missing exitCode', (d) => without(d, 'exitCode'), 'missing required property "exitCode"'],

@@ -13,7 +13,7 @@
  *
  * Callers must not add a command that reads the working tree (`status`, `diff`, `add`) or merges: a
  * filter or a merge program has a name the project chooses, so no setting here switches it off. The
- * two that need one ask `namedByProject` first and do without when it says yes. Nor one that fetches.
+ * few that need one ask `namedByProject` first and do without when it says yes. Nor one that fetches.
  * Node standard library only.
  */
 import { execFileSync } from 'node:child_process';

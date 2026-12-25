@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-one versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The twenty-two versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-one contracts
+## The twenty-two contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -688,6 +688,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
 | `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
+| `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 22 |
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
@@ -971,6 +972,35 @@ additional properties rejected.
 | `closingChecks` | `array<object>` | no | — |
 | `rollback` | `string` | no | — |
 | `outOfScope` | `array<string>` | no | — |
+
+### `receipt.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "receipt.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–∞ |
+| `createdAt` | `string` | yes | format date-time |
+| `event` | `string` | yes | `Stop` \| `SubagentStop` \| `replay` |
+| `taskId` | `string\|null` | yes | — |
+| `agent` | `string\|null` | yes | — |
+| `session` | `string\|null` | yes | — |
+| `state` | `string` | yes | `completed` \| `verified` \| `partly` \| `accepted` \| `blocked` \| `not-verified` |
+| `reason` | `string\|null` | yes | length 0–2000 |
+| `claim` | `object` | yes | — |
+| `git` | `object` | yes | — |
+| `lastEdit` | `object\|null` | yes | — |
+| `commands` | `array<object>` | yes | — |
+| `acceptance` | `object` | no | — |
+| `testOrder` | `object` | yes | — |
+| `failFirst` | `object` | yes | — |
+| `defects` | `array<object>` | yes | — |
+| `limitations` | `array<string>` | yes | — |
+| `acceptedBy` | `string\|null` | yes | — |
+| `blocks` | `integer` | no | 0–∞ |
+| `turn` | `string\|null` | no | — |
+| `turnStart` | `string\|null` | no | length 0–100 |
 
 ### `requirement.v1` fields
 

@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { ensureDirs } from '../lib/emberdoor.mjs';
 import { readCommittedManifest } from '../lib/integrity.mjs';
 import { checkoutInfo } from '../lib/worktrees.mjs';
+import { gitState } from '../lib/receipt-build.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -310,6 +311,28 @@ describe('the review scripts of emberdoor-workflow', () => {
   }
 });
 
+describe('the verification receipt reads git without starting a program the project names', () => {
+  for (const [what, key, attributes] of [['a file monitor', 'core.fsmonitor', null], ['a filter', 'filter.x.clean', 'a.txt filter=x\n']]) {
+    test(what, (t) => {
+      const p = project();
+      if (attributes) fs.writeFileSync(path.join(p.root, '.gitattributes'), attributes);
+      p.commit();
+      const head = git(p.root, ['rev-parse', 'HEAD']);
+      p.set(key, p.program);
+      const edited = () => fs.writeFileSync(path.join(p.root, 'a.txt'), 'next\n');
+      edited();
+      plainGit(p.root, ['status']);
+      if (!p.ran()) return t.skip('this git does not start it');
+      edited();
+      const state = gitState(p.root);
+      assert.equal(p.ran(), false);
+      assert.equal(state.commit, head);
+      if (attributes) assert.match(state.limitations.join(' '), /name a filter program/);
+      else assert.deepEqual(state.changedFiles, ['a.txt']);
+    });
+  }
+});
+
 test('every git call of the plugins goes through lib/safe-git.mjs, and none reads the working tree', () => {
   const plugins = path.join(CORE, '..');
   const sources = fs.readdirSync(plugins, { recursive: true }).map(String)
@@ -319,7 +342,7 @@ test('every git call of the plugins goes through lib/safe-git.mjs, and none read
     const text = fs.readFileSync(path.join(plugins, f), 'utf8');
     assert.doesNotMatch(text, /(?:spawn|spawnSync|execFile|execFileSync|exec|execSync|findProgram)\(\s*['"`]git\b/, `${f} starts git itself`);
     const risky = [...text.matchAll(/\b(?:runGit\(\w+, \[|git\(\[?)\s*'(status|diff|add|checkout|stash|fetch|pull|ls-remote|merge|merge-tree)'/g)].map((m) => m[1]);
-    const allowed = { 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'] }[path.basename(f)] ?? [];
+    const allowed = { 'receipt-build.mjs': ['status'], 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'] }[path.basename(f)] ?? [];
     assert.deepEqual(risky, allowed, `${f} runs a git command that can start a program`);
     if (allowed.length) assert.match(text, /if \(namedByProject\(/, `${f} asks first`);
   }
