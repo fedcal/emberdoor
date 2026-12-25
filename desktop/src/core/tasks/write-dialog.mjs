@@ -14,7 +14,7 @@ const WIDTH = 190;
 export const PLATFORM_NAMES = Object.freeze({ github: 'GitHub', jira: 'Jira' });
 /** Every `what` of a call and every name of its `more` that the texts have a word for. A slice that adds one adds its line here and there. */
 export const WHATS = Object.freeze(['state', 'status', 'assignees', 'title', 'text', 'labels', 'comment', 'issue', 'project', 'branch', 'commit']);
-export const MORES = Object.freeze(['text', 'message', 'author', 'commits', 'files']);
+export const MORES = Object.freeze(['text', 'kind', 'assignee', 'message', 'author', 'commits', 'files']);
 
 const say = (name, values) => [`confirm.task.write.${name}`, values];
 const lengthOf = (text) => [...text].length;
@@ -55,12 +55,14 @@ function changeOf({ what, before, after }) {
 /** Characters that are not seen are drawn as a mark by the dialog. A line end and a tab are not among them here. */
 const hides = (text) => text !== null && hidesSomething(text.replace(/[\r\n\t]/g, ' '));
 
-export function dialogOf({ account, change: { kind, place, target }, calls, done }) {
+/** `isFirst`: after this yes the same goes by itself, by a rule of the group. */
+export function dialogOf({ account, change: { kind, place, target }, calls, done }, { isFirst = false } = {}) {
   const said = calls.flatMap(({ more = [], ...call }) => [changeOf(call), ...more.map(({ name, value }) => saidOf(`more.${name}`, null, value))]);
   const values = calls.flatMap(({ before, after, more = [] }) => [before, after, ...more.map(({ value }) => value)]);
   const top = [
     say('account', { account, platform: PLATFORM_NAMES[providerOf(place)] }),
     target === null ? say('place', { place }) : say('target', { place, target: target.startsWith(`${providerOf(place)}:`) ? target.slice(target.indexOf('#') + 1) : target }),
+    ...(isFirst ? [say('first-rule')] : []),
     ...(done > 0 ? [say('rest', { done })] : []),
     ...(values.some(hides) ? [say('hidden')] : []),
   ];
@@ -69,12 +71,18 @@ export function dialogOf({ account, change: { kind, place, target }, calls, done
   return { title: say(`title.${kind}`), lines: [...top, ...said.flatMap(({ line, text }) => [line, ...(text === undefined ? [] : linesWithin(text, room))])], button: say('button') };
 }
 
-/** `record` is the write that nobody knows the end of, or null for a list that cannot be read. */
-export function letGoDialog(record) {
+/** The one that a person points at. `isWhole` is false when some lines about earlier writes could not be read: it may be of one of those. */
+export function itIsThisDialog({ change: { kind, place } }, { number, after, isWhole }) {
+  const platform = PLATFORM_NAMES[providerOf(place)];
+  return { title: say('it-is-this', { number }), lines: [say(`title.${kind}`), say('place', { place }), ...(isShort(after ?? '') && after ? [say('line', { text: after })] : []), ...(isWhole ? [] : [say('it-is-this.not-whole')]), say('it-is-this.explain', { platform })], button: say('it-is-this.button') };
+}
+
+/** `record` is the write that nobody knows the end of, or null for a list that cannot be read. `timeKnown`: whether it can be true when it began. `programThere`: a program has the number of the one that sent it. */
+export function letGoDialog(record, { timeKnown = true, programThere = false } = {}) {
   if (record === null) return { title: say('let-go.list'), lines: [say('let-go.list.explain')], button: say('let-go.button') };
   const { kind, place, target } = record.change;
   const platform = PLATFORM_NAMES[providerOf(place)];
   const { candidates, detail } = record.calls.find((call) => call.candidates) ?? {};
   const mayBeIt = candidates ? [say(detail === 'too-many' ? 'let-go.some-candidates' : 'let-go.candidates', { numbers: candidates.join(', ') })] : [];
-  return { title: say('let-go', { platform }), lines: [say(`title.${kind}`), say('place', { place }), ...(target === null ? [] : [say('let-go.target', { target })]), ...mayBeIt, say('let-go.explain', { platform })], button: say('let-go.button') };
+  return { title: say('let-go', { platform }), lines: [say(`title.${kind}`), say('place', { place }), ...(target === null ? [] : [say('let-go.target', { target })]), ...mayBeIt, ...(timeKnown ? [] : [say('let-go.time')]), ...(programThere ? [say('let-go.program')] : []), say('let-go.explain', { platform })], button: say('let-go.button') };
 }

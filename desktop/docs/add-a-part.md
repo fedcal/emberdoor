@@ -36,9 +36,10 @@ export default definePart({
 });
 ```
 
-- **`place`**: `main` is a page in the navigation, `more` a page in the second group, about the app, `about` a piece of the About page, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
+- **`place`**: `main` is a page in the navigation, `more` a page in the second group, about the app, `about` a piece of the About page, `settings` a piece of the page of the settings, in a `Panel as="half"` of its own, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
 - **`place: 'task'`** is a panel on the page of a task, with `panel: { steps: ['to-try'], order: 10 }` in place of the icon: [the page of a task](tasks/frame.md).
-- **`icon`** is the path of a line drawing on a grid of 24. Every page has one, and only a page.
+- **`place: 'page'`** is a page that is reached from another one and has no entry in the navigation: no icon, and no text `<id>.view`. **`from`** is the part whose entry stays marked while it is shown, such as `from: 'tasks'`; when that part has no page yet, nothing is marked. `session.show('<id>')` brings the person there, and the page has a way back of its own.
+- **`icon`** is the path of a line drawing on a grid of 24. Every page of the navigation has one, `main` and `more`, and nothing else.
 - **`heading`** is `(state) => ({ title: [key, values], lead: [key, values] })`, for a page whose title or first sentence depends on what is open. Without it the title is the text `<id>.title`.
 - **`count`** is `(state) => number`: how many things wait for this person. The navigation shows it, and more than none lights the copper light behind the page. Never return 0 for what the app has not asked about without saying so on the page.
 - **`state`** and **`actions`** join those of the other parts. Two parts with the same name for something stop the app at its start, and the tests. Begin with one key named after the part.

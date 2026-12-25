@@ -1,0 +1,61 @@
+# The approval of an analysis
+
+For slice T8 of [the plan](../../../docs/requirements/app-tasks-plan.md), and for whoever needs a yes after it: C2, C3, W3, W4, D3 and D7.
+Which steps a yes opens is in [the frame](frame.md); the form of the file, `approval.v1`, is in the interfaces of the plan.
+
+## Where an answer is
+
+One file for each answer, `docs/tasks/<key>/approvals/<number>.json`, on the branch of the analysis. Nothing is ever changed or deleted:
+a withdrawal is one more file. The order is that of the numbers, so 10 comes after 9, and the last one counts. A broken file keeps its number.
+
+- **For a task of a platform only the answers on the platform count**, as this computer last saw its branch, or the main branch after the merge. The app does not fetch the branch: a colleague's answer is seen after a `git fetch`.
+- For a task that is only here, those in the repository of this computer count, and only for somebody who works alone.
+- It is *stated*: whoever can write in the repository can write or change such a file. The page and the dialog say so.
+
+## Who may
+
+`mayApprove` in `src/core/tasks/may-approve.mjs` answers `{ may, reason, group, ownWork }`. The list is `approvers.analysis` in `tasks.json`,
+fetched from the main branch of the platform. Those who ask within ten seconds share one answer, and a yes or a withdrawal always asks
+again; an older copy never counts.
+
+| Who | One person alone | A group, or not known |
+|---|---|---|
+| On the list, not their own work | Yes | Yes |
+| On the list, their own work | Yes, and `ownWork` is written | No, `own-work` |
+| Not on the list | No, `not-on-the-list` | No, `not-on-the-list` |
+| A task that is only here | Yes | No, `send-first` |
+
+- **What is not known counts against the approval.** The group is made of everybody in the rules, everybody who made a version, and who has the task. An address that nobody can match is another person. An assignee on Jira is never compared with an account of GitHub, so there the answer is `not-known`.
+- Own work is told by the address that git signs with here, and by the numbered address that GitHub gives to who keeps theirs private.
+- Without a repository on the platform there is no list, so nobody can approve.
+
+## Giving a yes
+
+`tasks.approvals.approve(task, { version, document, taskNow })` takes what the person had on the page. Everything is read again before the
+dialog and after it, and a difference stops it. `whyNotYes` in `services/tasks/approval-look.mjs` is the one question that the page and the press share.
+
+1. The analysis is whole, no question blocks, and every version is on the platform.
+2. The text of the task is read again on GitHub. The app cannot do that for Jira yet: the last reading counts, and the page says from when it is.
+3. The dialog says the version, the fingerprint, whose yes it is, and each no of the analysis that lets the tests or the security check go.
+4. The file is one commit. For a task of a platform it is sent at once, with the second dialog that every write has (`tasks.writes`).
+
+What comes back is `{ outcome, reason?, detail? }`: `done`, `cancelled`, `refused`, `unknown`, and for a withdrawal `waits`. **A yes is on the platform
+or nowhere**: after a no or a refusal its commit is taken away here too. After `unknown` the commit stays, and `finish` looks first: when it
+did not arrive, its commit goes away then, and the person can answer again.
+
+## It lapses, and it is taken back
+
+One changed letter of the analysis or of the text of the task ends it (`answerOn` in `core/tasks/step-of.mjs`); a label or a person does not. The page
+shows the lines before and after. For the task it needs the words of then, which are only on the computer of who gave the yes.
+
+A withdrawal needs a reason of 200 characters at most, which is what the dialog shows whole. It is written in the data of the app first
+(`approval-withdrawals`), so it holds every step at once, also without a network and after a restart. Then it is sent. Until it arrives the page says
+that the others do not see it. While the rules cannot be read either, `of` throws, so the step has no `lapsed` but its approvals are not read, which
+holds the same steps. `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
+
+## For who builds on it
+
+- Ask `tasks.approvals.of(task)`, or better the step. It throws when the rules, the files or a withdrawal that waits could not be read: then nothing may start.
+- The function that writes the file stays inside `services/tasks/approvals.mjs`. The rest of the service gets `put`, which is called only after a dialog.
+- `test/tasks/approvals.mjs` is a branch, a platform and a dialog in memory, with the real rules, facts and steps.
+- Not here: the state of the task on the platform (W2, W4), sending a local task (W3), a no from the page, and telling somebody that it is their turn.

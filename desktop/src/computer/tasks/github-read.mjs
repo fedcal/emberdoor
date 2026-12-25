@@ -11,7 +11,7 @@ import { answerOf, endsAll } from '../../core/remote-answer.mjs';
 import { argumentsFor, isSameName } from '../../core/remote-paths.mjs';
 import { commentOf, isRecent, sinceOf, sortItem, taskOfIssue, withComments } from '../../core/tasks/github-task.mjs';
 import { cursorOf, hasNext, headersOf, LOGIN, pathsOf, placeOf, scopesMayRead, SIZES } from '../../core/tasks/github-paths.mjs';
-import { CHANGE_KINDS, notRead, partial, readOk } from '../../core/tasks/platform.mjs';
+import { CHANGE_KINDS, notRead, notShown, partial, readOk } from '../../core/tasks/platform.mjs';
 import { ownProgram } from '../own-program.mjs';
 
 const CALL_MS = 20_000;
@@ -31,7 +31,9 @@ const NOTHING = Object.freeze({ received: 0, drafts: 0, leftOut: 0, outside: 0, 
 
 const REASON = Object.freeze({ 'signed-out': 'not-signed-in', limit: 'too-many-requests', offline: 'no-network', unfinished: 'no-network', unreadable: 'unexpected-answer' });
 const reasonOf = ({ state, missing }) => (state === 'no-access' ? (missing ? 'not-found-or-no-right' : 'no-right') : REASON[state]);
-const isAccountId = (id) => Number.isSafeInteger(id) && id > 0;
+/** 410: a deleted issue, and also a version of the interface that is over. Only another question tells which. */
+const WAS_THERE = /^HTTP\/[\d.]+ 410\b/;
+const isAccountId =(id) => Number.isSafeInteger(id) && id > 0;
 
 /**
  * `ask(path)` answers `{ body, headers }` or `{ reason, until, ends, large }`. `good(body)` says whether the body has the
@@ -48,7 +50,7 @@ function createAsker({ start, now, stop }) {
     if (ended.code === null && ended.reason === TOO_LONG) return failed('too-large', { large: true });
     const answer = answerOf(ended, now());
     const headers = headersOf(ended.stdout);
-    if (answer.state !== 'read') return stop?.aborted && ended.code === null ? failed('stopped', { ends: true }) : failed(reasonOf(answer), { until: answer.until, ends: endsAll(answer), headers });
+    if (answer.state !== 'read') return stop?.aborted && ended.code === null ? failed('stopped', { ends: true }) : failed(reasonOf(answer), { until: answer.until, ends: endsAll(answer), headers, wasThere: WAS_THERE.test(ended.stdout) });
     return good(answer.body) ? { body: answer.body, headers } : failed('unexpected-answer', { headers });
   };
 }
@@ -63,9 +65,8 @@ function createCommentReader({ ask, paths }) {
       left -= 1;
       const answer = await ask(paths.comments(Number(task.key), page));
       if (answer.reason) { if (answer.ends) ended = answer; break; }
-      const comments = answer.body.map(commentOf);
-      if (comments.includes(null)) break;
-      found.push(...comments);
+      if (answer.body.map(commentOf).includes(null)) break;
+      found.push(...answer.body);
       if (!hasNext(answer.headers.link)) return withComments(task, found, true);
     }
     return withComments(task, found, false);
@@ -270,6 +271,21 @@ async function readAbilities({ ask, repository, at }) {
   return readOk({ account: { provider: 'github', accountId: String(answer.body.id) }, can }, at);
 }
 
+/** The options of the field Status of a board, in their order; null when there is no such field, or no board. */
+async function readStates({ reason, ask, repository, board }, at) {
+  if (reason) return notRead(reason);
+  if (!board) return readOk(null, at);
+  const paths = pathsOf(repository);
+  const owner = await ownerOf(ask, paths);
+  if (owner.reason) return notRead(owner.reason);
+  const fields = await ask(paths.fields(owner.type, owner.login, board));
+  if (fields.reason) return notRead(boardsReason(fields));
+  const field = fields.body.find((one) => one?.name === 'Status' && one.data_type === 'single_select');
+  if (!field) return readOk(null, at);
+  const names = Array.isArray(field.options) ? field.options.map((one) => one?.name?.raw) : [];
+  return names.length > 0 && names.every((name) => typeof name === 'string' && name !== '') ? readOk([...new Set(names)], at) : notRead('unexpected-answer');
+}
+
 async function readList({ ask, repository, board }, { much, from, since, known, onPage, at, now }) {
   const list = board ? await boardList({ ask, repository, board, much, at, now }) : issueList({ repository, much, at, now });
   if (list.reason) return from ? { ...partial([], at, list.reason), rest: { ...NOTHING, next: from, until: list.until } } : notRead(list.reason);
@@ -283,11 +299,23 @@ async function countOf(ask, path) {
   return answer.reason || answer.body.incomplete_results !== false || answer.body.total_count < 0 ? null : answer.body.total_count;
 }
 
+const isBody = (body) => typeof body === 'object' && body !== null;
+/** Whether an answer is the issue that was asked for: one that was moved is answered with that of the other repository, under its number there. */
+const isOf = ({ number, repository_url: url }, asked, repository) => String(number) === asked && isSameName(String(url).replace('https://api.github.com/repos/', ''), repository);
+
 /** One issue, asked for directly: a search can lag. */
 async function readIssue({ ask, repository }, number, at) {
   const paths = pathsOf(repository);
-  const answer = await ask(paths.issue(number), (body) => typeof body === 'object' && body !== null);
-  if (answer.reason) return notRead(answer.reason);
+  const answer = await ask(paths.issue(number), isBody);
+  const isGone = answer.reason === 'not-found-or-no-right' || answer.wasThere;
+  if (answer.reason && !isGone) return notRead(answer.reason);
+  if (isGone || !isOf(answer.body, number, repository)) {
+    // An account that sees nothing of the repository gets the same answer for every issue, so the repository is asked too.
+    const { body: found } = await ask(paths.repository, isBody);
+    const isRenamed = found && !isSameName(String(found.full_name), repository);
+    if (found && !isRenamed && found.has_issues !== false) return notShown();
+    if (isGone || !isRenamed || String(answer.body.number) !== number) return notRead(answer.reason ?? 'not-found-or-no-right');
+  }
   if (answer.body.pull_request) return notRead('not-found-or-no-right');
   const task = taskOfIssue(answer.body, { repository, at });
   return task ? readOk(await createCommentReader({ ask, paths }).read(task), at) : notRead('unexpected-answer');
@@ -330,7 +358,8 @@ export function createGithubRead({ project, delivery, env, workbench }, { find =
       const paths = pathsOf(opened.repository);
       return { recent: await countOf(opened.ask, paths.count(opened.repository, sinceOf(now()))), all: await countOf(opened.ask, paths.count(opened.repository, null)) };
     },
-    async list(place, { much = 'recent', from = null, since = null, known = [] } = {}, onPage = () => {}, stop = null) {
+    states: async (place) => readStates(await openPlace(place), atNow()),
+    async list(place,{ much = 'recent', from = null, since = null, known = [] } = {}, onPage = () => {}, stop = null) {
       const opened = await openPlace(place, stop);
       return opened.reason ? notRead(opened.reason) : readList(opened, { much, from, since, known, onPage, at: atNow(), now: now() });
     },

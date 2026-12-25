@@ -1158,6 +1158,7 @@ function help() {
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
+  emberdoor delivery read         what your platform shows now, writing nothing; also status, why, verify-ledger, reconcile and help
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,

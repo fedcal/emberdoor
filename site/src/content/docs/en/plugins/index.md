@@ -14,7 +14,7 @@ The shared base every department runs on.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`emberdoor-core`](/en/plugins/core/) | The kernel: the gates, the contracts between agents, governed memory and the `emberdoor` command. | stable | yes | 4 | 10 |
+| [`emberdoor-core`](/en/plugins/core/) | The kernel: the gates, the contracts between agents, governed memory and the `emberdoor` command. | stable | yes | 4 | 12 |
 
 ## Technical departments
 

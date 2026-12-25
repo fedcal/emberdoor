@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { spawnSync } from './bounded-spawn.mjs';
-import { runGit, runGitWhole } from '../lib/safe-git.mjs';
+import { askGit, runGit, runGitWhole } from '../lib/safe-git.mjs';
 
 const made = [];
 after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5 }); });
@@ -31,11 +31,11 @@ function repository() {
 }
 const TEXT = ['cat-file', 'blob', 'HEAD:a.txt'];
 const COMMITS = ['rev-list', '--count', 'HEAD'];
-/** Plain git gives `other` in this clone; both functions give what was recorded, and git writes no warning. */
+/** Plain git gives `other` in this clone; all three functions give what was recorded, and git writes no warning. */
 function recorded(dir, args, expected, other) {
   assert.equal(git(dir, args), other);
   const whole = runGitWhole(dir, args);
-  assert.deepEqual([runGit(dir, args).trim(), whole.output.toString().trim(), whole.warnings], [expected, expected, []]);
+  assert.deepEqual([askGit(dir, args).out.toString().trim(), runGit(dir, args).trim(), whole.output.toString().trim(), whole.warnings], [expected, expected, expected, []]);
 }
 
 test('a file and the parents of a commit are read as they were recorded, not as a replacement of this clone', () => {

@@ -45,6 +45,7 @@ interface Task {
   comments: { id: string, author: string, at: string, text: string }[];   // at most 500
   unread: string[];      // what could not be read, by name: an attachment, a page of comments. Never silently absent
   readAt: string | null; // null for local
+  notFoundSince?: string; // since when the platform, asked for this very task, does not show it. Never for local
 }
 /** `read`: the last value read, spelled as on the platform, at most 256 KiB. `base`: what `read` was when the person changed it here. `mine`: their value, not sent yet. */
 type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
@@ -60,8 +61,10 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
     "text": { "read": "The front desk copies them by hand." },
     "state": { "read": "In Progress", "base": "To Do", "mine": "Done" },
     "assignees": { "read": ["5b10a2844c20165700ede21g"] },
-    "conditions": { "read": ["The file has one line for each booking"] }
+    "conditions": { "read": ["The file has one line for each booking"] },
+    "kind": { "read": "Story" }
   },
+  "names": { "5b10a2844c20165700ede21g": "Maria Bianchi" },
   "comments": [{ "id": "10010", "author": "5b10a2844c20165700ede21g", "at": "2026-12-22T09:10:00Z", "text": "Needed before the end of the month" }],
   "unread": ["attachment: layout.png"],
   "readAt": "2026-12-25T08:00:00Z"
@@ -69,6 +72,8 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
 ```
 
 - A field is **in conflict** when `mine` is there, `base` differs from `read`, and `mine` does too: the same change on both sides leaves nothing to choose. The example is one. Both values are shown and the person chooses (REQ-DESK-198).
+- **`mine: null` means that the person emptied the value**, as `''` and `[]` do: it is a value of theirs, in conflict or to be sent like any other. When they changed nothing, `mine` is absent. `read: null` is something else: nobody knows the value (1.3).
+- **`notFoundSince` is written only by `read(id)` of that task,** when it answers `notShown: true` (2.1), and the first time stays. Any reading that has the task takes it away. It never says that the task was deleted: it may have been moved, or be out of sight of this account. The copy and what the person wrote stay.
 - `mine` without a conflict is *to be sent*. Nothing sends it without a press (REQ-DESK-199).
 - A task on this computer only has `provider: "local"`, a key such as `LOCAL-t7kq4m` (`^LOCAL-t[2-9b-df-hjkmnp-tv-xz]{5}$`), and its values in `read`. Moving it to a platform gives it a new `id`; the old one is kept in the history.
   The `t` is what tells it apart: a Jira key is a project key, a hyphen and a number, so `LOCAL-1` belongs to a Jira project called `LOCAL`; a GitHub issue has a number alone.
@@ -76,12 +81,31 @@ type Field<T> = { read: T | null, base?: T | null, mine?: T | null };
   without vowels, so that they form no word, and without `0`, `1`, `l` and `y`; no server and no name of a computer is needed. That is 14,348,907 keys: with 100 local tasks in a project the chance that any two are the same is about 1 in 2,900.
   To close what is left, the app draws again when the key is already among its own tasks, in `docs/tasks/` or in a branch it knows. A branch with a local key goes out only with a merge that a person who works alone starts. That push must create it: if the platform already has the name, it is refused and the page says so.
 - The source of a task is told by `provider`, never by its key.
-- **`kind`** is absent when the platform has none or it was not read, and the page then says "not known". It is not in `taskNow` (1.3): a story that becomes a bug lapses no approval. In a record: `"kind": { "read": "Story" }` among the fields, `"names": { "5b10a2844c20165700ede21g": "Maria Bianchi" }` beside them. F6 puts both in the example above together with the code, because a test reads it.
+- **`kind`** is absent when the platform has none or it was not read, and the page then says "not known". It is not in `taskNow` (1.3): a story that becomes a bug lapses no approval. In a record: `"kind": { "read": "Story" }` among the fields, `"names": { "5b10a2844c20165700ede21g": "Maria Bianchi" }` beside them, as in the example above.
 - **`names` is only for the eye, and only on this computer.** It comes with the answers that the platform gives anyway: no call is made for a name. Everything is compared, sent and approved by account id. An id without a name is shown as it is, marked as the number of an account. When two ids of one task have the same name, both show the id beside it.
   A name goes away with the copy of its task (`forget` of the store), and a new reading replaces them all. It is never written in a file of the project: not in an approval, an analysis, a team, a commit or the order to an agent.
 - **A task that is only here is seen by nobody else until it is sent (REQ-DESK-272).** Its analysis, its team and its approval are commits in the repository on this computer, and the app pushes none of them. Where another person has to approve, the task is sent to Jira or GitHub first: until then the answer of T8 is `send-first`, with the button that sends it (W3), and no approval can be asked for.
   When the app cannot tell whether the person works alone, it counts as a group. Who works alone may approve here, as for any task.
 - **Sending** gives the task the key of its platform. Its analysis goes into the folder of that key, on a new branch that is pushed, so the group sees it from then on. An approval given under the local key does not count for the new one; the history keeps both keys. While the answer of the platform is not known, the task stays only here and nothing is pushed.
+
+**A project whose folder was renamed or moved.** The store keeps the tasks by folder, so three calls of it are about other folders than the one that is open. Only the service that asks "Is it the same project as before?"
+(`desktop/src/services/tasks/former.mjs`) moves tasks with them, and only after a yes in a dialog of the system. `folders` is for reading, for whoever needs it.
+
+```ts
+interface StoreOfOtherFolders {                    // part of `tasks.store`, desktop/src/services/tasks/store-folders.mjs
+  // Every project that has a list which can be read, whichever is open. `whole` is false when the list was damaged once.
+  folders(): Promise<{ folder: string, tasks: { id: string, key: string }[], whole: boolean }[]>;
+  // Copies, and deletes nothing. `brought`: how many came. `stays`: the keys of those that could not, below.
+  copyFrom(from: string, to: string): Promise<{ brought: number, stays: string[] }>;
+  // Deletes in `from` only what `to` has as well.
+  dropCopied(from: string, to: string): Promise<void>;
+}
+```
+
+- `copyFrom` always goes first, to its end. When it fails, what was written is in the list of `to` and nothing is gone from `from`; calling it again brings the rest. `dropCopied` compares again by itself, and can be stopped and called again.
+- **A task that is in both:** the one of `to` stays, unless only the one of `from` has changes that were not sent. It `stays` in `from` when both have some, when it is a local task that differs, and when one of the two cannot be read.
+- The brought ones go before those that `to` had: the order of the list is the order in which tasks were created, and the page shows the newest local ones first.
+- The two that move are the only calls that throw for the disk: the page then says that nothing was deleted.
 
 ### 1.2 Two contracts that the framework reads too
 
@@ -324,13 +348,14 @@ No action is offered on a fact that is absent or was not read (review of F2). Th
 
 | Action | Has to be there | May be absent, but not unread |
 |---|---|---|
-| take, start again after a stop | | the delivery record |
+| take | | the delivery record |
+| start again after a stop | | the approvals, the delivery record |
 | write or read the analysis | | the analysis, the delivery record |
 | approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | the delivery record, the run |
 | bring the two sides together | | the analysis, the approvals, the delivery record, the platform's step, the run |
 | merge | the delivery record | the analysis, the approvals, the platform's step, the run. An answer to an analysis that is not there counts as an analysis not read |
-| publish for the trial | the delivery record | the run |
-| try, production | the delivery record | |
+| publish for the trial | the delivery record | the approvals, the run |
+| try, production | the delivery record | the approvals: one that could not be read may be a withdrawal |
 
 So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
 
@@ -362,6 +387,8 @@ Every page has a way back of its own.
 | `taskImport` (E-02, E-04) | `tasks` | the button "Import" of E-01, which is the main one when there is no task yet | E-01. Without a platform it leads to the Connections |
 | `taskStates` (E-03) | `tasks` | E-01, where states without a step are counted | E-01 |
 | `engineCheck` (E-37) | `workspace` | a page where a piece is missing: the import from Jira (E-02), the draft (E-06), the start of the development (E-19), the team and the departments (E-34, E-35); and the link "Check the engine" of E-31 and E-35 | the task that is open (E-08), or E-01; the departments (E-35) |
+| `worker` (E-32) | `workspace` | a desk or a row of E-31 | E-31 |
+| `handoffs` (E-33) | `workspace` | the link "All the passages" of E-31 and E-32; what a worker delivered (E-32) | E-31 |
 
 Until the first of those is built, no page leads to E-37. That is no reason for an entry: the engine is not published before them, and the tests open the page by its id.
 
@@ -411,7 +438,7 @@ type TeamQuestion = { ask: 'proposal', facts: TeamFacts, choice: TeamChoice | nu
 type TeamAnswer = { format: 1, proposal: Proposal, change: Change | null, check: Check } | { format: 1, agents: { id: string, does: string, available: string }[] } | { format: 1, problem: string };
 ```
 
-The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. Until K2 has written the list for the analysis, that question answers with a `problem`.
+The program looks by itself at which plugins are there. Beside each sentence of its answer is the id it belongs to: the rule for a reason, a lock and what is lost; `no-writer`, `code-not-known` or `kind-not-known` for a gap. `analysis-team` ends with 0 also when somebody of the list is not available: `available` says it for each.
 When the program is missing or answers something else, the page says that no team can be proposed.
 
 Its exit code follows the rule of the repository, so a caller that looks only at the code starts nothing by mistake:
@@ -526,8 +553,11 @@ type Entry = { key: string | null, kind: 'task' | 'outside' | 'duplicates' | 'dr
 type Cursor = object;   // only the adapter that made it can read it
 type Rest = { received: number, duplicates: number, drafts: number, leftOut: number, outside: number, unseen: number, next: Cursor | null, until: string | null, moved?: true };
 type Listed = Read<Task[]> & { rest?: Rest };   // there for `ok` and `partial`
-/** `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list. */
-type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason };
+/**
+ * `partial` says how far it got. An empty list is `ok` with no items; "could not read" is never an empty list.
+ * `notShown`: only from `read(id)`, with `not-found-or-no-right`. The platform was asked for this very task, in a place that the account can read, and does not show it.
+ */
+type Read<T> = { state: 'ok', value: T, at: string } | { state: 'partial', value: T, at: string, reason: Reason } | { state: 'not-read', reason: Reason, notShown?: true };
 type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-right' | 'too-many-requests' | 'unexpected-answer' | 'stopped' | 'too-large' | 'program-missing';
 ```
 
@@ -535,6 +565,7 @@ type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-rig
 
 - A task that is there already is read first, and what the person changed in it stays (`mine`, `base`).
 - One that is there and cannot be read (`task-damaged`) is left as it is, counted by itself and named. It does not stop the others.
+- `save` answers `{ repaired: [id], refused: [{ id, key, problems }] }`. A record that is not whole is refused alone and the others are written, so **whoever saves looks at `refused`**. Names of nobody in the record are taken out, and its id is in `repaired`.
 - With `entries` the import counts each `key` once, also over several readings. Without them it keeps `tasks`, and takes the other counts from `rest`.
 - An entry `outside` updates a task that is kept here, and never adds one.
 - `next` of a reading that was cut is the last page that was read, not the one after it: what moved in between is read again, and not lost.
@@ -552,14 +583,19 @@ interface PlatformWrites {
   prepare(change: Change, about?: { task: string }): Promise<Prepared>;
   /** Asks the person in a dialog of the system; reads again; sends each call once; reads back. A second press on the same preview gets the same answer. */
   send(previewId: string): Promise<WriteResult>;
-  /** After `unknown`: only reads, and says whether it happened. */
-  look(writeId: string): Promise<WriteResult>;
+  /** After `unknown`: only reads, and says whether it happened. `historyNotRead`: some lines, or all, of the history of the task could not be read, so `candidates` may have numbers of earlier writes. The page says it. */
+  look(writeId: string): Promise<WriteResult & { historyNotRead?: true }>;
   /** What is left of a write that ended half way: a new preview, with the same writeId, of the calls that are proven not to have arrived. */
   resume(writeId: string): Promise<Prepared>;
   /** The writes that are not over, also after a restart. `not-read`: the list on the disk cannot be read, and nothing is sent. */
-  open(): Promise<{ state: 'ok', writes: (WriteResult & { task: string | null, kind: ChangeKind })[] } | { state: 'not-read' }>;
+  open(): Promise<{ state: 'ok', writes: (WriteResult & { task: string | null, kind: ChangeKind, place: string })[] } | { state: 'not-read' }>;
   /** The way out when `look` cannot tell: the person looked on the platform and says so in a dialog. Sends nothing. null: a list that cannot be read. */
   letGo(writeId: string | null): Promise<'let-go' | 'cancelled' | 'too-early' | 'still-running' | 'not-there'>;
+  /**
+   * The person says that one of the `candidates` is what was sent. Looks again first, and asks in a dialog. Sends nothing. `said`: the call is `done` with `made` and `saidBy`.
+   * `ended`: a look has found out by itself. `gone`: the platform does not show that one now. `taken`: it is of another task here; `taken-not-known`: that could not be read.
+   */
+  itIsThis(writeId: string, candidate: string): Promise<{ answer: 'said' | 'ended' | 'cancelled' | 'gone' | 'taken' | 'taken-not-known' | 'still-running' | 'not-kept' | 'not-there', result: (WriteResult & { historyNotRead?: true }) | null }>;
 }
 type Prepared = { state: 'ready', preview: Preview } | { state: 'no', reason: Reason | 'already-so' | 'changed' | 'not-allowed', detail?: string, writeId?: string };  // writeId: the write to look at first, with the detail one-is-unknown
 interface Preview {
@@ -612,12 +648,13 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
           "what": { "type": "string" },
           "before": { "type": ["string", "null"] },
           "after": { "type": ["string", "null"] },
-          "readBack": { "type": ["string", "null"], "description": "Absent: not read back, so the outcome cannot be done" },
+          "readBack": { "type": ["string", "null"], "description": "Absent: not read back, so the outcome cannot be done, unless saidBy says that a person decided it" },
           "outcome": { "enum": ["done", "refused", "unknown", "not-sent"] },
           "reason": { "type": "string" },
           "detail": { "type": "string", "maxLength": 60, "description": "From a closed list of the adapter; the app has a sentence for each. by-anybody: it is as asked, and another person may have done it" },
           "made": { "type": ["string", "null"], "maxLength": 300, "description": "What the call created: the key of a new task or the id of a comment. Kept also when the outcome is unknown" },
-          "candidates": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "pattern": "^\\w[\\w./#-]{0,99}$" }, "description": "With unknown only: the numbers of things that look like this one and may be others. The page shows them with their links, for the person to look at. Nothing is concluded from them. With the detail too-many there are more" }
+          "candidates": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "pattern": "^\\w[\\w./#-]{0,99}$" }, "description": "With unknown only: the numbers of things that look like this one and may be others. The page shows them with their links, for the person to look at. The app concludes nothing from them, also when there is only one. With the detail too-many there are more" },
+          "saidBy": { "enum": ["person"], "description": "With done only: a person said that made is the thing that was sent. The app has no proof of it, so there is no readBack, and no page may call it proven or read again" }
         }
       }
     }
@@ -644,7 +681,7 @@ type PlannedCall = { what: string, before: string | null, after: string | null, 
 }
 ```
 
-`detail` and `made` were added to `write-result` on 2026-12-25 for J1. W1 wrote them as code, and added `resume`, `open`, `letGo`, `Preview` and the port below on the same day, and then `candidates`, `known` and the `source` of a merge.
+`detail` and `made` were added to `write-result` on 2026-12-25 for J1. W1 wrote them as code, and added `resume`, `open`, `letGo`, `Preview` and the port below on the same day, and then `candidates`, `known` and the `source` of a merge. W3 added `place` to what `open` says, and `itIsThis` with `saidBy`, which the maintainer approved on 2026-12-25.
 
 **What a platform gives W1.** One object for some kinds, found under its adapter: `githubWrite`, `githubMerge`, `githubDeploy`, `githubProduction`, or `jiraProgram.writes`. It keeps nothing and never asks the person.
 
@@ -674,21 +711,26 @@ type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before
 | `comment` | a task | `{ text }` |
 | `fields` | a task | `{ title?, text?, labels? }`, each `{ from, to }`. One call for each |
 | `close` | a task | `{ reason }`: `completed` or `not_planned` |
-| `create` | null | `{ title, text, project }`, with `project: null` or `{ id, status }` |
+| `create` | null | `{ title, text, project, kind?, assignee? }`, with `project: null` or `{ id, status }`. `kind` is the name of one of the types that the repository has now, `assignee` the number of one account; null or absent sends none |
 | `branch` | a branch | `{ commit }`, which the platform has already |
 | `commit` | a branch | `{ commit, expected, base }`: a commit made on this computer by `gitObjects`. `expected` is where the branch is on the platform, or null for a new one, which starts at `base`. **It is exactly one commit after that**: several, or one that joins two branches, are refused, because only the last state of the files would be shown. Several saved versions are sent one by one, each with its own yes |
+
+**The kind of a new task (W3, 2026-12-25).** GitHub takes it as `type`, by its name, in the same call that makes the issue, and *drops it without a word* for an account that may not push (docs.github.com, rest/issues/issues, version 2026-03-10). So a `kind` is planned only for an account that may push and when the repository has that type switched on, it is shown with the title and the text, and the task is `done` only when the type is read back. A type is never guessed from `story`, `task` or `bug`: the person chooses from the list of the repository. Where that list cannot be read, none is sent, and the page says so.
+
+**Who has a new task (W3, 2026-12-25).** `assignee` follows the same rules, because GitHub drops it in the same way: only for an account that may push, and only a person that the platform says can be assigned (`cannot-be-assigned`). The preview shows the name of the account, that name is what is sent, and the task is `done` only when the account is among those who have it. Other people that a rule of the repository added change nothing.
 
 A branch is written only when its name carries the key of the task, and never when it is the default one.
 
 Rules that W1 proves once, for everybody:
 
-- `done` needs a `readBack` equal to `after`. The outcome of the whole is `unknown` or `partly` if one call is.
+- `done` needs a `readBack` equal to `after`. The only other `done` is that of `itIsThis`, which has `saidBy` and no `readBack`; no adapter can answer it. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task and have different titles. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
-- **Until D7 there is no rule:** a change with a `because` is refused, with the detail `no-rule`. D7 adds the way to ask for one, and changes this line.
+- **`because` is the name of a rule, and never a yes** (D7). The names are the four of `automatic` in `task-rules.v1`. Only `taking` lets something go, for `assignee` and `state` (REQ-DESK-195): what the other three are about is not decided. Any other name, or another kind, is refused with `no-rule`, and what only a person does with `never-by-rule`.
+  When it is sent, the service `automatic` fetches the rules from the main branch and says whether it goes without the dialog. Then `by` is `rule`. In every other case the dialog asks as for a press, and `by` is `press`. The rest of the path is the same: the second reading, one call once, the reading back and the history.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. For a comment and a new task W1 holds this for every platform: a `not-sent` of a look becomes `unknown`, `not-seen`.
-- **Nothing is recognised by its words, its account and its time.** GitHub keeps no mark of ours, so a comment or a new task whose number was never told stays `unknown`, also when one that looks the same is there: its number is in `candidates`, never in `made`. Numbers that other open writes, or earlier ones of the same task, have as `made` are left out. A call that has a `made` did arrive, and is never `not-sent`, whichever the platform. A look by another account than the one of the write answers `unknown`.
+- **Nothing is recognised by its words, its account and its time.** GitHub keeps no mark of ours, so a comment or a new task whose number was never told stays `unknown`, also when one that looks the same is there: its number is in `candidates`, never in `made`. **Only a person can say that one of them is it** (`itIsThis`): one that the platform shows at that moment and that is of no other task here. The history says who said so, and nothing is sent. Numbers that other open writes, or earlier ones of the same task, have as `made` are left out. A call that has a `made` did arrive, and is never `not-sent`, whichever the platform. A look by another account than the one of the write answers `unknown`.
 - **One write at a time for each task**, and for each `writeId` of a new one, also across a restart of the app: W1 has seen the program of the earlier write end before the next one starts. No adapter can see another run of itself, so only W1 can hold this.
 - W1 keeps on disk a list of the attempts of each `writeId`. The time of an attempt is saved *before* the adapter is started. **A `look` is not an attempt** and is never saved (2.3).
 - The kinds `merge`, `start-deployment`, `answer-deployment`, `move-main`, `delete-branch` and `create` never accept a rule: `because` must be empty.
@@ -700,7 +742,8 @@ Rules that W1 proves once, for everybody:
 - The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) and the one that it comes from (`with.source`) are items too, also when no task was said, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
 - A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task, and that have different titles, can go side by side. Letter case and spaces around a title make no difference.
 - What is held is refused by `prepare`, and again by `send` and `resume`, with the detail `one-is-unknown`, and the page names the write that has to be looked at. Reading is never held.
-- It ends with `look` or with `letGo`. No time ends it.
+- It ends with `look` or with `letGo`. No time ends it. An attempt that lies more than five minutes in the future was saved with a wrong clock: its time is not known. Then no look says `not-sent`, whichever the platform, the detail is `time-not-known`, and `letGo` does not wait for that day: the dialog says it.
+- While a program with the number of the one that sent is there, `letGo` answers `still-running` until this run of the app is an hour old by a clock that nobody can set, whatever the saved date says, and after that its dialog says that the program is there.
 - **One case still stops everything:** the list of the open writes cannot be read. Then nobody knows which tasks and items are held (`list-not-read`).
 
 The stand-in is `desktop/test/tasks/platform.mjs`: a platform in memory that can answer late, refuse, answer twice, or change a value between two readings. The stand-in for `gh` that exists (`desktop/test/e2e/stand-in-gh.mjs`) is changed once, by F2: it then reads its answers from one file for each slice.
@@ -725,8 +768,8 @@ type SentAt = null | { first: string, last: string };
 
 - The program's `call` becomes one entry of `calls`, and its `detail` and `made`, which stand beside `call`, go into that entry. Its `account` is `{ provider, accountId }` with `accountName` beside it; the `account` of `write-result` is the text of the dialog.
 - Five minutes after the last attempt began, and with the clocks of the computer and of Jira at most one minute apart, a state or a person can be proven not to have arrived, because Jira keeps their history. A write with clocks further apart sends nothing and answers `not-sent`, `clocks-differ`. **A comment and a new task never can**, as on GitHub (2.2). The mark that they carry proves that they arrived, never that they did not: a comment that was deleted leaves nothing, and Jira's search may lag.
-  So `look` finds the mark and says `done`, or says `unknown`, and the write is not sent again. The way out is `letGo`: the person looks in Jira, and makes it as a new change if it is not there.
-- **Two new tasks or two comments with the same words are never told apart by their words,** on any platform. Only the mark, or the number that the platform gave, says which one is of this write. One with the same words and without them may be somebody else's, or of another write: it is never taken for this one, and the answer stays `unknown`.
+  So `look` finds the mark and says `done`, or says `unknown`, and the write is not sent again. There are two ways out. With `itIsThis` the person says which of those that Jira shows is the one that was sent. With `letGo` the person has looked in Jira, and makes it as a new change if it is not there.
+- **Two new tasks or two comments with the same words are never told apart by their words,** on any platform. Only the mark, or the number that the platform gave, says which one is of this write. One with the same words and without them may be somebody else's, or of another write: the app never takes it for this one, and the answer stays `unknown`. A person may say which one it is, with `itIsThis` (2.2).
 - `null` for a new task whose earlier attempt is `unknown` can make it twice. The program cannot see this; the list on disk prevents it.
 - **Limit:** a request that a network or a proxy holds back for more than those five minutes, and that is sent again in between, is written twice. The same happens to a comment or a task that the person let go and asked for again while the first was still under way.
 - A run lasts up to 160 seconds: the caller does not end it before, and ended means that the caller has seen its process end, not only asked it to. `read` answers with 4 MiB at most. After its input the caller closes the channel.
@@ -1151,7 +1194,7 @@ type TaskOrder = { v: 1, task: string, run: string, folder: string };   // folde
 ```
 
 - It is no secret: it opens nothing and is in no log. It is one of the few variables that ADR-0014 lets through.
-- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the documentation does not say so, so the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. That the form with a default works in the `.mcp.json` of a plugin is not documented either: C3 looks at it in X2.
+- A hook inherits the environment of Claude Code ([hooks reference](https://code.claude.com/docs/en/hooks)). For the server the plugin's `.mcp.json` names it: `"EMBERDOOR_TASK_ORDER": "${EMBERDOOR_TASK_ORDER:-}"`. The [MCP page](https://code.claude.com/docs/en/mcp) documents the form with a default for `.mcp.json`, and gives the server of a plugin access to the same variables as any other; its example for a plugin has no default. A reference that is not filled in stays as text and the server still loads: here that means no order. That the value arrives has not been tried: C3 looks at it in X2.
 - One new file reads it, `plugins/emberdoor-core/lib/task-order.mjs`, for the server and for the gates. No tool has a parameter for the task or the run, and what an agent types in `task`, `run` or `round` is replaced, with a note in the answer.
 - `folder` is the `dir` of every call to the library, never the folder where the agent is at that moment: an agent can enter another repository.
 - C3 refuses to start when the project's own settings name this variable in their environment block, and says which file does it.
@@ -1175,8 +1218,10 @@ So whoever uses the plugins without the app sees no difference. The library can 
 
 - **The skill `handoff` writes nothing.** It is a text: it says to use `handoff.v3` when the work belongs to a task, and to leave out `task`, `run` and `round`. Work without a task stays with `handoff.v2`. With an order, a `handoff.v2` is accepted as today and is not kept with the task; the answer says so.
 - With an order, a list of `handoff.v3` is refused: one call, one handoff. Otherwise half of a list could be kept.
-- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made.
-- Not counted by task: a call that the gate could not read, because it names no tool, and a refusal by Claude Code's own rules or by the person. The first is in the metrics, as today.
+- **A record that fails never changes what a gate decides.** The call is in a `try`; whatever happens, the same `deny` follows. A handoff is different: when the disk refuses the task's file, `blackboard_write` answers with an error, and no copy is made. When only the copy fails, the handoff is delivered: the answer says so, and that it must not be sent again.
+- A gate that has already used 10 seconds of its time denies without a record. A disk that stands still cannot be interrupted, here as in every other write of a hook.
+- Not counted by task: a refusal by Claude Code's own rules or by the person, also when `connector-gate.mjs` applies a rule of the person that has an earlier name of the product. Those are not stops of a gate.
+- Not counted either, though a gate did stop something: a call that names no tool, a gate that crashed, a deny given after the 10 seconds, and a record that could not be written. The reader cannot know of them. **So the number of stops is always shown as "at least"**, also when `unreadLines` is 0.
 - The subagent firewall and `validate-contract.mjs` write nothing here. A handoff put in a wave with the tool `Write` is not kept with the task, and does not end a phase.
 
 **Where the files are:** `<state folder>/blackboard/tasks/<key>/` of the main checkout, for every worktree: `0001.json`, `0002.json`, … and `stops.jsonl`. git ignores the folder.
@@ -1192,16 +1237,19 @@ type TraceQuestion = { ask: 'trace', folder: string, task: string };
 type TraceAnswer = { format: 1, trace: Trace } | { format: 1, problem: string };   // Trace: what readTrace answers
 ```
 
+Its exit code is 0 when the task was read, also when nothing is kept of it yet, and 2 when nobody could look: a trace with `not-read`, or a `problem`. A `folder` that is not there is a `problem`, because the reader would look in the folders above it.
+
 **What cannot be verified is shown as that, and proves nothing.** It is never left out in silence, repaired or guessed.
 
 | What the reader finds | What it does |
 |---|---|
 | a file that is no JSON, does not pass its contract, or is reached through a link | `valid: false` with the reason. It is listed as "a document that cannot be verified", and its text is not shown |
-| a `handoff.v3` whose `task` is missing or is another than the folder's | the same. K4 adds this check: the library does not make it yet |
+| a `handoff.v3` whose `task` is missing or is another than the folder's | the same |
+| a file that passes its contract and holds what looks like a credential: somebody put it there by hand | `valid: false` with the reason, and its text is not given. With `secretScan` off nothing is looked for, as when it is written |
 | a valid handoff without `run`, or with another run | listed as part of the task, and never as the result of this run |
 | a `handoff.v1` or `v2` | readable, and "from before the tasks": no run, no round |
 | a round that cannot be told | left out, and shown as "not known" |
-| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts: "at least" |
+| a line of `stops.jsonl` that cannot be read | counted in `unreadLines` and shown as a number, beside the counts, which are "at least" in any case |
 | a gate with a name that is not known | `other` |
 | the folder cannot be read, or the program fails | `not-read` with the reason. Never "nothing happened" |
 

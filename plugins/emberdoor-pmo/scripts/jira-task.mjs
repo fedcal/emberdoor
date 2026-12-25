@@ -101,7 +101,7 @@ const NOTES = {
   'other-account': 'The key belongs to another account than the one that was shown.',
   'search-may-lag': 'The search does not show it, which proves nothing: Jira may show a new task only later.',
   'not-seen': 'The comment is not there, which proves nothing: somebody may have deleted it.',
-  'too-early': 'It is not there,but the last attempt may still arrive.',
+  'too-early': 'It is not there, but the last attempt may still arrive.',
   'too-late': 'This run waited too long, so it sent nothing.',
   'unmarked-comment': 'There is a comment of this account that may be this one.',
   'changed-since': 'It was changed as asked after the first attempt, and changed again since.',

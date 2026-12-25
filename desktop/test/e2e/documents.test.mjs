@@ -10,6 +10,7 @@ import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { VIEWS } from '../../src/parts/index.mjs';
+import { WIDTHS } from '../../src/ui/layout.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
 
@@ -74,6 +75,12 @@ describe('the documents of a project', { skip: OFF }, () => {
   };
   const follow = (words) => page().getByRole('link', { name: words, exact: true }).first().click();
   const says = (text) => page().locator('#status', { hasText: text }).waitFor();
+  /** Waits until the window has the width and the frame its form, and every table of the page too when `rows` says which. */
+  const drawnAt = (width, rows = null) => page().waitForFunction(([wanted, hasMenuButton, direction]) => {
+    const all = [...document.querySelectorAll('#page [role=table] [role=row]')];
+    return Math.abs(innerWidth - wanted) < 3 && Boolean(document.getElementById('open-menu')) === hasMenuButton
+      && (direction === null || (all.length > 0 && all.every((one) => getComputedStyle(one).flexDirection === direction)));
+  }, [width, width < WIDTHS.medium, rows]);
 
   before(async () => {
     server.listen(0, '127.0.0.1');
@@ -93,6 +100,9 @@ describe('the documents of a project', { skip: OFF }, () => {
     // As many columns as a window of 480 has no room for.
     const more = (cells) => `| ${[...cells, 'c', 'd', 'e', 'f'].join(' | ')} |`;
     await put('docs/heads.md', `# Heads\n\n${more(['Never approve', 'without rows'])}\n${more(['---', '---']).replace(/[a-z]/g, '---')}\n\nThen.\n\n${more(['One', 'Two', 'NEVER'])}\n|${' --- |'.repeat(7)}\n| 1 |\n\nThen.\n\n${more(['~~Withdrawn~~', 'second'])}\n|${' --- |'.repeat(6)}\n${more(['1', '2'])}\n`);
+    for (const i of [1, 2, 3]) await put(`docs/m-long-${i}.md`, `# Long ${i}\n\n${`${'Some words of a page. '.repeat(100)}\n\n`.repeat(300)}`);
+    await put('docs/z-old.md', '# An old page\n\nIt names `src/orders.mjs`.\n');
+    await put('docs/z-unknown.md', '# A page that names nothing\n');
     await put('src/orders.mjs', 'export {};\n');
     if (!WINDOWS) await symlink(path.join(s.home, 'outside.md'), path.join(s.project, 'docs', 'away.md'));
     run(['add', '-A']);
@@ -118,11 +128,11 @@ describe('the documents of a project', { skip: OFF }, () => {
   test('an old page that is open says that it is old before its text, and one that is not does not', LIMIT, async () => {
     await open('docs/clean.md');
     assert.match(await page().locator('#document-old').innerText(), /This page is old\. It names src\/orders\.mjs, which changed on Dec 1, 2026/);
-    const [warning, sheet] = await Promise.all(['#document-old', '#document-top'].map((id) => page().locator(id).boundingBox()));
-    assert.ok(warning.y + warning.height <= sheet.y);
     await page().waitForFunction(() => document.activeElement.id === 'document-old');
-    const seen = await page().locator('#document-old').boundingBox();
-    assert.ok(seen.y >= 0 && seen.y + seen.height <= await s.script('innerHeight'), 'and it is in sight');
+    // Both at the same moment: the page moves when the focus does.
+    const [warning, sheet, height] = await page().evaluate(() => [...['document-old', 'document-top'].map((id) => { const { top, bottom } = document.getElementById(id).getBoundingClientRect(); return { top, bottom }; }), innerHeight]);
+    assert.ok(warning.bottom <= sheet.top);
+    assert.ok(warning.top >= 0 && warning.bottom <= height, 'and it is in sight');
     await open('docs/table.md');
     assert.equal(await page().locator('#document-old').count(), 0);
   });
@@ -135,8 +145,12 @@ describe('the documents of a project', { skip: OFF }, () => {
     test(`${file} asks nothing of any address, and has no element of its own`, LIMIT, async () => {
       asked.length = 0;
       await open(file);
-      await page().waitForTimeout(500);
-      assert.deepEqual([fromOutside(), await violations(), heard], [[], [], []]);
+      // A picture that the app refuses is put in last: once it was seen, all that the document asked for before it was too.
+      const last = `${own()}/last.png`;
+      await page().evaluate((url) => new Promise((go) => { requestAnimationFrame(() => requestAnimationFrame(() => { new Image().src = url; go(); })); }), last);
+      await page().waitForFunction((url) => window.refusedByRule.includes(url), last);
+      assert.deepEqual([fromOutside().filter((url) => url !== last), await violations(), heard], [[], [last], []]);
+      await page().evaluate(() => { window.refusedByRule = []; });
       const found = await page().evaluate(() => {
         const sheet = document.getElementById('page');
         return { elements: [...sheet.querySelectorAll('img, script, iframe, style, link, video, object, embed, form, input, a, svg use')].map((one) => one.outerHTML.slice(0, 80)), handlers: [...sheet.querySelectorAll('*')].filter((one) => one.getAttributeNames().some((name) => /^on|^src|^href/.test(name))).length };
@@ -186,18 +200,27 @@ describe('the documents of a project', { skip: OFF }, () => {
     assert.ok(detail.split('\n').includes('https://example.com/shown-first'));
     assert.deepEqual(await s.opened(), []);
     await s.answerDialogs(1);
+    // The system may take a moment more once it has the address, as on a busy computer: until then a second press is refused.
+    await s.app.evaluate(({ shell }) => { const usual = shell.openExternal; shell.openExternal = async (url) => { await usual(url); await new Promise((go) => { setTimeout(go, 400); }); }; });
     assert.deepEqual(await s.opening(() => follow('github.com')), ['https://example.com/shown-first']);
+    await says('The address was opened outside the app.');
     assert.deepEqual(await s.opening(() => follow('long')), [LONGEST]);
     assert.ok((await s.asked()).detail.replaceAll('\n', '').includes(LONGEST), 'the dialog has every character of it');
+    // Else the first press of the next test would come while this one is still going on.
+    await says('The address was opened outside the app.');
   });
 
   test('a link out of the project is refused, through “..”, written in code or by a symbolic link', LIMIT, async () => {
     await open('docs/hostile.md');
     const before = await s.opened();
-    for (const words of ['up', 'coded']) { await follow(words); await says('The link leads out of the project.'); }
-    if (!WINDOWS) { await follow('away'); await says('docs/away.md is a link to another place.'); }
+    // No two answers in a row have the same words: the one before would be taken for the next.
+    await follow('up');
+    await says('The link leads out of the project.');
     await follow('code');
     await says('src/orders.mjs, a file of the project that is not a document');
+    await follow('coded');
+    await says('The link leads out of the project.');
+    if (!WINDOWS) { await follow('away'); await says('docs/away.md is a link to another place.'); }
     await follow('gone');
     await says('docs/gone.md, and Git does not know this file');
     assert.deepEqual(await s.opened(), before);
@@ -225,15 +248,18 @@ describe('the documents of a project', { skip: OFF }, () => {
     await isAt('document-old');
     await page().getByRole('link', { name: 'clean', exact: true }).focus();
     await page().keyboard.press('Enter');
-    await isAt('doc-second-part');
-    const box = await page().locator('#doc-second-part').boundingBox();
+    // The link leads to a chapter, and the page is old: that comes first.
+    await says('This page is old. The link leads to “Second part”, further down.');
+    await isAt('document-old');
+    const inSight = async (id) => { const box = await page().locator(`#${id}`).boundingBox(); return box.y >= 0 && box.y + box.height <= height; };
     const height = await s.script('innerHeight');
-    assert.ok(box.y >= 0 && box.y + box.height <= height, 'the chapter is in sight');
+    assert.ok(await inSight('document-old'));
     const contents = page().getByRole('navigation', { name: 'Contents' });
     for (const [title, id] of [['Clean', 'doc-clean'], ['Second part', 'doc-second-part']]) {
       await contents.getByRole('link', { name: title, exact: true }).focus();
       await page().keyboard.press('Enter');
       await isAt(id);
+      assert.ok(await inSight(id), 'the chapter is in sight');
       const entry = await contents.getByRole('link', { name: title, exact: true }).boundingBox();
       assert.ok(entry.y >= 0 && entry.y + entry.height <= height, 'the contents stay in sight');
     }
@@ -247,11 +273,12 @@ describe('the documents of a project', { skip: OFF }, () => {
     test(`a document at ${width} and ${zoom}%: nothing sideways, and nothing that a person sees is cut`, LIMIT, async (t) => {
       const [was, minimum] = await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); return [w.getSize(), w.getMinimumSize()]; });
       const resize = ([size, least, percent]) => s.app.evaluate(({ BrowserWindow }, [a, b]) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(...b); w.setSize(...a); }, [size, least]).then(() => s.script(`window.emberdoor.ask('display.change', { zoom: ${percent} })`));
-      t.after(() => resize([was, minimum, 100]));
+      const usual = await page().evaluate(() => innerWidth);
+      // The next test starts from a window that is back in its form, or it takes what is left of this one for its own.
+      t.after(async () => { await resize([was, minimum, 100]); await drawnAt(usual); });
       await open('docs/table.md');
       await resize([[width, 700], [300, 300], zoom]);
-      await page().waitForFunction((wanted) => Math.abs(innerWidth - wanted) < 3, (width * 100) / zoom);
-      await page().waitForTimeout(300);
+      await drawnAt((width * 100) / zoom, width / zoom < 5 ? 'column' : 'row');
       const found = await page().evaluate(() => {
         const sheet = document.getElementById('page');
         const wrong = sheet.scrollWidth > sheet.clientWidth ? ['the page scrolls sideways'] : [];
@@ -275,11 +302,11 @@ describe('the documents of a project', { skip: OFF }, () => {
   test('a narrow window keeps every word of a table in sight: no rows, a short row, and a name that is struck', LIMIT, async (t) => {
     const [was, minimum] = await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); return [w.getSize(), w.getMinimumSize()]; });
     const resize = (size, least) => s.app.evaluate(({ BrowserWindow }, [a, b]) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(...b); w.setSize(...a); }, [size, least]);
-    t.after(() => resize(was, minimum));
+    const usual = await page().evaluate(() => innerWidth);
+    t.after(async () => { await resize(was, minimum); await drawnAt(usual); });
     await open('docs/heads.md');
     await resize([480, 700], [300, 300]);
-    await page().waitForFunction(() => Math.abs(innerWidth - 480) < 3);
-    await page().waitForTimeout(300);
+    await drawnAt(480, 'column');
     const seen = await page().evaluate(() => {
       const clipped = [...document.querySelectorAll('#page [role=rowgroup]')].filter((one) => one.getBoundingClientRect().width <= 1);
       const words = [...document.querySelectorAll('#page [role=table] *')].filter((one) => one.children.length === 0 && one.textContent !== '' && one.getBoundingClientRect().width > 1 && !clipped.some((group) => group.contains(one)));
@@ -288,6 +315,29 @@ describe('the documents of a project', { skip: OFF }, () => {
     });
     for (const word of ['Never approve', 'without rows', 'One', 'Two', 'NEVER', 'Withdrawn', 'second']) assert.ok(seen.all.includes(word), `${word} in ${JSON.stringify(seen)}`);
     assert.deepEqual(seen.struck, ['Withdrawn']);
+  });
+
+  test('while the list fills in, the keyboard stays with the page whose row changes group, or goes to its group', LIMIT, async () => {
+    const readName = (name) => page().evaluate((label) => [...document.querySelectorAll('[role=button]')].find((one) => one.getAttribute('aria-label') === label)?.id, name);
+    if (await page().locator('#documents-all').count()) await page().locator('#documents-all').click();
+    await unfold();
+    // The last two of the list: the first look never gets to them, because the ones before weigh too much.
+    const [old, unknown] = [await readName('Read docs/z-old.md'), await readName('Read docs/z-unknown.md')];
+    for (const [id, goes] of [[old, old], [unknown, 'documents-unknown'], [old, null]]) {
+      // The groups are folded again by going to another page and back.
+      await goTo(page(), 'settings');
+      await goTo(page(), 'documents');
+      await page().locator('#load-documents').click();
+      await page().waitForFunction((wanted) => {
+        const button = document.getElementById(wanted);
+        if (!button?.closest('[aria-labelledby=documents-waiting]')) return false;
+        button.focus();
+        return true;
+      }, id);
+      if (goes === null) await page().evaluate(() => document.getElementById('load-documents').focus());
+      await page().waitForFunction(() => document.getElementById('documents-where') && !document.getElementById('documents-waiting'));
+      await page().waitForFunction((wanted) => document.activeElement.id === wanted, goes ?? 'load-documents');
+    }
   });
 
   test('a program finds nothing against WCAG 2.2 AA on the list or on a document', LIMIT, async () => {

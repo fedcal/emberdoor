@@ -6,7 +6,7 @@
  * *platform* is the state of the task there. When facts disagree the earlier step is shown, with the reason. No action is
  * offered on a fact that is absent or was not read, and `missing` names it.
  */
-import { LINE, NEEDS, PHASES, STATES, SYNC, TAKE, TO_READ } from './steps.mjs';
+import { APPROVE, LINE, NEEDS, PHASES, STATES, SYNC, TAKE, TO_READ } from './steps.mjs';
 
 const at = (step) => LINE.indexOf(step);
 const isLater = (one, other) => at(one.step) > at(other.step);
@@ -27,6 +27,8 @@ const isAnswer = (approval) => hasSubject(approval) && areTexts(approval.by?.pro
 /** Who said yes may always take it back, also when they could not say yes now: that only takes something away. */
 const takesBack = (approval, standing) => approval.answer === 'withdrawn' && standing?.answer === 'yes' && approval.subject.version === standing.subject.version
   && approval.by.provider === standing.by.provider && approval.by.accountId === standing.by.accountId;
+/** A withdrawal that is only on this computer so far. The service gives it, so no file of the repository can say it of itself. */
+const isUnwritten = (one) => one?.written === false;
 
 /**
  * What the approvals say of the analysis that is there now: `{ lapsed, last, answers, notValid }`. Each comes judged by the
@@ -34,11 +36,11 @@ const takesBack = (approval, standing) => approval.answer === 'withdrawn' && sta
  * one that was taken back, is no longer about what is there now. `notValid` is how many files moved nothing, whatever
  * they answered, with those that are not an approval at all.
  */
-function answerOn({ task, analysis, approvals, taskNow }) {
+export function answerOn({ task, analysis, approvals, taskNow }) {
   const isOfAnother = (approval) => hasSubject(approval) && (approval.subject.kind !== 'analysis' || approval.subject.id !== task.key);
   const given = (approvals ?? []).filter((one) => !isOfAnother(one?.approval));
   const { answers, last } = given.reduce((so, one) => {
-    const counts = isAnswer(one?.approval) && (one.valid === true || takesBack(one.approval, so.last));
+    const counts = isAnswer(one?.approval) && (one.valid === true || takesBack(one.approval, so.last) || (isUnwritten(one) && one.approval.answer === 'withdrawn'));
     return counts ? { answers: so.answers + 1, last: one.approval } : so;
   }, { answers: 0, last: null });
   return { answers, notValid: given.length - answers, ...lastOf(last, analysis, taskNow) };
@@ -157,7 +159,7 @@ const isThere = (name, facts) => (IS_THERE[name] ? IS_THERE[name](facts) : facts
 const wasRead = (name, facts, answers) => !facts.unread.includes(name) && !(name === 'analysis' && !isWhole(facts.analysis) && (facts.analysis || answers > 0));
 
 /** The facts that would have to be known before `action` is offered. */
-function lackingFor(action, facts, answers) {
+export function lackingFor(action, facts, answers) {
   const { there, read } = NEEDS[action] ?? { there: [], read: [] };
   return [...there.filter((name) => !isThere(name, facts)), ...read.filter((name) => !wasRead(name, facts, answers))];
 }
@@ -175,6 +177,17 @@ function told(row, facts, { lapsed, notValid, answers }) {
     step: row.step, at: isOnLine(row) ? row.step : row.at, waitsFor: isHeld && turn === 'me' ? 'not-known' : turn, action: isHeld ? null : wanted, missing,
     why: isHeld && missing.includes('delivery') && !facts.unread.includes('delivery') ? why('platform-only', { state: nativeOf(task) ?? '' }) : row.why, lapsed, notValid,
   };
+}
+
+/**
+ * What is left while a withdrawal waits to be written, whatever the step: the app starts nothing for this task. Before the
+ * merge the main button leads to where it is written again. After it there is no main button, and the page says why.
+ */
+function heldByWithdrawal(found) {
+  const lapsed = 'withdrawn';
+  if (at(found.at) < at('merged')) return { ...found, lapsed, waitsFor: 'me', action: APPROVE, missing: [] };
+  const waitsFor = ['me', 'nobody'].includes(found.waitsFor) ? 'not-known' : found.waitsFor;
+  return { ...found, lapsed, waitsFor, action: null, missing: [...found.missing, 'withdrawal'] };
 }
 
 /** A word that the table does not have, of the record, of the run or of the platform; or null. */
@@ -202,5 +215,6 @@ export function stepOf(facts) {
   const found = record && !isOnLine(record) ? halted(record, work, rows, task) : together(work, rows, task) ?? nowhere(task);
   const stranger = strangerIn(facts);
   const row = stranger === null ? found : { ...found, turn: 'not-known', action: null, why: why('unknown', { state: stranger }) };
-  return told(row, facts, answer);
+  const step = told(row, facts, answer);
+  return facts.approvals?.some(isUnwritten) ? heldByWithdrawal(step) : step;
 }

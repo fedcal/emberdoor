@@ -27,9 +27,7 @@ function leadOf({ engineCheck }) {
  * asked when the page is first shown and when the person asks, never when the app starts, and it starts no model.
  */
 export default definePart({
-  // Until slice F6 is joined, no other place is known. Then it is `place: 'page', from: 'workspace'`, without `icon` (docs/tasks/c0.md).
-  id: 'engineCheck', place: 'main', words, screen: () => import('./screen.jsx'),
-  icon: 'M10 3h4v4M10 3v4M5 7h14v11H5zM8 18v3M16 18v3M9 11h6v4H9z',
+  id: 'engineCheck', place: 'page', from: 'workspace', words, screen: () => import('./screen.jsx'),
   heading: (state) => ({ title: ['engineCheck.title'], lead: leadOf(state) }),
   commands: ['engineCheck.look', 'engineCheck.guide', 'engineCheck.signIn'],
   /** Which plugins are on depends on the folder, so another project is another check. */

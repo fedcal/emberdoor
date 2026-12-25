@@ -487,7 +487,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Covers:** 264, 265, 266, 269 · screens E-36, E-38
 - **Owns:** `src/parts/talk/`, `src/parts/trace/`, `src/core/engine/trace.mjs`, `test/unit/talk.test.mjs`, `test/unit/trace.test.mjs`
 - **Contracts:** `tell`, `answer` and `stop` of interface 3; the trace of K4
-- **Proof:** a message that changes what was approved says so before it is sent; one request at a time, and one that is not whole offers only a no; "stop this one" is not offered while it is not documented; the trace is saved only after being shown
+- **Proof:** a message that changes what was approved says so before it is sent; one request at a time, and one that is not whole offers only a no; "stop this one" is not offered while it is not documented; the number of stops always reads "at least", because a gate that crashed, a deny given after the limit and a record that could not be written are not counted (3.12); the trace is saved only after being shown
 - **After:** C6, C9, K5 · **Needs:** Claude · **Size:** L
 
 #### G1. The figures

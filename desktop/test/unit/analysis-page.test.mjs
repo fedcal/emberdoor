@@ -14,7 +14,7 @@ describe('reading', () => {
 
   test('a whole one is a document with its summary, its version and who else sees it', async () => {
     const s = await page();
-    assert.match(s.words(), /Versions that the others do not see yet: 1[\s\S]*Complete, to read[\s\S]*Something about outcome\.[\s\S]*No question is open\.[\s\S]*Version 1[\s\S]*Saved by Luca Conti[\s\S]*Commit 11111111\.[\s\S]*Move a booking/);
+    assert.match(s.words(), /Saved here, and not seen by the others yet: 1[\s\S]*Complete, to read[\s\S]*Something about outcome\.[\s\S]*No question is open\.[\s\S]*Version 1[\s\S]*Saved by Luca Conti[\s\S]*Commit 11111111\.[\s\S]*Move a booking/);
     assert.equal(s.byId('analysis-missing'), undefined);
   });
 

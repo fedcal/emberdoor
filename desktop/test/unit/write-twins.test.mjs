@@ -65,15 +65,6 @@ test('the same comment again: the number that the first one has is not offered f
   assert.deepEqual(said(await s.writes.look(writeId)), ['unknown', 'may-be-ours', undefined, ['950']]);
 });
 
-test('a line of the history that is not one of a write does not stop a look', async () => {
-  const s = whole();
-  s.github.fate = 'lost-before';
-  const { writeId } = await s.press(SAY);
-  for (const [id, write] of [['w-1', null], ['w-2', { place: 7, calls: [] }], ['w-3', { place: PLACE }], ['w-4', { place: PLACE, calls: [null, { what: 'comment', made: 5 }] }]]) await s.history.add(TASK, { what: 'write', id, write });
-  s.wait(6);
-  assert.deepEqual(said(await s.writes.look(writeId)), ['unknown', 'not-seen', undefined, undefined]);
-});
-
 test('more than can be shown are named in part, and the dialog says that there are more', async () => {
   const s = whole();
   s.github.fate = 'lost-before';

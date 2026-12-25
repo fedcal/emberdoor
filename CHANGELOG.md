@@ -11,8 +11,47 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 - Three contracts for the tasks of the desktop app, incubating: `approval.v1`, a person's answer about one exact version of an analysis or
   a trial; `task-rules.v1`, the rules of a group in `.emberdoor/tasks.json`, where an empty or missing list of approvers means nobody and
-  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. Nothing writes or reads
-  them yet. `handoff.v1` and `handoff.v2` are unchanged.
+  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. The delivery engine
+  and the skill `develop-task` read the first two; nothing released writes them yet. `handoff.v1` and `handoff.v2` are unchanged.
+- In a run that the desktop app starts for a task, `blackboard_write` keeps each `handoff.v3` with its task, and the handoffs that are
+  refused and the calls that a gate denies are on record there. The order comes in one variable, `EMBERDOOR_TASK_ORDER`, which only the
+  app sets; without it nothing changes. `scripts/task-trace.mjs` of `emberdoor-core` reads what is kept of a task. Not tried yet: that Claude Code hands the
+  variable on to the server of a plugin.
+- The delivery engine knows the order with an analysis and a development branch (ADR-0013, proposed). In a project that has `.emberdoor/tasks.json` a task goes
+  through `in_analysis` and `analysis_ready`, and starts only from an analysis that somebody on the list approved. `tenant.v2` can name the development branch and
+  the branches a person may merge into, or say that there is one environment only. The answer of a trial given in the app is read from the record: it is always
+  `stated` and never opens production. `.emberdoor/tracker.json` counts for the states of the tracker, and a different one in the delivery file is an error. A project
+  with none of these keeps its order. No version reads these facts from a real platform yet.
+- `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
+  `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
+  compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
+  rejection always counts, and `status` says whether a platform enforced a yes. Every test result is recorded once,
+  whatever it says. A release does not become `live`, and a task not `mergeable`, while a recorded result is red (exit 1),
+  proves nothing, or is no longer on the platform (exit 2), unless a later complete run made up for the first two. Exit 1
+  then says that a test is red, not that the command failed. A task is not `delivered` while such a result stands against
+  its release, unless a newer release is live with nothing against it and git proves that it holds every merged change.
+  Where another task wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver
+  of production can say in the delivery file that the behaviour is still there or that the task was replaced; that
+  answers for one release and is always shown with the account. It counts only while the platform is seen to ask such a person for a yes to every
+  change of that file; otherwise the answer is "not measured", exit 2. The check on a commit is `success` only when
+  that commit was tested, and `neutral`, never `success`, for a replaced task. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
+  platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+- **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
+  empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
+  why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
+- **The record is read only from the repository that the delivery file names,** over https or ssh, whatever `--remote` says.
+  The address has to be a plain one: an encoded character in the user or the password, or an accent in the name, is refused.
+  Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
+  name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
+  sparse one and one made with `--recurse-submodules`, `--reference` or `--shared` end with exit 2.
+- `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
+  own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
+- Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
+  `confirmations` and with the order of the project, `branches` and `oneEnvironment`. A `tenant.v1` file stays valid.
+- Two skills of `emberdoor-core` for one task, which only a person or the desktop app starts. `analyse-task` writes one document with twelve
+  parts and at most five questions, and `develop-task` does one phase of the work from it. Its first step stops without a person's approval
+  of these very bytes, and when code has no writer. A person can choose one, who is on record as not the specialist in `task-team.v1`, a new
+  contract, incubating. No model has been measured on them; the check that will do it ships with `analyse-task`.
 
 ## [0.3.7] — 2026-12-25
 

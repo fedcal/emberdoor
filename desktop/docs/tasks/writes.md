@@ -30,23 +30,34 @@ A call is saved as `unknown` before its program starts. So a crash, a full disk 
 A change that does not say these is refused with `bad-change`. A held one is refused with `one-is-unknown`, and `prepare` and `resume` say in `writeId` which write has to be looked at.
 Two writes that hold the same thing are never under way together. **When the list of the open writes cannot be read, nothing at all is sent**, because nobody knows what is held.
 
-There are two ways out, and no time ends it:
+There are three ways out, and no time ends it:
 
 1. `look(writeId)` only reads, with the account that wrote. Of a value for which GitHub says when it was last touched (a state, people, a title, a text, labels, a status) it can
    prove that nothing arrived: five minutes after the attempt, with both clocks in agreement, and with the thing not touched since. **A comment, a new task, a branch, a commit
    and a place in a Project are found, or stay `unknown`**: they may have been there and be gone again. A comment or a task whose number is known is looked for by that number.
    **Without the number nothing is recognised by its words**: those that look the same are in `candidates`, for the person to look at, and the write stays `unknown`. The numbers
    that other open writes, or earlier ones of the same task, have made are left out. One made for another task, and finished, may be among them.
-2. `letGo(writeId)`: the person looked on the platform and says so in a dialog. After that the app can write the same thing a second time.
+2. `itIsThis(writeId, candidate)`: the person says that one of the `candidates` is what was sent. The app looks again first, so only one that the platform shows at that moment can be chosen, and
+   then asks in a dialog. One that another task of this computer has is refused (`taken`), and so is one of which that cannot be read (`taken-not-known`). An imported task that is only a copy of it is no obstacle. The call becomes `done` with `saidBy: 'person'` and
+   without `readBack`: **said, and not proven**, on the page and in the history. Nothing is sent, and what is left of the write can go on. The app never chooses by itself, also when there is only one.
+3. `letGo(writeId)`: the person looked on the platform and says so in a dialog. After that the app can write the same thing a second time.
 
-While a program from before a restart is there, a look answers `still-running`. After an hour its number may be of another program: a look still says the same, and a person can let go.
+A clock that was ahead does not lock a person out. When the attempt lies more than five minutes in the future, nobody knows when it began: a look answers `time-not-known`, and a person can let go
+at once when no program is there any more, with a line in the dialog that says why. Nothing is sent by that.
+
+A line of the history that cannot be read stays in the file. `history.read` says `damaged` and gives the others, and a look says `historyNotRead`: draw it with `task.write.history-not-read`.
+
+While a program from before a restart is there, `look` and `letGo` answer `still-running`: it may be ours and still sending. When this run of the app is an hour old, its number may be of
+another program: a look still says the same, and a person can let go, in a dialog that says that the program is there. The saved date is not looked at, because the clock can have moved.
+**That hour is one of this run of the app: it begins again at each start, and may count only while the computer is awake.** So whoever never keeps the app open for an hour waits for as long as some
+program has that number. For a write from before this run that has no number, `letGo` answers `too-early` for the first five minutes, and no `look` says `not-sent`: the app may have ended before it could save the number.
 
 ## What the next slices must do
 
 - **Draw the whole preview**: every `before`, `after` and `more`, to the last character, and characters that are not seen as `plain.mjs` draws them. The
   dialog has 20 lines. It says how much is missing and sends the person to the page. It also draws several spaces in a row as one.
-- Show the writes of `open()`, with a way to look, to go on (`resume`) and to let go. Without it a person can be stuck. Show the `candidates` of a call, each with its link. A new task that
-  is one of them is not joined to the local one by `letGo`: the person imports it.
+- Show the writes of `open()`, with a way to look, to go on (`resume`) and to let go. Without it a person can be stuck. Show the `candidates` of a call, each with its link and
+  the button of `itIsThis`. A call with `saidBy` is never called proven or read again. A new task that the person let go is not joined to the local one: the person imports it.
 - J2 names the call of a comment `comment` and that of a new task `create` or `issue`. By these names the service knows what a look can never prove not to have arrived.
 - D1 gives `prepare` the name of the branch that a merge comes from, in `with.source`. `head` is only the commit, and without the name the merge is refused.
 - Give `{ task }` to `prepare` for a branch and for a new task. A branch without the key of the task in its name is refused.

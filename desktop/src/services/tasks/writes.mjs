@@ -16,6 +16,7 @@ import { CommandError } from '../../core/command-error.mjs';
 import { dialogOf } from '../../core/tasks/write-dialog.mjs';
 import { areInTheWay, namesItsItems } from '../../core/tasks/write-holds.mjs';
 import { detailFrom, doneOf, notSent, reasonFrom, resultOf, taskOf, whyNotChange, whyNotSame } from '../../core/tasks/write-rules.mjs';
+import { createItIsThis } from './write-chooser.mjs';
 import { createKeeper } from './write-keeper.mjs';
 import { createLetGo, createLook } from './write-looker.mjs';
 import { createSender } from './write-sender.mjs';
@@ -66,59 +67,78 @@ function createPreparer({ keeper, previews }) {
   };
 }
 
-/** Asks, and reads again. Null when it can go on, or why nothing is sent: `{ outcome, reason, detail }`. */
-async function whyNot({ keeper, askToConfirm }, { shown, plan, writer, done }) {
+/** Asks, unless a rule lets it go, and reads again. Null when it can go on, or why nothing is sent: `{ outcome, reason, detail }`. */
+async function whyNot({ keeper, askToConfirm, rule }, { shown, plan, writer, done }) {
   const stopped = await keeper.stop({ ...shown, calls: done });
   if (stopped) return { reason: 'not-allowed', detail: stopped.detail };
   // Two previews of what is left of one write: after the first was sent, the second would send the same calls.
   const record = await keeper.find(shown.writeId);
   if ((record ? doneOf(record).length : 0) !== done.length) return { reason: 'changed', detail: 'changed-since' };
-  if (!await askToConfirm(dialogOf(shown))) return { outcome: 'cancelled' };
+  if (rule.how !== 'alone' && !await askToConfirm(dialogOf(shown, { isFirst: rule.how === 'first' }))) return { outcome: 'cancelled' };
   const again = await planned(writer, { change: shown.change, writeId: shown.writeId, task: shown.task, done });
   if (again.state !== 'ready') return again;
   const differs = whyNotSame(plan, again);
   return differs && { reason: 'changed', detail: differs };
 }
 
+/** The service of what happens by itself, and what it says of a change with a reason: `{ how, ended }`. Every other change asks. */
+function createRuling() {
+  let rules = null;
+  return {
+    /** Given once, by services/tasks/automatic.mjs when the app starts: a part that comes later cannot put its own in its place. */
+    giveRules(ask) {
+      if (rules) throw new Error('twice the rules of what happens by itself');
+      rules = ask;
+    },
+    of: ({ shown: { change, task }, plan }) => (change.because && rules ? rules({ change, task, account: plan.account.accountId }) : { how: 'ask', ended: async () => {} }),
+  };
+}
+
 /** `project.changing` refuses what is made with it while the page shows the example (createProject in src/main/commands.mjs). */
-export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history }, now = () => new Date(), ...adapters }) {
-  const keeper = createKeeper({ dataStore, history, now, adapters });
+export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history, store }, now = () => new Date(), uptime = () => performance.now(), ...adapters }) {
+  const keeper = createKeeper({ dataStore, history, now, uptime, adapters });
   const previews = new Map();
   const busy = new Set();
   const going = new Set();
   let leaving = false;
   onQuit(() => { leaving = true; return Promise.allSettled([...going]); });
   // Asked again here: the example can be opened while the question is there.
+  const look = createLook(keeper);
   const sendAll = changing(createSender({ keeper, isLeaving: () => leaving }));
+
+  const ruling = createRuling();
 
   async function sendOne(one) {
     const { shown, plan, done } = one;
     const about = { ...shown, calls: done };
-    const nothing = ({ outcome, reason, detail }) => resultOf({ writeId: shown.writeId, account: plan.account, at: keeper.time(), by: 'press', calls: [...done, ...plan.calls.map((call) => notSent(call, reason, detail))] }, outcome);
+    const nothing = ({ outcome, reason, detail }, by = 'press') => resultOf({ writeId: shown.writeId, account: plan.account, at: keeper.time(), by, calls: [...done, ...plan.calls.map((call) => notSent(call, reason, detail))] }, outcome);
     if (leaving) return nothing({ reason: 'stopped' });
     if ([...busy].some((other) => areInTheWay(about, other))) return nothing({ reason: 'not-allowed', detail: 'one-at-a-time' });
     busy.add(about);
     try {
-      const stopped = await whyNot({ keeper, askToConfirm }, one);
-      if (stopped) return nothing(stopped);
-      const work = sendAll(one);
+      const rule = await ruling.of(one);
+      const by = rule.how === 'alone' ? 'rule' : 'press';
+      const stopped = await whyNot({ keeper, askToConfirm, rule }, one);
+      const work = stopped ? Promise.resolve(nothing(stopped, by)) : sendAll(one, by);
       going.add(work);
-      try { return await work; } finally { going.delete(work); }
+      try { const result = await work; await rule.ended(result.outcome); return result; } finally { going.delete(work); }
     } finally { busy.delete(about); }
   }
   return {
     ...createPreparer({ keeper, previews }),
+    giveRules: ruling.giveRules,
     async send(previewId) {
       const one = previews.get(previewId);
       if (!one) throw new CommandError('unexpected');
       one.result ??= sendOne(one).catch((error) => { one.result = null; throw error; });
       return one.result;
     },
-    look: createLook(keeper),
+    look,
+    itIsThis: createItIsThis({ keeper, look, askToConfirm, history, store }),
     letGo: createLetGo({ keeper, askToConfirm }),
     async open() {
       const list = await keeper.list();
-      return list === null ? { state: 'not-read' } : { state: 'ok', writes: list.map((one) => ({ ...resultOf(one), task: one.task, kind: one.change.kind })) };
+      return list === null ? { state: 'not-read' } : { state: 'ok', writes: list.map((one) => ({ ...resultOf(one), task: one.task, kind: one.change.kind, place: one.change.place })) };
     },
   };
 }

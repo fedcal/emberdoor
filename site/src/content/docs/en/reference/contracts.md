@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-six versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The twenty-nine versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-six contracts
+## The twenty-nine contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -51,10 +51,12 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `pack.v3` | A stack pack: how the stack is recognised, the checks and the project's own tools it runs, and what it leaves to a reader | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
 | `tenant.v1` | The delivery file of a project | a person; read by `emberdoor-delivery` |
+| `tenant.v2` | Incubating. `tenant.v1` with what people say of the delivery record | a person; read by `emberdoor-delivery` |
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |
-| `handoff.v3` | Incubating. `handoff.v2` with an optional task and round | none yet |
+| `handoff.v3` | Incubating. `handoff.v2` with an optional task, run and round | an agent, through `blackboard_write`, in a run that the desktop app started for a task |
 | `approval.v1` | Incubating. A person's answer about one exact version of an analysis or a trial | a person, in the desktop app; nothing writes it yet |
-| `task-rules.v1` | Incubating. The rules of a group for its tasks | a person; nothing reads it yet |
+| `task-rules.v1` | Incubating. The rules of a group for its tasks | a person; read by the skills `analyse-task` and `develop-task` |
+| `task-team.v1` | Incubating. What a person changed in the team proposed for a task | a person; read by the skill `develop-task` |
 
 ---
 
@@ -640,6 +642,53 @@ it is still searched for credentials, and the check names its keys. `notUsed` sa
 }
 ```
 
+## `delivery-step.v1`
+
+**Incubating.** One step of a task or a release: one file on the branch `emberdoor/delivery`, chained to the step before by its hash. It
+holds keys, commits, digests, references and account ids, and no name, address or message. A step says what was read from the platforms. It
+is not evidence by itself, because anyone who can write to the branch can add one.
+
+```json
+{
+  "schema": "delivery-step.v1",
+  "tenant": "orders",
+  "subject": { "kind": "task", "id": "ORD-142" },
+  "seq": 1,
+  "previous": null,
+  "from": null,
+  "to": "planned",
+  "assignment": 0,
+  "at": "2026-12-01T08:00:00Z",
+  "cause": { "kind": "item", "ref": "item/ORD-142" },
+  "actor": { "kind": "engine" },
+  "evidence": [{ "kind": "item", "ref": "item/ORD-142" }]
+}
+```
+
+## `tenant.v2`
+
+**Incubating.** `tenant.v1` with two more lists, `reconciliations` and `confirmations`: what a person says of the delivery record. It also holds
+the order of the project: `branches` and `oneEnvironment`. A `tenant.v1` file stays valid, and it changes only the value of `schema` when it needs one of the four. The
+[page of the plugin](/en/plugins/delivery/) says when each of them counts.
+
+```json
+{
+  "schema": "tenant.v2",
+  "tenant": "orders",
+  "components": [{ "id": "api", "path": "backend", "stack": "maven" }],
+  "environments": [{ "schema": "environment.v1", "id": "development", "role": "development", "order": 1 }],
+  "confirmations": [{
+    "task": "ORD-142",
+    "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
+    "laterCommits": ["2222222222222222222222222222222222222222"],
+    "meaning": "still-there",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "I placed an order in production, and it is sent as before"
+  }]
+}
+```
+
 ## `environment.v1`
 
 One environment inside `tenant.v1`. Required: `schema`, `id`, `role`, `order`. A command is a list of arguments, and never
@@ -765,6 +814,35 @@ and `done`. An approval, the answer of a trial and production have no name there
 }
 ```
 
+## `task-team.v1`
+
+Incubating, like `handoff.v3`. What a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`. No file means the
+team as proposed. **Required:** `schema`, `task`, `analysis`, `changes`.
+
+An agent that writes code with no specialist `stands-in`: it names the `kind` of code, and `specialist` is `no`, or `not-known` when the
+kind is null. There is no yes. The choice belongs to one version of the analysis, and with another one a person confirms it again.
+
+```json
+{
+  "schema": "task-team.v1",
+  "task": "PRE-70",
+  "analysis": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+  "changes": [
+    {
+      "agent": "emberdoor-dev:python-engineer",
+      "change": "stands-in",
+      "kind": "go",
+      "specialist": "no",
+      "by": {
+        "provider": "github",
+        "accountId": "583231"
+      },
+      "at": "2026-12-25T09:40:00Z"
+    }
+  ]
+}
+```
+
 ## Adding a contract
 
 1. Add `<noun>.v<major>.schema.json` to `plugins/emberdoor-core/schemas/`, JSON Schema 2020-12, with
@@ -788,6 +866,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
+| `delivery-step.v1` | `schemas/delivery-step.v1.schema.json` | `schema`, `tenant`, `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` | 12 |
 | `design.v1` | `schemas/design.v1.schema.json` | `schema`, `producedBy`, `intent`, `why`, `size`, `goals`, `approaches` | 15 |
 | `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 17 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
@@ -807,7 +886,9 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `task-rules.v1` | `schemas/task-rules.v1.schema.json` | `schema`, `members`, `approvers` | 6 |
+| `task-team.v1` | `schemas/task-team.v1.schema.json` | `schema`, `task`, `analysis`, `changes` | 4 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
+| `tenant.v2` | `schemas/tenant.v2.schema.json` | `schema`, `tenant`, `components`, `environments` | 18 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -911,6 +992,25 @@ additional properties rejected.
 | `rootCause` | `string` | no | length 1–∞ |
 | `regressionTest` | `object` | no | — |
 | `layersValidated` | `array<string>` | no | — |
+
+### `delivery-step.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "delivery-step.v1"` | yes | — |
+| `tenant` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `subject` | `object` | yes | — |
+| `seq` | `integer` | yes | 1–∞ |
+| `previous` | `string\|null` | yes | pattern `^sha256:[a-f0-9]{64}$` |
+| `from` | `string\|null` | yes | pattern `^[a-z][a-z_]{1,30}$` |
+| `to` | `string` | yes | pattern `^[a-z][a-z_]{1,30}$` |
+| `assignment` | `integer` | no | 0–∞ |
+| `at` | `string` | yes | pattern `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$` |
+| `cause` | `object` | yes | — |
+| `actor` | `object` | yes | — |
+| `evidence` | `array<object>` | yes | items 0–1000 |
 
 ### `design.v1` fields
 
@@ -1279,6 +1379,17 @@ additional properties rejected.
 | `limits` | `object` | no | — |
 | `analysisLanguage` | `any` | no | `en` \| `it` |
 
+### `task-team.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "task-team.v1"` | yes | — |
+| `task` | `string` | yes | length 0–63 |
+| `analysis` | `string` | yes | pattern `^sha256:[a-f0-9]{64}$` |
+| `changes` | `array<object>` | yes | items 0–100 |
+
 ### `tenant.v1` fields
 
 additional properties rejected.
@@ -1299,6 +1410,31 @@ additional properties rejected.
 | `tasks` | `object` | no | — |
 | `stateLabels` | `array<object>` | no | items 0–60 |
 | `extra` | `object` | no | — |
+
+### `tenant.v2` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "tenant.v2"` | yes | — |
+| `tenant` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `tracker` | `object` | no | — |
+| `chat` | `array<object>` | no | items 0–10 |
+| `forge` | `object` | no | — |
+| `ci` | `object` | no | — |
+| `components` | `array<object>` | yes | items 1–50 |
+| `endToEnd` | `object` | no | — |
+| `environments` | `array<$ref environment.v1>` | yes | items 0–50 |
+| `notUsed` | `array<object>` | no | items 0–3 |
+| `limits` | `object` | no | — |
+| `tasks` | `object` | no | — |
+| `stateLabels` | `array<object>` | no | items 0–60 |
+| `extra` | `object` | no | — |
+| `branches` | `object` | no | — |
+| `oneEnvironment` | `const true` | no | — |
+| `reconciliations` | `array<object>` | no | items 0–200 |
+| `confirmations` | `array<object>` | no | items 0–200 |
 
 ### `tracker-item.v1` fields
 

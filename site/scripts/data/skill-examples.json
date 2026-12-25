@@ -1,5 +1,7 @@
 {
   "emberdoor-dev:keep-technology-registers": "",
+  "emberdoor-core:analyse-task": "PRE-70 full",
+  "emberdoor-core:develop-task": "PRE-70 tests",
   "emberdoor-research:technology-roadmap": "",
   "emberdoor-ai:build-eval-suite": "support-bot --from-traces .emberdoor/traces/support-2026-11.jsonl",
   "emberdoor-ai:build-rag-pipeline": "docs/handbook --diagnose",

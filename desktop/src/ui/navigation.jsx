@@ -20,11 +20,14 @@ function Brand() {
   );
 }
 
+/** Whether the entry `id` is marked: true for the page that is shown, 'true' for the one that a page without an entry is reached from. */
+const markOf = (id, view, parts) => id === view || (parts.some((part) => part.id === view && part.from === id) && 'true');
+
 function Page({ part, onOpen }) {
-  const { t, state, platform, colour, styles } = useInterface();
+  const { t, state, parts, platform, colour, styles } = useInterface();
   const [over, setOver] = useState(false);
   const { id, icon } = part;
-  const current = id === state.view;
+  const current = markOf(id, state.view, parts);
   const count = part.count(state);
   return (
     <Pressable role="button" id={`view-${id}`} onPress={() => onOpen(id)} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)}
@@ -80,8 +83,8 @@ function Strip() {
   const chosen = useRef(false);
   const close = () => setOpen(false);
   const go = (view) => { chosen.current = true; close(); session.show(view); };
-  /** What closes gives the focus back to the button that opened it. When a page was chosen it belongs to its title. */
-  const closed = () => { if (chosen.current) session.moveTo('title'); chosen.current = false; };
+  /** What closes gives the focus back to the button that opened it. When a page was chosen it belongs where that page took it. */
+  const closed = () => { if (chosen.current) session.moveTo(session.getState().focus?.id ?? 'title'); chosen.current = false; };
   return (
     <View role="banner" style={styles.strip}>
       <Brand />

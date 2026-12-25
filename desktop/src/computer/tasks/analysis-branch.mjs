@@ -14,7 +14,7 @@
  * else: none of them says that there is no analysis.
  *
  * Found: `language`, `path`, `commit` of the last version, `text`, `document` (the digest of the bytes that git has), `versions`, the
- * oldest first, each `{ number, commit, by, at, text }`, `relation` to the platform's branch (`only-here`, `same`, `ahead`, `behind`,
+ * oldest first, each `{ number, commit, by, email, at, text }`, `relation` to the platform's branch (`only-here`, `same`, `ahead`, `behind`,
  * `apart`), `unsent`, the commits that the platform's branch does not have, `there` and `start`, from where the first of them goes on.
  *
  * A version is a commit that changed the file, so its number is a count, and one that was made outside the app counts as well.
@@ -129,13 +129,13 @@ async function fileAt(ask, { tip, key, prefix }) {
 async function historyOf(own, { tip, key, known }) {
   const until = known.main && !known.onMain.has(key) && known.main !== tip ? [`^${known.main}`] : [];
   const paths = LANGUAGES.map((language) => `${known.prefix}${pathOf(key, language)}`);
-  const { code, stdout } = await own(['--literal-pathspecs', '-c', 'core.quotePath=false', 'log', '-m', '--first-parent', '--no-show-signature', '--raw', '--no-abbrev', '--no-renames', '--format=%x01%H%x00%an%x00%aI', tip, ...until, '--', ...paths]);
+  const { code, stdout } = await own(['--literal-pathspecs', '-c', 'core.quotePath=false', 'log', '-m', '--first-parent', '--no-show-signature', '--raw', '--no-abbrev', '--no-renames', '--format=%x01%H%x00%an%x00%aI%x00%ae', tip, ...until, '--', ...paths]);
   if (code !== 0) stop('history-not-read');
   return stdout.split('\u0001').slice(1).reverse().flatMap((entry) => {
     const [head, ...raw] = linesOf(entry);
-    const [commit, by, at] = head.split('\0');
+    const [commit, by, at, email] = head.split('\0');
     const id = raw.map((line) => line.split(' ')[3]).findLast((one) => !NOWHERE.test(one));
-    return id ? [{ commit, by, at, id }] : [];
+    return id ? [{ commit, by, at, email, id }] : [];
   }).map((version, i) => ({ number: i + 1, ...version }));
 }
 
@@ -224,8 +224,11 @@ function createLook({ git, asked, now }) {
 }
 
 function createWriting({ git, objects, known, read, forget }) {
-  /** `seen` is the commit of the version that the person had before them, or null when there was none. */
-  async function save(project, { key, language, text, seen, message, author, at }) {
+  /**
+   * One commit after what is there. `seen` is the commit of the version that the person had before them, or null when there was
+   * none; `filesFor({ before, prefix })` gives the files.
+   */
+  async function put(project, { key, filesFor, seen, message, author, at }) {
     forget();
     const found = await known(project);
     const before = await read(project, key);
@@ -239,12 +242,14 @@ function createWriting({ git, objects, known, read, forget }) {
       const moved = await bringUp(git, project, { key, here, there, author });
       if (!moved.ok) return moved;
     }
-    const path = before.path ?? `${found.prefix}${pathOf(key, language)}`;
     const expected = here && before.relation === 'behind' ? there : here;
-    const made = await objects.commit({ project, branch: branchOf(key), expected, base: start, files: [{ path, text }], message, author, at });
+    const made = await objects.commit({ project, branch: branchOf(key), expected, base: start, files: filesFor({ before, prefix: found.prefix }), message, author, at });
     forget();
-    return made;
+    return made.ok ? { ...made, expected } : made;
   }
+  const save = (project, { language, text, ...version }) => put(project, {
+    ...version, filesFor: ({ before, prefix }) => [{ path: before.path ?? `${prefix}${pathOf(version.key, language)}`, text }],
+  });
 
   async function sent(project, { key, commit, author }) {
     const { there = null } = await read(project, key);
@@ -252,11 +257,11 @@ function createWriting({ git, objects, known, read, forget }) {
     forget();
     return noted.code === 0;
   }
-  return { save, sent };
+  return { put, save, sent };
 }
 
-/** `startProgram` is for the tests. */
-export function createAnalysisBranch(given, { startProgram, now = () => performance.now() } = {}) {
+/** All of it, `put` included, for approval-files.mjs. The adapter that every service gets has no `put`: with it any of them could write an approval. */
+export function createBranchWork(given, { startProgram, now = () => performance.now() } = {}) {
   const git = createOwnGit(given, startProgram);
   const person = ownWriter('git', given, startProgram);
   const asked = async (project, args) => {
@@ -264,7 +269,12 @@ export function createAnalysisBranch(given, { startProgram, now = () => performa
     return { code: answer.code, trouble: troubleOf(answer), stdout: answer.stdout.replace(/\n$/, '') };
   };
   const look = createLook({ git, asked, now });
-  const { save, sent } = createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look });
+  return { git, asked, ...look, ...createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look }) };
+}
+
+/** `startProgram` is for the tests. */
+export function createAnalysisBranch(given, options) {
+  const { asked, read, save, sent } = createBranchWork(given, options);
 
   /** The value, or null when git says that there is none: it ends with 1 then. */
   async function setting(project, name) {
@@ -274,7 +284,7 @@ export function createAnalysisBranch(given, { startProgram, now = () => performa
   }
 
   return Object.freeze({
-    read: look.read,
+    read,
     // Both change the project of a person: under the example they are refused, whoever asks.
     save: (...one) => given.project.changing(save)(...one),
     sent: (...one) => given.project.changing(sent)(...one),

@@ -65,6 +65,7 @@ import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
+import { noteDeny } from '../lib/task-order.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -312,9 +313,13 @@ if (cfg.enforcement === 'off') noOpinion();
 const runtimeBlock = gateRuntimeBlock(policy);
 if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: tool });
+  noteDeny('runtime-unsupported', tool);
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
-if (unreadable) failClosed(root, 'guard-bash', unreadable, input);
+if (unreadable) {
+  noteDeny('unreadable-input', input.tool_name);
+  failClosed(root, 'guard-bash', unreadable, input);
+}
 const command = commandField;
 if (!command) noOpinion();
 // Every rule below is linear in the command's length, and the cap bounds that length: a gate
@@ -324,6 +329,7 @@ if (!command) noOpinion();
 // would pass a command no rule has read.
 if (command.length > MAX_COMMAND_CHARS) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
+  noteDeny('command-too-long', tool);
   decide('PreToolUse', 'deny',
     `Emberdoor gate \`guard-bash\` denied this command without checking it: it is ${command.length} characters long, ` +
     `above the ${MAX_COMMAND_CHARS}-character limit a gate can check inside its timeout.\n` +
@@ -335,6 +341,7 @@ if (command.length > MAX_COMMAND_CHARS) {
 // asks for it.
 startBudget((past) => {
   recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
+  noteDeny('command-too-long', tool);
   decide('PreToolUse', 'deny',
     `Emberdoor gate \`guard-bash\` denied this command without checking all of it: it is too large to judge ${past === 'time' ? 'in the time a gate has' : 'as one command'}.\n` +
     (past === 'time' ? 'A machine or a disk that is very slow just now does this to a short command too: run it again.\n' : '') +
@@ -373,6 +380,7 @@ if (secretWrite) {
   const { detector, rel } = secretWrite;
   recordMetric(root, { kind: 'gate_blocked', gate: `secret:${detector.id}`, tool, ...(rel && { file: rel }), ...skillFields });
   const subject = fromSkill ? `a shell command that skill \`${skill}\` injected while loading` : 'this shell command';
+  noteDeny(`secret:${detector.id}`, tool);
   decide('PreToolUse', 'deny',
     `${secretReason(detector, subject)}\n` +
     `The content a shell command writes${rel ? ` to \`${rel}\`` : ' to a file'} is scanned as a Write to that file is. This rule has no override.`);
@@ -382,6 +390,7 @@ if (secretWrite) {
 const second = writeVerdicts.map((v) => v.second).find(Boolean) ?? null;
 if (second) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', tool, ...skillFields });
+  noteDeny('second-state-folder', tool);
   decide('PreToolUse', 'deny', secondFolderReason(second));
 }
 
@@ -423,6 +432,7 @@ function escalate(first = null) {
   if (first) asked.unshift(first);
   if (!asked.length) return;
   if (!fromSkill) decide('PreToolUse', 'ask', asked.join('\n\n'));
+  for (const q of questions) noteDeny(q.gate, tool);
   decide('PreToolUse', 'deny', questions.map((q) =>
     `Emberdoor gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}${q.wayOut ? `\n\n${q.wayOut}` : ''}`).join('\n\n'));
 }
@@ -453,6 +463,7 @@ for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
   const reason = blockReason(rule, fromSkill, skill, warn);
   // Softened to a question: whatever else the command does is asked in the same one.
   if (warn && !fromSkill) escalate(reason);
+  noteDeny(rule.id, tool);
   decide('PreToolUse', 'deny', reason);
 }
 finish();

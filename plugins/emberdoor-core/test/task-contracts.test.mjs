@@ -1,4 +1,4 @@
-/** The contracts of the desktop app's tasks (docs/requirements/app-tasks-plan.md, slice F3): approval.v1, task-rules.v1, handoff.v3. */
+/** The contracts of the desktop app's tasks (docs/requirements/app-tasks-plan.md, slice F3): approval.v1, task-rules.v1, handoff.v3, and task-team.v1 of slice K2. */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
-import { APPROVAL_RULES, HANDOFF, LIST_RULES, LOCAL_KEY, RULES, SAFE_KEYS, TASK_EXAMPLES, TASK_INVALID, TASK_VALID, UNSAFE_KEYS } from './task-contract-fixtures.mjs';
+import { APPROVAL_RULES, CHOICE_RULES, HANDOFF, LIST_RULES, LOCAL_KEY, RULES, SAFE_KEYS, TASK_EXAMPLES, TASK_INVALID, TASK_VALID, UNSAFE_KEYS } from './task-contract-fixtures.mjs';
 
 const SCHEMA_DIR = fileURLToPath(new URL('../schemas/', import.meta.url));
 const INTERFACES = fs.readFileSync(new URL('../../../docs/requirements/app-tasks-interfaces.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-const IDS = ['approval.v1', 'task-rules.v1', 'handoff.v3'];
+const IDS = ['approval.v1', 'task-rules.v1', 'handoff.v3', 'task-team.v1'];
 
 const schemaOf = (id) => {
   const loaded = loadSchema(id, SCHEMA_DIR);
@@ -57,7 +57,7 @@ for (const id of IDS) {
 }
 
 describe('what the rules refuse and the schema alone does not', () => {
-  for (const [what, doc, expected] of [...APPROVAL_RULES, ...LIST_RULES]) {
+  for (const [what, doc, expected] of [...APPROVAL_RULES, ...LIST_RULES, ...CHOICE_RULES]) {
     test(`refused: ${what}`, () => {
       assert.deepEqual(validate(schemaOf(doc.schema), doc), [], 'the schema alone accepts it: the rule is needed');
       const errors = contractProblems(doc.schema, doc);
@@ -73,11 +73,14 @@ describe('what the rules refuse and the schema alone does not', () => {
       null, 'yes', [], {}, { subject: null }, { subject: [] }, { subject: { kind: 'other' } }, { subject: { kind: 'constructor' } }]) {
       assert.ok(Array.isArray(contractProblems('approval.v1', doc)));
     }
+    for (const doc of [null, [], {}, { task: 5, changes: null }, { task: 'PRE-70', changes: [null, 'x', [], {}, { change: 'stands-in', by: null, at: 5 }] }]) {
+      assert.ok(Array.isArray(contractProblems('task-team.v1', doc)));
+    }
   });
 });
 
-test('approval.v1 and task-rules.v1 say what interface 1.2 says, the texts apart', () => {
-  for (const id of ['approval.v1', 'task-rules.v1']) {
+test('approval.v1, task-rules.v1 and task-team.v1 say what interfaces 1.2 and 1.4 say, the texts apart', () => {
+  for (const id of ['approval.v1', 'task-rules.v1', 'task-team.v1']) {
     assert.deepEqual(bare(schemaOf(id)), bare(block(`schema=${id}`)), `${id}: change the interface document first, then the schema`);
     assert.deepEqual(TASK_VALID[id], block(`example=${id}`));
   }
@@ -110,6 +113,12 @@ test('a key that is not safe as a folder or a branch is refused, and one that on
     for (const key of SAFE_KEYS) assert.match(key, new RegExp(pattern));
     assert.ok(INTERFACES.includes(`// ${pattern}\n`), 'the key of 1.1 has the same form');
   }
+});
+
+test('the key of a choice has the form of the key of an approval', () => {
+  const problems = (task) => contractProblems('task-team.v1', { ...TASK_VALID['task-team.v1'], task });
+  for (const key of UNSAFE_KEYS) assert.equal(problems(key).length, 1, key);
+  for (const key of SAFE_KEYS) assert.deepEqual(problems(key), [], key);
 });
 
 test('git agrees that every accepted key can be a branch', () => {

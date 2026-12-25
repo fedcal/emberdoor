@@ -20,6 +20,7 @@ import { readHookInput, projectRoot, policyChain, config, decide, emit, noOpinio
 import { refusedPhrase } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
 import { readReceipt, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
+import { noteDeny } from '../lib/task-order.mjs';
 
 const GATE = 'verify-before-claiming';
 
@@ -37,6 +38,7 @@ if (!cfg.verifyOnStop || cfg.enforcement === 'off') noOpinion();
 const phrase = event === 'Stop' ? refusedPhrase(input) : null;
 if (phrase !== null) {
   recordMetric(root, { kind: 'gate_blocked', gate: GATE, variant: 'phrase' });
+  noteDeny(GATE, 'Stop');
   decide('Stop', 'deny',
     `Emberdoor gate \`${GATE}\`: the message says "${phrase}", and no test, build or lint command this gate knows ended without an error in this turn.\n` +
     'Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.');
@@ -108,6 +110,7 @@ recordMetric(root, { kind: 'gate_blocked', gate: GATE, ...(event === 'SubagentSt
 const subject = result.receipt.claim.source === 'lexicon'
   ? 'this turn states the work is complete or passing'
   : 'this turn edited the code and is ending as if the work were complete';
+noteDeny(GATE, event);
 decide(event, 'deny',
   `Emberdoor gate \`${GATE}\`: ${subject}, but no verification receipt backs it — ${result.reason}.\n` +
   `${result.advice}\n` +

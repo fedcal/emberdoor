@@ -15,7 +15,8 @@
  *
  * Callers must not add a command that reads the working tree (`status`, `diff`, `add`) or merges: a
  * filter or a merge program has a name the project chooses, so no setting here switches it off. The
- * few that need one ask `namedByProject` first and do without when it says yes. Nor one that fetches.
+ * few that need one ask `namedByProject` first and do without when it says yes. Nor one that reaches a
+ * remote: only `askRemote` (lib/reach-remote.mjs) does that, with rules of its own.
  * Node standard library only.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -34,9 +35,21 @@ const NO_FILE = '/dev/null/?';
 const ENVIRONMENT = { GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: NO_FILE };
 
 /** What to start, and how, so that nothing the project configured is started with it. */
-function prepared(cwd, args, extra = {}) {
-  const inherited = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
-  return [findProgram('git', { avoid: cwd }), ['--no-pager', ...OVERRIDES.flatMap((s) => ['-c', s]), ...args], { cwd, env: { ...inherited, ...ENVIRONMENT, ...extra }, windowsHide: true }];
+function prepared(cwd, args, extra = {}, { env = process.env, settings = [] } = {}) {
+  const inherited = Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k)));
+  return [findProgram('git', { avoid: cwd }), ['--no-pager', ...[...OVERRIDES, ...settings].flatMap((s) => ['-c', s]), ...args], { cwd, env: { ...inherited, ...ENVIRONMENT, ...extra }, windowsHide: true }];
+}
+
+/**
+ * One git command for a caller that reads its exit code: `{ ok, status, out }`, `out` as bytes. What git
+ * writes on its error stream is not returned, because it can hold an address with a credential.
+ * `extra` are variables that this one command needs, `settings` more settings for its command line, and `env` what it
+ * inherits in place of what this process has. No `GIT_*` variable of either is passed on.
+ */
+export function askGit(cwd, args, { env, settings, extra = {}, input = '', timeoutMs = TIMEOUT_MS, maxBuffer, spawn = spawnSync } = {}) {
+  const [program, all, options] = prepared(cwd, args, { LC_ALL: 'C', GCM_INTERACTIVE: 'never', ...extra }, { env, settings });
+  const r = spawn(program, all, { ...options, input, timeout: timeoutMs, ...(maxBuffer ? { maxBuffer } : {}) });
+  return { ok: !r.error && r.status === 0, status: r.error ? null : r.status, out: r.stdout ?? Buffer.alloc(0) };
 }
 
 /** The output of one git command run in `cwd`. Throws when git is missing, fails or is too slow. */

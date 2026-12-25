@@ -18,8 +18,10 @@ async function home(t) {
   return { home: folder };
 }
 /** Started by Node.js itself, so that it runs on a system that does not read the first line of a script. */
-const gh = (s, args, input = '') => new Promise((resolve) => {
+const gh = (s, args, input = '') => new Promise((resolve, reject) => {
   const child = execFile(process.execPath, [path.join(s.home, 'bin', 'gh'), ...args], (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }));
+  // The stand-in may answer and end before its input is closed, as a real program may.
+  child.stdin.on('error', () => {});
   child.stdin.end(input);
 });
 const lines = async (s, name) => (await readFile(path.join(s.home, name), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
@@ -62,14 +64,78 @@ test('the platform in memory answers as interface 2.1 says, with records that ar
   const platform = createStandInPlatform({ tasks: TASKS });
   for (const task of TASKS) assert.deepEqual(problemsOf(task), []);
   assert.deepEqual(await platform.read(ONE.id), { state: 'ok', value: ONE, at: ONE.readAt });
-  assert.deepEqual(await platform.read('github:example/orders#99'), { state: 'not-read', reason: 'not-found-or-no-right' });
+  assert.deepEqual(await platform.read('github:example/orders#99'), { state: 'not-read', reason: 'not-found-or-no-right', notShown: true });
   assert.deepEqual((await platform.places()).value.map(({ id }) => id), ['example/orders']);
   const { value } = await platform.abilities('example/orders');
   assert.deepEqual([value.account.provider, value.can.merge], ['github', true]);
   const pages = [];
-  assert.equal((await platform.list('example/orders', {}, (n) => pages.push(n), new AbortController().signal)).value.length, 3);
-  assert.deepEqual(pages, [2, 3]);
+  assert.equal((await platform.list('example/orders', {}, async (page) => { pages.push(page); }, new AbortController().signal)).value.length, 3);
+  assert.deepEqual(pages.map(({ tasks, read }) => [tasks, read]), [[TASKS.slice(0, 2), 2], [TASKS.slice(2), 3]], 'the tasks of each page, and how many were read so far');
+  assert.deepEqual(pages.map(({ entries }) => entries), [TASKS.slice(0, 2), TASKS.slice(2)].map((some) => some.map((task) => ({ key: task.key, kind: 'task', task }))), 'what each thing received is');
   assert.deepEqual(platform.asked.map(([name]) => name), ['read', 'read', 'places', 'abilities', 'list']);
+});
+
+test('each page of a list is waited for, and what fails there stops the reading', async () => {
+  const { signal } = new AbortController();
+  const kept = [];
+  let going = 0;
+  const slow = async ({ tasks }) => {
+    going += 1;
+    assert.equal(going, 1, 'one page at a time');
+    await new Promise(setImmediate);
+    kept.push(...tasks.map(({ id }) => id));
+    going -= 1;
+  };
+  await createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, slow, signal);
+  assert.deepEqual(kept, TASKS.map(({ id }) => id), 'all kept by the time the list is answered');
+
+  const seen = [];
+  await assert.rejects(createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, async ({ read }) => { seen.push(read); throw new Error('the disk is full'); }, signal), /the disk is full/);
+  assert.deepEqual(seen, [2], 'no page after the one that failed');
+
+  const changing = createStandInPlatform({ tasks: TASKS });
+  await changing.list('example/orders', {}, async ({ tasks }) => { for (const task of tasks) task.fields.title.read = 'mine'; }, signal);
+  assert.equal((await changing.read(ONE.id)).value.fields.title.read, 'Export', 'what a page gives is a copy');
+});
+
+test('a reading that was cut goes on from the last page it gave, or from the page that was not kept', async () => {
+  const platform = createStandInPlatform({ tasks: TASKS });
+  const stop = new AbortController();
+  const pages = [];
+  const cut = await platform.list('example/orders', { much: 'all' }, async (page) => { pages.push(page); stop.abort(); }, stop.signal);
+  assert.deepEqual([cut.state, cut.rest.received, cut.rest.next], ['partial', 2, pages[0].from]);
+  const rest = await platform.list('example/orders', { much: 'all', from: cut.rest.next }, async (page) => { pages.push(page); }, new AbortController().signal);
+  assert.deepEqual(pages.map(({ tasks }) => tasks.map(({ key }) => key)), [['70', '71'], ['70', '71'], ['72']], 'that page comes again, so that nothing is lost');
+  assert.deepEqual([rest.state, rest.rest.next, rest.rest.until], ['ok', null, null]);
+  const last = await platform.list('example/orders', { from: pages[2].from }, async () => {}, new AbortController().signal);
+  assert.deepEqual(last.value.map(({ key }) => key), ['72']);
+});
+
+test('what is outside the usual choice is received and counted, with its record, and is no task of the list', async () => {
+  const platform = createStandInPlatform({ tasks: TASKS, outside: [TASKS[1].id] });
+  const entries = [];
+  const filter = { much: 'recent', known: [TASKS[1].id], since: '2026-09-01T00:00:00Z' };
+  const { value, rest } = await platform.list('example/orders', filter, async (page) => { entries.push(...page.entries); }, new AbortController().signal);
+  assert.deepEqual(value.map(({ key }) => key), ['70', '72']);
+  assert.deepEqual(entries.map(({ key, kind, task }) => [key, kind, task.id]), [['70', 'task', TASKS[0].id], ['71', 'outside', TASKS[1].id], ['72', 'task', TASKS[2].id]]);
+  assert.deepEqual(rest, { received: 3, duplicates: 0, drafts: 0, leftOut: 0, outside: 1, unseen: 0, next: null, until: null });
+  assert.deepEqual(platform.asked.at(-1), ['list', 'example/orders', filter], 'what was asked is written down whole');
+  const all = await platform.list('example/orders', { much: 'all' }, async () => {}, new AbortController().signal);
+  assert.deepEqual([all.value.length, all.rest.outside], [3, 0]);
+});
+
+test('it says how many there are for each choice, and null when it could not count; a place says its kind', async () => {
+  const platform = createStandInPlatform({ tasks: TASKS, outside: [TASKS[1].id] });
+  assert.deepEqual(await platform.count('example/orders'), { recent: 2, all: 3 });
+  assert.deepEqual(await createStandInPlatform({ tasks: TASKS, refuse: { count: 'no-network' } }).count('example/orders'), { recent: null, all: null });
+  assert.deepEqual((await platform.places()).value, [{ id: 'example/orders', name: 'example/orders', kind: 'issues' }]);
+  assert.deepEqual((await createStandInPlatform({ id: 'jira', tasks: TASKS }).places()).value.map(({ kind }) => kind), ['jira-project']);
+});
+
+test('a task made for a test can have its kind and the names of its people', () => {
+  const task = taskFrom({ sourceId: '73', kind: 'bug', assignees: ['9919'], names: { 9919: 'Luca Verdi' } });
+  assert.deepEqual([problemsOf(task), task.fields.kind, task.names], [[], { read: 'bug' }, { 9919: 'Luca Verdi' }]);
+  assert.equal(Object.hasOwn(ONE, 'names'), false);
 });
 
 test('it can refuse, be late, change between two readings, answer twice, and be stopped half way', async () => {
@@ -92,12 +158,11 @@ test('it can refuse, be late, change between two readings, answer twice, and be 
   assert.equal((await reading).state, 'ok');
 
   const twice = [];
-  createStandInPlatform({ tasks: TASKS, twice: true }).list('example/orders', {}, (n) => twice.push(n), new AbortController().signal);
-  await new Promise(setImmediate);
+  await createStandInPlatform({ tasks: TASKS, twice: true }).list('example/orders', {}, async ({ read }) => { twice.push(read); }, new AbortController().signal);
   assert.deepEqual(twice, [2, 2, 3, 3], 'the same page is announced again');
 
   const stop = new AbortController();
-  const stopped = await createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, () => stop.abort(), stop.signal);
+  const stopped = await createStandInPlatform({ tasks: TASKS }).list('example/orders', {}, async () => { await new Promise(setImmediate); stop.abort(); }, stop.signal);
   assert.deepEqual([stopped.state, stopped.reason, stopped.value.length], ['partial', 'stopped', 2]);
   assert.ok(REASONS.includes(stopped.reason));
 });

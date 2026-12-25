@@ -85,6 +85,12 @@ const WITHHELD = [
   ['a merge, a no is there and its analysis is not', { delivery: 'mergeable', approvals: [answered('no')] }, 'ready-to-merge', ['analysis']],
   ['a merge, nobody could read the approvals, the platform or the run', { ...APPROVED, delivery: 'mergeable', approvals: null, unread: ['approvals', 'mapped', 'run'] }, 'ready-to-merge', ['approvals', 'mapped', 'run']],
   ['a publication, the run was not read', { delivery: 'merged', unread: ['run'] }, 'merged', ['run']],
+  // An answer that could not be read may be a withdrawal that waits to be written (F6 review, 1).
+  ['a publication, the approvals were not read', { delivery: 'merged', approvals: null, unread: ['approvals'] }, 'merged', ['approvals']],
+  ['a trial, the approvals were not read', { delivery: 'in_acceptance', approvals: null, unread: ['approvals'] }, 'to-try', ['approvals']],
+  ['production, the approvals were not read', { delivery: 'accepted', approvals: null, unread: ['approvals'] }, 'ready-for-production', ['approvals']],
+  ['a rollback that failed, the approvals were not read', { delivery: 'rollback_failed', approvals: null, unread: ['approvals'] }, 'stopped', ['approvals']],
+  ['starting again after a stop, the approvals were not read', { delivery: 'blocked', approvals: null, unread: ['approvals'] }, 'stopped', ['approvals']],
   ['the first analysis, and nobody could read whether there is one', { mapped: 'planned', unread: ['analysis', 'delivery'] }, 'to-do', ['analysis', 'delivery']],
   ['taking a task whose record was not read', { mapped: 'planned', task: taskOf({ assignees: [] }), unread: ['delivery'] }, 'to-do', ['delivery']],
   ['a blocked task whose record was not read', { mapped: 'blocked', unread: ['delivery'] }, 'stopped', ['delivery']],
@@ -105,7 +111,7 @@ for (const [what, given, step, missing] of WITHHELD) {
 test('a step that only the platform says is said to be its word, and what was read is not named as missing', () => {
   assert.deepEqual(stepOf(facts({ mapped: 'accepted' })).why, ['task.why.platform-only', { state: 'In Progress' }]);
   assert.deepEqual(stepOf(facts({ mapped: 'accepted', delivery: 'accepted' })).missing, []);
-  assert.deepEqual(short(stepOf(facts({ mapped: 'in_acceptance', delivery: 'in_acceptance', unread: ['approvals'] }))), ['to-try', 'me', 'trial'], 'after the merge the approvals of the analysis are not asked for');
+  assert.deepEqual(short(stepOf(facts({ delivery: 'in_development', approvals: null, unread: ['approvals'] }))), ['in-development', 'me', 'result'], 'what only opens something to read stays');
   assert.deepEqual(stepOf(facts({ mapped: 'deploying' })).missing, [], 'nothing is held back where there was no action');
 });
 
@@ -152,6 +158,48 @@ test('who said yes can always take it back, also when they could not say yes now
 
 test('a valid yes for another version, document or text does not approve either', () => {
   for (const other of [{ version: 1 }, { document: sha('e') }, { task: sha('e') }]) assert.equal(stepOf(facts({ analysis, approvals: [answered('yes', other)] })).step, 'analysis-ready', JSON.stringify(other));
+});
+
+/** What the service `approvals` gives for a withdrawal that is only on this computer so far: always the last one. */
+const WAITING = { ...answered('withdrawn'), written: false };
+test('a withdrawal that is not written yet leaves no action but to write it, in every step', () => {
+  const words = [null, ...Object.keys(STATES), 'in_the_moon'];
+  const kinds = [{}, APPROVED, { analysis: { ...analysis, version: 3 }, approvals: [answered('yes')] }, { analysis: { ...analysis, blocking: 1 } }, { analysis: { ...analysis, missing: ['risks'] } }, { unread: ['analysis', 'delivery', 'mapped', 'run', 'me'] }];
+  const steps = new Set();
+  for (const mapped of words) for (const delivery of words) for (const kind of kinds) for (const run of [null, 'analysis', 'code']) for (const waiting of [0, 2]) for (const me of [ME, null]) {
+    const given = facts({ mapped, delivery, ...kind, me, approvals: [...kind.approvals ?? [], WAITING] });
+    const { step, at, waitsFor, action, missing, lapsed } = stepOf({ ...given, run: run && { phase: run, waiting } });
+    const what = JSON.stringify({ mapped, delivery, kind, run, waiting, me: Boolean(me) });
+    steps.add(step);
+    assert.equal(lapsed, 'withdrawn', what);
+    if (at !== null && LINE.indexOf(at) >= LINE.indexOf('merged')) {
+      assert.deepEqual([action, missing.includes('withdrawal')], [null, true], what);
+      assert.ok(!['me', 'nobody'].includes(waitsFor), `${waitsFor}: ${what}`);
+    } else assert.deepEqual([action, missing, waitsFor], ['analysisApproval', [], 'me'], what);
+  }
+  assert.deepEqual([...steps].sort(), [...STEPS].sort());
+});
+
+test('it holds whatever is said of who wrote it, and once it is written it is a withdrawal as any other', () => {
+  const at = (last, more = {}) => stepOf(facts({ analysis, approvals: [answered('yes'), last], delivery: 'in_development', ...more }));
+  assert.deepEqual(short(at(WAITING)), ['analysis-ready', 'me', 'analysisApproval']);
+  for (const last of [{ ...WAITING, valid: false }, { ...byAnother(WAITING), valid: false, written: false }, { approval: null, valid: false, written: false }]) assert.deepEqual([at(last).action, at(last).lapsed], ['analysisApproval', 'withdrawn'], JSON.stringify(last));
+  assert.equal(at({ ...byAnother(WAITING), valid: false, written: false }).notValid, 0, 'it is an answer, and not a file that does not count');
+  assert.deepEqual([at(WAITING).notValid, at({ ...WAITING, valid: false }).notValid], [0, 0]);
+  assert.deepEqual(short(at(WAITING, { delivery: 'merged' })), ['merged', 'not-known', null]);
+  const written = at(answered('withdrawn'), { delivery: 'merged' });
+  assert.deepEqual([written.action, written.missing, written.lapsed], ['taskPublish', [], 'withdrawn'], 'nothing pretends to undo a merge');
+  assert.deepEqual(short(at({ ...answered('withdrawn'), written: true }, { delivery: 'merged' })), ['merged', 'me', 'taskPublish']);
+});
+
+test('an answer dated ahead, as it comes judged: a yes does not count, a no and a withdrawal still stop', () => {
+  const ahead = (answer, valid) => { const one = answered(answer, {}, valid); return { ...one, approval: { ...one.approval, at: '2099-01-01T00:00:00Z' } }; };
+  const found = (...approvals) => { const { step, lapsed, notValid } = stepOf(facts({ analysis, approvals })); return [step, lapsed, notValid]; };
+  assert.deepEqual(found(ahead('yes', false)), ['analysis-ready', null, 1]);
+  assert.deepEqual(found(answered('yes'), ahead('no', true)), ['in-analysis', null, 0]);
+  assert.deepEqual(found(answered('yes'), ahead('withdrawn', true)), ['analysis-ready', 'withdrawn', 0]);
+  assert.deepEqual(found(ahead('yes', false), ahead('withdrawn', true)), ['analysis-ready', 'withdrawn', 1], 'also of a yes that waits for its time');
+  assert.deepEqual(found(ahead('no', true), answered('yes')), ['in-development', null, 0], 'the order is that of the files, never that of the clocks');
 });
 
 test('the states of the delivery engine in this repository are the ones above', { skip: !existsSync(ENGINE) && 'the delivery engine is not merged yet' }, async () => {

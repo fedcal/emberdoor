@@ -1,7 +1,6 @@
 /** The texts of screens E-02 and E-04. `taskImport.reason.*` are the reasons of core/tasks/platform.mjs, and `no-store`. */
 export default {
   en: {
-    'taskImport.view': 'Import',
     'taskImport.title': 'Import tasks',
     'taskImport.lead': 'Bringing them here changes nothing on GitHub.',
     'taskImport.arrived': 'What arrived',
@@ -103,7 +102,7 @@ export default {
     'taskImport.count.duplicates': 'Received twice: {count}',
     'taskImport.count.duplicates.say': 'Kept once.',
     'taskImport.count.damaged': 'Not updated: {count}',
-    'taskImport.count.damaged.say': 'Their record here cannot be read, or is of a newer app: {keys}. Left as it is.',
+    'taskImport.count.damaged.say': 'Their record cannot be read, is of a newer app, or came in a form that the app does not keep: {keys}. What was here is as it was.',
     'taskImport.board.moved': 'Cards moved on the board while it was read may be missing: import again.',
     'taskImport.unseen.ask': 'They could be important: ask who runs the board.',
     'taskImport.no-comments': 'Comments not read for tasks: {count}',
@@ -128,7 +127,6 @@ export default {
     'taskImport.reason.not-kept': 'The app could not write the tasks on this computer.',
   },
   it: {
-    'taskImport.view': 'Importa',
     'taskImport.title': 'Importa attività',
     'taskImport.lead': 'Portarle qui non cambia nulla su GitHub.',
     'taskImport.arrived': 'Che cosa è arrivato',
@@ -230,7 +228,7 @@ export default {
     'taskImport.count.duplicates': 'Ricevute due volte: {count}',
     'taskImport.count.duplicates.say': 'Tenute una sola volta.',
     'taskImport.count.damaged': 'Non aggiornate: {count}',
-    'taskImport.count.damaged.say': 'La loro scheda qui non si legge, o è di un’app più nuova: {keys}. Lasciata com’è.',
+    'taskImport.count.damaged.say': 'La loro scheda non si legge, è di un’app più nuova o è arrivata in una forma che l’app non tiene: {keys}. Ciò che c’era qui è rimasto com’era.',
     'taskImport.board.moved': 'Le schede spostate nella bacheca durante la lettura possono mancare: importa di nuovo.',
     'taskImport.unseen.ask': 'Potrebbero essere importanti: chiedi a chi amministra la bacheca.',
     'taskImport.no-comments': 'Commenti non letti per attività: {count}',

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CALL_OUTCOMES, CHANGE_KINDS, notRead, partial, REASONS, readOk, WRITE_OUTCOMES } from '../../src/core/tasks/platform.mjs';
-import { idOf, isInConflict, isTaskKey, isToSend, problemsOf, shownOf, textToHash } from '../../src/core/tasks/task.mjs';
+import { idOf, isInConflict, isTaskKey, isToSend, LOCAL_KINDS, problemsOf, shownOf, textToHash } from '../../src/core/tasks/task.mjs';
 
 const DOC = readFileSync(new URL('../../../docs/requirements/app-tasks-interfaces.md', import.meta.url), 'utf8');
 const block = (label) => JSON.parse(new RegExp(`\`\`\`json ${label}\\n([\\s\\S]*?)\\n\`\`\``).exec(DOC)[1]);
@@ -36,6 +36,30 @@ test('what is not a task is refused, with the name of what is wrong', () => {
   ];
   for (const [value, name] of wrong) assert.deepEqual(problemsOf(value), [name], JSON.stringify(value)?.slice(0, 160));
   assert.deepEqual(problemsOf(withField('text', { read: 'è'.repeat(128 * 1024) })), [], '256 KiB, counted in bytes');
+});
+
+test('a task may say its kind, in the word of the platform; one that is only here has a word that the app translates', () => {
+  assert.deepEqual(EXAMPLE.fields.kind, { read: 'Story' });
+  assert.deepEqual(problemsOf(withField('kind', { read: null })), []);
+  assert.deepEqual(problemsOf(withField('kind', { read: 7 })), ['fields.kind']);
+  const local = (kind) => ({ ...LOCAL, fields: { ...LOCAL.fields, kind: { read: kind } } });
+  assert.deepEqual(LOCAL_KINDS, ['story', 'task', 'bug']);
+  for (const kind of [...LOCAL_KINDS, null]) assert.deepEqual(problemsOf(local(kind)), [], String(kind));
+  for (const kind of ['Story', 'epic', '']) assert.deepEqual(problemsOf(local(kind)), ['fields.kind'], kind);
+  assert.equal(textToHash(withField('kind', { read: 'Bug' })), textToHash(EXAMPLE), 'an approval is not about the kind');
+});
+
+test('names are only for the accounts that the record has, among who has the task and who wrote', () => {
+  const ID = EXAMPLE.comments[0].author;
+  assert.deepEqual(EXAMPLE.names, { [ID]: 'Maria Bianchi' });
+  const { names, ...without } = EXAMPLE;
+  assert.deepEqual(problemsOf(without), [], 'no name is a record too');
+  assert.deepEqual(problemsOf({ ...EXAMPLE, names: {} }), []);
+  for (const wrong of [{ 'somebody-else': 'Maria' }, { ...names, 'somebody-else': 'Maria' }, { [ID]: '' }, { [ID]: 7 }, { [ID]: null }, { [ID]: 'x'.repeat(256 * 1024 + 1) }, null, [], 'Maria', undefined]) assert.deepEqual(problemsOf({ ...EXAMPLE, names: wrong }), ['names'], JSON.stringify(wrong)?.slice(0, 80));
+  const only = (more) => problemsOf({ ...EXAMPLE, comments: [], names: { 9919: 'Luca Verdi' }, ...more });
+  assert.deepEqual(only({ fields: { ...EXAMPLE.fields, assignees: { read: [], base: [], mine: ['9919'] } } }), [], 'whom I chose, and is not sent yet');
+  assert.deepEqual(only({ fields: { ...EXAMPLE.fields, assignees: { read: null } } }), ['names'], 'nobody read who has it');
+  assert.deepEqual(problemsOf({ ...EXAMPLE, comments: null, names: { a: 'b' } }), ['comments'], 'what it is compared with comes first');
 });
 
 test('a key is a folder and a branch: nothing that git, Windows or a path would read in another way', () => {
