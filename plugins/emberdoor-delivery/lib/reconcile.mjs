@@ -35,6 +35,7 @@ import { pastFiles } from './past-files.mjs';
 import { createLook } from './contains.mjs';
 import { createTouched } from './touched.mjs';
 import { stateWords } from './confirmations.mjs';
+import { REVIEW_SAYS, createReview } from './review.mjs';
 import { plan, recordedIds } from './plan.mjs';
 import { deliveredBy } from './production.mjs';
 import { releaseRef } from './late.mjs';
@@ -59,7 +60,7 @@ function tenantOfRemote(record, here, kernel) {
   if (head.status !== 'ok') return { outcome: 'could-not-measure', reason: head.reason };
   const { tenant, why, files, file, at, count } = tenantIn(record, head.commit, kernel);
   if (tenant && repositoryOf(tenant.forge, loadPlatforms())?.key !== here.key) return { outcome: 'could-not-measure', reason: `${file} on the default branch names another repository than ${here.name}, so nobody can say which one holds the record` };
-  if (tenant) return { outcome: 'ok', tenant, commit: head.commit };
+  if (tenant) return { outcome: 'ok', tenant, commit: head.commit, file };
   if (why === 'missing') return { outcome: 'could-not-measure', reason: `${TENANT_FILE} is not on the default branch of the remote` };
   if (why === 'two') return { outcome: 'could-not-measure', reason: `the default branch has ${files.join(' and ')}, and they differ: keep one` };
   if (why === 'approvers') return { outcome: 'could-not-measure', reason: `${at} in ${file} on the default branch cannot be read, so nobody may approve or confirm: run emberdoor delivery check` };
@@ -71,7 +72,10 @@ function tenantOfRemote(record, here, kernel) {
  * What was recorded stays: a deployment by hand happened, and it is still no approval.
  */
 function nobodyMay(r, decisions, tenant) {
-  if (r.kind === 'task') return r.unproven?.lapsed?.code === 'nobody' ? 'the delivery file lists nobody under approvers of production, so nobody may confirm' : null;
+  if (r.kind === 'task') {
+    const code = r.unproven?.lapsed?.code;
+    return code === 'nobody' ? 'the delivery file lists nobody under approvers of production, so nobody may confirm' : REVIEW_SAYS[code] ?? null;
+  }
   const ids = askedOfNobody(r.steps.at(-1)?.to, decisions, tenant);
   return ids.length ? `the delivery file lists nobody under approvers of ${ids.join(' and ')}, so nobody may approve there` : null;
 }
@@ -141,13 +145,13 @@ function readRecord(record, tip, tenant, kernel) {
 }
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
-async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, seams, actor, look, touched, now }, firstTip) {
+async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seams, actor, look, touched, now }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
-    const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, fileOf: tenantAt, readFacts, seams, actor, look, touched });
+    const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
     if (!files.length) return done('ok', null);
@@ -301,7 +305,7 @@ export async function reconcile(ctx, options = {}) {
   const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
   const look = createLook(git);
   const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
-    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, seams: ctx.seams, actor, look, touched: createTouched(git, look), now }, first.tip);
+    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seams: ctx.seams, actor, look, touched: createTouched(git, look), now }, first.tip);
   const recorded = w.outcome === 'ok';
   const subjects = [];
   for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {

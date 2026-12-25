@@ -127,8 +127,20 @@ l'intera esecuzione allo stesso modo, e non viene registrato nulla. `emberdoor d
 controllo sul commit, e nient'altro. Il permesso vale per ogni branch non protetto: proteggi quello principale e tieni questo job separato da build e test.
 Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions vale come tale; un token personale non può. I comandi del registro richiedono git 2.31 o successivo.
 
-**Programmi nelle impostazioni del repository.** Quando le impostazioni git del repository stesso indicano un programma per raggiungere il remote, per esempio `core.sshCommand` o
-`credential.helper`, i comandi che interrogano il remote non lo avviano: terminano con codice di uscita 2. Metti quell'impostazione in quelle git del tuo account, con `git config --global`. Nessun hook del repository viene avviato.
+**Da dove si legge il registro.** Solo dal repository che il file della consegna indica, via https o ssh, qualunque nome abbia il remote e qualunque cosa dica `--remote`. Per una cartella, `file:`, un fork o un altro
+host il codice di uscita è 2, e un controllo che diceva `success` diventa `pending`. Il file della consegna sul branch predefinito deve indicare lo stesso repository. Un alias di host in `~/.ssh/config` è un altro nome, quindi viene rifiutato anche quello.
+
+**Impostazioni git nel repository.** Un'impostazione può avviare un programma o mandare git altrove. Per questo, prima di ogni chiamata al remote, si leggono i nomi delle impostazioni nei file del repository, mai i valori, e passano solo quelle che si sa essere innocue.
+Con qualunque altra il comando termina con codice di uscita 2 e ne dice il nome. Toglila dal repository, oppure mettila nelle impostazioni del tuo account con `git config --global`: quelle sono una tua scelta. Nessun hook viene avviato, non si entra in nessun sottomodulo e variabili come `GIT_CONFIG_COUNT` non vengono passate a git.
+
+| Come è stato fatto il clone | I comandi che interrogano il remote |
+|---|---|
+| `git clone`, anche con `--depth`, `--single-branch` o `--origin` | funzionano |
+| `actions/checkout` con il suo token predefinito, anche con `submodules` | funzionano |
+| `actions/checkout` con `ssh-key` | codice di uscita 2: scrive `core.sshCommand` nel repository. Usa il token predefinito |
+| `git clone` con `--filter`, `--sparse` o `--recurse-submodules`, e `actions/checkout` con `filter` o `sparse-checkout` | codice di uscita 2 |
+
+L'impostazione per un solo indirizzo, `http.<indirizzo>.extraheader`, passa soltanto per l'host del tuo repository via https: è così che `actions/checkout` passa il suo token.
 
 **Se sei stato tu a riscrivere il branch.** Questo clone continua a segnalarlo e non viene aggiunto nulla. Controlla il branch, poi esegui
 `git update-ref -d refs/emberdoor/delivery`: il clone riparte da ciò che il branch contiene ora.
@@ -152,6 +164,7 @@ Se non indichi un'attività o un rilascio, basta un'attività aperta con un test
 
 **Quando un'attività ha due modifiche,** un esito positivo su una vale per un risultato dell'altra solo dopo che l'altra è stata unita, e solo se è stato eseguito su codice che contiene quell'unione: su un'unione successiva, o su un
 albero dei sorgenti che la piattaforma ha dato dopo. Se chiudi una modifica senza unirla, basta un esito positivo successivo sull'altra. Il controllo dell'attività segue la modifica aperta per ultima.
+`success` vale solo per il commit che è stato provato. Un commit nuovo su un'attività già unita o consegnata è `pending` e resta così, anche se viene provato: apri un'attività per quel lavoro.
 All'altra modifica `success` può solo essere tolto: per unirla dopo un risultato negativo, riaprila come modifica nuova.
 
 **Quando un rilascio è in produzione e un suo risultato non è buono,** le sue attività restano `in_release` e non diventano `delivered`. Un'attività che era già `delivered` resta così, e il suo controllo non è più `success`.
@@ -195,11 +208,13 @@ Un rilascio contiene una modifica quando ogni riga che la modifica ha scritto c'
 | `meaning` | L'attività | Codice di uscita |
 |---|---|---|
 | `still-there`: ciò che l'attività ha fatto funziona ancora in quel rilascio | `delivered`, mostrata sempre come *delivered, confirmed by* e l'account | 0 |
-| `replaced`: un'altra attività lo fa apposta in un altro modo. Indicala in `replacedBy` | `replaced`: è uno stato finale, e non è `delivered`. Il controllo sul suo commit è `neutral`, mai `success` | 0 |
+| `replaced`: un'altra attività lo fa apposta in un altro modo. Indicala in `replacedBy` | `replaced`: è uno stato finale, e non è `delivered`. Il controllo sui commit provati o uniti è `neutral`, mai `success` | 0 |
 
 - **Vale per un solo rilascio,** costruito da quel commit, e per quell'elenco completo di commit successivi. Quando un rilascio successivo in produzione ha un altro commit sulle stesse righe, la voce non conta più e il codice di uscita torna 2. Per il rilascio successivo puoi scrivere una voce nuova.
 - **Non copre altro.** Un'unione che manca nel rilascio, un test fallito, saltato o eliminato e un clone senza tutta la storia restano quello che sono.
-- **La scrive una persona.** L'account deve essere negli `approvers` dell'ambiente di produzione; se lì non c'è nessuno, nessuna voce conta. Nessun comando scrive la voce, e Claude ti chiede il permesso prima di scrivere in questo file: non fargli firmare al posto tuo. Nulla dimostra chi ha scritto la voce, quindi ogni testo dice *not verified* (non verificato). Non si riconosce nemmeno l'autore della modifica: fai revisionare questo file da un'altra persona.
+- **La scrive una persona.** L'account deve essere negli `approvers` dell'ambiente di produzione; se lì non c'è nessuno, nessuna voce conta. Nessun comando scrive la voce, e Claude ti chiede il permesso prima di scrivere in questo file: non fargli firmare al posto tuo. Nulla nella voce dimostra chi l'ha scritta, quindi ogni testo dice *not verified* (non verificato).
+- **Conta solo finché la tua piattaforma protegge il file.** Ogni modifica di `.emberdoor/delivery.json` sul branch predefinito deve richiedere il sì di un `approver` di produzione, di nessun altro, e nessuno deve poterlo aggirare. Se `reconcile` non riesce a vedere questa regola, o vede che non c'è, la voce non conta e il codice di uscita è 2. Anche `emberdoor delivery check` risponde 2 per un file con una voce simile, perché non legge ancora la regola.
+  Senza quella regola, chiunque possa scrivere sul branch può scrivere una voce, anche un agente. Un agente che lavora con l'account di una persona in elenco, per la piattaforma, è quella persona. La regola si guarda com'è oggi, non com'era quando la voce è stata unita.
 - Dopo che il passo è registrato, la voce può uscire dal file. Un'attività che un rilascio precedente aveva già consegnato non riceve un passo nuovo: in quel caso lascia la voce nel file.
 
 Che una persona abbia accettato il rilascio dopo averlo provato non vale come questa risposta. Potrebbe valere solo se il registro contenesse le condizioni di quella attività e il rilascio esatto che è stato provato. Oggi non le contiene.
@@ -214,6 +229,8 @@ Per questo esegui `reconcile` in un clone con tutta la storia e con il commit de
 
 Un rilascio più vecchio, che non è più l'ultimo andato in produzione, viene guardato solo se lo indichi, o finché una sua attività non è `delivered`.
 
+**`neutral` permette di unire una modifica.** Per un controllo obbligatorio GitHub lo conta come `success`. Per questo `neutral` va solo ai commit provati o già uniti: un altro commit aperto di un'attività sostituita resta `pending`.
+
 **Quando il registro non si può scrivere o usare,** nessun controllo diventa `success`. Chi era `success` lo perde se un risultato non è buono, e lo perde sempre se il registro è stato modificato, riscritto o è presente solo in parte.
 La successiva esecuzione con il registro intero lo restituisce. Se non indichi un'attività e il branch del registro non c'è più, `reconcile` non conosce le attività: indicale.
 
@@ -227,6 +244,7 @@ Nessun comando di questa versione dà quel permesso. Resta all'approvazione sull
 **Quando cambi il file della consegna.** Ogni passo registrato è giudicato con il file del commit che indica: i passi vecchi restano validi e solo quelli nuovi seguono il file nuovo.
 Un'accettazione che il file nuovo non ammette, per esempio di una persona che non è più nell'elenco di chi approva, non fa avanzare un rilascio in attesa: va accettato di nuovo.
 Contano solo i commit del branch predefinito. Per questo `reconcile` ha bisogno di tutta la storia: in GitHub Actions imposta `fetch-depth: 0` per `actions/checkout`. Un clone parziale termina con codice di uscita 2.
+Una sola modifica può aggiungere un approvatore e una voce firmata da lui. Chi revisiona il file deve guardare entrambe le cose.
 
 **Quando la piattaforma ha eliminato una vecchia esecuzione.** `reconcile` si ferma con codice di uscita 2 e dice che cosa manca. Non puoi rimediare nel file della consegna.
 Al posto di un rilascio serve un nuovo rilascio; fino ad allora vale anche per quello in produzione. Un'attività conserva l'ultimo stato registrato, e nuovi test non lo cambiano:

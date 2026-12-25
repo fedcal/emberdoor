@@ -42,6 +42,14 @@
       "what": "the check that Emberdoor wrote on a commit"
     },
     {
+      "id": "review.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "whether every change of the delivery file needs the yes of a named person"
+    },
+    {
       "id": "check.write",
       "tier": "outward",
       "performedBy": "engine",

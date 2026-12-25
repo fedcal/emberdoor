@@ -17,6 +17,9 @@
  *   readTask(id), readRelease(id)  -> { status: 'ok', facts } | { status: 'not-found' } | { status, reason }
  *   readCheck(commit)              -> { status: 'ok', check: { conclusion, summary } | null } | ...
  *   writeCheck(commit, check)      -> { status }
+ *   readReview({ file })           -> { status: 'ok', review: { required, reviewers: [{ provider, accountId }], bypass } } | ...
+ *                                     whether no change of that file reaches the default branch without the yes of one of
+ *                                     `reviewers`, and whether anybody can go around it (null: not said). lib/review.mjs
  *   runRef(env)                    -> `run/<id>` of the CI run this is, or null
  * No `facts` adapter is shipped yet, so `reconcile` can write nothing on a real project.
  * `reader` gives what the platform shows now, for `read`: openReader(). It can only read.

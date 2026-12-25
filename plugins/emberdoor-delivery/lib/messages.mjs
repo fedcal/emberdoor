@@ -86,6 +86,9 @@ export const MESSAGES = Object.freeze({
   'team-reviewer': () => 'A team is a reviewer; its members were not read.',
   'approver-not-on-platform': ({ accounts }) => `In the delivery file but not a reviewer on the platform: ${list(accounts)}.`,
   'reviewer-not-in-file': ({ accounts }) => `A reviewer on the platform but not in the delivery file: ${list(accounts)}.`,
+  // Confirmations
+  'review-not-read': () => 'This version does not read which rule of the platform covers the delivery file.',
+  'confirmations-need-review': () => 'The file holds what a person said of a release. It counts only while the platform lets no change of this file reach the default branch without the yes of an approver of production, with nobody who can go around that. `reconcile` exits 2 where it cannot see such a rule. Without one, whoever can write to the branch can write a confirmation, an agent too.',
   // Parts of Emberdoor
   'part-record': () => 'One history of tasks and releases, on the branch emberdoor/delivery of your repository. No platform can be read into it yet: the readers come with later versions of this plugin.',
   'record-is-public': () => 'This repository is public, so the record is public.',

@@ -111,12 +111,17 @@ lockstep: one release number, one tag `vX.Y.Z`.
   its release, unless a newer release is live with nothing against it and git proves that it holds every merged change.
   Where another task wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver
   of production can say in the delivery file that the behaviour is still there or that the task was replaced; that
-  answers for one release and is always shown with the account. The check on the commit of a replaced task is `neutral`, never
-  `success`. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
+  answers for one release and is always shown with the account. It counts only while the platform is seen to ask such a person for a yes to every
+  change of that file; otherwise the answer is "not measured", exit 2. The check on a commit is `success` only when
+  that commit was tested, and `neutral`, never `success`, for a replaced task. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
   platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
 - **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
   empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
   why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
+- **The record is read only from the repository that the delivery file names,** over https or ssh, whatever `--remote` says.
+  Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
+  name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
+  sparse one and one made with `--recurse-submodules` end with exit 2.
 - `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and

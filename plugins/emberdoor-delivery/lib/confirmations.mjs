@@ -3,8 +3,9 @@
  * Pure functions. Node standard library only.
  *
  * The words are in the delivery file, under `confirmations`, and only the file of the default branch of the remote is
- * read: whatever protects that file and that branch protects them. They count like an approval that was only stated,
- * so from an account that the file lists for the environment of production, and from nobody when it lists none. Nobody proves who wrote them, and every text says so.
+ * read. They count like an approval that was only stated, so from an account that the file lists for the environment of
+ * production, and from nobody when it lists none. Nothing in them proves who wrote them, and every text says so: so
+ * they count only while the platform is seen to ask such a person for a yes to every change of the file (lib/review.mjs).
  *
  *   saysSomething(tenant, task, releaseId)   -> boolean   there is one for them, whatever it is worth
  *   confirmationIn(tenant, asked)            -> { entry, lapsed }   `entry` counts, or `lapsed` says why it does not

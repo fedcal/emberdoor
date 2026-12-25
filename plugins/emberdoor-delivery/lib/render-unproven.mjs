@@ -4,6 +4,7 @@
  */
 import { TENANT_FILE, WITH_WORDS } from './tenant.mjs';
 import { clean } from './text.mjs';
+import { REVIEW_SAYS } from './review.mjs';
 
 /** More than these are in the JSON. */
 const PLACES = 6;
@@ -43,11 +44,13 @@ const LAPSED = {
   'later-commits': () => 'the confirmation in the delivery file names other later commits than the ones that git finds',
   account: (l) => `the confirmation in the delivery file does not count: ${clean(`${l.by.provider} ${l.by.accountId}`)} is not among the approvers of production`,
   nobody: () => 'the confirmation in the delivery file does not count: the file lists nobody under approvers of production, so nobody may confirm',
+  ...Object.fromEntries(Object.entries(REVIEW_SAYS).map(([code, text]) => [code, () => `the confirmation in the delivery file does not count: ${text}`])),
   'later-release': (l) => `the confirmation in the delivery file does not count any more: release ${clean(l.release)}, live since, has another commit on the same lines, or one that this clone has not`,
 };
 
 function askLine({ canConfirm, blocked, lapsed }) {
   if (blocked === 'approvers' && lapsed?.code !== 'nobody') return 'the delivery file lists nobody under approvers of production, so nobody may confirm';
+  if (Object.hasOwn(REVIEW_SAYS, blocked ?? '')) return lapsed?.code === blocked ? null : REVIEW_SAYS[blocked];
   if (blocked === 'results') return 'a result stands against that release too, so what a person says would not be enough';
   if (!canConfirm) return null;
   const entry = canConfirm.laterCommits.length > COMMITS ? 'the fields of unproven.canConfirm in the output of --json' : JSON.stringify(canConfirm).slice(1, -1);
