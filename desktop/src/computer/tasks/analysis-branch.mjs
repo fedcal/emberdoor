@@ -6,7 +6,8 @@
  *   sent(project, { key, commit, author })   the platform showed this commit on the branch: this clone notes it, as `git push` does.
  *                               `author` can be null, and git then signs the note as it does its own
  *   latest(project, key)        asks the platform for the branch of the task and the main one, and notes where they are: see latest-branches.mjs
- *   author(project)               the name and the address that the person gave to git, or null when there is none. It throws when git does not say
+ *   author(project)               the name and the address that the person gave to git, or null when there is none, and in `emails` every address that is
+ *                               in its settings, the one in use last. It throws when git does not say
  *
  * What is read is what git has here: the branch of this computer, or the one that was last fetched when that is further on. Only
  * `latest` asks the platform. When there is no branch any more, after a merge, the main branch is looked at. Found or absent, `hasPlatform`
@@ -287,11 +288,11 @@ export function createAnalysisBranch(given, options) {
   const bring = createBringing(given, options);
   const latest = async (...one) => { try { return await bring(...one); } finally { moved(); } };
 
-  /** The value, or null when git says that there is none: it ends with 1 then. */
-  async function setting(project, name) {
-    const { code, trouble, stdout } = await asked(project, ['config', '--get', name]);
+  /** Every value of all the settings, the one in use last. When there is none git ends with 1. */
+  async function valuesOf(project, name) {
+    const { code, trouble, stdout } = await asked(project, ['config', '--get-all', name]);
     if (trouble && code !== 1) throw new CommandError(`analysis-${trouble}`);
-    return stdout.trim() || null;
+    return stdout.split('\n').map((one) => one.trim());
   }
 
   return Object.freeze({
@@ -301,8 +302,9 @@ export function createAnalysisBranch(given, options) {
     sent: (...one) => given.project.changing(sent)(...one),
     latest: (...one) => given.project.changing(latest)(...one),
     async author(project) {
-      const [name, email] = [await setting(project, 'user.name'), await setting(project, 'user.email')];
-      return name && email ? { name, email } : null;
+      const [names, emails] = [await valuesOf(project, 'user.name'), await valuesOf(project, 'user.email')];
+      const [name, email] = [names.at(-1), emails.at(-1)];
+      return name && email ? { name, email, emails: emails.filter(Boolean) } : null;
     },
   });
 }

@@ -74,6 +74,13 @@ function After({ data: { letting, isLocal, branch, folder } }) {
   );
 }
 
+/** The addresses that no known account has: all of them, where the person can recognise one of their own. */
+function Unplaced({ unplaced }) {
+  const { t } = useInterface();
+  if (unplaced.length === 0) return null;
+  return <Message id="approval-unplaced" tone="warning" body={<><Words>{t('analysisApproval.ready.unplaced')}</Words><List kind="bullets" items={unplaced.map(({ email, versions }) => ({ key: email, content: <Words>{t('analysisApproval.unplaced.one', { email: visible(email), versions: versions.join(', ') })}</Words> }))} /></>} />;
+}
+
 /** Why the button cannot be pressed is always written beside it. */
 function Press({ data: { version, stop, right, isUnknown } }) {
   const { t, session } = useInterface();
@@ -81,6 +88,7 @@ function Press({ data: { version, stop, right, isUnknown } }) {
   return (
     <Section bare level={3} id="approval-press" title={t(why ? 'analysisApproval.not-yet' : 'analysisApproval.ready')}>
       {why ? <Words id="approval-why">{t(`analysisApproval.stop.${why}`)}</Words> : <Words>{t(right.ownWork ? 'analysisApproval.ready.own' : 'analysisApproval.ready.explain')}</Words>}
+      {!why && <Unplaced unplaced={right.unplaced} />}
       <Row><Button id="approve-analysis" disabled={why !== null} meaning={{ describedBy: why ? 'approval-why' : undefined }} starts="analysisApproval.approve" onPress={session.approveAnalysis}>{t('analysisApproval.approve', { version })}</Button></Row>
     </Section>
   );

@@ -18,7 +18,7 @@ function About({ last }) {
     <Facts pairs={[
       [t('analysisApproval.who'), <Words key="who">{names(last)}</Words>], [t('analysisApproval.when'), <Words key="when">{when(last.at, language)}</Words>],
       [t('analysisApproval.what'), <Words key="what">{t('analysisApproval.version', { version: last.version })}</Words>], [t('analysisApproval.digest'), <Code key="digest">{last.document}</Code>],
-      ...(last.ownWork ? [[t('analysisApproval.own'), <Words key="own">{t('analysisApproval.own.was')}</Words>]] : []), ...(last.reason ? [[t('analysisApproval.why'), <Words key="why">{visible(last.reason)}</Words>]] : []),
+      ...(last.ownWork ? [[t('analysisApproval.own'), <Words key="own">{t('analysisApproval.own.was')}</Words>]] : []), ...(last.isStated ? [[t('analysisApproval.word'), <Words key="word">{t('analysisApproval.word.was')}</Words>]] : []), ...(last.reason ? [[t('analysisApproval.why'), <Words key="why">{visible(last.reason)}</Words>]] : []),
     ]} />
   );
 }

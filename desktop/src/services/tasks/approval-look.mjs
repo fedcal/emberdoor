@@ -8,7 +8,7 @@
 import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { branchOf, folderOf, readAnalysis, touchesIn } from '../../core/tasks/analysis.mjs';
-import { isAuthorUnknown, lettingGo, mayApprove, standing } from '../../core/tasks/may-approve.mjs';
+import { isAuthorUnknown, lettingGo, mayApprove, standing, STATED } from '../../core/tasks/may-approve.mjs';
 import { approvalIn, RULES_NAME, taskRulesOf } from '../../core/tasks/rules.mjs';
 import { answerOn, lackingFor } from '../../core/tasks/step-of.mjs';
 import { APPROVE } from '../../core/tasks/steps.mjs';
@@ -86,7 +86,7 @@ function changeOf({ lapsed, last, found, task, yes, digest }) {
 async function emailOf(analysisBranch, folder) {
   try {
     const author = await analysisBranch.author(folder);
-    return author ? { email: author.email } : { email: null, whyNoEmail: 'no-author' };
+    return author ? { email: author.email, emails: author.emails ?? [author.email] } : { email: null, whyNoEmail: 'no-author' };
   } catch { return { email: null, whyNoEmail: 'author-not-read' }; }
 }
 
@@ -147,7 +147,7 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
         gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, letting: lettingGo(touchesIn(found.text).touches),
         right, me: given.me && person(given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,
         isRead: facts.approvals !== null && (!held || given.rules.wasRead), notValid, strange, unclear, lapsed,
-        last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, reason: last.reason ?? null },
+        last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, isStated: last.reason === STATED, reason: last.reason === STATED ? null : last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),
         waits: held ? { reason: JSON.parse(held.text).reason ?? '' } : null,

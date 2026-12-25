@@ -311,7 +311,7 @@ describe('a withdrawal', () => {
     await world.approve();
     world.add({ by: ANNA, answer: 'no' });
     assert.deepEqual([(await world.look()).canWithdraw, await world.withdraw()], [false, { outcome: 'refused', reason: 'no-yes' }]);
-    Object.assign(world, { me: null, rules: { state: 'not-fetched' } });
+    Object.assign(world, { me: null, rules: { state: 'not-fetched' }, now: new Date('2026-12-25T10:01:00Z') });
     assert.deepEqual([(await world.look()).canWithdraw, await world.withdraw()], [false, { outcome: 'refused', reason: 'no-yes' }], 'also when nobody can judge the two');
     // Their yes came after the no, and does not count since they are off the list: what holds is the no.
     const off = approvalsWorld({ approvers: [MARTA, ANNA] });

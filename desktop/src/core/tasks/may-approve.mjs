@@ -4,31 +4,45 @@
  *
  *   rules    what the main branch says, from `taskRulesOf`
  *   me       the account of this person on the forge, or null when nobody knows
- *   email    the address that git signs with here, or null, and then `whyNoEmail` says why
+ *   email    the address that git signs with here, or null, and then `whyNoEmail` says why. `emails` has every one that git knows for them
  *   work     the versions of the analysis, `{ number, by, email }`: a version with a commit of theirs is somebody's own work
  *   task     the record
  *
  * **What is not known counts against the approval, never for it.** An address that nobody can match is another person, and
  * when it is not known who worked on the task there is a group. Without `email` nobody knows whether this person made a version
- * that has only an address, so they give no yes to it. An answer is only *stated*: who can push can write one.
+ * that has only an address, so they give no yes to it. With one, nobody knows whether another address was theirs too: in a group the yes to such a
+ * version counts only with their word that they did not write it (`STATED`), which nobody checks. An answer is only *stated*: who can push can write one.
  */
 const FORGE = 'github';
 /** GitHub gives this address to who keeps their own private: the number is the one of the account. */
 const NUMBERED = /^([1-9][0-9]*)\+[^@\s]+@users\.noreply\.github\.com$/i;
+
+/** The word of who approves, in the `reason` of a yes. The page has it in the language of the reader. */
+export const STATED = 'Stated by the approver, not checked: I did not write any version of this analysis.';
 
 const nameOf = ({ provider, accountId }) => `${provider}:${accountId}`;
 const isLocal = ({ source }) => source.provider === 'local';
 const isAmong = (list, account) => list.some((one) => nameOf(one) === nameOf(account));
 
 /** Who made a version: an account when that can be told, and otherwise somebody who has only an address. */
-function writerOf({ me, email }, version) {
+function writerOf({ me, email, emails = [email] }, version) {
   const number = NUMBERED.exec(version.email)?.[1];
   if (number) return nameOf({ provider: FORGE, accountId: number });
-  return me && email && version.email.toLowerCase() === email.toLowerCase() ? nameOf(me) : `mail:${version.email.toLowerCase()}`;
+  return me && email && emails.some((one) => one.toLowerCase() === version.email.toLowerCase()) ? nameOf(me) : `mail:${version.email.toLowerCase()}`;
 }
 
 /** Whether `account` wrote one of the versions, up to the one that is asked about. */
 export const isOwnWork = (given, account, until = Infinity) => given.work.some((version) => version.number <= until && writerOf(given, version) === nameOf(account));
+
+/** The versions whose address belongs to no known account, by address. */
+function unplacedIn(given, until = Infinity) {
+  const found = new Map();
+  for (const version of given.work) {
+    const writer = writerOf(given, version);
+    if (version.number <= until && writer.startsWith('mail:')) found.set(writer, { email: version.email, ...found.get(writer), versions: [...(found.get(writer)?.versions ?? []), version.number] });
+  }
+  return [...found.values()];
+}
 
 /** Whether nobody can say that this person did not write a version: git does not say who they are, and a version has only an address. */
 export const isAuthorUnknown = ({ me, email, work }) => Boolean(me) && !email && work.some((version) => !NUMBERED.test(version.email));
@@ -59,11 +73,11 @@ function whyNot(given, { group, ownWork }) {
   return ownWork && group !== 'alone' ? 'own-work' : null;
 }
 
-/** `{ may, reason, group, ownWork }` for this person, now. Whether the analysis is ready for a yes is another question. */
+/** `{ may, reason, group, ownWork, unplaced }` for this person, now; `unplaced` are the versions that need their word. Whether the analysis is ready for a yes is another question. */
 export function mayApprove(given) {
   const so = { group: groupOf(given), ownWork: Boolean(given.me) && isOwnWork(given, given.me) };
   const reason = whyNot(given, so);
-  return { may: reason === null, reason, ...so };
+  return { may: reason === null, reason, ...so, unplaced: unplacedIn(given) };
 }
 
 /** A wrong clock must not keep a yes alive: what stops counts also when it is dated ahead. */
@@ -75,7 +89,9 @@ export function judged(given, { approval, problems }) {
   if (!rules.wasRead || !approval || problems.some(({ code }) => code !== 'future' || !countsAhead(approval))) return false;
   if (!isAmong(rules.approvers, approval.by)) return false;
   if (groupOf(given) === 'alone') return true;
-  return !isLocal(task) && !approval.ownWork && !isOwnWork(given, approval.by, approval.subject.version);
+  const { answer, ownWork, by, reason, subject: { version } } = approval;
+  if (isLocal(task) || ownWork || isOwnWork(given, by, version)) return false;
+  return answer !== 'yes' || reason === STATED || unplacedIn(given, version).length === 0;
 }
 
 /** A file that is not in its form, unless it says yes of itself: it may be somebody who takes something back. */

@@ -2,7 +2,7 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CommandError } from '../../src/core/command-error.mjs';
-import { mayApprove } from '../../src/core/tasks/may-approve.mjs';
+import { mayApprove, STATED } from '../../src/core/tasks/may-approve.mjs';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { commands } from '../../src/parts/analysis/computer.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
@@ -53,7 +53,8 @@ describe('a yes', () => {
       assert.equal((await world.look()).isRead, false);
     }
     const other = approvalsWorld({ writer: MINE, approvers: [MARTA, LUCA], unread: { author: silent } });
-    other.add({ by: LUCA });
+    // His app cannot place that address either, so he gave his word.
+    other.add({ by: LUCA, reason: STATED });
     assert.equal((await other.of())[0].valid, true, 'the yes of somebody else does not depend on it');
   });
 

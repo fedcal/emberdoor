@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { createAskToConfirm } from '../../src/main/confirm.mjs';
 import { CommandError } from '../../src/core/command-error.mjs';
+import { STATED } from '../../src/core/tasks/may-approve.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
@@ -253,11 +254,22 @@ describe('after a yes', () => {
     assert.ok(s.byId('read-approval'));
   });
 
+  test('of a version whose address nobody has an account for, the page names the address before the yes, in both languages', async () => {
+    for (const [language, word] of [['en', /belong to no known account[\s\S]*x\uFFFD@example\.invalid, version 1/], ['it', /non appartengono a nessun account noto[\s\S]*x\uFFFD@example\.invalid, versione 1/]]) {
+      const s = await page(approvalsWorld({ writer: 'x\u202E@example.invalid' }), { language });
+      assert.match(s.words(), word);
+      assert.equal(s.byId('approve-analysis').props.disabled, false);
+      await s.press('approve-analysis');
+      assert.doesNotMatch(s.words(), /Stated by the approver/, 'the sentence of the file is said in the language of the page');
+      assert.equal((await page(approvalsWorld(), { language })).byId('approval-unplaced'), undefined);
+    }
+  });
+
   test('another person sees the yes and cannot take it back', async () => {
     const world = approvalsWorld({ approvers: [MARTA, LUCA], writer: 'x@example.invalid', unread: { me: LUCA } });
-    world.add({});
+    world.add({ reason: STATED });
     const other = await page(world);
-    assert.match(other.words(), /Version 1 is approved[\s\S]*Only who gave this yes can take it back/);
+    assert.match(other.words(), /Version 1 is approved[\s\S]*Their word[\s\S]*stated that they did not write it, and nobody checked it[\s\S]*Only who gave this yes can take it back/);
     assert.equal(other.byId('withdraw-approval'), undefined);
   });
 

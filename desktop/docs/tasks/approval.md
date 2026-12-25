@@ -59,6 +59,12 @@ A withdrawal needs a reason of 200 characters at most, which is what the dialog 
 that the others do not see it. While the rules cannot be read either, `of` gives the withdrawal alone, because nobody can judge the other answers: `lapsed` is `withdrawn` at once.
 `finish` tries again, without a new question for the withdrawal; `drop` keeps the yes, as long as nothing was sent.
 
+## A version of nobody known
+
+In a group, a version can have an address that belongs to no known account: neither GitHub's numbered address nor one that git has for this person (`user.email`, every value of every one of its settings). The yes is not refused.
+The page and the dialog name each address with its versions, and the button says "I did not write it". The file then has `STATED` (`core/tasks/may-approve.mjs`) as its `reason`: "Stated by the approver, not checked: …", without the address.
+Every app takes a yes to such a version only with that sentence. When the address is one that git has for the person, the yes is refused as own work. **An old address that git no longer has is not recognised:** then only the word of the person stands.
+
 ## The answer to a trial
 
 `tasks.approvals.answerTrial(task, { release, version, commit, answer, points, reason })` (`services/tasks/approval-trial.mjs`). `answer` is `yes`, `no` or

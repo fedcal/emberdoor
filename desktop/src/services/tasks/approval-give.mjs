@@ -9,14 +9,17 @@
  *   unknown     sent, and nobody knows whether it arrived: `finish` looks, and nothing is sent twice
  */
 import { CommandError } from '../../core/command-error.mjs';
+import { firstOf } from '../../core/first-of.mjs';
 import { isClean, touchesIn } from '../../core/tasks/analysis.mjs';
-import { lettingGo, mayApprove } from '../../core/tasks/may-approve.mjs';
+import { lettingGo, mayApprove, STATED } from '../../core/tasks/may-approve.mjs';
 import { approvalIn } from '../../core/tasks/rules.mjs';
 import { looksLikeToken } from '../../core/secrets.mjs';
 import { answerOn } from '../../core/tasks/step-of.mjs';
 import { textToHash } from '../../core/tasks/task.mjs';
 import { isAnswerTo, isLocal, isReadAgain, isSame, nameOf, whyNotAfter, whyNotYes, wordsOf } from './approval-look.mjs';
 
+/** So many addresses that nobody can place leave the buttons in sight. */
+const MOST_ADDRESSES = 5;
 /** As much as the dialog shows whole. */
 const LONGEST_REASON = 200;
 const SHORT = 'sha256:'.length + 12;
@@ -46,6 +49,13 @@ export function wordsOfReason(reason, { isNeeded = true } = {}) {
   return why;
 }
 
+/** What the approver gives their word for: the press of the button is the word. */
+function linesOfUnplaced(unplaced) {
+  if (unplaced.length === 0) return [];
+  const { first, more } = firstOf(unplaced, MOST_ADDRESSES);
+  return [say('yes.unplaced'), ...first.map(({ email, versions }) => say('yes.unplaced.one', { email, versions: versions.join(', ') })), ...(more > 0 ? [say('yes.unplaced.more', { count: more })] : []), say('yes.not-mine')];
+}
+
 function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, now, waiting, looking }, put) {
   /** All of it, read now, with the first thing that stops a yes. */
   async function situation(folder, id) {
@@ -68,9 +78,9 @@ function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, no
     return digest.sha256(textToHash({ fields })) === taskNow ? null : 'task-changed';
   }
   const dialogOf = ({ task, found, right, me }) => ({
-    title: say('yes', { version: found.versions.length, key: task.key }), button: say('yes.do', { version: found.versions.length }),
+    title: say('yes', { version: found.versions.length, key: task.key }), button: say(right.unplaced.length > 0 ? 'yes.not-mine.do' : 'yes.do', { version: found.versions.length }),
     lines: [
-      say('what', { title: task.fields.title.read ?? '', digest: found.document.slice(0, SHORT) }), say('who', { name: nameOf(task, me) }), ...(right.ownWork ? [say('own')] : []),
+      say('what', { title: task.fields.title.read ?? '', digest: found.document.slice(0, SHORT) }), say('who', { name: nameOf(task, me) }), ...(right.ownWork ? [say('own')] : []), ...linesOfUnplaced(right.unplaced),
       ...lettingGo(touchesIn(found.text).touches).map(({ area, point }) => say(`lets.${area}`, { point })), say(isLocal(task) ? 'yes.here' : 'yes.there'), say('stated'),
     ],
   });
@@ -85,12 +95,12 @@ function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, no
     if (!await askToConfirm(dialogOf(before))) return { outcome: 'cancelled' };
     const { stop, task, taskNow, found, right, me } = await situation(folder, id);
     if (stop) return refused(stop);
-    if (!isSeen({ found, taskNow }, seen) || !isSame(me, before.me) || right.ownWork !== before.right.ownWork) return refused('changed');
+    if (!isSeen({ found, taskNow }, seen) || !isSame(me, before.me) || right.ownWork !== before.right.ownWork || JSON.stringify(right.unplaced) !== JSON.stringify(before.right.unplaced)) return refused('changed');
     const since = await whyNotThatText({ task, taskNow });
     if (since) return refused(since);
     const [at, version] = [now(), found.versions.length];
     const subject = { kind: 'analysis', id: task.key, version, document: found.document, task: taskNow };
-    const text = fileOf({ schema: 'approval.v1', subject, answer: 'yes', by: { provider: me.provider, accountId: me.accountId }, ownWork: right.ownWork, at: timeOf(at), enforcement: 'stated' }, at.getTime());
+    const text = fileOf({ schema: 'approval.v1', subject, answer: 'yes', by: { provider: me.provider, accountId: me.accountId }, ownWork: right.ownWork, at: timeOf(at), enforcement: 'stated', ...(right.unplaced.length > 0 ? { reason: STATED } : {}) }, at.getTime());
     return put(folder, task, { found, text, message: `Approve version ${version} of the analysis of ${task.key}\n`, keep: () => waiting.keepYes(folder, id, { text, words: wordsOf(task) }) });
   };
 }

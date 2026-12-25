@@ -178,7 +178,7 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
 
   test('the name of who saves is the one that the person gave to git', async () => {
     const [s, nobody] = [await open(), await open({ signed: false })];
-    assert.deepEqual(await s.branch.author(s.folder), AUTHOR);
+    assert.deepEqual(await s.branch.author(s.folder), { ...AUTHOR, emails: [AUTHOR.email] });
     assert.equal(await nobody.branch.author(nobody.folder), null);
   });
 

@@ -182,6 +182,7 @@ The kernel's validator has no conditions, so these rules are code, in `plugins/e
 - an `analysis` has `document` and `task`; a `trial` has `commit`. Without them nobody knows which version was approved;
 - neither has a field of the other;
 - only a `trial` has `points`;
+- a yes to an analysis, in a group, of which a version has an address of no known account, counts only with the `reason` that is `STATED` in `desktop/src/core/tasks/may-approve.mjs`: the approver states that they wrote no version, and nobody checked it. This one is a rule of the app and not of the kernel;
 - `at` is a time that exists: no 30 February, no hour 24;
 - an account, in `by`, `members` and `approvers`, has the form that its platform is known to give. `github` and `gitlab`: a whole number, never a login, which its owner can change and somebody else can take. `jira`: not `unknown`, which Jira answers
   for a damaged record. Its interface description gives no other form than at most 128 characters, so nothing else is refused, and a platform that is not in this list is not checked.
