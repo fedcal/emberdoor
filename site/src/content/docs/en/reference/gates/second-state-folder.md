@@ -2,7 +2,7 @@
 title: second-state-folder
 description: "Refuses a write that would create a second state folder in a project that already has one, and names the folder to use."
 sidebar:
-  order: 17
+  order: 18
 last_reviewed: "2026-12-25"
 ---
 

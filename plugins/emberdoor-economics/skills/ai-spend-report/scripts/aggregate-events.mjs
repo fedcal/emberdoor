@@ -336,7 +336,7 @@ function renderMarkdown(r) {
 
   L.push('## Measured usage and cost (basis: measured)', '');
   if (!r.usage.length) {
-    L.push('No `usage` events. Ingest them with `emberdoor usage ingest <file>`; every figure elsewhere is an estimate.', '');
+    L.push('No `usage` events. Ingest them with `emberdoor.mjs usage ingest <file>`; every figure elsewhere is an estimate.', '');
   } else {
     L.push('| model | input | output | cache-read | cache-write | cache-read ratio | cost |', '|---|---|---|---|---|---|---|');
     for (const u of r.usage) {

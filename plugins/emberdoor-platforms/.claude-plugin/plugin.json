@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-platforms",
+  "displayName": "Emberdoor Platforms",
+  "version": "0.3.6",
+  "description": "Vendor platforms: which ones a project touches, whose tenants they are, and every customisation with its upgrade impact.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "enterprise-platforms",
+    "customisations"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "platforms",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

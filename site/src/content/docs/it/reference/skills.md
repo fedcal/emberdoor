@@ -6,13 +6,13 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-99 skill sono distribuite nei quindici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
+134 skill sono distribuite con i plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
 
 Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazione `<x>` è obbligatorio e `[x]` è opzionale. Le skill che non impostano `model` o `effort` li ereditano dalla sessione.
 
 ## emberdoor-core
 
-9 skill. [Pagina del plugin](/it/plugins/core/)
+10 skill. [Pagina del plugin](/it/plugins/core/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
@@ -23,6 +23,7 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 | `handoff` | `/emberdoor-core:handoff` (nessun argomento) | `/emberdoor-core:handoff` |
 | `memory` | `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | `/emberdoor-core:memory recall retry policy` |
 | `orchestrate` | `/emberdoor-core:orchestrate [playbook] [goal]` | `/emberdoor-core:orchestrate feature-delivery "add CSV export to the orders page"` |
+| `request-sign-off` | `/emberdoor-core:request-sign-off <file>` | `/emberdoor-core:request-sign-off docs/terms.md` |
 | `runbook` | `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | `/emberdoor-core:runbook get publish-release` |
 | `token-budget` | `/emberdoor-core:token-budget [report \| plan \| audit]` | `/emberdoor-core:token-budget report` |
 
@@ -31,10 +32,11 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
-| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
+| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
 | `orchestrate` | Use when a task needs several specialists working in parallel with gates between stages, or when the user asks to orchestrate, fan out, or run a full cycle. | goal -> plan.v1 -> handoff.v2 per wave |
+| `request-sign-off` | Use when terms, a tax or legal draft or any outward text is ready, or when someone asks who approved a document. Not for code review. | document -> .emberdoor/registers/sign-offs.json row |
 | `runbook` | Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat. | procedure -> .emberdoor/runbooks/<slug>.md |
 | `token-budget` | Use when a session feels expensive, before starting long work, or when the user asks about cost, token usage or context pressure. | project -> token report |
 
@@ -47,6 +49,7 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 | `handoff` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 | `memory` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `orchestrate` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
+| `request-sign-off` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Bash(emberdoor.mjs notice list)`, `Bash(emberdoor.mjs notice check *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `Bash(emberdoor.mjs signoff check *)`, `Bash(emberdoor.mjs decisions)`; Strumenti vietati: `Bash(emberdoor decide *)`, `Bash(emberdoor.mjs decide *)` |  | no |
 | `runbook` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `token-budget` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 
@@ -54,14 +57,16 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## emberdoor-research
 
-5 skill. [Pagina del plugin](/it/plugins/research/)
+7 skill. [Pagina del plugin](/it/plugins/research/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `api-reference` | `/emberdoor-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | `/emberdoor-research:api-reference --audit --source openapi` |
 | `docs-site` | `/emberdoor-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/emberdoor-research:docs-site --audit --path docs/` |
 | `evaluate-technology` | `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/emberdoor-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
+| `report-survey` | `/emberdoor-research:report-survey [study file]` | `/emberdoor-research:report-survey study.json` |
 | `research-domain` | `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/emberdoor-research:research-domain "freight invoicing" --jurisdiction IT` |
+| `technology-roadmap` | `/emberdoor-research:technology-roadmap` (nessun argomento) | `/emberdoor-research:technology-roadmap` |
 | `write-readme` | `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | `/emberdoor-research:write-readme README.md --audit` |
 
 | Skill | Quando usarlo | Input → output |
@@ -69,7 +74,9 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `api-reference` | Use when reference material is hand-written, drifting, incomplete, or when a public API has no machine-readable contract. Enforces the rule that reference is generated and never hand-maintained. Not for tutorials, how-to guides or explanation pages. | source of truth -> generated reference + review.v1 |
 | `docs-site` | Use when a project has scattered markdown, a wiki nobody trusts, or a docs site with no owner and no build gates. Produces a plan.v1 with machine-checkable gates, or a review.v1 when auditing. Not for writing page prose and not for generating API reference. | repository -> plan.v1 \| review.v1 |
 | `evaluate-technology` | Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
+| `report-survey` | Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (emberdoor-support report-experience). | raw responses and study -> figures with n and base |
 | `research-domain` | Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product. | research question -> domain brief + fact.v1[] |
+| `technology-roadmap` | Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan. | accepted ADRs -> technology-roadmap register |
 | `write-readme` | Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference. | repository -> README.md + review.v1 |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
@@ -77,14 +84,16 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `api-reference` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `docs-site` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evaluate-technology` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` |  | no |
+| `report-survey` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
 | `research-domain` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-research:domain-researcher` | sì |
+| `technology-roadmap` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `write-readme` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
 ## emberdoor-dev
 
-22 skill. [Pagina del plugin](/it/plugins/dev/)
+23 skill. [Pagina del plugin](/it/plugins/dev/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
@@ -101,6 +110,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-typography` | `/emberdoor-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/emberdoor-dev:design-typography --check src/styles` |
 | `evolve-schema` | `/emberdoor-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/emberdoor-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
 | `harden-headers` | `/emberdoor-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/emberdoor-dev:harden-headers https://staging.example.com --audit` |
+| `keep-technology-registers` | `/emberdoor-dev:keep-technology-registers` (nessun argomento) | `/emberdoor-dev:keep-technology-registers` |
 | `optimise-query` | `/emberdoor-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/emberdoor-dev:optimise-query GET /orders --target-ms 200` |
 | `python-service` | `/emberdoor-dev:python-service [service-name] [--review]` | `/emberdoor-dev:python-service invoice-api --review` |
 | `secret-hygiene` | `/emberdoor-dev:secret-hygiene <repo path> [--scan-history] [--incident]` | `/emberdoor-dev:secret-hygiene . --scan-history` |
@@ -126,6 +136,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-typography` | Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used. | direction, content and stylesheets -> type choice + CSS + licence rows + check report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
+| `keep-technology-registers` | Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr). | repository and owner answers -> landscape and tech-debt registers |
 | `optimise-query` | Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count. | finding.v1 -> review.v1 + fact.v1(metric) |
 | `python-service` | Use when starting a new Python service, adding FastAPI to an existing Python codebase, or auditing an existing service against these conventions. | requirement.v1 -> review.v1 |
 | `secret-hygiene` | Use when a scanner or review finds a credential in code, config, logs, an image or CI, when onboarding a repository of unknown provenance, or before making a repository public. Removing a secret from git history does not un-leak it - rotation is mandatory. | repo + history -> rotation runbook + prevention controls |
@@ -151,6 +162,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-typography` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
+| `keep-technology-registers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:persistence-engineer` | no |
 | `python-service` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:fastapi-engineer` | no |
 | `secret-hygiene` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
@@ -330,40 +342,50 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## emberdoor-business
 
-4 skill. [Pagina del plugin](/it/plugins/business/)
+7 skill. [Pagina del plugin](/it/plugins/business/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `audit-agent-fleet` | `/emberdoor-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/emberdoor-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
+| `compute-metrics` | `/emberdoor-business:compute-metrics [<metric name>] [--root <project>]` | `/emberdoor-business:compute-metrics trial-conversion --root .` |
 | `design-role-fleet` | `/emberdoor-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/emberdoor-business:design-role-fleet --wave w1 --functions functions.json` |
+| `frame-strategy` | `/emberdoor-business:frame-strategy "<question>" \| <case-id> [--check]` | `/emberdoor-business:frame-strategy "Which customers do we build the first paid version for?"` |
 | `grade-evidence` | `/emberdoor-business:grade-evidence <claims.json>` | `/emberdoor-business:grade-evidence claims.json` |
+| `map-process` | `/emberdoor-business:map-process "<process>" \| <process-id> [--check]` | `/emberdoor-business:map-process "Send the monthly invoices"` |
 | `review-decisions` | `/emberdoor-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/emberdoor-business:review-decisions --root . --on 2026-12-08` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
+| `compute-metrics` | Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (emberdoor-data) or for accounting figures that need a person's sign-off. | metric registry + CSV export -> value with window, row count and file hash |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
+| `frame-strategy` | Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (emberdoor-research evaluate-technology), a full financial plan (emberdoor-economics business-plan), positioning text (emberdoor-growth), or reviewing decisions already past their date (review-decisions). | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
+| `map-process` | Use when a recurring task stalls, takes longer than anyone can explain, depends on one person's memory, or before automating it. Not for writing the runbook itself (emberdoor-core runbook), measuring a delivery board (emberdoor-pmo flow-analyst), or designing agent roles (design-role-fleet). | a recurring task as people describe it -> processes and process-steps, checked |
 | `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics). | docs/adr + parked items -> measured outcomes and dispositions |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `audit-agent-fleet` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |
+| `compute-metrics` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `design-role-fleet` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `mcp:blackboard_write`; Strumenti vietati: `Write`, `Edit` |  | no |
+| `frame-strategy` | `opus` | `high` | tu o Claude | tutti gli strumenti |  | no |
 | `grade-evidence` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |
+| `map-process` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `review-decisions` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:memory_write` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
 ## emberdoor-economics
 
-5 skill. [Pagina del plugin](/it/plugins/economics/)
+6 skill. [Pagina del plugin](/it/plugins/economics/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `ai-spend-report` | `/emberdoor-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | `/emberdoor-economics:ai-spend-report --since 2026-11-01 --until 2026-11-30` |
 | `budget-tracking` | `/emberdoor-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | `/emberdoor-economics:budget-tracking review --period 2026-11` |
 | `business-plan` | `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/emberdoor-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
+| `cash-forecast` | `/emberdoor-economics:cash-forecast [--weeks N]` | `/emberdoor-economics:cash-forecast --weeks 13` |
 | `estimate-project` | `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/emberdoor-economics:estimate-project docs/scope.md --class budgetary` |
 | `tco-model` | `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/emberdoor-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
@@ -372,6 +394,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `ai-spend-report` | Use when asked what Claude Code is costing, which agent is expensive, whether a model downgrade is safe, or whether the memory system pays for itself. Reads prices only from pricing.json and reports token counts with no money when it is absent. | events.jsonl + pricing.json -> estimate.v1 |
 | `budget-tracking` | Use when a project has a budget and someone must know whether it will hold, when a monthly cost review is due, when a variance needs explaining, or when a re-baseline is being proposed. Turns a one-off estimate into a control instrument. | estimate.v1 -> estimate.v1 + risk.v1 |
 | `business-plan` | Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself". | estimate.v1 -> estimate.v1 + risk.v1 |
+| `cash-forecast` | Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
 | `estimate-project` | Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined. | plan.v1 -> estimate.v1 |
 | `tco-model` | Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost. | estimate.v1 -> estimate.v1 |
 
@@ -380,19 +403,78 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `ai-spend-report` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-economics:ai-cost-controller` | sì |
 | `budget-tracking` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-economics:cost-engineer` | no |
 | `business-plan` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-economics:business-case-analyst` | no |
+| `cash-forecast` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `estimate-project` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-economics:cost-engineer` | no |
 | `tco-model` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-economics:cost-engineer` | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
+## emberdoor-accounting
+
+2 skill. [Pagina del plugin](/it/plugins/accounting/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `close-period` | `/emberdoor-accounting:close-period <period, for example 2026-01>` | `/emberdoor-accounting:close-period 2026-01` |
+| `keep-journal` | `/emberdoor-accounting:keep-journal [folder of documents, or an export]` | `/emberdoor-accounting:keep-journal invoices/2026-01` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `close-period` | Use when someone asks "close January", "is the month ready for the accountant", "reconcile the bank", or "why does the trial balance differ". Every sum is made by a tested script, never by the model. | journal + trial-balance + account-reconciliations registers -> a closed period in journal-seals |
+| `keep-journal` | Use when someone asks "record these invoices", "check my bookkeeping before I send it to the accountant", "why does this not balance", "correct this entry", or hands over a pile of receipts. Every sum is made by a tested script, never by the model. | documents or an export -> journal + chart-of-accounts + accounting-periods registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `close-period` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `keep-journal` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-tax
+
+1 skill. [Pagina del plugin](/it/plugins/tax/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `prepare-tax-questions` | `/emberdoor-tax:prepare-tax-questions [year or period]` | `/emberdoor-tax:prepare-tax-questions 2026` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `prepare-tax-questions` | Use when someone asks "what do I have to pay and when", "can I deduct this", "do I charge VAT to this customer", before a meeting with the accountant, or at the first sale, employee or server in a new country. | contracts + official pages -> tax-positions + obligations registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `prepare-tax-questions` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-deals
+
+1 skill. [Pagina del plugin](/it/plugins/deals/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `build-data-room` | `/emberdoor-deals:build-data-room [sale\|purchase\|funding]` | `/emberdoor-deals:build-data-room sale` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `build-data-room` | Use when someone says "we are selling", "a buyer wants to look at our documents", "prepare the data room" or "are we ready for due diligence". | project documents -> .emberdoor/registers/data-room.json |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `build-data-room` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
 ## emberdoor-legal
 
-4 skill. [Pagina del plugin](/it/plugins/legal/)
+5 skill. [Pagina del plugin](/it/plugins/legal/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `accessibility-statement` | `/emberdoor-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/emberdoor-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
 | `compliance-scan` | `/emberdoor-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/emberdoor-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
+| `entity-register` | `/emberdoor-legal:entity-register [entity name]` | `/emberdoor-legal:entity-register "Example S.r.l."` |
 | `licence-audit` | `/emberdoor-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/emberdoor-legal:licence-audit --conveyance saas --fail-on copyleft` |
 | `privacy-review` | `/emberdoor-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/emberdoor-legal:privacy-review src --flow deletion` |
 
@@ -400,6 +482,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|
 | `accessibility-statement` | Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice. | audit evidence -> conformance claim + accessibility statement draft |
 | `compliance-scan` | Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice. | project + packs/*.json -> compliance-check.v1[] + gap report |
+| `entity-register` | Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice. | register extracts + official pages read today -> legal-entities.json and rows of obligations.json, checked |
 | `licence-audit` | Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice. | lockfiles + artefact -> SBOM + licence inventory + conflicts + NOTICE draft |
 | `privacy-review` | Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice. | codebase -> store inventory + data flow map + compliance-check.v1[] |
 
@@ -407,6 +490,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|---|---|---|---|
 | `accessibility-statement` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:accessibility-compliance-analyst` | sì |
 | `compliance-scan` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:compliance-engine` | sì |
+| `entity-register` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
 | `licence-audit` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:licence-analyst` | sì |
 | `privacy-review` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:privacy-engineer` | sì |
 
@@ -448,6 +532,150 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
+## emberdoor-people
+
+1 skill. [Pagina del plugin](/it/plugins/people/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `plan-capacity` | `/emberdoor-people:plan-capacity [--plan <path>] [--check]` | `/emberdoor-people:plan-capacity --plan ROADMAP.md` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `plan-capacity` | Use before committing to a milestone, when a plan leans on one person, or when someone asks what is missing to deliver it. Never rates, ranks or compares people, and never says who to hire, keep or let go. Not for finding a collaborator (emberdoor-growth find-collaborators), forecasting a date (emberdoor-pmo forecast-delivery), or designing agent roles (emberdoor-business design-role-fleet). | a plan + what holders can show -> skill-needs, skill-holders and skills-held, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `plan-capacity` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-assurance
+
+3 skill. [Pagina del plugin](/it/plugins/assurance/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `plan-internal-audit` | `/emberdoor-assurance:plan-internal-audit [year]` | `/emberdoor-assurance:plan-internal-audit 2027` |
+| `prepare-audit-file` | `/emberdoor-assurance:prepare-audit-file [request list file]` | `/emberdoor-assurance:prepare-audit-file audit/request-list.csv` |
+| `test-controls` | `/emberdoor-assurance:test-controls [control]` | `/emberdoor-assurance:test-controls "payments are approved by a second person"` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `plan-internal-audit` | Use for a yearly internal audit plan, when someone asks "what should we check first", or when a planned examination is late. Not for testing one control (test-controls), for the documents an examiner asked for (prepare-audit-file) or for a review of code (emberdoor-core audit sweep). | the owner's answers + project files -> .emberdoor/registers/audit-units.json, checked |
+| `prepare-audit-file` | Use when someone sends a request list ("prepared by client", PBC list, documents for the audit, documents for the grant check) or when an examination has a date. It sends nothing and gives no opinion. Not for testing whether a control works (test-controls), for deciding what to examine (plan-internal-audit) or for checking code against a law (emberdoor-legal compliance-scan). | request list + project files -> .emberdoor/registers/audit-requests.json, checked |
+| `test-controls` | Use when someone asks "does this approval really happen", "test our controls", or before an examiner tests them. The person chooses the sample; this skill never picks or sizes one. Not for collecting requested documents (prepare-audit-file), for deciding what to examine (plan-internal-audit) or for testing software (emberdoor-quality test-plan). | one control + its records -> .emberdoor/registers/control-tests.json, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `plan-internal-audit` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `prepare-audit-file` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `test-controls` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-risk
+
+3 skill. [Pagina del plugin](/it/plugins/risk/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `enterprise-risk-register` | `/emberdoor-risk:enterprise-risk-register [--review]` | `/emberdoor-risk:enterprise-risk-register --review` |
+| `map-obligations` | `/emberdoor-risk:map-obligations [law, contract or area]` | `/emberdoor-risk:map-obligations contracts/example-customer.pdf` |
+| `plan-continuity` | `/emberdoor-risk:plan-continuity [activity]` | `/emberdoor-risk:plan-continuity "taking orders"` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `enterprise-risk-register` | Use when someone asks "what could go wrong with the company", before a board meeting, a loan, an insurance renewal or a new market, and when a review day has passed. Not for the risks of one project's delivery (emberdoor-pmo risk-review), for security threats in a system (emberdoor-dev threat-model) or for deciding whether a law applies. | the owner's answers + project files -> .emberdoor/registers/enterprise-risks.json, checked |
+| `map-obligations` | Use when someone asks "which rules apply to us and are we doing something about each", before an inspection, a big customer's questionnaire or a new market, or when a law or a contract changed. Not for assessing code against a packaged law (emberdoor-legal compliance-scan), for due dates (the obligations calendar) or for deciding what a law requires. Not legal advice. | sources read today + the owner's answers -> .emberdoor/registers/obligation-controls.json, checked |
+| `plan-continuity` | Use when someone asks "what happens if the supplier, the server or the only person who knows goes away", for a continuity plan a customer asked for, or when a recovery exercise is old. Not for service targets of software (emberdoor-quality define-slo), an incident that is happening now, or backup configuration. | the owner's answers + exercise records -> .emberdoor/registers/critical-activities.json, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `enterprise-risk-register` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `map-obligations` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `plan-continuity` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-sales
+
+1 skill. [Pagina del plugin](/it/plugins/sales/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `check-promotions` | `/emberdoor-sales:check-promotions [shop export file]` | `/emberdoor-sales:check-promotions exports/products.csv` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `check-promotions` | Use before publishing a discount or a coupon, when two offers can be combined, or after exporting a product catalogue. It sets no price, publishes nothing and contacts no customer. Not for what to charge (emberdoor-economics business-plan) or the wording of the announcement. | price list and offers -> registers, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `check-promotions` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-support
+
+1 skill. [Pagina del plugin](/it/plugins/support/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `report-experience` | `/emberdoor-support:report-experience [study file]` | `/emberdoor-support:report-experience study.json` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `report-experience` | Use before quoting a satisfaction score in a report, a page or a message, after exporting survey answers, or when someone gives a score with no file behind it. It sends no survey and contacts no customer. Not for research with a brief and a sample (emberdoor-research report-survey). | raw answers and study -> figures with their base |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `report-experience` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-marketing
+
+3 skill. [Pagina del plugin](/it/plugins/marketing/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `design-image-set` | `/emberdoor-marketing:design-image-set [image set folder]` | `/emberdoor-marketing:design-image-set social/release-card` |
+| `prepare-post` | `/emberdoor-marketing:prepare-post [package folder]` | `/emberdoor-marketing:prepare-post social/post-2027-01-12` |
+| `prepare-video` | `/emberdoor-marketing:prepare-video [video folder or subtitle file]` | `/emberdoor-marketing:prepare-video social/demo-video` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `design-image-set` | Use when images leave the project to be looked at. It calls no image generator. Not for interface design (emberdoor-dev), a logo or brand direction, video, or print colour. | message and formats -> SVG sources, exports, measurements |
+| `prepare-post` | Use for a release announcement, a LinkedIn, X or Mastodon post, or a post with a video or images, and before publishing text someone else drafted. It publishes, sends and schedules nothing. Not for launch timing (emberdoor-growth plan-launch), a publishing cadence (build-audience) or making images and video. | brief and sources -> post package, checked |
+| `prepare-video` | Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set). | brief and finished file -> script, storyboard, subtitles, delivery checks |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `design-image-set` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `prepare-post` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `prepare-video` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-games
+
+1 skill. [Pagina del plugin](/it/plugins/games/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `verify-game` | `/emberdoor-games:verify-game [Godot project folder]` | `/emberdoor-games:verify-game ./my-game` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `verify-game` | Check a Godot 4 game before saying it works or releasing it. One check starts it without a window and reads the log instead of the exit code, so that a script error, a lost resource, an empty test run, an early end or a hang is not reported as success. The other asks that every image, sound, font and model has an author, a source and a licence, finds res:// paths that are missing or differ in capital letters, and writes the credits page. Godot only; not for Unity, Unreal or web games, and it does not judge whether a game is good. | Godot project folder -> run result and asset result (0/1/2), credits page |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `verify-game` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
 ## emberdoor-oss
 
 5 skill. [Pagina del plugin](/it/plugins/oss/)
@@ -475,6 +703,108 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `security-advisory` | `sonnet` | `medium` | solo tu | tutti gli strumenti |  | no |
 | `triage-inbox` | `sonnet` | `medium` | tu o Claude | Strumenti vietati: `Edit` |  | no |
 | `version-bump` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-security
+
+4 skill. [Pagina del plugin](/it/plugins/security/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `authorise-security-test` | `/emberdoor-security:authorise-security-test` (nessun argomento) | `/emberdoor-security:authorise-security-test` |
+| `record-incident` | `/emberdoor-security:record-incident [incident-id]` | `/emberdoor-security:record-incident inc-1` |
+| `triage-alerts` | `/emberdoor-security:triage-alerts` (nessun argomento) | `/emberdoor-security:triage-alerts` |
+| `triage-vulnerabilities` | `/emberdoor-security:triage-vulnerabilities` (nessun argomento) | `/emberdoor-security:triage-vulnerabilities` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `authorise-security-test` | Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
+| `record-incident` | Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which emberdoor-quality's postmortem does. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
+| `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
+| `triage-vulnerabilities` | Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which emberdoor-dev's supply-chain-guardian triages. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `authorise-security-test` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `record-incident` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `triage-alerts` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `mcp:blackboard_write`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `triage-vulnerabilities` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-infra
+
+2 skill. [Pagina del plugin](/it/plugins/infra/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `audit-linux-host` | `/emberdoor-infra:audit-linux-host [export folder]` | `/emberdoor-infra:audit-linux-host host-export` |
+| `prove-backups` | `/emberdoor-infra:prove-backups [system]` | `/emberdoor-infra:prove-backups "orders database"` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `audit-linux-host` | Use before a server goes live, after changing SSH or the firewall, or when nobody knows how a server was set up. It never connects to a host. Not for Windows Server, Kubernetes or Terraform environments. | output saved on the host -> missing rules with source, date and fix |
+| `prove-backups` | Use when someone says "we have backups", before a risky migration or upgrade, when a customer or an auditor asks for restore evidence, or when the last restore is old. The log of the backup job, named in jobRecord of the same row, is never accepted as proof. It runs no backup and no restore. Not for recovery objectives of a whole business (emberdoor-risk plan-continuity). | restore records + the owner's answers -> .emberdoor/registers/backups.json, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `audit-linux-host` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`; Strumenti vietati: `mcp__*` |  | no |
+| `prove-backups` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-service
+
+1 skill. [Pagina del plugin](/it/plugins/service/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `transition-to-run` | `/emberdoor-service:transition-to-run` (nessun argomento) | `/emberdoor-service:transition-to-run` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `transition-to-run` | Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident. | landscape, runbooks and SLO files -> services and readiness registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `transition-to-run` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-platforms
+
+1 skill. [Pagina del plugin](/it/plugins/platforms/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `record-platform` | `/emberdoor-platforms:record-platform` (nessun argomento) | `/emberdoor-platforms:record-platform` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `record-platform` | Use before working on a packaged platform or before the vendor's next release. It reads project files only and never signs in to a tenant. | repository and owner answers -> platform-profile and customisations registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `record-platform` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## emberdoor-standards
+
+1 skill. [Pagina del plugin](/it/plugins/standards/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `check-editions` | `/emberdoor-standards:check-editions [folder or file]` | `/emberdoor-standards:check-editions docs` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `check-editions` | Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (emberdoor-legal compliance-scan), or for the text of a standard, which is a protected work. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `check-editions` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
@@ -528,6 +858,6 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
-| `check-delivery` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+| `check-delivery` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-82 agents ship in the fifteen plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
+82 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
 
 Agents write their artifact with the `blackboard_write` tool of the `emberdoor` MCP server, which validates it against the contract before the file lands at `.emberdoor/blackboard/<wave>/<agent>.json`. Contracts are listed in [Contracts](/en/reference/contracts/). "Max turns" is the `maxTurns` value in the file at generation time.
 
@@ -242,6 +242,24 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `finops-analyst` | Use when the bill is rising, when someone asks "why is our cloud spend up", "what does a request cost us", "should we buy reserved capacity", "can we cut this environment", or when cost per tenant is needed for pricing. Builds unit economics, identifies the real cost drivers per service class, evaluates commitment vs on-demand, detects waste, sets up tagging and showback, and prices the operational risk that each saving buys. | `estimate.v1` → `.emberdoor/blackboard/<wave>/finops-analyst.json` |
 | `funding-analyst` | Use when preparing a grant budget, structuring a project for a public call, setting up timesheets and evidence, planning milestone reporting, preparing for audit, or assessing whether work plausibly meets an R&D-type definition. Covers eligible vs ineligible cost structure, co-funding and aid intensity, audit trail and record retention. States the general principles and the questions to ask — never the current rates, thresholds or deadlines of any specific programme. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/funding-analyst.json` |
 
+## emberdoor-accounting
+
+0 agents. [Plugin page](/en/plugins/accounting/)
+
+This plugin has no agents.
+
+## emberdoor-tax
+
+0 agents. [Plugin page](/en/plugins/tax/)
+
+This plugin has no agents.
+
+## emberdoor-deals
+
+0 agents. [Plugin page](/en/plugins/deals/)
+
+This plugin has no agents.
+
 ## emberdoor-legal
 
 5 agents. [Plugin page](/en/plugins/legal/)
@@ -284,6 +302,48 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `personal-brand-strategist` | Use when someone needs to be taken seriously by employers, collaborators, funders or conference committees, when a profile or portfolio no longer matches the work, before applying or submitting a talk, or when self-promotion feels dishonest and the honest version needs writing. Do not use to position a project rather than a person, to write the CV or bio prose itself, to build a contact list or send outreach, or to make a claim survive scrutiny that the evidence does not support. | `review.v1` → `.emberdoor/blackboard/<wave>/personal-brand-strategist.json` |
 | `positioning-strategist` | Use before a landing page, a launch plan, a README rewrite, a pitch deck or a funding narrative is written, when two people on the project describe it differently, or when the current description would be equally true of three competitors. Do not use to write the copy itself, to pick channels, or to produce financial projections. | `adr.v1` → `.emberdoor/blackboard/<wave>/positioning-strategist.json` |
 
+## emberdoor-people
+
+0 agents. [Plugin page](/en/plugins/people/)
+
+This plugin has no agents.
+
+## emberdoor-assurance
+
+0 agents. [Plugin page](/en/plugins/assurance/)
+
+This plugin has no agents.
+
+## emberdoor-risk
+
+0 agents. [Plugin page](/en/plugins/risk/)
+
+This plugin has no agents.
+
+## emberdoor-sales
+
+0 agents. [Plugin page](/en/plugins/sales/)
+
+This plugin has no agents.
+
+## emberdoor-support
+
+0 agents. [Plugin page](/en/plugins/support/)
+
+This plugin has no agents.
+
+## emberdoor-marketing
+
+0 agents. [Plugin page](/en/plugins/marketing/)
+
+This plugin has no agents.
+
+## emberdoor-games
+
+0 agents. [Plugin page](/en/plugins/games/)
+
+This plugin has no agents.
+
 ## emberdoor-oss
 
 4 agents. [Plugin page](/en/plugins/oss/)
@@ -301,6 +361,36 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `governance-architect` | Use when an open source project must decide who decides — BDFL vs maintainer council vs consensus, when a change requires an RFC, how maintainers are onboarded and removed, how conflicts are resolved, CLA vs DCO, and who takes over when the lead disappears. Sizes governance to measured project scale (contributor count, bus factor, dependent count) instead of copying a foundation charter. Emits adr.v1 plus a bus-factor risk.v1. Do not use for triaging issues, writing release notes, or drafting the day-to-day CONTRIBUTING guide. | `adr.v1` → `.emberdoor/blackboard/<wave>/governance-architect.json` |
 | `issue-triager` | Use to triage open issues and pull requests as a repeatable protocol — reproducibility check, label taxonomy, severity separated from priority, duplicate detection, converting a vague report into an actionable one, closing politely with a stated reason, and a stale policy with humane windows. Emits one finding.v1 per item plus a review.v1 roll-up and exact gh commands to apply. Do not use to design governance, curate the contributor funnel, or write release notes. | `review.v1` → `.emberdoor/blackboard/<wave>/issue-triager.json` |
 | `release-communicator` | Use to decide and communicate a release — SemVer 2.0.0 applied to the real diff including behavioural and performance regressions, a changelog written for humans from Conventional Commits, upgrade and migration guides, deprecation notices with dated timelines, and security advisories published as GHSA. Reads the actual diff and tags, never the author's stated intent. Do not use to triage issues, design governance, or run the private phase of a vulnerability disclosure. | `handoff.v1` → `.emberdoor/blackboard/<wave>/release-communicator.json` |
+
+## emberdoor-security
+
+0 agents. [Plugin page](/en/plugins/security/)
+
+This plugin has no agents.
+
+## emberdoor-infra
+
+0 agents. [Plugin page](/en/plugins/infra/)
+
+This plugin has no agents.
+
+## emberdoor-service
+
+0 agents. [Plugin page](/en/plugins/service/)
+
+This plugin has no agents.
+
+## emberdoor-platforms
+
+0 agents. [Plugin page](/en/plugins/platforms/)
+
+This plugin has no agents.
+
+## emberdoor-standards
+
+0 agents. [Plugin page](/en/plugins/standards/)
+
+This plugin has no agents.
 
 ## emberdoor-workflow
 

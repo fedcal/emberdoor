@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-standards",
+  "displayName": "Emberdoor Standards",
+  "version": "0.3.6",
+  "description": "A dated list of standards and EU acts, and two checks: which entries must be read again, and which of your files still cite a withdrawn edition.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "standards",
+    "iso",
+    "editions",
+    "register"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "standards",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

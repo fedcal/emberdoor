@@ -1,0 +1,87 @@
+{
+  "format": "register.1",
+  "id": "tech-debt",
+  "title": "Technical debt register",
+  "purpose": "Which shortcuts did we take, what does each cost, and when do we look at it again?",
+  "boundary": "A clean check says every entry has evidence and a date in the future. It does not say the list is complete.",
+  "requirements": [
+    "REQ-CONS-TECH-002"
+  ],
+  "fields": {
+    "item": {
+      "type": "text",
+      "about": "The shortcut, in one sentence.",
+      "required": true
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "The file that shows it, or a command and its output.",
+      "required": true
+    },
+    "hoursPerMonth": {
+      "type": "number",
+      "about": "What it costs each month, in hours.",
+      "required": true,
+      "min": 0
+    },
+    "basis": {
+      "type": "text",
+      "about": "How that number was estimated.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "accepted",
+        "repaid"
+      ]
+    },
+    "acceptedBy": {
+      "type": "person",
+      "about": "Who decided to live with it."
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "The day you will look at it again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "review-overdue",
+      "kind": "due",
+      "field": "reviewBy",
+      "when": {
+        "state": {
+          "not": "repaid"
+        }
+      },
+      "why": "The day you set to look at this again has passed."
+    },
+    {
+      "id": "accepted-by-nobody",
+      "kind": "need",
+      "when": {
+        "state": "accepted"
+      },
+      "fields": [
+        "acceptedBy"
+      ],
+      "why": "Living with a debt is a person's decision."
+    }
+  ],
+  "example": [
+    {
+      "id": "debt-1",
+      "item": "Orders are retried by hand",
+      "evidence": "src/orders/retry.js",
+      "hoursPerMonth": 3,
+      "basis": "three failures in November, one hour each",
+      "state": "open",
+      "reviewBy": "2099-01-31"
+    }
+  ]
+}

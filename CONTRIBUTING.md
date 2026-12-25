@@ -120,7 +120,7 @@ contributor who submits it is accountable for it.
 Conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`). Versioning is
 SemVer, and all plugins and the marketplace move in lockstep: one release number and one tag
 `vX.Y.Z` ([ADR-0001](./docs/adr/0001-lockstep-versioning.md), head of `CHANGELOG.md`). Do not bump a
-single plugin; maintainers bump all fifteen in a release. A change that alters an existing contract, gate behaviour or a frontmatter
+single plugin; maintainers bump all of them in a release. A change that alters an existing contract, gate behaviour or a frontmatter
 requirement is breaking, even when no code changes.
 
 ## How a contribution is recognised

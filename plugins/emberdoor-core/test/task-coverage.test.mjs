@@ -176,7 +176,7 @@ describe('the CLI', () => {
   test('EXIT CRITERION: `node scripts/task-coverage.mjs emberdoor-business` prints covered/total and exits 0', () => {
     const r = cli(null, 'emberdoor-business');
     assert.equal(r.code, 0, r.out + r.err);
-    assert.match(r.out, /emberdoor-business\s+2\/7 covered/);
+    assert.match(r.out, /emberdoor-business\s+4\/9 covered/);
     assert.equal(r.err, '');
   });
 

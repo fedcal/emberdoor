@@ -30,16 +30,17 @@ import { STATE_DIRS } from './names.mjs';
 export const FOLD_CASE = process.platform === 'darwin' || process.platform === 'win32';
 
 // Emberdoor's switchboard: config.json decides whether every gate is on, overrides.json switches a
-// rule off, approvals.json satisfies the two-person rule. In the state folder under every name, there
-// or not: one that is created later governs the project from that moment.
+// rule off, approvals.json satisfies the two-person rule, decisions.jsonl holds what a person decided.
+// In the state folder under every name, there or not: one that is created later governs the project
+// from that moment.
 const STATE_DIR = STATE_DIRS.map((dir) => dir.replace('.', '\\.')).join('|');
-export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:config|overrides|approvals)\\.json$`, 'i');
+export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:(?:config|overrides|approvals)\\.json|decisions\\.jsonl)$`, 'i');
 /** Is `name` one of those files, under any spelling a volume opens it by? */
 export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 
 /** The same files as globs, one per name and file: protected by the code, whatever a config lists. */
 export const ALWAYS_PROTECTED = Object.freeze(
-  STATE_DIRS.flatMap((dir) => ['config', 'overrides', 'approvals'].map((file) => `**/${dir}/${file}.json`)));
+  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl'].map((file) => `**/${dir}/${file}`)));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 const MAX_SYMLINK_HOPS = 40;

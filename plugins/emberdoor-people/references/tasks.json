@@ -1,0 +1,55 @@
+{
+  "plugin": "emberdoor-people",
+  "updated": "2026-12-24",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "find-skill-gaps",
+      "title": "Compare the skills and hours a plan needs with what people and agents can show",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-031",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/skill-needs.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/skill-holders.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/skills-held.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-capacity/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/skill-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "plan-learning-for-a-gap",
+      "title": "Turn a skills gap into a dated learning plan with exercises in the project",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-032",
+      "covered": false,
+      "reason": "Not built. The gap is found by plan-capacity; the plan that closes it is the next slice of M120.",
+      "assets": [],
+      "tests": []
+    },
+    {
+      "id": "check-job-ads-onboarding-offboarding",
+      "title": "Check pay information in a job ad, onboarding, and that access ends by the leave date",
+      "driver": "R",
+      "source": "ROADMAP.md, M28",
+      "covered": false,
+      "reason": "Not built. It belongs to M28, which extends this plugin.",
+      "assets": [],
+      "tests": []
+    }
+  ]
+}

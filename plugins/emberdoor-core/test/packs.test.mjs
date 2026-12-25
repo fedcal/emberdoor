@@ -451,4 +451,44 @@ describe('emberdoor packs: the CLI agents read packs through', () => {
     assert.deepEqual(JSON.parse(r.stdout).map((x) => x.status), ['fail', 'review']);
     assert.equal(cli(['show', 'nowhere']).status, 2);
   });
+
+  test('show --profile says of a duty that starts later: scope only, and from which day', async () => {
+    const doc = fixture('fx-legal/packs/fx-na.json');
+    const requirement = 'Applies from 1 January 2099 to shops, and from 2 March 2099 to the others.';
+    const dir = pluginsDir({ 'fx-later/fx-na.json': { ...doc, controls: [{ ...doc.controls[0], requirement }, { ...doc.controls[0], controlId: 'fxna-now' }] } });
+    const profile = path.join(tmp(), 'profile.json');
+    const show = (facts) => {
+      fs.writeFileSync(profile, JSON.stringify(facts));
+      const r = spawnSync(process.execPath, [BIN, 'packs', 'show', 'fx-na', '--profile', profile, '--plugins-dir', dir], { cwd: FX_PROJECT, encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      return JSON.parse(r.stdout).controls.map((c) => c.applicability).slice(0, 2);
+    };
+    const [later, now] = show({ 'markets.us': true, 'data.employee': true, 'site.fixture-office': true });
+    assert.equal(later.start, 'scope only; from 2099-01-01, and part of it from 2099-03-02');
+    assert.equal(now.start, undefined);
+    assert.equal(show({ 'markets.us': false })[0].start, undefined, 'out of scope whatever the day');
+
+    const { startNote } = await import('../lib/pack-days.mjs');
+    const note = (text, today = '2027-01-01') => startNote(text, today);
+    assert.equal(note('Applies from 2 December 2027 (Art. 1).'), 'scope only; from 2027-12-02');
+    assert.equal(note('Applies from 1 January 2027.'), null, 'on the day itself');
+    assert.equal(note('Applies from 1 January 2027 to A, and from 2 August 2028 to B.'), 'scope only; part of it from 2028-08-02');
+    assert.equal(note('Art. 14 applies since 11 September 2026; the rest applies from 11 December 2027.'), 'scope only; part of it from 2027-12-11');
+    assert.equal(note('For some entities the reports start on 2 January 2027.'), 'scope only; part of it from 2027-01-02');
+    assert.equal(note('Read on 24 December 2027. Placed on the market before 11 December 2027.'), null, 'a day that starts nothing');
+    assert.equal(note('Applies from 31 February 2028.'), null, 'no such day');
+  });
+
+  test('the later duties of the shipped packs get the note, and no control that starts at once does', async () => {
+    const { startNote } = await import('../lib/pack-days.mjs');
+    const all = fs.readdirSync(LEGAL_PACKS).filter((f) => f.endsWith('.json')).flatMap((f) => readJson(path.join(LEGAL_PACKS, f)).controls);
+    const later = Object.fromEntries(all.map((c) => [c.controlId, startNote(c.requirement, '2026-12-24')]).filter(([, note]) => note));
+    assert.equal(later['eu-aiact-risk-management'], 'scope only; from 2027-12-02, and part of it from 2028-08-02');
+    assert.equal(later['eu-cra-essential-requirements'], 'scope only; from 2027-12-11');
+    assert.equal(later['eu-cra-vulnerability-handling'], 'scope only; part of it from 2027-12-11');
+    assert.equal(later['in-dpdp-children'], 'scope only; from 2027-05-13');
+    assert.equal(later['it-nis2-transposition'], 'scope only; part of it from 2027-01-01');
+    // A control that says "before that day nothing missing is a gap" has a later start, whatever its wording.
+    for (const c of all) if (/before (that|those|its own|1 January 2027).{0,80}\bgap\b/i.test(c.requirement)) assert.ok(later[c.controlId], c.controlId);
+  });
 });

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 22 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 23 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
@@ -114,6 +114,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `design-typography` | `/emberdoor-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/emberdoor-dev:design-typography --check src/styles` |
 | `evolve-schema` | `/emberdoor-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/emberdoor-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
 | `harden-headers` | `/emberdoor-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/emberdoor-dev:harden-headers https://staging.example.com --audit` |
+| `keep-technology-registers` | `/emberdoor-dev:keep-technology-registers` (nessun argomento) | `/emberdoor-dev:keep-technology-registers` |
 | `optimise-query` | `/emberdoor-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/emberdoor-dev:optimise-query GET /orders --target-ms 200` |
 | `python-service` | `/emberdoor-dev:python-service [service-name] [--review]` | `/emberdoor-dev:python-service invoice-api --review` |
 | `secret-hygiene` | `/emberdoor-dev:secret-hygiene <repo path> [--scan-history] [--incident]` | `/emberdoor-dev:secret-hygiene . --scan-history` |
@@ -139,6 +140,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `design-typography` | Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used. | direction, content and stylesheets -> type choice + CSS + licence rows + check report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
+| `keep-technology-registers` | Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr). | repository and owner answers -> landscape and tech-debt registers |
 | `optimise-query` | Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count. | finding.v1 -> review.v1 + fact.v1(metric) |
 | `python-service` | Use when starting a new Python service, adding FastAPI to an existing Python codebase, or auditing an existing service against these conventions. | requirement.v1 -> review.v1 |
 | `secret-hygiene` | Use when a scanner or review finds a credential in code, config, logs, an image or CI, when onboarding a repository of unknown provenance, or before making a repository public. Removing a secret from git history does not un-leak it - rotation is mandatory. | repo + history -> rotation runbook + prevention controls |
@@ -164,6 +166,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `design-typography` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
+| `keep-technology-registers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:persistence-engineer` | no |
 | `python-service` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:fastapi-engineer` | no |
 | `secret-hygiene` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
@@ -214,6 +217,8 @@ Output: `.emberdoor/blackboard/w4/appsec-reviewer.json`, validato contro `review
 ## Controlli misurati
 
 Questi script di controllo sostengono le skill di design e accessibilità. Richiedono Node 22 o successivo e nessun pacchetto. I percorsi sono relativi alla directory del plugin. Ognuno esce con `0` se è tutto a posto, `1` se ha trovato qualcosa e `2` se non è riuscito a misurare: in CI il codice `2` va trattato come un fallimento.
+
+Quando una esecuzione di questi script ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1.
 
 | Script | Che cosa controlla |
 |---|---|

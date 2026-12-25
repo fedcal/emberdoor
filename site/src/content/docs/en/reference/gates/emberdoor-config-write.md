@@ -1,12 +1,12 @@
 ---
 title: emberdoor-config-write
-description: "Blocks a shell command that writes Emberdoor's own configuration: .emberdoor/config.json, overrides.json, approvals.json, or the .emberdoor directory itself."
+description: "Blocks a shell command that writes Emberdoor's own files: .emberdoor/config.json, overrides.json, approvals.json, decisions.jsonl, or the .emberdoor directory."
 sidebar:
   order: 2
 last_reviewed: "2026-12-25"
 ---
 
-Blocks a shell command that writes Emberdoor's own configuration: `.emberdoor/config.json`, `overrides.json`, `approvals.json`, or the `.emberdoor` directory itself.
+Blocks a shell command that writes Emberdoor's own files: `.emberdoor/config.json`, `overrides.json`, `approvals.json`, `decisions.jsonl`, or the `.emberdoor` directory.
 
 ## At a glance
 
@@ -33,7 +33,7 @@ Result (exit 2, stderr):
 
 ```text
 Emberdoor gate `emberdoor-config-write` blocked this command.
-This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.
+This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

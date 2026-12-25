@@ -2,7 +2,7 @@
 title: verify-before-claiming
 description: "Rifiuta un turno con certe frasi inglesi, come \"all tests pass\", se nessun comando di test, build o lint che conosce vi è finito senza errori."
 sidebar:
-  order: 19
+  order: 20
 last_reviewed: "2026-12-25"
 ---
 

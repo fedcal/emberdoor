@@ -216,10 +216,10 @@ function pluginKeysBlock(lang) {
 
 /** The default list; that the state folder's files need no line in it is said only while it is true. */
 function protectedBlock(lang) {
-  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 3) throw new Error('gen-configuration: the state folder is no longer protected under every name');
+  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 4) throw new Error('gen-configuration: the state folder is no longer protected under every name');
   return `${fence(DEFAULT_PROTECTED_PATHS.join('\n'))}\n\n${lang === 'it'
-    ? 'I tre file della cartella di stato sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
-    : 'The three files of the state folder are protected even when your list leaves them out, under every name the folder has had.'}`;
+    ? 'I tre file della configurazione e `decisions.jsonl`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
+    : 'The three configuration files and `decisions.jsonl`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.'}`;
 }
 
 /** `emberdoor init` writes this file; capture it by reading the literal from bin/emberdoor.mjs behaviour. */

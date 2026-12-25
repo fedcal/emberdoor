@@ -1,0 +1,26 @@
+{
+  "format": "register.1",
+  "id": "skill-needs",
+  "title": "Skills the plan needs",
+  "purpose": "What must somebody be able to do for this plan to happen, when, and for how many hours a week?",
+  "boundary": "A clean check says the hours fit in what you said you have. It does not say that anybody holds the skill: that is the register skills-held.",
+  "requirements": ["REQ-CONS-STRAT-031", "REQ-CONS-STRAT-013"],
+  "settings": {
+    "hoursPerWeek": { "key": "people.hoursPerWeek", "type": "number", "ask": "How many hours a week can the whole project count on?" }
+  },
+  "fields": {
+    "skill": { "type": "text", "about": "What must be done, named the same way every time.", "required": true },
+    "levelNeeded": { "type": "choice", "about": "What the work asks for: guided (with help), independent (alone), can-teach (able to show others).", "required": true, "values": ["guided", "independent", "can-teach"] },
+    "neededFor": { "type": "text", "about": "The milestone or the piece of work that needs it.", "required": true },
+    "plan": { "type": "path", "about": "The file of the project where that milestone is written." },
+    "period": { "type": "text", "about": "When it is needed: a quarter such as 2027-Q1, or a month such as 2027-03. Use one of the two in the whole file.", "required": true, "pattern": "\\d{4}-(Q[1-4]|0[1-9]|1[0-2])" },
+    "hoursPerWeek": { "type": "number", "about": "Hours a week the work takes in that period.", "required": true, "min": 0 }
+  },
+  "rules": [
+    { "id": "more-hours-than-available", "kind": "total", "field": "hoursPerWeek", "by": ["period"], "is": "<=", "than": { "setting": "hoursPerWeek" }, "why": "In this period the plan asks for more hours than the project has." },
+    { "id": "needed-twice", "kind": "unique", "fields": ["skill", "levelNeeded", "neededFor", "period"], "why": "The same need written twice counts its hours twice." }
+  ],
+  "example": [
+    { "id": "postgres-m3", "skill": "Tune a PostgreSQL database", "levelNeeded": "independent", "neededFor": "M3: orders under load", "period": "2099-Q1", "hoursPerWeek": 4 }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "format": "register.1",
+  "id": "incidents",
+  "title": "Security incidents",
+  "purpose": "What happened, when did we know, who leads the response, and is it over?",
+  "boundary": "A clean check says each incident has its times and its people. It does not say that the incident is understood, that it is over, or that there is no other one.",
+  "requirements": [
+    "REQ-K410B-025"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "title": {
+      "type": "text",
+      "about": "What happened, in one sentence, without naming a culprit.",
+      "required": true
+    },
+    "severity": {
+      "type": "choice",
+      "about": "How much it touches the people who use the system, from sev1 (most) to sev3.",
+      "required": true,
+      "values": [
+        "sev1",
+        "sev2",
+        "sev3"
+      ]
+    },
+    "detectedAt": {
+      "type": "time",
+      "about": "When the first sign was seen, with its zone. The timeline has no gap from here on.",
+      "required": true,
+      "notFuture": true
+    },
+    "awareAt": {
+      "type": "time",
+      "about": "When a person knew that it was an incident. Notification periods are counted from a moment like this one.",
+      "required": true,
+      "notFuture": true
+    },
+    "awareEvidence": {
+      "type": "evidence",
+      "about": "What shows that moment: a message, a call note, an alert that somebody opened.",
+      "required": true
+    },
+    "compromiseSuspected": {
+      "type": "choice",
+      "about": "Could somebody be, or have been, inside? If so, evidence is collected before anything is wiped.",
+      "required": true,
+      "values": [
+        "yes",
+        "no",
+        "not-determined"
+      ]
+    },
+    "lead": {
+      "type": "person",
+      "about": "Who leads the response and takes the decisions.",
+      "required": true
+    },
+    "operations": {
+      "type": "person",
+      "about": "Who changes the systems.",
+      "required": true
+    },
+    "communications": {
+      "type": "person",
+      "about": "Who speaks to users, customers and authorities.",
+      "required": true
+    },
+    "scribe": {
+      "type": "person",
+      "about": "Who writes the timeline. In a small team one person can hold several roles: write the name in each.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "contained",
+        "closed"
+      ]
+    },
+    "closedAt": {
+      "type": "time",
+      "about": "When the handling ended, not the day the record was put in order. A final report can be counted from this moment.",
+      "notFuture": true
+    },
+    "closedBy": {
+      "type": "person",
+      "about": "Who decided that it is over."
+    },
+    "review": {
+      "type": "evidence",
+      "about": "The review held afterwards."
+    }
+  },
+  "rules": [
+    {
+      "id": "aware-before-detected",
+      "kind": "compare",
+      "field": "awareAt",
+      "is": ">=",
+      "than": {
+        "field": "detectedAt"
+      },
+      "why": "Nobody knew before the first sign was seen: one of the two times is wrong."
+    },
+    {
+      "id": "closed-by-nobody",
+      "kind": "need",
+      "when": {
+        "state": "closed"
+      },
+      "fields": [
+        "closedAt",
+        "closedBy"
+      ],
+      "why": "A person decides that it is over."
+    },
+    {
+      "id": "closed-before-aware",
+      "kind": "compare",
+      "field": "closedAt",
+      "is": ">=",
+      "than": {
+        "field": "awareAt"
+      },
+      "why": "It cannot be closed before somebody knew of it."
+    },
+    {
+      "id": "closed-and-still-open",
+      "kind": "forbid",
+      "when": {
+        "state": [
+          "open",
+          "contained"
+        ],
+        "closedAt": {
+          "filled": true
+        }
+      },
+      "why": "It has a closing time and is not recorded as closed."
+    }
+  ],
+  "example": [
+    {
+      "id": "inc-1",
+      "title": "Sign-ins from an unknown network on one administration account",
+      "severity": "sev2",
+      "detectedAt": "2026-12-23T08:00:00Z",
+      "awareAt": "2026-12-23T08:40:00Z",
+      "awareEvidence": "https://example.com/chat/incident-1",
+      "compromiseSuspected": "yes",
+      "lead": "Ada Example",
+      "operations": "Grace Example",
+      "communications": "Ada Example",
+      "scribe": "Alan Example",
+      "state": "open"
+    }
+  ]
+}

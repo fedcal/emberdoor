@@ -2,7 +2,7 @@
 title: verify-before-claiming
 description: "Refuses a turn that says one of a few English phrases, such as \"all tests pass\", when no test, build or lint command it knows ended without an error in it."
 sidebar:
-  order: 19
+  order: 20
 last_reviewed: "2026-12-25"
 ---
 

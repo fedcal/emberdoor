@@ -1,0 +1,119 @@
+{
+  "format": "register.1",
+  "id": "security-tests",
+  "title": "Active security tests",
+  "purpose": "Which active tests are planned or were done, on what, when, by whom, and under which written permission?",
+  "boundary": "A clean check says each test names a recorded permission and its times make sense. It does not say the permission covers the test: the authorisation check says that.",
+  "requirements": [
+    "REQ-CONS-TECH-056"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "authorisation": {
+      "type": "ref",
+      "about": "The written permission this test runs under.",
+      "required": true,
+      "to": "test-authorisations"
+    },
+    "activity": {
+      "type": "choice",
+      "about": "The kind of activity. A test with two kinds is two rows.",
+      "required": true,
+      "values": [
+        "network-scanning",
+        "web-scanning",
+        "credential-testing",
+        "exploitation",
+        "wireless-testing",
+        "post-exploitation"
+      ]
+    },
+    "targets": {
+      "type": "list",
+      "about": "What it touches, one by one: an address or a block, a full host name, or a web address.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "text"
+      }
+    },
+    "startsAt": {
+      "type": "time",
+      "about": "When it begins, with its zone. One sitting is one row.",
+      "required": true
+    },
+    "endsAt": {
+      "type": "time",
+      "about": "When it ends at the latest, with its zone.",
+      "required": true
+    },
+    "tester": {
+      "type": "person",
+      "about": "Who runs it.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "planned",
+        "done",
+        "stopped",
+        "cancelled"
+      ]
+    },
+    "stoppedBecause": {
+      "type": "text",
+      "about": "What made the testers stop, and who was told."
+    }
+  },
+  "rules": [
+    {
+      "id": "ends-before-start",
+      "kind": "compare",
+      "field": "endsAt",
+      "is": ">",
+      "than": {
+        "field": "startsAt"
+      },
+      "why": "The test ends before it begins."
+    },
+    {
+      "id": "planned-in-the-past",
+      "kind": "forbid",
+      "when": {
+        "state": "planned",
+        "endsAt": {
+          "past": true
+        }
+      },
+      "why": "Its time has passed: write whether it was done, stopped or cancelled."
+    },
+    {
+      "id": "stopped-without-reason",
+      "kind": "need",
+      "when": {
+        "state": "stopped"
+      },
+      "fields": [
+        "stoppedBecause"
+      ],
+      "why": "The next test needs to know what went wrong."
+    }
+  ],
+  "example": [
+    {
+      "id": "test-1",
+      "authorisation": "auth-2027-01",
+      "activity": "web-scanning",
+      "targets": [
+        "https://staging.example.com/shop/catalogue"
+      ],
+      "startsAt": "2027-01-12T09:00:00Z",
+      "endsAt": "2027-01-12T11:00:00Z",
+      "tester": "Alan Example",
+      "state": "planned"
+    }
+  ]
+}

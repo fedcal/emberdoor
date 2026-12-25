@@ -1,7 +1,7 @@
 /**
  * Does a shell command write Emberdoor's switchboard: the `.emberdoor/` directory itself, or one of
- * the three files directly inside it that decide whether a gate is on and what it lets through
- * (config.json, overrides.json, approvals.json)? Nothing else under `.emberdoor/` is the
+ * the files directly inside it that decide whether a gate is on and what it lets through
+ * (config.json, overrides.json, approvals.json, decisions.jsonl)? Nothing else under `.emberdoor/` is the
  * switchboard: memory, runbooks, the blackboard and scratch are written there on purpose, by
  * Emberdoor's own shipped commands (re-review of fdbe3cf, R1).
  *
@@ -78,7 +78,7 @@ const DIR_START = STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`
 const CD_HINT = new RegExp(STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|'), 'i');
 const DIR_HINT = new RegExp(`${DIR_START}|${DIR_NAMES}`, 'i');
 const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
-const SWITCHBOARD_WORD = /config|overrides|approvals/i;
+const SWITCHBOARD_WORD = /config|overrides|approvals|decisions\.jsonl/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
 /** Names made from values that one command may have judged, all its writes together. */

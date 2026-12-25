@@ -252,3 +252,41 @@ test('the figure in the comment of a counting command is checked against the tot
   assert.equal(r.errors.length, 1);
   assert.match(messages(r), /README\.md:2: .*84 skills/);
 });
+
+test('a row with the figures before the description is checked in a table headed Agents and Skills only', () => {
+  const page = (header) => ({ 'site/src/content/docs/en/index.mdx': `---\ntitle: x\n---\n\n${header}\n|---|---|---|---|\n| \`emberdoor-ops\` | 6 | 7 | Delivery |\n` });
+  const bad = run(tree(page('| Plugin | Agents | Skills | Focus |')));
+  assert.match(messages(bad), /index\.mdx:7: .*emberdoor-ops has 6 agents and 8 skills/);
+  assert.equal(run(tree(page('| Plugin | Lines | Files | Paths |'))).status, 'clean');
+});
+
+test('the verticals are every plugin but the kernel, where a sentence speaks of all of them', () => {
+  for (const text of ['One kernel and 13 verticals.', 'Gli altri 25 verticali.']) {
+    const r = run(tree({ 'README.md': `# Emberdoor\n\n${text}\n` }));
+    assert.match(messages(r), /README\.md:3: says (13|25) verticals, the tree has 12/, text);
+  }
+  assert.equal(run(tree({ 'README.md': 'One kernel and 12 verticals. Two verticals once failed.\n' })).status, 'clean');
+});
+
+test('the stable and incubating figures are compared with what the manifests declare', () => {
+  const manifest = (name, status) => JSON.stringify({ name, version: '0.2.2', metadata: { emberdoor: { status } } });
+  const files = (line) => ({
+    'README.md': `# Emberdoor\n\n${line}\n`,
+    'plugins/emberdoor-core/.claude-plugin/plugin.json': manifest('emberdoor-core', 'stable'),
+    'plugins/emberdoor-ops/.claude-plugin/plugin.json': manifest('emberdoor-ops', 'incubating'),
+  });
+  assert.equal(run(tree(files('1 stable and 1 incubating'))).status, 'clean');
+  assert.match(messages(run(tree(files('2 stable and 1 incubating')))), /manifests say 1 and 1/);
+  assert.match(messages(run(tree(files('1 stabili e 3 in incubazione')))), /says 1 stable and 3 incubating/);
+});
+
+test('a wrong number written as a word is seen, in English and Italian', () => {
+  const page = (text) => run(tree({ 'README.md': `# Emberdoor\n\n${text}\n` }));
+  for (const text of ['One kernel and fifteen verticals.', 'Gli altri quindici verticali.', 'All fifteen.', 'Tutti e quindici.',
+    'One per plugin, fifteen in all.', 'Uno per plugin, quindici in tutto.', 'The fifteen departments that exist.', 'I quindici dipartimenti.']) {
+    assert.equal(page(text).status, 'drift', text);
+    assert.match(messages(page(text)), /README\.md:3: says (fifteen|quindici)/i, text);
+  }
+  for (const text of ['One kernel and twelve verticals.', 'Tutti e tredici.', 'All three were read, all three.']) assert.equal(page(text).status, 'clean', text);
+  assert.match(messages(page('fifteen stable and two incubating')), /says 15 stable and 2 incubating/);
+});

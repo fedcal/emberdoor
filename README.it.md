@@ -24,7 +24,7 @@ Versione 0.3.6, pre-1.0, un solo maintainer.
 
 ## I reparti
 
-Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin tranne `emberdoor-delivery` e `emberdoor-workflow`, che sono in incubazione, è stabile nel suo manifest, che descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
+Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin è stabile o in incubazione nel suo manifest; stabile descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
 
 - **Kernel:** `emberdoor-core`, i gate, i contratti tra agenti, la memoria governata e il comando `emberdoor`.
 - **Tecnici:** `emberdoor-dev` (ingegneria), `emberdoor-quality` (test, prestazioni, affidabilità), `emberdoor-workflow` (dal design al branch chiuso; in incubazione), `emberdoor-ops` (pipeline, container, cloud, rilasci), `emberdoor-delivery` (in incubazione: un controllo della strada verso la produzione), `emberdoor-ai` (sistemi LLM), `emberdoor-data` (data science).
@@ -117,14 +117,14 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Quindici plugin, 82 agenti, 99 skill e ventitré schemi di contratto. `emberdoor-core` è il kernel: gate, contratti, memoria governata, server MCP e CLI. Gli altri sono reparti, elencati nella [pagina Plugin](https://emberdoor.federicocalo.dev/it/plugins/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+30 plugin (13 stabili e 17 in incubazione), 82 agenti, 134 skill e ventitré schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
+ls -d plugins/*/.claude-plugin | wc -l # 30 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 99 skills
+ls -d plugins/*/skills/* | wc -l        # 134 skills
 ls plugins/emberdoor-core/schemas | wc -l # 23 schemas
 node --test 'plugins/*/test/*.test.mjs' # 7637 tests, 0 failures
 ```

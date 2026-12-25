@@ -1,0 +1,160 @@
+{
+  "format": "register.1",
+  "id": "obligation-controls",
+  "title": "Obligations map",
+  "purpose": "For each rule we must follow: what do we do about it, who answers for it, and what shows it?",
+  "boundary": "A clean check says each recorded obligation has a source, an owner, a control and something that shows it. It does not say the control is enough, or that any rule is met.",
+  "requirements": [
+    "REQ-CONS-FIN-029"
+  ],
+  "regulated": [
+    "legal-advice"
+  ],
+  "fields": {
+    "obligation": {
+      "type": "text",
+      "about": "What must be done, close to the words of the source.",
+      "required": true
+    },
+    "source": {
+      "type": "source",
+      "about": "The law, contract or standard that says so, and the day it was read.",
+      "required": true
+    },
+    "place": {
+      "type": "text",
+      "about": "The article, clause or page in the source.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "applies": {
+      "type": "choice",
+      "about": "Does it apply to us? A person answers.",
+      "required": true,
+      "values": [
+        "yes",
+        "no",
+        "not-determined"
+      ]
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who gave that answer."
+    },
+    "controls": {
+      "type": "list",
+      "about": "What we do about it, one entry for each control.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "What shows that the control runs."
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "The day to read the source again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "applies-not-determined",
+      "kind": "forbid",
+      "when": {
+        "applies": "not-determined"
+      },
+      "why": "Nobody has said yet whether this applies. Ask the person who can."
+    },
+    {
+      "id": "decided-by-nobody",
+      "kind": "need",
+      "when": {
+        "applies": [
+          "yes",
+          "no"
+        ]
+      },
+      "fields": [
+        "decidedBy"
+      ],
+      "why": "Whether a rule applies is a person's decision."
+    },
+    {
+      "id": "does-not-apply-without-reason",
+      "kind": "need",
+      "when": {
+        "applies": "no"
+      },
+      "fields": [
+        "notes"
+      ],
+      "why": "Write why it does not apply, for the next reader."
+    },
+    {
+      "id": "no-control",
+      "kind": "need",
+      "when": {
+        "applies": "yes"
+      },
+      "fields": [
+        "controls"
+      ],
+      "why": "The rule applies and nothing is done about it."
+    },
+    {
+      "id": "nothing-shows-it",
+      "kind": "need",
+      "when": {
+        "applies": "yes",
+        "controls": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "A control with nothing to show is only a statement."
+    },
+    {
+      "id": "read-the-source-again",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "Rules change, and the day to read this one again has passed."
+    },
+    {
+      "id": "same-place-twice",
+      "kind": "unique",
+      "fields": [
+        "obligation",
+        "place"
+      ],
+      "why": "Two rows for one obligation can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "obl-1",
+      "obligation": "Answer a customer complaint within the time the contract gives",
+      "source": {
+        "title": "Example customer contract",
+        "url": "https://example.com/rule",
+        "checkedOn": "2026-12-24"
+      },
+      "place": "Clause 9",
+      "owner": "Ada Example",
+      "applies": "yes",
+      "decidedBy": "Ada Example",
+      "controls": [
+        "The support queue shows the hours left on each complaint"
+      ],
+      "evidence": "support/complaints-2026.csv",
+      "reviewBy": "2099-06-30"
+    }
+  ]
+}

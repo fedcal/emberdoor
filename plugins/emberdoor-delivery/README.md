@@ -57,7 +57,7 @@ This plugin ships no agents.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-delivery:check-delivery [--online]` | Write or review the delivery file of a project (.emberdoor/delivery.json) and run `emberdoor delivery check` on it - which parts of the way to production are configured, what is missing, what the user's platform does not enforce and what costs money on their accounts. | project + tenant.v1 -> delivery check report |
+| `/emberdoor-delivery:check-delivery [--online]` | Write or review the delivery file of a project (.emberdoor/delivery.json) and run `emberdoor.mjs delivery check` on it - which parts of the way to production are configured, what is missing, what the user's platform does not enforce and what costs money on their accounts. | project + tenant.v1 -> delivery check report |
 <!-- gen:skills:end -->
 
 ## Hooks

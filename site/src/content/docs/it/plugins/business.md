@@ -3,7 +3,7 @@ title: emberdoor-business
 description: "Governo di un'attività gestita come flotta di agenti: ruoli, registro delle azioni scritto da una macchina, decisioni verificate sui risultati, evidenze."
 sidebar:
   order: 10
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 `emberdoor-business` è lo strato di governo per un'attività gestita come flotta di agenti. Fornisce
@@ -59,6 +59,8 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 - Del lavoro viene parcheggiato "per dopo" senza data, quindi non ritorna mai.
 - Le decisioni hanno un risultato atteso, ma non vengono mai riviste rispetto a quello.
 - Un dato di mercato, un'affermazione sulla domanda o su un concorrente sta per decidere qualcosa.
+- Qualcuno deve scegliere una direzione, e le opzioni non sono mai state scritte una accanto all'altra.
+- Un lavoro che si ripete si blocca, e nessuno sa dire in quale passaggio.
 
 ## Quando non usarlo
 
@@ -73,6 +75,22 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 - Non assume persone e non organizza un'ondata. I ruoli di consegna stanno in `emberdoor-pmo`, e le
   ondate le esegue `emberdoor-core:emberdoor-orchestrator`.
 - Non misura se l'output di un ruolo sia buono. Nessuna skill di questo plugin lo misura.
+
+## Metriche
+
+`compute-metrics` tiene una sola definizione per metrica nel registro `metric-registry` e calcola il
+valore da un export CSV del progetto. Una riga è un uso di una metrica; `emberdoor register check
+metric-registry` esce 1 quando due usi non coincidono, o quando un tasso conta numeratore e
+denominatore su record diversi.
+
+| Uscita di `metric-compute.mjs` | Significato |
+|---|---|
+| 0 | il valore, con periodo, numero di righe, export e impronta del file |
+| 1 | due definizioni, o un tasso su due insiemi |
+| 2 | non misurato: cella vuota o non numerica, colonna assente, export parziale. Mai 0 |
+
+Non filtra il periodo, non unisce export e non giudica se l'export è completo. Un export parziale si
+riconosce solo da un `rowLimit` che dichiari o da una riga con celle mancanti.
 
 ## Agenti
 
@@ -96,22 +114,31 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `audit-agent-fleet` | `/emberdoor-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/emberdoor-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
+| `compute-metrics` | `/emberdoor-business:compute-metrics [<metric name>] [--root <project>]` | `/emberdoor-business:compute-metrics trial-conversion --root .` |
 | `design-role-fleet` | `/emberdoor-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/emberdoor-business:design-role-fleet --wave w1 --functions functions.json` |
+| `frame-strategy` | `/emberdoor-business:frame-strategy "<question>" \| <case-id> [--check]` | `/emberdoor-business:frame-strategy "Which customers do we build the first paid version for?"` |
 | `grade-evidence` | `/emberdoor-business:grade-evidence <claims.json>` | `/emberdoor-business:grade-evidence claims.json` |
+| `map-process` | `/emberdoor-business:map-process "<process>" \| <process-id> [--check]` | `/emberdoor-business:map-process "Send the monthly invoices"` |
 | `review-decisions` | `/emberdoor-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/emberdoor-business:review-decisions --root . --on 2026-12-08` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
+| `compute-metrics` | Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (emberdoor-data) or for accounting figures that need a person's sign-off. | metric registry + CSV export -> value with window, row count and file hash |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
+| `frame-strategy` | Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (emberdoor-research evaluate-technology), a full financial plan (emberdoor-economics business-plan), positioning text (emberdoor-growth), or reviewing decisions already past their date (review-decisions). | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
+| `map-process` | Use when a recurring task stalls, takes longer than anyone can explain, depends on one person's memory, or before automating it. Not for writing the runbook itself (emberdoor-core runbook), measuring a delivery board (emberdoor-pmo flow-analyst), or designing agent roles (design-role-fleet). | a recurring task as people describe it -> processes and process-steps, checked |
 | `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics). | docs/adr + parked items -> measured outcomes and dispositions |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `audit-agent-fleet` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |
+| `compute-metrics` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `design-role-fleet` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `mcp:blackboard_write`; Strumenti vietati: `Write`, `Edit` |  | no |
+| `frame-strategy` | `opus` | `high` | tu o Claude | tutti gli strumenti |  | no |
 | `grade-evidence` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |
+| `map-process` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `review-decisions` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:memory_write` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
@@ -195,8 +222,8 @@ L'hook legge `.emberdoor/config.json`, lo stesso file che legge il kernel. Usa t
 }
 ```
 
-**`emberdoor doctor` controlla il tipo di queste chiavi.** Il plugin le dichiara in `data/config-keys.json`, e
-`emberdoor doctor` le controlla insieme alle impostazioni del kernel finché `emberdoor-business` è abilitato: un tipo
+**`emberdoor.mjs doctor` controlla il tipo di queste chiavi.** Il plugin le dichiara in `data/config-keys.json`, e
+`emberdoor.mjs doctor` le controlla insieme alle impostazioni del kernel finché `emberdoor-business` è abilitato: un tipo
 sbagliato stampa `config.json: "business.actionLedger" must be true or false, got ... — declared by
 emberdoor-business`, una chiave scritta male stampa `unknown setting "business.<key>" — emberdoor-business declares no
 such key`. Con il plugin disabilitato nessuno legge `business`, e doctor la segnala come impostazione sconosciuta.
@@ -206,7 +233,7 @@ such key`. Con il plugin disabilitato nessuno legge `business`, e doctor la segn
 L'hook non fa nulla finché il progetto non lo attiva. Resta silenzioso, e non crea nulla, in tre
 casi:
 
-1. `.emberdoor/` non esiste, cioè `emberdoor init` non è stato eseguito.
+1. `.emberdoor/` non esiste, cioè `emberdoor.mjs init` non è stato eseguito.
 2. `.emberdoor/config.json` imposta `enforcement` a `"off"`.
 3. `business.actionLedger` è `false`.
 
@@ -291,6 +318,50 @@ elencati come senza data. Non sono scaduti, e cambiano il codice di uscita solo 
 `--fail-undated`, perché far fallire ogni progetto con un vecchio artefatto bloccato significherebbe
 far disattivare lo script.
 
+## Registri: una scelta e un processo
+
+`frame-strategy` e `map-process` tengono il loro lavoro in registri: file semplici in `.emberdoor/registers/`, che un comando
+controlla. Puoi anche compilarli a mano o da un foglio di calcolo: `emberdoor.mjs register example <id> --csv`
+stampa l'intestazione.
+
+| Skill | Registri | A che cosa risponde |
+|---|---|---|
+| `frame-strategy` | `strategy-cases`, `strategy-options`, `strategy-scores` | Che cosa potremmo fare, a che cosa ci fa rinunciare ogni opzione, chi decide e quando guardiamo il risultato? |
+| `map-process` | `processes`, `process-steps` | Chi fa che cosa, che cosa lascia ogni passaggio e dove si perde tempo? |
+
+```bash
+emberdoor.mjs register check strategy-options
+```
+
+Con due opzioni più "continuare come oggi", e quattro richieste, stampa questo ed esce con `1`:
+
+```text
+.emberdoor/registers/strategy-options.json:4  first-market-same  case  too-few-options: case "first-market": 3 found, at least 4 expected. With fewer options than you asked for, this is a plan looking for a signature, not a choice.
+```
+
+L'uscita `0` dice che le righe rispettano ogni regola. L'uscita `2` dice che non è stato possibile
+misurare, e non vale come superato. È anche la risposta finché non hai scelto uno di questi due numeri in
+`.emberdoor/config.json`, perché nessuno dei due ha un valore predefinito:
+
+| Chiave | La domanda a cui risponde |
+|---|---|
+| `business.strategyMinOptions` | Quante opzioni, contando "continuare come oggi", deve avere un caso prima di scegliere? |
+| `business.processRunbookAbove` | Oltre quante volte al mese un processo deve avere un runbook? |
+
+Che cosa pretendono i controlli:
+
+- Chi decide è una persona. Un agente, un modello o "the owner" vengono rifiutati.
+- "Continuare come oggi" è sempre una delle opzioni, una volta sola.
+- I punteggi arrivano dopo i criteri, i pesi sommano a 100 e ogni punteggio rimanda a qualcosa.
+- Un caso deciso ha un motivo, un risultato atteso e un giorno in cui guardarlo.
+- Un processo che gira più spesso del tuo numero ha un runbook. Un passaggio in cui il lavoro aspetta dice
+  perché, e un tempo dichiarato misurato ha una registrazione.
+
+Che cosa non vedono: un'opzione migliore che nessuno ha scritto, due opzioni che dicono la stessa cosa con
+altre parole, o se un tempo stimato è giusto. I controlli non sommano nemmeno i minuti di un processo: lo
+fa la skill, con gli addendi in vista. Emberdoor prepara la scelta. La prende una persona, e niente di
+questo è consulenza finanziaria, legale o fiscale.
+
 ## Il file delle affermazioni
 
 `/emberdoor-business:grade-evidence <claims.json>` legge un oggetto JSON con un array `claims` non vuoto. Ogni affermazione ha
@@ -359,7 +430,7 @@ riscritte. Per controllare:
 - Vede le chiamate fatte tramite `Bash`, `Write`, `Edit` e `WebFetch`, e gli strumenti MCP (`mcp__.*`), questi ultimi
   classificati solo dal nome dello strumento. Un connettore che la tabella di classificazione non conosce è trattato come
   outward; una chiamata a un connettore `local` o `read` non viene registrata.
-- `emberdoor init` aggiunge `.emberdoor/scratch/`, `.emberdoor/metrics/` e `.emberdoor/blackboard/` a
+- `emberdoor.mjs init` aggiunge `.emberdoor/scratch/`, `.emberdoor/metrics/` e `.emberdoor/blackboard/` a
   `.gitignore`, ma non `.emberdoor/audit/`. Il registro quindi viene versionato, a meno che tu non lo
   escluda. Tieni i segreti fuori dalle righe di comando, e decidi del
   registro prima della prima azione verso l'esterno.

@@ -18,8 +18,8 @@ license: Apache-2.0
 
 > **Automated technical assessment. Not legal advice.** This skill produces a technical opinion
 > about whether evidence exists in a repository. It does not determine legal scope, it does not
-> assess exposure, and the packs it reads carry `lastReviewed: null` — no citation in them has been
-> verified against an official text. Have a qualified lawyer, DPO or auditor confirm anything
+> assess exposure, and the packs it reads carry `lastReviewed: null`: no qualified person has confirmed
+> them, and the source notes say which parts of the official texts software read. Have a qualified lawyer, DPO or auditor confirm anything
 > consequential before relying on the output.
 
 ## When to use this
@@ -115,6 +115,9 @@ Order by exposure, using the ranking in `references/gap-report.md`:
 
 Never order by finding count. Twelve low-severity items do not outrank one missing lawful basis.
 
+A duty that applies from <day>, later than today, is outside this ranking and is never a gap: it goes in its
+own section, by day (`references/evidence-standards.md`).
+
 The report opens with, in this order: the disclaimer; the statement that all packs are
 `lastReviewed: null` and unverified; the profile used, including which facts were `"unknown"`; then
 the status counts; then the ranked gaps.
@@ -135,7 +138,7 @@ To the caller: artifact paths, status counts, top three gaps, disclaimer. Nothin
 - [ ] `controls emitted == controls loaded`, stated as two numbers.
 - [ ] Every `compliant` has ≥ 1 evidence entry of kind `file`, `command` or `measurement`.
       Zero `compliant` verdicts rest on documentation alone.
-- [ ] Every `not-applicable` names the deciding profile fact.
+- [ ] Every `not-applicable` names the deciding profile fact, or begins with `Applies from YYYY-MM-DD`.
 - [ ] Every `undetermined` names what would resolve it.
 - [ ] Every `partial` / `non-compliant` has a non-empty `gap` and `remediation` naming a file or a
       mechanism.

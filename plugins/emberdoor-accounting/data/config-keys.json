@@ -1,0 +1,21 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "accounting",
+  "keys": {
+    "currency": {
+      "type": "string",
+      "readBy": ["scripts/check-journal.mjs", "scripts/check-close.mjs", "scripts/seal-journal.mjs"],
+      "description": "The one currency of the journal, as three capital letters. No default: without it nothing is added up."
+    },
+    "decimals": {
+      "type": "number",
+      "readBy": ["scripts/check-journal.mjs", "scripts/check-close.mjs", "scripts/seal-journal.mjs"],
+      "description": "How many decimals that currency has: 0, 2 or 3. No default. An amount with more decimals is reported, never rounded."
+    },
+    "tolerances": {
+      "type": "object",
+      "readBy": ["scripts/check-close.mjs", "scripts/seal-journal.mjs"],
+      "description": "reconciliation: the largest unexplained difference you accept between an account and its statement, as an amount such as \"0\". No default: without it a reconciliation is reported as not measured."
+    }
+  }
+}
