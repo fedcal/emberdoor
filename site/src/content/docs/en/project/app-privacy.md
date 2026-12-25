@@ -9,7 +9,7 @@ this website, or the plugins when you use them in Claude Code.
 
 ## Who publishes it
 
-Federico Calò, as a private person. Write to
+Federico Calò, as a private person, is the controller of the data. Write to
 [info@federicocalo.dev](mailto:info@federicocalo.dev).
 
 ## Usage data
@@ -99,3 +99,47 @@ to [info@federicocalo.dev](mailto:info@federicocalo.dev) to have it removed.
 Federico Calò receives your address and what you write. Nobody else reads it, and it is used to
 answer you. The mailbox is on a server run by Federico Calò. Messages are deleted 12 months after
 the last one, except those about a security problem still open.
+
+## Why data is used
+
+The data that the app saves on your computer stays there: Federico Calò does not receive it. What
+follows is about the data that reaches Federico Calò, in an e-mail or in a report.
+
+- **E-mail messages.** The legal basis is the legitimate interest in answering who writes and in
+  handling security reports, to protect the people who use the app (Article 6(1)(f) of the
+  [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj)).
+- **Reports on GitHub.** The legal basis is the legitimate interest in correcting problems of the app
+  and in keeping their outcome public (same article, same point).
+
+You are not obliged to write or to report. Without an address of yours, no answer can reach you by
+e-mail.
+
+## Who receives the data
+
+For messages, the company that hosts the server. Reports on GitHub are public: anyone can read them,
+and GitHub hosts them.
+
+GitHub, GitLab and Anthropic handle the data they receive under their own privacy statements:
+[GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [GitLab](https://about.gitlab.com/privacy/), [Anthropic](https://www.anthropic.com/legal/privacy).
+
+## Your rights
+
+Write to [info@federicocalo.dev](mailto:info@federicocalo.dev) to:
+
+- learn whether there is data about you, see it and get a copy (Article 15);
+- correct it or complete it (Article 16);
+- have it erased, where the law provides for it (Article 17);
+- restrict its use, where the law provides for it (Article 18);
+- object to its use, on grounds relating to your particular situation (Article 21). It is then no
+  longer used, unless there are compelling legitimate grounds that override yours, or it is needed to
+  establish, exercise or defend legal claims.
+
+Data portability (Article 20) applies to data processed on the basis of consent or of a contract.
+Neither basis is used here, so it does not apply.
+
+You get an answer within one month of your request. If the request is complex or there are many, the
+period can be extended by two more months: you are then told within the first month, with the reasons.
+
+You can lodge a complaint with the Italian data protection authority, the Garante per la protezione
+dei dati personali, or with the supervisory authority of the country where you habitually live, work,
+or where you think the infringement happened (Article 77).

@@ -9,7 +9,7 @@ questo sito, né i plugin quando li usi in Claude Code.
 
 ## Chi la pubblica
 
-Federico Calò, come persona privata. Scrivi a
+Federico Calò, come persona privata, è il titolare del trattamento dei dati. Scrivi a
 [info@federicocalo.dev](mailto:info@federicocalo.dev).
 
 ## Dati d'uso
@@ -101,3 +101,47 @@ personali, scrivi a [info@federicocalo.dev](mailto:info@federicocalo.dev) per fa
 Federico Calò riceve il tuo indirizzo e quello che scrivi. Nessun altro li legge, e servono solo per
 risponderti. La casella è su un server gestito da Federico Calò. I messaggi vengono cancellati 12
 mesi dopo l'ultimo, tranne quelli su un problema di sicurezza ancora aperto.
+
+## Perché i dati vengono usati
+
+I dati che l'app salva sul tuo computer restano lì: Federico Calò non li riceve. Quello che segue
+riguarda i dati che arrivano a Federico Calò, con un'e-mail o con una segnalazione.
+
+- **Messaggi per e-mail.** La base giuridica è il legittimo interesse a rispondere a chi scrive e a
+  gestire le segnalazioni di sicurezza, per proteggere chi usa l'app (art. 6, paragrafo 1, lettera f,
+  del [GDPR](https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=CELEX:32016R0679)).
+- **Segnalazioni su GitHub.** La base giuridica è il legittimo interesse a correggere i problemi
+  dell'app e a tenerne pubblico l'esito (stesso articolo, stessa lettera).
+
+Non hai l'obbligo di scrivere né di segnalare. Senza un tuo indirizzo non si può risponderti per
+e-mail.
+
+## Chi riceve i dati
+
+Per i messaggi, l'azienda che ospita il server. Le segnalazioni su GitHub sono pubbliche: le può
+leggere chiunque, e le ospita GitHub.
+
+GitHub, GitLab e Anthropic trattano i dati che ricevono secondo le loro informative sulla privacy:
+[GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [GitLab](https://about.gitlab.com/privacy/), [Anthropic](https://www.anthropic.com/legal/privacy).
+
+## I tuoi diritti
+
+Scrivi a [info@federicocalo.dev](mailto:info@federicocalo.dev) per:
+
+- sapere se ci sono dati su di te, vederli e averne una copia (art. 15);
+- correggerli o completarli (art. 16);
+- farli cancellare, nei casi previsti dalla legge (art. 17);
+- limitarne l'uso, nei casi previsti dalla legge (art. 18);
+- opporti al loro uso, per motivi legati alla tua situazione particolare (art. 21). In quel caso non
+  vengono più usati, salvo motivi legittimi cogenti che prevalgono sui tuoi, o se servono per
+  accertare, esercitare o difendere un diritto in giudizio.
+
+La portabilità dei dati (art. 20) vale per i dati trattati in base al consenso o a un contratto. Qui
+non si usa nessuna delle due basi, quindi non si applica.
+
+Ricevi una risposta entro un mese dalla richiesta. Se la richiesta è complessa o ce ne sono molte, il
+termine può essere prorogato di due mesi: in quel caso lo vieni a sapere entro il primo mese, con i
+motivi.
+
+Puoi proporre reclamo al Garante per la protezione dei dati personali, o all'autorità di controllo
+del paese in cui risiedi abitualmente, lavori o in cui ritieni sia avvenuta la violazione (art. 77).
