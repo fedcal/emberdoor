@@ -81,7 +81,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   restart();
   const look = () => service.look(task);
   return Object.assign(world, {
-    restart, look, facts: () => tasks.facts.read(task.id), step: async () => stepOf(await tasks.facts.read(task.id)),
+    restart, look, services: () => ({ ...tasks, approvals: service }), facts: () => tasks.facts.read(task.id), step: async () => stepOf(await tasks.facts.read(task.id)),
     approve: async (more = {}) => { const { version, document, taskNow } = await look(); return service.approve(task, { version, document, taskNow, ...more }); },
     withdraw: (reason = 'I read it wrong') => service.withdraw(task, { reason }), finish: () => service.finish(task), drop: () => service.drop(task), of: () => service.of(task),
     add: (more, version = 1) => { const { text: words } = world.versions[version - 1]; const file = JSON.stringify({ schema: 'approval.v1', subject: { kind: 'analysis', id: task.key, version, document: digest.sha256(words), task: digest.sha256(JSON.stringify([task.fields.title.read, task.fields.text.read, []])) }, answer: 'yes', by: MARTA, ownWork: false, at: NOW, enforcement: 'stated', ...more }); world.there = [...world.there, file]; world.here = [...world.there]; },

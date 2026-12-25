@@ -15,9 +15,10 @@ import { approvalIn } from '../../core/tasks/rules.mjs';
 import { looksLikeToken } from '../../core/secrets.mjs';
 import { answerOn } from '../../core/tasks/step-of.mjs';
 import { textToHash } from '../../core/tasks/task.mjs';
-import { isLocal, isSame, nameOf, wordsOf } from './approval-look.mjs';
+import { isLocal, isReadAgain, isSame, nameOf, whyNotAfter, whyNotYes, wordsOf } from './approval-look.mjs';
 
-const LONGEST_REASON = 500;
+/** As much as the dialog shows whole. */
+const LONGEST_REASON = 200;
 const SHORT = 'sha256:'.length + 12;
 const say = (key, values = {}) => [`confirm.analysisApproval.${key}`, values];
 export const refused = (reason, detail) => ({ outcome: 'refused', reason, ...(detail ? { detail } : {}) });
@@ -30,32 +31,22 @@ function fileOf(approval, now) {
   return text;
 }
 
-/** Why an answer cannot be put after what is there: something of this branch was not sent yet, or the two have parted. */
-function whyNotAfter(task, found) {
-  if (found.state !== 'found') return 'analysis-not-read';
-  if (found.relation === 'apart' || found.unsent === null) return 'apart';
-  return !isLocal(task) && found.unsent.length > 0 ? 'not-sent' : null;
-}
-
 function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, now, waiting, looking }, put) {
   /** All of it, read now, with the first thing that stops a yes. */
   async function situation(folder, id) {
     const facts = await tasks.facts.read(id);
     if (!facts) return { stop: 'task-gone' };
-    const { task, analysis, taskNow } = facts;
+    const { task, taskNow } = facts;
     const [given, found] = [await looking.judging(folder, task, { fresh: true }), await analysisBranch.read(folder, task.key)];
     const right = mayApprove(given);
-    const { last, lapsed } = answerOn(facts);
-    const stop = (!analysis && 'analysis-not-read') || (analysis.blocking > 0 && 'open-question') || (analysis.missing.length > 0 && 'incomplete') || right.reason
-      || (facts.approvals === null && 'approvals-not-read') || (await waiting.read(folder, id) && 'withdrawal-waits') || (last?.answer === 'yes' && !lapsed && 'already')
-      || (found.isMerged && 'merged') || whyNotAfter(task, found);
-    return { stop: stop || null, task, taskNow, found, right, me: given.me };
+    const stop = whyNotYes({ facts, found, right, isHeld: Boolean(await waiting.read(folder, id)) });
+    return { stop, task, taskNow, found, right, me: given.me };
   }
   const isSeen = ({ found, taskNow }, seen) => found.versions.length === seen.version && found.document === seen.document && taskNow === seen.taskNow;
 
-  /** The text on the platform now. For a platform that is not read by itself yet, the last reading counts, and the page has its time. */
+  /** The text on the platform now. */
   async function whyNotThatText({ task, taskNow }) {
-    if (task.source.provider !== 'github') return null;
+    if (!isReadAgain(task)) return null;
     const read = await githubRead.read(task.id);
     if (read.state !== 'ok') return 'task-not-read';
     return digest.sha256(textToHash(read.value)) === taskNow ? null : 'task-changed';
@@ -122,7 +113,7 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
   return {
     async withdraw(task, { reason }) {
       const folder = looking.folder();
-      const why = String(reason).trim();
+      const why = String(reason).trim().replace(/\s+/g, ' ');
       if (why === '' || why.length > LONGEST_REASON) throw new CommandError('approval-reason');
       if (!isClean(why) || looksLikeToken(why)) throw new CommandError('approval-reason-form');
       if (await waiting.read(folder, task.id)) return refused('withdrawal-waits');

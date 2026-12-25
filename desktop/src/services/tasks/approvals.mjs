@@ -21,6 +21,9 @@ import { createGiving, refused } from './approval-give.mjs';
 import { createLooking, isLocal } from './approval-look.mjs';
 import { createWaiting } from './approval-waiting.mjs';
 
+/** What git said that the page has words for, as `task.write.detail.*`. */
+const SAID = Object.freeze(['branch-in-use', 'branch-moved']);
+
 /** One commit, sent when the task is of a platform. When it does not arrive it is taken away here too. */
 function createSending({ write, analysisBranch, delivery, tasks, now }) {
   async function send(folder, task, { found, made, author }) {
@@ -39,7 +42,7 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
     const author = await analysisBranch.author(folder);
     if (!author) return refused('no-author');
     const made = await write(folder, { key: task.key, seen: found.commit, make: () => text, message, author, at: now().toISOString() });
-    if (!made.ok) return refused(made.reason, made.detail);
+    if (!made.ok) return made.detail === 'apart' ? refused('apart') : refused(made.reason, SAID.find((one) => one === made.detail));
     await saved(made.commit);
     return isLocal(task) ? { outcome: 'done' } : send(folder, task, { found, made, author });
   };

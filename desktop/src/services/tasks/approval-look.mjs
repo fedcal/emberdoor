@@ -6,19 +6,48 @@
  *   shown(of).look(task)               for the page. A thing that nobody can say is null
  */
 import { changesIn } from '../../core/line-changes.mjs';
-import { branchOf, touchesIn } from '../../core/tasks/analysis.mjs';
+import { branchOf, folderOf, readAnalysis, touchesIn } from '../../core/tasks/analysis.mjs';
 import { lettingGo, mayApprove } from '../../core/tasks/may-approve.mjs';
 import { RULES_NAME, taskRulesOf } from '../../core/tasks/rules.mjs';
-import { answerOn, stepOf } from '../../core/tasks/step-of.mjs';
+import { answerOn } from '../../core/tasks/step-of.mjs';
 
 /** The list of the tasks judges many at once, and one fetch is enough for all. Before a yes it is asked again. */
 const SHARED_MS = 10_000;
 
 export const isLocal = ({ source }) => source.provider === 'local';
+/** Whether the text can be read on the platform again before a yes. Of the others the last reading counts, and the page has its time. */
+export const isReadAgain = ({ source }) => source.provider === 'github';
 export const isSame = (one, other) => Boolean(one && other) && one.provider === other.provider && one.accountId === other.accountId;
 /** A name is only for the eye. An account that the record has no name for keeps its number. */
-export const nameOf = (task, { provider, accountId }) => (provider === task.source.provider && task.names?.[accountId]) || accountId;
+const nameIn = (task, { provider, accountId }) => (provider === task.source.provider && task.names?.[accountId]) || null;
+export const nameOf = (task, account) => nameIn(task, account) ?? account.accountId;
 export const wordsOf = ({ fields: { title, text, conditions } }) => ({ title: title.read, text: text.read, conditions: conditions?.read ?? [] });
+
+/** Why an answer cannot be put after what is there: something of this branch was not sent yet, or the two have parted. */
+export function whyNotAfter(task, found) {
+  if (found.state !== 'found') return 'analysis-not-read';
+  if (found.relation === 'apart' || found.unsent === null) return 'apart';
+  return !isLocal(task) && found.unsent.length > 0 ? 'not-sent' : null;
+}
+
+/** The first thing that stops a yes, or null. The page and the press ask the same question. */
+export function whyNotYes({ facts, found, right, isHeld }) {
+  const { task, analysis, approvals } = facts;
+  if (!analysis) return 'analysis-not-read';
+  const { last, lapsed } = answerOn(facts);
+  const rows = [
+    [analysis.blocking > 0, 'open-question'], [analysis.missing.length > 0, 'incomplete'], [!right.may, right.reason], [approvals === null, 'approvals-not-read'],
+    [isHeld, 'withdrawal-waits'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
+  ];
+  return rows.find(([is]) => is)?.[1] ?? whyNotAfter(task, found);
+}
+
+/** The first words of three parts, for the card of the version. What the document does not say is null. */
+function briefOf({ text, language }) {
+  const said = readAnalysis(text, { language });
+  const wordsIn = (id) => { const one = said.ok && said.sections.find((part) => part.id === id && part.state === 'there'); return one ? text.slice(one.body, one.to).trim().split(/\r?\n[ \t]*\r?\n/)[0] : null; };
+  return { outcome: wordsIn('outcome'), estimate: wordsIn('estimate'), outside: wordsIn('outside') };
+}
 
 /** One question for all who ask together. A failure is not kept. */
 function shared(ask, now) {
@@ -80,12 +109,12 @@ export function createLooking({ filesOf, analysisBranch, mainBranchFile, githubR
       const own = await ownYes(folder, task, last);
       const yes = await waiting.yes(folder, task.id);
       const right = mayApprove(given);
-      const person = (account) => ({ name: nameOf(task, account), isMe: isSame(account, given.me) });
+      const person = (account) => ({ name: nameIn(task, account), account: account.accountId, isMe: isSame(account, given.me) });
       return {
-        state: 'found', isLocal: isLocal(task), version: found.versions.length, document: found.document, taskNow: facts.taskNow, path: found.path, branch: branchOf(task.key), readAt: task.readAt,
-        isMerged: found.isMerged, isSent: isLocal(task) || (Boolean(found.there) && found.unsent?.length === 0), step: stepOf(facts).step,
-        gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, language: found.language, letting: lettingGo(touchesIn(found.text).touches),
-        right, me: given.me && nameOf(task, given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,
+        state: 'found', isLocal: isLocal(task), version: found.versions.length, document: found.document, taskNow: facts.taskNow, path: found.path, folder: `${folderOf(task.key)}/approvals`, branch: branchOf(task.key), readsAgain: isReadAgain(task), readAt: task.readAt ?? null, brief: briefOf(found),
+        stop: whyNotYes({ facts, found, right, isHeld: Boolean(held) }),
+        gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, letting: lettingGo(touchesIn(found.text).touches),
+        right, me: given.me && person(given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,
         isRead: facts.approvals !== null, notValid, lapsed,
         last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, reason: last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes }) : null,

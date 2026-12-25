@@ -121,6 +121,15 @@ describe('a yes', () => {
     assert.equal((await approvalsWorld().approve({ taskNow: `sha256:${'0'.repeat(64)}` })).reason, 'changed');
   });
 
+  test('the page says the same first thing that stops it as the press', async () => {
+    const world = approvalsWorld();
+    const { stop, brief, folder } = await world.look();
+    assert.deepEqual([stop, brief, folder], [null, { outcome: 'Something about outcome.', estimate: 'Something about estimate.', outside: 'Something about outside.' }, 'docs/tasks/70/approvals']);
+    await world.approve();
+    assert.equal((await world.look()).stop, 'already');
+    assert.equal((await approvalsWorld({ writer: 'marta@example.invalid' }).look()).stop, 'own-work');
+  });
+
   test('who works alone may approve here too: it stays written, and nothing is sent', async () => {
     const world = approvalsWorld({ task: LOCAL(), members: [], writer: 'marta@example.invalid' });
     world.outcome = 'refused';
