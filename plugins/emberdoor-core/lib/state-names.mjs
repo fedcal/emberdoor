@@ -7,13 +7,8 @@
  * One after the start of a name, `n-$X`, is that name, and one before a known end, `$X.md`, has that end. A start that
  * is a folder or begins the name of one, there or made by the same command, is no such start: `scratch$X` is read as
  * `scratch/$X` too, and `scr$X` as `$X`.
- *
- * One output is known by its shape: `$(date +%F)` in the name of a file of `metrics/` is read as a date typed out,
- * where the call holds no other variable or output and starts nothing that could make `date` print anything else
- * (datesKnown), and the folder holds no link (withDates).
  * Node standard library only; asks the disk only where the known part of the path leads.
  */
-import { HEREDOC_SAFE_COMMANDS, startedCommands } from './heredoc-data.mjs';
 import { step, stepDisk } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,48 +17,6 @@ import { foldName } from './fold-name.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { once } from './shell-values.mjs';
 import { ALWAYS_ASKED, ALWAYS_PROTECTED } from './write-rules.mjs';
-
-/** `date` with one format whose output is digits, letters and `-_.:`: never a slash. */
-const DATE = /\$\(date (?:-u )?(["']?)\+(["']?)(?:%[FYmdHMSjs]|[-_.:T])+\2\1\)/g;
-/** Any date: what stands for one the format above prints. */
-const SOME_DATE = '2000-01-01';
-/** Commands that change nothing `date` is found by: they set no variable, function or alias, and make no link or program. */
-const LEAVES_DATE = new Set(HEREDOC_SAFE_COMMANDS.filter((n) => !['tee', 'cp', 'mv', 'rm', 'chmod', 'touch', 'test', '['].includes(n)).concat('grep'));
-
-/**
- * Does the whole call show that all it does not write out is the date of the system? Every `$` and backtick is one of
- * the dates above, and every command is one that is listed; an assignment has no name that is listed.
- */
-export function datesKnown(command) {
-  if (!command.includes('$(date ') || /[$`]/.test(command.replace(DATE, ''))) return false;
-  const commands = startedCommands(command);
-  return Boolean(commands?.every(({ words }) => !words.length || (LEAVES_DATE.has(words[0]) && !(words[0] === 'printf' && words.some((w) => w.startsWith('-v'))))));
-}
-
-/** The folder is not there, or it is a folder of its own that holds no link. */
-function holdsNoLink(folder) {
-  stepDisk();
-  try {
-    if (!fs.lstatSync(folder).isDirectory()) return false;
-    const entries = fs.readdirSync(folder, { withFileTypes: true });
-    step(entries.length);
-    return entries.length <= MAX_ENTRIES && !entries.some((e) => e.isSymbolicLink());
-  } catch (err) { return err.code === 'ENOENT'; }
-}
-
-/** An output as the reading of a word leaves it, in a call datesKnown() accepts: a date. */
-const DATED = new RegExp(`\\$?${SUBST}`, 'g');
-
-/** `<state>/metrics/<name with a date>`, written from `dir`, with the date typed out; every other word as it is. */
-export function withDates(word, dir) {
-  const at = word.lastIndexOf('/');
-  const [folder, name] = [word.slice(0, at), word.slice(at + 1)];
-  const parts = folder.split('/');
-  if (at < 0 || parts.at(-1) !== 'metrics' || !STATE_DIRS.includes(parts.at(-2))) return word;
-  const typed = name.replace(DATED, SOME_DATE);
-  if (typed === name || /[$`\\*?[{]/.test(typed)) return word;
-  return holdsNoLink(isAbsolute(folder) ? folder : `${dir}/${folder}`) ? `${folder}/${typed}` : word;
-}
 
 /** Something in a word that the command does not say, or that the shell opens. */
 const OPEN = /[$`\ufffe*?[{]/;

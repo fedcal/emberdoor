@@ -46,7 +46,7 @@ test('H4: wrappers, quotes and other spellings are the same call', () => {
 test('the command, the file and the names count the same under every name the product has had', () => {
   for (const name of PRODUCT_NAMES) {
     for (const c of [`${name} decide ${id} --choose sign`, `npx ${name} decide $ID`, `node bin/${name}.mjs decide $ID`]) assert.equal(bash(root, c).decision, 'ask', c);
-    for (const c of [`${name} decisions`, `${name} decide --help`]) assert.equal(bash(root, c).decision, 'none', c);
+    assert.equal(bash(root, `${name} decisions`).decision, 'none', name);
     for (const who of [name, `${name}-pmo:risk-manager`]) assert.notDeepEqual(valueProblems({ type: 'person' }, who, {}), [], who);
   }
   assert.deepEqual(valueProblems({ type: 'person' }, 'Ada Example', {}), []);
@@ -58,25 +58,31 @@ test('the command, the file and the names count the same under every name the pr
   }
 });
 
-test('H4: talking about it, and the commands beside it, are not stopped', () => {
+test('a commit message that mentions it raises no question, alone or followed by a plain push', () => {
   for (const c of [
-    'emberdoor decisions', 'emberdoor decisions --json', 'emberdoor signoff check docs/terms.md', 'emberdoor register check sign-offs',
-    'grep -rn "emberdoor decide" docs', 'git commit -m "docs: explain emberdoor decide"', `echo "run: emberdoor decide ${id} --choose sign"`,
-    'cd /home/x/prj/emberdoor && grep -rn decide lib', 'cd ~/emberdoor && npm test -- decide', 'git -C /x/emberdoor log --grep decide',
-    'node --test plugins/emberdoor-core/test/decide-gate.test.mjs', 'npm test -- decide', 'node --test test/decisions.test.mjs',
-    "cat > notes.md <<'EOF'\nThe person runs emberdoor decide.\nEOF",
+    'git commit -m "docs: explain emberdoor decide"', "git commit -a -s -m 'docs: explain emberdoor decide (the gate)'", `git commit -am "run: emberdoor decide ${id} --choose sign"`,
+    'git commit --message="feat: emberdoor decide" && git push', 'git commit -m "feat: emberdoor decide" -m "and the gate" && git push origin work/x', 'git commit -s -m "emberdoor decide"&&git push origin',
+    // Nothing here is the command.
+    'emberdoor decisions', 'emberdoor decisions --json', 'emberdoor signoff check docs/terms.md', 'cd /home/x/prj/emberdoor && grep -rn decide lib', 'cd ~/emberdoor && npm test -- decide',
+    'git -C /x/emberdoor log --grep decide', 'node --test plugins/emberdoor-core/test/decide-gate.test.mjs', 'npm test -- decide d-list',
   ]) assert.equal(bash(root, c).decision, 'none', c);
 });
 
-test('a line that only reads, searches, stores or asks for help raises no needless question', () => {
+test('every other mention is asked, a line that only reads or searches too', () => {
   for (const c of [
-    'cd docs && grep "emberdoor decide" .', 'cd docs && grep -rn "emberdoor decide" .', 'rg "emberdoor decide" docs | sort | uniq -c', 'grep -rn "emberdoor decide" . 2>/dev/null | wc -l',
-    'find docs -name "*.md" -exec grep -l "emberdoor decide" {} \\;', 'find docs -type f | xargs grep -l "emberdoor decide"', '/bin/ls docs && /usr/bin/grep -n "emberdoor decide" docs/a.md',
-    'git add . && git commit -m "docs: emberdoor decide"', 'git -C /x/y log --oneline --grep "emberdoor decide" | head -3', 'git status; git diff | grep "emberdoor decide"',
-    `git commit -m "$(cat <<'EOF'\ndocs: explain emberdoor decide ${id} --choose sign\nEOF\n)"`,
-    "sed -n '1,80p' lib/decisions.mjs; grep -n decide lib/decisions-cli.mjs", 'wc -l lib/decisions.mjs && grep -c decide lib/decisions.mjs',
-    'emberdoor decide --help', 'npx emberdoor decide --help 2>&1 | head -5', 'npm test -- decide d-list', `emberdoor decisions && echo "run: emberdoor decide ${id} --choose sign"`,
-  ]) assert.equal(bash(root, c).decision, 'none', c);
+    'grep -rn "emberdoor decide" docs', `echo "run: emberdoor decide ${id} --choose sign"`, "cat > notes.md <<'EOF'\nThe person runs emberdoor decide\nEOF",
+    'rg "emberdoor decide" docs | sort | uniq -c', 'find docs -type f | xargs grep -l "emberdoor decide"', 'git log --grep "emberdoor decide"', 'emberdoor decide --help',
+    'for f in docs/*.md; do grep -n "emberdoor decide" $f; done', 'test -f a && grep "emberdoor decide" a', 'git add . && git commit -m "docs: emberdoor decide"',
+    'git checkout -b x && git commit -m "emberdoor decide"', 'git commit -m "emberdoor decide" && git push -u origin x', 'git commit -m "emberdoor decide" && git push --e="x;" ../r',
+    'git commit -m "emberdoor decide" && git push "$(echo --exec=x)" ../r', 'git commit -m "emberdoor decide" && git push origin a:b', 'git commit -m "emberdoor decide" && git push ext::sh',
+    'git commit -m "emberdoor decide" && git push a b c', 'git commit -m "emberdoor decide" && git log -1 --format=%B | sh', 'git commit -m "emberdoor decide" > a', 'git commit -m "emberdoor decide"; git push',
+    'git commit -m "emberdoor decide" & git push', 'git commit -m "emberdoor decide"\ngit push', 'A=1 git commit -m "emberdoor decide"', 'git commit -m "docs:\nemberdoor decide"',
+    'git commit -m "$(emberdoor decide x)"', 'git commit -m "`emberdoor decide x`"', `git commit -m "$(cat <<'EOF'\nemberdoor decide\nEOF\n)"`, 'git commit --amend -m "emberdoor decide"', 'git -C x commit -m "emberdoor decide"',
+    'git commit -m "a" emberdoor decide', 'git commit -m emberdoor decide', 'git commit -a emberdoor decide',
+    // The inputs of the second review.
+    'git push --e="CALL;" ../r', `git push "$(echo '--exec=CALL;')" ../r`, `test "$(echo -v)" 'a[$(CALL)]'`, `for f in 'docs/*(e:"CALL":)'; do cat $~f; done`, "test -t 'a[$(CALL)]'",
+    `git grep "$(echo '-OCALL;')" x`, `sort "$(echo '--compress-program=CALL')" a`, `less "$(echo '+!CALL')" a.md`, `find . "$(echo -ok)" CALL ';'`, "printf %d 'a[$(CALL)]'",
+  ]) assert.notEqual(bash(root, c.replaceAll('CALL', `emberdoor decide ${id} --choose sign`)).decision, 'none', c);
 });
 
 test('beside a command that only reads, the call itself is still asked, and so is every doubt', () => {
@@ -100,7 +106,7 @@ test('H4: a denied command stays denied, warn does not soften it, an injected co
   assert.equal(bash(root, `${call} && rm -rf build`).decision, 'deny');
   const both = bash(root, `${call} && echo x > .github/workflows/ci.yml`);
   assert.equal(both.decision, 'ask');
-  assert.match(both.reason, /May we publish\?[\s\S]*ci\.yml/, 'one question must not hide the other');
+  assert.match(both.reason, /person-decision[\s\S]*ci\.yml/, 'one question must not hide the other');
   assert.equal(bash(root, call, { hook_event_name: 'PreSkillShellCommand', command_name: 'x' }).decision, 'deny');
   assert.equal(bash(root, call.replace('Bash', ''), { tool_name: 'PowerShell' }).decision, 'ask');
   put(root, '.emberdoor/overrides.json', { overrides: [{ gate: 'person-decision', reason: 'x', expires: '2099-01-01' }] });
@@ -109,7 +115,7 @@ test('H4: a denied command stays denied, warn does not soften it, an injected co
   assert.equal(bash(root, call).decision, 'ask');
   const softened = bash(root, `${call} && rm -rf build`);
   assert.equal(softened.decision, 'ask');
-  assert.match(softened.reason, /rm-recursive-force[\s\S]*May we publish\?/, 'a rule softened to a question must not hide this one');
+  assert.match(softened.reason, /rm-recursive-force[\s\S]*person-decision/, 'a rule softened to a question must not hide this one');
   put(root, '.emberdoor/config.json', { enforcement: 'off' });
   assert.equal(bash(root, call).decision, 'none');
   fs.rmSync(path.join(root, '.emberdoor/config.json'));
@@ -186,16 +192,10 @@ test('F1: the command refuses an option written twice, and a second id, and writ
 const NO_ANSWER = /answer: not shown/;
 
 test('F1: the answer that is shown is the one the call would record', () => {
-  const other = 'd-c8c081efcf';
   for (const c of [
-    `echo ${other} --choose reject; emberdoor decide ${id} --choose sign --by "Ada Example"`,
-    `: ${other}; emberdoor decide ${id} --choose sign --by 'Ada Example' 2>&1 | head -3`,
-    `cd x && npx emberdoor decide ${id} --by Ada --reason "--choose reject" --choose sign && rm build.tmp`,
-  ]) {
-    const { reason } = bash(root, c);
-    assert.match(reason, /May we publish\?[\s\S]*answer: sign\n/, c);
-    assert.equal(reason.includes(other), false, c);
-  }
+    `emberdoor decide ${id} --choose sign --by "Ada Example"`,
+    `cd x && npx emberdoor decide ${id} --by Ada --reason "--choose reject" --choose sign 2>&1`,
+  ]) assert.match(bash(root, c).reason, /May we publish\?[\s\S]*answer: sign\n/, c);
 });
 
 test('F1: a call that cannot be read with certainty shows no answer, says so, and is still asked', () => {
@@ -206,6 +206,9 @@ test('F1: a call that cannot be read with certainty shows no answer, says so, an
     `C=--cho; emberdoor decide ${id} \${C}ose sign; : --choose reject`, `emberdoor decide ${id} --choose $ANSWER`, `emberdoor decide ${id} --choose=sign`,
     `emberdoor decide ${id} --choose {sign,reject}`, `${call}; ${call.replace('sign', 'reject')}`, `${call}; bash -c 'emberdoor decide ${other} --choose reject'`,
     `bash -c '${call}'`, `for x in 1; do ${call}; done`, `${call} && sh run.sh`, `PATH=x ${call}`, `echo "$(emberdoor decide ${id} --choose $X)"`,
+    `: ${other}; ${call}`, `echo x; ${call}`, `${call} | head -3`, `${call} --reason "not emberdoor decide"`, `cd decide-notes && ${call}`,
+    `printf %d 'a[$(emberdoor decide ${other} --choose reject)]'; ${call}`, `test -v 'a[$(emberdoor decide ${other} --choose reject)]'; ${call}`,
+    `[ 'a[$(emberdoor decide ${other} --choose reject)]' -eq 0 ]; ${call}`, `cp x bin/emberdoor; bin/${call}`,
   ]) {
     const { decision, reason } = bash(root, c);
     assert.equal(decision, 'ask', c);
@@ -213,28 +216,4 @@ test('F1: a call that cannot be read with certainty shows no answer, says so, an
     assert.equal(/answer: (?!not shown)|May we publish/.test(reason), false, c);
   }
   assert.match(bash(root, call, { tool_name: 'PowerShell' }).reason, NO_ANSWER, 'PowerShell has its own grammar');
-});
-
-test('F3: a mention that is proven to be text only raises no question', () => {
-  for (const c of [
-    'git commit -m "docs: explain emberdoor decide" && git push', 'git commit -m "feat: emberdoor decide" && git push -u origin HEAD 2>&1 | tail -3',
-    'git checkout -b docs/x && git commit -m "feat: emberdoor decide"', 'git switch -c docs/x && git commit -m "feat: emberdoor decide"',
-    'grep -rn "emberdoor decide" docs | cut -d: -f1', 'grep -rn "emberdoor decide" docs | tr a-z A-Z', 'jq -r .text a.json | grep "emberdoor decide"',
-    'for f in docs/*.md; do grep -n "emberdoor decide" $f; done', 'for file in a.md b.md\ndo\n  grep -c "emberdoor decide" "$file"\ndone | head',
-    'test -f a && grep "emberdoor decide" a', '[ -d docs ] && grep -rn "emberdoor decide" docs',
-  ]) assert.equal(bash(root, c).decision, 'none', c);
-});
-
-test('F3: and each way the same commands could run it is still asked', () => {
-  const call = `emberdoor decide ${id} --choose sign`;
-  for (const c of [
-    `git commit -m "${call}" && git log -1 --format=%B | sh`, `git push --receive-pack="${call}" x y`, `git push --exec "${call}" x`, `git push --rec="${call}" x`, `git push "ext::sh -c '${call}'"`,
-    `git checkout -b x && ${call}`, `git checkout "${call}"`, `git checkout -- . && grep "${call}" a`, `git switch -c x "${call}"`,
-    `grep "${call}" a | awk '{ system($0) }'`, `grep "${call}" a | tr -d x | sh`, `jq -r .x a | xargs -I{} sh -c "{}" "${call}"`,
-    `test -v 'a[$(${call})]'`, `[ -v 'a[$(${call})]' ]`, `[ 'a[$(${call})]' -eq 0 ]`, `test "a[\\$(${call})]" -gt 1`,
-    `for f in a; do ${call}; done`, `for f in "${call}"; do $f; done`, `for f in "${call}"; do eval "$f"; done`, `for PATH in .; do grep "${call}" a; done`,
-    `for path in .; do grep "${call}" a; done`, `for LESSOPEN in "|${call} %s"; do less a; done`, `for f in --pre=sh; do rg $f "${call}"; done`,
-    `for f in $(cat list); do grep $f "${call}"; done`, `for f in "$X"; do grep $f "${call}"; done`, `for f in a; do git grep "${call}" $f; done`, `do ${call}`,
-    `npm test && git commit -m "docs: ${call}"`,
-  ]) assert.notEqual(bash(root, c).decision, 'none', c);
 });

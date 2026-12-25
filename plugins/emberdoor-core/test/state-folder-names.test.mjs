@@ -92,6 +92,10 @@ describe('a last part that is known only when the shell runs', () => {
   });
 });
 
+test('a file of metrics whose name is computed is asked', async () => {
+  assert.deepEqual(await others(['echo x >> S/metrics/$(date +%F).jsonl', 'echo x > "S/metrics/$(date +%F).json"'], ASKED), []);
+});
+
 describe('a last part that is known, or that can be no such file', () => {
   test('passes', async () => {
     assert.deepEqual(await others(['X=ay.txt; echo x > S/del$X', 'for f in ay.txt ow.md; do echo x > S/del$f; done', 'X=a; echo x > S/scratch/$X', 'for f in a b; do echo x > S/scratch/$f; done', 'X=a.md; echo x > "S/scratch/${X%.md}"',

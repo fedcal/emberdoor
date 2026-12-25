@@ -5,7 +5,7 @@
  *
  *   decideCall(text)             { id, choice } or null. It looks for words and not for a command line:
  *                                the call may sit in `bash -c`, in Python, behind a variable. Whether the
- *                                words are only text is asked next (lib/only-reads.mjs); in doubt, the
+ *                                words are only the message of a commit is asked next (lib/only-reads.mjs); in doubt, the
  *                                person is asked. A name put together at run time is not found: the
  *                                command itself refuses a shell opened by Claude Code.
  *   decideReason(call, root)     what the person is asked, with the question that waits and the answer.
@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { decideArgs } from './decide-args.mjs';
-import { HEREDOC_SAFE_COMMANDS, startedCommands } from './heredoc-data.mjs';
+import { startedCommands } from './heredoc-data.mjs';
 import { timeLeft } from './judge-budget.mjs';
 import { EMBERDOOR as COMMAND } from './only-reads.mjs';
 import { clean, cut } from './printable.mjs';
@@ -25,31 +25,30 @@ const LOOKUP_MS = 3000;
 /** With less than this left the list is not asked for: the person is asked all the same. */
 const LEAST_MS = 100;
 const SHOWN = 300;
-const NOT_SHOWN = 'question and answer: not shown: this command does not say with certainty which one thing and which one answer it would record.\nanswer: not shown. Write the one call out in full, on its own, to see them here.';
+const NOT_SHOWN = 'question and answer: not shown: this command does not say with certainty which one thing and which one answer it would record: it holds more than the one call, mentions it a second time, or does not write it out.\nanswer: not shown. Write the one call out in full, on its own, to see them here.';
 const MODULE = /(?:^|\/)decisions(?:-cli)?\.mjs$/;
 const CALLED = /(?:^|\.)decide(?:Command)?$/;
 const ITEM = /^d-[0-9a-f]+$/i;
 /** What the shell may still change in a word it is given: a variable, an output, a pattern, a list, a home folder. */
 const OPEN = /[$`{*?[~\ufffe]|^=/;
-/** Commands that cannot run their arguments, their input or a file: beside one call, only that call records. */
-const INERT = new Set(HEREDOC_SAFE_COMMANDS);
 
 /** The words, whatever quotes them. A backslash is an escape in one reading and a Windows path in the other. */
 const wordsOf = (text) => text.replace(/['"`]/g, '').split(/[\s,;|&()<>=[\]{}$]+/);
 
 /**
  * The id and the answer the command line would record, or nothing. Shown only when the call is written out: one
- * call of the command itself, every word as the command gets it, and beside it nothing that could run another.
- * What is shown to a person must be what would be recorded, so every doubt shows no answer.
+ * call of the command itself, every word as the command gets it, beside it only `cd`, and no other word that
+ * mentions it. Another command could run a second call or replace the program, so every doubt shows no answer.
  */
 function recorded(command) {
+  const commands = (command === null ? null : startedCommands(command)) ?? [{ words: [''] }];
   const calls = [];
-  for (const { words } of (command === null ? null : startedCommands(command)) ?? [{ words: [''] }]) {
+  for (const { words } of commands) {
     const at = ['npx', 'node'].includes(words[0]) ? 1 : 0;
     if (COMMAND.test(words[at] ?? '') && words[at + 1] === 'decide') calls.push(words.slice(at + 2));
-    else if (words.length && !INERT.has(words[0])) return NOTHING;
+    else if (words.length && (words[0] !== 'cd' || words.some((w) => /decide/i.test(w)))) return NOTHING;
   }
-  if (calls.length !== 1 || calls[0].some((w) => OPEN.test(w))) return NOTHING;
+  if (calls.length !== 1 || calls[0].some((w) => OPEN.test(w) || /decide/i.test(w))) return NOTHING;
   const { id, answer, problem } = decideArgs(calls[0]);
   return problem ? NOTHING : { id, choice: answer.choose ?? null };
 }
