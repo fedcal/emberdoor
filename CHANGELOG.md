@@ -38,9 +38,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Changed
 
-- **New questions and refusals, also for a project that sets nothing.** Everything else decides as before. In a session that
-  nobody watches (`claude -p`) a question is a refusal. `"enforcement": "off"` turns off all of them except the third, with
-  every other gate; the narrower switch, where there is one, is beside each.
+- **New questions and refusals, also for a project that sets nothing.** The list is complete as far as the earlier gate
+  tests show. In a session that nobody watches (`claude -p`) a question is a refusal. `"enforcement": "off"` turns off all of
+  them except the third, with every other gate; the narrower switch, where there is one, is beside each.
   - **A commit with a credential in it is refused**, with the file and the line and never the value. A commit that cannot be
     searched is asked about: a new file above 1 MiB, more than 500 new files, more than 32 MiB of changes, or git that does
     not answer in time. Off: `"secretScan": false`, which also stops the search in the files Claude writes.
@@ -48,11 +48,15 @@ lockstep: one release number, one tag `vX.Y.Z`.
     message lists them. With `--force` it was a question before. To be asked instead: `"securityLevels": { "git": "relaxed" }`,
     which holds for all of git; a build folder can go in `rebuildablePaths`.
   - **A change to the other files that configure Emberdoor is asked about**, as one to `config.json` already was: your own file
-    in `~/.config/emberdoor/`, `config.local.json`, the managed file and `rules.json`. From the shell it is refused. No switch.
+    in `~/.config/emberdoor/`, `config.local.json`, the managed file and `rules.json`. From the shell it is refused, and so is a
+    wider command that would take the configuration with it, such as `find . -type f -delete` or `rm -r` of the whole project,
+    which was a question before. No switch.
   - **`hooks-off` also asks** when a plugin of Emberdoor is taken off the list of enabled ones, and before
     `claude plugin disable` or `uninstall` of one. No narrower switch.
   - **A record under `.emberdoor/industry/` is refused** when its `state` or `rollup` is not one of the listed values, for
     example `compliant`. No narrower switch.
+  - **A check that cannot read its input says so instead of staying silent.** The two at the end of a turn block once and pass
+    the next time; the new one on Read and Grep refuses the call. No narrower switch.
   - **Three notes, which stop nothing:** a commit message that is not in the Conventional Commits form (off:
     `"commitMessage": "off"`), a larger source change with no approved design, and one more fix after three that failed (off:
     `"disciplines": { "design": "off", "debug": "off" }`).
