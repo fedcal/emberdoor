@@ -24,6 +24,10 @@ SSR/hydration cost, transfer-state and double-fetch elimination, third-party scr
 governance, caching and compression headers as they affect delivery, and Lighthouse CI
 wiring in the pipeline.
 
+**Angular only.** The budgets, commands and fixes below are written for Angular. For React, Next.js or
+another framework, say that no asset here covers its frontend budget, and apply only the Core Web Vitals
+targets, after reading them on the official page.
+
 **Deliberately NOT covered.**
 
 | Concern | Owner |
