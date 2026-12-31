@@ -77,5 +77,5 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
     engine: port, factsOf: (id) => tasks.facts.read(id), teamOf, note,
     onRecord: (listener) => dataStore.subscribe(({ collection, id }) => { if (TASKS.test(collection) && typeof id === 'string') listener(id); }),
   });
-  return { engine, runs, engineCheck };
+  return { engine, runs: Object.freeze({ ...runs, homeOf: branch.mainOf }), engineCheck };
 }
