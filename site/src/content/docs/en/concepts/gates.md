@@ -252,6 +252,7 @@ Every hook also stops reading its input at two limits, declared per hook in the 
 | `guard-bash` | `emberdoor-core` | `gate` | `PreToolUse`, `Bash\|Monitor` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
 | `guard-bash` | `emberdoor-core` | `gate` | `PreToolUse`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
 | `guard-write` | `emberdoor-core` | `gate` | `PreToolUse`, `Write\|Edit\|NotebookEdit` | `enforcement` | 2000 ms, 32 MiB | `deny` | `deny` |
+| `guard-read` | `emberdoor-core` | `gate` | `PreToolUse`, `Read\|Grep` | `enforcement` | 2000 ms, 32 MiB | `deny` | `deny` |
 | `connector-gate` | `emberdoor-core` | `gate` | `PreToolUse`, `mcp__.*` | `enforcement`, `connectors.gate` | 2000 ms, 32 MiB | `deny` | `deny` |
 | `guard-bash` | `emberdoor-core` | `gate` | `PreSkillShellCommand`, `Bash` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
 | `guard-bash` | `emberdoor-core` | `gate` | `PreSkillShellCommand`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |

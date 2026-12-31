@@ -96,6 +96,7 @@ const CASES = [
   C('guard-bash:pwsh-allow', 'emberdoor-core', 'guard-bash.mjs', 'PreToolUse', 'PowerShell', ps('Get-ChildItem src')),
   C('guard-bash:skill-shell', 'emberdoor-core', 'guard-bash.mjs', 'PreSkillShellCommand', 'Bash', bash('git status', 'PreSkillShellCommand')),
   C('guard-bash:skill-pwsh', 'emberdoor-core', 'guard-bash.mjs', 'PreSkillShellCommand', 'PowerShell', ps('Get-Location', 'PreSkillShellCommand')),
+  C('guard-read:allow', 'emberdoor-core', 'guard-read.mjs', 'PreToolUse', 'Read', { hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: path.join(proj, 'src/existing.ts') }, session_id: SESSION }),
   C('guard-write:allow-new-small', 'emberdoor-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/new.ts', 'export const x = 1;\n')),
   C('guard-write:allow-new-1MB', 'emberdoor-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/big.ts', bigContent)),
   C('guard-write:block-secret', 'emberdoor-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/config.ts', `const key = "${fakeKey}";`)),

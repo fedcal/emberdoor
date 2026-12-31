@@ -28,6 +28,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `handoffSummaryTokenBudget` | `number` | `300` | a positive number | subagent-firewall hook (hard cap); `blackboard_write` reply text |
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | every blocking hook |
 | `protectedPaths` | `string[]` | 42 globs, [listed below](#default-protected-paths) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | guard-write hook (protected-path gate) |
+| `secretPaths` | `string[]` | `[]` | an array of glob strings, such as ["**/secrets.yml"] | guard-read and guard-bash hooks ([secret-path-read](/en/reference/gates/secret-path-read/) gate) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | guard-write hook (read-before-write gate) |
 | `hookTiming` | `boolean` | `true` | true or false | every hook (hook_timing event, lib/emberdoor.mjs) |
 | `hookStdin` | `object` | unset (gate on, no custom tool classes) | an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero | every hook, before it reads its input ([hookStdin](#hookstdin)); `emberdoor doctor` |
@@ -140,6 +141,15 @@ one misses.
 - With two state folders, or a team lock, the strictest level of each category holds.
 
 The network rule reads the text of a command. It is not an egress firewall.
+
+### `secretPaths`
+
+Names of files that hold credentials in this project, added to the built-in list of the gate
+[`secret-path-read`](/en/reference/gates/secret-path-read/). A name can only be added, never taken from the built-in list.
+
+```json
+{ "secretPaths": ["**/vault.yml", "config/credentials/**"] }
+```
 
 ### `learning`
 
@@ -413,6 +423,7 @@ one of these messages per mistake. The probe value is what the generator wrote t
 | `handoffSummaryTokenBudget` has the wrong type (probe value: `null`) | `config.json: "handoffSummaryTokenBudget" must be a positive number, got null — using the built-in default instead` |
 | `enforcement` has the wrong type (probe value: `null`) | `config.json: "enforcement" must be one of "gate", "warn", "off", got null — using the built-in default instead` |
 | `protectedPaths` has the wrong type (probe value: `null`) | `config.json: "protectedPaths" must be an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock"), got null — using the built-in default instead` |
+| `secretPaths` has the wrong type (probe value: `null`) | `config.json: "secretPaths" must be an array of glob strings, such as ["**/secrets.yml"], got null — using the built-in default instead` |
 | `readBeforeWrite` has the wrong type (probe value: `null`) | `config.json: "readBeforeWrite" must be true or false, got null — using the built-in default instead` |
 | `hookTiming` has the wrong type (probe value: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
 | `hookStdin` has the wrong type (probe value: `null`) | `config.json: "hookStdin" must be an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero, got null — using the built-in default instead` |

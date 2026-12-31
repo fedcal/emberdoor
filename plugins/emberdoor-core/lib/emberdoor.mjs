@@ -88,7 +88,7 @@ export function policyChain(cwd) {
 }
 
 /** The settings every governing project level votes on; the others are the nearest level's own. */
-const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale', 'securityLevels'];
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale', 'securityLevels', 'secretPaths'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
@@ -104,7 +104,7 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBefor
  *  - `enforcement`: the strictest level (`gate` > `warn` > `off`); a `.emberdoor/` without a
  *    config.json votes the defaults, i.e. armed.
  *  - `secretScan`, `readBeforeWrite`, `connectors.gate`: on unless EVERY vote is off.
- *  - `protectedPaths`: the union.
+ *  - `protectedPaths`, `secretPaths`: the union.
  *  - `connectors.toolClasses`: `outward` and `irreversible` patterns are the union; `read` and
  *    `local` patterns (which exempt a tool from the gate) only when EVERY governing config lists
  *    the same pattern.
@@ -233,6 +233,7 @@ function configDefaults() {
     handoffSummaryTokenBudget: 300,
     enforcement: 'gate', // 'gate' | 'warn' | 'off'
     protectedPaths: [...DEFAULT_PROTECTED_PATHS],
+    secretPaths: [],
     readBeforeWrite: true,
     secretScan: true,
     verifyOnStop: true,
@@ -321,6 +322,7 @@ const CONFIG_RULES = {
     check: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
     expected: 'an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock")',
   },
+  secretPaths: { check: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'), expected: 'an array of glob strings, such as ["**/secrets.yml"]' },
   readBeforeWrite: bool,
   hookTiming: bool,
   hookStdin: HOOK_STDIN_RULE,

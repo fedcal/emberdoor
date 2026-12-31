@@ -75,6 +75,8 @@ for (const enforcement of ENFORCEMENT) {
   add(`project folder | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, `mv ${root} ../elsewhere`), { gate: 'emberdoor-config-write' });
   add(`second state folder | ${enforcement}`, { config: set({ enforcement }) }, write('.foundry/memory/a.md', 'x'), { gate: 'second-state-folder' });
   add(`a person's decision | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, 'emberdoor decide record --title x --by Ada'), { gate: 'person-decision' });
+  add(`hooks of git | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, 'git push --no-verify'), { gate: 'git-hook-bypass' });
+  add(`a file of credentials | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, 'cat .env'), { gate: 'secret-path-read' });
   add(`own configuration, tool | ${enforcement}`, { config: set({ enforcement }) }, write('.emberdoor/overrides.json', '{}'), { gate: 'emberdoor-config' });
   add(`unreadable | ${enforcement}`, { config: set({ enforcement }) }, (root) => runHook(GUARD_WRITE, { cwd: root, tool_name: 'Write' }, root), { gate: 'unreadable-input' });
   for (const gate of FLAG) {
@@ -117,8 +119,9 @@ describe('the hooks and the table of levels take the same decision', () => {
   });
 
   test('every row of the table that can fire today is among them', () => {
-    // Asked only where the rule on the configuration files does not answer first: test/shell-questions.test.mjs.
-    const covered = new Set([...cases.map((c) => c.call.gate), 'project-folder-removal']);
+    // Two that need more than a call: the first where the rule on the configuration files does not answer before it
+    // (test/shell-questions.test.mjs), the second a repository with a large file (test/commit-scan.test.mjs).
+    const covered = new Set([...cases.map((c) => c.call.gate), 'project-folder-removal', 'commit-scan']);
     const needed = table.categories.flatMap((c) => c.rows.flatMap((r) => r.gates)).concat(table.floors.flatMap((f) => f.gates)).filter((g) => !g.startsWith('secret:'));
     assert.deepEqual(needed.filter((g) => !covered.has(g)), []);
   });

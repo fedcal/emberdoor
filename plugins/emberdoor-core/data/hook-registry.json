@@ -57,7 +57,14 @@
         "enforcement",
         "protectedPaths",
         "secretScan",
-        "runtime.unsupported"
+        "runtime.unsupported",
+        "defaultBranchCommit",
+        "secretPaths",
+        "securityLevels.shell",
+        "securityLevels.git",
+        "securityLevels.network",
+        "securityLevels.fileWrites",
+        "securityLevels.secrets"
       ],
       "failure": {
         "crash": "deny",
@@ -87,7 +94,38 @@
         "secretScan",
         "protectedPaths",
         "readBeforeWrite",
-        "runtime.unsupported"
+        "runtime.unsupported",
+        "securityLevels.fileWrites",
+        "securityLevels.secrets"
+      ],
+      "failure": {
+        "crash": "deny",
+        "unreadableInput": "deny"
+      },
+      "stdin": {
+        "idleMs": 2000,
+        "maxBytes": 33554432,
+        "onLimit": "deny"
+      }
+    },
+    "guard-read.mjs": {
+      "id": "guard-read",
+      "class": "gate",
+      "summary": "Records, asks about or denies a read of a file that usually holds credentials, by the level of `secrets`.",
+      "requiresInit": true,
+      "switches": [
+        {
+          "key": "enforcement",
+          "off": [
+            "off"
+          ]
+        }
+      ],
+      "keys": [
+        "enforcement",
+        "secretScan",
+        "secretPaths",
+        "securityLevels.secrets"
       ],
       "failure": {
         "crash": "deny",
@@ -123,7 +161,8 @@
         "connectors.gate",
         "connectors.toolClasses",
         "scale",
-        "runtime.unsupported"
+        "runtime.unsupported",
+        "securityLevels.connectors"
       ],
       "failure": {
         "crash": "deny",

@@ -141,6 +141,37 @@
               "override": false
             }
           }
+        },
+        {
+          "gates": [
+            "git-hook-bypass"
+          ],
+          "what": "skipping the hooks of git",
+          "hook": "guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; an alias or a hooks folder set outside the session"
+            },
+            "standard": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; an alias or a hooks folder set outside the session"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; an alias or a hooks folder set outside the session; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; an alias or a hooks folder set outside the session",
+              "override": false
+            }
+          }
         }
       ]
     },
@@ -322,6 +353,68 @@
               "decision": "deny",
               "label": "enforced",
               "limit": "a credential whose shape no pattern knows; a write made by a program the agent starts"
+            }
+          }
+        },
+        {
+          "gates": [
+            "secret-path-read"
+          ],
+          "what": "reading a file that holds credentials",
+          "hook": "guard-read, guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "a read made by a program the agent starts; a search of the whole folder above the file; a file whose name is not on the list"
+            },
+            "standard": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "a read made by a program the agent starts; a search of the whole folder above the file; a file whose name is not on the list"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a read made by a program the agent starts; a search of the whole folder above the file; a file whose name is not on the list; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a read made by a program the agent starts; a search of the whole folder above the file; a file whose name is not on the list",
+              "override": false
+            }
+          }
+        },
+        {
+          "gates": [
+            "commit-scan"
+          ],
+          "what": "a commit that cannot be looked through",
+          "hook": "guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a commit made by a script, an alias or another git command; a folder the command does not tell; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a commit made by a script, an alias or another git command; a folder the command does not tell; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a commit made by a script, an alias or another git command; a folder the command does not tell; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a commit made by a script, an alias or another git command; a folder the command does not tell",
+              "override": false
             }
           }
         }

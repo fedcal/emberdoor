@@ -67,6 +67,18 @@ function innerTexts(name, args) {
   return at !== -1 && args[at + 1] ? [args[at + 1]] : [];
 }
 
+/** The variables set for this command alone: `SKIP=lint git commit`. */
+function assignments({ words, args }, values, state) {
+  return words.slice(0, words.length - args.length - 1).map((w) => /^([A-Za-z_]\w*)=(.*)$/s.exec(w)).filter(Boolean)
+    .map(([, name, value]) => [name, received(value, values, state)]);
+}
+
+/** The files after a `<`; a here-string and a heredoc hold text, not a file's name. */
+const readsFrom = (words) => words.flatMap((w, i) => {
+  const m = /^\d*<(?![<>&])(.*)$/s.exec(w);
+  return m ? [m[1] || words[i + 1] || ''] : [];
+}).filter(Boolean);
+
 function commandsIn(text, start, depth) {
   const out = [];
   const { segments, meta } = tokenize(text, { dqEscapes: !start.pwsh });
@@ -84,14 +96,18 @@ function commandsIn(text, start, depth) {
       return;
     }
     if (!seg.name) return;
+    const more = { vars: assignments(seg, values, state), reads: readsFrom(words).map((w) => received(w, values, state)) };
     const from = STARTS.has(seg.name) ? args.findIndex((a) => STARTED.has(commandName(a ?? ''))) : -1;
-    out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd });
+    out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd, ...more } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd, ...more });
     if (depth < MAX_DEPTH) for (const inner of innerTexts(seg.name, args)) out.push(...commandsIn(inner, state, depth + 1));
   });
   return out;
 }
 
-/** @returns {{ name: string, args: (string|null)[], cwd: string|null }[]} `args`: null for one that is not known. */
+/**
+ * @returns {{ name: string, args: (string|null)[], cwd: string|null, vars: [string, string|null][], reads: (string|null)[] }[]}
+ * null for a word that is not known. `vars`: set for that command alone. `reads`: the files after a `<`.
+ */
 export function placedCommands(command, cwd, { pwsh = false } = {}) {
   const start = { cwd: cwd ? toPosix(cwd) : null, pwsh };
   if (pwsh) return commandsIn(shellReadings(command, { pwsh }).at(-1), start, 0);

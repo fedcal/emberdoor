@@ -45,7 +45,7 @@ const defaults = withConfig(null, (d) => readConfig(d).config);
 
 const KEYS = ruleKeys();
 const TYPE = {
-  indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
+  indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]', secretPaths: 'string[]',
   readBeforeWrite: 'boolean', defaultBranchCommit: 'string', hookTiming: 'boolean', hookStdin: 'object', secretScan: 'boolean', securityLevels: 'object', verifyOnStop: 'boolean', memoryRetrieval: 'object',
   tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', learning: 'object', overheadBudget: 'object', verify: 'object', tdd: 'object',
   stacks: 'object',
@@ -58,6 +58,7 @@ const READERS = {
   handoffSummaryTokenBudget: { files: ['hooks/subagent-firewall.mjs', 'mcp/server.mjs'], en: 'subagent-firewall hook (hard cap); `blackboard_write` reply text', it: 'hook subagent-firewall (limite rigido); testo di risposta di `blackboard_write`' },
   enforcement: { files: ['hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs', 'hooks/subagent-firewall.mjs', 'hooks/stop-verify.mjs'], en: 'every blocking hook', it: 'ogni hook bloccante' },
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
+  secretPaths: { files: ['hooks/guard-read.mjs', 'hooks/guard-bash.mjs'], en: 'guard-read and guard-bash hooks ([secret-path-read](/en/reference/gates/secret-path-read/) gate)', it: 'hook guard-read e guard-bash (gate [secret-path-read](/it/reference/gates/secret-path-read/))' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
   defaultBranchCommit: { files: ['hooks/guard-bash.mjs'], en: 'guard-bash hook ([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/) gate)', it: 'hook guard-bash (gate [git-commit-default-branch](/it/reference/gates/git-commit-default-branch/))' },
   verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
@@ -95,6 +96,7 @@ const ALLOWED = {
   handoffSummaryTokenBudget: () => `${expectedOf('handoffSummaryTokenBudget')}`,
   enforcement: () => `${expectedOf('enforcement')}`,
   protectedPaths: () => `${expectedOf('protectedPaths')}`,
+  secretPaths: () => expectedOf('secretPaths'),
   readBeforeWrite: () => expectedOf('readBeforeWrite'),
   defaultBranchCommit: () => expectedOf('defaultBranchCommit'),
   hookTiming: () => expectedOf('hookTiming'),

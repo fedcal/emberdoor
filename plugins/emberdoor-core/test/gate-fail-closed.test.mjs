@@ -94,6 +94,11 @@ const MISSING_FIELD = {
     ['Write with a non-string content', { hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: '/x/a.txt', content: { v: LEAK } } }, /tool_input\.content is missing or not a string on a Write/],
     ['Edit without new_string', { hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: '/x/a.txt', old_string: LEAK } }, /tool_input\.new_string is missing or not a string on an Edit/],
   ],
+  'guard-read.mjs': [
+    ['Read without tool_input', { hook_event_name: 'PreToolUse', tool_name: 'Read' }, /tool_input is missing or not an object/],
+    ['Read without a file path', { hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { path: LEAK } }, /tool_input\.file_path is missing or not a string/],
+    ['Grep with a non-string path', { hook_event_name: 'PreToolUse', tool_name: 'Grep', tool_input: { pattern: 'x', path: [LEAK] } }, /tool_input\.path is not a string/],
+  ],
   'connector-gate.mjs': [
     ['an MCP call without tool_name', { hook_event_name: 'PreToolUse', tool_input: { to: LEAK } }, /tool_name is missing or not a string/],
     ['a non-string tool_name', { hook_event_name: 'PreToolUse', tool_name: { name: `mcp__acme__send_${LEAK}` } }, /tool_name is missing or not a string/],

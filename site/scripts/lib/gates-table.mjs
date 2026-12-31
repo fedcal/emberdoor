@@ -11,6 +11,9 @@ export const DECISION = {
   'ask-shell': { en: 'ask at `gate` and at `warn` (a skill-injected command: deny)', it: 'ask con `gate` e con `warn` (comando iniettato da una skill: deny)' },
   'ask-commit': { en: 'by `defaultBranchCommit`: ask (default) or deny (a skill-injected command: deny)', it: 'secondo `defaultBranchCommit`: ask (predefinito) o deny (comando iniettato da una skill: deny)' },
   'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
+  // By the level of the category (ADR-0005). The skill-injected command cannot ask, so there an ask is a denial.
+  levelled: { en: 'by `securityLevels`: recorded at `relaxed` and `standard`, ask at `strict`, deny at `locked`', it: 'secondo `securityLevels`: registrato a `relaxed` e `standard`, ask a `strict`, deny a `locked`' },
+  'levelled-ask': { en: 'by `securityLevels`: ask, and deny at `locked`', it: 'secondo `securityLevels`: ask, e deny a `locked`' },
   stop: { en: 'block at `gate` and at `warn`', it: 'block con `gate` e con `warn`' },
   // strike-check follows its own key, not `enforcement`.
   'stop-strike': { en: 'by `lateralStrike`: `block` blocks, `warn` adds context', it: 'secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto' },
@@ -20,6 +23,7 @@ export const SWITCH = {
   'git-commit-default-branch': '`defaultBranchCommit: "off"`',
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`', 'person-decision': '`enforcement: "off"`',
+  'secret-path-read': '`secretScan: false`', 'commit-scan': '`secretScan: false`',
   'hooks-off': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 

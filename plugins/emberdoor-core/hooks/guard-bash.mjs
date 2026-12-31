@@ -51,6 +51,10 @@
  * Ordinary work that can cost some (issue #270). Forced removal of a worktree or a branch, `git stash -u`, a commit on
  * the default branch and removal of the project's folder ESCALATE under gate ids of their own. Why each is a question
  * and not a refusal is in lib/shell-questions.mjs.
+ *
+ * Gates with a security level (ADR-0005, ROADMAP M97). A command that skips the hooks of git, or prints a file that holds
+ * credentials, is only recorded unless the project sets a level. What a `git commit` would add is searched for
+ * credentials (lib/commit-scan.mjs): one that is found is DENIED as a write of it is, with the file, the line and the kind.
  */
 import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, emit, recordMetric, idText,
@@ -61,7 +65,7 @@ import { writesAnyLayer, writesOwnConfig } from '../lib/config-write-rule.mjs';
 import { UNCHECKED } from '../lib/layer-command.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { HOOKS_OFF_WHY, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
-import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
+import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, secretsScanned, protectedReason, shown } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { hasState, stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
@@ -69,6 +73,10 @@ import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
+import { placedCommands } from '../lib/placed-commands.mjs';
+import { BYPASS, BYPASS_WHY, hookBypass } from '../lib/hook-bypass.mjs';
+import { SECRET_READ, SECRET_READ_WHY, secretRead } from '../lib/secret-paths.mjs';
+import { COMMIT_SECRET, UNSCANNED, UNSCANNED_WHY, commitScan } from '../lib/commit-scan.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
 
@@ -265,7 +273,7 @@ const RULES = [
  * same files (its switchboard rule: always asked); this is the same decision for the shell.
  */
 const CONFIG_RULE = RULES.find((r) => r.id === 'emberdoor-config-write');
-const NEVER_OVERRIDABLE = new Set([CONFIG_RULE.id]);
+const NEVER_OVERRIDABLE = new Set(['emberdoor-config-write']);
 const NO_OVERRIDE = 'This rule has no override: the files it guards decide which rules can be overridden.';
 
 /** The longest command the rules are run on; see the cap in the main flow below. */
@@ -446,6 +454,41 @@ if (second) {
   decide('PreToolUse', 'deny', secondFolderReason(second));
 }
 
+// The simple commands of the call, read once and only when a check below needs them.
+let placedOnce = null;
+const placed = () => (placedOnce ??= placedCommands(text, sessionCwd, { pwsh: tool === POWERSHELL }));
+
+const commit = secretsScanned(cfg) ? commitScan(text, placed) : null;
+if (commit?.secret) {
+  const { detector, file, line } = commit.secret;
+  recordMetric(root, { kind: 'gate_blocked', gate: `secret:${detector.id}`, tool, file: shown(file), ...skillFields });
+  decide('PreToolUse', 'deny', `${secretReason(detector, 'this commit')}\n${COMMIT_SECRET({ file: shown(file), line })}\nThis rule has no override.`);
+}
+
+/** The checks whose answer is the level of their category, also where the project sets none (ADR-0005, answer 2). */
+function levelledQuestions() {
+  const bypass = hookBypass(text, placed);
+  const read = secretsScanned(cfg) ? secretRead(text, placed, { more: cfg.secretPaths }) : null;
+  const checks = [
+    bypass && { gate: BYPASS, why: BYPASS_WHY[bypass] },
+    read && { gate: SECRET_READ, why: SECRET_READ_WHY(`\`${shown(read)}\``) },
+    commit?.problem && { gate: UNSCANNED, why: UNSCANNED_WHY[commit.problem] },
+  ].filter(Boolean);
+  return checks.flatMap((check) => {
+    const at = levelFor(policy, check.gate, { always: true });
+    if (!at || at.decision === 'off') return [];
+    if (at.decision === 'record') { recordMetric(root, { kind: 'gate_recorded', gate: check.gate, tool, ...skillFields }); return []; }
+    const override = at.override ? policyOverride(policy, check.gate) : null;
+    if (override) { recordMetric(root, { kind: 'gate_override_used', gate: check.gate, reason: override.reason }); return []; }
+    if (at.decision === 'deny') {
+      recordMetric(root, { kind: 'gate_blocked', gate: check.gate, tool, ...skillFields });
+      decide('PreToolUse', 'deny', `Emberdoor gate \`${check.gate}\` blocked this command.\n${check.why}\n${levelNote(at)}`);
+    }
+    recordMetric(root, { kind: 'gate_escalated', gate: check.gate, tool, ...skillFields });
+    return [{ gate: check.gate, why: fromSkill ? check.why : `${check.why}\n${UNWATCHED}`, wayOut: at.override ? overrideHint(check.gate) : null }];
+  });
+}
+
 /** The protected write to ask about, or null: judged as guard-write judges a Write. */
 function protectedQuestion() {
   // An override covers all but the files that are always asked, written by name or held. What was not judged whole
@@ -520,7 +563,7 @@ function workQuestions() {
 
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [...workQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [...workQuestions(), ...levelledQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   if (!asked.length) return;

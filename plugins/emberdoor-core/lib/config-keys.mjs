@@ -55,6 +55,7 @@ export const KERNEL_KEYS = Object.freeze([
   // ADR-0005: a category with no level of its own has the one `enforcement` gives it, never above `standard`.
   ...CATEGORY_IDS.map((id) => gate(`securityLevels.${id}`, LEVEL_ORDER, { absent: 'standard' })),
   gate('protectedPaths', 'more-entries'),
+  gate('secretPaths', 'more-entries'),
   gate('connectors.toolClasses.outward', 'more-entries'),
   gate('connectors.toolClasses.irreversible', 'more-entries'),
   gate('connectors.toolClasses.read', 'fewer-entries'),

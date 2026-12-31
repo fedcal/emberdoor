@@ -168,6 +168,12 @@ function buildCases(root) {
       },
     },
     {
+      file: 'guard-read.mjs',
+      label: 'asks before a read of a credential file',
+      eventName: 'PreToolUse',
+      input: { tool_name: 'Read', tool_input: { file_path: path.join(root, '.env') } },
+    },
+    {
       file: 'connector-gate.mjs',
       label: 'asks before an outward connector call',
       eventName: 'PreToolUse',
@@ -232,6 +238,13 @@ describe('protocol conformance for every decision-emitting hook', () => {
   test('guard-write.mjs — escalates a protected-path edit (PreToolUse/ask)', () => {
     const c = cases().find((x) => x.label === 'escalates a protected-path edit');
     assertProtocolConformance(c.eventName, runHook(c.file, c.input, root));
+  });
+
+  test('guard-read.mjs — asks before a read of a credential file (PreToolUse/ask, level strict)', () => {
+    const strict = initRoot();
+    fs.writeFileSync(path.join(strict, '.emberdoor', 'config.json'), JSON.stringify({ securityLevels: { secrets: 'strict' } }));
+    const c = cases().find((x) => x.file === 'guard-read.mjs');
+    assertProtocolConformance(c.eventName, runHook(c.file, c.input, strict));
   });
 
   test('connector-gate.mjs — asks before an outward connector call (PreToolUse/ask)', () => {
@@ -945,7 +958,7 @@ describe('subagent-firewall: opt-in, the budget arithmetic, and what may switch 
  * unreadable payload read as nothing to block. A gate now denies it — exit 2, reason on stderr
  * (test/gate-fail-closed.test.mjs covers every arm). Every other hook stays fail-safe.
  */
-const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs']);
+const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'guard-read.mjs', 'connector-gate.mjs']);
 
 describe('robustness: malformed JSON and missing fields never crash a hook; non-gates never write to stderr', () => {
   for (const file of ALL_HOOK_FILES) {

@@ -15,6 +15,10 @@
     "en": "Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read.",
     "it": "Tre gate sulle scritture: nega le credenziali scritte in file tracciati, chiede conferma sui percorsi protetti, chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto."
   },
+  "guard-read.mjs": {
+    "en": "Notices a read of a file that usually holds credentials, such as `.env` or a private key. Recorded unless the project sets a level for `secrets`.",
+    "it": "Nota la lettura di un file che di solito contiene credenziali, come `.env` o una chiave privata. Registrata, a meno che il progetto imposti un livello per `secrets`."
+  },
   "connector-gate.mjs": {
     "en": "Asks before an MCP tool that `data/outward-tools.json` classifies as `outward` or `irreversible`; a tool name the table does not know counts as outward.",
     "it": "Chiede conferma prima di uno strumento MCP che `data/outward-tools.json` classifica `outward` o `irreversible`; un nome non presente nella tabella conta come outward."

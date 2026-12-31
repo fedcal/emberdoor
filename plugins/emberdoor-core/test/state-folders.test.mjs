@@ -107,6 +107,7 @@ const AT_LEAST = {
   handoffSummaryTokenBudget: (pair, one) => pair <= one,
   enforcement: notLower('off', 'warn', 'gate'),
   protectedPaths: (pair, one) => subset(one, pair),
+  secretPaths: (pair, one) => subset(one, pair),
   readBeforeWrite: stillOn,
   defaultBranchCommit: notLower('off', 'ask', 'deny'),
   secretScan: stillOn,
