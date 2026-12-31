@@ -322,6 +322,20 @@ Write `"branch"` if you release from a branch, and keep the other settings of th
 
 Also limit who may create those tags: whoever can create one chooses the commit.
 
+**End-to-end tests on what was built.** Write the stack of your tests in `ci/end-to-end.stack.yaml`, in the format of Docker Compose. Name your images by variable, one for each component:
+
+```yaml
+services:
+  api:
+    image: ${EMBERDOOR_IMAGE_API}
+  web:
+    image: ${EMBERDOOR_IMAGE_WEB}
+  database:
+    image: postgres:17
+```
+
+`emberdoor delivery stack` starts it with the digests of the build, runs `endToEnd.command`, and removes the containers with their volumes, also when the tests fail or somebody stops them. If one of your images has a tag in place of the variable, nothing starts and the exit code is 1. If something is left on the machine, the exit code is 2, even when the tests passed. Your command gets the images and the name of the stack, and no credential. It does not see containers that your tests start in another way. With that file the printed pipeline uses this command; without it, a note says that nothing checked which images were tested. We tried it once with Docker Compose on a Mac, and never on GitHub.
+
 **`observe` asks before it runs your command.** The delivery file can name a command that says which version runs in an environment. That command is in a file of the repository, so `emberdoor delivery observe` shows it and the names of the variables it gets, and runs it only if you write `yes`. In a pipeline nobody can answer: write `--yes` there, as the printed pipeline does. Without an answer the exit code is 2.
 The command gets the ordinary variables of the system, the names of the environment and of the component, and the variables that `credentials` names for that environment. If it needs another one, name it there, even if it is not a secret. This does not close it in: it runs with your account and can read your files.
 

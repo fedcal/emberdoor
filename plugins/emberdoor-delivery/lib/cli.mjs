@@ -28,6 +28,7 @@ import { renderStart } from './render-start.mjs';
 import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
 import { atTerminal } from './person.mjs';
 import { EXPERIMENTAL, isOn, offReason } from './experimental.mjs';
+import { renderStack, stack } from './stack.mjs';
 import { start } from './start.mjs';
 import { renderResults, results } from './results-command.mjs';
 import { status } from './status.mjs';
@@ -66,6 +67,10 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         what runs there now, as your own observe command says. It shows the command and asks first; --yes is
         for a pipeline. With the digests that were deployed and
         the ones of before: 0 the new ones run, 1 they do not, 2 nobody knows
+  emberdoor delivery stack [--file <file>] [--yes] [--json]
+        your end-to-end tests on what was built: it starts the stack of ci/end-to-end.stack.yaml from the
+        digests of the build, runs endToEnd.command, and removes the stack also when the tests fail. It asks
+        first; --yes is for a pipeline
   emberdoor delivery artifact <component> --of <file>
         name@sha256:... of one component, from the answer of promote or observe, for your deploy command
   emberdoor delivery pipeline --at <commit> [--address <address>] [--json]
@@ -113,6 +118,7 @@ const COMMANDS = {
   'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
   pick: { values: ['files', 'to', 'as', 'remote'], key: 'required', run: pick, render: renderPick, anybody: true },
+  stack: { flags: ['yes'], values: ['file'], run: stack, render: renderStack },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
 };

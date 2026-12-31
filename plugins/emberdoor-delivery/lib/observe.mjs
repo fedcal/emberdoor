@@ -21,6 +21,7 @@
  */
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { plainFrom } from './plain-variables.mjs';
 import { saysYes } from './spend.mjs';
 import { readTenant } from './tenant.mjs';
 import { clean } from './text.mjs';
@@ -30,19 +31,13 @@ const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const MAX_OUTPUT = 1_000_000;
 const MAX_TARGETS = 1000;
 const TIME_LIMIT_MS = 120_000;
-/** What a program needs to start and to find its own files: no secret has one of these names. */
-const PLAIN = ['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'TMPDIR', 'TEMP', 'TMP', 'CI', 'SystemRoot', 'ComSpec', 'PATHEXT', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'ProgramFiles'];
 const EXIT = { observed: 0, deployed: 0, 'not-deployed': 1, mixed: 1, unknown: 2, 'could-not-measure': 2 };
 const REPORT = { command: 'observe', format: 1, tenant: null, environment: null, components: [], at: null };
 
 const end = (more, verdict, reason = null) => ({ ...REPORT, ...more, verdict, exitCode: EXIT[verdict], reason });
 
-/** The variables for the command. Windows writes some of the plain ones in another case; the name of a credential is exact. */
-export function environmentFor(environment, component, env) {
-  const [plain, own] = [new Set(PLAIN.map((n) => n.toLowerCase())), environment.credentials ?? []];
-  const kept = Object.entries(env).filter(([name]) => plain.has(name.toLowerCase()) || own.includes(name));
-  return { ...Object.fromEntries(kept), EMBERDOOR_ENVIRONMENT: environment.id, EMBERDOOR_COMPONENT: component.id };
-}
+/** The variables for the command. */
+export const environmentFor = (environment, component, env) => ({ ...plainFrom(env, environment.credentials ?? []), EMBERDOOR_ENVIRONMENT: environment.id, EMBERDOOR_COMPONENT: component.id });
 
 /** Null when it may run, or why not. The command and the names are shown in every case. */
 async function asked(ctx, environment, yes) {

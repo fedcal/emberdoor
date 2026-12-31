@@ -274,6 +274,23 @@ The check `once-production` is there only when an environment that was productio
 `promotion.approval.byAuthor` is true when the person who approved wrote a commit of the release, or had one of its tasks last: say "approved by the author", and
 never "independent approval". It is null when somebody approved and who wrote every change, or who had every task, is not known: say that. It is false while nobody approved.
 
+## `stack`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `command`, `format` | string, number | `stack`, `1` |
+| `tenant` | string or null | the project's id |
+| `name` | string or null | the name of the stack of this run. Null when nothing was started |
+| `images[]` | `{ component, image }` | what was built and is in the stack, as `name@sha256:...` |
+| `others[]` | string | images that this project did not build. They are named and not judged |
+| `notInStack[]` | string | components that were built and that the stack does not start: these tests say nothing of them |
+| `tests` | `{ exit }` or null | how the project's command ended. `exit` is null when it was stopped or could not be run. Null: it was never started |
+| `gone` | boolean or null | whether nothing of the stack is left. Null when nobody knows, or nothing was started |
+| `left[]` | string | what is still there: remove it by hand |
+| `verdict` | `passed`, `failed`, `refused`, `could-not-measure` | the exit code is 0, 1, 1 and 2. `refused`: an image of this project is not the one that was built, and nothing was started |
+
+`passed` is said only when the stack is gone too. Whether each test passed is for `results end-to-end`, which reads the result files.
+
 ## `hotfix`
 
 | Field | Type | Meaning |

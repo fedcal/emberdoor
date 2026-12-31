@@ -77,9 +77,10 @@ function reached(from) {
 }
 const WRITES = /writeFile|appendFile|mkdir|\brmSync|\bunlink|createWriteStream|renameSync|O_WRONLY|O_RDWR|O_CREAT/;
 
-test('M153 · programs are started in two files, git and gh, two more ways to the network; Claude Code in one, after its cost was said; and the project own `observe` in one, which never starts `deploy`', () => {
-  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/github-cli.mjs', 'lib/observe.mjs', 'lib/start.mjs']);
+test('programs are started where it is known: git and gh, two more ways to the network; Claude Code in one file, after its cost was said; the project own `observe` in one and its end-to-end tests in one, which never start `deploy`; the container tool of this machine in one', () => {
+  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/container-stack.mjs', 'lib/adapters/github-cli.mjs', 'lib/observe.mjs', 'lib/stack.mjs', 'lib/start.mjs']);
   assert.deepEqual(files.filter((f) => f.rel === 'lib/observe.mjs' && /commands\??\.(?!observe\b)/.test(f.text)), []);
+  assert.deepEqual(files.filter((f) => f.rel === 'lib/stack.mjs' && /\.commands\b/.test(f.text)), []);
   assert.deepEqual(holding(/planSpawn\(/), ['lib/start.mjs']);
   const pushes = holding(/'push'/);
   assert.deepEqual(pushes, ['lib/record-git.mjs']);

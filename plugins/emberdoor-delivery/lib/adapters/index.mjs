@@ -38,6 +38,7 @@ import * as githubPipeline from './github-pipeline.mjs';
 import { createVersions } from './github-versions.mjs';
 import * as githubWorkflows from './github-workflows.mjs';
 import { createGhSend } from './github-cli.mjs';
+import { TOOL_VARIABLES, containerStack } from './container-stack.mjs';
 import { joinParts } from '../platform-parts.mjs';
 
 export const ADAPTERS = Object.freeze({
@@ -52,6 +53,10 @@ export function pipelineAdapter(tenant) {
   const id = tenant.ci?.provider ?? (tenant.forge ? loadPlatforms().forge[tenant.forge.provider].ci : null);
   return Object.hasOwn(PIPELINES, id ?? '') ? PIPELINES[id] : null;
 }
+
+/** The throwaway stack of the end-to-end tests, on the container tool of this machine: container-stack.mjs. No platform is asked. */
+export const openStack = containerStack;
+export const STACK_VARIABLES = TOOL_VARIABLES;
 
 const no = (status, code, values) => ({ adapter: null, status, reason: say(code, values) });
 

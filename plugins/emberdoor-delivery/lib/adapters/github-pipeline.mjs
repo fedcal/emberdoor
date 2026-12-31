@@ -147,7 +147,7 @@ function useStep(step, { job, actions, emberdoorAt, emberdoorFrom }) {
 
 function permissionsOf(job) {
   if (job.writesRecord) return { ...READS, contents: 'write', checks: 'write', statuses: 'write' };
-  if (job.runsChange) return { contents: 'read', ...(job.publishes ? { packages: 'write' } : {}) };
+  if (job.runsChange) return { contents: 'read', ...(job.publishes ? { packages: 'write' } : job.pulls ? { packages: 'read' } : {}) };
   return READS;
 }
 
@@ -157,7 +157,8 @@ function stepsOf(job, options) {
     const condition = conditionOf(step.use === 'keep' ? 'always' : step.when);
     return { id: step.id, ...(condition ? { if: condition } : {}), ...(uses ? { uses, version } : {}), ...rest };
   });
-  const first = job.steps.findIndex((s) => s.use === 'artifact' && s.name.startsWith('ghcr.io/'));
+  const ours = (s) => s?.startsWith('ghcr.io/');
+  const first = job.steps.findIndex((s) => (s.use === 'artifact' && ours(s.name)) || (job.pulls && s.id === 'tests' && options.tenant.components.some((c) => ours(c.artifact?.name))));
   return first < 0 ? made : [...made.slice(0, first), SIGN_IN, ...made.slice(first)];
 }
 

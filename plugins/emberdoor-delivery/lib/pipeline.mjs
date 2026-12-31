@@ -13,6 +13,7 @@
  * No job calls a model, and nothing runs on a schedule: an event of the project starts each one (REQ-DELIV-021, -058).
  * Where no platform holds production there is no job for it: a person deploys, and the last job says what the evidence is worth.
  */
+import { STACK_FILE } from './stack-file.mjs';
 import { deployJob, rehearsalJob, resumeJob } from './deploy-job.mjs';
 
 const CHANGE = ['--branch', { from: 'branch' }, '--commit', { from: 'commit' }];
@@ -57,12 +58,13 @@ function buildJob(tenant, builds) {
   });
 }
 
-const endToEndJob = (tenant) => (tenant.endToEnd?.command ? [job({
-  id: 'end-to-end', on: 'change', needs: ['build'], runsChange: true,
+/** With a stack file the tests run on the digests of the build, on a stack that is gone after them. Without one the project starts what it wants. */
+const endToEndJob = (tenant, hasStack) => (tenant.endToEnd?.command ? [job({
+  id: 'end-to-end', on: 'change', needs: ['build'], runsChange: true, pulls: hasStack,
   steps: [
     { id: 'code', use: 'change' }, { id: 'built', use: 'fetch', name: 'build' },
-    { id: 'tests', when: 'good', command: tenant.endToEnd.command, folder: '.' },
-    { id: 'emberdoor', use: 'emberdoor', when: 'always' },
+    ...(hasStack ? [{ id: 'emberdoor', use: 'emberdoor' }, { id: 'tests', when: 'good', emberdoor: ['stack', '--yes', '--json'], into: 'emberdoor-stack.json' }]
+      : [{ id: 'tests', when: 'good', command: tenant.endToEnd.command, folder: '.' }, { id: 'emberdoor', use: 'emberdoor', when: 'always' }]),
     report('results-end-to-end', ['results', 'end-to-end', ...COMMIT], 'emberdoor-results-end-to-end.json'),
     keep('end-to-end'),
   ],
@@ -132,10 +134,10 @@ function byPerson(tenant) {
   ];
 }
 
-function jobsFor(tenant, builds) {
+function jobsFor(tenant, builds, hasStack) {
   const inOrder = [...tenant.environments].sort((a, b) => a.order - b.order);
   const withRole = (role) => inOrder.filter((e) => e.role === role);
-  const built = [buildJob(tenant, builds), ...endToEndJob(tenant)];
+  const built = [buildJob(tenant, builds), ...endToEndJob(tenant, hasStack)];
   const start = [...built, recordJob('record-build', 'change', built.map((j) => j.id)), recordJob('record-release', 'release', [])];
   /** Every environment waits for the record of what came before it, and is recorded after it. */
   const withEnvironment = (jobs, environment, on, ask, needs = null) => {
@@ -155,9 +157,11 @@ export function pipelineFor(tenant, { stacks, exists }) {
   const problems = builds.filter((b) => !b.build).map(({ component: c }) => `the component ${c.id} has the stack ${c.stack}, and nothing says how to build it: give it a \`verify\``);
   if (problems.length) return { jobs: [], notes: [], problems };
   const production = tenant.environments.find((e) => e.role === 'production');
+  const hasStack = exists(STACK_FILE);
   const notes = [
+    ...(tenant.endToEnd?.command && !hasStack ? [`end-to-end: there is no ${STACK_FILE}, so nothing says that these tests run on what was built, or that their stack is gone after them`] : []),
     ...builds.filter((b) => b.build.noVersion).map(({ component: c }) => `${c.id}: no file says which version of its tool it wants, so the version of the runner is used`),
     ...(production && production.approval !== 'platform' ? ['production: nothing holds it, so no job deploys to it. A person does, after `promote --check`'] : []),
   ];
-  return { jobs: [...jobsFor(tenant, builds.map((b) => b.build)), ...byPerson(tenant)], notes, problems };
+  return { jobs: [...jobsFor(tenant, builds.map((b) => b.build), hasStack), ...byPerson(tenant)], notes, problems };
 }
