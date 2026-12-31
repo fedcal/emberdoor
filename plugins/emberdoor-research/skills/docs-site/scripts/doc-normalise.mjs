@@ -254,6 +254,9 @@ export function plan(root, { converters = CONVERTERS } = {}) {
   return { documents, conflicts, changes, lost, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
 }
 
+/** `password: value` and its like, which the scanner may not know: the value is not printed. */
+const SECRET_WORD = /(\b(?:password|passwd|pwd|passphrase|secret|token|api[-_ ]?key)\b["']?[ \t]*[:=][ \t]*)(?!\[masked\])[^\s"',;]+/gi;
+
 /**
  * The changed lines, old then new, and every one of them. The shortest form is worked out when the
  * changed part is small enough; a longer one is printed as all of the old and then all of the new.
@@ -266,16 +269,19 @@ function diff(a, b) {
   let tail = 0;
   while (tail < x.length - head && tail < y.length - head && x[x.length - 1 - tail] === y[y.length - 1 - tail]) tail += 1;
   const [old, now] = [x.slice(head, x.length - tail), y.slice(head, y.length - tail)];
-  const line = (mark) => (text) => `${mark} ${text.split('\t').map(show).join('\t')}`;
+  let masked = 0;
+  const hide = (text) => text.replace(SECRET_WORD, (m, word) => { masked += 1; return `${word}[masked]`; });
+  const line = (mark) => (text) => `${mark} ${hide(text).split('\t').map(show).join('\t')}`;
+  const said = (rows) => (masked ? [...rows, `  (${masked} value(s) after a word like password or token are masked here; the file keeps them)`] : rows);
   const out = a.includes('\r\n') ? ['  (CRLF line ends)'] : [];
-  if (old.length * now.length > 4e6) return [...out, ...old.map(line('-')), ...now.map(line('+'))];
+  if (old.length * now.length > 4e6) return said([...out, ...old.map(line('-')), ...now.map(line('+'))]);
   const t = Array.from({ length: old.length + 1 }, () => new Uint32Array(now.length + 1));
   for (let i = old.length - 1; i >= 0; i -= 1) for (let j = now.length - 1; j >= 0; j -= 1) t[i][j] = old[i] === now[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
   for (let i = 0, j = 0; i < old.length || j < now.length;) {
     if (i < old.length && j < now.length && old[i] === now[j]) { i += 1; j += 1; } else if (j >= now.length || (i < old.length && t[i + 1][j] >= t[i][j + 1])) out.push(line('-')(old[i++]));
     else out.push(line('+')(now[j++]));
   }
-  return out;
+  return said(out);
 }
 
 const planFile = (root) => path.join(stateBase(root), 'inventory', 'doc-plan.json');
@@ -325,10 +331,28 @@ function obstacle(root, c) {
   return sha(fs.readFileSync(path.join(root, c.from))) === c.before ? null : `${c.from}: it changed since the plan`;
 }
 
+/**
+ * Puts one new text in its place. The old file is moved aside first and compared again there, so a
+ * save made since the check is found and put back, never overwritten or deleted.
+ */
+function swap(root, c, tmp, rename) {
+  const from = path.join(root, c.from);
+  const to = path.join(root, c.to);
+  const held = `${from}.${crypto.randomBytes(6).toString('hex')}.orig`;
+  fs.renameSync(from, held);
+  const stop = (code) => { if (!lstat(from)) fs.renameSync(held, from); throw Object.assign(new Error(code), { code }); };
+  if (sha(fs.readFileSync(held)) !== c.before) stop('CHANGED');
+  if (lstat(to)) stop('EEXIST'); // saved under either name meanwhile
+  try { rename(tmp, to); } catch (e) { stop(e.code ?? 'EIO'); }
+  // Anything written into the old file through a handle still open is kept beside it.
+  if (sha(fs.readFileSync(held)) === c.before) fs.unlinkSync(held);
+}
+
 /** Every new text is written aside first; only when all of them are does a document change. */
 function writeAll(root, changes, rename) {
   const staged = [];
   const done = [];
+  let at = null;
   try {
     for (const c of changes) {
       const tmp = path.join(root, `${c.to}.${crypto.randomBytes(6).toString('hex')}.tmp`);
@@ -336,23 +360,27 @@ function writeAll(root, changes, rename) {
       fs.writeFileSync(tmp, c.text, { flag: 'wx', mode: fs.lstatSync(path.join(root, c.from)).mode });
     }
     for (const { c, tmp } of staged) {
-      rename(tmp, path.join(root, c.to));
+      at = c;
+      swap(root, c, tmp, rename);
       done.push(c);
-      if (c.to !== c.from) fs.unlinkSync(path.join(root, c.from));
     }
     return null;
   } catch (e) {
     for (const { tmp } of staged) fs.rmSync(tmp, { force: true });
-    return { code: /^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error', done };
+    return { code: /^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error', done, at };
   }
 }
 
-function halfWay({ code, done }) {
-  if (!done.length) return { code: 2, lines: [`could-not-measure: a document could not be written (${code}).`, 'Nothing was written.'] };
-  const fresh = done.filter((c) => c.to !== c.from).map((c) => show(c.to));
+/** A path as one word of a shell command. */
+const quoted = (p) => (/^[\w./-]+$/.test(p) ? p : `'${show(p).replaceAll("'", "'\\''")}'`);
+
+function halfWay({ code, done, at }) {
+  const why = code === 'CHANGED' || code === 'EEXIST' ? [`${show(at.from)} changed while the run was writing, and was left as it is now.`] : [];
+  if (!done.length) return { code: 2, lines: [`could-not-measure: a document could not be written (${code}).`, ...why, 'Nothing was written.'] };
+  const fresh = done.filter((c) => c.to !== c.from).map((c) => quoted(c.to));
   return {
     code: 1,
-    lines: [`stopped half way (${code}): some documents changed and some did not.`, `To go back: git restore -- ${done.map((c) => show(c.from)).join(' ')}`,
+    lines: [`stopped half way (${code}): some documents changed and some did not.`, ...why, `To go back: git restore -- ${done.map((c) => quoted(c.from)).join(' ')}`,
       ...(fresh.length ? [`and new files to delete: ${fresh.join(' ')}`] : [])],
   };
 }
