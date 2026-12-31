@@ -40,7 +40,7 @@ if (!opt) { console.error(USAGE); process.exitCode = 2; } else {
   if (opt.json) console.log(printJson({ code, on: opt.on, kind: opt.kind, rows }));
   else {
     for (const r of rows) {
-      if (r.state === 'not-covered') console.error(`could not measure: ${brief(r.message)}`);
+      if (r.state === 'not-covered') [`could not measure: ${brief(r.message)}`, ...r.questions.map((q) => `  ask an adviser in ${r.jurisdiction}: ${q}`)].forEach((l) => console.error(l));
       else console.log(`${r.jurisdiction}  ${r.state === 'expired' ? 'expired' : `has the pack ${brief(r.pack)}`}: ${brief(r.message)}`);
     }
   }

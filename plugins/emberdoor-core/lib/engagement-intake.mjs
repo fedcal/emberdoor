@@ -58,8 +58,7 @@ const saysWord = (text, word) => new RegExp(`(^|[^\\p{L}\\p{N}-])${literal(word)
 /** The tasks whose words say that something goes out or cannot be undone. */
 export const outwardTasks = (plan) => tasksOf(plan).filter((t) => goesOut(t.description)).map((t) => t.id);
 
-export function intake(plan, { agents = agentsHere() } = {}) {
-  const rules = intakeRules();
+export function intake(plan, { agents = agentsHere(), rules = intakeRules() } = {}) {
   const found = [...new Set(tasksOf(plan).map((t) => t.agent))].map((n) => [n, departmentOf(n, agents)]);
   const all = [...new Set(found.map(([, d]) => d).filter(Boolean))].sort();
   const counted = all.filter((d) => !rules.departments.notCounted.includes(d));
@@ -68,7 +67,7 @@ export function intake(plan, { agents = agentsHere() } = {}) {
     ['departments', counted.length >= rules.departments.atLeast ? counted : []],
     ['outward', outward],
     ['regulated', all.filter((d) => rules.regulated.departments.includes(d))],
-  ].filter(([, what]) => what.length).map(([id, what]) => ({ id, says: rules[id].says, found: what }));
+  ].filter(([id, what]) => rules[id].on && what.length).map(([id, what]) => ({ id, says: rules[id].says, found: what }));
   return { met, unknown: found.filter(([, d]) => !d).map(([n]) => n) };
 }
 

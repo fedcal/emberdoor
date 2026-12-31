@@ -44,6 +44,14 @@ function find(packs, names, ids) {
   return packs.find((p) => ids.includes(p.id)) ?? packs.find((p) => { const facts = factsOf(p); return names.some((n) => facts.has(`markets.${n}`)); });
 }
 
+/** What to ask somebody who knows the rules there: with no pack we ask, and we analyse nothing. */
+const questionsFor = (kind, j) => [
+  `Which ${kind} rules of ${j} apply to this work, and in which official text are they?`,
+  `Which rates, limits and last days hold in ${j} today, and since when?`,
+  `Which part of this work may only be done or signed by a professional qualified in ${j}?`,
+  `What must be registered, filed or kept in ${j}, by whom, and for how long?`,
+];
+
 function row(jurisdiction, { kind, on, loaded, installed }) {
   const names = namesOf(jurisdiction.toLowerCase());
   const ids = names.flatMap((n) => [n, `${n}-${kind}`]);
@@ -56,6 +64,7 @@ function row(jurisdiction, { kind, on, loaded, installed }) {
     return {
       jurisdiction, state: 'not-covered', pack: null, message: `no ${kind} pack for ${jurisdiction}: ${why}`,
       limitation: `${off ? `The ${kind} pack for ${jurisdiction} is in a plugin that is not enabled` : `No ${kind} pack covers ${jurisdiction}`}, so no rule of ${jurisdiction} was checked. Put the open questions to an adviser there.`,
+      questions: questionsFor(kind, jurisdiction),
     };
   }
   const by = pack.data?.readAgainBy?.[pack.id];

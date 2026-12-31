@@ -24,6 +24,10 @@ test('a country with a pack is 0, one without is 2 and named, and one does not h
   const none = tax('IN');
   assert.equal(none.code, 2);
   assert.match(none.text, /no tax pack for IN/);
+  const asked = JSON.parse(run('--kind', 'tax', '--jurisdictions', 'IN,IT', '--plugins-dir', PLUGINS, '--json').text).rows;
+  assert.ok(asked[0].questions.length >= 4 && asked[0].questions.every((q) => q.includes('IN') && q.endsWith('?')), 'questions for an adviser there, and no analysis');
+  assert.equal(asked[1].questions, undefined);
+  assert.match(none.text, /ask an adviser in IN: Which/);
   const both = tax('IT,IN');
   assert.equal(both.code, 2);
   assert.match(both.text, /IT {2}has the pack/);

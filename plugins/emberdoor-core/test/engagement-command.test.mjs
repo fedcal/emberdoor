@@ -8,7 +8,7 @@ import path from 'node:path';
 import { checkResultProblems } from '../lib/checks.mjs';
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { engagementCommand } from '../lib/engagement-cli.mjs';
-import { agentsHere, intake, staffing } from '../lib/engagement-intake.mjs';
+import { agentsHere, intake, intakeRules, staffing } from '../lib/engagement-intake.mjs';
 import { ceremonies, loadRules, shippedScales } from '../lib/engagement-rules.mjs';
 import { CORE, HANDOFF, cleanUp, put, temp } from './helpers/decision-project.mjs';
 
@@ -107,11 +107,17 @@ test('a request that meets no condition gets no record; each condition is named;
   const off = await need(plan(['spring-engineer', 'Deploy it.']));
   assert.deepEqual([off.code, off.text], [0, '']);
   assert.ok(intake(plan(['emberdoor-legal:privacy-engineer', 'Read it.'])).met.some((m) => m.id === 'regulated'));
+  const rules = { ...intakeRules(), regulated: { ...intakeRules().regulated, on: false } };
+  assert.ok(Object.values(intakeRules()).every((c) => c.on === true), 'each condition has its switch, and ships on');
+  assert.deepEqual(intake(plan(['emberdoor-legal:privacy-engineer', 'Read it.']), { rules }).met, []);
 });
 
 test('acceptance says what cannot be done here, unless the scope says so, and prints the reserved act', async () => {
   const missing = await opened({ departments: ['emberdoor-core', 'no-such-department'] });
   assert.match((await run(missing, ['check', 'eng-0001'])).text, /found: no-such-department is not a department/);
+  const planned = await run(await opened({ departments: ['emberdoor-core', 'emberdoor-procurement'] }), ['check', 'eng-0001']);
+  assert.equal(planned.code, 1);
+  assert.match(planned.text, /emberdoor-procurement is planned \(M29\)/);
   const said = await opened({ departments: ['emberdoor-core', 'no-such-department'], scope: { out: ['what no-such-department would do'] } });
   assert.equal((await run(said, ['check', 'eng-0001'])).code, 0);
   const legal = { departments: ['emberdoor-legal'] };
@@ -138,6 +144,12 @@ test('the staffing proposal names the agents that are here, what is not, and wha
   assert.match(s.unavailable[0].why, /disabled/);
   assert.deepEqual(s.notListed, ['emberdoor-marketing']);
   assert.match((await run(await opened(), ['staff', 'eng-0001'])).text, /could not measure: change-impact\.v1 is not available/);
+  const root = await opened();
+  put(root, '.emberdoor/blackboard/eng-0001.plan/impact.json', { schema: 'change-impact.v1', producedBy: 'x', departments: [{ department: 'marketing' }] });
+  const more = await run(root, ['staff', 'eng-0001']);
+  assert.equal(more.code, 1);
+  assert.match(more.text, /absent from the engagement:\n {2}emberdoor-marketing/);
+  assert.match((await run(await opened({ departments: ['emberdoor-core'] }), ['staff', 'eng-0001'])).text, /context-broker, [a-z-]+, [a-z]+/, 'its class and its model');
   assert.ok(agentsHere().length > 50);
 });
 
