@@ -4,7 +4,7 @@ description: "Decide which events deserve a Slack message, design it and post it
 sidebar:
   order: 4
   label: "Slack"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Decide which events deserve a Slack message, design it and post it with your own Slack app.

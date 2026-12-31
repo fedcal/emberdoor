@@ -4,7 +4,7 @@ description: "Read Linear issues and their history into one common format, throu
 sidebar:
   order: 6
   label: "Linear"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Read Linear issues and their history into one common format, through Linear's API with your own key.

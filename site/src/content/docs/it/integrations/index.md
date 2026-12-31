@@ -3,7 +3,7 @@ title: "Integrazioni"
 description: "A quali piattaforme si collega Emberdoor, come, cosa esce dal computer, per quali chiamate chiede conferma e chi paga."
 sidebar:
   order: 0
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Sei nuovo? Prima [aggiungi Emberdoor al tuo progetto esistente](/it/integrations/add-to-existing-project/).

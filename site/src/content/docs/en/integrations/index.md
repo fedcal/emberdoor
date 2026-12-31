@@ -3,7 +3,7 @@ title: "Integrations"
 description: "Which platforms Emberdoor connects to, how, what leaves your computer, which calls it asks about and who pays."
 sidebar:
   order: 0
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 New here? First [add Emberdoor to your existing project](/en/integrations/add-to-existing-project/).
