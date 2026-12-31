@@ -12,6 +12,14 @@ const idsOf = (list) => list.filter(isGithub).map(({ accountId }) => accountId);
 
 /** Whether an account of this platform is one of those that the two lists here are made of. */
 export const isListedPlatform = (provider) => provider === 'github';
+/** The two lists as they are written; null when the text has none. */
+function listsIn(text) {
+  let file;
+  try { file = valueOf(readText(text).root); } catch { return null; }
+  const [members, approvers] = [file?.members, file?.approvers?.analysis];
+  return file?.schema === SHAPES['task-rules.v1'].properties.schema.const && Array.isArray(members) && Array.isArray(approvers) ? { members, approvers } : null;
+}
+
 const countOf = (accounts) => new Set(accounts.filter((one) => !isGithub(one)).map((one) => `${one?.provider}:${one?.accountId}`)).size;
 
 /**
@@ -19,11 +27,22 @@ const countOf = (accounts) => new Set(accounts.filter((one) => !isGithub(one)).m
  * whole file and among who approves; null when the text has no such lists.
  */
 export function approversIn(text) {
-  let file;
-  try { file = valueOf(readText(text).root); } catch { return null; }
-  const [members, approvers] = [file?.members, file?.approvers?.analysis];
-  if (file?.schema !== SHAPES['task-rules.v1'].properties.schema.const || !Array.isArray(members) || !Array.isArray(approvers)) return null;
+  const lists = listsIn(text);
+  if (!lists) return null;
+  const { members, approvers } = lists;
   return { members: idsOf(members), approvers: idsOf(approvers), others: countOf([...members, ...approvers]), otherApprovers: countOf(approvers) };
+}
+
+const keysOf = (accounts) => JSON.stringify([...new Set(accounts.map((one) => `${one?.provider}:${one?.accountId}`))].sort());
+
+/**
+ * What the file of the main branch says of the people, beside that of the folder: `same`, `other`, or `damaged` when it has
+ * no such lists. The order of the people and the other rules make no difference here.
+ */
+export function comparedWith(text, onMain) {
+  const [here, there] = [listsIn(text), listsIn(onMain)];
+  if (!there) return 'damaged';
+  return here && ['members', 'approvers'].every((list) => keysOf(here[list]) === keysOf(there[list])) ? 'same' : 'other';
 }
 
 /** What was there and is still chosen keeps its place; what is new comes after. */

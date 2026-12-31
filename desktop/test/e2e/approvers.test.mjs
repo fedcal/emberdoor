@@ -108,6 +108,14 @@ describe('who approves, and what happens by itself', { skip }, () => {
     await says('Nothing was written.');
     assert.equal(await file(), null);
     await s.answerDialogs(1);
+    await setPlatform(s, false);
+    await at('save-approvers').click();
+    await says('in the meantime the main branch changed or did not answer');
+    assert.equal(await file(), null, 'a yes is not enough when nobody knows what the main branch has');
+    await setPlatform(s, true);
+    await at('read-approvers').click();
+    await at('approvers-means').getByText('Only Marta Riva can approve.').waitFor();
+    await at('see-approvers').click();
     await at('save-approvers').click();
     await at('look-approvers').waitFor();
     assert.match((await s.asked()).detail, /tasks\.json[\s\S]*marta-riva, luca-conti[\s\S]*Approve the analyses: marta-riva/);
@@ -173,6 +181,24 @@ describe('who approves, and what happens by itself', { skip }, () => {
     assert.equal(await at('see-approvers').isDisabled(), true);
     await sound('E-46 behind');
     assert.equal(await file(), null);
+  });
+
+  test('with the folder up to date the page goes on; what somebody merges while the difference is there holds the save', async () => {
+    const mine = JSON.stringify({ schema: 'task-rules.v1', members: [MARTA, LUCA], approvers: { analysis: [MARTA] } }, null, 2);
+    const theirs = JSON.stringify({ schema: 'task-rules.v1', members: [LUCA], approvers: { analysis: [LUCA] } }, null, 2);
+    await project.merge({ [RULES]: mine });
+    await writeFile(path.join(project.folder, RULES), mine);
+    await at('read-approvers').click();
+    // The tick of before is kept, and the button waits no more.
+    await s.page.locator('#see-approvers:not([disabled]):not([aria-disabled=true])').waitFor();
+    assert.equal(await at('approvers-main').count(), 0, 'the two files say the same');
+    await at('see-approvers').click();
+    await at('save-approvers').waitFor();
+    await project.merge({ [RULES]: theirs });
+    await at('save-approvers').click();
+    await at('approvers-main').getByText('On the main branch the file has other people').waitFor();
+    assert.equal(await file(), mine);
+    await sound('E-46 other people');
   });
 
   test('git asked nobody but the folder that stands for the platform', async () => {

@@ -19,7 +19,9 @@ const github = (accountId) => ({ provider: 'github', accountId });
 const PEOPLE = { state: 'read', me: '2', isWhole: true, all: [{ id: '1', login: 'marta-riva', name: 'Marta Riva' }, { id: '2', login: 'luca-conti', name: null }] };
 const DELIVERY = json({ environments: [{ id: 'collaudo', role: 'acceptance', approvers: [github('1')] }, { id: 'produzione', role: 'production', approvers: [github('2')] }] });
 
-async function app({ file = null, main = { state: 'absent', text: null, branch: 'main' }, people = PEOPLE, answer = true, delivery = DELIVERY, repository = 'example/orders', during = async () => {} } = {}) {
+const fileOf = (members, approvers, more = {}) => json({ schema: 'task-rules.v1', members: members.map(github), approvers: { analysis: approvers.map(github) }, ...more });
+
+async function app({ file = null, main = { state: 'absent', text: null, branch: 'main' }, people = PEOPLE, answer = true, delivery = DELIVERY, repository = 'example/orders', during = async () => {}, reading = async () => {} } = {}) {
   const folder = await mkdtemp(path.join(os.tmpdir(), 'task-approvers-'));
   folders.push(folder);
   const at = path.join(folder, '.emberdoor', 'tasks.json');
@@ -28,10 +30,10 @@ async function app({ file = null, main = { state: 'absent', text: null, branch: 
   const given = {
     project: { seen: (request) => { assert.equal(request.project, folder); return folder; }, changing: (act) => act },
     delivery: { read: async () => ({ state: repository ? 'found' : 'absent', repository }), text: async () => delivery },
-    askToConfirm: async (question) => { asked.push(question); await during(at); return answer; },
+    askToConfirm: async (question) => { asked.push(question); await during(at, branch); return answer; },
   };
-  const branch = { found: main };
-  const all = commands(given, { writers: { read: async () => people }, mainBranchFile: { read: async () => branch.found }, projectFileWriter: createProjectFileWriter(given) });
+  const branch = { found: main, asked: 0 };
+  const all = commands(given, { writers: { read: async () => people }, mainBranchFile: { read: async () => { branch.asked += 1; await reading(branch); return branch.found; } }, projectFileWriter: createProjectFileWriter(given) });
   const run = (name, more = {}) => all[`taskApprovers.${name}`]({ project: folder, ...more });
   return { all, run, asked, folder, at, branch, written: () => readFile(at, 'utf8').catch(() => null) };
 }
@@ -83,16 +85,95 @@ describe('who approves, on the side of the computer', () => {
       await it.run('read');
       assert.deepEqual(await it.run('preview', { members: ['1'], approvers: ['1'] }), { outcome: 'stale' }, state);
     }
-    const there = await app({ file: json({ schema: 'task-rules.v1', members: [], approvers: { analysis: [] } }), main: { state: 'not-fetched', text: null, branch: null } });
-    await there.run('read');
-    assert.equal((await there.run('preview', { members: ['1'], approvers: [] })).outcome, 'shown', 'a file that is there is changed all the same');
+  });
+
+  test('a file that is there is not changed either while the main branch is not read', async () => {
+    const it = await app({ file: fileOf(['1'], ['1']), main: { state: 'not-fetched', text: null, branch: null } });
+    assert.equal((await it.run('read')).main.state, 'not-fetched');
+    assert.deepEqual(await it.run('preview', { members: ['1'], approvers: [] }), { outcome: 'stale' });
+    const later = await app({ file: fileOf(['1'], ['1']) });
+    await later.run('read');
+    later.branch.found = { state: 'not-fetched', text: null, branch: 'main' };
+    assert.equal((await later.run('preview', { members: ['1'], approvers: [] })).outcome, 'held');
+  });
+
+  test('the file of the folder is compared with that of the main branch, by its people', async () => {
+    const text = fileOf(['1', '2'], ['1']);
+    const saysOf = async (main) => (await (await app({ file: text, main: { state: 'read', branch: 'main', text: main } })).run('read')).main.says;
+    assert.equal(await saysOf(text), 'same');
+    assert.equal(await saysOf(fileOf(['2', '1'], ['1'], { automatic: { done: 'ask' } })), 'same', 'the order and the other rules are not the people');
+    assert.equal(await saysOf(fileOf(['1', '2'], ['2'])), 'other');
+    assert.equal(await saysOf(fileOf(['1'], ['1'])), 'other');
+    assert.equal(await saysOf(json({ schema: 'task-rules.v1', members: [github('1'), github('2')], approvers: { analysis: [{ provider: 'gitlab', accountId: '1' }] } })), 'other', 'the same number elsewhere is somebody else');
+    assert.equal(await saysOf('{ "schema": '), 'damaged');
+    assert.equal((await (await app({ file: text })).run('read')).main.says, null);
+  });
+
+  test('the dialog says that the main branch has other people', async () => {
+    for (const [main, key] of [[fileOf(['2'], ['2']), 'other'], ['{}', 'damaged']]) {
+      const it = await app({ file: fileOf(['1'], ['1']), main: { state: 'read', branch: 'main', text: main } });
+      await it.run('read');
+      const shown = await it.run('preview', { members: ['1'], approvers: [] });
+      assert.equal(shown.main.says, key);
+      assert.deepEqual(await it.run('save', { id: shown.id }), { outcome: 'written' });
+      assert.ok(it.asked[0].lines.some(([line]) => line === `confirm.taskApprovers.main.${key}`), key);
+    }
+    const same = await app({ file: fileOf(['1'], ['1']), main: { state: 'read', branch: 'main', text: fileOf(['1'], ['1']) } });
+    await same.run('read');
+    await same.run('save', { id: (await same.run('preview', { members: ['1'], approvers: [] })).id });
+    assert.ok(!same.asked[0].lines.some(([line]) => line.startsWith('confirm.taskApprovers.main')));
+  });
+
+  test('the main branch is asked again after the yes: one that changed, or stopped answering, holds the writing', async () => {
+    const theirs = { state: 'read', branch: 'main', text: fileOf(['2'], ['2'], { automatic: { done: 'ask' } }) };
+    const silent = { state: 'not-fetched', branch: 'main', text: null };
+    const mine = fileOf(['1'], ['1']);
+    for (const [what, given, found, says] of [
+      ['a file landed there', {}, theirs, null],
+      ['it stopped answering', {}, silent, null],
+      ['its file changed', { file: mine, main: { state: 'read', branch: 'main', text: mine } }, theirs, 'other'],
+      ['its file went away', { file: mine, main: { state: 'read', branch: 'main', text: mine } }, { state: 'absent', branch: 'main', text: null }, null],
+      ['it stopped answering, with a file here', { file: mine }, silent, null],
+    ]) {
+      const it = await app({ ...given, during: async (at, branch) => { branch.found = found; } });
+      await it.run('read');
+      const shown = await it.run('preview', { members: ['1'], approvers: [] });
+      assert.equal(shown.outcome, 'shown', what);
+      assert.deepEqual(await it.run('save', { id: shown.id }), { outcome: 'held', main: { state: found.state, branch: 'main', says } }, what);
+      assert.equal(await it.written(), given.file ?? null, what);
+      assert.deepEqual(await it.run('save', { id: shown.id }), { outcome: 'stale' }, 'that difference is not to be saved any more');
+    }
+  });
+
+  test('a no asks the remote nothing', async () => {
+    const it = await app({ answer: false });
+    await it.run('read');
+    const { id } = await it.run('preview', { members: ['1'], approvers: [] });
+    const before = it.branch.asked;
+    await it.run('save', { id });
+    assert.equal(it.branch.asked, before);
+  });
+
+  test('a page that is read again while a difference is prepared makes it stale, and is no error', async () => {
+    let again = null;
+    const it = await app({ reading: async (branch) => { if (branch.asked === 2) again = it.run('read'); } });
+    await it.run('read');
+    assert.deepEqual(await it.run('preview', { members: ['1'], approvers: [] }), { outcome: 'stale' });
+    await again;
+  });
+
+  test('a difference asks the remote, so it is made only so often', async () => {
+    const it = await app();
+    await it.run('read');
+    for (let i = 0; i < 10; i += 1) await it.run('preview', { members: ['1'], approvers: [] });
+    await assert.rejects(it.run('preview', { members: ['1'], approvers: [] }), { message: 'too-often' });
   });
 
   test('the main branch is asked again before a new file is prepared', async () => {
     const it = await app();
     await it.run('read');
     it.branch.found = { state: 'not-fetched', text: null, branch: 'main' };
-    assert.deepEqual(await it.run('preview', { members: ['1'], approvers: ['1'] }), { outcome: 'held', main: { state: 'not-fetched', branch: 'main' } });
+    assert.deepEqual(await it.run('preview', { members: ['1'], approvers: ['1'] }), { outcome: 'held', main: { state: 'not-fetched', branch: 'main', says: null } });
     assert.equal(await it.written(), null);
   });
 

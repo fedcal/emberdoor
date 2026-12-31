@@ -61,6 +61,22 @@ test('pressing a box gives the new list, each box has its name, and one that can
   assert.deepEqual(given, [['b', 'a']]);
 });
 
+test('side by side the boxes are pressed as well', () => {
+  const given = [];
+  const screen = mount('TickList', { id: 'row', label: 'Both', items: TICKS.map(({ id, label }) => ({ id, label })), chosen: ['a'], inRow: true, onChange: (chosen) => given.push(chosen) });
+  for (const box of screen.find(role('checkbox'))) box.props.onPress();
+  assert.deepEqual(given, [[], ['a', 'b']]);
+});
+
+test('the band of the next step is a region with the name that stands in it, and says why its button waits', () => {
+  const screen = mount('NextBand', { id: 'go', title: 'The next step', say: 'Nothing yet.', why: 'First tick somebody.' });
+  const [region] = screen.find(role('region'));
+  const [name] = screen.find((node) => node.props?.id === region.props['aria-labelledby']);
+  assert.equal(name.props.role, 'heading');
+  assert.match(screen.words(), /The next step\nNothing yet\.\nFirst tick somebody\./);
+  assert.equal(screen.find((node) => node.props?.id === 'go-why').length, 1);
+});
+
 test('a long text opens and closes again, and the button stays where it is', () => {
   const screen = mount('LongText', { id: 'x', text: `${'a'.repeat(50)}END`, limit: 40, more: 'Show all', less: 'Show less' });
   const button = () => screen.find(type('Pressable'))[0];

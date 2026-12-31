@@ -23,8 +23,30 @@ function meaning({ rows, chosen, count = 0 }, t) {
 /** With a list that was cut short, an account that is not in it may still be able to write. */
 const unlistedSay = (isWhole) => (isWhole === false ? 'taskApprovers.unlisted.part' : 'taskApprovers.unlisted.say');
 
-/** Whether a new file would have to be written without knowing that the main branch has none. */
-const isHeld = ({ exists, behind, main }) => behind || (!exists && main.state !== 'absent');
+/** Whether the main branch was not read, so that nobody knows what counts now. */
+const isUnread = ({ main }) => !['read', 'absent'].includes(main.state);
+/** git here has no main branch of the platform, or an old one. Reading again does not help: a command does. */
+const isUnnamed = ({ main }) => ['no-main-branch', 'main-branch-differs'].includes(main.state);
+
+/** What the main branch says beside the file of the folder, as `[tone, key]`; null when there is nothing to tell. */
+function mainSays({ exists, behind, main }) {
+  if (behind) return ['warning', 'taskApprovers.behind'];
+  if (isUnnamed({ main })) return ['unmeasured', 'taskApprovers.main.unnamed'];
+  if (isUnread({ main })) return ['unmeasured', 'taskApprovers.main.unknown'];
+  if (!exists) return null;
+  if (main.state === 'absent') return ['info', 'taskApprovers.main.absent'];
+  return main.says === 'same' ? null : ['warning', `taskApprovers.main.${main.says}`];
+}
+
+/** `again` is the way to read once more, where that can change something. */
+function MainBranch({ page, again }) {
+  const { t } = useInterface();
+  const says = mainSays(page);
+  if (!says) return null;
+  const [tone, key] = says;
+  const isStuck = page.behind || isUnread(page);
+  return <Message id="approvers-main" tone={tone} body={<><Words>{t(key)}</Words>{isStuck && again && <Row>{again}</Row>}</>} />;
+}
 
 function Person({ row, chosen, isWhole }) {
   const { t, session } = useInterface();
@@ -45,8 +67,7 @@ function Group({ page, chosen }) {
   const again = <Button id="read-approvers" starts="taskApprovers.read" onPress={session.readApproversAgain}>{t('taskApprovers.again')}</Button>;
   return (
     <Section id="approvers-group" title={t('taskApprovers.group')}>
-      {page.behind && <Message tone="warning">{t('taskApprovers.behind')}</Message>}
-      {!page.exists && !['read', 'absent'].includes(page.main.state) && <Message tone="unmeasured" body={<><Words>{t('taskApprovers.main.unknown')}</Words><Row>{again}</Row></>} />}
+      <MainBranch page={page} again={page.people.state === 'read' ? again : null} />
       {page.people.state === 'read' ? (
         <>
           <Words quiet small>{`${t('taskApprovers.group.say')} ${t(page.exists ? 'taskApprovers.group.file' : 'taskApprovers.group.new')}`}</Words>
@@ -85,8 +106,10 @@ function Trial({ page }) {
 /** Why the file cannot be seen yet, the first thing to do about it before the others; null when it can. */
 function whyNotSeen(page, chosen) {
   if (page.behind) return 'taskApprovers.see.behind';
-  if (isHeld(page)) return 'taskApprovers.see.held';
-  return page.people.state !== 'read' || chosen.members.length === 0 ? 'taskApprovers.see.first' : null;
+  if (isUnnamed(page)) return 'taskApprovers.see.unnamed';
+  if (isUnread(page)) return 'taskApprovers.see.held';
+  if (page.people.state !== 'read') return 'taskApprovers.see.people';
+  return chosen.members.length === 0 ? 'taskApprovers.see.first' : null;
 }
 
 function Form({ page, chosen }) {
@@ -125,6 +148,7 @@ function Review({ page, chosen, review }) {
       </NextBand>
       <Panels>
         <Panel as="main">
+          {['other', 'damaged'].includes(page.main.says) && <MainBranch page={page} />}
           {chosen.approvers.length === 0 && <Message tone="warning">{meaning({ rows: page.rows, chosen, count: page.otherApprovers }, t)[1]}</Message>}
           <Section id="approvers-file" title={t(review.creates ? 'taskApprovers.file.new' : 'taskApprovers.file.changes')}>
             <Code framed>{`${review.folder}/tasks.json`}</Code>
@@ -149,11 +173,18 @@ const lookedKey = ({ state, same }) => {
   return state === 'absent' ? 'absent' : 'unknown';
 };
 
+/** Whether what was written counts already, as `[tone, key]`. A main branch that was not read is no "not yet". */
+function countsNow(looked) {
+  if (looked && lookedKey(looked) === 'unknown') return ['unmeasured', 'taskRules.unknown'];
+  return looked?.same ? ['success', 'taskApprovers.says.yes'] : ['neutral', 'taskApprovers.says.not-yet'];
+}
+
 /** E-47 after saving: what is left for the person to do. */
 function Stored({ page, chosen, looked }) {
   const { t, session } = useInterface();
   const names = (ids) => ids.map((id) => callOf(t, page.rows.find((row) => row.id === id))).join(', ');
   const count = page.otherApprovers ?? 0;
+  const [tone, counts] = countsNow(looked);
   const here = chosen.approvers.length > 0 ? names(chosen.approvers) : null;
   const approve = count > 0
     ? t(here ? 'taskApprovers.says.also' : 'taskApprovers.says.elsewhere', { names: here, count })
@@ -180,7 +211,7 @@ function Stored({ page, chosen, looked }) {
             <Facts pairs={[
               [t('taskApprovers.says.group'), names(chosen.members)],
               [t('taskApprovers.says.approvers'), approve],
-              [t('taskApprovers.says.counts'), <Badge key="counts" tone={looked?.same ? 'success' : 'neutral'}>{t(looked?.same ? 'taskApprovers.says.yes' : 'taskApprovers.says.not-yet')}</Badge>],
+              [t('taskApprovers.says.counts'), <Badge key="counts" tone={tone}>{t(counts)}</Badge>],
             ]} />
           </Section>
         </Panel>

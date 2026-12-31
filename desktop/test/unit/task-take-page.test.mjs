@@ -117,6 +117,7 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
     ['a no to the second question', { outcome: 'cancelled', done: ['assignee'], left: ['state'] }, 'taskTake.said.half', ['Half done. Written: Who has it. Not written: State.']],
     ['a refusal of the second call', { outcome: 'refused', done: ['assignee'], left: ['state'], reason: 'no-right', detail: null }, 'taskTake.said.half', ['Half done. Written: Who has it. Not written: State.', 'This account may not do it.']],
     ['no answer to the second call', { outcome: 'unknown', done: ['assignee'], left: ['state'], writeId: 'w' }, 'taskTake.said.half', ['Half done. Written: Who has it. Not known whether written: State.', 'Look again']],
+    ['a first write that was not kept here', { outcome: 'not-kept', done: ['assignee'], alone: ['assignee'], left: ['state'] }, 'error.take-not-kept', ['Half done. Written: Who has it. Not written: State.']],
     ['no answer to the first call', { outcome: 'unknown', done: [], left: ['assignee', 'state'], writeId: 'w' }, 'taskTake.said.unknown', ['The app does not know whether it was written.', 'Look again']],
     ['a no to the first question', { outcome: 'cancelled', done: [], left: ['assignee', 'state'] }, 'taskTake.said.cancelled', []],
   ];

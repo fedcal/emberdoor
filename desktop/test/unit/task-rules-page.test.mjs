@@ -11,7 +11,7 @@ import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 
 const RULES = ANSWERS['taskRules.read'];
 const PEOPLE = ANSWERS['taskApprovers.read'];
-const SHOWN = { outcome: 'shown', id: 4, folder: '.emberdoor', creates: true, added: 3, removed: 0, lines: [{ kind: 'added', text: '"accountId": "1001"', line: 2 }] };
+const SHOWN = { outcome: 'shown', id: 4, main: { state: 'absent', branch: 'main', says: null }, folder: '.emberdoor', creates: true, added: 3, removed: 0, lines: [{ kind: 'added', text: '"accountId": "1001"', line: 2 }] };
 
 async function open(page, answers = {}, language = 'en') {
   const asked = [];
@@ -90,10 +90,28 @@ describe('the window of who approves', () => {
     assert.equal(view().review, null);
   });
   test('a main branch that stopped answering is said on the page, and no difference is shown', async () => {
-    const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': { outcome: 'held', main: { state: 'not-fetched', branch: 'main' } } });
+    const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': { outcome: 'held', main: { state: 'not-fetched', branch: 'main', says: null } } });
     session.tickApprover('1001', { isIn: true, isOk: false });
     await session.previewApprovers();
     assert.deepEqual([view().review, view().page.main.state, view().page.behind, view().chosen.members], [null, 'not-fetched', false, ['1001']]);
+  });
+  test('a save that was held goes back to the ticks, says it, and shows the main branch as it is now', async () => {
+    for (const [exists, main, behind] of [
+      [false, { state: 'read', branch: 'main', says: null }, true], [true, { state: 'read', branch: 'main', says: 'other' }, false], [true, { state: 'not-fetched', branch: 'main', says: null }, false],
+    ]) {
+      const { session, view } = await open('taskApprovers', { 'taskApprovers.read': { ...PEOPLE, exists }, 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'held', main } });
+      session.tickApprover('1001', { isIn: true, isOk: false });
+      await session.previewApprovers();
+      await session.saveApprovers();
+      assert.deepEqual([view().review, view().stored, view().page.main, view().page.behind, view().chosen.members], [null, false, main, behind, ['1001']]);
+      assert.equal(session.getState().status.key, 'taskApprovers.said.held');
+    }
+  });
+  test('a file that landed on the main branch before the difference is said to be there', async () => {
+    const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': { outcome: 'held', main: { state: 'read', branch: 'main', says: null } } });
+    session.tickApprover('1001', { isIn: true, isOk: false });
+    await session.previewApprovers();
+    assert.deepEqual([view().review, view().page.behind], [null, true]);
   });
   test('a file that appeared is said, and reading it keeps the ticks', async () => {
     const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'changed' } });
@@ -166,10 +184,72 @@ describe('the screens drawn', { skip: !ON.tasks && 'the screens are built only w
     assert.ok(tree.includes(said('en', 'taskApprovers.main.unknown')) && tree.includes('id="read-approvers"'));
   });
 
+  test('E-46: what the main branch says of the file is said above the people, also over the difference', async () => {
+    const chosen = { members: ['1001'], approvers: ['1001'] };
+    const every = ['main.unknown', 'main.unnamed', 'main.absent', 'main.other', 'main.damaged', 'behind'];
+    for (const [more, key] of [
+      [{ exists: false, main: { state: 'absent', says: null } }, null], [{ exists: true, main: { state: 'read', says: 'same' } }, null],
+      [{ exists: true, main: { state: 'absent', says: null } }, 'main.absent'], [{ exists: true, main: { state: 'read', says: 'other' } }, 'main.other'],
+      [{ exists: true, main: { state: 'read', says: 'damaged' } }, 'main.damaged'], [{ exists: true, main: { state: 'not-fetched', says: null } }, 'main.unknown'],
+      [{ exists: true, main: { state: 'no-main-branch', says: null } }, 'main.unnamed'], [{ exists: false, main: { state: 'main-branch-differs', says: null } }, 'main.unnamed'],
+      [{ exists: false, behind: true, main: { state: 'read', says: null } }, 'behind'],
+    ]) {
+      const tree = await people({ chosen, ...more });
+      assert.deepEqual(every.filter((one) => tree.includes(said('en', `taskApprovers.${one}`))), key ? [key] : [], JSON.stringify(more));
+      if (['main.unknown', 'main.unnamed', 'behind'].includes(key)) assert.equal(tree.split('id="read-approvers"').length, 2, `${key}: a way to read again`);
+    }
+    const main = { state: 'read', branch: 'main', says: 'other' };
+    const review = await people({ chosen, exists: true, main }, { answers: { 'taskApprovers.preview': { ...SHOWN, main } }, then: (session) => session.previewApprovers() });
+    assert.ok(review.includes('id="save-approvers"') && review.includes(said('en', 'taskApprovers.main.other')));
+  });
+
+  test('E-46: with neither GitHub nor the main branch there is one way to read again', async () => {
+    const tree = await people({ people: { state: 'not-read', reason: 'no-network', isWhole: null }, rows: [], main: { state: 'not-fetched', branch: null, says: null } });
+    assert.equal(tree.split('id="read-approvers"').length, 2);
+  });
+
+  test('E-47: whether the file counts is a yes only when it was seen there, and not known when nothing was read', async () => {
+    const words = ['taskApprovers.says.yes', 'taskApprovers.says.not-yet', 'taskRules.unknown'];
+    const label = said('en', 'taskApprovers.says.counts');
+    const after = async (looks) => {
+      const { session, ask } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'written' }, 'taskApprovers.look': looks });
+      session.tickApprover('1001', { isIn: true, isOk: true });
+      await session.previewApprovers();
+      await session.saveApprovers();
+      if (looks) await session.lookApprovers();
+      const tree = bundled.drawing.draw(session, ask);
+      const value = tree.slice(tree.indexOf(label) + label.length);
+      return words.filter((key) => new RegExp(`>${said('en', key)}<`).test(value));
+    };
+    assert.deepEqual(await after(null), ['taskApprovers.says.not-yet']);
+    assert.deepEqual(await after({ state: 'absent', branch: 'main', same: null }), ['taskApprovers.says.not-yet']);
+    assert.deepEqual(await after({ state: 'read', branch: 'main', same: false }), ['taskApprovers.says.not-yet']);
+    assert.deepEqual(await after({ state: 'not-fetched', branch: 'main', same: null }), ['taskRules.unknown']);
+    assert.deepEqual(await after({ state: 'read', branch: 'main', same: true }), ['taskApprovers.says.yes']);
+  });
+
+  test('E-47: approvers of another platform are told over the difference and after saving', async () => {
+    const more = { others: 1, otherApprovers: 1, exists: true, chosen: { members: ['1001'], approvers: [] } };
+    const answers = { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'written' } };
+    const review = await people(more, { answers, then: (session) => session.previewApprovers() });
+    assert.ok(review.includes(filled('en', 'taskApprovers.means.elsewhere', { count: 1 })) && !review.includes(said('en', 'taskApprovers.means.nobody')));
+    const save = async (session) => { await session.previewApprovers(); await session.saveApprovers(); };
+    assert.ok((await people(more, { answers, then: save })).includes(filled('en', 'taskApprovers.says.elsewhere', { count: 1 })));
+    assert.ok((await people({ ...more, chosen: { members: ['1001'], approvers: ['1001'] } }, { answers, then: save })).includes(filled('en', 'taskApprovers.says.also', { names: 'Marta Riva', count: 1 })));
+  });
+
+  test('E-30: where the folder and the main branch say different things, that is said there and nowhere else', async () => {
+    const waits = (tree) => tree.split(said('en', 'taskRules.waits')).length - 1;
+    const group = { taking: 'alone-and-tell', analysisReady: 'ask', merged: 'ask', done: 'ask' };
+    assert.equal(waits(await rules({ group, file: { state: 'read', choice: group } })), 0);
+    assert.equal(waits(await rules({ group, file: { state: 'read', choice: { ...group, done: 'alone-and-tell' } } })), 1);
+  });
+
   test('E-46: beside a button that cannot be pressed stands what to do first', async () => {
     const chosen = { members: ['1001'], approvers: [] };
     for (const [more, key] of [
-      [{}, 'first'], [{ chosen, main: { state: 'not-fetched', branch: null } }, 'held'], [{ chosen, behind: true, main: { state: 'read', branch: 'main' } }, 'behind'],
+      [{}, 'first'], [{ chosen, main: { state: 'not-fetched', branch: null } }, 'held'], [{ chosen, exists: true, main: { state: 'not-fetched', branch: null } }, 'held'],
+      [{ chosen, main: { state: 'no-main-branch', branch: null } }, 'unnamed'], [{ rows: [], people: { state: 'not-read', reason: 'no-network', isWhole: null } }, 'people'], [{ chosen, behind: true, main: { state: 'read', branch: 'main' } }, 'behind'],
     ]) {
       const tree = await people(more);
       assert.ok(tree.includes('id="approvers-go-why"') && tree.includes(said('en', `taskApprovers.see.${key}`)), key);

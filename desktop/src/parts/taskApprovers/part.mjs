@@ -2,7 +2,9 @@ import { definePart } from '../../core/part.mjs';
 import words from './words.mjs';
 
 const merged = (kit, next) => kit.change({ taskApprovers: { ...kit.get().taskApprovers, ...next } });
-const sayOutcome = (kit, outcome) => kit.say(`taskApprovers.said.${['cancelled', 'nothing', 'stale'].includes(outcome) ? outcome : 'refused'}`);
+const sayOutcome = (kit, outcome) => kit.say(`taskApprovers.said.${['cancelled', 'nothing', 'stale', 'held'].includes(outcome) ? outcome : 'refused'}`);
+/** The page with the main branch as it is now. A file there and none in the folder: the folder is behind. */
+const withMain = (page, main) => ({ ...page, main, behind: !page.exists && main.state === 'read' });
 const FRESH = Object.freeze({ review: null, stored: false, refused: false, looked: null });
 
 /** `keep` are ticks that stay over a new reading, of the accounts that are still listed. */
@@ -32,8 +34,8 @@ async function preview(kit) {
     // A tick made meanwhile: the difference is of another choice than the one on the page.
     if (kit.get().taskApprovers?.chosen !== chosen) return;
     const { page } = kit.get().taskApprovers;
-    if (review.outcome === 'held') merged(kit, { page: { ...page, main: review.main, behind: review.main.state === 'read' } });
-    else if (review.outcome === 'shown') merged(kit, { review });
+    if (review.outcome === 'held') merged(kit, { page: withMain(page, review.main) });
+    else if (review.outcome === 'shown') merged(kit, { review, page: withMain(page, review.main) });
     else if (review.outcome === 'changed') merged(kit, { refused: true });
     else sayOutcome(kit, review.outcome);
   });
@@ -41,9 +43,10 @@ async function preview(kit) {
 
 async function save(kit) {
   const { project, taskApprovers: { review } } = kit.get();
-  await kit.act('taskApprovers.save', { project: project.path, id: review.id }, ({ outcome }) => {
+  await kit.act('taskApprovers.save', { project: project.path, id: review.id }, ({ outcome, main }) => {
     if (outcome === 'written') merged(kit, { stored: true });
     else if (outcome === 'changed') merged(kit, { refused: true });
+    else if (outcome === 'held') { merged(kit, { review: null, page: withMain(kit.get().taskApprovers.page, main) }); sayOutcome(kit, outcome); }
     else sayOutcome(kit, outcome);
   });
 }
