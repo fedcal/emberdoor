@@ -41,6 +41,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `workpaper.v1` | work a department prepared for somebody to read: its input files by fingerprint, its sources, who will read it, and whether a named professional outside Emberdoor reviewed it; the blackboard checks its fields only, so always run `node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <file> --keep`: it checks the review rules and the files, and keeps the workpaper in git |
 | `evidence-index.v1` | the records some work needs, which of them are there, and who attested one; never a verdict on what they say |
 | `brief.v1` | what a text, a media plan, a study or an announcement must achieve, for whom and what it may claim; experimental; `emberdoor brief check <file>` says whether a text names one |
+| `rules.v1` | a project's own rules, `.emberdoor/rules.json`, or a pack of them: written by a person, applied by the write and shell gates, checked by `emberdoor rules check`; experimental; never emitted by an agent |
 | `engagement.v1` | what somebody asked for, which named person decides, which departments are on it and its state; only a person accepts, closes or declines it |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.

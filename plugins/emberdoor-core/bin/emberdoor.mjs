@@ -1236,8 +1236,8 @@ function help() {
   emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
   emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
                                 2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
-  emberdoor brief check <file>    does a text name the brief it answers, and is that brief there and valid? (exit 0 each
-                                one does, 1 one does not, 2 could-not-measure)
+  emberdoor brief check <file>    [experimental] does a text name the brief it answers, and is that brief there and
+                                valid? (exit 0 each one does, 1 one does not, 2 could-not-measure)
   emberdoor notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]

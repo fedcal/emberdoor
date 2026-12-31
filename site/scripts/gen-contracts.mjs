@@ -44,14 +44,17 @@ const constraints = (p) => {
 };
 
 const H = {
-  en: { field: 'Field', type: 'Type', req: 'Required', limits: 'Constraints', yes: 'yes', no: 'no', extra: 'additional properties rejected', open: 'additional properties accepted', file: 'File', contract: 'Contract', reqs: 'Required fields', count: 'Fields' },
-  it: { field: 'Campo', type: 'Tipo', req: 'Obbligatorio', limits: 'Vincoli', yes: 'sì', no: 'no', extra: 'proprietà aggiuntive rifiutate', open: 'proprietà aggiuntive accettate', file: 'File', contract: 'Contratto', reqs: 'Campi obbligatori', count: 'Campi' },
+  en: { field: 'Field', type: 'Type', req: 'Required', limits: 'Constraints', yes: 'yes', no: 'no', extra: 'additional properties rejected', open: 'additional properties accepted', file: 'File', contract: 'Contract', reqs: 'Required fields', count: 'Fields', trial: 'experimental', change: 'Experimental: it can change until the release that first carries it freezes it.' },
+  it: { field: 'Campo', type: 'Tipo', req: 'Obbligatorio', limits: 'Vincoli', yes: 'sì', no: 'no', extra: 'proprietà aggiuntive rifiutate', open: 'proprietà aggiuntive accettate', file: 'File', contract: 'Contratto', reqs: 'Campi obbligatori', count: 'Campi', trial: 'sperimentale', change: 'Sperimentale: può cambiare finché la prima versione che lo contiene non lo fissa.' },
 };
+
+/** A schema says so itself, in the first word of its description. */
+const isExperimental = (s) => /^\[experimental\]/.test(s.description ?? '');
 
 function index(lang) {
   const h = H[lang];
   return table([h.contract, h.file, h.reqs, h.count],
-    schemas.map(({ id, s }) => [`\`${id}\``, `\`schemas/${id}.schema.json\``, (s.required ?? []).map((r) => `\`${r}\``).join(', '), String(Object.keys(s.properties ?? {}).length)]));
+    schemas.map(({ id, s }) => [`\`${id}\`${isExperimental(s) ? ` (${h.trial})` : ''}`, `\`schemas/${id}.schema.json\``, (s.required ?? []).map((r) => `\`${r}\``).join(', '), String(Object.keys(s.properties ?? {}).length)]));
 }
 
 function fields(lang) {
@@ -59,7 +62,7 @@ function fields(lang) {
   return schemas.map(({ id, s }) => {
     const req = new Set(s.required ?? []);
     const rows = Object.entries(s.properties ?? {}).map(([k, p]) => [`\`${k}\``, `\`${typeOf(p)}\``, req.has(k) ? h.yes : h.no, constraints(p)]);
-    return `### \`${id}\` ${lang === 'it' ? 'campi' : 'fields'}\n\n${s.additionalProperties === false ? h.extra : h.open}.\n\n${table([h.field, h.type, h.req, h.limits], rows)}`;
+    return `### \`${id}\` ${lang === 'it' ? 'campi' : 'fields'}\n\n${isExperimental(s) ? `${h.change}\n\n` : ''}${s.additionalProperties === false ? h.extra : h.open}.\n\n${table([h.field, h.type, h.req, h.limits], rows)}`;
   }).join('\n\n');
 }
 

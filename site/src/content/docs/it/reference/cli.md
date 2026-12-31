@@ -101,8 +101,8 @@ emberdoor — Emberdoor for Claude Code
   emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
   emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
                                 2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
-  emberdoor brief check <file>    does a text name the brief it answers, and is that brief there and valid? (exit 0 each
-                                one does, 1 one does not, 2 could-not-measure)
+  emberdoor brief check <file>    [experimental] does a text name the brief it answers, and is that brief there and
+                                valid? (exit 0 each one does, 1 one does not, 2 could-not-measure)
   emberdoor notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
@@ -284,7 +284,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 153 files, 21 entries)
+  ok   hook integrity: match (emberdoor-core: 166 files, 21 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -1108,7 +1108,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, brief.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, engagement.v1, environment.v1, estimate.v1, evidence-index.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, rules.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1, workpaper.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

@@ -745,13 +745,16 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | Contratto | File | Campi obbligatori | Campi |
 |---|---|---|---|
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
+| `brief.v1` (sperimentale) | `schemas/brief.v1.schema.json` | `schema`, `producedBy`, `id`, `purpose`, `objective`, `audience`, `message`, `claims`, `mandatory`, `exclusions`, `approver`, `due`, `tracesTo` | 13 |
 | `change-impact.v1` | `schemas/change-impact.v1.schema.json` | `schema`, `producedBy`, `id`, `change`, `departments` | 5 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
 | `design.v1` | `schemas/design.v1.schema.json` | `schema`, `producedBy`, `intent`, `why`, `size`, `goals`, `approaches` | 15 |
+| `engagement.v1` | `schemas/engagement.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `request`, `status`, `departments`, `opened` | 24 |
 | `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 17 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
+| `evidence-index.v1` | `schemas/evidence-index.v1.schema.json` | `schema`, `producedBy`, `pack`, `packVersion`, `facts`, `openDecisions`, `rows`, `rollup`, `hidden`, `statement`, `generatedOn` | 11 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
@@ -765,10 +768,12 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
+| `rules.v1` (sperimentale) | `schemas/rules.v1.schema.json` | `schema`, `rules` | 6 |
 | `signal.v1` | `schemas/signal.v1.schema.json` | `schema`, `producedBy`, `id`, `domain`, `suggestedOwner`, `claim`, `basis`, `evidence`, `asksFor`, `urgency`, `trigger` | 12 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
+| `workpaper.v1` | `schemas/workpaper.v1.schema.json` | `schema`, `producedBy`, `id`, `engagement`, `department`, `title`, `period`, `preparedOn`, `intendedUsers`, `inputs`, `sources`, `body`, `computed`, `limitations`, `reservedAct`, `reliance`, `professionalReview` | 17 |
 <!-- /gen:index -->
 
 <!-- gen:fields -->
@@ -791,6 +796,28 @@ proprietà aggiuntive rifiutate.
 | `decision` | `string` | sì | — |
 | `consequences` | `object` | no | — |
 | `supersedes` | `integer\|null` | no | — |
+
+### `brief.v1` campi
+
+Sperimentale: può cambiare finché la prima versione che lo contiene non lo fissa.
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "brief.v1"` | sì | — |
+| `producedBy` | `string` | sì | pattern `\S`; length 1–100 |
+| `id` | `string` | sì | pattern `^[a-z0-9]+(-[a-z0-9]+)*$`; length 1–80 |
+| `purpose` | `string` | sì | `copy` \| `media` \| `research` \| `announcement` |
+| `objective` | `object` | sì | — |
+| `audience` | `array<string>` | sì | items 1–20 |
+| `message` | `string` | sì | pattern `\S`; length 1–500 |
+| `claims` | `array<object>` | sì | items 0–50 |
+| `mandatory` | `array<string>` | sì | items 0–50 |
+| `exclusions` | `array<string>` | sì | items 0–50 |
+| `approver` | `string` | sì | pattern `\S`; length 1–100 |
+| `due` | `string` | sì | format date |
+| `tracesTo` | `array<string>` | sì | items 0–50 |
 
 ### `change-impact.v1` campi
 
@@ -890,6 +917,37 @@ proprietà aggiuntive rifiutate.
 | `approval` | `object` | no | — |
 | `draft` | `boolean` | no | — |
 
+### `engagement.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "engagement.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–120 |
+| `id` | `string` | sì | pattern `^eng-[0-9]{4,}$` |
+| `title` | `string` | sì | length 1–120 |
+| `request` | `object` | sì | — |
+| `status` | `string` | sì | `proposed` \| `accepted` \| `on-hold` \| `closed` \| `declined` |
+| `departments` | `array<string>` | sì | items 1–40 |
+| `opened` | `string` | sì | format date |
+| `scope` | `object` | no | — |
+| `deliverables` | `array<object>` | no | items 0–50 |
+| `boundary` | `array<string>` | no | items 0–20 |
+| `touches` | `array<string>` | no | items 0–30 |
+| `entity` | `string` | no | length 1–120 |
+| `jurisdictions` | `array<string>` | no | items 1–30 |
+| `period` | `string` | no | length 1–60 |
+| `intendedUsers` | `array<string>` | no | items 1–∞; items: `self` \| `professional-adviser` \| `counterparty` \| `authority` \| `public` |
+| `budget` | `object` | no | — |
+| `plan` | `string` | no | length 1–300 |
+| `expectedResult` | `string` | no | length 1–600 |
+| `reviewOn` | `string` | no | format date |
+| `closed` | `string` | no | format date |
+| `outcome` | `string` | no | length 1–600 |
+| `reason` | `string` | no | length 1–600 |
+| `history` | `array<object>` | no | — |
+
 ### `environment.v1` campi
 
 proprietà aggiuntive rifiutate.
@@ -929,6 +987,24 @@ proprietà aggiuntive rifiutate.
 | `confidenceInterval` | `object` | no | — |
 | `assumptions` | `array<string>` | sì | items 1–∞ |
 | `excluded` | `array<string>` | no | — |
+
+### `evidence-index.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "evidence-index.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–100 |
+| `pack` | `string\|null` | sì | length 1–80 |
+| `packVersion` | `string\|null` | sì | length 1–40 |
+| `facts` | `array<object>` | sì | — |
+| `openDecisions` | `array<string>` | sì | — |
+| `rows` | `array<object>` | sì | — |
+| `rollup` | `string` | sì | `evidence-complete` \| `evidence-incomplete` |
+| `hidden` | `array<object>` | sì | — |
+| `statement` | `string` | sì | length 1–1000 |
+| `generatedOn` | `string` | sì | pattern `^\d{4}-\d{2}-\d{2}$`; format date |
 
 ### `fact.v1` campi
 
@@ -1175,6 +1251,21 @@ proprietà aggiuntive rifiutate.
 | `reviewBy` | `string` | no | format date |
 | `status` | `string` | sì | `open` \| `mitigating` \| `accepted` \| `closed` |
 
+### `rules.v1` campi
+
+Sperimentale: può cambiare finché la prima versione che lo contiene non lo fissa.
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "rules.v1"` | sì | — |
+| `producedBy` | `string` | no | — |
+| `mode` | `string` | no | pattern `^[a-z0-9][a-z0-9-]{0,39}$` |
+| `pack` | `object` | no | — |
+| `packs` | `array<object>` | no | items 0–50 |
+| `rules` | `array<object>` | sì | items 0–200 |
+
 ### `signal.v1` campi
 
 proprietà aggiuntive rifiutate.
@@ -1262,6 +1353,30 @@ proprietà aggiuntive rifiutate.
 | `flow` | `object` | no | — |
 | `blockedBy` | `array<string>` | no | — |
 | `tracesTo` | `array<string>` | no | — |
+
+### `workpaper.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "workpaper.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–100 |
+| `id` | `string` | sì | pattern `^[a-z0-9]+(-[a-z0-9]+)*$`; length 1–80 |
+| `engagement` | `string\|null` | sì | pattern `^[a-z0-9]+(-[a-z0-9]+)*$`; length 1–80 |
+| `department` | `string` | sì | pattern `^[a-z][a-z0-9-]*$`; length 1–80 |
+| `title` | `string` | sì | length 1–200 |
+| `period` | `string` | sì | length 1–60 |
+| `preparedOn` | `string` | sì | format date |
+| `intendedUsers` | `array<string>` | sì | items 1–∞; items: `self` \| `professional-adviser` \| `counterparty` \| `authority` \| `public` |
+| `inputs` | `array<object>` | sì | items 1–∞ |
+| `sources` | `array<object>` | sì | — |
+| `body` | `string` | sì | length 1–1000 |
+| `computed` | `array<object>` | sì | — |
+| `limitations` | `array<string>` | sì | — |
+| `reservedAct` | `string\|null` | sì | length 1–80 |
+| `reliance` | `string` | sì | `internal-use-only` \| `prepared-for-professional-review` \| `reviewed-by-named-professional` |
+| `professionalReview` | `object` | sì | — |
 <!-- /gen:fields -->
 
 ## Cosa verifica il validatore

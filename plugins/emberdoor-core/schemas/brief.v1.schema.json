@@ -8,7 +8,7 @@
   "required": ["schema", "producedBy", "id", "purpose", "objective", "audience", "message", "claims", "mandatory", "exclusions", "approver", "due", "tracesTo"],
   "properties": {
     "schema": { "const": "brief.v1" },
-    "producedBy": { "type": "string", "minLength": 1, "maxLength": 100, "description": "the agent or person that wrote the brief" },
+    "producedBy": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S", "description": "the agent or person that wrote the brief" },
     "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "names the file that keeps it" },
     "purpose": { "type": "string", "enum": ["copy", "media", "research", "announcement"] },
     "objective": {
@@ -23,12 +23,14 @@
     "audience": {
       "type": "array",
       "minItems": 1,
-      "description": "ids of the segments it speaks to",
-      "items": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^\\S+$" }
+      "maxItems": 20,
+      "description": "ids of the segments it speaks to, never the address of a person",
+      "items": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^\\s@]+$" }
     },
     "message": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S", "description": "the one thing the reader should keep" },
     "claims": {
       "type": "array",
+      "maxItems": 50,
       "description": "what the text may assert as a fact; empty when it asserts nothing",
       "items": {
         "type": "object",
@@ -40,10 +42,10 @@
         }
       }
     },
-    "mandatory": { "type": "array", "description": "what must be in the text", "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" } },
-    "exclusions": { "type": "array", "description": "what must not be in it", "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" } },
+    "mandatory": { "type": "array", "maxItems": 50, "description": "what must be in the text", "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" } },
+    "exclusions": { "type": "array", "maxItems": 50, "description": "what must not be in it", "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" } },
     "approver": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S", "description": "the person who decides whether it goes out" },
     "due": { "type": "string", "format": "date" },
-    "tracesTo": { "type": "array", "description": "ids of the plan, the requirement or the work it serves", "items": { "type": "string", "minLength": 1, "maxLength": 200 } }
+    "tracesTo": { "type": "array", "maxItems": 50, "description": "ids of the plan, the requirement or the work it serves", "items": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" } }
   }
 }

@@ -40,6 +40,28 @@ test('what must be in the text cannot also be left out of it, and the day exists
   assert.match(problems({ ...BRIEF, due: '2027-02-30' }).join('\n'), /#\/due/);
 });
 
+test('a list has a maximum, a name is not blank, and a segment is not an address', () => {
+  for (const [list, max] of [['audience', 20], ['claims', 50], ['mandatory', 50], ['exclusions', 50], ['tracesTo', 50]]) {
+    const many = (n) => ({ ...BRIEF, [list]: Array.from({ length: n }, (_, i) => (list === 'claims' ? { text: `c${i}`, evidence: 'docs/a.md' } : `x${i}`)) });
+    assert.deepEqual(problems(many(max)), [], list);
+    assert.match(problems(many(max + 1)).join('\n'), new RegExp(`#/${list}: allows at most ${max} items`), list);
+  }
+  assert.match(problems({ ...BRIEF, producedBy: '  ' }).join('\n'), /#\/producedBy/);
+  assert.match(problems({ ...BRIEF, tracesTo: ['REQ-1', ' '] }).join('\n'), /#\/tracesTo\/1/);
+  assert.match(problems({ ...BRIEF, audience: ['anna@example.com'] }).join('\n'), /#\/audience\/0/);
+});
+
+test('it is called experimental where a person meets it: the help, and the page of the contracts', () => {
+  assert.match(emberdoor('help').text, /brief check <file>[^\n]*experimental/);
+  const repo = path.resolve(CORE, '..', '..');
+  for (const [lang, word] of [['en', 'experimental'], ['it', 'sperimentale']]) {
+    const page = fs.readFileSync(path.join(repo, 'site/src/content/docs', lang, 'reference/contracts.md'), 'utf8').replace(/\r\n/g, '\n');
+    const marked = fs.readdirSync(path.join(CORE, 'schemas')).filter((f) => /^\[experimental\]/.test(JSON.parse(fs.readFileSync(path.join(CORE, 'schemas', f), 'utf8')).description ?? '')).map((f) => f.replace('.schema.json', '')).sort();
+    assert.ok(marked.includes('brief.v1') && marked.includes('rules.v1'));
+    assert.deepEqual([...page.matchAll(new RegExp(`^\\| \`([\\w.-]+)\` \\(${word}\\) \\|`, 'gm'))].map((m) => m[1]).sort(), marked, lang);
+  }
+});
+
 test('copy that names its brief passes, in front matter and in JSON', () => {
   keep(BRIEF);
   put('copy/a.md', '---\ntitle: Spring\nbrief: spring-launch\n---\nStart without a card.\n');
