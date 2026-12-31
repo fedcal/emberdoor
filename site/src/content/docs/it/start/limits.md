@@ -103,6 +103,18 @@ Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop
 
 `verify.warnings: true` mostra ciò che dice la ricevuta, a te e, per un subagente, all'agente che lo ha avviato. È sperimentale, con la cifra qui sopra: circa 1 avviso su 4 era giusto.
 
+### Un'esecuzione che non ha fatto girare test
+
+Un runner può finire con 0 senza aver eseguito nulla: tutti i test saltati, o un filtro che non ne trova. La ricevuta dice allora che nessun test è stato eseguito, o quanti sono stati saltati, e il lavoro è `not-verified`. Quando alcuni test sono passati e altri sono stati saltati, la ricevuta indica quanti sono i saltati. `verify.emptyRun` decide che cos'altro succede:
+
+| Valore | Che cosa succede quando il messaggio dice che i test passano |
+|---|---|
+| `"record"` (predefinito) | lo dice solo la ricevuta |
+| `"warn"` | il messaggio viene mostrato, anche con `verify.warnings` spento |
+| `"deny"` | lo stop viene rifiutato, con qualunque valore di `verify.refuse`, nella sessione principale e nei subagenti |
+
+Un'esecuzione vuota si riconosce da ciò che il runner stampa. È stato provato su output registrati di `node --test`, Jest, Vitest, Mocha, pytest, `unittest`, RSpec, `cargo test`, `go test`, CTest, Meson e `dart test`. `go test` non stampa il numero dei test: quando sono stati saltati tutti, la ricevuta dice allora che questo non è stato misurato, e `"deny"` non rifiuta. Lo stesso vale per un runner che il gate non conosce e per una pipe che taglia il riepilogo.
+
 ## Stack senza pacchetto
 
 Un pacchetto di stack contiene i controlli per una tecnologia. `emberdoor init` propone i pacchetti che corrispondono a un

@@ -1239,7 +1239,15 @@
       "alwaysPrints": true
     },
     "rspec": {
+      "summary": "^(?<total>\\d{1,9}) examples?, (?<failed>\\d{1,9}) failures?(?:, (?<skipped>\\d{1,9}) pending)?(?:, (?<errors>\\d{1,9}) errors? occurred outside of examples)?[ \\t]*$",
+      "anchored": true,
+      "emptyIsNew": true,
       "failedTest": "^rspec (\\S+)"
+    },
+    "unittest": {
+      "summary": "^Ran (?<total>\\d{1,9}) tests? in [\\d.]{1,12}s\\n\\n(?:OK|FAILED|NO TESTS RAN)(?: \\((?:failures=(?<failed>\\d{1,9})(?:, |\\)))?(?:errors=(?<errors>\\d{1,9})(?:, |\\)))?(?:skipped=(?<skipped>\\d{1,9})(?:, |\\)))?[^\\n]{0,80})?$",
+      "anchored": true,
+      "emptyIsNew": true
     },
     "maven": {
       "after": "^\\[INFO\\]",
@@ -1251,6 +1259,8 @@
     },
     "ctest": {
       "summary": "^\\d{1,3}% tests passed(?:, (?<failed>\\d{1,9}) tests failed)? out of (?<total>\\d{1,9})[ \\t]*$",
+      "skippedEach": "^[ \\t]{1,40}\\d{1,9} - \\S[^\\n]{0,300} \\((?:Skipped|Disabled)\\)[ \\t]*$",
+      "emptyIsNew": true,
       "anchored": true,
       "alwaysPrints": true
     },
@@ -1959,6 +1969,7 @@
   },
   "noTests": [
     "^No tests found",
+    "^No tests ran\\.",
     "\\[no tests to run\\]",
     "^=+ no tests ran",
     "^collected 0 items",

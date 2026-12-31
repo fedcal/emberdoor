@@ -101,6 +101,18 @@ The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops re
 
 `verify.warnings: true` shows what the receipt says, to you and, for a subagent, to the agent that started it. It is experimental, with the figure above: about 1 warning in 4 was right.
 
+### A test run that executed no test
+
+A runner can end with 0 and have run nothing: every test skipped, or a filter that matches none. The receipt then says that no test ran, or how many were skipped, and the work is `not-verified`. When some tests passed and others were skipped, the receipt names the number skipped. `verify.emptyRun` decides what else happens:
+
+| Value | What happens when the message says that the tests pass |
+|---|---|
+| `"record"` (default) | only the receipt says it |
+| `"warn"` | the message is shown, also with `verify.warnings` off |
+| `"deny"` | the stop is refused, at any value of `verify.refuse`, in the main session and in subagents |
+
+An empty run is recognised from what the runner prints. This was tried on recorded outputs of `node --test`, Jest, Vitest, Mocha, pytest, `unittest`, RSpec, `cargo test`, `go test`, CTest, Meson and `dart test`. `go test` prints no number of tests: when every test was skipped, the receipt then says that this was not measured, and `"deny"` does not refuse. The same holds for a runner this gate does not know, and for a pipe that cuts the summary off.
+
 ## Stacks with no pack
 
 A stack pack holds the checks for one technology. `emberdoor init` proposes the packs that match a repository, and

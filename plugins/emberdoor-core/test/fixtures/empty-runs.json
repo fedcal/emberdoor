@@ -1,0 +1,325 @@
+{
+ "about": "Outputs recorded on 2026-12-31 by running each tool in a container on three suites: \"none\" has no test, \"skipped\" has two that are skipped, \"some\" has two that pass and one skipped (\"nomatch\": a filter that matches nothing). Nothing is edited. Maven, .NET and PHPUnit were not recorded.",
+ "runs": [
+  {
+   "runner": "cargo-test",
+   "version": "1.101.0",
+   "suite": "none",
+   "command": "cargo test",
+   "exitCode": 0,
+   "output": "   Compiling none v0.1.0 (/tmp/none)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s\n     Running unittests src/lib.rs (target/debug/build/none/e1ed02e4cd0007c5/out/none-e1ed02e4cd0007c5)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests none\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+  },
+  {
+   "runner": "cargo-test",
+   "version": "1.101.0",
+   "suite": "skipped",
+   "command": "cargo test",
+   "exitCode": 0,
+   "output": "   Compiling skipped v0.1.0 (/tmp/skipped)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s\n     Running unittests src/lib.rs (target/debug/build/skipped/8d9fd5cf91fe18ac/out/skipped-8d9fd5cf91fe18ac)\n\nrunning 2 tests\ntest a ... ignored\ntest b ... ignored\n\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests skipped\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+  },
+  {
+   "runner": "cargo-test",
+   "version": "1.101.0",
+   "suite": "some",
+   "command": "cargo test",
+   "exitCode": 0,
+   "output": "   Compiling some v0.1.0 (/tmp/some)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s\n     Running unittests src/lib.rs (target/debug/build/some/50823b3f20fc1339/out/some-50823b3f20fc1339)\n\nrunning 3 tests\ntest c ... ignored\ntest b ... ok\ntest a ... ok\n\ntest result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests some\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+  },
+  {
+   "runner": "ctest",
+   "version": "4.5.2",
+   "suite": "none",
+   "command": "ctest --test-dir b",
+   "exitCode": 0,
+   "output": "Test project /tmp/none/b\nNo tests were found!!!\n"
+  },
+  {
+   "runner": "ctest",
+   "version": "4.5.2",
+   "suite": "skipped",
+   "command": "ctest --test-dir b",
+   "exitCode": 0,
+   "output": "Test project /tmp/skipped/b\n    Start 1: a\n1/2 Test #1: a ................................***Skipped   0.00 sec\n    Start 2: b\n2/2 Test #2: b ................................***Skipped   0.00 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   0.00 sec\n\nThe following tests did not run:\n\t  1 - a (Skipped)\n\t  2 - b (Skipped)\n"
+  },
+  {
+   "runner": "ctest",
+   "version": "4.5.2",
+   "suite": "some",
+   "command": "ctest --test-dir b",
+   "exitCode": 0,
+   "output": "Test project /tmp/some/b\n    Start 1: a\n1/3 Test #1: a ................................   Passed    0.00 sec\n    Start 2: b\n2/3 Test #2: b ................................   Passed    0.00 sec\n    Start 3: c\n3/3 Test #3: c ................................***Skipped   0.00 sec\n\n100% tests passed out of 3\n\nTotal Test time (real) =   0.01 sec\n\nThe following tests did not run:\n\t  3 - c (Skipped)\n"
+  },
+  {
+   "runner": "dart-test",
+   "version": "3.14.5",
+   "suite": "none",
+   "command": "dart test",
+   "exitCode": 79,
+   "output": "00:00 +0: loading test/a_test.dart\nNo tests ran.\nNo tests were found.\n"
+  },
+  {
+   "runner": "dart-test",
+   "version": "3.14.5",
+   "suite": "skipped",
+   "command": "dart test",
+   "exitCode": 0,
+   "output": "00:00 +0: loading test/a_test.dart\n00:00 +0: test/a_test.dart: a\n00:00 +0 ~1: test/a_test.dart: b\n00:00 +0 ~2: All tests skipped.\n"
+  },
+  {
+   "runner": "dart-test",
+   "version": "3.14.5",
+   "suite": "some",
+   "command": "dart test",
+   "exitCode": 0,
+   "output": "00:00 +0: loading test/a_test.dart\n00:00 +0: test/a_test.dart: a\n00:00 +1: test/a_test.dart: b\n00:00 +2: test/a_test.dart: c\n00:00 +2 ~1: All tests passed!\n"
+  },
+  {
+   "runner": "go-test",
+   "version": "go1.27.5",
+   "suite": "nomatch",
+   "command": "go test -run Nope ./...",
+   "exitCode": 0,
+   "output": "ok  \tx/nomatch\t0.004s [no tests to run]\n"
+  },
+  {
+   "runner": "go-test",
+   "version": "go1.27.5",
+   "suite": "none",
+   "command": "go test ./...",
+   "exitCode": 0,
+   "output": "?   \tx/none\t[no test files]\n"
+  },
+  {
+   "runner": "go-test",
+   "version": "go1.27.5",
+   "suite": "skipped",
+   "command": "go test ./...",
+   "exitCode": 0,
+   "output": "ok  \tx/skipped\t0.003s\n"
+  },
+  {
+   "runner": "go-test",
+   "version": "go1.27.5",
+   "suite": "some",
+   "command": "go test ./...",
+   "exitCode": 0,
+   "output": "ok  \tx/some\t0.003s\n"
+  },
+  {
+   "runner": "jest",
+   "version": "30.5.2",
+   "suite": "none",
+   "command": "npx jest --passWithNoTests --rootDir jest/none",
+   "exitCode": 0,
+   "output": "No tests found, exiting with code 0\n"
+  },
+  {
+   "runner": "jest",
+   "version": "30.5.2",
+   "suite": "skipped",
+   "command": "npx jest --passWithNoTests --rootDir jest/skipped",
+   "exitCode": 0,
+   "output": "Test Suites: 1 skipped, 0 of 1 total\nTests:       2 skipped, 2 total\nSnapshots:   0 total\nTime:        0.221 s\nRan all test suites.\n"
+  },
+  {
+   "runner": "jest",
+   "version": "30.5.2",
+   "suite": "some",
+   "command": "npx jest --passWithNoTests --rootDir jest/some",
+   "exitCode": 0,
+   "output": "PASS jest/some/a.test.js\n  ✓ a (1 ms)\n  ✓ b\n  ○ skipped c\n\nTest Suites: 1 passed, 1 total\nTests:       1 skipped, 2 passed, 3 total\nSnapshots:   0 total\nTime:        0.212 s\nRan all test suites.\n"
+  },
+  {
+   "runner": "meson-test",
+   "version": "1.13.1",
+   "suite": "none",
+   "command": "meson test -C b",
+   "exitCode": 0,
+   "output": "No tests defined.\n"
+  },
+  {
+   "runner": "meson-test",
+   "version": "1.13.1",
+   "suite": "skipped",
+   "command": "meson test -C b",
+   "exitCode": 0,
+   "output": "ninja: Entering directory `/tmp/m/skipped/b'\nninja: no work to do.\n1/2 x:a SKIP            0.00s   exit status 77\n2/2 x:b SKIP            0.00s   exit status 77\n\nOk:                0   \nFail:              0   \nSkipped:           2   \n\nFull log written to /tmp/m/skipped/b/meson-logs/testlog.txt\n"
+  },
+  {
+   "runner": "meson-test",
+   "version": "1.13.1",
+   "suite": "some",
+   "command": "meson test -C b",
+   "exitCode": 0,
+   "output": "ninja: Entering directory `/tmp/m/some/b'\nninja: no work to do.\n1/3 x:a OK              0.00s\n2/3 x:b OK              0.00s\n3/3 x:c SKIP            0.00s   exit status 77\n\nOk:                2   \nFail:              0   \nSkipped:           1   \n\nFull log written to /tmp/m/some/b/meson-logs/testlog.txt\n"
+  },
+  {
+   "runner": "mocha",
+   "version": "12.0.3",
+   "suite": "none",
+   "command": "npx mocha mocha/none/a.js",
+   "exitCode": 0,
+   "output": "\n\n  0 passing (1ms)\n\n"
+  },
+  {
+   "runner": "mocha",
+   "version": "12.0.3",
+   "suite": "skipped",
+   "command": "npx mocha mocha/skipped/a.js",
+   "exitCode": 0,
+   "output": "\n\n  - a\n  - b\n\n  0 passing (2ms)\n  2 pending\n\n"
+  },
+  {
+   "runner": "mocha",
+   "version": "12.0.3",
+   "suite": "some",
+   "command": "npx mocha mocha/some/a.js",
+   "exitCode": 0,
+   "output": "\n\n  ✔ a\n  ✔ b\n  - c\n\n  2 passing (1ms)\n  1 pending\n\n"
+  },
+  {
+   "runner": "node-test-tap",
+   "version": "node v24.24.0",
+   "suite": "none",
+   "command": "node --test --test-reporter=tap",
+   "exitCode": 0,
+   "output": "TAP version 13\n1..0\n# tests 0\n# suites 0\n# pass 0\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 10.142333\n"
+  },
+  {
+   "runner": "node-test-tap",
+   "version": "node v24.24.0",
+   "suite": "skipped",
+   "command": "node --test --test-reporter=tap",
+   "exitCode": 0,
+   "output": "TAP version 13\n# Subtest: a\nok 1 - a # SKIP\n  ---\n  duration_ms: 0.670625\n  type: 'test'\n  ...\n# Subtest: b\nok 2 - b # SKIP\n  ---\n  duration_ms: 0.135667\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 0\n# cancelled 0\n# skipped 2\n# todo 0\n# duration_ms 58.77475\n"
+  },
+  {
+   "runner": "node-test-tap",
+   "version": "node v24.24.0",
+   "suite": "some",
+   "command": "node --test --test-reporter=tap",
+   "exitCode": 0,
+   "output": "TAP version 13\n# Subtest: a\nok 1 - a\n  ---\n  duration_ms: 0.281084\n  type: 'test'\n  ...\n# Subtest: b\nok 2 - b\n  ---\n  duration_ms: 0.037542\n  type: 'test'\n  ...\n# Subtest: c\nok 3 - c # SKIP\n  ---\n  duration_ms: 0.023792\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 51.987876\n"
+  },
+  {
+   "runner": "node-test",
+   "version": "node v24.24.0",
+   "suite": "none",
+   "command": "node --test",
+   "exitCode": 0,
+   "output": "ℹ tests 0\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8.183708\n"
+  },
+  {
+   "runner": "node-test",
+   "version": "node v24.24.0",
+   "suite": "skipped",
+   "command": "node --test",
+   "exitCode": 0,
+   "output": "﹣ a (0.349208ms) # SKIP\n﹣ b (0.060167ms) # SKIP\nℹ tests 2\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 2\nℹ todo 0\nℹ duration_ms 66.934959\n"
+  },
+  {
+   "runner": "node-test",
+   "version": "node v24.24.0",
+   "suite": "some",
+   "command": "node --test",
+   "exitCode": 0,
+   "output": "✔ a (0.857209ms)\n✔ b (0.11625ms)\n﹣ c (0.100458ms) # SKIP\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 55.36525\n"
+  },
+  {
+   "runner": "pytest",
+   "version": "9.2.0",
+   "suite": "none",
+   "command": "pytest -p no:cacheprovider",
+   "exitCode": 5,
+   "output": "============================= test session starts ==============================\nplatform linux -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/p/none\ncollected 0 items\n\n============================ no tests ran in 0.01s =============================\n"
+  },
+  {
+   "runner": "pytest",
+   "version": "9.2.0",
+   "suite": "skipped",
+   "command": "pytest -p no:cacheprovider",
+   "exitCode": 0,
+   "output": "============================= test session starts ==============================\nplatform linux -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/p/skipped\ncollected 2 items\n\ntest_a.py ss                                                             [100%]\n\n============================== 2 skipped in 0.02s ==============================\n"
+  },
+  {
+   "runner": "pytest",
+   "version": "9.2.0",
+   "suite": "some",
+   "command": "pytest -p no:cacheprovider",
+   "exitCode": 0,
+   "output": "============================= test session starts ==============================\nplatform linux -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/p/some\ncollected 3 items\n\ntest_a.py ..s                                                            [100%]\n\n========================= 2 passed, 1 skipped in 0.01s =========================\n"
+  },
+  {
+   "runner": "rspec",
+   "version": "3.13.2",
+   "suite": "none",
+   "command": "rspec",
+   "exitCode": 0,
+   "output": "No examples found.\n\n\nFinished in 0.00013 seconds (files took 0.07293 seconds to load)\n0 examples, 0 failures\n\n"
+  },
+  {
+   "runner": "rspec",
+   "version": "3.13.2",
+   "suite": "skipped",
+   "command": "rspec",
+   "exitCode": 0,
+   "output": "**\n\nPending: (Failures listed here are expected and do not affect your suite's status)\n\n  1) x a\n     # Temporarily skipped with xit\n     # ./spec/a_spec.rb:1\n\n  2) x b\n     # Temporarily skipped with xit\n     # ./spec/a_spec.rb:1\n\nFinished in 0.00103 seconds (files took 0.05519 seconds to load)\n2 examples, 0 failures, 2 pending\n\n"
+  },
+  {
+   "runner": "rspec",
+   "version": "3.13.2",
+   "suite": "some",
+   "command": "rspec",
+   "exitCode": 0,
+   "output": "..*\n\nPending: (Failures listed here are expected and do not affect your suite's status)\n\n  1) x c\n     # Temporarily skipped with xit\n     # ./spec/a_spec.rb:1\n\nFinished in 0.00087 seconds (files took 0.06006 seconds to load)\n3 examples, 0 failures, 1 pending\n\n"
+  },
+  {
+   "runner": "unittest",
+   "version": "Python 3.15.3",
+   "suite": "none",
+   "command": "python -m unittest",
+   "exitCode": 5,
+   "output": "\n----------------------------------------------------------------------\nRan 0 tests in 0.000s\n\nNO TESTS RAN\n"
+  },
+  {
+   "runner": "unittest",
+   "version": "Python 3.15.3",
+   "suite": "skipped",
+   "command": "python -m unittest",
+   "exitCode": 0,
+   "output": "ss\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK (skipped=2)\n"
+  },
+  {
+   "runner": "unittest",
+   "version": "Python 3.15.3",
+   "suite": "some",
+   "command": "python -m unittest",
+   "exitCode": 0,
+   "output": "..s\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK (skipped=1)\n"
+  },
+  {
+   "runner": "vitest",
+   "version": "5.1.2",
+   "suite": "none",
+   "command": "npx vitest run --passWithNoTests --root vitest/none",
+   "exitCode": 0,
+   "output": "\n RUN  v5.1.2 /tmp/j/vitest/none\n\nNo test files found, exiting with code 0\n\ninclude: **/*.{test,spec}.?(c|m)[jt]s?(x)\nexclude:  **/node_modules/**, **/.git/**\n\n"
+  },
+  {
+   "runner": "vitest",
+   "version": "5.1.2",
+   "suite": "skipped",
+   "command": "npx vitest run --passWithNoTests --root vitest/skipped",
+   "exitCode": 0,
+   "output": "\n RUN  v5.1.2 /tmp/j/vitest/skipped\n\n ↓ a.test.js (2 tests | 2 skipped)\n\n Test Files  1 skipped (1)\n      Tests  2 skipped (2)\n   Start at  22:56:41\n   Duration  175ms (transform 69%, import 24%, worker 7%)\n\n"
+  },
+  {
+   "runner": "vitest",
+   "version": "5.1.2",
+   "suite": "some",
+   "command": "npx vitest run --passWithNoTests --root vitest/some",
+   "exitCode": 0,
+   "output": "\n RUN  v5.1.2 /tmp/j/vitest/some\n\n ✓ a.test.js (3 tests | 1 skipped) 2ms\n\n Test Files  1 passed (1)\n      Tests  2 passed | 1 skipped (3)\n   Start at  22:56:43\n   Duration  176ms (transform 63%, import 29%, worker 5%, tests 3%)\n\n"
+  }
+ ]
+}

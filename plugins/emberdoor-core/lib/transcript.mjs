@@ -157,6 +157,12 @@ const isNotification = (entry, content) => entry.origin?.kind === 'task-notifica
 /** Did the entry end a turn (the assistant stopped and waited)? */
 const endsTurn = (entry) => (entry?.message?.role ?? entry?.role) === 'assistant' && entry?.message?.stop_reason === 'end_turn';
 
+/** Did it end with an error code only because it found no test (`pytest`: 5, `dart test`: 79)? */
+function endedEmpty(part, end, data) {
+  if (part.masked || end.ran !== true || end.unproved || !(end.exitCode > 0)) return false;
+  return outputVerdict(part, end.output, data).empty === true && speaksAgainst(part, end.output, data)?.failed !== true;
+}
+
 /** What one verification command of a line amounts to, with how its call ended (the comments say what outranks what). */
 function runEvent(line, end, at, data) {
   const part = end.unseen ? { ...line, ownOutput: false, shown: null } : line;
@@ -196,6 +202,11 @@ function runEvent(line, end, at, data) {
     env: part.env ?? [],
     tests: part.runner ? verdict.tests ?? null : null,
     passedCount: verdict.tests?.passed ?? (part.kind === 'test' && ended ? passedIn(end.output, data) : null),
+    skippedCount: verdict.counts?.skipped ?? null,
+    // It ran and executed no test: the reason a stop is refused for under `verify.emptyRun: "deny"`.
+    ...(part.kind === 'test' && !failedOutput && ((reason === 'contradicted' && (verdict.empty || against?.failed === false)) || endedEmpty(part, end, data)) ? { empty: true, ...(verdict.newly && !against ? { newlyEmpty: true } : {}) } : {}),
+    // The same behind a pipe, by the summary shown: in doubt for `verify.refuse`, and known for `verify.emptyRun`.
+    ...(part.kind === 'test' && !failedOutput && hidden?.empty && reason === 'list' ? { emptyBehind: hidden.empty } : {}),
     failed: failedTestIds(part.runner, end.output, data),
     outputDoubt: part.kind === 'test' && ended ? doubtsPass(end.output) : null,
   };

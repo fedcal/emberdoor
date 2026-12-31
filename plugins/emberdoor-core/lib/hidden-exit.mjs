@@ -217,8 +217,8 @@ export function showsFailure(output, exitCode, alone, data = loadStacks()) {
 /**
  * What the output proves without an exit code.
  * @param {number|null} exitCode the exit code of the whole line
- * @returns {{tests: object|null, verdict: 'passed'|'failed'|null, seen: boolean}} null: nothing
- *   either way; seen: a summary was printed, so tests ran
+ * @returns {{tests: object|null, verdict: 'passed'|'failed'|null, seen: boolean, empty?: string}} null: nothing
+ *   either way; seen: a summary was printed, so tests ran; empty: why it is known that no test did
  */
 export function hiddenVerdict(part, output, exitCode, data = loadStacks()) {
   const text = String(output ?? '').slice(-64 * 1024);
@@ -230,6 +230,8 @@ export function hiddenVerdict(part, output, exitCode, data = loadStacks()) {
   const mine = before + after > 0 ? lines.slice(before, Math.max(before, lines.length - after)).join('\n') : text;
   const { tests, counts, positive, problem } = mine === text ? whole : outputVerdict({ ...part, ownOutput: true }, mine, data);
   if (whole.counts?.failed > 0) return before + after > 0 ? nothing : { tests, verdict: 'failed', seen: true };
+  // Its own summary, shown in full, counts no test: that it hides its exit code changes nothing about it.
+  if (exitCode === 0 && whole.empty && problem && !TROUBLE.test(text) && (counts?.failedShown || !counts)) return { ...nothing, empty: problem };
   if (exitCode !== 0 || whole.problem || problem || !positive || TROUBLE.test(text)) return nothing;
   if (part.shown === 'part' && counts?.failedShown !== true) return nothing;
   // The last summary is not the whole result: an earlier one was red, or something came after it.

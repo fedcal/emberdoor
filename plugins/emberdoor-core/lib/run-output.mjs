@@ -35,6 +35,7 @@ function countsOf(spec, output) {
       failed += add(Number(g.failed ?? 0), Number(g.errors ?? 0));
       skipped += Number(g.skipped ?? 0);
     }
+    skipped += each(spec.skippedEach, output).length; // a runner that lists them, and counts them among the passed
     return seen({ passed: Math.max(0, total - failed - skipped), failed, skipped }, true);
   }
   if (!(spec.passed || spec.failed || spec.skipped)) return null;
@@ -47,6 +48,17 @@ function countsOf(spec, output) {
   const counts = { passed: pick(spec.passed), failed: pick(spec.failed), skipped: pick(spec.skipped) };
   if (counts.passed === null && counts.failed === null && counts.skipped === null) return null; // "4 skipped" alone is a summary too
   return seen({ passed: counts.passed ?? 0, failed: counts.failed ?? 0, skipped: counts.skipped ?? 0 }, counts.failed !== null);
+}
+
+/**
+ * The counts of the last summary; of the one with the most passes when the last counts none and no failure. A workspace
+ * prints one summary per package, and a last package with no test does not undo the tests of the others.
+ */
+function fullest(spec, output) {
+  const last_ = countsOf(spec, output);
+  if (!last_ || last_.passed > 0 || last_.failed > 0 || spec.sum || !spec.passed) return last_;
+  const most = Math.max(0, ...each(spec.passed, output).map((m) => Number(m[1])));
+  return most > 0 ? seen({ ...last_, passed: most }, last_.failedShown) : last_;
 }
 
 /** How many tests passed by any summary the data knows, whatever ran them (`npm test`, `make test`); null when none says. */
@@ -95,20 +107,22 @@ export function failedTestIds(runner, output, data = loadStacks()) {
 /**
  * Does the output take the credit of an exit status 0 away?
  * @param {{runner: string|null, flaw: string|null, ownOutput: boolean}} run
- * @returns {{tests: object|null, problem: string|null, counts?: object|null, positive?: boolean}} problem: why the
+ * @returns {{tests: object|null, problem: string|null, counts?: object|null, positive?: boolean, empty?: boolean, newly?: boolean}} empty: it
+ * ran and executed no test; newly: before `verify.emptyRun` this runner's empty run was taken for a pass; problem: why the
  * output contradicts a pass; counts: as `tests`, also from a runner the command does not name; positive: tests ran and passed
  */
 export function outputVerdict({ runner, flaw = null, ownOutput = true }, output, data = loadStacks()) {
   const text = String(output ?? '');
   const empty = text.trim() === '' || NO_OUTPUT.test(text);
   const spec = runner ? data.runnerPatterns[runner] : null;
-  const tests = spec && ownOutput ? countsOf(spec, text) : null;
+  let from = spec;
+  const tests = spec && ownOutput ? fullest(spec, text) : null;
   if (!ownOutput) return { tests: null, problem: flaw === 'may-skip' ? 'it was allowed to run no test, and its output is not here to show one that ran' : null }; // its output went to a file: nothing to read
   // A runner the gate does not know (`npm test`): the anchored summaries of the runners it knows.
   let counts = tests;
   if (!counts && !spec) {
     for (const s of Object.values(data.runnerPatterns)) {
-      if (s.anchored && (counts = countsOf(s, text))) break;
+      if (s.anchored && (counts = fullest(s, text))) { from = s; break; }
     }
   }
   const failedPackages = spec?.failedPackage ? each(spec.failedPackage, text).length : 0;
@@ -116,8 +130,9 @@ export function outputVerdict({ runner, flaw = null, ownOutput = true }, output,
   if (failedPackages) return { tests, problem: 'its output reports a failed package' };
   const ranLines = Object.values(spec ? { spec } : data.runnerPatterns).some((s) => s.ran && last(s.ran, text));
   const positive = (counts?.passed ?? 0) > 0 || ranLines;
-  if (counts && !positive) return { tests, problem: counts.skipped > 0 ? 'its output reports that every test was skipped' : 'its output reports that no test ran' };
-  if (!positive && data.noTests_.some((re) => re.test(tailOf(text)))) return { tests, problem: 'its output reports that no test ran' };
+  const saysNone = data.noTests_.some((re) => re.test(tailOf(text)));
+  if (counts && !positive) return { tests, counts, empty: true, newly: from?.emptyIsNew === true && !saysNone, problem: counts.skipped > 0 ? `its output reports that every test was skipped (${counts.skipped}), so none ran` : 'its output reports that no test ran' };
+  if (!positive && saysNone) return { tests, empty: true, problem: 'its output reports that no test ran' };
   if (empty && spec?.alwaysPrints) return { tests, problem: 'it printed nothing, and this runner always prints a summary', unknown: true };
   if (flaw === 'may-skip' && !positive) return { tests, problem: 'it was allowed to run no test, and its output does not show a test that ran' };
   return { tests, counts, positive, problem: null };

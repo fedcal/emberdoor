@@ -16,6 +16,10 @@
  * What is left refuses only where the project asks for it. `verify.refuse`:
  *   "phrases"   the default: what the gate of 0.3.5 refused, decided before this is asked (lib/verify-phrase.mjs)
  *   "claims"    also a claim in words that the record contradicts, or for which it holds nothing
+ * `verify.emptyRun`: what a test run that executed no test does to the claim that the tests pass. The receipt says it at every value.
+ *   "record"    the default: nothing more is refused than `verify.refuse` refused before this setting existed
+ *   "warn"      the message is shown, also where `verify.warnings` is off
+ *   "deny"      refused, whatever `verify.refuse` says; what leaves room for the claim (above) still does
  * The measured reason stands on the Limits page. None of this verifies anything. Pure functions.
  * Node standard library only.
  */
@@ -101,7 +105,7 @@ function roomFor(kind, decision, ctx) {
 
 /**
  * @param {object} decision  of lib/gate-decision.mjs
- * @param {{claim: object, refuse?: string, message: string, lines: string[], turnKey: string|null, runs: Array, edits: Array, requiresOf: object,
+ * @param {{claim: object, refuse?: string, emptyRun?: string, message: string, lines: string[], turnKey: string|null, runs: Array, edits: Array, requiresOf: object,
  *          decide: (edits: Array) => object}} ctx  edits: those of code; decide: the decision as if only these had been made
  */
 export function weigh(decision, ctx) {
@@ -111,5 +115,13 @@ export function weigh(decision, ctx) {
     const doubt = roomFor(kind, d, { ...ctx, again, placed });
     return doubt ? opened(d, kind, doubt) : d;
   }, decision);
-  return ctx.refuse === 'claims' ? left : { ...left, blocking: [], open: [...left.blocking, ...left.open] };
+  const behind = ctx.emptyRun === 'deny' && left.open.includes('test') && ctx.claim.explicit.includes('test') && left.verdicts.test.run?.emptyBehind
+    && !ctx.runs.some((r) => r.kind === 'test' && r.startedAfterLastEdit && passed(r)) && countDoubt('test', ctx, null) === null;
+  const known = behind ? [...left.blocking, 'test'] : left.blocking;
+  const stays = (kind) => {
+    const { run } = left.verdicts[kind];
+    if (ctx.emptyRun === 'deny' && (run?.empty || run?.emptyBehind)) return true;
+    return ctx.refuse === 'claims' && !run?.newlyEmpty;
+  };
+  return { ...left, blocking: known.filter(stays), open: [...known.filter((k) => !stays(k)), ...left.open.filter((k) => !known.includes(k))] };
 }

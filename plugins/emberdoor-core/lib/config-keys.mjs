@@ -46,6 +46,7 @@ export const KERNEL_KEYS = Object.freeze([
   gate('verify.gate', Object.freeze(['phrase', 'receipt'])),
   gate('verify.unrecognised', Object.freeze(['silent', 'claim'])),
   gate('verify.refuse', Object.freeze(['phrases', 'claims'])),
+  gate('verify.emptyRun', Object.freeze(['record', 'warn', 'deny'])),
   gate('verify.subagents', 'true', { absent: true }),
   gate('tdd.level', Object.freeze(['off', 'warn'])),
   gate('tdd.failFirst', 'true', { absent: true }),

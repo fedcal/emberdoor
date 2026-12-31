@@ -125,6 +125,7 @@ function why(requires, runs, lastEdit) {
   if (failed) return `\`${failed.command}\` exited ${failed.exitCode}`;
   // The latest one: after it, nothing says more.
   const masked = mine.findLast((r) => r.masked && r.startedAfterLastEdit) ?? mine.find((r) => r.masked);
+  if (masked?.emptyBehind) return `\`${masked.command}\` ran, but ${masked.emptyBehind}`;
   if (masked?.showsFailure) return `\`${masked.command}\` ran on a line that ended with an error or printed a failure, and hides whose it is (run it on its own)`;
   if (masked && ['list', 'construct', 'unplaced'].includes(masked.maskedBy) && !unread(masked)) return `\`${masked.command}\` ${MAY_NOT_HAVE_RUN}`;
   if (masked) return masked.maskedBy === 'contradicted' ? `\`${masked.command}\` exited 0, but ${masked.contradiction}` : `\`${masked.command}\` ${MASKED[masked.maskedBy] ?? MASKED.list}`;
@@ -229,7 +230,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     const runs = runsAfter(edits);
     // `check`: a step of the CI whose kind nothing names. It is recorded, and never backs a claim (review finding N5).
     const decide = (own) => decideClaim(claim, requiresOf, runsAfter(own), own, data);
-    const decision = claim ? weigh(decide(edits), { claim, refuse: settings.refuse, message, lines: tail.lines, turnKey, runs, edits, requiresOf, decide }) : { verdicts: {}, blocking: [], open: [] };
+    const decision = claim ? weigh(decide(edits), { claim, refuse: settings.refuse, emptyRun: settings.emptyRun, message, lines: tail.lines, turnKey, runs, edits, requiresOf, decide }) : { verdicts: {}, blocking: [], open: [] };
     // Stack-neutral: did any command at all end without an error after the last edit?
     // Only a command the gate could not classify, or a CI step of no known kind: one it knows to be a lint run is not a maybe-test.
     const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || (e.type === 'run' && e.kind === 'check' && !e.masked)) && e.exitCode === 0);
@@ -290,6 +291,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   if (others.length) limitations.push(`This turn also edited ${others.map((c) => (c ? `\`${c}\`` : 'the project itself')).join(', ')}: another checkout, whose commit is not recorded here.`);
   const partial = runs.filter((r) => r.kind === 'test' && r.startedAfterLastEdit && passed(r));
   if (partial.length && partial.every((r) => !r.whole)) limitations.push(`Of the tests, only \`${partial.at(-1).command}\` was run, which may be a part of them.`);
+  for (const r of partial.filter((x) => x.skippedCount > 0)) limitations.push(`\`${r.command}\` skipped ${r.skippedCount} test${r.skippedCount === 1 ? '' : 's'} beside ${r.passedCount ?? 'those'} that passed: what the skipped ones check is not verified.`);
+  for (const r of partial.filter((x) => x.kind === 'test' && x.passedCount === null)) limitations.push(`\`${r.command}\` printed no number of tests this gate reads: whether some were skipped is not measured.`);
   if (!complete) limitations.push(`The transcript window (${Math.round(tail.bytesRead / 1024)} KiB of ${Math.round(tail.size / 1024)}) does not reach the start of the turn; older events were not read.`);
   if (runs.some((r) => r.masked && r.maskedBy !== 'contradicted')) limitations.push('A command whose exit status is not its own (a list, a pipeline, the background, an option that skips) is recorded with exitCode null.');
   if (runs.some((r) => r.provedBy === 'output')) limitations.push('A pipe hid the exit code of a test run: that it passed is read from the summary its runner printed.');
@@ -326,7 +329,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     // Nothing is known that could back this claim: no stack, or a stack with no command of the kind.
     const noKnown = profile.status === 'not-detected' || (!profile.checks.some((c) => needed.includes(c.kind)) && needed.every((k) => !profile.commands[k].length));
     const nothingRan = blocking.length > 0 || unbacked.some((k) => decision.verdicts[k].verdict === 'absent');
-    if (nothingRan && noKnown && !failedAfter && (claim.source === 'edits' || ranClean)) {
+    const denied = settings.emptyRun === 'deny' && blocking.some((k) => decision.verdicts[k].run?.empty || decision.verdicts[k].run?.emptyBehind); // a test command did run, and is known to have run nothing
+    if (nothingRan && noKnown && !denied && !failedAfter && (claim.source === 'edits' || ranClean)) {
       // Nothing says what a check is in this project. An explicit claim after which no command at
       // all ended cleanly is still blocked below — "nothing ran" needs no knowledge of the stack.
       // Past that the gate cannot tell a check from any other command: it warns, it does not block.
@@ -385,5 +389,6 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     limitations: limitations.map((l) => oneLine(l, 500)),
     acceptedBy: null,
   };
-  return { outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, note, unmeasuredRun, outside, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
+  const emptyRun = unbacked.includes('test') && Boolean(decision.verdicts.test.run?.empty || decision.verdicts.test.run?.emptyBehind);
+  return { outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, note, unmeasuredRun, emptyRun, outside, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
 }

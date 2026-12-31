@@ -264,8 +264,9 @@ function configDefaults() {
     // adds a stack without touching a plugin file; `claims` says which command kinds
     // back which claim kind; `unrecognised` is what a turn that edited code means when its final
     // message matches no known claim; `refuse` is what the gate refuses beyond the floor of 0.3.5
-    // (lib/refusal-rule.mjs); `warnings` shows what the receipt says (experimental); `subagents` covers SubagentStop.
-    verify: { gate: 'receipt', profiles: {}, stacks: [], claims: {}, unrecognised: 'claim', refuse: 'phrases', warnings: false, subagents: true },
+    // (lib/refusal-rule.mjs); `emptyRun` is what a test run that executed no test does to the claim that the tests
+    // pass, and `record` refuses nothing more; `warnings` shows what the receipt says (experimental); `subagents` covers SubagentStop.
+    verify: { gate: 'receipt', profiles: {}, stacks: [], claims: {}, unrecognised: 'claim', refuse: 'phrases', emptyRun: 'record', warnings: false, subagents: true },
     // M94: test-order evidence. It warns and never blocks (maintainer decision, 2026-12-08).
     tdd: { level: 'warn', failFirst: true },
     disciplines: withDefaults(),
@@ -286,7 +287,7 @@ const stringList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'strin
 function validVerify(v) {
   if (!isPlainObject(v)) return false;
   const known = { stacks: (x) => Array.isArray(x) && x.every(validStack), gate: (x) => ['receipt', 'phrase'].includes(x), unrecognised: (x) => ['claim', 'silent'].includes(x), subagents: (x) => typeof x === 'boolean', warnings: (x) => typeof x === 'boolean',
-    refuse: (x) => ['phrases', 'claims'].includes(x),
+    refuse: (x) => ['phrases', 'claims'].includes(x), emptyRun: (x) => ['record', 'warn', 'deny'].includes(x),
     profiles: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => VERIFY_KINDS.includes(k) && stringList(list)),
     claims: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => CLAIM_KINDS.includes(k) && stringList(list) && list.length > 0 && list.every((kind) => VERIFY_KINDS.includes(kind))) };
   return Object.entries(v).every(([k, x]) => known[k]?.(x) === true);
@@ -380,7 +381,7 @@ const CONFIG_RULES = {
   // M94. A sub-key this list does not name is refused, as for `lateral`.
   verify: {
     check: validVerify,
-    expected: 'an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false }',
+    expected: 'an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "emptyRun": "record"|"warn"|"deny", "warnings": true|false, "subagents": true|false }',
   },
   tdd: {
     check: validTdd,

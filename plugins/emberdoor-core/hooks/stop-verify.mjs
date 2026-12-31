@@ -26,7 +26,7 @@ import { readReceipt, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
 
 const GATE = 'verify-before-claiming';
 
-const canRefuseSubagents = (cfg) => cfg.verify?.gate !== 'phrase' && cfg.verify?.refuse === 'claims' && cfg.verify?.subagents !== false;
+const canRefuseSubagents = (cfg) => cfg.verify?.gate !== 'phrase' && (cfg.verify?.refuse === 'claims' || cfg.verify?.emptyRun === 'deny') && cfg.verify?.subagents !== false;
 const armed = (cfg, stop) => Boolean(cfg.verifyOnStop) && cfg.enforcement !== 'off' && (stop.hook_event_name !== 'SubagentStop' || canRefuseSubagents(cfg));
 
 // The body stays at column 0, so that the wrapper is a small change to the hook.
@@ -81,7 +81,8 @@ try {
   recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: `the receipt could not be stored: ${String(err?.message ?? err).slice(0, 160)}` });
 }
 if (result.tdd === 'warn') recordMetric(root, { kind: 'tdd_order_warning', gate: GATE, note: result.receipt.testOrder.detail });
-if (!warnings && ['degraded', 'not-verified', 'partly'].includes(result.outcome)) noOpinion();
+const shownAnyway = result.emptyRun === true && cfg.verify.emptyRun === 'warn';
+if (!warnings && !shownAnyway && ['degraded', 'not-verified', 'partly'].includes(result.outcome)) noOpinion();
 if (result.outcome === 'degraded') {
   // No declared command, no recognised stack, no CI step: nothing says what a check is here. The
   // claim is neither blocked nor waved through in silence.
