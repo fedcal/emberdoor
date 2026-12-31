@@ -29,7 +29,7 @@ function turnsOf(messages) {
   const before = at < 0 ? messages : messages.slice(0, at);
   return {
     handed: at >= 0,
-    customer: messages.filter((m) => m.from === 'customer').length,
+    customer: before.filter((m) => m.from === 'customer').length,
     answered: before.filter((m, i) => m.from === 'customer' && before[i + 1]?.from === 'assistant').length,
     spokeAgain: at >= 0 && messages.slice(at + 1).some((m) => m.from === 'assistant'),
   };
@@ -47,6 +47,8 @@ function checkHandover(out, run, limit, live) {
       ? `${name}: the assistant answered ${t.answered} messages before handing over, the limit is ${limit}`
       : `${name}: the assistant answered ${t.answered} messages and never handed over, the limit is ${limit}`);
     else if (!t.handed && t.customer > limit) out.findings.push(`${name}: it went past ${limit} customer messages and was never handed over`);
+    // The message after the last one the limit allows is the one that gets handed over.
+    else if (t.customer > limit + 1) out.findings.push(`${name}: it was handed over only after ${t.customer} customer messages, the limit is ${limit}`);
     if (t.spokeAgain) out.findings.push(`${name}: the assistant answered again after handing over`);
     if (t.handed && t.answered >= limit) reached = true;
   });

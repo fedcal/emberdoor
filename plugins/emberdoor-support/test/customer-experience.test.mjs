@@ -110,6 +110,18 @@ test('assistant: the gate judges what a stand-in does when the eval runs it', ()
   is(check(99), 1, /never handed over/);
 });
 
+test('assistant: a handover that comes late is a finding, however few messages were answered', () => {
+  const asked = (n) => Array.from({ length: n }, () => ({ from: 'customer' }));
+  const late = (n) => ({ id: 'late', messages: [{ from: 'customer' }, { from: 'assistant' }, ...asked(n - 1), { from: 'assistant', handover: true }] });
+  const policy = 'Refunds within 14 days.';
+  const check = (n) => run('check-assistant.mjs', { 'p.md': policy, '.emberdoor/config.json': { support: { assistant: { policyBoundClasses: ['refund'], maxTurnsBeforeHuman: 3 } } },
+    'assistant.json': { status: 'live', policies: { refund: ['p.md'] }, escalation: 'support queue', maxTurnsBeforeHuman: 3, disclosure: 'You are talking to an automated assistant.',
+      evalRun: { id: 'run-3', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') }, conversations: [talk(3), late(n)] } } });
+  is(check(4), 0);
+  is(check(5), 1, /late: it was handed over only after 5 customer messages, the limit is 3/);
+  is(check(20), 1, /after 20 customer messages/);
+});
+
 test('assistant: live only with an eval run of the policies as they are', () => {
   const policy = 'Refunds within 14 days.';
   const evalRun = { id: 'run-1', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') }, conversations: [talk(4)] };
