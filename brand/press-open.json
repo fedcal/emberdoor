@@ -1,0 +1,25 @@
+{
+  "note": "Words that call a capability available. Each is allowed once its box of ROADMAP.md is ticked. Patterns are read without regard to case.",
+  "capabilities": [
+    {"milestone": "M152", "box": "*Script, `spend.test.mjs`.*", "en": ["(?:spending|cost) limits?", "stops? at (?:a|the|your) (?:spending|cost)"], "it": ["limit[ei] di spesa", "si ferma al limite di spesa"]},
+    {"milestone": "M153", "box": "*Script, `status.test.mjs`.*", "en": ["records? (?:of )?(?:each|every) (?:task|release)", "one record of (?:each|every)"], "it": ["registr[ao] (?:di )?ogni (?:attività|rilascio)", "un solo registro"]},
+    {"milestone": "M154", "box": "*Script, `promotion.test.mjs`.* The test has one case", "en": ["(?:refuses|blocks|stops|denies) .{0,40}(?:promot|not tested|untested)", "promotes? only"], "it": ["(?:rifiuta|blocca|ferma) .{0,40}(?:promuov|promozion|non (?:è stato )?(?:provat|testat))", "promuove solo"]},
+    {"milestone": "M155", "box": "*Account.* Three pilot pull requests", "en": ["deploys\\b", "deploy(?:s|ed|ment)? (?:of )?(?:a|each|every|your) pull request", "to development"], "it": ["deploy\\b", "pubblica (?:ogni|la|una) pull request", "in sviluppo automaticamente"]},
+    {"milestone": "M156", "box": "*Account.* The digests observed", "en": ["(?:releases?|ships?|goes|to) .{0,30}production", "to production"], "it": ["(?:rilascia|porta|manda|va) .{0,30}produzione", "in produzione"]},
+    {"milestone": "M156", "box": "*Script, `rollback.test.mjs`; then account.*", "en": ["rolls? back", "rollbacks?"], "it": ["torna (?:indietro|alla versione)", "rollback"]},
+    {"milestone": "M157", "box": "*Account.* On the real site, a plan", "en": ["Jira"], "it": ["Jira"]},
+    {"milestone": "M158", "box": "*Account.* In the real workspace", "en": ["Slack"], "it": ["Slack"]},
+    {"milestone": "M158", "box": "*Account.* The same guide followed for Teams", "en": ["(?:Microsoft )?Teams (?:channel|message|notice)", "in Teams"], "it": ["(?:canale|messaggi|avvisi) (?:di |su |in )?Teams", "su Teams"]},
+    {"milestone": "M159", "box": "*Script, `task-data.test.mjs`.*", "en": ["(?:gives )?(?:each|every) task (?:has )?its own data"], "it": ["(?:dà a )?ogni attività (?:ha )?i suoi dati"]},
+    {"milestone": "M159", "box": "*Script, `setup.test.mjs`; then account.*", "en": ["(?:sets? up|starts?|creates?) (?:a|the|your) (?:new |whole )?(?:project|repository|environments?)"], "it": ["(?:prepara|avvia|crea) (?:un|il|la|i|gli) (?:nuovo |tuo |tuoi )?(?:progetto|repository|ambienti)"]},
+    {"milestone": "M160", "box": "*Script, `conformance.test.mjs`; then `git diff", "en": ["\\.NET delivery", "(?:delivers?|releases?) .{0,20}\\.NET"], "it": ["(?:consegna|rilascia) .{0,20}\\.NET"]},
+    {"milestone": "M161", "box": "*Account.* On the real services", "en": ["GitLab", "Azure DevOps"], "it": ["GitLab", "Azure DevOps"]},
+    {"milestone": "M162", "box": "*Script, `json-contract.test.mjs`.* `check`", "en": ["app(?:lication)? .{0,20}(?:follows|shows|tracks) .{0,30}(?:release|approval|delivery)"], "it": ["app .{0,20}(?:segue|mostra) .{0,30}(?:rilasc|approvazion|consegn)"]},
+    {"milestone": "M163", "box": "*Script, `node scripts/trials/delivery-cycle.mjs` **(new)**.*", "en": ["(?:whole|entire|full) (?:delivery )?cycle", "end[- ]to[- ]end"], "it": ["(?:intero|tutto il) ciclo", "dall[’']inizio alla fine"]},
+    {"milestone": "M164", "box": "*Account.* `docs/research/delivery-day-test.md`", "en": ["from (?:the |a )?(?:request|idea|ticket) to"], "it": ["dal(?:la richiesta|l[’']idea| ticket) alla"]},
+    {"milestone": "M175", "box": "*Account.* On each system offered", "en": ["(?:download|install|get|try) (?:(?:the |our |its )?(?:desktop )?app|Emberdoor Desktop)\\b", "app (?:is |can be |now )?(?:downloadable|downloaded|installable|available|released|out)\\b", "(?:first )?preview,? (?:is |for )(?:available|out|Linux)"], "it": ["(?:scarica|installa|prova|scaricare|installare|provare) (?:l[’']app|Emberdoor Desktop)\\b", "app (?:è |si può )?(?:scaricabile|scaricare|installabile|disponibile|uscita)\\b", "(?:prima )?anteprima,? (?:è |per )(?:disponibile|uscita|Linux)"]},
+    {"milestone": "M176", "box": "*Script, `npm --prefix desktop run test:e2e`.* At the smallest window", "en": ["zoom", "(?:fits|adapts to) (?:any|every|your) (?:screen|window)"], "it": ["zoom", "si adatta a (?:ogni|qualsiasi|tutti)"]},
+    {"milestone": "M177", "box": "*Person.* Anthropic", "en": ["(?:runs?|starts?|launch(?:es)?|commands?) (?:your |the |its |several |many )?agents?\\b", "(?:talks?|chats?|speaks?|writes?) (?:to|with) (?:your |the |an )?agents?\\b"], "it": ["(?:avvia|lancia|fa partire|comanda|governa) (?:gli |i tuoi |più |molti )?agent[ei]\\b", "(?:parla|chatta|scrive|scrivi|parli) (?:con |a )(?:gli |i tuoi |un )?agent[ei]\\b"]},
+    {"milestone": "M178", "box": "*Account.* The Microsoft Store and winget", "en": ["(?:Microsoft|App|Snap|Mac App) Store", "winget", "Flathub"], "it": ["(?:Microsoft|App|Snap|Mac App) Store", "winget", "Flathub"]}
+  ]
+}

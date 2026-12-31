@@ -1,0 +1,24 @@
+{
+  "claims": [
+    {"text": "In 50 words", "source": {"path": "site/test/press.test.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "In 50 parole", "source": {"path": "site/test/press.test.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "In 150 words", "source": {"path": "site/test/press.test.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "In 150 parole", "source": {"path": "site/test/press.test.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "a zip of about 10 MB", "source": {"path": "site/scripts/make-brand.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "uno zip di circa 10 MB", "source": {"path": "site/scripts/make-brand.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "symbol 32 px, horizontal logo 32 px high, vertical logo 72 px high", "source": {"path": "brand/source/press.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "simbolo 32 px, logo orizzontale alto 32 px, logo verticale alto 72 px", "source": {"path": "brand/source/press.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "Smaller than 32 px", "source": {"path": "brand/source/press.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "Sotto i 32 px", "source": {"path": "brand/source/press.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "down to 16 px", "source": {"path": "brand/source/press.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "fino a 16 px", "source": {"path": "brand/source/press.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "194, 98, 47", "source": {"path": "brand/source/palette.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "221, 138, 89", "source": {"path": "brand/source/palette.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "240, 180, 138", "source": {"path": "brand/source/palette.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "23, 24, 28", "source": {"path": "brand/source/palette.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "246, 247, 249", "source": {"path": "brand/source/palette.mjs", "checkedOn": "2026-12-31"}},
+    {"text": "SIL Open Font License 1.1", "source": {"path": "brand/source/fonts/Sora-OFL.txt", "checkedOn": "2026-12-31"}},
+    {"text": "section 6 of the LICENSE", "source": {"path": "LICENSE", "checkedOn": "2026-12-31"}},
+    {"text": "sezione 6 della LICENSE", "source": {"path": "LICENSE", "checkedOn": "2026-12-31"}}
+  ]
+}
