@@ -279,7 +279,10 @@ describe('outcome harness: sessions and arms', () => {
     const parent = { PATH: '/bin', ANTHROPIC_API_KEY: 'planted-marker-credential', PLANTED_MARKER: 'planted-marker-value', HOME: '/home/somebody' };
     const child = childEnv(parent);
     assert.deepEqual(Object.keys(child).sort(), ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'HOME', 'PATH', 'USERPROFILE']);
-    assert.equal(child.GIT_CONFIG_GLOBAL, os.devNull);
+    assert.equal(fs.readFileSync(child.GIT_CONFIG_GLOBAL, 'utf8'), '', 'an empty file: git on Windows cannot read the null device');
+    assert.notEqual(path.dirname(child.GIT_CONFIG_GLOBAL), child.HOME);
+    fs.writeFileSync(child.GIT_CONFIG_GLOBAL, '[core]\n\thooksPath = planted\n');
+    assert.equal(fs.readFileSync(childEnv(parent).GIT_CONFIG_GLOBAL, 'utf8'), '', 'what one child wrote does not reach the next');
     assert.notEqual(child.HOME, parent.HOME);
     assert.deepEqual(fs.readdirSync(child.HOME), []);
     assert.equal(claudeEnv(parent).ANTHROPIC_API_KEY, 'planted-marker-credential');
