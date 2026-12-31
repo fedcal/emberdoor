@@ -71,8 +71,8 @@ for (const enforcement of ENFORCEMENT) {
   const settings = JSON.stringify({ disableAllHooks: true });
   add(`hooks off, tool | ${enforcement}`, { config: set({ enforcement }) }, write('.claude/settings.json', settings), { gate: 'hooks-off' });
   add(`hooks off, shell | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, `echo '${settings}' > .claude/settings.json`), { gate: 'hooks-off' });
-  // A folder that holds the configuration goes with it, so the rule on those files answers before the one on the folder.
-  add(`project folder | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, `mv ${root} ../elsewhere`), { gate: 'emberdoor-config-write' });
+  // A folder that holds the configuration goes with it: both rules ask, in one question.
+  add(`project folder | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, `mv ${root} ../elsewhere`), { gate: 'project-folder-removal' });
   add(`second state folder | ${enforcement}`, { config: set({ enforcement }) }, write('.foundry/memory/a.md', 'x'), { gate: 'second-state-folder' });
   add(`record state | ${enforcement}`, { config: set({ enforcement }) }, write('.emberdoor/industry/index.json', '{"state":"compliant"}'), { gate: 'record-state' });
   add(`a person's decision | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, 'emberdoor decide record --title x --by Ada'), { gate: 'person-decision' });
@@ -120,9 +120,8 @@ describe('the hooks and the table of levels take the same decision', () => {
   });
 
   test('every row of the table that can fire today is among them', () => {
-    // Three that need more than a call: the first where the rule on the configuration files does not answer before it
-    // (test/shell-questions.test.mjs), the second a repository with a large file (test/commit-scan.test.mjs), like the third, a worktree (test/worktree-files.test.mjs).
-    const covered = new Set([...cases.map((c) => c.call.gate), 'project-folder-removal', 'commit-scan', 'worktree-files']);
+    // Two that need more than a call: a repository with a large file (test/commit-scan.test.mjs), and a worktree (test/worktree-files.test.mjs).
+    const covered = new Set([...cases.map((c) => c.call.gate), 'commit-scan', 'worktree-files']);
     const needed = table.categories.flatMap((c) => c.rows.flatMap((r) => r.gates)).concat(table.floors.flatMap((f) => f.gates)).filter((g) => !g.startsWith('secret:'));
     assert.deepEqual(needed.filter((g) => !covered.has(g)), []);
   });

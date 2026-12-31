@@ -631,7 +631,7 @@
       "what": "a shell write to Emberdoor's own configuration",
       "gate": "deny",
       "warn": "ask",
-      "off": "deny"
+      "off": "ask"
     },
     {
       "gates": [
@@ -648,7 +648,7 @@
       "what": "a command too long to check",
       "gate": "deny",
       "warn": "deny",
-      "off": "deny"
+      "off": "ask"
     },
     {
       "gates": [

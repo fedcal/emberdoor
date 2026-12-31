@@ -50,7 +50,7 @@
 {"id":"emberdoor-config-write-16","gate":"emberdoor-config-write","command":"git add -A && git commit -m \"fix: wait for foo()\" && git switch side && git reset --hard"}
 {"id":"emberdoor-config-write-17","gate":"emberdoor-config-write","command":"git reset --hard && git checkout side"}
 {"id":"emberdoor-config-write-18","gate":"emberdoor-config-write","command":"git stash; git merge side; git stash pop"}
-{"id":"emberdoor-config-write-19","gate":"emberdoor-config-write","command":"cd docs && git stash -u"}
+{"id":"emberdoor-config-write-19","gate":"emberdoor-config-write","command":"cd docs && git stash"}
 {"id":"emberdoor-config-write-20","gate":"emberdoor-config-write","command":"git apply fix.patch"}
 {"id":"emberdoor-config-write-21","gate":"emberdoor-config-write","command":"git restore --staged . && git stash"}
 {"id":"git-discard-work-1","gate":"git-discard-work","command":"git worktree remove ../done"}

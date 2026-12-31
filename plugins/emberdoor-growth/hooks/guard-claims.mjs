@@ -381,7 +381,7 @@ const safeName = (v) => String(v).replace(/[^\w.-]/g, '').slice(0, 40);
  */
 async function readPayload() {
   const { text, problem } = await readStdin();
-  if (problem) return { input: {}, problem };
+  if (problem) return { input: {}, problem, tooLarge: /^stdin is larger/.test(problem) };
   const raw = text.trim();
   if (!raw) return { input: {}, problem: 'stdin was empty' };
   let parsed;
@@ -418,6 +418,14 @@ function denyUnreadable(root, problem, input) {
     'Tell the person running this session; what they can do is described at https://emberdoor.federicocalo.dev/en/reference/hooks/.\n';
   writeAll(2, reason);
   endHook(2);
+}
+
+/** A write larger than this hook reads can be honest work, such as a data file: asked about, as the kernel's write gate does. */
+function askTooLarge(root) {
+  recordMetric(root, { kind: 'gate_escalated', gate: 'unreadable-input', hook: 'guard-claims' });
+  writeAll(1, JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask',
+    permissionDecisionReason: 'Emberdoor gate `guard-claims` could not read this write: the call is larger than a hook may read, so nothing shows which claims it holds. Confirm it only if you know what it writes.' } }));
+  endHook(0);
 }
 
 /** Same defaults and same file as the kernel: `config.json` in a state folder. */
@@ -576,7 +584,7 @@ function newText(toolName, ti) {
 /* -------------------------------------------------------------------- main */
 
 try {
-  const { input, problem: parseProblem } = await readPayload();
+  const { input, problem: parseProblem, tooLarge } = await readPayload();
   crashCwd = typeof input.cwd === 'string' ? input.cwd : '';
   const toolName = typeof input.tool_name === 'string' ? input.tool_name : null;
   const ti = isObject(input.tool_input) ? input.tool_input : null;
@@ -604,6 +612,7 @@ try {
   // An override counts only when every governing .emberdoor/ has it: a planted nested
   // overrides.json must not suspend the gate on its own (review of c50b36c).
   if (policy.chain.flatMap((d) => stateFiles(d, 'overrides.json')).every((file) => overridden(file, GATE))) silent();
+  if (tooLarge) askTooLarge(root);
   if (problem) denyUnreadable(root, problem, input);
 
   const file = ti.file_path;
