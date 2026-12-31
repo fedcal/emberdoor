@@ -59,6 +59,7 @@ import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { neverRetrievedLines } from '../lib/memory-usage.mjs';
 import { REVIEW_COMMANDS, reviewCommand } from '../lib/memory-review.mjs';
+import { RECALL_COMMANDS, recallCommand } from '../lib/recall/cli.mjs';
 import { orchestrationCommand } from '../lib/orchestration/cli.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
@@ -545,14 +546,14 @@ function memory([sub = 'index', ...args]) {
       : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
     return;
   }
-  if (REVIEW_COMMANDS.includes(sub)) {
-    const r = reviewCommand(ROOT, [sub, ...args]);
+  if (REVIEW_COMMANDS.includes(sub) || RECALL_COMMANDS.includes(sub)) {
+    const r = (RECALL_COMMANDS.includes(sub) ? recallCommand : reviewCommand)(ROOT, [sub, ...args]);
     console.log(r.text);
     if (r.note) console.error(r.note);
     process.exitCode = r.code;
     return;
   }
-  console.error('Usage: emberdoor memory [index|search <query>|prune|candidates|review|settle|export|import|recap]');
+  console.error('Usage: emberdoor memory [index|search <query>|prune|candidates|review|settle|export|import|recap|recall|note]');
   process.exitCode = 1;
 }
 
@@ -1160,6 +1161,9 @@ function help() {
   emberdoor memory export         print the active facts as a bundle
   emberdoor memory import <file>  turn the facts of a bundle into candidates, never into memory
   emberdoor memory recap          print the last session recaps: ids and counts only
+  emberdoor memory recall <words> search facts, notes, recaps and artifacts, and the project's session transcripts when
+                                learning.transcripts is on [--after|--before <day>] [--limit n] | --read <session>:<line> | --forget
+  emberdoor memory note <text>    keep a private note that only recall finds
   emberdoor memory prune          list expired, superseded and malformed facts, and the
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure
