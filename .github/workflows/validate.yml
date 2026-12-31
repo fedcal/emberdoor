@@ -180,6 +180,23 @@ jobs:
           done
           exit $fail
 
+  media:
+    name: One real run of ffmpeg for the video check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install ffmpeg from the distribution
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Video check tests, with the real run required (ROADMAP M183)
+        # With this variable a missing ffmpeg fails the step: the run is never silently skipped here.
+        env:
+          EMBERDOOR_FFMPEG_REQUIRED: '1'
+        run: node --test plugins/emberdoor-marketing/test/check-video.test.mjs
+
   token-budget:
     name: Emberdoor's own token overhead against its budget
     runs-on: ubuntu-latest

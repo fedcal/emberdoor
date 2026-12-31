@@ -57,6 +57,10 @@ that differs from the approved script is a defect; other words that differ are l
 node ${CLAUDE_PLUGIN_ROOT}/scripts/check-video.mjs <folder>
 ```
 
+Content a model made (`ai-generated`, or `ai-assisted` and `realistic`) says so in the words of the
+first scene and in the description, with one of the words in `data/disclosure.json` (`aiWording`,
+proposed by the plugin). Never add them to a video nobody has changed to carry them.
+
 Exit 0 passed, 1 defects, 2 not measured. 2 wins
 over 1: with 2, read the defects printed too. Loudness has no default target: with
 `marketing.loudnessTarget` set and no ffmpeg on the machine the answer is 2, and installing it is the

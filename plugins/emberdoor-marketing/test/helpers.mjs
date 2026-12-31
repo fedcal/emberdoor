@@ -41,7 +41,7 @@ const box = (type, ...parts) => {
 };
 
 /** A file with an index and no picture: enough for duration, size and tracks. */
-export function mp4({ seconds = 10, width = 1080, height = 1350, audio = false } = {}) {
+export function mp4({ seconds = 10, width = 1080, height = 1350, audio = false, pad = 100_000 } = {}) {
   const mvhd = Buffer.alloc(100);
   mvhd.writeUInt32BE(1000, 12);
   mvhd.writeUInt32BE(Math.round(seconds * 1000), 16);
@@ -57,8 +57,18 @@ export function mp4({ seconds = 10, width = 1080, height = 1350, audio = false }
   };
   const tracks = [track('vide', width, height), ...(audio ? [track('soun', 0, 0)] : [])];
   return Buffer.concat([box('ftyp', Buffer.from('isom\0\0\0\0', 'latin1')), box('moov', box('mvhd', mvhd), ...tracks),
-    box('mdat', Buffer.alloc(100_000))]);
+    box('mdat', Buffer.alloc(pad))]);
 }
+
+/**
+ * Made-up limits "for posting by hand" on reserved addresses, so that each kind of fault can be shown
+ * against a limit that binds. They are fixtures and say nothing about any real channel.
+ */
+export const limitRows = (channel, limits) => ({
+  rows: Object.entries(limits).map(([limitName, value]) => ({
+    channel, limit: limitName, value, unit: limitName === 'text.max' ? 'characters' : 'fixture', route: 'by hand', url: 'https://example.com/limits', readOn: ON,
+  })),
+});
 
 export const row = (id, file, extra = {}) => ({
   id, file, origin: 'made-here', holder: 'Example', channels: ['social', 'video'], inUse: true, ...extra,

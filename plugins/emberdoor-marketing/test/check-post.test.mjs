@@ -7,7 +7,7 @@ import { findClaims } from '../lib/claims.mjs';
 import { createReport, exitCode, isDay } from '../lib/report.mjs';
 import { checkRights } from '../lib/rights.mjs';
 import { COUNTERS } from '../lib/text.mjs';
-import { checkPost, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
+import { checkPost, limitRows, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
 
 const expect = (r, code, ...patterns) => {
   assert.equal(r.code, code, r.out + r.err);
@@ -141,6 +141,32 @@ describe('media', () => {
   });
 });
 
+describe('a picture against limits that bind a post made by hand', () => {
+  const LIMITS = { 'text.max': 1000, 'image.types': ['png'], 'image.maxBytes': 2000, 'image.maxPixels': 1_000_000, 'image.minRatio': 0.5, 'image.maxRatio': 2 };
+  const judged = (options) => {
+    const dir = postPackage({ approve: false, ...options });
+    const file = put(dir, 'limits.json', limitRows('linkedin', LIMITS));
+    const r = checkPost(dir, ON, ['--channels', file]);
+    assert.doesNotMatch(r.out, /UNMEASURED/);
+    return r;
+  };
+  const picture = (data) => ({ files: { 'media/pic.png': data } });
+  test('missing, of the wrong type, size, shape or weight: exit 1 each', () => {
+    const webp = Buffer.alloc(30);
+    webp.write('RIFF', 0, 'latin1');
+    webp.write('WEBPVP8X', 8, 'latin1');
+    expect(judged({ change: withMedia({ file: 'media/no.png' }) }), 1, /media\/no\.png does not exist/);
+    expect(judged({ change: withMedia({ file: 'media/a.webp' }), files: { 'media/a.webp': webp }, rows: [row('r1', 'media/a.webp')] }), 1, /does not take webp/);
+    expect(judged(picture(png(1200, 900))), 1, /1080000 pixels/);
+    expect(judged(picture(png(900, 300))), 1, /3 width\/height/);
+    expect(judged(picture(Buffer.concat([png(800, 600), Buffer.alloc(2000)]))), 1, /2033 bytes; limit 2000 fixture/);
+  });
+  test('no alternative text, or the file name in its place: exit 1', () => {
+    expect(judged({ ...picture(png(800, 600)), change: withMedia({ alt: ' ' }) }), 1, /without alternative text/);
+    expect(judged({ ...picture(png(800, 600)), change: withMedia({ alt: 'PIC.PNG' }) }), 1, /is the file name/);
+  });
+});
+
 describe('claims', () => {
   test('a number with no row, in English and in Italian', () => {
     expect(checkPost(postPackage({ text: 'It cut review time by 40%.' })), 1, /number "40%" has no row/);
@@ -189,7 +215,21 @@ describe('who pays and how it was made', () => {
   for (const channel of ['youtube', 'tiktok']) {
     test(`realistic AI content with no label planned for ${channel}`, () => {
       const change = (p) => withPost({ channel })(withMedia({ madeWith: 'ai-generated', realistic: true })(p));
-      expect(checkPost(postPackage({ change, approve: false })), 2, new RegExp(`no label planned for ${channel}.*asks creators`));
+      expect(checkPost(postPackage({ change, approve: false })), 2, new RegExp(`no label planned for ${channel}.*page says "`));
+    });
+  }
+  const SENTENCES = {
+    youtube: 'We require creators to disclose AI-generated or altered content that seems realistic.',
+    tiktok: 'we require creators to label AI-generated or significantly edited content that shows realistic-looking scenes or people',
+  };
+  for (const [channel, sentence] of Object.entries(SENTENCES)) {
+    test(`with every limit known, a missing ${channel} label is exit 1 with the channel's own sentence`, () => {
+      const change = (p) => withPost({ channel })(withMedia({ madeWith: 'ai-generated', realistic: true })(p));
+      const dir = postPackage({ change, approve: false });
+      const file = put(dir, 'limits.json', limitRows(channel, { 'text.max': 1000, 'image.types': ['png'] }));
+      const r = checkPost(dir, ON, ['--channels', file]);
+      expect(r, 1, /no label planned/);
+      assert.ok(r.out.includes(`"${sentence}"`), r.out);
     });
   }
 });
