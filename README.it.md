@@ -126,10 +126,10 @@ ls -d plugins/*/.claude-plugin | wc -l # 32 plugins
 ls -d plugins/*/agents/* | wc -l        # 107 agents
 ls -d plugins/*/skills/* | wc -l        # 139 skills
 ls plugins/emberdoor-core/schemas | wc -l # 25 schemas
-node --test 'plugins/*/test/*.test.mjs' # 10330 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 10884 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 283 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-31 (macOS, Node v26.13.1, 545 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Quanto costa in token
 
