@@ -53,9 +53,10 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
-  expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
+  expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings, resolveAgainst,
 } from './switchboard-write.mjs';
 import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
+import { driveFolder, driveWord } from './drive-folder.mjs';
 import { newPlaces } from './real-place.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
@@ -289,8 +290,9 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
 function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), given = new Map()) {
   const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
   const { segments, meta } = tokenize(text, reading);
-  const state = { cwd, cdMentionedEmberdoor: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta, values)) };
-  const walked = walkedCommands(segments, meta, { cwd, dialect, values: state.values, files: out.files, where: out.where });
+  const pwsh = dialect === 'powershell' && depth === 0; // below, the text is one for `sh -c`
+  const state = { cwd, pwsh, cdMentionedEmberdoor: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta, values)) };
+  const walked = walkedCommands(segments, meta, { cwd, dialect, pwsh, values: state.values, files: out.files, where: out.where });
   // The files a variable can hold because a walk found them, beside what the command says of it.
   const files = walked.names.size || given.size ? new Map([...given, ...walked.names]) : null;
   const withFiles = files && withValues(state.values, files);
@@ -457,9 +459,8 @@ function spellings(word, dialect) {
  */
 function resolveSpelling(spelling, cwd, ctx) {
   let t = spelling === '~' || spelling.startsWith('~/') ? `${toPosix(os.homedir())}${spelling.slice(1)}` : spelling;
-  if (process.platform === 'win32') t = t.replace(/^\/([A-Za-z])\//, '$1:/'); // MSYS: /c/x is C:/x
   let dir = cwd === null ? ctx.fallback : isAbsolute(cwd) ? cwd : path.posix.join(ctx.fallback, cwd || '.');
-  t = withSubst(t);
+  t = withSubst(driveWord(t));
   if (t.includes(SUBST)) {
     const parts = t.split('/');
     const literalFrom = parts.findIndex((p) => !pureSubst(p));
@@ -472,8 +473,7 @@ function resolveSpelling(spelling, cwd, ctx) {
   if (expanded === null) return { overflow: true };
   const files = [];
   for (const e of expanded) {
-    step(dir.length + e.length);
-    const abs = path.posix.normalize(isAbsolute(e) ? e : path.posix.join(dir, e));
+    const abs = resolveAgainst(dir, e); // also in PowerShell: what `/c/x` can mean there is judged as the drive
     const onDisk = GLOB_CHARS.test(abs) ? expandOnDisk(abs, ctx) : [abs];
     if (onDisk === null) return { overflow: true };
     files.push(...onDisk);
@@ -558,7 +558,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   };
   const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
   const values = valuesOf(whole.segments, whole.meta);
-  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
+  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? driveFolder(toPosix(cwd), { pwsh }) : '', dialect, 0, found, reading, values);
   const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null, watched: [] };
   const judged = new Set();
   const known = new Map();

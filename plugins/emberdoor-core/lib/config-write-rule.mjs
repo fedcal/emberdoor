@@ -34,6 +34,7 @@ const writtenOut = (text, values) => step(text.length) ?? text.replace(/\$(?:\{(
 export function writesOwnConfig(command, { text = command, cwd = '', pwsh = false } = {}) {
   const settled = new Map();
   const judge = (typed, read) => shellReadings(read, { pwsh }).some((r) => writesSwitchboard(r, cwd, 0, undefined, {
+    pwsh,
     onlyReads: (t) => !pwsh && provenToRead(t, cwd),
     onSettled: pwsh ? null : (name, values) => settled.set(name, values),
   })) || namesWithoutProof(typed, { pwsh, text: read, cwd });

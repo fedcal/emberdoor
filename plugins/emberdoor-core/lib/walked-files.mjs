@@ -178,15 +178,15 @@ function leftOut(seg, shown) {
 /**
  * @param {string[][]} segments
  * @param {object[]} meta both from tokenize()
- * @param {{ cwd: string|null, dialect: string, values: Map, files: ReturnType<typeof stateFiles>, where: (word: string, cwd: string|null) => string[] }} ctx
- *        `where`: the absolute folders a word names
+ * @param {{ cwd: string|null, dialect: string, pwsh: boolean, values: Map, files: ReturnType<typeof stateFiles>, where: (word: string, cwd: string|null) => string[] }} ctx
+ *        `where`: the absolute folders a word names; `pwsh`: false in a text that PowerShell gives to another shell
  * @returns {{ at: Map<number, { words: string[], file?: string, cwd: string|null }[]>, names: Map<string, string[]>}}
  *          `at`: for a segment, the commands the shell runs for each file; `names`: the files a variable can hold
  */
 export function walkedCommands(segments, meta, ctx) {
   const out = { at: new Map(), names: new Map() };
   if (!segments.some((ws) => ws.some((w) => A_WALK.test(w)))) return out;
-  const state = { cwd: ctx.cwd, cdMentionedEmberdoor: false };
+  const state = { cwd: ctx.cwd, cdMentionedEmberdoor: false, pwsh: ctx.pwsh };
   const run = (i, words, file) => { if (!out.at.has(i)) out.at.set(i, []); out.at.get(i).push({ words, file, cwd: state.cwd }); };
   // `C:\a\b`: on Windows, and in PowerShell, a backslash is also what stands between two folders.
   const windows = ctx.dialect === 'powershell' || process.platform === 'win32';

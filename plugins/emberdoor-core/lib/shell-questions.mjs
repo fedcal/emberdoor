@@ -17,10 +17,11 @@
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
 import { commitPlace, gitFolders, isFolder, knowsBranch } from './default-branch.mjs';
+import { driveFolder, driveWord } from './drive-folder.mjs';
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
-import { commandName, resolveAgainst } from './switchboard-write.mjs';
+import { commandName, isAbsolute, resolveAgainst } from './switchboard-write.mjs';
 import { FOLD_CASE } from './write-rules.mjs';
 
 /** The ids of the gates here. */
@@ -51,16 +52,16 @@ const cluster = (arg, letters) => /^-[A-Za-z]+$/.test(arg) && [...letters].some(
 const has = (args, letters, name, least = 5) => args.some((a) => cluster(a, letters) || longIs(a, name, least));
 
 /** `{ sub, args, cwd }` of a call of git, null when the subcommand is not known. `cwd`: null for one that is not told. */
-export function gitCall({ args, cwd }) {
+export function gitCall({ args, cwd, pwsh = false }) {
   let at = cwd;
   let i = 0;
   for (; i < args.length && (args[i] === null || args[i].startsWith('-')); i += 1) {
     const a = args[i];
-    if (a === '-C') { at = args[i + 1] && (at !== null || path.posix.isAbsolute(args[i + 1])) ? resolveAgainst(at, args[i + 1]) : null; i += 1; }
+    if (a === '-C') { const to = driveWord(args[i + 1] ?? ''); at = to && (at !== null || isAbsolute(to)) ? resolveAgainst(at, to, { pwsh }) : null; i += 1; }
     else if (a === null || /^--(?:git-dir|work-tree)/.test(a)) { at = null; if (a && !a.includes('=')) i += 1; }
     else if (GLOBAL_WITH_VALUE.has(a)) i += 1;
   }
-  return args[i] ? { sub: args[i], args: args.slice(i + 1).map((a) => a ?? ''), cwd: at } : null;
+  return args[i] ? { sub: args[i], args: args.slice(i + 1).map((a) => a ?? ''), cwd: at, pwsh } : null;
 }
 
 const WHOLE = new Set(['.', './', ':/', ':', '*', ':/*', './*']);
@@ -95,8 +96,8 @@ class Branches {
 
   #copies = false; // the call makes a checkout whose branch is not told
 
-  follow({ sub, args, cwd }) {
-    const at = (p) => (cwd && p ? resolveAgainst(cwd, p) : cwd);
+  follow({ sub, args, cwd, pwsh }) {
+    const at = (p) => (cwd && p ? resolveAgainst(cwd, p, { pwsh }) : cwd);
     if (sub === 'init') {
       const dir = at(args.find((a) => !a.startsWith('-')));
       // To run it again in a repository changes nothing.
@@ -138,20 +139,24 @@ const commitsNothing = (args) => (args.includes('--') ? args.slice(0, args.index
   .some((a, i, all) => /^(?:--dry-run|--help|-h)$/.test(a) && !COMMIT_VALUE.test(all[i - 1] ?? ''));
 
 const REMOVERS = new Set(['rm', 'rmdir', 'rd', 'ri', 'del', 'erase', 'remove-item']);
+/** Of these, the ones of `cmd`, which take a whole folder with `/s`. */
+const CMD_REMOVERS = new Set(['rmdir', 'rd', 'del', 'erase']);
 const MOVERS = new Set(['mv', 'move', 'mi', 'move-item', 'ren', 'rni', 'rename-item']);
 const same = (p) => (FOLD_CASE ? foldName(p) : p);
 
 /** Does this command delete or move one of `roots`, or a folder above it? */
-function takesAway({ name, args, cwd }, roots, seen, pwsh) {
+function takesAway({ name, args, cwd, pwsh }, roots, seen) {
   const into = args.findIndex((a) => /^(?:-t|--target-directory)$/.test(a ?? ''));
   const known = args.filter((a, i) => a !== null && (into === -1 || i !== into + 1));
   const options = known.filter((a) => /^-./.test(a));
   const operands = known.filter((a) => !/^-./.test(a));
   const moves = MOVERS.has(name);
-  if (!moves && !(REMOVERS.has(name) && options.some((o) => (pwsh ? /^-r/i : /^-[A-Za-z]*[rR]|^--recursive$/).test(o)))) return false;
+  const whole = options.some((o) => (pwsh ? /^-r/i : /^-[A-Za-z]*[rR]|^--recursive$/).test(o)) || (process.platform === 'win32' && CMD_REMOVERS.has(name) && operands.some((o) => /^(?:\/[a-z])*\/s(?:\/[a-z])*$/i.test(o)));
+  if (!moves && !(REMOVERS.has(name) && whole)) return false;
   // The last word of a move is where to: moving something into the project takes nothing away.
   const taken = moves && !options.some((o) => /^(?:-t|--target-directory)/.test(o)) ? operands.slice(0, args.at(-1) === null ? undefined : -1) : operands;
-  return taken.some((t) => {
+  return taken.some((word) => {
+    const t = driveFolder(path.posix.normalize(driveWord(word)), { pwsh });
     if (!path.isAbsolute(t) && cwd === null) return false;
     const at = path.resolve(cwd ?? '/', t);
     // A link is removed itself, not what it points at: only the folder above it is followed.
@@ -174,7 +179,7 @@ export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false 
   const branches = new Branches();
   let untold = false;
   for (const placed of placedCommands(command, cwd, { pwsh })) {
-    if (!found.has(REMOVAL) && takesAway(placed, real, seen, pwsh)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
+    if (!found.has(REMOVAL) && takesAway(placed, real, seen)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
     const call = commandName(placed.name) === 'git' ? gitCall(placed) : null;
     if (!call) continue;
     branches.follow(call);

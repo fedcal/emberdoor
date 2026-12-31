@@ -10,6 +10,7 @@
  */
 import { step } from './judge-budget.mjs';
 import os from 'node:os';
+import { driveFolder, driveWord } from './drive-folder.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings, withoutComments } from './shell-comments.mjs';
 import { CD, QUOTED_GT, SUBST, changeDirectory, commandName, parse, toPosix, tokenize } from './switchboard-write.mjs';
@@ -21,6 +22,9 @@ const STARTS = new Set(['xargs', 'timeout', 'gtimeout', 'nice', 'stdbuf', 'caffe
 const STARTED = new Set(['git', 'rm', 'mv']);
 const MAX_DEPTH = 3;
 const HOME = /^(?:~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b)(?=[\\/]|$)/i;
+/** `rm -r C:\\x` without quotes names nothing in Git Bash. It is read as what the person meant. */
+const DRIVE_PATH = /^[A-Za-z]:\\/;
+const TAKES = new Set(['rm', 'mv', 'rmdir', 'rd', 'del', 'erase']);
 const HERE = /^(?:\$PWD\b|\$\{PWD\})(?=[\\/]|$)/;
 
 const OPENS = /(?<!<)<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))/g;
@@ -51,9 +55,9 @@ export function withoutHeredocs(text) {
 }
 
 /** The word as the program receives it, or null when the text does not say. */
-function received(word, values, state) {
+function received(word, values, state, takes) {
   const text = word.replaceAll(QUOTED_GT, '>').replace(HOME, () => toPosix(os.homedir())).replace(HERE, (all) => state.cwd ?? all);
-  const plain = (t) => (state.pwsh ? toPosix(t) : t.replace(/\\([\s\S])/g, '$1'));
+  const plain = (t) => (state.pwsh || (takes && process.platform === 'win32' && DRIVE_PATH.test(t)) ? toPosix(t) : t.replace(/\\([\s\S])/g, '$1'));
   if (!/[$`]/.test(text) && !text.includes(SUBST)) return plain(text);
   if (text.includes(SUBST) || !surelyKnown(text, values)) return null;
   const all = filledIn(text, values);
@@ -67,6 +71,9 @@ function innerTexts(name, args) {
   return at !== -1 && args[at + 1] ? [args[at + 1]] : [];
 }
 
+/** The text that `cmd /c` runs: its one word, or its words with quotes around those that hold a space. */
+const cmdText = (words) => (words.length === 1 ? words[0] : words.map((w) => (/\s/.test(w) ? `"${w}"` : w)).join(' ')).replaceAll(QUOTED_GT, '>');
+
 function commandsIn(text, start, depth) {
   const out = [];
   const { segments, meta } = tokenize(text, { dqEscapes: !start.pwsh });
@@ -77,23 +84,29 @@ function commandsIn(text, start, depth) {
     step(words.length);
     for (const p of meta[i].pre) { if (p === '(') outer.push(state.cwd); else if (outer.length) state.cwd = outer.pop(); }
     const seg = parse(words);
-    const args = seg.args.map((a) => received(a, values, state));
+    const args = seg.args.map((a) => received(a, values, state, TAKES.has(seg.name)));
     if (CD.has(seg.name)) {
       const to = args.find((a) => a === null || a === '-' || !/^-./.test(a));
-      if (to) changeDirectory(to, state); else state.cwd = to === undefined ? toPosix(os.homedir()) : null;
+      if (to) changeDirectory(driveWord(to), state); else state.cwd = to === undefined ? toPosix(os.homedir()) : null;
       return;
     }
     if (!seg.name) return;
     const from = STARTS.has(seg.name) ? args.findIndex((a) => STARTED.has(commandName(a ?? ''))) : -1;
-    out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd });
-    if (depth < MAX_DEPTH) for (const inner of innerTexts(seg.name, args)) out.push(...commandsIn(inner, state, depth + 1));
+    out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd, pwsh: state.pwsh } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd, pwsh: state.pwsh });
+    if (depth < MAX_DEPTH) for (const inner of innerTexts(seg.name, args)) out.push(...commandsIn(inner, { ...state, pwsh: false }, depth + 1));
+    // `cmd /c rd /s C:\\x`, `cmd //c "rd /s C:\\x"`: in that shell too a backslash parts the folders.
+    const run = seg.name === 'cmd' && depth < MAX_DEPTH ? seg.args.findIndex((a) => /^\/{1,2}[ck]$/i.test(a)) : -1;
+    if (run !== -1) out.push(...commandsIn(cmdText(seg.args.slice(run + 1)), { ...state, pwsh: true }, depth + 1));
   });
   return out;
 }
 
-/** @returns {{ name: string, args: (string|null)[], cwd: string|null }[]} `args`: null for one that is not known. */
+/**
+ * @returns {{ name: string, args: (string|null)[], cwd: string|null, pwsh: boolean }[]} `args`: null for one that is
+ * not known. `pwsh`: does PowerShell or `cmd` run it, where a backslash parts folders and `/c/x` names no drive?
+ */
 export function placedCommands(command, cwd, { pwsh = false } = {}) {
-  const start = { cwd: cwd ? toPosix(cwd) : null, pwsh };
+  const start = { cwd: cwd ? driveFolder(toPosix(cwd), { pwsh }) : null, pwsh };
   if (pwsh) return commandsIn(shellReadings(command, { pwsh }).at(-1), start, 0);
   const text = withoutComments(withoutHeredocs(command)).text.replaceAll('\\\n', '');
   const quoted = nestedCommands(text).filter((n) => n.quoted).flatMap((n) => commandsIn(n.text, { ...start, cwd: null }, 1));
