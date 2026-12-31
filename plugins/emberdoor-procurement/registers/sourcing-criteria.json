@@ -1,0 +1,104 @@
+{
+  "format": "register.1",
+  "id": "sourcing-criteria",
+  "title": "Sourcing criteria",
+  "purpose": "What must an offer have, and what counts between those that have it?",
+  "boundary": "A clean check says the weights add up. They belong to the person who decides.",
+  "requirements": [
+    "REQ-CONS-STRAT-034"
+  ],
+  "fields": {
+    "event": {
+      "type": "ref",
+      "about": "The id of the sourcing event.",
+      "required": true,
+      "to": "sourcing-events"
+    },
+    "criterion": {
+      "type": "text",
+      "about": "What matters.",
+      "required": true
+    },
+    "kind": {
+      "type": "choice",
+      "about": "A must excludes an offer that lacks it. A want is scored.",
+      "required": true,
+      "values": [
+        "must",
+        "want"
+      ]
+    },
+    "weightPercent": {
+      "type": "number",
+      "about": "How much a want counts. The wants of one event add up to 100.",
+      "min": 0,
+      "max": 100
+    },
+    "howMeasured": {
+      "type": "text",
+      "about": "How it is judged, the same for every offer.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "want-without-weight",
+      "kind": "need",
+      "when": {
+        "kind": "want"
+      },
+      "fields": [
+        "weightPercent"
+      ],
+      "why": "Say how much it counts."
+    },
+    {
+      "id": "weights-do-not-add-up",
+      "kind": "total",
+      "field": "weightPercent",
+      "by": [
+        "event"
+      ],
+      "when": {
+        "kind": "want"
+      },
+      "is": "=",
+      "than": 100,
+      "why": "The wants of one event add up to 100."
+    },
+    {
+      "id": "criterion-twice",
+      "kind": "unique",
+      "fields": [
+        "event",
+        "criterion"
+      ],
+      "why": "One criterion counts once."
+    }
+  ],
+  "example": [
+    {
+      "id": "mail-eu",
+      "event": "mail",
+      "criterion": "Signs a data processing agreement",
+      "kind": "must",
+      "howMeasured": "The agreement, read"
+    },
+    {
+      "id": "mail-price",
+      "event": "mail",
+      "criterion": "Cost for three years",
+      "kind": "want",
+      "weightPercent": 70,
+      "howMeasured": "Lowest gets 10"
+    },
+    {
+      "id": "mail-exit",
+      "event": "mail",
+      "criterion": "Work to leave",
+      "kind": "want",
+      "weightPercent": 30,
+      "howMeasured": "Hours to move to another one"
+    }
+  ]
+}

@@ -9,6 +9,42 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- **The agent office (M66).** `emberdoor-office` opens as a page on this computer, with gates, tokens, memory, replay and
+  what is installed, and `/office-pane` draws the session beside the chat. It only reads, and proves nothing about the
+  work. Mockups of a design record are shown side by side. `emberdoor notify` says when an agent asked you and went
+  quiet, or a session ends over a token budget; `emberdoor statusline` prints one line for Claude Code, added by
+  `emberdoor profile --statusline`. No real desktop notification was seen.
+- **`emberdoor-procurement`, a new incubating plugin (M29, M121).** It keeps one list of suppliers with owner, data,
+  agreement, renewal and notice, and compares offers by criteria and weights fixed before anybody reads them. It never
+  chooses a supplier, orders, pays, signs or writes to one.
+- **`emberdoor-sustainability`, a new incubating plugin (M121).** It computes an emissions inventory from your own
+  activity data with factors you chose, names every row it could not compute, and keeps targets that start from a
+  measured baseline. It never says that anything is sustainable or carbon neutral.
+- **Strategy and organisation (M32, M33, M119).** `emberdoor-business` checks objectives, decision rights, assumptions,
+  benefits, processes, the portfolio and a combination of two projects, and prepares a hard decision with separate views.
+  It never chooses for the person who decides. `emberdoor-economics` reviews recurring costs.
+- **People, contracts and research (M28, M30, M31, M120, M127).** Job ad pay checks, applicant ranking found and asked
+  about, access reviews and learning plans in `emberdoor-people`; a contract register and a review against your own
+  playbook in `emberdoor-legal`; experiment readouts, located insights, a policy brief check and an impact gate in
+  `emberdoor-data`, `emberdoor-research` and `emberdoor-pmo`.
+- **Role agents of the company departments (M119, M121):** `programme-assurer`, `integration-planner`,
+  `sourcing-analyst` and `sustainability-analyst`.
+- **A control for the FTC Health Breach Notification Rule (16 CFR Part 318)**, for personal health records outside HIPAA,
+  wellness and fitness apps included, with its own fact `org.us-health-records-vendor`. The packs now have 157 controls.
+- **`emberdoor-graph`, a new incubating plugin (M107).** It answers what depends on a file and what a change
+  touches, with the line behind every edge, and gives no answer when the graph is stale. A link that is not certain
+  is printed as possible. `python -m` in a shell script and an import through a link of another name are not
+  followed. What the graph does to token use has not been measured.
+- **Adopting a repository (M137 to M139).** `emberdoor inventory` reads documents, stack and history, a preview and
+  an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
+  version of a platform changes for the project.
+- **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
+  small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
+  project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files
+  whose values are colour words ("red", "orange", "gold") end with 2 as well: leave their folder out by naming it in
+  `architecture.foldersWithoutInterface` (for example `locales`), or with `--exclude`; it is listed as left out.
+- **Role agents of the customer departments (M128 to M130):** nine new agents in marketing, sales, support and
+  growth.
 - **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
   account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
   what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
@@ -49,6 +85,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `rollback` field takes a closed list of values. The workflows have not run on GitHub.
 - **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python`, with
   their checks and pipeline templates, and the agent `react-next-engineer`.
+- **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
+  `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
+  is no decision to read.
 
 ### Changed
 
@@ -60,11 +99,45 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
+  was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
+  be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
+  transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
+  and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
+  that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
+  account for everything that run had moved, and the totals stay marked incomplete until it does.
+  Wave and workflow names are not carried over: they stay in that folder.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
-  check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
-  keep 2.
+  check exit 1, not 2, when a fault and something not measured come together.
+- A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
+  own results. This was possible in `check-price-floor.mjs` and `check-catalogue.mjs` (sales), `check-post.mjs`,
+  `check-image-set.mjs`, `check-video.mjs` and `check-subtitles.mjs` (marketing), `experience-metrics.mjs` (support) and
+  `report-survey.mjs` (research). Such characters, and letters that show as an empty space, are now written out, as `\n`,
+  `\u{1b}` or `\u{3164}`. What the checks found and their exit codes were right, so look only at the printed text.
+- `check-subtitles.mjs` and `check-video.mjs` say how many words differ from the approved script, and list them all in
+  several lines when they do not fit in one.
+- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
+  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
+- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
+  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
+  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
+- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
+  delay that a law enforcement official may ask for.
+- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
+  19 July 2027.
+- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
+  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
+  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
+
+### Security
+
+- Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
+  with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
 
 ## [0.3.10] — 2026-12-31
 

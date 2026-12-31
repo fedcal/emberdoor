@@ -7,11 +7,11 @@ last_reviewed: "2026-12-31"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 140 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-31. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 144 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-31. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-140 decisioni: 124 in vigore, 16 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+144 decisioni: 128 in vigore, 16 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -155,10 +155,14 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d164"></a>**D164** | 2026-12-25 | <span lang="en">Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator)</span> | <span lang="en">**A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d165"></a>**D165** | 2026-12-25 | <span lang="en">Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator)</span> | <span lang="en">**It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d166"></a>**D166** | 2026-12-31 | <span lang="en">A commit by the agent on the default branch (maintainer, revision 2r, 2026-12-31, relayed by the coordinator)</span> | <span lang="en">**Ask, if the project has not chosen otherwise.** A project may set the level to off, ask or deny. Closes Q173.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d167"></a>**D167** | 2026-12-31 | <span lang="en">Duplicated code (maintainer, 2026-12-31, relayed by the coordinator; closes Q183)</span> | <span lang="en">**The maintainer's words: "Cercare sempre di fare refactor evitando la duplicazione del codice"** (always try to refactor, avoiding duplicated code). *The coordinator's reading of them, not yet confirmed by the maintainer:* the refactor is proposed from the second copy on, new or existing (call it, extend it, or extract the common part); the one exception is two pieces that look alike and change for different reasons, with the reason written down; it covers only the copies that the task touches, and the others are listed as a follow-up; it never blocks, unless a project puts the check in its own CI.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d168"></a>**D168** | 2026-12-31 | <span lang="en">Styles after glassmorphism (maintainer, 2026-12-31, relayed by the coordinator; closes Q185)</span> | <span lang="en">**Layered elevation and dark first.** Both are recipes like glassmorphism, with limits and contrast measured. The other candidates stay refused, each with its reason.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d169"></a>**D169** | 2026-12-31 | <span lang="en">The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator)</span> | <span lang="en">**Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. **Fixed before any of those commands exists:** the same thresholds, 90% and 70%; the 50 commands are written by somebody who has not read the gate's code; the 90% and 70% are measured over all 50 new commands, including the forms that the published limits already name, as in the first V8, so that the two results can be compared; the share of those forms is given beside the result, as information only.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d170"></a>**D170** | 2026-12-31 | <span lang="en">What `1.0.0` waits for (maintainer, 2026-12-31, relayed by the coordinator)</span> | <span lang="en">**`1.0.0` stays the whole product, all plugins stable together; only the paid measurement leaves its conditions.** Four boxes of M13 and M14, and the eval result in a fifth, stay open and stop holding the Phase 1 gate, `1.0.0` and the public call for testers. M107's token measurement does not hold that plugin's promotion, and the token claim stays tied to it. What was not measured is stated as not measured.</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 
-7 registri su 10 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
+7 registri su 11 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
 
 | Registro | Titolo | Stato | Data | Sostituisce |
 | --- | --- | --- | --- | --- |
@@ -172,7 +176,8 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | [0009](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | <span lang="en">Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions</span> | proposed | 2026-12-24 | — |
 | [0010](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | <span lang="en">Write the desktop interface once in React Native, and show it in one Electron window</span> | accepted | 2026-12-24 | — |
 | [0012](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | <span lang="en">Rename the product to Emberdoor and read both names</span> | proposed | 2026-12-24 | — |
+| [0015](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0015-keep-one-place-for-procedures.md) | <span lang="en">Keep one place for procedures: a runbook is the SOP</span> | proposed | 2026-12-31 | — |
 
 ## Domande aperte
 
-102 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+100 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

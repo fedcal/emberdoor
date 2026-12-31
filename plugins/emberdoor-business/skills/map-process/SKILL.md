@@ -67,8 +67,7 @@ Mark a step `automation: "candidate"` only with an `estimate` file beside it.
 ## 5. Check
 
 ```bash
-emberdoor.mjs register check processes
-emberdoor.mjs register check process-steps
+node ${CLAUDE_PLUGIN_ROOT}/scripts/process-lint.mjs
 ```
 
 | Result | Do this |
@@ -82,9 +81,8 @@ emberdoor.mjs register check process-steps
 ## 6. Tell the person what you see
 
 - The steps in order, with work and waiting for each.
-- The two totals with their addends in view, for example `waiting: 0 + 2880 = 2880 minutes`. The check
-  does not add them up. Call a total measured only when every step in it is measured; otherwise say
-  how many steps are estimated.
+- The two totals the check prints, work and waiting, with measured and estimated minutes apart. Never add
+  the two into one figure without saying how much of it is an estimate.
 - The one waste that costs the most minutes a month, and the smallest change that would remove it.
 
 The person decides whether to change the process. Do not rewrite it, and do not judge the people in it.

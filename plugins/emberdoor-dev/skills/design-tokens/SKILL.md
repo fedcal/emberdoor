@@ -47,21 +47,8 @@ Measure before proposing. These numbers are the baseline and the ratchet.
 ```bash
 SRC=${SRC:-src}
 
-echo "== literal colours =="
-grep -rnoE "#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)" "$SRC" \
-  --include=*.scss --include=*.css --include=*.html | wc -l
-
-echo "== literal spacing (px/rem in layout properties) =="
-grep -rnoE "(margin|padding|gap|inset|top|right|bottom|left)[^:]*:\s*[0-9.]+(px|rem)" "$SRC" \
-  --include=*.scss --include=*.css | wc -l
-
-echo "== literal radii / shadows / durations =="
-grep -rnoE "border-radius:\s*[0-9.]+(px|rem)" "$SRC" --include=*.scss | wc -l
-grep -rnoE "box-shadow:\s*[^;]+" "$SRC" --include=*.scss | wc -l
-grep -rnoE "transition[^:]*:\s*[^;]*[0-9.]+m?s" "$SRC" --include=*.scss | wc -l
-
-echo "== token usage =="
-grep -rnoE "var\(--[a-z0-9-]+\)" "$SRC" --include=*.scss --include=*.css --include=*.html | wc -l
+echo "== token adoption, in five categories =="
+node "${CLAUDE_SKILL_DIR}/scripts/measure-adoption.mjs" "$SRC"
 
 echo "== distinct colour values actually in use (the real palette) =="
 grep -rhoE "#[0-9a-fA-F]{6}\b" "$SRC" --include=*.scss --include=*.css \
@@ -69,16 +56,15 @@ grep -rhoE "#[0-9a-fA-F]{6}\b" "$SRC" --include=*.scss --include=*.css \
 
 echo "== existing custom properties =="
 grep -rhoE "^\s*--[a-z0-9-]+" "$SRC" --include=*.scss --include=*.css | sort -u | head -60
-
-echo "== Angular Material present? =="
-node -p "require('./package.json').dependencies['@angular/material'] || 'not installed'" 2>/dev/null
-grep -rn "mat.define-\|mat.theme\|@angular/material" "$SRC"/styles.scss 2>/dev/null | head
 ```
 
-**Token adoption rate** = `var(--…)` occurrences ÷ (`var(--…)` + literal occurrences),
-computed per category (colour, spacing, radius, shadow, motion). Record the five numbers.
-Targets: ≥ 90% for colour and spacing, ≥ 80% for radius and motion. These are the exit
-criteria; they only ever ratchet upward.
+`SRC` is the folder that holds the styles, `src` when you do not say. **Token adoption** is the share of
+declarations that take their value from a token, for colour, spacing, radius, shadow and motion. The script
+reads CSS, SCSS, Less, the styles of HTML, Vue, Svelte, Astro and server templates, and styled templates and style
+objects in JavaScript and TypeScript. In classes of Tailwind `p-[13px]` is written in place and `p-4` is a token. `--list colour` prints each value written in place with its line, and
+`--min colour=90,spacing=90,radius=80,motion=80` makes it a gate for CI: exit 1 under a limit, 2 when
+there was nothing to read. Record the five numbers. Those limits are the exit criteria; they only ever
+ratchet upward.
 
 The "distinct colour values" output is the most revealing number in the audit. A codebase
 with 6 intended brand colours and 74 distinct hex values does not have a colour problem —
@@ -312,15 +298,18 @@ Never a single big-bang commit — it is unreviewable and it will be reverted.
 3. Land the primitive and semantic layers with **zero component changes**. Nothing renders
    differently. This commit is safe by construction and easy to review.
 4. Migrate one feature directory per commit, mechanically:
-   `grep -rn "#3b6fd4" src/app/checkout` → replace with the semantic token whose role matches.
+   `grep -rn "#3b6fd4" "$SRC"/checkout` → replace with the semantic token whose role matches.
    If no role matches, that is a missing semantic token, not a licence to use a primitive.
 5. Add the contrast gate to CI after step 3, before step 4 finishes.
 6. Add a lint rule or a CI grep forbidding literal hex values and primitive references in
-   `src/app/**`, with the current count as the ceiling. Lower the ceiling every sprint.
-7. Delete dead tokens. A token nothing references is a future misuse:
-   `for t in $(grep -hoE "^\s*--[a-z0-9-]+" src/styles/_semantic.css | tr -d ' '); do
-      n=$(grep -rc "var($t)" src/app | awk -F: '{s+=$(2)} END {print s}');
-      [ "${n:-0}" -eq 0 ] && echo "UNUSED $t"; done`
+   component styles, with the current count as the ceiling. Lower the ceiling every sprint.
+7. Delete dead tokens. A token nothing references is a future misuse. `TOKENS` is the file that defines them:
+
+```bash
+for t in $(grep -ohE "^[[:space:]]*--[a-z0-9-]+" "$TOKENS" | tr -d ' ' | sort -u); do
+  grep -rqF -- "var($t" "$SRC" || echo "UNUSED $t"
+done
+```
 
 ---
 
@@ -344,7 +333,7 @@ quarters.
 
 ## Exit criteria
 
-1. Exactly three tiers exist, and `grep -rn "var(--\(blue\|grey\|red\|green\|size\)-" src/app`
+1. Exactly three tiers exist, and `grep -rn "var(--\(blue\|grey\|red\|green\|size\)-" "$SRC"`
    returns zero — no component references a primitive.
 2. Token adoption ≥ 90% for colour and spacing, ≥ 80% for radius and motion, measured by the
    audit commands, with before/after numbers recorded.

@@ -4,7 +4,8 @@
   "classes": [
     ["environment", ["(^|/)[^/]*\\.env(?!elop|oy|ironment)[^/]*$", "(^|/)\\.env[^/]*/[^/]+$", "(^|/)env([^a-z0-9/.][^/]*|\\.(txt|local|dev|development|prod|production|stag|staging|stage|test|example|sample|template|dist|default|defaults|bak|backup|old|orig|save|[0-9]+)[^/]*)?$", "(^|/)\\.(flaskenv|environment|dev\\.vars)([^a-z/][^/]*)?$"]],
     ["agent-instructions", ["(^|/)(CLAUDE|CLAUDE\\.local|AGENTS|GEMINI)\\.md$", "(^|/)\\.cursorrules$", "(^|/)\\.cursor/rules/", "(^|/)copilot-instructions\\.md$", "(^|/)\\.claude/(agents|skills|commands|rules)/.*\\.md$"], "exact-case"],
-    ["licence", ["(^|/)(licen[cs]e|copying|notice|copyright|third[-_]party[-_](notices|licen[cs]es))([-_.][^/]*)?$"]],
+    ["licence", ["(^|/)(licen[cs]e|copying|third[-_]party[-_](notices|licen[cs]es))([-_.][^/]*)?$", "(^|/)(notice|copyright)(\\.[a-z]+)?$"]],
+    ["licence", ["(^|/)(NOTICE|COPYRIGHT)[-_][^/]*$"], "exact-case"],
     ["changelog", ["(^|/)(changelog|changes|history|release[-_]notes)(\\.[^/]*)?$"]],
     ["issue-template", ["(^|/)issue_template(/|\\.)", "(^|/)pull_request_template(/|\\.)"]],
     ["decision-record", ["(^|/)(adr|adrs|decisions)/[^/]+\\.(md|rst|adoc|txt)$"]],
@@ -66,7 +67,7 @@
   "entryPoints": {
     "node": ["^(src/)?(index|main|server|cli)\\.[cm]?[jt]sx?$"],
     "python": ["^(src/)?([^/]+/)?__main__\\.py$", "^manage\\.py$", "^(src/|app/)?(main|app|cli)\\.py$"],
-    "go": ["^main\\.go$", "^cmd/[^/]+/main\\.go$"],
+    "go": ["^main\\.go$", "^cmd/([^/]+/)?main\\.go$"],
     "rust": ["^src/main\\.rs$", "^src/bin/[^/]+\\.rs$"]
   },
   "scriptKinds": {
@@ -74,6 +75,6 @@
     "build": "^build(:|$)",
     "lint": "^lint(:|$)",
     "typecheck": "^(typecheck|check-types)(:|$)",
-    "run": "^(start|dev|serve|preview)(:|$)"
+    "run": "^(run|start|dev|serve|preview)(:|$)"
   }
 }

@@ -12,7 +12,7 @@ import { startedDirectly } from '../lib/entry.mjs';
 import { FIELDS, readEvent, VERSION } from '../lib/office-event.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
 import { readEvents, readFiles } from '../lib/record.mjs';
-import { lastHeard, sessionLines } from '../lib/text-view.mjs';
+import { ASKED_NOTE, lastHeard, sessionLines } from '../lib/text-view.mjs';
 
 const RECENT = 5;
 const NAMED = 20;
@@ -72,6 +72,7 @@ function show({ data, now, all, json }) {
   const notes = [
     ...(sessions.length > shown.length ? [`${sessions.length - shown.length} older sessions are not shown (--all).`] : []),
     ...(read.unread > 0 ? [`${read.unread} ${read.unread === 1 ? 'line was' : 'lines were'} not understood and left out (run "check").`] : []),
+    ...(shown.some((s) => s.agents.some((a) => a.before === 'asked')) ? [ASKED_NOTE] : []),
     'This shows what was reported. It proves nothing about the work.',
   ];
   return { code: 0, out: [...shown.flatMap((s) => [...sessionLines(s, now), '']), ...notes] };

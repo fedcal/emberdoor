@@ -1,15 +1,16 @@
 ---
 title: Token economy
-description: "Seven mechanisms that reduce what a session costs, in order of impact, each with the code behind it, and how the estimate is computed."
+description: "Seven mechanisms built to reduce what a session costs (the saving has not been measured), each with the code behind it, and how the estimate is computed."
 sidebar:
   order: 3
 last_reviewed: "2026-12-24"
 ---
 
 Cost control is an engineering problem with measurable levers, not an attitude. Emberdoor implements
-seven of them in code. The seventh only reminds the agent, and this page says so.
+seven of them in code. The seventh only reminds the agent, and this page says so. How much they save in
+a real session has not been measured: every figure here is an estimate.
 
-## The seven mechanisms, in order of impact
+## The seven mechanisms, in the order of impact we expect
 
 ### 1. Context firewall
 
@@ -23,7 +24,7 @@ the path, a summary within budget, and any blocking question.
 
 The gate is active at every enforcement level except `off` — it denies at `warn` exactly as it does
 at `gate`. It is tuned with `handoffSummaryTokenBudget`, not with `enforcement`, so a profile that
-lowers enforcement (such as `startup-mvp`) keeps the largest saving.
+lowers enforcement (such as `startup-mvp`) keeps what we expect to be the largest saving.
 
 ### 2. Index-first memory
 
@@ -149,7 +150,7 @@ project's configuration costs, never what Anthropic billed you.
 
 ## What Emberdoor itself adds, against a budget
 
-The mechanisms above save tokens. The plugins also cost some, and this is the figure to read before you enable them all.
+The mechanisms above are built to save tokens; the saving has not been measured. The plugins also cost some, and this is the figure to read before you enable them all.
 
 ```bash
 emberdoor tokens --budget
@@ -159,7 +160,7 @@ It measures two things and compares each with a ceiling:
 
 | Figure | Ceiling | Measured on 2026-12-31 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 31,100 with all 32 plugins; about 1,370 with `emberdoor-core` alone | **over by about 26,100** with everything enabled; within with the kernel alone |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 35,800 with all 35 plugins; about 1,370 with `emberdoor-core` alone | **over by about 30,800** with everything enabled; within with the kernel alone |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 131, the mean of 20 fixed prompts against this repository's 45 facts (534 with the scoring of 0.3.7) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
@@ -172,45 +173,48 @@ warning there, not a failure.
 
 | Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6,713 | 6,008 |
+| `emberdoor-dev` | 6,713 | 6,192 |
+| `emberdoor-business` | 3,801 | 3,024 |
 | `emberdoor-pmo` | 3,694 | 2,819 |
-| `emberdoor-growth` | 3,266 | 2,731 |
-| `emberdoor-legal` | 1,853 | 1,719 |
-| `emberdoor-business` | 2,118 | 1,676 |
-| `emberdoor-research` | 1,582 | 1,567 |
+| `emberdoor-growth` | 3,266 | 2,756 |
+| `emberdoor-legal` | 1,853 | 2,103 |
+| `emberdoor-research` | 1,582 | 1,893 |
+| `emberdoor-economics` | 1,568 | 1,575 |
+| `emberdoor-data` | 1,796 | 1,571 |
 | `emberdoor-quality` | 1,925 | 1,513 |
-| `emberdoor-economics` | 1,568 | 1,442 |
-| `emberdoor-data` | 1,796 | 1,419 |
 | `emberdoor-core` | 1,623 | 1,279 |
 | `emberdoor-ai` | 1,568 | 1,187 |
 | `emberdoor-oss` | 1,373 | 1,059 |
+| `emberdoor-marketing` | 1,264 | 1,053 |
 | `emberdoor-ops` | 1,273 | 979 |
 | `emberdoor-assurance` | 797 | 659 |
+| `emberdoor-people` | 823 | 639 |
 | `emberdoor-security` | 782 | 626 |
 | `emberdoor-risk` | 698 | 559 |
-| `emberdoor-marketing` | 623 | 495 |
 | `emberdoor-accounting` | 496 | 412 |
+| `emberdoor-procurement` | 522 | 400 |
+| `emberdoor-sustainability` | 455 | 362 |
 | `emberdoor-workflow` | 452 | 358 |
+| `emberdoor-sales` | 349 | 298 |
+| `emberdoor-support` | 336 | 285 |
 | `emberdoor-infra` | 369 | 281 |
 | `emberdoor-mobile` | 329 | 260 |
 | `emberdoor-platforms` | 325 | 256 |
-| `emberdoor-people` | 320 | 244 |
 | `emberdoor-deals` | 255 | 214 |
-| `emberdoor-sales` | 234 | 197 |
 | `emberdoor-tax` | 244 | 194 |
 | `emberdoor-service` | 193 | 166 |
+| `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
-| `emberdoor-support` | 160 | 130 |
-| `emberdoor-office` | 146 | 117 |
-| **All 32 plugins** | **37,301** | **31,069** |
+| `emberdoor-office` | 183 | 152 |
+| **All 35 plugins** | **41,615** | **35,769** |
 
 *Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
 characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. The `emberdoor-mobile` figure of the first column was read on 2026-12-31; the others are those of 2026-12-25, seven of them read again with no difference.
+once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. Every figure of the first column was read on 2026-12-31.
 
 ## What is recorded
 
@@ -229,6 +233,6 @@ grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 
 ## Where the cost actually goes
 
-Before optimising, check the order. In a typical Emberdoor session the ranking is: what subagents
+Before optimising, check the order. The ranking we expect in an Emberdoor session, not measured, is: what subagents
 return, what is resident at session start, which model ran which task, and only then everything
 else. The first three are the ones with mechanisms behind them.

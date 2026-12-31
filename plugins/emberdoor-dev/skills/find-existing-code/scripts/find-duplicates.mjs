@@ -102,6 +102,7 @@ export function main(argv, out = console.log, err = console.error) {
     out(headline(found, compared, min));
     for (const g of found.slice(0, o.top)) out(`  ${g.places.length} places, ${g.lines} lines, ${g.kind === 'exact' ? 'the same' : 'the same with other names or values'}\n${g.places.map((p) => `      ${p.file}:${p.from}-${p.to}`).join('\n')}`);
     if (found.length > o.top) out(`  and ${found.length - o.top} more (--top)`);
+    if (found.length) out('Refactor the copies that your task touches, and list the others as a follow-up. Pieces that change for different reasons are no duplicate: write the reason down (judge-sharing.mjs).');
     for (const l of describeSources(sources)) out(l);
   }
   return found.length ? 1 : isBlind(sources) || !compared ? 2 : 0;

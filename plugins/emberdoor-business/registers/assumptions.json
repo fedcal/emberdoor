@@ -1,0 +1,131 @@
+{
+  "format": "register.1",
+  "id": "assumptions",
+  "title": "Assumptions",
+  "purpose": "What must be true for this plan to work, what would show that it is false, and when will somebody look?",
+  "boundary": "A clean check says each assumption can be proved false and has a day to look. It does not say the assumption is true, or that the list is complete.",
+  "requirements": [
+    "REQ-K410B-004"
+  ],
+  "fields": {
+    "plan": {
+      "type": "text",
+      "about": "The plan or decision that rests on it, for example ADR-0042.",
+      "required": true
+    },
+    "statement": {
+      "type": "text",
+      "about": "What must be true.",
+      "required": true
+    },
+    "grade": {
+      "type": "choice",
+      "about": "The grade of the evidence today, from grade-evidence. Synthetic input has no grade: write UNKNOWN.",
+      "required": true,
+      "values": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "UNKNOWN"
+      ]
+    },
+    "falsifiedBy": {
+      "type": "text",
+      "about": "The observation that would show it is false."
+    },
+    "measuredBy": {
+      "type": "text",
+      "about": "The command or the named source that makes the observation.",
+      "required": true
+    },
+    "checkOn": {
+      "type": "date",
+      "about": "The day somebody looks.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who looks.",
+      "required": true
+    },
+    "measured": {
+      "type": "text",
+      "about": "What was seen."
+    },
+    "measuredOn": {
+      "type": "date",
+      "about": "The day it was seen.",
+      "notFuture": true
+    },
+    "risk": {
+      "type": "path",
+      "about": "The risk.v1 file written for it."
+    }
+  },
+  "rules": [
+    {
+      "id": "cannot-be-false",
+      "kind": "need",
+      "when": {
+        "statement": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "falsifiedBy"
+      ],
+      "why": "Nothing would show that this is false, so nobody will notice when it is."
+    },
+    {
+      "id": "check-overdue",
+      "kind": "due",
+      "field": "checkOn",
+      "when": {
+        "measuredOn": {
+          "filled": false
+        }
+      },
+      "why": "The day to look has passed and nobody wrote what was seen."
+    },
+    {
+      "id": "seen-without-day",
+      "kind": "need",
+      "when": {
+        "measured": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "measuredOn"
+      ],
+      "why": "Write the day it was seen."
+    },
+    {
+      "id": "day-without-seen",
+      "kind": "need",
+      "when": {
+        "measuredOn": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "measured"
+      ],
+      "why": "Write what was seen on that day."
+    }
+  ],
+  "example": [
+    {
+      "id": "a1",
+      "plan": "ADR-0042",
+      "statement": "Half of the trial users connect their calendar",
+      "grade": "C",
+      "falsifiedBy": "Less than 30 of 100 trials have a calendar after 14 days",
+      "measuredBy": "exports/trials.csv, column calendar",
+      "checkOn": "2099-02-01",
+      "owner": "Ada Example"
+    }
+  ]
+}

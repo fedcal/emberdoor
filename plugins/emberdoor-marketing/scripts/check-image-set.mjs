@@ -14,6 +14,7 @@ import { checkClaimRows, findClaims } from '../lib/claims.mjs';
 import { contrastRatio, showRatio } from '../lib/contrast.mjs';
 import { NOTICE } from '../lib/disclosure.mjs';
 import { readMedia } from '../lib/media.mjs';
+import { visibleLine } from '../lib/printable.mjs';
 import { context } from '../lib/publication.mjs';
 import { createReport, defect, inside, note, parseArgs, print, program, readJson, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
@@ -235,7 +236,7 @@ if (startedDirectly(import.meta.url)) {
     }
     if (args.stamp) {
       const r = stamp(dir);
-      process.stdout.write(r.error ? `image-set.json: ${r.error}\n` : `recorded the source of ${r.stamped} export(s)\n`);
+      process.stdout.write(r.error ? `image-set.json: ${visibleLine(r.error)}\n` : `recorded the source of ${r.stamped} export(s)\n`);
       return r.error ? 2 : 0;
     }
     return print(checkImageSet(dir, args), { title: `image set ${dir}`, notCovered: NOT_COVERED, json: args.json });

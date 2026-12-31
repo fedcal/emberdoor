@@ -1,0 +1,94 @@
+{
+  "format": "register.1",
+  "id": "quote-scores",
+  "title": "Scores of the offers",
+  "purpose": "How does each offer do on each criterion, and what shows it?",
+  "boundary": "A clean check says each score points at something. sourcing-lint.mjs says whether an offer was left without one.",
+  "requirements": [
+    "REQ-CONS-STRAT-034"
+  ],
+  "fields": {
+    "quote": {
+      "type": "ref",
+      "about": "The id of the offer.",
+      "required": true,
+      "to": "quotes"
+    },
+    "criterion": {
+      "type": "ref",
+      "about": "The id of the criterion.",
+      "required": true,
+      "to": "sourcing-criteria"
+    },
+    "met": {
+      "type": "boolean",
+      "about": "For a must: does the offer have it?"
+    },
+    "score": {
+      "type": "number",
+      "about": "For a want: from 0 to 10, where 10 is best for you.",
+      "min": 0,
+      "max": 10
+    },
+    "claim": {
+      "type": "evidence",
+      "about": "What it rests on.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "scored-twice",
+      "kind": "unique",
+      "fields": [
+        "quote",
+        "criterion"
+      ],
+      "why": "Two scores for one criterion can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "mail-a-mail-eu",
+      "quote": "mail-a",
+      "criterion": "mail-eu",
+      "met": true,
+      "claim": "https://example.org/mail-a"
+    },
+    {
+      "id": "mail-a-mail-price",
+      "quote": "mail-a",
+      "criterion": "mail-price",
+      "score": 7,
+      "claim": "https://example.org/mail-a"
+    },
+    {
+      "id": "mail-a-mail-exit",
+      "quote": "mail-a",
+      "criterion": "mail-exit",
+      "score": 8,
+      "claim": "https://example.org/mail-a"
+    },
+    {
+      "id": "mail-b-mail-eu",
+      "quote": "mail-b",
+      "criterion": "mail-eu",
+      "met": true,
+      "claim": "https://example.org/mail-b"
+    },
+    {
+      "id": "mail-b-mail-price",
+      "quote": "mail-b",
+      "criterion": "mail-price",
+      "score": 10,
+      "claim": "https://example.org/mail-b"
+    },
+    {
+      "id": "mail-b-mail-exit",
+      "quote": "mail-b",
+      "criterion": "mail-exit",
+      "score": 3,
+      "claim": "https://example.org/mail-b"
+    }
+  ]
+}

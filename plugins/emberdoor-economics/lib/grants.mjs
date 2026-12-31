@@ -8,7 +8,7 @@
  * No rule of any programme is here. Each is a row somebody copied from the call.
  */
 
-import { kernel } from './kernel.mjs';
+import { kernel } from './kernel-live.mjs';
 import { fromMinor, toMinor } from './money.mjs';
 
 const HOUR_DECIMALS = 2;

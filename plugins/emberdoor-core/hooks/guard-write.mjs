@@ -130,7 +130,8 @@ const settings = targets.find((t) => watched(t) === 'file');
 if (settings) {
   const before = textOf(settings);
   const after = afterTool(before, ti);
-  const off = after === null ? null : switchedOff(before, after);
+  // An Edit of a file nobody could read here: what it leaves is not known either.
+  const off = after === null ? (before === null ? 'before' : null) : switchedOff(before, after);
   if (off) {
     recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', file: rel });
     decide('PreToolUse', 'ask', `Emberdoor gate \`hooks-off\`: ${HOOKS_OFF_WHY[off](rel)}\n${UNWATCHED}`);

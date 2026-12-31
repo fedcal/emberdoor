@@ -79,44 +79,32 @@ When there is no running application, build the flow from the source. Label the 
 `static-only` and downgrade confidence on anything timing- or feedback-related.
 
 ```bash
-FLOW=src/app/checkout
+FLOW=${FLOW:-src}   # the folder of the flow; the first command does not need it
 
-# 1. The route graph and its guards
-grep -rn "path:\|canActivate\|canDeactivate\|resolve:\|loadComponent\|loadChildren" \
-  src/app --include=*routes*.ts --include=*-routing*.ts
+# 1. Screens, what they ask, their buttons and dialogs. Any stack; exit 2 when a screen was not read
+node "${CLAUDE_SKILL_DIR}/scripts/map-flow.mjs" . --flow /checkout
 
-# 2. Navigation edges — where does each screen send the user?
-grep -rn "router.navigate\|navigateByUrl\|routerLink" "$FLOW" --include=*.ts --include=*.html
+# 2. Validation rules: every one of these is a potential error message
+grep -rnE "Validators\.|yup\.|z\.(string|number|object)|vuelidate|required|pattern=|minlength|maxlength" "$FLOW" | head -60
 
-# 3. What is asked of the user, per screen
-grep -rn "formControlName\|<input\|<select\|<textarea\|matInput" "$FLOW" --include=*.html \
-  | awk -F: '{print $1}' | sort | uniq -c | sort -rn
+# 3. Error messages the user can actually see
+grep -rniE "error|failed|invalid|required|sorry|oops" "$FLOW" | head -60
 
-# 4. Validation rules — every one of these is a potential error message
-grep -rn "Validators\.\|setValidators\|asyncValidator" "$FLOW" --include=*.ts
+# 4. Are the states other than the happy one there at all?
+grep -rniE "loading|pending|skeleton|placeholder|suspense|empty|no.results" "$FLOW" | head -40
 
-# 5. Error messages the user can actually see
-grep -rniE "error|failed|invalid|required|sorry|oops" "$FLOW" --include=*.html | head -60
-
-# 6. Are the non-happy states even implemented?
-grep -rcE "@if|@else|\*ngIf" "$FLOW"/**/*.html
-grep -rn "loading\|isLoading\|pending\|skeleton\|@placeholder" "$FLOW" --include=*.html | head -30
-grep -rn "empty\|no-results\|nothing here" "$FLOW" --include=*.html | head -20
-
-# 7. Unsaved-work protection
-grep -rn "CanDeactivate\|canDeactivate\|beforeunload" src/app | head
-
-# 8. Double-submit protection
-grep -rn "exhaustMap\|\[disabled\]=\"submitting\|disabled=\"submitting" "$FLOW" | head
+# 5. Work that is not saved, and the button pressed twice
+grep -rnE "canDeactivate|beforeunload|useBlocker|onBeforeRouteLeave|beforeNavigate" "$FLOW" | head
+grep -rnE "exhaustMap|disabled=|\[disabled\]|isSubmitting|useFormStatus" "$FLOW" | head
 ```
 
 Interpretation:
 
-- Command 3's counts are the required-input tally for the step table. A screen with 9 inputs
+- The counts of command 1 are the required-input tally for the step table. A screen with 9 inputs
   in one form is a candidate for splitting or deriving.
-- Command 4 lists every validation rule; each is a message the user will meet, and each is a
+- Command 2 lists every validation rule; each is a message the user will meet, and each is a
   candidate for error *prevention* instead (heuristic 5).
-- Command 6 returning few hits means the non-happy states are not implemented at all — that
+- Command 4 returning few hits means the non-happy states are not implemented at all — that
   is a finding in itself, not merely a gap in your evidence.
 - Command 7 returning nothing means unsaved work is lost on navigation. Confirm and file it.
 - Command 8 returning nothing means double-submit is likely possible. Stress case 4 becomes

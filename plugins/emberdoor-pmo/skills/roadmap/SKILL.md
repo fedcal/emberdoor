@@ -110,6 +110,10 @@ Every wave needs machine-checkable exit criteria in `waves[].gate`:
 }
 ```
 
+A requirement in `acceptance` that touches a price, personal data, a market or a policy needs the manifest of the departments
+that must act. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/impact-gate.mjs" <requirements file>`: on `1`, the manifest is the first task of that wave.
+Add `emberdoor.mjs impact check changes/<file>.json` to the `checks` of the wave that ships it.
+
 Banned: "tested", "stable", "production-ready", "signed off" with no named signer. Minimum bar:
 one executable check **or** one traced requirement id per gate. Zero of both → reject the wave.
 

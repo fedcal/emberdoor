@@ -1,0 +1,191 @@
+{
+  "format": "register.1",
+  "id": "reduction-targets",
+  "title": "Targets",
+  "purpose": "From which number to which number, by when, measured where?",
+  "boundary": "A clean check says each target starts from a baseline and has a source, and that none whose day passed was missed. It does not say that the target is enough, or that it will be reached.",
+  "requirements": [
+    "REQ-CONS-STRAT-035"
+  ],
+  "fields": {
+    "topic": {
+      "type": "ref",
+      "about": "The id of the topic.",
+      "required": true,
+      "to": "materiality-topics"
+    },
+    "metric": {
+      "type": "text",
+      "about": "What is measured.",
+      "required": true
+    },
+    "unit": {
+      "type": "text",
+      "about": "The unit, for example kWh.",
+      "required": true
+    },
+    "baseline": {
+      "type": "number",
+      "about": "The value you start from.",
+      "required": true
+    },
+    "baselineOn": {
+      "type": "date",
+      "about": "The day or the end of the period of that value.",
+      "required": true,
+      "notFuture": true
+    },
+    "target": {
+      "type": "number",
+      "about": "The value to reach.",
+      "required": true
+    },
+    "direction": {
+      "type": "choice",
+      "about": "Is it reached by going down or by going up?",
+      "required": true,
+      "values": [
+        "down",
+        "up"
+      ]
+    },
+    "by": {
+      "type": "date",
+      "about": "The day to reach it.",
+      "required": true
+    },
+    "measuredBy": {
+      "type": "text",
+      "about": "The command or the named source of the number.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "actual": {
+      "type": "number",
+      "about": "The value on the day, or later."
+    },
+    "actualOn": {
+      "type": "date",
+      "about": "The day of that value.",
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "actual-without-day",
+      "kind": "need",
+      "when": {
+        "actual": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "actualOn"
+      ],
+      "why": "Say when it was measured."
+    },
+    {
+      "id": "target-day-passed",
+      "kind": "due",
+      "field": "by",
+      "when": {
+        "actual": {
+          "filled": false
+        }
+      },
+      "why": "The day has passed and nobody wrote the value."
+    },
+    {
+      "id": "wrong-direction-down",
+      "kind": "compare",
+      "field": "target",
+      "is": "<",
+      "than": {
+        "field": "baseline"
+      },
+      "when": {
+        "direction": "down"
+      },
+      "why": "The target is not below the baseline, so there is nothing to bring down."
+    },
+    {
+      "id": "wrong-direction-up",
+      "kind": "compare",
+      "field": "target",
+      "is": ">",
+      "than": {
+        "field": "baseline"
+      },
+      "when": {
+        "direction": "up"
+      },
+      "why": "The target is not above the baseline, so there is nothing to raise."
+    },
+    {
+      "id": "target-missed-down",
+      "kind": "compare",
+      "field": "actual",
+      "is": "<=",
+      "than": {
+        "field": "target"
+      },
+      "when": {
+        "direction": "down",
+        "by": {
+          "past": true
+        }
+      },
+      "why": "The day has passed and the value is above the target. Say so, and let the owner decide what follows."
+    },
+    {
+      "id": "target-missed-up",
+      "kind": "compare",
+      "field": "actual",
+      "is": ">=",
+      "than": {
+        "field": "target"
+      },
+      "when": {
+        "direction": "up",
+        "by": {
+          "past": true
+        }
+      },
+      "why": "The day has passed and the value is below the target. Say so, and let the owner decide what follows."
+    },
+    {
+      "id": "measured-before-the-day",
+      "kind": "compare",
+      "field": "actualOn",
+      "is": ">=",
+      "than": {
+        "field": "by"
+      },
+      "when": {
+        "by": {
+          "past": true
+        }
+      },
+      "why": "A value from before the day does not say whether the target was reached."
+    }
+  ],
+  "example": [
+    {
+      "id": "t1",
+      "topic": "energy",
+      "metric": "Electricity for hosting in a year",
+      "unit": "kWh",
+      "baseline": 1200,
+      "baselineOn": "2026-12-31",
+      "target": 800,
+      "direction": "down",
+      "by": "2099-12-31",
+      "measuredBy": "the bills of the provider",
+      "owner": "Ada Example"
+    }
+  ]
+}

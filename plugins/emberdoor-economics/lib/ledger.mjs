@@ -11,7 +11,7 @@
 
 import path from 'node:path';
 
-import { kernel } from './kernel.mjs';
+import { kernel } from './kernel-live.mjs';
 import { toMinor } from './money.mjs';
 
 const BOOKS = ['journal', 'chart-of-accounts'];

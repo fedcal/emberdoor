@@ -1,6 +1,6 @@
 ---
 title: Economia dei token
-description: "Sette meccanismi che riducono il costo di una sessione, in ordine di impatto, ciascuno col codice che lo implementa, e come viene calcolata la stima."
+description: "Sette meccanismi per ridurre il costo di una sessione (risparmio non misurato), ciascuno col codice che lo implementa, e come si calcola la stima."
 sidebar:
   order: 3
 last_reviewed: "2026-12-24"
@@ -8,9 +8,10 @@ last_reviewed: "2026-12-24"
 
 Il controllo dei costi è un problema di ingegneria con leve misurabili, non un atteggiamento.
 Emberdoor ne implementa sette nel codice. Il settimo si limita a ricordare all'agente che cosa fare, e
-questa pagina lo dice.
+questa pagina lo dice. Quanto facciano risparmiare in una sessione vera non è stato misurato: ogni
+cifra qui è una stima.
 
-## I sette meccanismi, in ordine di impatto
+## I sette meccanismi, nell'ordine di impatto che ci aspettiamo
 
 ### 1. Context firewall
 
@@ -24,7 +25,7 @@ con il percorso, un riassunto dentro il budget e le eventuali domande bloccanti.
 
 Il gate è attivo a ogni livello di enforcement tranne `off`: con `warn` nega esattamente come con
 `gate`. Si regola con `handoffSummaryTokenBudget`, non con `enforcement`, quindi un profilo che
-abbassa l'enforcement (come `startup-mvp`) conserva il risparmio più grande.
+abbassa l'enforcement (come `startup-mvp`) conserva quello che ci aspettiamo sia il risparmio più grande.
 
 ### 2. Prima l'indice della memoria
 
@@ -155,7 +156,7 @@ configurazione di questo progetto, mai quanto ti ha fatturato Anthropic.
 
 ## Quanto aggiunge Emberdoor stesso, rispetto a un budget
 
-I meccanismi qui sopra fanno risparmiare token. Anche i plugin ne costano, e questa è la cifra da leggere prima di abilitarli tutti.
+I meccanismi qui sopra sono pensati per far risparmiare token; il risparmio non è stato misurato. Anche i plugin ne costano, e questa è la cifra da leggere prima di abilitarli tutti.
 
 ```bash
 emberdoor tokens --budget
@@ -165,7 +166,7 @@ Misura due cose e confronta ciascuna con un tetto:
 
 | Cifra | Tetto | Misurata il 2026-12-31 | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 31.100 con tutti i 32 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 26.100** con tutto abilitato; entro il tetto con il solo kernel |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 35.800 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 30.800** con tutto abilitato; entro il tetto con il solo kernel |
 | **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
@@ -178,45 +179,48 @@ lì il superamento è un avviso, non un errore.
 
 | Plugin | Stima di Claude Code | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6.713 | 6.008 |
+| `emberdoor-dev` | 6.713 | 6.192 |
+| `emberdoor-business` | 3.801 | 3.024 |
 | `emberdoor-pmo` | 3.694 | 2.819 |
-| `emberdoor-growth` | 3.266 | 2.731 |
-| `emberdoor-legal` | 1.853 | 1.719 |
-| `emberdoor-business` | 2.118 | 1.676 |
-| `emberdoor-research` | 1.582 | 1.567 |
+| `emberdoor-growth` | 3.266 | 2.756 |
+| `emberdoor-legal` | 1.853 | 2.103 |
+| `emberdoor-research` | 1.582 | 1.893 |
+| `emberdoor-economics` | 1.568 | 1.575 |
+| `emberdoor-data` | 1.796 | 1.571 |
 | `emberdoor-quality` | 1.925 | 1.513 |
-| `emberdoor-economics` | 1.568 | 1.442 |
-| `emberdoor-data` | 1.796 | 1.419 |
 | `emberdoor-core` | 1.623 | 1.279 |
 | `emberdoor-ai` | 1.568 | 1.187 |
 | `emberdoor-oss` | 1.373 | 1.059 |
+| `emberdoor-marketing` | 1.264 | 1.053 |
 | `emberdoor-ops` | 1.273 | 979 |
 | `emberdoor-assurance` | 797 | 659 |
+| `emberdoor-people` | 823 | 639 |
 | `emberdoor-security` | 782 | 626 |
 | `emberdoor-risk` | 698 | 559 |
-| `emberdoor-marketing` | 623 | 495 |
 | `emberdoor-accounting` | 496 | 412 |
+| `emberdoor-procurement` | 522 | 400 |
+| `emberdoor-sustainability` | 455 | 362 |
 | `emberdoor-workflow` | 452 | 358 |
+| `emberdoor-sales` | 349 | 298 |
+| `emberdoor-support` | 336 | 285 |
 | `emberdoor-infra` | 369 | 281 |
 | `emberdoor-mobile` | 329 | 260 |
 | `emberdoor-platforms` | 325 | 256 |
-| `emberdoor-people` | 320 | 244 |
 | `emberdoor-deals` | 255 | 214 |
-| `emberdoor-sales` | 234 | 197 |
 | `emberdoor-tax` | 244 | 194 |
 | `emberdoor-service` | 193 | 166 |
+| `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
-| `emberdoor-support` | 160 | 130 |
-| `emberdoor-office` | 146 | 117 |
-| **Tutti i 32 plugin** | **37.301** | **31.069** |
+| `emberdoor-office` | 183 | 152 |
+| **Tutti i 35 plugin** | **41.615** | **35.769** |
 
 *Metodo.* 2026-12-31, Emberdoor 0.3.10 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. La cifra di `emberdoor-mobile` nella prima colonna è stata letta il 2026-12-31; le altre sono quelle del 2026-12-25, e sette di queste sono state rilette senza differenze.
+quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. Tutte le cifre della prima colonna sono state lette il 2026-12-31.
 
 ## Che cosa viene registrato
 
@@ -236,6 +240,6 @@ grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 
 ## Dove va davvero il costo
 
-Prima di ottimizzare, controlla l'ordine. In una tipica sessione Emberdoor la classifica è: che cosa
+Prima di ottimizzare, controlla l'ordine. La classifica che ci aspettiamo in una sessione Emberdoor, non misurata, è: che cosa
 restituiscono i subagenti, che cosa è residente all'avvio della sessione, quale modello ha eseguito
 quale compito, e solo dopo tutto il resto. I primi tre hanno un meccanismo dietro.

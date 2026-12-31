@@ -1,0 +1,128 @@
+{
+  "format": "register.1",
+  "id": "portfolio",
+  "title": "Portfolio of projects",
+  "purpose": "Which projects take your hours, what does each one give back, and when do you decide again?",
+  "boundary": "A clean check says the hours fit and that every project you invest in has a number to look at. It does not say which project is worth most.",
+  "requirements": [
+    "REQ-CONS-STRAT-026"
+  ],
+  "settings": {
+    "hours": {
+      "key": "business.portfolioHours",
+      "type": "number",
+      "ask": "How many hours a week do you have for all your projects together?"
+    }
+  },
+  "fields": {
+    "project": {
+      "type": "text",
+      "about": "The project.",
+      "required": true
+    },
+    "purpose": {
+      "type": "text",
+      "about": "Why it exists.",
+      "required": true
+    },
+    "metric": {
+      "type": "text",
+      "about": "The number that shows it works."
+    },
+    "measuredBy": {
+      "type": "text",
+      "about": "The command or the named source of that number."
+    },
+    "hoursPerWeek": {
+      "type": "number",
+      "about": "The hours it takes in a week.",
+      "required": true,
+      "min": 0
+    },
+    "disposition": {
+      "type": "choice",
+      "about": "What you decided.",
+      "required": true,
+      "values": [
+        "invest",
+        "hold",
+        "stop",
+        "hand-over"
+      ]
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided.",
+      "required": true
+    },
+    "decidedOn": {
+      "type": "date",
+      "about": "The day you decided.",
+      "required": true,
+      "notFuture": true
+    },
+    "reviewOn": {
+      "type": "date",
+      "about": "The day you decide again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "overcommitted",
+      "kind": "total",
+      "field": "hoursPerWeek",
+      "is": "<=",
+      "than": {
+        "setting": "hours"
+      },
+      "why": "The projects ask for more hours than you have."
+    },
+    {
+      "id": "invest-without-measure",
+      "kind": "need",
+      "when": {
+        "disposition": "invest"
+      },
+      "fields": [
+        "metric",
+        "measuredBy"
+      ],
+      "why": "You put more into it, and no number will show whether that was right."
+    },
+    {
+      "id": "stopped-and-still-paid",
+      "kind": "compare",
+      "field": "hoursPerWeek",
+      "is": "=",
+      "than": 0,
+      "when": {
+        "disposition": "stop",
+        "reviewOn": {
+          "past": true
+        }
+      },
+      "why": "You decided to stop it, and it still takes hours."
+    },
+    {
+      "id": "review-overdue",
+      "kind": "due",
+      "field": "reviewOn",
+      "why": "The day to decide again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "p1",
+      "project": "Invoice tool",
+      "purpose": "Income",
+      "metric": "paying customers",
+      "measuredBy": "the billing export",
+      "hoursPerWeek": 6,
+      "disposition": "invest",
+      "decidedBy": "Ada Example",
+      "decidedOn": "2026-12-31",
+      "reviewOn": "2099-06-30"
+    }
+  ]
+}

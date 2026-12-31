@@ -35,5 +35,5 @@ program(import.meta.url, ['export', 'quote'], BOUNDARY, (args, out, config) => {
     basis: deal.contract, decimals: q.decimals, total, state: 'draft',
   };
   out.intents = [row];
-  out.lines.push(JSON.stringify({ register: 'invoice-intents', rows: [row] }, null, 2));
+  out.document = { register: 'invoice-intents', rows: [row] };
 });
