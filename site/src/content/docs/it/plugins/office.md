@@ -143,7 +143,9 @@ c'è nulla da leggere o non è stato possibile leggerlo. `check` trova un campo 
 può sapere che un nome è riservato.
 
 **Per cancellarlo.** Il registro è uno solo per tutti i tuoi progetti. Spegnere il plugin dentro una sessione aperta lo
-cancella per intero, dove Claude Code esegue il modulo del riquadro; se lo spegni in altro modo, la registrazione si ferma e i file restano. Claude Code cancella la cartella quando
+cancella per intero, dove Claude Code esegue il modulo del riquadro. Se lo spegni in altro modo, la registrazione si ferma ed `emberdoor-core`
+cancella i file all'inizio della tua prossima sessione, in qualunque progetto. Lo fa solo se il plugin non è acceso in nessuno dei tuoi progetti;
+se un file di impostazioni, o l'elenco dei progetti tenuto da Claude Code, non si può leggere, i file restano. Claude Code cancella la cartella quando
 [disinstalli il plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) dall'ultimo posto
 in cui è installato, senza `--keep-data`. Per cancellare solo il registro, elimina `events.jsonl` ed `events.1.jsonl` in
 quella cartella. `emberdoor uninstall` elenca i due file ed `emberdoor uninstall --apply` li rimuove, per tutti i progetti.

@@ -17,10 +17,14 @@ import { projectServerIsOurs } from '../lib/own-entries.mjs';
 import { folderNote } from '../lib/state-folder-rules.mjs';
 import { stateBases, stateName } from '../lib/state-folders.mjs';
 import { permissionRules, renamedRulesMessage, settingsFiles } from '../lib/renamed-rules.mjs';
+import { forgetSwitchedOffOffice } from '../lib/office-switched-off.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
 const p = paths(root);
+// In any project, set up or not: the record belongs to the person, and a plugin that is off cannot remove it.
+// Only when Claude Code started this hook: a test or a person who runs it by hand is no session of theirs.
+try { if (process.env.CLAUDE_PLUGIN_ROOT) forgetSwitchedOffOffice({ root }); } catch { /* `emberdoor uninstall` lists what is left */ }
 if (!fs.existsSync(p.base)) noOpinion();
 const cfg = config(root);
 

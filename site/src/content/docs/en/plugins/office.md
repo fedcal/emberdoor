@@ -141,7 +141,9 @@ nothing to read or it could not be read. `check` finds a field or a sentence out
 know that a name is private.
 
 **To delete it.** There is one record for all your projects. Switching the plugin off inside a running session deletes
-the whole of it, where Claude Code runs the pane's module; switched off in any other way, the recording stops and the files stay. Claude Code deletes the folder when you
+the whole of it, where Claude Code runs the pane's module. Switched off in any other way, the recording stops, and `emberdoor-core` deletes
+the files at the start of your next session in any project. It does so only when the plugin is on in none of your projects; if a settings
+file cannot be read, or the list Claude Code keeps of your projects, the files stay. Claude Code deletes the folder when you
 [uninstall the plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) from its last
 place without `--keep-data`. To delete the record alone, delete `events.jsonl` and `events.1.jsonl` in that folder.
 `emberdoor uninstall` lists both files, and `emberdoor uninstall --apply` removes them, for every project.
