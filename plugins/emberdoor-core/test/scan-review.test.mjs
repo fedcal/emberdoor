@@ -440,9 +440,12 @@ describe('B7 and the cheap ones: no crash becomes "findings"', () => {
   test('many servers and many hooks on one large script stay quick', () => {
     const servers = Object.fromEntries(Array.from({ length: 16_000 }, (_, i) => [`s${i}`, { url: 'nope' }]));
     const hooks = Array.from({ length: 400 }, () => ({ type: 'command', command: 'sh .claude/h.sh' }));
-    const start = Date.now();
+    // CPU time of this process, not the clock: the load of the machine does not count. Reading the script once
+    // for each of the 400 hooks, or for each server, takes many times the limit.
+    const start = process.cpuUsage();
     tree({ '.mcp.json': { mcpServers: servers }, '.claude/settings.json': { hooks: { Stop: [{ hooks }] } }, '.claude/h.sh': 'echo x\n'.repeat(120_000) });
-    assert.ok(Date.now() - start < 15_000, `${Date.now() - start} ms`);
+    const { user, system } = process.cpuUsage(start);
+    assert.ok((user + system) / 1000 < 15_000, `${Math.round((user + system) / 1000)} ms of CPU`);
   });
   test('a very long line is named, matched and quick', () => {
     const start = Date.now();
