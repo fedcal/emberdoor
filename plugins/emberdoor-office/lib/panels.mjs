@@ -50,12 +50,15 @@ const spent = (rows, prices) => (rows.length === 0 ? null : { ...sumOf(rows), ba
 export function levelOf(percent) {
   return LEVELS.find(([from]) => percent >= from)[1];
 }
-const pressure = (m) => ({ percent: m.percent, level: levelOf(m.percent), basis: 'measured', ts: m.ts });
+const pressure = (m, basis) => ({ percent: m.percent, level: levelOf(m.percent), basis, ts: m.ts });
 
-/** The last figure of each agent, in the order in which they were first measured. */
+/**
+ * The last figure of each agent, in the order in which they were first recorded. `estimated`: Claude Code gives it to the
+ * hook of the agent, and nobody has yet seen in a live session that it is the share of the agent's own model's window.
+ */
 function contextsOf(metrics) {
   const last = new Map(metrics.filter((m) => m.what === 'context' && m.agentId !== null).map((m) => [m.agentId, m]));
-  return [...last].map(([id, m]) => ({ id, agentType: m.agentType, ...pressure(m) }));
+  return [...last].map(([id, m]) => ({ id, agentType: m.agentType, ...pressure(m, 'estimated') }));
 }
 
 /** The ids of the facts put into this session, or null when nothing of the project says that they are recorded. */
@@ -90,7 +93,7 @@ export function panelsFor(session, events, project) {
       agents: agents.map((name) => ({ name, ...spent(rows.filter((r) => r.agent === name), project?.prices ?? null) })),
       returns: returns.map((r) => ({ name: r.agentType, tokens: r.tokens, basis: 'estimated' })),
       budgets: metrics.filter((m) => m.what === 'budget').at(-1)?.passed ?? [],
-      context: context === null ? null : pressure(context),
+      context: context === null ? null : pressure(context, 'measured'),
       contexts: contextsOf(metrics),
     },
     memory: {

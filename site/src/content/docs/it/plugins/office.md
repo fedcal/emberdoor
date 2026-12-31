@@ -77,7 +77,8 @@ Per una sessione, entrambi mostrano anche ciò che Emberdoor ha scritto nel prog
 - **I gate**: quale ha fermato o chiesto, a chi, e la pagina che lo spiega. Mai il comando, il percorso o il motivo.
 - **Token e contesto**: *measured* (misurati) o *estimated* (stimati); il costo solo con il tuo listino, altrimenti
   `UNPRICED`. Quanto è pieno il contesto della sessione si sa solo mentre `emberdoor statusline` è in uso. Quello di
-  ogni agente appare quando è nel registro del progetto. È indicato
+  ogni agente appare quando è nel registro del progetto, come *stimato*: nessuno ha ancora controllato in una sessione vera che la
+  cifra sia quella del modello di quell'agente. È indicato
   anche un budget di token che a fine sessione risulta superato.
 - **Memoria e passaggi di consegne**: quante lezioni e quanti segnali aspettano, gli id dei fatti che Emberdoor ha messo davanti
   alle richieste della sessione, e lo stato di ogni passaggio. I fatti che un agente ha cercato da solo non sono compresi.
@@ -143,9 +144,12 @@ c'è nulla da leggere o non è stato possibile leggerlo. `check` trova un campo 
 può sapere che un nome è riservato.
 
 **Per cancellarlo.** Il registro è uno solo per tutti i tuoi progetti. Spegnere il plugin dentro una sessione aperta lo
-cancella per intero, dove Claude Code esegue il modulo del riquadro. Se lo spegni in altro modo, la registrazione si ferma ed `emberdoor-core`
-cancella i file all'inizio della tua prossima sessione, in qualunque progetto. Lo fa solo se il plugin non è acceso in nessuno dei tuoi progetti;
-se un file di impostazioni, o l'elenco dei progetti tenuto da Claude Code, non si può leggere, i file restano. Claude Code cancella la cartella quando
+cancella per intero, dove Claude Code esegue il modulo del riquadro. Se lo spegni in altro modo, la registrazione si ferma e i file restano.
+Poi li cancella `emberdoor-core`, in due passi: una sessione ti avvisa, e una successiva, almeno sette giorni dopo, li cancella se nel registro
+nessuno ha più scritto. Lo fa solo quando le tue impostazioni personali dicono `false` per questo plugin, e ogni altro file di impostazioni che riesce
+a trovare, in tutti i progetti elencati da Claude Code, è stato letto e non lo accende. In ogni dubbio tiene i file e lo dice una volta: è un dubbio anche
+la cartella di un progetto che non c'è più. Non vede `--settings`, un profilo del dispositivo, né una sottocartella o un worktree che Claude Code non ha elencato.
+Claude Code cancella la cartella quando
 [disinstalli il plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) dall'ultimo posto
 in cui è installato, senza `--keep-data`. Per cancellare solo il registro, elimina `events.jsonl` ed `events.1.jsonl` in
 quella cartella. `emberdoor uninstall` elenca i due file ed `emberdoor uninstall --apply` li rimuove, per tutti i progetti.

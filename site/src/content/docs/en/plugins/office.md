@@ -75,7 +75,7 @@ For one session, both also show what Emberdoor wrote in the project:
 - **Gates**: which one stopped or asked, whom, and the page that explains it. Never the command, the path or the reason.
 - **Tokens and context**: *measured* or *estimated*; the cost only with your own price list, otherwise `UNPRICED`.
   How full the context of the session is, is known only while `emberdoor statusline` is in use. The one of each agent is shown
-  when the project's record holds it. A token budget that was found passed
+  when the project's record holds it, as *estimated*: nobody has yet checked in a live session that the figure is that of the agent's own model. A token budget that was found passed
   at the end of the session is said too.
 - **Memory and handoffs**: how many lessons and signals wait, the ids of the facts that Emberdoor put before the prompts of the
   session, and each handoff with its state. Facts that an agent looked up by itself are not counted here.
@@ -141,9 +141,12 @@ nothing to read or it could not be read. `check` finds a field or a sentence out
 know that a name is private.
 
 **To delete it.** There is one record for all your projects. Switching the plugin off inside a running session deletes
-the whole of it, where Claude Code runs the pane's module. Switched off in any other way, the recording stops, and `emberdoor-core` deletes
-the files at the start of your next session in any project. It does so only when the plugin is on in none of your projects; if a settings
-file cannot be read, or the list Claude Code keeps of your projects, the files stay. Claude Code deletes the folder when you
+the whole of it, where Claude Code runs the pane's module. Switched off in any other way, the recording stops and the files stay.
+`emberdoor-core` then deletes them, in two steps: a session tells you, and a later one, at least seven days after, deletes them if nothing
+wrote in the record. It does so only when your own settings say `false` for this plugin, and every other settings file it can find, in
+all the projects Claude Code has listed, was read and does not switch it on. In any doubt it keeps the files and says so once: a project folder that
+is no longer there is a doubt too. It cannot see `--settings`, a device profile, or a subfolder or worktree that Claude Code has not listed.
+Claude Code deletes the folder when you
 [uninstall the plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) from its last
 place without `--keep-data`. To delete the record alone, delete `events.jsonl` and `events.1.jsonl` in that folder.
 `emberdoor uninstall` lists both files, and `emberdoor uninstall --apply` removes them, for every project.

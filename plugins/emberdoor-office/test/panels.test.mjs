@@ -100,7 +100,7 @@ test('context: each agent by its own last figure, two of one kind told apart, an
   const metrics = [full(9, 40), full(8, 30, { agentId: 'a-0', agent: spring.agent_type }), full(7, 86, { agentId: 'a-0', agent: spring.agent_type }),
     full(6, 61, { agentId: 'a-7', agent: spring.agent_type }), full(5, 99, { agentId: 'a-9', agent: 'other', session: 'another' }), full(4, 12, { agentId: '/MARKER one', agent: 'x' })];
   const found = await panels(projectFolder(t, { metrics }));
-  assert.deepEqual(tokenLines(found, NAMES).filter((l) => /% full/.test(l)), ['Context: 40% full, low (measured)', 'Context of spring-engineer: 86% full, high (measured)', 'Context of the second one: 61% full, rising (measured)']);
+  assert.deepEqual(tokenLines(found, NAMES).filter((l) => /% full/.test(l)), ['Context: 40% full, low (measured)', 'Context of spring-engineer: 86% full, high (estimated)', 'Context of the second one: 61% full, rising (estimated)']);
   assert.deepEqual(found.tokens.contexts.map((c) => c.id), ['a-0', 'a-7']);
   assert.match(tokenLines(await panels(projectFolder(t, { metrics: metrics.slice(1) })), NAMES).join('\n'), /Context: not measured/, 'the figure of an agent is not the one of the session');
 });
