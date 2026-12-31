@@ -53,6 +53,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
 | `signal.v1` | Una conseguenza per un altro ambito, come domanda a chi ne risponde | qualsiasi agente di un'ondata, con `blackboard_write` sotto `<agente>.signals`; l'orchestratore aggiunge `disposition` |
+| `test-authorization.v1` | Il permesso scritto per un test di sicurezza attivo | il kernel, da una riga del registro `test-authorisations`; letto dal gate dei test attivi |
 | `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta | una persona o un agente; letto da `emberdoor impact check` |
 
 ---
@@ -701,6 +702,39 @@ e un segnale con `basis: "analogy"` non può essere `dispatched`. `emberdoor doc
   "urgency": "before-release",
   "trigger": "Adding the column to the export query.",
   "disposition": { "outcome": "dispatched", "by": "emberdoor-orchestrator", "to": "privacy-engineer" }
+}
+```
+
+## `test-authorization.v1`
+
+Il permesso scritto per un test di sicurezza attivo: chi ha firmato per il proprietario, il documento firmato con la sua impronta, il periodo e le
+ore, che cosa si può provare e che cosa è escluso, i tipi di attività, quando fermarsi, chi chiamare, la risposta di un fornitore e che cosa succede
+ai dati. Una persona scrive una riga del registro `test-authorisations`; il kernel ne ricava questo documento, e una riga che non rispetta il
+contratto non copre nulla. Un documento completo non dimostra che la firma è autentica o che un test è lecito.
+Vedi [il plugin di sicurezza](/it/plugins/security/).
+
+```json
+{
+  "schema": "test-authorization.v1",
+  "producedBy": "emberdoor-core:register:test-authorisations",
+  "authorizationId": "auth-2027-01",
+  "client": "Example Shop",
+  "authorizer": { "name": "Ada Example", "role": "managing director" },
+  "signedDocument": { "path": "docs/security/authorisation-2027-01.pdf", "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" },
+  "signedOn": "2026-12-20",
+  "window": { "start": "2027-01-11T08:00:00Z", "end": "2027-01-15T17:00:00Z", "timeZone": "Europe/Rome", "allowedHours": "09:00-18:00", "allowedDays": ["mon", "tue"] },
+  "inScope": ["192.0.2.0/28"],
+  "exclude": ["address:192.0.2.10"],
+  "allowedActivities": ["network-scanning"],
+  "haltingCriteria": "A service stops answering.",
+  "contacts": [
+    { "role": "owner", "name": "Ada Example", "reach": "ada@example.com" },
+    { "role": "emergency", "name": "Grace Example", "reach": "oncall@example.com" },
+    { "role": "tester", "name": "Alan Example", "reach": "alan@example.com" }
+  ],
+  "thirdPartyNotices": [],
+  "dataHandling": "Deleted 30 days after the report.",
+  "state": "in-force"
 }
 ```
 

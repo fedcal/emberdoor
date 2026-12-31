@@ -220,9 +220,15 @@ planned test, covered by its permission, has begun, is not over and holds every 
 `.emberdoor/audit/actions.jsonl` with the id of the permission. The line holds the words of the testing program only, with `***` in the place of
 a password, a cookie, a header or a value of a web address.
 
-What the gate cannot read is refused: an option it does not know, a variable or a pattern outside quotes, targets from a file, an `nmap`
-script that is not on its short list, a wrapper it does not know, and a run after `sleep` or `at`. Reading a manual, asking a program for its
-help or version, and looking at a container are not refused.
+It judges what a command runs, not what it mentions:
+
+1. It finds the program that is really started, behind the wrappers it knows, such as `sudo`, `timeout`, `docker run` or `npx`.
+2. A text handed to something that runs it, such as `sh -c`, `ssh host "…"` or a pipe into a shell, is read the same way. A variable is read
+   when the same command gives its value once. A text that cannot be read is refused when the command names a testing program.
+3. A name that is only a file, an argument or a text is no reason to refuse: `pytest -k nmap -x` and `npx eslint src/nmap --fix` pass.
+
+For a testing program, what the gate cannot read is refused: an option it does not know, a variable, targets from a file, an `nmap` script that
+is not on its short list, and a run after `sleep`, `at` or `watch`. Templates of `nuclei` chosen by hand need a permission for `exploitation`.
 
 It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that
@@ -232,9 +238,10 @@ It is a seatbelt. It does not see:
 
 - a renamed program, a script file or a make target that starts one, a name put together from pieces, or an image or service under another
   name;
+- a wrapper that is not in its list, and the words a project hands to its own program, such as `cargo run -- nmap …`;
 - a general program such as `curl`, and what you type outside Claude Code;
-- a program whose name is also an ordinary word, such as `responder` or `john`, behind a wrapper the gate does not know;
-- the end of a run: the hours are judged when the command is given, and a long run can go on after them;
+- the end of a run: the hours are judged when the command is given, and a long run, or one that waits in a way the gate does not know, can go
+  on after them;
 - a redirection that leads a covered program to another system. Options that switch it on are refused, defaults are not known;
 - a permission somebody wrote by hand: whoever can write in the project can write the register.
 
@@ -252,7 +259,7 @@ It is a seatbelt. It does not see:
 | `plan-security-programme` | puts the open security risks and serious findings of every department in one order, with a decision and a person |
 | `check-cloud-and-cryptography` | compares a saved plan or export with what you forbid, and lists every algorithm your source names |
 | `check-detection-rules` | checks Sigma rules and their ATT&CK tags against a copy you saved |
-| `rehearse-an-attack` | records a hunt in saved logs, a tabletop exercise, and what detection saw of an authorised test |
+| `rehearse-an-attack` | records a hunt in saved logs, a tabletop exercise (also as a `review.v1`, with a `plan.v1` for the missing steps), and what detection saw of an authorised test |
 
 ## Agents
 

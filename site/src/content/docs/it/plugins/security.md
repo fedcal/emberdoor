@@ -225,9 +225,17 @@ meno che un test pianificato, coperto dal suo permesso, sia iniziato, non sia fi
 coperta è scritta in `.emberdoor/audit/actions.jsonl` con l'id del permesso. La riga contiene solo le parole del programma di test, con `***` al
 posto di una password, di un cookie, di un'intestazione o di un valore in un indirizzo web.
 
-Ciò che il gate non riesce a leggere è rifiutato: un'opzione che non conosce, una variabile o un modello fuori dalle virgolette, bersagli presi
-da un file, uno script di `nmap` fuori dal suo breve elenco, un programma intermediario che non conosce, e un'esecuzione dopo `sleep` o `at`. Leggere un
-manuale, chiedere a un programma l'aiuto o la versione e guardare un container non sono rifiutati.
+Giudica ciò che un comando esegue, non ciò che nomina:
+
+1. Trova il programma avviato davvero, dietro gli intermediari che conosce, come `sudo`, `timeout`, `docker run` o `npx`.
+2. Un testo passato a qualcosa che lo esegue, come `sh -c`, `ssh host "…"` o una pipe verso una shell, è letto allo stesso modo. Una variabile è
+   letta quando lo stesso comando le dà il valore una volta sola. Un testo che non si può leggere è rifiutato se il comando nomina un programma
+   di test.
+3. Un nome che è solo un file, un argomento o un testo non è un motivo per rifiutare: `pytest -k nmap -x` e `npx eslint src/nmap --fix` passano.
+
+Per un programma di test, ciò che il gate non riesce a leggere è rifiutato: un'opzione che non conosce, una variabile, bersagli presi da un file,
+uno script di `nmap` fuori dal suo breve elenco, e un'esecuzione dopo `sleep`, `at` o `watch`. I modelli di `nuclei` scelti a mano chiedono un
+permesso per `exploitation`.
 
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con
@@ -237,9 +245,10 @@ quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, 
 
 - un programma rinominato, un file di script o un target di make che ne avvia uno, un nome composto a pezzi, un'immagine o un servizio con
   un altro nome;
+- un intermediario che non è nel suo elenco, e le parole che un progetto passa a un proprio programma, come `cargo run -- nmap …`;
 - un programma generico come `curl`, e quello che scrivi fuori da Claude Code;
-- un programma il cui nome è anche una parola comune, come `responder` o `john`, dietro un intermediario che il gate non conosce;
-- la fine di un'esecuzione: le ore sono giudicate quando il comando parte, e un'esecuzione lunga può proseguire oltre;
+- la fine di un'esecuzione: le ore sono giudicate quando il comando parte, e un'esecuzione lunga, o che aspetta in un modo che il gate non
+  conosce, può proseguire oltre;
 - un reindirizzamento che porta un programma coperto su un altro sistema. Le opzioni che lo accendono sono rifiutate, i valori predefiniti non
   sono noti;
 - un permesso scritto a mano da qualcuno: chi può scrivere nel progetto può scrivere il registro.
@@ -258,7 +267,7 @@ quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, 
 | `plan-security-programme` | mette in un solo ordine i rischi di sicurezza aperti e i rilievi gravi di ogni reparto, con una decisione e una persona |
 | `check-cloud-and-cryptography` | confronta un piano o un export salvato con ciò che vieti, ed elenca ogni algoritmo nominato nel codice |
 | `check-detection-rules` | controlla le regole Sigma e le loro etichette ATT&CK con una copia che hai salvato |
-| `rehearse-an-attack` | registra una caccia nei log salvati, un'esercitazione a tavolino e che cosa la rilevazione ha visto di un test autorizzato |
+| `rehearse-an-attack` | registra una caccia nei log salvati, un'esercitazione a tavolino (anche come `review.v1`, con un `plan.v1` per i passi mancanti) e che cosa la rilevazione ha visto di un test autorizzato |
 
 ## Agenti
 

@@ -71,7 +71,7 @@ permission becomes `ended`.
 
 ## The gate that reads these rows
 
-The hook `guard-test-authorization` of `emberdoor-core` reads each shell command, also when this plugin is off. A command that starts a known testing program
+A row covers a test only while it satisfies the contract `test-authorization.v1`. The hook `guard-test-authorization` of `emberdoor-core` reads each shell command, also when this plugin is off. A command that starts a known testing program
 is refused unless a covered test has begun, is not over, and holds every target written in the command. A covered run adds a
 line with the `authorizationId` (the id of the permission) to `.emberdoor/audit/actions.jsonl`.
 
@@ -80,9 +80,10 @@ line with the `authorizationId` (the id of the permission) to `.emberdoor/audit/
   `"testAuthorizationGate": {"disabled": true, "reason": "...", "since": "YYYY-MM-DD"}` in `config.json`. Every run is then written
   down with that reason, and each session says that it is off.
 - `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-authorization-status.mjs"` says whether it is on, and which permission is open until when.
-- What it cannot read it refuses, also inside a permission: an option it does not know, a variable, a list of targets in a file. Write the
+- What it cannot read it refuses, also inside a permission: an option it does not know, a variable, a list of targets in a file, a text handed
+  to a shell that names a testing program and is not written out. Write the
   command in full, or let the tester run it outside Claude Code and record it as `by-hand`.
-- It is a seatbelt: it does not see a renamed program, a script file or a general program such as curl, and it judges the hours only when
+- It is a seatbelt: it does not see a renamed program, a script file, a wrapper that is not in its list or a general program such as curl, and it judges the hours only when
   the command is given.
 
 Finish with the sentences the check prints about what it does not say. It does not judge whether a test is lawful.

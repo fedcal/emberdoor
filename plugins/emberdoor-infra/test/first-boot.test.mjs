@@ -119,3 +119,18 @@ test('the YAML forms file is the same one in every plugin that has it', () => {
   assert.ok(others.length >= 2);
   for (const f of others) assert.equal(fs.readFileSync(f, 'utf8'), mine, f);
 });
+
+test('a network that is stopped, a service of its own and an empty password are 2, never a pass', async () => {
+  const cases = [
+    [changed(ENABLE, `${ENABLE}  - [systemctl, stop, networking]\n`), /systemctl stop networking/],
+    [changed(ENABLE, `${ENABLE}  - [usermod, -p, "", root]\n`), /usermod/],
+    [changed('write_files:\n', 'write_files:\n  - path: /etc/systemd/system/own.service\n    content: x\n'), /service of its own/],
+    [`${TEMPLATE}\npassword: ""\n`, /empty password/],
+  ];
+  for (const [text, why] of cases) {
+    const out = await read(text);
+    assert.equal(out.code, 2, text);
+    assert.match(JSON.stringify(out), why);
+  }
+  assert.equal((await read(changed(ENABLE, `${ENABLE}  - [systemctl, enable, --now, fail2ban]\n`))).code, 0);
+});

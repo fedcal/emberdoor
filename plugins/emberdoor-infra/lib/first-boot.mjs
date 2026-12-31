@@ -23,13 +23,17 @@ const KEPT_SERVICES = /^(ufw|ssh|sshd|unattended-upgrades|apt-daily.*|nftables|i
 function changesNothingHere({ argv }) {
   const [program, ...rest] = argv ?? [];
   const name = String(program ?? '').replace(/^\/(?:usr\/)?s?bin\//, '');
+  if (/^(useradd|usermod|adduser)$/.test(name) && rest.some((a) => /^(-p|--password)/.test(a))) return false;
   if (HARMLESS.has(name)) return true;
   const words = rest.filter((a) => !a.startsWith('-'));
   if (PACKAGES.has(name)) return /^(update|upgrade|install|dist-upgrade|full-upgrade|autoremove|clean)$/.test(words[0] ?? '') && !words.some((w) => /\.deb$/.test(w));
   if (name !== 'systemctl') return false;
   const [verb, ...units] = words;
-  return /^(daemon-reload|enable|start|restart|reload|try-restart|status)$/.test(verb ?? '') || !units.some((u) => KEPT_SERVICES.test(u));
+  return /^(daemon-reload|enable|start|restart|reload|try-restart|status)$/.test(verb ?? '') || !units.some((u) => KEPT_SERVICES.test(u) || NETWORK.test(u));
 }
+/** Without one of these nobody reaches the server, whatever the firewall says. */
+const NETWORK = /^(networking|network|systemd-networkd|systemd-resolved|NetworkManager)(\.\w+)?$/;
+const UNIT_FILE = /^\/(?:etc|run|usr\/lib|usr\/local\/lib|lib)\/systemd\/|^\/etc\/init\.d\//;
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const list = (v, name) => {
   if (v === undefined || v === null) return [];
@@ -152,6 +156,10 @@ export function asExport(config, parsers) {
   const written = files(config);
   const commands = steps(config);
   const packages = packagesOf(config);
+  const unit = written.find((f) => UNIT_FILE.test(f.path));
+  if (unit) throw new NotMeasured(`${unit.path} is a service of its own, and what it starts may change the firewall, SSH or the updates: this check does not follow it`);
+  const open = [config, ...(Array.isArray(config.users) ? config.users.filter(isMap) : [])].find((u) => ['passwd', 'hashed_passwd', 'plain_text_passwd', 'password'].some((k) => u[k] === ''));
+  if (open) throw new NotMeasured(`the account ${open.name ?? 'of the first login'} gets an empty password: write no password at all, or lock it with lock_passwd: true`);
   const entries = () => sshEntries(sshFiles(config, written), parsers);
   const saved = {
     // An empty text, not null: there is an SSH server, and no output of `sshd -T` to prefer to the files.
