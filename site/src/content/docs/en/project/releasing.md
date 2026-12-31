@@ -52,14 +52,15 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    git push origin "vX.Y.Z"
    ```
 
-5. **The `Release` workflow** (`.github/workflows/release.yml`) starts on that tag push and runs four
+5. **The `Release` workflow** (`.github/workflows/release.yml`) starts on that tag push and runs five
    jobs. It can also be started by hand with a version input, to re-run any of it.
 
    | Job | What it does | Fails when |
    |---|---|---|
    | `verify` | Runs `release-tags.mjs --check --tag vX.Y.Z` on the tagged commit. | The tag is lightweight, malformed or off `main`; the manifests, marketplace and changelog disagree; no `Validate` run succeeded on that commit. |
    | `plugin-tags` | Creates and pushes the `<plugin>--vX.Y.Z` annotated tags, one for each of the 35 plugins, on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
-   | `release` | Creates the GitHub release if it does not exist, with notes cut from `[X.Y.Z]` only. | That section is empty. |
+   | `parts` | Makes the source archive and the list of its parts, and signs a statement of where they were built. It cannot write to the repository. | A plugin has another version or no licence, or brings packages that the list would not name. |
+   | `release` | Creates the GitHub release if it does not exist, with those files and with notes cut from `[X.Y.Z]` only. Then it adds the check results of the commit. | That section is empty, or only some of the four check results are there. |
    | `smoke-install` | In an empty configuration directory: adds `fedcal/emberdoor#vX.Y.Z`, installs `emberdoor-core` and `emberdoor-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
 
    Re-running skips tags that already sit on the same commit and leaves an existing release alone.
@@ -78,7 +79,30 @@ node scripts/release-tags.mjs --create --push      # create and push; skips same
 It uses plain `git`, so it needs no `claude` binary. `claude plugin tag --push` from each plugin
 directory creates the same tags; use the script because it does all 35 plugins and refuses to move one.
 
-The job table above mirrors the four jobs in `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). The step-by-step procedure is the `publish-release` runbook: read it with the `runbook_get` tool of the `emberdoor` MCP server, name `publish-release`.
+The job table above mirrors the five jobs in `.github/workflows/release.yml` (`verify`, `plugin-tags`, `parts`, `release`, `smoke-install`). The step-by-step procedure is the `publish-release` runbook: read it with the `runbook_get` tool of the `emberdoor` MCP server, name `publish-release`.
+
+## What a release carries
+
+The first release made by a workflow that has the `parts` job is the first to carry these files. Earlier
+releases have none of them.
+
+| File | What it is |
+|---|---|
+| `emberdoor-X.Y.Z.tar.gz` | The source at the tag. |
+| `emberdoor-X.Y.Z.cdx.json` | The list of its parts, in [CycloneDX 1.5](https://cyclonedx.org/docs/1.5/json/): each plugin with its version, its licence and the plugins it needs. The plugins bring no third-party package, and a plugin that did would stop the job. The packages that build this site and the desktop app are not in it. |
+| `emberdoor-X.Y.Z.provenance.sigstore.json` | The signed statement that this repository's workflow built the two files above, and from which commit. |
+| `check-result-*.json` | Four results for the tagged commit: the tests, the search for credentials, the search for known weaknesses in the dependencies, and code scanning. |
+
+To check that the files come from this repository:
+
+```bash
+gh release download vX.Y.Z --repo fedcal/emberdoor --pattern 'emberdoor-*'
+gh attestation verify emberdoor-X.Y.Z.tar.gz --repo fedcal/emberdoor
+gh attestation verify emberdoor-X.Y.Z.cdx.json --repo fedcal/emberdoor
+```
+
+This says where a file was built and that it has not changed since. It does not say that the code is free
+of defects.
 
 ## What the smoke install does and does not prove
 

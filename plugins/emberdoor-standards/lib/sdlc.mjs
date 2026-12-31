@@ -82,8 +82,8 @@ function pullRequests(project) {
 
 /** A file of a release is known by its name only, so the name must be one that the tools write, with their ending. */
 const ABSENT = /(?:^|[._-])(?:no|not|without|missing|absent)(?:[._-]|$)/i;
-const SBOM = (name) => !ABSENT.test(name) && !/licen[cs]e/i.test(name) && /(?:^|[._-])(?:s?bom|bill-of-materials|cyclonedx|cdx|spdx)(?:[._-][\w.-]*)?\.(?:json|xml|ya?ml|rdf|spdx|tag)$|\.spdx$/i.test(name);
-const PROVENANCE = (name) => !ABSENT.test(name) && /(?:^|[._-])(?:provenance|attestations?|in-?toto|sigstore|slsa)(?:[._-][\w.-]*)?\.(?:jsonl?|sigstore|bundle)$|\.sigstore$/i.test(name);
+export const SBOM = (name) => !ABSENT.test(name) && !/licen[cs]e/i.test(name) && /(?:^|[._-])(?:s?bom|bill-of-materials|cyclonedx|cdx|spdx)(?:[._-][\w.-]*)?\.(?:json|xml|ya?ml|rdf|spdx|tag)$|\.spdx$/i.test(name);
+export const PROVENANCE = (name) => !ABSENT.test(name) && /(?:^|[._-])(?:provenance|attestations?|in-?toto|sigstore|slsa)(?:[._-][\w.-]*)?\.(?:jsonl?|sigstore|bundle)$|\.sigstore$/i.test(name);
 /** F05: each release carries its list of parts, its origin and its notes, and its tag is protected. */
 function releases(project) {
   const read = releasedIn(project);

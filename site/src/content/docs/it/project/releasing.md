@@ -56,13 +56,14 @@ commit di aumento.
    ```
 
 5. **Il workflow `Release`** (`.github/workflows/release.yml`) parte da quel push del tag ed esegue
-   quattro job. Si può avviare anche a mano, con un input di versione, per rieseguire una parte.
+   cinque job. Si può avviare anche a mano, con un input di versione, per rieseguire una parte.
 
    | Job | Che cosa fa | Fallisce quando |
    |---|---|---|
    | `verify` | Esegue `release-tags.mjs --check --tag vX.Y.Z` sul commit del tag. | Il tag è leggero, malformato o fuori da `main`; manifest, marketplace e changelog non concordano; nessuna esecuzione di `Validate` è riuscita su quel commit. |
    | `plugin-tags` | Crea e spinge i tag annotati `<plugin>--vX.Y.Z`, uno per ciascuno dei 35 plugin, sullo stesso commit (`contents: write`, solo questo job e `release`). | Esiste un tag con quel nome su un commit diverso. |
-   | `release` | Crea la release GitHub se non esiste, con note tagliate dalla sola sezione `[X.Y.Z]`. | Quella sezione è vuota. |
+   | `parts` | Crea l'archivio dei sorgenti e l'elenco delle sue parti, e firma una dichiarazione di dove sono stati costruiti. Non può scrivere nel repository. | Un plugin ha un'altra versione o non ha licenza, oppure porta pacchetti che l'elenco non nominerebbe. |
+   | `release` | Crea la release GitHub se non esiste, con quei file e con note tagliate dalla sola sezione `[X.Y.Z]`. Poi aggiunge i risultati dei controlli del commit. | Quella sezione è vuota, oppure c'è solo una parte dei quattro risultati. |
    | `smoke-install` | In una directory di configurazione vuota: aggiunge `fedcal/emberdoor#vX.Y.Z`, installa `emberdoor-core` e `emberdoor-dev` e verifica che `claude plugin list --json` riporti X.Y.Z per entrambi. | Un'installazione fallisce o riporta un'altra versione. |
 
    Rieseguirlo salta i tag che stanno già sullo stesso commit e lascia stare una release esistente.
@@ -81,7 +82,30 @@ node scripts/release-tags.mjs --create --push      # crea e spinge; salta i tag 
 Usa `git` semplice, quindi non serve il binario `claude`. `claude plugin tag --push` eseguito da ogni
 directory di plugin crea gli stessi tag; usa lo script perché li fa per tutti i 35 plugin e si rifiuta di spostarne uno.
 
-La tabella dei job qui sopra rispecchia i quattro job di `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). La procedura passo per passo è il runbook `publish-release`: leggilo con il tool `runbook_get` del server MCP `emberdoor`, nome `publish-release`.
+La tabella dei job qui sopra rispecchia i cinque job di `.github/workflows/release.yml` (`verify`, `plugin-tags`, `parts`, `release`, `smoke-install`). La procedura passo per passo è il runbook `publish-release`: leggilo con il tool `runbook_get` del server MCP `emberdoor`, nome `publish-release`.
+
+## Che cosa contiene una release
+
+La prima release creata da un workflow che ha il job `parts` è la prima a contenere questi file. Le
+release precedenti non ne hanno nessuno.
+
+| File | Che cos'è |
+|---|---|
+| `emberdoor-X.Y.Z.tar.gz` | I sorgenti al tag. |
+| `emberdoor-X.Y.Z.cdx.json` | L'elenco delle sue parti, in [CycloneDX 1.5](https://cyclonedx.org/docs/1.5/json/): ogni plugin con la versione, la licenza e i plugin di cui ha bisogno. I plugin non portano pacchetti di terzi, e se uno lo facesse il job si fermerebbe. I pacchetti che costruiscono questo sito e l'app desktop non ci sono. |
+| `emberdoor-X.Y.Z.provenance.sigstore.json` | La dichiarazione firmata che il workflow di questo repository ha costruito i due file qui sopra, e da quale commit. |
+| `check-result-*.json` | Quattro risultati per il commit del tag: i test, la ricerca di credenziali, la ricerca di debolezze note nelle dipendenze e l'analisi del codice. |
+
+Per verificare che i file vengano da questo repository:
+
+```bash
+gh release download vX.Y.Z --repo fedcal/emberdoor --pattern 'emberdoor-*'
+gh attestation verify emberdoor-X.Y.Z.tar.gz --repo fedcal/emberdoor
+gh attestation verify emberdoor-X.Y.Z.cdx.json --repo fedcal/emberdoor
+```
+
+Questo dice dove è stato costruito un file e che da allora non è cambiato. Non dice che il codice sia
+senza difetti.
 
 ## Che cosa dimostra e che cosa non dimostra l'installazione di prova
 

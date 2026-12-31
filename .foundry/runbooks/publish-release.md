@@ -352,13 +352,14 @@ gh run watch --repo "$REPO" <RUN_ID>
 gh run view  --repo "$REPO" <RUN_ID> --json conclusion,jobs --jq '.conclusion, (.jobs[] | "\(.name): \(.conclusion)")'
 ```
 
-Expected: four jobs, all `success`:
+Expected: five jobs, all `success`:
 
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
 | Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty-one plugins on the same commit |
-| GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
+| Source, list of parts and attestation | `emberdoor-X.Y.Z.tar.gz`, `emberdoor-X.Y.Z.cdx.json` and the signed statement of where they were built; it cannot write to the repository |
+| GitHub release with this version's notes only | the release with those files, notes cut from the `[X.Y.Z]` section, then the four `check-result-*.json` of the commit |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
@@ -366,7 +367,16 @@ Then check the results themselves:
 ```bash
 git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 30
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
+gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name'   # the three emberdoor-* files, four check-result-*
+dir=$(mktemp -d) && gh release download "$TAG" --repo "$REPO" --pattern 'emberdoor-*' --dir "$dir"
+gh attestation verify "$dir/emberdoor-$VERSION.tar.gz" --repo "$REPO"
+gh attestation verify "$dir/emberdoor-$VERSION.cdx.json" --repo "$REPO"
 ```
+
+The `parts` job and the check results have not run on GitHub yet (written on 2026-12-31). Read both with
+care at the first release that has them, and write the outcome in the changelog of this runbook. A
+`parts` job that fails stops the release before it is created; the plugin tags may be there already.
+A cause in the workflow or in GitHub: run the workflow again. A cause in the tagged tree: the next patch.
 
 At 0.3.5: 14 `<plugin>--v0.3.5` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.5`. Re-running is
 idempotent: `gh workflow run release.yml --repo "$REPO" -f version="$TAG"`. A red `smoke-install` cannot
@@ -752,7 +762,9 @@ A release is done when every box holds:
 - [ ] `/`, `/en/`, `/it/`, `/en/project/roadmap/` and `/en/project/mission/` return 200 on `$PAGES_URL`,
       and the raw `marketplace.json` on `main` shows `X.Y.Z`.
 - [ ] The annotated tag `vX.Y.Z` is on `origin/main`'s merge commit.
-- [ ] `release.yml` ran four jobs, all `success`.
+- [ ] `release.yml` ran five jobs, all `success`.
+- [ ] The release carries its source, its list of parts, the attestation and the four check results, and
+      `gh attestation verify` accepts the first two.
 - [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 30 tags, each on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
@@ -766,6 +778,8 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-31 - `release.yml` has a fifth job, `parts`, and attaches the four check results of the commit
+  (#434, #435). Step 10 and the definition of done follow. Neither has run on GitHub yet.
 - 2026-12-31 - Local gates of 0.3.9, nothing published: the bare-environment wrapper now links `npm` (trap 44) and
   the capital-letters test no longer counts in coverage (trap 42).
 - 2026-12-25 - Released 0.3.7 (pull request #395, tag on its merge commit `4da9f8a5`): `Validate`, `Documentation`
