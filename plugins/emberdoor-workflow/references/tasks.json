@@ -1,0 +1,139 @@
+{
+  "plugin": "emberdoor-workflow",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "record-an-approved-design",
+      "title": "Record the design a person approved before source is changed, so that another content does not pass for it",
+      "driver": "R",
+      "source": "skills/shape-change/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/record-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/shape-change/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/record-check.test.mjs"
+      ]
+    },
+    {
+      "id": "write-a-plan-with-checks",
+      "title": "Turn an agreed design into ordered tasks, each with the command that proves it",
+      "driver": "R",
+      "source": "skills/write-plan/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/record-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/write-plan/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/record-check.test.mjs"
+      ]
+    },
+    {
+      "id": "record-the-cause-of-a-failure",
+      "title": "Record the cause of a failure and a check that failed before the fix",
+      "driver": "R",
+      "source": "skills/debug-root-cause/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/record-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/debug-root-cause/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/record-check.test.mjs"
+      ]
+    },
+    {
+      "id": "package-a-review",
+      "title": "Give a fresh reviewer the exact commits and what was asked for",
+      "driver": "R",
+      "source": "skills/request-review/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/review-package.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/request-review/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/review-scripts.test.mjs"
+      ]
+    },
+    {
+      "id": "close-review-findings",
+      "title": "Say whether every finding of a review has an answer and every commit was reviewed",
+      "driver": "R",
+      "source": "skills/receive-review/SKILL.md and skills/finish-branch/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/review-status.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/receive-review/SKILL.md"
+        },
+        {
+          "type": "skill",
+          "path": "skills/finish-branch/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/review-scripts.test.mjs"
+      ]
+    },
+    {
+      "id": "review-a-change",
+      "title": "Judge a change against what was asked and for the quality of its code",
+      "driver": "H",
+      "source": "agents/code-reviewer.md",
+      "covered": false,
+      "reason": "The package and the state of the findings are checked; the judgement itself has no fixture test.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/request-review/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "write-the-test-first",
+      "title": "Write a test that is red before the code exists, then make it green",
+      "driver": "H",
+      "source": "skills/test-first/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: its pressure scenarios are pinned and were not run.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/test-first/SKILL.md"
+        }
+      ]
+    }
+  ]
+}

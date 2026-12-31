@@ -16,6 +16,8 @@ Two properties matter and they trade against each other: **fast** (a developer g
 before they context-switch) and **trustworthy** (a green check means the artefact is safe to
 promote). A pipeline that is fast and lies is worse than no pipeline.
 
+**Catalogued tasks:** `build-a-hardened-pipeline`
+
 ## Input contract
 
 `requirement.v1` — the delivery requirements: repository layout, build tool, test suites that

@@ -1,0 +1,128 @@
+{
+  "plugin": "emberdoor-ops",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "build-a-hardened-pipeline",
+      "title": "Build a GitHub Actions pipeline with least permissions, pinned actions, provenance and a gated deployment",
+      "driver": "R",
+      "source": "agents/pipeline-engineer.md and skills/scaffold-pipeline/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/scaffold-pipeline/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/deploy-templates.test.mjs"
+      ]
+    },
+    {
+      "id": "write-a-container-image",
+      "title": "Write a container image that is small, does not run as root and stops cleanly",
+      "driver": "H",
+      "source": "agents/container-engineer.md and skills/containerise/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test builds or reads an image.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/containerise/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "provision-an-environment",
+      "title": "Create an environment as code, with remote state, locking and least-privilege identity",
+      "driver": "H",
+      "source": "agents/iac-engineer.md and skills/provision-environment/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/provision-environment/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "choose-a-rollout-strategy",
+      "title": "Choose rolling, blue-green or canary, size it from measurements and write the way back",
+      "driver": "H",
+      "source": "agents/kubernetes-engineer.md and skills/deploy-strategy/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/deploy-strategy/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "cut-a-release",
+      "title": "Derive the version from the changes, tag, promote one artefact by its digest and verify after release",
+      "driver": "R",
+      "source": "agents/release-engineer.md and skills/release/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: one test reads a sentence of its notes template, none runs the steps.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/release/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "plan-a-cutover",
+      "title": "Plan the move of a live system in waves that can be undone, and check the rehearsal against the time allowed",
+      "driver": "R",
+      "source": "ROADMAP.md, M115; skills/plan-cutover/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-cutover.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-cutover/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/migration-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-shared-path",
+      "title": "Check that a repository still uses the shared pipeline and container files as given",
+      "driver": "R",
+      "source": "ROADMAP.md, M115; skills/plan-cutover/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-paved-path.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-cutover/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/migration-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "choose-where-a-system-runs",
+      "title": "Choose the deployment target, with what it costs and what leaving it would cost",
+      "driver": "H",
+      "source": "agents/cloud-architect.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}

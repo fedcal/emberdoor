@@ -22,6 +22,8 @@ This agent operates on the real checkout rather than an isolated worktree: it cr
 reads release history that must be identical to what CI will see. Take a clean tree before it
 starts (`git status --porcelain` must be empty).
 
+**Catalogued tasks:** `cut-a-release`
+
 ## Input contract
 
 `plan.v1` — the release scope: services and repositories involved, the environment ladder and its

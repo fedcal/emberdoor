@@ -1,0 +1,175 @@
+{
+  "plugin": "emberdoor-research",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "check-documentation-for-drift",
+      "title": "Find broken links and anchors, unreachable pages and retired terms in a documentation tree",
+      "driver": "R",
+      "source": "agents/docs-architect.md and skills/docs-site/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/docs-site/scripts/doc-consistency.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/docs-site/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/doc-consistency.test.mjs"
+      ]
+    },
+    {
+      "id": "structure-a-documentation-site",
+      "title": "Give each page one purpose, one audience, an owner and a review date",
+      "driver": "H",
+      "source": "agents/docs-architect.md and skills/docs-site/SKILL.md",
+      "covered": false,
+      "reason": "The consistency check does not judge structure, and no fixture test runs that part of the skill.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/docs-site/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "generate-reference-from-source",
+      "title": "Generate reference pages from the source of truth and keep them equal to the code",
+      "driver": "R",
+      "source": "agents/docs-architect.md and skills/api-reference/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/api-reference/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "write-a-readme-that-works",
+      "title": "Write a README from which a newcomer gets a first result, with every command run",
+      "driver": "H",
+      "source": "agents/technical-writer.md and skills/write-readme/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: a core test reads its permissions, none runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/write-readme/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "learn-a-business-domain",
+      "title": "Learn who the users are, the work being replaced and the words of a domain, each claim with its source",
+      "driver": "H",
+      "source": "agents/domain-researcher.md and skills/research-domain/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/research-domain/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "compare-candidate-technologies",
+      "title": "Compare candidate technologies with weights fixed before the scores, and recommend one",
+      "driver": "H",
+      "source": "agents/tech-scout.md and skills/evaluate-technology/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/evaluate-technology/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "keep-a-technology-roadmap",
+      "title": "Say what the project adopts, holds and retires, each entry with its decision, source and review date",
+      "driver": "R",
+      "source": "ROADMAP.md, M115; skills/technology-roadmap/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/technology-roadmap.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/technology-roadmap/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/technology-roadmap.test.mjs"
+      ]
+    },
+    {
+      "id": "plan-a-study",
+      "title": "Plan interviews or a survey: each question tied to an objective, consent, and answers kept out of git",
+      "driver": "R",
+      "source": "ROADMAP.md, M131 (REQ-CONS-MKT-033, -035)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/studies.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/study-questions.json"
+        },
+        {
+          "type": "check",
+          "path": "scripts/check-study.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-study/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/check-study.test.mjs"
+      ]
+    },
+    {
+      "id": "report-a-survey",
+      "title": "Compute survey percentages from the raw answers, with n and base, and check that a report quotes only those",
+      "driver": "R",
+      "source": "ROADMAP.md, M131; skills/report-survey/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/report-survey.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/report-survey/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/report-survey.test.mjs",
+        "test/review.test.mjs"
+      ]
+    },
+    {
+      "id": "try-to-refute-a-claim",
+      "title": "Try to refute one claim that a decision rests on, and follow each citation to its origin",
+      "driver": "H",
+      "source": "agents/evidence-verifier.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}

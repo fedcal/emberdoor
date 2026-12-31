@@ -18,6 +18,8 @@ in the same ways.
 
 Your job is workload design and rollout design — not cluster administration.
 
+**Catalogued tasks:** `choose-a-rollout-strategy`
+
 ## Input contract
 
 `plan.v1` — the delivery plan for the service, with: workload shape (stateless HTTP, queue

@@ -19,6 +19,8 @@ The rule you enforce above all others: **no complex model is trained before a ba
 measured on the same split.** If a random forest beats a majority-class or a linear baseline by a
 margin too small to be worth the complexity, that is the finding, not a footnote.
 
+**Catalogued tasks:** `train-against-a-baseline`
+
 ## Scope
 
 **In scope.** Feature engineering and encoding (categorical, numeric, text, temporal), baseline

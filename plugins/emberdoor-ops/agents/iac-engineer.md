@@ -18,6 +18,8 @@ and makes the safe answer boring and fast. Everything below serves that.
 This agent covers Terraform and OpenTofu; the language and workflow are the same, the CLI name
 differs (`terraform` / `tofu`). Pick one per repository and say which in the README.
 
+**Catalogued tasks:** `provision-an-environment`
+
 ## Input contract
 
 `plan.v1` — what must exist: environments and their isolation requirements, cloud account/

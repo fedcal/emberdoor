@@ -1,0 +1,137 @@
+{
+  "plugin": "emberdoor-data",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "profile-a-dataset",
+      "title": "Profile a new dataset: shape, types, keys, missing values and outliers, and what it cannot answer",
+      "driver": "H",
+      "source": "agents/data-analyst.md and skills/explore-dataset/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/explore-dataset/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "look-for-leakage",
+      "title": "Look for features that carry the answer or the future before any claim is made on the data",
+      "driver": "H",
+      "source": "agents/data-analyst.md, section on leakage",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/explore-dataset/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "train-against-a-baseline",
+      "title": "Train a model against a trivial baseline, with a split that fits the structure of the data",
+      "driver": "H",
+      "source": "agents/ml-engineer.md and skills/train-model/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/train-model/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "evaluate-a-trained-model",
+      "title": "Evaluate a trained model with the metric its problem needs, by subgroup and against the baseline",
+      "driver": "H",
+      "source": "agents/model-evaluator.md and skills/evaluate-model/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/evaluate-model/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "put-a-model-in-production",
+      "title": "Turn a notebook into versioned code that is served, monitored and can be rolled back",
+      "driver": "H",
+      "source": "agents/mlops-engineer.md and skills/productionise-notebook/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/productionise-notebook/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "keep-the-list-of-data-products",
+      "title": "List the data sets others build on, with owner, schema, readers and freshness target",
+      "driver": "R",
+      "source": "ROADMAP.md, M115; skills/keep-data-products/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/data-products.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/keep-data-products/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "check-data-quality-rules",
+      "title": "Check a snapshot of a data set against its written quality rules",
+      "driver": "R",
+      "source": "ROADMAP.md, M115; skills/keep-data-products/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-data-quality.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/keep-data-products/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-newest-load",
+      "title": "Check that the newest load is as fresh as promised and that its rows add up",
+      "driver": "R",
+      "source": "ROADMAP.md, M115; skills/keep-data-products/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-data-loads.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/keep-data-products/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    }
+  ]
+}

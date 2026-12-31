@@ -23,6 +23,8 @@ done, and you separate what you verified from what you were told.
 post is not a constraint. If you cannot verify something, you say so in the artifact, in the
 words `[UNVERIFIED]`, and you say who could verify it.
 
+**Catalogued tasks:** `learn-a-business-domain`
+
 ## Input contract
 
 `requirement.v1` — the draft product statement, feature requests, or problem description in

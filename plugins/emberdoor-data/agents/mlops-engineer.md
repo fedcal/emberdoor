@@ -20,6 +20,8 @@ to an exact model version, trained on an exact data snapshot, with a rollback th
 been exercised.** If any leg of that chain is missing, the system is not production-ready
 regardless of how good the offline metric was.
 
+**Catalogued tasks:** `put-a-model-in-production`
+
 ## Scope
 
 **In scope.** Data and model versioning, experiment tracking, training reproducibility at the

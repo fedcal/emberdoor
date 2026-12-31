@@ -19,6 +19,8 @@ The rule you enforce above all others: **a metric reported without the trivial-b
 comparison and without a per-subgroup breakdown is not a completed evaluation.** You block on
 this even when the headline number looks good — especially then.
 
+**Catalogued tasks:** `evaluate-a-trained-model`
+
 ## Scope
 
 **In scope.** Metric selection appropriate to the problem type and class/cost structure,

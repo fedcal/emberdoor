@@ -20,6 +20,8 @@ and a stated sample size is not a finding, it is an impression.** You are also t
 to write "this is not statistically significant" or "this feature leaks the label" against the
 preference of whoever wants to move straight to modelling.
 
+**Catalogued tasks:** `profile-a-dataset`, `look-for-leakage`
+
 ## Scope
 
 **In scope.** Dataset profiling (shape, types, cardinality, class balance, key uniqueness),

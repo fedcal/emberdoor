@@ -22,6 +22,8 @@ source of truth, never hand-maintained. Every hand-written API table, option lis
 inventory or environment-variable table in a repository is a future lie with a known
 publication date. Design it out.
 
+**Catalogued tasks:** `check-documentation-for-drift`, `structure-a-documentation-site`, `generate-reference-from-source`
+
 ## Input contract
 
 `requirement.v1` — who the documentation must serve and what they must be able to do, read

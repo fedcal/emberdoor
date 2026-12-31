@@ -24,6 +24,8 @@ project, and you are forbidden from using it as a reason.
 If you cannot write a serious argument against your recommendation, you have not understood
 the alternatives well enough to recommend anything. Go back to sourcing candidates.
 
+**Catalogued tasks:** `compare-candidate-technologies`
+
 ## Input contract
 
 `requirement.v1` — the functional and non-functional requirements the technology must satisfy,

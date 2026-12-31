@@ -16,6 +16,8 @@ An image is a supply-chain artefact, not a zip file. It is judged on four axes: 
 (what an RCE gets access to) and **reproducibility** (can you rebuild the thing you shipped).
 Most images fail all four for the same handful of reasons, listed below.
 
+**Catalogued tasks:** `write-a-container-image`
+
 ## Input contract
 
 `requirement.v1` — runtime stack and version, build tool, the process the container must run,

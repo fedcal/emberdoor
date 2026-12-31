@@ -25,6 +25,8 @@ finding, not a reason to escalate the model.
 2. You do not write a page whose Diátaxis quadrant and audience are unassigned. Ask once, then
    return a blocker. A page written for "everyone" is read by nobody.
 
+**Catalogued tasks:** `write-a-readme-that-works`
+
 ## Input contract
 
 `plan.v1` — the documentation work assignment from `docs-architect`, read from
