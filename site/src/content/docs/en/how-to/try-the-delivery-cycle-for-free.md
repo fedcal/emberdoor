@@ -141,6 +141,15 @@ jobs:
 
 **What it proves:** that GitHub holds the job until a person says yes, and that the rule on tags does what its documentation says. It proves nothing about Emberdoor's own pipeline, which is not used here.
 
+:::caution[The apps of steps 6 and 7 can write in the repository]
+**The two apps can do much more than read.** You cannot make their rights smaller: you can only choose the repositories. Read on 2026-12-31:
+
+- [GitHub's app for Slack](https://docs.github.com/en/integrations/reference/slack-permissions) can write the code, the workflows, the Actions, the deployments, the issues and the pull requests.
+- [Atlassian's app](https://support.atlassian.com/jira-cloud-administration/docs/permissions-required-for-github-for-jira/) can write the code, the deployments, the issues and the pull requests. It can read the Actions, the settings of the repository and its security alerts.
+
+So choose **Only select repositories** and `delivery-trial`, never all of them, and keep nothing of value in that repository. If you do not want this, skip steps 6 and 7: the rest of this trial works without them, and so do the commands of Emberdoor.
+:::
+
 ## 6. See the notice in Slack
 
 1. [Create a workspace](https://slack.com/get-started) on the Free plan, with a channel `delivery-trial`.
@@ -176,12 +185,14 @@ Read on the vendors' pages on 2026-12-31.
 | Jira Free | [Every person is an administrator](https://www.atlassian.com/software/jira/pricing) | nobody can be kept from changing the rules or moving an item by hand |
 | Slack Free | [Messages of the last 90 days, 10 apps, no workflows](https://slack.com/help/articles/27204752526611-Feature-limitations-on-the-free-version-of-Slack). What is older than a year is deleted | a notice in Slack is no proof of who approved: that stays on GitHub |
 
+To go further before you undo it, [put a trial page online](/en/how-to/put-a-trial-page-online-for-free/) and take it back.
+
 ## 8. Undo everything
 
 Do it in this order, so that nothing keeps an access that you forgot.
 
 1. **Token.** GitHub, **Settings**, **Developer settings**, **Fine-grained tokens**: **Delete** beside `delivery-trial`. Remove it from the password manager.
-2. **Apps on GitHub.** **Settings**, **Applications**: uninstall the apps for Slack and for Atlassian, if you added them only for this trial.
+2. **The two apps, in two places.** On GitHub open your picture, **Settings**, **Applications**. Under **Installed GitHub Apps** [uninstall](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps) the apps for Slack and for Atlassian. Under **Authorized GitHub Apps** [choose **Revoke**](https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps) beside each: this is your own yes that lets an app act in your name, and uninstalling does not take it away. Look under **Authorized OAuth Apps** too. If you use one of these apps for other work, leave it, and only take `delivery-trial` away from it.
 3. **Slack.** If the workspace was made for this trial, its owner can [delete it](https://slack.com/help/articles/204067366-Delete-a-Slack-workspace). This cannot be undone. In a workspace that you already had, write `/github unsubscribe YOUR-NAME/delivery-trial workflows`.
 4. **Jira.** [Deactivate the subscription](https://support.atlassian.com/subscriptions-and-billing/docs/cancel-a-subscription/). Atlassian's page says when the data is deleted.
 5. **Repository.** Last: **Settings**, **Danger Zone**, **Delete this repository** ([GitHub's page](https://docs.github.com/en/repositories/creating-and-managing-repositories/deleting-a-repository)). Some deleted repositories can be restored for 90 days, so do not think of it as erased at once.
