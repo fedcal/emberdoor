@@ -283,6 +283,14 @@ does not understand them.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 
+## What the document converter does not do
+
+The `docs-site` skill converts a document to Markdown only when every construct in it is in the
+[published list](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-research/skills/docs-site/references/constructs.md).
+Anything else leaves the whole document as it is. HTML leaves most real pages that way: a `<title>`
+element or an attribute on `<meta>` is enough. In the preview, a value written after a word such as
+`password:` or `token=` is masked; a secret written another way is printed.
+
 ## What provenance does not show
 
 A signature, an attestation or a chained record can show where a file or a record came from, and that
