@@ -2,7 +2,8 @@
  * Which cryptography does a project name in its source and configuration?
  *
  *   namesIn(text, patterns)      [{ line, name }]
- *   sourceFiles(root, rules)     { files, skipped: [why] }: links are not followed, large and binary files are said
+ *   sourceFiles(root, rules)     { files, skipped: [why], others: [[ending, how many]] }: links are not followed, large files are said,
+ *                                and so is every ending that is not read, unless it is known to hold no text
  *   verdictOf(name, policy)      'allowed' | 'disallowed' | null; disallowed wins
  *
  * It finds names, not use: a comment counts, and what a library chooses by itself does not show.
@@ -27,8 +28,9 @@ export function namesIn(text, compiled) {
   });
 }
 
-export function sourceFiles(root, { extensions, skipFolders, skipFiles }) {
-  const [files, skipped] = [[], []];
+export function sourceFiles(root, { extensions, fileNames, notText, skipFolders, skipFiles }) {
+  const [files, skipped, others] = [[], [], new Map()];
+  const [byName, noText] = [fileNames.map((n) => new RegExp(`^(?:${n})$`, 'i')), new Set(notText)];
   const [wanted, folders, names] = [new Set(extensions), new Set(skipFolders), new Set(skipFiles)];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
@@ -36,12 +38,16 @@ export function sourceFiles(root, { extensions, skipFolders, skipFiles }) {
       const rel = path.relative(root, full).split(path.sep).join('/');
       if (e.isDirectory()) { if (!folders.has(e.name)) walk(full); continue; }
       const ext = e.name.startsWith('.env') ? 'env' : path.extname(e.name).slice(1).toLowerCase();
-      if (!e.isFile() || names.has(e.name) || !wanted.has(ext)) continue;
+      if (!e.isFile() || names.has(e.name)) continue;
+      if (!wanted.has(ext) && !byName.some((n) => n.test(e.name))) {
+        if (!noText.has(ext)) others.set(ext || e.name, (others.get(ext || e.name) ?? 0) + 1);
+        continue;
+      }
       if (fs.statSync(full).size > MAX_BYTES) skipped.push(`${rel} is larger than ${MAX_BYTES} bytes`); else files.push(rel);
     }
   };
   walk(root);
-  return { files, skipped };
+  return { files, skipped, others: [...others].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)) };
 }
 
 export function verdictOf(name, policy) {

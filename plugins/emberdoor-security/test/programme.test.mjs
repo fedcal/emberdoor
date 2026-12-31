@@ -175,6 +175,14 @@ test('allowed answers 0; disallowed and undecided answer 1 with the place; no li
   assert.match(none.text, /Which algorithms does this project allow/);
 });
 
+test('the files where weak algorithms live are read by name, and what was not read is counted by its ending', async () => {
+  const r = await list({ 'etc/sshd_config': 'Ciphers 3des-cbc\n', Dockerfile: 'RUN openssl req -newkey rsa:1024 -md5\n', 'docker/Dockerfile.prod': 'RUN x md5\n', 'src/A.vue': "createHash('md5')\n", 'notes.md': 'MD5', 'b.md': 'x', 'c.odd': 'MD5', 'logo.png': 'x' });
+  assert.equal(r.code, 1, r.text);
+  assert.deepEqual([...new Set(r.report.inventory.map((i) => i.file))].sort(), ['Dockerfile', 'docker/Dockerfile.prod', 'etc/sshd_config', 'src/A.vue']);
+  assert.deepEqual(r.report.notRead, { md: 2, odd: 1 });
+  assert.match((await answer(crypto, ['--root', project({ 'a.py': 'x', 'c.odd': 'MD5' }, { 'crypto-policy': POLICY })], { now, json: false })).text, /1 files of another kind were not read: odd 1/);
+});
+
 test('ordinary words, lock files and packages of others are not cryptography of this project', async () => {
   const r = await list({ 'a.py': '# des pommes, nodes-cbc, the DSA of the EU, adversary, https\nrc = 4\n', 'package-lock.json': '{"integrity":"sha512-x"}', 'node_modules/x/i.js': "'md5'", 'notes.md': 'MD5' });
   assert.deepEqual(r.report.inventory, []);
