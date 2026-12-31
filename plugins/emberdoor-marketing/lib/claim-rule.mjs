@@ -7,8 +7,8 @@
  *   SIGNED            words in quotation marks with a name after them, on a page
  *   DRAFT_FIGURES, DRAFT_QUOTATION   what the hook asks about while a text is being written
  *
- * It reads words, not meaning: a number written out ("three times faster") is not seen, and a claim that is found
- * is not a false one. This file is owned by emberdoor-marketing. emberdoor-growth carries a copy made by
+ * It reads words, not meaning. Of the numbers written out it sees a multiple ("three times faster") and a star score
+ * ("rated five stars"), no other; "used by" before a name is not seen. A claim that is found is not a false one. This file is owned by emberdoor-marketing. emberdoor-growth carries a copy made by
  * `node scripts/sync-claim-rule.mjs`, because a plugin is installed alone. Pure functions, no import.
  */
 
@@ -37,10 +37,16 @@ const NOT_CLAIMS = [
   /#(?=[\p{N}_]*\p{L})[\p{L}\p{N}_]+/gu,
 ];
 
+// Two figures written in words, the same on a page and in a post.
+const WRITTEN_MULTIPLE = /\b(?:two|three|four|five|six|seven|eight|nine|ten|twenty|a hundred|one hundred)\s+times\s+(?:faster|slower|cheaper|quicker|more|less|fewer|better|higher|lower)\b|\b(?:due|tre|quattro|cinque|sei|sette|otto|nove|dieci|venti|cento)\s+volte\s+(?:(?:in\s+)?(?:più|meno)|meglio)(?![\p{L}])/giu;
+const WRITTEN_STARS = /\b(?:rated|valutat[oaie]|votat[oaie])\s+(?:four|five|quattro|cinque)\s+(?:stars?|stelle)\b|\b(?:four|five)[-\s]stars?\s+(?:reviews?|ratings?)\b|\b(?:recensioni|valutazioni)\s+(?:a|da)\s+(?:quattro|cinque)\s+stelle\b/giu;
+
 const EVERY_FIGURE = [
   ['rating', /★{2,}|\b\d+(?:[.,]\d+)?\s?\/\s?(?:5|10)\b|\b\d+(?:[.,]\d+)?[ -](?:stars?|stelle)\b/giu],
   ['number', /(?:[$€£]\s?)?\d+(?:[.,’']\d+)*(?:\s?(?:%|per cento\b|percent\b|[x×](?![\p{L}])|[kKmM]\b|[€$£]))?/gu],
   ['vague quantity', /\b(?:thousands|millions|hundreds|dozens) of\b|\b(?:migliaia|milioni|centinaia|decine) di\b/giu],
+  ['number', WRITTEN_MULTIPLE],
+  ['rating', WRITTEN_STARS],
 ];
 
 const NAME = '\\p{Lu}[\\p{L}’\'.]+';
@@ -99,15 +105,16 @@ const magnitude = (number, text, at) => {
   return value >= 100 || /\+|\d\s?(k|M)\b|mila|milion|billion|miliard/.test(number) || /(?:over|more than|oltre|più di)\s*$/i.test(text.slice(Math.max(0, at - 12), at));
 };
 
-// A first place or a name lent as proof is a claim when it is about what is offered. "We are not the number one tool",
-// "our number one goal" and "a certificate trusted by Windows" are not.
+// "We are not the number one tool", "our number one goal" and "a certificate trusted by Windows" claim nothing. The
+// exceptions are short closed lists: what is not on them is a claim, because a claim let through is the worse mistake.
 const DENIED = /(?:\b(?:not|never|non|mai)|n['’]t)(?:\s+(?:yet|be|been|an?|the|your|our|un[oa]?|il|lo|la|ancora|essere|stat[oaie]|siamo|sono|è))*\s*$/iu;
 const AIM = 'goal|aim|priority|problem|rule|question|mistake|worry|task|obiettivo|priorità|problema|regola|domanda|errore|preoccupazione|compito';
 const AIM_BEFORE = new RegExp(`(?<![\\p{L}])(?:${AIM})\\s+$`, 'iu');
-const AIM_AFTER = new RegExp(`^\\s+(?:${AIM})(?![\\p{L}])`, 'iu');
-const OFFERED = 'app|application|tool|product|platform|plugin|service|software|framework|library|solution|system|company|team|partner|brand|agency|studio|applicazione|strumento|prodotto|piattaforma|servizio|libreria|soluzione|sistema|azienda|impresa|squadra|marchio|agenzia';
-/** "A folder trusted by …", "un certificato scelto da …": any one thing of a kind, and not a word for what is offered. */
-const OTHER_THING = new RegExp(`(?<![\\p{L}])(?:an?|any|every|each|un[oa]?|ogni|qualsiasi)\\s+(?!(?:[\\p{L}-]+\\s+)?(?:${OFFERED})\\s+$)[\\p{L}-]+(?:\\s+[\\p{L}-]+)?\\s+$|(?<![\\p{L}])un['’](?!(?:${OFFERED})\\s+$)[\\p{L}-]+\\s+$`, 'iu');
+/** "Our number one rule is …", "rule: …", and not "the number one rule engine": the sentence goes on or ends, no noun follows. */
+const AIM_AFTER = new RegExp(`^\\s+(?:${AIM})(?:\\s*(?:$|[.,:;!?)\\n])|\\s+(?:is|was|remains|for|of|in|to|we|you|they|that|è|era|resta|rimane|per|di|del|della|che)(?![\\p{L}]))`, 'iu');
+const NOT_OFFERED = 'certificate|folder|directory|authority|key|certificato|cartella|autorità|chiave';
+/** "A folder trusted by …", "un certificato scelto da …", with one word more at most: "a root certificate". */
+const OTHER_THING = new RegExp(`(?<![\\p{L}])(?:(?:an?|any|every|each|un[oa]?|ogni|qualsiasi)\\s+(?:[\\p{L}-]+\\s+)?|un['’])(?:${NOT_OFFERED})\\s+$`, 'iu');
 const notFirst = (m, text) => DENIED.test(text.slice(0, m.index)) || AIM_BEFORE.test(text.slice(0, m.index)) || AIM_AFTER.test(text.slice(m.index + m[0].length));
 const notLent = (m, text) => DENIED.test(text.slice(0, m.index)) || OTHER_THING.test(text.slice(0, m.index));
 
@@ -143,6 +150,8 @@ const PROOF = [
   },
   { kind: 'ranking', what: 'a first place', pattern: /#1\s+[Ii]n\s+(?=\p{Lu})/gu },
   { kind: 'rating', what: 'a score out of five', pattern: /(?<![\d/])[0-5](?:[.,]\d{1,2})?\s*(?:\/|out of|su)\s*5(?![\d/])/gi, ignore: (m, text) => !/[.,]\d/.test(m[0]) && !STARS_CONTEXT.test(text) },
+  { kind: 'number', what: 'a multiple written in words', pattern: WRITTEN_MULTIPLE, ignore: (m, text) => OFFER.test(text) },
+  { kind: 'rating', what: 'a star score', pattern: WRITTEN_STARS },
   { kind: 'rating', what: 'a star score', pattern: /★{3,}|(?<!\d)[0-5][.,]\d\s?(?:-\s?)?(?:stars?|stelle|★)|\b(?:rated|valutat[oaie])\s+[0-5][.,]\d\b|(?<!\d)5[-\s](?:star|stelle)\s+(?:reviews?|ratings?|recensioni)|\brecensioni\s+a\s+5\s+stelle/gi },
   {
     kind: 'endorsement', what: 'a name lent as proof',

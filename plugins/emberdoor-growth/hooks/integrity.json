@@ -8,7 +8,7 @@
     "hooks/names.mjs": "ea4daf9488a060beca8a93850d81962470aec96126032351468d692f575ea5d2",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28",
-    "lib/claim-rule.mjs": "1cb493d0660bd92ecdb6f82827b38c54f576d44c628adbc2b0930128089830e1"
+    "lib/claim-rule.mjs": "e4c369389d062ad66c8df58bdc4f6208d853674be62c610d12d0b662054affa2"
   },
   "entries": {
     "PreToolUse#0.0": "b7b34471fd3567d66f731f37ce0b290f1631548eb18d28dc3155f4cbaf00413e"
