@@ -69,8 +69,42 @@ test('exit 2: no trial balance, no row for the period, no reconciliations, an un
   assert.match(check(other).report.unmeasured.join(), /no row for 2026-01/);
   const unreconciled = sealedMonth();
   unreconciled.remove('account-reconciliations.json');
-  assert.equal(check(unreconciled).exit, 2);
+  const r = check(unreconciled);
+  assert.equal(r.exit, 2);
+  assert.match(r.report.unmeasured.join(), /account-reconciliations/);
+  assert.doesNotMatch(r.report.unmeasured.join(), /stopped|cannot read|undefined/i);
+  assert.deepEqual(r.rules, []);
   assert.equal(sealedMonth().run('check-close.mjs', '2027-01').exit, 2);
+});
+
+test('with no reconciliations, or an empty register of them, what the trial balance shows is still found', () => {
+  const empty = JSON.stringify({ register: 'account-reconciliations', rows: [] });
+  for (const change of [(m) => m.remove('account-reconciliations.json'), (m) => fs.writeFileSync(path.join(m.root, '.emberdoor/registers/account-reconciliations.json'), empty)]) {
+    const m = sealedMonth();
+    change(m);
+    m.edit('trial-balance.csv', /[^]*/.exec(fs.readFileSync(path.join(m.root, '.emberdoor/registers/trial-balance.csv'), 'utf8'))[0], 'id,period,account,debit,credit\njan,2026-01,9999,5,\n');
+    const r = check(m);
+    assert.equal(r.exit, 1);
+    assert.ok(r.rules.includes('trial-balance-does-not-balance'), r.rules.join());
+    assert.match(r.report.unmeasured.join(), /account-reconciliations/);
+  }
+});
+
+test('periods that nobody could read make no entry a finding', () => {
+  for (const change of [(m) => m.remove('accounting-periods.json'), (m) => fs.writeFileSync(path.join(m.root, '.emberdoor/registers/accounting-periods.json'), '{')]) {
+    for (const command of [['check-journal.mjs'], ['check-close.mjs', '2026-01'], ['seal-journal.mjs', 'entries', '--by', 'Ada Rossi']]) {
+      const m = sealedMonth();
+      change(m);
+      const r = m.run(...command);
+      assert.equal(r.exit, 2, command.join(' '));
+      assert.deepEqual(r.rules, [], command.join(' '));
+      assert.match(r.report.unmeasured.join(), /accounting-periods/);
+    }
+  }
+  const both = sealedMonth();
+  both.remove('accounting-periods.json');
+  both.edit('journal.csv', ',120.50,Office rent', ',120.49,Office rent');
+  assert.equal(both.run('check-journal.mjs').exit, 1, 'a finding of the journal itself still counts');
 });
 
 test('the journal comes first: with a finding there, nothing else is compared', () => {

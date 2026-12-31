@@ -71,7 +71,8 @@ function render({ groups, lists, findings, unmeasured, code }) {
   out.push(...findings.map((f) => `${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`));
   out.push(...unmeasured.map((u) => `could not measure: ${u}`));
   out.push(['Every reported vulnerability has an answer with evidence, or a person and a day.', `There is something to look at${unmeasured.length ? ', and not everything could be measured' : ''}.`, 'COULD NOT MEASURE: this is not a clean triage.'][code], BOUNDARY);
-  return out.map((l) => visibleLine(l)).join('\n');
+  // The indentation is ours; visibleLine shortens a run of spaces, because one in the text of others can wrap.
+  return out.map((l) => { const own = /^ {0,6}/.exec(l)[0]; return own + visibleLine(l.slice(own.length)); }).join('\n');
 }
 
 const MAX_AGE_DAYS = 7;

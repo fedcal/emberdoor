@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { printJson } from '../../lib/printable.mjs';
 import { lineOf, readJson, readText, upwards } from './project.mjs';
 import { configsOf, installedTypeScript, optionOf } from './tsconfig.mjs';
 
@@ -139,5 +140,5 @@ function formatIn(dir, config) {
 const CHECKS = { lockfile, provenance, strict, module: moduleFormat };
 const name = process.argv[2] ?? '';
 const answer = Object.hasOwn(CHECKS, name) ? CHECKS[name](process.cwd()) : unknown(`usage: check.mjs ${Object.keys(CHECKS).join(' | ')}`);
-console.log(JSON.stringify(answer, null, 2));
+console.log(printJson(answer));
 process.exitCode = answer.findings.length ? 1 : answer.unknown.length ? 2 : 0;

@@ -297,21 +297,26 @@ export function lintFleet(dirs, rosterFile, rules = buildRules({}, process.cwd()
     violations.push({ file, line, check, severity, message });
   };
   let rosterSuspect = false;
+  let unreadPlaces = 0; // where an agent of the roster may be, and nobody could look
 
   for (const dir of dirs) {
     let st;
     try { st = fs.statSync(dir); } catch (err) {
       unmeasured.push({ path: dir, reason: err.code === 'ENOENT' ? 'directory does not exist' : `cannot stat (${err.code || 'error'})` });
+      unreadPlaces += 1;
       continue;
     }
-    if (!st.isDirectory()) { unmeasured.push({ path: dir, reason: 'not a directory' }); continue; }
+    if (!st.isDirectory()) { unreadPlaces += 1; unmeasured.push({ path: dir, reason: 'not a directory' }); continue; }
     const files = [];
+    const before = unmeasured.length;
     listMarkdown(dir, 0, files, unmeasured);
+    unreadPlaces += unmeasured.length - before;
     let read = 0;
     for (const file of files) {
       let text;
       try { text = fs.readFileSync(file, 'utf8'); } catch (err) {
         unmeasured.push({ path: file, reason: `cannot read file (${err.code || 'error'})` });
+        unreadPlaces += 1;
         continue;
       }
       read += 1;
@@ -343,7 +348,11 @@ export function lintFleet(dirs, rosterFile, rules = buildRules({}, process.cwd()
       const named = new Set(rosterNames(text));
       if (named.size === 0) unmeasured.push({ path: rosterFile, reason: 'roster names no role (empty or unrecognised format)' });
       const onDisk = new Set(agents.map((a) => a.name || path.basename(a.file, '.md')));
-      for (const n of [...named].sort()) if (!onDisk.has(n)) add(rosterFile, rosterLine(text, n), 'roster-drift', `roster names "${n}" but no such agent exists on disk`);
+      for (const n of [...named].sort()) {
+        if (onDisk.has(n)) continue;
+        if (unreadPlaces) unmeasured.push({ path: rosterFile, reason: `roster names "${n}", which may be in a file or a directory that could not be read` });
+        else add(rosterFile, rosterLine(text, n), 'roster-drift', `roster names "${n}" but no such agent exists on disk`);
+      }
       if (named.size > 0) for (const a of agents) {
         const n = a.name || path.basename(a.file, '.md');
         if (!named.has(n)) add(a.file, 1, 'roster-drift', `agent "${n}" exists on disk but is not named in ${rosterFile}`);

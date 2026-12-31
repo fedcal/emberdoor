@@ -12,6 +12,7 @@ import path from 'node:path';
 import { stateBase, stateName } from '../hooks/state-folders.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { computeMetric, parseCsv } from '../lib/metric.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const REGISTER = 'metric-registry';
 
@@ -49,10 +50,8 @@ export function run(argv) {
 
 if (startedDirectly(import.meta.url)) {
   const r = run(process.argv.slice(2));
-  // eslint-disable-next-line no-control-regex
-  const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
-  if (process.argv.includes('--json')) process.stdout.write(`${JSON.stringify(r)}\n`);
-  else if (r.code === 0) process.stdout.write(clean(`${r.metric} = ${r.value} ${r.unit}  (window ${r.window}, ${r.rows} rows of ${r.export}, sha256 ${r.sha256.slice(0, 12)})`) + '\n');
-  else process.stdout.write(clean(`${r.metric ?? 'metric'}: ${r.status}: ${r.reason}`) + '\n');
+  if (process.argv.includes('--json')) process.stdout.write(`${printJson(r, 0)}\n`);
+  else if (r.code === 0) process.stdout.write(visibleLine(`${r.metric} = ${r.value} ${r.unit}  (window ${r.window}, ${r.rows} rows of ${r.export}, sha256 ${r.sha256.slice(0, 12)})`) + '\n');
+  else process.stdout.write(visibleLine(`${r.metric ?? 'metric'}: ${r.status}: ${r.reason}`) + '\n');
   process.exitCode = r.code;
 }

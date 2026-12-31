@@ -322,11 +322,11 @@ function checkLocks(root, on, json) {
   const r = lockProblems(docs, on, dayNumber);
   if (!docs.length) problems.push({ path: rel(root, dir), reason: 'no decision to read' });
   const unmeasured = [...problems, ...r.unmeasured];
-  const exit = unmeasured.length ? 2 : r.found.length ? 1 : 0;
-  if (json) process.stdout.write(`${JSON.stringify({ ...r, unmeasured, exit }, null, 2)}\n`);
+  const exit = r.found.length ? 1 : unmeasured.length ? 2 : 0;
+  if (json) process.stdout.write(`${printJson({ ...r, unmeasured, exit })}\n`);
   else {
     const lines = [...r.found.map((f) => `REOPENED EARLY  ${f.file} replaces ${f.supersedes}, locked until ${f.lockedUntil}: ${f.problem}`),
-      ...unmeasured.map((u) => `could-not-measure: ${u.path}: ${u.reason}`)];
+      ...unmeasured.map((u) => `could-not-measure: ${u.path}: ${u.reason}`)].map((l) => visibleLine(l));
     process.stdout.write(`${[...lines, `review-due: ${r.decisions} decision(s) read, ${r.locked} locked, ${r.found.length} reopened early -> exit ${exit}`].join('\n')}\n`);
   }
   return exit;
