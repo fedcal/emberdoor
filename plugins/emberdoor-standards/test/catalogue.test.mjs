@@ -103,10 +103,8 @@ const finds = (r, pattern) => { assert.equal(r.status, 1, r.stdout + r.stderr); 
 
 test('the lint: 0 on what is shipped', () => {
   const r = run('catalogue-lint.mjs', ['--json']);
-  // The controls of global-baseline are written again on fix/baseline-standard-titles. Until that is joined, they are found.
-  const old = packsIn(path.join(REPO, 'plugins', 'emberdoor-legal', 'packs')).packs.get('global-baseline').controls.some((c) => c.controlId === 'gbl-iso27001-a5-1-policy' && !c.unverifiedCitation);
-  assert.deepEqual(json(r).findings.filter((f) => !(old && f.startsWith('global-baseline, '))), []);
-  assert.equal(r.status, old ? 1 : 0, r.stdout + r.stderr);
+  assert.deepEqual(json(r).findings, []);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
 test('every source that is ISO Open Data names its licence with the address, and the notice travels with the plugin', () => {
@@ -116,6 +114,7 @@ test('every source that is ISO Open Data names its licence with the address, and
   assert.equal(catalogue.sources['iso-open-data'].licence.includes(link) || catalogue.sources['iso-open-data'].title.includes(link), true);
   const notices = [path.join(PLUGIN, 'NOTICE'), path.join(REPO, 'NOTICE'), path.join(PLUGIN, 'README.md'), ...['en', 'it'].flatMap((l) => ['reference/standards-catalogue.md', 'plugins/standards.md'].map((f) => path.join(REPO, 'site/src/content/docs', l, f)))];
   for (const f of notices) assert.ok(fs.readFileSync(f, 'utf8').includes(link), f);
+  for (const f of notices) assert.match(fs.readFileSync(f, 'utf8'), /(?:not\s+covered\s+by|non\s+sono\s+coperte\s+dalla)\s+(?:the\s+)?Apache License 2\.0/, f);
   for (const f of notices.slice(0, 2)) assert.match(fs.readFileSync(f, 'utf8'), /Contains information from ISO Open Data[\s\S]*not covered by\s+the Apache License 2\.0/, f);
   for (const s of read(path.join(PLUGIN, 'packs', 'std-secdev.json')).pack.sources.filter((x) => /OWASP/.test(x.instrument))) assert.match(s.instrument, /CC BY-SA 4\.0/);
 });

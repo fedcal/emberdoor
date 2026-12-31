@@ -84,7 +84,8 @@ search with `--catalogue`.
 | Everything else | the publisher's own page, linked in each entry |
 
 Contains information from ISO Open Data, which is made available under the
-[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
+[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). The ISO rows stay under that licence and are not
+covered by the Apache License 2.0.
 
 Standards are protected works. The list holds numbers, titles and our own short words, never the text of a
 clause or a table of controls.

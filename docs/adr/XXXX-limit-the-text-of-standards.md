@@ -23,8 +23,8 @@
 > 4. **Not settled here:** whether short titles or those sentences infringe anything, what to do about versions already published,
 >    and the effect of the ISO terms on what agents read in the past. These are questions for a lawyer.
 
-What was done after the verdict: the conditions of point 2 are met on this branch, and the sentences of point 3 are written again
-on the branch `fix/baseline-standard-titles`. Until that branch is joined, the lint below finds them and ends with 1.
+What was done after the verdict: the conditions of point 2 are met, and the titles and sentences of point 3 are written again in
+our own words. The three SOC 2 controls of that pack are written again too.
 
 ## Context
 

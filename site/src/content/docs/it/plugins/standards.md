@@ -86,7 +86,8 @@ ricerca con `--catalogue`.
 | Tutto il resto | la pagina dell'editore, collegata in ogni voce |
 
 Contiene informazioni di ISO Open Data, disponibili con la
-[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
+[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). Le righe ISO restano sotto quella licenza e non sono
+coperte dalla Apache License 2.0.
 
 Le norme sono opere protette. L'elenco contiene numeri, titoli e brevi parole nostre, mai il testo di un punto
 né una tabella di controlli.
