@@ -398,6 +398,7 @@ Nessuna delle due impostazioni cambia un'esecuzione con foglio, che è sempre co
 **Che cosa fa un'esecuzione con foglio:**
 
 - parte solo se hai accettato il suo foglio. Accetti il contenuto del foglio e dei file che i suoi comandi nominano. Se uno cambia, nessuna esecuzione parte, e quella in corso si ferma;
+- riceve il suo compito solo dopo che gli hook di `emberdoor-core` hanno risposto in quella sessione. Dove il plugin è spento, non è installato o è di una versione precedente, o una policy impedisce ai suoi hook di funzionare, la sessione non ha nulla da fare e l'esecuzione non avviene. Poi ogni comando di shell, scrittura di file e chiamata a un connettore aspetta che il controllo abbia risposto per quella chiamata; senza risposta è rifiutata e l'esecuzione finisce;
 - ha soltanto gli strumenti integrati del suo foglio. Ogni strumento che nessun altro controllo vede, come `WebFetch`, `SendMessage` o uno che Claude Code avrà in futuro, passa per un controllo che rifiuta ciò che non elenchiamo come locale, anche se una tua regola di permesso lo consente;
 - scrive documenti, nelle cartelle del foglio. Non può scrivere il proprio foglio, un programma o istruzioni che una sessione successiva seguirebbe;
 - annota ogni azione trattenuta, ed `emberdoor decisions` la elenca;
@@ -420,7 +421,7 @@ dell'immagine di una macchina riporta un'autorizzazione già usata.
 - non riconosce ogni risultato regolamentato. Conosce i file che il foglio nomina e quelli che contengono un avviso o una frase degli [atti riservati](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
 - non ferma un processo uscito di proposito dal suo gruppo, e non parte da sola. La pianificazione è tua;
 - non prova chi sei. Un programma con il tuo account può scrivere una decisione e un'autorizzazione come te, e nessun file sullo stesso computer lo impedisce. Lo impedirebbe solo una firma fatta con una chiave tenuta su un altro computer, ed Emberdoor non la prevede per le autorizzazioni;
-- non regge se un'organizzazione consente solo i propri hook (`allowManagedHooksOnly`): allora nessun controllo di Emberdoor viene eseguito. Restano l'elenco degli strumenti integrati e i rifiuti di Claude Code stesso.
+- non parte dove un'organizzazione consente solo i propri hook (`allowManagedHooksOnly`). Se quella policy è in un file su questo computer, viene indicata prima dell'avvio. Se arriva da un server o dalla gestione dei dispositivi non possiamo leggerla, e la sessione parte senza alcun compito.
 
 **Il segnale che una persona è presente** è la variabile `CLAUDE_CODE_SESSION_ATTENDED` con valore 1.
 
@@ -431,7 +432,7 @@ dell'immagine di una macchina riporta un'autorizzazione già usata.
 - Se non c'è nessuno, una domanda è rifiutata: lo dice la [pagina sugli hook](https://code.claude.com/docs/en/hooks) del fornitore per `claude -p`, a meno che risponda un programma. Può farlo un hook PermissionRequest, e può farlo un'applicazione che avvia Claude Code tramite l'Agent SDK: può rispondere sì alla domanda senza che una persona la legga. Un'esecuzione con foglio non chiede: rifiuta. Non abbiamo stabilito che cosa fa `bypassPermissions`. A una sessione tua passa `--permission-prompts none`.
 - Su un comando che una skill esegue mentre si carica non si chiede, perché lì una domanda è un rifiuto.
 
-Nessuna vera sessione `claude -p` è stata eseguita: i test usano un programma che la imita.
+Nessuna vera sessione `claude -p` è stata eseguita: i test usano un programma che la imita, come la descrivono le pagine del fornitore. Vale anche per il modo in cui la sessione riceve il compito, da un hook (`initialUserMessage`). Se la tua versione non lo fa, l'esecuzione non avviene.
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 
 ## Richiesti e rifiutati

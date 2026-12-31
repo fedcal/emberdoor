@@ -173,6 +173,12 @@ function buildCases(root) {
       input: { tool_name: 'mcp__acme__send_invoice', tool_input: { to: 'someone' } },
     },
     {
+      file: 'run-proof.mjs',
+      label: 'refuses a call when no run is under way',
+      eventName: 'PreToolUse',
+      input: { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm test' }, tool_use_id: 't1' },
+    },
+    {
       file: 'stop-verify.mjs',
       label: 'blocks a completion claim with no verification in the transcript',
       eventName: 'Stop',
@@ -237,6 +243,13 @@ describe('protocol conformance for every decision-emitting hook', () => {
     const c = cases().find((x) => x.label === 'asks before an outward connector call');
     const out = runHook(c.file, c.input, root);
     assertProtocolConformance(c.eventName, out);
+  });
+
+  test('run-proof.mjs — refuses a call when no run is under way (PreToolUse/deny)', () => {
+    const c = cases().find((x) => x.file === 'run-proof.mjs');
+    const out = runHook(c.file, c.input, root);
+    assertProtocolConformance(c.eventName, out);
+    assert.equal(out.hookSpecificOutput.permissionDecision, 'deny');
   });
 
   test('stop-verify.mjs — blocks an unverified completion claim (Stop/block)', () => {
@@ -944,7 +957,7 @@ describe('subagent-firewall: opt-in, the budget arithmetic, and what may switch 
  * unreadable payload read as nothing to block. A gate now denies it — exit 2, reason on stderr
  * (test/gate-fail-closed.test.mjs covers every arm). Every other hook stays fail-safe.
  */
-const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs']);
+const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs', 'run-proof.mjs']);
 
 describe('robustness: malformed JSON and missing fields never crash a hook; non-gates never write to stderr', () => {
   for (const file of ALL_HOOK_FILES) {

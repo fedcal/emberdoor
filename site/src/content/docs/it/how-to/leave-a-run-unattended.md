@@ -95,6 +95,6 @@ più lungo. Per fermare tu un'esecuzione, invia TERM al supervisore.
 
 L'esecuzione stampa il resoconto e lo conserva in `.emberdoor/unattended/weekly-review/wrap-up-1.json`: i file scritti, ogni
 azione autorizzata con la persona che l'ha autorizzata, che cosa aspetta, i file in attesa di un professionista, e i token
-quando Claude Code li comunica. Codice di uscita 0: niente richiede il tuo intervento. 1: qualcosa sì. 2: l'esecuzione non è partita, per esempio perché nessuno ha accettato il foglio com'è ora.
+quando Claude Code li comunica. Codice di uscita 0: niente richiede il tuo intervento. 1: qualcosa sì. 2: l'esecuzione non è partita, per esempio perché nessuno ha accettato il foglio com'è ora, o perché `emberdoor-core` non è attivo in quel progetto.
 
 Ciò che aspetta è anche in `emberdoor decisions`. Fallo tu, oppure chiedilo in un foglio successivo, poi rispondi `noted`.

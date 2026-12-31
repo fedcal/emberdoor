@@ -91,6 +91,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **Runs with nobody present (M136).** A run started from a run sheet refuses a call that is outward, paid, irreversible
   or part of a regulated profession, whichever tool makes it, and lists it for you. It does not see what a listed program does. You can allow one such action for one run. The
   run starts only when you accepted its sheet, and stops when the sheet or a file it names changes.
+  The session gets its task only after the hooks of `emberdoor-core` have answered in it, so where the plugin is off, not
+  installed or kept from running by a policy, the run is not made.
   `scripts/unattended-run.mjs` starts it and writes its wrap-up, `scripts/run-sheet-lint.mjs` checks the sheet, and
   `scripts/supervise-run.mjs` of `emberdoor-ops` stops a run that has gone silent. No real `claude -p` was measured. A program under
   your account can still forge a permission. New page in both languages, "Leave a run unattended".

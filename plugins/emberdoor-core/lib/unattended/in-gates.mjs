@@ -22,7 +22,7 @@ import { HELD_CLASSES, classifyCall, classifyShell, loadActions } from './classi
 import { inCi, presenceOf } from './presence.mjs';
 import { fingerprint, requestItem, sameCall } from './requests.mjs';
 import { readSheet } from './sheet.mjs';
-import { beat, granted, hold, ledger, readRun, spend, updateRun, usedBy } from './store.mjs';
+import { beat, granted, hold, ledger, readRun, sign, spend, updateRun, usedBy } from './store.mjs';
 
 const strings = (v) => (typeof v === 'string' ? [v] : v !== null && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 const refuse = (reason) => decide('PreToolUse', 'deny', `Emberdoor: ${reason}`);
@@ -75,6 +75,8 @@ export function enterRun(input, { problem = null, tool = input.tool_name } = {})
   const { root, cfg } = policy;
   const record = run && readRun(root, run);
   if (!record || record.endedAt) refuse('this session says it is a run with nobody present, and no run of that name is under way in this project on this computer. Nothing is done in its name.');
+  // The answer that run-proof.mjs waits for, in the same moment, before it lets this call go on.
+  if (input.tool_use_id) sign(root, run, String(input.tool_use_id));
   if (record.stopped) refuse(`this run was stopped: ${record.stopped}. Nothing more is done in it.`);
   const call = toolInputOf(input);
   if (problem || typeof tool !== 'string' || !call) decide('PreToolUse', 'deny', unreadableReason('unattended', problem ?? 'tool_name or tool_input is missing', input));

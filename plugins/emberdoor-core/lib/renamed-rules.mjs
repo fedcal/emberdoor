@@ -93,7 +93,7 @@ export function managedSettingsDirs(platform = process.platform) {
 
 const readText = (file) => { try { return readPlain(file).replace(/^\uFEFF/, ''); } catch { return null; } };
 
-function managedFiles(dir) {
+export function managedFiles(dir) {
   const dropIn = path.join(dir, 'managed-settings.d');
   let names = [];
   try { names = fs.readdirSync(dropIn).filter((f) => f.endsWith('.json')).sort(); } catch { /* none */ }

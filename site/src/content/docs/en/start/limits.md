@@ -379,6 +379,7 @@ Neither setting changes a run with a sheet, which is always held.
 **A run with a sheet does this:**
 
 - it starts only when you accepted its sheet. What you accept is the content of the sheet and of the files that its commands name. If one of them changes, no run starts, and a run under way stops;
+- it gets its task only after the hooks of `emberdoor-core` have answered in that session. Where the plugin is off, not installed or of an earlier release, or a policy keeps its hooks from running, the session has nothing to do and the run is not made. Later, each shell command, file write and connector call waits until the gate has answered for that call; without an answer it is refused and the run ends;
 - it has only the built-in tools of its sheet. Every tool that no other gate sees, such as `WebFetch`, `SendMessage` or one that Claude Code gets later, goes through a gate that refuses what we do not list as local, also when a permission rule of yours allows it;
 - it writes documents, in the folders of the sheet. It cannot write its sheet, a program, or instructions that a later session follows;
 - it writes down each action it held, and `emberdoor decisions` lists it;
@@ -400,7 +401,7 @@ runs that need none. What we cannot prevent: a restored backup or machine snapsh
 - recognise every regulated output. It knows the files that the sheet names, and those that carry a notice or a phrase of the [reserved acts](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
 - stop a process that left its group on purpose, or start by itself. The scheduler is yours;
 - prove who you are. A program under your account can write a decision and a permission as you can, and no file on the same computer prevents that. Only a signature made with a key kept on another computer would, and Emberdoor does not have it for permissions;
-- hold when an organisation lets only its own hooks run (`allowManagedHooksOnly`): then no gate of Emberdoor runs. The list of built-in tools and Claude Code's own refusals remain.
+- start where an organisation lets only its own hooks run (`allowManagedHooksOnly`). When that policy is in a file on this computer it is named before the start. When it comes from a server or from device management we cannot read it, and the session starts with no task.
 
 **The sign that a person is there** is the variable `CLAUDE_CODE_SESSION_ATTENDED` with the value 1.
 
@@ -411,7 +412,7 @@ runs that need none. What we cannot prevent: a restored backup or machine snapsh
 - With nobody there, a question is refused: the vendor's [hooks page](https://code.claude.com/docs/en/hooks) says so for `claude -p`, unless a program answers it. A PermissionRequest hook can, and so can an application that starts Claude Code through the Agent SDK: it may say yes to the question with no person reading it. A run with a sheet does not ask, it refuses. We did not establish what `bypassPermissions` does. Give `--permission-prompts none` to a session of your own.
 - A command that a skill runs while it loads is not asked about, because there a question is a refusal.
 
-No real `claude -p` session was run: the tests use a program that plays one.
+No real `claude -p` session was run: the tests use a program that plays one, as the vendor's pages describe it. That includes the way the session gets its task, from a hook (`initialUserMessage`). If your version does not do that, the run is not made.
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 
 ## Asked for and declined

@@ -18,7 +18,7 @@ import { findClaims, loadActs, missingNotices, stampNotices } from '../reserved-
 import { runGit } from '../safe-git.mjs';
 import { readInside, safeMkdir, safeWrite } from '../safe-write.mjs';
 import { stateBase } from '../state-folders.mjs';
-import { folder, heldRows, hold, ledger, parseRun, readRun, sheetFolder, updateRun } from './store.mjs';
+import { folder, heldRows, hold, ledger, parseRun, readRun, removeSigns, sheetFolder, updateRun } from './store.mjs';
 
 export const AWAITING = 'awaiting a professional';
 const TEXT = /^\.(?:md|mdx|markdown|txt|html?)$/i;
@@ -105,6 +105,7 @@ export function wrapUp(root, run, { exit = null, session = NOTHING } = {}) {
     tokens, tokenBudget: record.sheet.tokenBudget, overBudget: tokens === null ? null : tokens > record.sheet.tokenBudget,
   };
   updateRun(root, { ...record, endedAt });
+  removeSigns(root, run);
   safeMkdir(root, sheetFolder(root, name));
   safeWrite(root, path.join(sheetFolder(root, name), `wrap-up-${n}.json`), `${JSON.stringify(summary, null, 2)}\n`);
   return summary;

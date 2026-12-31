@@ -16,9 +16,19 @@ import { currentProduct } from '../lib/plugins.mjs';
 import { projectServerIsOurs } from '../lib/own-entries.mjs';
 import { folderNote } from '../lib/state-folder-rules.mjs';
 import { stateBases, stateName } from '../lib/state-folders.mjs';
+import { presenceOf } from '../lib/unattended/presence.mjs';
 import { permissionRules, renamedRulesMessage, settingsFiles } from '../lib/renamed-rules.mjs';
 
 const input = await readHookInput();
+// A run with nobody present (ROADMAP M136) gets no prompt until this plugin has shown that it is on (hooks/run-proof.mjs).
+const { state, run } = presenceOf();
+if (state === 'declared' && run) {
+  try {
+    const { PLUGIN, readRun, sign } = await import('../lib/unattended/store.mjs');
+    const at = gatePolicy(input.cwd)?.root;
+    if (at && readRun(at, run)) sign(at, run, PLUGIN);
+  } catch (err) { process.stderr.write(`Emberdoor: the sign for run ${run} could not be written (${err.message}), so the run does not start\n`); }
+}
 const root = projectRoot(input.cwd);
 const p = paths(root);
 if (!fs.existsSync(p.base)) noOpinion();

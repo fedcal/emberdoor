@@ -8,6 +8,7 @@ import { after } from 'node:test';
 import { decide, queue } from '../lib/decisions.mjs';
 import { nextNumber, startRun } from '../lib/unattended/store.mjs';
 import { readSheet } from '../lib/unattended/sheet.mjs';
+import { programsOnPath } from '../scripts/win-spawn.mjs';
 
 export const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** The person's own folder, for this process and every program it starts: never the real one. */
@@ -56,7 +57,20 @@ export function begin(root, name = 'weekly') {
   return run;
 }
 
-export const CLEAN = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR|AI_AGENT)/.test(k) && k !== 'CI')), CLAUDE_CONFIG_DIR: OWN, CLAUDE_CODE_SESSION_ATTENDED: '' };
+/**
+ * A PATH with git and no `claude`: a test must never start the real program, which costs money. The launcher skips a
+ * stand-in it does not trust and takes the next one on PATH, so there must be no next one.
+ */
+function pathWithoutClaude() {
+  if (process.platform === 'win32') return process.env.PATH.split(';').filter((d) => d && !['claude', 'claude.exe', 'claude.cmd', 'claude.bat', 'claude.ps1'].some((f) => fs.existsSync(path.join(d, f)))).join(';');
+  const dir = path.join(OWN, 'programs');
+  fs.mkdirSync(dir);
+  const git = programsOnPath('git')[0]?.file;
+  if (git) fs.symlinkSync(git, path.join(dir, 'git'));
+  return dir;
+}
+export const CLEAN = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR|AI_AGENT|ANTHROPIC|PATH$)/i.test(k) && k !== 'CI')), PATH: pathWithoutClaude(), HOME: OWN, USERPROFILE: OWN, CLAUDE_CONFIG_DIR: OWN, CLAUDE_CODE_SESSION_ATTENDED: '' };
+if (programsOnPath('claude', { env: CLEAN }).length) throw new Error('the real claude can be reached from a test: no test may run');
 export const ATTENDED = { CLAUDE_CODE_SESSION_ATTENDED: '1' };
 /** The gate that Claude Code runs before this tool, or null: hooks/hooks.json. */
 export const gateOf = (tool) => (tool.startsWith('mcp__') ? 'connector-gate.mjs' : { Bash: 'guard-bash.mjs', PowerShell: 'guard-bash.mjs', Monitor: 'guard-bash.mjs', Write: 'guard-write.mjs', Edit: 'guard-write.mjs' }[tool]);

@@ -94,6 +94,6 @@ run yourself, send TERM to the supervisor.
 
 The run prints its wrap-up and keeps it in `.emberdoor/unattended/weekly-review/wrap-up-1.json`: the files written, each
 allowed action with the person who allowed it, what waits, the files awaiting a professional, and the tokens when Claude
-Code reports them. Exit code 0: nothing needs you. 1: something does. 2: the run did not start, for example because nobody accepted the sheet as it is now.
+Code reports them. Exit code 0: nothing needs you. 1: something does. 2: the run did not start, for example because nobody accepted the sheet as it is now, or because `emberdoor-core` is not on in that project.
 
 What waits is also in `emberdoor decisions`. Do it yourself, or ask for it in a later sheet, then answer `noted`.

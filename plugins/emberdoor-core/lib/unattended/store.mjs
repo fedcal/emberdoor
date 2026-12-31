@@ -3,6 +3,7 @@
  *
  * IN THE PERSON'S OWN FOLDER (`~/.claude/emberdoor/unattended/<project>/<sheet>/`), what decides:
  *   settings-<n>.json     what the session of that run is started with (lib/unattended/launch.mjs)
+ *   signed-<n>-<hash>.json  a hook of the plugin answered in that run: at its start, or for one call. The wrap-up removes them
  *   run-<n>.json          started once, with the sheet and its digest as they were then
  *   grant-<hash>.json     one permission, not used yet. `emberdoor decide` writes it
  *   used-<hash>.json      the same file, after its one use: renamed, so of two calls one gets it
@@ -63,6 +64,18 @@ export function writeSettings(root, run, settings) {
   const file = path.join(ownFolder(root, name), `settings-${n}.json`);
   writeOwn(file, settings);
   return file;
+}
+
+/** The signs of the plugin's own hooks, by which a run knows that they are there: hooks/run-proof.mjs looks for them. */
+export const PLUGIN = 'the plugin started';
+export const PROMPT = 'the session got its prompt';
+const signFile = (root, run, what) => { const { name, n } = parseRun(run); return path.join(ownFolder(root, name), `signed-${n}-${sha256(what).slice(0, 32)}.json`); };
+export const sign = (root, run, what) => writeOwn(signFile(root, run, what), { run, what });
+export const signed = (root, run, what) => readOwn(signFile(root, run, what))?.what === what;
+export function removeSigns(root, run) {
+  const { name, n } = parseRun(run);
+  const dir = ownFolder(root, name);
+  for (const f of fs.readdirSync(dir)) if (f.startsWith(`signed-${n}-`)) fs.rmSync(path.join(dir, f), { force: true });
 }
 
 export function beat(root, run) {

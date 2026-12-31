@@ -6,9 +6,10 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from './bounded-spawn.mjs';
 import { queue } from '../lib/decisions.mjs';
 import { ownFolder } from '../lib/unattended/store.mjs';
-import { ATTENDED, CORE, DROP, MAIL, OWN, PAY, PUSH, SHEET, accept, answer, begin, call, held, ledger, project, requests, writeSheet } from './unattended-fixture.mjs';
+import { ATTENDED, CLEAN, CORE, DROP, MAIL, OWN, PAY, PUSH, SHEET, accept, answer, begin, call, held, ledger, project, requests, writeSheet } from './unattended-fixture.mjs';
 
 const mail = { tool: MAIL.tool, input: { to: 'ann@example.com', subject: 'The week' } };
 const of = (a) => (a === MAIL ? mail : { tool: a.tool, input: a.input });
@@ -281,6 +282,29 @@ describe('is a person there?', () => {
   test('no hook of its own', () => {
     const hooks = fs.readFileSync(path.join(CORE, 'hooks', 'hooks.json'), 'utf8');
     assert.doesNotMatch(hooks, /unattended/);
+  });
+});
+
+describe('the gate of the plugin must answer for each call', () => {
+  const proof = (root, action, run, ms, id = 'toolu_9') => new Promise((done) => {
+    const child = spawn(process.execPath, [path.join(CORE, 'hooks', 'run-proof.mjs')], { cwd: root, env: { ...CLEAN, EMBERDOOR_RUN: run, EMBERDOOR_RUN_WAIT_MS: String(ms) } });
+    child.on('close', done);
+    child.stdin.end(JSON.stringify({ cwd: root, session_id: 's-1', hook_event_name: 'PreToolUse', tool_name: action.tool, tool_input: action.input, tool_use_id: id }));
+  });
+  test('side by side, as Claude Code runs them: it waits for the gate and says nothing', async (t) => {
+    const root = project(t);
+    const run = begin(root);
+    const waiting = proof(root, bash('npm test'), run, 20000);
+    await new Promise((r) => setTimeout(r, 400));
+    assert.equal(call(root, bash('npm test'), { run, id: 'toolu_9' }).says, 'none');
+    assert.equal(await waiting, 0);
+  });
+  test('an answer for another call is none, and the run is over', async (t) => {
+    const root = project(t);
+    const run = begin(root);
+    call(root, bash('npm test'), { run, id: 'toolu_8' });
+    assert.equal(await proof(root, bash('npm test'), run, 300), 2);
+    assert.equal(call(root, bash('npm test'), { run, id: 'toolu_10' }).says, 'deny');
   });
 });
 

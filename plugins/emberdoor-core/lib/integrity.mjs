@@ -45,7 +45,7 @@ export const ALGORITHM = 'sha256';
 const NORMALISATION = 'CRLF to LF before hashing; bytes otherwise exact';
 const ROOT_VAR = '${CLAUDE_PLUGIN_ROOT}';
 /** Checker files pinned when the plugin ships them (plugin-relative). */
-const PLUGIN_CHECKERS = ['lib/integrity.mjs', 'lib/doctor-checks.mjs'];
+const PLUGIN_CHECKERS = ['lib/integrity.mjs', 'lib/doctor-checks.mjs', 'hooks/run-proof.mjs'];
 /** Data that says what a gate asks or denies (plugin-relative). A gate that reads a new file adds it here. */
 const GATE_DATA = ['data/environmental-claims.json', 'data/outward-tools.json', 'data/reserved-acts.json', 'data/unattended-actions.json', 'profiles/scales.json'];
 /** Checker files outside any plugin, pinned in the checker's own plugin (repository-relative). */

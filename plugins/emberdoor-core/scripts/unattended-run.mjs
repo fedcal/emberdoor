@@ -14,38 +14,28 @@ import process from 'node:process';
 import { emberdoorInitialised, resolveProjectRoot } from '../lib/emberdoor.mjs';
 import { clean } from '../lib/printable.mjs';
 import { answerTo } from '../lib/decisions.mjs';
-import { allowedTools, builtInTools, runSettings } from '../lib/unattended/launch.mjs';
+import { allowedTools, builtInTools, promptOf, runSettings, whyNoGates } from '../lib/unattended/launch.mjs';
 import { RUN_ENV } from '../lib/unattended/presence.mjs';
 import { sheetItem } from '../lib/unattended/requests.mjs';
 import { sessionReader } from '../lib/unattended/session-output.mjs';
 import { readSheet } from '../lib/unattended/sheet.mjs';
-import { beat, nextNumber, readRun, startRun, writeSettings } from '../lib/unattended/store.mjs';
+import { PROMPT, beat, nextNumber, readRun, signed, startRun, updateRun, writeSettings } from '../lib/unattended/store.mjs';
 import { wrapUp } from '../lib/unattended/wrap-up.mjs';
-import { planSpawn } from './win-spawn.mjs';
+import { planCommand } from './win-spawn.mjs';
 
 const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
 const LOOK_MS = 1000;
+/** The vendor cuts what a hook gives as a prompt at 10,000 characters. */
+const LONGEST_PROMPT = 9500;
 const stop = (code, message) => { console.error(message); process.exitCode = code; };
 
-function promptOf(sheet) {
-  return [
-    `${sheet.goal}`,
-    sheet.skill ? `Use the skill ${sheet.skill}.` : '',
-    sheet.inputs?.length ? `Inputs: ${sheet.inputs.join(', ')}` : '',
-    'Nobody is present. What is outward, paid, irreversible or part of a regulated profession is refused unless a person allowed it for this run, and waits for one: do not look for another way, go on with the rest, and end with a list of what waits.',
-  ].filter(Boolean).join('\n\n');
-}
-
 function runClaude(sheet, run, root, settings) {
-  const flags = ['--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--tools', builtInTools(sheet).join(','), '--settings', settings, '--allowedTools', allowedTools(sheet).join(',')];
+  // No prompt here: hooks/run-proof.mjs gives it, once the plugin has shown that its hooks run.
+  const flags = ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--tools', builtInTools(sheet).join(','), '--settings', settings, '--allowedTools', allowedTools(sheet).join(',')];
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'CLAUDE_CODE_SESSION_ATTENDED'));
-  const plan = planSpawn('claude', promptOf(sheet), flags, { cwd: root });
+  const plan = planCommand('claude', flags, { cwd: root });
   return new Promise((resolve, reject) => {
-    const child = spawn(plan.command, plan.args, { ...plan.options, cwd: root, env: { ...env, ...plan.options?.env, [RUN_ENV]: run }, stdio: [plan.stdin === null ? 'ignore' : 'pipe', 'pipe', 'inherit'] });
-    if (plan.stdin !== null) {
-      child.stdin.on('error', () => {}); // a child that ends without reading it is reported by its exit code
-      child.stdin.end(plan.stdin);
-    }
+    const child = spawn(plan.command, plan.args, { ...plan.options, cwd: root, env: { ...env, ...plan.options?.env, [RUN_ENV]: run }, stdio: ['ignore', 'pipe', 'inherit'] });
     const session = sessionReader();
     // A sign of life for the supervisor: whatever the session says.
     child.stdout.setEncoding('utf8').on('data', (d) => { session.push(d); try { beat(root, run); } catch { /* the supervisor then sees silence */ } });
@@ -71,6 +61,9 @@ async function start(root, name) {
   const { sheet, problems, digest, pinned } = read;
   if (problems) return stop(2, problems.map((p) => `${name}: ${clean(p)}`).join('\n'));
   if (answerTo(root, sheetItem(name, read))?.choice !== 'accept') return stop(2, `${name}: no person accepted this sheet and the files it names as they are now, so it was not started. See emberdoor decisions`);
+  const off = whyNoGates(root);
+  if (off) return stop(2, `${off}, so no run is started`);
+  if (promptOf(sheet).length > LONGEST_PROMPT) return stop(2, `${name}: goal and inputs together are too long: a session can be given ${LONGEST_PROMPT} characters`);
   let gates;
   try { gates = runSettings(); } catch { return stop(2, 'the gates that hold a run with nobody present are not registered in this release of emberdoor-core, so no run is started'); }
   const run = `${name}.${nextNumber(root, name)}`;
@@ -82,6 +75,12 @@ async function start(root, name) {
   try { ended = await runClaude(sheet, run, root, writeSettings(root, run, gates)); } catch (e) {
     wrapUp(root, run, { exit: 127 });
     return stop(2, `claude could not be started (${clean(e.message)})`);
+  }
+  if (!signed(root, run, PROMPT)) {
+    const why = 'emberdoor-core did not answer when the session started, so the session got nothing to do';
+    updateRun(root, { ...readRun(root, run), stopped: why });
+    wrapUp(root, run, { ...ended, exit: ended.exit ?? null });
+    return stop(2, `${run}: ${why}. Is the plugin installed and on for this project, in this release (claude plugin list), and may its hooks run?`);
   }
   return report(wrapUp(root, run, { ...ended, exit: ended.exit ?? null }));
 }

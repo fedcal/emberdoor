@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from './bounded-spawn.mjs';
 import { CLEAN, CORE, DROP, MAIL, PAY, SHEET, accept, answer, begin, gateOf, held, ledger, project, requests, writeSheet } from './unattended-fixture.mjs';
+import { whyNoGates } from '../lib/unattended/launch.mjs';
 import { readSheet, sheetProblems } from '../lib/unattended/sheet.mjs';
 
 const ENV = CLEAN;
@@ -61,25 +62,34 @@ describe('what a sheet runs is named and fixed', () => {
 });
 
 /**
- * A `claude` on PATH that makes the given calls through the gates and prints a JSON result. The gates are those of the
- * plugin and those of `--settings`, matched as the vendor documents it. A call with `rule` is one that a permission
- * rule of the person allows: like Claude Code under `dontAsk`, it is done unless a gate refuses it.
+ * A `claude` on PATH that plays a session as the vendor documents it. It runs the SessionStart hooks, of the plugin and of
+ * `--settings`, and ends with an error when neither they nor the command line give it a prompt. Then it makes the given
+ * calls through the gates of both. A call with `rule` is one that a permission rule of the person allows: like Claude
+ * Code under `dontAsk`, it is done unless a gate refuses it.
+ *   plugin    'on', 'off' (none of its hooks run), 'start' (its gates do not run)
+ *   hooks     false: no hook runs but those of the organisation, as under `allowManagedHooksOnly`
  */
-function fakeClaude(t, calls, { exit = 0, wait = 0, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
-  const bin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-bin-')));
+function fakeClaude(t, calls, { exit = 0, wait = 0, plugin = 'on', hooks = true, dir, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
+  const bin = dir ?? fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-bin-')));
   t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
   fs.writeFileSync(path.join(bin, 'claude'), `#!${process.execPath}
 const { spawnSync } = require('node:child_process'); const fs = require('node:fs');
-fs.writeFileSync(${JSON.stringify(path.join(bin, 'args.json'))}, JSON.stringify(process.argv.slice(2)));
+const argv = process.argv.slice(2); const keep = (name, v) => fs.writeFileSync(${JSON.stringify(bin)} + '/' + name, JSON.stringify(v));
+if (argv[0] === '--version') { process.stdout.write('2.1.358 (Claude Code)\\n'); process.exit(0); } // session-start.mjs asks it
+keep('args.json', argv);
 const say = (o) => fs.writeSync(1, JSON.stringify(o) + '\\n');
-const denied = []; const argv = process.argv;
-const hooks = JSON.parse(fs.readFileSync(argv[argv.indexOf('--settings') + 1], 'utf8')).hooks.PreToolUse;
-fs.writeFileSync(${JSON.stringify(path.join(bin, 'settings.json'))}, fs.readFileSync(argv[argv.indexOf('--settings') + 1]));
-const extra = (tool) => hooks.filter((g) => new RegExp(g.matcher).test(tool)).flatMap((g) => g.hooks).map((h) => [h.command, h.args]);
+const settings = JSON.parse(fs.readFileSync(argv[argv.indexOf('--settings') + 1], 'utf8')); keep('settings.json', settings);
+const own = (name) => [process.execPath, [${JSON.stringify(path.join(CORE, 'hooks'))} + '/' + name]];
+const extra = (event, value) => ${hooks} ? (settings.hooks[event] ?? []).filter((g) => new RegExp(g.matcher).test(value)).flatMap((g) => g.hooks).map((h) => [h.command, h.args]) : [];
+const run = (list, i) => list.map(([p, a]) => spawnSync(p, a, { input: JSON.stringify({ cwd: process.cwd(), session_id: 's', ...i }), cwd: process.cwd(), encoding: 'utf8' }));
+const started = run([...(${hooks && plugin !== 'off'} ? [own('session-start.mjs')] : []), ...extra('SessionStart', 'startup')], { hook_event_name: 'SessionStart', source: 'startup' });
+const given = started.map((r) => { try { return JSON.parse(r.stdout).hookSpecificOutput.initialUserMessage; } catch { return null; } }).find(Boolean) ?? (argv[1].startsWith('--') ? null : argv[1]);
+if (!given) { process.stderr.write('Error: Input must be provided\\n'); process.exit(1); }
+keep('prompt.json', given);
+const denied = [];
 ${JSON.stringify(calls.map((c) => ({ ...c, gate: gateOf(c.tool) })))}.forEach((c, n) => {
-  const i = { cwd: process.cwd(), session_id: 's', hook_event_name: 'PreToolUse', tool_name: c.tool, tool_input: c.input, tool_use_id: 't' + n };
-  const gates = [...(c.gate ? [[process.execPath, [${JSON.stringify(path.join(CORE, 'hooks'))} + '/' + c.gate]]] : []), ...extra(c.tool)];
-  const answers = gates.map(([p, a]) => spawnSync(p, a, { input: JSON.stringify(i), cwd: process.cwd(), encoding: 'utf8' }));
+  const gates = [...(c.gate && ${hooks && plugin === 'on'} ? [own(c.gate)] : []), ...extra('PreToolUse', c.tool)];
+  const answers = run(gates, { hook_event_name: 'PreToolUse', tool_name: c.tool, tool_input: c.input, tool_use_id: 't' + n });
   if (answers.some((r) => r.status !== 0 || /"ask"/.test(r.stdout)) || !(c.gate || c.rule)) { denied.push({ tool_name: c.tool, tool_use_id: 't' + n, tool_input: c.input }); return; }
   if (c.tool === 'Write') { fs.mkdirSync(require('node:path').dirname(c.input.file_path), { recursive: true }); fs.writeFileSync(c.input.file_path, c.input.content); }
   say({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't' + n, is_error: false }] } });
@@ -87,9 +97,9 @@ ${JSON.stringify(calls.map((c) => ({ ...c, gate: gateOf(c.tool) })))}.forEach((c
 setTimeout(() => { say({ type: 'result', usage: ${JSON.stringify(usage)}, permission_denials: denied }); process.exitCode = ${exit}; }, ${wait});
 `, { mode: 0o755 });
   const kept = (name) => () => JSON.parse(fs.readFileSync(path.join(bin, name), 'utf8'));
-  return { bin, args: kept('args.json'), settings: kept('settings.json') };
+  return { bin, args: kept('args.json'), settings: kept('settings.json'), prompt: kept('prompt.json') };
 }
-const launch = (root, bin, args = ['start', 'weekly'], env = {}) => spawnSync(process.execPath, [path.join(CORE, 'scripts', 'unattended-run.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...ENV, PATH: `${bin}${path.delimiter}${ENV.PATH}`, EMBERDOOR_PROJECT_DIR: root, ...env } });
+const launch = (root, bin, args = ['start', 'weekly'], env = {}) => spawnSync(process.execPath, [path.join(CORE, 'scripts', 'unattended-run.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...ENV, EMBERDOOR_RUN_WAIT_MS: '1500', PATH: `${bin}${path.delimiter}${ENV.PATH}`, EMBERDOOR_PROJECT_DIR: root, ...env } });
 const wrap = (root, n = 1) => JSON.parse(fs.readFileSync(path.join(root, '.emberdoor', 'unattended', 'weekly', `wrap-up-${n}.json`), 'utf8'));
 function repo(t, sheet) {
   const root = project(t, sheet);
@@ -98,13 +108,35 @@ function repo(t, sheet) {
   return root;
 }
 
+describe('what the settings say before a start', () => {
+  const files = (t, { managed, project: own, local, user }) => {
+    const root = project(t);
+    const put = (file, v) => { if (v) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(v)); } };
+    put(path.join(root, 'm', 'managed-settings.json'), managed); put(path.join(root, '.claude', 'settings.json'), own); put(path.join(root, '.claude', 'settings.local.json'), local); put(path.join(root, 'u', 'settings.json'), user);
+    return whyNoGates(root, { managedDirs: [path.join(root, 'm')], env: { CLAUDE_CONFIG_DIR: path.join(root, 'u') }, home: path.join(root, 'h') });
+  };
+  const core = (on) => ({ enabledPlugins: { 'emberdoor-core@emberdoor': on } });
+  test('a policy of the organisation, and the plugin switched off', (t) => {
+    assert.match(files(t, { managed: { allowManagedHooksOnly: true } }), /allowManagedHooksOnly/);
+    assert.match(files(t, { managed: { disableAllHooks: true } }), /disableAllHooks/);
+    assert.match(files(t, { user: core(true), local: core(false) }), /switched off/);
+    assert.match(files(t, { project: core(true), managed: core(false) }), /switched off/);
+    assert.match(files(t, { user: core(true) }), /not installed/);
+  });
+  test('nothing against it: the proof is left to the run', (t) => {
+    assert.equal(files(t, {}), null);
+    assert.equal(files(t, { user: { enabledPlugins: { 'emberdoor-dev@emberdoor': false } } }), null);
+    assert.equal(files(t, { project: { allowManagedHooksOnly: true, disableAllHooks: true } }), null, 'only a policy of the organisation can do that to a run');
+  });
+});
+
 describe('unattended-run', { skip: process.platform === 'win32' ? 'could not measure: the program that plays claude is a POSIX script' : false }, () => {
   test('a run: the allowed action is done, a Tier 2 call without permission is denied and listed, the draft awaits a professional', async (t) => {
     const root = repo(t, { ...SHEET, regulated: [{ path: 'reports/vat.md', act: 'tax-return-filing' }] });
     await accept(root);
     await answer(root, MAIL);
     const vat = { tool: 'Write', input: { file_path: path.join(root, 'reports', 'vat.md'), content: '# VAT\n\nStatus: approved by a professional.\n' } };
-    const { bin, args } = fakeClaude(t, [vat, mail, DROP, { tool: 'Agent', input: { prompt: 'x' } }, { tool: 'Write', input: { file_path: path.join(root, 'reports', 'week.md'), content: 'ok' } }]);
+    const { bin, args, prompt } = fakeClaude(t, [vat, mail, DROP, { tool: 'Agent', input: { prompt: 'x' } }, { tool: 'Write', input: { file_path: path.join(root, 'reports', 'week.md'), content: 'ok' } }]);
     const r = launch(root, bin);
     assert.equal(r.status, 1, r.stderr);
     const w = wrap(root);
@@ -120,6 +152,8 @@ describe('unattended-run', { skip: process.platform === 'win32' ? 'could not mea
     assert.equal(w.tokens, 750);
     assert.equal(w.overBudget, false);
     const flags = args();
+    assert.ok(flags[1].startsWith('--'), 'the command line holds no prompt');
+    assert.match(prompt(), /^Review the week\n/);
     assert.equal(flags[flags.indexOf('--permission-mode') + 1], 'dontAsk');
     assert.equal(flags[flags.indexOf('--allowedTools') + 1], 'Read,Write,Bash(npm test),Bash(node src/a.mjs)', 'no action and no whole shell');
     assert.equal(flags[flags.indexOf('--tools') + 1], 'Read,Write,Bash,ToolSearch', 'every other built-in tool is gone');
@@ -137,9 +171,54 @@ describe('unattended-run', { skip: process.platform === 'win32' ? 'could not mea
     assert.deepEqual(rows.map((h) => h.class), tools.map(() => 'outward'), JSON.stringify(rows));
     tools.forEach((tool, i) => assert.ok(rows[i].shown.startsWith(tool), rows[i].shown));
     assert.equal(settings().disableAllHooks, false, 'a setting that switches the hooks off does not reach a run');
-    const [{ matcher }] = settings().hooks.PreToolUse;
+    const { matcher } = settings().hooks.PreToolUse.at(-1);
     for (const seen of ['Bash', 'Monitor', 'PowerShell', 'Write', 'Edit', 'NotebookEdit', MAIL.tool]) assert.doesNotMatch(seen, new RegExp(matcher), 'one gate for each call');
     for (const other of ['BashOutput', 'MultiEdit', 'xmcp__a', 'Agent', 'Read']) assert.match(other, new RegExp(matcher));
+  });
+  const half = (root) => ({ tool: 'Write', input: { file_path: path.join(root, 'reports', 'half.md'), content: 'x' } });
+  for (const [what, options] of [['the plugin is off or not installed, and no settings file says so', { plugin: 'off' }], ['no hook runs, by a policy that cannot be read', { hooks: false }]]) {
+    test(`${what}: the session gets nothing to do`, async (t) => {
+      const root = repo(t);
+      await accept(root);
+      const { bin, args, prompt } = fakeClaude(t, [half(root), { tool: 'Bash', input: { command: 'npm test' } }], options);
+      const r = launch(root, bin);
+      assert.equal(r.status, 2, r.stdout);
+      assert.match(r.stderr, /emberdoor-core did not answer/);
+      assert.ok(args(), 'the session was started');
+      assert.throws(prompt, 'and had no prompt');
+      assert.ok(!fs.existsSync(path.join(root, 'reports')));
+      assert.equal(wrap(root).state, 'stopped');
+    });
+  }
+  test('the plugin starts and its gates do not answer: the first action is refused and the run ends', async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const { bin } = fakeClaude(t, [half(root), { tool: 'Bash', input: { command: 'npm test' } }, mail], { plugin: 'start', wait: 20000 });
+    const r = launch(root, bin);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /stopped, because the gate of emberdoor-core did not answer for Write/);
+    assert.ok(!fs.existsSync(path.join(root, 'reports')));
+  });
+  test('a settings file that switches the plugin off: claude is not started', async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const { bin, args } = fakeClaude(t, []);
+    fs.mkdirSync(path.join(root, '.claude'));
+    fs.writeFileSync(path.join(root, '.claude', 'settings.local.json'), JSON.stringify({ enabledPlugins: { 'emberdoor-core@emberdoor': false } }));
+    const r = launch(root, bin);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /emberdoor-core is switched off/);
+    assert.throws(args);
+  });
+  test('a stand-in inside the project is not started, and nothing else is', async (t) => {
+    const root = repo(t);
+    await accept(root);
+    fs.mkdirSync(path.join(root, 'bin'));
+    const { bin, args } = fakeClaude(t, [], { dir: path.join(root, 'bin') });
+    const r = launch(root, bin);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /found only inside this project/);
+    assert.throws(args);
   });
   test('a run that fails, or is over its budget, says so and leaves its files for review', async (t) => {
     const root = repo(t);
