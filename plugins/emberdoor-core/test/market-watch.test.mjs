@@ -2,10 +2,11 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareSnapshots, readList, takeSnapshot, watch } from '../../../scripts/market-watch.mjs';
+import { compareSnapshots, readList, readPage, takeSnapshot, watch } from '../../../scripts/market-watch.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const LIST = {
@@ -72,6 +73,25 @@ describe('market watch', () => {
 
   test('a snapshot keeps no text of others: hashes, numbers, headings and our own sentences', async () => {
     assert.doesNotMatch(JSON.stringify(await shot()), /A tool that checks things/);
+  });
+
+  test('a page is read up to a limit: a longer one, or one that never ends, is not retrieved', async (t) => {
+    let sent = 0;
+    const server = http.createServer((req, res) => {
+      if (req.url === '/short') return res.end('# Città\n');
+      if (req.url === '/announced') { res.setHeader('content-length', 5000); return res.end('x'.repeat(5000)); }
+      const more = () => { while (!res.destroyed) { sent += 1000; if (!res.write('x'.repeat(1000))) { res.once('drain', more); return; } } };
+      return more();
+    });
+    await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
+    t.after(() => { server.closeAllConnections(); server.close(); });
+    const at = (p) => `http://127.0.0.1:${server.address().port}${p}`;
+    assert.equal(await readPage(at('/short'), { maxBytes: 4000 }), '# Città\n');
+    await assert.rejects(readPage(at('/announced'), { maxBytes: 4000 }), /over 4000 bytes/);
+    await assert.rejects(readPage(at('/endless'), { maxBytes: 4000 }), /over 4000 bytes/);
+    const stopped = sent;
+    await new Promise((ok) => { setTimeout(ok, 50); });
+    assert.equal(sent, stopped, 'the reading was cancelled');
   });
 
   test('the list of this repository is usable, and a wrong one is refused', () => {
