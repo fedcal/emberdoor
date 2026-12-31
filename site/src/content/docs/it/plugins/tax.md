@@ -40,7 +40,7 @@ se i paesi sono più di uno:
 |---|---|
 | `obligations` | le scadenze fiscali, sull'unico calendario del progetto, ognuna con la pagina dell'autorità e il giorno in cui è stata letta |
 | `tax-positions` | ogni scelta che tocca le imposte: i fatti, il testo ufficiale, quanto è sicura una persona nominata, e la domanda per il consulente |
-| `cross-border-facts` | che cosa hai in altri paesi: persone, server, merce, clienti, contratti. `crossborder-facts-check.mjs` elenca le domande ancora aperte e, con `--wave`, risponde **1** finché una segnalazione non ha informato `emberdoor-legal` di ogni paese nuovo |
+| `cross-border-facts` | che cosa hai in altri paesi: persone, server, merce, clienti, contratti. `crossborder-facts-check.mjs` elenca le domande ancora aperte e, con `--wave`, risponde **1** finché una segnalazione non ha informato `emberdoor-legal` di ogni paese nuovo. In un progetto che tiene questo registro, vale per le ondate di ogni piano |
 
 ```bash
 emberdoor.mjs register check obligations
@@ -51,6 +51,24 @@ Il risultato è **0** quando le righe rispettano ogni regola, **1** quando c'è 
 non si è potuto misurare.
 
 Il calendario `obligations` arriva con `emberdoor-core`, che l'installazione ha già portato con sé.
+
+### Un paese senza pacchetto fiscale
+
+`emberdoor-accounting` porta pacchetti fiscali per Italia, Unione europea, Regno Unito e Stati Uniti, che contano finché è attivo. Quando un registro nomina un altro paese, Emberdoor non può dire se
+un'aliquota, una data o una frase come "lì non è dovuta nessuna imposta" sia giusta, e non ci prova. Un'ondata in cui un agente di questo plugin consegna un
+documento si chiude solo quando ciascuno di quei documenti:
+
+- ha una fonte, con indirizzo e giorno di lettura, accanto a ogni aliquota, importo e data che il controllo trova;
+- dice di ogni fonte che nessun professionista l'ha letta;
+- ha la tua risposta che un professionista lo leggerà, data con `emberdoor decide` in un tuo terminale. Un agente non può darla, e non vale più se il
+  documento cambia.
+
+```bash
+node scripts/uncovered-papers-check.mjs --wave <ondata> --root /percorso/del/progetto
+```
+
+Risponde **1** finché manca qualcosa, e scrive che cosa. La regola vale per ogni documento dell'ondata, anche se parla di un altro paese. Non vede un
+documento che l'agente non consegna, né il lavoro fatto fuori da un'ondata.
 
 ## Preparare le cifre e i documenti
 

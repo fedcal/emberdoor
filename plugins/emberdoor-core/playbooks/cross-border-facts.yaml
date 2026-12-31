@@ -12,13 +12,16 @@ waves:
     gate:
       all_artifacts_valid: true
       legal_knows_every_new_country: true
+      a_professional_will_read_uncovered_papers: true
       every_signal_has_a_disposition: true
     on_gate_failure: redispatch_once_then_escalate
 
 escalate_to_user:
   - A question about a country stays open and nobody named can answer it.
+  - A country has no tax pack, and nobody has said that a professional will read the paper about it.
   - A tax return or a payment is to be sent.
 
 notes:
-  - The second gate key runs `crossborder-facts-check.mjs --wave` of emberdoor-tax. It does not ask the agent.
+  - The second gate key runs `crossborder-facts-check.mjs --wave` of emberdoor-tax, the third `uncovered-papers-check.mjs --wave`. They do not ask the agent.
+  - Both also hold for the waves of every other plan, once the project keeps the registers they read.
   - A wave that passes says that the facts have documents and that the notice was sent. It does not say that a tax is due.

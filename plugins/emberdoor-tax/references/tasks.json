@@ -96,11 +96,16 @@
         },
         {
           "type": "check",
+          "path": "scripts/uncovered-papers-check.mjs"
+        },
+        {
+          "type": "check",
           "path": "registers/cross-border-facts.json"
         }
       ],
       "tests": [
-        "test/crossborder.test.mjs"
+        "test/crossborder.test.mjs",
+        "test/uncovered-papers.test.mjs"
       ]
     }
   ]

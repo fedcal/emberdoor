@@ -272,7 +272,7 @@ Declarative YAML wave definitions in `playbooks/`, consumed by the `orchestrate`
 | `feature-delivery.yaml` | `analysis`, `implementation`, `convergence` | all artifacts valid; requirements have acceptance criteria; every threat has a mitigation and a test; tests written before implementation; the project test command passes; no stubbed acceptance criteria |
 | `audit.yaml` | `scope`, `audit`, `verify`, … | scope is bounded; every finding has a failure scenario; only unrefuted findings advance |
 | `cash-forecast.yaml` | `forecast` | all artifacts valid; the forecast adds up, and a week below zero was told to those who must act on it. A script of `emberdoor-economics` answers this one |
-| `cross-border-facts.yaml` | `facts` | all artifacts valid; each fact about another country has its document, and the legal side was told of each new country. A script of `emberdoor-tax` answers this one |
+| `cross-border-facts.yaml` | `facts` | all artifacts valid; each fact about another country has its document, and the legal side was told of each new country; a person said that a professional will read each paper, where a country has no tax pack. Two scripts of `emberdoor-tax` answer these, also for the waves of other plans once the project keeps their registers |
 
 The audit playbook runs `evidence-verifier` per finding at `opus`/`xhigh` with two lenses
 (refutation, reachability), and defaults to *refuted* when the evidence is ambiguous.

@@ -8,7 +8,7 @@ import { after, test } from 'node:test';
 
 import { computedKeys, evaluateGate, gateKeys, gateRules, projectGates } from '../lib/playbook-gates.mjs';
 import { agentsHere } from '../lib/engagement-intake.mjs';
-import { CORE, cashProject, cleanUp, crossBorderProject, put, temp } from './helpers/decision-project.mjs';
+import { CORE, cashProject, cleanUp, crossBorderProject, put, temp, uncoveredPaper } from './helpers/decision-project.mjs';
 
 after(cleanUp);
 const FINDING = { schema: 'finding.v1', producedBy: 'appsec-reviewer', id: 'F-1', severity: 'high', category: 'auth', failureScenario: 'Anybody can log in.', verdict: 'confirmed' };
@@ -55,6 +55,13 @@ function newCountry(told) {
   if (told) put(root, '.emberdoor/blackboard/w/tax-position-analyst.signals.json', signals);
   return root;
 }
+/** A paper of the tax analyst about a country without a pack; `yes` is the answer of the person. */
+async function uncovered(yes) {
+  const root = newCountry(true);
+  const artifacts = await uncoveredPaper(root, { yes });
+  put(root, '.emberdoor/blackboard/w/tax-position-analyst.json', { schema: 'handoff.v2', producedBy: 'tax-position-analyst', to: ['user'], wave: 'w', status: 'complete', artifacts, summary: 'The paper is there.' });
+  return root;
+}
 /** For each key: a wave that passes and one that fails. */
 const CASES = {
   all_artifacts_valid: [() => wave([REVIEW]), () => wave([{ schema: 'review.v1', producedBy: 'x' }])],
@@ -68,13 +75,14 @@ const CASES = {
   tests_written_before_implementation: [() => wave([signed('test-strategist')]), () => wave([signed('spring-engineer')])],
   no_stubbed_acceptance_criteria: [() => wave([signed('test-strategist')]), () => wave([{ ...signed('test-strategist'), verdict: 'block' }])],
   acceptance_criteria_verified_end_to_end: [() => wave([signed('e2e-engineer')]), () => wave([{ ...signed('e2e-engineer'), verdict: 'block' }])],
+  a_professional_will_read_uncovered_papers: [() => uncovered(true), () => uncovered(false)],
   legal_knows_every_new_country: [() => newCountry(true), () => newCountry(false)],
   cash_forecast_adds_up_and_is_passed_on: [() => cash(2), () => cash(1)],
   scope_is_bounded: [() => wave([signed('context-broker')]), () => wave([REVIEW])],
 };
 const evaluate = (root, key) => evaluateGate(root, { [key]: true }, 'w')[0];
 
-test('every key of every playbook is registered, and each one has a wave that passes and one that fails', () => {
+test('every key of every playbook is registered, and each one has a wave that passes and one that fails', async () => {
   const plugins = path.join(CORE, '..');
   const books = fs.readdirSync(plugins).map((p) => path.join(plugins, p, 'playbooks')).filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).map((f) => path.join(d, f)));
   const used = new Set(books.flatMap((f) => gateKeys(fs.readFileSync(f, 'utf8'))));
@@ -85,7 +93,7 @@ test('every key of every playbook is registered, and each one has a wave that pa
   const agents = new Set(agentsHere().map((a) => `${a.plugin}:${a.name}`));
   for (const { by } of Object.values(gateRules()).filter((g) => g.by)) assert.ok(agents.has(by), by);
   for (const [key, [good, bad]] of Object.entries(CASES)) {
-    const [yes, no] = [evaluate(good(), key), evaluate(bad(), key)];
+    const [yes, no] = [evaluate(await good(), key), evaluate(await bad(), key)];
     assert.deepEqual([key, yes.state, no.state], [key, 'pass', 'fail'], `${yes.why} | ${no.why}`);
   }
 });

@@ -55,6 +55,9 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/tax-figures.mjs" 2026 --workpaper --by "<who
 | 1 | an account is not there or is named twice, a file changed after the close, or a rate is missing that the table has | correct the row, or close the period again |
 | 2 | no close file, no figures, an empty rate with no table, an amount in another currency, or an account that the closing entries of the year emptied | ask the question it prints. For an emptied account, ask for the balance before those entries, with its document |
 
+Where no tax pack covers a country in your registers, the workpaper says of each source of a rate that no professional has read it, and in a wave
+`uncovered-papers-check.mjs --wave <wave>` answers 1 until the person has said, with `emberdoor decide`, that a professional will read the paper.
+
 The workpaper asks for the review of a professional and names nobody: the person who reviews it writes their own name.
 
 ## 4. A workpaper that is there already

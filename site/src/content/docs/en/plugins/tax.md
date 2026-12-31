@@ -40,7 +40,7 @@ three registers, the last one only with more than one country:
 |---|---|
 | `obligations` | the tax dates, on the project's one calendar, each with the authority's page and the day it was read |
 | `tax-positions` | each choice that touches tax: the facts, the official text, how sure a named person is, and the question for the adviser |
-| `cross-border-facts` | what you have in other countries: staff, servers, stock, customers, contracts. `crossborder-facts-check.mjs` lists the questions still open, and with `--wave` answers **1** until a signal has told `emberdoor-legal` about each new country |
+| `cross-border-facts` | what you have in other countries: staff, servers, stock, customers, contracts. `crossborder-facts-check.mjs` lists the questions still open, and with `--wave` answers **1** until a signal has told `emberdoor-legal` about each new country. In a project that keeps this register, that holds for the waves of every plan |
 
 ```bash
 emberdoor.mjs register check obligations
@@ -51,6 +51,24 @@ The result is **0** when the rows keep every rule, **1** when there is something
 not measure.
 
 The calendar `obligations` ships with `emberdoor-core`, which the install already brought in.
+
+### A country with no tax pack
+
+`emberdoor-accounting` brings tax packs for Italy, the European Union, the United Kingdom and the United States, and they count while it is enabled. When a register names any other country, Emberdoor
+cannot tell whether a rate, a day or a sentence such as "no tax is due there" is right, and it does not try. A wave in which an agent of this plugin hands
+over a paper then closes only when each of those papers:
+
+- has a source with address and day read beside every rate, amount and day that the check finds;
+- says of each source that no professional has read it;
+- has your answer that a professional will read it, given with `emberdoor decide` in a terminal of your own. An agent cannot give it, and it no longer
+  counts when the paper changes.
+
+```bash
+node scripts/uncovered-papers-check.mjs --wave <wave> --root /path/to/project
+```
+
+It answers **1** while something is missing, and prints what. The rule holds for every paper of the wave, also one about another country. It does not see a
+paper that the agent does not hand over, nor work done outside a wave.
 
 ## Prepare the figures and the records
 

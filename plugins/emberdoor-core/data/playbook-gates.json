@@ -1,5 +1,5 @@
 {
-  "_comment": "What each gate key of a playbook means, and who answers it (ROADMAP M111, REQ-CONS-ORG-017). `computed`: lib/playbook-gates.mjs reads the artifacts of the wave. `attested`: a passing review.v1 of the named agent in that wave, seen being written by a hook. `script`: the check of one of our plugins, run with --root and --wave; 0 passes, 1 fails, 2 measured nothing. scripts/validate-assets.mjs refuses a playbook that uses a key that is not here, or whose wave has nobody who signs it. The split is our proposal, from the requirement.",
+  "_comment": "What each gate key of a playbook means, and who answers it (ROADMAP M111, REQ-CONS-ORG-017). `computed`: lib/playbook-gates.mjs reads the artifacts of the wave. `attested`: a passing review.v1 of the named agent in that wave, seen being written by a hook. `script`: the check of one of our plugins, run with --root and --wave; 0 passes, 1 fails, 2 measured nothing. `everyWaveWith`: the key also holds for a wave whose gate does not name it, or says false, once the project keeps one of those registers. scripts/validate-assets.mjs refuses a playbook that uses a key that is not here, or whose wave has nobody who signs it. The split is our proposal, from the requirement.",
   "schema": "playbook-gates.v1",
   "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-017",
   "checkedOn": "2026-12-31",
@@ -12,7 +12,8 @@
     "only_unrefuted_findings_advance": { "kind": "computed", "says": "every finding of the wave has a verdict; the refuted ones are named, and go no further" },
     "project_test_command_passes": { "kind": "computed", "says": "the newest receipt is of this commit, and its tests passed after the last edit" },
     "cash_forecast_adds_up_and_is_passed_on": { "kind": "script", "plugin": "emberdoor-economics", "script": "cash-forecast-check.mjs", "says": "the weekly cash forecast adds up, and a week below zero was told to those who must act on it" },
-    "legal_knows_every_new_country": { "kind": "script", "plugin": "emberdoor-tax", "script": "crossborder-facts-check.mjs", "says": "each fact about another country has its document, and the legal side was told of each new country" },
+    "legal_knows_every_new_country": { "kind": "script", "plugin": "emberdoor-tax", "script": "crossborder-facts-check.mjs", "everyWaveWith": ["cross-border-facts"], "says": "each fact about another country has its document, and the legal side was told of each new country" },
+    "a_professional_will_read_uncovered_papers": { "kind": "script", "plugin": "emberdoor-tax", "script": "uncovered-papers-check.mjs", "everyWaveWith": ["cross-border-facts", "tax-positions", "tax-figures"], "says": "where a country has no tax pack, each tax paper of the wave names its sources, says that no professional read them, and has the yes of a person that one will read it" },
     "every_threat_has_a_mitigation_and_a_test": { "kind": "attested", "by": "emberdoor-dev:security-architect", "says": "each threat has a mitigation and a test that proves it" },
     "tests_written_before_implementation": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "the tests came before the code" },
     "no_stubbed_acceptance_criteria": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "no acceptance criterion is met by a stub" },

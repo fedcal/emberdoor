@@ -9,6 +9,9 @@
  *   playbookWaves(yaml)                [{ id, gate: [key], tasks: [{ agent, contract, signs }], perFinding }]
  *   evaluateGate(root, gate, wave)     [{ key, state: pass | fail | could-not-measure | question, why }]
  *
+ * A key with `everyWaveWith` holds for every wave of a project that keeps one of those registers: a country that is new, or that
+ * nobody covers, does not wait for the playbook about countries.
+ *
  * A wave with no artifact passes nothing: no evidence is not a pass. A key that nobody registered is a question for the
  * person, not a failure: a plan may have conditions of its own.
  */
@@ -23,6 +26,7 @@ import { reviewMatrix } from './engagement-rules.mjs';
 import { invalidArtifacts, readWave } from './engagement-state.mjs';
 import { enabledPluginNames, sameRelease } from './plugins.mjs';
 import { entry, readText, why as reason } from './read-whole.mjs';
+import { rowsFile } from './register-rows.mjs';
 import { isFilled, isObject, show } from './register-values.mjs';
 import { readReceipts, receiptProblems } from './receipt.mjs';
 import { runGit } from './safe-git.mjs';
@@ -162,8 +166,8 @@ function attested(by, { files, seen }) {
 }
 
 /** The check of a plugin, on this project and this wave: 0 passes, 1 fails, and anything else measured nothing. */
-function scripted({ plugin, script }, root, wave) {
-  const cannot = (what) => unknown(`the plugin ${plugin} is not ${what} here, and its ${script} answers this key`);
+function scripted({ plugin, script, everyWaveWith }, root, wave) {
+  const cannot = (what) => unknown(`the plugin ${plugin} is not ${what} here, and its ${script} answers this key${(everyWaveWith ?? []).length ? `, for every wave of a project that keeps the register ${everyWaveWith.join(' or ')}` : ''}`);
   const file = path.join(sameRelease(plugin).root, 'scripts', script);
   if (!fs.existsSync(file)) return cannot('installed');
   const enabled = enabledPluginNames({ root });
@@ -173,12 +177,18 @@ function scripted({ plugin, script }, root, wave) {
   return r.status === 0 ? pass(said) : r.status === 1 ? fail(said) : unknown(said);
 }
 
+/** The keys that hold here whatever the gate of the wave says. A register that cannot be read is there too. */
+const everyWave = (root, rules) => Object.entries(rules).filter(([, r]) => r.everyWaveWith?.some((id) => !rowsFile(root, id).missing)).map(([key]) => key);
+
 export function evaluateGate(root, gate, name) {
+  if (!Object.values(gate).some((on) => on !== false)) return []; // an empty gate decides nothing, and two keys of ours would hide it
   const { gates: rules, problems } = projectGates(root);
   const unmeasured = [...problems];
   const wave = readWave(root, name, unmeasured);
   const ctx = { root, wave, files: wave?.files ?? [], seen: witnesses(root) };
-  return Object.entries(gate).filter(([, on]) => on !== false).map(([key, value]) => {
+  const always = everyWave(root, rules);
+  const asked = Object.entries(gate).filter(([key, on]) => on !== false || always.includes(key));
+  return [...asked, ...always.filter((key) => !Object.hasOwn(gate, key)).map((key) => [key, true])].map(([key, value]) => {
     const rule = Object.hasOwn(rules, key) ? rules[key] : null;
     if (!rule) return { key, state: 'question', why: `${value === true ? '' : `${show(value)}: `}nobody registered what this key means: ask the person whether it holds` };
     if (key === 'project_test_command_passes') return { key, ...tests(root) };

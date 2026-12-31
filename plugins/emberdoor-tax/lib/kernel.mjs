@@ -23,10 +23,10 @@ function kernelRoot() {
 }
 
 const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs',
-  'workpaper.mjs', 'workpaper-make.mjs', 'contract-rules.mjs'];
+  'workpaper.mjs', 'workpaper-make.mjs', 'contract-rules.mjs', 'decisions.mjs', 'pack-coverage.mjs', 'packs.mjs'];
 /** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
-const USED = ['artifactProblems', 'brief', 'cell', 'checkRegister', 'claimsInFile', 'clean', 'config', 'cut', 'defaultPluginsDir', 'fingerprint', 'isDate', 'isObject', 'latestWorkpaper', 'loadActs', 'loadDescriptions', 'loadSchema',
-  'noticesFor', 'paperId', 'paths', 'printJson', 'readRows', 'readWorkpaper', 'rowsFile', 'stateName', 'today', 'verifyWorkpaper', 'withPaper'];
+const USED = ['artifactProblems', 'brief', 'cell', 'checkRegister', 'claimsInFile', 'clean', 'config', 'coverage', 'cut', 'defaultPluginsDir', 'fingerprint', 'isDate', 'isObject', 'latestWorkpaper', 'loadActs', 'loadDescriptions', 'loadEnabledPacks', 'loadSchema',
+  'noticesFor', 'paperId', 'paths', 'printJson', 'queue', 'readRows', 'readWorkpaper', 'rowsFile', 'signoffState', 'stateName', 'today', 'verifyWorkpaper', 'withPaper'];
 
 async function loadKernel() {
   const root = kernelRoot();
@@ -40,6 +40,9 @@ async function loadKernel() {
     return { problem: `${KERNEL} at ${root} does not fit this version of the plugin: update both (${e.message})` };
   }
 }
+
+/** A script of the kernel, to be started as a program. */
+export const kernelScript = (name) => path.join(kernelRoot(), 'scripts', name);
 
 const loaded = await loadKernel();
 /** The parts of the kernel used here, or null with the reason in kernelProblem. */

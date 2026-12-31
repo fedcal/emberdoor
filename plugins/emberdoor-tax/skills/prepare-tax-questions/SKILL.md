@@ -44,6 +44,10 @@ copy each `ask:` line into your answer, and leave the row `answered: false` unti
 A country the legal side was not told about is a `signal.v1`: `--signals` prints it, you write it with `blackboard_write` as
 `<your name>.signals`, and `--wave <wave>` answers 1 until it is there.
 
+For a country with no tax pack, nothing here can say that a sentence is right. In a wave, `uncovered-papers-check.mjs --wave <wave>` answers 1 until
+each paper has its sources with address and day, says that no professional has read them, and the person has answered with `emberdoor decide` that one will
+read the paper. Outside a wave nothing checks this: ask the person the same question before you give them the page.
+
 ## 2. The dates
 
 Dates go on the project's one calendar, never on a second list:

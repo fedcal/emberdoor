@@ -11,6 +11,7 @@
 import path from 'node:path';
 
 import { kernel } from './kernel.mjs';
+import { sourceLine } from './uncovered-papers.mjs';
 
 const ACT = 'tax-return-filing';
 const TRIAL = /(^|\/)trial-balance\.(json|csv)$/;
@@ -96,20 +97,23 @@ export function figures(root, { 'tax-figures': rows, 'trial-balance': trial, 'ta
   };
 }
 
-export function figuresPaper(root, { lines, closes }, { period, currency }) {
+/** `uncovered`: the countries no tax pack covers. Of the sources of their rates the paper says that no professional read them. */
+export function figuresPaper(root, { lines, closes }, { period, currency, uncovered = [] }) {
   const register = (id) => path.relative(root, kernel.rowsFile(root, id).file).split(path.sep).join('/');
   const trial = closes[0]?.path ?? null;
   const rated = lines.filter((l) => l.row.rate);
   const source = ({ row }) => ({ id: kernel.paperId('rate', row.id), publisher: row.rateSource.title, url: row.rateSource.url, retrieved: row.rateSource.checkedOn, expires: row.rateSource.expires });
   const row = (cells) => `| ${cells.join(' | ')} |`;
   const questions = lines.filter((l) => l.row.question);
+  const unread = uncovered.length ? rated.map(source) : [];
   return {
     id: kernel.paperId('tax-figures', period), producedBy: 'tax-figures', title: `Figures for the tax adviser, ${period}`, period: String(period), reservedAct: ACT,
     text: (mark) => [`# Figures for the tax adviser, ${kernel.cell(period)}`, '', `Amounts in ${currency}. A balance in debit has no sign, one in credit has a minus. No tax was worked out: whether a figure belongs in a return is for the adviser.`, '',
       row(['Country', 'Figure', 'Comes from', 'Amount', RATE]), row(['---', '---', '---', '---:', '---:']),
       ...lines.map((l) => row([l.row.country, kernel.cell(l.row.line), l.row.accounts?.length ? `accounts ${kernel.cell(l.row.accounts.join(', '))}, closed ${kernel.cell(l.row.closedPeriod)}` : kernel.cell(fileOf(l.row.document)),
         `${l.shown} ${l.row.accounts?.length ? mark(trial) : local(fileOf(l.row.document)) ? mark(fileOf(l.row.document)) : ''}`.trim(), l.row.rate ? `${l.row.rate} [src:${kernel.paperId('rate', l.row.id)}]` : NO_RATE])), '',
-      ...(questions.length ? ['## Questions', '', ...questions.map((l) => `- ${kernel.cell(l.row.line)}: ${kernel.cell(l.row.question)}`), ''] : [])].join('\n'),
+      ...(questions.length ? ['## Questions', '', ...questions.map((l) => `- ${kernel.cell(l.row.line)}: ${kernel.cell(l.row.question)}`), ''] : []),
+      ...(unread.length ? ['## Sources no professional has read', '', `No tax pack covers ${uncovered.join(', ')}.`, '', ...unread.map(sourceLine), ''] : [])].join('\n'),
     inputs: [register('tax-figures'), ...(trial ? [trial] : []), ...closes.map((c) => c.paper), ...lines.filter((l) => !l.row.accounts?.length).map((l) => fileOf(l.row.document)).filter(local)],
     sources: rated.map(source),
     computed: lines.filter((l) => l.row.accounts?.length).map((l) => ({ label: l.row.line, figure: l.shown, formula: `debit less credit of the accounts ${l.row.accounts.join(', ')} in the closed trial balance`, input: trial })),

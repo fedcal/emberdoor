@@ -13,7 +13,7 @@ import { artifactProblems } from '../lib/contract-rules.mjs';
 import { agentsHere } from '../lib/engagement-intake.mjs';
 import { loadSchema } from '../lib/emberdoor.mjs';
 import { gateRules, playbookWaves, unsignedKeys } from '../lib/playbook-gates.mjs';
-import { CORE, cashProject, cleanUp, crossBorderProject, put, temp } from './helpers/decision-project.mjs';
+import { CORE, cashProject, cleanUp, crossBorderProject, put, temp, uncoveredPaper } from './helpers/decision-project.mjs';
 
 after(cleanUp);
 const PLUGINS = path.join(CORE, '..');
@@ -31,7 +31,7 @@ const DOCS = {
 const problems = (d) => { const { schema } = [d].flat()[0]; return artifactProblems(schema, loadSchema(schema), d); };
 
 /** The project after the wave: what each task wrote, a signed review for its `signs`, and the receipt of a test run. */
-function done(wave, { seen, sign = true }) {
+async function done(wave, { seen, sign = true }) {
   const root = temp('book-');
   const git = (...a) => String(execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: root, stdio: 'pipe' })).trim();
   git('init', '-q');
@@ -45,13 +45,15 @@ function done(wave, { seen, sign = true }) {
     fs.mkdirSync(path.join(root, '.emberdoor/metrics'), { recursive: true });
     fs.appendFileSync(path.join(root, '.emberdoor/metrics/events.jsonl'), `${JSON.stringify({ kind: 'artifact_written', file: `${wave.id}/${name}.json`, observed: name.replace(/\.review$/, ''), sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') })}\n`);
   };
+  let more = {};
   if (wave.gate.includes('legal_knows_every_new_country')) {
     const { signals } = crossBorderProject(root);
     write('tax-position-analyst.signals', signals.map((s) => ({ ...s, disposition: { outcome: 'dispatched', to: s.suggestedOwner, by: 'emberdoor-orchestrator' } })));
+    more = { artifacts: await uncoveredPaper(root, { yes: true }) };
   }
   for (const { agent, contract, signs } of wave.tasks) {
     const own = signs.length && contract === 'review.v1' ? null : contract ?? (wave.perFinding ? 'finding.v1' : 'handoff.v2');
-    if (own) write(agent, { schema: own, producedBy: agent, ...DOCS[own](agent, wave.id) });
+    if (own) write(agent, { schema: own, producedBy: agent, ...DOCS[own](agent, wave.id), ...more });
     if (signs.length && sign) write(`${agent}.review`, { schema: 'review.v1', producedBy: `${agent}.review`, ...DOCS['review.v1'](), summary: `Holds: ${signs.join(', ')}.` });
   }
   return root;
@@ -67,37 +69,37 @@ for (const file of BOOKS) {
   const text = fs.readFileSync(file, 'utf8');
   const waves = playbookWaves(text);
   const name = path.basename(file, '.yaml');
-  test(`${name}: every wave passes its own gate with the work of its own agents`, () => {
+  test(`${name}: every wave passes its own gate with the work of its own agents`, async () => {
     assert.ok(waves.length);
     assert.equal(waves.length, text.match(/^ {2}- id:/gm).length, 'every wave of the file was read');
     for (const wave of waves) {
       assert.ok(wave.tasks.length && wave.gate.length, wave.id);
-      const r = gate(done(wave, { seen: true }), wave);
+      const r = gate(await done(wave, { seen: true }), wave);
       assert.equal(r.code, 0, `${wave.id}\n${r.text}`);
     }
   });
-  test(`${name}: with no hook that sees who writes, a signed key is not measured, and never failed`, () => {
+  test(`${name}: with no hook that sees who writes, a signed key is not measured, and never failed`, async () => {
     for (const wave of waves) {
       const signed = wave.tasks.some((t) => t.signs.length);
-      const r = gate(done(wave, { seen: false }), wave);
+      const r = gate(await done(wave, { seen: false }), wave);
       assert.equal(r.code, signed ? 2 : 0, `${wave.id}\n${r.text}`);
       if (signed) assert.match(r.text, /no hook saw who wrote it/);
     }
   });
-  test(`${name}: every agent is installed, and every key that an agent answers is signed in its wave`, () => {
+  test(`${name}: every agent is installed, and every key that an agent answers is signed in its wave`, async () => {
     const agents = new Map(agentsHere().map((a) => [a.name, `${a.plugin}:${a.name}`]));
     for (const wave of waves) for (const t of wave.tasks) {
       assert.ok(agents.has(t.agent), t.agent);
       for (const key of t.signs) assert.equal(gateRules()[key]?.by, agents.get(t.agent), key);
     }
     assert.deepEqual(unsignedKeys(fs.readFileSync(file, 'utf8')), []);
-    for (const wave of waves.filter((w) => w.tasks.some((t) => t.signs.length))) assert.equal(gate(done(wave, { seen: true, sign: false }), wave).code, 1, `${wave.id}: nobody signed`);
+    for (const wave of waves.filter((w) => w.tasks.some((t) => t.signs.length))) assert.equal(gate(await done(wave, { seen: true, sign: false }), wave).code, 1, `${wave.id}: nobody signed`);
   });
 }
 
-test('cash-forecast: a week below zero that nobody was told about keeps the wave open, whatever the agent says', () => {
+test('cash-forecast: a week below zero that nobody was told about keeps the wave open, whatever the agent says', async () => {
   const [wave] = playbookWaves(fs.readFileSync(path.join(CORE, 'playbooks/cash-forecast.yaml'), 'utf8'));
-  const root = done(wave, { seen: true });
+  const root = await done(wave, { seen: true });
   const { signals } = cashProject(root, { below: true });
   const silent = gate(root, wave);
   assert.equal(silent.code, 1, silent.text);

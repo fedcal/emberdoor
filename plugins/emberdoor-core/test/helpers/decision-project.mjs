@@ -48,6 +48,21 @@ export function crossBorderProject(root) {
   if (r.status !== 0) throw new Error(r.stdout + r.stderr);
   return { root, signals: JSON.parse(r.stdout) };
 }
+/** A paper about XX, for which there is no tax pack, and the answer of a person at a terminal. Returns what the analyst hands over. */
+export async function uncoveredPaper(root, { yes }) {
+  const { yesQuestion } = await import(new URL('../../../emberdoor-tax/lib/uncovered-papers.mjs', import.meta.url));
+  const { decide, queue } = await import(new URL('../../lib/decisions.mjs', import.meta.url));
+  const file = 'notes/course.md';
+  put(root, file, '# Course sold abroad\n\nNothing is due there.\n');
+  put(root, `${file}.sources.json`, []);
+  signOffs(root, { ...ROW, id: 'course', file, question: yesQuestion(['XX']), reader: 'a tax professional there', preparedBy: 'tax-position-analyst' });
+  if (yes) {
+    const { id } = queue(root, ON).items.find((i) => i.kind === 'sign-off');
+    const r = await decide(root, id, { choose: 'sign', by: 'Ada Example' }, io(id));
+    if (r.code !== 0) throw new Error(r.message);
+  }
+  return [{ path: file }];
+}
 /** The environment without the marks of an agent's shell, so that a test says the same in CI and inside Claude Code. */
 export const plainEnv = (more = {}) => Object.fromEntries(Object.entries({ ...process.env, ...more }).filter(([k]) => !['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'].includes(k)));
 /** A person at a terminal who types `typed`. */

@@ -26,7 +26,17 @@ preloaded skill describes.
 
 For a new country, write what `crossborder-facts-check.mjs --signals` prints as `tax-position-analyst.signals`, with the
 same blackboard tool: the legal side has to know. In a wave, your work is not done while `crossborder-facts-check.mjs --wave
-<wave>` answers anything but 0. The gate of the playbook `cross-border-facts` runs the same check after you.
+<wave>` answers anything but 0. The gate of every wave runs the same check after you.
+
+No tax pack covers most countries. When a register names one of them, a paper of yours closes only when a professional is
+going to read it, and a person has said so. Run `uncovered-papers-check.mjs --wave <wave>` and do what it prints:
+
+- write a rate, an amount or a day only from a page you opened today, with `[src:<id>]` beside it, and its publisher, address, day read and
+  day to read it again in `<paper>.sources.json`; add the line that says no professional has read that source;
+- put the paper in the register `sign-offs` with the question it gives you, word for word. Only the person answers, with `emberdoor decide`
+  in a terminal of their own. Never answer for them, and never write that the paper is checked.
+
+Name every paper you wrote in the `artifacts` of your hand-over: one that is not there is not checked.
 
 ## What it does not do
 

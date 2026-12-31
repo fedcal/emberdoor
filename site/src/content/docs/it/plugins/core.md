@@ -280,7 +280,7 @@ dall'agente `emberdoor-orchestrator`.
 | `feature-delivery.yaml` | `analysis`, `implementation`, `convergence` | tutti gli artefatti validi; requisiti con criteri di accettazione; ogni minaccia con una mitigazione e un test; test scritti prima dell'implementazione; il comando di test del progetto passa; nessun criterio di accettazione simulato |
 | `audit.yaml` | `scope`, `audit`, `verify`, … | ambito delimitato; ogni risultato ha uno scenario di fallimento; avanzano solo i risultati non confutati |
 | `cash-forecast.yaml` | `forecast` | tutti gli artefatti validi; la previsione torna, e una settimana sotto zero è stata comunicata a chi deve agire. A questo risponde uno script di `emberdoor-economics` |
-| `cross-border-facts.yaml` | `facts` | tutti gli artefatti validi; ogni fatto su un altro paese ha il suo documento, e la parte legale sa di ogni paese nuovo. A questo risponde uno script di `emberdoor-tax` |
+| `cross-border-facts.yaml` | `facts` | tutti gli artefatti validi; ogni fatto su un altro paese ha il suo documento, e la parte legale sa di ogni paese nuovo; dove un paese non ha un pacchetto fiscale, una persona ha detto che un professionista leggerà ogni documento. Rispondono due script di `emberdoor-tax`, anche per le ondate di altri piani quando il progetto tiene i loro registri |
 
 Il playbook di audit esegue `evidence-verifier` per ogni risultato con `opus`/`xhigh` e due lenti
 (confutazione, raggiungibilità), e in caso di evidenza ambigua ricade su *refuted*.

@@ -16,6 +16,7 @@
 import { readRegisters, run } from '../lib/command.mjs';
 import { figures, figuresPaper } from '../lib/figures.mjs';
 import { kernel } from '../lib/kernel.mjs';
+import { uncoveredCountries } from '../lib/uncovered-papers.mjs';
 
 function money(root) {
   const { currency, decimals } = kernel.config(root).accounting ?? {};
@@ -35,6 +36,6 @@ run({
     const missing = [...(books ? [] : [`which currency are the books in, and with how many decimals? (accounting.currency and accounting.decimals in ${kernel.stateName(root)}/config.json)`]), ...(mine.length || report.unmeasured.length ? [] : [`tax-figures has no figure for ${kernel.brief(period)}`])];
     if (missing.length || report.unmeasured.length || report.findings.length) return { ...report, unmeasured: [...report.unmeasured, ...missing] };
     const found = figures(root, { ...rows, 'tax-figures': mine }, { ...books, on });
-    return { ...report, findings: found.findings, unmeasured: found.unmeasured, notes: [`${mine.length} figure${mine.length === 1 ? '' : 's'} for ${kernel.brief(period)}.`], paper: () => figuresPaper(root, found, { period, currency: books.currency }) };
+    return { ...report, findings: found.findings, unmeasured: found.unmeasured, notes: [`${mine.length} figure${mine.length === 1 ? '' : 's'} for ${kernel.brief(period)}.`], paper: () => figuresPaper(root, found, { period, currency: books.currency, uncovered: uncoveredCountries(root, on).countries }) };
   },
 });
