@@ -1,6 +1,6 @@
 {
   "plugin": "emberdoor-people",
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
   "tasks": [
     {
@@ -33,23 +33,99 @@
     },
     {
       "id": "plan-learning-for-a-gap",
-      "title": "Turn a skills gap into a dated learning plan with exercises in the project",
+      "title": "Turn a skills gap into a learning plan with exercises in the project",
       "driver": "H",
       "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-032",
-      "covered": false,
-      "reason": "Not built. The gap is found by plan-capacity; the plan that closes it is the next slice of M120.",
-      "assets": [],
-      "tests": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/learning-plan-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-learning/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/learning-plan.test.mjs"
+      ]
     },
     {
-      "id": "check-job-ads-onboarding-offboarding",
-      "title": "Check pay information in a job ad, onboarding, and that access ends by the leave date",
+      "id": "check-job-ad-pay",
+      "title": "Check pay information in a job ad, and its range against the band of the role",
+      "driver": "R",
+      "source": "ROADMAP.md, M28; docs/research/parity/claude-skills-business.md, REQ-K410B-032",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/job-ad-check.mjs"
+        },
+        {
+          "type": "check",
+          "path": "registers/pay-bands.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/check-hiring/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/people-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "find-applicant-ranking",
+      "title": "Find scripts and prompts that rank applicants, and ask emberdoor-legal",
       "driver": "R",
       "source": "ROADMAP.md, M28",
-      "covered": false,
-      "reason": "Not built. It belongs to M28, which extends this plugin.",
-      "assets": [],
-      "tests": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/screening-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/people-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "close-access-of-leavers",
+      "title": "Check that access ends by the last day of a leaver",
+      "driver": "R",
+      "source": "ROADMAP.md, M28",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/joiners-leavers.json"
+        }
+      ],
+      "tests": [
+        "test/people-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "review-access",
+      "title": "Review the accounts of a system, each with a decision and an owner",
+      "driver": "R",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-027",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/access-review.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/review-access/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/access-review.test.mjs"
+      ]
     }
   ]
 }

@@ -132,6 +132,9 @@ M2 gate:
 A criterion whose check was **not run** is reported as `unverified`, never as met. Running the
 check is cheaper than the meeting caused by reporting it wrong.
 
+A benefit is reported as reached only when `emberdoor-business:track-benefits` computes `met` for it, with the measured value, the
+day and the source beside it. Delivered work with no measurement is "delivered, benefit not measured".
+
 ## Step 6 — Blockers
 
 ```bash

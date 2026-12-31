@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The twenty-five versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The twenty-eight versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -38,12 +38,12 @@ Remove `failureScenario` and the artifact is rejected. A finding without one is 
 the schema refuses it — with no human in the loop, because the rejection goes straight back to the
 agent that wrote it.
 
-Every artifact schema requires `schema` and `producedBy`; `pack.v2`, `pack.v3` and `pack.v4` describe a data file a plugin
-ships, so they require `schema` only. Every one of the twenty-five sets
+Every artifact schema requires `schema` and `producedBy`; `pack.v2`, `pack.v3`, `pack.v4` and `pack.v6` describe a data file a plugin
+ships, so they require `schema` only. Every one of the twenty-eight sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The twenty-five contracts
+## The twenty-eight contracts
 
 They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -65,7 +65,7 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to `pass`, `review`, `fail` or `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | A jurisdiction, tax or standard pack read by the kernel pack loader (a data file, not a blackboard artifact; no `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `pack.v3` | The older form of a stack pack, also a data file, still run by [`emberdoor stacks`](/en/how-to/check-a-stack/). The schema also describes an industry pack, which this version refuses because nothing reads it yet | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
-| `pack.v4` | Experimental: it can still change in place, in any release, until it is frozen. A stack pack, also a data file, run by [`emberdoor stacks`](/en/how-to/check-a-stack/). It adds what code of the project runs, the checks a tool waits for, and the totals a tool prints | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary`, `stack` |
+| `pack.v6` | Experimental: it can still change in place, in any release, until it is frozen. A stack pack, also a data file, run by [`emberdoor stacks`](/en/how-to/check-a-stack/). It adds what code of the project runs, the checks a tool waits for, and the totals a tool prints | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary`, `stack` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
 | `design.v1` | A design record written before code: intent, options weighed, who decided, and as-built behaviour labelled as observed | `intent`, `why`, `size`, `goals`, `approaches` |
 | `plan.v2` | Ordered tasks with files, interfaces and test steps; `plan.v1` (waves and gates) stays valid and unchanged | `goal`, `reuseSearch`, `tasks` |
@@ -75,6 +75,8 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `environment.v1` | One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
 | `signal.v1` | A consequence for another domain, asked as a question to its owner. At most 3 for one agent in one wave | `id`, `domain`, `suggestedOwner`, `claim` (≤300), `basis`, `evidence`, `asksFor`, `urgency`, `trigger` |
 | `change-impact.v1` | The files each department must change because of one deliberate change, read by [`emberdoor impact check`](/en/how-to/trace-a-change/) | `id`, `change`, `departments` (**at least 1**) |
+| `graph.v1` | The files of a project and the relations between them: names, never contents. Written and read by `emberdoor-graph` | `producedBy` aside: `roots`, `build`, `nodes`, `edges`, `groups` |
+| `pack.v4` | `pack.v2` plus, for a re-read, the official text a control was read against and the day (a data file; no `producedBy`) | `pack`, `controls` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -158,7 +160,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the twenty-five contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the twenty-eight contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.

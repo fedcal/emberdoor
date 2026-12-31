@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v4",
+  "schema": "pack.v6",
   "pack": {
     "id": "jvm",
     "kind": "stack",

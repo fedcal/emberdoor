@@ -1,0 +1,101 @@
+{
+  "_comment": "Words that say a requirement or a backlog item touches a price, personal data, a market or a policy, in English and Italian. A list of ours: a miss is possible, so the skills also ask. `patterns` are regular expressions; <country> stands for the name of a country or region in English or Italian. `events` are rows of emberdoor-core data/change-links.json; null accepts any event.",
+  "subjects": [
+    {
+      "id": "pricing",
+      "events": [
+        "pricing-change"
+      ],
+      "terms": [
+        "price",
+        "prices",
+        "pricing",
+        "price list",
+        "discount",
+        "discounts",
+        "subscription fee",
+        "tariff",
+        "prezzo",
+        "prezzi",
+        "listino",
+        "sconto",
+        "sconti",
+        "tariffa",
+        "tariffe",
+        "canone",
+        "fee",
+        "fees",
+        "monthly cost",
+        "yearly cost",
+        "costo mensile",
+        "costo annuale",
+        "rincaro",
+        "rincari"
+      ],
+      "patterns": [
+        "[€£$]\\s?\\d[\\d.,]*",
+        "\\d[\\d.,]*\\s?(?:€|euros?|EUR|USD|GBP|CHF|dollars?|dollari|pounds?|sterline)(?!\\p{L})"
+      ]
+    },
+    {
+      "id": "data",
+      "events": [
+        "new-personal-data-field"
+      ],
+      "terms": [
+        "personal data",
+        "email address",
+        "phone number",
+        "date of birth",
+        "home address",
+        "health data",
+        "dati personali",
+        "indirizzo email",
+        "numero di telefono",
+        "data di nascita",
+        "codice fiscale",
+        "dati sanitari"
+      ],
+      "patterns": [
+        "(?<!\\p{L})(?:collect|ask|store|save|record|request|require|need|raccogli\\p{L}*|racc\\p{L}*|chied\\p{L}*|richied\\p{L}*|salva\\p{L}*|registra\\p{L}*|memorizza\\p{L}*)(?!\\p{L})[^.\\n]{0,60}(?<!\\p{L})(?:e-?mail|phone|address|birthda\\p{L}+|birth date|full name|surname|last name|gender|nationality|salary|telefono|cellulare|indirizz\\p{L}+|cognome|sesso|genere|nazionalità|stipendio|nascita)(?!\\p{L})"
+      ]
+    },
+    {
+      "id": "markets",
+      "events": [
+        "new-market"
+      ],
+      "terms": [
+        "new market",
+        "new markets",
+        "new country",
+        "new countries",
+        "nuovo mercato",
+        "nuovi mercati",
+        "nuovo paese",
+        "nuovi paesi"
+      ],
+      "patterns": [
+        "(?<!\\p{L})(?:launch|open|expand|sell|ship|shipping|enter|available|roll\\s?out|deliver|lanci\\p{L}*|apri\\p{L}*|vend\\p{L}*|espand\\p{L}*|spedi\\p{L}*|entra\\p{L}*|disponibil\\p{L}+)(?!\\p{L})[^.\\n]{0,40}?(?<!\\p{L})(?:in|into|to|across|a|nel|nella|nell'|negli|nei)\\s*(?:the\\s+|gli\\s+)?<country>(?!\\p{L})"
+      ]
+    },
+    {
+      "id": "policy",
+      "events": null,
+      "terms": [
+        "refund policy",
+        "return policy",
+        "cancellation policy",
+        "privacy policy",
+        "terms of service",
+        "terms of sale",
+        "politica di rimborso",
+        "politica di reso",
+        "diritto di recesso",
+        "informativa privacy",
+        "condizioni di vendita",
+        "condizioni d'uso"
+      ]
+    }
+  ]
+}

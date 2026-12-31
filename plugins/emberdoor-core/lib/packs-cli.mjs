@@ -9,7 +9,8 @@
  *   emberdoor packs check <ref> [--control <id>]          run the controls' checks[]: check-result.v1 JSON
  *
  * Exit codes: 0 clean, 1 problems (a pack not loaded, an [UNVERIFIED] crosswalk, a check that failed),
- * 2 could not measure (no pack found, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
+ * 2 could not measure (no pack found, with the reason on standard error, an unknown ref, an unreadable profile, a profile
+ * with no known fact, a check that could not measure).
  * <ref> is "kind/id", or "id" when only one kind has it. --plugins-dir overrides discovery.
  */
 
@@ -19,6 +20,7 @@ import path from 'node:path';
 import {
   loadEnabledPacks, findPack, resolvePack, controlsOf, applicability, allowedStatuses, runControlChecks,
 } from './packs.mjs';
+import { factKnown } from './pack-rules.mjs';
 import { pluginNamed } from './names.mjs';
 import { currentProduct, packSources } from './plugins.mjs';
 import { COMMAND } from './stack-packs/detect.mjs';
@@ -46,6 +48,23 @@ function noPacks(pluginsDir) {
   return `No enabled plugin has packs. ${off.length
     ? `${off.join(', ')} is installed but not enabled in this project: enable it`
     : `Install and enable ${pluginNamed(currentProduct(), 'legal')}`}, then run this command again.`;
+}
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** The facts of a profile file. The documented file keeps them under `facts`; a flat one is read too. Throws on anything else. */
+function readProfile(file) {
+  const doc = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8').replace(/^\uFEFF/, ''));
+  if (!isObject(doc)) throw new Error('it is not a JSON object');
+  if (!('facts' in doc)) return doc;
+  if (!isObject(doc.facts)) throw new Error('"facts" is not an object');
+  return doc.facts;
+}
+
+/** A text when nothing in the profile can decide a predicate: otherwise the list of undetermined controls has no cause. */
+function profileNote(profile, format) {
+  if (Object.entries(profile).some(([fact, v]) => typeof v === 'boolean' && factKnown(fact, format))) return null;
+  return 'The profile has no known fact set to true or false, so every control that depends on one is undetermined. Facts are written "markets.us": true, at the top of the file or under "facts"; the names are in PACK-FORMAT.md of the legal plugin.';
 }
 
 /** Run the subcommand; returns the exit code. `out` and `errOut` take one string each. */
@@ -82,8 +101,9 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
   if (opt.sub === 'show') {
     let profile = null;
     if (opt.profile) {
-      try { profile = JSON.parse(fs.readFileSync(path.resolve(opt.profile), 'utf8').replace(/^﻿/, '')); } catch (e) { errOut(`cannot read profile: ${e.message}`); return 2; }
+      try { profile = readProfile(opt.profile); } catch (e) { errOut(`cannot read profile: ${e.message}`); return 2; }
     }
+    const note = profile && profileNote(profile, resolved.format);
     const today = new Date().toISOString().slice(0, 10);
     const applies = (c) => {
       const answer = applicability(resolved, c, profile);
@@ -91,8 +111,9 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
       return start ? { ...answer, start } : answer;
     };
     const shown = controls.map((c) => ({ ...c, allowedStatuses: allowedStatuses(c), ...(profile ? { applicability: applies(c) } : {}) }));
-    out(JSON.stringify({ ...resolved, controls: shown, inheritedControls: undefined, subdivisions: resolved.subdivisions.map(({ id, name, appliesWhen }) => ({ id, name, appliesWhen })) }, null, 2));
-    return 0;
+    out(JSON.stringify({ ...(note ? { profileNote: note } : {}), ...resolved, controls: shown, inheritedControls: undefined, subdivisions: resolved.subdivisions.map(({ id, name, appliesWhen }) => ({ id, name, appliesWhen })) }, null, 2));
+    if (note) errOut(note);
+    return note ? 2 : 0;
   }
   if (resolved.stack) { errOut(`${resolved.key} is a stack pack: run it with ${COMMAND} stacks check ${resolved.id}`); return 2; }
   const results = [];

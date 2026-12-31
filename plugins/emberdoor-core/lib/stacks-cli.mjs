@@ -115,7 +115,7 @@ function list(o, { packs, plugins, problems }) {
 
 /* ---------------------------------------------------------------- show */
 
-/** What code of the project a pack runs: the text of pack.v4, null for none. An older pack with tools does not say. */
+/** What code of the project a pack runs: the text of pack.v6, null for none. An older pack with tools does not say. */
 function runsCode({ stack }) {
   if (stack.runsCode !== undefined) return stack.runsCode;
   return stack.tools.length ? 'this pack does not say what code of this project its tools run. A tool reads the configuration of the project, which can be a program' : null;

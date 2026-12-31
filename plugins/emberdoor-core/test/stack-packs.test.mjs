@@ -16,7 +16,7 @@ import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { findStacks, knownStacks, proposal } from '../lib/stack-packs/detect.mjs';
 import { locateTool, runTool } from '../lib/stack-packs/tools.mjs';
 import { runPack, verifyCommands } from '../lib/stack-packs/run.mjs';
-import { PLUGINS, TOOL, add, cleanUp, cli, npmTool, pluginsWith, project, snapshot, stackPack, stackPack4, tree } from './stack-pack-helpers.mjs';
+import { PLUGINS, TOOL, add, cleanUp, cli, npmTool, pluginsWith, project, snapshot, stackPack, stackPack6, tree } from './stack-pack-helpers.mjs';
 
 const SCHEMAS = path.join(PLUGINS, 'emberdoor-core', 'schemas');
 const messages = (doc, file = 'example.json') => packProblems(doc, { file }).map((p) => p.message);
@@ -482,10 +482,10 @@ describe('the command', () => {
   });
 });
 
-describe('before a tool starts (pack.v4)', () => {
+describe('before a tool starts (pack.v6)', () => {
   const SCRIPT = { ...CHECK, id: 'settings', kind: 'script', target: 'scripts/look.mjs' };
   const ran = "require('node:fs').writeFileSync('RAN', ''); console.log('read src/a.x');";
-  const packs = (answer, over = {}) => pluginsWith([stackPack4({ runsCode: 'The configuration of the linter is a program.', checks: [SCRIPT], tools: [{ ...TOOL, after: ['settings'] }], ...over })],
+  const packs = (answer, over = {}) => pluginsWith([stackPack6({ runsCode: 'The configuration of the linter is a program.', checks: [SCRIPT], tools: [{ ...TOOL, after: ['settings'] }], ...over })],
     { 'scripts/look.mjs': `const a = ${JSON.stringify(answer)}; console.log(JSON.stringify(a)); process.exitCode = a.unknown.length ? 2 : a.findings.length;` });
   const start = (plugins, extra = []) => {
     const root = project({ 'deno.json': {}, 'src/a.x': '', ...npmTool('lint-x', ran) });
@@ -516,8 +516,8 @@ describe('before a tool starts (pack.v4)', () => {
   });
 
   test('what the schema cannot say: an unknown check to wait for, a total with no count', () => {
-    assert.ok(messages(stackPack4({ tools: [{ ...TOOL, after: ['none'] }] })).some((m) => /waits for "none", which is not a check/.test(m)));
-    assert.ok(messages(stackPack4({ tools: [{ ...TOOL, output: { ...TOOL.output, totals: [{ pattern: 'x' }] } }] })).some((m) => /no group named count/.test(m)));
-    assert.deepEqual(messages(stackPack4({ checks: [CHECK], tools: [{ ...TOOL, after: ['lock'] }] })), []);
+    assert.ok(messages(stackPack6({ tools: [{ ...TOOL, after: ['none'] }] })).some((m) => /waits for "none", which is not a check/.test(m)));
+    assert.ok(messages(stackPack6({ tools: [{ ...TOOL, output: { ...TOOL.output, totals: [{ pattern: 'x' }] } }] })).some((m) => /no group named count/.test(m)));
+    assert.deepEqual(messages(stackPack6({ checks: [CHECK], tools: [{ ...TOOL, after: ['lock'] }] })), []);
   });
 });

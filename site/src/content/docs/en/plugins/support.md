@@ -46,12 +46,20 @@ The minimum is `support.experience.minResponses` in `.emberdoor/config.json`. It
 | 1 | a defect: a figure typed by hand, a score off the scale, more answers than people asked, or a column that could hold personal data. Nothing is printed |
 | 2 | a figure was withheld or could not be computed. It is not a pass. It wins over 1, and defects are still printed |
 
-When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+This table is for `experience-metrics.mjs`. When another check of this plugin has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `journey-designer` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `support-analyst` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `journey-designer` | Use when a customer journey map or service blueprint is created or revised across departments, each stage with an owner, a metric and graded evidence, each step with a failure path. Do not use for the flow inside an interface (ux-architect) or to learn an unfamiliar business domain (domain-researcher). | `review.v1` → `.emberdoor/blackboard/<wave>/journey-designer.json` |
+| `support-analyst` | Use when a support-ticket export needs triage, ticket service levels checking, or customer replies drafting from a versioned policy. Do not use for repository issues and pull requests (issue-triager) or public social replies (social-manager). | `review.v1` → `.emberdoor/blackboard/<wave>/support-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills

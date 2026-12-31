@@ -15,6 +15,17 @@ export const NOT_COVERED = 'whether a cue matches the instant of the voice, whet
 /** Starting values from an English guide (data/starting-values.json). Not Italian figures. */
 const DEFAULTS = Object.fromEntries(['maxLineChars', 'maxLines', 'maxCps'].map((key) => [key, startingValue(key)]));
 
+/** The words in groups that a report line can hold whole, so that none of them is cut away. */
+const GROUP_CHARS = 700;
+const grouped = (words) => words.reduce((groups, w) => {
+  const last = groups.at(-1);
+  return last && last.length + w.length < GROUP_CHARS ? [...groups.slice(0, -1), `${last} ${w}`] : [...groups, w];
+}, []);
+function noteWords(report, label, words, where) {
+  const groups = grouped(words);
+  groups.forEach((g, i) => note(report, `${label}: ${words.length} ${words.length === 1 ? 'word' : 'words'} ${where}${groups.length > 1 ? ` (${i + 1} of ${groups.length})` : ''}: ${g}`));
+}
+
 export function checkSubtitleFile(report, file, { config = {}, duration, script, language, label = file }) {
   let source;
   try { source = fs.readFileSync(file, 'utf8'); } catch (e) { unmeasured(report, label, `cannot be read (${e.code ?? e.message})`); return; }
@@ -36,10 +47,10 @@ export function checkSubtitleFile(report, file, { config = {}, duration, script,
   if (diff.tooLong) { unmeasured(report, label, 'too long to compare with the script'); return; }
   const isNumber = (w) => /\d/.test(w);
   const numbers = [...diff.missing.filter(isNumber).map((w) => `${w} (in the script only)`), ...diff.added.filter(isNumber).map((w) => `${w} (in the subtitles only)`)];
-  if (numbers.length) defect(report, label, `numbers differ from the approved script: ${numbers.join(', ')}`);
+  for (const g of grouped(numbers.map((n, i) => (i < numbers.length - 1 ? `${n},` : n)))) defect(report, label, `numbers differ from the approved script: ${g}`);
   const other = (list) => list.filter((w) => !isNumber(w));
-  if (other(diff.missing).length) note(report, `${label}: in the script and not in the subtitles: ${other(diff.missing).join(' ')}`);
-  if (other(diff.added).length) note(report, `${label}: in the subtitles and not in the script: ${other(diff.added).join(' ')}`);
+  noteWords(report, label, other(diff.missing), 'in the script and not in the subtitles');
+  noteWords(report, label, other(diff.added), 'in the subtitles and not in the script');
 }
 
 if (startedDirectly(import.meta.url)) {

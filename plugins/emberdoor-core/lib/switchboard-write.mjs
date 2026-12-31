@@ -114,8 +114,8 @@ export const quoteReadings = (cmd) => (/\\["\\$`\n]/.test(String(cmd)) ? [{ dqEs
 /** The letters that follow a `$( … )` at once, with SUBST for what is not a plain letter among them. */
 const GLUED = (cmd, at) => /^[^\s;|&()<>$`'"\\]*[$`'"\\]?/.exec(cmd.slice(at, at + 256))[0].replace(/[$`'"\\]$/, SUBST);
 
-/** Decode the body of an ANSI-C `$'…'` string. */
-function decodeAnsiC(body) {
+/** Decode the body of an ANSI-C `$'…'` string. It ends at a NUL, as in bash. */
+export function decodeAnsiC(body) {
   let out = '';
   for (let i = 0; i < body.length; i += 1) {
     const ch = body[i];
@@ -134,7 +134,7 @@ function decodeAnsiC(body) {
     if (n === 'c' && i + 2 < body.length) { out += String.fromCharCode(body.charCodeAt(i + 2) & 0x1f); i += 2; continue; }
     out += SUBST; i += 1; // an escape we do not know: it could be anything
   }
-  return out;
+  return out.split('\0', 1)[0];
 }
 
 /**
@@ -659,7 +659,7 @@ export function writeTargets(seg, state) {
   }
   if (name === 'git') {
     const g = gitParts(args, state);
-    if (g.sub === 'mv' && g.operands.length) add(g.operands[g.operands.length - 1], g.cwd);
+    if (g.sub === 'mv') for (const o of g.operands) add(o, g.cwd); // each source leaves its place, as with mv
     // `clean` deletes the untracked paths it is given: `git clean -fdx .emberdoor` (issue #169).
     const dryRun = g.sub === 'clean' && g.rest.some((a) => a === '--dry-run' || /^-[A-Za-z]*n/.test(a));
     if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun) for (const t of g.operands) add(t, g.cwd);

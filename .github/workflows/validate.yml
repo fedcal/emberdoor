@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release gate compares each released CHANGELOG section with the one at its tag, and
+          # reads the published cores from their tags.
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -32,7 +36,8 @@ jobs:
         run: node scripts/rename/rename.mjs --check
       - name: Plugin versions, marketplace version and CHANGELOG agree (release gate)
         # Exit 1 when a plugin.json, the marketplace metadata.version, an entry name or the CHANGELOG
-        # heading disagree, naming each file; 2 when nothing could be read. The per-plugin tags that
+        # heading disagree, or a released section differs from its tag, naming each; 2 when something
+        # could not be read. The per-plugin tags that
         # dependency ranges resolve against are created from these same numbers by release.yml.
         run: node scripts/release-tags.mjs --check
       - name: No agent carries a static lateral-protocol block (ROADMAP M14)

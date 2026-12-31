@@ -32,7 +32,19 @@ Styling decisions beyond wiring up the project's existing pattern, accessibility
 state architecture spanning more than one feature (`solution-architect`). This skill does
 not install dependencies and never adds one.
 
-## Step 0 — Refuse to guess
+## Step 0 — Does it exist already?
+
+Search the source first, with the words for what it shows and then with the name you were given. It finds a component
+under another name, by its synonyms:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/skills/find-existing-code/scripts/find-existing.mjs" "price tag"
+```
+
+Open the candidates. **One does the job**: say so, with its place, and stop; use it or extend it. **None does**: go on, and
+write in the hand-over what you found and why it does not fit. Exit 2 means that a part was not searched: name it.
+
+## Step 0b — Refuse to guess
 
 Do not write a single line until every probe below has an answer. If `node_modules` is not
 installed, stop and report that: capability detection is impossible and any output would be

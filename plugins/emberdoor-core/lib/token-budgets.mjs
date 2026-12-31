@@ -42,22 +42,24 @@ function lowestBudgets(budgets) {
 }
 
 /**
- * Compare each budget with measured usage labelled for it; with none, fall back to the caller's
- * estimate and say so. Returns the warnings, each stating its basis.
+ * How much of each budget is used: measured usage labelled for it; with none, the caller's estimate,
+ * called so; with neither, `used` and `basis` are null, which is not the same as 0.
  *
  * A wave or workflow named after the product is one thing under all of our names (names.mjs): its
  * usage is added up, and when several keys name it the lowest limit is the one that counts.
  */
-export function budgetWarnings(budgets, summary, estimate = () => 0) {
-  const out = [];
+export function budgetUse(budgets, summary, estimate = () => 0) {
   const total = (list) => list.reduce((a, b) => a + b, 0);
-  for (const [name, b] of lowestBudgets(budgets)) {
+  return lowestBudgets(budgets).map(([name, b]) => {
     const names = [name, ...idAliases(name)];
     const table = b.scope === 'workflow' ? summary.byWorkflow : summary.byWave;
     const rows = names.map((n) => table[n]).filter(Boolean);
     const measured = rows.length ? total(rows.map((r) => r.input + r.output + r.cacheRead + r.cacheCreation)) : null;
-    const used = measured ?? total(names.map((n) => estimate(n, b)));
-    if (used > b.tokens) out.push({ budget: name, scope: b.scope, used, limit: b.tokens, basis: measured === null ? 'estimated' : 'measured' });
-  }
-  return out;
+    const used = measured ?? (total(names.map((n) => estimate(n, b))) || null);
+    return { budget: name, scope: b.scope, used, limit: b.tokens, basis: measured !== null ? 'measured' : used === null ? null : 'estimated' };
+  });
 }
+
+export const isPassed = (use) => use.used !== null && use.used > use.limit;
+/** The budgets that were passed, each stating its basis. */
+export const budgetWarnings = (...args) => budgetUse(...args).filter(isPassed);

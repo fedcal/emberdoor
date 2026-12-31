@@ -1,5 +1,5 @@
 /**
- * What the schemas of pack.v3 and pack.v4 cannot say about a stack pack (ROADMAP M104). Node standard library only.
+ * What the schemas of pack.v3 and pack.v6 cannot say about a stack pack (ROADMAP M104). Node standard library only.
  *
  *   stackProblems(doc, { id, pluginRoot, today })   every rule the file breaks, as text; [] when none.
  *

@@ -1,0 +1,103 @@
+{
+  "format": "register.1",
+  "id": "access-campaigns",
+  "title": "Access reviews",
+  "purpose": "Which system was reviewed, from which export, by whom and until when?",
+  "boundary": "A clean check says each review names its export, its reviewer and its days. Whether every account has a decision is what access-review.mjs reads.",
+  "requirements": [
+    "REQ-K410B-027"
+  ],
+  "fields": {
+    "campaign": {
+      "type": "text",
+      "about": "The name of the review, for example 2027-Q1.",
+      "required": true
+    },
+    "system": {
+      "type": "text",
+      "about": "The system whose accounts are reviewed.",
+      "required": true
+    },
+    "export": {
+      "type": "path",
+      "about": "The list of accounts exported from that system, as a CSV file.",
+      "required": true
+    },
+    "exportedOn": {
+      "type": "date",
+      "about": "The day of the export.",
+      "required": true,
+      "notFuture": true
+    },
+    "accountColumn": {
+      "type": "text",
+      "about": "The column that holds the account.",
+      "required": true
+    },
+    "ownerColumn": {
+      "type": "text",
+      "about": "The column that holds the person who answers for the account.",
+      "required": true
+    },
+    "lastUsedColumn": {
+      "type": "text",
+      "about": "The column that holds the day of the last use, YYYY-MM-DD.",
+      "required": true
+    },
+    "reviewer": {
+      "type": "person",
+      "about": "Who decides on the accounts.",
+      "required": true
+    },
+    "closesOn": {
+      "type": "date",
+      "about": "The day all decisions must be in.",
+      "required": true
+    },
+    "controls": {
+      "type": "list",
+      "about": "The ids of the pack controls this review is evidence for.",
+      "of": {
+        "type": "text"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "system-twice-in-a-review",
+      "kind": "unique",
+      "fields": [
+        "campaign",
+        "system"
+      ],
+      "why": "One system has one export in a review."
+    },
+    {
+      "id": "export-after-the-close",
+      "kind": "compare",
+      "field": "exportedOn",
+      "is": "<=",
+      "than": {
+        "field": "closesOn"
+      },
+      "why": "A list exported after the close was not the one reviewed."
+    }
+  ],
+  "example": [
+    {
+      "id": "q1-repo",
+      "campaign": "2027-Q1",
+      "system": "code repository",
+      "export": "exports/repo-accounts.csv",
+      "exportedOn": "2026-12-15",
+      "accountColumn": "login",
+      "ownerColumn": "owner",
+      "lastUsedColumn": "last_used",
+      "reviewer": "Ada Example",
+      "closesOn": "2099-01-31",
+      "controls": [
+        "gbl-iso27001-a5-15-access"
+      ]
+    }
+  ]
+}

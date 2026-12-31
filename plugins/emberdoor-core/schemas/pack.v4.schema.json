@@ -1,17 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://emberdoor.federicocalo.dev/schemas/pack.v4.schema.json",
-  "title": "Pack (version 4, experimental)",
-  "description": "EXPERIMENTAL: until it is frozen this schema can change in place, in any release; a pack that must not change with it uses pack.v3. A stack pack: how to recognise a technology in a repository, the commands that verify it, the support dates it depends on, the checks and static tools that find defects, and what only a reader can judge. Version 4 adds to pack.v3 what a person must know before it starts (stack.runsCode), the checks a tool waits for (tools[].after) and the totals a tool prints (output.totals). pack.v3 is unchanged, stays loadable, and still holds the industry kind.",
+  "title": "Pack (version 4)",
+  "description": "pack.v2 plus what a re-read needs: a control may say which official text it was read against (source) and on which day (checkedOn), and a source of the pack may carry a note or say that nobody has opened it. pack.v1, pack.v2 and pack.v3 are unchanged and stay loadable. The rules this validator subset cannot express are in lib/pack-rules.mjs. No rate value is ever shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "pack", "boundary", "stack"],
+  "required": [
+    "schema",
+    "pack",
+    "controls"
+  ],
   "properties": {
-    "schema": { "const": "pack.v4" },
+    "schema": {
+      "const": "pack.v4"
+    },
     "pack": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "kind", "name", "scope", "lastReviewed"],
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "scope",
+        "lastReviewed",
+        "sources",
+        "verificationRequired"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -19,424 +33,812 @@
           "maxLength": 60,
           "description": "equals the filename without .json"
         },
-        "kind": { "type": "string", "enum": ["stack"]},
-        "name": { "type": "string", "minLength": 1, "maxLength": 80},
-        "scope": { "type": "string", "minLength": 1},
-        "lastReviewed": {
-          "type": ["string", "null"],
-          "format": "date",
-          "description": "the day a person who works with this reviewed it; null until then"
-        }
-      }
-    },
-    "boundary": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["never", "notCovered"],
-      "description": "what the pack never claims, and what it leaves out",
-      "properties": {
-        "never": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1}
+        "kind": {
+          "type": "string",
+          "enum": [
+            "jurisdiction",
+            "tax",
+            "standard"
+          ]
         },
-        "notCovered": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lastReviewed": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "sources": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1}
-        }
-      }
-    },
-    "stack": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["detect", "runsCode", "verify", "lifecycle", "checks", "tools", "reading"],
-      "description": "A \"needs\" list holds when at least one entry does; without it the item always applies",
-      "properties": {
-        "detect": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["stacks"],
-          "description": "where a project of this technology is: a folder that holds a marker file of one of these stacks",
-          "properties": {
-            "stacks": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 10,
-              "description": "ids of the kernel's data/stacks.json, which holds the marker files; a pack never repeats them",
-              "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60}
-            },
-            "evidence": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 20,
-              "description": "for a framework that shares the marker of its language: at least one entry must hold in that folder too",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["kind", "target"],
-                "properties": {
-                  "kind": { "type": "string", "enum": ["glob", "regex", "json-path"]},
-                  "target": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 300,
-                    "description": "relative to the folder of the marker; may be a glob for every kind"
-                  },
-                  "pattern": { "type": "string", "minLength": 1, "maxLength": 500, "description": "regex only" },
-                  "flags": { "type": "string", "pattern": "^[imsu]*$", "description": "regex only" },
-                  "path": { "type": "string", "minLength": 1, "maxLength": 300, "description": "json-path only: $ .key ['key'] [index]" },
-                  "equals": { "description": "json-path only: the value the path must hold" }
-                }
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "instrument",
+              "url",
+              "checkedOn"
+            ],
+            "properties": {
+              "instrument": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "checkedOn": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "the day somebody read it; null when nobody has, and then note says so"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "description": "what was read there, for which control, and what was not"
               }
             }
           }
         },
-        "runsCode": {
-          "type": ["string", "null"],
-          "minLength": 1,
-          "maxLength": 600,
-          "description": "what code of the project runs when this pack is checked, such as a build script or a configuration that is a program; null when none does. It is printed before anything starts"
+        "verificationRequired": {
+          "type": "string",
+          "minLength": 1
         },
-        "variables": {
-          "type": "array",
-          "maxItems": 10,
-          "description": "words a verify command holds in braces, for example {pm}",
-          "items": {
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "id of a pack of the same kind whose data this pack inherits"
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "watch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stage",
+            "checkedOn"
+          ],
+          "properties": {
+            "stage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "nextEdition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "checkedOn": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "appliesWhen": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "when the whole pack loads; required for kind standard, which names an adopts.* fact and never uses always",
+          "properties": {
+            "always": {
+              "const": true
+            },
+            "allOf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+              }
+            },
+            "anyOf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+              }
+            },
+            "noneOf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "controlId",
+          "theme",
+          "instrument",
+          "requirement",
+          "appliesWhen",
+          "evidenceHints",
+          "severity",
+          "normative",
+          "repoObservable"
+        ],
+        "properties": {
+          "controlId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 80,
+            "description": "unique across every loaded pack; a standard uses std-<standard>-<edition>-<clause>-<short>"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "governance",
+              "privacy",
+              "security",
+              "ai",
+              "accessibility",
+              "licensing",
+              "records",
+              "resilience",
+              "consumer",
+              "tax",
+              "accounting",
+              "employment",
+              "marketing",
+              "quality",
+              "continuity",
+              "integrity",
+              "environment",
+              "health-safety",
+              "service",
+              "project"
+            ]
+          },
+          "instrument": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appliesWhen": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "default", "when"],
+            "description": "appliesWhen predicate (PACK-FORMAT.md §3): every present key must hold; unknown facts make the result undetermined, never false",
             "properties": {
-              "name": { "type": "string", "pattern": "^[a-z][a-z0-9]*$", "maxLength": 20},
-              "default": { "type": "string", "minLength": 1, "maxLength": 60},
-              "when": {
+              "always": {
+                "const": true
+              },
+              "allOf": {
                 "type": "array",
                 "minItems": 1,
                 "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                  "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                }
+              },
+              "anyOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                  "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                }
+              },
+              "noneOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                  "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                }
+              }
+            }
+          },
+          "evidenceHints": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "pattern": "^(code|doc|cmd|config|ask):"
+            }
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "unverifiedCitation": {
+            "type": "boolean"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the day this control was last read against source. Left out when nobody has read it: never a guess"
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "the official text it was read against, for example the Cellar address of a CELEX number"
+          },
+          "edition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "normative": {
+            "type": "string",
+            "enum": [
+              "requirement",
+              "control",
+              "guidance"
+            ],
+            "description": "guidance never yields non-compliant (lib/packs.mjs boundStatus)"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 40,
+            "description": "the department that owns the control, e.g. security, finance, hr"
+          },
+          "mapsTo": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "controlId"
+              ],
+              "description": "a crosswalk; without both source and sourceDate it is [UNVERIFIED] and fails validate-assets",
+              "properties": {
+                "controlId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "equivalent",
+                    "subset",
+                    "superset",
+                    "related"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "sourceDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "target"
+              ],
+              "description": "a runnable check (ROADMAP 4.7): run by the kernel runner lib/checks.mjs into check-result.v1; evidence, never a verdict",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$",
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "script",
+                    "glob",
+                    "regex",
+                    "json-path"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "description": "script: relative to the plugin root; glob, regex, json-path: relative to the project root"
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "regex only"
+                },
+                "flags": {
+                  "type": "string",
+                  "pattern": "^[imsu]*$",
+                  "description": "regex only"
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "description": "json-path only: $ .key ['key'] [index]"
+                },
+                "expect": {
+                  "type": "string",
+                  "enum": [
+                    "present",
+                    "absent"
+                  ],
+                  "description": "absent that finds nothing is heuristic: review, never pass"
+                },
+                "equals": {
+                  "description": "json-path only: the value the path must hold"
+                },
+                "heuristic": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "repoObservable": {
+            "type": "string",
+            "enum": [
+              "full",
+              "partial",
+              "none"
+            ]
+          }
+        }
+      }
+    },
+    "subdivisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "appliesWhen",
+          "controls"
+        ],
+        "description": "a subdivision of the pack, e.g. a US state; its controls apply only when its predicate holds too",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appliesWhen": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "appliesWhen predicate (PACK-FORMAT.md §3): every present key must hold; unknown facts make the result undetermined, never false",
+            "properties": {
+              "always": {
+                "const": true
+              },
+              "allOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                  "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                }
+              },
+              "anyOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                  "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                }
+              },
+              "noneOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                  "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                }
+              }
+            }
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "controlId",
+                "theme",
+                "instrument",
+                "requirement",
+                "appliesWhen",
+                "evidenceHints",
+                "severity",
+                "normative",
+                "repoObservable"
+              ],
+              "properties": {
+                "controlId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$",
+                  "maxLength": 80,
+                  "description": "unique across every loaded pack; a standard uses std-<standard>-<edition>-<clause>-<short>"
+                },
+                "theme": {
+                  "type": "string",
+                  "enum": [
+                    "governance",
+                    "privacy",
+                    "security",
+                    "ai",
+                    "accessibility",
+                    "licensing",
+                    "records",
+                    "resilience",
+                    "consumer",
+                    "tax",
+                    "accounting",
+                    "employment",
+                    "marketing",
+                    "quality",
+                    "continuity",
+                    "integrity",
+                    "environment",
+                    "health-safety",
+                    "service",
+                    "project"
+                  ]
+                },
+                "instrument": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "requirement": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "appliesWhen": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["value", "needs"],
+                  "description": "appliesWhen predicate (PACK-FORMAT.md §3): every present key must hold; unknown facts make the result undetermined, never false",
                   "properties": {
-                    "value": { "type": "string", "minLength": 1, "maxLength": 60},
-                    "needs": {
+                    "always": {
+                      "const": true
+                    },
+                    "allOf": {
                       "type": "array",
                       "minItems": 1,
                       "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": ["kind", "target"],
-                        "properties": {
-                          "kind": { "type": "string", "enum": ["glob", "regex", "json-path"]},
-                          "target": { "type": "string", "minLength": 1, "maxLength": 300},
-                          "pattern": { "type": "string", "minLength": 1, "maxLength": 500},
-                          "flags": { "type": "string", "pattern": "^[imsu]*$" },
-                          "path": { "type": "string", "minLength": 1, "maxLength": 300},
-                          "equals": { "description": "json-path only: the value the path must hold" }
-                        }
+                        "type": "string",
+                        "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                        "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                      }
+                    },
+                    "anyOf": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                        "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
+                      }
+                    },
+                    "noneOf": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z]+\\.[a-z0-9][a-z0-9-]*$",
+                        "description": "a profile fact: a PACK-FORMAT.md §4 fact, or adopts.<id> or site.<id> (PACK-FORMAT.v2.md §4)"
                       }
                     }
                   }
-                }
-              }
-            }
-          }
-        },
-        "verify": {
-          "type": "array",
-          "description": "the commands that say whether the project works. They are shown, never run by the pack; of several for one kind the first whose needs hold is the one",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["kind", "command"],
-            "properties": {
-              "kind": { "type": "string", "enum": ["build", "typecheck", "lint", "test", "audit"]},
-              "command": { "type": "string", "minLength": 1, "maxLength": 200},
-              "needs": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["kind", "target"],
-                  "properties": {
-                    "kind": { "type": "string", "enum": ["glob", "regex", "json-path"]},
-                    "target": { "type": "string", "minLength": 1, "maxLength": 300},
-                    "pattern": { "type": "string", "minLength": 1, "maxLength": 500},
-                    "flags": { "type": "string", "pattern": "^[imsu]*$" },
-                    "path": { "type": "string", "minLength": 1, "maxLength": 300},
-                    "equals": { "description": "json-path only: the value the path must hold" }
+                },
+                "evidenceHints": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(code|doc|cmd|config|ask):"
                   }
-                }
-              }
-            }
-          }
-        },
-        "lifecycle": {
-          "type": "array",
-          "description": "ids of products in data/stack-lifecycle.json. A pack never holds a version or a date of its own",
-          "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$", "maxLength": 40}
-        },
-        "idioms": {
-          "type": "string",
-          "pattern": "^references/[a-z0-9/-]+\\.md$",
-          "maxLength": 200,
-          "description": "a page of the plugin, read on demand"
-        },
-        "checks": {
-          "type": "array",
-          "description": "checks the plugin ships, run by the kernel runner lib/checks.mjs",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["id", "title", "severity", "kind", "target", "failureMode", "remedy", "source"],
-            "properties": {
-              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 40},
-              "title": { "type": "string", "minLength": 1, "maxLength": 120},
-              "severity": { "type": "string", "enum": ["critical", "high", "medium", "low", "info"]},
-              "kind": { "type": "string", "enum": ["script", "glob", "regex", "json-path"]},
-              "target": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 300,
-                "description": "script: relative to the plugin root; the others: relative to the project root"
-              },
-              "args": {
-                "type": "array",
-                "items": { "type": "string", "maxLength": 2000}
-              },
-              "pattern": { "type": "string", "minLength": 1, "maxLength": 500},
-              "flags": { "type": "string", "pattern": "^[imsu]*$" },
-              "path": { "type": "string", "minLength": 1, "maxLength": 300},
-              "expect": { "type": "string", "enum": ["present", "absent"]},
-              "equals": { "description": "json-path only: the value the path must hold" },
-              "heuristic": { "type": "boolean" },
-              "needs": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["kind", "target"],
-                  "properties": {
-                    "kind": { "type": "string", "enum": ["glob", "regex", "json-path"]},
-                    "target": { "type": "string", "minLength": 1, "maxLength": 300},
-                    "pattern": { "type": "string", "minLength": 1, "maxLength": 500},
-                    "flags": { "type": "string", "pattern": "^[imsu]*$" },
-                    "path": { "type": "string", "minLength": 1, "maxLength": 300},
-                    "equals": { "description": "json-path only: the value the path must hold" }
-                  }
-                }
-              },
-              "failureMode": { "type": "string", "minLength": 1, "maxLength": 600, "description": "what goes wrong, and when" },
-              "remedy": { "type": "string", "minLength": 1, "maxLength": 600},
-              "source": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["title", "url", "checkedOn"],
-                "properties": {
-                  "title": { "type": "string", "minLength": 1},
-                  "url": { "type": "string", "format": "uri" },
-                  "checkedOn": { "type": "string", "format": "date" }
-                }
-              }
-            }
-          }
-        },
-        "tools": {
-          "type": "array",
-          "description": "static tools the project already has. A tool that is not there is could-not-measure; nothing is ever downloaded",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["id", "title", "from", "name", "args", "exit", "output", "failureMode", "source"],
-            "properties": {
-              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 40},
-              "title": { "type": "string", "minLength": 1, "maxLength": 120},
-              "from": {
-                "type": "string",
-                "enum": ["npm-package", "path"],
-                "description": "npm-package: a package in the project's node_modules, run with node; path: a program on PATH, outside the project"
-              },
-              "name": { "type": "string", "pattern": "^(@[a-z0-9][a-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 100},
-              "bin": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-                "maxLength": 60,
-                "description": "npm-package only: the command of the package, when it is not named as the package"
-              },
-              "args": {
-                "type": "array",
-                "items": { "type": "string", "maxLength": 300},
-                "description": "one entry each, never read by a shell. {temp} is an empty folder removed afterwards, {file} the file of forEach"
-              },
-              "forEach": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 300,
-                "description": "a glob: the tool runs once for each file of the project it matches, and is skipped when there is none"
-              },
-              "needs": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["kind", "target"],
-                  "properties": {
-                    "kind": { "type": "string", "enum": ["glob", "regex", "json-path"]},
-                    "target": { "type": "string", "minLength": 1, "maxLength": 300},
-                    "pattern": { "type": "string", "minLength": 1, "maxLength": 500},
-                    "flags": { "type": "string", "pattern": "^[imsu]*$" },
-                    "path": { "type": "string", "minLength": 1, "maxLength": 300},
-                    "equals": { "description": "json-path only: the value the path must hold" }
-                  }
-                }
-              },
-              "after": {
-                "type": "array",
-                "minItems": 1,
-                "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 40},
-                "description": "ids of checks of this pack. The tool starts only when each of them found nothing and measured everything"
-              },
-              "exit": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["clean", "findings"],
-                "description": "what its exit codes mean; every other code is could-not-measure",
-                "properties": {
-                  "clean": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": { "type": "integer", "minimum": 0, "maximum": 255}
-                  },
-                  "findings": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": { "type": "integer", "minimum": 0, "maximum": 255}
-                  }
-                }
-              },
-              "output": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["format", "severities"],
-                "properties": {
-                  "format": {
-                    "type": "string",
-                    "enum": ["lines", "json"],
-                    "description": "json: a list of files, each with a list of messages"
-                  },
-                  "stream": { "type": "string", "enum": ["stdout", "stderr"], "description": "stdout when absent" },
-                  "pattern": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500,
-                    "description": "lines only: named groups file, line, severity, code, message; message is required"
-                  },
-                  "looked": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500,
-                    "description": "lines only: a line, on either stream, that names a file the tool looked at. A clean run without one is could-not-measure"
-                  },
-                  "stopped": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500,
-                    "description": "lines only: a line, on either stream, that says the tool could not do its work"
-                  },
-                  "totals": {
-                    "type": "array",
-                    "minItems": 1,
-                    "description": "lines only: lines in which the tool counts its own messages, on either stream. When the number of messages that were read is another, the answer is could-not-measure. A pattern has the group count; with the group unit too it is one line for each part of the project, the same message may be counted in several, the group less holds the repeated ones, and only fewer messages than counted is a difference",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": ["pattern"],
-                      "properties": {
-                        "pattern": { "type": "string", "minLength": 1, "maxLength": 500},
-                        "said": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 40,
-                          "description": "count only the messages of this severity, in the word of the tool"
-                        }
-                      }
-                    }
-                  },
-                  "each": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60,
-                    "description": "json only: the key of the list of messages"
-                  },
-                  "fields": {
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "unverifiedCitation": {
+                  "type": "boolean"
+                },
+                "checkedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "the day this control was last read against source. Left out when nobody has read it: never a guess"
+                },
+                "source": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "the official text it was read against, for example the Cellar address of a CELEX number"
+                },
+                "edition": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "normative": {
+                  "type": "string",
+                  "enum": [
+                    "requirement",
+                    "control",
+                    "guidance"
+                  ],
+                  "description": "guidance never yields non-compliant (lib/packs.mjs boundStatus)"
+                },
+                "owner": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$",
+                  "maxLength": 40,
+                  "description": "the department that owns the control, e.g. security, finance, hr"
+                },
+                "mapsTo": {
+                  "type": "array",
+                  "items": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["file", "message"],
-                    "description": "json only: the keys that hold each value; file is read from the outer object",
+                    "required": [
+                      "controlId"
+                    ],
+                    "description": "a crosswalk; without both source and sourceDate it is [UNVERIFIED] and fails validate-assets",
                     "properties": {
-                      "file": { "type": "string", "minLength": 1, "maxLength": 60},
-                      "line": { "type": "string", "minLength": 1, "maxLength": 60},
-                      "code": { "type": "string", "minLength": 1, "maxLength": 60},
-                      "message": { "type": "string", "minLength": 1, "maxLength": 60},
-                      "severity": { "type": "string", "minLength": 1, "maxLength": 60}
-                    }
-                  },
-                  "severities": {
-                    "type": "array",
-                    "minItems": 1,
-                    "description": "the tool's word for a severity and the one it becomes; \"*\" is any other",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": ["said", "severity"],
-                      "properties": {
-                        "said": { "type": "string", "minLength": 1, "maxLength": 40},
-                        "severity": { "type": "string", "enum": ["critical", "high", "medium", "low", "info"]}
+                      "controlId": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$",
+                        "maxLength": 80
+                      },
+                      "relation": {
+                        "type": "string",
+                        "enum": [
+                          "equivalent",
+                          "subset",
+                          "superset",
+                          "related"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "sourceDate": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                       }
                     }
                   }
-                }
-              },
-              "failureMode": { "type": "string", "minLength": 1, "maxLength": 600},
-              "source": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["title", "url", "checkedOn"],
-                "properties": {
-                  "title": { "type": "string", "minLength": 1},
-                  "url": { "type": "string", "format": "uri" },
-                  "checkedOn": { "type": "string", "format": "date" }
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "kind",
+                      "target"
+                    ],
+                    "description": "a runnable check (ROADMAP 4.7): run by the kernel runner lib/checks.mjs into check-result.v1; evidence, never a verdict",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$",
+                        "maxLength": 40
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "script",
+                          "glob",
+                          "regex",
+                          "json-path"
+                        ]
+                      },
+                      "target": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300,
+                        "description": "script: relative to the plugin root; glob, regex, json-path: relative to the project root"
+                      },
+                      "args": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "description": "regex only"
+                      },
+                      "flags": {
+                        "type": "string",
+                        "pattern": "^[imsu]*$",
+                        "description": "regex only"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300,
+                        "description": "json-path only: $ .key ['key'] [index]"
+                      },
+                      "expect": {
+                        "type": "string",
+                        "enum": [
+                          "present",
+                          "absent"
+                        ],
+                        "description": "absent that finds nothing is heuristic: review, never pass"
+                      },
+                      "equals": {
+                        "description": "json-path only: the value the path must hold"
+                      },
+                      "heuristic": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "repoObservable": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "partial",
+                    "none"
+                  ]
                 }
               }
             }
           }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "validator data, e.g. invoice.requiredFields[], einvoicing, records (retention as a pointer), identifiers; inherited through parent, child keys win"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "description",
+          "source",
+          "sourceDate"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sourceDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      }
+    },
+    "rateTableSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "effectiveFrom",
+        "effectiveTo"
+      ],
+      "description": "a pointer to where rates live; a pack never carries a rate value",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "authority",
+            "user-table"
+          ]
         },
-        "reading": {
-          "type": "array",
-          "description": "what no tool here reports: a reader, person or model, has to look. Never counted as a finding by the command",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["id", "title", "severity", "look", "failureMode", "source"],
-            "properties": {
-              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 40},
-              "title": { "type": "string", "minLength": 1, "maxLength": 120},
-              "severity": { "type": "string", "enum": ["critical", "high", "medium", "low", "info"]},
-              "look": { "type": "string", "minLength": 1, "maxLength": 600, "description": "how to find it" },
-              "failureMode": { "type": "string", "minLength": 1, "maxLength": 600},
-              "source": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["title", "url", "checkedOn"],
-                "properties": {
-                  "title": { "type": "string", "minLength": 1},
-                  "url": { "type": "string", "format": "uri" },
-                  "checkedOn": { "type": "string", "format": "date" }
-                }
-              }
-            }
-          }
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "effectiveTo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "checkedOn": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         }
       }
     }

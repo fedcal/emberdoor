@@ -1,4 +1,5 @@
 {
+  "modules": ["./pane.mjs"],
   "hooks": {
     "SessionStart": [
       {

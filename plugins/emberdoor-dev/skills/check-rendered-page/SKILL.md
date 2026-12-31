@@ -23,6 +23,7 @@ them by hand and ask the person where each comes from.
 
 ## When NOT to use this
 
+- The page is still to be laid out: `design-mobile-first` orders the content first.
 - The question is whether people can do their task: `ux-review`.
 - The question is WCAG conformance (contrast, keyboard, screen reader): `audit-accessibility`. This
   check measures none of it.
@@ -46,6 +47,9 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" dist/index.html --root dist --
 | `--allow 'selector=reason'` | a claimed exception; it is listed as excused, never dropped |
 | `--still-loading 'reason'` | for a page that never stops asking for data; listed as excused, with the requests that were not waited for. Read them: a price list that never came is not a stream |
 | `--browser <path>` | or `EMBERDOOR_BROWSER`; Chrome, Chromium, Edge or Brave |
+| `--targets` | also the size of what a person presses, at widths under 600 px (WCAG 2.2 SC 2.5.8); `design-mobile-first` runs it with 320 and 390 |
+| `--dark` | the dark version, when the styles have one behind `prefers-color-scheme`. Run the check twice, once with it. Contrast is not measured: the run says so |
+| `--stay <seconds>` | wait, and then look whether the page went to another address by itself |
 | `--timeout <seconds>` | limit for the whole run, 180 by default |
 
 Exit 0 clean, 1 findings, 2 could not measure. **2 is not a pass.** It covers: no browser, a browser
@@ -64,7 +68,9 @@ Emberdoor does not install a browser: say which one is needed and let the person
 | `broken-image` | an image element that did not decode |
 | `script-error` | an uncaught exception |
 | `failed-resource` | a file the page asked for and did not get |
-| `sideways-scroll` | the page is wider than the window, with the element that sticks out |
+| `sideways-scroll` | the page, or the scrolling area that fills the window, is wider than the window, with the element that sticks out |
+| `target-size` | with `--targets`: smaller than 24 by 24 CSS pixels, and no exception covers it |
+| `timed-redirect` | a refresh tag that sends the visitor on by itself |
 
 Do not add `--allow` to make a run green. Add it when the person says the thing is meant, with their reason.
 
@@ -126,8 +132,9 @@ data. Pictures and `report.json` stay in the folder printed at the end until som
 - When the address only gains a part, such as `#/login` or `?view=login`, the run prints it as a note and can
   still exit 0: it cannot tell a login from the page you asked for. Read that line.
 - What a worker of the page asks for is not waited for, so data that comes through one may be missing.
-- What a timer does later is not seen: text added, or another page opened, after the page became quiet.
-- Only the light version is opened. If the styles have a dark one (`prefers-color-scheme`), look at it by hand.
+- What a timer does later is not seen, such as text added after the page became quiet. Another page opened later is seen
+  only within the seconds of `--stay`.
+- A dark version that hangs on a button or a class, and not on `prefers-color-scheme`, is not opened by `--dark`.
 - Behind a login, a cookie wall or a click, nothing is measured. Only the state at rest is.
 - Text drawn in a canvas or a picture is not text to this check.
 
