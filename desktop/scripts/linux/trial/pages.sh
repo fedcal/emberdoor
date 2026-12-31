@@ -53,7 +53,9 @@ written() { test -n "$(git -C "$HOME/prova-emberdoor" status --porcelain)"; }
 check '10. the app asks before it writes' test -n "$(question)"
 if asked=$(question) && [ -n "$asked" ]; then
   eval "$(xdotool getwindowgeometry --shell "$asked")"
-  k $((X + WIDTH * 3 / 4)) $((Y + HEIGHT - 18)) 1
+  echo "note the question is at $X,$Y and measures ${WIDTH}x$HEIGHT"
+  # Relative to the window: the position xdotool reports is off by the frame under some window managers.
+  xdotool mousemove --window "$asked" $((WIDTH * 3 / 4)) $((HEIGHT - 18)) click 1
   for _ in $(seq 20); do written && break; sleep 1; done
 fi
 shot 10-written
