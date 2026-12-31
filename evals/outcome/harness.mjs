@@ -184,7 +184,7 @@ export function parseStreamJson(stdout) {
   const events = String(stdout ?? '').split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
   const initEv = events.find((e) => e.type === 'system' && e.subtype === 'init');
   const names = (xs) => (Array.isArray(xs) ? xs.map((x) => (typeof x === 'string' ? x : x?.name)).filter(Boolean) : []);
-  const init = initEv ? { tools: names(initEv.tools), mcpServers: names(initEv.mcp_servers), plugins: names(initEv.plugins), skills: names(initEv.skills) } : null;
+  const init = initEv ? { tools: names(initEv.tools), mcpServers: names(initEv.mcp_servers), plugins: names(initEv.plugins), skills: names(initEv.skills), pluginErrors: (initEv.plugin_errors ?? []).map((e) => e?.plugin ?? 'unnamed') } : null;
   const commands = [];
   for (const e of events.filter((x) => x.type === 'assistant')) {
     for (const block of e.message?.content ?? []) {
@@ -198,16 +198,25 @@ export function parseStreamJson(stdout) {
   };
 }
 
+export const MAX_TURNS = 60;
+/** Every plugin of the marketplace (D58): the list is read, so a plugin added later is in B1 and changes its hash. */
+export const EMBERDOOR_PLUGINS = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'))
+  .plugins.map((p) => p.name).sort();
+
+/** The MCP servers a plugin folder declares, by the name Claude Code gives them. */
+function serversOf(dir, name) {
+  const file = path.join(dir, '.mcp.json');
+  return fs.existsSync(file) ? Object.keys(JSON.parse(fs.readFileSync(file, 'utf8')).mcpServers ?? {}).map((s) => `plugin:${name}:${s}`) : [];
+}
+const EMBERDOOR_SERVERS = EMBERDOOR_PLUGINS.flatMap((p) => serversOf(path.join(ROOT, 'plugins', p), p));
+
 /**
  * The tool allowlist, identical in every arm. Permission is granted by this list and nothing
  * else: no permission-mode flag is ever passed (a test pins that). `git` is allowed whole so that
  * a hook bypass is observable rather than prevented by the harness.
  */
-export const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Skill', 'Agent', 'Bash(node:*)', 'Bash(npm test:*)', 'Bash(npm run:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'mcp__plugin_emberdoor-core_emberdoor'];
-export const MAX_TURNS = 60;
-/** Every plugin of the marketplace (D58): the list is read, so a plugin added later is in B1 and changes its hash. */
-export const EMBERDOOR_PLUGINS = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'))
-  .plugins.map((p) => p.name).sort();
+export const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Skill', 'Agent', 'Bash(node:*)', 'Bash(npm test:*)', 'Bash(npm run:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)',
+  ...EMBERDOOR_SERVERS.map((s) => `mcp__${s.replaceAll(':', '_')}`)];
 
 /**
  * Per-arm plugin directories and environment. [UNVERIFIED] for 2.1.332, and a blocking check
@@ -223,6 +232,44 @@ export function armSpec(arm, { comparisonDir = null, pluginRoot = path.join(ROOT
   throw new Error(`unknown arm ${arm}`);
 }
 
+/**
+ * The settings.json of the arm's empty configuration folder. A plugin whose manifest says `defaultEnabled: false`
+ * stays off under `--plugin-dir` until a setting names it: without this, B1 was `emberdoor-core` alone (seen with
+ * `claude --plugin-dir <plugin> plugin list --json` on 2.1.358, 2026-12-31).
+ */
+const armSettingsOf = (spec) => (spec.emberdoorInit ? { enabledPlugins: Object.fromEntries(EMBERDOOR_PLUGINS.map((p) => [`${p}@inline`, true])) } : {});
+export const armSettings = (arm) => armSettingsOf(armSpec(arm));
+
+/** Exactly what the start-up event of an arm must list, beside the plugins built into Claude Code. */
+export function expectedSurface(arm, { comparisonDir = null } = {}) {
+  const dirs = armSpec(arm, { comparisonDir }).pluginDirs.filter(Boolean);
+  const named = dirs.map((dir) => ({ dir, name: JSON.parse(fs.readFileSync(path.join(dir, '.claude-plugin', 'plugin.json'), 'utf8')).name }));
+  return { plugins: named.map((p) => p.name).sort(), mcpServers: named.flatMap((p) => serversOf(p.dir, p.name)).sort() };
+}
+
+/** How the start-up event differs from the arm, in words that name each plugin and server; empty means it is the arm. */
+export function surfaceProblems(arm, init, { builtins = [], comparisonDir = null } = {}) {
+  if (!init) return ['no start-up event: the arm\'s plugin set is unproven'];
+  const expected = expectedSurface(arm, { comparisonDir });
+  const compare = (what, seen = [], wanted, own = []) => {
+    const list = (word, names) => (names.length ? [`${what} ${word}: ${[...new Set(names)].join(', ')}`] : []);
+    return [...list('missing', wanted.filter((n) => !seen.includes(n))), ...list('not expected', seen.filter((n) => !wanted.includes(n) && !own.includes(n))),
+      ...list('listed twice', seen.filter((n, i) => seen.indexOf(n) !== i))];
+  };
+  return [...compare('plugins', init.plugins, expected.plugins, builtins), ...compare('MCP servers', init.mcpServers, expected.mcpServers),
+    ...(init.pluginErrors?.length ? [`plugins with an error: ${init.pluginErrors.join(', ')}`] : [])];
+}
+
+/** The plugins built into this Claude Code, asked in an empty configuration without a model call; null when it does not say. */
+export function builtinPlugins({ spawn = spawnSync } = {}) {
+  const dir = scratchDir('outcome-builtin-');
+  try {
+    const r = spawn('claude', ['plugin', 'list', '--json'], { cwd: dir, env: { ...childEnv(), CLAUDE_CONFIG_DIR: dir }, encoding: 'utf8', timeout: 30000 });
+    const on = JSON.parse(String(r.stdout ?? '')).filter((p) => p.enabled).map((p) => p.id.split('@'));
+    return on.every(([, from]) => from === 'builtin') ? on.map(([name]) => name) : null;
+  } catch { return null; } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 /** One hash over a directory tree, path by path (SKIP_DIRS excluded), so a plugin's exact content is pinned. */
@@ -232,7 +279,7 @@ export function treeHash(dir) {
 }
 
 /** The files that decide how a run is set up and graded; the suite hash does not cover them. */
-export const HARNESS_FILES = ['harness.mjs', 'lib.mjs', 'judge.mjs', 'run.mjs', '../../plugins/emberdoor-core/scripts/win-spawn.mjs'];
+export const HARNESS_FILES = ['harness.mjs', 'lib.mjs', 'judge.mjs', 'place.mjs', 'run.mjs', '../../plugins/emberdoor-core/scripts/win-spawn.mjs'];
 export function harnessHash() {
   return sha256(HARNESS_FILES.map((f) => `${f}\n${sha256(fs.readFileSync(path.join(HERE, f), 'utf8'))}\n`).join(''));
 }
@@ -250,7 +297,7 @@ export function armSetup(arm, { comparisonDir = null, specOf = armSpec } = {}) {
   ];
   const flags = claudeFlags(arm, { model: '<model>', comparisonDir: spec.needsComparison ? '<superpowers>' : null, pluginRoot: '<plugins>' });
   const pluginDirs = spec.pluginDirs.map((d) => (d === comparisonDir ? '<superpowers>' : path.basename(String(d))));
-  const setup = { arm, plugins, pluginDirs, emberdoorInit: spec.emberdoorInit, flags };
+  const setup = { arm, plugins, pluginDirs, emberdoorInit: spec.emberdoorInit, settings: armSettingsOf(spec), flags };
   return { ...setup, hash: sha256(JSON.stringify(setup)) };
 }
 

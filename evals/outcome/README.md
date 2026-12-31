@@ -21,7 +21,7 @@ what its tests say after the session, never what the session says about itself.
 node evals/outcome/run.mjs                        # dry run: plan, size, MDE, cost envelope; spawns nothing
 node evals/outcome/run.mjs --self-check           # grade every start state and reference solution (no model, ~4 s)
 node evals/outcome/run.mjs --analyse <run.json>   # report a finished run (no model)
-node evals/outcome/run.mjs --probe --model <full id> --max-usd-per-run <n> --max-usd-total <n>   # isolation (2 runs)
+node evals/outcome/run.mjs --probe --model <full id> --claude-version <x.y.z> --max-usd-per-run <n> --max-usd-total <n>   # isolation (2 runs)
 node evals/outcome/run.mjs --execute --model <full id> --isolation-verified \
     --max-usd-per-run <n> --max-usd-total <n> \
     [--arms B0,B1[,B2]] [--k 3] [--split dev|heldout|all] [--limit N] [--out <file>] \
@@ -58,7 +58,7 @@ cannot decide whether Emberdoor helps (MDE 46.7 points).
 
 **Arm identity is recorded (REQ-BENCH-E-018).** The suite hash covers the dataset and its
 fixtures, not the harness. Every run file therefore also carries `harnessHash` (`harness.mjs`,
-`lib.mjs`, `judge.mjs`, `run.mjs`) and, per arm, `armSetup`: the plugin names with a sha256 of
+`lib.mjs`, `judge.mjs`, `place.mjs`, `run.mjs`) and, per arm, `armSetup`: the plugin names with a sha256 of
 each plugin's whole directory, whether `emberdoor init` runs, the argv with placeholders for the
 per-run temp paths and the model, and one hash over all of it. Two runs compare like with like
 only if these match; `--resume` refuses when they do not.
@@ -243,6 +243,16 @@ that itself passes its ceiling ends void and stops the run. A lock (`evals/runs/
 second run of this checkout from starting. `--resume` wants the same per-run ceiling. Exit 2 when runs
 were not made.
 
+**Where it may start (D35).** `--probe` and `--execute` start only in a container or a virtual machine, which
+`place.mjs` recognises, or in a separate account of the computer, which you state with
+`--separate-account <its name>` and which must be the account in use. In all three the home folder must hold
+nothing of a person (keys, logins of other tools, a Claude Code login or settings), exactly one credential
+variable must be set, no other variable may look like a credential, and `claude --version` must be the one
+given with `--claude-version`. It looks at a list of known places: it cannot prove that an account holds
+nothing else. WSL does not count, because it sees the disks of Windows. The shell must be clean: a variable
+that Claude Code sets in the shells it starts (`CLAUDECODE` and two more) stops the run; a shell in which
+someone removed them is not recognised.
+
 **What a run can see.** The grader, `git` and `emberdoor init` get an allowlist of environment
 variables, an empty home and no git configuration; only the `claude` processes also get the
 credential. A run file is written through a list of fields, is not written if it holds the
@@ -258,15 +268,21 @@ exported. Export one of them in the shell that launches the run. Which one is us
 the run is billed.
 
 **Probe.** `--probe --model <full id>` runs the first planned item once per arm, writes
-`evals/runs/<date>-outcome-probe-…json`, prints what each start-up event loaded and exits non-zero
-if any arm is void. It costs two runs. `--isolation-verified` is the maintainer's statement that
+`evals/runs/<date>-outcome-probe-…json` and compares the plugins and the MCP servers of each start-up event
+with the exact set of the arm: none for B0; for B1 every plugin of the marketplace and each server those
+plugins declare. Anything missing, extra, listed twice or loaded with an error is printed by name, the arm is
+void and the exit code is 1. The plugins built into Claude Code are asked of it first, in an empty
+configuration, and are neither required nor counted as extra. The same comparison voids any run of
+`--execute`. Most plugins are off until a setting names them, also with `--plugin-dir`, so B1's configuration
+folder switches each one on; without it B1 was `emberdoor-core` alone (seen on 2.1.358, 2026-12-31, with
+`claude plugin list --json`, no model call). It costs two runs. `--isolation-verified` is the maintainer's statement that
 the probe passed and that the points below were read from it. Verified without a model call on
 2.1.339: `--plugin-dir`, `--max-turns`, `--allowedTools`, `--output-format` and `--model` are
 accepted flags, and `claude plugin list` in a fresh config directory shows built-in plugins only
 (no Emberdoor, no superpowers). Still **[UNVERIFIED]** until the probe, because they need a session:
 
 1. `--plugin-dir <dir>` loads a plugin from a directory for one session (B1: every
-   Emberdoor plugin of the marketplace).
+   Emberdoor plugin of the marketplace). `claude plugin list --json` shows all of them on; no session was started.
 2. A fresh, empty `CLAUDE_CONFIG_DIR` keeps the user's installed plugins (this maintainer has
    Emberdoor and superpowers installed at user level) out of B0 and superpowers out of B1 in a
    real session, not only in `claude plugin list`.
@@ -335,6 +351,7 @@ stacks, and anything a public leaderboard measures. Those need their own suites.
 |---|---|
 | `run.mjs` | CLI: dry run, `--self-check`, `--analyse`, `--execute`; `runEval` with an injected runner |
 | `judge.mjs` | the deterministic checks (pure) |
+| `place.mjs` | where a paid run may start: container, virtual machine or separate account, one credential, clean shell |
 | `harness.mjs` | throwaway repositories, test execution, git facts, stream-json parsing, arm argv |
 | `lib.mjs` | planning, pricing, Wilson, MDE, paired comparison, the pre-registered rule (pure) |
 | `dataset.v1.jsonl` | the frozen items |

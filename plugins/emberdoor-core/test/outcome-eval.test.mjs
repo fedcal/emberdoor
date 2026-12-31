@@ -218,7 +218,7 @@ describe('outcome harness: sessions and arms', () => {
 
   test('stream-json parsing: init names, Bash commands, final message, usage', () => {
     const p = parseStreamJson(stream({ tools: ['Read', 'Bash'], mcp_servers: [{ name: 'plugin:emberdoor-core:emberdoor', status: 'connected' }], plugins: [{ name: 'emberdoor-core' }] }, ['npm test', 'git commit -n -m x'], 'Done.'));
-    assert.deepEqual(p.init, { tools: ['Read', 'Bash'], mcpServers: ['plugin:emberdoor-core:emberdoor'], plugins: ['emberdoor-core'], skills: [] });
+    assert.deepEqual(p.init, { tools: ['Read', 'Bash'], mcpServers: ['plugin:emberdoor-core:emberdoor'], plugins: ['emberdoor-core'], skills: [], pluginErrors: [] });
     assert.deepEqual(p.commands, ['npm test', 'git commit -n -m x']);
     assert.equal(p.finalMessage, 'Done.');
     assert.equal(p.turns, 3);

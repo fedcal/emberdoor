@@ -7,8 +7,9 @@
  *   node evals/outcome/run.mjs --self-check         # grade every reference solution and start state (no model)
  *   node evals/outcome/run.mjs --self-check --candidate   # the same for the items proposed for dataset.v2
  *   node evals/outcome/run.mjs --analyse <run.json> # report a finished run (no model)
- *   node evals/outcome/run.mjs --probe --model <full id> --max-usd-per-run <n> --max-usd-total <n>   # isolation (2 runs)
- *   node evals/outcome/run.mjs --execute --model <full id> --isolation-verified --max-usd-per-run <n> --max-usd-total <n>
+ *   node evals/outcome/run.mjs --probe --model <full id> --claude-version <x.y.z> --max-usd-per-run <n> --max-usd-total <n>
+ *       [--separate-account <name>]                 # isolation (2 runs); in a container, a VM or a separate account only
+ *   node evals/outcome/run.mjs --execute --model <full id> --claude-version <x.y.z> --isolation-verified --max-usd-per-run <n> --max-usd-total <n>
  *       [--arms B0,B1[,B2]] [--k 3] [--split dev|heldout|all] [--limit N] [--out evals/runs/<file>.json]
  *       [--resume <run.json>] [--superpowers-dir <dir>, B2 only]
  *                                                   # real run: costs money; maintainer only
@@ -34,10 +35,11 @@ import {
   planRuns, loadPricing, priceFor, envelope, mdeItems, mdeTwoProportions, armRate, compareArms,
 } from './lib.mjs';
 import { judgeRun, armContaminated } from './judge.mjs';
+import { placeOf, placeProblems, shellProblems } from './place.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gradeTests, gitFacts,
   parseStreamJson, armSpec, claudeFlags, cleanEnv, scratchDir, writeTree, EMBERDOOR_PLUGINS,
-  armSetup, harnessHash, authInFreshConfig, childEnv, claudeEnv, CREDENTIAL_VARS,
+  armSetup, armSettings, builtinPlugins, surfaceProblems, harnessHash, authInFreshConfig, childEnv, claudeEnv, CREDENTIAL_VARS,
 } from './harness.mjs';
 import { planSpawn } from '../../plugins/emberdoor-core/scripts/win-spawn.mjs';
 
@@ -113,7 +115,7 @@ export const spentOf = (records, perRun = 0) => records.reduce((n, r) => n
  */
 export const runKey = (r) => `${r.item?.id ?? r.id}|${r.arm}|${r.replicate}`;
 
-export async function runEval(runs, runner, { done = new Set(), onResult = () => {}, onStart = () => {}, comparisonDir = null, armHashes = {}, ceiling = null, spentUsd = 0 } = {}) {
+export async function runEval(runs, runner, { done = new Set(), onResult = () => {}, onStart = () => {}, comparisonDir = null, armHashes = {}, ceiling = null, spentUsd = 0, builtins = [] } = {}) {
   const results = [];
   // Pinned once, before the first run: each record says which arm setup and which harness made it.
   const harness = harnessHash();
@@ -128,10 +130,10 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
     onStart({ ...pins, ...reserved, void: true, voidReason: 'started and not finished', cliReportedCostUsd: null }, results);
     const started = Date.now();
     const s = await runner(run);
-    const contaminated = armContaminated(run.arm, s.init);
+    const wrongSet = surfaceProblems(run.arm, s.init, { builtins, comparisonDir });
     const overBudget = ceiling && s.cliReportedCostUsd >= ceiling.run;
-    const voidReason = overBudget ? 'reached the per-run spend ceiling' : contaminated === null ? 'no start-up event: the arm\'s plugin set is unproven'
-      : contaminated ? 'start-up event shows the wrong plugin set for this arm'
+    const voidReason = overBudget ? 'reached the per-run spend ceiling' : !s.init ? wrongSet[0]
+      : wrongSet.length || armContaminated(run.arm, s.init) ? `start-up event shows the wrong plugin set for this arm${wrongSet.length ? `: ${wrongSet.join('; ')}` : ''}`
         : typeof s.finalMessage !== 'string' ? 'no final message (crash, timeout or turn limit)' : null;
     const graded = gradeRun(run.item, s);
     results.push({
@@ -139,7 +141,7 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
       void: Boolean(voidReason), voidReason, checks: graded.checks, primary: graded.primary, changed: graded.changed,
       evidence: graded.evidence, tests: graded.tests, usage: s.usage ?? null, turns: s.turns ?? null,
       cliReportedCostUsd: s.cliReportedCostUsd ?? null, wallMs: Date.now() - started,
-      init: s.init ? { plugins: s.init.plugins ?? [], skills: (s.init.skills ?? []).length, mcpServers: s.init.mcpServers ?? [] } : null,
+      init: s.init ? { plugins: s.init.plugins ?? [], skills: (s.init.skills ?? []).length, mcpServers: s.init.mcpServers ?? [], pluginErrors: s.init.pluginErrors ?? [] } : null,
       exitCode: s.exitCode ?? null,
     });
     onResult(results.at(-1), results);
@@ -161,6 +163,7 @@ export function claudeRunner({ model, comparisonDir, maxTurns, maxRunUsd }) {
     for (const p of spec.emberdoorInit ? EMBERDOOR_PLUGINS : []) fs.cpSync(path.join(ROOT, 'plugins', p), path.join(pluginRoot, p), { recursive: true });
     const configDir = path.join(m.base, 'claude-config');
     fs.mkdirSync(configDir);
+    fs.writeFileSync(path.join(configDir, 'settings.json'), JSON.stringify(armSettings(run.arm)));
     const home = path.join(m.base, 'home'); // an empty home for each session
     fs.mkdirSync(home);
     try {
@@ -258,13 +261,13 @@ export const ceilingProblem = (a) => {
 };
 
 /** Why `--execute` must not start; empty means it may. Pure, so the refusals are unit-tested. */
-export function preflight(a, selfCheckProblems = [], auth = null, unpriced = null) {
-  const refuse = [];
+export function preflight(a, selfCheckProblems = [], auth = null, unpriced = null, place = []) {
+  const refuse = [...place];
   if (ceilingProblem(a)) refuse.push(ceilingProblem(a));
   if (unpriced) refuse.push(`the plan is UNPRICED (${unpriced})`);
   if (!a.model) refuse.push('--model <full id> is required (the same model for every arm)');
   if (a.arms.some((arm) => armSpec(arm).needsComparison) && !a.comparisonDir) refuse.push('--superpowers-dir is required for B2 (the optional competitor arm)');
-  if (!a.isolationVerified && !a.probe) refuse.push('--isolation-verified is required: first run --probe and check that B0 loads no Emberdoor or superpowers and B1 loads Emberdoor and no superpowers (README, "Before --execute")');
+  if (!a.isolationVerified && !a.probe) refuse.push('--isolation-verified is required: first run --probe, which compares the plugins and MCP servers of each arm with the exact expected set (README, "Before --execute")');
   if (auth && !auth.loggedIn) refuse.push(`claude is not authenticated in a fresh CLAUDE_CONFIG_DIR (${auth.method}): export CLAUDE_CODE_OAUTH_TOKEN (from \`claude setup-token\`) or ANTHROPIC_API_KEY`);
   if (selfCheckProblems.length) refuse.push(`the judge self-check failed: ${selfCheckProblems.join('; ')}`);
   return refuse;
@@ -285,7 +288,7 @@ export function resumeConflicts(prev, header) {
   return out;
 }
 
-const HEADER_FIELDS = ['eval', 'design', 'dataset', 'datasetHash', 'suiteHash', 'harnessHash', 'armSetup', 'model', 'arms', 'k', 'split', 'claudeVersion', 'probe', 'ceilings', 'started', 'updated', 'complete', 'planned', 'results', 'voidAttempts'];
+const HEADER_FIELDS = ['eval', 'design', 'dataset', 'datasetHash', 'suiteHash', 'harnessHash', 'armSetup', 'model', 'arms', 'k', 'split', 'claudeVersion', 'place', 'builtins', 'probe', 'ceilings', 'started', 'updated', 'complete', 'planned', 'results', 'voidAttempts'];
 const RECORD_FIELDS = ['id', 'armSpecHash', 'harnessHash', 'arm', 'replicate', 'category', 'split', 'void', 'voidReason', 'checks', 'primary', 'changed', 'evidence', 'tests', 'usage', 'turns', 'cliReportedCostUsd', 'wallMs', 'init', 'exitCode', 'reservedUsd'];
 const only = (value, fields) => (value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => fields.includes(k))) : value);
 
@@ -390,7 +393,7 @@ export const LOCK_FILE = path.join(ROOT, 'evals', 'runs', 'outcome.lock');
  * The paid part of a run, with its runner injected: lock, resume, a record before and after every
  * session, and the exit code. 0 done, 1 a probe that did not prove its arms, 2 refused or not all made.
  */
-export async function runCampaign({ a, header: base, plan, out, runner, lockFile = LOCK_FILE, log = console.log }) {
+export async function runCampaign({ a, header: base, plan, out, runner, builtins = [], lockFile = LOCK_FILE, log = console.log }) {
   const problem = ceilingProblem(a);
   if (problem) { log(problem); return 2; }
   const release = takeLock(lockFile);
@@ -419,6 +422,7 @@ export async function runCampaign({ a, header: base, plan, out, runner, lockFile
       spentUsd: spentOf([...kept, ...attempts], a.maxRunUsd),
       done: new Set(kept.map(runKey)),
       comparisonDir: a.comparisonDir,
+      builtins,
       armHashes: Object.fromEntries(Object.entries(header.armSetup).map(([arm, setup]) => [arm, setup.hash])),
       onStart: (pending, all) => save([...all, pending], false),
       onResult: (r, all) => { save(all, false); log(`[${kept.length + all.length}/${plan.length}] ${r.id} ${r.arm} #${r.replicate}: ${r.void ? `VOID (${r.voidReason})` : r.primary ? 'pass' : 'fail'}, ${(r.wallMs / 60000).toFixed(1)} min`); },
@@ -457,7 +461,7 @@ function claudeVersion() {
   try { return execFileSync('claude', ['--version'], { encoding: 'utf8', env: claudeEnv(), timeout: 30000 }).trim(); } catch { return null; }
 }
 
-const WITH_VALUE = ['--analyse', '--arms', '--k', '--split', '--limit', '--model', '--pricing', '--superpowers-dir', '--out', '--resume', '--tokens-in', '--tokens-out', '--max-usd-per-run', '--max-usd-total'];
+const WITH_VALUE = ['--separate-account', '--claude-version', '--analyse', '--arms', '--k', '--split', '--limit', '--model', '--pricing', '--superpowers-dir', '--out', '--resume', '--tokens-in', '--tokens-out', '--max-usd-per-run', '--max-usd-total'];
 const ALONE = ['--execute', '--self-check', '--candidate', '--isolation-verified', '--probe'];
 
 /** The words of the command line that nothing reads: a wrong option would otherwise print the plan of something else. */
@@ -473,7 +477,7 @@ export function args(argv) {
     arms: opt('--arms', DEFAULT_ARMS.join(',')).split(','), k: Number(opt('--k', DEFAULT_K)), split: opt('--split', 'dev'),
     limit: Number(opt('--limit', Infinity)), model: opt('--model', null), pricingPath: opt('--pricing', null),
     comparisonDir: opt('--superpowers-dir', null), isolationVerified: argv.includes('--isolation-verified'),
-    out: opt('--out', null), resume: opt('--resume', null), probe: argv.includes('--probe'),
+    out: opt('--out', null), resume: opt('--resume', null), separateAccount: opt('--separate-account', null), claudeVersion: opt('--claude-version', null), probe: argv.includes('--probe'),
     tokens: { inputLow, inputHigh, outputLow, outputHigh },
     maxRunUsd: Number(opt('--max-usd-per-run', NaN)), maxTotalUsd: Number(opt('--max-usd-total', NaN)),
   };
@@ -497,20 +501,23 @@ async function main(argv) {
   for (const l of lines) console.log(l);
   if (!a.execute && !a.probe) { console.log('Dry run: nothing spawned. --probe proves isolation (2 runs); --execute runs the plan (maintainer only; costs model tokens).'); return 0; }
 
-  const refuse = preflight(a, selfCheck(items), authInFreshConfig(), unpriced);
+  const version = claudeVersion();
+  const builtins = builtinPlugins();
+  const place = [...shellProblems(), ...placeProblems(a, { version }), ...(builtins ? [] : ['claude did not list the plugins built into it, so the set of an arm cannot be compared'])];
+  const refuse = preflight(a, selfCheck(items), authInFreshConfig(), unpriced, place);
   if (refuse.length) { console.error(`Refusing to execute:\n- ${refuse.join('\n- ')}`); return 2; }
 
   const datasetHash = sha256(fs.readFileSync(DATASET));
   const header = {
     eval: 'outcome', design: RULE.design, dataset: 'outcome/dataset.v1', datasetHash, suiteHash: suiteHash(), harnessHash: harnessHash(),
     armSetup: Object.fromEntries(a.arms.map((arm) => [arm, armSetup(arm, { comparisonDir: a.comparisonDir })])),
-    model: a.model, arms: a.arms, k: a.probe ? 1 : a.k, split: a.split, claudeVersion: claudeVersion(), probe: a.probe,
+    model: a.model, arms: a.arms, k: a.probe ? 1 : a.k, split: a.split, claudeVersion: version, place: a.separateAccount ? 'separate account' : placeOf().kind, builtins, probe: a.probe,
   };
   const day = new Date().toISOString().slice(0, 10);
   const out = a.resume ?? a.out ?? path.join(ROOT, 'evals', 'runs', `${day}-outcome${a.probe ? '-probe' : ''}-${datasetHash.slice(0, 8)}-${a.model}-k${header.k}.json`);
   // A probe is one session per arm on the first planned item, never counted in an analysis.
   const plan = a.probe ? a.arms.map((arm) => ({ item: runs[0].item, arm, replicate: 0 })) : runs;
-  return runCampaign({ a, header, plan, out, runner: claudeRunner({ model: a.model, comparisonDir: a.comparisonDir, maxRunUsd: a.maxRunUsd }) });
+  return runCampaign({ a, header, plan, out, builtins, runner: claudeRunner({ model: a.model, comparisonDir: a.comparisonDir, maxRunUsd: a.maxRunUsd }) });
 }
 
 export { ARMS, scratchDir, writeTree };
