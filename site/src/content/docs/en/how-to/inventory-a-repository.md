@@ -126,7 +126,12 @@ The comparison uses git. A file with no id, because it is not committed as it is
 reading list, is not compared in full: a change inside it can go unseen. With exit 0, `status` gives their number
 and names the first 20; `emberdoor inventory status --all` names them all. An `.env` is one of them, ignored or not.
 
-With no git, freshness is not measured. `status` names the paths that came and went and exits 1, or exits 2 when there are none.
+With no git, freshness is not measured. `status` names the paths that came and went and exits 1, or exits 2 when there
+are none.
+
+A file or a folder that could not be read, at the build or now, is not a change: it is named as not measured, and alone
+it gives exit 2. When git was there only at the build or only now, or the inventory was built with other scan rules,
+`status` still prints the paths that differ and exits 2, because a difference may not be a change of the file.
 
 A submodule is compared by the commit git has recorded for it, once that is part of the last commit of this
 repository. One that moved to another commit, and is not staged, is not seen as changed. A change inside

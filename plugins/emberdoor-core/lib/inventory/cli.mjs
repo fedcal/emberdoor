@@ -131,19 +131,36 @@ function build(root, args, { out, errOut }) {
   return 2;
 }
 
-/** `{ changed, added, removed }` between an inventory and the tree as it is now. */
+/**
+ * Whether two different marks of a file show a change of it. One that could not be opened, then or now, shows none.
+ * One over the limit both times shows its size or another id in git; its date alone is no change.
+ */
+function isChange(was, is) {
+  if ([was, is].some((e) => e.reason === 'unreadable' || e.reason === 'unusable-name')) return false;
+  if (was.reason !== 'too-large' || is.reason !== 'too-large') return true;
+  return was.resized !== is.resized || Boolean(was.id && is.id && was.id !== is.id);
+}
+
+/** Tells whether a list of files with these failures may have missed a path: it lies in a folder that was not listed. */
+function missedBy(failures) {
+  const folders = failures.map((f) => (f.path === '.' ? '' : `${f.path.replace(/\/$/, '')}/`));
+  return (rel) => folders.some((dir) => rel.startsWith(dir));
+}
+
+/** `{ changed, added, removed }` between an inventory and the tree as it is now, without what was only not read. */
 function compare(root, inv) {
-  const then = new Map(inv.entries.map((e) => [e.path, mark(e)]));
+  const then = new Map(inv.entries.map((e) => [e.path, e]));
   const changed = [];
   const added = [];
   const now = scanEntries(root, { maxFileBytes: inv.maxFileBytes });
   for (const e of now.entries) {
     if (!then.has(e.path)) added.push(e.path);
-    else if (then.get(e.path) !== mark(e)) changed.push(e.path);
+    else if (mark(then.get(e.path)) !== mark(e) && isChange(then.get(e.path), e)) changed.push(e.path);
     then.delete(e.path);
   }
+  const [missedThen, missedNow] = [missedBy(inv.failures), missedBy(now.failures)];
   return {
-    changed, added, removed: [...then.keys()], failures: now.failures, noGit: now.basis !== 'git',
+    changed, added: added.filter((p) => !missedThen(p)), removed: [...then.keys()].filter((p) => !missedNow(p)), failures: now.failures, noGit: now.basis !== 'git',
     differs: inv.rules !== now.rules.version ? 'it was built with other rules' : inv.basis !== now.basis ? 'git was not there both times' : null,
     uncompared: now.entries.filter((e) => !isCompared(e)).map((e) => e.path),
   };

@@ -137,6 +137,11 @@ loro, ignorato o no.
 Senza git non si misura se l'inventario è aggiornato. `status` indica i percorsi comparsi e spariti ed esce con 1,
 o con 2 se non ce ne sono.
 
+Un file o una cartella che non si è potuto leggere, alla creazione o adesso, non è una modifica: è indicato come non
+misurato e da solo dà uscita 2. Se git c'era solo alla creazione o c'è solo adesso, oppure se l'inventario è stato
+creato con altre regole di scansione, `status` stampa comunque i percorsi che differiscono ed esce con 2, perché una
+differenza può non essere una modifica del file.
+
 Un sottomodulo è confrontato con il commit che git ha registrato, quando questo fa parte dell'ultimo commit del
 repository. Se si è spostato su un altro commit, non ancora nell'area di staging, non risulta cambiato. Una
 modifica dentro un altro repository contenuto in questo non viene vista. Non sono viste nemmeno alcune modifiche che
