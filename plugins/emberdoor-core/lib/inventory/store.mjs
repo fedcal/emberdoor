@@ -61,6 +61,23 @@ const text = (v) => typeof v === 'string';
 const listOf = (v, test) => Array.isArray(v) && v.every(test);
 const place_ = (v) => isObject(v) && text(v.path);
 
+const PASS = 'pass.json';
+
+/** What the reader said it read, `{ path: mark }`; empty when there is none or it is not of this shape. */
+export function readPass(root) {
+  const file = path.join(place(root).dir, PASS);
+  const st = lstat(file);
+  if (!st || !st.isFile() || st.size > MAX_BYTES) return {};
+  try {
+    const v = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return isObject(v) && isObject(v.done) ? Object.fromEntries(Object.entries(v.done).filter(([, m]) => typeof m === 'string')) : {};
+  } catch { return {}; }
+}
+
+export function writePass(root, done) {
+  replace(path.join(place(root).dir, PASS), `${JSON.stringify({ done }, null, 1)}\n`);
+}
+
 /** The inventory on disk, or null when there is none. One this version did not write is refused. */
 export function readInventory(root) {
   const { file, size } = place(root);

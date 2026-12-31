@@ -61,6 +61,11 @@ Ask the user once, then write it to `.emberdoor/config.json`:
 
 ### 4. Seed memory from what already exists
 
+First build the record of what is there: `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" inventory build`.
+It reads every file without running any, and writes only under `.emberdoor/inventory/`. Every fact you
+seed from the tree must cite an inventory entry, as `path` or `path:line`, in the body of the fact.
+What the inventory lists as not measured or skipped, report as not read.
+
 Read `README`, any `docs/adr/`, `CONTRIBUTING.md` and the CI configuration. For each durable
 decision you find, write a fact with `memory_write`, `source: code` and honest confidence.
 Aim for **5 to 15 facts**, not fifty: the index has a 4000-token budget and seeding it with noise
