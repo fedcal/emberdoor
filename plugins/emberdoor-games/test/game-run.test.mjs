@@ -213,3 +213,35 @@ describe('the first run', () => {
     is(check(g), 0);
   });
 });
+
+// Printed by Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 on 2026-12-31 (engine/recorded.json), replayed by the stand-in.
+describe('what the real engine and the real runners printed', () => {
+  const { runs } = JSON.parse(fs.readFileSync(new URL('./engine/recorded.json', import.meta.url), 'utf8'));
+  const END = 'EMBERDOOR_TRIAL_END';
+  /** A signal does not exist on Windows: there the end of a crash is a code. */
+  const step = ({ output, exit, signal }) => ({ out: output, code: exit ?? 133, ...(signal && process.platform !== 'win32' ? { signal: 'SIGKILL' } : {}) });
+  const ofGame = {
+    healthy: [0, /end marker was printed/], 'error while running': [1, /run: SCRIPT ERROR: /], 'scene loses a part': [1, /Failed loading resource: res:\/\/gone\.tscn/],
+    'ends early': [2, /was not printed/], crashes: [1, /the engine (was ended by SIGKILL|ended with exit 133)/],
+  };
+  for (const [name, [code, reason]] of Object.entries(ofGame)) {
+    test(`game: ${name}`, () => { is(check(game({ scenario: { run: step(runs[name]) }, config: { run: { endMarker: END } } }), ['--run-only']), code, reason); });
+  }
+  const ofTests = {
+    pass: [0, /1 passed, 0 failed/], fail: [1, /1 test\(s\) failed/], pending: [0, /1 passed, 0 failed/], 'no test': [2, /found no test to run/],
+    'runtime error': [1, /SCRIPT ERROR: Cannot call method 'queue_free'/], 'does not parse': [1, /Parse Error/], 'one of two does not parse': [1, /Parse Error/],
+    crash: [1, /the engine (was ended by SIGKILL while|ended with exit 133 before) \w+ /],
+  };
+  for (const runner of ['gut', 'gdunit4']) {
+    for (const [name, [code, reason]] of Object.entries(ofTests)) {
+      test(`${runner}: ${name}`, () => {
+        is(check(game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner } }, scenario: { tests: step(runs[`${runner}: ${name}`]) } })), code, reason);
+      });
+    }
+  }
+  test('a test that asserts nothing: GUT says so, gdUnit4 counts it as passed', () => {
+    const of = (runner) => check(game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner } }, scenario: { tests: step(runs[`${runner}: asserts nothing`]) } }));
+    is(of('gut'), 2, /no test passed/);
+    is(of('gdunit4'), 0, /1 passed/);
+  });
+});

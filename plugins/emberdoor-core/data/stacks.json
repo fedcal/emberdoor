@@ -1182,8 +1182,8 @@
     }
   ],
   "runners": {
-    "gut": {"passed": "^Passing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "failed": "^Failing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "alwaysPrints": true},
-    "gdunit4": {"summary": "^[ \\t]{0,8}Overall Summary:[ \\t]{0,8}(?<total>\\d{1,9}) test cases \\| (?<errors>\\d{1,9}) errors \\| (?<failed>\\d{1,9}) failures \\| \\d{1,9} flaky \\| (?<skipped>\\d{1,9}) skipped", "alwaysPrints": true},
+    "gut": {"passed": "^Passing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "failed": "^Failing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "skipped": "^Risky/Pending[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "failedPackage": "^SCRIPT ERROR: Parse Error:", "alwaysPrints": true},
+    "gdunit4": {"summary": "^[ \\t]{0,8}Overall Summary:[ \\t]{0,8}(?<total>\\d{1,9}) test cases \\| (?<errors>\\d{1,9}) errors \\| (?<failed>\\d{1,9}) failures \\| \\d{1,9} flaky \\| (?<skipped>\\d{1,9}) skipped", "failedPackage": "^Script errors were detected during test discovery!", "alwaysPrints": true},
     "node-test": {
       "after": "^(?:#|ℹ) (?:cancelled|skipped|todo|duration_ms) [\\d.]+$",
       "passed": "^(?:#|ℹ) pass (\\d{1,9})",

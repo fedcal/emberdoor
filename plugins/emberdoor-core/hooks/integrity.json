@@ -72,7 +72,7 @@
     "lib/refusal-rule.mjs": "62a5d1206c97023a6fb22412bf32e8f7dcd2e6f1f2dc435cb17da5d327fb04d1",
     "lib/renamed-rules.mjs": "ea6bd43fc96e3d59b0c292413b74fd77781be7633ba1515650c1749efd67a7c6",
     "lib/run-options.mjs": "cc4e9cc1caeac3a5b2b664b4e41ccabc284a9105fa6cc83b668caa400c80de45",
-    "lib/run-output.mjs": "e15c08b4a9bb308a3af35cac521a7d9177028058faa90e8a7999593b8d687af5",
+    "lib/run-output.mjs": "ce6a2133b496ecb0909cd62cd4cb963c53d914fb5c8337716c2c9af654f93605",
     "lib/run-verdict.mjs": "3c7adbb862ce20d93a72c8d5a09bb3ddf61085bba7677645de91eeb78900f607",
     "lib/runtime-version.mjs": "d9b69fd0f7e359bd8f7255aab6f9e05389febb9a347fbf8d2d6a1adf3b5b8826",
     "lib/safe-git.mjs": "21714842ceb04fc39962758c43529c5d1ab97273bfe47660285eb508f6693bfd",

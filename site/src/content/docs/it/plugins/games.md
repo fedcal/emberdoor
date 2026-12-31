@@ -3,7 +3,7 @@ title: emberdoor-games
 description: "Controlli per un gioco Godot: un avvio giudicato da ciò che il motore scrive e non dal codice di uscita, e una fonte e una licenza per ogni risorsa."
 sidebar:
   order: 15
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-games` è **in incubazione** ed è spento di base. Non insegna a scrivere un gioco. Risponde a
@@ -11,9 +11,10 @@ tre domande: il progetto Godot 4 è partito davvero, è stato provato davvero, e
 provenienza dichiarata.
 
 :::caution
-Il controllo di avvio è stato provato solo con un finto motore. **Non è mai stato eseguito con
-Godot.** I messaggi che riconosce sono stati letti nel codice di Godot 4.8, GUT 9.7.1 e gdUnit4 6.2.3
-il 24 dicembre 2026. Il controllo delle risorse legge solo file e non richiede il motore.
+Il controllo di avvio è stato provato con i veri Godot 4.8, GUT 9.7.1 e gdUnit4 6.2.3 il 31 dicembre 2026,
+**solo su Linux arm64** e su piccoli progetti inventati. Su macOS, su Windows e con altre versioni non è mai
+stato provato. gdUnit4 conta come superata una prova che non verifica nulla, e la sua uscita non lo mostra.
+Il controllo delle risorse legge solo file e non richiede il motore.
 :::
 
 Ogni controllo termina allo stesso modo: **0** ciò che è stato controllato è a posto, **1** ci sono
@@ -43,8 +44,8 @@ Le scelte stanno in `.emberdoor/config.json`:
 ```
 
 Il **segnale di fine** (`endMarker`) è una riga che il gioco scrive quando è arrivato al punto che
-interessa. Non ha un valore predefinito: non è stato accertato che Godot scriva una riga propria
-quando si ferma al fotogramma richiesto.
+interessa. Non ha un valore predefinito, perché Godot non scrive una riga propria quando si ferma al
+fotogramma richiesto (visto con la 4.8 su Linux).
 
 **Il primo avvio richiede una persona.** Aprire un progetto ne esegue il codice. Nel proprio
 terminale:

@@ -1,5 +1,5 @@
 // A stand-in engine and small projects. The stand-in prints what its scenario says; the messages in
-// the scenarios were written from Godot's source and test runners' source, never produced by one.
+// the scenarios were written from Godot's source and test runners' source; what real ones printed is in engine/recorded.json.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -46,6 +46,7 @@ else {
   process.stdout.write(d.out ?? '');
   process.stderr.write(d.err ?? '');
   process.exitCode = d.code ?? 0;
+  if (d.signal) process.kill(process.pid, d.signal);
 }
 `;
 

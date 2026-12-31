@@ -69,9 +69,12 @@ async function checkTests(report, s, home) {
   const r = await runEngine(s.engine, ['--headless', '--path', s.root, ...args], { home, timeoutMs: s.timeoutSeconds * 1000 });
   listErrors(report, 'tests', errorLines(r.output ?? '', PATTERNS.scriptErrorLine, s.allowed));
   if (stopped(report, 'tests', r, s.timeoutSeconds)) return;
+  if (r.signal) return defect(report, 'tests', `the engine was ended by ${r.signal} while ${name} ran the tests`);
   const c = testCounts(r.output, runner);
   if (c.state === 'broken') defect(report, 'tests', `${name} found script errors and did not run the tests`);
   else if (c.state === 'none') unmeasured(report, 'tests', `${name} found no test to run (exit ${r.code}): nothing was tested`);
+  // On Windows a crash is no signal: it is a code, and the summary is missing.
+  else if (c.state === 'unread' && r.code !== 0) defect(report, 'tests', `the engine ended with exit ${r.code} before ${name} printed a summary`);
   else if (c.state === 'unread') unmeasured(report, 'tests', `no summary of ${name} can be read: nothing shows that tests ran`);
   else {
     note(report, `${name}: ${c.passed} passed, ${c.failed} failed`);

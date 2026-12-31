@@ -3,16 +3,17 @@ title: emberdoor-games
 description: "Checks for a Godot game: a run judged by what the engine prints and not by its exit code, and a source and a licence for every asset."
 sidebar:
   order: 15
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-games` is **incubating** and off by default. It does not teach how to write a game. It answers
 whether a Godot 4 project really ran and really was tested, and whether each asset is accounted for.
 
 :::caution
-The run check has been tried against a stand-in engine only. It has **never been run against Godot**.
-The messages it recognises were read in the source of Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 on
-2026-12-24. The asset check reads files only and needs no engine.
+The run check was tried with the real Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 on 2026-12-31, on **Linux arm64
+only** and on small invented projects. On macOS, on Windows and with other versions it has never been tried.
+gdUnit4 counts a test that asserts nothing as passed, and nothing in its output shows it. The asset check
+reads files only and needs no engine.
 :::
 
 Each check ends the same way: **0** what was checked is clean, **1** there are defects, **2**
@@ -42,8 +43,8 @@ You choose, in `.emberdoor/config.json`:
 ```
 
 The **end marker** is a line your game prints when it has reached the point you care about. There is
-no default: whether Godot prints a line of its own when it stops at the requested frame has not been
-established.
+no default, because Godot prints no line of its own when it stops at the requested frame (seen with 4.8 on
+Linux).
 
 **The first run needs a person.** Opening a project runs its code. In your own terminal:
 

@@ -116,7 +116,7 @@ export function outputVerdict({ runner, flaw = null, ownOutput = true }, output,
   }
   const failedPackages = spec?.failedPackage ? each(spec.failedPackage, text).length : 0;
   if (counts?.failed > 0) return { tests, counts, problem: `its output reports ${counts.failed} failed test${counts.failed === 1 ? '' : 's'}` };
-  if (failedPackages) return { tests, problem: 'its output reports a failed package' };
+  if (failedPackages) return { tests, problem: 'its output reports a failed package or test file' };
   const ranLines = Object.values(spec ? { spec } : data.runnerPatterns).some((s) => s.ran && last(s.ran, text));
   const positive = (counts?.passed ?? 0) > 0 || ranLines;
   if (counts && !positive) return { tests, problem: counts.skipped > 0 ? 'its output reports that every test was skipped' : 'its output reports that no test ran' };

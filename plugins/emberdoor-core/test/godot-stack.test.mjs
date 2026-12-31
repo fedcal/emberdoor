@@ -1,6 +1,6 @@
 // ROADMAP M184 with M94: a Godot project is recognised by the stack data, the counts of GUT and gdUnit4 are
 // read, and a run that found no test counts as no test. The output lines were written from the runners' own
-// source, colours included, read on 2026-12-31; none was produced by an engine:
+// source, colours included, read on 2026-12-31; the last test reads what real ones printed that day:
 //   gdUnit4 v6.2.3  addons/gdUnit4/src/reporters/console/GdUnitConsoleTestReporter.gd (_print_summary)
 //                   addons/gdUnit4/src/core/writers/GdUnitCSIMessageWriter.gd (_print_message), runtest.sh
 //   GUT v9.7.1      addons/gut/summary.gd (_log_nothing_run), logger.gd (_output_type), printers.gd
@@ -105,5 +105,29 @@ describe('a Godot project', () => {
       }
     }
     assert.ok(!data.noTests_.some((re) => re.test('the log says: Nothing was run.\n')));
+  });
+
+  test('what the real runners printed under Godot 4.8 is read as it was', () => {
+    const { runs } = JSON.parse(fs.readFileSync(new URL('../../emberdoor-games/test/engine/recorded.json', import.meta.url), 'utf8'));
+    const one = { passed: 1, failed: 0, skipped: 0 };
+    const said = {
+      pass: [one, null], fail: [{ passed: 1, failed: 1, skipped: 0 }, /1 failed test$/], pending: [{ ...one, skipped: 1 }, null], 'no test': [null, /no test ran/],
+      'runtime error': [{ passed: 0, failed: 1, skipped: 0 }, /1 failed test$/], 'does not parse': [null, /failed package or test file/], crash: [null, null],
+    };
+    for (const runner of ['gut', 'gdunit4']) {
+      for (const [name, [tests, problem]] of Object.entries(said)) {
+        const v = outputVerdict({ runner }, runs[`${runner}: ${name}`].output, data);
+        assert.deepEqual(v.tests && { ...v.tests }, tests, `${runner}: ${name}`);
+        if (problem) assert.match(v.problem, problem, `${runner}: ${name}`);
+        else assert.equal(v.problem, null, `${runner}: ${name}`);
+      }
+      assert.ok(!outputVerdict({ runner }, runs[`${runner}: crash`].output, data).positive, 'a crash shows no test that passed');
+    }
+    // GUT leaves out a test file that does not parse, says "All tests passed!" and ends with 0.
+    const half = runs['gut: one of two does not parse'];
+    assert.equal(half.exit, 0);
+    assert.match(half.output, /All tests passed!/);
+    assert.match(outputVerdict({ runner: 'gut' }, half.output, data).problem, /failed package or test file/);
+    assert.match(outputVerdict({ runner: 'gut' }, runs['gut: asserts nothing'].output, data).problem, /every test was skipped/);
   });
 });
