@@ -3,8 +3,10 @@
  * links to the repository, to the author's site, to the contributors, to the documentation, to the licences and to the
  * privacy notice. Nothing is opened for real: the addresses handed to the system are collected.
  */
+import path from 'node:path';
+import { extractFile } from '@electron/asar';
+import { resourcesDirectory } from './package.mjs';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { AUTHOR, PRODUCT } from '../src/core/identity.mjs';
 
 const LANGUAGES = ['en', 'it'];
@@ -52,7 +54,8 @@ async function links(s, watched, language) {
 }
 
 export async function proveOffline(s, watched) {
-  const shared = JSON.parse(await readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
+  // As the program under trial has it: with a package that was there already, nothing was copied into the sources.
+  const shared = JSON.parse(extractFile(path.join(resourcesDirectory(), 'app.asar'), path.join('src', 'data', 'guides.json')).toString('utf8'));
   const ids = shared.platforms.map((one) => one.id);
   assert.ok(ids.length > 0, 'the shared file has guides');
   await s.app.evaluate(({ session }) => { session.defaultSession.enableNetworkEmulation({ offline: true }); session.fromPartition('updates').enableNetworkEmulation({ offline: true }); });
