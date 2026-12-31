@@ -30,6 +30,17 @@ test('Python: a module that two folders hold gets no edge and is counted', () =>
   assert.match(graph(root, 'importers', 'app/util.py').text, /1 ambiguous/);
 });
 
+test('Python: an absolute import prefers the root to a file of the same name inside the package', () => {
+  const { g } = build({ 'types.py': '', 'app/__init__.py': '', 'app/types.py': '', 'app/main.py': 'import types\nfrom . import types\nimport only\n', 'app/only.py': '' });
+  assert.deepEqual(targets(g, 'app/main.py'), ['1 types.py', '2 app/types.py', '3 app/only.py']);
+});
+
+test('Python: a lazy import (PEP 810, Python 3.15) is an import, and __main__ is not a file', () => {
+  const { g } = build({ 'pkg/a.py': 'lazy import pkg.b\nlazy from . import c\nimport __main__\nfrom __main__ import x\ndef f(): import pkg.d\n', 'pkg/b.py': '', 'pkg/c.py': '', 'pkg/d.py': '', 'pkg/__main__.py': '' });
+  assert.deepEqual(targets(g, 'pkg/a.py'), ['1 pkg/b.py', '2 pkg/c.py', '5 pkg/d.py']);
+  assert.deepEqual(reasons(g, 'pkg/a.py'), []);
+});
+
 test('Python: a file that cannot be followed is an extractor error, not a file with no imports', () => {
   assert.match(pythonImports('x = """never closed\nimport a\n').error, /unterminated/);
   assert.match(pythonImports('f(\nimport a\n').error, /never ends/);

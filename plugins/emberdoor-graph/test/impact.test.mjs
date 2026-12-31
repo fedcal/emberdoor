@@ -62,6 +62,13 @@ test('impact reads the changed files from standard input, and refuses a name git
   assert.equal(ask('"caf\\303\\251.mjs"\n').status, 2);
 });
 
+test('a reader that stops early, as head does, ends the command without a stack trace', { skip: process.platform === 'win32' }, () => {
+  const root = project({ 'a.mjs': '', ...Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`f${i}.mjs`, "import './a.mjs';\n"])) }, { state: false });
+  const r = spawnSync('sh', ['-c', '"$0" "$1" importers a.mjs --live --root "$2" | head -1', process.execPath, SCRIPT, root], { encoding: 'utf8' });
+  assert.equal(r.stderr, '');
+  assert.match(r.stdout, /^f0\.mjs:1/);
+});
+
 test('--json carries the same edges, with basis and evidence', () => {
   const r = JSON.parse(graph(built(CHAIN), 'impact', 'a.mjs', '--json').text);
   assert.deepEqual(r.results.files, ['.github/workflows/ci.yml', 'b.mjs', 'c.mjs', 'd.mjs']);

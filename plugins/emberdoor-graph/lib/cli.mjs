@@ -209,7 +209,14 @@ function ask(root, settings, command, o, out) {
   return result.code;
 }
 
-export function run(argv, { out = (s) => process.stdout.write(`${s}\n`) } = {}) {
+/** Standard output, for a reader that may stop early (`| head`): the rest is not written, and that is no error. */
+function toStdout() {
+  if (!process.stdout.listeners('error').includes(stopped)) process.stdout.on('error', stopped);
+  return (s) => process.stdout.write(`${s}\n`);
+}
+const stopped = (err) => { if (err.code !== 'EPIPE') throw err; };
+
+export function run(argv, { out = toStdout() } = {}) {
   try {
     const o = parse(argv);
     const [command, ...rest] = o.args;

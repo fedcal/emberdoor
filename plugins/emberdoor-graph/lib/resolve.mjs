@@ -118,6 +118,7 @@ const moduleFile = (base, files) => (base === null ? null : ['.py', '/__init__.p
  * is where a project keeps its packages; two places that both have it are `ambiguous`.
  */
 export function resolvePython(from, { level, module, names }, files) {
+  if (level === 0 && module === '__main__') return []; // the program that is running, not a file
   const steps = module === '' ? [] : module.split('.');
   let bases;
   if (level > 0) {
@@ -130,7 +131,10 @@ export function resolvePython(from, { level, module, names }, files) {
   const at = (more) => {
     const parts = [...steps, ...more];
     if (!parts.length) return level > 0 ? new Set(['__init__.py', '__init__.pyi'].map((f) => join(bases[0], f)).filter((f) => files.has(f))) : new Set();
-    return new Set(bases.map((b) => moduleFile(join(b, parts.join('/')), files)).filter((f) => f !== null && f !== from));
+    const hits = bases.map((b) => [b, moduleFile(join(b, parts.join('/')), files)]).filter(([, f]) => f !== null && f !== from);
+    // An absolute import does not look inside a package (a folder with __init__.py) unless a file there is run by itself.
+    const outside = level === 0 ? hits.filter(([b]) => !files.has(join(b, '__init__.py'))) : [];
+    return new Set((outside.length ? outside : hits).map(([, f]) => f));
   };
   const one = (hits) => (hits.size === 1 ? { file: [...hits][0] } : { reason: hits.size ? 'ambiguous' : level > 0 ? 'missing' : 'not-in-tree' });
   if (names === null) return [one(at([]))];

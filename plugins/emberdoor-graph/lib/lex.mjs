@@ -11,7 +11,10 @@ const BEFORE_REGEX = new Set(['(', ',', '=', ':', '[', '!', '&', '|', '?', '{', 
   'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
 const MAX_TOKENS = 400_000;
 
-/** Tokens `{ t: 'id'|'str'|'punct'|'tpl', v, line }`, or `{ error }` when the file cannot be followed. */
+/**
+ * Tokens `{ t: 'id'|'str'|'punct'|'tpl', v, line }`, 'tpl' where a `${` opens and a backtick mark where such a
+ * template ends, or `{ error }` when the file cannot be followed.
+ */
 export function tokenize(src, { jsx = false } = {}) {
   const out = [];
   const braces = []; // one entry per open `{`: true when it closes a template substitution
@@ -77,14 +80,19 @@ export function tokenize(src, { jsx = false } = {}) {
     if (c === '{') { braces.push(false); push('punct', c); i += 1; continue; }
     if (c === '}') {
       i += 1;
-      if (braces.pop()) { if (!template()) return { error: 'unterminated template literal' }; continue; }
+      if (braces.pop()) {
+        const depth = braces.length;
+        if (!template()) return { error: 'unterminated template literal' };
+        if (braces.length > depth) push('tpl', ''); else push('punct', '`');
+        continue;
+      }
       push('punct', '}');
       continue;
     }
     if (c === '/') {
       const prev = out[out.length - 1];
       const closingTag = jsx && src[i - 1] === '<';
-      if (!closingTag && i >= gaveUp['/'] && (!prev || ((prev.t === 'punct' || prev.t === 'id') && BEFORE_REGEX.has(prev.v)))) {
+      if (!closingTag && i >= gaveUp['/'] && (!prev || prev.t === 'tpl' || ((prev.t === 'punct' || prev.t === 'id') && BEFORE_REGEX.has(prev.v)))) {
         let j = i + 1;
         let inClass = false;
         while (j < src.length && src[j] !== '\n' && (inClass || src[j] !== '/')) {

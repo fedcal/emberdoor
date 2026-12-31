@@ -56,6 +56,12 @@ test('REQ-GRAPH-002: import text in comments, strings, templates and regular exp
   assert.equal(g.build.complete, true);
 });
 
+test('REQ-GRAPH-002: a regular expression at the start of a substitution, and a division after a template', () => {
+  const g = build(project({ 'a.mjs': '', 'b.mjs': "const t = `${/^'/.exec(x)[0]}`;\nconst u = `${x}-${/'/.test(x)}`;\nconst n = `${a}` / 2; const m = `${a}` / 3;\nimport './a.mjs';\n" }));
+  assert.deepEqual(g.build.errors, []);
+  assert.deepEqual(imports(g, 'b.mjs').map((e) => e.evidence.line), [4]);
+});
+
 test('REQ-GRAPH-002: TypeScript and JSX forms', () => {
   const root = project({
     'x.ts': '', 'y/index.tsx': '', 'C.tsx': "import type { T } from './x.js';\nimport y from './y';\nexport * from './x';\nimport z = require('./x');\nexport const C = () => <p>don't {y}</p>;\n",

@@ -70,7 +70,7 @@ export function pythonImports(source) {
     if (!/\bimport\b/.test(text)) continue;
     if (text.length > 20_000) return { error: 'a statement of more than 20000 characters names imports' };
     // `if x: import y` and `try: import y` hold the statement after a colon.
-    const s = /^(?:if|else|elif|try|except|finally|with)\b[^:]{0,300}:\s*(.+)$/.exec(text)?.[1] ?? text;
+    const s = /^(?:if|else|elif|try|except|finally|with|for|while|def|class)\b[^:]{0,300}:\s*(.+)$/.exec(text)?.[1] ?? text.replace(/^lazy\s+(?=import\s|from\b)/, ''); // PEP 810, Python 3.15
     const from = /^from\s+(\.*)\s*([A-Za-z0-9_.]*)\s+import\s+(.+)$/.exec(s) ?? /^from\s*(\.+)([A-Za-z0-9_.]*)\s+import\s+(.+)$/.exec(s);
     if (from) {
       if (from[2] && !MODULE.test(from[2])) continue;
