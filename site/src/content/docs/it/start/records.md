@@ -15,7 +15,7 @@ Non c'è telemetria. Quattro script si collegano a un altro computer, ciascuno s
 | `perf-probe.mjs` | misuri la latenza | l'indirizzo che gli dai |
 | `lib/http.mjs` di emberdoor-delivery | `emberdoor delivery check --online` | GitHub |
 | `jira-read.mjs` | leggi un progetto Jira | il sito Jira che indichi |
-| `edition-watch.mjs` di emberdoor-standards | chiedi con `--online` se ci sono edizioni nuove | il file di dati aperti dell'ISO, su spazio Microsoft, e GitHub tramite `git`; non invia nulla del tuo progetto |
+| `edition-watch.mjs` di emberdoor-standards | chiedi con `--online` se ci sono edizioni nuove | il file di dati aperti dell'ISO, su spazio Microsoft, e le etichette di versione di repository pubblici su `api.github.com`; non usa nessun account e non invia nulla del tuo progetto |
 
 La pagina di emberdoor-office resta su questo computer. Quando la apri, `server.mjs` ascolta su 127.0.0.1 e si rifiuta di
 partire su un altro indirizzo; la pagina nel tuo browser (`page.mjs`, `companion.mjs`) chiede solo a quel server.
@@ -37,7 +37,7 @@ Alcuni di questi possono usare la rete per conto proprio:
 | i server MCP che hai configurato | un controllo di salute | ciò che fa ciascun server |
 | gli strumenti del tuo progetto | un controllo dello stack | ciò che fa ciascuno strumento, per esempio una verifica delle dipendenze |
 | un motore di gioco | un'esecuzione che hai permesso | ciò che fa il gioco |
-| `git`, `ffmpeg`, `node` | leggere il repository, misurare il volume, eseguire i controlli | Emberdoor non chiede a nessuno di connettersi, tranne a `git` per `edition-watch.mjs --online` |
+| `git`, `ffmpeg`, `node` | leggere il repository, misurare il volume, eseguire i controlli | Emberdoor non chiede a nessuno di connettersi |
 | `claude`, `node`, `npm`, `python3`, `go`, `java`, `rustc`, `ruby`, `php`, `dotnet`, `swift`, `docker` | `emberdoor platform`, per una piattaforma che hai configurato: chiede al programma la sua versione | Emberdoor non chiede a nessuno di connettersi |
 | `osascript`, `powershell.exe` o `notify-send` | esegui `emberdoor notify`, o apri la pagina dell'ufficio con le notifiche attivate | nessuna |
 

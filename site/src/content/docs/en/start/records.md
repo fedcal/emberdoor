@@ -15,7 +15,7 @@ There is no telemetry. Four scripts connect to another computer, each only when 
 | `perf-probe.mjs` | you measure latency | the address you give it |
 | `lib/http.mjs` of emberdoor-delivery | `emberdoor delivery check --online` | GitHub |
 | `jira-read.mjs` | you read a Jira project | the Jira site you name |
-| `edition-watch.mjs` of emberdoor-standards | you ask for newer editions with `--online` | the open data file of ISO, on Microsoft's storage, and GitHub through `git`; it sends nothing about your project |
+| `edition-watch.mjs` of emberdoor-standards | you ask for newer editions with `--online` | the open data file of ISO, on Microsoft's storage, and the version tags of public repositories at `api.github.com`; it uses no account and sends nothing about your project |
 
 The page of emberdoor-office stays on this computer. When you open it, `server.mjs` listens on 127.0.0.1 and refuses to
 start on another address; the page in your browser (`page.mjs`, `companion.mjs`) asks only that server.
@@ -37,7 +37,7 @@ Some of these can use the network on their own:
 | the MCP servers you configured | a health check | whatever each server does |
 | your project's tools | a stack check | whatever each tool does, for example an audit of dependencies |
 | a game engine | a game run you allowed | whatever the game does |
-| `git`, `ffmpeg`, `node` | reading the repository, measuring loudness, running the checks | Emberdoor asks none of them to connect, except `git` for `edition-watch.mjs --online` |
+| `git`, `ffmpeg`, `node` | reading the repository, measuring loudness, running the checks | Emberdoor asks none of them to connect |
 | `claude`, `node`, `npm`, `python3`, `go`, `java`, `rustc`, `ruby`, `php`, `dotnet`, `swift`, `docker` | `emberdoor platform`, for a platform you configured: it asks the program its version | Emberdoor asks none of them to connect |
 | `osascript`, `powershell.exe` or `notify-send` | you run `emberdoor notify`, or open the office page with notifications turned on | none |
 

@@ -112,7 +112,6 @@
     "people/lib/safe-git.mjs": "git",
     "research/lib/safe-git.mjs": "git",
     "standards/lib/safe-git.mjs": "git",
-    "standards/scripts/edition-watch.mjs": "git",
     "workflow/lib/safe-git.mjs": "git"
   }
 }
