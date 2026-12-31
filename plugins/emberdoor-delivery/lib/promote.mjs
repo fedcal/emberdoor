@@ -35,7 +35,7 @@ const end = (base, verdict, reason, more = {}) => ({ ...REPORT, ...base, ...more
 const cutAt = (steps) => entries(counting(steps)).findLast((s) => s.to === 'cut')?.at ?? '';
 
 const assigneesOf = (tasks) => [...tasks.values()].map((t) => lastOf(t?.items ?? [], (i) => i.assignee)?.assignee ?? null);
-const AUTHOR_NOT_KNOWN = 'who wrote every change is not known, so nobody can say whether an author approved';
+const AUTHOR_NOT_KNOWN = 'who wrote every change, or who had every task, is not known, so nobody can say whether an author approved';
 /** Who approved production, and what stood behind it. `manual`: no platform held anything, so nobody approved. */
 function approvalOf(release, environment, state, tasks) {
   if (environment.approval !== 'platform') return { kind: 'manual', byAuthor: false, state: 'not-enforced', by: null, at: null };

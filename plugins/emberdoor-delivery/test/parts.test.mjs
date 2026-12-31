@@ -43,6 +43,7 @@ const modulesFor = (tracker, forge, ci) => ({
       return {
         readTaskRuns: (id) => get('task.read', `/runs/${id}`),
         readReleaseRuns: (id) => get('release.read', `/builds/${id}`),
+        async readArtifact({ name, digest }) { const r = await client.request('artifact.read', `/images/${encodeURIComponent(name)}/${digest}`); return r.status === 'ok' ? { status: 'ok', artifact: r.data } : r; },
         async readEnvironment(id) { const { status, reason, ...facts } = await get('environment.read', `/targets/${id}`); return status === 'ok' ? { status, facts } : { status, reason }; },
       };
     },
@@ -60,14 +61,14 @@ beforeEach(async () => {
   const { state } = c.p;
   const answer = (name, find) => recordingServer((key) => {
     if (down.has(name)) return { status: 503, json: {} };
-    const [, , id] = key.split(' ')[1].split('/');
-    const found = find(key.split('/')[1], id);
+    const [, , id, last] = key.split(' ')[1].split('/');
+    const found = find(key.split('/')[1], id, last);
     return found ? { json: found } : { status: 404, json: {} };
   });
   servers = {
     tracker: await answer('tracker', (kind, id) => state.tasks[id]),
     forge: await answer('forge', (kind, id) => (kind === 'pulls' ? state.tasks[id] : state.releases[id])),
-    ci: await answer('ci', (kind, id) => (kind === 'runs' ? state.tasks[id] : kind === 'builds' ? state.releases[id] : state.environments[id] ?? { id, runs: id === 'acceptance' ? [state.rehearsed()] : [] })),
+    ci: await answer('ci', (kind, id, last) => (kind === 'images' ? { name: decodeURIComponent(id), digest: last, provenance: { status: 'unavailable' } } : kind === 'runs' ? state.tasks[id] : kind === 'builds' ? state.releases[id] : state.environments[id] ?? { id, runs: id === 'acceptance' ? [state.rehearsed()] : [] })),
   };
 });
 afterEach(async () => { await c.close(); await Promise.all(Object.values(servers).map((s) => s.close())); });
@@ -119,7 +120,7 @@ describe('a part that does not answer', () => {
     assert.equal(Object.keys(c.p.record()).filter((f) => f.startsWith(`tasks/${ITEM}/`)).length, 0);
     assert.ok(Object.keys(c.p.record()).length >= before);
     const p = await promote(c.ctx({ ...ctx(), now: () => Date.parse(at(600)) }), { check: 'production', release: 'r-7' });
-    assert.match(p.reason ?? '', /who had the items was not read/);
+    assert.match(p.reason ?? '', /who had every task, is not known, so nobody can say whether an author approved/);
     down.clear();
     const again = await run({ task: ITEM }, ctx());
     assert.equal(again.exitCode, 0, JSON.stringify(again.subjects));

@@ -60,7 +60,7 @@
       "description": "Only for production; null for every other environment",
       "properties": {
         "kind": { "enum": ["enforced", "manual"], "description": "enforced: a platform holds the job until a person approves. manual: nothing holds it" },
-        "byAuthor": { "type": ["boolean", "null"], "description": "Whether the person who approved wrote a commit of this release, or had one of its tasks last. Then it is an approval by the author, and never an independent one. null: somebody approved, and who wrote every change is not known. false also while nobody approved" },
+        "byAuthor": { "type": ["boolean", "null"], "description": "Whether the person who approved wrote a commit of this release, or had one of its tasks last. Then it is an approval by the author, and never an independent one. null: somebody approved, and who wrote every change, or who had every task, is not known. false also while nobody approved" },
         "state": { "enum": ["approved", "pending", "expired", "not-enforced"], "description": "approved only with kind enforced" },
         "by": {
           "type": ["object", "null"],

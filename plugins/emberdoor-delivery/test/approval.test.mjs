@@ -198,6 +198,7 @@ const AUTHORS = [
   ['had the task, and somebody else wrote it', (f) => { wrote(OTHER)(f); f.items[1].assignee = person('1002'); }, true],
   ['neither', (f) => { wrote(OTHER)(f); f.items[1].assignee = OTHER; }, false],
   ['neither, and the task was on another platform', wrote(OTHER), false],
+  ['somebody else wrote it, and nobody had the task', (f) => { wrote(OTHER)(f); for (const i of f.items) i.assignee = null; }, null],
   ['the platform finds no account for one commit', wrote(OTHER, null), null],
   ['the platform does not say who wrote it, and the task was somebody else\'s', (f) => { delete f.changes[0].authors; f.items[1].assignee = OTHER; }, null],
   ['the accounts are of another platform', wrote(person('1002', 'gitlab')), null],

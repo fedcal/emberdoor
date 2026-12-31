@@ -161,7 +161,7 @@ this clone has not: say so, because nothing is known about their files.
 | `items[]` | string | releases only: the keys it carries |
 | `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
 | `cannotPromote` | `stated-acceptance` or null | releases only: why the release will not reach production on the acceptance it has. `stated-acceptance`: a person only stated it, and that does not open production. Null does not mean that it can be promoted |
-| `decisions[]` | `{ environment, decision, enforcement, account, listed, byAuthor }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when no account is known. `byAuthor` is true when a yes came from a person who wrote a commit of the release, or had one of its tasks last: say "approved by the author", and never "independent approval". It is null when the record does not name an account of the same platform for every commit: then say that it is not known. It is null too for a word that is no yes, or without an account |
+| `decisions[]` | `{ environment, decision, enforcement, account, listed, byAuthor }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when no account is known. `byAuthor` is true when a yes came from a person who wrote a commit of the release, or had one of its tasks last: say "approved by the author", and never "independent approval". It is null when the record does not name an account of the same platform for every commit, or does not say who had every task: then say that it is not known. It is null too for a word that is no yes, or without an account |
 
 ## `why`
 
@@ -272,7 +272,7 @@ say it, and never "verified". `not-checked` means that nobody could look, or tha
 `provenance:<component>` say which. The registry is asked every time, and the record never answers for it.
 The check `once-production` is there only when an environment that was production in an earlier delivery file has another role now. It refuses the promotion.
 `promotion.approval.byAuthor` is true when the person who approved wrote a commit of the release, or had one of its tasks last: say "approved by the author", and
-never "independent approval". It is null when somebody approved and who wrote every change is not known: say that. It is false while nobody approved.
+never "independent approval". It is null when somebody approved and who wrote every change, or who had every task, is not known: say that. It is false while nobody approved.
 
 ## `hotfix`
 
