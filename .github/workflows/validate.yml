@@ -130,6 +130,19 @@ jobs:
           npm install -g @anthropic-ai/claude-code@2.1.352
           node scripts/quickstart-timing.mjs --runs 3 --marketplace "$GITHUB_WORKSPACE"
 
+      - name: Time every hook (ROADMAP M100), published and never a gate
+        # Fifty runs a hook on every leg. No latency figure fails a build: the step fails only when a
+        # hook could not be timed. release.yml attaches these files to the release.
+        run: |
+          set -euo pipefail
+          node plugins/emberdoor-core/bin/emberdoor.mjs bench hooks --n 50 \
+            --out "bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}
+          path: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json
+          if-no-files-found: error
+
   tests-complete:
     name: Unit tests pass on every OS and Node line
     # The stable name to require in the ruleset: matrix leg names are generated and change with the matrix.
