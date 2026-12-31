@@ -3,7 +3,7 @@ title: Memoria
 description: "I quattro livelli, lo schema di un fatto, deduplicazione e catene di supersedes, scadenza invece di cancellazione e cosa accade se l'indice supera il budget."
 sidebar:
   order: 2
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Un agente capace che dimentica la decisione della settimana scorsa non è un collega. La memoria di
@@ -184,7 +184,11 @@ nessuno lo ha revisionato.
 [`learning.correctionSessions`](/it/reference/configuration/#learning); con `0`, il valore predefinito, la funzione è spenta.
 Una sessione conta solo se l'ha vista questo computer: ciò che un progetto porta con sé non conta.
 Per distinguerle Emberdoor tiene `emberdoor/corrections.key`, 32 byte casuali, nella cartella di impostazioni di Claude
-Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`). Viene creato anche a funzione spenta. Cancellarlo fa solo ripartire il conteggio.
+Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`), con un `.gitignore` accanto. Lo crea la prima correzione che dai dopo aver acceso la
+funzione, e nient'altro. Un `CLAUDE_CONFIG_DIR` relativo non viene seguito, perché porterebbe dentro il progetto. Cancellare
+la chiave fa solo ripartire il conteggio. Se git la segue già, `emberdoor doctor` lo dice: esegui
+`git rm --cached emberdoor/corrections.key` in quella cartella, fai un commit, e poi cancella la chiave. Quando la chiave non si può leggere nessuna sessione conta: Emberdoor lo dice alla successiva preferenza di quel
+tipo, `emberdoor doctor` ne dà il motivo, e le sessioni già salvate restano.
 
 Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono
 finché non la togli.

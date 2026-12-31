@@ -6,6 +6,8 @@
  */
 import { readHookInput, projectRoot, config, emit, noOpinion, emberdoorInitialised, paths } from '../lib/emberdoor.mjs';
 import { extractCorrections, recordCorrections } from '../lib/corrections.mjs';
+import { keyStatus } from '../lib/corrections-key.mjs';
+import { mayBecomeRule } from '../lib/harmless.mjs';
 import { notRefused, promoteRepeated } from '../lib/learning.mjs';
 import path from 'node:path';
 import { MIN_PROMPT_CHARS, recallText } from '../lib/prompt-recall.mjs';
@@ -28,6 +30,11 @@ if (emberdoorInitialised(root)) {
   try {
     const said = notRefused(root, extractCorrections(prompt));
     if (said.length) { recordCorrections(root, said, new Date(), input.session_id); kept = true; }
+    // Only a sentence that can become a rule loses something when the sessions cannot be counted.
+    if (kept && cfg.learning.correctionSessions > 0 && said.some(mayBecomeRule)) {
+      const key = keyStatus();
+      if (key.status !== 'ok') stuck = `Emberdoor kept your correction but could not count this session: ${key.reason ?? `${key.file} could not be made`}. Until that is repaired no repeated correction becomes a rule. \`emberdoor doctor\` checks it again.`;
+    }
   } catch { /* best effort */ }
   try { if (kept) rules = promoteRepeated(root, cfg.learning.correctionSessions); } catch (e) { stuck = `Emberdoor could not turn a repeated correction into a rule: ${e.message}. It still waits in \`emberdoor memory candidates\`.`; }
 }

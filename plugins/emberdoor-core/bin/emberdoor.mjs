@@ -26,7 +26,7 @@ import {
 } from '../lib/install-record.mjs';
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
-import { coexistenceChecks, refusalChecks } from '../lib/doctor-checks.mjs';
+import { coexistenceChecks, learningKeyChecks, refusalChecks } from '../lib/doctor-checks.mjs';
 import { artifactProblems } from '../lib/contract-rules.mjs';
 import { signalCheck } from '../lib/signals.mjs';
 import { verifyProfileCheck } from '../lib/stacks.mjs';
@@ -35,6 +35,7 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 // Node 22 is the oldest LTS line CI runs (site: start/installation).
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
+import { keyStatus } from '../lib/corrections-key.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
@@ -344,7 +345,7 @@ async function doctor() {
       detail.filter(Boolean).join('\n         '));
   }
 
-  checks.push(...refusalChecks(ROOT));
+  checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg));
   // M15: a signal nobody answered (lib/signals.mjs).
   checks.push(signalCheck(ROOT));
 
@@ -523,12 +524,15 @@ function memory([sub = 'index', ...args]) {
     const list = listCandidates(ROOT);
     if (!list.length) return console.log('0 candidates pending.');
     const need = config(ROOT).learning.correctionSessions;
+    const key = need ? keyStatus() : null;
+    const blind = key?.reason;
     console.log(`${list.length} candidates pending (review with the memory-curator agent):`);
     list.forEach((c, i) => {
       const n = (c.sessions || []).length;
-      const count = !need ? '' : mayBecomeRule(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: a person decides]';
+      const count = !need ? '' : mayBecomeRule(c.sentence) ? (blind ? '  [sessions not counted]' : `  [said in ${n} of ${need} sessions]`) : '  [reviewed only: a person decides]';
       console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}${count}`);
     });
+    if (blind) console.log(`\ncould-not-measure: ${blind}. No session counts until it is repaired.`);
     console.log(need
       ? `\nA preference of language, format, naming or tool ("always use pnpm") given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
       : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
