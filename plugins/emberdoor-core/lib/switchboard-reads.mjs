@@ -26,7 +26,7 @@ import { foldName } from './fold-name.mjs';
 import { scan } from './heredoc-data.mjs';
 import { readsByOptions } from './run-options.mjs';
 import { withoutComments, withoutPwshComments } from './shell-comments.mjs';
-import { isOtherProgram, nameStaysPut, otherLanguage } from './switchboard-carry.mjs';
+import { isOtherProgram, nameStaysPut, otherLanguage, THEIR_FOLDER } from './switchboard-carry.mjs';
 import { STATE_DIRS, SUBST, expandBraces, isSwitchboardPath, namesSwitchboard, openedExpansions, toPosix, withSubst } from './switchboard-write.mjs';
 
 /* ------------------------------------------------------------------ naming it */
@@ -322,6 +322,7 @@ function onlyReads({ words, targets, heredocs }, moved) {
   if (name === 'sed' && args.some((a, i) => isUnknown(a) && !(a.path && args.slice(0, i).some((b) => !/^-/.test(b.text) && b.text !== '')))) return false;
   if (args.some((a, i) => mayBeOption(a) && !((name === 'git' || name === 'gh') && message(a, i)))) return false;
   if ((name === 'cp' || name === 'uniq') && args.some((a) => a.glob)) return false;
+  if (name === 'cp' && THEIR_FOLDER.test(args[args.length - 1]?.text ?? '')) return false;
   if (moved && DESTINATION.has(name) && !DESTINATION.get(name)(args.map((a) => a.text))?.startsWith('/')) return false;
   return proof(args.map((a) => a.text));
 }
@@ -412,6 +413,15 @@ function nameStays(commands, { moved, cwd, typed, parts }) {
   });
 }
 
+const NAMES_FOLDER = new RegExp(DIR);
+/** Does the call write to a file what can hold the name? A folder that only `cd` or the file written to names is not in the text. */
+function storesName(commands) {
+  const files = commands.flatMap((c) => (c.words.some((w) => w.text === 'tee') ? [...c.targets, ...c.words] : c.targets));
+  if (!files.length) return false;
+  return commands.some((c) => c.words.some((w) => THEIR_FOLDER.test(w.text))) || files.some((w) => THEIR_FOLDER.test(w.text) || /(?:^|\/)\.[^/.][^/]*$/.test(w.text))
+    || commands.some((c) => c.heredocs.some((h) => NAMES_FOLDER.test(foldName(h.body))) || (c.words[0]?.text !== 'cd' && [...c.words, ...c.given, ...c.read].some((w) => NAMES_FOLDER.test(foldName(w.text)))));
+}
+
 /**
  * Does `command` name the switchboard without being proven to only read it?
  * @param {string} command the command as the tool received it
@@ -436,5 +446,6 @@ export function namesWithoutProof(command, { pwsh = false, text = command, cwd =
   const moved = IN_STATE_DIR.test(foldName(toPosix(cwd))) || commands.some((c) => c.words.some((w) => w.text === 'cd'));
   const typed = heredocs.reduceRight((all, h) => step(all.length) ?? all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), bare);
   const stays = (inParts) => nameStays(commands, { moved, cwd, typed, parts: inParts });
-  return !commands.every((c) => onlyReads(c, moved)) && !((!named || stays(false)) && (!parts || stays(true)));
+  // A command that only reads can still write what it prints into a file that another program starts.
+  return (storesName(commands) || !commands.every((c) => onlyReads(c, moved))) && !((!named || stays(false)) && (!parts || stays(true)));
 }
