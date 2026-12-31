@@ -24,6 +24,14 @@ function Unknown() {
   );
 }
 
+/** An answer that is known here went away on the platform. Nothing counts until it is there again, and that is one press. */
+function Gone({ data: { branch, isUnknown } }) {
+  const { t, session } = useInterface();
+  return (
+    <Message id="approval-gone" tone="warning" body={<><Words strong>{t('analysisApproval.gone')}</Words><Words>{t('analysisApproval.gone.explain', { branch })}</Words><Words>{t('analysisApproval.gone.how')}</Words>{!isUnknown && <Row><Button id="restore-answers" starts="analysisApproval.restore" onPress={session.restoreAnswers}>{t('analysisApproval.gone.do')}</Button></Row>}</>} />
+  );
+}
+
 /** A withdrawal that holds the app here, and that the others do not see. */
 function Waiting({ data: { waits, isUnknown, isLocal }, answer }) {
   const { t, session } = useInterface();
@@ -61,6 +69,7 @@ export default function ApprovalScreen({ taskId }) {
     <Stack>
       {answer?.outcome === 'refused' && <Message id="approval-refused" tone="warning" body={<><Words strong>{t('analysisApproval.refused')}</Words><Reason answer={answer} /></>} />}
       {data.isUnknown && <Unknown />}
+      {data.isGone && <Gone data={data} />}
       {data.waits && <Waiting data={data} answer={answer} />}
       {!data.isRead && <PageState id="approval-unread" kind="unknown" title={t('analysisApproval.stop.approvals-not-read')} actions={again(session, taskId, t)}>{data.waits ? null : data.unclear.length > 0 ? t('analysisApproval.unclear', { names: data.unclear.map(visible).join(', '), folder: data.folder }) : t(NO_AUTHOR.includes(data.right.reason) ? `analysisApproval.stop.${data.right.reason}` : 'analysisApproval.unread.explain')}</PageState>}
       {data.notValid > 0 && <Message id="approval-not-valid" tone="neutral">{t('analysisApproval.not-valid', { count: data.notValid })}</Message>}

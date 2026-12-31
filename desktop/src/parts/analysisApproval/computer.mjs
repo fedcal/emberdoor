@@ -25,5 +25,6 @@ export function commands({ project, tasks, tell }) {
     'analysisApproval.withdraw': giving((task, { reason }) => tasks.approvals.withdraw(task, { reason: typeof reason === 'string' ? reason : '' })),
     'analysisApproval.finish': giving((task) => tasks.approvals.finish(task)),
     'analysisApproval.drop': giving((task) => tasks.approvals.drop(task)),
+    'analysisApproval.restore': giving((task) => tasks.approvals.restore(task)),
   };
 }

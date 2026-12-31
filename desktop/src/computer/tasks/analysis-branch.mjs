@@ -286,7 +286,7 @@ export function createBranchWork(given, { startProgram, now = () => performance.
 export function createAnalysisBranch(given, options) {
   const { asked, read, save, sent } = createBranchWork(given, options);
   const bring = createBringing(given, options);
-  const latest = async (...one) => { try { return await bring(...one); } finally { moved(); } };
+  const latest = async (...one) => { try { return (await bring(...one)).state; } finally { moved(); } };
 
   /** Every value of all the settings, the one in use last. When there is none git ends with 1. */
   async function valuesOf(project, name) {

@@ -294,6 +294,46 @@ describe('a withdrawal', () => {
     assert.deepEqual([await world.approve(), world.here.length], [{ outcome: 'unknown' }, 0], 'when a call is on the disk nobody knows');
   });
 
+  test('when the platform lost an answer nobody can say yes until it is written there again, after a dialog', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    await world.withdraw();
+    const look = await world.look();
+    world.latest = 'gone';
+    assert.deepEqual(await world.approve({ version: look.version, document: look.document, taskNow: look.taskNow }), { outcome: 'refused', reason: 'answers-gone' });
+    world.agreed = false;
+    assert.deepEqual([await world.restore(), world.latest], [{ outcome: 'cancelled' }, 'gone']);
+    world.agreed = true;
+    world.dialogs = [];
+    assert.deepEqual([await world.restore(), world.latest, world.dialogs.length], [{ outcome: 'done' }, 'ok', 1]);
+    assert.deepEqual([world.change.kind, world.change.target, world.change.with.expected, world.change.with.base], ['commit', 'analysis/70', null, world.again.main]);
+    assert.equal((await world.step()).step, 'analysis-ready', 'the yes that was taken back does not count again');
+    assert.equal((await world.approve()).outcome, 'done');
+  });
+
+  test('a branch that comes back as it was is one call for the branch, and what stops it is said', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    world.latest = 'gone';
+    world.again = { ...world.again, isWhole: true };
+    assert.equal((await world.restore()).outcome, 'done');
+    assert.deepEqual([world.change.kind, world.change.with], ['branch', { commit: world.again.commit }]);
+    for (const [detail, answer] of [['ok', { outcome: 'done' }], ['not-fetched', { outcome: 'refused', reason: 'no-network' }], ['not-read', { outcome: 'refused', reason: 'approvals-not-read' }]]) {
+      world.again = { ok: false, reason: 'changed', detail };
+      assert.deepEqual(await world.restore(), answer, detail);
+    }
+  });
+
+  test('one that is taken back while the platform lost others waits, and says why', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    world.latest = 'gone';
+    assert.deepEqual(await world.withdraw(), { outcome: 'waits', reason: 'answers-gone' });
+    assert.deepEqual(await world.finish(), { outcome: 'waits', reason: 'answers-gone' });
+    await world.restore();
+    assert.deepEqual([await world.finish(), (await world.step()).step], [{ outcome: 'done' }, 'analysis-ready']);
+  });
+
   test('it can be dropped as long as nothing was sent; after an answer that nobody knows it is looked for first', async () => {
     const world = approvalsWorld();
     await world.approve();

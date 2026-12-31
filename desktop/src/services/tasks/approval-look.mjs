@@ -21,7 +21,7 @@ export const isLocal = ({ source }) => source.provider === 'local';
 export const isReadAgain = ({ source }) => source.provider === 'github';
 export const isSame = (one, other) => Boolean(one && other) && one.provider === other.provider && one.accountId === other.accountId;
 /** Whether a write is on the branch of the analysis, and not on another one of the same task, or in the delivery record. */
-export const isAnswerTo = ({ key }, { kind, target }) => kind === 'commit' && target === branchOf(key);
+export const isAnswerTo = ({ key }, { kind, target }) => ['commit', 'branch'].includes(kind) && target === branchOf(key);
 /** A name is only for the eye. An account that the record has no name for keeps its number. */
 const nameIn = (task, { provider, accountId }) => (provider === task.source.provider && task.names?.[accountId]) || null;
 export const nameOf = (task, account) => nameIn(task, account) ?? account.accountId;
@@ -35,13 +35,13 @@ export function whyNotAfter(task, found) {
 }
 
 /** The first thing that stops a yes, or null. The page and the press ask the same question. */
-export function whyNotYes({ facts, found, right, isHeld }) {
+export function whyNotYes({ facts, found, right, isHeld, isGone = false }) {
   const { task, analysis, approvals } = facts;
   if (!analysis) return 'analysis-not-read';
   const { last, lapsed, answers } = answerOn(facts);
   const rows = [
     [analysis.blocking > 0, 'open-question'], [analysis.missing.length > 0, 'incomplete'], [analysis.approvable !== true, 'not-certain'], [!right.may, right.reason], [approvals === null, 'approvals-not-read'],
-    [isHeld, 'withdrawal-waits'], [lackingFor(APPROVE, facts, answers).length > 0, 'facts-not-read'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
+    [isHeld, 'withdrawal-waits'], [isGone, 'answers-gone'], [lackingFor(APPROVE, facts, answers).length > 0, 'facts-not-read'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
   ];
   return rows.find(([is]) => is)?.[1] ?? whyNotAfter(task, found);
 }
@@ -104,14 +104,14 @@ const createAnswers = ({ filesOf, now }, judging) => async function answersIn(fo
 };
 
 /**
- * Whether the main branch has the yes that `last` is about, and not that it was taken back, or it will not when it is taken back now.
- * That one file is on the branch of the analysis alone until somebody merges it.
+ * Whether on the main branch, by itself, a yes to what `last` is about holds: then it takes a withdrawal there to end it, and that one is on
+ * the branch of the analysis alone until somebody merges it.
  */
-function isYesAloneOnMain({ approvals }, last, onMain) {
+function isYesAloneOnMain(facts, last, onMain) {
   if (!last || !['yes', 'withdrawn'].includes(last.answer)) return false;
-  const merged = (approvals ?? []).filter(({ file }) => onMain.some((name) => file?.endsWith(`/${name}`)));
-  const isTheYes = ({ valid, approval }) => valid && approval.answer === 'yes' && JSON.stringify(approval.subject) === JSON.stringify(last.subject);
-  return merged.some(isTheYes) && (last.answer === 'yes' || !merged.some(({ approval }) => approval === last));
+  const approvals = (facts.approvals ?? []).filter(({ file }) => onMain.some((name) => file?.endsWith(`/${name}`)));
+  const { last: there } = answerOn({ ...facts, approvals, analysis: null });
+  return there?.answer === 'yes' && JSON.stringify(there.subject) === JSON.stringify(last.subject);
 }
 
 /** The last yes of this person that is on the branch, also when nobody can be asked who they are. */
@@ -132,6 +132,15 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
     return read.state === 'ok' ? read.value.account : null;
   }, now, (me) => me !== null);
 
+  const askedOf = shared((id) => analysisBranch.latest(...JSON.parse(id)).catch(() => 'not-fetched'), now, (state) => ['ok', 'gone'].includes(state));
+  /** Asks the platform now, for the page too: what it says next is from after this. */
+  const asked = (folder, task) => askedOf(JSON.stringify([folder, task.key]), true);
+  /** Whether the platform lost an answer that is known here. It is asked only when there is one, and without its answer this is not said. */
+  async function isGone(folder, task, { fresh = false } = {}) {
+    if (isLocal(task) || !(await filesOf(folder, task.key)).there?.length) return false;
+    return await askedOf(JSON.stringify([folder, task.key]), fresh) === 'gone';
+  }
+
   async function judging(folder, task, { fresh = false } = {}) {
     const [rules, me, author, found] = await Promise.all([rulesOf(folder, fresh), meOf(folder, fresh).catch(() => null), emailOf(analysisBranch, folder), analysisBranch.read(folder, task.key)]);
     return { rules, me, ...author, work: found.versions ?? [], task };
@@ -144,6 +153,8 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
   const shown = (of) => ({
     async look(task) {
       const folder = project.need();
+      // First: what the platform has now is what all the rest is read from.
+      const gone = await isGone(folder, task);
       const found = await analysisBranch.read(folder, task.key);
       if (found.state !== 'found') return { state: found.state };
       const [given, facts, held, open] = [await judging(folder, task), await tasks.facts.read(task.id), await waiting.read(folder, task.id).catch(() => null), await tasks.writes.open()];
@@ -155,18 +166,18 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
       const person = (account) => ({ name: nameIn(task, account), account: account.accountId, isMe: isSame(account, given.me) });
       return {
         state: 'found', isLocal: isLocal(task), version: found.versions.length, document: found.document, taskNow: facts.taskNow, path: found.path, folder: `${folderOf(task.key)}/approvals`, branch: branchOf(task.key), readsAgain: isReadAgain(task), readAt: task.readAt ?? null, brief: briefOf(found),
-        stop: whyNotYes({ facts, found, right, isHeld: Boolean(held) }),
+        stop: whyNotYes({ facts, found, right, isHeld: Boolean(held), isGone: gone }),
         gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, letting: lettingGo(touchesIn(found.text).touches),
         right, me: given.me && person(given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,
         isRead: facts.approvals !== null && (!held || given.rules.wasRead), notValid, strange, unclear, lapsed,
         last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, isStated: last.reason === STATED, reason: last.reason === STATED ? null : last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),
-        toMerge: !held && !isLocal(task) && isYesAloneOnMain(facts, last, onMain),
+        isGone: gone, toMerge: !gone && !held && !isLocal(task) && isYesAloneOnMain(facts, last, onMain),
         waits: held ? { reason: JSON.parse(held.text).reason ?? '' } : null,
         isUnknown: open.state !== 'ok' || open.writes.some((one) => one.task === task.id && isAnswerTo(task, one)),
       };
     },
   });
-  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, answersIn, shown, ownYes };
+  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, answersIn, shown, ownYes, isGone, asked };
 }

@@ -42,7 +42,7 @@ export default definePart({
   id: 'analysisApproval', place: 'task', words, screen: () => import('./screen.jsx'),
   // Until the end, and for a task that is stopped or that nobody will do: a yes can be taken back, and a withdrawal that waits is shown.
   panel: { steps: [...LINE.filter((step) => step !== 'to-do'), ...HALTS], order: 30 },
-  commands: ['analysisApproval.read', 'analysisApproval.approve', 'analysisApproval.withdraw', 'analysisApproval.finish', 'analysisApproval.drop'],
+  commands: ['analysisApproval.read', 'analysisApproval.approve', 'analysisApproval.withdraw', 'analysisApproval.finish', 'analysisApproval.drop', 'analysisApproval.restore'],
   quiet: ['analysisApproval.read'],
   perProject: { analysisApproval: null },
   onNews: { task: (kit) => load(kit, kit.get().analysisApproval?.id) },
@@ -56,5 +56,6 @@ export default definePart({
     withdrawApproval: () => press(kit, 'analysisApproval.withdraw', () => ({ reason: kit.get().analysisApproval.reason })),
     finishApproval: () => press(kit, 'analysisApproval.finish'),
     dropWithdrawal: () => press(kit, 'analysisApproval.drop'),
+    restoreAnswers: () => press(kit, 'analysisApproval.restore'),
   }),
 });

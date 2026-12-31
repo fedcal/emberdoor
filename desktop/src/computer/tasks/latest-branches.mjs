@@ -2,9 +2,10 @@
  * Asks the platform where the branch of an analysis and the main branch are now, and brings both here, as `git fetch` does for these two alone.
  * Without it an answer that a colleague took back is seen only after somebody runs that command.
  *
- *   bring(project, key)   'ok' when both are as the platform said in this call; `gone` when the platform does not have any more what this clone
+ *   bring(project, key)   `{ state, known, tip, main }`. The state is 'ok' when both are as the platform said in this call; `gone` when the platform does not have any more what this clone
  *                         knows: the branch, and no analysis on the main one, or an answer to it, such as a withdrawal. Then nothing
- *                         moves. Any other word of main-branch-file.mjs is why nobody can say
+ *                         moves, `known` is the commit here that has it, and `tip` (null without a branch) and `main` are where the platform is:
+ *                         their objects are here. Any other word of main-branch-file.mjs is why nobody can say
  *
  * What the platform names is fetched into a repository of our own, empty but for the commits that are here already, over the store of objects of
  * the project. So nothing of the project runs, and only what is new comes. Then the two notes of the clone, `refs/remotes/origin/…`, go
@@ -60,12 +61,16 @@ async function move(git, { name, from, to }) {
   if (code !== 0 && await tipOf(git, name) !== to) stop('not-fetched');
 }
 
+/** The ids of the bytes of the answers. What has no number for its name counts for nothing, so it is not missed. */
+const ANSWER = /^\d+ blob ([0-9a-f]+)\t.*\/[1-9][0-9]{0,5}\.json$/;
+
 /**
- * Whether each answer that is read here now is still read once the notes have moved: the same file with the same bytes. Answers are never
- * changed or deleted, so one that is missing was lost with its branch, and without it a yes that was taken back would hold again.
+ * Whether each answer that is read here now is still read once the notes have moved: the same bytes, also under another number
+ * (lost-answers.mjs). Answers are never changed or deleted, so one that is missing was lost with its branch, and without it a yes that was
+ * taken back would hold again.
  */
 async function hasAllAnswers(own, folder, before, after) {
-  const answersAt = async (commit) => (commit ? (await whole(own('ls-tree', '-r', commit, '--', `${folder}/approvals/`))).split('\n').filter(Boolean) : []);
+  const answersAt = async (commit) => (commit ? (await whole(own('ls-tree', '-r', commit, '--', `${folder}/approvals/`))).split('\n').map((line) => ANSWER.exec(line)?.[1]).filter(Boolean) : []);
   const [known, there] = [await answersAt(before), new Set(await answersAt(after))];
   return known.every((one) => there.has(one));
 }
@@ -86,11 +91,12 @@ async function bringInto(copy, { start, git, project, key, protocols, networkMs,
   const wanted = moves.filter(({ to }) => to);
   if (wanted.length > 0) await fetchAll({ ask, own }, wanted, [main.commit, tip]);
   const folder = `${prefix}${folderOf(key)}`;
-  if (tip && !there.tip && (await whole(own('ls-tree', '--name-only', there.main, '--', folder))) === '') return 'gone';
-  if (!await hasAllAnswers(own, folder, tip ?? main.commit, there.tip ?? there.main)) return 'gone';
+  const gone = { state: 'gone', known: tip ?? main.commit, tip: there.tip, main: there.main };
+  if (tip && !there.tip && (await whole(own('ls-tree', '--name-only', there.main, '--', folder))) === '') return gone;
+  if (!await hasAllAnswers(own, folder, gone.known, there.tip ?? there.main)) return gone;
   const signed = start(['-C', project], { env: SIGNED });
   for (const one of moves) await move(signed, one);
-  return 'ok';
+  return { state: 'ok', known: there.tip ?? there.main, tip: there.tip, main: there.main };
 }
 
 /** For the tests: `protocols` are those by which the platform may be asked, and `startProgram` starts git. */
@@ -103,7 +109,7 @@ export function createBringing({ workbench: { describe }, env = {} }, { protocol
       return await bringInto(copy, { start, git: start(['-C', project]), project, key, protocols, networkMs, signIn: signInOf(env) });
     } catch (error) {
       if (!(error instanceof Stop)) throw error;
-      return error.message;
+      return { state: error.message };
     } finally {
       // What cannot be removed is left to the system, which empties that folder.
       if (copy) await rm(copy, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});

@@ -47,13 +47,14 @@ function portsOf(world, { store, isLocal }) {
     analysisBranch: {
       read: async () => ({ state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: latest(world).commit, text: latest(world).text, document: digest.sha256(latest(world).text), versions: world.versions, relation: world.relation, isMerged: world.isMerged, unsent: world.unsent, there: isLocal ? null : id(9), start: id(8) }),
       author: async () => world.author(),
-      latest: async () => { world.onLatest(); return 'ok'; },
-      sent: async (_, { commit }) => { if (world.isNoted === false) throw new Error('not noted'); world.sent.push(commit); world.there = [...world.there, world.made.get(commit)]; },
+      latest: async () => { world.asked += 1; world.onLatest(); return world.latest; },
+      sent: async (_, { commit }) => { if (commit === world.again.commit) { world.latest = 'ok'; return; } if (world.isNoted === false) throw new Error('not noted'); world.sent.push(commit); world.there = [...world.there, world.made.get(commit)]; },
     },
     approvalFiles: {
       read: async () => ({ state: 'ok', there: [...world.strange, ...listed(world.there)], here: isLocal ? [...world.strange, ...listed(world.here)] : listed(world.here), ...(world.onMain && { onMain: world.onMain }) }),
       /** On the branch of this computer only for a task that is only here; of another one there is just a commit. */
-      write: async (_, { make, isLocal: isHere, record, text, seen }) => {
+      write: async (_, { make, isLocal: isHere, record, text, seen, again }) => {
+        if (again) { world.agains += 1; return world.again; }
         if (record) { world.records.push({ ...record, text }); return { ok: true, commit: id(50 + world.records.length) }; }
         if (seen !== latest(world).commit) return { ok: false, reason: 'changed', detail: 'other-version' };
         if (isHere && world.openIn) return { ok: false, reason: 'not-allowed', detail: 'branch-in-use', folder: world.openIn };
@@ -72,7 +73,7 @@ function portsOf(world, { store, isLocal }) {
 export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members = [LUCA], writer = LUCAS, text = whole({ changes: withTable({}) }), store = createMemoryStore().store, unread = {} } = {}) {
   const isLocal = task.source.provider === 'local';
   const world = {
-    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, onMain: null, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
+    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, onMain: null, latest: 'ok', asked: 0, agains: 0, again: { ok: true, commit: id(70), tip: null, main: id(8), isWhole: false, count: 1, isOther: false }, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
     versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], strange: [], records: [], trial: null, trialFails: false, made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
     outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, onLatest: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
   };
@@ -91,7 +92,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   return Object.assign(world, {
     restart, look, services: () => ({ ...tasks, approvals: service }), facts: () => tasks.facts.read(task.id), step: async () => stepOf(await tasks.facts.read(task.id)),
     approve: async (more = {}) => { const { version, document, taskNow } = await look(); return service.approve(task, { version, document, taskNow, ...more }); },
-    withdraw: (reason = 'I read it wrong') => service.withdraw(task, { reason }), finish: () => service.finish(task), drop: () => service.drop(task), of: () => service.of(task),
+    withdraw: (reason = 'I read it wrong') => service.withdraw(task, { reason }), finish: () => service.finish(task), drop: () => service.drop(task), restore: () => service.restore(task), of: () => service.of(task),
     add: (more, version = 1) => { const { text: words } = world.versions[version - 1]; const file = JSON.stringify({ schema: 'approval.v1', subject: { kind: 'analysis', id: task.key, version, document: digest.sha256(words), task: digest.sha256(JSON.stringify([task.fields.title.read, task.fields.text.read, []])) }, answer: 'yes', by: MARTA, ownWork: false, at: NOW, enforcement: 'stated', ...more }); world.there = [...world.there, file]; world.here = [...world.there]; },
     save: (words) => { const number = world.versions.length + 1; world.versions = [...world.versions, { number, commit: id(number), by: 'Luca', email: LUCAS, at: NOW, text: words }]; },
   });

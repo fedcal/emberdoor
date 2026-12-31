@@ -13,6 +13,7 @@ import { firstOf } from '../../core/first-of.mjs';
 import { isClean, touchesIn } from '../../core/tasks/analysis.mjs';
 import { lettingGo, mayApprove, STATED } from '../../core/tasks/may-approve.mjs';
 import { approvalIn } from '../../core/tasks/rules.mjs';
+import { createRestore } from './approval-restore.mjs';
 import { looksLikeToken } from '../../core/secrets.mjs';
 import { answerOn } from '../../core/tasks/step-of.mjs';
 import { textToHash } from '../../core/tasks/task.mjs';
@@ -59,12 +60,14 @@ function linesOfUnplaced(unplaced) {
 function createYes({ analysisBranch, githubRead, digest, askToConfirm, tasks, now, waiting, looking }, put) {
   /** All of it, read now, with the first thing that stops a yes. */
   async function situation(folder, id) {
+    const known = await tasks.store.read(id);
+    const isGone = Boolean(known) && await looking.isGone(folder, known, { fresh: true });
     const facts = await tasks.facts.read(id);
     if (!facts) return { stop: 'task-gone' };
     const { task, taskNow } = facts;
     const [given, found] = [await looking.judging(folder, task, { fresh: true }), await analysisBranch.read(folder, task.key)];
     const right = mayApprove(given);
-    const stop = whyNotYes({ facts, found, right, isHeld: Boolean(await waiting.read(folder, id)) });
+    const stop = whyNotYes({ facts, found, right, isHeld: Boolean(await waiting.read(folder, id)), isGone });
     return { stop, task, taskNow, found, right, me: given.me };
   }
   const isSeen = ({ found, taskNow }, seen) => found.versions.length === seen.version && found.document === seen.document && taskNow === seen.taskNow;
@@ -140,7 +143,9 @@ function createWriting({ analysisBranch, tasks, waiting, looking }, put) {
 function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking, ...ports }, put) {
   const { write, openOf, settled } = createWriting({ ...ports, tasks, waiting, looking }, put);
   /** So that it goes after what others did, and what arrived is found. Without an answer `write` stops by itself. */
-  const ask = async (folder, task) => { if (!isLocal(task)) await ports.analysisBranch.latest(folder, task.key).catch(() => null); };
+  const ask = async (folder, task) => (isLocal(task) ? null : looking.asked(folder, task));
+  /** After a branch that is not there any more nothing can be written: first the lost answers go back (approval-restore.mjs). */
+  const LOST = Object.freeze({ outcome: 'waits', reason: 'answers-gone' });
   return {
     async withdraw(task, { reason }) {
       const folder = looking.folder();
@@ -156,8 +161,7 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
       const at = now();
       const text = fileOf({ ...yes, answer: 'withdrawn', at: timeOf(at), reason: why }, at.getTime());
       await waiting.keep(folder, task.id, { text });
-      await ask(folder, task);
-      return write(folder, task, { text });
+      return await ask(folder, task) === 'gone' ? LOST : write(folder, task, { text });
     },
     /** Looks first, and writes again only what is proven not to be there. */
     async finish(task) {
@@ -166,11 +170,13 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
       if (found === 'unknown') return { outcome: found };
       const held = await waiting.read(folder, task.id);
       if (!held) return found === 'done' ? { outcome: found } : refused('did-not-arrive');
-      await ask(folder, task);
+      const asked = await ask(folder, task);
       const files = await filesOf(folder, task.key);
       if ((isLocal(task) ? files.here : files.there)?.some(({ number, text }) => number !== null && text === held.text)) { await waiting.remove(folder, task.id); return { outcome: 'done' }; }
-      return write(folder, task, held);
+      return asked === 'gone' ? LOST : write(folder, task, held);
     },
+    /** Whether something of this task was sent, and nobody knows whether it arrived. */
+    isOpen: async (task) => (await openOf(task))?.length !== 0,
     /** Only what never left this computer. */
     async drop(task) {
       const folder = looking.folder();
@@ -186,11 +192,11 @@ function createWithdrawal({ filesOf, askToConfirm, tasks, now, waiting, looking,
 }
 
 /** `put` writes an answer, and asks nobody: it is called only after the dialog, or for a withdrawal that was agreed to in one. */
-export function createGiving(ports, put, answerTrial) {
+export function createGiving(ports, put, answerTrial, restoring) {
   /** One at a time, so that two presses never give two answers. */
   let last = Promise.resolve();
   const inTurn = (act) => (...given) => { const done = last.then(() => act(...given)); last = done.catch(() => {}); return done; };
-  const { withdraw, finish, drop } = createWithdrawal(ports, put);
+  const { withdraw, finish, drop, isOpen } = createWithdrawal(ports, put);
   const guarded = (act) => inTurn(ports.project.changing ? ports.project.changing(act) : act);
-  return { approve: guarded(createYes(ports, put)), withdraw: guarded(withdraw), finish: guarded(finish), drop: guarded(drop), answerTrial: guarded(answerTrial) };
+  return { approve: guarded(createYes(ports, put)), withdraw: guarded(withdraw), finish: guarded(finish), drop: guarded(drop), restore: guarded(createRestore(ports, { ...restoring, isOpen })), answerTrial: guarded(answerTrial) };
 }

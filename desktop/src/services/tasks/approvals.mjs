@@ -4,17 +4,18 @@
  *
  *   of(task)                   every answer of this task as the step takes it (interface 1.3): `{ file, approval, valid }`. It throws when nobody can say
  *   latest(taskId)             asks the platform for the answers that others gave or took back, before a phase starts: 'ok', or why nobody can say.
- *                              `gone` when an answer that is known here is not on the platform any more: then no approval holds
+ *                              `gone` when an answer that is known here is not on the platform any more: then no approval holds until `restore`
  *                              A task that is only here, or that is not here any more, needs no question
  *   look(task)                 all that the page shows: see approval-look.mjs
  *   approve(task, seen)        a yes to the version that was seen, and to no other
  *   withdraw(task, { reason }) takes one's own yes back. It holds the app at once, also when it cannot be written yet
  *   finish(task)               writes a withdrawal that waits, or looks whether an answer that nobody knows about has arrived
  *   drop(task)                 forgets a withdrawal that was never sent
+ *   restore(task)              writes the answers there again that are known here and that the platform lost: see approval-restore.mjs
  *
  *   answerTrial(task, seen)    a yes or a no to the version on trial, or one's own yes to it taken back: see approval-trial.mjs
  *
- * Each of the last five asks the person in a dialog of the system before anything is written, but for a second try of what was
+ * Each of the last six asks the person in a dialog of the system before anything is written, but for a second try of what was
  * agreed to already, and for looking. An answer for the platform goes out through `tasks.writes`, with the dialog of that
  * path as well. Until it arrives it is on no branch, so nothing of it is left when it does not.
  */
@@ -43,9 +44,9 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
       throw error;
     }
   }
-  async function send(folder, task, { made, target, expected, base = null, noted = async () => {} }) {
+  async function send(folder, task, { made, target, expected, base = null, isWhole = false, noted = async () => {} }) {
     const { state, repository } = await delivery.read(folder);
-    const change = { kind: 'commit', place: repository, target, with: { commit: made.commit, expected, base }, because: '' };
+    const change = { kind: isWhole ? 'branch' : 'commit', place: repository, target, with: isWhole ? { commit: made.commit } : { commit: made.commit, expected, base }, because: '' };
     const prepared = state === 'found' && repository ? await tasks.writes.prepare(change, { task: task.id }) : { state: 'no', reason: 'not-allowed' };
     if (prepared.state !== 'ready') return refused(prepared.reason, prepared.detail);
     const { outcome, calls } = await sent(prepared.preview.id, made);
@@ -75,7 +76,12 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
     const made = await write(folder, { record, text, message, at: now().toISOString() });
     return made.ok ? send(folder, task, { made, target: RECORD_BRANCH, expected: record.tip }) : whyNot(made);
   }
-  return { put, putInRecord };
+  /** What the platform lost: `made` is made already, and the person has seen what it is. */
+  function putAgain(folder, task, { made, author }) {
+    const { tip, main, isWhole } = made;
+    return send(folder, task, { made, isWhole, target: branchOf(task.key), expected: tip, base: tip ? null : main, noted: () => analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }) });
+  }
+  return { put, putInRecord, putAgain, makeAgain: (folder, given) => write(folder, { ...given, again: true }) };
 }
 
 /** The function that writes stays in this file: the others of this service get `put`, or only the reading. */
@@ -106,6 +112,6 @@ export function createApprovals({ approvalFiles, ...ports }) {
     return !task || isLocal(task) ? 'ok' : ports.analysisBranch.latest(project.need(), task.key);
   }
 
-  const { put, putInRecord } = createSending({ ...ports, write, now });
-  return { of, latest, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, put, createTrialAnswer({ ...ports, now, looking }, putInRecord)) };
+  const { put, putInRecord, ...restoring } = createSending({ ...ports, write, now });
+  return { of, latest, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, put, createTrialAnswer({ ...ports, now, looking }, putInRecord), restoring) };
 }

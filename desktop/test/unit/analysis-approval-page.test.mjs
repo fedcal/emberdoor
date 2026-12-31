@@ -233,8 +233,8 @@ describe('after a yes', () => {
 
   test('after the merge a withdrawal has to be merged too, and the page says so before it and until it is, in both languages', async () => {
     const SAID = {
-      en: [/The yes is on the main branch already\. The withdrawal goes on the branch analysis\/70, which has to be merged too/, /The withdrawal is not on the main branch yet\. Merge the branch analysis\/70/],
-      it: [/Il sì è già sul ramo principale\. Il ritiro va sul ramo analysis\/70, e anche quel ramo va unito/, /Il ritiro non è ancora sul ramo principale\. Unisci il ramo analysis\/70/],
+      en: [/The main branch has a yes to this version already\. The withdrawal goes on the branch analysis\/70, which has to be merged too/, /The withdrawal is not on the main branch yet\. Merge the branch analysis\/70/],
+      it: [/Sul ramo principale c’è già un sì a questa versione\. Il ritiro va sul ramo analysis\/70, e anche quel ramo va unito/, /Il ritiro non è ancora sul ramo principale\. Unisci il ramo analysis\/70/],
     };
     for (const [language, [before, until]] of Object.entries(SAID)) {
       const world = approvalsWorld();
@@ -256,6 +256,40 @@ describe('after a yes', () => {
       world.onMain = ['1.json', '2.json'];
       await s.read();
       assert.deepEqual(isSaid(), [false, false]);
+    }
+  });
+
+  test('nothing is said about merging when the main branch has the yes and its withdrawal, and only a second yes is on the branch', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    await world.withdraw();
+    await world.approve();
+    world.onMain = ['1.json', '2.json'];
+    const s = await page(world);
+    await s.press('withdraw-approval');
+    assert.doesNotMatch(s.words(), /has to be merged too/);
+    s.type('approval-reason', 'Wrong');
+    await s.press('send-withdrawal');
+    assert.match(s.words(), /It was taken back/);
+    assert.doesNotMatch(s.words(), /not on the main branch yet/);
+  });
+
+  test('when the platform lost the answers the page says so, does not name a branch to merge, and offers to write them again, in both languages', async () => {
+    for (const [language, gone] of [['en', /The platform does not have all these answers any more/], ['it', /La piattaforma non ha più tutte queste risposte/]]) {
+      const world = approvalsWorld();
+      await world.approve();
+      await world.withdraw();
+      // Those who ask within ten seconds share one answer.
+      Object.assign(world, { onMain: ['1.json'], latest: 'gone', now: new Date(world.now.getTime() + 11_000) });
+      const s = await page(world, { language });
+      assert.match(s.words(), gone);
+      assert.equal(s.byId('approval-to-merge'), undefined);
+      assert.ok(s.byId('approve-analysis').props.disabled);
+      await s.press('restore-answers');
+      assert.doesNotMatch(s.words(), gone);
+      assert.ok(s.byId('approval-to-merge'), 'the branch is there again, to be merged');
+      await s.press('approve-analysis');
+      assert.ok(s.byId('approval-given'));
     }
   });
 
