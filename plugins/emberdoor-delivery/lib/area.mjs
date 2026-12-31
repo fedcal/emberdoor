@@ -14,7 +14,7 @@ import { isItemKey } from './ids.mjs';
 import { deploymentCredentialsIn } from './pick.mjs';
 import { openTaskDatabase } from './adapters/index.mjs';
 import { addressFor, areaOf } from './task-area.mjs';
-import { makeFolder } from './task-folder.mjs';
+import { makeFolder, signWorktree } from './task-folder.mjs';
 import { readTenant } from './tenant.mjs';
 import { clean as cleaned } from './text.mjs';
 
@@ -69,6 +69,8 @@ export function area(ctx, { key: item, rest = null }) {
   const seen = { item, database: database && { name: database.name, status: database.status, variable: o.area.database.variable }, files: files && { path: files.path ?? o.area.folder, status: files.status } };
   const bad = problemOf([files, database]);
   if (bad) return end('area', seen, bad.status, bad.reason);
+  // Only a worktree with this sign is ever removed by `clean`.
+  signWorktree({ root: ctx.root, git: o.git }, item, o.area.mark);
   if (!rest?.length) return end('area', seen, 'ready');
   const own = { EMBERDOOR_TASK: item, ...(files ? { EMBERDOOR_TASK_FILES: files.path } : {}), ...(database ? { [o.area.database.variable]: addressFor(o.area.database) } : {}) };
   const r = spawnSync(rest[0], rest.slice(1), { cwd: ctx.root, env: { ...ctx.env, ...own }, windowsHide: true, stdio: ['inherit', ctx.quiet ? 2 : 'inherit', 'inherit'] });

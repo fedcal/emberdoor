@@ -9,6 +9,9 @@
  * 4. The stack is removed whatever happened before, also when it did not start and when somebody stops the run, and then the tool is asked
  *    what still carries the name. Something left, or no answer, is never "gone".
  *
+ * REFUSED, before the stack file is read: a shell that holds a credential of an environment, as in `area`, and a container tool whose server is
+ * another machine.
+ *
  * ASKED FIRST, like `observe`: the command and the stack file are of the repository. Both get the plain variables of a shell, the images and
  * the name of the stack, and nothing else of this shell.
  *
@@ -18,6 +21,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { digestsIn } from './observe.mjs';
+import { deploymentCredentialsIn } from './pick.mjs';
 import { plainFrom } from './plain-variables.mjs';
 import { STACK_FILE } from './stack-file.mjs';
 import { saysYes } from './spend.mjs';
@@ -59,6 +63,7 @@ async function refusedBy(ctx, command, file, yes) {
   const shown = whole(JSON.stringify(command));
   if (!shown) return `nothing was started: endToEnd.command has more than ${SHOWN_MAX} characters, so nobody can be shown all of it before a yes. Put it in a file of the project`;
   ctx.tell(`This starts the containers of ${clean(file)} on this machine, runs a command of your project, ${shown}, and removes the containers, with their volumes.`);
+  ctx.tell('The stack file is of the repository. It can mount folders of this computer, and its containers can then read and change what is in them.');
   ctx.tell('Both get the plain variables of this shell, the images that were built and the name of the stack. No credential.');
   if (yes) return null;
   if (!ctx.person.interactive) return 'nothing was started: nobody is there to say yes. In a pipeline, write --yes';
@@ -107,6 +112,8 @@ export async function stack(ctx, { file = STACK_FILE, yes = false }) {
   const { tenant, problems } = readTenant(ctx.root, ctx.kernel);
   if (!tenant) return end({}, 'could-not-measure', `the delivery file cannot be used: ${problems[0].text}`);
   const base = { tenant: tenant.tenant };
+  const held = deploymentCredentialsIn(tenant, ctx.env);
+  if (held.length) return end(base, 'refused', `this shell holds a credential of an environment (${held.join(', ')}): the tests of a change must not be able to reach it`);
   const command = tenant.endToEnd?.command;
   if (!command) return end(base, 'could-not-measure', 'the delivery file has no endToEnd.command');
   const at = path.resolve(ctx.root, file);
@@ -117,6 +124,8 @@ export async function stack(ctx, { file = STACK_FILE, yes = false }) {
   const name = `emberdoor-e2e-${crypto.randomBytes(6).toString('hex')}`;
   const ours = { EMBERDOOR_STACK: name, ...Object.fromEntries(built.map((b) => [variableFor(b.component), b.image])) };
   const tool = openStack({ root: ctx.root, env: { ...plainFrom(ctx.env, STACK_VARIABLES), ...ours }, file: at, name, startMs: ctx.startLimitMs ?? START_MS });
+  const server = tool.server();
+  if (server.status !== 'ok') return end(base, server.status, server.reason);
   const found = tool.images();
   if (found.status !== 'ok') return end(base, 'could-not-measure', found.reason);
   const { wrong, ours: images, others, notInStack } = compare(built, found.images, tool.fullName);

@@ -47,6 +47,10 @@ function machine({ throwaway = THROWAWAY, edit = (t) => t, env = {} } = {}) {
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['add', '-A']);
   git(root, ['commit', '-q', '-m', 'start']);
+  const origin = tempDir('origin-');
+  git(origin, ['init', '-q', '--bare']);
+  git(root, ['remote', 'add', 'origin', origin]);
+  git(root, ['push', '-q', '-u', 'origin', 'main']);
   const places = Object.fromEntries([ONE, TWO].map((item) => {
     const at = path.join(tempDir('work-'), item);
     git(root, ['worktree', 'add', '-q', '-b', `feature/${item}`, at]);
@@ -164,9 +168,47 @@ describe('clean (-029)', { skip }, () => {
     assert.ok(!r.all.includes(PASSWORD), 'the name, and never what is in it');
   });
 
+  test('a worktree in which `area` never ran is of a person: it stays, with its .env, whatever is answered', async () => {
+    const m = machine();
+    const at = m.places[ONE];
+    fs.appendFileSync(path.join(m.root, '.git', 'info', 'exclude'), '.env\n');
+    fs.writeFileSync(path.join(at, '.env'), PASSWORD);
+    // The data of the task was made from the clone itself.
+    assert.equal(m.call(m.root, ['area', ONE]).status, 0);
+    const r = m.call(m.root, ['clean', ONE, '--yes']);
+    assert.deepEqual([r.status, r.data.verdict, fs.existsSync(path.join(at, '.env')), m.databases()], [1, 'kept', true, []], r.all);
+    assert.match(r.data.reason, /`area` never ran in it/);
+    assert.equal((await asPerson(m, 'yes')).exit, 1);
+    // One of another task does not count for this one.
+    assert.equal(m.call(at, ['area', TWO]).status, 0);
+    assert.equal(m.call(m.root, ['clean', ONE, '--yes']).status, 1);
+    assert.ok(fs.existsSync(path.join(at, '.env')));
+  });
+
+  test('--yes is not enough for a file that git ignores, or for a commit that is on no remote: a person has to read them', async () => {
+    const more = {
+      '.env': (m, at) => { fs.appendFileSync(path.join(m.root, '.git', 'info', 'exclude'), '.env\n'); fs.writeFileSync(path.join(at, '.env'), 'x'); },
+      '1 commits that are on no remote': (m, at) => { fs.writeFileSync(path.join(at, 'work.txt'), 'x'); git(at, ['add', '-A']); git(at, ['commit', '-q', '-m', 'work']); },
+    };
+    for (const [name, make] of Object.entries(more)) {
+      const m = machine();
+      const at = m.places[ONE];
+      assert.equal(m.call(at, ['area', ONE]).status, 0);
+      make(m, at);
+      const script = m.call(m.root, ['clean', ONE, '--yes']);
+      assert.deepEqual([script.status, script.data.verdict, fs.existsSync(at)], [1, 'kept', true], script.all);
+      assert.match(script.data.reason, /--yes is not enough/);
+      const read = await asPerson(m, 'yes');
+      assert.deepEqual([read.exit, fs.existsSync(at)], [0, false], read.all);
+      assert.ok(read.before.includes(name), read.before);
+      assert.match(git(m.root, ['branch', '--list', `*${ONE}`]), /feature\/ORD-142/);
+    }
+  });
+
   test('a file that appears after the list was shown was not agreed to: the worktree stays', async () => {
     const m = machine();
     const at = m.places[ONE];
+    assert.equal(m.call(at, ['area', ONE]).status, 0);
     fs.appendFileSync(path.join(m.root, '.git', 'info', 'exclude'), '.env\n');
     const r = await asPerson(m, 'yes', () => fs.writeFileSync(path.join(at, '.env'), 'x'));
     assert.deepEqual([r.exit, fs.existsSync(path.join(at, '.env'))], [1, true]);
@@ -176,6 +218,7 @@ describe('clean (-029)', { skip }, () => {
   test('more names than a person can read, or a worktree that was moved by hand: it stays, and why is said', () => {
     const m = machine();
     const at = m.places[ONE];
+    assert.equal(m.call(at, ['area', ONE]).status, 0);
     fs.appendFileSync(path.join(m.root, '.git', 'info', 'exclude'), '*.local\n');
     for (let i = 0; i < 101; i += 1) fs.writeFileSync(path.join(at, `${i}.local`), '');
     const many = m.call(m.root, ['clean', ONE, '--yes']);

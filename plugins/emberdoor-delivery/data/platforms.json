@@ -118,6 +118,7 @@
         "public": ["https://github.com/{repository}", "ssh://github.com/{repository}", "ssh://ssh.github.com/{repository}"],
         "ownServer": ["{site}/{repository}", "ssh://{host}/{repository}"]
       },
+      "environmentNames": { "anyCase": true, "source": "https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments", "readOn": "2026-12-31" },
       "ci": "github-actions",
       "budgetPage": "https://docs.github.com/en/billing/concepts/budgets-and-alerts",
       "agentCost": "credits used by Copilot",

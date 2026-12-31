@@ -6,13 +6,20 @@
  *
  *   folderNow(same, folder, mark)                   -> { status: 'there' | 'absent', path } | { status: 'refused', reason }   it changes nothing
  *
+ *   signWorktree({ root, git }, item, mark)         -> boolean   say that the worktree at `root` is of this task, when its branch is
+ *   isSigned({ root, git }, mark)                   -> boolean
+ *
+ * The sign of a worktree is a file in the folder that git keeps for that worktree, so it is in no commit and goes with it.
+ *
  * A folder is ours when it holds the file that says so, with the name of this task. One that a person made, or that another task has, is
  * neither used nor removed, and so is one that git follows files in. No part of the way there may be a link: it could lead anywhere.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { itemIn } from './ids.mjs';
 
 const NOTE = '.emberdoor-task';
+const SIGN = 'emberdoor-task';
 const refused = (reason) => ({ status: 'refused', reason });
 
 /** Whether something on the way from `root` is not a real folder. What is not there yet is no problem. */
@@ -49,4 +56,24 @@ export function removeFolder(ctx, folder, mark) {
   if (seen.status !== 'there') return seen;
   fs.rmSync(seen.path, { recursive: true, maxRetries: 5 });
   return { status: 'removed', path: seen.path };
+}
+
+/** The folder that git keeps for this worktree, or null for the clone itself and where git cannot say. */
+function ownFolder({ root, git }) {
+  const [own, shared] = ['--git-dir', '--git-common-dir'].map((what) => { const r = git(['rev-parse', what]); return r.ok ? path.resolve(root, r.out.toString('utf8').replace(/\r?\n$/, '')) : null; });
+  return own && shared && own !== shared ? own : null;
+}
+const signAt = (folder) => { try { return fs.readFileSync(path.join(folder, SIGN), 'utf8'); } catch { return null; } };
+
+export function signWorktree(ctx, item, mark) {
+  const own = ownFolder(ctx);
+  const branch = ctx.git(['symbolic-ref', '--quiet', '--short', 'HEAD']);
+  if (!own || !branch.ok || itemIn(branch.out.toString('utf8').trim()) !== item) return false;
+  if (signAt(own) !== null) return signAt(own) === `${mark}\n`;
+  fs.writeFileSync(path.join(own, SIGN), `${mark}\n`, { flag: 'wx' });
+  return true;
+}
+export function isSigned(ctx, mark) {
+  const own = ownFolder(ctx);
+  return own !== null && signAt(own) === `${mark}\n`;
 }

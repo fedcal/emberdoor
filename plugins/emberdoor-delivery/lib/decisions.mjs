@@ -71,12 +71,11 @@ export const lastAssignee = (steps) => steps.flatMap((s) => s.evidence).findLast
 const YES = ['accepted', 'approved', 'deployed'];
 /**
  * An author is whoever wrote a commit of a change (lib/authors.mjs), and also whoever had the task last: one match is enough. A no needs
- * more: it is known who had every task, and every commit has an author that is known, with an account of the same platform as the one that
- * said yes, because an account of a tracker cannot be compared with one of a code platform. In every other case nobody can say that the yes is independent.
+ * more: it is known who had every task and who wrote every commit, each with an account of the same platform as the one that said yes, because an account of a tracker cannot be compared with one of a code platform. In every other case nobody can say that the yes is independent.
  */
 export function isByAuthor(account, { writers, assignees }) {
   if ([...writers, ...assignees].some((a) => a && sameAccount(a, account))) return true;
-  return writers.length > 0 && writers.every((w) => w?.provider === account.provider) && assignees.every(Boolean) ? false : null;
+  return writers.length > 0 && [...writers, ...assignees].every((a) => a?.provider === account.provider) ? false : null;
 }
 
 /** The words that the recorded steps rest on, in their order. */

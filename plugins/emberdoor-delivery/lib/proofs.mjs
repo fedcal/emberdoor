@@ -24,6 +24,7 @@ import { environmentChecks, wayBack } from './environment-runs.mjs';
 import { viewAt } from './facts.mjs';
 import { counting } from './history.mjs';
 import { hotfixPart, liveAt } from './hotfix.mjs';
+import { loadPlatforms } from './data.mjs';
 import { onceProduction } from './once-production.mjs';
 import { firstReason, judgeRelease, verdictOf } from './promotion.mjs';
 
@@ -86,7 +87,7 @@ export function createProofs({ git, root, kernel, main, fileOf, now }) {
     live: (id, answer) => { lives.set(id, answer); },
     hotfix, clock,
     environment: (id, answer) => { environments.set(id, answer); },
-    extra: (tenant, to, at, ledger) => [...onceProduction({ git, line: mainLine(), fileOf }, to), ...environmentChecks(input(tenant, to, at, ledger))],
+    extra: (tenant, to, at, ledger) => [...onceProduction({ git, line: mainLine(), fileOf, anyCase: loadPlatforms().forge[tenant.forge?.provider]?.environmentNames?.anyCase === true }, to), ...environmentChecks(input(tenant, to, at, ledger))],
     wayBack: (tenant, to, at, ledger) => wayBack(input(tenant, to, at, ledger)),
     runsRead: () => [...environments].flatMap(([environment, e]) => (e.runs ?? []).map((run) => ({ environment, run }))),
     read: (kind, id, facts) => { if (kind === 'task') tasks.set(id, facts); }, seams, candidates, tasksOf,
