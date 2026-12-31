@@ -1,7 +1,8 @@
 /**
  * The journal and the chart of accounts, read for controlling. Node standard library only.
  *
- *   openLedger(root, need, on)      { findings, unmeasured, notices, rows, chart, moves, money }
+ *   openRegisters(root, ids, on)    { findings, unmeasured, notices, rows }
+ *   openLedger(root, need, on)      the same with the two books: chart, moves, money
  *   movement(moves, codes, month)   { units, lines } of these accounts, in minor units, debit less credit
  *
  * Both registers belong to emberdoor-accounting, and the kernel checks them. Opening and closing entries are
@@ -49,16 +50,21 @@ function movesOf(rows, decimals) {
   };
 }
 
-export function openLedger(root, need, on = kernel.today()) {
+/** These registers alone, checked and read. */
+export function openRegisters(root, ids, on = kernel.today()) {
   const loaded = kernel.loadDescriptions({ root, pluginsDir: kernel.defaultPluginsDir(), enabled: null });
-  const read = [...need, ...BOOKS].map((id) => [id, readRegister(root, id, on, loaded)]);
+  const read = ids.map((id) => [id, readRegister(root, id, on, loaded)]);
   const all = (name) => read.flatMap(([, r]) => r[name]);
+  return { findings: all('findings'), unmeasured: all('unmeasured'), notices: [...new Set(all('notices'))], rows: Object.fromEntries(read.map(([id, r]) => [id, r.rows])) };
+}
+
+export function openLedger(root, need, on) {
+  const got = openRegisters(root, [...need, ...BOOKS], on);
   const { money, unmeasured } = moneyOf(root);
-  const rows = Object.fromEntries(read.map(([id, r]) => [id, r.rows]));
-  const got = money ? movesOf(rows.journal, money.decimals) : { moves: [], unmeasured: [] };
+  const read = money ? movesOf(got.rows.journal, money.decimals) : { moves: [], unmeasured: [] };
   return {
-    findings: all('findings'), unmeasured: [...all('unmeasured'), ...unmeasured, ...got.unmeasured], notices: [...new Set(all('notices'))],
-    rows, money, moves: got.moves, chart: new Map(rows['chart-of-accounts'].map((a) => [text(a.id), a.kind])),
+    ...got, unmeasured: [...got.unmeasured, ...unmeasured, ...read.unmeasured], money, moves: read.moves,
+    chart: new Map(got.rows['chart-of-accounts'].map((a) => [text(a.id), a.kind])),
   };
 }
 

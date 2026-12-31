@@ -3,7 +3,7 @@ title: emberdoor-tax
 description: "Ti porta dal commercialista con fatti, testi ufficiali datati, scadenze e domande. Non dà pareri fiscali e non presenta nulla. In incubazione."
 sidebar:
   order: 7.3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-tax` è **in incubazione** e spento di default. La sua prima parte fa una cosa sola: trasforma i tuoi
@@ -30,12 +30,14 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 /emberdoor-tax:prepare-tax-questions 2026
 ```
 
-La skill chiede chi è il contribuente e in quali paesi vende, assume o tiene server. Poi tiene due registri:
+La skill chiede chi è il contribuente e in quali paesi vende, assume o tiene server. Poi tiene tre registri, l'ultimo solo
+se i paesi sono più di uno:
 
 | Registro | Che cosa contiene |
 |---|---|
 | `obligations` | le scadenze fiscali, sull'unico calendario del progetto, ognuna con la pagina dell'autorità e il giorno in cui è stata letta |
 | `tax-positions` | ogni scelta che tocca le imposte: i fatti, il testo ufficiale, quanto è sicura una persona nominata, e la domanda per il consulente |
+| `cross-border-facts` | che cosa hai in altri paesi: persone, server, merce, clienti, contratti. `crossborder-facts-check.mjs` elenca le domande ancora aperte |
 
 ```bash
 emberdoor.mjs register check obligations

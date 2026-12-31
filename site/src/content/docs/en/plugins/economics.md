@@ -130,6 +130,25 @@ Spending more than planned is printed and is not a finding. No interest is worke
 [Directive 2011/7/EU](https://publications.europa.eu/resource/celex/32011L0007), and each country publishes its own rate.
 A template for a cash-flow statement is in `skills/business-plan/references/templates/cash-flow-statement.csv`.
 
+## A funded project
+
+Copy the rules of your call into the register `grant-call-rules`, each with its own words, its page and a day to read it again. No
+programme ships with the plugin. Then three scripts compare your records with them:
+
+| Script | It names |
+|---|---|
+| `call-rules-check.mjs` | a rule with no source, or past its day |
+| `timesheet-check.mjs` | more hours than one day holds, and hours approved by the person who worked them |
+| `cost-statement-check.mjs` | a cost the call does not pay for, one the ledger does not hold, one claimed twice, a category over its budget |
+
+Without the rules all three exit 2. Timesheets name people: keep `.emberdoor/registers/grant-timesheets.*` out of a shared
+repository. Whether a cost is accepted is for the funder.
+
+## Never
+
+It never says that a company is solvent or insolvent, or which creditor comes first. It never decides on funding, never says that a
+project is eligible, and never sends anything to a bank or a funder.
+
 ## The AI-cost loop
 
 `ai-cost-controller` and `ai-spend-report` read what `emberdoor-core` records in

@@ -1,4 +1,4 @@
-/** The skills keep-journal and close-period: what they say, and the seven descriptions they rest on. */
+/** The skills keep-journal and close-period: what they say, and the descriptions they rest on. */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ test('every script and register a skill names exists', () => {
 
 test('every register carries a notice, and no field for money is a number', () => {
   const all = fs.readdirSync(path.join(PLUGIN, 'registers')).map((f) => JSON.parse(read('registers', f)));
-  assert.equal(all.length, 11);
+  assert.equal(all.length, 14);
   for (const d of all) {
     assert.ok(kernel.noticesFor(d.regulated).length, d.id);
     const numbers = Object.entries(d.fields).filter(([, s]) => s.type === 'number').map(([name]) => name);

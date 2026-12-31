@@ -3,7 +3,7 @@ title: Limiti
 description: "Cosa fanno rispettare i gate di Emberdoor, cosa non vedono e cosa Emberdoor non è. Un controllo sul testo non può riconoscere ogni forma."
 sidebar:
   order: 5
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Emberdoor applica un insieme fisso di regole tramite gli hook di Claude Code. Questa pagina dice dove
@@ -316,8 +316,8 @@ la tua lettura.
 
 ## Che cosa un reparto non fa mai
 
-Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno tutti i
-loro agenti di ruolo.
+Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe raccolte finora; un reparto
+può ancora ricevere altri agenti di ruolo.
 
 - **Persone** (`emberdoor-people`). Non valuta, non mette in classifica e non confronta nessuno, e non
   dice mai chi assumere, pagare, promuovere, tenere o allontanare.
@@ -325,6 +325,12 @@ loro agenti di ruolo.
   o una conclusione, e non sceglie mai un campione.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
+- **Contabilità** (`emberdoor-accounting`). Non emette mai un bilancio, una relazione professionale o una
+  fattura, e non dice mai che i conti sono corretti o revisionati.
+- **Finanza e bandi** (`emberdoor-economics`). Non dice mai che un'azienda è solvente o insolvente, né quale
+  creditore viene prima. Non decide mai un finanziamento e non dice mai che un progetto è ammissibile.
+- **Fisco** (`emberdoor-tax`). Non dice mai che un'imposta è dovuta, che un costo si può dedurre, quanto pagare o
+  che un'autorità accetterà qualcosa. Non invia nulla.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

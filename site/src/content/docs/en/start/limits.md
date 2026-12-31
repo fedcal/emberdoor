@@ -3,7 +3,7 @@ title: Limits
 description: What Emberdoor's gates enforce, what they cannot see and what Emberdoor is not. A check of text cannot recognise every form.
 sidebar:
   order: 5
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Emberdoor applies a fixed set of rules through Claude Code hooks. This page states where those rules
@@ -299,8 +299,8 @@ what its pages say. That is for the tests, the reviews and your own reading.
 
 ## What a department never does
 
-Each department page states what it never does. These are the lines of the departments whose role
-agents are all in place.
+Each department page states what it never does. These are the lines collected so far; a
+department can still get more role agents.
 
 - **People** (`emberdoor-people`). It never rates, ranks or compares anyone, and it never says who to
   hire, pay, promote, keep or let go.
@@ -308,6 +308,12 @@ agents are all in place.
   conclusion, and it never chooses a sample.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
+- **Accounting** (`emberdoor-accounting`). It never issues financial statements, an accountant's report
+  or an invoice, and it never calls the books correct or audited.
+- **Finance and grants** (`emberdoor-economics`). It never says that a company is solvent or insolvent, or which
+  creditor comes first. It never decides on funding and never says that a project is eligible.
+- **Tax** (`emberdoor-tax`). It never says that a tax is due, that a cost can be deducted, how much to pay, or
+  that an authority will accept something. It files nothing.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

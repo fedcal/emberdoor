@@ -7,6 +7,11 @@
       "readBy": ["scripts/cash-forecast.mjs"],
       "description": "horizonWeeks: how many weeks ahead the cash forecast looks. No default: without it, or --weeks, the forecast is not made."
     },
+    "grants": {
+      "type": "object",
+      "readBy": ["scripts/timesheet-check.mjs"],
+      "description": "dailyCapacityHours: the most hours of work one day holds, as the call or the contract says. No default: without it no timesheet is checked."
+    },
     "tolerances": {
       "type": "object",
       "readBy": ["scripts/cash-forecast-check.mjs", "scripts/reconcile-ledger-budget.mjs"],

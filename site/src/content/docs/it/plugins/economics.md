@@ -132,6 +132,25 @@ Spendere più del previsto viene stampato e non è una segnalazione. Gli interes
 [direttiva 2011/7/UE](https://publications.europa.eu/resource/celex/32011L0007), e ogni paese pubblica il proprio tasso.
 Un modello di rendiconto finanziario è in `skills/business-plan/references/templates/cash-flow-statement.csv`.
 
+## Un progetto finanziato
+
+Copia le regole del tuo bando nel registro `grant-call-rules`, ciascuna con le sue parole, la sua pagina e il giorno in cui
+rileggerla. Il plugin non contiene nessun programma. Poi tre script confrontano i tuoi dati con quelle regole:
+
+| Script | Che cosa segnala |
+|---|---|
+| `call-rules-check.mjs` | una regola senza fonte, o da rileggere |
+| `timesheet-check.mjs` | più ore di quante ne contiene un giorno, e ore approvate da chi le ha lavorate |
+| `cost-statement-check.mjs` | un costo che il bando non paga, uno che non è in contabilità, uno chiesto due volte, una categoria oltre il suo budget |
+
+Senza le regole tutti e tre escono con 2. I fogli ore contengono nomi di persone: tieni `.emberdoor/registers/grant-timesheets.*`
+fuori da un repository condiviso. Se un costo è accettato lo decide chi finanzia.
+
+## Mai
+
+Non dice mai che un'azienda è solvente o insolvente, né quale creditore viene prima. Non decide mai un finanziamento, non dice mai
+che un progetto è ammissibile e non invia mai nulla a una banca o a chi finanzia.
+
 ## Il ciclo del costo AI
 
 `ai-cost-controller` e `ai-spend-report` leggono ciò che `emberdoor-core` registra in

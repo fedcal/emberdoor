@@ -3,7 +3,7 @@ title: emberdoor-accounting
 description: "Checks your bookkeeping before the accountant sees it: balanced entries, closed periods, accounts that tie out. It files nothing. Incubating."
 sidebar:
   order: 7.1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-accounting` is **incubating** and off by default. It checks a double-entry journal the way an accountant
@@ -100,6 +100,24 @@ and finds two rows with the same issuer, series, number and rate, also when the 
 An intent is not an invoice: nothing is issued.
 
 For what the EU, Italy, the United Kingdom and the United States add, see [Prepare invoices and tax facts](/en/how-to/prepare-invoices-and-tax-facts/).
+
+## A draft for the accountant
+
+Three optional checks, each with its own register:
+
+| Script | Register | It names |
+|---|---|---|
+| `close-checklist-check.mjs <period>` | `close-checklist` | a step still open before one that is done |
+| `statements-tie-check.mjs <period>` | `statement-lines` | an account on no line of the draft, or a line that is not the sum of its accounts |
+| `policy-pointer-check.mjs` | `accounting-policies` | an accounting choice with no paragraph or source, or more than 25 words quoted from a standard |
+
+Choose the difference you accept in `accounting.tolerances.statements`; without it the draft is not measured. You or your
+accountant choose the layout.
+
+## Never
+
+It never issues financial statements, an accountant's report or an invoice. It never calls the books correct or audited, and it
+never closes a period that a person has not told it to close.
 
 ## The three results
 

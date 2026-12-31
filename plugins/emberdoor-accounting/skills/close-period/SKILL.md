@@ -81,6 +81,14 @@ No command opens it again, but nothing prevents an edit of the files: no gate pr
 later is a correction in the next open period. Tell the person to send the printed seal to the accountant: without a copy
 kept somewhere else, a seal that was taken out is not noticed.
 
+## Three optional checks around the close
+
+- `scripts/close-checklist-check.mjs <period>`: with the register `close-checklist` filled, names an open step before a done one.
+- `scripts/statements-tie-check.mjs <period>`: compares a draft of the statements (`statement-lines`) with the trial balance.
+  The person or the accountant gives the layout. You never write statements of your own.
+- `scripts/policy-pointer-check.mjs`: each accounting choice in `accounting-policies` points to a paragraph read on a day.
+  Never copy the text of a standard.
+
 ## 6. The page for the accountant
 
 Write it where the person wants it: the period, the result of the check copied as printed, the differences explained and

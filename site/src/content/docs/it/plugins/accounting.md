@@ -3,7 +3,7 @@ title: emberdoor-accounting
 description: "Controlla la tua contabilità prima che la veda il commercialista: scritture in pareggio, periodi chiusi, conti che tornano. Non presenta nulla. In incubazione."
 sidebar:
   order: 7.1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-accounting` è **in incubazione** e spento di default. Controlla un libro giornale in partita doppia come
@@ -102,6 +102,24 @@ imponibile e imposta, e trova due righe con lo stesso emittente, serie, numero e
 l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene emesso nulla.
 
 Per ciò che aggiungono l'UE, l'Italia, il Regno Unito e gli Stati Uniti, vedi [Preparare fatture e dati fiscali](/it/how-to/prepare-invoices-and-tax-facts/).
+
+## Una bozza per il commercialista
+
+Tre controlli facoltativi, ciascuno con il suo registro:
+
+| Script | Registro | Che cosa segnala |
+|---|---|---|
+| `close-checklist-check.mjs <periodo>` | `close-checklist` | un passo ancora aperto prima di uno già fatto |
+| `statements-tie-check.mjs <periodo>` | `statement-lines` | un conto che non è in nessuna riga della bozza, o una riga che non è la somma dei suoi conti |
+| `policy-pointer-check.mjs` | `accounting-policies` | una scelta contabile senza paragrafo o fonte, o più di 25 parole citate da un principio |
+
+Scegli la differenza accettata in `accounting.tolerances.statements`; senza, la bozza non è misurabile. Lo schema lo scegliete tu o
+il tuo commercialista.
+
+## Mai
+
+Non emette mai un bilancio, una relazione professionale o una fattura. Non dice mai che i conti sono corretti o revisionati, e non
+chiude mai un periodo se una persona non lo ha chiesto.
 
 ## I tre risultati
 
