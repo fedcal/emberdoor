@@ -32,12 +32,22 @@ function profileFacts(root) {
 
 const names = (fields) => [...new Set(fields.map((f) => f.field))].sort();
 
+const isExpired = (f, on) => f.expires !== null && !(/^\d{4}-\d{2}-\d{2}/.test(f.expires) && f.expires >= on);
+
 /** The fields by name; `value` is null when the field has expired, or its date cannot be read. */
 export function readProfile(root, on = today()) {
   return new Map(profileFacts(root).filter((f) => !f.replaced).map(({ replaced, ...f }) => {
-    const expired = f.expires !== null && !(/^\d{4}-\d{2}-\d{2}/.test(f.expires) && f.expires >= on);
+    const expired = isExpired(f, on);
     return [f.field, { ...f, expired, value: expired ? null : f.value }];
   }));
+}
+
+/** Every fact, not replaced, that gives a field: two of them are two answers. An expired value is withheld. */
+export function profileValues(root, field, on = today()) {
+  return profileFacts(root).filter((f) => f.field === field && !f.replaced).map((f) => {
+    const expired = isExpired(f, on);
+    return { id: f.id, expired, value: expired ? null : f.value };
+  });
 }
 
 /** The sensitive fields, not replaced, that hold no `Value:` line, so nothing can be compared. */

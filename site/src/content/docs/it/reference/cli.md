@@ -117,6 +117,9 @@ emberdoor — Emberdoor for Claude Code
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
+  emberdoor account check <source>    is the connected account the one the organisation profile names, before
+                                anything is read from it (exit 0 yes, or the profile names none; 1 another
+                                account; 2 could-not-measure) [--site a] [--id a] [--email a] [--json]
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
   emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
@@ -651,6 +654,29 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato o un controllo
 fallito, `2` impossibile misurare (nessun pacchetto, con il motivo sullo standard error, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
+
+## `emberdoor account check <fonte>`
+
+Confronta l'account a cui una fonte è collegata con quello indicato dal profilo dell'organizzazione, prima di
+leggere qualsiasi cosa. Una persona può avere collegate due caselle di posta o due tracker, e un resoconto scritto
+con i dati dell'organizzazione sbagliata somiglia a tutti gli altri.
+
+Il profilo indica l'account in un fatto con i tag `profile` e `field:account-<fonte>` e una riga `Value:` che contiene
+il sito, il nome utente o l'id, l'indirizzo email, o più d'uno. Tutti quelli indicati devono corrispondere.
+
+```bash
+emberdoor account check github --site github.com/acme --id octocat
+```
+
+| Uscita | Significato |
+|---|---|
+| `0` | È lo stesso account. Anche quando il profilo non ne indica uno per questa fonte: la riga dice allora che non è stato confrontato ("was not compared") |
+| `1` | È un altro account. Sono indicati entrambi |
+| `2` | Non si può dire: la fonte non dichiara ciò che il profilo indica, oppure il fatto è scaduto, non ha la riga `Value:` o ce ne sono due |
+
+`--id` si può ripetere, e `--json` stampa il risultato con il giorno. Il lettore di Jira di `emberdoor-pmo` fa lo
+stesso confronto da solo, prima di chiedere il progetto o un elemento. Per ogni altra fonte il comando confronta ciò che gli
+viene detto, e nulla ferma una sessione che legge la fonte senza chiederlo.
 
 ## `emberdoor stacks`
 

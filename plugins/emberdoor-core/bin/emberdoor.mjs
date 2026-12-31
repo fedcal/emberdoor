@@ -68,6 +68,7 @@ import { impactCommand } from '../lib/change-impact.mjs';
 import { renderCommand } from '../lib/render-html.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import { removeOfficeRecords } from '../lib/office-record.mjs';
+import { accountCommand } from '../lib/connected-account.mjs';
 import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
 import { addStatusLine } from '../lib/statusline-setting.mjs';
 import {
@@ -132,6 +133,7 @@ const commands = {
   platform: (args) => { process.exitCode = platformCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
+  account: (args) => { process.exitCode = accountCommand(args, { root: ROOT }); },
   render: (args) => { process.exitCode = renderCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   graph: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-graph', module: 'lib/cli.mjs', args, root: ROOT }); },
@@ -1309,6 +1311,9 @@ function help() {
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
+  emberdoor account check <source>    is the connected account the one the organisation profile names, before
+                                anything is read from it (exit 0 yes, or the profile names none; 1 another
+                                account; 2 could-not-measure) [--site a] [--id a] [--email a] [--json]
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
   emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,

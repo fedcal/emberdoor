@@ -1331,6 +1331,16 @@
         },
         {
           "symptom": {
+            "en": "Emberdoor says `other-account`",
+            "it": "Emberdoor dice `other-account`"
+          },
+          "fix": {
+            "en": "The token is not of the account that the organisation profile names, and nothing was read. Use the right token, or correct the profile: see [`emberdoor account check`](/en/reference/cli/#emberdoor-account-check-source).",
+            "it": "Il token non è dell'account indicato dal profilo dell'organizzazione e non è stato letto nulla. Usa il token giusto o correggi il profilo: vedi [`emberdoor account check`](/it/reference/cli/#emberdoor-account-check-fonte)."
+          }
+        },
+        {
+          "symptom": {
             "en": "401",
             "it": "401"
           },

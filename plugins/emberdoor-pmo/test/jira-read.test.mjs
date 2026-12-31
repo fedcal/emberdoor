@@ -8,7 +8,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readProject } from '../scripts/jira-read.mjs';
+import { readProject as readWith } from '../scripts/jira-read.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'jira-read.mjs');
 const ME = [200, { accountId: 'abc' }];
@@ -22,6 +22,8 @@ const stand = ({ myself = ME, project = PROJECT, search = [ANONYMOUS] }) => {
     return { status, json: async () => body };
   };
 };
+/** The account is the one that is wanted; jira-account.test.mjs has the others. */
+const readProject = (options) => readWith({ compare: ({ ids }) => ({ code: 0, outcome: 'named', account: ids[0], checkedOn: '2026-12-31' }), ...options });
 const read = (answers) => readProject({
   base: 'https://example.atlassian.net', email: 'me@example.com', token: 't', key: 'PROJ', fetchImpl: stand(answers),
 });
@@ -142,8 +144,12 @@ test('--out writes the issues to the file and says where, and a run that cannot 
     const out = path.join(dir, 'issues.json');
     fs.writeFileSync(out, 'from an earlier run');
     const { code, result } = await runScript(['--out', out], env);
-    assert.deepEqual([code, result], [0, { status: 'ok', note: '1 issues', out }]);
-    assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), { status: 'ok', note: '1 issues', warnings: [], issues: [{ key: 'PROJ-1' }] });
+    assert.deepEqual([code, result.status, result.out, 'issues' in result], [0, 'ok', out, false]);
+    const { note, account, ...rest } = JSON.parse(fs.readFileSync(out, 'utf8'));
+    assert.deepEqual(rest, { status: 'ok', warnings: [], issues: [{ key: 'PROJ-1' }] });
+    assert.equal(note, result.note);
+    assert.match(note, /^1 issues/);
+    assert.match(account.name, /abc$/);
 
     const blocked = await runScript(['--out', out], { ...env, JIRA_API_TOKEN: '' });
     assert.deepEqual([blocked.code, blocked.result.reason], [2, 'could not read: not set: JIRA_API_TOKEN']);

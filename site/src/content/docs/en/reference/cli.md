@@ -126,6 +126,9 @@ emberdoor — Emberdoor for Claude Code
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
+  emberdoor account check <source>    is the connected account the one the organisation profile names, before
+                                anything is read from it (exit 0 yes, or the profile names none; 1 another
+                                account; 2 could-not-measure) [--site a] [--id a] [--email a] [--json]
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
   emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
@@ -646,6 +649,29 @@ enabled plugin. This is how `compliance-engine` reads packs.
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
 measure (no pack, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
+
+## `emberdoor account check <source>`
+
+Compares the account a source is connected to with the one the organisation profile names, before anything
+is read from it. A person can have two mailboxes or two trackers connected, and a report written from the wrong
+organisation's data looks like any other.
+
+The profile names the account in a fact tagged `profile` and `field:account-<source>`, with one line
+`Value:` that holds the site, the user name or id, the e-mail address, or more of them. All those it names must match.
+
+```bash
+emberdoor account check github --site github.com/acme --id octocat
+```
+
+| Exit | Meaning |
+|---|---|
+| `0` | The same account. Also when the profile names none for this source: the line then says that it "was not compared" |
+| `1` | Another account. Both are named |
+| `2` | It cannot be told: the source does not say what the profile names, or the fact has expired, has no `Value:` line, or there are two |
+
+`--id` can be given more than once, and `--json` prints the result with the day. The Jira reader of
+`emberdoor-pmo` makes the same comparison by itself, before it asks for the project or an issue. For any other source
+the command compares what it is told, and nothing stops a session that reads the source without asking.
 
 ## `emberdoor stacks`
 

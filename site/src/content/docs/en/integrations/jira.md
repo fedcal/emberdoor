@@ -149,6 +149,7 @@ On the Free plan, permissions, roles and work-level security are limited, and au
 | What you see | What to do |
 |---|---|
 | The search returns an empty list | Run the check again. A wrong or expired token, or the site address with a scoped token, can give an empty list and no error. Emberdoor reports "could not read" when the check fails. |
+| Emberdoor says `other-account` | The token is not of the account that the organisation profile names, and nothing was read. Use the right token, or correct the profile: see \[`emberdoor account check`\](/en/reference/cli/#emberdoor-account-check-source). |
 | 401 | The email does not match the token, or the token was revoked or expired. |
 | 401 or 403 with a new scoped token | `JIRA_BASE_URL` must be the `api.atlassian.com` address, and the scope must be on the token. |
 | 404 for a project you know exists | Jira hides what your account cannot see. |

@@ -53,6 +53,20 @@ gh auth status
 glab auth status
 ```
 
+**Whose board is it?** A person can have the accounts of two organisations on one machine. Before the
+first read, compare the account that answered with the one the organisation profile names (a fact tagged
+`profile` and `field:account-<provider>`). For Jira, `jira-read.mjs` does it. For the others:
+
+```bash
+emberdoor account check github --site "github.com/$(gh repo view --json owner --jq .owner.login)" --id "$(gh api user --jq .login)"
+emberdoor account check linear --site "linear.app/<urlKey of the organization>" --id "<id of the viewer>"
+emberdoor account check gitlab --site "<host>/<top group of the project>" --id "$(glab api user | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).username')"
+```
+
+Exit 1 is another account, exit 2 one that cannot be told: read nothing, set `handoff.v1.status: blocked`
+and give the reason as printed. Exit 0 with "was not compared" goes into the summary: the profile names no
+account. Never write the profile fact yourself to make the check pass: ask whose account it should be.
+
 Missing credentials is not a failure to work around: emit the exact calls, produce no items, set
 `handoff.v1.status: blocked`. A synthesised board is worse than no board.
 
@@ -82,9 +96,10 @@ first requires `/myself` and `/project/{key}` to answer, then reads `/rest/api/3
 |---|---|
 | `ok` (0) | the issues. With none: "no issues visible to this account", never "no items" |
 | `partial` (3) | `status: partial`, with the warning |
+| `other-account` (1) | `handoff.v1.status: blocked`, and the reason, which names both accounts. Emit no items |
 | `blocked` (2) | `handoff.v1.status: blocked`, "could not read", and the reason. Emit no items |
 
-Any other exit code, or no JSON on output, also means "could not read".
+The result carries `account`: who answered, whether the profile was compared, and the day. Any other exit code, or no JSON on output, also means "could not read".
 
 Resolve custom fields by **name** through `/rest/api/3/field` — never hardcode
 `customfield_10016`, which differs per instance.
@@ -94,7 +109,7 @@ transitions. The key goes in on standard input:
 
 ```bash
 : "${LINEAR_API_KEY:?not set}" && cfg=$(printf '%s' "$LINEAR_API_KEY" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/header = "Authorization: &"/') && printf '%s\n' "$cfg" | curl -sS --config - -H 'Content-Type: application/json' \
-  --data '{"query":"{ viewer { id name } }"}' https://api.linear.app/graphql
+  --data '{"query":"{ viewer { id name organization { urlKey } } }"}' https://api.linear.app/graphql
 ```
 
 An `errors` list in the answer means "could not read", not "no issues". Keep the credential off the command line in every call you write: no `-u`, no `-H` with a token. Use the guarded `curl --config -` form, or the provider's own tool (`gh`, `glab`).

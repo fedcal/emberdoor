@@ -149,6 +149,7 @@ Nel piano Free permessi, ruoli, sicurezza a livello di elemento e log di audit s
 | Cosa vedi | Cosa fare |
 |---|---|
 | La ricerca restituisce un elenco vuoto | Ripeti il controllo. Un token sbagliato o scaduto, o l'indirizzo del sito con un token con scope, può dare un elenco vuoto senza errori. Emberdoor riporta "could not read" quando il controllo fallisce. |
+| Emberdoor dice `other-account` | Il token non è dell'account indicato dal profilo dell'organizzazione e non è stato letto nulla. Usa il token giusto o correggi il profilo: vedi \[`emberdoor account check`\](/it/reference/cli/#emberdoor-account-check-fonte). |
 | 401 | L'email non corrisponde al token, oppure il token è revocato o scaduto. |
 | 401 o 403 con un nuovo token con scope | `JIRA_BASE_URL` deve essere l'indirizzo `api.atlassian.com` e il token deve avere lo scope. |
 | 404 per un progetto che esiste | Jira nasconde ciò che il tuo account non può vedere. |

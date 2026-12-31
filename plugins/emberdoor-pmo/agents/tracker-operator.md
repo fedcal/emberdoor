@@ -76,7 +76,7 @@ gh api repos/{owner}/{repo} --jq '.permissions'
 : "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY"
 ```
 
-Keep the credential off the command line in every call you write: no `-u`, no `-H` with a token. Use the guarded `curl --config -` form, or the provider's own tool (`gh`, `glab`). An empty Jira search proves nothing: read issues through `${CLAUDE_PLUGIN_ROOT}/scripts/jira-read.mjs`, and report "could not read" when it says `blocked`.
+Keep the credential off the command line in every call you write: no `-u`, no `-H` with a token. Use the guarded `curl --config -` form, or the provider's own tool (`gh`, `glab`). An empty Jira search proves nothing: read issues through `${CLAUDE_PLUGIN_ROOT}/scripts/jira-read.mjs`, and report "could not read" when it says `blocked`. When it says `other-account`, or `emberdoor account check <provider>` exits 1 or 2 for another provider, read nothing: it is not the account the organisation profile names.
 
 ```bash
 glab auth status
