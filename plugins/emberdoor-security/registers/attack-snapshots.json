@@ -1,0 +1,84 @@
+{
+  "format": "register.1",
+  "id": "attack-snapshots",
+  "title": "ATT&CK snapshots",
+  "purpose": "Which saved copy of MITRE ATT&CK do we compare our detection rules with, and until when do we trust it?",
+  "boundary": "A clean check says each copy is recorded and has not passed the day you chose. It does not say the copy is the newest one, or that ATT&CK describes everything an attacker does.",
+  "requirements": [
+    "REQ-CONS-TECH-056"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "domain": {
+      "type": "choice",
+      "about": "Which part of ATT&CK: enterprise, mobile or ics.",
+      "required": true,
+      "values": [
+        "enterprise",
+        "mobile",
+        "ics"
+      ]
+    },
+    "file": {
+      "type": "path",
+      "about": "The STIX 2.1 JSON file you saved in the project, whole and unchanged.",
+      "required": true
+    },
+    "source": {
+      "type": "source",
+      "about": "The page you downloaded it from, and the day you read it.",
+      "required": true
+    },
+    "downloadedOn": {
+      "type": "date",
+      "about": "The day you downloaded it.",
+      "required": true,
+      "notFuture": true
+    },
+    "expires": {
+      "type": "date",
+      "about": "The last day you will compare with this copy. New releases came about twice a year, so choose a day after which you want to look for one.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "snapshot-expired",
+      "kind": "due",
+      "field": "expires",
+      "why": "The copy is older than you allowed: look for a newer release and download it."
+    },
+    {
+      "id": "expires-before-download",
+      "kind": "compare",
+      "field": "expires",
+      "is": ">=",
+      "than": {
+        "field": "downloadedOn"
+      },
+      "why": "The copy expired before it was downloaded."
+    },
+    {
+      "id": "domain-twice",
+      "kind": "unique",
+      "fields": [
+        "domain"
+      ],
+      "why": "Two copies of one part can disagree: keep the newer one."
+    }
+  ],
+  "example": [
+    {
+      "id": "attack-enterprise",
+      "domain": "enterprise",
+      "file": "security/attack/enterprise-attack.json",
+      "source": {
+        "title": "ATT&CK STIX data, enterprise",
+        "url": "https://github.com/mitre-attack/attack-stix-data",
+        "checkedOn": "2026-12-31"
+      },
+      "downloadedOn": "2026-12-31",
+      "expires": "2027-06-30"
+    }
+  ]
+}

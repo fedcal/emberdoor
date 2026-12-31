@@ -23,7 +23,7 @@ const MODULES = {
   'registers.mjs': ['checkRegister', 'loadDescriptions', 'readRows', 'rowsFile', 'today'],
   'register-values.mjs': ['instant', 'normal', 'show'],
   'reserved-acts.mjs': ['noticesFor'],
-  'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'createCalendar', 'parseCidr', 'parseCsv', 'parseHolidays'],
+  'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'createCalendar', 'parseCidr', 'parseCsv', 'parseHolidays', 'parseYaml'],
   'emberdoor.mjs': ['config'],
 };
 
