@@ -1,6 +1,6 @@
 ---
 title: Storia del progetto
-description: Come Emberdoor è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.3.10 e i due punti di svolta di dicembre 2026.
+description: Come Emberdoor è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.3.10 e le due svolte di dicembre 2026.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
