@@ -65,6 +65,8 @@ describe('what a colour means in a place', () => {
     assert.equal(r.code, 1, r.all);
     assert.match(r.all, /FINDING.*f\d+:\d+/);
   });
+  for (const text of ['Il rosso porta fortuna in Cina.', 'In Japan, people read white as mourning.', 'Red is auspicious.', 'Blue builds trust.', 'Il blu trasmette fiducia.', 'Rot bedeutet in China Glück.', 'Weiß steht in Japan für Trauer.']) test(`no source either: ${text}`, () => assert.equal(claims(text).code, 1));
+  for (const text of ['The gold plan is for lucky customers.', 'Blue is the colour of links.', 'The trust badge is green.', 'Read the red line twice.']) test(`still not a claim: ${text}`, () => assert.equal(claims(text).code, 0));
   test('with an address and the day it was read it passes, and it is listed', () => {
     const r = claims('Red means luck in China ([source](https://example.org/a), read 2026-12-31).');
     assert.equal(r.code, 0, r.all);

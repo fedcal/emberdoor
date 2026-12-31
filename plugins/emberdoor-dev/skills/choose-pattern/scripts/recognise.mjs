@@ -20,7 +20,7 @@ const QUERY = /["'`]\s*(?:select\s[\s\S]*?\sfrom|insert\s+into|update\s+\w+\s+se
 const STORE_NAME = /(repository|repo|store|dao|gateway|queries)$/i;
 /** The call of what was put on the list: itself, or a method whose name says that it is told something. */
 const CALL = '(?:\\??\\.(?:update|notify|next|emit|handle\\w*|on[A-Z_]\\w*|call|dispatch|receive|send))?(?:\\?\\.)?\\(';
-const ABOUT_STATES = /stat(e|us)|transition|allowed|next|moves?|phase|stage|lifecycle|workflow/i;
+const ABOUT_STATES = /stat(e|us)|transition|allowed|\bnext\b|next_?(step|phase)|moves?|phase|stage|lifecycle|workflow/i;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const lineAt = (text, at) => text.slice(0, at).split('\n').length;
 const withoutComments = (f) => f.text.replace(f.lang === 'python' ? /#[^\n]*/g : /\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, ' '));

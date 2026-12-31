@@ -101,6 +101,12 @@ describe('from the forces to the options', () => {
   });
 });
 
+test('a table of the pages that follow each other is not a state machine', () => {
+  const table = "{ home: ['about'], about: ['contact', 'home'], contact: ['home'] }";
+  assert.doesNotMatch(run('recognise.mjs', ['.'], folder({ 'a.js': `const nextPage = ${table};\n` })).out, /looks like a state machine/);
+  assert.match(run('recognise.mjs', ['.'], folder({ 'a.js': `const nextState = ${table};\n` })).out, /looks like a state machine/);
+});
+
 describe('a choice that is hard to undo is guarded', () => {
   const RULE = 'node check.mjs';
   const SAYS = 'queries the database itself';

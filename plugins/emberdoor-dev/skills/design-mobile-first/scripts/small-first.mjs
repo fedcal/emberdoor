@@ -28,9 +28,9 @@ export function undoneBases(declarations) {
 
 /** Full heights in `vh`: on a phone that is the window without the bars of the browser, so the end is under them. */
 export function fullHeights(declarations) {
-  return declarations.filter((d) => /^(min-)?(height|block-size)$/.test(d.name) && /(?<![\w.])100vh\b/.test(d.value))
-    .filter((d) => !declarations.some((o) => o !== d && o.selector === d.selector && o.name === d.name && /(?<![\w.])100[sd]vh\b/.test(o.value)))
-    .map((d) => ({ line: d.line, rule: 'full-height', text: `${d.selector} { ${d.name}: ${d.value} }: on a phone 100vh is taller than what is seen while the bars of the browser show. Add ${d.name}: ${d.value.replace('100vh', '100dvh')} after it, or 100svh` }));
+  return declarations.filter((d) => /^(min-)?(height|block-size)$/.test(d.name) && /(?<![\w.])100vh\b/i.test(d.value))
+    .filter((d) => !declarations.some((o) => o !== d && o.selector === d.selector && o.name === d.name && /(?<![\w.])100[sd]vh\b/i.test(o.value)))
+    .map((d) => ({ line: d.line, rule: 'full-height', text: `${d.selector} { ${d.name}: ${d.value} }: on a phone 100vh is taller than what is seen while the bars of the browser show. Add ${d.name}: ${d.value.replace(/100vh/i, '100dvh')} after it, or 100svh` }));
 }
 
 const zero = (v) => /^0(px|rem|em|%)?$/.test(v?.trim() ?? '');
@@ -45,7 +45,7 @@ export function edgeBars(declarations) {
     const sides = inset ? { top: inset[0], bottom: inset[2] ?? inset[0] } : {};
     const touching = EDGE.filter((side) => zero(of(side)?.value ?? of(`inset-block-${side === 'top' ? 'start' : 'end'}`)?.value ?? sides[side]));
     if (touching.length === 2) continue; // a layer over the whole window, not a bar
-    for (const side of touching) if (!own.some((d) => d.value.includes(`safe-area-inset-${side}`))) out.push({ line: own.find((d) => d.name === 'position').line, rule: 'safe-area', text: `${selector} is fixed to the ${side} edge and does not use env(safe-area-inset-${side}): add it to the padding` });
+    for (const side of touching) if (!own.some((d) => d.value.includes(`safe-area-inset-${side}`))) out.push({ line: own.find((d) => d.name === 'position').line, rule: 'safe-area', side, text: `${selector} is fixed to the ${side} edge and does not use env(safe-area-inset-${side}): add it to the padding. The inset is zero without viewport-fit=cover in the viewport tag` });
   }
   return out;
 }

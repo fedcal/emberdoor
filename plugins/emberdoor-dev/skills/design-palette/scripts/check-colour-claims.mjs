@@ -4,8 +4,8 @@
 //
 // Usage: node check-colour-claims.mjs <text.md> [more files ...]
 //
-// Such a sentence needs, in its own paragraph or table row, an address and the day it was read (YYYY-MM-DD). The
-// script reads English and Italian words. It does not open the address: whoever wrote it says that it was opened.
+// Such a sentence needs, in its own paragraph or table row, an address and the day it was read (YYYY-MM-DD). So
+// does one that gives a colour luck, mourning or trust with no place named. The script reads English, Italian and German. It does not open the address: whoever wrote it says that it was opened.
 //
 // Exit codes: 0 none without a source, 1 findings, 2 could not read.
 
@@ -14,11 +14,14 @@ import process from 'node:process';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
 
 const any = (words) => `(?<![\\p{L}-])(?:${words.trim().split(/\s+/).join('|')})(?![\\p{L}-])`;
-const COLOUR = new RegExp(any('red blue green yellow orange purple violet pink brown black white gr[ae]y gold golden teal rosso rossa blu azzurro verde giallo arancione viola rosa marrone nero nera bianco bianca grigio oro dorato'), 'iu');
-const MEANS = new RegExp(any('means? meant meaning symboli[sz]es? symboli[sz]ing symbols? signif(?:y|ies) represents? stands? evokes? conveys? sacred associated associate associates? connot(?:es|ed|ation|ations) seen considered significa significano simboleggia simboleggiano rappresenta rappresentano evoca evocano associato associata sacro sacra considerato considerata'), 'iu');
+const COLOUR = new RegExp(any('red blue green yellow orange purple violet pink brown black white gr[ae]y gold golden teal rosso rossa blu azzurro verde giallo arancione viola rosa marrone nero nera bianco bianca grigio oro dorato rot blau gr[üu]n gelb wei(?:ß|ss) schwarz lila gold'), 'iu');
+const MEANS = new RegExp(any('means? meant meaning symboli[sz]es? symboli[sz]ing symbols? signif(?:y|ies) represents? stands? evokes? conveys? sacred associated associate associates? connot(?:es|ed|ation|ations) seen considered significa significano simboleggia simboleggiano rappresenta rappresentano evoca evocano associato associata sacro sacra considerato considerata porta portano indica indicano read reads viewed regarded perceived believed brings? bedeutet bedeuten steht stehen symbolisiert symbolisieren gilt gelten'), 'iu');
 const PLACE = new RegExp(any(`cultures? cultural(?:ly)? cultura cultural[ei] countr(?:y|ies) paes[ei] asian? asiatic[oahei]* western(?:ers)? eastern(?:ers)? occidental[ei] oriental[ei] arab arabic arab[oaie] islam islamic islamic[oahei]*
   african? african[oaie] europe europa european[oaie]? america americans? american[oaie] chin(?:a|ese) cina cinese cinesi japan(?:ese)? giappone giappones[ei] indian? india indian[oaie] korean? corea corean[oaie] thailand thai
-  mexic(?:o|an) messico messican[oaie] brazil(?:ian)? brasile brasilian[oaie] egypt(?:ian)? egitto egizian[oaie] iran(?:ian)? turk(?:ey|ish) turchia ireland irish irlanda france french francia germany german germania ital(?:y|ian) italia italian[oaie] spain spanish spagna russian? russia russ[oaie] nigerian? ghana ukraine ukrainian ucraina israel(?:i)? south\\s+africa sudafrica`), 'iu');
+  mexic(?:o|an) messico messican[oaie] brazil(?:ian)? brasile brasilian[oaie] egypt(?:ian)? egitto egizian[oaie] iran(?:ian)? turk(?:ey|ish) turchia ireland irish irlanda france french francia germany german germania ital(?:y|ian) italia italian[oaie] spain spanish spagna russian? russia russ[oaie] nigerian? ghana ukraine ukrainian ucraina israel(?:i)? asien europa afrika indien brasilien t[üu]rkei ungarn hungary hungarian ungheria south\\s+africa sudafrica`), 'iu');
+/** Luck, mourning and feelings are such a meaning even when no place is named. */
+const FEELING = new RegExp(any(`auspicious inauspicious (?:good|bad)\\s+luck mourning (?:porta(?:no)?|portare)\\s+(?:s)?fortuna lutto beneaugurante trauer gl[üu]cksfarbe
+  (?:builds?|inspires?|conveys?|evokes?|signals?|creates?)\\s+(?:trust|confidence|calm|energy|passion|optimism|luxury) (?:ispira|trasmette|comunica|evoca|infonde)\\s+(?:fiducia|sicurezza|calma|energia|passione|ottimismo|lusso)`), 'iu');
 /** A rule about such sentences is not such a sentence. */
 const RULE = /\b(without a source|do not (say|write|state)|never (say|write|state)|write nothing|senza (una )?fonte)\b/i;
 
@@ -40,7 +43,7 @@ function pieces(text) {
 
 /** `[{ line, text, sourced }]`: every sentence that says what a colour means somewhere. */
 export function colourClaims(text) {
-  return pieces(text).filter(({ text: t }) => COLOUR.test(t) && PLACE.test(t) && (MEANS.test(t) || /^\s*\|/.test(t)) && !RULE.test(t))
+  return pieces(text).filter(({ text: t }) => COLOUR.test(t) && (FEELING.test(t) || (PLACE.test(t) && (MEANS.test(t) || /^\s*\|/.test(t)))) && !RULE.test(t))
     .map(({ line, text: t, around }) => ({ line, text: t, sourced: /https?:\/\/[^\s)>\]]+\.[^\s)>\]]+/i.test(around) && /\b20\d\d-[01]\d-[0-3]\d\b/.test(around) }));
 }
 
@@ -55,7 +58,7 @@ function main(argv) {
       console.error(`FINDING  ${file}:${c.line}  ${JSON.stringify(c.text.slice(0, 120))} says what a colour means in a place or a culture and names no source with the day it was read. Open one, or leave the sentence out`);
     }
   } catch (e) { console.error(`could not read: ${e.message}`); return 2; }
-  if (!found) console.log(`${files.length} file(s): no such sentence without a source. English and Italian words are known; another language is not checked.`);
+  if (!found) console.log(`${files.length} file(s): no such sentence without a source. English, Italian and German words are known; another language is not checked, and a new way to say it may be missed.`);
   return found ? 1 : 0;
 }
 

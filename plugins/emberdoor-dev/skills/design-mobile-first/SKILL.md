@@ -62,7 +62,7 @@ Show the table to the person and wait for a yes. No layout before that.
 - The order in the source is the order of Step 1. Do not reorder it with `order` or a reversed row: the
   keyboard and a screen reader follow the source.
 - A bar at the edge gets `padding-bottom: calc(8px + env(safe-area-inset-bottom))`. The insets are zero on a
-  rectangular screen, so the rule costs nothing there.
+  rectangular screen, so the rule costs nothing there, and zero everywhere without `viewport-fit=cover` in the viewport tag.
 - A full-height screen is `min-height: 100vh; min-height: 100dvh;`, the second line for browsers that know it.
 
 ## Step 3 — Check
@@ -79,12 +79,12 @@ nothing is installed. **Exit 0** clean, **1** findings, **2** a part was not mea
 |---|---|
 | `base-undone` | a rule for every width that a later `max-width` query takes back |
 | `full-height` | `100vh`, or the class for it in Tailwind CSS: taller than the visible part while the bars of the browser show |
-| `safe-area` | a bar fixed to the top or bottom edge that does not use the safe-area inset |
+| `safe-area` | a bar fixed to the bottom edge that does not use the safe-area inset; at the top edge only when a page asks for the whole screen with `viewport-fit=cover` |
 | `keyboard` | a field for an email, a telephone, a number or a code that brings up the letters |
 | `autofill` | a field for personal data or a code with no `autocomplete` (SC 1.3.5, level AA, for data about the person) |
 | `target-size` | smaller than 24 by 24 CSS pixels, and no exception of SC 2.5.8 (AA) covers it |
 | `sideways-scroll` | at 320 CSS pixels the page scrolls sideways (SC 1.4.10, AA), with the element that causes it |
-| `CANNOT TELL` | a field whose attributes are computed: look at it on the page |
+| `CANNOT TELL` | a field whose attributes are computed, or that a component draws (`<TextField name="email">`): look at it on the page |
 
 - Small targets with an exception are listed as `excused`, with which one: inline, spacing, equivalent, user agent.
   A pin on a map, or a table that needs both directions, is claimed by a person: `--allow '.map=essential: the pins

@@ -118,3 +118,29 @@ describe('the order of content', () => {
     assert.deepEqual(['good', 'bad', 'empty'].map((f) => checkOrder([path.join(root, `${f}.md`)])), [0, 1, 2]);
   });
 });
+
+describe('fields and bars that the first version misread', () => {
+  const one = (html, file = 'a.html') => checkFile(file, html);
+  for (const [what, field, rules] of [
+    ['Italian: telephone', '<input name="telefono">', ['keyboard', 'autofill']], ['Italian: mail', '<input name="posta_elettronica">', ['keyboard', 'autofill']], ['Italian: post code', '<input name="cap" type="text">', ['autofill']],
+    ['Italian: a quantity', '<input id="quantità" type="text">', ['keyboard']], ['Italian: a code', '<input name="codiceVerifica">', ['keyboard', 'autofill']],
+    ['Spanish: mail', '<input name="correo">', ['keyboard', 'autofill']], ['French: telephone', '<input aria-label="Téléphone">', ['keyboard', 'autofill']], ['German: post code', '<input name="plz">', ['autofill']],
+    ['twin: an address of a computer', '<input name="indirizzo_ip" type="text">', []],
+  ]) test(what, () => assert.deepEqual(one(field).findings.map((f) => f.rule), rules));
+  test('a field that is a component is "cannot tell", unless it says everything itself', () => {
+    const r = one('<TextField name="email" />\n<Input name="phone" type="tel" autoComplete="tel" />\n<TextField name="nickname" />\n<ion-input name="email"></ion-input>\n', 'A.tsx');
+    assert.deepEqual([r.findings.length, r.unsure.map((u) => u.line), r.fields], [0, [1, 4], 4]);
+    assert.match(r.unsure[0].text, /component TextField/);
+  });
+  test('100VH in capitals', () => assert.deepEqual(checkFile('a.css', '.a { height: 100VH }').findings.map((f) => f.rule), ['full-height']));
+  test('a bar at the top edge matters only when the page asks for the whole screen', async () => {
+    const css = '.top { position: sticky; top: 0 }\n.skip { position: fixed; top: 0 }\n';
+    const without = await run(folder({ 'a.css': css, 'a.html': '<meta name="viewport" content="width=device-width">' }));
+    assert.doesNotMatch(without.all, /FINDING/, without.all);
+    assert.match(without.all, /2 bar\(s\) at the top edge.*viewport-fit=cover/);
+    const cover = await run(folder({ 'a.css': css, 'a.html': '<meta name="viewport" content="width=device-width, viewport-fit=cover">' }));
+    assert.equal(cover.all.match(/fixed to the top edge/g)?.length, 2, cover.all);
+    const bottom = await run(folder({ 'a.css': '.tabs { position: fixed; bottom: 0 }\n' }));
+    assert.match(bottom.all, /fixed to the bottom edge.*viewport-fit=cover/);
+  });
+});
