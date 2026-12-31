@@ -62,6 +62,10 @@ export function sheetProblems(s, name, root = '/') {
   if (!text(s.goal)) out.push('goal must say what the run is for');
   if (!Number.isInteger(s.tokenBudget) || s.tokenBudget <= 0) out.push('tokenBudget is missing: a run with nobody present needs a limit, in whole tokens');
   if (!texts(s.tools) || !s.tools.length) out.push('tools must list the tools the run may use');
+  else for (const t of s.tools) {
+    const v = loadActions().shellTools.includes(t) ? null : classifyCall({ tool: t, input: {}, root });
+    if (v && HELD_CLASSES.includes(v.class)) out.push(`tools: ${t} is ${v.class}: put the one call you want in actions, where a person allows it for one run`);
+  }
   if (s.skill !== undefined && !text(s.skill)) out.push('skill must be the name of a skill');
   if (s.preparedBy !== undefined && !text(s.preparedBy)) out.push('preparedBy must be a name');
   if (s.inputs !== undefined && !texts(s.inputs)) out.push('inputs must be a list of texts');

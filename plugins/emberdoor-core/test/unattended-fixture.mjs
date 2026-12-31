@@ -52,3 +52,41 @@ export function call(root, action, { run, env = {}, event = 'PreToolUse', id = '
 const lines = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 export const ledger = (root) => lines(path.join(root, '.emberdoor', 'audit', 'actions.jsonl'));
 export const held = (root) => lines(path.join(root, '.emberdoor', 'unattended', 'held.jsonl'));
+
+/** The lines that join the gate to the hooks that are there: see the ledger of the wave. Applied to a copy until they are in the plugin. */
+export const WIRING = {
+  events: ['PreToolUse', 'PostToolUse', 'PostToolUseFailure'],
+  entry: { hooks: [{ type: 'command', timeout: 15, onFailure: 'block', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/unattended-gate.mjs'] }] },
+  importLine: "import { leftToUnattendedGate } from '../lib/unattended/gate.mjs';",
+  line: '  if (leftToUnattendedGate(input, root)) noOpinion();',
+};
+export function wired(t) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-wired-')));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const core = path.join(dir, 'emberdoor-core');
+  fs.cpSync(CORE, core, { recursive: true, filter: (f) => path.relative(CORE, f).split(path.sep)[0] !== 'test' });
+  const hooksFile = path.join(core, 'hooks', 'hooks.json');
+  const doc = JSON.parse(fs.readFileSync(hooksFile, 'utf8'));
+  for (const e of WIRING.events) {
+    if (JSON.stringify(doc.hooks[e] ?? []).includes('unattended-gate.mjs')) continue;
+    const [one] = WIRING.entry.hooks;
+    const { onFailure, ...after } = one;
+    doc.hooks[e] = [...(doc.hooks[e] ?? []), { hooks: [e === 'PreToolUse' ? one : after] }];
+  }
+  fs.writeFileSync(hooksFile, JSON.stringify(doc));
+  const gateFile = path.join(core, 'hooks', 'connector-gate.mjs');
+  let text = fs.readFileSync(gateFile, 'utf8');
+  if (!text.includes('leftToUnattendedGate')) {
+    // Before each question of the gate, never before a refusal: the rule of the two persons stays.
+    text = text.replace("import { isHookEnd }", `${WIRING.importLine}\nimport { isHookEnd }`)
+      .replaceAll("  recordMetric(root, { kind: 'gate_escalated', gate: 'connector'", `${WIRING.line}\n  recordMetric(root, { kind: 'gate_escalated', gate: 'connector'`);
+    fs.writeFileSync(gateFile, text);
+  }
+  return core;
+}
+/** What Claude Code does with several hooks on one call: a refusal wins, then a question (which nobody answers here), then a permission. */
+export function throughAllGates(core, root, action, opts) {
+  const answers = ['connector-gate.mjs', 'unattended-gate.mjs'].map((f) => call(root, action, { ...opts, hook: path.join(core, 'hooks', f) }));
+  const says = answers.map((a) => a.says);
+  return says.includes('deny') ? 'denied' : says.includes('ask') ? 'denied, a question nobody answers' : says.includes('allow') ? 'done' : 'left to the permission rules';
+}
