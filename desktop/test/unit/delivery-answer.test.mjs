@@ -124,8 +124,9 @@ describe('the record and GitHub together', () => {
     for (const raw of [{ state: 'not-used' }, { state: 'not-read', reason: 'timeout' }, read({})]) for (const change of ['merged', 'open', 'none']) assert.equal(factOf(confirm(judge(taskOf(), raw), change)), null);
   });
   test('only a record that was confirmed lets through what cannot be taken back', () => {
-    const facts = (deliveryRead, delivery = { state: 'merged', since: AT }) => ({ delivery, deliveryRead });
+    const facts = (deliveryRead, delivery = { state: 'merged', since: AT }) => ({ delivery, deliveryRead, unread: [] });
     assert.equal(isConfirmed(facts({ answer: 'known', confirmed: true })), true);
+    assert.equal(isConfirmed({ ...facts({ answer: 'known', confirmed: true }), unread: ['delivery'] }), false, 'what was not read confirms nothing');
     for (const one of [facts({ answer: 'known', confirmed: false }), facts({ answer: 'known', confirmed: null }), facts(undefined), facts(null), facts({ answer: 'known', confirmed: true }, null), facts({ answer: 'contradictory', confirmed: true })]) assert.equal(isConfirmed(one), false, JSON.stringify(one));
   });
   test('every state of a task has its side of the merge', () => {

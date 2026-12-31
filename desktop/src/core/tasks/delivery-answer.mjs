@@ -119,4 +119,4 @@ export function confirm(found, change) {
 }
 
 export const factOf = ({ answer: name, recorded }) => (name === 'known' ? recorded : null);
-export const isConfirmed = ({ delivery, deliveryRead }) => Boolean(delivery) && deliveryRead?.answer === 'known' && deliveryRead.confirmed === true;
+export const isConfirmed = ({ delivery, deliveryRead, unread }) => Boolean(delivery) && !unread.includes('delivery') && deliveryRead?.answer === 'known' && deliveryRead.confirmed === true;
