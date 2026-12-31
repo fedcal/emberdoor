@@ -49,7 +49,7 @@ describe('through the shell gate', () => {
   test('in a new project a commit that does not follow the form runs, with a note and a row in the log', async () => {
     for (const c of ['git commit -m "add the export"', heredoc('add the export'), 'git add -A && git commit -am "changes"']) {
       const r = await runShell(root, c);
-      assert.equal(outcome(r).decision, undefined, `${c}: context, and no decision`);
+      assert.equal(r.hookSpecificOutput.permissionDecision, undefined, `${c}: context, and no decision`);
       assert.ok(noted(r), c);
     }
     assert.ok(metricEvents(root).some((e) => e.kind === 'gate_warned' && e.gate === 'commit-message'));

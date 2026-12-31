@@ -8,10 +8,11 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { STATE_DIRS } from '../lib/switchboard-write.mjs';
+import { besidesMessageNote } from './message-note.mjs';
 import { ask, failing } from './shell-gate-fixture.mjs';
 
 const each = (list) => STATE_DIRS.flatMap((d) => list.map((c) => c.replace(/\bT\b/g, `${d}/config.json`).replaceAll('D/', `${d}/`)));
-const passes = async (list, options) => assert.deepEqual(await failing(each(list), Boolean, options), []);
+const passes = async (list, options) => assert.deepEqual(await failing(each(list), besidesMessageNote, options), []);
 const refused = async (list, options) => assert.deepEqual(await failing(each(list), (said) => !said.includes('emberdoor-config-write'), options), []);
 
 const DOC = "cat > docs/a.md <<'E'\nSet it in `T`.\nE\n";
@@ -61,7 +62,7 @@ test('a rule reads the text of another program as it did in 0.3.4, and what a sh
   assert.deepEqual(await failing(fine, Boolean), []);
   const runs = ["sh <<'E'\necho `rm -rf x`\nE", "cat > a.sh <<'E'\necho `rm -rf x`\nE\nsh a.sh", "cat > a.md <<'E'\necho `rm -rf x`\nE\nsh a.md", 'node - <<E\n`rm -rf x`\nE', "cat <<'E' | sh\necho `rm -rf x`\nE"];
   assert.deepEqual(await failing(runs, (said) => !said.includes('rm-recursive-force')), []);
-  assert.equal(await ask('git commit -m "every script that lists: emberdoor migrate" -m "x"'), '');
+  assert.equal(besidesMessageNote(await ask('git commit -m "every script that lists: emberdoor migrate" -m "x"')), '');
   // The message is left out only where the shell reads the same quotes, and only for `migrate`.
   for (const run of ['emberdoor migrate --force', 'CLAUDECODE= emberdoor profile minimal --force']) {
     for (const c of [`git commit -m "x $(${run})"`, `git commit -m "x"\n${run}`, `sh -c "git commit -m '$(${run})'"`, `echo "a git commit -m "; ${run}; echo "b"`, `eval git commit -m "a; ${run}"`, `# git commit -m "\n${run} #"`]) {

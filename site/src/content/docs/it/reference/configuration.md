@@ -37,6 +37,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali) |
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify e receipt-relay |
 | `defaultBranchCommit` | `string` | `"ask"` | one of "off", "ask", "deny" | hook guard-bash (gate [git-commit-default-branch](/it/reference/gates/git-commit-default-branch/)) |
+| `commitMessage` | `string` | `"warn"` | one of "off", "warn", "deny" | hook guard-bash (gate [commit-message](/it/reference/gates/commit-message/)) |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
 | `learning` | `object` | `{"correctionSessions":0}` | an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off) | hook prompt-context; `emberdoor memory candidates` |
@@ -472,6 +473,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `secretScan` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `defaultBranchCommit` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "defaultBranchCommit" must be one of "off", "ask", "deny", got null — using the built-in default instead` |
+| `commitMessage` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "commitMessage" must be one of "off", "warn", "deny", got null — using the built-in default instead` |
 | `memoryRetrieval` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "memoryRetrieval" must be an object, got null — using the built-in default instead` |
 | `learning` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "learning" must be an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off), got null — using the built-in default instead` |
 | `overheadBudget` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "overheadBudget" must be an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers, got null — using the built-in default instead` |

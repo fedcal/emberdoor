@@ -20,6 +20,7 @@ import { spawn } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { hookResult } from './hook-wire.mjs';
+import { isMessageNote } from './message-note.mjs';
 import { ensureDirs } from '../lib/emberdoor.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -124,11 +125,11 @@ export function runWrite(root, file, content = 'x\n') {
 /**
  * What a hook answered, reduced to the facts the corpus is judged on: the decision (`none`,
  * `ask`, `deny`), which rule gave it (`protected-path`, `secret`, a guard-bash rule id, or
- * `other`) and, for a protected path, the pattern the reason names.
+ * `other`) and, for a protected path, the pattern the reason names. The note of `commit-message` is no decision.
  */
 export function outcome(result) {
   const h = result?.hookSpecificOutput;
-  if (!h) return { decision: 'none', rule: null, pattern: null, reason: '' };
+  if (!h || isMessageNote(h)) return { decision: 'none', rule: null, pattern: null, reason: '' };
   const reason = String(h.permissionDecisionReason || '');
   const pattern = /matches the protected pattern `([^`]+)`/.exec(reason);
   const named = /Emberdoor gate `([\w:-]+)`/.exec(reason);

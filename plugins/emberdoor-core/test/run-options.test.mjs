@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { everyCommand, onlyPrints, optionCommands } from '../lib/run-options.mjs';
+import { besidesMessageNote } from './message-note.mjs';
 import { RULES, ask, askHook, failing } from './shell-gate-fixture.mjs';
 
 const FORMS = ["git grep -O'@' x", "git grep -nO'@' x", "git grep '--open-files-in-pager=@' x", "git grep --open='@' x", "less '+!@' a", "more '+!@' a", "more -p '!@' a", "git log | less '+!@'", "rg --pre '@' x", "rg --pre='@' x",
@@ -34,7 +35,7 @@ describe('what only searches or prints', () => {
     const all = ['git grep -n "rm -rf x" -- docs', 'git grep -nE -A 2 "rm -rf x"', 'git log --oneline -S "rm -rf x"', 'git log -3 --format="%h rm -rf x"', "rg -n -g '*.md' 'rm -rf x' .", 'grep -rn --include=\'*.md\' "rm -rf x" .', 'grep -rnE "(git push --force|chmod 777)" docs | head -5',
       'git commit -am "never rm -rf x"', 'git commit --amend -m "a" -m "git push --force"', 'git tag -a v1 -m "rm -rf x"', 'gh pr create --title "a" --body "rm -rf x"', 'gh issue list --search "rm -rf x" --limit 5', 'tail -n 20 a | grep -v "rm -rf x"', 'git show HEAD:a | grep "chmod 777"', 'less a', 'less +G a', 'more a', 'git log --stat',
       'gh issue create --title "a" --body "git push --force"', 'cd docs && git commit -m "docs: git push --force is refused"', 'git add . && git commit -m "say: cp a package-lock.json"'];
-    assert.deepEqual(await failing(all, (said) => said !== ''), []);
+    assert.deepEqual(await failing(all, (said) => besidesMessageNote(said) !== ''), []);
   });
 
   test('is not exempt with any other option', () => {

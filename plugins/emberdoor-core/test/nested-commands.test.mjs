@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import { nestedCommands } from '../lib/nested-commands.mjs';
 import { STATE_DIRS } from '../lib/switchboard-write.mjs';
+import { besidesMessageNote } from './message-note.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
 const HOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hooks', 'guard-bash.mjs');
@@ -66,7 +67,7 @@ describe('a command that only prints or searches', () => {
   test('may name one: text in quotes is not a command', async () => {
     const all = ["grep -rn 'cat <(rm -rf x)' docs", 'git commit -m "explain cat <(rm -rf x)"', 'cat <(sort a) b', 'git commit -m "docs (git push --force) explained"', "echo '$(rm -rf x)'", 'cd a && git commit -m "never (git push --force)"',
       'git log --oneline # last ones', 'x=$(git rev-parse HEAD); echo "$x"', 'diff <(sort a) <(sort b)', 'gh issue create --title "it\'s" --body "rm -rf x (do not)"'];
-    assert.deepEqual(await failing(all, (said) => said !== ''), []);
+    assert.deepEqual(await failing(all, (said) => besidesMessageNote(said) !== ''), []);
   });
 });
 
