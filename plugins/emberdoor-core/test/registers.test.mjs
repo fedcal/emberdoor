@@ -102,6 +102,21 @@ test('due: today is not late, yesterday is', () => {
   assert.match(late.findings[0].message, /2026-12-23, 1 day ago/);
 });
 
+test('due with within: from today to the last day ahead, never a day that has passed', () => {
+  const settings = { ahead: { key: 'legal.window', type: 'number', ask: 'How many days ahead?' } };
+  const d = desc({ by: { type: 'date' } }, [{ kind: 'due', field: 'by', within: { setting: 'ahead' } }], { settings });
+  const at = (by, ahead = 10) => run(d, [{ id: 'r', by }], { settings: { ahead } });
+  for (const by of [ON, '2027-01-03']) assert.equal(at(by).code, 1, by);
+  for (const by of ['2026-12-23', '2027-01-04']) assert.equal(at(by).code, 0, by);
+  assert.match(at(ON).findings[0].message, /today/);
+  assert.match(at('2026-12-25').findings[0].message, /in 1 day$/);
+  assert.equal(run(d, [{ id: 'r', by: ON }]).code, 2, 'nobody chose the days');
+  const perRow = desc({ by: { type: 'date' }, notice: { type: 'number' } }, [{ kind: 'due', field: 'by', within: { field: 'notice' } }]);
+  assert.deepEqual(got(run(perRow, [{ id: 'a', by: '2027-01-23', notice: 30 }, { id: 'b', by: '2027-01-23', notice: 29 }, { id: 'c', by: '2027-01-23' }])), ['a by rule-a']);
+  const wrong = (within) => descriptionProblems({ ...d, rules: [{ ...d.rules[0], within }] }).length;
+  for (const w of ['10', { field: 'by' }, { field: 'none' }, { setting: 'none' }, -1]) assert.equal(wrong(w), 1, JSON.stringify(w));
+});
+
 test('age: the limit itself passes; without the limit nobody chose, the answer is 2 with the question', () => {
   const settings = { max: { key: 'security.maxOpen', type: 'number', ask: 'How long may it stay open?' } };
   const d = desc({ at: { type: 'time' } }, [{ kind: 'age', field: 'at', max: { setting: 'max' }, unit: 'hours' }], { settings });

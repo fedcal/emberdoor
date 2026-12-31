@@ -135,6 +135,30 @@ adviser to confirm it. Nothing is filed or signed.
 
 For `register check`, 2 wins over 1 when both apply. For `emberdoor.mjs packs check` it is the other way round: a failed control gives 1, also when another could not be measured.
 
+## Contracts
+
+Skill `/emberdoor-legal:keep-contracts`, list `contracts`: one row for each contract, with its term, what happens at the
+end, the last day to give notice, the governing law, the owner and the decision. Dated duties go in the same obligations calendar.
+
+```bash
+emberdoor.mjs register check contracts
+```
+
+It exits **1** when the last day to give notice has passed, or comes within `legal.noticeWindowDays`, and nobody has
+decided. You choose that number of days: without it the answer is **2**. A person works out the notice day from the clause; the check only counts.
+
+Skill `/emberdoor-legal:review-contract` reads a draft against your own positions, kept in the list `contract-playbook`:
+what you ask for, what you accept, and where you walk away. Without a playbook it stops. Each finding quotes the clause
+and ends with a question for your lawyer. A script checks that the quoted words are really on that line of the text, and
+`emberdoor.mjs notice check` looks for sentences only a lawyer may write. Both look for text: they do not say whether a finding is right.
+
+## What it never does
+
+It never says that a clause, a contract or a product is valid, lawful or compliant, and it never signs, files or gives notice.
+
+Sending a contract to a signature service, or a document to a company register, through a connector asks you first, as every
+outward call does when the project has been set up with `emberdoor init` and the connector gate is on. An upload you do in the browser is not seen.
+
 ## Jurisdiction packs
 
 Five packs ship, 147 controls in total. The list, each pack's scope, its control count and every
@@ -150,7 +174,7 @@ contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervise
 ### EU duties: who, from when, except
 
 A duty with a later start date is not applicable before that date, and nothing missing for it is a
-gap until then: the scan reports it as "applies from" that day, apart from the gaps. `pack.v1` has no field for a start date, so each control says it in `requirement`.
+gap until then: the scan reports it as "applies from" that day, apart from the gaps. A pack has no field for a start date, so each control says it in `requirement`.
 Software read these articles in the official texts on 2026-12-24, so their controls no longer carry
 `unverifiedCitation`; EN 301 549 keeps it, because its clauses were not read. This is not legal advice.
 
@@ -224,12 +248,13 @@ The Brazilian, Japanese and Chinese texts were read in their own language: the E
 ### Pack format
 
 Packs are read by the kernel loader in `emberdoor-core` (`emberdoor.mjs packs`), so any enabled plugin can
-ship them. Two formats load side by side (ADR-0003): `pack.v1`, the format of a pack file with no `schema` marker (there is no
+ship them. Several formats load side by side (ADR-0003): `pack.v1`, the format of a pack file with no `schema` marker (there is no
 `pack.v1` JSON Schema file; the loader and `packs/PACK-FORMAT.md` define it), and `pack.v2`
 (`packs/PACK-FORMAT.v2.md`), which adds `kind` (`jurisdiction`, `tax`, `standard`), a `parent` chain,
 `subdivisions`, editions, normative force (`guidance` never yields `non-compliant`), owners,
 crosswalks with sources, runnable `checks[]`, evidence scope, validator `data`, dated `changes` and a
-`rateTableSource` pointer. No rate value is ever shipped. The five shipped packs are still `pack.v1`.
+`rateTableSource` pointer. No rate value is ever shipped. The five shipped packs use `pack.v4`
+(`packs/PACK-FORMAT.v4.md`): `pack.v2` plus, on a control, the day it was last read against an official text and the address of that text. A control nobody has read has no day.
 
 `packs/PACK-FORMAT.md` is the normative description of `pack.v1`. In summary:
 

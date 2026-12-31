@@ -94,6 +94,19 @@ function groups(rows, by, known) {
   return [...Map.groupBy(rows, (r) => keyOf(r.row, by, known)).values()];
 }
 
+/** Dates from today to `within` days ahead, both ends included. A date already past is not here: that is `due` alone. */
+function soon(rule, c) {
+  const perRow = rule.within?.field;
+  return c.hit.flatMap((r) => {
+    const t = instant(r.row[rule.field]);
+    const limit = perRow ? r.row[perRow] : c.val(rule.within);
+    if (t === null || typeof limit !== 'number') return [];
+    const days = Math.floor((t - instant(c.on)) / DAY_MS);
+    if (days < 0 || days > limit) return [];
+    return [{ r, field: rule.field, message: `${r.row[rule.field]}, ${days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`}` }];
+  });
+}
+
 /**
  * Each kind returns [{ r?, field?, message }]; a null row is a finding on the register as a whole.
  * An entry { unmeasured } says what could not be compared.
@@ -101,10 +114,10 @@ function groups(rows, by, known) {
 const RULES = {
   need: (rule, c) => c.hit.flatMap((r) => rule.fields.filter((f) => !isFilled(r.row[f])).map((field) => ({ r, field, message: 'is empty' }))),
   forbid: (rule, c) => c.hit.map((r) => ({ r, field: Object.keys(rule.when)[0], message: named(r.row, Object.keys(rule.when)) })),
-  due: (rule, c) => c.hit.filter((r) => isPast(r.row[rule.field], c.on)).map((r) => {
+  due: (rule, c) => (rule.within !== undefined ? soon(rule, c) : c.hit.filter((r) => isPast(r.row[rule.field], c.on)).map((r) => {
     const days = Math.ceil((instant(c.on) - instant(r.row[rule.field])) / DAY_MS);
     return { r, field: rule.field, message: `${r.row[rule.field]}, ${days} day${days === 1 ? '' : 's'} ago` };
-  }),
+  })),
   age: (rule, c) => {
     const [size, end] = rule.unit === 'hours' ? [HOUR_MS, c.now] : [DAY_MS, instant(c.on)];
     return c.hit.flatMap((r) => {
@@ -167,7 +180,7 @@ const RULES = {
 };
 
 /** The names of the settings a rule reads. */
-const settingsOf = (rule) => ['max', 'min', 'than', 'match'].map((k) => rule[k]?.setting).filter(Boolean);
+const settingsOf = (rule) => ['max', 'min', 'than', 'match', 'within'].map((k) => rule[k]?.setting).filter(Boolean);
 const fits = (v, type) => (type === 'list' ? Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string') : typeof v === (type === 'text' ? 'string' : type));
 
 /**

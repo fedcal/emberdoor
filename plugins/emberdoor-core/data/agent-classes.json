@@ -401,6 +401,12 @@
       "blind": false,
       "note": "Added 2026-12-25 (M115-M131). independentClass was set with the declaration visible, so it is not a blind label."
     },
+    "contract-reviewer": {
+      "class": "architecture",
+      "independentClass": "architecture",
+      "blind": false,
+      "note": "Added 2026-12-31 (M127). independentClass was set with the declaration visible, so it is not a blind label."
+    },
     "entity-records-preparer": {
       "class": "implementation",
       "independentClass": "implementation",

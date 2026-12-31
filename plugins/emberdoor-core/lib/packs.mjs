@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { packFormat, packProblems, predicateFacts, factKnown, UNVERIFIED } from './pack-rules.mjs';
+import { LEGAL_FORMATS, packFormat, packProblems, predicateFacts, factKnown, UNVERIFIED } from './pack-rules.mjs';
 import { packSources, enabledPluginNames, defaultPluginsDir } from './plugins.mjs';
 import { runChecks } from './checks.mjs';
 
@@ -65,8 +65,8 @@ function normalize(doc, format, { plugin, root, file }) {
   const origin = { pack: key, plugin, pluginRoot: root };
   return {
     format, kind, id: header.id, key, plugin, pluginRoot: root, file, header: { ...header },
-    parent: format === 'pack.v2' ? header.parent ?? null : null,
-    appliesWhen: format === 'pack.v2' ? header.appliesWhen ?? null : null,
+    parent: LEGAL_FORMATS.includes(format) ? header.parent ?? null : null,
+    appliesWhen: LEGAL_FORMATS.includes(format) ? header.appliesWhen ?? null : null,
     ...(doc.stack ? { stack: doc.stack, boundary: doc.boundary } : {}),
     controls: (doc.controls ?? []).map((c) => normalizeControl(c, origin)),
     subdivisions: (doc.subdivisions ?? []).map((s) => ({

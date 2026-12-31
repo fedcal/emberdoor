@@ -1,8 +1,10 @@
 {
+  "schema": "pack.v4",
   "pack": {
     "id": "eu",
+    "kind": "jurisdiction",
     "name": "European Union",
-    "scope": "Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, and the European Accessibility Act with EN 301 549. Applies where the organisation is established in the Union, offers goods or services to people in the Union, monitors their behaviour, or places a product on the Union market. This pack deliberately excludes: national transposition and national derogations (see it.json and any other national pack), sector supervisory guidance, competition law, the Data Act and Data Governance Act, the Digital Services Act and Digital Markets Act, product safety and CE marking outside the CRA, employment law, and tax.",
+    "scope": "Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, the European Accessibility Act with EN 301 549, and the business instruments a contract, an invoice, a shop, a mailing or a job ad meets: VAT invoice content, e-invoicing to public buyers, late payment, consumer rights, unfair commercial practices, unsolicited communications, pay transparency before employment and unfair data terms. Applies where the organisation is established in the Union, offers goods or services to people in the Union, monitors their behaviour, or places a product on the Union market. This pack deliberately excludes: national transposition and national derogations (see it.json and any other national pack), sector supervisory guidance, competition law, the Data Act beyond Art. 13, the Data Governance Act, the Digital Services Act and Digital Markets Act, product safety and CE marking outside the CRA, employment law beyond pay information before employment, and tax beyond the content of an invoice.",
     "lastReviewed": null,
     "sources": [
       {
@@ -18,8 +20,8 @@
       {
         "instrument": "Regulation (EU) 2026/1744 — amends the AI Act (among others Art. 4, Art. 5, Art. 111, Art. 113)",
         "url": "https://publications.europa.eu/resource/celex/32026R1744",
-        "note": "Published in the OJ on 2026-07-24 per a research sweep of 2026-11-29, which read the original text, not a consolidated one. Art. 1(7), which amends Art. 5, and Art. 1(40), which amends Art. 113, were read in the original text on 2026-12-17; the rest was not re-read.",
-        "checkedOn": "2026-12-17"
+        "checkedOn": "2026-12-17",
+        "note": "Published in the OJ on 2026-07-24 per a research sweep of 2026-11-29, which read the original text, not a consolidated one. Art. 1(7), which amends Art. 5, and Art. 1(40), which amends Art. 113, were read in the original text on 2026-12-17; the rest was not re-read."
       },
       {
         "instrument": "NIS2 — Directive (EU) 2022/2555",
@@ -49,62 +51,122 @@
       {
         "instrument": "EU AI Act — consolidated version of 27 July 2026 (CELEX 02024R1689-20260727)",
         "url": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
-        "note": "Read by software for eu-aiact-prohibited, eu-aiact-classification, eu-aiact-risk-management, eu-aiact-data-governance, eu-aiact-technical-documentation, eu-aiact-human-oversight, eu-aiact-transparency-users, eu-aiact-gpai and eu-aiact-literacy: the scope (Art. 2), the articles cited, the transitional rules (Art. 111) and the dates (Art. 113). The last paragraphs of Art. 5, 9 and 25 were not read; no control relies on them.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-aiact-prohibited, eu-aiact-classification, eu-aiact-risk-management, eu-aiact-data-governance, eu-aiact-technical-documentation, eu-aiact-human-oversight, eu-aiact-transparency-users, eu-aiact-gpai and eu-aiact-literacy: the scope (Art. 2), the articles cited, the transitional rules (Art. 111) and the dates (Art. 113). The last paragraphs of Art. 5, 9 and 25 were not read; no control relies on them."
       },
       {
         "instrument": "NIS2 — Directive (EU) 2022/2555 (CELEX 32022L2555)",
         "url": "https://publications.europa.eu/resource/celex/32022L2555",
-        "note": "Read by software for eu-nis2-risk-measures and eu-nis2-incident-reporting: Art. 2, 20, 21, 23 and 41. No amendment was found; two proposals were (52025PC0837 and 52026PC0013).",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-nis2-risk-measures and eu-nis2-incident-reporting: Art. 2, 20, 21, 23 and 41. No amendment was found; two proposals were (52025PC0837 and 52026PC0013)."
       },
       {
         "instrument": "Implementing Regulation (EU) 2024/2690 — measures and significant incidents for some NIS2 entities (CELEX 32024R2690)",
         "url": "https://publications.europa.eu/resource/celex/32024R2690",
-        "note": "Read by software for eu-nis2-risk-measures and eu-nis2-incident-reporting: Art. 1 to 3 only.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-nis2-risk-measures and eu-nis2-incident-reporting: Art. 1 to 3 only."
       },
       {
         "instrument": "DORA — Regulation (EU) 2022/2554 (CELEX 32022R2554)",
         "url": "https://publications.europa.eu/resource/celex/32022R2554",
-        "note": "Read by software for eu-dora-ict-risk, eu-dora-third-party and eu-dora-resilience-testing: Art. 2, 16, 24 to 26, 28, 30 and 64; of Art. 5 to 15, 27 and 29 the opening paragraphs. No amendment was found.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-dora-ict-risk, eu-dora-third-party and eu-dora-resilience-testing: Art. 2, 16, 24 to 26, 28, 30 and 64; of Art. 5 to 15, 27 and 29 the opening paragraphs. No amendment was found."
       },
       {
         "instrument": "Cyber Resilience Act — Regulation (EU) 2024/2847 (CELEX 32024R2847)",
         "url": "https://publications.europa.eu/resource/celex/32024R2847",
-        "note": "Read by software for eu-cra-essential-requirements and eu-cra-vulnerability-handling: Art. 2, 3, 13, 14, 24, 69, 71 and Annex I, with the English corrigenda. Regulation (EU) 2025/327 on the European Health Data Space replaces Art. 13(4) (risk assessment in the technical documentation) and Art. 31(3), and adds Art. 32(5a) on electronic health record systems: this address gives the text without those changes.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-cra-essential-requirements and eu-cra-vulnerability-handling: Art. 2, 3, 13, 14, 24, 69, 71 and Annex I, with the English corrigenda. Regulation (EU) 2025/327 on the European Health Data Space replaces Art. 13(4) (risk assessment in the technical documentation) and Art. 31(3), and adds Art. 32(5a) on electronic health record systems: this address gives the text without those changes."
       },
       {
         "instrument": "European Accessibility Act — Directive (EU) 2019/882 (CELEX 32019L0882)",
         "url": "https://publications.europa.eu/resource/celex/32019L0882",
-        "note": "Read by software for eu-eaa-accessibility: Art. 2, 4, 7, 13, 14, 31 and 32.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-eaa-accessibility: Art. 2, 4, 7, 13, 14, 31 and 32."
       },
       {
         "instrument": "Web Accessibility Directive — Directive (EU) 2016/2102 (CELEX 32016L2102)",
         "url": "https://publications.europa.eu/resource/celex/32016L2102",
-        "note": "Read by software for eu-wad-public-sector and, for the presumption of Art. 6(1), eu-en301549-conformance: Art. 1, 4 to 7, 9 and 12.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-wad-public-sector and, for the presumption of Art. 6(1), eu-en301549-conformance: Art. 1, 4 to 7, 9 and 12."
       },
       {
         "instrument": "ePrivacy — Directive 2002/58/EC, consolidated version of 19 December 2009 (CELEX 02002L0058-20091219)",
         "url": "https://publications.europa.eu/resource/celex/02002L0058-20091219",
-        "note": "Read by software for eu-eprivacy-terminal-access: Art. 5(3).",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-eprivacy-terminal-access: Art. 5(3). Read on 2026-12-31 for eu-eprivacy-direct-marketing: Art. 13(1) to (4)."
       },
       {
         "instrument": "Harmonised standards for the Web Accessibility Directive — Implementing Decision (EU) 2018/2048, consolidated version of 12 February 2022",
         "url": "https://publications.europa.eu/resource/celex/02018D2048-20220212",
-        "note": "Read by software for eu-en301549-conformance: it names EN 301 549 V3.2.1. The clauses of the standard were not read.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-en301549-conformance: it names EN 301 549 V3.2.1. The clauses of the standard were not read."
       },
       {
         "instrument": "European standardisation — Regulation (EU) No 1025/2012 (CELEX 32012R1025)",
         "url": "https://publications.europa.eu/resource/celex/32012R1025",
-        "note": "Read by software for eu-en301549-conformance: Art. 2, point (1), only.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for eu-en301549-conformance: Art. 2, point (1), only."
+      },
+      {
+        "instrument": "VAT Directive — 2006/112/EC, consolidated version of 14 April 2025 (CELEX 02006L0112-20250414)",
+        "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-vat-invoice-content: Art. 226. The derogations each Member State may use were not read."
+      },
+      {
+        "instrument": "VAT in the digital age — Directive (EU) 2025/516 (CELEX 32025L0516)",
+        "url": "https://publications.europa.eu/resource/celex/32025L0516",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-vat-invoice-content: Art. 5, points (4) and (5), and the article on transposition."
+      },
+      {
+        "instrument": "Electronic invoicing in public procurement — Directive 2014/55/EU (CELEX 32014L0055)",
+        "url": "https://publications.europa.eu/resource/celex/32014L0055",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-einvoicing-public-procurement: Art. 6 and 7. The European standard itself is sold and was not read."
+      },
+      {
+        "instrument": "Late payment — Directive 2011/7/EU (CELEX 32011L0007)",
+        "url": "https://publications.europa.eu/resource/celex/32011L0007",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-late-payment-terms: Art. 3, 4(1), (3) and (4), 6 and 7(1). No national law was read."
+      },
+      {
+        "instrument": "Consumer rights — Directive 2011/83/EU, consolidated version of 27 September 2026 (CELEX 02011L0083-20260927)",
+        "url": "https://publications.europa.eu/resource/celex/02011L0083-20260927",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-crd-distance-contracts: Art. 6(1), 8(1), (2) and (7), 9(1) and 11a, and the opening words of Art. 16. The list of exceptions was not checked one by one."
+      },
+      {
+        "instrument": "Withdrawal function — Directive (EU) 2023/2673 (CELEX 32023L2673)",
+        "url": "https://publications.europa.eu/resource/celex/32023L2673",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-crd-distance-contracts: only the day its measures apply from."
+      },
+      {
+        "instrument": "Unfair commercial practices — Directive 2005/29/EC, consolidated version of 27 September 2026 (CELEX 02005L0029-20260927)",
+        "url": "https://publications.europa.eu/resource/celex/02005L0029-20260927",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-ucpd-unfair-practices: Art. 5, 6(1), 7(1) and 8. Annex I was not read point by point."
+      },
+      {
+        "instrument": "Empowering consumers for the green transition — Directive (EU) 2024/825 (CELEX 32024L0825)",
+        "url": "https://publications.europa.eu/resource/celex/32024L0825",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-ucpd-unfair-practices: only the day its measures apply from."
+      },
+      {
+        "instrument": "Pay transparency — Directive (EU) 2023/970 (CELEX 32023L0970)",
+        "url": "https://publications.europa.eu/resource/celex/32023L0970",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-pay-transparency-recruitment: Art. 5 and 34(1). No national transposition was read."
+      },
+      {
+        "instrument": "Data Act — Regulation (EU) 2023/2854 (CELEX 32023R2854)",
+        "url": "https://publications.europa.eu/resource/celex/32023R2854",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-data-act-unfair-terms: Art. 13(1) to (5) and part of Art. 50."
       }
     ],
     "verificationRequired": "Automated technical assessment. Not legal advice. Union law changes, and several instruments in this pack phase in over multiple dates with different obligations for providers, deployers, importers and distributors. lastReviewed is null: the pack as a whole carries no review date. A control without unverifiedCitation had its citation checked at article level against the instrument at the URL in sources on that entry's checkedOn date; where a source note names the control, software read the articles listed there in the official text on that date. A control flagged unverifiedCitation cites a text that was not opened. None of this is legal advice. A duty that a control dates later is not due before that date, and its absence is not a gap until then; this does not change the control's other duties. Confirm every control against the consolidated official text and the applicable national transposition, and have a qualified lawyer or DPO confirm anything consequential."
@@ -131,7 +193,9 @@
         "doc: a retention schedule that names a period per data category",
         "ask: what document would you hand a supervisory authority to demonstrate accountability"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-6-lawful-basis",
@@ -154,7 +218,9 @@
         "code: feature flags or config that switch processing on without a corresponding basis",
         "doc: a legitimate interests assessment where that basis is claimed"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-7-consent",
@@ -176,7 +242,9 @@
         "code: the withdrawal path — count the clicks against the acceptance path",
         "cmd: query the consent store for a sample user and reconstruct what they agreed to"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "full"
     },
     {
       "controlId": "eu-gdpr-9-special-category",
@@ -195,7 +263,9 @@
         "code: inference features that derive a special category from ordinary data",
         "doc: the specific Art. 9 exception relied on, per purpose"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-8-children",
@@ -213,7 +283,9 @@
         "doc: which Member State age thresholds have been considered",
         "ask: is the service in fact attractive to minors regardless of the stated audience"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-12-14-transparency",
@@ -235,7 +307,9 @@
         "code: whether the notice is actually surfaced at the collection point, not only in a footer",
         "cmd: diff the notice against the real data inventory — the usual gap is undisclosed recipients"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-15-access",
@@ -257,7 +331,9 @@
         "doc: an intake channel and an internal SLA for requests",
         "cmd: run the export for a test account and list which systems it missed (logs, analytics, CRM, backups)"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-16-18-21-rights",
@@ -279,7 +355,9 @@
         "code: marketing suppression list and whether every send path consults it",
         "doc: how objections are recorded and honoured downstream"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-17-erasure",
@@ -301,7 +379,9 @@
         "code: propagation to search indexes, caches, queues, data warehouse, third-party processors",
         "doc: the backup expiry policy and the stated position on erasure within backups"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-20-portability",
@@ -323,7 +403,9 @@
         "doc: which data is treated as 'provided by the data subject' versus derived",
         "cmd: run the export and attempt to re-import it somewhere"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-22-automated-decisions",
@@ -342,7 +424,9 @@
         "doc: the meaningful information about the logic involved that is given to the person",
         "code: an appeal or contest endpoint and where those appeals are recorded"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-25-privacy-by-design",
@@ -364,7 +448,9 @@
         "code: pseudonymisation or separation of identifiers where the purpose allows",
         "doc: evidence that data protection was considered before build, not after launch"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-28-processor",
@@ -387,7 +473,9 @@
         "doc: signed DPAs and the current sub-processor list, with a change-notification mechanism",
         "cmd: diff the deployed vendor list against the documented sub-processor list"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-30-ropa",
@@ -410,7 +498,9 @@
         "code: generate a candidate record from schema definitions and diff against the maintained one",
         "ask: does the record cover employee and candidate data, not only customer data"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-32-security",
@@ -433,7 +523,9 @@
         "cmd: date of the last penetration test or security assessment and the state of its findings",
         "cmd: date of the last successful restore test"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "full"
     },
     {
       "controlId": "eu-gdpr-33-34-breach",
@@ -456,7 +548,9 @@
         "doc: an internal breach register, including breaches assessed as not notifiable",
         "code: detection capability sufficient to know a breach occurred at all"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-35-dpia",
@@ -481,7 +575,9 @@
         "doc: the supervisory authority's list of processing requiring a DPIA for the relevant Member State",
         "ask: was the DPO consulted, and is that consultation recorded"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-37-dpo",
@@ -503,7 +599,9 @@
         "doc: evidence of notification to the supervisory authority",
         "ask: does the DPO report to the highest management level and avoid conflicting duties"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-gdpr-44-49-transfers",
@@ -526,7 +624,9 @@
         "doc: SCC modules executed per vendor, plus transfer impact assessments",
         "ask: which support teams can access production data, and from which country"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-eprivacy-terminal-access",
@@ -544,7 +644,11 @@
         "code: analytics, tag manager and SDK initialisation — check whether it is gated on consent",
         "code: the reject path in the banner, and whether it is as prominent as accept"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02002L0058-20091219",
+      "normative": "requirement",
+      "repoObservable": "full"
     },
     {
       "controlId": "eu-aiact-prohibited",
@@ -567,7 +671,11 @@
         "code: for image, video or audio generation, the safeguards that prevent the output named in Art. 5(1)(ba) and (bb)",
         "doc: how reported misuse of a generation feature is received and corrected"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-aiact-classification",
@@ -585,7 +693,11 @@
         "doc: contracts with model vendors, which determine whether you are a provider or a deployer",
         "ask: does substantial modification or rebranding of a third-party model make you the provider"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-aiact-risk-management",
@@ -605,7 +717,11 @@
         "doc: evidence the file is updated when the model or the deployment context changes",
         "code: mitigations actually present in the product, not only listed in the document"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-aiact-data-governance",
@@ -625,7 +741,11 @@
         "code: the data pipeline that builds training sets, and whether it is reproducible",
         "doc: bias examination results, including the groups examined and those not examined"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-aiact-technical-documentation",
@@ -645,7 +765,11 @@
         "code: logging of inputs, model version, output and any human override, with retention configured",
         "cmd: reconstruct one past decision end to end from the logs alone"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-aiact-human-oversight",
@@ -665,7 +789,11 @@
         "cmd: measured accuracy on a held-out set, stated with the metric and the date",
         "code: adversarial robustness measures, including prompt injection defences where inputs are untrusted"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "full"
     },
     {
       "controlId": "eu-aiact-transparency-users",
@@ -683,7 +811,11 @@
         "code: watermarking or provenance metadata (for example C2PA) attached to generated media",
         "doc: which outputs are considered exempt as obvious, and why"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-aiact-gpai",
@@ -700,7 +832,11 @@
         "doc: the training data summary and the copyright policy",
         "ask: are you a provider of a GPAI model, or only a downstream user of one"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-aiact-literacy",
@@ -718,7 +854,11 @@
         "doc: internal guidance on the limits of the deployed systems",
         "ask: do the people performing human oversight understand the failure modes"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-nis2-risk-measures",
@@ -745,7 +885,11 @@
         "config: MFA coverage, asset inventory completeness, supplier security requirements",
         "doc: approval of the measures by the management body, and the training of its members (Art. 20)"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32022L2555",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-nis2-incident-reporting",
@@ -772,7 +916,11 @@
         "doc: the significance criteria used to decide whether to report",
         "ask: who is authorised to file the early warning outside business hours"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32022L2555",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-dora-ict-risk",
@@ -794,7 +942,11 @@
         "doc: mapping of critical or important functions to the ICT assets supporting them",
         "ask: is the organisation a financial entity, or an ICT third-party provider to one"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32022R2554",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-dora-third-party",
@@ -816,7 +968,11 @@
         "doc: exit strategy per provider supporting a critical or important function",
         "config: the actual list of cloud and SaaS dependencies in production"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32022R2554",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-dora-resilience-testing",
@@ -838,7 +994,11 @@
         "cmd: evidence that findings from testing were remediated and retested",
         "ask: has the authority identified the entity for threat-led penetration testing, and at what frequency"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32022R2554",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-cra-essential-requirements",
@@ -860,7 +1020,11 @@
         "cmd: known-vulnerability scan of the shipped artefact",
         "doc: the update mechanism and whether updates can be delivered without user action where appropriate"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32024R2847",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-cra-vulnerability-handling",
@@ -883,7 +1047,11 @@
         "doc: the declared support period, communicated to purchasers",
         "doc: the runbook for Art. 14 reports, with the deadlines, the event each one runs from, and who files outside business hours"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32024R2847",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-eaa-accessibility",
@@ -904,7 +1072,11 @@
         "doc: the conformity documentation and any claimed disproportionate burden assessment",
         "cmd: an audit against EN 301 549 rather than WCAG alone"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32019L0882",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-en301549-conformance",
@@ -928,7 +1100,9 @@
         "doc: accessibility of the support channel itself"
       ],
       "severity": "high",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "eu-wad-public-sector",
@@ -950,7 +1124,207 @@
         "code: the feedback mechanism and whether it works",
         "doc: the list of non-accessible content and the stated reason"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/32016L2102",
+      "normative": "requirement",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-vat-invoice-content",
+      "theme": "accounting",
+      "instrument": "VAT Directive 2006/112/EC Art. 226 — invoice content; Directive (EU) 2025/516 (VAT in the digital age) for later changes",
+      "requirement": "An invoice required for VAT carries the details Art. 226 lists, among them the date of issue, a sequential number that identifies it once, the VAT number of the supplier and, where the Directive asks for it, of the customer, both names and addresses, what was supplied and when, the taxable amount for each rate or exemption, the rate, the VAT payable, and the mentions for reverse charge, self-billing, cash accounting or exemption. The rule reaches a business through the VAT law of its Member State, which may differ. Until 30 June 2030 the invoice form is ruled by the present Directive; from 1 July 2030 Directive (EU) 2025/516 makes the structured electronic invoice the ordinary form.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu"
+        ],
+        "anyOf": [
+          "users.business",
+          "users.consumer",
+          "users.public-sector"
+        ]
+      },
+      "evidenceHints": [
+        "code: the invoice template or generator, field by field against the list of Art. 226",
+        "config: how invoice numbers are assigned, and whether a gap or a duplicate can occur",
+        "ask: which Member State VAT law governs each invoice, and who confirmed it"
+      ],
+      "severity": "high",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+      "normative": "requirement",
+      "owner": "accounting",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-einvoicing-public-procurement",
+      "theme": "accounting",
+      "instrument": "Directive 2014/55/EU Art. 6 and 7 — electronic invoicing in public procurement",
+      "requirement": "Contracting authorities and entities receive and process electronic invoices that comply with the European standard and one of its listed syntaxes. A supplier that sends a structured invoice includes the core elements of Art. 6: identifiers, invoice period, seller, buyer, payee and tax representative, contract reference, delivery, payment instructions, allowances or charges, lines, totals and VAT breakdown. Whether a supplier must send one is set by the national law and the contract.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu",
+          "org.sells-to-eu-public-sector"
+        ]
+      },
+      "evidenceHints": [
+        "code: the structured invoice output, checked against the core elements of Art. 6",
+        "doc: the contract or the notice that names the format and the channel",
+        "ask: which syntax and channel does each public buyer accept"
+      ],
+      "severity": "medium",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/32014L0055",
+      "normative": "requirement",
+      "owner": "accounting",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-late-payment-terms",
+      "theme": "governance",
+      "instrument": "Directive 2011/7/EU Art. 3, 4, 6 and 7 — late payment in commercial transactions",
+      "requirement": "Contracts between businesses, and with public authorities, state a payment period and do not take away the interest for late payment, or the compensation for recovery costs, that national law gives the creditor. Between businesses a period above 60 calendar days needs to be expressly agreed and not grossly unfair to the creditor; for a public authority that pays, the limit is 30 calendar days, which a Member State may extend to 60 for some of them. A term on the payment date, the interest or the compensation that is grossly unfair to the creditor has consequences under national law.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu"
+        ],
+        "anyOf": [
+          "users.business",
+          "users.public-sector"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the payment clause of the standard terms, for sales and for purchases",
+        "config: the default payment period in the invoicing or order system",
+        "ask: who agreed each period above 60 days, and where is that written"
+      ],
+      "severity": "medium",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/32011L0007",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-crd-distance-contracts",
+      "theme": "consumer",
+      "instrument": "Consumer Rights Directive 2011/83/EU Art. 6, 8, 9, 11a and 16 — distance contracts",
+      "requirement": "Before a consumer is bound by a distance contract, the trader gives the information of Art. 6 clearly, the order button says that it brings a duty to pay, and a confirmation on a durable medium follows. The consumer can withdraw within the period of Art. 9, unless an exception of Art. 16 applies. Since 19 June 2026 a contract concluded through an online interface also offers a labelled withdrawal function, available throughout the withdrawal period. The rules reach a trader through national law.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu",
+          "users.consumer"
+        ],
+        "anyOf": [
+          "product.payments",
+          "product.web-ui",
+          "product.mobile-app"
+        ]
+      },
+      "evidenceHints": [
+        "code: the checkout, its order button and the information shown before it",
+        "code: the withdrawal function, its label and the confirmation it sends",
+        "doc: the terms of sale and the withdrawal information",
+        "ask: which exception of Art. 16 is relied on, and who confirmed it"
+      ],
+      "severity": "high",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/02011L0083-20260927",
+      "normative": "requirement",
+      "owner": "legal",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-ucpd-unfair-practices",
+      "theme": "consumer",
+      "instrument": "Unfair Commercial Practices Directive 2005/29/EC Art. 5 to 9 and Annex I",
+      "requirement": "Commercial communication to consumers does not mislead by what it says or leaves out, is not aggressive, and uses none of the practices Annex I lists as unfair in all circumstances. Prices, reviews, scarcity messages, comparisons and environmental claims rest on something the trader can show. The text as amended by Directive (EU) 2024/825 has applied since 27 September 2026. Whether a practice is unfair is decided under national law.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu",
+          "users.consumer"
+        ]
+      },
+      "evidenceHints": [
+        "code: countdowns, stock counters, pre-selected options and review displays in the interface",
+        "doc: the evidence behind each claim in marketing copy, with its date",
+        "ask: who approves a claim before it is published"
+      ],
+      "severity": "high",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/02005L0029-20260927",
+      "normative": "requirement",
+      "owner": "marketing",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-eprivacy-direct-marketing",
+      "theme": "marketing",
+      "instrument": "ePrivacy Directive 2002/58/EC Art. 13 — unsolicited communications",
+      "requirement": "Direct marketing by electronic mail or automated calls goes only to people who gave prior consent. The exception of Art. 13(2) covers a customer whose electronic mail details were obtained in a sale, for the seller’s own similar products or services, with a free and easy way to object at collection and in each message. A message does not hide who sent it and carries a valid address for a request to stop. For other channels, and for recipients that are companies, national law decides.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu",
+          "product.marketing-email"
+        ]
+      },
+      "evidenceHints": [
+        "code: where the consent, its text and its date are stored for each address",
+        "code: the way to object at collection and in every message, and what it stops",
+        "ask: which sends rely on the existing-customer exception, and for which products"
+      ],
+      "severity": "high",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/02002L0058-20091219",
+      "normative": "requirement",
+      "owner": "marketing",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-pay-transparency-recruitment",
+      "theme": "employment",
+      "instrument": "Pay Transparency Directive (EU) 2023/970 Art. 5 — before employment",
+      "requirement": "Applicants receive the initial pay or its range for the position, and the relevant collective agreement provisions where there are any, in time for an informed negotiation, for example in the vacancy notice. They are not asked about their pay history. Vacancy notices and job titles are gender-neutral. Member States had to transpose the Directive by 7 June 2026: the national law decides what binds an employer, and this pack has not read any national law on it.",
+      "appliesWhen": {
+        "allOf": [
+          "org.employees-in-eu"
+        ]
+      },
+      "evidenceHints": [
+        "doc: every published job ad, for a pay amount or range",
+        "code: the application form, for a question about current or past pay",
+        "ask: which national law applies to the position, and who read it"
+      ],
+      "severity": "high",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/32023L0970",
+      "normative": "requirement",
+      "owner": "hr",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-data-act-unfair-terms",
+      "theme": "governance",
+      "instrument": "Data Act (Regulation (EU) 2023/2854) Art. 13 — unfair terms on data imposed on another enterprise",
+      "requirement": "A term on access to and use of data, or on liability and remedies for data obligations, that one enterprise imposed on another is checked against Art. 13 before the contract is offered: paragraph 4 lists terms that are unfair and paragraph 5 terms presumed to be unfair, among them limits on remedies, use of the other party’s data that harms its interests, and barriers to ending the contract or taking a copy of the data. The Regulation has applied since 12 September 2025, and Art. 50 says which contracts are reached. Whether a term is unfair is for a lawyer and a court.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu",
+          "users.business"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the data, liability and termination clauses of the standard business terms",
+        "ask: which terms can the other enterprise negotiate, and what shows it",
+        "ask: which contracts were concluded before 12 September 2025"
+      ],
+      "severity": "medium",
+      "checkedOn": "2026-12-31",
+      "source": "https://publications.europa.eu/resource/celex/32023R2854",
+      "normative": "requirement",
+      "owner": "legal",
+      "repoObservable": "partial"
     }
   ]
 }

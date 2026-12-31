@@ -323,6 +323,8 @@ loro agenti di ruolo.
   dice mai chi assumere, pagare, promuovere, tenere o allontanare.
 - **Revisione interna** (`emberdoor-assurance`). Non emette mai un giudizio di revisione, un certificato
   o una conclusione, e non sceglie mai un campione.
+- **Legale e conformità** (`emberdoor-legal`). Non dice mai che una clausola, un contratto o un prodotto è
+  valido, lecito o conforme, e non firma, non deposita e non dà mai disdette.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
 

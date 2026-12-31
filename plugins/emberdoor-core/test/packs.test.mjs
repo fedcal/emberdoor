@@ -13,7 +13,7 @@ import {
   loadPacks, loadEnabledPacks, findPack, resolvePack, controlsOf, evaluatePredicate, applicability,
   allowedStatuses, boundStatus, checkSpecs, runControlChecks, mergeData, COMPLIANCE_STATUSES, UNVERIFIED,
 } from '../lib/packs.mjs';
-import { packProblems, packFormat, V1_FACTS } from '../lib/pack-rules.mjs';
+import { packProblems, packFormat, V1_FACTS, V1_THEMES } from '../lib/pack-rules.mjs';
 import { packSources, pluginRoots, enabledPluginNames, defaultPluginsDir } from '../lib/plugins.mjs';
 import { checkResultProblems } from '../lib/checks.mjs';
 import { validate, loadSchema } from '../lib/emberdoor.mjs';
@@ -46,8 +46,16 @@ function pluginsDir(files) {
 }
 const errorsOf = (doc, file) => packProblems(doc, { file }).filter((p) => p.level === 'error').map((p) => p.message);
 
-describe('pack.v1: the five shipped packs load unchanged through the kernel loader', () => {
-  const COUNTS = { 'global-baseline': 40, eu: 39, it: 16, 'north-america': 26, 'uk-apac-latam': 26 };
+/** A shipped pack as pack.v1 would hold it: the format is frozen, and other people still have such files. */
+const V1_CONTROL = ['controlId', 'theme', 'instrument', 'requirement', 'appliesWhen', 'evidenceHints', 'severity', 'unverifiedCitation'];
+const pick = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => keys.includes(k)));
+const asV1 = (doc) => ({
+  pack: pick(doc.pack, ['id', 'name', 'scope', 'lastReviewed', 'sources', 'verificationRequired']),
+  controls: doc.controls.filter((c) => V1_THEMES.includes(c.theme)).map((c) => pick(c, V1_CONTROL)),
+});
+
+describe('the five shipped legal packs load through the kernel loader', () => {
+  const COUNTS = { 'global-baseline': 40, eu: 47, it: 16, 'north-america': 27, 'uk-apac-latam': 26 };
   const loaded = loadPacks({ sources: packSources({ pluginsDir: REPO_PLUGINS }) });
 
   test('identical control counts and control ids, read from disk', () => {
@@ -56,7 +64,7 @@ describe('pack.v1: the five shipped packs load unchanged through the kernel load
     for (const p of legal) {
       const disk = readJson(path.join(LEGAL_PACKS, `${p.id}.json`));
       assert.deepEqual(p.controls.map((c) => c.controlId), disk.controls.map((c) => c.controlId));
-      assert.equal(p.format, 'pack.v1');
+      assert.equal(p.format, 'pack.v4');
       assert.equal(p.kind, 'jurisdiction');
     }
   });
@@ -74,7 +82,7 @@ describe('pack.v1: the five shipped packs load unchanged through the kernel load
 
   test('a fact outside the §4 vocabulary is a warning in pack.v1 and evaluates as unknown, never false', () => {
     // On a fixture, not on a shipped pack: a shipped pack with such a fact is a defect (#162).
-    const disk = readJson(path.join(LEGAL_PACKS, 'eu.json'));
+    const disk = asV1(readJson(path.join(LEGAL_PACKS, 'eu.json')));
     const ctl0 = { ...disk.controls[0], controlId: 'fx-outside-vocabulary', appliesWhen: { anyOf: ['product.hovercraft'] } };
     const fx = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'fx-v1/eu.json': { ...disk, controls: [ctl0] } }) }) });
     const warned = fx.problems.filter((p) => p.level === 'warning');
@@ -218,17 +226,19 @@ describe('formats: pack.v1 stays frozen, an unknown format is refused', () => {
     assert.equal(packFormat({ pack: {}, controls: [] }), 'pack.v1');
     assert.equal(packFormat({ schema: 'pack.v2' }), 'pack.v2');
     assert.equal(packFormat({ schema: 'pack.v3' }), 'pack.v3');
-    assert.equal(packFormat({ schema: 'pack.v4' }), null);
+    assert.equal(packFormat({ schema: 'pack.v4' }), 'pack.v4');
+    assert.equal(packFormat({ schema: 'pack.v5' }), null);
   });
 
   test('a file of a format this loader does not know is rejected, never read as another one', () => {
-    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v4', pack: {}, controls: [] } }) }) });
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v5', pack: {}, controls: [] } }) }) });
     assert.equal(r.packs.length, 0);
     assert.match(r.problems[0].message, /unknown pack format/);
   });
 
   test('a pack.v1 file that gains a pack.v2 key, an unknown theme or an unknown header key is refused', () => {
-    const eu = readJson(path.join(LEGAL_PACKS, 'eu.json'));
+    const eu = asV1(readJson(path.join(LEGAL_PACKS, 'eu.json')));
+    assert.deepEqual(errorsOf(eu, 'eu.json'), []);
     const c0 = eu.controls[0];
     const cases = [
       [{ ...eu, controls: [{ ...c0, normative: 'guidance' }] }, /unknown key "normative"/],
@@ -237,6 +247,21 @@ describe('formats: pack.v1 stays frozen, an unknown format is refused', () => {
       [{ ...eu, data: {} }, /unknown top-level key "data"/],
     ];
     for (const [doc, re] of cases) assert.ok(errorsOf(doc, 'eu.json').some((m) => re.test(m)), String(re));
+  });
+
+  test('pack.v4: a control says what it was read against and when, both or neither, and an unread source says why', () => {
+    const it = readJson(path.join(LEGAL_PACKS, 'it.json'));
+    const change = (patch) => errorsOf({ ...it, controls: [{ ...pick(it.controls[0], [...V1_CONTROL, 'normative', 'repoObservable']), ...patch }] }, 'it.json');
+    const source = 'https://publications.europa.eu/resource/celex/32022L2555';
+    assert.deepEqual(change({}), []);
+    assert.deepEqual(change({ checkedOn: '2026-12-31', source }), []);
+    for (const half of [{ checkedOn: '2026-12-31' }, { source }]) assert.match(change(half).join(), /checkedOn and source go together/);
+    assert.match(change({ checkedOn: 'today', source }).join(), /checkedOn/);
+    const unread = (s) => errorsOf({ ...it, pack: { ...it.pack, sources: [{ instrument: 'X', url: 'https://example.test/x', checkedOn: null, ...s }] } }, 'it.json');
+    assert.deepEqual(unread({ note: 'The host refused the request.' }), []);
+    assert.match(unread({}).join(), /a note must say why/);
+    // The same document under the older name is refused: v2 is published, and has no such field.
+    assert.match(errorsOf({ ...it, schema: 'pack.v2' }, 'it.json').join(), /unexpected property "checkedOn"/);
   });
 
   test('unparseable JSON is reported, not thrown', () => {

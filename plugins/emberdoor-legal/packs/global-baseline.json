@@ -1,6 +1,8 @@
 {
+  "schema": "pack.v4",
   "pack": {
     "id": "global-baseline",
+    "kind": "jurisdiction",
     "name": "Global baseline (standards and frameworks, not law)",
     "scope": "Controls drawn from voluntary standards and frameworks that customers, auditors and procurement teams ask for everywhere: ISO/IEC 27001 Annex A, ISO/IEC 27701, SOC 2 Trust Services Criteria, NIST CSF 2.0, NIST AI RMF 1.0, OWASP ASVS, WCAG 2.2 AA, SBOM and open-source licence hygiene. These are NOT statutes. Nothing in this pack creates a legal obligation by itself; obligations arise when a contract, a certification scheme or a law incorporates one of these standards by reference. This pack deliberately excludes: national law of any kind, sector regulation, export controls, employment law, tax and corporate law.",
     "lastReviewed": null,
@@ -8,6 +10,7 @@
       {
         "instrument": "ISO/IEC 27001",
         "url": "https://www.iso.org/standard/27001",
+        "checkedOn": null,
         "note": "Host blocks automated requests (HTTP 403 on check); URL is the canonical entry point and was not machine-verified. The standard itself is paywalled."
       },
       {
@@ -23,14 +26,14 @@
       {
         "instrument": "W3C — WCAG 2.2, Recommendation of 12 December 2024",
         "url": "https://www.w3.org/TR/WCAG22/",
-        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: the thirteen success criteria they name.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: the thirteen success criteria they name."
       },
       {
         "instrument": "W3C — overview of WCAG 2, on its ISO edition",
         "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
-        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: ISO/IEC 40500:2025 is the same as the October 2023 version of WCAG 2.2, and W3C expects the December 2024 version as ISO/IEC 40500:2026. Whether that edition is out was not established.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: ISO/IEC 40500:2025 is the same as the October 2023 version of WCAG 2.2, and W3C expects the December 2024 version as ISO/IEC 40500:2026. Whether that edition is out was not established."
       },
       {
         "instrument": "OWASP Application Security Verification Standard",
@@ -40,31 +43,32 @@
       {
         "instrument": "OWASP ASVS 5.0.0",
         "url": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
-        "note": "Read by software for gbl-asvs-authn-session, gbl-asvs-access-control, gbl-asvs-validation-encoding, gbl-asvs-secrets-config: chapters V1, V2, V6, V7, V8, V13 and V15, the requirements 3.3.1 to 3.3.4, 11.4.2, 12.2.1 and 14.2.1, and the chapter on scope and levels, which covers web applications and services.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-asvs-authn-session, gbl-asvs-access-control, gbl-asvs-validation-encoding, gbl-asvs-secrets-config: chapters V1, V2, V6, V7, V8, V13 and V15, the requirements 3.3.1 to 3.3.4, 11.4.2, 12.2.1 and 14.2.1, and the chapter on scope and levels, which covers web applications and services."
       },
       {
         "instrument": "ISO/IEC 40500:2025 (W3C WCAG 2.2)",
         "url": "https://www.iso.org/standard/91029.html",
+        "checkedOn": null,
         "note": "Edition read in the ISO catalogue on 2026-11-29 by a research sweep, not re-read when this entry was added. ISO/IEC 40500:2012 (WCAG 2.0) is withdrawn. No checkedOn: the URL was not re-checked."
       },
       {
         "instrument": "ISO/IEC 27701:2025, edition 2.0",
         "url": "https://webstore.iec.ch/en/publication/110123",
-        "note": "Read by software for gbl-iso27701-role, gbl-iso27701-minimisation: the public page only, with title, edition, date and intended readers (PII controllers and processors). The clauses are sold and were not read, so both controls keep unverifiedCitation.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-iso27701-role, gbl-iso27701-minimisation: the public page only, with title, edition, date and intended readers (PII controllers and processors). The clauses are sold and were not read, so both controls keep unverifiedCitation."
       },
       {
         "instrument": "CISA and partners — 2026 Minimum Elements for a Software Bill of Materials",
         "url": "https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf",
-        "note": "Read by software for gbl-sbom-generate: scope, component data, frequency and data formats. The document replaces the 2021 minimum elements and says that it creates no new requirements.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-sbom-generate: scope, component data, frequency and data formats. The document replaces the 2021 minimum elements and says that it creates no new requirements."
       },
       {
         "instrument": "SLSA v1.2 — Build track",
         "url": "https://slsa.dev/spec/v1.2/build-track-basics",
-        "note": "Read by software for gbl-supplychain-provenance: Build L0 to L3.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-supplychain-provenance: Build L0 to L3."
       }
     ],
     "verificationRequired": "Automated technical assessment. Not legal advice. Standards are revised and clause numbering changes between editions (ISO/IEC 27001:2022, which replaced ISO/IEC 27001:2013, renumbered Annex A entirely; OWASP ASVS 5.0 renumbered chapters relative to 4.0.x). lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the parts listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites a text that was not opened. None of this is legal advice. Confirm every control against the edition your organisation is actually certified or contracted against, and have a qualified professional confirm anything consequential."
@@ -83,7 +87,9 @@
         "doc: evidence of management approval and a review date",
         "ask: who owns the policy set and when was it last reviewed"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-15-access",
@@ -98,7 +104,9 @@
         "config: IAM policies, RBAC manifests, database grants",
         "cmd: list of accounts with administrative privileges"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27001-a5-19-suppliers",
@@ -113,7 +121,9 @@
         "config: third-party services referenced in infrastructure and application configuration",
         "ask: is there a supplier onboarding security review"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-23-cloud",
@@ -133,7 +143,9 @@
         "doc: an exit or portability plan naming the data export path",
         "ask: which cloud regions actually hold production data"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-24-incident",
@@ -148,7 +160,9 @@
         "doc: evidence the plan has been exercised at least once",
         "code: alerting rules and on-call routing configuration"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-30-continuity",
@@ -163,7 +177,9 @@
         "cmd: date and outcome of the most recent restore test",
         "doc: stated RTO and RPO per service"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-34-pii",
@@ -180,7 +196,9 @@
         "code: models and schemas that carry personal data fields",
         "ask: which national privacy laws the organisation considers applicable"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a6-3-training",
@@ -194,7 +212,9 @@
         "doc: training records with dates and completion status",
         "ask: do engineers receive secure development training distinct from generic awareness training"
       ],
-      "severity": "low"
+      "severity": "low",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-8-vulns",
@@ -209,7 +229,9 @@
         "cmd: current count of unremediated high/critical advisories",
         "doc: a remediation SLA per severity"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-10-deletion",
@@ -224,7 +246,9 @@
         "config: object storage lifecycle policies, log retention settings, backup expiry",
         "ask: does deletion propagate to backups, search indexes, caches and analytics"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-12-leakage",
@@ -243,7 +267,9 @@
         "code: log redaction or masking helpers applied at the logging boundary",
         "cmd: grep of production logs for token, password, email or identifier patterns"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27001-a8-15-logging",
@@ -258,7 +284,9 @@
         "config: log retention period and access restrictions on the log store",
         "ask: can you reconstruct who accessed a given record and when"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-24-crypto",
@@ -273,7 +301,9 @@
         "config: TLS configuration, at-rest encryption settings, KMS or vault integration",
         "cmd: search for hand-rolled cryptography or deprecated primitives (MD5, SHA-1, ECB, static IVs)"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27001-a8-25-sdlc",
@@ -288,7 +318,9 @@
         "doc: a security review step in the pull request template or contribution guide",
         "code: presence of a threat model or abuse-case documentation"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-31-envsep",
@@ -303,7 +335,9 @@
         "cmd: check whether production data is copied into non-production environments",
         "config: branch protection and required review before deployment"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27701-role",
@@ -322,7 +356,9 @@
         "ask: which edition is the organisation certified or contracted against, and what does its text say; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27701-minimisation",
@@ -341,7 +377,9 @@
         "ask: which edition is the organisation certified or contracted against, and what does its text say on this; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-soc2-cc-governance",
@@ -360,7 +398,9 @@
         "doc: a risk register with owners and review dates",
         "ask: has a SOC 2 Type I or Type II report ever been issued, and for which criteria"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-soc2-cc6-logical-access",
@@ -379,7 +419,9 @@
         "doc: joiner/mover/leaver procedure with a target removal window",
         "config: MFA enforcement on identity provider and cloud console"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-soc2-availability",
@@ -396,7 +438,9 @@
         "doc: published or contractual availability commitment",
         "cmd: most recent disaster recovery exercise report"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistcsf-govern",
@@ -411,7 +455,9 @@
         "doc: supply chain risk management practice covering third-party software",
         "ask: how are cybersecurity risks escalated to leadership"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistcsf-detect-respond-recover",
@@ -426,7 +472,9 @@
         "doc: communications plan naming who tells customers and regulators",
         "cmd: mean time to detect and mean time to recover from the last incidents"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-govern",
@@ -444,7 +492,9 @@
         "doc: an AI use policy covering acceptable and prohibited uses",
         "ask: who can switch an AI feature off, and how fast"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-map",
@@ -462,7 +512,9 @@
         "code: prompt templates and system instructions, which encode the actual intended behaviour",
         "ask: which decisions about people does this system influence"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-measure",
@@ -480,7 +532,9 @@
         "cmd: date and result of the last evaluation run against the deployed model version",
         "doc: bias or fairness testing where the system affects people"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-manage",
@@ -498,7 +552,9 @@
         "doc: an AI incident procedure distinct from the generic security incident procedure",
         "code: a kill switch, feature flag or fallback path when the model is unavailable or misbehaving"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-asvs-authn-session",
@@ -518,7 +574,11 @@
         "config: rate limiting on authentication endpoints",
         "ask: which ASVS level has the organisation chosen for this application"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-asvs-access-control",
@@ -537,7 +597,11 @@
         "code: multi-tenant queries, checking the tenant filter is not optional",
         "cmd: tests that assert a 403/404 for a foreign resource id"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-asvs-validation-encoding",
@@ -556,7 +620,11 @@
         "code: string-concatenated SQL, shell commands or template rendering",
         "config: Content-Security-Policy header for browser surfaces"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-asvs-secrets-config",
@@ -577,7 +645,11 @@
         "doc: the time frames set for updating and fixing third-party components",
         "ask: which ASVS level has the organisation chosen for this application"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-wcag22-perceivable",
@@ -595,7 +667,11 @@
         "code: headings, lists, tables and landmarks used semantically rather than visually",
         "cmd: automated contrast audit output, plus the manual checks automation cannot perform"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-wcag22-operable",
@@ -613,7 +689,11 @@
         "code: sticky headers, cookie banners and toasts that can cover the focused element",
         "cmd: keyboard-only walkthrough of the primary user journey, recorded"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-wcag22-input",
@@ -631,7 +711,11 @@
         "code: login flows using puzzles or transcription, and whether password managers and paste work on password fields, which 3.3.8 accepts as a mechanism",
         "code: multi-step forms that re-ask for data already supplied"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-wcag22-robust",
@@ -649,7 +733,11 @@
         "code: live regions for async results, validation summaries and toasts",
         "cmd: screen reader pass on the primary journey (note: SC 4.1.1 Parsing is obsolete in WCAG 2.2)"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-sbom-generate",
@@ -669,7 +757,11 @@
         "doc: where SBOMs are stored and for how long",
         "ask: which contract or law, if any, asks for an SBOM here"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-sbom-retain",
@@ -688,7 +780,9 @@
         "doc: a stated support window per release",
         "ask: could you answer 'which of our releases contain library X version Y' within a day"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-licence-declared",
@@ -703,7 +797,9 @@
         "config: the licence field in package.json, pyproject.toml, pom.xml, Cargo.toml, go.mod metadata",
         "cmd: check that the declared identifier matches the actual licence text"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-licence-inventory-notice",
@@ -720,7 +816,9 @@
         "doc: NOTICE file or a third-party licences screen in the product",
         "cmd: count of dependencies with licence 'UNKNOWN', 'NOASSERTION' or empty"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-licence-contributor-ip",
@@ -737,7 +835,9 @@
         "config: a CI check enforcing sign-off or CLA acceptance on pull requests",
         "cmd: sample recent merged commits for the enforcement signal"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-supplychain-provenance",
@@ -756,7 +856,11 @@
         "cmd: verify the provenance of the latest published artefact; a signature without provenance does not reach any SLSA build level",
         "ask: can a consumer verify the artefact without trusting the download channel"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "checkedOn": "2026-12-24",
+      "source": "https://slsa.dev/spec/v1.2/build-track-basics",
+      "normative": "control",
+      "repoObservable": "partial"
     }
   ]
 }

@@ -136,6 +136,30 @@ aspetta la conferma di chi ha la carica o di un consulente. Nulla viene deposita
 
 Per `register check`, quando valgono entrambi vince il 2 sull'1. Per `emberdoor.mjs packs check` è il contrario: un controllo fallito dà 1, anche se un altro non si è potuto misurare.
 
+## Contratti
+
+Skill `/emberdoor-legal:keep-contracts`, elenco `contracts`: una riga per ogni contratto, con la durata, che cosa succede
+alla scadenza, l'ultimo giorno per la disdetta, la legge applicabile, chi ne risponde e la decisione. Gli obblighi con una data vanno nello stesso calendario.
+
+```bash
+emberdoor.mjs register check contracts
+```
+
+Esce con **1** quando l'ultimo giorno per la disdetta è passato, o arriva entro `legal.noticeWindowDays` giorni, e nessuno ha
+deciso. Quel numero di giorni lo scegli tu: senza, la risposta è **2**. Il giorno della disdetta lo ricava una persona dalla clausola; il controllo conta e basta.
+
+La skill `/emberdoor-legal:review-contract` confronta una bozza con le tue posizioni, tenute nell'elenco `contract-playbook`:
+che cosa chiedi, che cosa accetti e dove ti fermi. Senza queste posizioni non procede. Ogni rilievo cita la clausola e finisce
+con una domanda per il tuo avvocato. Uno script controlla che le parole citate siano davvero in quella riga del testo, e
+`emberdoor.mjs notice check` cerca le frasi che solo un avvocato può scrivere. Entrambi cercano testo: non dicono se un rilievo è giusto.
+
+## Che cosa non fa mai
+
+Non dice mai che una clausola, un contratto o un prodotto è valido, lecito o conforme, e non firma, non deposita e non dà mai disdette.
+
+Mandare un contratto a un servizio di firma, o un documento al registro delle imprese, attraverso un connettore richiede prima la
+tua conferma, come ogni chiamata verso l'esterno quando il progetto è stato preparato con `emberdoor init` e il gate dei connettori è attivo. Un caricamento che fai dal browser non viene visto.
+
 ## Pacchetti di giurisdizione
 
 Sono distribuiti cinque pack, 147 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
@@ -151,7 +175,7 @@ italiano della NIS2 vigilato dall'ACN.
 ### Obblighi UE: chi, da quando, tranne
 
 Un obbligo con una data di inizio futura non è applicabile prima di quella data, e fino ad allora nulla di ciò che manca è
-una lacuna: la scansione lo riporta come «si applica da» quel giorno, separato dalle lacune. `pack.v1` non ha un campo per la data di inizio, perciò ogni controllo la dice in `requirement`. Un software ha
+una lacuna: la scansione lo riporta come «si applica da» quel giorno, separato dalle lacune. Un pack non ha un campo per la data di inizio, perciò ogni controllo la dice in `requirement`. Un software ha
 letto questi articoli nei testi ufficiali il 2026-12-24, perciò i loro controlli non hanno più `unverifiedCitation`; la
 EN 301 549 lo mantiene, perché le sue clausole non sono state lette. Non è consulenza legale.
 
@@ -225,12 +249,13 @@ I testi brasiliani, giapponesi e cinesi sono stati letti nella loro lingua: le p
 ### Formato del pacchetto
 
 I pacchetti sono letti dal loader del kernel in `emberdoor-core` (`emberdoor.mjs packs`), quindi qualunque
-plugin abilitato può distribuirne. Due formati si caricano fianco a fianco (ADR-0003): `pack.v1`,
+plugin abilitato può distribuirne. Più formati si caricano fianco a fianco (ADR-0003): `pack.v1`,
 il formato di un file di pack senza marcatore `schema` (non esiste un file JSON Schema `pack.v1`; lo definiscono il loader e `packs/PACK-FORMAT.md`), e `pack.v2` (`packs/PACK-FORMAT.v2.md`), che aggiunge `kind` (`jurisdiction`, `tax`,
 `standard`), una catena `parent`, `subdivisions`, edizioni, forza normativa (`guidance` non produce mai
 `non-compliant`), responsabili, corrispondenze con fonte, `checks[]` eseguibili, ambito
 dell'evidenza, `data` per i validatori, `changes` datati e un puntatore `rateTableSource`. Nessun
-valore di aliquota viene mai distribuito. I cinque pacchetti distribuiti sono ancora `pack.v1`.
+valore di aliquota viene mai distribuito. I cinque pacchetti distribuiti usano `pack.v4`
+(`packs/PACK-FORMAT.v4.md`): `pack.v2` più, su un controllo, il giorno dell'ultima lettura di un testo ufficiale e il suo indirizzo. Un controllo che nessuno ha riletto non ha un giorno.
 
 `packs/PACK-FORMAT.md` è la descrizione normativa di `pack.v1`. In sintesi:
 
