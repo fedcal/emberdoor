@@ -62,7 +62,7 @@ test('one reference does not cover the next sentence, nor the next row of a tabl
 
 test('a figure from the user\'s own file is marked with its fingerprint, in the row or in the heading row of the table', () => {
   assert.equal(check(`The margin was 31% [computed:${HASH.slice(0, 12)}].`).code, 0);
-  assert.equal(check(`| Month | Share [computed:${HASH}] |\n|---|---|\n| Nov | 12% |\n| Dec | 14% |\n`).code, 0);
+  assert.equal(check(`| Month | Share [computed:${HASH}] |\n|---|---|\n| 11 | 12% |\n| 12 | 14% |\n`).code, 0);
   const strange = check(`The margin was 31% [computed:${'0'.repeat(12)}].`);
   assert.equal(strange.code, 1);
   assert.match(strange.text, /no input/);
@@ -136,12 +136,20 @@ test('the file behind a calculated figure is compared: changed or gone, the figu
   } finally { fs.writeFileSync(file, was); }
 });
 
-test('a number of a kind the patterns do not know is named, and alone it is not measured', () => {
-  const alone = check('The company has 412 vans.');
-  assert.equal(alone.code, 2);
-  assert.match(alone.text, /line 1: 412/);
-  const beside = check('The rate is 22% [src:s1]. The company has 412 vans.');
-  assert.equal(beside.code, 2, 'nothing was found, and a number was not judged');
-  assert.match(beside.text, /could not measure: 1 number/);
-  assert.equal(check('# 2. Method\n\nIn 2026 we used B2B data.\n').code, 0, 'a chapter, a year, a name');
+test('a number beside the word of a rate, a threshold or a day, with no mark, is named and not measured', () => {
+  for (const text of ['The threshold for small firms is 85000.', 'La soglia è 85.000.', 'The VAT rate is 22.', 'IVA 22, come per legge.', 'Entro il 31 si versa il saldo.', 'Interest, percentage: 4.5', '| Item | Threshold |\n|---|---|\n| Books | 85000 |']) {
+    const r = check(text);
+    assert.equal(r.code, 2, `${text}: ${r.text}`);
+    assert.match(r.text, /could not measure: 1 number .*(?:85000|85\.000|22|31|4\.5)/);
+  }
+  assert.equal(check('The threshold is 85000 [src:s1].').code, 0, 'a mark stands beside it');
+  assert.equal(check('The rate is 22%. The threshold is 85000.').code, 1, 'a finding wins');
+});
+
+test('a plain number is not a dated value: the check does not speak of it', () => {
+  for (const text of ['The company has 412 vans.', 'The rate is 22% [src:s1]. The company has 412 vans.', '# 2. Method\n\nIn 2026 we used B2B data.\n', '| Item | Threshold |\n|---|---|\n| 412 vans | none |']) {
+    const r = check(text);
+    assert.equal(r.code, 0, `${text}: ${r.text}`);
+    assert.doesNotMatch(r.text, /412|could not measure/);
+  }
 });

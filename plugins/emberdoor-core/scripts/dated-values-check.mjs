@@ -9,12 +9,13 @@
  * expires; [computed:<first 12 signs of the sha256>] for a figure from one of the inputs, which must not have changed. A mark
  * in the heading row of a table holds for its column. One mark stands for every value of its sentence: write one value in a
  * sentence when they come from two places. Exit 0: every value found has one, which a person still has to review. 1: one
- * has none, or its source is missing, incomplete or expired. 2: could not measure, also when the document has
- * numbers of a kind these patterns do not know: each is named by its line, for a person to look at.
+ * has none, or its source is missing, incomplete or expired. 2: could not measure, also when a number stands
+ * beside the word of a rate, a threshold or a day and is written in no way these patterns know: its line is named. A plain
+ * number ("412 vans") is not looked at.
  */
 import path from 'node:path';
 
-import { markProblems, marksFor, otherNumbers, statements, statutoryValues } from '../lib/bound-text.mjs';
+import { markProblems, marksFor, unknownValues, statements, statutoryValues } from '../lib/bound-text.mjs';
 import { projectRoot } from '../lib/emberdoor.mjs';
 import { readText, why } from '../lib/read-whole.mjs';
 import { brief, isDate, isObject } from '../lib/register-values.mjs';
@@ -68,13 +69,13 @@ function main(argv) {
     for (const p of markProblems(s.marks, { ...ctx, on: opt.on })) say(s.line, p);
     for (const m of s.marks.filter((x) => x.kind === 'computed' && x.id)) for (const x of ctx.changed ?? []) if (x.sha256.startsWith(m.id)) say(s.line, `the input ${x.path} is not as it was when the figure was calculated`);
     for (const v of found) if (!marksFor(s, v).length) say(s.line, `${v.text}: no source beside it`);
-    other.push(...otherNumbers(s.text).map((n) => `${s.line}: ${n}`));
+    other.push(...unknownValues(s, found).map((n) => `${s.line}: ${n}`));
   }
-  if (other.length) console.error(brief(`could not measure: ${other.length} number${other.length === 1 ? '' : 's'} of a kind this check does not know (line ${other.slice(0, 5).join(', line ')}${other.length > 5 ? ', ...' : ''})`));
+  if (other.length) console.error(brief(`could not measure: ${other.length} number${other.length === 1 ? '' : 's'} beside the word of a rate, a threshold or a day, written in a way this check does not know (line ${other.slice(0, 5).join(', line ')}${other.length > 5 ? ', ...' : ''})`));
   if (findings) return 1;
   if (other.length) return 2;
   console.log(values ? `review: ${values} value${values === 1 ? '' : 's'}, each with a mark in its sentence, row or column. One mark stands for every value there: whether the source says that value is for a person to read.`
-    : 'review: no rate, amount, day or article was found, and no other number. A value written in words is not seen.');
+    : 'review: no rate, amount, day or article was found, nor a number beside the word of one. A plain number, or a value written in words, is not looked at.');
   return 0;
 }
 

@@ -1194,6 +1194,11 @@ No department skill starts without a mandate record: `id`, `requester`, `purpose
 mandate has `professionalReview.required: true`.
 
 1. **Given** no mandate for the current department, **when** a department skill's first check runs, **then** it exits 2 and the skill stops with the list of missing fields.
+   - *Amendment, 2026-12-31, by the coordinating agent, not yet confirmed by the maintainer.* The criterion speaks of a
+     department that works under an engagement. In two cases there is no engagement to have a mandate for, so the check
+     exits 0 and the skill goes on, and says in one line that the work is not tied to one: (a) `emberdoor-business`, which
+     opens engagements, is not enabled; (b) the project does not ask for them (`intake: off`). Reason: the plugins of the
+     departments depend on `emberdoor-core` alone, and without this whoever installs one of them could not use its skills.
 2. **Given** a mandate with an empty `jurisdictions[]`, **when** `mandate-check.mjs` runs, **then** it exits 1.
 3. **Given** a mandate with `intendedUsers: ["authority"]` and a workpaper under it with `professionalReview.required: false`, **when** the workpaper is written, **then** the write is refused.
 4. **Given** a mandate with `intendedUsers: ["self"]` and no reserved act, **when** a workpaper is written with `reliance: "internal-use-only"`, **then** it validates (boundary: the user's own decision needs no reviewer).

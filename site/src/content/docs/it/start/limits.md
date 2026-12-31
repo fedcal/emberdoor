@@ -314,6 +314,15 @@ la tua lettura.
 - Trova un file che cita una politica solo dal testo `policy: <file>@<versione>`. Un prezzo copiato in una pagina non viene trovato.
 - A un agente si chiedono i segnali, ma nulla lo obbliga a inviarne uno. Lo smistamento è stato provato su ondate inventate, non in un'esecuzione con un modello.
 
+## Che cosa non vedono i controlli su valori datati e affermazioni
+
+- `dated-values-check` cerca aliquote, percentuali, importi, giorni, durate e articoli, ognuno con accanto una fonte datata. Un numero
+  vicino alla parola di un'aliquota, di una soglia o di un giorno, scritto in un modo che non conosce, dà "could not measure" con la sua riga.
+- **Non parla di un numero qualunque.** «L'azienda ha 412 furgoni» non è un valore fissato da una legge o da un contratto, e un avviso
+  comparirebbe in quasi ogni pagina. Se quel numero conta, guardalo tu, o legalo con `claims-bind`, che chiede di ogni numero.
+- Non vede un valore scritto in lettere («quattro per cento»), né una soglia la cui frase non usa nessuna delle parole inglesi o italiane che conosce.
+- Un riferimento vale per tutti i valori della sua frase. Se la fonte dica davvero quel valore lo legge una persona.
+
 ## Che cosa un reparto non fa mai
 
 Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno tutti i

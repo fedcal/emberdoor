@@ -2,12 +2,14 @@
  * The values of a finished document, and what each one is tied to (ROADMAP M112, M113).
  * Node standard library only. Patterns find values: they never say that a value is right.
  *
- *   statements(text)                  [{ line, text, marks, columns }]: sentences and table rows, without code, comments
+ *   statements(text)                  [{ line, text, marks, columns, heads }]: sentences and table rows, without code, comments
  *                                     and link targets. `marks` are the references in it; `columns` those of the heading
- *                                     row of its table, one list for each column.
+ *                                     row of its table, one list for each column, and `heads` its texts.
  *   marksFor(statement, value)        the references of a value: its sentence's or row's, else those over its column.
  *   statutoryValues(text)             [{ kind, text, index }]: rates, amounts, days, spans of time, articles.
- *   otherNumbers(text, values)        the numbers that are none of these, so that a check can say it did not judge them.
+ *   otherNumbers(text, values)        the numbers that are none of these.
+ *   unknownValues(statement, values)  those of them that stand beside the word of a rate, a threshold or a day, with no reference:
+ *                                     a check says that it could not judge them.
  *   markProblems(marks, ctx)          what is wrong with the references. ctx: { sources, inputs, on }.
  *
  * A MARK stands in the same sentence or row: [src:<id>] is a published value, with a dated source;
@@ -66,7 +68,8 @@ export function statements(text) {
     if (ROW.test(lines[i])) {
       while (i < lines.length && ROW.test(lines[i])) i += 1;
       const columns = i > start + 1 && RULE.test(lines[start + 1]) ? cells(lines[start]).map(marksIn) : [];
-      lines.slice(start, i).forEach((row, n) => { if (!RULE.test(row)) out.push({ line: start + n + 1, text: row, marks: marksIn(row), columns: n > 1 ? columns : [] }); });
+      const heads = columns.length ? cells(lines[start]) : [];
+      lines.slice(start, i).forEach((row, n) => { if (!RULE.test(row)) out.push({ line: start + n + 1, text: row, marks: marksIn(row), columns: n > 1 ? columns : [], heads: n > 1 ? heads : [] }); });
       continue;
     }
     // A paragraph ends at an empty line, a table, or the start of another item or heading.
@@ -75,7 +78,7 @@ export function statements(text) {
     const body = lines.slice(start, i).join('\n');
     for (const s of sentences(body)) {
       const lead = s.text.length - s.text.trimStart().length;
-      out.push({ line: lineOf(start + 1, body, s.at + lead), text: s.text.trim(), marks: marksIn(s.text), columns: [] });
+      out.push({ line: lineOf(start + 1, body, s.at + lead), text: s.text.trim(), marks: marksIn(s.text), columns: [], heads: [] });
     }
   }
   return out;
@@ -107,12 +110,32 @@ export function statutoryValues(text) {
   return [...found, ...[...free.matchAll(CODED)].map((m) => as('amount', m))].sort((a, b) => a.index - b.index);
 }
 
+/** The words that stand beside a value which the law or a contract sets, and which changes on a day. */
+const SIGN = new RegExp(`(?<![\\p{L}])(?:${MONEY}|rates?|aliquot[ae]|tass[oi]|interest|percent(?:age)?s?|percentual[ei]|vat|iva|thresholds?|sogli[ae]|limits?|limit[ei]|ceilings?|massimal[ei]|tett[oi]|allowances?|franchigi[ae]|deadlines?|due|expir(?:es|y)|scadenz[ae]|scade|entro)(?![\\p{L}])`, 'iu');
+const WORDS_BEFORE = /(?:\S+\s+){0,6}\S*$/;
+/** How far the words beside a number are looked for, in characters, so that a long line costs no more than a short one. */
+const REACH = 160;
+const WORDS_AFTER = /^\S*(?:\s+\S+){0,2}/;
+
 /** A year, the number of a list item or of a chapter, and the digits of a name (B2B, v1.2) are no figures. */
-export function otherNumbers(text, values = statutoryValues(text)) {
+function plainNumbers(text, values) {
   const bare = text.replace(MARK, blank).replace(/\[\[claim:[^\]]*\]\]/g, blank).replace(/^\s*(?:#{1,6}\s+\d+(?:\.\d+)*[.)]?|\d+(?:\.\d+)*[.)])(?=\s|$)/, blank);
   const inside = (at) => values.some((v) => at >= v.index && at < v.index + v.text.length);
-  return [...bare.matchAll(/(?<![\p{L}\p{N}_.,/#-])\d[\d.,\u00a0\u202f]*(?![\p{L}_-])/gu)].filter((m) => !inside(m.index)).map((m) => m[0].replace(/[.,\s]+$/, '')).filter((n) => !/^(?:19|20)\d\d$/.test(n));
+  return [...bare.matchAll(/(?<![\p{L}\p{N}_.,/#-])\d[\d.,\u00a0\u202f]*(?![\p{L}_-])/gu)].filter((m) => !inside(m.index))
+    .map((m) => ({ text: m[0].replace(/[.,\s]+$/, ''), index: m.index })).filter((n) => !/^(?:19|20)\d\d$/.test(n.text));
 }
+
+export const otherNumbers = (text, values = statutoryValues(text)) => plainNumbers(text, values).map((n) => n.text);
+
+/** In a table the word is in the cell or over its column; elsewhere, a few words before the number or after it. */
+function signed({ text, heads }, n) {
+  if (heads.length) { const at = cells(text.slice(0, n.index)).length - 1; return SIGN.test(`${heads[at] ?? ''} ${cells(text)[at]}`); }
+  const end = n.index + n.text.length;
+  return SIGN.test(WORDS_BEFORE.exec(text.slice(Math.max(0, n.index - REACH), n.index))[0]) || SIGN.test(WORDS_AFTER.exec(text.slice(end, end + REACH))[0]);
+}
+
+export const unknownValues = (statement, values = statutoryValues(statement.text)) => plainNumbers(statement.text, values)
+  .filter((n) => !marksFor(statement, n).length && signed(statement, n)).map((n) => n.text);
 
 function sourceProblem(id, { sources, on }) {
   const s = sources.find((x) => x?.id === id);

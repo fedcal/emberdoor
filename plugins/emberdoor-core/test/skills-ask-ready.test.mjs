@@ -65,6 +65,19 @@ test('without emberdoor-business the answer is 0, and says that the work is not 
   assert.equal(ready('tax', home).code, 2);
 });
 
+test('where the project does not ask for engagements the answer is 0 and says so; where it asks, 2 stays', () => {
+  const rules = path.join(tmp, '.emberdoor', 'engagement-rules.json');
+  fs.writeFileSync(rules, JSON.stringify({ intake: 'off' }));
+  const off = ready('tax');
+  assert.deepEqual([off.code, /intake is off.*not tied to an engagement/.test(off.text)], [0, true], off.text);
+  for (const intake of ['suggest', 'require']) {
+    fs.writeFileSync(rules, JSON.stringify({ intake }));
+    const on = ready('tax');
+    assert.deepEqual([on.code, /It must say: .*jurisdictions/.test(on.text)], [2, true], on.text);
+  }
+  fs.rmSync(rules);
+});
+
 test('the command the skills name is in the list of the contracts skill', () => {
   assert.match(fs.readFileSync(path.join(PLUGINS, 'emberdoor-core/skills/contracts/SKILL.md'), 'utf8'), /scripts\/engagement\.mjs" ready <department>/);
 });

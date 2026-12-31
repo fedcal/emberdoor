@@ -297,6 +297,15 @@ what its pages say. That is for the tests, the reviews and your own reading.
 - It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
 - An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
 
+## What the checks on dated values and claims do not see
+
+- `dated-values-check` looks for rates, percentages, amounts of money, days, spans of time and articles, each with a dated source beside it.
+  A number beside the word of a rate, a threshold or a day that is written in no way it knows gives "could not measure", with its line.
+- **It does not speak of a plain number.** "The company has 412 vans" is not a value that a law or a contract sets, and a word for it
+  would come on almost every page. If such a number matters, look at it yourself, or bind it with `claims-bind`, which asks for every number.
+- It does not see a value written in words ("four per cent"), nor a threshold whose sentence uses none of the English or Italian words it knows.
+- One mark stands for every value of its sentence. Whether the source really says that value is for a person to read.
+
 ## What a department never does
 
 Each department page states what it never does. These are the lines of the departments whose role
