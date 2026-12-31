@@ -52,6 +52,8 @@ export function stepDisk(count = 1) {
 
 /** The milliseconds left to a judgement, for what is not counted in steps: a program the gate starts. */
 export const timeLeft = () => (budget ? budget.maxMs - budget.now() : MAX_MS - performance.now());
+/** The limit of one git command of a gate, in whole milliseconds: Node refuses a fraction, and a clock gives one. */
+export const gitLimit = () => Math.floor(Math.max(200, Math.min(4000, timeLeft() - 300)));
 
 /** `past`: the caller has met a limit of its own. */
 export function refuseTooLarge(past = 'steps') {

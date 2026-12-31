@@ -13,7 +13,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { timeLeft } from './judge-budget.mjs';
+import { gitLimit } from './judge-budget.mjs';
 import { FILTERS, namedByProject, runGit } from './safe-git.mjs';
 import { gitCall } from './shell-questions.mjs';
 import { commandName } from './shell-tokens.mjs';
@@ -40,7 +40,7 @@ const DIFF = ['-c', 'core.quotePath=false', '-c', 'diff.renameLimit=2000', 'diff
 
 /** `{ text }`, or `{ problem, status }`: `none` where there is no git or no repository, so no commit either. */
 function git(cwd, args) {
-  try { return { text: runGit(cwd, args, { timeoutMs: Math.max(200, Math.min(4000, timeLeft() - 300)), maxBuffer: MAX_BYTES }) }; } catch (err) {
+  try { return { text: runGit(cwd, args, { timeoutMs: gitLimit(), maxBuffer: MAX_BYTES }) }; } catch (err) {
     if (err.code === 'ENOBUFS') return { problem: 'large' };
     return { problem: err.code === 'ENOENT' || err.status === 128 ? 'none' : 'failed', status: err.status };
   }

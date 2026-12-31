@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { foldName } from './fold-name.mjs';
-import { timeLeft } from './judge-budget.mjs';
+import { gitLimit } from './judge-budget.mjs';
 import { oneLine } from './emberdoor.mjs';
 import { realPlace } from './real-place.mjs';
 import { runGit } from './safe-git.mjs';
@@ -32,7 +32,7 @@ const LISTED = 10;
 /** The answer of git as a list, or null when it gives none. */
 function ask(dir, args) {
   try {
-    return runGit(dir, args, { timeoutMs: Math.max(200, Math.min(4000, timeLeft() - 300)), maxBuffer: 64 * 1024 * 1024 }).split('\0').filter(Boolean);
+    return runGit(dir, args, { timeoutMs: gitLimit(), maxBuffer: 64 * 1024 * 1024 }).split('\0').filter(Boolean);
   } catch { return null; }
 }
 

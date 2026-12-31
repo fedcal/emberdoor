@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { DISK_MS, MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stepDisk, stopBudget } from '../lib/judge-budget.mjs';
+import { DISK_MS, MAX_MS, MAX_STEPS, gitLimit, refuseTooLarge, startBudget, step, stepDisk, stopBudget } from '../lib/judge-budget.mjs';
 import * as call from '../lib/decide-call.mjs';
 import { queue } from '../lib/decisions.mjs';
 import { ON, cleanUp, project } from './helpers/decision-project.mjs';
@@ -205,4 +205,12 @@ describe('what is not counted in steps', () => {
     startBudget(() => {}, { now: () => 0, maxMs: 60_000 });
     assert.match(call.decideReason({ id, choice: 'sign' }, root), /May we publish/);
   });
+});
+
+test('the limit of a git command is a whole number between 200 and 4000 ms, whatever the clock says', () => {
+  for (const [now, limit] of [[0, 4000], [1700.25, 2999], [60_000.5, 200]]) {
+    startBudget(() => {}, { now: () => now });
+    assert.equal(gitLimit(), limit);
+  }
+  stopBudget();
 });
