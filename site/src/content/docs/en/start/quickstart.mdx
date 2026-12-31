@@ -275,15 +275,17 @@ Linux. The project's goal for that whole path is five minutes; no run timed by a
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~35682 tokens — 121 agent and 162 skill descriptions across all 35 plugins in the tree [estimated]
-                                    no settings file names an enabled plugin, so this is a ceiling, not a measurement
+     plugin surface (all plugins)    ~30440 tokens — 121 agent and 162 skill descriptions across all 35 plugins in the tree [estimated]
+                                    no settings file names an enabled plugin, so every plugin is counted, enabled or not
 
      eager loading would cost       ~61 tokens per session [estimated]
      index-first costs              ~78 tokens per session [estimated]
      saving                         ~0 tokens per session (-28%) [estimated]
 
-     The saving above is about memory only. Emberdoor would add at most ~35682 tokens [estimated]
-     of plugin surface to every session; disable the verticals you are not using.
+     The saving above is about memory only. Emberdoor would add ~30440 tokens [estimated]
+     of plugin surface to every session with every plugin enabled; disable the verticals you are not using.
+     Claude Code's own estimate of the same text is 27% higher over all 35 plugins, 16% to 36% by plugin
+     (2.1.358, 2026-12-31). Neither is the tokens billed.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
 

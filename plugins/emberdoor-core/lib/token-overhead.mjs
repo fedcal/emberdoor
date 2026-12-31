@@ -18,7 +18,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { activeFacts, config, estimateTokens, emberdoorInitialised, OVERHEAD_BUDGET } from './emberdoor.mjs';
-import { eagerSurface } from './eager-surface.mjs';
+import { eagerSurface, gapLines } from './eager-surface.mjs';
 import { measuredEager } from './measured-overhead.mjs';
 import { enabledPluginNames, unreadSettings } from './plugins.mjs';
 import { recallText } from './prompt-recall.mjs';
@@ -133,6 +133,7 @@ export function renderOverhead(m, { stateDir = NEW_STATE_DIR } = {}) {
     lines.push(
       `      ~${count(m.eager.listing)}  names and descriptions of ${m.eager.agents} agents and ${m.eager.skills} skills in ${m.scope === 'all' ? `all ${m.eager.plugins} plugins found` : `${m.eager.plugins} enabled plugin${m.eager.plugins === 1 ? '' : 's'}`}`,
       `      ~${count(m.eager.sessionStart)}  session-start text in a project with no facts`,
+      ...gapLines().map((line) => `      ${line}`),
       `      largest: ${m.eager.byPlugin.slice(0, 3).map((p) => `${p.plugin} ~${count(p.tokens)}`).join(', ')}`,
     );
   }

@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eagerSurface } from '../lib/eager-surface.mjs';
+import { CLAUDE_CODE_COUNTS, eagerSurface, gapLines } from '../lib/eager-surface.mjs';
+import { measureOverhead, renderOverhead } from '../lib/token-overhead.mjs';
 import { DATA_REL, invokedRange, measureAll, parseDetails, totals } from '../../../scripts/lib/plugin-cost.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -72,6 +73,13 @@ describe('the published figures are those of the last measurement', () => {
       assert.ok(Math.abs(then - p.tokens) <= Math.max(25, p.tokens * 0.05), `${p.plugin}: ${then} when it was measured, ${p.tokens} now. Run node scripts/measure-plugin-cost.mjs --write and copy the figures`);
     }
   });
+  test('the commands give the gap between the two estimates as it was measured', () => {
+    const gap = (p) => Math.round((p.everyTurn / p.ours - 1) * 100);
+    const each = Object.values(data.plugins).map(gap);
+    assert.deepEqual(CLAUDE_CODE_COUNTS, { total: gap(sum), low: Math.min(...each), high: Math.max(...each), plugins: each.length, version: data.claudeCode, day: data.measuredOn });
+    const said = renderOverhead(measureOverhead(REPO, { pluginsDir: path.join(REPO, 'plugins') }));
+    for (const line of gapLines()) assert.ok(said.includes(line), said);
+  });
   for (const loc of ['en', 'it']) {
     test(`${loc}: the page repeats the file, row by row`, () => {
       const page = read('site', 'src', 'content', 'docs', loc, 'concepts', 'token-economy.md');
@@ -80,6 +88,14 @@ describe('the published figures are those of the last measurement', () => {
       const last = /^\| \*\*[^|]*\*\* \| \*\*([\d.,]+)\*\* \| ([\d.,]+) (?:to|a) ([\d.,]+) \| \*\*([\d.,]+)\*\* \|$/m.exec(page);
       assert.deepEqual(last.slice(1, 5).map(number), [sum.everyTurn, ...sum.invoked, sum.ours]);
       assert.ok(page.includes(data.claudeCode) && page.includes(data.measuredOn));
+    });
+    test(`${loc}: the samples of the command carry the gap, and no page calls our estimate a bound`, () => {
+      for (const file of [['start', 'quickstart.mdx'], ['concepts', 'token-economy.md']]) {
+        const page = read('site', 'src', 'content', 'docs', loc, ...file);
+        for (const line of gapLines()) assert.ok(page.includes(line), `${file.at(-1)}: ${line}`);
+        assert.doesNotMatch(page, /upper bound|would add at most|limite superiore/);
+      }
+      assert.ok(read('site', 'src', 'content', 'docs', loc, 'start', 'quickstart.mdx').includes(`would add ~${sum.ours} tokens`));
     });
     test(`${loc}: the README gives the same two figures`, () => {
       const readme = read(loc === 'en' ? 'README.md' : 'README.it.md');

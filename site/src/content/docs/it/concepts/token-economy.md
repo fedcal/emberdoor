@@ -126,6 +126,8 @@ Emberdoor token accounting
 
   The saving above is about memory only. Emberdoor also adds ~1279 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.
+  Claude Code's own estimate of the same text is 27% higher over all 35 plugins, 16% to 36% by plugin
+  (2.1.358, 2026-12-31). Neither is the tokens billed.
 
 Estimates use ~4 characters per token. For billed usage see /cost and /usage.
 

@@ -1052,7 +1052,7 @@ describe('emberdoor doctor blackboard claim matches what was measured', () => {
 });
 
 describe('emberdoor tokens plugin-surface accounting', () => {
-  test('with no settings file naming a plugin, reports a ceiling and says so', () => {
+  test('with no settings file naming a plugin, counts every plugin and says so', () => {
     // Nothing in any settings scope names a plugin, so the figure is what the whole tree would
     // cost with every plugin enabled. Presenting that as a measurement of this project made the
     // headline saving flattering by construction.
@@ -1060,9 +1060,11 @@ describe('emberdoor tokens plugin-surface accounting', () => {
     runCli(dir, ['init']);
     const r = runCli(dir, ['tokens'], isolatedHome());
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /plugin surface \(upper bound\)/);
-    assert.match(r.stdout, /this is a ceiling, not a measurement/);
-    assert.match(r.stdout, /would add at most/);
+    assert.match(r.stdout, /plugin surface \(all plugins\)/);
+    assert.match(r.stdout, /every plugin is counted, enabled or not/);
+    assert.match(r.stdout, /would add ~\d+ tokens/);
+    assert.match(r.stdout, /Claude Code's own estimate of the same text is 27% higher/);
+    assert.doesNotMatch(r.stdout, /upper bound|at most|ceiling/, 'another count of the same text is higher');
   });
 
   test('scopes the surface to the plugins the project actually enables', () => {
@@ -1076,6 +1078,7 @@ describe('emberdoor tokens plugin-surface accounting', () => {
     assert.match(r.stdout, /across 1 enabled plugin(?!s)/, 'one plugin is not "1 plugins"');
     assert.match(r.stdout, /Emberdoor also adds/);
     assert.doesNotMatch(r.stdout, /upper bound|ceiling/);
+    assert.match(r.stdout, /Claude Code's own estimate of the same text is 27% higher/);
   });
 
   test('counts every enabled plugin, and pluralises when there is more than one', () => {

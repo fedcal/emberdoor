@@ -45,7 +45,7 @@ import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig, ownPlugin } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
-import { eagerSurface } from '../lib/eager-surface.mjs';
+import { eagerSurface, gapLines } from '../lib/eager-surface.mjs';
 import { notInstalled, notInstalledChecks, notInstalledLines } from '../lib/not-loaded.mjs';
 import { overheadCommand } from '../lib/token-overhead.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
@@ -622,9 +622,9 @@ function tokens(args = []) {
     console.log(`  plugin surface (always loaded)  ${unmeasured ? 'at least ' : ''}~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across ${surface.plugins} enabled plugin${surface.plugins === 1 ? '' : 's'} [estimated]${unmeasured ? `; ${unmeasured}` : ''}`);
   } else {
     // Nothing in any settings scope names a plugin, so this is not a measurement of what
-    // this project loads: it is what the whole tree would cost with every plugin enabled.
-    console.log(`  plugin surface (upper bound)    ~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across all ${surface.plugins} plugins in the tree [estimated]`);
-    console.log('                                 no settings file names an enabled plugin, so this is a ceiling, not a measurement');
+    // this project loads: it is the estimate for the whole tree with every plugin enabled.
+    console.log(`  plugin surface (all plugins)    ~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across all ${surface.plugins} plugins in the tree [estimated]`);
+    console.log('                                 no settings file names an enabled plugin, so every plugin is counted, enabled or not');
   }
   console.log('');
   const eager = factTokens + runbookTokens + bbTokens;
@@ -633,8 +633,9 @@ function tokens(args = []) {
   console.log(`  index-first costs              ~${lazy} tokens per session [estimated]`);
   if (eager > 0) console.log(`  saving                         ~${Math.max(0, eager - lazy)} tokens per session (${Math.round((1 - lazy / Math.max(eager, 1)) * 100)}%) [estimated]`);
   if (surface.plugins > 0 && !unread.length) {
-    console.log(`\n  The saving above is about memory only. Emberdoor ${surface.scoped ? 'also adds' : 'would add at most'} ~${surface.total} tokens [estimated]`);
-    console.log('  of plugin surface to every session; disable the verticals you are not using.');
+    console.log(`\n  The saving above is about memory only. Emberdoor ${surface.scoped ? 'also adds' : 'would add'} ~${surface.total} tokens [estimated]`);
+    console.log(`  of plugin surface to every session${surface.scoped ? '' : ' with every plugin enabled'}; disable the verticals you are not using.`);
+    for (const line of gapLines()) console.log(`  ${line}`);
   }
   console.log('\nEstimates use ~4 characters per token. For billed usage see /cost and /usage.');
   printMeasured();

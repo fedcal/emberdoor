@@ -4,14 +4,23 @@
  * "Always-on" figure of `claude plugin details`
  * (https://code.claude.com/docs/en/plugins/measure, read 2026-12-24).
  *
- * Tokens are an estimate at ~4 characters each. Claude Code may send less than this: it drops
- * skill descriptions once the skill listing passes 1% of the model's context window
- * (https://code.claude.com/docs/en/skills, read 2026-12-24), so the figure is an upper bound.
+ * Tokens are an estimate at ~4 characters each, and no bound in either direction. A session may carry
+ * less, because Claude Code drops skill descriptions once the skill listing passes 1% of the model's
+ * context window (https://code.claude.com/docs/en/skills, read 2026-12-24). The same text may be more
+ * tokens than this: Claude Code's own estimate is higher (`CLAUDE_CODE_COUNTS`).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { estimateTokens } from './emberdoor.mjs';
 import { defaultPluginsDir, pluginRoots } from './plugins.mjs';
+
+/** How far the "Always-on" figure of `claude plugin details` is above ours. `plugin-cost.test.mjs` holds it to `scripts/data/plugin-cost.json`. */
+export const CLAUDE_CODE_COUNTS = Object.freeze({ total: 27, low: 16, high: 36, plugins: 35, version: '2.1.358', day: '2026-12-31' });
+/** The two lines every command prints beside our estimate. */
+export function gapLines({ total, low, high, plugins, version, day } = CLAUDE_CODE_COUNTS) {
+  return [`Claude Code's own estimate of the same text is ${total}% higher over all ${plugins} plugins, ${low}% to ${high}% by plugin`,
+    `(${version}, ${day}). Neither is the tokens billed.`];
+}
 
 /** One frontmatter value as YAML reads it: plain, quoted, continued on the next lines, or a `>` / `|` block. */
 export function frontmatterText(source, key) {
