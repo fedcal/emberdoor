@@ -1544,7 +1544,8 @@ describe('fanout.mjs pass-through flags', () => {
 function runInstall(args) {
   const env = { ...process.env, HOME: TEST_HOME, USERPROFILE: TEST_HOME };
   const r = spawnSync(process.execPath, [INSTALL, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
-  return { status: typeof r.status === 'number' ? r.status : 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+  // A killed or unstarted installer keeps status null: it must not pass for one that refused with 1.
+  return { status: r.status, signal: r.signal, error: r.error, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
 describe('scripts/install.mjs', () => {

@@ -15,6 +15,12 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Fixed
+
+- **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
+  The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
+  folders could read as one. The numbers are now compared in full.
+
 ## [0.3.9] — 2026-12-31
 
 ### Added

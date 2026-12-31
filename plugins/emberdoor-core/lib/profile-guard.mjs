@@ -41,7 +41,7 @@ import { hasState } from './state-folders.mjs';
 /**
  * Same file or directory on disk (device and inode): immune to symlinks, hard links and case. As BigInt: an NTFS
  * file number is 64 bits, and as a JavaScript number two folders made one after the other can round to one, so
- * a new project was refused as "your home directory".
+ * a new project could be refused as "your home directory".
  */
 function sameNode(a, b) {
   try {
