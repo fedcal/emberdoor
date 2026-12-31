@@ -18,6 +18,7 @@ import {
 import { foldName } from './fold-name.mjs';
 import { step } from './judge-budget.mjs';
 import { onlyPrints } from './read-only-commands.mjs';
+import { newPlaces } from './real-place.mjs';
 import {
   QUOTED_GT, SUBST, commandName, expandBraces, isAbsolute, isOption, optionValues, parse, quoteReadings, toPosix, tokenize, withSubst, withoutArithmetic,
 } from './shell-tokens.mjs';
@@ -84,7 +85,8 @@ export function personalContext() {
   const homes = homeDirs().map(toPosix);
   const values = { HOME: homes, USERPROFILE: homes, XDG_CONFIG_HOME: absolute(process.env.XDG_CONFIG_HOME), APPDATA: absolute(process.env.APPDATA) };
   const places = [...gated.files.map((f) => f.file), ...gated.dirs, ...gated.records];
-  const names = [...new Set(places.flatMap((f) => [comparable(f), comparable(landing(f))]))];
+  const seen = newPlaces();
+  const names = [...new Set(places.flatMap((f) => [comparable(f), comparable(landing(f, seen))]))];
   // `.config/emberdoor` and the like: how code that builds the path from the home directory spells it.
   const tails = names.flatMap((n) => homes.map(comparable).filter((h) => n.startsWith(`${h}/`)).map((h) => n.slice(h.length + 1)));
   const mention = [...new Set([...names, ...tails])].map((s) => new RegExp(`${escapeRe(s)}(?![\\w.-])`));
@@ -314,14 +316,15 @@ export const eachOnce = (targets) => [...new Map(targets.map((t) => [JSON.string
 /**
  * @param {string} cmd   the command as the tool received it
  * @param {string} [cwd] the session's working directory (absolute)
- * @param {{scope?: 'all'|'personal', governing?: string[]}} [options] "all": every configuration file, in and outside
+ * @param {{scope?: 'all'|'personal', governing?: string[], personal?: object}} [options] "all": every configuration file, in and outside
  *        the project. "personal": only the layers one person owns (the local, the global and the managed file), for a
  *        project that never ran `emberdoor init`. `governing`: the project directories whose state folder governs the
  *        session; removing or renaming one of them, or a directory above it, is a write (removesContainer).
+ *        `personal`: a personalContext() of the same moment, when the caller has one.
  */
-export function writesLayerTarget(cmd, cwd = '', { scope = 'all', governing = [] } = {}) {
+export function writesLayerTarget(cmd, cwd = '', { scope = 'all', governing = [], personal: known = null } = {}) {
   const text = withoutArithmetic(cmd);
-  const personal = personalContext();
+  const personal = known ? { ...known, lookups: 0 } : personalContext();
   const judged = scope === 'personal' ? LOCAL_ONLY : EVERYTHING;
   const around = scope === 'personal' ? [] : governing.filter((d) => typeof d === 'string' && d);
   // Either reading of the quotes that finds a write is a write.

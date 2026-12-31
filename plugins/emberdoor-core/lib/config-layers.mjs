@@ -33,7 +33,7 @@ import path from 'node:path';
 import { foldName } from './fold-name.mjs';
 import { CATEGORY_IDS, levelsUnder } from './level-setting.mjs';
 import { PRODUCT_NAMES, STATE_DIRS } from './names.mjs';
-import { realPlace } from './real-place.mjs';
+import { newPlaces, realPlace } from './real-place.mjs';
 import { runGit } from './safe-git.mjs';
 import { stateBase, stateBases } from './state-folders.mjs';
 import { LOCKS_KEY, getKey, hasKey, withKey, compareStrictness, looser } from './config-keys.mjs';
@@ -144,8 +144,8 @@ export const comparableOn = (platform) => (p) => {
 };
 export const comparable = comparableOn(process.platform);
 
-/** Where a write to `abs` really lands: its deepest existing ancestor resolved, dangling links followed. */
-export const landing = (abs) => realPlace(abs) ?? path.resolve(abs);
+/** Where a write to `abs` really lands: its deepest existing ancestor resolved, dangling links followed. `seen`: newPlaces() shared by paths asked about together. */
+export const landing = (abs, seen) => realPlace(abs, seen) ?? path.resolve(abs);
 
 export const identity = (file) => {
   try {
@@ -185,7 +185,8 @@ const SPELLINGS = new WeakMap();
 /** Every name of the gated files and directories, resolved on disk once per gatedLayerFiles() result. */
 function spellingsOf(gated) {
   if (!SPELLINGS.has(gated)) {
-    const both = (p) => [comparable(p), comparable(landing(p))];
+    const seen = newPlaces(); // most of them stand in the same few folders
+    const both = (p) => [comparable(p), comparable(landing(p, seen))];
     SPELLINGS.set(gated, {
       records: (gated.records ?? []).map((dir) => ({ dir, names: both(dir) })),
       entries: gated.files.map((entry) => ({ entry, names: [...both(entry.file), ...both(flavour(process.platform).dirname(entry.file))], at: identity(entry.file) })),

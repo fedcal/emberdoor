@@ -24,7 +24,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { comparable, sessionRecordsDir } from './config-layers.mjs';
+import { LOCAL_FILE, comparable, sessionRecordsDir } from './config-layers.mjs';
 import { compareStrictness, looser, withKey } from './config-keys.mjs';
 import { sessionDirName } from './read-ledger.mjs';
 
@@ -185,7 +185,7 @@ export function layerNotice(report, recorded) {
   if (overruled.length) {
     out.push(`Emberdoor: this project is looser than your own settings for ${overruled.length} gate${overruled.length === 1 ? '' : 's'}, and the project's file holds here.`);
     for (const k of overruled) out.push(`- \`${k.key}\` is ${shown(k.value)} here; ${fileOf('global')} says ${shown(k.overruled)}`);
-    out.push(`To keep yours in this project, set it in the project's config.local.json.`);
+    out.push(`To keep yours in this project, set it in the project's ${LOCAL_FILE}.`);
   }
   if (problems.length) out.push('Emberdoor: a configuration file could not be used.', ...problems.map((p) => `- ${p}`));
   if (refused.length) out.push(`Emberdoor: ${refused.length} personal setting${refused.length === 1 ? ' does' : 's do'} not apply.`, ...refused);

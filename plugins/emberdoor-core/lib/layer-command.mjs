@@ -79,8 +79,7 @@ export const UNCHECKED = 'unchecked';
 /* ------------------------------------------------------------------ is a path a layer? */
 
 /** What a command is judged against: built once per command, shared by its nested commands. */
-function layerContext({ cwd, scope, governing }) {
-  const personal = personalContext();
+function layerContext({ cwd, scope, governing, personal }) {
   const all = scope !== 'personal';
   const start = cwd && isAbsolute(toPosix(cwd)) ? path.posix.normalize(toPosix(cwd)) : null;
   // Where a copy into a directory can put a layer file: the governing projects, the directory the
@@ -747,11 +746,12 @@ export function writesLayer(cmd, cwd = '', options = {}) {
 
 function writesLayerAs(cmd, cwd, { scope = 'all', governing = [], pwsh = false }) {
   const text = pwsh ? String(cmd) : withoutArithmetic(withoutMessages(withoutStoredText(String(cmd))));
-  if (writesLayerTarget(text, cwd, { scope, governing })) return true;
+  const personal = personalContext(); // asked of the disk once for the three readings below
+  if (writesLayerTarget(text, cwd, { scope, governing, personal })) return true;
   // A comment or `0<file` after the command hides which word is its last.
   const plain = pwsh ? text : readShell(text).text;
-  if (plain !== text && writesLayerTarget(plain, cwd, { scope, governing })) return true;
-  const ctx = layerContext({ cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });
+  if (plain !== text && writesLayerTarget(plain, cwd, { scope, governing, personal })) return true;
+  const ctx = layerContext({ personal, cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });
   try {
     return judge(text, new Set([ctx.start ?? UNKNOWN_DIR]), ctx, { pwsh, depth: 0 });
   } catch (err) {
