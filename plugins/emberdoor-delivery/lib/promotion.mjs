@@ -145,6 +145,7 @@ export function judgeTask({ tenant, to, name, task, commit, candidates, at }) {
   return [
     configured(tenant, to, name), newest,
     moved ? check('same-tree', 'fail', 'the main branch moved: update the branch, build and test it again') : check('same-tree', kept.status, kept.reason),
+    ...(candidate.unsettled ? [check('settled', 'could-not-measure', 'something began on this commit after its checks were good, and has not ended well', candidate.ref)] : []),
     ...buildChecks(tenant, task.tests, (t) => t.commit === commit && (!t.tree || t.tree === candidate.tree)),
     receiptCheck('receipt', candidates.receipt(candidate, at)),
   ];

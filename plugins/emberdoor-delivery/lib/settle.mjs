@@ -2,7 +2,7 @@
  * What to write for one task or release, given what the record holds and what the platforms say.
  * Pure functions. Node standard library only.
  *
- *   settle({ kind, id, tenant, actor, fileOf, facts, steps, releases, holds, seams }) ->
+ *   settle({ kind, id, tenant, actor, fileOf, facts, steps, releases, holds, seams, observed }) ->
  *     { outcome: 'ok' | 'refused' | 'could-not-measure', reason, added, steps, unconfirmed, canReconcile }
  *
  * `tenant` is the delivery file of today and `actor.tenantFileCommit` its commit; `fileOf(commit)` is the
@@ -15,6 +15,12 @@
  *   could-not-measure   the platform no longer has, or never had, a fact a recorded step names, or the
  *                       delivery file of a step cannot be read. No word of a person makes up for either
  *
+ * One case needs nobody: a check that the platform shows late can say a beginning before steps that are recorded, and then those
+ * that rest on the checks are not given again. Where nothing they name is gone or says something else, a `reconciled` step takes
+ * the task back to `in_verification`, dated when it was seen (`observed`), and the state is computed from there. Nothing is removed. It is
+ * written by itself only when it takes something away, or when the state that was recorded is reached again from there. So a
+ * record that says less than the platforms do is not raised by itself: that stays refused.
+ *
  * A fact that arrives after later steps were recorded makes the record wrong without anybody's fault.
  * Then `canReconcile` says what a person can ask for in the delivery file: which facts are late, and up to
  * which step. Asked so, one step `reconciled` names them and starts again from the last step that all the
@@ -22,7 +28,8 @@
  * nothing else: without the late facts, the whole record has to be given again, now and at every later run.
  */
 import { advance, bytesOf, confirms, evidenceOf, hashOf, linkTo, sameContent } from './advance.mjs';
-import { RECONCILED, counting, isHeld, isReconciled } from './history.mjs';
+import { AUTOMATIC, RECONCILED, counting, isAutomatic, isHeld, isReconciled, keptBy } from './history.mjs';
+import { lastOf } from './facts.mjs';
 import { datedIn, lateEvidence, releaseFacts, requestIn, without } from './late.mjs';
 import { REPLACED_BY } from './confirmations.mjs';
 import { NOBODY, deliveredBy } from './production.mjs';
@@ -149,17 +156,19 @@ function reconciledStep(input, sources, steps, files, request) {
 /** What the facts give at the place of every recorded step, each with the file and the requests it had. `pending` arrived last. */
 function givenAgain(input, files, pending = []) {
   const { steps } = input;
-  const requests = steps.map((s, i) => (isReconciled(s) && i > 0 ? requestIn(files[i], input, hashOf(bytesOf(steps[i - 1]))) : null));
+  const requests = steps.map((s, i) => (isReconciled(s) && !isAutomatic(s) && i > 0 ? requestIn(files[i], input, hashOf(bytesOf(steps[i - 1]))) : null));
   let given = [];
   for (const { start, end } of stretches(steps, files)) {
     // Before a late fact was asked for, the record knew nothing of it.
     const sources = without(input.sources, [...requests.slice(start + 1).flatMap((r) => r?.late ?? []), ...pending]);
-    const made = isReconciled(steps[start])
+    const made = isAutomatic(steps[start]) ? [steps[start]] : isReconciled(steps[start])
       ? [requests[start] && reconciledStep(input, sources, steps.slice(0, start), files.slice(0, start), requests[start])]
       : giveStretch(input, sources, files[start], steps, { start, end });
     given = [...given, ...Array.from({ length: end - start }, (_, i) => made[i] ?? null)];
   }
-  return { given, unasked: steps.filter((s, i) => isReconciled(s) && !requests[i]) };
+  // The steps that an automatic one left behind no longer count, and cannot be given again.
+  const behind = steps.filter(isAutomatic).flatMap((a) => steps.filter((s) => s.seq > keptBy(a) && s.seq < a.seq));
+  return { given: given.map((g, i) => (behind.includes(steps[i]) ? steps[i] : g)), unasked: steps.filter((s, i) => isReconciled(s) && !isAutomatic(s) && !requests[i]) };
 }
 
 /** What is wrong with the first of the steps that are not given again. */
@@ -208,6 +217,41 @@ function asked(input, files) {
   return reconciledStep(input, input.sources, input.steps, files, request);
 }
 
+/** The states between which only the checks of a commit, and where its candidate runs, move a task. */
+const OF_CHECKS = ['in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable'];
+
+/**
+ * The step that takes a task back when `first`, the first step that is not given again, moved it because of its checks. Null when
+ * something that step names is gone or says something else: then it is no late check, and a person has to look.
+ */
+function loweringStep(input, first) {
+  const { steps, observed, facts } = input;
+  if (input.kind !== 'task' || !observed || !OF_CHECKS.includes(first.from) || !OF_CHECKS.includes(first.to)) return null;
+  if (goneFrom(input, first, referencesIn([facts])).some((ref) => !ref.startsWith('unsettled/'))) return null;
+  if (contradicted(input, { ...first, evidence: first.evidence.filter((e) => e.kind === 'test') })) return null;
+  const kept = counting(steps.slice(0, steps.indexOf(first))).findLast((s) => s.to === 'in_verification' || s.to === 'in_development');
+  const tested = first.evidence.find((e) => e.kind === 'candidate');
+  if (!kept || !tested) return null;
+  const of = (list) => list.filter((f) => f.commit === tested.commit);
+  const late = lastOf(of(facts.tests), (t) => t.status === 'fail') ?? lastOf(of(facts.candidates));
+  const fact = late ? { kind: late.kind ? 'test' : 'candidate', ref: late.ref, at: late.at } : { kind: 'candidate', ref: tested.ref, at: first.at };
+  return {
+    ...linkTo(input, steps.at(-1)), to: kept.to, assignment: kept.assignment ?? 0, at: [observed, steps.at(-1).at].sort().at(-1),
+    cause: { kind: RECONCILED, ref: fact.ref }, evidence: [fact, { kind: RECONCILED, ref: `step/${kept.seq}`, status: AUTOMATIC }],
+  };
+}
+
+/** The whole answer with that step, or null where it would only raise what is recorded. */
+function takenBack(input, first, go) {
+  const lower = loweringStep(input, first);
+  if (!lower) return null;
+  const out = go([lower]);
+  const [was, is] = [counting(input.steps).at(-1).to, counting(out.steps).at(-1).to];
+  // The state that was recorded is reached again on the way, or the new one is behind it.
+  const isBehind = OF_CHECKS.includes(is) && OF_CHECKS.indexOf(is) < OF_CHECKS.indexOf(was);
+  return was === is || isBehind || out.added.some((s) => s.to === was && !isAutomatic(s)) ? out : null;
+}
+
 export function settle(given) {
   const releases = given.releases ?? [];
   const unknown = [];
@@ -225,6 +269,8 @@ export function settle(given) {
   if (!doubted.length) return go([]);
   const step = asked(input, files);
   if (step) return go([step]);
+  const back = takenBack(input, doubted[0], go);
+  if (back) return back;
   const wrong = reasonFor(input, again, doubted[0]);
   return stop(wrong, doubted, wrong.outcome === 'refused' ? proposal(input, files) : null);
 }

@@ -7,12 +7,13 @@
  *
  * What each part answers, always { status: 'ok', id, ... } or { status, reason }. `id` is the subject that the PLATFORM says the answer is
  * about, never the one that was asked: an answer about another one, or one that does not say, is not measured.
+ * A pipeline that knows only commits holds its answer against the commits that the code platform named, and hands the id on.
  * Only readRelease has it in its facts:
  *   tracker  readItem(id)                 { item }     the brief of `pick`; optional
  *            readItems(id)                { project, items }                                 who has it, and its state
  *   forge    readChanges(id)              { branches, changes }                              none is an answer, not an error
  *            readRelease(id)              { facts: { id, commit, tree, items, at, ref, successors } }
- *            readCheck, writeCheck, readReview
+ *            readCheck, writeCheck, readReview               each optional
  *   ci       readTaskRuns(id, changes)    { candidates, tests, deployments, observations }
  *            readReleaseRuns(id, facts)   { digests, previous, tests, deployments, observations, decisions, displaced }
  *            readEnvironment(id), runRef(env)
@@ -58,8 +59,7 @@ export function joinParts(parts) {
     readTask: (id) => readTask(parts, id),
     readRelease: (id) => readRelease(parts, id),
     ...(tracker.readItem ? { readItem: tracker.readItem } : {}),
-    readCheck: forge.readCheck,
-    writeCheck: forge.writeCheck,
+    ...(forge.writeCheck ? { readCheck: forge.readCheck, writeCheck: forge.writeCheck } : {}),
     ...(forge.readReview ? { readReview: forge.readReview } : {}),
     ...(ci.readEnvironment ? { readEnvironment: ci.readEnvironment } : {}),
     ...(ci.runRef ? { runRef: ci.runRef } : {}),

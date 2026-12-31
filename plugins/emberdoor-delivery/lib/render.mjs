@@ -100,7 +100,7 @@ const behind = (x) => [...(x.enforcement ? [`      ${BEHIND[x.enforcement]}`] : 
 const nameOf = (account) => (account ? clean(`${account.provider} ${account.accountId}`) : 'nobody known');
 const decisionLine = (d) => `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${nameOf(d.account)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}`;
 const factsLine = (late) => late.map((x) => clean(x)).join(', ');
-const againLine = (r) => `      computed again from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. Asked for in the delivery file, said by ${nameOf(r.account)}, not verified`;
+const againLine = (r) => `      computed again from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. ${r.account ? `Asked for in the delivery file, said by ${nameOf(r.account)}, not verified` : 'Written by itself: the platform showed it late, and it only takes back'}`;
 const WRONG = {
   failed: 'failed, and no later complete run made up for it',
   unproven: 'skipped a test, ran none or could not be measured, and no later complete run made up for it',
@@ -167,6 +167,8 @@ export function renderStatus(r) {
       out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${clean(stateWords(x.state, x.confirmed))})` : clean(stateWords(x.state, x.confirmed))}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
+      if (x.red) out.push(`      a red result is on record: ${clean(x.red)}. The state above is not to be relied on`);
+      if (x.unsettled) out.push(`      no longer ready to merge: ${clean(x.unsettled)} began after the checks had passed, and they had not all passed since`);
       out.push(...confirmedLines(x), ...reviewLines(x), ...notYetLines(x), ...storyLines(x.production ?? []), ...x.reconciled.map(againLine));
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
     }
@@ -174,7 +176,7 @@ export function renderStatus(r) {
   }
   out.push(...overlapLines(r));
   if (!r.tasks.length && !r.releases.length && r.verdict === 'shown') out.push('Nothing is recorded yet.', '');
-  out.push(ending(r, { shown: 'This is what the record holds. A step states a fact and does not prove it; reconcile asks the platforms again', findings: 'The record has problems: run emberdoor delivery verify-ledger', unknown: 'Not found', 'could-not-measure': 'Could not measure' }));
+  out.push(ending(r, { shown: 'This is what the record holds. A step states a fact and does not prove it; reconcile asks the platforms again', findings: r.problems.length ? 'The record has problems: run emberdoor delivery verify-ledger' : 'A red result stands against what is recorded', unknown: 'Not found', 'could-not-measure': 'Could not measure' }));
   return out.join('\n');
 }
 

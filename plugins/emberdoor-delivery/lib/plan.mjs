@@ -56,9 +56,9 @@ const nothing = (r, steps) => ({ ...stopped(r, steps), results: [], problems: []
  * Facts that were read always go through `standing`, whatever the steps are worth: it records the results.
  * `trusted` says that the steps are what the platforms give, also when a result stands against the end.
  */
-function judge({ ledger, tenant, fileOf, seams, actor }, kind, id, facts, { releases = [], holds, doubt = null } = {}) {
+function judge({ ledger, tenant, fileOf, seams, actor, now }, kind, id, facts, { releases = [], holds, doubt = null } = {}) {
   const steps = ledger.subjects[kind].get(id) ?? [];
-  const settled = doubt ? stopped(doubt, steps) : settle({ kind, id, tenant, fileOf, facts, steps, releases, holds, seams, actor });
+  const settled = doubt ? stopped(doubt, steps) : settle({ kind, id, tenant, fileOf, facts, steps, releases, holds, seams, actor, observed: now });
   return { facts, trusted: settled.outcome === 'ok', ...standing({ kind, id, tenant, facts, kept: ledger.results[kind].get(id) ?? [], steps, releases, holds }, settled) };
 }
 
