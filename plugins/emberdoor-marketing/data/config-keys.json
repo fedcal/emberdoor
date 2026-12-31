@@ -17,6 +17,13 @@
       ],
       "description": "Wording accepted at the start of a paid post. Absent, the wording named in AGCOM's FAQ."
     },
+    "shamingPhrases": {
+      "type": "array",
+      "readBy": [
+        "scripts/dark-pattern-check.mjs"
+      ],
+      "description": "Words on a button or a link that shame a person for saying no, added to the shipped list."
+    },
     "approvers": {
       "type": "array",
       "readBy": [

@@ -159,6 +159,8 @@ risponde 1 e stampa entrambi.
 | `check-assets.mjs` | ogni risorsa usata ha un diritto non scaduto per quel canale |
 | `check-plan.mjs` | il piano di marketing: valore di partenza, metrica nota, budget che torna |
 | `check-brand-kit.mjs` | i file del brand kit esistono e hanno i diritti; nessun secondo file di palette; ogni variante del logo è nominata |
+| `dark-pattern-check.mjs` | nei percorsi dichiarati uscire non richiede più passi che entrare, nessun consenso è già spuntato e nessuna frase fa vergognare chi rifiuta; non trae conclusioni legali |
+| `competitor-lint.mjs` | ogni affermazione su un concorrente ha data, fonte, grado di prova e non è scaduta, e i punteggi seguono regole fissate prima |
 | `check-replies.mjs` | le bozze di risposta pubblica citano una fonte per prezzi, rimborsi e date |
 | `listen.mjs --export <csv>` | che cosa si dice, come conteggi per tema |
 | `check-partners.mjs` | le righe sponsorizzate rimandano a un partner e a una regola di trasparenza datata |

@@ -1,0 +1,9 @@
+{
+  "_comment": "Patterns looked for in a declared flow (ROADMAP M25, REQ-K410B-019). Each is a question for the owner of legal questions, never a ruling.",
+  "checkedOn": "2026-12-31",
+  "compare": { "entry": "signup", "exit": "cancel" },
+  "shamingPhrases": [
+    "no thanks, i don't", "no, i don't want", "no thanks, i prefer to pay", "i don't care about", "i'd rather not save", "i'd rather miss",
+    "no grazie, non voglio", "no, non voglio risparmiare", "preferisco pagare di più", "non mi interessa risparmiare", "preferisco perdere"
+  ]
+}
