@@ -122,16 +122,73 @@ describe('colours that were passed over in silence', () => {
     assert.deepEqual(r.list, ['#008080', '#0a0b0c', '#0d0e0f', '#112233', '#445566', '#778899']);
     assert.equal(r.code, 0, r.all);
   });
-  test('every kind of file with no reader is named, also one nobody thought of, whether a colour was seen in it or not', () => {
+  test('a file with no reader is always named, and changes the exit code when a colour is noticed in it or its kind draws', () => {
     const base = { 'a.css': 'a { color: #111 }\n' };
-    const files = { 'B.java': 'c = Color.RED;\n', 'b.go': 'c := color.RGBA{255, 0, 0, 255}\n', 'B.cs': 'var c = Color.FromArgb(255, 0, 0);\n', 'b.rs': 'let c = Color::Rgb(255, 0, 0);\n', 'b.sh': "INK='#ff0000'\n", 'b.tex': '\\definecolor{x}{HTML}{FF0000}\n', 'b.gradle': 'x = 1\n', 'b.plist': '<plist/>\n', 'b.resx': '<root/>\n', 'b.py': 'x = 1\n', 'b.kt': 'val c = Color.Red\n', 'b.newlang': 'colour is red\n', Makefile: 'all:\n' };
-    for (const [f, text] of Object.entries(files)) {
+    const seen = { 'B.java': 'c = Color.RED;\n', 'b.go': 'c := color.RGBA{255, 0, 0, 255}\n', 'B.cs': 'var c = Color.FromArgb(255, 0, 0);\n', 'b.rs': 'let c = Color::Rgb(255, 0, 0);\n', 'b.sh': "INK='#ff0000'\n", 'b.tex': '\\definecolor{x}{HTML}{FF0000}\n', 'b.kt': 'val c = Color.Red\n', 'b.newlang': 'colour is red\n',
+      'c.swift': 'x = UIColor.systemRed\n', 'd.swift': 'Text("a").foregroundStyle(.red)\n', 'e.m': 'c = [NSColor redColor];\n', 'f.kt': 'tint = Colors.red\n', 'g.py': 'ax.plot(x, color="red")\n', 'h.py': "INK = '#ff8800'\n", 'i.gradle': 'x = "#ff0000"\n', 'j.plist': '<key>TintColor</key><string>red</string>\n', 'k.resx': '<value>#ff0000</value>\n', 'l.dot': 'a [fillcolor=red]\n', 'm.kt': 'val c = 0xFFFF0000\n', Dockerfile: 'ENV THEME="#ff0000"\n',
+      'Notice.java': 'c = Color.RED;\n', 'License.kt': 'val c = Color.Red\n', 'changelog.py': 'INK = "#ff0000"\n', 'authors.go': 'c := color.RGBA{1, 0, 0, 255}\n', 'readme.swift': 'x = UIColor.red\n', 'notice.sh': "INK='#ff0000'\n", 'theme.env.kt': 'val c = Color.Red\n' };
+    const drawing = { 'a.styl': 'a\n  margin 0\n', 'a.pug': 'p x\n', 'a.haml': '%p x\n', 'a.slim': 'p x\n', 'a.mdx': '# x\n', 'a.xaml': '<Grid/>\n', 'a.qml': 'Item {}\n', 'a.storyboard': '<document/>\n', 'a.xib': '<document/>\n' };
+    for (const [f, text] of Object.entries({ ...seen, ...drawing })) {
       const r = run({ ...base, [f]: text });
       assert.equal(r.code, 2, `${f}: ${r.all}`);
-      assert.match(r.all, new RegExp(`NOT READ .*${f.replace('.', '\\.')}`), f);
+      assert.match(r.all, new RegExp(`NOT READ .*${f.replaceAll('.', '\\.')}`), f);
+    }
+    for (const [f, text] of Object.entries({ Dockerfile: 'FROM node:22\nRUN npm ci\n', '.github/workflows/ci.yml': 'on: push\njobs: {}\n', 'b.py': '# the color. Then x = 1\n', 'b.gradle': 'x = 1\n', 'LICENSE-MIT': 'x\n', 'Main.java': 'class Main {}\n' })) {
+      const r = run({ ...base, [f]: text });
+      assert.equal(r.code, 0, `${f}: ${r.all}`);
+      assert.match(r.all, new RegExp(`No reader, and no colour noticed.*${f.replaceAll('.', '\\.')}`), f);
     }
     assert.match(run({ ...base, 'a.py': 'x = 1\n', 'z.py': "INK = '#ff8800'\n" }).all, /NOT READ {2}Python: z\.py \(a colour was seen in it\), a\.py/);
-    assert.equal(run({ ...base, 'b.py': 'x = 1\n' }, '--exclude', '*.py').code, 0, 'left out on purpose');
+    assert.equal(run({ ...base, 'b.py': "x = '#ff8800'\n" }, '--exclude', '*.py').code, 0, 'left out on purpose');
+  });
+  test('a linked file or folder and a repository inside this one are named', () => {
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-colour-out-'));
+    try {
+      fs.writeFileSync(path.join(outside, 'theme.css'), 'a{color:#abcdef}\n');
+      const sub = fs.mkdtempSync(path.join(outside, 'repo-'));
+      const git = (dir, ...a) => assert.equal(spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }).status, 0);
+      fs.writeFileSync(path.join(sub, 'a.css'), 'a { color: #111 }\n');
+      git(sub, 'init', '-q');
+      const go = () => { const r = spawnSync(process.execPath, [SCRIPT, sub], { encoding: 'utf8' }); return { code: r.status, all: r.stdout + r.stderr }; };
+      assert.equal(go().code, 0);
+      fs.symlinkSync('a.css', path.join(sub, 'same.css'));
+      assert.equal(go().code, 0, 'a link to a file that is read is not a second one');
+      fs.symlinkSync(path.join(outside, 'theme.css'), path.join(sub, 'linked.css'));
+      assert.match(go().all, /NOT READ {2}link to a place that is not read: linked\.css/);
+      assert.equal(go().code, 2);
+      fs.rmSync(path.join(sub, 'linked.css'));
+      const inner = path.join(sub, 'theme'); fs.mkdirSync(inner); fs.writeFileSync(path.join(inner, 'b.css'), 'a{color:#123456}\n');
+      git(inner, 'init', '-q'); git(inner, 'add', '-A'); git(inner, 'commit', '-qm', 'x'); git(sub, 'add', 'theme');
+      const r = go();
+      assert.equal(r.code, 2, r.all);
+      assert.match(r.all, /NOT READ {2}another repository inside this one: theme/);
+    } finally { fs.rmSync(outside, { recursive: true, force: true }); }
+  });
+  test('a colour inside a longer string of a script is found, and the number of an issue is not one', () => {
+    const r = run({ 'a.ts': "const GRAD = 'linear-gradient(90deg, #a10000, rgb(0, 161, 0))';\nel.setAttribute('style', 'color:#a20000');\nel.style.cssText = \"background: #a30000\";\nconst b = `1px solid #a40000`;\nconst msg = 'see #1234 and x/#a50000';\n" });
+    for (const c of ['#a10000', '#00a100', '#a20000', '#a30000', '#a40000']) assert.equal([...r.all.matchAll(new RegExp(`^${c}  1 use`, 'gm'))].length, 1, `${c}: ${r.all}`);
+    assert.doesNotMatch(r.all, /#a50000|#112233/);
+  });
+  test('a colour bound in a template is found, whatever the framework', () => {
+    const files = {
+      'a.component.html': `<p [ngStyle]="{ color: on ? '#a00001' : '#a00002' }" [style.color]="'#a00003'" [style]="'color: #a00004'" [attr.fill]="'#a00005'"></p>\n`,
+      'b.component.ts': "@Component({ host: { '[style.color]': \"on ? '#b00001' : null\", style: 'background: #b00002' }, template: `<p style=\"color:#b00003\" [style.color]=\"'#b00004'\"></p>`, styles: `a{color:#b00005}` })\nclass X { @HostBinding('style.color') c = '#b00006'; }\n",
+      'C.svelte': '<p style:color="#c00001" style:background-color={on ? "#c00002" : "#c00003"} style="color:#c00004"></p>\n',
+      'D.astro': '---\nconst s = { color: "#d00001" };\n---\n<p style={{ color: "#d00002" }} style={s}></p>\n',
+      'E.vue': `<template><rect :fill="'#e00001'" :style="[base, on ? { color: '#e00002' } : '', 'background: #e00003']" v-bind:style="{ color: '#e00004' }"/></template>\n`,
+      'f.html': '<p :style="{ color: on ? \'red\' : \'#f00001\' }"></p>\n',
+    };
+    for (const [f, text] of Object.entries(files)) {
+      const r = run({ [f]: text });
+      for (const c of text.match(/#[0-9a-f]{6}/g)) assert.ok(r.all.includes(c), `${f} ${c}: ${r.all}`);
+      assert.equal(r.code, 0, `${f}: ${r.all}`);
+    }
+    assert.match(run({ 'f.html': files['f.html'] }).all, /#ff0000/, 'a named one too');
+    for (const text of ['<p style:color="hsl({h}, 50%, 50%)"></p>', '<p [style.color]="\'hsl(\' + h + \', 50%, 50%)\'"></p>', '<p style="color: {{ c }}"></p>']) {
+      const r = run({ [/style:/.test(text) ? 'A.svelte' : 'a.html']: text, 'b.css': 'a{color:#111}' });
+      assert.equal(r.code, 2, `${text}: ${r.all}`);
+      assert.match(r.all, /NOT READ {2}computed colour/);
+    }
   });
   test('a web manifest and an XHTML page are read', () => {
     const r = run({ 'm.webmanifest': '{ "theme_color": "#112233" }\n', 'a.xhtml': '<p style="color:#445566">x</p>\n' });

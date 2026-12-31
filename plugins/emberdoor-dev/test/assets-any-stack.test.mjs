@@ -277,6 +277,37 @@ describe('classes of Tailwind in the adoption measure', () => {
       assert.match(r.all, new RegExp(`${file.replaceAll('.', '\\.')}:2 {2}color`), file);
     }
   });
+  test('every branch of a bound style counts, and a value that is computed is named', () => {
+    const rates = (r) => ['colour', 'spacing'].map((c) => /\((\d+) with a token, (\d+) written/.exec(new RegExp(`${c} .*`).exec(r.all)?.[0] ?? '')?.slice(1).join('/') ?? '-');
+    for (const [file, text, colour, spacing] of [
+      ['a.html', `<p [style.color]="on ? '#f00' : 'var(--c)'" [style.padding.px]="on ? 13 : 0"></p>`, '1/1', '0/1'],
+      ['b.html', `<p [style]="'color: #f00; padding: var(--s)'"></p>`, '0/1', '1/0'],
+      ['c.component.ts', "@Component({ host: { '[style.color]': \"'#f00'\", style: 'padding: 13px' }, template: `<p style=\"color:#f00\" [ngStyle]=\"{ 'padding.px': 13 }\"></p>`, styles: [`a{color:var(--c)}`] })\nclass X { @HostBinding('style.color') c = '#f00'; }\n", '1/3', '0/2'],
+      ['d.ts', "el.style.color = on ? '#f00' : 'var(--c)';\nel.style.setProperty('padding', '13px');\nr.setStyle(el, 'margin', '4px');\nel.setAttribute('style', 'gap: var(--s)');\n", '1/1', '1/2'],
+      ['D.svelte', '<p style:color={"#f00"} style:padding="13px"></p>', '0/1', '0/1'],
+      ['E.astro', '---\nconst s = { color: "#f00", padding: "13px" };\n---\n<p style={s}></p>', '0/1', '0/1'],
+      ['F.vue', `<template><p :style="[on ? { color: '#f00' } : { color: 'var(--c)' }, { padding: on ? '13px' : '4px' }]"></p></template>`, '1/1', '0/2'],
+    ]) {
+      const r = measured({ [file]: text });
+      assert.deepEqual(rates(r), [colour, spacing], `${file}: ${r.all}`);
+      assert.equal(r.code, 0, `${file}: ${r.all}`);
+    }
+    const base = { 'a.css': 'a { color: var(--c) }\n' };
+    for (const [file, text] of [['a.html', '<p [style.padding]="n + \'px\'"></p>'], ['b.html', '<p [style.color]="c"></p>'], ['c.html', '<p [ngStyle]="look()"></p>'], ['D.svelte', '<p style="padding:{w}px"></p>'], ['E.svelte', '<p style:color></p>'], ['F.vue', '<template><p :style="{ padding: `${n}px` }"></p></template>'], ['G.astro', '<p style={s}></p>'], ['i.ts', "el.style.marginTop = n + 'px';"], ['h.html', '<p style="color: {{ c }}"></p>']]) {
+      const r = measured({ ...base, [file]: text });
+      assert.equal(r.code, 2, `${file}: ${r.all}`);
+      assert.match(r.all, new RegExp(`NOT READ {2}value computed when the page runs.*${file.replace('.', '\\.')}:1`), file);
+    }
+    assert.equal(measured({ ...base, 'a.html': '<p [style.width.%]="n" [style.padding]="on ? null : theme.space"></p>' }).code, 0, 'a width is not measured, and a theme is a token');
+  });
+  test('a back end beside a front end does not change the exit code, and is named', () => {
+    const base = { 'a.css': 'a { color: red }\n' };
+    const r = measured({ ...base, 'Main.java': 'class Main {}\n', Dockerfile: 'FROM node:22\n' });
+    assert.equal(r.code, 0, r.all);
+    assert.match(r.all, /No reader, and no colour or length noticed.*Main\.java/);
+    assert.equal(measured({ ...base, 'A.kt': 'Modifier.padding(13.dp)\n' }).code, 2);
+    assert.equal(measured({ ...base, 'res/layout/a.xml': '<View android:padding="13dp"/>\n' }).code, 2);
+  });
   test('a language that draws with colours of its own is named, exit 2; data is not', () => {
     const base = { 'a.css': 'a { color: red }\n', 'a.json': '{}\n', 'a.yaml': 'a: 1\n' };
     assert.equal(measured(base).code, 0);

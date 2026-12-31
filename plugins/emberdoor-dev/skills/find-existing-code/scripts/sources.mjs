@@ -103,6 +103,18 @@ function linkLeadsOut(root, full) {
   try { return path.relative(realpathSync(root), realpathSync(full)).split(path.sep)[0] === '..'; } catch { return false; } // a broken link leads nowhere
 }
 
+/**
+ * What stands under a listed name that is no plain file: another repository, or a link to a place that is not read. Null for a
+ * link to a file or folder of the list, which is read under its own name, and for a link that leads nowhere.
+ */
+export function strangeEntry(root, file, stat, files) {
+  if (stat.isDirectory()) return 'another repository inside this one';
+  if (!stat.isSymbolicLink()) return null;
+  let target;
+  try { target = path.relative(realpathSync(root), realpathSync(path.join(root, file))).split(path.sep).join('/'); } catch { return null; }
+  return files.some((f) => f === target || f.startsWith(`${target}/`)) ? null : 'link to a place that is not read';
+}
+
 /** Why a file is not the project's own work: 'excluded', 'vendored', 'fixture' or 'generated'; null when it is. */
 export function leftOut(file, { drop = [], includeFixtures = false } = {}) {
   if (drop.some((m) => m(file.replace(/\/$/, '')))) return 'excluded';

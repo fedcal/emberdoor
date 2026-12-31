@@ -128,6 +128,13 @@ describe('a state written as a constant', () => {
     assert.match(r.all, /TWO TOKENS {2}paid: .*danger at a\.ts:1/);
   });
   test('a class of a CSS module and a property are not a constant', () => assert.doesNotMatch(run(MAP, { 'a.tsx': "const a = <b className={styles.paid} title=\"danger\" />;\n" }).all, /danger at/));
+  test('a back end with no colour is named and does not change the exit code', () => {
+    const css = '.is-paid { color: var(--color-text-success); }\n.is-paid::before { content: "x"; }\n';
+    const alone = run(MAP, { 'b.css': css });
+    const r = run(MAP, { 'b.css': css, 'Main.java': 'class Main {}\n', Dockerfile: 'FROM x\n' });
+    assert.equal(r.code, alone.code, r.all);
+    assert.match(r.all, /No reader, and no colour noticed.*Main\.java/);
+  });
   test('a language that is not read is named, exit 2', () => {
     const r = run(MAP, { 'b.css': '.is-paid { color: var(--color-text-success); }\n', 'Badge.kt': 'PAID -> Color.Red\n' });
     assert.equal(r.code, 2, r.all);

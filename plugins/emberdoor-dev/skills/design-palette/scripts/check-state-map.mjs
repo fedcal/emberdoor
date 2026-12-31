@@ -17,8 +17,8 @@ import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { isMain, parseCssColor } from '../../design-tokens/scripts/check-token-contrast.mjs';
-import { isTest, leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
-import { DATA, withNoReader } from './file-kinds.mjs';
+import { isTest, leftOut, listFiles, parseOptions, pathMatcher, rootProblem, strangeEntry } from '../../find-existing-code/scripts/sources.mjs';
+import { DATA, strangers, unnoticedLine } from './file-kinds.mjs';
 import { blank, FUNCTION, HEX, lineCounter } from './extract-colours.mjs';
 import { toHex } from './palette-color.mjs';
 import { STATE_TOKENS } from './palette-output.mjs';
@@ -147,18 +147,19 @@ export function scan(root, states, { exclude = [] } = {}) {
   const uses = []; const written = []; const rules = []; const seen = []; const unread = []; const left = {};
   const { files, closed } = listFiles(root);
   unread.push(...closed);
+  const strange = strangers();
   let read = 0;
   for (const file of files.sort()) {
     const known = STYLE.test(file) || CODE.test(file);
-    const kind = known ? {} : withNoReader(file, DATA);
-    if (kind.quiet) continue;
     const skip = leftOut(file, { drop }) ?? (isTest(file) ? 'test' : null);
     if (skip) { left[skip] = (left[skip] ?? 0) + 1; continue; }
-    if (!known) { unread.push(`${file} (${kind.unread})`); continue; }
     let text;
     try {
       const stat = lstatSync(path.join(root, file));
+      const odd = strangeEntry(root, file, stat, files);
+      if (odd) unread.push(`${file} (${odd})`);
       if (!stat.isFile()) continue;
+      if (!known) { strange.meet(root, file, stat.size, DATA); continue; }
       if (stat.size > MAX_BYTES) { unread.push(`${file} (over 1 MB)`); continue; }
       text = readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
     } catch (e) { if (e.code !== 'ENOENT') unread.push(file); continue; }
@@ -174,7 +175,8 @@ export function scan(root, states, { exclude = [] } = {}) {
       if (MARKUP.test(file)) put(marks(code, at, names), seen);
     }
   }
-  return { read, left, unread, uses, written, rules, seen, own };
+  unread.push(...strange.unread().flatMap(([kind, list]) => list.filter((f) => f.endsWith(')')).map((f) => `${f.replace(/\)$/, '')}, ${kind})`)));
+  return { read, left, unread, unnoticed: strange.unnoticed(), uses, written, rules, seen, own };
 }
 
 /** Findings and doubts from a scan. */
@@ -222,6 +224,7 @@ function main(argv) {
       findings.push(...j.findings);
       doubts = [...j.doubts, ...(r.uses.length ? [] : ['NOT MEASURED  no state of the map was found beside a colour in this folder']), ...(r.unread.length ? [`NOT READ  ${r.unread.slice(0, 8).join(', ')}${r.unread.length > 8 ? ` and ${r.unread.length - 8} more` : ''}. Leave a folder out on purpose with --exclude`] : [])];
       console.log(`Read ${r.read} files, ${r.uses.length} places where a state meets a colour.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
+      if (r.unnoticed.length) console.log(unnoticedLine(r.unnoticed));
       console.log('Names are read, the program is not run: a colour chosen in another place than the state is not seen.');
     }
     findings.forEach((f) => console.error(f));
