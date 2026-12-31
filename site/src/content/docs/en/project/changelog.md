@@ -118,8 +118,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
-  check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
-  keep 2.
+  check exit 1, not 2, when a fault and something not measured come together.
 - **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
   binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
   that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
@@ -133,6 +132,22 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
   every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
   reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
+- A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
+  own results. This was possible in `check-price-floor.mjs` and `check-catalogue.mjs` (sales), `check-post.mjs`,
+  `check-image-set.mjs`, `check-video.mjs` and `check-subtitles.mjs` (marketing), `experience-metrics.mjs` (support) and
+  `report-survey.mjs` (research). Such characters, and letters that show as an empty space, are now written out, as `\n`,
+  `\u{1b}` or `\u{3164}`. What the checks found and their exit codes were right, so look only at the printed text.
+- `check-subtitles.mjs` and `check-video.mjs` say how many words differ from the approved script, and list them all in
+  several lines when they do not fit in one.
+- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
+  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
+
+### Security
+
+- The rules on shell commands read each word as the program receives it, also inside another command and after a long
+  message: writing a word in another way did not change the answer in the forms we tested. Ordinary commands keep theirs.
+- Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
+  with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
 
 ## [0.3.10] — 2026-12-31
 

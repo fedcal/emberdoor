@@ -19,11 +19,11 @@ Per chi scrive, parla o fa un video su Emberdoor. Ogni testo di questa pagina si
 
 ### In 50 parole
 
-> Emberdoor è un framework open source per Claude Code. Alcune regole diventano controlli che girano prima o dopo l’azione dell’agente: negano comandi distruttivi che riconoscono e bloccano segreti in formati noti. Non sono una sandbox. La sua app desktop è una prima versione, non ancora scaricabile. Gratis.
+> Emberdoor è un framework open source per Claude Code. Alcune regole sono controlli che girano quando l’agente agisce: uno rifiuta “all tests pass” se nel turno nessun test, build o lint è riuscito. Non è una sandbox. App desktop: prima versione, non ancora scaricabile. Gratis.
 
 ### In 150 parole
 
-> Scrivere «mai push forzati» nelle istruzioni di un agente è un consiglio, non una regola. Emberdoor è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Nega i comandi distruttivi che riconosce, blocca i segreti nei formati che conosce, rifiuta la risposta con una di poche frasi inglesi, come “all tests pass”, se nel turno nessun test, build o lint è riuscito, e controlla i passaggi di consegne tra agenti. La sua app desktop è una prima versione, non ancora scaricabile: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se Emberdoor migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.
+> Scrivere «mai push forzati» nelle istruzioni di un agente è un consiglio, non una regola. Emberdoor è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Uno rifiuta un push forzato scritto in una forma che riconosce. Un altro rifiuta la risposta con una di poche frasi inglesi, come “all tests pass”, se nel turno nessun test, build o lint è riuscito. Un altro controlla i passaggi di consegne tra agenti. La sua app desktop è una prima versione, non ancora scaricabile: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se Emberdoor migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.
 
 ## Scarica il kit
 
@@ -60,8 +60,8 @@ I test mostrano che i controlli fanno quello per cui sono scritti, non che i pro
 
 **Il framework** oggi fa questo:
 
-- nega i comandi distruttivi che riconosce, come un push forzato;
-- blocca la scrittura di segreti nei formati che conosce;
+- rifiuta un push forzato scritto in una forma che riconosce; uno nascosto dietro una variabile o un alias può passare;
+- rifiuta una scrittura che contiene un segreto in un formato che conosce, quando il contenuto si vede nella scrittura o nel comando;
 - rifiuta la risposta che usa una frase di un breve elenco in inglese, come "all tests pass", se in quel turno nessun test, build o lint è riuscito;
 - controlla il formato dei passaggi di consegne tra agenti.
 

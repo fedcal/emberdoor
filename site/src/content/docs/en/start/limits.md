@@ -203,13 +203,15 @@ Each limit below names where the behaviour is documented.
 
 - **A program can start another one in ways the gate does not know.** The rules read the commands inside a command and those in the options that most programs use for it. An option in another form, or a command that a program reads from a file, is not seen.
 - **Pattern matching on raw text.** The Bash rules match patterns on the command string, not a
-  parsed shell. A variable, an alias or other indirection can evade a rule, and prose
+  parsed shell. Quotes, escapes and default values are read as the shell reads them. A word that only a
+  variable, an alias or a running command supplies can evade a rule, and prose
   that looks like a command can trigger one: `python3 -c "print('chmod 777 x')"` is denied by
   `chmod-777`. A heredoc body that is only written to a file (`cat > notes.md <<'EOF'`) is not
   read as commands, provided every other command of the same call is one that cannot run text or
   a file; a heredoc fed to a shell or any other program, piped onward, or written to a script the
   same call runs, is judged in full. [rm-recursive-force](/en/reference/gates/rm-recursive-force/)
-  states the exact conditions. See [Gates](/en/concepts/gates/).
+  states the exact conditions. A command too large to judge in time, for example one with several hundred
+  heredocs, is refused: split it. See [Gates](/en/concepts/gates/).
 - **The rule on Emberdoor's own settings is a guard, not a wall.** A shell command that names
   `.emberdoor/config.json`, `overrides.json` or `approvals.json` passes only when the gate can prove that it
   just reads them, so it also refuses some harmless commands. It does not see a script that writes them
