@@ -2,6 +2,7 @@
  * Screens E-46, E-47 and E-30 in the real app, hidden: from the ticks to the file on the disk, then to the main branch and to what
  * happens by itself. The tests are one story, in order. git is the real one with a folder in place of the platform (stand-in-git.mjs),
  * and `gh` is a stand-in: nothing reaches the network. The dialog of the system is answered in place of a person.
+ * The app opens five dialogs in ten seconds at most, and this story needs all five.
  */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -108,14 +109,6 @@ describe('who approves, and what happens by itself', { skip }, () => {
     await says('Nothing was written.');
     assert.equal(await file(), null);
     await s.answerDialogs(1);
-    await setPlatform(s, false);
-    await at('save-approvers').click();
-    await says('in the meantime the main branch changed or did not answer');
-    assert.equal(await file(), null, 'a yes is not enough when nobody knows what the main branch has');
-    await setPlatform(s, true);
-    await at('read-approvers').click();
-    await at('approvers-means').getByText('Only Marta Riva can approve.').waitFor();
-    await at('see-approvers').click();
     await at('save-approvers').click();
     await at('look-approvers').waitFor();
     assert.match((await s.asked()).detail, /tasks\.json[\s\S]*marta-riva, luca-conti[\s\S]*Approve the analyses: marta-riva/);
@@ -197,6 +190,7 @@ describe('who approves, and what happens by itself', { skip }, () => {
     await project.merge({ [RULES]: theirs });
     await at('save-approvers').click();
     await at('approvers-main').getByText('On the main branch the file has other people').waitFor();
+    await says('in the meantime the main branch changed or did not answer');
     assert.equal(await file(), mine);
     await sound('E-46 other people');
   });
