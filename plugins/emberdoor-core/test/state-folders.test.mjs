@@ -125,6 +125,9 @@ const AT_LEAST = {
   runtime: notLowerIn('unsupported', 'warn', 'block'),
   // A pack runs the project's own tools: only one that each folder names.
   stacks: (pair, one) => subset(pair?.packs, one?.packs),
+  // M101: refuse over warn, a checkpoint asked for no later than either folder asks for it.
+  orchestration: (pair, one) => notLower('off', 'warn', 'refuse')(pair.overlap, one.overlap) && pair.checkpointAt <= one.checkpointAt
+    && pair.contextPressure.at <= one.contextPressure.at && notLower('off', 'advised', 'required')(pair.contextPressure.checkpoint, one.contextPressure.checkpoint),
   // Recording and printing: the pair never records or prints more than one folder allows.
   hookTiming: (pair, one) => one !== false || pair === false,
   diagnose: (pair, one) => (pair?.export !== true || one?.export === true)

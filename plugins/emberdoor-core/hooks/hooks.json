@@ -91,6 +91,21 @@
             ]
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: checking what running subagents write",
+            "timeout": 15,
+            "onFailure": "block",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/dispatch-gate.mjs"
+            ]
+          }
+        ]
       }
     ],
     "PreSkillShellCommand": [
@@ -162,6 +177,20 @@
             "command": "node",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/receipt-relay.mjs"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/turn-watch.mjs"
             ]
           }
         ]

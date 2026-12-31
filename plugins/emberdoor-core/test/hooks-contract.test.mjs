@@ -173,6 +173,19 @@ function buildCases(root) {
       input: { tool_name: 'mcp__acme__send_invoice', tool_input: { to: 'someone' } },
     },
     {
+      file: 'dispatch-gate.mjs',
+      label: 'refuses a dispatch under context pressure with nothing written down',
+      eventName: 'PreToolUse',
+      input: (() => {
+        const transcript = path.join(root, 'protocol-full-context.jsonl');
+        fs.writeFileSync(transcript, `${JSON.stringify({ type: 'assistant', message: { id: 'm1', usage: { input_tokens: 900 }, content: [{ type: 'text', text: 'x' }] } })}\n`);
+        return {
+          session_id: 'protocol', transcript_path: transcript, context_window: { context_window_size: 1000 },
+          tool_name: 'Agent', tool_use_id: 'call-1', tool_input: { subagent_type: 'scout', prompt: 'Look.' },
+        };
+      })(),
+    },
+    {
       file: 'stop-verify.mjs',
       label: 'blocks a completion claim with no verification in the transcript',
       eventName: 'Stop',
@@ -237,6 +250,11 @@ describe('protocol conformance for every decision-emitting hook', () => {
     const c = cases().find((x) => x.label === 'asks before an outward connector call');
     const out = runHook(c.file, c.input, root);
     assertProtocolConformance(c.eventName, out);
+  });
+
+  test('dispatch-gate.mjs — refuses a dispatch under context pressure (PreToolUse/deny)', () => {
+    const c = cases().find((x) => x.file === 'dispatch-gate.mjs');
+    assertProtocolConformance(c.eventName, runHook(c.file, c.input, root));
   });
 
   test('stop-verify.mjs — blocks an unverified completion claim (Stop/block)', () => {
@@ -944,7 +962,7 @@ describe('subagent-firewall: opt-in, the budget arithmetic, and what may switch 
  * unreadable payload read as nothing to block. A gate now denies it — exit 2, reason on stderr
  * (test/gate-fail-closed.test.mjs covers every arm). Every other hook stays fail-safe.
  */
-const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs']);
+const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs', 'dispatch-gate.mjs']);
 
 describe('robustness: malformed JSON and missing fields never crash a hook; non-gates never write to stderr', () => {
   for (const file of ALL_HOOK_FILES) {

@@ -8,6 +8,7 @@
 
 import fs from 'node:fs';
 import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
+import { ORCHESTRATION_RULE, orchestrationSettings } from './orchestration/settings.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
@@ -82,7 +83,7 @@ export function policyChain(cwd) {
 }
 
 /** The settings every governing project level votes on; the others are the nearest level's own. */
-const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale'];
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale', 'orchestration'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
@@ -106,6 +107,7 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBefor
  *    which lib/scales.mjs resolves to the strictest.
  *  - `defaultBranchCommit`: `deny` over `ask` over `off`.
  *  - `runtime.unsupported`: `block` when ANY vote is `block` (lib/preflight.mjs).
+ *  - `orchestration`: the strictest of each setting (lib/orchestration/settings.mjs).
  *  - overrides and approvals: see policyOverride() and policyApproval(): an entry counts only when
  *    EVERY governing `.emberdoor/` has it active.
  * `root` (where metrics go) is the nearest `.emberdoor/` with a config.json; `top` is the outermost.
@@ -241,6 +243,8 @@ function configDefaults() {
     tdd: { level: 'warn', failFirst: true },
     // M100: write a `hook_timing` event (duration only, no command, no path) per hook run.
     hookTiming: true,
+    // M101: what the dispatch of subagents and their turns are held to (lib/orchestration/settings.mjs).
+    orchestration: orchestrationSettings(),
   };
 }
 
@@ -345,6 +349,7 @@ const CONFIG_RULES = {
     check: validTdd,
     expected: 'an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks)',
   },
+  orchestration: ORCHESTRATION_RULE,
   // M104: the stack packs this project chose. Absent means none: a pack that matches is proposed, never run.
   stacks: {
     check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'packs') && Array.isArray(v.packs)
@@ -437,6 +442,7 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
   // A partial object keeps the defaults of the sub-keys it does not name.
   merged.verify = { ...defaults.verify, ...merged.verify };
   merged.tdd = { ...defaults.tdd, ...merged.tdd };
+  merged.orchestration = orchestrationSettings(merged);
 
   merged.memoryRetrieval = { ...defaults.memoryRetrieval };
   if ('memoryRetrieval' in raw) {
