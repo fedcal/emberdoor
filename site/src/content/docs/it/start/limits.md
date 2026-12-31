@@ -234,6 +234,10 @@ Ogni limite indica dove il comportamento è documentato.
   spegne tutti i rilevatori. Un segreto in un altro formato passa.
 - **I gate si possono disattivare, per scelta.** `enforcement: off` e `.emberdoor/overrides.json`
   esistono apposta. Un utente che spegne i propri gate è un comportamento documentato.
+- **Lo spegnimento degli hook viene registrato, non impedito.** Quando la modifica la fa Claude,
+  [hooks-off](/it/reference/gates/hooks-off/) ti chiede conferma. Quando un file di impostazioni cambia durante una
+  sessione, chiunque l'abbia cambiato, Emberdoor scrive anche una riga nelle sue metriche. La riga non dice chi ha fatto
+  la modifica, e una modifica fatta senza sessioni aperte non ne lascia. Vedi [Hook](/it/reference/hooks/#configchange).
 - **Se `node` non parte, ogni chiamata sottoposta a gate viene bloccata.** I gate eseguono `node`
   dal tuo `PATH`. Gli [Hook](/it/reference/hooks/) descrivono il ripristino.
 - **È Claude Code a scegliere quale `node` avvia gli hook e il server MCP.** Emberdoor scrive `node`, e

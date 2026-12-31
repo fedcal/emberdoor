@@ -413,6 +413,24 @@ stampa nulla. Non afferma nulla sulla cache del prompt.
 
 ---
 
+### `ConfigChange`
+
+Solo registrazione. Claude Code avvia questo evento quando un file di impostazioni cambia durante una sessione,
+prima di caricare la modifica. L'hook scrive una riga `settings_change`, chiunque abbia fatto la modifica, e non la
+blocca mai:
+
+- `source`: `user_settings`, `project_settings`, `local_settings` o `policy_settings`;
+- `holds`: che cosa dice ora il file. `all-hooks-off`, `plugin-off` (un plugin di Emberdoor è a `false`),
+  `nothing-off`, `no-file`, oppure `unread` quando non è stato possibile leggerlo;
+- `pluginsOn` e `pluginsOff`: quanti plugin di Emberdoor il file accende e spegne.
+
+L'evento non dice chi ha fatto la modifica né che cosa conteneva prima il file, quindi non lo dice nemmeno la riga.
+Se la voce di un plugin è stata tolta, `pluginsOn` è più basso che nella riga precedente con la stessa origine. Non
+c'è una riga per una modifica fatta senza sessioni aperte, per `--settings`, o per ciò che
+[Claude Code applica senza questo evento](https://code.claude.com/docs/en/hooks), come una modifica fatta con
+`/permissions` o `/model` nella stessa sessione. Il comportamento viene da quella pagina, letta il 2026-12-31; non è
+stato misurato in una sessione reale.
+
 ## Cosa legge e scrive ogni script
 
 I percorsi sono relativi alla radice del progetto. "Metrica" significa una riga aggiunta a
@@ -447,6 +465,7 @@ caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quel
 | `precompact-persist.mjs` | niente | testo semplice su stdout, passato al riassuntore della compattazione |
 | `session-end.mjs` | gli eventi d'uso in `.emberdoor/metrics/`, `tokenBudgets` | metrica `session_end`, con `budgetWarnings` se un budget è superato; lo stesso avviso su stderr |
 | `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch` |
+| `settings-change.mjs` | il payload di `ConfigChange` e il file di impostazioni che nomina | metrica `settings_change` |
 
 Con `enforcement: "off"`, o prima di `emberdoor init`, gli hook bloccanti non esprimono alcun parere e non scrivono nulla.
 

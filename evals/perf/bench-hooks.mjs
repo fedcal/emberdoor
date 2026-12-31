@@ -116,6 +116,7 @@ const CASES = [
   C('precompact-persist', 'emberdoor-core', 'precompact-persist.mjs', 'PreCompact', '', { hook_event_name: 'PreCompact', trigger: 'auto', session_id: SESSION }),
   C('session-end', 'emberdoor-core', 'session-end.mjs', 'SessionEnd', '', { hook_event_name: 'SessionEnd', reason: 'other', session_id: SESSION }),
   C('model-switch', 'emberdoor-core', 'model-switch.mjs', 'PostModelSwitch', '', { hook_event_name: 'PostModelSwitch', session_id: SESSION }),
+  C('settings-change', 'emberdoor-core', 'settings-change.mjs', 'ConfigChange', 'project_settings', { hook_event_name: 'ConfigChange', source: 'project_settings', file_path: path.join(proj, '.claude', 'settings.json'), session_id: SESSION }),
   C('action-ledger:bash', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUse', 'Bash', post('Bash', { command: 'npm test' })),
   C('action-ledger:outward-bash', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUse', 'Bash', post('Bash', { command: 'git push origin feature' })),
   C('action-ledger:mcp', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUse', 'mcp__slack__send_message', post('mcp__slack__send_message', { text: 'hi' })),

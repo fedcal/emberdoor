@@ -87,10 +87,10 @@ them can deny a call or ask before it runs:
 | `stop-verify.mjs` | emberdoor-core | `Stop`, `SubagentStop` | Refuses a turn that says one of a short list of phrases, such as "all tests pass", with no passing check it knows; records every other claim in a receipt |
 | `guard-claims.mjs` | emberdoor-growth | `PreToolUse` (Write, Edit) | Outbound copy carrying an unsourced claim |
 
-The other twelve scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,
+The other thirteen scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,
 `validate-contract.mjs` (reports contract errors back to the agent), `track-read.mjs`,
 `lateral-inject.mjs`, `precompact-persist.mjs`, `session-end.mjs`, `model-switch.mjs`,
-`permission-denied.mjs` and `receipt-relay.mjs` in emberdoor-core, `action-ledger.mjs` in
+`permission-denied.mjs`, `settings-change.mjs` and `receipt-relay.mjs` in emberdoor-core, `action-ledger.mjs` in
 emberdoor-business and `record.mjs` in emberdoor-office. Per-gate behaviour is on the site under
 [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/).
 

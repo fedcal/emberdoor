@@ -393,6 +393,23 @@ line to stderr; it never blocks. See [Token accounting](/en/reference/token-acco
 Record-only. Writes one `model_switch` event (`session`, `from`, `to`, switch source) and prints
 nothing. It makes no claim about the prompt cache.
 
+### `ConfigChange`
+
+Record-only. Claude Code starts this event when a settings file changes during a session, before it loads
+the change. The hook writes one `settings_change` row, whoever made the change, and never blocks it:
+
+- `source`: `user_settings`, `project_settings`, `local_settings` or `policy_settings`;
+- `holds`: what the file says now. `all-hooks-off`, `plugin-off` (a plugin of Emberdoor is set to `false`),
+  `nothing-off`, `no-file`, or `unread` when it could not be read;
+- `pluginsOn` and `pluginsOff`: how many plugins of Emberdoor the file switches on and off.
+
+The event does not say who made the change, or what the file held before, so the row does not either. If the
+entry of a plugin was taken away, `pluginsOn` is lower than in the row before for the same source. There is no
+row for a change made while no session was open, for `--settings`, or for what
+[Claude Code applies without this event](https://code.claude.com/docs/en/hooks), such as a change made with
+`/permissions` or `/model` in the same session. The behaviour comes from that page, read on 2026-12-31; it was not
+measured in a live session.
+
 ## Environment hooks
 
 Emberdoor registers none. The `WorktreeCreate` event exists and Emberdoor deliberately leaves it alone:
@@ -434,6 +451,7 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |
 | `session-end.mjs` | `.emberdoor/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch` |
+| `settings-change.mjs` | the `ConfigChange` payload and the settings file it names | metric `settings_change` |
 
 Under `enforcement: "off"`, or before `emberdoor init`, the blocking hooks return no opinion and write nothing.
 

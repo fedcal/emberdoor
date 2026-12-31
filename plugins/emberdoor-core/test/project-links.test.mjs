@@ -154,6 +154,7 @@ const HOOKS = [
   { name: 'connector-gate', payload: { hook_event_name: 'PreToolUse', tool_name: 'mcp__slack__send_message', tool_input: {} }, says: /"permissionDecision":"ask"/ },
   { name: 'subagent-firewall', payload: { hook_event_name: 'SubagentStop', agent_type: 'x', last_assistant_message: 'word '.repeat(4000) }, says: /"decision":"block"/ },
   { name: 'session-end', payload: { hook_event_name: 'SessionEnd', reason: 'logout' } },
+  { name: 'settings-change', payload: { hook_event_name: 'ConfigChange', source: 'user_settings' } },
   { name: 'model-switch', payload: { hook_event_name: 'PostModelSwitch', from_model: 'a', to_model: 'b' } },
   { name: 'guard-claims', plugin: 'emberdoor-growth', payload: { hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: 'marketing/landing.md', content: 'We are the number one platform, trusted by 10,000 companies, and 300% faster.' } }, decides: true },
 ];

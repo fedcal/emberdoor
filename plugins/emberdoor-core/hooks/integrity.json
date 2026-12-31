@@ -6,7 +6,7 @@
     "hooks/connector-gate.mjs": "a294a9f150371fee2b9d1be2dbf517a166727e3c2a4c7d036ac135ca05e636ad",
     "hooks/guard-bash.mjs": "2bb83c012289509ee74dd3b61e7cf61338de497a0c8f327a44086ffbfa71c2fe",
     "hooks/guard-write.mjs": "55cb51bc7836e928198ba3ea86890ec4292a94f10202e9d977da92bac35434bf",
-    "hooks/hooks.json": "9fbfe1a163f431daad2e52ee08ff21c576ff1fc598d74c217fe23d3bf56b1961",
+    "hooks/hooks.json": "45798f8da17151e4cc76c5b69a33a65653e26fd04e6e0d523e67464a7f360d4f",
     "hooks/lateral-inject.mjs": "6f0a4bc30c8dc5e2fbef49dc73d8832074c65fcdda357a3cd0f8055d90caff78",
     "hooks/model-switch.mjs": "eaa5da8d84f9eca7a3c66265829ddbafbc60388fdba5b87834af6ff781c130c9",
     "hooks/permission-denied.mjs": "efb7b254d619042691631efc61d0b46611d751baffb417389a0761b534be702d",
@@ -15,6 +15,7 @@
     "hooks/receipt-relay.mjs": "f455587a1a9262c006021e94d818301316cfd052ab453f7025e6e6959fa2784c",
     "hooks/session-end.mjs": "6d212bbd119e52f782e20feeb4eb4f60b6830d20e496f5a5ef85dcd489c4e56b",
     "hooks/session-start.mjs": "681529c193fff8283fb99c20d377b589f594a59a09824b58cae43cc090851c41",
+    "hooks/settings-change.mjs": "07d6b66e539901e374a3423a3006f54d33f0bd216b7afcf9d9a95d4d2f8890ae",
     "hooks/stop-verify.mjs": "c7defc51fc4a4a3a5e6694e7447bd0699df2107a5026642b0f07c1e27cbcb4d4",
     "hooks/strike-check.mjs": "f5d641985279d3d4e2b4300edc951a6d58efef1288fd121b2d1f7454849f3562",
     "hooks/subagent-firewall.mjs": "ac853bbb4e8cf63aeb7ba0d9e6ab4bd8a96cf64534d75440e1683ed3f6f38d8a",
@@ -48,7 +49,7 @@
     "lib/heredoc-data.mjs": "ba03b5132ee6a6a9bc2f1003a2cf189e408f9b26439e62fe01c01f202117884f",
     "lib/hidden-exit.mjs": "dbeed4747da7faf2bafeef17403df9d85691dd25a305b04aafa0e9f548580b95",
     "lib/hook-end.mjs": "7435541460b26cbcabcb367827b563bb3eb86168abea0b0c823dfd5c5ff772d7",
-    "lib/hooks-off.mjs": "d2b960b0242a667f361df89bf612fbff7c4761205ffc8d66471a6a1573480e65",
+    "lib/hooks-off.mjs": "5c80822c538e11b0dcaf285e580548a28a4ae71d901efd1231b07706ffce71db",
     "lib/inner-texts.mjs": "d6b92a980ea181278b273ca3c8876e6f581790f2dcc5a7a4b2468668e8ee1693",
     "lib/integrity.mjs": "fe46b04381480f2c7a3a9c5d5b2c54c1aa657d980c8a248254a0aa306c4f2d6f",
     "lib/judge-budget.mjs": "ea77a45e6e4fb852fa90f9b56e294cf70454345e6285888c95bda0133112eea7",
@@ -128,6 +129,7 @@
     "scripts/win-spawn.mjs": "03f69efd5b0c3d7a22acbc852c7943b728ca74bb363c52f221fc1475e6943a59"
   },
   "entries": {
+    "ConfigChange#0.0": "f423a9592fce68fb2f3596a3a35a4642c831bbf0e2f80687af7735086a29392e",
     "PermissionDenied#0.0": "b68ac1057382e4dff78208d9b9431092bfcd5bcf7e505066f0c8ac63106451fe",
     "PostModelSwitch#0.0": "fa916b09b255b4f2041ada1a32f3028fef21f3d01772225427ef169c21c9515d",
     "PostToolUse#0.0": "d83fb38b834760c0c22ba171aa5f7b30d1c25bd225df24d7e48335a594ceff24",

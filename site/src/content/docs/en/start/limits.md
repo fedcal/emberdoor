@@ -229,6 +229,10 @@ Each limit below names where the behaviour is documented.
   detector off. A secret in another format passes.
 - **Gates can be disabled by design.** `enforcement: off` and `.emberdoor/overrides.json` exist on
   purpose. A user switching off their own gates is documented behaviour.
+- **Switching the hooks off is recorded, not prevented.** When Claude makes the change, [hooks-off](/en/reference/gates/hooks-off/)
+  asks you. When a settings file changes during a session, whoever changed it, Emberdoor also writes a row in its
+  metrics. The row does not say who made the change, and a change made while no session is open leaves none.
+  See [Hooks](/en/reference/hooks/#configchange).
 - **If `node` cannot start, every gated call is blocked.** The gates run `node` from your `PATH`.
   [Hooks](/en/reference/hooks/) describes the recovery.
 - **Claude Code chooses which `node` starts the hooks and the MCP server.** Emberdoor names `node`, and

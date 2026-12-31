@@ -179,4 +179,5 @@ Exit `0` se misurato, `2` se il registro non è leggibile. Un gate che scatta di
 | `lateral-inject.mjs` | `SubagentStart` | Invia la scheda del protocollo laterale agli agenti pilota se `lateral.enabled` è `true` |
 | `precompact-persist.mjs` | `PreCompact` | Chiede di scrivere in memoria le decisioni non registrate |
 | `model-switch.mjs` | `PostModelSwitch` | Registra una metrica `model_switch` |
+| `settings-change.mjs` | `ConfigChange` | Registra che un file di impostazioni di Claude Code è cambiato e se ora spegne i gate |
 | `session-end.mjs` | `SessionEnd` | Registra una riga di telemetria (budget 1,5 s) |

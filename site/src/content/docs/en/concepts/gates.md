@@ -174,4 +174,5 @@ Exit `0` when measured, `2` when the log cannot be read. A gate that fires const
 | `lateral-inject.mjs` | `SubagentStart` | Sends the lateral protocol card to pilot agents when `lateral.enabled` is `true` |
 | `precompact-persist.mjs` | `PreCompact` | Asks for unrecorded decisions to be written to memory |
 | `model-switch.mjs` | `PostModelSwitch` | Records a `model_switch` metric |
+| `settings-change.mjs` | `ConfigChange` | Records that a settings file of Claude Code changed and whether it now switches the gates off |
 | `session-end.mjs` | `SessionEnd` | Records one telemetry line (budget 1.5 s) |
