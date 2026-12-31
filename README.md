@@ -126,7 +126,7 @@ ls -d plugins/*/.claude-plugin | wc -l # 33 plugins
 ls -d plugins/*/agents/* | wc -l        # 116 agents
 ls -d plugins/*/skills/* | wc -l        # 141 skills
 ls plugins/emberdoor-core/schemas | wc -l # 26 schemas
-node --test 'plugins/*/test/*.test.mjs' # 10884 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 11616 tests, 0 failures
 ```
 
 The test count was measured on 2026-12-31 (macOS, Node v26.13.1, 545 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
