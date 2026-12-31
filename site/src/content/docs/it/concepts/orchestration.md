@@ -206,8 +206,14 @@ Che cosa non fa:
 
 Un subagente che ha finito non tiene più nulla, e un messaggio lo fa ripartire. Perciò lo stesso gate guarda
 `SendMessage`: il subagente riprende i suoi file, oppure il messaggio viene rifiutato, oppure viene chiesto a te, secondo
-la tabella qui sopra. La documentazione di Claude Code dice che gli hook vedono tutti gli strumenti integrati tranne uno, che non
-è questo. L'hook è stato provato da solo, non ancora in una sessione reale.
+la tabella qui sopra. Un messaggio con una riga `Writes:` viene confrontato anche quando il subagente è ancora al lavoro;
+senza quella riga, un messaggio a un subagente al lavoro passa.
+
+Il subagente si può indicare con il suo id o con il nome che gli è stato dato all'avvio. In una sessione in cui sono stati dichiarati dei
+file, viene chiesto a te quando nessun subagente ha quel nome, o quando lo hanno in due.
+
+La documentazione di Claude Code dice che gli hook vedono tutti gli strumenti integrati tranne uno, che non è `SendMessage`.
+L'hook è stato provato da solo. In una sessione reale non si è ancora visto passare né un messaggio né un nome.
 
 ## Prima che finiscano i turni o il contesto
 
@@ -223,12 +229,22 @@ della finestra, non viene misurato nulla.
 
 `emberdoor orchestration report` stampa per ogni ondata quanti subagenti hanno lasciato lavoro su disco, quanti sono stati
 fermati al loro limite e quanto lavoro interrotto è stato recuperato. Il lavoro conta come recuperato solo se il subagente, o uno
-successivo, lo ha finito e se quando lanci il report il lavoro c'è: un artefatto sulla blackboard o un commit su un branch.
+successivo, lo ha finito e se quando lanci il report il lavoro c'è tutto: ogni artefatto sulla blackboard, ogni commit su un branch.
+Se di due commit uno è stato buttato, il report scrive «a part of its work: 1 of 2» e non lo conta come recuperato.
 
-Un commit è del subagente solo se non c'era quando il subagente è partito, e se git lo ha nominato nell'output di un
-suo comando oppure se sta nel worktree creato per lui. Dopo un amend, uno squash o un rebase il report cerca il
-contenuto invece dell'id. Quando nessuno può saperlo, come con `git commit --quiet` in una cartella usata anche da altri, il
-report dice «not known» e non lo conta né come recuperato né come perso.
+Un commit è del subagente solo se valgono tutte queste condizioni:
+
+- non c'era quando il subagente è partito, e nemmeno il suo contenuto era su un altro branch;
+- è stato fatto mentre girava un comando del subagente;
+- git lo ha nominato nell'output di quel comando, oppure è stato fatto nel worktree creato per il subagente. Un commit soltanto
+  scaricato da altri non conta.
+
+Dopo un amend, uno squash o un rebase il report cerca il contenuto invece dell'id. Quando nessuno può saperlo, il report scrive «not
+known» e lascia il subagente fuori dalla percentuale. Succede con `git commit --quiet` in una cartella usata anche da altri, con un commit
+in un repository dentro questo, e quando il worktree è stato rimosso prima che l'arresto fosse registrato.
+
+Un caso non si vede affatto: un commit silenzioso in un repository altrove sul disco, o in un worktree che il subagente ha creato e
+poi rimosso insieme al suo branch. In quel caso sembra che il subagente non abbia lasciato nulla.
 
 ## Cicli che hanno una fine
 

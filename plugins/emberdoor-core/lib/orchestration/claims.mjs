@@ -23,7 +23,8 @@
  * stand in the way, and while the child runs that part is the child's.
  *
  * An agent that is over holds nothing, and a message starts it again. So a message to it is judged like a dispatch: a new
- * claim, `again` naming the call that sent the agent out, with the files that one declared.
+ * claim, `again` naming the call that sent the agent out, with the files that one declared. A message can name the agent as
+ * its dispatch did: `{ call, name }` is a line of its own, written for every dispatch that gives a name.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,18 +36,20 @@ export const START_MS = 2 * 60_000;
 export const ANSWERS = Object.freeze(['go', 'ask', 'refused']);
 
 const isClaim = (c) => typeof c?.id === 'string' && (c.again === undefined || typeof c.again === 'string') && Array.isArray(c.writes) && c.writes.every((w) => typeof w === 'string') && Number.isFinite(c.at);
+const isName = (c) => typeof c?.call === 'string' && typeof c.name === 'string';
 const isAnswer = (c) => typeof c?.id === 'string' && ANSWERS.includes(c.answer);
 
 /** The call that sent out the agent of this claim. */
 const originOf = (c) => c.again ?? c.id;
 
-/** `{ claims, damaged }`: the claims in their order, each with its `answer`, and how many lines cannot be read. */
+/** `{ claims, names, damaged }`: the claims in their order, each with its `answer`, the names given, and how many lines cannot be read. */
 export function parseJournal(text) {
   const lines = String(text ?? '').split('\n').filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } });
   const answers = new Map(lines.filter(isAnswer).map((a) => [a.id, a.answer]));
   return {
     claims: lines.filter(isClaim).map((c) => ({ ...c, answer: answers.get(c.id) ?? null })),
-    damaged: lines.filter((l) => !isClaim(l) && !isAnswer(l)).length,
+    names: lines.filter(isName),
+    damaged: lines.filter((l) => !isClaim(l) && !isAnswer(l) && !isName(l)).length,
   };
 }
 
@@ -67,7 +70,7 @@ function agentsIn(dir) {
     try {
       const meta = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       const id = /^agent-(.+)\.meta\.json$/.exec(f)?.[1];
-      return id && typeof meta.toolUseId === 'string' ? [{ call: meta.toolUseId, id, parent: typeof meta.parentAgentId === 'string' ? meta.parentAgentId : null }] : [];
+      return id && typeof meta.toolUseId === 'string' ? [{ call: meta.toolUseId, id, parent: typeof meta.parentAgentId === 'string' ? meta.parentAgentId : null, name: typeof meta.name === 'string' ? meta.name : null }] : [];
     } catch { return []; }
   });
 }
@@ -87,8 +90,8 @@ function toldItStopped(transcript, offset, agentId) {
 
 const is = (state, why = null) => ({ state, why });
 
-/** What the session's files say about its subagents: `{ stateOf(claim), ancestorsOf(claim), agentOf(id) }`. */
-export function sessionOf({ transcriptPath, silentMinutes, claims, now = Date.now() }) {
+/** What the session's files say about its subagents: `{ stateOf(claim), ancestorsOf(claim), callsOf(to) }`. */
+export function sessionOf({ transcriptPath, silentMinutes, claims, names = [], now = Date.now() }) {
   const dir = typeof transcriptPath === 'string' && transcriptPath ? subagentsDir(expandHome(transcriptPath)) : null;
   const agents = dir ? agentsIn(dir) : [];
   const byCall = new Map(agents.map((a) => [a.call, a]));
@@ -137,7 +140,15 @@ export function sessionOf({ transcriptPath, silentMinutes, claims, now = Date.no
     }
     return found;
   }
-  return { stateOf, ancestorsOf, agentOf: (id) => byId.get(id) ?? null };
+  /** The calls that sent out the agent with this id or this name. More than one: the name was given twice. */
+  function callsOf(to) {
+    if (byId.has(to)) return [byId.get(to).call];
+    const calls = [...new Set([...names.filter((n) => n.name === to).map((n) => n.call), ...agents.filter((a) => a.name === to).map((a) => a.call)])];
+    const started = calls.filter((c) => byCall.has(c));
+    // Refused, or not let go by the person: no agent has the name from that call.
+    return started.length ? started : calls.filter((c) => byClaim.get(c)?.answer !== 'refused');
+  }
+  return { stateOf, ancestorsOf, callsOf };
 }
 
 /**

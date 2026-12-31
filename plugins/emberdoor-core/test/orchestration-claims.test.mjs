@@ -241,7 +241,59 @@ describe('an agent that is sent a message again', () => {
     const s = over(root);
     s.agent('w1', 'c9', [prompt(), uses('Read')]);
     s.agent('a1', 'c1', [prompt(), uses('Read')]);
-    for (const to of ['a1', 'w1', 'main', 'nobody', undefined]) assert.equal(hook('dispatch-gate.mjs', root, send(s, to)), null, String(to));
+    for (const to of ['a1', 'w1', 'main', undefined]) assert.equal(hook('dispatch-gate.mjs', root, send(s, to)), null, String(to));
+  });
+
+  const named = (s, id, name, writes) => { const d = dispatch(s, id, writes); return { ...d, tool_input: { ...d.tool_input, name, ...(writes ? {} : { prompt: 'look' }) } }; };
+
+  test('addressed by the name it was sent out with, it is judged as by its id', () => {
+    const root = project();
+    const s = session();
+    hook('dispatch-gate.mjs', root, named(s, 'c1', 'builder', 'a.ts'));
+    s.agent('a1', 'c1', [prompt(), says()]);
+    hook('dispatch-gate.mjs', root, dispatch(s, 'c2', 'a.ts'));
+    s.agent('b1', 'c2', [prompt(), uses('Read')]);
+    assert.match(denialOf(hook('dispatch-gate.mjs', root, send(s, 'builder'))) ?? '', /a\.ts, given to scout/);
+    s.agent('b1', 'c2', [prompt(), says()]);
+    assert.equal(decision(hook('dispatch-gate.mjs', root, send(s, 'builder'))), 'go');
+    assert.ok(denialOf(hook('dispatch-gate.mjs', root, dispatch(s, 'c3', 'a.ts'))), 'and it holds the file again');
+  });
+
+  test('one that declared nothing is known by its name too, also when only the runtime wrote the name down', () => {
+    const root = project();
+    const s = over(root);
+    assert.equal(hook('dispatch-gate.mjs', root, named(s, 'c5', 'reader')), null);
+    s.agent('r1', 'c5', [prompt(), says()]);
+    s.agent('r2', 'c6', [prompt(), says()], 'scout', { name: 'other-reader' });
+    for (const to of ['reader', 'other-reader']) assert.equal(hook('dispatch-gate.mjs', root, send(s, to)), null, to);
+  });
+
+  test('a name nobody was given, or that two were given, is a question; a dispatch that was refused gave no name', () => {
+    const root = project();
+    const s = over(root);
+    const unknown = hook('dispatch-gate.mjs', root, send(s, 'nobody'));
+    assert.equal(decision(unknown), 'ask');
+    assert.match(unknown.hookSpecificOutput.permissionDecisionReason, /which subagent "nobody" is/);
+    hook('dispatch-gate.mjs', root, named(s, 'c2', 'twin', 'b.ts'));
+    s.agent('t1', 'c2', [prompt(), uses('Read')]);
+    assert.ok(denialOf(hook('dispatch-gate.mjs', root, named(s, 'c3', 'twin', 'b.ts'))));
+    assert.equal(hook('dispatch-gate.mjs', root, send(s, 'twin')), null, 'one only');
+    hook('dispatch-gate.mjs', root, named(s, 'c4', 'twin', 'c.ts'));
+    s.agent('t2', 'c4', [prompt(), uses('Read')]);
+    assert.equal(decision(hook('dispatch-gate.mjs', root, send(s, 'twin'))), 'ask');
+  });
+
+  test('a message that gives one at work a file of another one at work is refused, and a free file is then its own', () => {
+    const root = project();
+    const s = session();
+    for (const [id, call, file] of [['a1', 'c1', 'a.ts'], ['b1', 'c2', 'b.ts']]) {
+      hook('dispatch-gate.mjs', root, dispatch(s, call, file));
+      s.agent(id, call, [prompt(), uses('Read')]);
+    }
+    const give = (file) => hook('dispatch-gate.mjs', root, send(s, 'a1', { tool_input: { to: 'a1', message: `Writes: ${file}` } }));
+    assert.match(denialOf(give('b.ts')) ?? '', /b\.ts, given to scout/);
+    assert.equal(decision(give('c.ts')), 'go');
+    for (const [call, file] of [['c3', 'c.ts'], ['c4', 'a.ts']]) assert.ok(denialOf(hook('dispatch-gate.mjs', root, dispatch(s, call, file))), file);
   });
 
   test('is not stopped by the files of the agent it works for, whoever sends the message', () => {

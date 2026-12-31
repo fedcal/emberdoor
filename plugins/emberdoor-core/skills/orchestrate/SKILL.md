@@ -49,6 +49,7 @@ gate nobody could ever execute.
 Before step 1, look for subagents of an earlier wave you may start again with `SendMessage`: one that has ended holds
 no files any more, and a message makes it write again. Check that nobody was given its files since. The gate
 refuses such a message, or asks the person, when the subagent declared its files; one that declared none is not checked.
+Address it by its id. To give a subagent more files, put a `Writes:` line in the message.
 
 1. **Recall.** `memory_search` for prior decisions in this area. Contradicting a recorded decision
    without acknowledging it invalidates the whole run.

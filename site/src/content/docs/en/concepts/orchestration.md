@@ -193,9 +193,14 @@ What this does not do:
 - `orchestration.overlap` set to `"warn"` only says so, and `"off"` does not look.
 
 A subagent that is over holds nothing, and a message starts it again. So the same gate looks at `SendMessage`: the
-subagent takes its files again, or the message is refused, or you are asked, by the table above. Claude Code's
-documentation says that hooks see every built-in tool but one, and this is not that one. The hook was tested by itself, not
-yet in a live session.
+subagent takes its files again, or the message is refused, or you are asked, by the table above. A message with a
+`Writes:` line is compared also when the subagent is still at work; without one, a message to a subagent at work is let through.
+
+The subagent can be addressed by its id or by the name it was sent out with. In a session where files were declared, you are asked
+about a name that no subagent was given, or that two were given.
+
+Claude Code's documentation says that hooks see every built-in tool but one, and `SendMessage` is not that one. The hook was
+tested by itself. Neither a message nor a name has been seen going through it in a live session.
 
 ## Before the turns or the context run out
 
@@ -210,12 +215,22 @@ is measured.
 
 `emberdoor orchestration report` prints for each wave how many subagents left work on disk, how many were stopped at
 their limit, and how much interrupted work was salvaged. Work counts as salvaged only if the subagent, or a later one, finished
-it and its work is there when you run the report: an artifact on the blackboard, or a commit on a branch.
+it and all its work is there when you run the report: each artifact on the blackboard, each commit on a branch. If one of two
+commits was thrown away, the report says "a part of its work: 1 of 2" and does not count it as salvaged.
 
-A commit is the subagent's only if it was not there when the subagent started, and git named it in the output of the
-subagent's own command or it is in the worktree made for it. After an amend, a squash or a rebase the report
-looks for the content instead of the id. When nobody can tell, as with `git commit --quiet` in a folder that others use
-too, the report says "not known" and counts it neither as saved nor as lost.
+A commit is the subagent's only if all of this holds:
+
+- it was not there when the subagent started, and neither was its content on another branch;
+- it was made while a command of the subagent ran;
+- git named it in the output of that command, or it was made in the worktree created for the subagent. A commit that was only
+  pulled in does not count.
+
+After an amend, a squash or a rebase the report looks for the content instead of the id. When nobody can tell, the report says "not
+known" and leaves the subagent out of the percentage. That happens with `git commit --quiet` in a folder that others use too, with a
+commit in a repository inside this one, and when the worktree was removed before the stop was recorded.
+
+One case is not seen at all: a quiet commit in a repository elsewhere on your disk, or in a worktree the subagent made and then removed
+together with its branch. The subagent then seems to have left nothing.
 
 ## Loops with an end
 
