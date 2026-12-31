@@ -1,11 +1,13 @@
 /**
- * The text of ISO, IEC and CIS standards is never repeated: identifiers and our own words only. The old titles and sentences
+ * The text of ISO, IEC, CIS, PCI SSC and AICPA is never repeated: identifiers and our own words only. The old titles and sentences
  * are kept here as SHA-256, so that this file does not repeat them either.
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const read = (rel) => readFileSync(new URL(`../../../${rel}`, import.meta.url), 'utf8');
 const PACK = 'plugins/emberdoor-legal/packs/global-baseline.json';
@@ -13,6 +15,7 @@ const PAGES = ['en', 'it'].map((l) => `site/src/content/docs/${l}/reference/pack
 const digest = (text) => createHash('sha256').update(text.replace(/\s+/g, ' ').trim().toLowerCase()).digest('hex');
 const pack = JSON.parse(read(PACK));
 const iso = pack.controls.filter((c) => c.controlId.startsWith('gbl-iso'));
+const sold = pack.controls.filter((c) => /^gbl-(?:iso|soc2)/.test(c.controlId));
 
 /** The control ids that records of projects already hold, and what each one points to. */
 const POINTS_TO = {
@@ -53,6 +56,9 @@ const OLD_TITLES = new Set([
   'e9d6249651ce9a22366c03107f22bdf2291f2fca87b0c350eed056c602353095',
 ]);
 const OLD_SENTENCES = new Set([
+  'ecdaab0fa9c7516d0f50b7608f906f83f7ea89c67bbb020b091f991ac3597736',
+  'e0440f8b4bc3e548491a7ea20682e89b835edddb0c8987c453b5db355c3a778d',
+  '2fd39cc7d2b4ea9565fcb9e7f1c5b77bf8756ebf8b961fb74585c1d51cac6688',
   '909ba43d23e420bd846147ac05083c848f6ebb23c22967c264347b0ce7945ba1',
   '5821e2c94cb4a33a43824779a64f7a45a3a86318977655c0d22a5b5878839602',
   '6797dc4b0e8ffc36356e5905ddb297c139553fa00d8f3df3a79df6f00a60311c',
@@ -78,6 +84,15 @@ test('the ISO controls keep their ids and their numbers', () => {
 test('no title and no sentence of ISO/IEC 27001 or 27701 stands in the pack', () => {
   assert.deepEqual(iso.filter((c) => inBrackets(c.instrument).some((t) => OLD_TITLES.has(digest(t)))).map((c) => c.controlId), []);
   assert.deepEqual(iso.filter((c) => OLD_SENTENCES.has(digest(c.requirement))).map((c) => c.controlId), []);
+  assert.deepEqual(sold.filter((c) => OLD_SENTENCES.has(digest(c.requirement))).map((c) => c.controlId), []);
+});
+
+test('each control of a text that is sold says that the text was not read, and that the check is ours', () => {
+  assert.equal(sold.length, 20);
+  for (const c of sold) {
+    assert.equal(c.unverifiedCitation, true, c.controlId);
+    assert.match(c.requirement, /^Not verified: the text [^.]+\. Our own check, not what a (?:clause|control|criterion) says: /, c.controlId);
+  }
 });
 
 test('the generated pages of the packs do not repeat a title either', () => {
@@ -88,6 +103,9 @@ test('the generated pages of the packs do not repeat a title either', () => {
   }
 });
 
-test('neither the pack nor the roadmap sends anybody to a page of the ISO site', () => {
-  for (const file of [PACK, 'ROADMAP.md', ...PAGES]) assert.doesNotMatch(read(file), /\biso\.org\b/i, file);
+test('no file that is published sends anybody to the ISO site', () => {
+  const files = spawnSync('git', ['ls-files', 'ROADMAP.md', 'docs', 'plugins', 'site/src', 'scripts/data'], { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', timeout: 20_000 });
+  assert.equal(files.status, 0, files.stderr);
+  const found = files.stdout.split('\n').filter((f) => /\.(?:md|mdx|json|mjs)$/.test(f) && /\b(?:www|committee)\.iso\.org\b/i.test(read(f)));
+  assert.deepEqual(found, []);
 });

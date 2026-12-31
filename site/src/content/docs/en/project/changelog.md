@@ -17,10 +17,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Changed
 
-- **The `global-baseline` pack describes the controls of ISO/IEC 27001 and ISO/IEC 27701 in our own words.** Until now it
-  repeated the titles of 15 Annex A controls and sentences close to the standard, which is sold. The numbers and the control
-  ids are the same, so the records you already have still match. Links to the ISO site are gone from the pack: a standard is
-  named by its number. To read the exact words, use your own copy.
+- **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
+  it repeated the titles of 15 Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
+  not read and that the check is ours. For the exact words, use your own copy.
+- **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
 
 ## [0.3.9] — 2026-12-31
 

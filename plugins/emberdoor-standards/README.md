@@ -68,7 +68,7 @@ This plugin registers no hooks.
 ## Configuration
 
 <!-- gen:config:start -->
-emberdoor-standards reads no key of its own from the project config under `.emberdoor/`. It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), licence ODC-By 1.0. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
+emberdoor-standards reads no key of its own from the project config under `.emberdoor/`. It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from ISO Open Data, used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits

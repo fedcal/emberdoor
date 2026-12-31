@@ -1551,13 +1551,13 @@
   {
    "id": "iso-obp",
    "publisher": "ISO",
-   "url": "https://www.iso.org/obp/",
+   "url": null,
    "covers": "standard terms and definitions",
    "languages": "en",
-   "licence": "terms not retrieved (HTTP 403)",
-   "licenceUrl": "https://www.iso.org/terms-conditions-licence-agreement.html",
-   "licenceBasis": "not-retrieved",
-   "allowed": "link",
+   "licence": "terms of the ISO site, read on 2026-12-31: written permission for any use, and no AI tools",
+   "licenceUrl": null,
+   "licenceBasis": "read",
+   "allowed": "none",
    "conditions": "ROADMAP.md section 2.6 rule 2 and D20 already govern standard text",
    "updates": "not stated on the pages read",
    "quality": "authoritative, not reusable here",
@@ -1566,8 +1566,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "unknown",
-   "agentAccessReason": "terms not fully read"
+   "agentAccess": "refused",
+   "agentAccessReason": "the terms exclude AI tools; ISO facts come from ISO Open Data, and no address is kept"
   },
   {
    "id": "cis",
