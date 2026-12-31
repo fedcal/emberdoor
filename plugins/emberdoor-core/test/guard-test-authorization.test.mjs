@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { authorizationOf, gateRegisters, gateTools, judgePlannedTest } from '../lib/test-authorization.mjs';
 import { guardConfig } from '../lib/profile-guard.mjs';
 import { at, authorizedProject, gate, ledger, permission, planned, project } from './authorization-fixture.mjs';
 
@@ -288,4 +289,21 @@ test('without its list of programs the gate refuses, and says that the installat
     assert.match(r.stderr, /active-test-programs\.json[\s\S]*reinstall the plugin emberdoor-core/);
     assert.doesNotMatch(r.stderr, /written permission|defect/);
   }
+});
+
+test('a row of the register is the contract test-authorization.v1, and covers a test only while it satisfies it', () => {
+  const errors = (row) => gateTools.contractErrors('test-authorization.v1', authorizationOf(row));
+  const { d } = gateRegisters().get('test-authorisations');
+  for (const row of [...d.example, permission(), permission({ outOfScope: undefined, testers: ['Grace Example'], hosting: 'third-party', provider: 'Example Hosting', providerNotice: 'https://example.com/rules' })]) assert.deepEqual(errors(row), []);
+  // What the register asks for, the contract asks for too: without it neither is complete.
+  for (const [field, { required }] of Object.entries(d.fields)) if (required && field !== 'hosting') assert.ok(errors({ ...permission(), [field]: undefined }).length, field);
+  const values = (o) => [...o].sort();
+  const contract = JSON.parse(fs.readFileSync(new URL('../schemas/test-authorization.v1.schema.json', import.meta.url), 'utf8')).properties;
+  assert.deepEqual(values(contract.allowedActivities.items.enum), values(d.fields.allowedActivities.of.values));
+  assert.deepEqual(values(contract.state.enum), values(d.fields.state.values));
+  const covers = (row) => judgePlannedTest(planned(), { tests: { rows: [planned()], findings: [] }, authorisations: { rows: [row], findings: [] }, now: new Date() });
+  assert.deepEqual(covers(permission()).reasons, []);
+  const short = covers(permission({ dataHandling: undefined }));
+  assert.deepEqual(short.reasons.map((r) => r.rule), ['contract-not-met']);
+  assert.equal(short.startsNow, false);
 });

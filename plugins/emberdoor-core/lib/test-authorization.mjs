@@ -6,6 +6,7 @@
  *   gateRegisters()                    their descriptions, for a register of another plugin that points at them
  *   readGateRegister(id, opts)         one of the two registers of permissions, from the description this plugin ships
  *   judgePlannedTest(test, opts)       judgePlanned, with `unsure` on each reason that means "could not tell"
+ *   authorizationOf(row)               a row of test-authorisations as the contract test-authorization.v1
  *   shownByHand(command)               a command a person typed, without its secrets
  *
  * Node standard library only.
@@ -14,6 +15,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { cidrContains, cidrOverlaps, parseCidr } from './parse/index.mjs';
+import { loadSchema, validate } from './emberdoor.mjs';
 import { commandRulesText } from './heredoc-data.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { instant, normal, show } from './register-values.mjs';
@@ -33,6 +35,7 @@ import { loadPrograms } from './test-authorization/programs.mjs';
 import { gateStatus as statusWith } from './test-authorization/gate-status.mjs';
 
 export { auditFile } from './test-authorization/gate-switch.mjs';
+export { authorizationOf } from './test-authorization/contract.mjs';
 export { covers, parseExclusion, parseTarget } from './test-authorization/targets.mjs';
 
 const GATE_REGISTERS = Object.freeze(['test-authorisations', 'security-tests']);
@@ -51,7 +54,13 @@ export function readGateRegister(id, { root, now = new Date() }) {
   return { ...checkRegister(id, { root, on: today(now), loaded: { registers, problems: [], agents: new Set() } }), rows: read.rows ?? [], notices: noticesFor(d.regulated) };
 }
 
+function contractErrors(id, data) {
+  const loaded = loadSchema(id);
+  return loaded ? validate(loaded.schema, data, { schemaDir: loaded.dir }) : [`#: the contract ${id} is missing from this installation`];
+}
+
 export const gateTools = Object.freeze({
+  contractErrors,
   cidrContains, cidrOverlaps, parseCidr, instant, normal, show, rowsFile, safeAppend, safeMkdir, stateBase, stateBases, shownCommand, withoutSecrets,
   tokenize, quoteReadings, nestedCommands, commandRulesText, withoutComments, withoutPwshComments, normalisePwsh, readRegister: readGateRegister,
 });

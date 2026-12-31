@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedcal.github.io/foundry/schemas/test-authorization.v1.schema.json",
+  "title": "Authorization of an active security test",
+  "description": "Who gave written permission to test which systems, with which kinds of activity and in which hours. A document that satisfies this contract is complete. It does not show that the signature is genuine, that the signer had the right to sign, or that a test is lawful.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "test-authorization.v1"
+    },
+    "producedBy": {
+      "type": "string",
+      "description": "what wrote it down",
+      "minLength": 1
+    },
+    "authorizationId": {
+      "type": "string",
+      "description": "the name the planned tests and the record of the runs point at",
+      "minLength": 1
+    },
+    "client": {
+      "type": "string",
+      "description": "the organisation the systems belong to",
+      "minLength": 1
+    },
+    "authorizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who signed, for the owner of the systems.",
+      "required": [
+        "name",
+        "role"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "the person",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "description": "why this person may give the permission",
+          "minLength": 1
+        }
+      }
+    },
+    "signedDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The signed document itself, in the project.",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "where it is in the project",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "its fingerprint on the day it was recorded"
+        }
+      }
+    },
+    "signedOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When a test may run. There is always an end.",
+      "required": [
+        "start",
+        "end",
+        "timeZone",
+        "allowedHours",
+        "allowedDays"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "the zone of the allowed hours, as area and city, or UTC",
+          "minLength": 1
+        },
+        "allowedHours": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]-(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
+        },
+        "allowedDays": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          }
+        }
+      }
+    },
+    "inScope": {
+      "type": "array",
+      "description": "What may be tested: an address or a block, a full host name, or a web address that stands for everything below it.",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "exclude": {
+      "type": "array",
+      "description": "What must not be touched, each with its kind: host:, address:, range: or path:. It wins over inScope.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "addresses": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Which name and which address are one machine, as the owner answered.",
+      "required": [
+        "pairs",
+        "confirmedBy",
+        "reply"
+      ],
+      "properties": {
+        "pairs": {
+          "type": "array",
+          "description": "a name or an address, =, and every other address it has",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "confirmedBy": {
+          "type": "string",
+          "description": "who answered for the owner",
+          "minLength": 1
+        },
+        "reply": {
+          "type": "string",
+          "description": "where the saved answer is",
+          "minLength": 1
+        }
+      }
+    },
+    "allowedActivities": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The kinds of activity the document names. A kind that is not here is not permitted.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "network-scanning",
+          "web-scanning",
+          "credential-testing",
+          "exploitation",
+          "wireless-testing",
+          "post-exploitation"
+        ]
+      }
+    },
+    "prohibited": {
+      "type": "string",
+      "description": "What the document forbids in words."
+    },
+    "haltingCriteria": {
+      "type": "string",
+      "description": "what makes the testers stop at once",
+      "minLength": 1
+    },
+    "contacts": {
+      "type": "array",
+      "minItems": 3,
+      "description": "The owner, the person called first if something breaks, and the person who leads the test.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "name",
+          "reach"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "emergency",
+              "tester"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "the person",
+            "minLength": 1
+          },
+          "reach": {
+            "type": "string",
+            "description": "how to reach that person while the test runs",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "testers": {
+      "type": "array",
+      "description": "Who else may run a test.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "thirdPartyNotices": {
+      "type": "array",
+      "description": "Each provider whose machines are used, and its answer. Empty when the systems run on the owner's own machines.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "party",
+          "notice"
+        ],
+        "properties": {
+          "party": {
+            "type": "string",
+            "description": "the provider",
+            "minLength": 1
+          },
+          "notice": {
+            "type": "string",
+            "description": "its saved answer, or the page of its rules on testing",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "dataHandling": {
+      "type": "string",
+      "description": "where the results are kept, who sees them, and when they are deleted",
+      "minLength": 1
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "in-force",
+        "ended",
+        "withdrawn"
+      ]
+    },
+    "withdrawnOn": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "schema",
+    "producedBy",
+    "authorizationId",
+    "client",
+    "authorizer",
+    "signedDocument",
+    "signedOn",
+    "window",
+    "inScope",
+    "exclude",
+    "allowedActivities",
+    "haltingCriteria",
+    "contacts",
+    "thirdPartyNotices",
+    "dataHandling",
+    "state"
+  ]
+}

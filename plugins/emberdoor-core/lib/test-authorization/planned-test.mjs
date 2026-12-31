@@ -5,6 +5,7 @@
  *   judgePlanned(test, { tests, authorisations, now, kernel })   { id, authorisation, reasons, notes, startsNow, respect }
  */
 import { judge, otherRows } from './authorisation.mjs';
+import { contractProblems } from './contract.mjs';
 
 /** What the people who run the test must know and respect. It travels with every answer, also with --json. */
 const respectOf = (a) => ({
@@ -27,5 +28,8 @@ export function judgePlanned(test, { tests, authorisations, now, kernel }) {
     if (!written.length) written.push({ rule: 'no-authorisation', message: 'it names no recorded permission' });
     return { id: test.id, authorisation: test.authorisation, reasons: written, notes: [], startsNow: false };
   }
-  return { id: test.id, authorisation: test.authorisation, startsAt: test.startsAt, endsAt: test.endsAt, respect: respectOf(found[0]), ...judge({ test, authorisation: found[0], ...otherRows(found[0], authorisations.rows), now }, kernel) };
+  const verdict = judge({ test, authorisation: found[0], ...otherRows(found[0], authorisations.rows), now }, kernel);
+  // The contract speaks last: where judge() has a reason of its own, that one says better what to do.
+  const reasons = verdict.reasons.length ? verdict.reasons : contractProblems(found[0], kernel);
+  return { id: test.id, authorisation: test.authorisation, startsAt: test.startsAt, endsAt: test.endsAt, respect: respectOf(found[0]), ...verdict, reasons, startsNow: verdict.startsNow && !reasons.length };
 }

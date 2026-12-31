@@ -185,6 +185,14 @@ const VALID = {
     invertChecks: [{ cause: 'outbox not drained', check: 'node --test test/outbox.test.mjs', result: 'pass' }],
     reScans: 0,
   },
+  'test-authorization.v1': {
+    schema: 'test-authorization.v1', producedBy: 'a person', authorizationId: 'auth-1', client: 'Example Shop', authorizer: { name: 'Ada Example', role: 'managing director' },
+    signedDocument: { path: 'docs/permission.pdf', sha256: 'a'.repeat(64) }, signedOn: '2026-12-20',
+    window: { start: '2027-01-11T08:00:00Z', end: '2027-01-15T17:00:00Z', timeZone: 'Europe/Rome', allowedHours: '09:00-18:00', allowedDays: ['mon'] },
+    inScope: ['192.0.2.0/28'], exclude: ['address:192.0.2.10'], allowedActivities: ['network-scanning'], haltingCriteria: 'A service stops answering.',
+    contacts: ['owner', 'emergency', 'tester'].map((role) => ({ role, name: 'Ada Example', reach: 'ada@example.com' })),
+    thirdPartyNotices: [{ party: 'Example Hosting', notice: 'https://example.com/testing-policy' }], dataHandling: 'Deleted after the report.', state: 'in-force',
+  },
   'environment.v1': {
     schema: 'environment.v1', id: 'production', role: 'production', order: 3, forgeEnvironment: 'production',
     commands: { deploy: ['node', 'deploy.mjs'], observe: ['node', 'observe.mjs'] }, approval: 'platform',
@@ -407,6 +415,16 @@ const INVALID = {
     ['two re-scans', (d) => ({ ...d, reScans: 2 }), 'above maximum 1'],
     ['why over maxLength', (d) => ({ ...d, why: 'x'.repeat(301) }), 'longer than 300'],
     ['unexpected property', (d) => ({ ...d, persona: 'world-class architect' }), 'unexpected property "persona"'],
+  ],
+  'test-authorization.v1': [
+    ...['authorizer', 'signedDocument', 'window', 'inScope', 'exclude', 'allowedActivities', 'haltingCriteria', 'contacts', 'thirdPartyNotices', 'dataHandling'].map((k) => (
+      [`missing ${k}`, (d) => without(d, k), `missing required property "${k}"`])),
+    ['nothing in scope', (d) => ({ ...d, inScope: [] }), 'needs at least 1 items'],
+    ['a window with no end', (d) => ({ ...d, window: without(d.window, 'end') }), 'missing required property "end"'],
+    ['a document with no fingerprint', (d) => ({ ...d, signedDocument: { path: 'a.pdf' } }), 'missing required property "sha256"'],
+    ['an activity nobody listed', (d) => ({ ...d, allowedActivities: ['anything'] }), '#/allowedActivities/0: must be one of'],
+    ['two contacts', (d) => ({ ...d, contacts: d.contacts.slice(1) }), 'needs at least 3 items'],
+    ['unexpected property', (d) => ({ ...d, override: true }), 'unexpected property "override"'],
   ],
   'environment.v1': [
     ['missing role', (d) => without(d, 'role'), 'missing required property "role"'],
