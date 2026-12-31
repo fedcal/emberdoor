@@ -56,11 +56,23 @@ export function Following({ it: { run, room, questions, chapters } }) {
   );
 }
 
+/** The app was closed over the end of a run, and its document has every part. To save it starts nobody. */
+export function Left({ run, taskId }) {
+  const { t, session } = useInterface();
+  return (
+    <Section id="run-left" level={3} calls title={t('analysisRun.left')}>
+      <Words>{t('analysisRun.left.what')}</Words>
+      <Code>{run.folder}</Code>
+      <Row><Button id="run-save" primary starts="analysisRun.read" onPress={() => session.saveLeftAnalysis(taskId)}>{t('analysisRun.left.save')}</Button></Row>
+    </Section>
+  );
+}
+
 /** How the last run ended. The start below it goes on from what is in the folder. */
 export function Over({ it: { run, chapters } }) {
   const { t } = useInterface();
   const { state, why, number, folder, hasDraft } = run;
-  if (state === 'saved') return <Message id="run-over" tone="success">{t('analysisRun.saved', { number })}</Message>;
+  if (state === 'saved') return <Message id="run-over" tone="success">{t(run.isEndKnown === false ? 'analysisRun.saved.end-unknown' : 'analysisRun.saved', { number })}</Message>;
   return (
     <Section id="run-over" level={3} title={t(state === 'refused' ? 'analysisRun.refused' : state === 'stopped' ? 'analysisRun.stopped' : 'analysisRun.interrupted')}>
       <Words>{t(state === 'interrupted' ? 'analysisRun.over.closed' : `analysisRun.over.${why}`)}</Words>

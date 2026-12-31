@@ -284,6 +284,65 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
     }
   });
 
+  /** A run whose end could not be written down, and then the app that is opened again. */
+  async function reopened(text) {
+    let isFull = true;
+    const s = await open({ store: full((nth) => isFull && nth >= 2) });
+    await s.start();
+    await writeFile(fileOf(s), text);
+    complete(s);
+    await calm(); await calm();
+    assert.equal((await s.read()).run.state, 'not-closed');
+    isFull = false;
+    return { again: await open({ repo: s.repo, store: s.store }), fill: (is) => { isFull = is; } };
+  }
+
+  test('after a restart a complete document of which nobody knows the end is saved by one press, without a start', async () => {
+    for (const [language, says, saved] of [['en', /how the work ended is not known/, /How the work of the team ended is not known/], ['it', /non si sa com’è finito il lavoro/, /Non si sa com’è finito il lavoro/]]) {
+      const { again } = await reopened(whole());
+      const p = await page(again, language);
+      assert.match(p.words(), says);
+      assert.doesNotMatch(p.words(), /while the team was at work|mentre la squadra lavorava/);
+      await p.press('analysis-run-again');
+      assert.equal((await again.read()).run.state, 'left', 'to look is not to save');
+      await p.press('run-save');
+      const { run } = await again.settled();
+      assert.deepEqual([run.state, run.number, again.orders, again.stopped], ['saved', 1, [], []]);
+      assert.equal(again.git('rev-list', '--count', 'main..analysis/70'), '1');
+      assert.match((await page(again, language)).words(), saved);
+    }
+  });
+
+  test('a document with a part missing is still an interrupted analysis, and one press that the disk refuses can be repeated', async () => {
+    const partial = await reopened(whole().replace(/\n## [^\n]*\n[\s\S]*$/, '\n'));
+    assert.equal((await partial.again.read()).run.state, 'interrupted');
+    const { again, fill } = await reopened(whole());
+    fill(true);
+    await again.all['analysisRun.read'](again.request({ save: true }));
+    await calm(); await calm();
+    assert.equal((await again.read()).run.state, 'not-closed');
+    fill(false);
+    await again.all['analysisRun.read'](again.request({ retry: true }));
+    assert.deepEqual([(await again.settled()).run.number, again.orders], [1, []]);
+  });
+
+  test('why the folder could not be prepared is said in words, and never as a code', async () => {
+    for (const language of ['en', 'it']) {
+      const s = await open();
+      let [folder, answer] = ['/home/work/70'];
+      s.all['analysisRun.start'] = async () => answer;
+      const p = await page(s, language);
+      for (const reason of ['folder-taken', 'folder-changed', 'branch-taken', 'apart', 'folder-gone', 'no-repository', 'no-commit', 'no-main-branch', 'no-git', 'git-silent', 'git-refused', 'something-new']) {
+        const { [`analysisRun.folder.${reason}`]: said = part.words[language][`analysisRun.repository.${reason}`] ?? part.words[language]['analysisRun.repository.unreadable'] } = part.words[language];
+        answer = { outcome: 'no-folder', reason, folder };
+        await p.session.startAnalysis();
+        const words = p.words();
+        assert.ok(words.includes(said) && words.includes(folder), `${language} ${reason}`);
+        assert.ok(!words.includes(`(${reason})`) && !words.includes('analysisRun.'), `${language} ${reason}`);
+      }
+    }
+  });
+
   test('a draft that the app had kept is still said to be there after a second try', async () => {
     let isFull = true;
     const s = await open({ store: full((nth) => isFull && nth >= 3) });

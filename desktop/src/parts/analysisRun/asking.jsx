@@ -37,6 +37,13 @@ function Reading({ ask: { reading, comments, hasText } }) {
 }
 
 const readable = (code) => ['folder-gone', 'no-repository', 'no-commit', 'no-main-branch', 'no-git'].includes(code);
+const ofFolder = (code) => ['folder-taken', 'folder-changed', 'branch-taken', 'apart'].includes(code);
+const ofProject = (code) => `analysisRun.repository.${readable(code) ? code : 'unreadable'}`;
+/** Why nothing started, in words also for a reason that this page does not know. */
+const refusalOf = (t, { outcome, reason, folder }) => (outcome === 'no-folder'
+  ? t('analysisRun.no-folder', { why: t(ofFolder(reason) ? `analysisRun.folder.${reason}` : ofProject(reason)), path: folder ?? '' })
+  : t(`analysisRun.no.${reason}`));
+
 /** The one thing that is in the way of a start, with what can be done about it. */
 function InTheWay({ ask }) {
   const { t, session, parts } = useInterface();
@@ -46,7 +53,7 @@ function InTheWay({ ask }) {
     <>
       {step !== 'analysis' && <Message tone="info">{t('analysisRun.not-mine')}</Message>}
       {hasAnalysis && <Message tone="info">{t('analysisRun.there')}</Message>}
-      {reading.state !== 'ok' && <Message tone="warning">{t(`analysisRun.repository.${readable(reading.state) ? reading.state : 'unreadable'}`)}</Message>}
+      {reading.state !== 'ok' && <Message tone="warning">{t(ofProject(reading.state))}</Message>}
       {isWrong && <><Message tone="warning">{t('analysisRun.engine')}</Message>{parts.some(({ id }) => id === 'engineCheck') && <Row><Button id="run-engine" onPress={() => session.show('engineCheck')}>{t('analysisRun.engine.look')}</Button></Row>}</>}
     </>
   );
@@ -93,7 +100,7 @@ export function Asking({ it, again }) {
         <Facts pairs={[[t('analysisRun.writes.branch'), <Code key="branch">{ask.where.branch}</Code>], [t('analysisRun.writes.file'), <Code key="file">{ask.where.files.join(', ')}</Code>]]} />
         <Words quiet>{t('analysisRun.writes.after')}</Words>
       </Section>
-      {refused && <Message id="run-refused" tone="warning">{t(refused.outcome === 'no-folder' ? 'analysisRun.no-folder' : `analysisRun.no.${refused.reason}`, { reason: refused.reason, path: refused.folder ?? '' })}</Message>}
+      {refused && <Message id="run-refused" tone="warning">{refusalOf(t, refused)}</Message>}
       {reason && <Words id="run-why" quiet>{t(`analysisRun.why.${reason}`)}</Words>}
       <Row>
         <Button id="analysis-start" disabled={reason !== null} starts="analysisRun.start" onPress={() => session.startAnalysis()}>{t(run && run.state !== 'saved' ? 'analysisRun.go-on' : 'analysisRun.start')}</Button>

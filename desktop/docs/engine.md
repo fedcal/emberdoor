@@ -33,6 +33,9 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). Of th
 | `src/services/engine/` | the other dialogs, whether the approval holds, and what the tasks know of a run |
 | `src/main/engine.mjs` | all of it put together |
 
+When the app is closed over the end of an analysis, its note still says that it goes on. A document with every part is then offered as a version (`left`), by one press and
+without a start, and the page says that nobody knows how the work ended. With a part missing the analysis was interrupted.
+
 ## What it is started with
 
 `argumentsOf` writes the arguments out each time. No shell is used, and no text of a task is among them: the work goes in on the input.
@@ -94,7 +97,8 @@ task and the run.
    that it names (`approved-files.mjs`). Anything else is `not-approved`.
 5. **The person is asked, each time** (`services/engine/start.mjs`). The dialog names the task, the phase, the folder, the version of the analysis, the account and
    the limit. The app does not know which account it is, and says so. When the project has gates of Emberdoor off, or no settings of it, one line says it, and the person decides;
-   another line names the tools that the project lets through without a check (`connectors.toolClasses`, the classes `read` and `local`). The app changes nothing there. All of it is read from the commit of the folder and from the disk, and the worse of the two counts. The long
+   other lines show the patterns of the tools that the project lets through without a check (`connectors.toolClasses`, the classes `read` and `local`). Those that can
+   hold for the most tools come first, at most five are shown, and the line that counts the others says when one of them is not the name of one tool. No pattern is run. The app changes nothing there. All of it is read from the commit of the folder and from the disk, and the worse of the two counts. The long
    explanation of what is left out is in the first dialog of a project only (`engine-projects` keeps that it was read, which allows nothing).
 6. After the yes the folder, the gates and the version of the analysis are looked at again. When one is another, it is `changed`, and nothing starts. The port looks at the
    approval once more too. The yes is spent by this one start.

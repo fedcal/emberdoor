@@ -74,12 +74,13 @@ function createEnds({ project, tasks, notes, finish, tell }) {
     const note = await notes.read(folder, taskId);
     if (!note || !GOING.includes(note.state)) return;
     if (room && room.runId !== note.runId) return;
-    const how = note.state === 'ended' ? { state: 'ended' } : howEnded(room);
+    // Without a room it is of an earlier start of the app: a person asked for the document, and how it ended stays unknown.
+    const how = note.state === 'ended' ? { state: 'ended' } : room ? howEnded(room) : { state: 'ended', isEndKnown: false };
     await notes.write(folder, taskId, { ...note, ...how });
     if (how.state === 'ended' && project.folder() === folder) {
       const task = await tasks.store.read(taskId);
       const done = task ? await finish(folder, task, note).catch(() => ({ state: 'refused', why: 'not-saved', number: null, hasDraft: false })) : { state: 'refused', why: 'task-gone' };
-      await notes.write(folder, taskId, { ...note, ...done });
+      await notes.write(folder, taskId, { ...note, ...how, ...done });
     }
     tell('analysisRun');
     tell('task');
@@ -91,7 +92,7 @@ function createEnds({ project, tasks, notes, finish, tell }) {
     const work = end(folder, taskId, room).then(() => true, () => { failed.add(runId); return false; });
     running.set(id, work.then((isDone) => { running.delete(id); if (!isDone) tell('analysisRun'); }));
   }
-  return { once, hasFailed: (runId) => failed.has(runId) };
+  return { once, isOpen: (folder, taskId) => running.has(JSON.stringify([folder, taskId])), hasFailed: (runId) => failed.has(runId) };
 }
 
 const repositoryOf = ({ state }) => (state === 'ok' ? null : state);
@@ -160,29 +161,37 @@ function createStart({ asking, worktrees, texts, engine, notes, now }) {
 
 /** How far the run of a task is, for the page. A run whose end was not looked after yet is looked after now. */
 function createReader({ engine, notes, texts, roomOf, ends }) {
-  /** A run that is written down as going, and of which nobody has heard since the app was opened, was cut short, unless a program may still be there. */
-  function stateOf(note, room) {
+  /**
+   * A run that is written down as going, and of which nobody has heard since the app was opened, was cut short, unless a program may still be
+   * there. It is `left` when its document has every part: then nobody knows whether it had ended, and what was paid for is there.
+   */
+  function stateOf(note, room, { written, total }) {
     if (note.state === 'ended') return 'finishing';
     if (note.state !== 'going') return note.state;
     const hold = engine.holds().find(({ runId }) => runId === note.runId);
     if (hold?.state === 'may-still-run') return 'not-known';
     if (room?.ended) return 'finishing';
-    return hold || room ? 'going' : 'interrupted';
+    if (hold || room) return 'going';
+    return written.length === total ? 'left' : 'interrupted';
   }
-  /** `retry`: a person asks for an end that could not be written down. */
-  return async function read({ folder, task }, { retry = false }) {
+  /** An end is looked after by itself once. After a failure, and for a document that was left, only when a person asks. */
+  function stateNow({ runId }, known, { retry, save, isOpen }) {
+    if (!['finishing', 'left'].includes(known)) return known;
+    if (isOpen) return 'finishing';
+    if (ends.hasFailed(runId)) return retry ? 'finishing' : 'not-closed';
+    return known === 'left' && save ? 'finishing' : known;
+  }
+  /** `retry`: a person asks for an end that could not be written down. `save`: for the document of a run that was left. */
+  return async function read({ folder, task }, { retry = false, save = false }) {
     const note = await notes.read(folder, task.id);
     if (!note) return { run: null, room: null, questions: [], chapters: null };
     const room = roomOf(task.id, note.runId);
-    const known = stateOf(note, room);
-    const state = known === 'finishing' && ends.hasFailed(note.runId) && !retry ? 'not-closed' : known;
+    const found = note.state === 'saved' ? null : await texts.read(note.folder, task.key).catch(() => null);
+    const chapters = chaptersIn(found?.text ?? null, found?.language);
+    const state = stateNow(note, stateOf(note, room, chapters), { retry, save, isOpen: ends.isOpen(folder, task.id) });
     if (state === 'finishing') ends.once(folder, task.id, note.runId, room);
-    const isGoing = state === 'going';
-    const [found, questions] = await Promise.all([
-      state === 'saved' ? null : texts.read(note.folder, task.key).catch(() => null),
-      isGoing ? Promise.all((room?.questions ?? []).map(async (one) => { const what = await engine.question(one.id); return what && { ...what, id: one.id, worker: one.worker }; })) : [],
-    ]);
-    return { run: { ...note, state, isTextChanged: note.digest !== digestOf(task) }, room, questions: questions.filter(Boolean), chapters: state === 'saved' ? null : chaptersIn(found?.text ?? null, found?.language) };
+    const questions = state !== 'going' ? [] : await Promise.all((room?.questions ?? []).map(async (one) => { const what = await engine.question(one.id); return what && { ...what, id: one.id, worker: one.worker }; }));
+    return { run: { ...note, state, isTextChanged: note.digest !== digestOf(task) }, room, questions: questions.filter(Boolean), chapters: state === 'saved' ? null : chapters };
   };
 }
 

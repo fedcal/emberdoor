@@ -20,10 +20,10 @@ async function look(kit, id) {
   put(kit, id, reply.ok ? { ask: reply.data } : { askError: reply.error });
 }
 
-async function load(kit, id, { anew = false } = {}) {
+async function load(kit, id, { anew = false, save = false } = {}) {
   if (!kit.get().project) return;
   if (kit.get().analysisRun?.id !== id) kit.change({ analysisRun: { id, state: 'reading', ask: null, askError: null, form: FORM, refused: null } });
-  const reply = await kit.request('analysisRun.read', { ...requestOf(kit), retry: anew });
+  const reply = await kit.request('analysisRun.read', { ...requestOf(kit), retry: anew, save });
   if (kit.get().analysisRun?.id !== id) return;
   // Without an answer the last thing that was known stays, and the page says that it is old.
   put(kit, id, reply.ok ? { ...reply.data, state: 'read' } : { state: 'failed', error: reply.error });
@@ -35,6 +35,7 @@ const limitOf = (text) => { const typed = text.trim().replace(',', '.'); return 
 
 const actions = (kit) => ({
   readAnalysisRun: (id) => load(kit, id, { anew: true }),
+  saveLeftAnalysis: async (id) => { await load(kit, id, { save: true }); kit.moveTo('panel-analysisRun'); },
   limitOfRun: limitOf,
   changeRunForm(more) { const { id, form } = kit.get().analysisRun; put(kit, id, { form: { ...form, ...more }, refused: null }); },
   startAnalysis() {
