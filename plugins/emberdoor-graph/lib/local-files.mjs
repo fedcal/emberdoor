@@ -5,17 +5,17 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { askPerson } from './ask.mjs';
 import { serialise } from './build.mjs';
 import { isIgnored } from './git-keeps.mjs';
 import { LOCAL_FILE } from './layers.mjs';
 import { clean } from './query.mjs';
+import { runGit } from './safe-git.mjs';
 import { readInside, safeWrite } from './safe-write.mjs';
 import { CouldNotMeasure } from './scope.mjs';
 import { hasState, stateBase, stateName } from './state-folders.mjs';
-import { findProgram, programsOnPath } from '../scripts/win-spawn.mjs';
+import { programsOnPath } from '../scripts/win-spawn.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'graph.mjs');
 /** The text of a file of the project, '' when there is none. A link that leaves the project is refused by the write. */
@@ -88,7 +88,7 @@ export async function find(root, args, options, io) {
 /* The merge driver ------------------------------------------------------------------------------ */
 
 const ATTRIBUTE = (root) => `${stateName(root)}/graph/graph.json merge=emberdoor-graph`;
-const git = (root, args) => spawnSync(findProgram('git', { cwd: root, avoid: root }), args, { cwd: root, encoding: 'utf8', windowsHide: true });
+const git = (root, args) => { try { return { status: 0, stdout: runGit(root, args) }; } catch (err) { return { status: err.status ?? 1, stdout: '' }; } };
 
 export async function mergeDriver(root, args, { remove }, io) {
   if (git(root, ['rev-parse', '--git-dir']).status !== 0) throw new CouldNotMeasure('this is not a git repository');

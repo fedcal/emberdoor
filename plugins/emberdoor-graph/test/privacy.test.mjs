@@ -45,9 +45,9 @@ test('no source outside lib/outward names a network module or loads that folder 
     assert.doesNotMatch(text, NETWORK, f);
     assert.doesNotMatch(text, STATIC, f);
   }
-  // Who starts a program: git for the graph and the merge driver, and the programs of the person, each after a yes.
+  // Who starts a program: the shared reader of git, and the programs of the person, each after a yes.
   const starters = sources().filter((f) => /child_process/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(PLUGIN, f).split(path.sep).join('/'));
-  assert.deepEqual(starters.sort(), ['lib/local-files.mjs', 'lib/outward/programs.mjs', 'lib/safe-git.mjs']);
+  assert.deepEqual(starters.sort(), ['lib/outward/programs.mjs', 'lib/safe-git.mjs']);
   for (const f of starters.filter((x) => !x.includes('outward'))) assert.deepEqual([...new Set([...fs.readFileSync(path.join(PLUGIN, f), 'utf8').matchAll(/findProgram\('([^']+)'/g)].map((m) => m[1]))], ['git'], f);
   for (const bad of ["import { a } from './outward/net.mjs';", "import {\n  a,\n} from './outward/net.mjs';", "export * from '../lib/outward/net.mjs';", "import './outward/net.mjs';"]) assert.match(bad, STATIC);
   assert.doesNotMatch("import a from './a.mjs';\nconst b = () => import('./outward/b.mjs');", STATIC);

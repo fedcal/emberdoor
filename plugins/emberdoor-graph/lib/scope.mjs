@@ -136,14 +136,18 @@ export function untrackedByGit(root, seconds) {
 
 /**
  * The files that differ between two commits, below `root`: `{ files, below }`, `below` when the repository is larger than
- * `root`. Two commits, never one and the files on disk: comparing those may start a filter the checkout names.
+ * `root`. `<a>...<b>` starts where the two parted. diff-tree compares recorded trees and never opens a file on disk, which
+ * `git diff` can do, and then start a filter the checkout names.
  */
 export function changedBetween(root, range, seconds) {
   if (!/^[\p{L}\p{N}_@][\p{L}\p{N}_@./~^{}+#-]*$/u.test(range) || !/[^.]\.\.\.?[^.]/.test(range)) throw new CouldNotMeasure('a range is written <commit>..<commit>');
   if (!insideGitTree(root)) throw new CouldNotMeasure('this is not a git repository, so there is no range to read');
   const { git } = gitOf(fs.realpathSync(root), seconds);
   try {
-    const out = git(['diff', '--name-only', '-z', '--no-renames', '--no-ext-diff', '--no-textconv', '--ignore-submodules=all', '--relative', '--end-of-options', range, '--']);
+    const [, a, dots, b] = /^(.*?[^.])(\.\.\.?)([^.].*)$/.exec(range);
+    const [first, to] = [a, b].map((name) => git(['rev-parse', '--verify', '--quiet', '--end-of-options', `${name}^{commit}`]).trim());
+    const from = dots === '...' ? git(['merge-base', first, to]).trim() : first;
+    const out = git(['diff-tree', '-r', '--name-only', '-z', '--no-renames', '--no-ext-diff', '--no-textconv', '--ignore-submodules=all', '--relative', from, to, '--']);
     return { files: out.split('\0').filter(Boolean), below: git(['rev-parse', '--show-prefix']).trim() !== '' };
   } catch { throw new CouldNotMeasure(`git could not compare the range ${range}`); }
 }

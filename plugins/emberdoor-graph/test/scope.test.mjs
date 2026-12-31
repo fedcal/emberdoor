@@ -86,3 +86,32 @@ test('REQ-GRAPH-016: a short budget says how long each list is, shows the first 
   const whole = graph(root, 'review-scope', 'HEAD~1..HEAD', '--live');
   assert.doesNotMatch(whole.text, /not listed (?:for|$)/m);
 });
+
+test('REQ-GRAPH-016: three dots start where the two branches parted', () => {
+  const root = repo(TREE, edit('a.mjs'));
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  git('checkout', '-q', '-b', 'side', 'HEAD~1');
+  edit('alone.mjs')(root);
+  commit(root, 'side');
+  const changed = (range) => { const r = graph(root, 'review-scope', range, '--live'); assert.equal(r.code, 0, r.text); return under(r, 'changed').map((l) => l.trim().split(' ')[0]).sort(); };
+  const [main] = git('for-each-ref', '--format=%(refname:short)', 'refs/heads').split('\n').filter((b) => b && b !== 'side');
+  assert.deepEqual(changed(`${main}...side`), ['alone.mjs']);
+  assert.deepEqual(changed(`${main}..side`), ['a.mjs', 'alone.mjs']);
+});
+
+test('REQ-GRAPH-016: a filter the repository names is not started', { skip: process.platform === 'win32' ? 'the filter is a shell script' : false }, (t) => {
+  const root = repo({ ...TREE, '.gitattributes': '*.mjs filter=x\n' }, edit('a.mjs'));
+  const outside = project({});
+  const proof = path.join(outside, 'ran');
+  write(outside, 'filter.sh', `#!/bin/sh\necho ran >> '${proof}'\ncat\n`);
+  fs.chmodSync(path.join(outside, 'filter.sh'), 0o755);
+  execFileSync('git', ['-C', root, 'config', 'filter.x.clean', path.join(outside, 'filter.sh')]);
+  const stale = () => fs.utimesSync(path.join(root, 'b.mjs'), new Date(1e12), new Date(1e12));
+  stale();
+  execFileSync('git', ['-C', root, 'status']);
+  if (!fs.existsSync(proof)) return t.skip('this git does not start it');
+  fs.rmSync(proof);
+  stale();
+  assert.equal(graph(root, 'review-scope', 'HEAD~1..HEAD', '--live').code, 0);
+  assert.equal(fs.existsSync(proof), false);
+});
