@@ -11,7 +11,7 @@
  * A problem is { path, code, values, text }, and none of them ever holds a value of the file that could
  * be a credential. Keys are cleaned, and hidden when they do not look like a name.
  *
- * The contracts are tenant.v1, tenant.v2 (the first with the lists `reconciliations` and `confirmations`) and
+ * The contracts are tenant.v1, tenant.v2 (the first with the lists `reconciliations` and `confirmations`, and `ci.credentials`) and
  * environment.v1, in the kernel's schemas directory. A file of the first version stays valid. The rules that need
  * two fields are here, because the kernel's validator has no conditionals. So are the values a field may
  * have (data/known-values.json): a new one must not need a new format.
@@ -102,7 +102,7 @@ function openValues(t) {
 function variableNames(t) {
   const under = (p, o) => Object.entries(o ?? {}).map(([k, v]) => [`${p}.${k}`, v]);
   return [
-    ...under('tracker.credentials', t.tracker?.credentials), ...under('forge.credentials', t.forge?.credentials),
+    ...under('tracker.credentials', t.tracker?.credentials), ...under('forge.credentials', t.forge?.credentials), ...under('ci.credentials', t.ci?.credentials),
     ...t.environments.flatMap((e, i) => (e.credentials ?? []).map((v, j) => [`environments.${i}.credentials.${j}`, v])),
     ...(t.tasks?.throwaway?.databaseUrl ? [['tasks.throwaway.databaseUrl', t.tasks.throwaway.databaseUrl]] : []),
   ];

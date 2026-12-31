@@ -443,7 +443,8 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `platform-not-supported` | `platform` | this version cannot read &lt;platform> |
 | `own-server-not-supported` | `platform` | this version reads only the public site of &lt;platform>, so your server was not asked |
 | `no-code-platform` |  | the delivery file names no code platform |
-| `no-variable-named` |  | forge.credentials.token names no variable |
+| `no-tracker` |  | the delivery file names no tracker |
+| `no-variable-named` | `part` | forge.credentials.token names no variable |
 | `variable-not-set` | `variable`, `platform` | the variable &lt;variable> is not set, so &lt;platform> was not asked |
 | `variable-holds-something-else` | `variable`, `platform` | the variable &lt;variable> does not hold a credential of &lt;platform>, so nothing was sent |
 | `repository-not-found` |  | the repository was not found, or the credential may not see it |

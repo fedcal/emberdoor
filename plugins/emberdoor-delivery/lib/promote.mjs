@@ -33,12 +33,16 @@ const end = (base, verdict, reason, more = {}) => ({ ...REPORT, ...base, ...more
 const cutAt = (steps) => entries(counting(steps)).findLast((s) => s.to === 'cut')?.at ?? '';
 
 const keyOf = (account) => `${account.provider} ${account.accountId}`;
+const authorsOf = (tasks) => new Set([...tasks.values()].map((t) => lastOf(t?.items ?? [], (i) => i.assignee)?.assignee).filter(Boolean).map(keyOf));
+/** Why nobody can say that the approver is somebody else than an author: the tracker did not say who had an item. */
+const AUTHORS_NOT_READ = 'who had the items was not read, so nobody can say whether an author approved';
+const authorsUnread = (tasks) => [...tasks.values()].some((t) => !t?.items?.length);
 /** Who approved production, and what stood behind it. `manual`: no platform held anything, so nobody approved. */
 function approvalOf(release, environment, state, tasks) {
   if (environment.approval !== 'platform') return { kind: 'manual', byAuthor: false, state: 'not-enforced', by: null, at: null };
   const yes = lastOf(release.decisions, (d) => d.environment === environment.id && d.kind === 'approved' && d.enforcement === 'enforced' && opens(d, environment));
   const approved = APPROVED.includes(state) && yes;
-  const authors = new Set([...tasks.values()].map((t) => lastOf(t?.items ?? [], (i) => i.assignee)?.assignee).filter(Boolean).map(keyOf));
+  const authors = authorsOf(tasks);
   return { kind: 'enforced', byAuthor: Boolean(approved && authors.has(keyOf(yes.by))), state: approved ? 'approved' : state === 'approval_expired' ? 'expired' : 'pending', by: approved ? yes.by : null, at: approved ? yes.at : null };
 }
 
@@ -50,10 +54,10 @@ const documentOf = ({ tenant, now, to, about, digests, source, tasks, checks, ap
 });
 
 /** Production is open only in the states that a platform's approval leads to. */
-function productionVerdict(verdict, state, approval, beforeApproval) {
+function productionVerdict(verdict, state, approval, { beforeApproval, unread }) {
   if (ENDED.includes(state)) return ['refused', `the release is ${state}`];
   if (verdict !== 'allowed') return [verdict, null];
-  if (approval.state === 'approved') return ['allowed', approval.byAuthor ? 'approved by the author: this is no independent approval' : null];
+  if (approval.state === 'approved') return ['allowed', approval.byAuthor ? 'approved by the author: this is no independent approval' : unread ? AUTHORS_NOT_READ : null];
   const asked = ['accepted', 'awaiting_approval'].includes(state);
   if (beforeApproval && asked) return ['allowed', approval.kind === 'manual' ? 'evidence complete, approval not enforced: no platform holds this environment' : 'evidence complete, a person still has to approve'];
   return ['waits', approval.kind === 'manual' ? 'evidence complete, approval not enforced: a person deploys by hand, and nothing here says yes for them' : `it waits: the release is ${state}, and nobody has approved it on the platform`];
@@ -73,7 +77,7 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   const checks = [...same, ...judgeRelease({ tenant, to, name: clean(name), release, tasks, candidates, at: now, cutAt: cutAt(steps), skipDevelopment: path.hotfix, extra })];
   const found = verdictOf(checks);
   const approval = to?.role === 'production' ? approvalOf(release, to, state, tasks) : null;
-  const [verdict, why] = approval ? productionVerdict(found, state, approval, beforeApproval) : ENDED.includes(state) ? ['refused', `the release is ${state}`] : [found, null];
+  const [verdict, why] = approval ? productionVerdict(found, state, approval, { beforeApproval, unread: authorsUnread(tasks) }) : ENDED.includes(state) ? ['refused', `the release is ${state}`] : [found, null];
   const promotion = documentOf({ tenant, now, to: name, about: { release: release.id }, digests: release.digests, source: { commit: release.commit, tree: release.tree }, tasks: release.items, checks, approval, verdict });
   // What runs there now, as the platform says it: null for a component that nobody saw there.
   const present = lastOf(release.observations, (o) => o.environment === name && o.at < now)?.digests ?? (to?.role === 'production' ? release.previous : null) ?? [];

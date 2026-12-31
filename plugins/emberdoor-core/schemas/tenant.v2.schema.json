@@ -152,6 +152,18 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
           "description": "a platform listed in emberdoor-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
+        },
+        "credentials": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Needed only when the pipeline is not the code platform's own; read access is enough",
+          "properties": {
+            "token": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "description": "Read-only token. The NAME of an environment variable, never its value"
+            }
+          }
         }
       }
     },

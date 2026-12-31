@@ -11,7 +11,7 @@ import { reconcile } from '../lib/reconcile.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
 import { viewAt } from '../lib/facts.mjs';
 import { cleanTemps } from './fixtures/project.mjs';
-import { platform } from './fixtures/platform.mjs';
+import { changedPart, platform } from './fixtures/platform.mjs';
 import { at, releaseFacts, sha, taskFacts } from './fixtures/history.mjs';
 
 const CHILD = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'reconcile-child.mjs');
@@ -54,7 +54,7 @@ describe('events', () => {
     assert.equal(plain.record['releases/r-7/7.json'].to, 'live');
     const count = (re) => Object.keys(plain.record).filter((f) => re.test(f)).length;
     assert.deepEqual([/^tasks\/ORD-142\/\d/, /^tasks\/ORD-142\/results/, /^releases\/r-7\/\d/, /^releases\/r-7\/results/].map(count), [12, 5, 7, 4]);
-    assert.equal(Object.keys(plain.record).length, 28);
+    assert.equal(Object.keys(plain.record).length, 29);
   });
 
   test('every event twice (-018): the same record, and the check is not written twice', async () => {
@@ -94,7 +94,7 @@ describe('a run killed at each write (-020)', () => {
     assert.equal(whole.status, 0, whole.stderr);
     const { writes } = JSON.parse(whole.stdout);
     const wanted = lasting(p.record());
-    assert.equal(Object.keys(wanted).length, 14, '9 steps and 5 results');
+    assert.equal(Object.keys(wanted).length, 15, '9 steps, 5 results and the format');
     assert.ok(writes >= 6, `${writes} writes`);
     await p.close();
 
@@ -116,11 +116,10 @@ describe('a run killed at each write (-020)', () => {
     p = await platform({ tasks: { 'ORD-142': viewAt(task, at(70)) } });
     const root = p.clone();
     const ctx = p.ctx(root);
-    const dies = { ...ctx.http.adapters.facts.github };
-    const lost = { ...dies, create: (g) => ({ ...dies.create(g), writeCheck: async () => { throw new Error('killed'); } }) };
-    await assert.rejects(reconcile({ ...ctx, http: { ...ctx.http, adapters: { facts: { github: lost } } } }, { task: 'ORD-142' }), /killed/);
+    const lost = changedPart(ctx.http.adapters.facts, 'forge', 'github', (a) => ({ ...a, writeCheck: async () => { throw new Error('killed'); } }));
+    await assert.rejects(reconcile({ ...ctx, http: { ...ctx.http, adapters: { facts: lost } } }, { task: 'ORD-142' }), /killed/);
     const record = p.record();
-    assert.equal(Object.keys(record).length, 14);
+    assert.equal(Object.keys(record).length, 15);
     assert.deepEqual(p.state.checks, {});
     const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
     assert.deepEqual([r.exitCode, r.subjects[0].check, r.subjects[0].added], [0, 'written', []]);

@@ -644,11 +644,13 @@ test('tenant.v1 and environment.v1 are, byte for byte, what 0.3.6 released', () 
   }
 });
 
-test('tenant.v2 is tenant.v1 with two more lists, so a v1 file needs only the other id', () => {
+test('tenant.v2 is tenant.v1 with two more lists and a credential for the pipeline, so a v1 file needs only the other id', () => {
   const [v1, v2] = ['tenant.v1', 'tenant.v2'].map((id) => loadSchema(id, SCHEMA_DIR).schema);
   const { schema: ignored, reconciliations, confirmations, ...rest } = v2.properties;
   const { schema: alsoIgnored, ...before } = v1.properties;
   assert.ok(reconciliations && confirmations);
-  assert.deepEqual([rest, v2.required], [before, v1.required]);
+  const { credentials, ...pipeline } = rest.ci.properties;
+  assert.ok(credentials);
+  assert.deepEqual([{ ...rest, ci: { ...rest.ci, properties: pipeline } }, v2.required], [before, v1.required]);
   assert.deepEqual(check('tenant.v2', { ...VALID['tenant.v1'], schema: 'tenant.v2' }), []);
 });

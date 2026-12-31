@@ -106,14 +106,15 @@ describe('a real platform is only read', () => {
   test('the only call that could write is asked by reconcile, which has no adapter for a real platform', async () => {
     assert.deepEqual(holding(/\.writeCheck\(/), ['lib/reconcile.mjs']);
     const { ADAPTERS } = await import('../lib/adapters/index.mjs');
-    assert.deepEqual(ADAPTERS.facts, {});
+    assert.deepEqual(ADAPTERS.facts, { tracker: {}, forge: {}, ci: {} });
   });
 
   test('every client for a real platform can only read, whatever a caller passes', () => {
     assert.deepEqual(holding(/createClient\(/, files.filter((f) => f.rel !== 'lib/http.mjs')), ['lib/adapters/index.mjs']);
     const { text } = files.find((f) => f.rel === 'lib/adapters/index.mjs');
     assert.equal(text.split('createClient(').length - 1, 2);
-    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: kind !== 'facts' \}/);
+    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: !writes \}/);
+    assert.equal(text.split('writes: true').length - 1, 1, 'only the part that puts the check on a commit');
     assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: true \}/);
   });
 

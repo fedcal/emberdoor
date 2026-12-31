@@ -107,10 +107,13 @@ function factReader(adapter, tenant) {
   const read = async (kind, id) => {
     const answer = await (kind === 'task' ? adapter.readTask(id) : adapter.readRelease(id));
     if (answer.status === 'not-found') return { outcome: 'refused', reason: `the platform has no ${kind} ${id}, or this credential may not see it` };
-    if (answer.status !== 'ok') return { outcome: 'could-not-measure', reason: sentenceOf(answer.reason) };
+    const notRead = answer.notRead ?? [];
+    if (answer.status !== 'ok' && !answer.facts) return { outcome: 'could-not-measure', reason: sentenceOf(answer.reason) };
     const bad = problemIn(kind, answer.facts);
     if (bad) return { outcome: 'could-not-measure', reason: `the answer of the platform has not the expected shape at ${bad}` };
     if (answer.facts.id !== id) return { outcome: 'could-not-measure', reason: `the platform answered about another ${kind}` };
+    // What the other platforms said still counts for a release that carries this task. The task itself changes no state.
+    if (notRead.length) return { outcome: 'could-not-measure', reason: `${notRead.join(' and ')}: could-not-measure (${sentenceOf(answer.reason)})`, facts: answer.facts };
     if (kind === 'task' && answer.facts.project !== (tenant.tracker?.project ?? null)) {
       return { outcome: 'refused', reason: `${id} belongs to another project than the one of this tenant` };
     }

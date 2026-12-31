@@ -12,7 +12,7 @@ import { status } from '../lib/status.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
 import { cleanTemps, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { kernel } from './fixtures/kernel.mjs';
-import { adapterFor, git, platform } from './fixtures/platform.mjs';
+import { adapterFor, changedPart, git, platform } from './fixtures/platform.mjs';
 import { person } from './fixtures/history.mjs';
 import { look } from './fixtures/newer-release.mjs';
 import { APPROVER, RED, say, storyOn } from './fixtures/confirmed.mjs';
@@ -89,9 +89,8 @@ describe('a confirmation, and the review of the file that holds it', () => {
     await doubtful();
     say(p, s.entry());
     const ctx = p.ctx(root);
-    const whole = adapterFor(p.server.url);
-    const without = { ...whole, create: (x) => { const { readReview, ...rest } = whole.create(x); return rest; } };
-    const r = await ask({ ...ctx, http: { ...ctx.http, adapters: { facts: { github: without } } } });
+    const without = changedPart(adapterFor(p.server.url), 'forge', 'github', ({ readReview, ...rest }) => rest);
+    const r = await ask({ ...ctx, http: { ...ctx.http, adapters: { facts: without } } });
     assert.deepEqual([r.exitCode, taskIn(r).unproven.blocked], [2, 'review-not-seen'], JSON.stringify(r));
   });
 

@@ -7,7 +7,7 @@ import { run } from '../lib/cli.mjs';
 import { EMBERDOOR_PARTS } from '../lib/capabilities.mjs';
 import { linkFor } from '../lib/links.mjs';
 import { cleanTemps, emberdoor, emberdoorJson, project, tenant } from './fixtures/project.mjs';
-import { platform } from './fixtures/platform.mjs';
+import { changedPart, platform } from './fixtures/platform.mjs';
 import { digestsOf, releaseFacts, sha, taskFacts } from './fixtures/history.mjs';
 
 let p;
@@ -116,9 +116,9 @@ describe('the command line', () => {
 
   test('an error nobody expected is could-not-measure, exit 2, with no stack trace and still one JSON document', async () => {
     const ctx = p.ctx(root);
-    const github = { ...ctx.http.adapters.facts.github, create: () => { throw new Error('broken\nadapter'); } };
+    const facts = changedPart(ctx.http.adapters.facts, 'forge', 'github', () => { throw new Error('broken\nadapter'); });
     const said = [];
-    const io = { ...ctx, http: { adapters: { facts: { github } } }, out: (s) => said.push(s), errOut: (s) => said.push(s) };
+    const io = { ...ctx, http: { adapters: { facts } }, out: (s) => said.push(s), errOut: (s) => said.push(s) };
     assert.deepEqual([await run(['reconcile'], io), await run(['reconcile', '--json'], io)], [2, 2]);
     assert.match(said[0], /broken\?adapter/);
     assert.doesNotMatch(said[0], /\n\s+at /);
