@@ -5,6 +5,7 @@
  *   emberdoor rules list      the rules in plain words, and which are in force today
  *   emberdoor rules example   a valid starting file on standard output
  *   emberdoor rules install   add the rules of a pack to the person's rules, or the project's (lib/rule-packs.mjs)
+ *   emberdoor rules promote   the corrections that wait, or one as a rule for a person to accept (lib/rule-promotion.mjs)
  *   emberdoor rules audit     which rules of the CLAUDE.md files a gate enforces (lib/rules-audit.mjs)
  *
  * Exit codes follow the check convention: 0 every rule holds, 1 findings, 2 could not measure (no
@@ -15,11 +16,12 @@ import path from 'node:path';
 import { policyChain } from './emberdoor.mjs';
 import { stateName } from './state-folders.mjs';
 import { changedPacks, installPack, meetingText, packsThatMeet } from './rule-packs.mjs';
+import { promoteCommand } from './rule-promotion.mjs';
 import { auditCommand } from './rules-audit.mjs';
 import { gatesCommand, readGateLog, RULE_ID } from './gates-report.mjs';
 import { RULES_FILE, readRulesFile, rulesFiles, expired, exampleFailures, patternClock } from './user-rules.mjs';
 
-const USAGE = 'usage: emberdoor rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example | audit [--json] [<file.md> ...] | install <pack.json> [--project]';
+const USAGE = 'usage: emberdoor rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example | audit [--json] [<file.md> ...] | install <pack.json> [--project] | promote [<candidate id> --rule <rule.json> --accepted-by "<name>"]';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The starting file: one rule of each kind, each with an example that stops and one that passes. */
@@ -148,6 +150,7 @@ export function rulesCommand(args, { root, out = console.log, errOut = console.e
     lines.forEach(code ? errOut : out);
     return code;
   }
+  if (args[0] === 'promote') return promoteCommand(args.slice(1), { root, out, errOut });
   if (args[0] === 'audit') return auditCommand(args.slice(1), { root, out, errOut });
   const opt = parse(args);
   if (!opt) { errOut(USAGE); return 1; }
