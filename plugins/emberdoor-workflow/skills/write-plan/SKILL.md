@@ -30,7 +30,12 @@ milestones or waves (`plan.v1`, the roadmap tools).
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/record-check.mjs" <plan.json>
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/size-check.mjs" <plan.json>
    ```
+
+   The first must pass. The second is advice: it names tasks too big, or not safe, to run side by
+   side; split them, or say why not. `emberdoor plan lint <plan.json>` also compares the plan with
+   the recorded decisions.
 
 ## Check the plan yourself before showing it
 

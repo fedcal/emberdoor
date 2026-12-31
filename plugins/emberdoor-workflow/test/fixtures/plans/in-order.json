@@ -1,0 +1,120 @@
+{
+  "schema": "plan.v2",
+  "producedBy": "write-plan",
+  "goal": "List invoices",
+  "reuseSearch": [
+    {
+      "query": "existing helper",
+      "found": "none",
+      "decision": "build"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Store the invoice",
+      "dependsOn": [],
+      "files": {
+        "create": [],
+        "modify": [
+          "app/models.py"
+        ],
+        "test": [
+          "tests/test_models.py"
+        ]
+      },
+      "steps": [
+        {
+          "kind": "test",
+          "description": "Write the failing test."
+        },
+        {
+          "kind": "run",
+          "description": "See it fail.",
+          "command": "pytest tests/test_models.py",
+          "expected": "one test fails"
+        },
+        {
+          "kind": "implement",
+          "description": "Write the code."
+        },
+        {
+          "kind": "verify",
+          "description": "See it pass.",
+          "command": "pytest tests/test_models.py",
+          "expected": "exit 0, no failure"
+        },
+        {
+          "kind": "commit",
+          "description": "Commit the task."
+        }
+      ],
+      "interfaces": {
+        "consumes": [],
+        "produces": [
+          {
+            "name": "Invoice",
+            "signature": "class Invoice(number: str)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2",
+      "title": "List the invoices",
+      "dependsOn": [
+        "T1"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "app/routes.py"
+        ],
+        "test": [
+          "tests/test_routes.py"
+        ]
+      },
+      "steps": [
+        {
+          "kind": "test",
+          "description": "Write the failing test."
+        },
+        {
+          "kind": "run",
+          "description": "See it fail.",
+          "command": "pytest tests/test_routes.py",
+          "expected": "one test fails"
+        },
+        {
+          "kind": "implement",
+          "description": "Write the code."
+        },
+        {
+          "kind": "verify",
+          "description": "See it pass.",
+          "command": "pytest tests/test_routes.py",
+          "expected": "exit 0, no failure"
+        },
+        {
+          "kind": "commit",
+          "description": "Commit the task."
+        }
+      ],
+      "interfaces": {
+        "consumes": [
+          {
+            "name": "Invoice",
+            "signature": "class Invoice(number: str)"
+          }
+        ],
+        "produces": []
+      }
+    }
+  ],
+  "closingChecks": [
+    {
+      "command": "pytest",
+      "expected": "exit 0"
+    }
+  ]
+}

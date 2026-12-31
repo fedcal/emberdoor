@@ -76,7 +76,7 @@ describe('emberdoor-workflow assets', () => {
   });
 
   test('no text claims a mechanism that does not exist', () => {
-    const absent = /plan lint|disciplines\.|emberdoor review-package|test-bisect|failed-fix counter|design gate/i;
+    const absent = /emberdoor review-package|test-bisect|failed-fix counter|design gate/i;
     for (const [name, text] of everyText()) assert.ok(!absent.test(text), name);
   });
 

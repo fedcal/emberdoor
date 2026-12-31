@@ -1,0 +1,133 @@
+{
+  "schema": "plan.v2",
+  "producedBy": "write-plan",
+  "goal": "Parse and print a price",
+  "reuseSearch": [
+    {
+      "query": "existing helper",
+      "found": "none",
+      "decision": "build"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Parse a price",
+      "dependsOn": [],
+      "files": {
+        "create": [
+          "src/parse.js"
+        ],
+        "modify": [],
+        "test": [
+          "test/parse.test.js"
+        ]
+      },
+      "steps": [
+        {
+          "kind": "test",
+          "description": "Write the failing test."
+        },
+        {
+          "kind": "run",
+          "description": "See it fail.",
+          "command": "node --test test/parse.test.js",
+          "expected": "one test fails"
+        },
+        {
+          "kind": "implement",
+          "description": "Write the code."
+        },
+        {
+          "kind": "verify",
+          "description": "See it pass.",
+          "command": "node --test test/parse.test.js",
+          "expected": "exit 0, no failure"
+        },
+        {
+          "kind": "commit",
+          "description": "Commit the task."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "Print a price",
+      "dependsOn": [],
+      "files": {
+        "create": [
+          "src/print.js"
+        ],
+        "modify": [],
+        "test": [
+          "test/print.test.js"
+        ]
+      },
+      "steps": [
+        {
+          "kind": "test",
+          "description": "Write the failing test."
+        },
+        {
+          "kind": "run",
+          "description": "See it fail.",
+          "command": "node --test test/print.test.js",
+          "expected": "one test fails"
+        },
+        {
+          "kind": "implement",
+          "description": "Write the code."
+        },
+        {
+          "kind": "verify",
+          "description": "See it pass.",
+          "command": "node --test test/print.test.js",
+          "expected": "exit 0, no failure"
+        },
+        {
+          "kind": "commit",
+          "description": "Commit the task."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "Join: export both from the public entry",
+      "dependsOn": [
+        "T1",
+        "T2"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "src/index.js"
+        ],
+        "test": [
+          "test/index.test.js"
+        ]
+      },
+      "steps": [
+        {
+          "kind": "test",
+          "description": "Write a test that imports both from the entry."
+        },
+        {
+          "kind": "implement",
+          "description": "Export them."
+        },
+        {
+          "kind": "verify",
+          "description": "Run every test.",
+          "command": "npm test",
+          "expected": "exit 0"
+        }
+      ]
+    }
+  ],
+  "closingChecks": [
+    {
+      "command": "npm test",
+      "expected": "exit 0"
+    }
+  ]
+}

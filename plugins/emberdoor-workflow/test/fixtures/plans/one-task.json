@@ -1,0 +1,60 @@
+{
+  "schema": "plan.v2",
+  "producedBy": "write-plan",
+  "goal": "Fix the rounding of a total",
+  "reuseSearch": [
+    {
+      "query": "existing helper",
+      "found": "none",
+      "decision": "build"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Round half to even",
+      "dependsOn": [],
+      "files": {
+        "create": [],
+        "modify": [
+          "src/main/java/Total.java"
+        ],
+        "test": [
+          "src/test/java/TotalTest.java"
+        ]
+      },
+      "steps": [
+        {
+          "kind": "test",
+          "description": "Write the failing test."
+        },
+        {
+          "kind": "run",
+          "description": "See it fail.",
+          "command": "mvn -q test",
+          "expected": "one test fails"
+        },
+        {
+          "kind": "implement",
+          "description": "Write the code."
+        },
+        {
+          "kind": "verify",
+          "description": "See it pass.",
+          "command": "mvn -q test",
+          "expected": "exit 0, no failure"
+        },
+        {
+          "kind": "commit",
+          "description": "Commit the task."
+        }
+      ]
+    }
+  ],
+  "closingChecks": [
+    {
+      "command": "mvn -q test",
+      "expected": "BUILD SUCCESS"
+    }
+  ]
+}
