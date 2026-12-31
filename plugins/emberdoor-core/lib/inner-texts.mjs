@@ -1,7 +1,6 @@
 /**
  * The text that a command gives to PowerShell or to `cmd` as commands: `powershell -Command "…"`, `pwsh -c "…"`,
- * `cmd /c …`, and `cmd //c …` as Git Bash wants it. In both a backslash parts folders. Not read: `-EncodedCommand`, a
- * script file, and what comes in on standard input. Node standard library only.
+ * `cmd /c …`, and `cmd //c …` as Git Bash wants it. In both a backslash parts folders. Node standard library only.
  */
 const CMD_RUNS = /^\/{1,2}[ck]$/i;
 const PWSH_RUNS = /^(?:--?|\/)c(?:o(?:m(?:m(?:a(?:n(?:d)?)?)?)?)?)?$/i;
