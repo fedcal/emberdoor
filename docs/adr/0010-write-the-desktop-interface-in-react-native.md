@@ -289,7 +289,7 @@ the newer one (2026-11-10) and describes its own system.
 
 ## What is still to be confirmed before a public download
 
-Open questions, for Anthropic or for a legal opinion (REQ-DESK-036, Q196). Nothing here answers them.
+Questions for Anthropic or for a legal opinion (REQ-DESK-036, Q196). They were answered on 2026-12-31, below.
 
 1. Does opening the person's own installed Claude Code count as "running Claude Code in your products
    or services", which requires the Commercial Terms (S1)?
@@ -297,6 +297,28 @@ Open questions, for Anthropic or for a legal opinion (REQ-DESK-036, Q196). Nothi
 3. Is the existing name "Emberdoor for Claude Code" acceptable? The app does not use it, and no product
    name may carry Anthropic's names or logos.
 4. What must the page say about the app not being made or endorsed by Anthropic?
+
+### Answers
+
+Given by a lawyer on 2026-12-31, as reported by the maintainer.
+
+1. Approved as it is: there is no need to accept the Commercial Terms.
+2. Approved as it is: the sentence "opens your Claude Code" stays.
+3. Approved as it is: the name "Emberdoor for Claude Code" stays.
+4. Approved as it is: the text about the app not being made or endorsed by Anthropic stays.
+
+The facts put to the lawyer were these. A button opens the person's own Claude Code. The app starts `claude` only for `--version` and
+`plugin list --json`. It sends no message to Claude and receives none.
+
+**The answer does not cover the newer parts of the app (the engine, the tasks and the agents), which go beyond those facts.** They stay
+switched off in the preview. A second question to the lawyer must describe at least:
+
+- that the app starts a session of the person's own Claude Code on a task, and gives it what to do;
+- that it receives what the session reports and shows it, including the conversation and the agents at work;
+- that the person writes to the session, stops it, resumes it and answers its requests for leave from the app;
+- that the program signs in by itself with the person's account, what the app sees of that, and the spending limit;
+- what the app writes on the task platforms and in the repository for a task;
+- the sentences and names the app and its page use for all of this.
 
 ## Fitness function
 
