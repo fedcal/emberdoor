@@ -247,6 +247,21 @@ describe('the project\'s own tools', () => {
     assert.match(silent.why, /looked at no file/);
   });
 
+  test('the proof that a file was looked at may be on the other stream than the findings', async () => {
+    const two = (out, err, code) => `process.stdout.write(${JSON.stringify(out)}); process.stderr.write(${JSON.stringify(err)}); process.exitCode = ${code};`;
+    assert.equal((await run(two('', 'read src/a.x\n', 0))).status, 'clean');
+    const onErrors = { ...TOOL, output: { ...TOOL.output, stream: 'stderr' } };
+    assert.equal((await run(two('read src/a.x\n', '', 0), onErrors)).status, 'clean');
+    // A finding, and the word that the tool stopped, count only on the stream the pack names.
+    assert.deepEqual((await run(two('read src/a.x\n', 'src/a.x:3: error E1 broken\nfatal: x\n', 0))).messages, []);
+  });
+
+  test('a program that would download or write a lockfile by itself is told not to', async () => {
+    const names = ['CARGO_NET_OFFLINE', 'RUSTUP_AUTO_INSTALL', 'GOPROXY', 'GOTOOLCHAIN', 'BUNDLE_FROZEN'];
+    const r = await run(`for (const n of ${JSON.stringify(names)}) console.log('src/a.x:1: error E1 ' + n + '=' + process.env[n]); process.exitCode = 1;`);
+    assert.deepEqual(r.messages.map((m) => m.text), ['CARGO_NET_OFFLINE=true', 'RUSTUP_AUTO_INSTALL=0', 'GOPROXY=off', 'GOTOOLCHAIN=local', 'BUNDLE_FROZEN=true']);
+  });
+
   test('every way a tool can fail to answer is could-not-measure', async () => {
     const cases = [
       [prints('', 1), /reported findings \(exit 1\) and none could be read/],

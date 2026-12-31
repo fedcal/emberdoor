@@ -30,10 +30,13 @@ some projects.
 
 1. **Nothing is downloaded.** A tool comes from the project's `node_modules` or from PATH. When it is missing the
    answer is could-not-measure, not an install.
+   A program that fetches or writes a lockfile by itself is told not to by environment variables, one list for all
+   packs (`NOTHING_FETCHED` in `emberdoor-core/lib/stack-packs/tools.mjs`). Add to it when a new tool needs one.
 2. **Nothing is written into the project.** Point caches and build records at `{temp}`. Try the real tool on a
    project in a clean git state, then look at `git status`.
 3. **Silence proves nothing.** `output.looked` must match a line that appears only when the tool read a file of
    the project. Some tools exit 0 when their configuration selects no file.
+   The line may be on the other stream than the findings; a finding is read only on the stream the pack names.
 4. **Name every exit code you know, and no other.** The rest is could-not-measure.
 5. **A check that expects absence is `heuristic`** when the pattern can miss a form.
 6. **Every item has a source read on `checkedOn`**, and a `failureMode` that says what goes wrong and when.

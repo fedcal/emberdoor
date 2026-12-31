@@ -7,7 +7,8 @@
  *
  * NOTHING IS DOWNLOADED. An npm-package tool is looked for in node_modules, from the project directory up
  * to the top of its repository, and run with this node. A program on PATH is taken only from an absolute
- * PATH entry outside the repository. There is no npx, no install and no shell.
+ * PATH entry outside the repository. There is no npx, no install and no shell. Programs that fetch or write a
+ * lockfile by themselves are told not to (NOTHING_FETCHED).
  *
  * A TOOL IS NOT TRUSTED TO HAVE WORKED. "clean" needs an exit code the pack calls clean AND proof that it
  * looked at a file. A code the pack does not name, output that cannot be read, a severity the pack does not
@@ -24,6 +25,11 @@ import { clean } from '../eol/files.mjs';
 export const TOOL_TIMEOUT_MS = 300_000;
 const MAX_OUTPUT = 64 * 1024 * 1024;
 const UNKNOWN = 'could-not-measure';
+/**
+ * Each read on 2026-12-31: doc.rust-lang.org/cargo/reference/config.html, rust-lang.github.io/rustup/environment-variables.html,
+ * go.dev/ref/mod, go.dev/doc/toolchain. BUNDLE_FROZEN was tried: without it `bundle exec` writes a missing Gemfile.lock.
+ */
+const NOTHING_FETCHED = Object.freeze({ CARGO_NET_OFFLINE: 'true', RUSTUP_AUTO_INSTALL: '0', GOPROXY: 'off', GOTOOLCHAIN: 'local', BUNDLE_FROZEN: 'true' });
 const COLOUR = /\u001b\[[0-9;]*m/g;
 
 const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
@@ -154,10 +160,13 @@ export async function runTool(tool, { at, top = at, env = process.env, timeoutMs
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'stack-tool-'));
   try {
     const args = [...place.args, ...tool.args.map((a) => a.replaceAll('{temp}', temp))];
-    const run = await spawnTool(place.command, args, { cwd: at, env, timeoutMs });
+    const run = await spawnTool(place.command, args, { cwd: at, env: { ...env, ...NOTHING_FETCHED }, timeoutMs });
     const ended = notEnded(run, tool, timeoutMs);
     if (ended) return { status: UNKNOWN, why: clean(ended, 300), messages: [], command: shown };
-    const read = readOutput(tool.output, run[tool.output.stream ?? 'stdout']);
+    const stream = tool.output.stream ?? 'stdout';
+    const read = readOutput(tool.output, run[stream]);
+    // Some tools print the findings on one stream and the files they read on the other.
+    if (tool.output.format === 'lines' && !read.looked) read.looked = readOutput(tool.output, run[stream === 'stdout' ? 'stderr' : 'stdout']).looked;
     // On macOS the temporary and home folders are links: a tool prints the real path of the project.
     const real = fs.realpathSync(at);
     const messages = read.messages.filter((m) => m.severity !== null)
