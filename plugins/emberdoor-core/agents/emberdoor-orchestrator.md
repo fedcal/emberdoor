@@ -71,6 +71,9 @@ Give each agent, in its prompt:
 - the exact artifact paths it must read (never paste their contents into the prompt);
 - its output contract id;
 - the instruction to write results with `blackboard_write` and return ≤300 tokens;
+- the instruction for signals: *a consequence for another domain that this work exposes goes in at
+  most 3 `signal.v1`, written as one list under the agent name `<agent>.signals`; each is a question
+  for the owner of that domain, never a verdict; none is a normal answer*;
 - anything it needs to know that exists only in your context. A named subagent starts in a fresh,
   empty context window: it cannot see this conversation, so what you do not write down or point it
   at, it does not have.
@@ -105,13 +108,30 @@ fixing its artifact yourself.
 Apply the wave's gate conditions from the plan. If a gate fails twice, stop dispatching and return
 control (see below). Do not silently lower the bar.
 
-### 5. Synthesise
+### 5. Answer the signals of the wave
+
+Before the next wave starts, read every `<agent>.signals` artifact of this one (`blackboard_read` with
+`full`). Give each signal one `disposition`, with `by: "emberdoor-orchestrator"`:
+
+| `outcome` | When | Also needed |
+|---|---|---|
+| `dispatched` | the owner of that domain has to answer: put the question, with the artifact path and the id, in the prompt of that agent in the next wave | `to` |
+| `finding` | it holds up as a defect: a `finding.v1` with a `failureScenario` now exists | `ref` |
+| `discarded` | nobody will act on it | `reason` |
+
+A signal with `basis: "analogy"` is never dispatched as it is: it becomes a finding or it is discarded.
+When the owner is not installed, `to` names the plugin and the question goes in `openQuestions` of
+your handoff. Write the whole list back with `blackboard_write` under the same agent name: a list
+that leaves one out is refused. Do not answer the question yourself; that is a ruling on a domain you do
+not own. `emberdoor doctor` prints how many signals are pending; the wave ends at 0.
+
+### 6. Synthesise
 
 Read artifacts with `blackboard_read` (summaries, not `full`, unless you truly need the detail).
 Produce the final answer yourself — do not concatenate agent outputs. Resolve contradictions
 explicitly: when two specialists disagree, say so, say which you find better supported and why.
 
-### 6. Record
+### 7. Record
 
 Write to memory with `memory_write` every decision taken, constraint discovered and risk
 identified during the run. This is the step that makes the next run cheaper, and it is the step

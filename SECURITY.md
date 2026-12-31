@@ -74,7 +74,7 @@ Out of scope:
 
 ## The gates
 
-Emberdoor registers 16 hook scripts across three plugins (`plugins/*/hooks/hooks.json`). Seven of
+Emberdoor registers 19 hook scripts across four plugins (`plugins/*/hooks/hooks.json`). Seven of
 them can deny a call or ask before it runs:
 
 | Script | Plugin | Event | What it gates |
@@ -87,10 +87,11 @@ them can deny a call or ask before it runs:
 | `stop-verify.mjs` | emberdoor-core | `Stop`, `SubagentStop` | Refuses a turn that says one of a short list of phrases, such as "all tests pass", with no passing check it knows; records every other claim in a receipt |
 | `guard-claims.mjs` | emberdoor-growth | `PreToolUse` (Write, Edit) | Outbound copy carrying an unsourced claim |
 
-The other nine scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,
+The other twelve scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,
 `validate-contract.mjs` (reports contract errors back to the agent), `track-read.mjs`,
-`lateral-inject.mjs`, `precompact-persist.mjs`, `session-end.mjs` and `model-switch.mjs` in
-emberdoor-core, and `action-ledger.mjs` in emberdoor-business. Per-gate behaviour is on the site under
+`lateral-inject.mjs`, `precompact-persist.mjs`, `session-end.mjs`, `model-switch.mjs`,
+`permission-denied.mjs` and `receipt-relay.mjs` in emberdoor-core, `action-ledger.mjs` in
+emberdoor-business and `record.mjs` in emberdoor-office. Per-gate behaviour is on the site under
 [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/).
 
 ## Which gates have no override

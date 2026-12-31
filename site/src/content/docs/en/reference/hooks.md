@@ -410,8 +410,8 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 
 | Script | Reads | Writes |
 |---|---|---|
-| `session-start.mjs` | `.emberdoor/memory/INDEX.md`, runbooks, the correction-candidate count, `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
-| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.emberdoor/scratch/corrections/candidates.jsonl` (the matched sentence only); context on stdout |
+| `session-start.mjs` | `.emberdoor/memory/INDEX.md`, runbooks, the correction-candidate count (and `emberdoor/corrections.key`, which it makes when there is none and the list holds sessions), `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
+| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.emberdoor/scratch/corrections/candidates.jsonl` (the matched sentence, or only the kind of secret it seemed to hold, and the ids of the sessions that said it); a fact, once the same harmless preference was stated in `learning.correctionSessions` sessions, and a hash of its words in `.emberdoor/memory/learned.jsonl`; `emberdoor/corrections.key` in your Claude Code settings folder (`CLAUDE_CONFIG_DIR`, or `~/.claude`), made when there is none and a correction is captured or a stored one is read; context on stdout |
 | `guard-bash.mjs` | the command, `.emberdoor/config.json` and `overrides.json` of every governing `.emberdoor/` | metrics `gate_blocked`, `gate_override_used` |
 | `guard-write.mjs` | the written text, the target path, `.emberdoor/config.json` and `overrides.json`, the session read ledger | metrics `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | the MCP tool name (never its input), `data/outward-tools.json`, `profiles/scales.json`, `.emberdoor/approvals.json` | metrics `gate_escalated`, `gate_blocked` |

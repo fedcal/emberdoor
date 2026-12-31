@@ -1,0 +1,27 @@
+{
+  "_comment": "Twenty questions that one recorded fact of THIS repository answers. The other side of plugins/foundry-core/data/irrelevant-prompts.json: a retrieval change that injects less on irrelevant prompts must not stop finding these. Written on 2026-12-24, before the change it judges. Read by plugins/foundry-core/test/token-overhead.test.mjs.",
+  "version": 1,
+  "frozen": "2026-12-24",
+  "cases": [
+    { "fact": "fact-0001", "prompt": "In which language do I write a new skill, English or Italian?" },
+    { "fact": "fact-0002", "prompt": "Can I add an npm package to the kernel to parse YAML?" },
+    { "fact": "fact-0003", "prompt": "I need one more required field in the finding contract schema. Do I edit the published file?" },
+    { "fact": "fact-0007", "prompt": "Which tag should I use for the checkout step in our GitHub Actions workflow?" },
+    { "fact": "fact-0010", "prompt": "How do I run the tests of every plugin in one go?" },
+    { "fact": "fact-0012", "prompt": "What should a check return when it could not measure anything?" },
+    { "fact": "fact-0018", "prompt": "I want to start adding a plugin for hotels. What do I follow?" },
+    { "fact": "fact-0021", "prompt": "What happens to an ask decision when Claude runs headless with -p?" },
+    { "fact": "fact-0025", "prompt": "Can the foundry command add allow rules to the user's permissions?" },
+    { "fact": "fact-0027", "prompt": "Why did the Write hook not fire when the model edited the file in auto mode?" },
+    { "fact": "fact-0029", "prompt": "The changelog has the same bullets twice. What do I do before I tag the release?" },
+    { "fact": "fact-0030", "prompt": "My Node subprocess test times out on Windows. What time budget do we allow?" },
+    { "fact": "fact-0034", "prompt": "Do we depend on the superpowers plugin for test-driven development?" },
+    { "fact": "fact-0036", "prompt": "Where does the local configuration layer live, and is it tracked by git?" },
+    { "fact": "fact-0037", "prompt": "Should I create the GitHub milestone by hand or change the roadmap?" },
+    { "fact": "fact-0039", "prompt": "Where do we keep the production credentials, and who approves a deployment?" },
+    { "fact": "fact-0040", "prompt": "Do people need the desktop app to use the plugins?" },
+    { "fact": "fact-0043", "prompt": "Can I merge my own branch to main if the CI is green?" },
+    { "fact": "fact-0045", "prompt": "Can I raise the effort of the reviewer agent to high?" },
+    { "fact": "fact-0047", "prompt": "Could our app let people sign in with their claude.ai account?" }
+  ]
+}

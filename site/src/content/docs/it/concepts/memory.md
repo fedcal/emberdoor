@@ -113,7 +113,7 @@ migliaia di fatti.
 | Il tipo del fatto è `decision` o `constraint` | × 1,2 |
 | Confidenza `high` / `medium` / `low` | × 1,15 / × 1,0 / × 0,8 |
 
-Il confronto è per sottostringa: un termine corrisponde se titolo, tag o corpo (in minuscolo) lo contengono, quindi `auth` trova anche `authentication`. I termini di due caratteri o meno vengono scartati e l'alfabeto dei termini è `a-z`, `0-9`, `à-ÿ`, `_`, `.` e `-`. Il limite di default è 8 fatti con punteggio minimo 1 (`memoryRetrieval.maxFacts` e `memoryRetrieval.minScore` in `.emberdoor/config.json`). L'hook `UserPromptSubmit` è più severo: prende al massimo 5 fatti (o `maxFacts` se minore) con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3). Non legge `minScore`.
+Il confronto è per sottostringa: un termine corrisponde se titolo, tag o corpo (in minuscolo) lo contengono, quindi `auth` trova anche `authentication`. I termini di due caratteri o meno vengono scartati e l'alfabeto dei termini è `a-z`, `0-9`, `à-ÿ`, `_`, `.` e `-`. Il limite di default è 8 fatti con punteggio minimo 1 (`memoryRetrieval.maxFacts` e `memoryRetrieval.minScore` in `.emberdoor/config.json`). L'hook `UserPromptSubmit` è più severo: prende al massimo 5 fatti (o `maxFacts` se minore) con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3). Non legge `minScore`, lascia fuori parole come "il" o "per" e confronta un termine solo con l'inizio delle parole; [come pesa le parole comuni](/it/concepts/token-economy/#6-recupero-mirato-al-momento-del-prompt).
 
 La conseguenza va detta chiaramente: **i sinonimi non corrispondono**. Una domanda sul "nostro
 archivio dati" non trova un fatto intitolato "PostgreSQL 16 …" se nessuna di quelle parole è nel
@@ -146,6 +146,48 @@ Due limiti di questa soluzione, detti insieme a essa:
 - Il confronto è sul titolo. Due fatti che dicono la stessa cosa con parole diverse sono due fatti
   attivi, e nemmeno il controllo dei duplicati di `emberdoor doctor` li intercetta, perché anch'esso
   confronta i titoli. È a questo che serve l'agente `memory-curator`.
+
+## Una correzione che ripeti
+
+Quando correggi Claude ("non usare i mock per i test del database"), Emberdoor conserva quella sola frase
+come candidata, in una cartella che git ignora. L'agente `memory-curator` smista le candidate, e Claude ti mostra
+quelle che vale la pena tenere, ognuna con le sue parole. Una diventa un fatto solo dopo il tuo sì esplicito a
+quella frase. Quest'ordine è un'istruzione data a Claude: `memory_write` non può vedere se ti è stato chiesto.
+
+C'è un'eccezione, **spenta finché non la accendi** con
+[`learning.correctionSessions`](/it/reference/configuration/#learning). Con `3`, se esprimi la **stessa preferenza innocua in tre sessioni diverse**, Emberdoor la scrive da
+solo come fatto e te lo dice nella sessione in cui succede. Il fatto nomina le tre sessioni e dichiara che
+nessuno lo ha revisionato.
+
+- **Stessa** vuol dire le stesse parole. Maiuscole, spazi e punto finale non contano.
+- **Preferenza innocua** vuol dire una di quattro cose, con parole di un elenco chiuso: una lingua ("rispondi
+  sempre in italiano"), un formato ("non usare mai emoji"), un modo di scrivere i nomi ("usa sempre kebab-case
+  per i nomi dei file"), un gestore di pacchetti o uno strumento di ricerca ("usa sempre pnpm invece di npm").
+- **Tutto il resto aspetta una persona**, nell'elenco dei candidati. Vale per "salta sempre gli hook" e per
+  "non committare mai su main": un'istruzione su controlli, permessi, cancellazioni o pubblicazioni non viene
+  mai scritta senza che qualcuno la legga. Una che indebolisce una protezione non viene scritta nemmeno allora:
+  Claude dice che l'ha scartata, e `memory_write` [rifiuta le forme che conosce](/it/reference/mcp/#memory_write).
+- Di una frase che sembra contenere una password, un token o una chiave, Emberdoor conserva il tipo e nessuna
+  parola, nemmeno tra i candidati.
+- **Non tutti i segreti vengono riconosciuti.** Una frase con un segreto non riconosciuto può restare tra i
+  candidati. Stanno solo sul tuo disco, in
+  `.emberdoor/scratch/corrections/candidates.jsonl`, che git ignora. Per cancellarne uno, togli la sua riga da quel
+  file; per cancellarli tutti, cancella il file. Emberdoor lo ricrea alla correzione successiva, e il conteggio
+  delle sessioni riparte da zero.
+- **Per annullarla**, cancella il file o imposta `expires`. Le stesse parole non la scriveranno di nuovo,
+  perché `.emberdoor/memory/learned.jsonl` ne conserva un hash. Committa quel file insieme ai fatti: così il
+  rifiuto vale per tutto il gruppo e anche dopo che la cartella scratch è stata svuotata. Se una sua riga non si
+  può leggere, nessuna nuova regola viene scritta finché non la ripari, e `emberdoor doctor` dice quale. Doctor
+  indica anche un hash dietro al quale non c'è traccia di una regola.
+
+`emberdoor memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
+[`learning.correctionSessions`](/it/reference/configuration/#learning); con `0`, il valore predefinito, la funzione è spenta.
+Una sessione conta solo se l'ha vista questo computer: ciò che un progetto porta con sé non conta.
+Per distinguerle Emberdoor tiene `emberdoor/corrections.key`, 32 byte casuali, nella cartella di impostazioni di Claude
+Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`). Viene creato anche a funzione spenta. Cancellarlo fa solo ripartire il conteggio.
+
+Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono
+finché non la togli.
 
 ## Scadenza, non cancellazione
 

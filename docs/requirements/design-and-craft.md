@@ -431,7 +431,7 @@ As the owner of a site, I want someone to look at the real page on a phone, a ta
 
 ### REQ-CRAFT-050 · Look before writing
 
-Priority: must · Milestone: M149 · State: planned
+Priority: must · Milestone: M149 · State: built
 
 As a developer, I want to be shown what already does the job before a new component, function or token is written.
 
@@ -450,7 +450,7 @@ As an agent, I want components, functions, hooks and tokens listed once.
 
 ### REQ-CRAFT-052 · Duplicates are found
 
-Priority: must · Milestone: M149 · State: planned
+Priority: must · Milestone: M149 · State: built
 
 As a maintainer, I want copies found, also when names were changed.
 
@@ -512,7 +512,7 @@ As an engineer, I want to start from my problem.
 
 ### REQ-CRAFT-061 · A catalogue that covers the families
 
-Priority: must · Milestone: M150 · State: planned
+Priority: must · Milestone: M150 · State: built
 
 As an engineer, I want more than the object-oriented list.
 
@@ -521,7 +521,7 @@ As an engineer, I want more than the object-oriented list.
 
 ### REQ-CRAFT-062 · Each pattern states its price
 
-Priority: must · Milestone: M150 · State: planned
+Priority: must · Milestone: M150 · State: built
 
 As an engineer, I want to know when not to use it.
 

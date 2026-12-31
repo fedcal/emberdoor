@@ -57,7 +57,7 @@ il kernel.
 
 ```text title="Prompt di Claude Code"
 /plugin install emberdoor-research@emberdoor    # ricerca di dominio, valutazione tecnologica, documentazione
-/plugin install emberdoor-dev@emberdoor         # architettura, protocolli, sicurezza, UX/a11y, Angular, Spring, dati
+/plugin install emberdoor-dev@emberdoor         # architettura, protocolli, sicurezza, UX/a11y, Angular, TypeScript, Spring, dati
 /plugin install emberdoor-quality@emberdoor     # strategia di test, contract ed E2E, performance, observability, SRE
 /plugin install emberdoor-ai@emberdoor          # pipeline RAG, valutazione LLM, architettura di agenti, prompt engineering
 /plugin install emberdoor-data@emberdoor        # analisi esplorativa, baseline, valutazione di modelli, MLOps
@@ -80,9 +80,9 @@ ogni verticale installato:
 /plugin enable emberdoor-dev@emberdoor
 ```
 
-Le descrizioni di agenti e skill di ogni plugin installato restano residenti perché Claude possa
-instradare le richieste. Ogni plugin abilitato è un costo fisso modesto ma reale: una volta capito che
-cosa usi davvero, installa in modo stretto.
+Le descrizioni di agenti e skill di ogni plugin abilitato restano residenti perché Claude possa
+instradare le richieste. Tutti i 31 plugin, insieme, costano circa 30.600 token in ogni sessione (stima, 2026-12-25): abilita
+solo quelli che usi. Ecco [il costo di ogni plugin](/it/concepts/token-economy/#quanto-aggiunge-emberdoor-stesso-rispetto-a-un-budget).
 
 ## Oppure applicare un profilo
 

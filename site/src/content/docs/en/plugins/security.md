@@ -128,6 +128,18 @@ holds for a `dueBy` more than 300 days after somebody knew: a wrong year is the 
 The check computes and never rules. Whether a period applies is judged by a person, with a lawyer where needed. National
 law was not read: another moment, from a law, a contract or an insurer, goes in `dueBy` with its source.
 
+If you already have a written procedure for incidents, check that it saves memory before a step that erases it, such as a
+reinstall, a restart or a new image of the disk. The order follows
+[RFC 3227, sections 2.1 and 2.2](https://www.rfc-editor.org/rfc/rfc3227.txt):
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-ir-runbook.mjs" runbooks/incident.md
+```
+
+`0` means that memory is saved first or that nothing erases it, `1` names each step that erases it too early, `2` means that
+no step was recognised, that one step says both, or that the file could not be read. It knows English words, and it does
+not know which machine a step is about.
+
 To see a whole incident go by before you have one, run the rehearsal from a copy of the repository. It is invented, from
 the first sign to the final report, and prints what the check answers at each step:
 
@@ -204,7 +216,13 @@ These registers name people and say where systems are weak: keep `.emberdoor/reg
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `alert-triager` | `haiku` | `low` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
 <!-- gen:agents:end -->
 
 ## Skills

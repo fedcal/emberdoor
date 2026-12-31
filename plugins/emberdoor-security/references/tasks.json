@@ -1,0 +1,84 @@
+{
+  "plugin": "emberdoor-security",
+  "updated": "2026-12-25",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "triage-the-alert-queue",
+      "title": "Bring every alert to one disposition with a line of evidence, and see the ones nobody judged",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "registers/alert-queue.json" },
+        { "type": "skill", "path": "skills/triage-alerts/SKILL.md" }
+      ],
+      "tests": ["test/alert-queue.test.mjs"]
+    },
+    {
+      "id": "triage-reported-vulnerabilities",
+      "title": "Sort the vulnerabilities of a saved report by whether they can be reached, against saved KEV and EPSS lists",
+      "driver": "H",
+      "source": "ROADMAP.md, M37",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/triage-vulnerabilities.mjs" },
+        { "type": "skill", "path": "skills/triage-vulnerabilities/SKILL.md" }
+      ],
+      "tests": ["test/vulnerabilities.test.mjs"]
+    },
+    {
+      "id": "keep-the-record-of-an-incident",
+      "title": "Keep the timeline, the evidence and the notification periods of an incident, and find what is missing",
+      "driver": "R",
+      "source": "ROADMAP.md, M39",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-incident.mjs" },
+        { "type": "skill", "path": "skills/record-incident/SKILL.md" }
+      ],
+      "tests": ["test/incident.test.mjs", "test/incident-rehearsal.test.mjs"]
+    },
+    {
+      "id": "preserve-evidence-in-the-incident-runbook",
+      "title": "Find the step of an incident runbook that erases memory before anybody saved it",
+      "driver": "H",
+      "source": "ROADMAP.md, M39",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-ir-runbook.mjs" }],
+      "tests": ["test/ir-runbook.test.mjs"]
+    },
+    {
+      "id": "check-the-permission-for-an-active-test",
+      "title": "Say whether a written permission covers a planned security test: systems, activities, time and who signed",
+      "driver": "R",
+      "source": "plugins/emberdoor-security/README.md, who it is for",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-test-authorisation.mjs" },
+        { "type": "skill", "path": "skills/authorise-security-test/SKILL.md" }
+      ],
+      "tests": ["test/test-authorisation.test.mjs"]
+    },
+    {
+      "id": "write-the-rules-of-an-engagement",
+      "title": "Draft complete rules of engagement and report findings with the command, time and target of each",
+      "driver": "R",
+      "source": "ROADMAP.md, M35",
+      "covered": false,
+      "reason": "Not built. The check of a written permission exists; the drafting and reporting skills and the signed record of M34 do not.",
+      "assets": [],
+      "tests": []
+    },
+    {
+      "id": "lint-detection-rules",
+      "title": "Lint Sigma rules and their ATT&CK tags against a pinned snapshot",
+      "driver": "H",
+      "source": "ROADMAP.md, M38",
+      "covered": false,
+      "reason": "Not built. The licences of the rules and of the ATT&CK data must be read before anything is pinned.",
+      "assets": [],
+      "tests": []
+    }
+  ]
+}

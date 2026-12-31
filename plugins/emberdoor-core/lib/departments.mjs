@@ -42,6 +42,11 @@ function rowProblems(r, lines, own) {
   if (!own && !['shipped', 'planned'].includes(r.status)) out.push('its status must be shipped or planned');
   if (r.status === 'planned' && !/^M\d+$/.test(r.milestone ?? '')) out.push('is planned and names no milestone');
   for (const c of [...(r.emits ?? []), ...(r.accepts ?? [])]) if (!fs.existsSync(path.join(SCHEMAS, `${c}.schema.json`))) out.push(`names the contract ${c}, which does not exist`);
+  // A role is an agent the department relies on, its own or one another plugin ships, and why.
+  for (const role of r.roles ?? []) {
+    if (!/^[a-z0-9-]+:[a-z0-9-]+$/.test(role?.agent ?? '')) out.push(`has a role whose agent is not written plugin:name: ${JSON.stringify(role?.agent)}`);
+    else if (!isFilled(role.reason)) out.push(`names the role agent ${role.agent} with no reason`);
+  }
   return out.map((m) => `${r.id} ${m}`);
 }
 
@@ -63,6 +68,12 @@ export function directory({ root = process.cwd(), pluginsDir = defaultPluginsDir
   }
   if (source) {
     problems.push(...departments.filter((r) => r.status === 'shipped' && !installed.has(r.id)).map((r) => `${r.id} is listed as shipped, but there is no such plugin`));
+    for (const r of departments) {
+      for (const { agent = '' } of r.roles ?? []) {
+        const [plugin, name] = agent.split(':');
+        if (name && !entry(path.join(installed.get(plugin) ?? path.join(pluginsDir, plugin), 'agents', `${name}.md`))) problems.push(`${r.id} names the role agent ${agent}, and there is no such agent`);
+      }
+    }
     problems.push(...[...installed.keys()].filter((n) => !ids.includes(n)).map((n) => `${n} is a plugin with no department`));
   }
   const rows = [...departments, ...own].map((r) => {

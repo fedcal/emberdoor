@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
   parseFrontmatter, ensureDirs, writeFact, activeFacts, listFacts, searchFacts, buildIndex,
-  loadSchema, estimateTokens, paths,
+  loadSchema, estimateTokens, paths, config,
 } from '../lib/emberdoor.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -289,6 +289,25 @@ describe('buildIndex stays inside its token budget honestly', () => {
 
     const listedEntries = (content.match(/^- \*\*fact-/gm) || []).length;
     assert.equal(listedEntries, result.listed, 'the number of entries actually printed must match the reported listed count');
+  });
+});
+
+describe('the index of a large memory', () => {
+  test('INDEX.md stays within the configured budget after 2,000 facts are written', () => {
+    const dir = freshDir();
+    // One fact written by the product, then copied under new ids: writing 2,000 takes minutes.
+    writeFact(dir, { title: 'Budget fact with a deliberately long descriptive title', body: 'Body text.', type: 'domain' }, '2026-08-28');
+    const facts = paths(dir).facts;
+    const [first] = fs.readdirSync(facts);
+    const text = fs.readFileSync(path.join(facts, first), 'utf8');
+    for (let i = 2; i <= 2000; i += 1) {
+      const id = `fact-${String(i).padStart(4, '0')}`;
+      fs.writeFileSync(path.join(facts, `${id}.md`), text.replaceAll('fact-0001', id));
+    }
+    const result = buildIndex(dir);
+    assert.equal(result.facts, 2000);
+    assert.ok(result.dropped > 0, 'the fixture must overflow the default budget');
+    assert.ok(estimateTokens(fs.readFileSync(paths(dir).index, 'utf8')) <= config(dir).indexTokenBudget);
   });
 });
 

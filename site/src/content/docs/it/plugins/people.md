@@ -41,7 +41,13 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `capability-planner` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `capability-planner` | Use to compare the skills and hours a plan asks for with what its holders can show, naming gaps and single holders. Do not use to rate or compare people, to choose who to hire or keep, to find a collaborator (collaborator-scout), or to forecast a date (flow-analyst). | `handoff.v2` → `.emberdoor/blackboard/<wave>/capability-planner.json` |
 <!-- gen:agents:end -->
 
 ## Skill

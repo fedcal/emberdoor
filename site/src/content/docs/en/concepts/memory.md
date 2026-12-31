@@ -112,7 +112,7 @@ facts.
 | Fact type is `decision` or `constraint` | × 1.2 |
 | Confidence `high` / `medium` / `low` | × 1.15 / × 1.0 / × 0.8 |
 
-Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.emberdoor/config.json`). The `UserPromptSubmit` hook is stricter: it takes at most 5 facts (or `maxFacts` if lower) scoring at least `memoryRetrieval.promptMinScore` (default 3). It does not read `minScore`.
+Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.emberdoor/config.json`). The `UserPromptSubmit` hook is stricter: it takes at most 5 facts (or `maxFacts` if lower) scoring at least `memoryRetrieval.promptMinScore` (default 3). It does not read `minScore`, leaves out words such as "the" or "for", and matches a term only at the start of a word; [how it weighs common words](/en/concepts/token-economy/#6-targeted-prompt-time-retrieval).
 
 The consequence is worth stating plainly: **synonyms do not match**. A query about "our data store"
 will not find a fact titled "PostgreSQL 16 …" unless one of those words is in the title, tags or
@@ -144,6 +144,48 @@ Two limits of this design, stated with it:
 - Matching is on the title. Two facts stating the same thing in different words are two active
   facts, and `emberdoor doctor`'s duplicate check will not catch them either, because it also
   compares titles. That is what the `memory-curator` agent is for.
+
+## A correction you repeat
+
+When you correct Claude ("don't use mocks for the database tests"), Emberdoor keeps that one sentence as a
+candidate, in a folder git ignores. The `memory-curator` agent sorts the candidates, and Claude shows you the
+ones worth keeping, each in its own words. One becomes a fact only after your explicit yes to it. That order is
+an instruction to Claude: `memory_write` cannot see whether you were asked.
+
+There is one exception, **off until you turn it on** with
+[`learning.correctionSessions`](/en/reference/configuration/#learning). With `3`, if you state the **same harmless preference in three different sessions**, Emberdoor
+writes it as a fact by itself, and tells you in the session where it happens. The fact names the three
+sessions and says that nobody has reviewed it.
+
+- **Same** means the same words. Capital letters, spacing and the final full stop do not matter.
+- **Harmless preference** means one of four things, in words from a closed list: a language ("always answer
+  in English"), a format ("never use emojis"), a way to write names ("always use kebab-case for file names")
+  or a package manager or search tool ("always use pnpm instead of npm").
+- **Everything else waits for a person**, in the list of candidates. That holds for "always skip the hooks"
+  and for "never commit to main": an instruction about checks, permissions, deletion or publishing is
+  never written without somebody reading it. One that weakens a protection is not written even then: Claude
+  names it as dropped, and `memory_write` [refuses the forms it knows](/en/reference/mcp/#memory_write).
+- Of a sentence that seems to hold a password, a token or a key, Emberdoor keeps the kind and none of the words,
+  not even among the candidates.
+- **Not every secret is recognised.** A sentence with one that is not may stay among the candidates. They are on
+  your disk only, in
+  `.emberdoor/scratch/corrections/candidates.jsonl`, which git ignores. To delete one, remove its line from that
+  file; to delete them all, delete the file. Emberdoor creates it again at the next correction, and the count
+  of sessions starts from zero.
+- **To undo it**, delete the file or set `expires`. The same words will not write it again, because
+  `.emberdoor/memory/learned.jsonl` keeps a hash of them. Commit that file with the facts, so the refusal
+  holds for the whole team and after the scratch folder is emptied. If a line of it cannot be read, no
+  new rule is written until you repair it, and `emberdoor doctor` names the line. Doctor also names a hash
+  that has no trace of a rule behind it.
+
+`emberdoor memory candidates` shows how many sessions each one has reached. The number of sessions is
+[`learning.correctionSessions`](/en/reference/configuration/#learning); `0`, the default, keeps this off.
+A session counts only when this computer saw it: what a project brings with it counts for nothing.
+To tell them apart Emberdoor keeps `emberdoor/corrections.key`, 32 random bytes, in your Claude Code settings folder
+(`CLAUDE_CONFIG_DIR`, or `~/.claude`). It is made even while this is off. Deleting it only starts the count again.
+
+The limit to know: a preference you no longer hold stays a rule, and later sessions follow it until you
+remove it.
 
 ## Expiry, not deletion
 

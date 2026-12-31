@@ -3,12 +3,12 @@ title: Domande frequenti
 description: Risposte dirette su prontezza per la produzione, maintainer, dati, versioni a pagamento, costi, lingua, affiliazione, installazioni parziali e gate.
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 ## Emberdoor è pronto per la produzione?
 
-Non ancora. Emberdoor è alla 0.3.8, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
+Non ancora. Emberdoor è alla 0.3.9, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
 
 ## Che cosa succede se il maintainer si ferma?
 
@@ -16,7 +16,7 @@ Non esiste un piano di successione. Emberdoor ha un solo maintainer e la roadmap
 
 ## Emberdoor invia dati?
 
-No. Emberdoor non ha telemetria. Il 2026-12-08 una ricerca negli hook, nella CLI, nel server MCP e negli script di `node:http`, `node:https`, `node:net` e `fetch(` non ha trovato alcun client di rete. Ciò che Emberdoor registra resta sulla tua macchina, in `.emberdoor/metrics/events.jsonl`. Questo vale solo per il codice di Emberdoor: Claude Code, e ogni strumento o connettore che chiedi a un agente di usare, hanno il proprio comportamento di rete.
+Nessuna telemetria: Emberdoor non manda le sue registrazioni da nessuna parte. I suoi plugin usano la rete solo quando una persona lo chiede: `jira-read.mjs` legge Jira, `emberdoor delivery check --online` legge GitHub, la sonda di latenza invia richieste all'indirizzo che le dai, e il controllo di una pagina apre nel tuo browser l'indirizzo che gli dai. [Un test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) elenca gli script che usano la rete. Ciò che Emberdoor registra resta sulla tua macchina, in `.emberdoor/metrics/events.jsonl` e `.emberdoor/audit/`. Questo vale solo per il codice di Emberdoor: Claude Code, e ogni strumento o connettore che chiedi a un agente di usare, hanno il proprio comportamento di rete.
 
 ## Esiste una versione a pagamento?
 
@@ -24,7 +24,7 @@ Non esiste una versione a pagamento e non ne è prevista alcuna.
 
 ## Emberdoor ha bisogno di un altro plugin?
 
-No. Emberdoor è autosufficiente: test-first, debugging, progettazione, pianificazione, revisione e completamento sono discipline proprie. Le differenze rispetto a strumenti simili sono in [Perché Emberdoor](/it/start/why-emberdoor/).
+No. Emberdoor è autosufficiente: test-first, debugging, progettazione, pianificazione, revisione e completamento sono discipline proprie. Sono consigli e non bloccano nulla; l'ordine dei test viene solo registrato, al livello `warn`. Le differenze rispetto a strumenti simili sono in [Perché Emberdoor](/it/start/why-emberdoor/).
 
 ## Perché gli asset sono in inglese se la documentazione è bilingue?
 

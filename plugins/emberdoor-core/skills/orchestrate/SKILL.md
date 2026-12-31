@@ -59,9 +59,13 @@ gate nobody could ever execute.
    hook and it injects its violations into the context of the agent that made the write, not into
    yours. Re-dispatch a failing agent with the errors `contract_validate` returned, then return to
    step 3 for the next wave.
-5. **Synthesise.** Read summaries with `blackboard_read`. Write the answer yourself; resolve
+5. **Answer the signals.** An agent that noticed a consequence for another domain wrote at most 3
+   `signal.v1` under `<agent>.signals`; ask for that in the dispatch. Give each one a `disposition`
+   (`dispatched` to its owner, `finding`, or `discarded` with a reason) and write the whole list back.
+   `emberdoor doctor` names the ones still pending.
+6. **Synthesise.** Read summaries with `blackboard_read`. Write the answer yourself; resolve
    disagreements between specialists explicitly rather than averaging them.
-6. **Record.** `memory_write` for every decision, constraint and risk the run produced.
+7. **Record.** `memory_write` for every decision, constraint and risk the run produced.
 
 ### Shape B — delegate the whole run (a plan too large to hold in this context)
 
@@ -72,7 +76,7 @@ When it returns, read its `handoff.v2`, verify with `contract_validate` the arti
 if `status` is `"blocked"` put the decision it states to the user — the orchestrator is a subagent
 and cannot ask anyone anything. A `status` of `"awaiting-reply"` is not an escalation: the wave
 finished its part and named who holds the baton, so re-dispatch or wait, and only `"blocked"` goes
-to the user. Then do step 6 yourself.
+to the user. Then do step 7 yourself.
 
 ## Isolation
 

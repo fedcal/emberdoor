@@ -49,7 +49,11 @@ emberdoor — Emberdoor for Claude Code
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
+  emberdoor tokens --budget       what Emberdoor itself adds to a session and to a prompt, against the ceilings of
+                                overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
+  emberdoor connectors credentials [path]
+                                  fail on a .p8 file or a JSON private_key field
   emberdoor models audit          check every agent's declared model and effort against the model
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
@@ -103,6 +107,10 @@ emberdoor — Emberdoor for Claude Code
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
+                                carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
+                                [--base <branch or commit>] [--on YYYY-MM-DD]
+  emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
   emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
@@ -195,10 +203,13 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 | runbooks document rollback | a runbook mentioning deploy, migrate, release, delete or drop has no `## Rollback` section |
 | no expired gate overrides still in the file | an override in `.emberdoor/overrides.json` has an `expires` date in the past, or none in the form `YYYY-MM-DD` |
 | every blackboard artifact validates against its contract | an artifact is unparseable, has an unknown or missing `schema`, or fails validation |
+| signals (M15) | never fails: a `note` names each `signal.v1` on the blackboard with no `disposition`; `CNM` when a file of signals cannot be read |
 | hook integrity | a hook script, `hooks.json` entry or library file it imports differs from the SHA-256 in the plugin's `hooks/integrity.json` (`node scripts/hook-integrity.mjs --write` regenerates it after a reviewed change); `CNM` when no manifest can be read |
 | MCP server health | a declared MCP server starts but does not answer `tools/list` (`FAIL`); `CNM` when it cannot be probed at all |
-| hook coexistence | never fails: a `note` lists hook events that another installed plugin or settings layer also handles. Each runs; the note is the list |
+| hook coexistence | never fails: a `note` lists hook events that another installed plugin or settings layer also handles. Each runs; the note is the list. A plugin whose folder is missing or closed is `CNM` |
+| refused rules | never fails: `CNM` when a line of `.emberdoor/memory/learned.jsonl` cannot be read, a `note` for a refusal with no trace of the rule it refuses. No line when the project has no such file |
 | rule files | never fails: a `note` lists agents named in `~/.claude/rules/` or `.claude/rules/` that are not installed |
+| `name-collision` | never fails: one `note` for each Emberdoor skill or agent whose name another installed skill, command or agent also has, with the full name that picks Emberdoor's. Commands built into Claude Code are not compared. `CNM` when an installed plugin cannot be read or its folder is missing |
 | scale (M16) | `scale` names no scale in `profiles/scales.json` (it is then treated as the strictest). An unset scale is a `note`; a set one is `ok` and lists the eight dimensions it drives |
 | action ledger (M16) | only under a scale that makes the ledger mandatory: `business.actionLedger` is `false`, `enforcement` is `off`, or `emberdoor-business` is not enabled |
 | adversarial class (M68) | never changes: always shows the class's model and effort from `agent-classes.json` |
@@ -231,13 +242,27 @@ $ emberdoor doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (emberdoor-core: 104 files, 20 entries)
+  ok   no signals on the blackboard (0 read)
+  ok   hook integrity: match (emberdoor-core: 111 files, 20 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
          emberdoor: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
+ note  connector google-search-console: could-not-measure
+ note  connector google-analytics: could-not-measure
+ note  connector google-play-console: could-not-measure
+ note  connector app-store-connect: could-not-measure
+ note  connectors proposed in the catalogue
+         google-ads: could-not-measure
+         google-merchant-center: could-not-measure
+         stripe: could-not-measure
+         bing-webmaster-tools: could-not-measure
+         hubspot: could-not-measure
+         zendesk: could-not-measure
+         quickbooks: could-not-measure
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/project/.claude/rules)
+  ok   no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)
 
 All checks passed.
 [exit 0]
@@ -279,6 +304,17 @@ names of environment variables. It makes no hash of a file: it keeps the id git 
 A usage error exits 2. `build` needs a project where `emberdoor init` has run, and does not create one.
 This is a first slice (M137): existing documents are listed and not converted, and public interfaces are
 not measured. See [Inventory an existing repository](/en/how-to/inventory-a-repository/).
+
+## `emberdoor impact`
+
+Compares a `change-impact.v1` manifest with the commits of this branch. It reads git and writes nothing.
+
+| Command | Does | Exit |
+|---|---|---|
+| `impact check <manifest> [--base <branch or commit>] [--on YYYY-MM-DD]` | says whether every file the manifest lists changed on this branch or carries a waiver | 0 yes, 1 one did not, 2 could not measure |
+| `impact links [<event>]` | lists the changes the matrix knows, or the departments one of them touches | 0 printed, 2 no such event |
+
+See [Trace a change through the departments](/en/how-to/trace-a-change/).
 
 ## `emberdoor memory`
 
@@ -343,7 +379,7 @@ Exit codes: `0` all declared models match their class, `1` findings, `2` could n
 
 ## `emberdoor memory candidates`
 
-Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory; the `memory-curator` agent judges them. `0 candidates pending.` when there are none. See the captured output below.
+Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory: the `memory-curator` agent sorts them, and one becomes a fact only after your explicit yes to it. The exception, off until you turn it on with `learning.correctionSessions`: a harmless preference (language, format, naming or tool) you state in that many different sessions [becomes a fact by itself](/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached. `0 candidates pending.` when there are none. See the captured output below.
 
 ## `emberdoor usage ingest`
 
@@ -959,7 +995,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

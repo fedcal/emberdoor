@@ -1,0 +1,40 @@
+{
+  "_comment": "Which departments a change event touches (ROADMAP section 6). act: the department must change its files or carry a waiver, so a change-impact.v1 manifest should list it. signal: it gets a signal.v1 and decides. emberdoor impact check proposes departments from here; a department left out never changes its exit code. plugin: a department directory id, installed or not.",
+  "departments": [
+    {"id": "accounting", "column": "Acct", "plugin": "emberdoor-accounting"},
+    {"id": "finance", "column": "Fin", "plugin": "emberdoor-economics"},
+    {"id": "sales", "column": "Sales", "plugin": "emberdoor-sales"},
+    {"id": "marketing", "column": "Mktg", "plugin": "emberdoor-marketing"},
+    {"id": "support", "column": "Supp", "plugin": "emberdoor-support"},
+    {"id": "people", "column": "HR", "plugin": "emberdoor-people"},
+    {"id": "procurement", "column": "Proc", "plugin": "emberdoor-procurement"},
+    {"id": "legal", "column": "Legal", "plugin": "emberdoor-legal"},
+    {"id": "security", "column": "Sec", "plugin": "emberdoor-security"},
+    {"id": "infrastructure", "column": "Infra", "plugin": "emberdoor-infra"},
+    {"id": "product", "column": "Prod", "plugin": "emberdoor-pmo"},
+    {"id": "strategy", "column": "Strat", "plugin": "emberdoor-business"}
+  ],
+  "events": [
+    {"id": "pricing-change", "title": "Pricing change", "act": ["accounting", "finance", "sales", "marketing", "support", "legal", "product"], "signal": ["strategy"]},
+    {"id": "new-market", "title": "Enter a new country or market", "act": ["accounting", "marketing", "legal", "product", "strategy"], "signal": ["finance", "sales", "support", "people", "procurement", "security"]},
+    {"id": "new-personal-data-field", "title": "New personal-data field", "act": ["marketing", "procurement", "legal", "security", "product"], "signal": ["accounting", "sales", "support", "people", "infrastructure"]},
+    {"id": "new-ai-feature", "title": "New AI feature, or AI in screening", "act": ["support", "people", "legal", "security", "product"], "signal": ["accounting", "marketing", "procurement", "strategy"]},
+    {"id": "new-vendor", "title": "New vendor or sub-processor", "act": ["accounting", "finance", "procurement", "legal", "security"], "signal": ["infrastructure"]},
+    {"id": "hire-or-leaver", "title": "Hire or leaver", "act": ["finance", "people", "security", "infrastructure"], "signal": ["accounting", "procurement", "legal"]},
+    {"id": "security-incident", "title": "Security incident", "act": ["marketing", "support", "legal", "security", "infrastructure", "strategy"], "signal": ["accounting", "finance", "sales", "people", "procurement", "product"]},
+    {"id": "runtime-end-of-life", "title": "Runtime or framework EOL", "act": ["security", "infrastructure", "product"], "signal": ["finance", "procurement", "legal"]},
+    {"id": "store-policy-deadline", "title": "Mobile store policy deadline", "act": ["marketing", "legal", "product"], "signal": ["finance", "support", "security"]},
+    {"id": "tax-rule-change", "title": "Tax or e-invoicing rule change (ViDA stage, UK mandate, FatturaPA schema)", "act": ["accounting", "finance", "procurement", "product"], "signal": ["sales", "legal", "infrastructure", "strategy"]},
+    {"id": "refund-policy-change", "title": "Refund or return policy change", "act": ["accounting", "support", "legal"], "signal": ["finance", "sales", "marketing"]},
+    {"id": "marketing-claim", "title": "A marketing claim (\"CIS-hardened\", \"SOC 2\", \"accessible\")", "act": ["marketing", "legal", "security"], "signal": ["sales"]},
+    {"id": "exposed-port-or-host", "title": "Exposed port or new host", "act": ["security", "infrastructure"], "signal": []},
+    {"id": "organisation-threshold", "title": "Organisation crosses a threshold (financial entity, headcount, listed company)", "act": ["accounting", "finance", "people", "procurement", "legal", "security", "strategy"], "signal": ["product"]},
+    {"id": "contract-renewal-or-end", "title": "Contract renewal or termination", "act": ["finance", "procurement", "legal"], "signal": ["accounting", "sales", "support"]},
+    {"id": "standard-adopted", "title": "Adopt a standard (`adopts.*`)", "act": ["sales", "security", "infrastructure", "product", "strategy"], "signal": ["accounting", "finance", "marketing", "people", "procurement", "legal"]},
+    {"id": "model-line-up-change", "title": "Model line-up change (an alias re-pointed, a model retired, effort support changed)", "act": [], "signal": ["finance", "security", "infrastructure", "product"]},
+    {"id": "token-budget-crossed", "title": "Measured token spend crosses a budget, or the usage source changes", "act": [], "signal": ["finance", "infrastructure", "product"]},
+    {"id": "connector-change", "title": "A connector's API, scopes or terms of service change", "act": [], "signal": ["sales", "marketing", "support", "legal", "security", "product"]},
+    {"id": "standard-new-edition", "title": "A catalogued standard publishes a new edition or enters revision", "act": [], "signal": ["finance", "people", "procurement", "legal", "security", "infrastructure", "product", "strategy"]},
+    {"id": "nonconformity", "title": "An internal audit or a management review raises a nonconformity", "act": [], "signal": ["accounting", "finance", "sales", "marketing", "support", "people", "procurement", "legal", "security", "infrastructure", "product", "strategy"]}
+  ]
+}

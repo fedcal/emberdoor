@@ -28,11 +28,13 @@ const STARTED = {
   'plugins/emberdoor-marketing/scripts/check-post.mjs': [],
   'plugins/emberdoor-marketing/scripts/check-subtitles.mjs': [],
   'plugins/emberdoor-marketing/scripts/check-video.mjs': [],
+  'plugins/emberdoor-office/scripts/office-record.mjs': ['--no-such-option'],
   'plugins/emberdoor-people/scripts/check-names.mjs': [],
   'plugins/emberdoor-research/scripts/report-survey.mjs': [],
   'plugins/emberdoor-sales/scripts/check-catalogue.mjs': [],
   'plugins/emberdoor-sales/scripts/check-price-floor.mjs': [],
   'plugins/emberdoor-security/scripts/check-incident.mjs': ['--no-such-option'],
+  'plugins/emberdoor-security/scripts/check-ir-runbook.mjs': ['--no-such-option'],
   'plugins/emberdoor-security/scripts/check-test-authorisation.mjs': ['--no-such-option'],
   'plugins/emberdoor-security/scripts/triage-vulnerabilities.mjs': ['--no-such-option'],
   'plugins/emberdoor-standards/scripts/find-old-editions.mjs': ['--no-such-option'],
@@ -44,6 +46,9 @@ const STARTED = {
   'plugins/emberdoor-dev/skills/check-rendered-page/scripts/check-page.mjs': [],
   'plugins/emberdoor-growth/skills/check-claim-sources/scripts/check-claims.mjs': [],
   'site/scripts/refresh-test-count.mjs': ['--no-such-option'],
+  'plugins/emberdoor-dev/skills/choose-pattern/scripts/patterns.mjs': ['--no-such-option'],
+  'plugins/emberdoor-dev/skills/find-existing-code/scripts/find-duplicates.mjs': ['--no-such-option'],
+  'plugins/emberdoor-dev/skills/find-existing-code/scripts/find-existing.mjs': ['--no-such-option'],
 };
 
 /** These compare paths their own way and are filed apart. The picture kit records a hash of make-brand: change it with the kit. */
@@ -56,8 +61,8 @@ const sources = () => ['plugins', 'scripts', 'site/scripts'].flatMap((top) => fs
   .map((f) => `${top}/${f.split(path.sep).join('/')}`)
   .filter((f) => f.endsWith('.mjs') && !f.includes('node_modules') && !f.includes('/test/')));
 
-const run = (script, args) => {
-  const r = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', timeout: 60000 });
+const run = (script, args, env = process.env) => {
+  const r = spawnSync(process.execPath, [script, ...args], { cwd: root, env, encoding: 'utf8', timeout: 60000 });
   return { status: r.status, said: `${r.stdout}${r.stderr}`.trim() };
 };
 
@@ -84,7 +89,9 @@ describe('a script started through another path answers as it does directly', ()
         assert.notEqual(through.said, '', `${how}: silence`);
       }
       const shouted = path.join(path.dirname(script), `${path.basename(script, '.mjs').toUpperCase()}.mjs`);
-      if (fs.existsSync(shouted)) assert.equal(run(shouted, args).status, direct.status, 'other capital letters: exit');
+      // Coverage off: where letter case does not count, V8 would report the same file a second time,
+      // barely run, and pull the totals under the floor. Empty, not removed: Node passes a missing one on.
+      if (fs.existsSync(shouted)) assert.equal(run(shouted, args, { ...process.env, NODE_V8_COVERAGE: '' }).status, direct.status, 'other capital letters: exit');
       return undefined;
     });
   }

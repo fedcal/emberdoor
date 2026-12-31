@@ -3,7 +3,7 @@ title: Changelog
 description: Storico dei rilasci del marketplace Emberdoor e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -18,6 +18,92 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 <div lang="en">
 
 ## [Unreleased]
+
+## [0.3.9] — 2026-12-31
+
+### Added
+
+- **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
+  `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
+  (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which
+  is committed, with nobody asked; Emberdoor says so in that session. It is off by default for that reason
+  ([memory](https://emberdoor.federicocalo.dev/en/concepts/memory/#a-correction-you-repeat)).
+- **`memory_write` refuses** a fact that seems to hold a secret, while `secretScan` is on, and one that tells later
+  sessions to weaken a protection. It knows common forms, not every form.
+- **Two skills in `emberdoor-dev`:** `choose-pattern`, which starts from the problem and a number before naming a pattern,
+  and `find-existing-code`, which looks for code that already does the job before it is written again.
+- **22 role agents** (M118, M120, M124) in the departments that had none or few. Each department page says what it never
+  does; these are instructions to the agents, not a gate.
+- **`emberdoor doctor` names two assets that answer to one name** (`name-collision`, M103).
+- **`typescript-engineer`** in `emberdoor-dev` (M194): an agent for TypeScript in services, libraries, command-line
+  tools and web interfaces without Angular. A package that depends on `@angular/core` stays with `angular-engineer`. It
+  takes its commands from `scripts/node-typescript/commands.mjs`, which reads the package manager, the scripts, the
+  test runner and how to run one test file from the project, starts nothing, and exits 2 when something cannot be
+  told. A set of 29 requests to measure which agent a request reaches is in `evals/routing/`; it has not been run.
+- **`design-controls` (`emberdoor-dev`): the details of dropdowns, buttons, labels and messages.** Numbered rules
+  with their sources, a reference in plain HTML, CSS and JavaScript with every state in light and dark, and
+  `check-controls.mjs`, which finds on a built page fields without a visible label, vague buttons, rival main
+  actions, missing states and small targets, and says what it did not check. The agents and skills that write
+  or review interfaces point to it.
+- **`check-ir-runbook.mjs`** in `emberdoor-security` (M39): reads the steps of an incident runbook in their order. It
+  exits 1 naming each step that erases memory before a step saves it, 2 when it recognises no step, when one step says
+  both or when a file cannot be read. It knows English words and does not know which machine a step is about.
+- **Connector catalogue** (M70): `data/connectors.json` records eleven platform connectors with sources and
+  dates, checked by `scripts/check-connectors.mjs`. `emberdoor doctor` says which have an MCP server
+  configured, from names alone, with the new key `connectors.map`. `emberdoor connectors credentials` fails on
+  `.p8` files and JSON `private_key` fields. The connector gate now asks for `fetch_data_source`, and for
+  `fetch_url` on a server named for Bing.
+- **`emberdoor-office`** (M66, first part), incubating and off by default: which agents are working, on which tool,
+  for how long, and which one waits for a permission. Its hooks record names, times and results for every session
+  on the computer, never a text or a path, in the plugin's own data folder. The skill `office` shows the record as text, checks that it holds
+  nothing else (exit 0 clean, 1 a line that must not be there, 2 nothing to read) and exports one session. It
+  has no control over an agent, and the build refuses a hook of this plugin that could have one. An agent with no news for a
+  minute is shown as unknown. Not in this part: the browser page, the pane beside the chat, the panels, and any measure on Windows
+  or Linux. Not yet watched in a live session.
+- A dated table of the projects that already draw an office of agents, with the condition under which ours stops
+  (`docs/research/agent-office-prior-art.md`).
+- **`emberdoor tokens --budget`: what Emberdoor itself adds to a session, against a ceiling** (M88). Exit 0 within, 1 over,
+  2 when a figure could not be measured; `--enabled` counts only your enabled plugins; the ceilings are `overheadBudget`
+  in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With all 31 plugins the
+  per-session figure is about 30,600 tokens (2026-12-25), **over** the ceiling, so in CI being over is a warning for now.
+- **"Your first gate" on the quickstart page** (M85): three commands and one prompt that make the completion gate refuse a
+  claim, with its real message. `scripts/quickstart-timing.mjs` times that path too, and with `--marketplace` the two install
+  commands: 7.6 to 8.2 s of commands on macOS, three runs, 2026-12-24. Windows, Linux and a person's own time: not measured.
+- **The Limits page opens with 24 numbered limits, each linked to a test, a file or an issue** (M89), and with the 12
+  requests declined for now. It says that what a repository commits under `.emberdoor/` applies on first open, and that its
+  memory index reaches the model unfiltered. A test counts the limits and their links in both languages.
+- **`evals/rule-enforcement/`** (M83): 32 rules as people write them in `CLAUDE.md`, labelled and frozen, and a runner that counts
+  how many completion claims the gate refuses. No session has been run, so there is no enforcement rate yet.
+- **One change, followed through the departments** (M15): `emberdoor impact check` reads a `change-impact.v1` manifest
+  and says whether every file it lists changed on this branch or carries a waiver with an owner and a last day. When a
+  policy changed, it also asks for each file that cites it as `policy: <file>@<version>`. Exit 0 yes, 1 one did not, 2 could
+  not be measured. It compares commits and does not judge the text. `emberdoor impact links` shows which departments a change
+  touches ([how-to](https://emberdoor.federicocalo.dev/en/how-to/trace-a-change/)).
+- **Signals between domains** (M15): an agent that notices a consequence for another domain asks its owner, with at most
+  3 `signal.v1` in one wave; a fourth is refused. The orchestrator and both playbooks now answer each one before the next wave,
+  and `emberdoor doctor` names those still pending. Tested on invented waves, not in a run with a model.
+
+### Changed
+
+- **The prohibited AI practices are all listed.** The control `eu-aiact-prohibited` of `eu.json` names each of the ten
+  points of Article 5(1) of the AI Act with the day it applies from. Assessing the risk of a crime from profiling,
+  inferring emotions at work or in education, and real-time biometric identification were not named before.
+- **Channel limits need a published page.** A row of `emberdoor-marketing/data/channels.json` with no `https`
+  address of the page that states the limit is not used: the check answers "not measured" (exit 2).
+
+- **Recall on every prompt adds less that is irrelevant.** The `UserPromptSubmit` hook ignores function words (English and
+  Italian), matches a word only from its beginning, and, as a memory grows from 10 facts to 40, gives less weight to a word
+  found in more than five of them. On this repository (44 facts, 2026-12-25) a prompt no fact answers adds 127 tokens on average
+  instead of 534. Of the questions a fact does answer, 18 of 20 on a held-out set find it (16 before), and 20 of 20 on the set the
+  scoring was adjusted to (20 before). If you raised `promptMinScore`, fewer facts may pass it than before. Known limit: from 25 facts on, a question whose only
+  telling word is in more than five facts can find nothing. `memory_search` is unchanged.
+
+### Fixed
+
+- **`emberdoor tokens` counted no plugin in a marketplace install.** It printed `~0 tokens` for the plugin surface, because it
+  looked for the sister plugins inside the version directory. It now also counts names and `when_to_use`, and descriptions
+  written over several lines.
+- `emberdoor doctor` and `emberdoor validate` accept an artifact that is a list, as `blackboard_write` writes it. Before, a valid list was reported as an error.
 
 ## [0.3.8] — 2026-12-25
 

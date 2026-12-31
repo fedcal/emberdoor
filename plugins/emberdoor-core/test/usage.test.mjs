@@ -99,6 +99,34 @@ describe('redaction', () => {
   });
 });
 
+describe('golden transcript', () => {
+  // Added up by hand from fixtures/usage/golden-transcript.jsonl. A reply written on several lines
+  // (m1 on two, m4 on two) counts once, with its last line:
+  //   opus    m1 + m2 + m4   input 11 + 6 + 3 = 20             output 57 + 140 + 208 = 405
+  //                          cacheRead 0 + 4100 + 4450 = 8550  cacheCreation 4100 + 350 + 275 = 4725
+  //   haiku   m3             input 902, output 31, no cache
+  //   total                  input 922, output 436, cacheRead 8550, cacheCreation 4725
+  const OPUS = { input: 20, output: 405, cacheRead: 8550, cacheCreation: 4725 };
+  const HAIKU = { input: 902, output: 31, cacheRead: 0, cacheCreation: 0 };
+  const TOTAL = { input: 922, output: 436, cacheRead: 8550, cacheCreation: 4725 };
+  const counts = ({ cacheReadRatio, ...rest }) => rest;
+
+  test('ingested twice, the totals are the ones added up by hand and the second ingest adds 0 events', () => {
+    const d = project();
+    const file = path.join(FX, 'golden-transcript.jsonl');
+    const check = () => {
+      const s = summarizeUsage(readEvents(d));
+      assert.deepEqual([counts(s.total), counts(s.bySession.g1), counts(s.byModel['claude-opus-5-5']), counts(s.byModel['claude-haiku-5-5'])], [TOTAL, TOTAL, OPUS, HAIKU]);
+    };
+    assert.deepEqual(ingestUsageFile(d, file), { format: 'transcript', written: 2, duplicate: false });
+    check();
+    const before = events(d);
+    assert.deepEqual(ingestUsageFile(d, file), { format: 'transcript', written: 0, duplicate: true });
+    assert.deepEqual(events(d), before);
+    check();
+  });
+});
+
 describe('emberdoor tokens labels', () => {
   test('no measured source: every figure is [estimated] and it says why', () => {
     const d = project();

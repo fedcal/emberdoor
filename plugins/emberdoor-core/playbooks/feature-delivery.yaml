@@ -17,6 +17,7 @@ waves:
       - agent: ux-architect
         contract: review.v1
     gate:
+      every_signal_has_a_disposition: true
       all_artifacts_valid: true
       requirements_have_acceptance_criteria: true
       every_threat_has_a_mitigation_and_a_test: true
@@ -33,6 +34,7 @@ waves:
       - agent: persistence-engineer
         isolation: worktree
     gate:
+      every_signal_has_a_disposition: true
       tests_written_before_implementation: true
       project_test_command_passes: true
       no_stubbed_acceptance_criteria: true
@@ -50,6 +52,7 @@ waves:
       - agent: emberdoor-orchestrator
         contract: handoff.v2
     gate:
+      every_signal_has_a_disposition: true
       no_critical_or_high_findings_open: true
       acceptance_criteria_verified_end_to_end: true
 
@@ -58,3 +61,8 @@ escalate_to_user:
   - two specialists disagree on something material
   - the token or cost budget would be exceeded
   - an irreversible action is required that was not explicitly authorised
+
+notes:
+  - An agent that notices a consequence for another domain writes at most 3 signal.v1 under
+    "<agent>.signals". At the end of the wave each one is dispatched to its owner, turned into a
+    finding, or discarded with a reason; `emberdoor doctor` names those that were not.
