@@ -55,7 +55,8 @@ test('the updater’s session cancels every address but those of its hosts', asy
   const { request } = await started(t);
   assert.equal(answer(request, { url: 'https://evil.example/' }).cancel, true);
   assert.equal(answer(request, { url: 'http://github.com/x' }).cancel, true);
-  for (const host of HOSTS) assert.equal(answer(request, { url: `https://${host}/x` }).cancel, false);
+  // What is shipped downloads nothing: of the hosts of this repository it reaches the one of the list, and no other.
+  for (const host of HOSTS) assert.equal(answer(request, { url: `https://${host}/x` }).cancel, host !== HOSTS[0], host);
 });
 
 test('the language of the computer is not sent', async (t) => {
@@ -236,7 +237,9 @@ test('the updater’s addresses are those of this repository', () => {
   for (const repository of [declared, process.env.GITHUB_REPOSITORY].filter(Boolean)) {
     const { feedBase, downloadBase, page } = config;
     assert.deepEqual({ feedBase, downloadBase, page }, addressesOf(repository), repository);
-    assert.deepEqual(config.hosts, [new URL(feedBase).hostname, 'github.com', 'release-assets.githubusercontent.com']);
+    assert.deepEqual(config.hosts, [new URL(feedBase).hostname]);
+    // Where a build that installs its own updates is sent on, when it downloads.
+    assert.deepEqual(JSON.parse(readFileSync(new URL('../../src/data/update.json', import.meta.url), 'utf8')).sentTo, ['release-assets.githubusercontent.com']);
     assert.equal(HERE.source, `https://github.com/${repository}`);
   }
 });

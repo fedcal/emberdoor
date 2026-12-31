@@ -1,0 +1,31 @@
+{
+  "source": "https://releases.electronjs.org/schedule.json",
+  "policy": "https://www.electronjs.org/docs/latest/tutorial/electron-timelines",
+  "readOn": "2026-12-31",
+  "majors": {
+    "41": {
+      "stable": "2026-03-10",
+      "endOfLife": "2026-08-24"
+    },
+    "42": {
+      "stable": "2026-05-05",
+      "endOfLife": "2026-10-20"
+    },
+    "43": {
+      "stable": "2026-06-29",
+      "endOfLife": "2027-01-05"
+    },
+    "44": {
+      "stable": "2026-08-24",
+      "endOfLife": "2027-03-02"
+    },
+    "45": {
+      "stable": "2026-10-20",
+      "endOfLife": "2027-04-27"
+    },
+    "46": {
+      "stable": "2027-01-05",
+      "endOfLife": "2027-06-22"
+    }
+  }
+}

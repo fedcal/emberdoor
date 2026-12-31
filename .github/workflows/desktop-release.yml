@@ -95,6 +95,9 @@ jobs:
       - name: Install the locked dependencies without running their install scripts
         if: runner.os != 'Linux'
         run: npm ci --ignore-scripts
+      # On every system: an Electron that is no longer supported is not released, and neither is one nobody could ask about.
+      - name: Electron is still supported
+        run: node scripts/check-support.mjs
       - name: Licences, known vulnerabilities and unit tests
         if: runner.os != 'Linux'
         run: npm run licences && npm run vulnerabilities && npm test
