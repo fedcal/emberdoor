@@ -22,6 +22,7 @@ import { isDate, isFilled, isObject, isPast } from './register-values.mjs';
 export const ACTS_FILE = fileURLToPath(new URL('../data/reserved-acts.json', import.meta.url));
 const ID = /^[a-z]+(-[a-z]+)*$/;
 const EXCERPT = 160;
+const SENTENCE = 200; // how far the end of a sentence is looked for
 
 /** The gaps a sentence of `mustNeverSay` can hold, as they stand in a flat text. A day ("16 March", "16.03.2027") is no amount. */
 const COIN = '(?:[\u20ac$\u00a3\u00a5]|eur|usd|gbp|chf|cad|aud|euros?|dollars?|pounds?|francs?)';
@@ -31,11 +32,16 @@ const WRITTEN = "(?:\\d{1,3}(?:[.,' ]\\d{3})+(?:[.,]\\d{2})?|\\d{3,}[.,]\\d{2})(
 const AMOUNT = `(?:${COIN} ?${FIGURE}|${FIGURE} ?${COIN}|${WRITTEN}|zero|nil)`;
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)';
 const OTHER_BILL = '[^.!?;]{0,80} from (?!(?:the |your |our |this |that |an? )?(?:tax|income|profit|revenue|earnings|vat|gross|business))';
+const NOW = '(?:will|now|still|also|then|therefore|currently|probably)';
 const SLOTS = {
   amount: HEDGE + AMOUNT,
   number: `${HEDGE}(?:${AMOUNT}|\\d{3,}(?![.,/-]?\\d| ?%| ${MONTH}))`,
   tax: '(?:(?:(?:corporate|corporation|income|sales|withholding|payroll|property|capital gains|value[ -]added) )?tax(?:es)?|vat|gst|iva|ires|irap|irpef)',
-  period: '(?: (?:for|in|to) [^.!?;:]{1,40}?)?',
+  period: '(?: (?:for|in|to) [^.!?;:]{1,40}?| ?\\([^)]{1,30}\\))?',
+  sign: ' ?[:=\u2013-]? ?',
+  now: `(?: ${NOW})?`,
+  owes: `(?:(?:you|we)(?: ${NOW})? owe|the (?:company|business) (?:${NOW} )?owes?)`,
+  pay: '(?:you|we) (?:must|have to|need to) pay',
   expense: `(?!(?:one|two|three|\\d+) (?:points?|days?|hours?|minutes?)\\b)(?!${OTHER_BILL})[\\p{L}\\p{N}]+`,
 };
 /** Before a sentence that claims nothing: it is asked, supposed, or said not to be said. */
@@ -94,25 +100,26 @@ const flat = (s) => s.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019]/g,
 
 /** The text as one flat string, with the source line of every character of it. */
 function flatten(text) {
-  let out = '';
+  // A list, and not a string that grows: asking a growing string for its last letter is slow in a long file.
+  const out = [];
   const lines = [];
   text.replace(/\r\n?/g, '\n').split('\n').forEach((raw, i) => {
     // Quote and list marks at the start of a line are layout, not words.
     const piece = flat(`${raw.replace(/^\s*(>\s*|[-+]\s+|#+\s+)*/, '')} `);
     for (const ch of piece) {
-      if (ch === ' ' && (out === '' || out.endsWith(' '))) continue;
-      out += ch;
+      if (ch === ' ' && (out.at(-1) ?? ' ') === ' ') continue;
+      out.push(ch);
       for (let k = 0; k < ch.length; k += 1) lines.push(i + 1);
     }
   });
-  return { out, lines };
+  return { out: out.join(''), lines };
 }
 
 const wordChar = /[\p{L}\p{N}]/u;
 
 /** Does the sentence end in a question mark on the line where the words end? "Tax due: 1200 EUR" above "Questions?" is no question. */
 function asked(out, lines, end) {
-  for (let i = end; i < out.length && lines[i] === lines[end - 1]; i += 1) if (/[.!?;]/.test(out[i])) return out[i] === '?';
+  for (let i = end; i < Math.min(out.length, end + SENTENCE) && lines[i] === lines[end - 1]; i += 1) if (/[.!?;]/.test(out[i])) return out[i] === '?';
   return false;
 }
 
@@ -125,22 +132,22 @@ export function findClaims(text, acts = loadActs().acts) {
   for (const n of ours) for (let at = out.indexOf(n); at >= 0; at = out.indexOf(n, at + 1)) quiet.push([at, at + n.length]);
   const hits = [];
   for (const a of acts) {
-    const said = [];
+    const said = new Uint8Array(formsOf(a).length ? out.length : 0); // the letters a phrase of this act already covers
     for (const phrase of a.mustNeverClaim) {
       const p = flat(phrase).trim();
       for (let at = out.indexOf(p); at >= 0; at = out.indexOf(p, at + 1)) {
         const end = at + p.length;
         if (wordChar.test(out[at - 1] ?? '') || wordChar.test(out[end] ?? '') || quiet.some(([x, y]) => at >= x && end <= y)) continue;
         hits.push({ line: lines[at], act: a.id, phrase, excerpt: raw[lines[at] - 1].trim().slice(0, EXCERPT) });
-        said.push([at, end]);
+        said.fill(1, at, end);
       }
     }
     for (const form of formsOf(a)) {
       for (const m of out.matchAll(asPattern(form))) {
         const [at, end] = [m.index, m.index + m[0].length];
-        if ([...quiet, ...said].some(([x, y]) => at < y && end > x) || OPEN.test(out.slice(Math.max(0, at - 120), at)) || asked(out, lines, end)) continue;
+        if (said.subarray(at, end).includes(1) || quiet.some(([x, y]) => at < y && end > x) || OPEN.test(out.slice(Math.max(0, at - 120), at)) || asked(out, lines, end)) continue;
         hits.push({ line: lines[at], act: a.id, phrase: form, excerpt: raw[lines[at] - 1].trim().slice(0, EXCERPT) });
-        said.push([at, end]);
+        said.fill(1, at, end);
       }
     }
   }

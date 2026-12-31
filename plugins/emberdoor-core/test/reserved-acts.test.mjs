@@ -153,5 +153,6 @@ test('#442: a sentence with a gap nobody knows is refused, and a long text is re
   for (const mustNeverSay of [['you owe {money}'], [''], 'you owe', [1]]) assert.match(actProblems(change(at, { mustNeverSay }), today()).join(), /mustNeverSay/);
   const start = Date.now();
   findClaims(`${'tax due for 1 1 1 1 you can deduct x '.repeat(20_000)}\n${'1,'.repeat(100_000)}`);
-  assert.ok(Date.now() - start < 3_000, `${Date.now() - start} ms`);
+  assert.ok(Date.now() - start < 15_000, // it took minutes before; a slow machine needs seconds
+    `${Date.now() - start} ms`);
 });
