@@ -88,13 +88,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
   `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
   is no decision to read.
-- **Runs with nobody present (M136).** A run started from a run sheet refuses a call that is outward, paid, irreversible
+- **Runs with nobody present (M136).** Experimental: not yet tried with a real unattended run; if one of two assumptions
+  about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks. A run started from a run sheet refuses a call that is outward, paid, irreversible
   or part of a regulated profession, whichever tool makes it, and lists it for you. It does not see what a listed program does. You can allow one such action for one run. The
   run starts only when you accepted its sheet, and stops when the sheet or a file it names changes.
   The session gets its task only after the hooks of `emberdoor-core` have answered in it, so where the plugin is off, not
   installed or kept from running by a policy, the run is not made.
   `scripts/unattended-run.mjs` starts it and writes its wrap-up, `scripts/run-sheet-lint.mjs` checks the sheet, and
-  `scripts/supervise-run.mjs` of `emberdoor-ops` stops a run that has gone silent. No real `claude -p` was measured. A program under
+  `scripts/supervise-run.mjs` of `emberdoor-ops` stops a run that has gone silent. A program under
   your account can still forge a permission. New page in both languages, "Leave a run unattended".
 - **`askWhenNobodyPresent`, off by default (M136).** Asks before an outward, paid or irreversible shell command when Claude
   Code does not say that a person is there. In `claude -p` a question is normally a refusal.

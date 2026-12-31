@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from './bounded-spawn.mjs';
 import { sheetProblems } from '../lib/unattended/sheet.mjs';
 
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'site', 'src', 'content', 'docs');
@@ -16,3 +17,14 @@ for (const loc of ['en', 'it']) {
   });
   test(`${loc}: the limits page`, () => { const page = read(loc, 'start', 'limits.md'); for (const s of SAYS[loc]) assert.ok(page.includes(s), s); });
 }
+
+const EXPERIMENTAL = {
+  en: 'experimental: not yet tried with a real unattended run; if one of two assumptions about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks',
+  it: "sperimentale: non è ancora stato provato con una vera esecuzione senza nessuno presente; se una di due ipotesi su Claude Code è sbagliata, un'esecuzione rifiuta di partire o si ferma, non prosegue senza i suoi controlli",
+};
+test('experimental, in the guide, the limits page and the help', () => {
+  for (const loc of ['en', 'it']) for (const p of [['how-to', 'leave-a-run-unattended.md'], ['start', 'limits.md']]) assert.ok(read(loc, ...p).toLowerCase().includes(EXPERIMENTAL[loc].toLowerCase()), `${loc} ${p.join('/')}`);
+  const help = spawnSync(process.execPath, [path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'unattended-run.mjs')], { encoding: 'utf8' });
+  assert.equal(help.status, 2);
+  assert.ok(help.stderr.includes(EXPERIMENTAL.en), help.stderr);
+});

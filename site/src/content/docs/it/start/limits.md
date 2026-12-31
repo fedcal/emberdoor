@@ -383,6 +383,9 @@ Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato 
 
 ## Che cosa fa e non fa un'esecuzione senza nessuno presente
 
+Sperimentale: non è ancora stato provato con una vera esecuzione senza nessuno presente; se una di due ipotesi su Claude Code è sbagliata, un'esecuzione rifiuta di partire o si ferma, non prosegue senza i suoi controlli.
+Le due ipotesi sono alla fine di questa sezione.
+
 Emberdoor distingue tre casi, nei controlli che già giudicano un comando di shell, la scrittura di un file e la chiamata a un connettore:
 
 | Chi c'è | Che cosa fanno i controlli |
@@ -432,7 +435,11 @@ dell'immagine di una macchina riporta un'autorizzazione già usata.
 - Se non c'è nessuno, una domanda è rifiutata: lo dice la [pagina sugli hook](https://code.claude.com/docs/en/hooks) del fornitore per `claude -p`, a meno che risponda un programma. Può farlo un hook PermissionRequest, e può farlo un'applicazione che avvia Claude Code tramite l'Agent SDK: può rispondere sì alla domanda senza che una persona la legga. Un'esecuzione con foglio non chiede: rifiuta. Non abbiamo stabilito che cosa fa `bypassPermissions`. A una sessione tua passa `--permission-prompts none`.
 - Su un comando che una skill esegue mentre si carica non si chiede, perché lì una domanda è un rifiuto.
 
-Nessuna vera sessione `claude -p` è stata eseguita: i test usano un programma che la imita, come la descrivono le pagine del fornitore. Vale anche per il modo in cui la sessione riceve il compito, da un hook (`initialUserMessage`). Se la tua versione non lo fa, l'esecuzione non avviene.
+**Le due ipotesi.** I test usano un programma che imita Claude Code come lo descrive la pagina del fornitore sugli hook. Queste due cose le abbiamo lette lì e non le abbiamo provate in una vera sessione `claude -p`:
+
+- una sessione riceve il compito da un hook, nel campo `initialUserMessage`. Se la tua versione non lo fa, la sessione non ha un compito e l'esecuzione non avviene;
+- gli hook di uno stesso evento lavorano in parallelo. Se lavorassero uno dopo l'altro, una chiamata potrebbe aspettare un controllo non ancora partito: è rifiutata e l'esecuzione finisce.
+
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 
 ## Richiesti e rifiutati

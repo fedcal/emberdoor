@@ -364,6 +364,9 @@ These lines are instructions given to the agents, not a gate, so a person still 
 
 ## What a run with nobody present does and does not do
 
+Experimental: not yet tried with a real unattended run; if one of two assumptions about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks.
+The two assumptions are at the end of this section.
+
 Emberdoor looks at three cases, in the gates that already judge a shell command, a file write and a connector call:
 
 | Who is there | What the gates do |
@@ -412,7 +415,11 @@ runs that need none. What we cannot prevent: a restored backup or machine snapsh
 - With nobody there, a question is refused: the vendor's [hooks page](https://code.claude.com/docs/en/hooks) says so for `claude -p`, unless a program answers it. A PermissionRequest hook can, and so can an application that starts Claude Code through the Agent SDK: it may say yes to the question with no person reading it. A run with a sheet does not ask, it refuses. We did not establish what `bypassPermissions` does. Give `--permission-prompts none` to a session of your own.
 - A command that a skill runs while it loads is not asked about, because there a question is a refusal.
 
-No real `claude -p` session was run: the tests use a program that plays one, as the vendor's pages describe it. That includes the way the session gets its task, from a hook (`initialUserMessage`). If your version does not do that, the run is not made.
+**The two assumptions.** The tests use a program that plays Claude Code as the vendor's hooks page describes it. We read these two things there and did not try them in a real `claude -p` session:
+
+- a session gets its task from a hook, in the field `initialUserMessage`. If your version does not do that, the session has no task and the run is not made;
+- the hooks of one event run side by side. If they ran one after the other, a call could wait for a gate that has not started: it is refused and the run ends.
+
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 
 ## Asked for and declined

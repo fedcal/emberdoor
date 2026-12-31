@@ -14,7 +14,8 @@ Prerequisites: the `emberdoor-core` and `emberdoor-ops` plugins, Node.js 22 or l
 `<emberdoor-core>` and `<emberdoor-ops>` are the folders of the installed plugins.
 
 :::caution
-This was tested with a program that plays Claude Code, not with a real `claude -p` session. Try it first on a project
+Experimental: not yet tried with a real unattended run; if one of two assumptions about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks.
+The tests use a program that plays Claude Code. Try it first on a project
 where nothing can go wrong, and read [what it does not do](/en/start/limits/#what-a-run-with-nobody-present-does-and-does-not-do).
 :::
 

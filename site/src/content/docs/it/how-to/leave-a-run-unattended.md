@@ -14,7 +14,8 @@ Prerequisiti: i plugin `emberdoor-core` ed `emberdoor-ops`, Node.js 22 o success
 `<emberdoor-core>` ed `<emberdoor-ops>` sono le cartelle dei plugin installati.
 
 :::caution
-È stato provato con un programma che imita Claude Code, non con una vera sessione `claude -p`. Provalo prima su un progetto
+Sperimentale: non è ancora stato provato con una vera esecuzione senza nessuno presente; se una di due ipotesi su Claude Code è sbagliata, un'esecuzione rifiuta di partire o si ferma, non prosegue senza i suoi controlli.
+I test usano un programma che imita Claude Code. Provalo prima su un progetto
 in cui nulla può andare storto, e leggi [che cosa non fa](/it/start/limits/#che-cosa-fa-e-non-fa-unesecuzione-senza-nessuno-presente).
 :::
 

@@ -3,6 +3,8 @@
  * node unattended-run.mjs start <sheet>      one run of a sheet, with nobody present (ROADMAP M136)
  * node unattended-run.mjs wrap-up <sheet>    the account of the last run, when it was stopped from outside
  *
+ * Experimental: see EXPERIMENTAL below, which the help prints. The two assumptions are on the limits page.
+ *
  * Your own scheduler (cron, launchd, a CI job) starts it: Emberdoor has no daemon. It starts `claude -p` once, with the
  * tools of the sheet and the name of the run in EMBERDOOR_RUN, and writes the wrap-up when that ends.
  * 0 the run ended and nothing waits, 1 something waits for a person or the run failed, 2 it could not be started.
@@ -25,6 +27,7 @@ import { planCommand } from './win-spawn.mjs';
 
 const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
 const LOOK_MS = 1000;
+const EXPERIMENTAL = 'experimental: not yet tried with a real unattended run; if one of two assumptions about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks';
 /** The vendor cuts what a hook gives as a prompt at 10,000 characters. */
 const LONGEST_PROMPT = 9500;
 const stop = (code, message) => { console.error(message); process.exitCode = code; };
@@ -87,7 +90,7 @@ async function start(root, name) {
 
 const [action, name, ...more] = process.argv.slice(2);
 const root = resolveProjectRoot();
-if (!['start', 'wrap-up'].includes(action) || !name || more.length) stop(2, 'usage: node unattended-run.mjs start|wrap-up <sheet>');
+if (!['start', 'wrap-up'].includes(action) || !name || more.length) stop(2, `usage: node unattended-run.mjs start|wrap-up <sheet>\n${EXPERIMENTAL}`);
 else if (!emberdoorInitialised(root)) stop(2, 'this project has no Emberdoor state folder: run emberdoor init');
 else if (AGENT_SHELL.some((k) => process.env[k])) stop(2, 'this shell was opened by an agent. A run with nobody present is started by your own scheduler, or by you in a terminal of your own.');
 else if (action === 'start') await start(root, name);
