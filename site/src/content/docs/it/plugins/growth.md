@@ -130,6 +130,8 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `PreToolUse` | `Write\|Edit` | `guard-claims.mjs` | 10 s | `block` | Chiede conferma prima di scrivere testo in uscita con un'affermazione senza fonte; nega solo quando non riesce a leggere il proprio input. |
 <!-- gen:hooks:end -->
 
+In italiano chiede conferma solo per un superlativo accanto a una parola di prodotto o al mercato: "i migliori strumenti per il tuo team" passa in silenzio.
+
 ## Il gate sulle affermazioni
 
 `hooks/guard-claims.mjs` (id del gate `growth-claim-substantiation`) viene eseguito su `PreToolUse` per `Write` e

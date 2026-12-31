@@ -51,3 +51,66 @@ test('honest Italian sentences are not asked about, and each claim is', (t) => {
   assert.deepEqual(alarms, []);
   assert.deepEqual(CLAIMS.filter((c) => !asks(c)), []);
 });
+
+// The corpora of an independent reader. The counts are what the rule does today, its limits included: a change of
+// either number is a change of behaviour and is read, not absorbed.
+const READER_ITALIAN = [
+  "Seguiamo le migliori pratiche di accessibilità.",
+  "Ecco la migliore immagine della giornata, scattata da un volontario.",
+  "Cerchiamo la migliore data per tutti: rispondi al sondaggio.",
+  "L'unico modo per disdire è scrivere a questo indirizzo.",
+  "L'unica differenza è il formato del file.",
+  "L'unico giorno di chiusura è il lunedì.",
+  "Nella migliore delle ipotesi parte a marzo.",
+  "Scegli il più semplice dei due moduli.",
+  "Per il migliore risultato, stampa su carta opaca.",
+  "Vi facciamo i migliori auguri di buon anno.",
+  "Il più veloce tra i due corrieri arriva martedì.",
+  "Non siamo la migliore scelta per tutti.",
+  "Non siamo i migliori in tutto.",
+  "Non pretendiamo di essere l'unica soluzione.",
+  "Questo non è certo il più economico.",
+  "Non è la soluzione più veloce.",
+  "Quale sarà il migliore? Decidi tu.",
+  "Abbiamo l'unico negozio in paese aperto la domenica.",
+  "La più semplice delle domande: chi lo usa?",
+  "Il corso parte lunedì.",
+  "Le più avanzate non servono a tutti.",
+];
+const READER_ENGLISH = [
+  "We follow the best practices of accessibility.",
+  "The only way to cancel is to write to us.",
+  "The best time to call is in the morning.",
+  "Best regards, the team.",
+  "We are not the only option.",
+  "Choose the simplest of the two forms.",
+  "We never claim to be the fastest.",
+  "It is not the most secure option.",
+  "This is not guaranteed.",
+  "At best it saves a meeting.",
+  "We compared nothing and give no ranking.",
+  "The course starts on Monday.",
+];
+const READER_CLAIMS = [
+  "L'unico strumento di questo tipo.",
+  "Il migliore plugin per Claude.",
+  "Il miglior software sul mercato.",
+  "La piattaforma più veloce.",
+  "Il più veloce da configurare.",
+  "È la migliore soluzione per la tua azienda.",
+  "L'app più sicura.",
+  "I migliori strumenti per il tuo team.",
+  "Il framework più potente.",
+  "Siamo i migliori sul mercato.",
+  "L'unica piattaforma che lo fa.",
+  "Non lo diciamo noi: è il miglior software.",
+  "Perché non la provi? È la migliore app.",
+  "Non è solo un plugin: è il migliore plugin.",
+  "Non perdere tempo: è la soluzione più semplice.",
+];
+
+test("the reader's corpora give the counts seen today", () => {
+  assert.equal(READER_ITALIAN.filter(asks).length, 1);
+  assert.equal(READER_ENGLISH.filter(asks).length, 5);
+  assert.deepEqual(READER_CLAIMS.filter((c) => !asks(c)), ['I migliori strumenti per il tuo team.']);
+});

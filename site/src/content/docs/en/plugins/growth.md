@@ -127,6 +127,8 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `PreToolUse` | `Write\|Edit` | `guard-claims.mjs` | 10 s | `block` | Asks before writing outbound copy that carries an unsourced claim; denies only when it cannot read its own input. |
 <!-- gen:hooks:end -->
 
+In Italian it asks only about a superlative beside a product word or the market: "i migliori strumenti per il tuo team" passes in silence.
+
 ## The claim gate
 
 `hooks/guard-claims.mjs` (gate id `growth-claim-substantiation`) runs on `PreToolUse` for `Write` and
