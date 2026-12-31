@@ -101,6 +101,20 @@ describe('what a commit adds', () => {
     git(root, 'add', 'k.js');
     for (const command of ['cd "$(git rev-parse --show-toplevel)" && git commit -m x', 'git --git-dir=.git commit -m x']) denied(await commit(root, command), 'line 1');
   });
+  test('what was not read is named, to the person too, and never passes in silence', async () => {
+    const root = repo({ '.gitattributes': '*.lock -diff\n' });
+    put(root, 'big.lock', `${KEY}\n${'x'.repeat(1024 * 1024)}`);
+    git(root, 'add', 'big.lock');
+    const said = await runShell(root, 'git commit -m x');
+    assert.match(said.systemMessage, /did not look for credentials in `big\.lock`/);
+    assert.equal(said.hookSpecificOutput.additionalContext, said.systemMessage);
+    assert.equal(said.hookSpecificOutput.permissionDecision, undefined);
+    git(root, 'rm', '-q', '--cached', 'big.lock');
+    const elsewhere = await runShell(root, 'cd "$(cat place)" && git commit -m x');
+    assert.match(elsewhere.systemMessage, /does not tell in which folder/);
+    put(root, 'new.bin', Buffer.from(`\ufeff${KEY}\n`, 'utf16le'));
+    denied(await commit(root, 'git add new.bin && git commit -m x'), '`new.bin`');
+  });
   test('30 ordinary commits pass with no question', async () => {
     const root = repo({ 'a.txt': 'one\n', 'src/app.js': 'let a;\n' });
     put(root, 'src/app.js', 'let token = process.env.API_TOKEN;\n');

@@ -75,11 +75,9 @@ import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
 import { placedCommands } from '../lib/placed-commands.mjs';
 import { BYPASS, BYPASS_WHY, hookBypass } from '../lib/hook-bypass.mjs';
-import { applyUserRules } from '../lib/user-rules-gate.mjs';
+import { hasRulesFile } from '../lib/rules-places.mjs';
 import { RECORD_STATE, isRecordFile, recordStateReason, strangeState } from '../lib/record-states.mjs';
 import { SECRET_READ, SECRET_READ_WHY, secretRead, fromProject } from '../lib/secret-paths.mjs';
-import { WORKTREE_FILES, sparedNote, worktreeLoss, worktreeWhy } from '../lib/worktree-files.mjs';
-import { COMMIT_SECRET, UNSCANNED, UNSCANNED_WHY, commitScan } from '../lib/commit-scan.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
 
@@ -470,6 +468,12 @@ for (const { rel, contents } of writeVerdicts.flatMap((v) => v.watched).filter((
 let placedOnce = null;
 const placed = () => (placedOnce ??= placedCommands(text, sessionCwd, { pwsh: tool === POWERSHELL }));
 
+// Three checks are loaded only for a command they can say something about: each one's own first test, made here (M95).
+const bareText = text.replace(/["'\\]/g, '');
+const { COMMIT_SECRET, UNREAD_NOTE, UNSCANNED, UNSCANNED_WHY, commitScan } = /commit/.test(bareText) ? await import('../lib/commit-scan.mjs') : { commitScan: () => null };
+const { WORKTREE_FILES, sparedNote, worktreeLoss, worktreeWhy } = /worktree/.test(bareText) ? await import('../lib/worktree-files.mjs') : { worktreeLoss: () => null };
+const { applyUserRules } = hasRulesFile(policy.chain) ? await import('../lib/user-rules-gate.mjs') : { applyUserRules: () => ({ finish: () => [] }) };
+
 const commit = secretsScanned(cfg) ? commitScan(text, placed, sessionCwd) : null;
 if (commit?.secret) {
   const { detector, file, line } = commit.secret;
@@ -609,7 +613,9 @@ const finish = () => {
   escalate();
   // Said once in a session, and only here: a commit was let pass because nothing told which branch it goes to.
   if (work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD)) emit({ systemMessage: NOT_TOLD });
-  const notes = [spared, ...own.finish()].filter(Boolean);
+  const unread = commit?.unread ? UNREAD_NOTE({ ...commit.unread, files: commit.unread.files.map(shown) }) : null;
+  const notes = [spared, unread, ...own.finish()].filter(Boolean);
+  if (unread) emit({ systemMessage: unread, hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: notes.join('\n\n') } });
   if (notes.length) addContext('PreToolUse', notes.join('\n\n'));
   noOpinion();
 };

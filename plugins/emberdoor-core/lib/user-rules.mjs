@@ -24,13 +24,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { globalRulesFile } from './config-layers.mjs';
 import { loadSchema, validate } from './emberdoor.mjs';
 import { foldName } from './fold-name.mjs';
-import { stateFiles } from './state-folders.mjs';
 import { FOLD_CASE, realRelative } from './write-rules.mjs';
 
-export const RULES_FILE = 'rules.json';
+export { RULES_FILE, rulesFiles } from './rules-places.mjs';
 export const RULES_SCHEMA = 'rules.v1';
 export const MAX_RULES_BYTES = 128 * 1024;
 /** Globs in one file, and their characters, all rules together. The schema bounds one glob, one pattern and the number of rules. */
@@ -132,16 +130,6 @@ export function readRulesFile(file) {
   const problems = rulesProblems(data);
   return problems.length ? result('invalid', problems) : result('ok', [], data);
 }
-
-/**
- * Every rules file that holds under the governing directories `chain` for a project at `root`:
- * `{ file, home, own }`. `home` is the folder its globs start from. The rules a person installed for
- * all their projects (`own`) are read last and start from the project too.
- */
-export const rulesFiles = (chain, root = chain[0]) => [
-  ...chain.flatMap((dir) => stateFiles(dir, RULES_FILE).map((file) => ({ file, home: dir, own: false }))),
-  { file: globalRulesFile(), home: root, own: true },
-];
 
 /**
  * The rules in force in several files (`rulesFiles`): each file's own rules, with that file's own

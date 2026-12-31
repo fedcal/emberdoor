@@ -19,7 +19,7 @@ export const levelOf = (value) => (LEVEL_ORDER.includes(value) ? value : 'locked
 export function readLevels(raw, shown = JSON.stringify) {
   const names = LEVEL_ORDER.map((l) => `"${l}"`).join(', ');
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { value: Object.fromEntries(CATEGORY_IDS.map((id) => [id, 'locked'])), issues: [`"securityLevels" must be an object such as { "git": "strict" }, got ${shown(raw)}: every category is "locked" until it is corrected`] };
+    return { value: lockedLevels(), issues: [`"securityLevels" must be an object such as { "git": "strict" }, got ${shown(raw)}: every category is "locked" until it is corrected`] };
   }
   const issues = [];
   const value = {};
@@ -34,6 +34,9 @@ export function readLevels(raw, shown = JSON.stringify) {
 
 /** The level of `id` in one configuration that sets none: null under `enforcement: "off"`, where no level applies. */
 const derived = (cfg, id) => (cfg.enforcement === 'off' ? null : cfg.enforcement === 'warn' && SOFTENED_BY_WARN.includes(id) ? 'relaxed' : 'standard');
+
+/** Every category at the strictest level, for a file that may have set one and cannot be read. */
+export const lockedLevels = () => Object.fromEntries(CATEGORY_IDS.map((id) => [id, 'locked']));
 
 /** Several folders that govern one place: the strictest level of each category, where one of them sets it. */
 export function strictestLevels(cfgs) {

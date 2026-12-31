@@ -5,11 +5,12 @@
  * discipline of emberdoor-workflow that fits, where that plugin is on.
  * Budget: 30s timeout, so this stays keyword-based and offline.
  */
-import { readHookInput, projectRoot, config, emit, noOpinion, emberdoorInitialised, paths } from '../lib/emberdoor.mjs';
+import { readHookInput, projectRoot, config, configLayers, configState, emit, noOpinion, emberdoorInitialised, paths } from '../lib/emberdoor.mjs';
 import { extractCorrections, recordCorrections } from '../lib/corrections.mjs';
 import { keyStatus } from '../lib/corrections-key.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
 import { notRefused, promoteRepeated } from '../lib/learning.mjs';
+import { tellOncePerSession } from '../lib/preflight.mjs';
 import path from 'node:path';
 import { MIN_PROMPT_CHARS, recallText } from '../lib/prompt-recall.mjs';
 import { routingHint } from '../lib/discipline-routes.mjs';
@@ -49,7 +50,15 @@ try {
   const { routing } = cfg.disciplines;
   if (emberdoorInitialised(root) && !input.agent_id) hint = routingHint(prompt, { routing, enabled: enabledPluginNames({ root }) });
 } catch { /* a hint is never worth a failed prompt */ }
-if (!text && !rules.length && !stuck && !hint) noOpinion();
+// A team file that stops being readable while the session runs: said once, as at session start (M97).
+let unread = '';
+try {
+  if (emberdoorInitialised(root) && configState(root) === 'unreadable') {
+    const why = configLayers(root).uncertain.filter((u) => /cannot be read/.test(u)).map((u) => `Emberdoor: ${u}. \`emberdoor doctor\` checks it again.`).join('\n');
+    if (why && tellOncePerSession(root, input.session_id, why)) unread = why;
+  }
+} catch { /* session start and doctor say it too */ }
+if (!text && !rules.length && !stuck && !hint && !unread) noOpinion();
 
 const out = text ? [text] : [];
 if (hint) out.push(...(text ? [''] : []), hint);
@@ -59,5 +68,6 @@ if (rules.length) {
   out.push(`Emberdoor wrote it without a review. Tell the user, and that deleting the file in \`${factsDir}/\` undoes it.`);
 }
 // Memory changed with nobody asked, so the person is told directly and not only through the model.
-const notice = stuck || rules.map((r) => `Emberdoor saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete ${factsDir}/${r.id}.md to undo.`).join('\n');
+const notice = [unread, stuck || rules.map((r) => `Emberdoor saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete ${factsDir}/${r.id}.md to undo.`).join('\n')].filter(Boolean).join('\n');
+if (unread) out.push('', unread);
 emit({ ...(notice && { systemMessage: notice }), hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: out.join('\n').trim() } });

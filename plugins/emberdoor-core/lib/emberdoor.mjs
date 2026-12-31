@@ -17,7 +17,7 @@ import { LOCAL_FILE, parseLocks, resolveLayers } from './config-layers.mjs';
 import { applyLayers as applyTo } from './layer-apply.mjs';
 import { holdNote, rememberHolds, setLayerSession } from './layer-session.mjs';
 import { envValue } from './names.mjs';
-import { readLevels } from './level-setting.mjs';
+import { lockedLevels, readLevels } from './level-setting.mjs';
 import { HOOK_STDIN_RULE, stdinLimitsOf } from './stdin-limits.mjs';
 import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
 import { OVERHEAD_BUDGET, strictest } from './strictest.mjs';
@@ -138,7 +138,7 @@ export function gatePolicy(cwd, opts = {}) {
   // R5 of ADR-0005: a flag a person wrote as `true` holds its gate. The default is `true` as well, so only the files can tell.
   const wrote = (set) => set?.readBeforeWrite === true;
   const pinned = chain.some((d) => teamFiles(d).some((t) => wrote(t.set))) || applied.layers.some((l) => wrote(l.values));
-  return { ...policy, pinned: pinned ? ['readBeforeWrite'] : [] };
+  return { ...policy, pinned: pinned ? ['readBeforeWrite'] : [], unread: chain.some((d) => teamFiles(d).some((t) => t.unreadable)) };
 }
 
 /** The team position of a chain of governing directories: `{ root, merged }` (fact-0026). */
@@ -419,6 +419,16 @@ const ownRule = (rules, key) => (Object.hasOwn(rules, key) ? rules[key] : undefi
 const unknownSetting = (issues, key, label = 'config.json') => issues.push(`${label}: unknown setting "${key}" — Emberdoor reads none of it`);
 
 /**
+ * Can a team file that cannot be read have held a security level? A text that names the setting, one that was cut
+ * short, or one nobody could open: yes, and then every category is held at `locked`. A whole text without it: no.
+ */
+export function levelsLost(text) {
+  if (text === null) return true;
+  const count = (c) => text.split(c).length;
+  return /securityLevels/.test(text) || !/\}\s*$/.test(text) || count('{') !== count('}');
+}
+
+/**
  * The effective configuration plus every reason it differs from the file on disk.
  * Unknown keys are kept — dropping them would lose data on the next `emberdoor profile`
  * write — but they are reported, because a misspelled `protectedPath` is a gate that
@@ -433,18 +443,21 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
   const defaults = configDefaults();
   const issues = [];
   let raw;
+  let text = null;
+  const lost = () => ({ config: levelsLost(text) ? { ...defaults, securityLevels: lockedLevels() } : defaults, issues, set: {}, locks: undefined, unreadable: true });
   try {
-    raw = JSON.parse(readPlain(file));
+    text = readPlain(file);
+    raw = JSON.parse(text);
   } catch (err) {
     if (err.code === 'ENOENT') return { config: defaults, issues, set: {}, locks: undefined };
     issues.push(err instanceof SyntaxError
       ? 'config.json is not valid JSON — every setting in it is being ignored'
       : `config.json cannot be read (${err.code}) — every setting in it is being ignored`);
-    return { config: defaults, issues, set: {}, locks: undefined, unreadable: true };
+    return lost();
   }
   if (!isPlainObject(raw)) {
     issues.push(`config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored`);
-    return { config: defaults, issues, set: {}, locks: undefined, unreadable: true };
+    return lost();
   }
   const checked = checkConfigObject(raw, { label: 'config.json', pluginIssues, team: true });
   const merged = { ...defaults };
@@ -605,7 +618,7 @@ export function configLayers(root, opts = {}) {
   // What made Emberdoor hold the stricter side, for doctor, `config show` and session start.
   const uncertain = [
     ...out.layers.filter((l) => l.note).map((l) => l.note),
-    ...teams.flatMap((t) => (t.unreadable ? [`${t.file} cannot be read: what the team set there is not in effect, the defaults hold in its place, and no personal layer loosens a gate here`] : [])),
+    ...teams.flatMap((t) => (t.unreadable ? [`${t.file} cannot be read: what the team set there is not in effect, the defaults hold in its place${t.config.securityLevels ? ', with every security level at "locked" because the file can hold one' : ''}, and no personal layer loosens a gate here`] : [])),
   ];
   return { config: out.config, keys, governing: chain, layers: [...out.layers, ...teamLayers], issues: out.issues, lockIssues, uncertain };
 }

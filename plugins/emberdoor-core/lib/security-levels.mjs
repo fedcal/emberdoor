@@ -143,7 +143,7 @@ const UNREADABLE = Object.freeze({ decision: 'deny', override: false, level: 'lo
  * A table that cannot be read denies: the project asked for a level nobody can look up.
  */
 export function levelFor(policy, gate, { class: cls, always = false } = {}) {
-  const { cfg, pinned = [] } = policy;
+  const { cfg, pinned = [], unread = false } = policy;
   if (cfg.enforcement === 'off' || (!always && !cfg.securityLevels)) return null;
   const table = readTable();
   if (!table) return cfg.securityLevels ? UNREADABLE : null;
@@ -151,7 +151,7 @@ export function levelFor(policy, gate, { class: cls, always = false } = {}) {
   if (!found || (!always && cfg.securityLevels[found.category.id] === undefined)) return null;
   const { category: { id }, row } = found;
   const level = levelsInEffect(table, cfg)[id];
-  return { decision: decisionFor(table, cfg, { gate, class: cls, pinned }), override: Boolean(row.override) && row.levels[level].override !== false, level, category: id };
+  return { decision: decisionFor(table, cfg, { gate, class: cls, pinned }), override: Boolean(row.override) && row.levels[level].override !== false, level, category: id, unread };
 }
 
 let cached;
@@ -161,6 +161,8 @@ function readTable() {
 }
 
 /** The sentence a denial or a question ends with when a level decided it. */
-export const levelNote = ({ category, level, override }) => (category
+export const levelNote = ({ category, level, override, unread }) => (unread
+  ? `The team's config.json cannot be read, so the security level for \`${category}\` is \`${level}\` until a person repairs the file. \`emberdoor doctor\` names it.`
+  : category
   ? `This project's security level for \`${category}\` is \`${level}\`${override ? '' : ', and no override opens it'}. A person changes a level, in the configuration.`
   : 'The table of security levels cannot be read, so the strictest answer holds. Reinstall Emberdoor to restore it.');

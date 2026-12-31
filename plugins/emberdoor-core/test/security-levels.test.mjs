@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { makeRoot, overrideFor } from './shell-corpus.mjs';
 import { BUILT_IN_GATES } from '../lib/gates-report.mjs';
 import { loadLevels, levelsProblems, levelOf, derivedLevels, decisionFor, LEVELS_FILE, LEVEL_ORDER, CATEGORY_IDS } from '../lib/security-levels.mjs';
@@ -20,6 +21,20 @@ after(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true
 
 const project = (opts) => { const r = makeRoot(opts); roots.push(r); return r; };
 const security = (root, ...args) => spawnSync(process.execPath, [CLI, 'security', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
+test('a table that cannot be read denies where the project set a level, and changes nothing where it set none', async () => {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-levels-'));
+  try {
+    fs.cpSync(fileURLToPath(new URL('../lib', import.meta.url)), path.join(copy, 'lib'), { recursive: true });
+    fs.mkdirSync(path.join(copy, 'data'));
+    fs.writeFileSync(path.join(copy, 'data', 'security-levels.json'), '{ "levels": [');
+    const { levelFor } = await import(pathToFileURL(path.join(copy, 'lib', 'security-levels.mjs')));
+    const set = levelFor({ cfg: { enforcement: 'gate', securityLevels: { git: 'relaxed' } } }, 'git-push-force');
+    assert.equal(set.decision, 'deny');
+    assert.equal(set.override, false);
+    assert.equal(levelFor({ cfg: { enforcement: 'gate' } }, 'git-push-force'), null);
+  } finally { fs.rmSync(copy, { recursive: true, force: true }); }
+});
+
 const broken = (change) => { const t = structuredClone(TABLE); change(t); return levelsProblems(t, BUILT_IN_GATES).join('\n'); };
 
 describe('the table', () => {
