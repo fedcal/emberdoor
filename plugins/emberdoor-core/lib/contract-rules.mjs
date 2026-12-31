@@ -6,6 +6,7 @@
  * own (LIST_RULES), applied wherever a list is validated.
  */
 import { isCalendarDate, validate } from './emberdoor.mjs';
+import { loopProblems } from './orchestration/loop.mjs';
 import { receiptProblems } from './receipt.mjs';
 import { shown, shownJson } from './write-rules.mjs';
 import { signalListProblems, signalProblems } from './signals.mjs';
@@ -24,7 +25,7 @@ function impactProblems(manifest) {
   return problems;
 }
 
-const RULES = { 'receipt.v1': receiptProblems, 'signal.v1': signalProblems, 'change-impact.v1': impactProblems };
+const RULES = { 'receipt.v1': receiptProblems, 'signal.v1': signalProblems, 'change-impact.v1': impactProblems, 'loop.v1': loopProblems };
 const LIST_RULES = { 'signal.v1': signalListProblems };
 
 /** Problems the schema cannot express for `schemaId`; [] for a contract with no such rules. */

@@ -213,10 +213,24 @@ const VALID = {
       { department: 'legal', artefacts: [{ path: 'legal/terms.md', waiver: { owner: 'Test Owner', reason: 'The terms name no price.', until: '2026-06-30' } }] },
     ],
   },
+  'loop.v1': {
+    schema: 'loop.v1', producedBy: 'emberdoor-cli', loop: 'fix-the-build', goal: 'The build passes.',
+    limits: { maxIterations: 2, maxTokens: null, stated: 'at most 2 iterations; no limit was set on the number of tokens' },
+    status: 'ended', endState: 'iteration-limit',
+    iterations: [{ n: 1, outcome: 'kept', tokens: 1200, measure: '3 errors, 9 before' }, { n: 2, outcome: 'not-reported', tokens: null }],
+    tokens: 1200, startedAt: '2026-01-01T10:00:00.000Z', endedAt: '2026-01-01T11:00:00.000Z',
+  },
 };
 
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
 const INVALID = {
+  'loop.v1': [
+    ['an end state outside the enum', (d) => ({ ...d, endState: 'ran-out' }), '#/endState: must be one of'],
+    ['limits that are not stated', (d) => ({ ...d, limits: { maxIterations: null, maxTokens: null } }), 'missing required property "stated"'],
+    ['a bound of none', (d) => ({ ...d, limits: { ...d.limits, maxIterations: 0 } }), 'below minimum 1'],
+    ['an outcome outside the enum', (d) => ({ ...d, iterations: [{ n: 1, outcome: 'ok', tokens: 1 }] }), '#/iterations/0/outcome: must be one of'],
+    ['no iterations', (d) => without(d, 'iterations'), 'missing required property "iterations"'],
+  ],
   ...DISCIPLINE_INVALID,
   'fact.v1': [
     ['missing required body', (d) => without(d, 'body'), 'missing required property "body"'],

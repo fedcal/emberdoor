@@ -28,6 +28,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `estimate.v1` | a three-point estimate with explicit assumptions |
 | `compliance-check.v1` | one control assessed against one jurisdiction |
 | `handoff.v2` | what one agent passes to the next: addressee, state (including `awaiting-reply`), artifacts, summary |
+| `loop.v1` | one bounded loop: its goal, the limits it was started with, each iteration and the named state it ended in; written by `emberdoor orchestration loop` |
 | `handoff.v1` | superseded by `handoff.v2`; still valid |
 | `tracker-item.v1` | one unit of work normalised out of an issue tracker (GitHub, Jira, Linear, GitLab) into a provider-independent shape |
 | `check-result.v1` | one run of one deterministic check; written by the kernel runner `lib/checks.mjs`, exit 2 and every crash or timeout are `could-not-measure`, a heuristic check's exit 0 is `review`; none is ever `pass` |
