@@ -36,6 +36,7 @@ function fileOf(i) {
   return [`src/${dir}/file-${i}.mjs`, `export function part${i}(value) {\n  return value ?? process.${'env'}.PART_${i % 50};\n}\n`];
 }
 
+/** Git's own clean-up is off: it would go on in the background, be measured, and still write while the folder is deleted. */
 function makeRepository(root, files) {
   const made = new Set();
   const put = (rel, text) => {
@@ -45,7 +46,7 @@ function makeRepository(root, files) {
   };
   for (let i = 0; i < files; i += 1) put(...fileOf(i));
   const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k))), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(root, 'none') };
-  const who = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'core.autocrlf=false'];
+  const who = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'core.autocrlf=false', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false'];
   for (const args of [['init', '-q'], ['add', '-A'], ['commit', '-qm', 'fixture']]) {
     const r = spawnSync('git', ['-C', root, ...who, ...args], { env, stdio: 'ignore', timeout: LIMIT_MS });
     if (r.status !== 0) throw new Error('git could not make the fixture');
