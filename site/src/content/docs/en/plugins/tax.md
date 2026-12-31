@@ -88,6 +88,7 @@ This plugin registers no hooks.
 ## Limits
 
 - A clean check does not say that a position is right, or that an authority will accept it.
-- No country's taxes, rates or dates ship with the plugin. No tax pack exists yet.
+- No country's taxes, rates or dates ship with this plugin. The lists for the EU, Italy, the United Kingdom and the United States are
+  in [`emberdoor-accounting`](/en/plugins/accounting/#limits).
 - It reports what is late, not what is close: there is no warning window yet.
 - The people named in these registers are real. Keep the files out of git unless you decide otherwise.

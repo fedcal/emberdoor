@@ -1,7 +1,7 @@
 # Economic nexus for US sales tax: how to find a state's rule
 
 Brief for the pack `plugins/emberdoor-accounting/packs/us-tax.json` (ROADMAP M22). Every page below was read on 2026-12-31 by
-an engineer, not by a tax professional. It is not tax advice.
+a software agent. This brief itself was not given to a tax professional. It is not tax advice.
 
 **No state is covered.** One state statute was read, as an example of a change. No threshold in this brief may be copied into
 a program.

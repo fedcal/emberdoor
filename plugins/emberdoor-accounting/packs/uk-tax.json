@@ -23,7 +23,7 @@
         "checkedOn": "2026-12-31"
       }
     ],
-    "verificationRequired": "Read against gov.uk on 2026-12-31 by an engineer, not by a tax professional. The page of VAT Notice 700/22 was last updated on 2022-04-01, so it can lag behind the law. The e-invoicing requirement is policy: the enabling powers are in the Finance Bill 2026-27, and scope, exemptions and technical standards are still to be published. VATA 1994 and the VAT Regulations 1995 were not read.",
+    "verificationRequired": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with gov.uk on 2026-12-31. The page of VAT Notice 700/22 was last updated on 2022-04-01, so it can lag behind the law. The e-invoicing requirement is policy: the enabling powers are in the Finance Bill 2026-27, and scope, exemptions and technical standards are still to be published. VATA 1994 and the VAT Regulations 1995 were not read.",
     "watch": {
       "stage": "E-invoicing announced for 2029-04-01, not law yet",
       "nextEdition": "Key requirements between October 2027 and April 2028",
@@ -107,6 +107,9 @@
   ],
   "subdivisions": [],
   "data": {
+    "professionalReading": {
+      "uk-tax": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
+    },
     "readAgainBy": {
       "uk-tax": "2027-04-30"
     },
