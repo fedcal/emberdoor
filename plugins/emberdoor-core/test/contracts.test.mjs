@@ -222,6 +222,10 @@ const VALID = {
     limitations: ['Only one account was read.'], reservedAct: null, reliance: 'internal-use-only',
     professionalReview: { required: false, reviewerRole: null, status: 'not-requested', reviewer: null, date: null, reviewerStatement: null },
   },
+  'engagement.v1': {
+    schema: 'engagement.v1', producedBy: 'emberdoor', id: 'eng-0001', title: 'New price list', status: 'proposed',
+    request: { text: 'Prepare the new price list and check it.', decisionOwner: 'Ada Neri' }, departments: ['emberdoor-dev'], opened: '2026-12-31',
+  },
   'evidence-index.v1': {
     schema: 'evidence-index.v1', producedBy: 'evidence-pack', pack: null, packVersion: null,
     facts: [{ fact: 'markets.eu', value: true, source: 'project profile' }], openDecisions: [],
@@ -473,6 +477,11 @@ const INVALID = {
     ['a review state nobody defined', (d) => ({ ...d, professionalReview: { ...d.professionalReview, status: 'approved' } }), '#/professionalReview/status: must be one of'],
     ['a reader nobody defined', (d) => ({ ...d, intendedUsers: ['everyone'] }), '#/intendedUsers/0: must be one of'],
     ['unexpected property', (d) => ({ ...d, verdict: 'ok' }), 'unexpected property "verdict"'],
+  ],
+  'engagement.v1': [
+    ['no decision owner', (d) => ({ ...d, request: { text: 'x' } }), 'missing required property "decisionOwner"'],
+    ['a wrong status', (d) => ({ ...d, status: 'done' }), '#/status: must be one of'],
+    ['a cost typed by hand', (d) => ({ ...d, cost: 12 }), 'cost'],
   ],
   'evidence-index.v1': [
     ['a state that is a verdict', (d) => ({ ...d, rows: [{ ...d.rows[0], state: 'compliant' }] }), '#/rows/0/state: must be one of'],
