@@ -1,6 +1,7 @@
 ---
 name: engagement-status
 description: Say where the engagements stand, what waits for the person and what was forgotten. Use when somebody asks what is blocked or what it has cost. Not for a stakeholder report.
+disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep *)
 disallowed-tools: Write Edit
 argument-hint: "[engagement id]"

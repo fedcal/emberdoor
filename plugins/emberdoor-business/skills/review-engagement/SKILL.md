@@ -1,6 +1,7 @@
 ---
 name: review-engagement
 description: Print which reviews an engagement requires and the state of each, then send out the missing ones. Use when the work is done, before it is closed. Not for reviewing one diff.
+disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed *) Agent
 argument-hint: "<engagement id>"
 user-invocable: true

@@ -1,6 +1,7 @@
 ---
 name: staff-engagement
 description: Show which installed agents can work on an engagement, and which departments are missing. Use after it is proposed, before the first wave. Not for designing new roles.
+disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff *)
 disallowed-tools: Write Edit
 argument-hint: "<engagement id>"

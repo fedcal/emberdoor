@@ -4,6 +4,10 @@
  * "Always-on" figure of `claude plugin details`
  * (https://code.claude.com/docs/en/plugins/measure, read 2026-12-24).
  *
+ * A skill with `disable-model-invocation: true` is counted as a skill and costs nothing here: "Description not in
+ * context, full skill loads when invoked" (https://code.claude.com/docs/en/skills, read 2026-12-31). `claude plugin details` still adds its
+ * description to "Always-on" (seen on 2026-12-31), so for such a skill the two figures differ.
+ *
  * Tokens are an estimate at ~4 characters each. Claude Code may send less than this: it drops
  * skill descriptions once the skill listing passes 1% of the model's context window
  * (https://code.claude.com/docs/en/skills, read 2026-12-24), so the figure is an upper bound.
@@ -40,6 +44,7 @@ const skillFiles = (root) => entries(path.join(root, 'skills'))
 
 function listingTokens(plugin, { id, file }) {
   const source = fs.readFileSync(file, 'utf8');
+  if (/^true\b/.test(frontmatterText(source, 'disable-model-invocation'))) return 0;
   const text = [frontmatterText(source, 'description'), frontmatterText(source, 'when_to_use')].filter(Boolean).join(' ');
   return estimateTokens(`${plugin}:${id}: ${text}`);
 }

@@ -1,6 +1,7 @@
 ---
 name: close-engagement
 description: List what still stands open in an engagement and what was learned, then give the person the line that closes it. Use when the deliverables are finished. Not for accepting the work.
+disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" close * --check) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" learn *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes *) Agent
 argument-hint: "<engagement id>"
 user-invocable: true

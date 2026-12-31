@@ -413,6 +413,9 @@ work without this plugin.
 | What stands in the way of closing it | `close-engagement` | `memory-curator` and `runbook-author` |
 | Where does everything stand | `engagement-status` | none |
 
+Claude can start `open-engagement` by itself, because the skills of other departments offer it. The other four start only when
+you type them, for example `/emberdoor-business:engagement-status`, so they cost no tokens in a session that does not use them.
+
 None of them accepts, closes, declines or waives: the command refuses that in the shell of an agent. The two agents
 have been checked as files, and have not been measured on real work.
 

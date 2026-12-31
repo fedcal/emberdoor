@@ -49,3 +49,18 @@ test('each skill calls the script with verbs that the command has, and leaves th
   }
   for (const agent of ['engagement-lead', 'engagement-quality-reviewer']) assert.match(fs.readFileSync(path.join(HERE, 'agents', `${agent}.md`), 'utf8'), /never (accept|run `accept`)/i, agent);
 });
+
+test('a skill that only the person starts is named by no other agent, skill, playbook or workflow; open-engagement is, so it stays open', () => {
+  const plugins = path.join(HERE, '..');
+  const files = fs.readdirSync(plugins).flatMap((p) => ['agents', 'skills', 'playbooks', 'workflows'].flatMap((d) => {
+    const dir = path.join(plugins, p, d);
+    return fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name)) : [];
+  }));
+  const texts = files.map((f) => [f, fs.readFileSync(f, 'utf8')]);
+  for (const name of Object.keys(SKILLS)) {
+    const own = path.join(HERE, 'skills', name) + path.sep;
+    const calls = texts.filter(([f, t]) => !f.startsWith(own) && (t.includes(`emberdoor-business:${name}`) || new RegExp(`^skills:.*\\b${name}\\b`, 'm').test(t))).map(([f]) => f);
+    const closed = /^disable-model-invocation: true$/m.test(fs.readFileSync(path.join(own, 'SKILL.md'), 'utf8'));
+    assert.equal(closed, calls.length === 0, `${name}: called by ${calls.length} files`);
+  }
+});

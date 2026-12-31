@@ -70,6 +70,15 @@ describe('the eager surface', () => {
       byPlugin: [{ plugin: 'p', agents: 1, skills: 1, tokens: s.total }] });
   });
 
+  test('a skill that only the person starts costs nothing until then, and is still counted as a skill', () => {
+    const cost = (more) => eagerSurface({ pluginsDir: pluginsDir({ p: { agents: { a: 'description: abcd' }, skills: { s: `description: abcd${more}` } } }) });
+    const agentOnly = Math.ceil('p:a: abcd'.length / 4);
+    for (const more of ['\ndisable-model-invocation: true', '\ndisable-model-invocation: true   # only /s']) {
+      assert.deepEqual([cost(more).total, cost(more).skills], [agentOnly, 1], more);
+    }
+    for (const more of ['', '\ndisable-model-invocation: false', '\nuser-invocable: false']) assert.ok(cost(more).total > agentOnly, more);
+  });
+
   test('a marketplace install (one directory per version) is counted like a checkout, not as zero', () => {
     const parts = { p: { agents: { a: 'description: abcd' } }, q: { agents: { b: 'description: abcd' } } };
     const checkout = eagerSurface({ pluginsDir: pluginsDir(parts) });

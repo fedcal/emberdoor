@@ -420,6 +420,9 @@ funzionano anche senza questo plugin.
 | Che cosa impedisce la chiusura | `close-engagement` | `memory-curator` e `runbook-author` |
 | A che punto è tutto | `engagement-status` | nessuno |
 
+Claude può avviare `open-engagement` da solo, perché le skill degli altri reparti la propongono. Le altre quattro partono solo
+quando le scrivi, per esempio `/emberdoor-business:engagement-status`: così non costano token nelle sessioni che non le usano.
+
 Nessuno di loro accetta, chiude, rifiuta o rinuncia a una revisione: il comando lo nega nella shell di un agente. I due
 agenti sono stati controllati come file, e non sono stati misurati su lavori reali.
 
