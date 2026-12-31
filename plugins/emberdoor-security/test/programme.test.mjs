@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
+import { validate } from '../../emberdoor-core/lib/emberdoor.mjs';
 import { run as posture } from '../scripts/cloud-posture.mjs';
 import { run as crypto } from '../scripts/crypto-inventory.mjs';
 import { run as programme } from '../scripts/security-programme.mjs';
@@ -18,7 +19,7 @@ const ask = (root, more = [], opts = {}) => answer(programme, ['--root', root, .
 test('the open risks of three departments stand in one order, each with a person and a decision', async () => {
   const root = board({
     'w1/security-architect.json': [risk('R1', 0.5, 100000), risk('R2', 0.1, 900000)], 'w2/supplier.json': risk('S1', 0.2, 50000, { producedBy: 'supply-chain-guardian' }),
-    'w2/review.json': { schema: 'review.v1', producedBy: 'appsec-reviewer', findings: [finding('F1', 'critical'), finding('F2', 'low')] }, 'w2/cost.json': risk('C1', 0.9, 900000, { category: 'cost' }), 'w2/docs.json': finding('D1', 'critical', { producedBy: 'technical-writer', category: 'documentation' }), 'w3/old.json': risk('R9', 1, 1e6, { status: 'closed' }),
+    'w2/review.json': { schema: 'review.v1', producedBy: 'appsec-reviewer', findings: [finding('F1', 'critical'), finding('F2', 'low')] }, 'w2/cost.json': risk('C1', 0.9, 900000, { category: 'cost', producedBy: 'finops' }), 'w2/docs.json': finding('D1', 'medium', { producedBy: 'technical-writer', category: 'documentation' }), 'w3/old.json': risk('R9', 1, 1e6, { status: 'closed' }),
   }, [row('R2', 2), row('R1', 3, { rankBecause: 'x' }), row('S1', 4, { from: 'supply-chain-guardian', decision: 'accept', dueOn: undefined, acceptedBy: 'Ada Example', acceptedUntil: '2027-03-31', acceptedBecause: 'The supplier leaves in March.' }), row('F1', 1, { from: 'appsec-reviewer' })]);
   const r = await ask(root);
   // 0.1 x 900000 is more than 0.5 x 100000, so R2 before R1 follows the numbers.
@@ -44,7 +45,7 @@ test('what nobody planned, a wrong order, an ended acceptance and a late item ar
 
 test('no artifact, no programme, a broken file and two versions of one risk are not clean', async () => {
   assert.equal((await ask(board({}, [row('R1', 1)]))).code, 2);
-  assert.equal((await ask(board({ 'w1/a.json': risk('C1', 1, 9, { category: 'cost' }) }, [row('R1', 1, { state: 'done' })]))).code, 2);
+  assert.equal((await ask(board({ 'w1/a.json': risk('C1', 1, 9, { category: 'cost', producedBy: 'finops' }) }, [row('R1', 1, { state: 'done' })]))).code, 2);
   const none = await ask(board({ 'w1/a.json': [risk('R1', 0.5, 100), risk('R2', 0.5, 900)] }), [], { json: false });
   assert.equal(none.code, 2);
   assert.ok(none.text.indexOf('R2') < none.text.indexOf('R1'), 'the order to begin from');
@@ -52,6 +53,42 @@ test('no artifact, no programme, a broken file and two versions of one risk are 
   const twice = board({ 'w1/a.json': risk('R1', 0.5, 100), 'w2/a.json': risk('R1', 0.6, 100) }, [row('R1', 1)]);
   assert.equal((await ask(twice)).code, 2);
   assert.equal((await ask(twice, ['--wave', 'w2'])).code, 0);
+});
+
+test('a critical or high finding is never dropped for its category, its author or its missing category, nor a risk of a security author', async () => {
+  for (const more of [{ producedBy: 'code-reviewer', category: 'xss' }, { producedBy: 'code-reviewer', category: undefined }, { producedBy: 'technical-writer', category: 'documentation' }]) {
+    for (const severity of ['critical', 'high']) {
+      const r = await ask(board({ 'w1/a.json': [risk('R1', 0.5, 100), finding('F1', severity, more)] }, [row('R1', 1)]));
+      assert.equal(r.code, 1, r.text);
+      assert.deepEqual(rulesOf(r), ['unplanned-finding']);
+    }
+  }
+  assert.deepEqual(rulesOf(await ask(board({ 'w1/a.json': [risk('R1', 0.5, 100), risk('R2', 0.1, 100, { category: 'compliance' })] }, [row('R1', 1)]))), ['unplanned-risk']);
+});
+
+test('a finding called done and still on the blackboard needs what shows that it is gone', async () => {
+  const files = { 'w1/a.json': finding('F1', 'high') };
+  const done = row('F1', 1, { from: 'appsec-reviewer', state: 'done' });
+  assert.deepEqual(rulesOf(await ask(board(files, [done]))), ['done-but-open']);
+  const root = board(files, [{ ...done, shownBy: 'docs/fixed.txt' }]);
+  assert.notEqual((await ask(root)).code, 0, 'a file that is not there shows nothing');
+  fs.mkdirSync(`${root}/docs`);
+  fs.writeFileSync(`${root}/docs/fixed.txt`, 'x');
+  assert.equal((await ask(root)).code, 0);
+});
+
+test('the programme is a valid plan.v1 in which each open item stands once with its rank, its owner and its decision', async () => {
+  const files = { 'w1/security-architect.json': [risk('R1', 0.5, 100000), risk('R2', 0.1, 900000)], 'w2/f.json': [finding('F1', 'high'), finding('F2', 'low')] };
+  const rows = [row('R2', 2), row('F1', 1, { from: 'appsec-reviewer', decision: 'mitigate' }), row('R1', 3, { decision: 'accept', dueOn: undefined, acceptedBy: 'Grace Example', acceptedUntil: '2027-03-31', acceptedBecause: 'x' })];
+  const { report: { plan }, code } = await ask(board(files, rows));
+  assert.equal(code, 0);
+  const schema = JSON.parse(fs.readFileSync(new URL('../../emberdoor-core/schemas/plan.v1.schema.json', import.meta.url), 'utf8'));
+  assert.deepEqual(validate(schema, plan), []);
+  assert.deepEqual(plan.waves.map((w) => w.tasks.map((t) => t.id)), [['appsec-reviewer/F1', 'security-architect/R2', 'security-architect/R1']]);
+  assert.deepEqual(plan.waves[0].gate.items.map((i) => [i.rank, i.owner, i.decision, i.until]), [[1, 'Ada Example', 'mitigate', '2027-01-31'], [2, 'Ada Example', 'fix', '2027-01-31'], [3, 'Ada Example', 'accept', '2027-03-31']]);
+  assert.match(plan.waves[0].tasks[2].description, /^3\. accept until 2027-03-31, accepted by Grace Example, owner Ada Example: Risk R1/);
+  assert.deepEqual(plan.outOfScope, ['appsec-reviewer/F2 (low): no decision was asked for it']);
+  assert.equal((await ask(board(files, rows.slice(1)))).report.plan, undefined, 'no plan while something has no place');
 });
 
 const group = (address, ingress) => ({ address, type: 'aws_security_group', values: { ingress } });

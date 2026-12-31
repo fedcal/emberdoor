@@ -57,6 +57,10 @@
       "type": "text",
       "about": "For accept: why living with it is better."
     },
+    "shownBy": {
+      "type": "path",
+      "about": "For a finding that is done and still on the blackboard: the file that shows it is gone."
+    },
     "rankBecause": {
       "type": "text",
       "about": "Why it stands before one with a larger exposure, when it does."

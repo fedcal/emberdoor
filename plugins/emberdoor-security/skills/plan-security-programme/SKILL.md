@@ -7,7 +7,7 @@ model: sonnet
 effort: medium
 metadata:
   emberdoor.vertical: security
-  emberdoor.io: "risk.v1, finding.v1, review.v1 on the blackboard -> register security-programme, ordered list with exit code"
+  emberdoor.io: "risk.v1, finding.v1, review.v1 on the blackboard -> register security-programme, ordered list with exit code, plan.v1"
 license: Apache-2.0
 ---
 
@@ -27,6 +27,8 @@ license: Apache-2.0
    - A risk placed before a larger one needs `rankBecause`.
 3. Write the rows in `.emberdoor/registers/security-programme.json` (`emberdoor.mjs register example security-programme`) and run the
    script again.
+4. When the answer is 0, `--json` holds the programme as `plan`, a `plan.v1`: hand it over with the MCP tool `blackboard_write` when somebody
+   else carries it out.
 
 | Exit | Meaning | What to do |
 |---|---|---|

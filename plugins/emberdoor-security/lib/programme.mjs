@@ -3,6 +3,7 @@
  *
  *   openItems(artifacts)                 { items, known, others, unmeasured }: what is open, once each, and how many were read
  *   judgeProgramme(items, rows)          findings: an item nobody planned, a place against the exposure, a row about nothing
+ *   planOf(items, rows)                  the same order as a plan.v1, for whoever carries it out
  *   byExposure(items)                    the order the numbers give: risks by exposure, then findings by severity
  *
  * Euros and severities are two scales. Nothing here turns one into the other: where a risk and a finding meet, a person decides.
@@ -11,7 +12,8 @@ const LEVELS = ['critical', 'high', 'medium', 'low', 'info'];
 export const keyOf = (from, id) => `${from}/${id}`;
 /** The agents whose work is security, whatever word they write in "category". */
 const AUTHORS = new Set(['appsec-reviewer', 'security-architect', 'supply-chain-guardian', 'identity-engineer', 'alert-triager', 'write-engagement-rules', 'triage-vulnerabilities']);
-const ofSecurity = (a) => AUTHORS.has(String(a.producedBy).split(':').at(-1)) || /secur|vulnerab|crypto|authenti|authori[sz]|injection|secret/i.test(`${a.category ?? ''}`) || /\b(CWE-\d+|ASVS|OWASP)\b/.test(a.standard ?? '');
+const authorOf = (a) => String(a.producedBy).split(':').at(-1);
+const ofSecurity = (a) => AUTHORS.has(authorOf(a)) || /secur|vulnerab|crypto|authenti|authori[sz]|injection|secret/i.test(`${a.category ?? ''}`) || /\b(CWE-\d+|ASVS|OWASP)\b/.test(a.standard ?? '');
 const eur = (n) => `${Math.round(n)} EUR`;
 
 /** Findings stand alone or inside a review. */
@@ -23,7 +25,8 @@ export function openItems(artifacts) {
   for (const [file, a] of artifacts.flatMap(([f, doc]) => parts(doc).map((p) => [f, p]))) {
     const risk = a.schema === 'risk.v1';
     if (!risk && a.schema !== 'finding.v1') continue;
-    if (risk ? a.category !== 'security' : !ofSecurity(a)) { others += 1; continue; }
+    // A serious finding always counts: its category may be missing, or be a word this list does not know.
+    if (!(risk ? a.category === 'security' || AUTHORS.has(authorOf(a)) : ['critical', 'high'].includes(a.severity) || ofSecurity(a))) { others += 1; continue; }
     if (typeof a.id !== 'string' || typeof a.producedBy !== 'string') { unmeasured.push(`${file} holds a ${a.schema} with no id or no author`); continue; }
     const key = keyOf(a.producedBy, a.id);
     const same = JSON.stringify(a);
@@ -51,6 +54,7 @@ export function judgeProgramme(items, rows) {
     const row = rowOf.get(i.key);
     if (!row) out.push({ id: i.key, rule: i.severity ? 'unplanned-finding' : 'unplanned-risk', message: `${i.title || i.id} (${i.severity ?? eur(i.exposure)}) has no place in the programme`, why: 'Nobody decided whether it is fixed, made smaller or accepted.' });
     else if (row.state === 'done' && !i.severity) out.push({ id: row.id, rule: 'done-but-open', message: `${i.key} is done here and open in the risk its author wrote`, why: 'One of the two is wrong.' });
+    else if (row.state === 'done' && !row.shownBy) out.push({ id: row.id, rule: 'done-but-open', message: `${i.key} is done here and its finding is still on the blackboard`, why: 'A finding has no state of its own: name in shownBy the file that shows it is gone.' });
   }
   for (const i of items) if (i.stated !== undefined && Math.abs(i.stated - i.exposure) > Math.max(1, i.exposure * 0.01)) out.push({ id: i.key, rule: 'exposure-wrong', message: `it states ${eur(i.stated)}, and probability by impact is ${eur(i.exposure)}` });
   for (const r of open) if (!known.has(keyOf(r.from, r.item))) out.push({ id: r.id, rule: 'nothing-open', message: `${keyOf(r.from, r.item)} is not open on the blackboard`, why: 'Close the row, or correct the id.' });
@@ -60,4 +64,21 @@ export function judgeProgramme(items, rows) {
     if (after && !r.rankBecause) out.push({ id: r.id, rule: 'order-without-reason', message: `${i.key} (${eur(i.exposure)}) stands before ${after.i.key} (${eur(after.i.exposure)})`, why: 'It may be right: write why in rankBecause.' });
   });
   return out;
+}
+
+/** Meant for a programme with nothing to correct: every serious item has a row then. */
+export function planOf(items, rows) {
+  const rowOf = new Map(rows.filter((r) => r.state === 'open').map((r) => [keyOf(r.from, r.item), r]));
+  const placed = items.filter((i) => rowOf.has(i.key)).map((i) => ({ i, r: rowOf.get(i.key) })).sort((a, b) => a.r.rank - b.r.rank);
+  if (!placed.length) return undefined;
+  const how = (r) => (r.decision === 'accept' ? `accept until ${r.acceptedUntil}, accepted by ${r.acceptedBy}` : `${r.decision} by ${r.dueOn}`);
+  const left = items.filter((i) => !rowOf.has(i.key));
+  return {
+    schema: 'plan.v1', producedBy: 'emberdoor-security:plan-security-programme', goal: 'Every open security risk and every serious finding is fixed, made smaller, or accepted by a person until a day.',
+    waves: [{
+      id: 'open', tasks: placed.map(({ i, r }) => ({ id: i.key, description: `${r.rank}. ${how(r)}, owner ${r.owner}: ${i.title || i.id}`, agent: i.from })),
+      gate: { check: 'security-programme.mjs', exit: 0, items: placed.map(({ i, r }) => ({ id: i.key, rank: r.rank, owner: r.owner, decision: r.decision, until: r.dueOn ?? r.acceptedUntil })) },
+    }],
+    ...(left.length ? { outOfScope: left.map((i) => `${i.key} (${i.severity ?? 'risk'}): no decision was asked for it`) } : {}),
+  };
 }

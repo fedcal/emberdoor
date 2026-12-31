@@ -4,7 +4,8 @@
  *
  *   node security-programme.mjs [--root <dir>] [--wave <name>] [--json]
  *
- * Reads risk.v1, finding.v1 and review.v1 on the blackboard, and the register security-programme. It writes nothing.
+ * Reads risk.v1, finding.v1 and review.v1 on the blackboard, and the register security-programme. It writes nothing. With --json and
+ * nothing to correct, `plan` is the same programme as a plan.v1.
  * EXIT CODES: 0 all planned · 1 something has no place, no person or no end · 2 could not measure: no artifact, no programme, a file
  * that cannot be read. Without a programme it prints the order the numbers give, to begin from.
  */
@@ -13,7 +14,7 @@ import path from 'node:path';
 
 import { checkScript, startCheck, wrongIn } from '../lib/check-run.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
-import { byExposure, judgeProgramme, keyOf, openItems } from '../lib/programme.mjs';
+import { byExposure, judgeProgramme, keyOf, openItems, planOf } from '../lib/programme.mjs';
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -50,9 +51,11 @@ export const run = checkScript({
   const order = byExposure(items);
   const planned = order.filter((i) => rows.has(i.key)).sort((a, b) => rows.get(a.key).rank - rows.get(b.key).rank);
   const lines = [...planned.map((i) => line(i, rows.get(i.key))), ...order.filter((i) => !rows.has(i.key)).map((i) => line(i)),
-    `${items.length} open items from ${new Set(items.map((i) => i.from)).size} authors${others ? `; ${others} risks and findings of other kinds are not in this order` : ''}`];
-  return { lines, findings: [...wrong.findings, ...(programme.unmeasured.length ? [] : judgeProgramme(items, programme.rows))], unmeasured: [...unmeasured, ...wrong.unmeasured],
-    extra: { items: [...planned, ...order.filter((i) => !rows.has(i.key))].map((i) => ({ ...i, rank: rows.get(i.key)?.rank ?? null, decision: rows.get(i.key)?.decision ?? null })), otherItems: others } };
+    `${items.length} open items from ${new Set(items.map((i) => i.from)).size} authors${others ? `; ${others} risks of other kinds and smaller findings of other departments are not in this order` : ''}`];
+  const findings = [...wrong.findings, ...(programme.unmeasured.length ? [] : judgeProgramme(items, programme.rows))];
+  const missing = [...unmeasured, ...wrong.unmeasured];
+  return { lines, findings, unmeasured: missing,
+    extra: { ...(findings.length || missing.length ? {} : { plan: planOf(items, programme.rows) }), items: [...planned, ...order.filter((i) => !rows.has(i.key))].map((i) => ({ ...i, rank: rows.get(i.key)?.rank ?? null, decision: rows.get(i.key)?.decision ?? null })), otherItems: others } };
 });
 
 if (startedDirectly(import.meta.url)) process.exitCode = await startCheck(run);
