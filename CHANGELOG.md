@@ -67,6 +67,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
   Italian and proposed the fix (#319).
 - **The home page no longer scrolls sideways in a window 320 px wide.**
+- **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
+  The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
+  folders could read as one. The numbers are now compared in full.
 
 ## [0.3.9] — 2026-12-31
 

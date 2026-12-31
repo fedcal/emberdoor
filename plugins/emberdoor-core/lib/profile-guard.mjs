@@ -38,11 +38,15 @@ import { hasState } from './state-folders.mjs';
  *    value that differs from the current one is withheld, because it cannot be ranked.
  */
 
-/** Same file or directory on disk (device and inode): immune to symlinks, hard links and case. */
+/**
+ * Same file or directory on disk (device and inode): immune to symlinks, hard links and case. As BigInt: an NTFS
+ * file number is 64 bits, and as a JavaScript number two folders made one after the other can round to one, so
+ * a new project could be refused as "your home directory".
+ */
 function sameNode(a, b) {
   try {
-    const x = fs.statSync(a);
-    const y = fs.statSync(b);
+    const x = fs.statSync(a, { bigint: true });
+    const y = fs.statSync(b, { bigint: true });
     return x.dev === y.dev && x.ino === y.ino;
   } catch { return false; }
 }
