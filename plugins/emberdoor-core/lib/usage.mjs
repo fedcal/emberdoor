@@ -15,9 +15,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { isName, modelText, metricsFiles, paths, recordMetric } from './emberdoor.mjs';
+import { estimateTokens, isName, modelText, metricsFiles, paths, recordMetric } from './emberdoor.mjs';
 import { checkWritable, readInside } from './safe-write.mjs';
-export { validateTokenBudgets, budgetWarnings, STOP_UNENFORCEABLE } from './token-budgets.mjs';
+export { validateTokenBudgets, budgetUse, budgetWarnings, isPassed, STOP_UNENFORCEABLE } from './token-budgets.mjs';
 
 export const USAGE_KEYS = ['session', 'agent', 'skill', 'plugin', 'model', 'source', 'wave', 'workflow',
   'input', 'output', 'cacheRead', 'cacheCreation', 'batch'];
@@ -197,6 +197,16 @@ export function readEvents(root) {
   }
   return out;
 }
+
+function folderTokens(dir) {
+  if (!fs.existsSync(dir)) return 0;
+  return fs.readdirSync(dir, { withFileTypes: true }).reduce((total, e) => {
+    const file = path.join(dir, e.name);
+    return total + (e.isDirectory() ? folderTokens(file) : estimateTokens(fs.readFileSync(file, 'utf8')));
+  }, 0);
+}
+/** The tokens in the files a wave left on the blackboard: the estimate for a budget nobody measured. */
+export const waveEstimate = (root) => (name) => folderTokens(path.join(paths(root).blackboard, name));
 
 const sum = (rows, k) => rows.reduce((n, r) => n + (r[k] ?? 0), 0);
 const hasCache = (rows) => rows.some((r) => r.cacheRead !== undefined || r.cacheCreation !== undefined);

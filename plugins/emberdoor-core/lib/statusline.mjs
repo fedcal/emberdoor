@@ -1,7 +1,8 @@
 /**
  * `emberdoor statusline` (ROADMAP M66, REQ-ECCP-026): one line for the `statusLine` of Claude Code. It says what
  * is otherwise not seen: whether the gates are on, the last one that spoke in this session, how many lessons
- * wait, how full the context is, and how many agents wait for the person when the agent office is on.
+ * wait, how full the context is, which token budgets were passed and, when the agent office is on, how many
+ * agents asked the person and were not heard of since.
  *
  * Claude Code gives the session on stdin (https://code.claude.com/docs/en/statusline, read on 2026-12-31). What
  * is not there is left out or said, never shown as 0. It always exits 0: a line that fails would hide itself.
@@ -11,10 +12,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { config, paths, recordMetric } from './emberdoor.mjs';
+import { config, isName, paths, recordMetric } from './emberdoor.mjs';
+import { STATUS_LINE } from './statusline-setting.mjs';
 import { pendingCount } from './corrections.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
-import { readEvents } from './usage.mjs';
+import { budgetUse, isPassed, readEvents, summarizeUsage, waveEstimate } from './usage.mjs';
 
 export const WIDTH = 120;
 const OFFICE = 'emberdoor-office';
@@ -43,8 +45,19 @@ export async function officeModule(root, pluginsDir = defaultPluginsDir()) {
   return import(pathToFileURL(file).href);
 }
 
+/** Which token budgets were passed, `[]` when the project sets none. What nobody measured is said, never taken as kept. */
+function budgetPart(root, events) {
+  const budgets = config(root).tokenBudgets;
+  if (Object.keys(budgets).length === 0) return [];
+  const all = budgetUse(budgets, summarizeUsage(events), waveEstimate(root));
+  const known = all.filter((b) => b.basis !== null);
+  if (known.length === 0) return ['budgets: not measured'];
+  const unknown = all.length - known.length;
+  return [`budgets: ${known.filter(isPassed).length} of ${all.length} passed (${[...new Set(known.map((b) => b.basis))].sort().reverse().join(' and ')})${unknown ? `, ${unknown} not measured` : ''}`];
+}
+
 /** The parts of the line, in the order in which they are given up when there is no room: the last goes first. */
-export function partsOf({ input, root, events, waiting, now }) {
+export function partsOf({ input, root, events, asked, now }) {
   if (!fs.existsSync(paths(root).base)) return ['Emberdoor: not set up in this project'];
   const session = typeof input?.session_id === 'string' ? input.session_id : null;
   const last = session === null ? undefined : events.findLast((e) => e.session === session && Object.hasOwn(SAYS, e.kind));
@@ -52,9 +65,10 @@ export function partsOf({ input, root, events, waiting, now }) {
   const lessons = pendingCount(root);
   return [
     `Emberdoor gates: ${config(root).enforcement}`,
-    ...(waiting ? [`waiting for you: ${waiting}`] : []),
+    ...(asked ? [`asked you, no news since: ${asked}`] : []),
     `context: ${percent === null ? 'not measured' : `${percent}% ${LEVELS.find(([from]) => percent >= from)[1]}`}`,
-    ...(last ? [`${SAYS[last.kind]}: ${last.gate} ${since(last.ts, now)}`] : []),
+    ...budgetPart(root, events),
+    ...(last ? [`${SAYS[last.kind]}: ${isName(last.gate) ? last.gate : 'a gate'} ${since(last.ts, now)}`] : []),
     ...(lessons > 0 ? [`lessons to look at: ${lessons}`] : []),
   ];
 }
@@ -74,8 +88,8 @@ function remember(root, input, events) {
 
 export async function statuslineCommand(args, { root, stdin = () => fs.readFileSync(0, 'utf8'), out = console.log, now = Date.now(), office = officeModule }) {
   if (args.length > 0) {
-    out('Use: emberdoor statusline   (Claude Code gives it the session on stdin). To use it, add this to your settings.json yourself:');
-    out(JSON.stringify({ statusLine: { type: 'command', command: 'emberdoor statusline', refreshInterval: 10 } }, null, 2));
+    out('Use: emberdoor statusline   (Claude Code gives it the session on stdin). To use it, run `emberdoor profile --statusline`, which shows the change first, or add this to your settings.json yourself:');
+    out(JSON.stringify({ statusLine: STATUS_LINE }, null, 2));
     return args[0] === '--help' ? 0 : 2;
   }
   try {
@@ -83,9 +97,9 @@ export async function statuslineCommand(args, { root, stdin = () => fs.readFileS
     try { text = stdin(); } catch { /* no stdin: the line says what it can */ }
     const input = parse(text);
     const events = fs.existsSync(paths(root).base) ? readEvents(root) : [];
-    let waiting = null;
-    try { waiting = (await office(root))?.waitingCount() ?? null; } catch { /* the office is a help, not a condition */ }
-    out(lineOf(partsOf({ input, root, events, waiting, now })));
+    let asked = null;
+    try { asked = (await office(root))?.askedCount() ?? null; } catch { /* the office is a help, not a condition */ }
+    out(lineOf(partsOf({ input, root, events, asked, now })));
     remember(root, input, events);
   } catch (e) { out(`Emberdoor: the status could not be read (${e.code ?? e.name})`); }
   return 0;

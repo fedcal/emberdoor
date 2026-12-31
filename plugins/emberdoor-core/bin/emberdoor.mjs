@@ -61,6 +61,7 @@ import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import { removeOfficeRecords } from '../lib/office-record.mjs';
 import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
+import { addStatusLine } from '../lib/statusline-setting.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -740,29 +741,32 @@ function mergeEnabledPlugins(current, ids) {
 }
 
 function profile(args) {
-  let name; let scale;
+  let name; let scale; let statusLine = false;
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
     if (a === '--scale') {
       scale = args[++i];
       if (!scale || scale.startsWith('--')) { console.error('--scale takes a scale id: run `emberdoor profile` to list them.'); process.exitCode = 1; return; }
     } else if (a.startsWith('--scale=')) scale = a.slice('--scale='.length);
-    else if (a.startsWith('-')) { console.error(`unknown option ${a}. usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
+    else if (a === '--statusline') statusLine = true;
+    else if (a.startsWith('-')) { console.error(`unknown option ${a}. usage: emberdoor profile [name] [--scale <id>] | --statusline`); process.exitCode = 1; return; }
     else if (name === undefined) name = a;
-    else { console.error(`unexpected argument "${a}". usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
+    else { console.error(`unexpected argument "${a}". usage: emberdoor profile [name] [--scale <id>] | --statusline`); process.exitCode = 1; return; }
   }
   // Decided before anything is read or written (lib/profile-guard.mjs). Nothing that loosens is
   // applied, in any project, by anyone: no flag, terminal or variable changes that (F1c, F1d).
   // The loosening part is printed for a person to make in their editor. And a profile is never
   // applied to the home directory, to a settings.json that is the user's own, or to a directory
   // that is not a project (re-review of 03a6e37, F1d). Listing the profiles writes nothing.
-  const unsafe = name ? unsafeProjectRoot(ROOT) : null;
+  if (statusLine && (name || scale)) { console.error('--statusline is a step of its own: it changes one key and applies no profile. Run it alone.'); process.exitCode = 1; return; }
+  const unsafe = name || statusLine ? unsafeProjectRoot(ROOT) : null;
   if (unsafe) {
     console.error(`Refusing \`emberdoor profile\`: ${unsafe}.`);
     console.error('Nothing was written. Run it from inside the repository you want to configure.');
     process.exitCode = 1;
     return;
   }
+  if (statusLine) { process.exitCode = addStatusLine(ROOT); return; }
   // Existing means any governing .emberdoor/, not only this root's own. It decides only whether a
   // caller may choose the profiles directory: in an initialised project, never.
   const existing = projectInitialised();
@@ -1167,8 +1171,8 @@ function help() {
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
-  emberdoor statusline            one line for the statusLine of Claude Code; --help prints the setting to add
-  emberdoor notify                tell me when an agent waits for me (needs emberdoor-office); --check looks at the notifier
+  emberdoor statusline            one line for the statusLine of Claude Code; 'profile --statusline' adds it to a project
+  emberdoor notify                tell me when an agent asked me and went quiet (needs emberdoor-office); --check looks at the notifier
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
@@ -1215,6 +1219,7 @@ function help() {
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
+                                [--statusline] alone: shows, then adds the Emberdoor status line to this project's settings
   emberdoor uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   emberdoor repair [--apply]      restore deleted recorded files; modified ones are reported as drift
   emberdoor migrate [--apply]     bring deny and ask rules and local install entries written under a former name
