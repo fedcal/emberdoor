@@ -33,6 +33,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Security
 
+- **We recommend that Windows users update.** On Windows the checks on protected files now recognise a folder in more of
+  the ways its path can be written, in Bash, PowerShell, Write and Edit. When a write uses a name that Windows can read as
+  another file, Claude asks first and says how to write the path. There is no override, and `claude -p` refuses it.
 - The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
   how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
   ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
