@@ -309,6 +309,13 @@ agents are all in place.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
 
+Two more departments have one role agent each, and skills for the rest of their work:
+
+- **Security** (`emberdoor-security`). It never claims that a system is secure, monitored or free of
+  compromise. It never scans, tests or contacts a machine, and never writes or signs a permission.
+- **Service management** (`emberdoor-service`). It never states an availability figure it did not compute
+  from your own records, and it operates nothing while you are away.
+
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 
 ## Asked for and declined

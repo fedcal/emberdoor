@@ -1,0 +1,93 @@
+{
+  "format": "register.1",
+  "id": "hunts",
+  "title": "Hunts in saved logs",
+  "purpose": "What did somebody suspect, which logs were searched for it, and what came out?",
+  "boundary": "A clean check says the record is whole and the logs cover the time. Not found means not found in these logs by this question. It never means that nobody was inside.",
+  "requirements": [
+    "REQ-CONS-TECH-054"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "hypothesis": {
+      "type": "text",
+      "about": "What may have happened, in one sentence that can turn out wrong.",
+      "required": true
+    },
+    "periodFrom": {
+      "type": "time",
+      "about": "From when it may have happened.",
+      "required": true
+    },
+    "periodTo": {
+      "type": "time",
+      "about": "Until when.",
+      "required": true
+    },
+    "question": {
+      "type": "text",
+      "about": "What was looked for in the logs, so that somebody else can look again.",
+      "required": true
+    },
+    "hunter": {
+      "type": "person",
+      "about": "Who looked.",
+      "required": true
+    },
+    "heldOn": {
+      "type": "date",
+      "about": "The day of the search.",
+      "required": true,
+      "notFuture": true
+    },
+    "result": {
+      "type": "choice",
+      "about": "found, not-found, or could-not-search when a log is missing or cannot be read.",
+      "required": true,
+      "values": [
+        "found",
+        "not-found",
+        "could-not-search"
+      ]
+    },
+    "resultLine": {
+      "type": "text",
+      "about": "What was seen, or why it could not be searched.",
+      "required": true
+    },
+    "escalation": {
+      "type": "ref",
+      "about": "For found: the alert it became.",
+      "to": "alert-queue"
+    },
+    "detection": {
+      "type": "text",
+      "about": "For found: the rule that would see it next time, or the task to write one."
+    }
+  },
+  "rules": [
+    {
+      "id": "period-reversed",
+      "kind": "compare",
+      "field": "periodTo",
+      "is": ">=",
+      "than": {
+        "field": "periodFrom"
+      },
+      "why": "It ends before it begins."
+    }
+  ],
+  "example": [
+    {
+      "id": "hunt-1",
+      "hypothesis": "The key lost on 3 December was used to sign in.",
+      "periodFrom": "2026-12-03T00:00:00Z",
+      "periodTo": "2026-12-10T00:00:00Z",
+      "question": "Every accepted sign-in with that key, by address.",
+      "hunter": "Alan Example",
+      "heldOn": "2026-12-30",
+      "result": "not-found",
+      "resultLine": "No accepted sign-in with that key."
+    }
+  ]
+}

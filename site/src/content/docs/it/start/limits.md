@@ -326,6 +326,13 @@ loro agenti di ruolo.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
 
+Altri due reparti hanno un solo agente di ruolo ciascuno, e skill per il resto del lavoro:
+
+- **Sicurezza** (`emberdoor-security`). Non afferma mai che un sistema è sicuro, sorvegliato o non
+  compromesso. Non scansiona, non prova e non contatta mai una macchina, e non scrive né firma mai un permesso.
+- **Gestione dei servizi** (`emberdoor-service`). Non dichiara mai un valore di disponibilità che non abbia
+  calcolato dai tuoi dati, e non gestisce nulla mentre non ci sei.
+
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 
 ## Richiesti e rifiutati

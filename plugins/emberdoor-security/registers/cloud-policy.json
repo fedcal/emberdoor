@@ -1,0 +1,91 @@
+{
+  "format": "register.1",
+  "id": "cloud-policy",
+  "title": "What our cloud must never declare",
+  "purpose": "Which settings does the owner forbid, in a saved plan or a saved export?",
+  "boundary": "A clean check says no resource in the saved files matches a forbidden setting. It says what is declared there, never what is true in the account now.",
+  "requirements": [
+    "REQ-CONS-TECH-051"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "resourceType": {
+      "type": "text",
+      "about": "The type as the file writes it: aws_security_group in a plan, SecurityGroups in an export of the provider's command line.",
+      "required": true
+    },
+    "within": {
+      "type": "text",
+      "about": "When the conditions must hold in one and the same block of the resource: the path of that block, for example ingress."
+    },
+    "conditions": {
+      "type": "list",
+      "about": "What is forbidden. All must hold together. Each is a path, a word and a value: \"cidr_blocks has 0.0.0.0/0\", \"from_port at-most 22\", \"encrypted is-not true\", \"logging absent\". The words are is, is-not, has, at-most, at-least, absent and present.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "text"
+      }
+    },
+    "why": {
+      "type": "text",
+      "about": "What goes wrong, for the person who reads the finding.",
+      "required": true
+    },
+    "except": {
+      "type": "list",
+      "about": "The addresses this rule does not count for, letter by letter.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "exceptUntil": {
+      "type": "date",
+      "about": "The last day of these exceptions."
+    },
+    "exceptBecause": {
+      "type": "text",
+      "about": "Why, and who agreed."
+    }
+  },
+  "rules": [
+    {
+      "id": "exception-without-end",
+      "kind": "need",
+      "when": {
+        "except": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "exceptUntil",
+        "exceptBecause"
+      ],
+      "why": "An exception with no end becomes the rule."
+    },
+    {
+      "id": "exception-ended",
+      "kind": "forbid",
+      "when": {
+        "exceptUntil": {
+          "past": true
+        }
+      },
+      "permission": true,
+      "why": "The exception is over: remove it, or agree on another day."
+    }
+  ],
+  "example": [
+    {
+      "id": "ssh-open-to-all",
+      "resourceType": "aws_security_group",
+      "within": "ingress",
+      "conditions": [
+        "cidr_blocks has 0.0.0.0/0",
+        "from_port at-most 22",
+        "to_port at-least 22"
+      ],
+      "why": "Everybody can try to sign in to the machines."
+    }
+  ]
+}

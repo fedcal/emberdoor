@@ -97,6 +97,54 @@
       "tests": ["test/test-phase.test.mjs"]
     },
     {
+      "id": "order-the-security-programme",
+      "title": "Put the open security risks and serious findings of every department in one order, each with a decision and a person",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/security-programme.mjs" },
+        { "type": "skill", "path": "skills/plan-security-programme/SKILL.md" }
+      ],
+      "tests": ["test/programme.test.mjs"]
+    },
+    {
+      "id": "compare-a-saved-cloud-plan",
+      "title": "Compare a saved infrastructure plan or cloud export with the settings the owner forbids",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/cloud-posture.mjs" },
+        { "type": "skill", "path": "skills/check-cloud-and-cryptography/SKILL.md" }
+      ],
+      "tests": ["test/programme.test.mjs"]
+    },
+    {
+      "id": "list-the-cryptography-in-use",
+      "title": "List every place that names an algorithm, a key length or a protocol version, against the project's own list",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/crypto-inventory.mjs" },
+        { "type": "skill", "path": "skills/check-cloud-and-cryptography/SKILL.md" }
+      ],
+      "tests": ["test/programme.test.mjs"]
+    },
+    {
+      "id": "rehearse-being-attacked",
+      "title": "Record a hunt, a tabletop exercise and what detection saw of an authorised test, and find what is missing",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-exercises.mjs" },
+        { "type": "skill", "path": "skills/rehearse-an-attack/SKILL.md" }
+      ],
+      "tests": ["test/exercises.test.mjs", "test/department.test.mjs"]
+    },
+    {
       "id": "lint-detection-rules",
       "title": "Lint Sigma rules and their ATT&CK tags against a pinned snapshot",
       "driver": "H",
