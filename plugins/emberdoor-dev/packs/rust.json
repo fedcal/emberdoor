@@ -11,14 +11,15 @@
     "never": [
       "says that code is correct or secure: it reports what these checks can see",
       "asks for a download, or gives Cargo an option that changes a file of the project",
-      "starts Cargo when the project puts another program in the place of Clippy or of the compiler",
+      "starts Cargo when the project puts another program in the place of Clippy or of the compiler, or a setting hides every warning",
       "turns an item of the reading list into a finding: no tool looked at it"
     ],
     "notCovered": [
       "Code behind a feature that is off by default, or for another target: Clippy sees only what it compiles",
       "Known vulnerabilities in the crates: the audit command is shown, and it asks a database, so the pack does not run it",
       "What a build script or a procedural macro does: it is a program, and could change a file or use the network",
-      "A crate below this folder that is not a member of its workspace, such as one for fuzzing: run the pack there with --at"
+      "A crate below this folder that is not a member of its workspace, such as one for fuzzing: run the pack there with --at",
+      "A single lint that is allowed in the sources, in the lints table of Cargo.toml or in rustflags: Clippy does not report it, and does not say so"
     ]
   },
   "stack": {
@@ -35,12 +36,12 @@
     "checks": [
       {
         "id": "settings",
-        "title": "Whether Cargo would run Clippy and the installed compiler",
+        "title": "Whether Cargo would run Clippy and the installed compiler, and show their warnings",
         "severity": "medium",
         "kind": "script",
         "target": "scripts/rust/check.mjs",
         "args": ["settings"],
-        "failureMode": "An alias named clippy, a compiler wrapper or a toolchain by its path is run in place of the real one: its silence says nothing about the code.",
+        "failureMode": "An alias named clippy, a compiler wrapper or a toolchain by its path is run in place of the real one, and flags such as --cap-lints=allow hide every warning: the silence then says nothing about the code.",
         "remedy": "Read what the setting names. To have an answer from this pack, take it out of the file and set it on your own machine.",
         "source": { "title": "The Cargo Book: configuration", "url": "https://doc.rust-lang.org/cargo/reference/config.html", "checkedOn": "2026-12-31" }
       }

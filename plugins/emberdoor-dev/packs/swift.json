@@ -38,7 +38,7 @@
         "kind": "script",
         "target": "scripts/swift/check.mjs",
         "args": ["settings"],
-        "failureMode": "A parent_config or child_config that is an address is fetched, check_for_updates asks for the latest version, and write_baseline writes a file into the project.",
+        "failureMode": "A parent_config or child_config that is an address is fetched, check_for_updates asks for the latest version, and write_baseline writes a file into the project. A configuration written with anchors, tags, aliases, braces or variables is not read, and could ask for the same.",
         "remedy": "Keep the shared configuration in the repository, and give the other settings on the command line when you want them.",
         "source": { "title": "SwiftLint README", "url": "https://github.com/realm/SwiftLint/blob/main/README.md", "checkedOn": "2026-12-31" }
       }

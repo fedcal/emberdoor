@@ -53,7 +53,7 @@
         "target": "scripts/flutter/check.mjs",
         "args": ["plugins"],
         "needs": [{ "kind": "glob", "target": "**/*.dart" }],
-        "failureMode": "dart analyze runs the code of each analyzer plugin the options name, after a pub upgrade that uses the network.",
+        "failureMode": "dart analyze runs the code of each analyzer plugin the options name, after a pub upgrade that uses the network. Options written with anchors, tags, aliases or braces are not read, and could name one.",
         "remedy": "Read the plugin, then run dart analyze yourself. This pack answers for a project that names none.",
         "source": { "title": "Dart: analyzer plugins", "url": "https://dart.dev/tools/analyzer-plugins", "checkedOn": "2026-12-31" }
       }

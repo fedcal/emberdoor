@@ -116,9 +116,14 @@ programma al suo posto, non lo avvia. La risposta è UNKNOWN, codice di uscita 2
 
 | Pacchetto | Non avvia lo strumento quando |
 |---|---|
-| `rust` | `.cargo/config.toml` ha un alias di nome `clippy`, un `rustc`, `rustc-wrapper` o `rustc-workspace-wrapper`, o un `include`; oppure `rust-toolchain.toml` indica una toolchain con `path` |
-| `flutter` | un `analysis_options.yaml`, o un file che include, nomina un plugin dell'analizzatore |
-| `swift` | un `.swiftlint.yml` prende `parent_config` o `child_config` da un indirizzo, o imposta `write_baseline` o `check_for_updates` |
+| `rust` | `.cargo/config.toml` ha un alias di nome `clippy`, un `rustc`, `rustc-wrapper` o `rustc-workspace-wrapper`, o un `include`; oppure `rust-toolchain.toml` indica una toolchain con `path`; oppure i flag di Rust, `build.warnings` o un alias nasconderebbero ogni avviso, anche nell'ambiente, in una cartella superiore o in quella di Cargo |
+| `flutter` | un `analysis_options.yaml`, o un file che include, nomina un plugin dell'analizzatore o potrebbe farlo |
+| `swift` | un `.swiftlint.yml` prende `parent_config` o `child_config` da un indirizzo, ne indica uno che non c'è, o imposta `write_baseline` o `check_for_updates` |
+
+Le impostazioni in YAML vengono lette quando sono semplici: una chiave per riga, con valori ed elenchi semplici.
+Un'ancora, un alias, un tag, una mappa fra parentesi graffe o una variabile non vengono letti, e ciò che non viene letto
+conta come sconosciuto: codice di uscita 2, prima che lo strumento parta. Lo stesso vale per una stringa su più righe
+nelle impostazioni di Cargo.
 
 Se uno strumento dice quanti problemi ha trovato, il numero viene confrontato con quelli letti dal pacchetto. Quando sono
 diversi la risposta è UNKNOWN, non un elenco più corto.
@@ -177,6 +182,7 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 - Le vulnerabilità note nei crate. `stacks show` stampa il comando di audit, che interroga un database.
 - Che cosa fa uno script di build o una macro procedurale.
 - Un crate sotto la cartella che non è membro del suo workspace, per esempio uno per il fuzzing: controllalo con `--at`.
+- Una singola regola permessa nei sorgenti, nella tabella `lints` di `Cargo.toml` o in `rustflags`: Clippy non la segnala, e non lo dice.
 
 ### C e C++ (`cpp`)
 

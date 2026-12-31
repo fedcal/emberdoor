@@ -38,12 +38,15 @@ test('the configurations that use the network or write a file', () => {
     assert.match(String(at(text)), /which uses the network|has a form this check does not read/, text);
   }
   assert.match(String(at('check_for_updates: true\n')), /check_for_updates, which uses the network/);
-  assert.match(String(at('{ write_baseline: b.json }\n')), /cannot be read here: it is one map in braces/);
+  assert.match(String(at('{ write_baseline: b.json }\n')), /cannot be read here/);
   for (const text of ['  write_baseline: b.json\n', '!!str write_baseline: b.json\n', '&x write_baseline: b.json\n', '? write_baseline\n: b.json\n']) assert.match(String(at(text)), /cannot be read here/, text);
   for (const text of ['\ufeffwrite_baseline: b.json\n', 'disabled_rules: []\r\nwrite_baseline: b.json\r\n', "'write_baseline' : b.json\n"]) assert.match(String(at(text)), /sets write_baseline/, text);
   assert.match(String(at({ '.swiftlint.yml': 'parent_config: conf/p.yml\n', 'conf/p.yml': 'child_config: https://example.test/b.yml\n' })), /conf\/p\.yml takes its child_config from an address/);
   assert.match(String(at({ 'Pods/A/.swiftlint.yml': 'write_baseline: b.json\n' })), /Pods\/A\/\.swiftlint\.yml sets write_baseline/);
-  assert.equal(at('# write_baseline: b.json\ndisabled_rules:\n  - todo\ncheck_for_updates: false\nbaseline: known.json\nparent_config: conf/none.yml\n'), true);
+  assert.equal(at('# write_baseline: b.json\ndisabled_rules:\n  - todo\ncheck_for_updates: false\nbaseline: known.json\n'), true);
+  assert.equal(at({ '.swiftlint.yml': 'parent_config: conf/p.yml\n', 'conf/p.yml': 'opt_in_rules:\n  - force_unwrapping\n' }), true);
+  assert.match(String(at('parent_config: conf/none.yml\n')), /names conf\/none\.yml, which is not there/);
+  for (const text of ['parent_config: ${WHERE}\n', 'child_config: "http\\u0073://example.test/a.yml"\n', 'child_config: conf\\a.yml\n', 'parent_config: *a\n', '--- { write_baseline: b.json }\n', '{\n  "write_baseline": "b.json"\n}\n']) assert.match(String(at(text)), /cannot be read here|a form this check does not read/, text);
 });
 
 test('no Swift file, or no SwiftLint, cannot be told', () => {

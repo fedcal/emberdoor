@@ -114,9 +114,13 @@ its place, it does not start it. The answer is UNKNOWN, exit code 2, with the se
 
 | Pack | It does not start the tool when |
 |---|---|
-| `rust` | `.cargo/config.toml` has an alias named `clippy`, a `rustc`, `rustc-wrapper` or `rustc-workspace-wrapper`, or an `include`; or `rust-toolchain.toml` names a toolchain by `path` |
-| `flutter` | an `analysis_options.yaml`, or a file it includes, names an analyzer plugin |
-| `swift` | a `.swiftlint.yml` takes its `parent_config` or `child_config` from an address, or sets `write_baseline` or `check_for_updates` |
+| `rust` | `.cargo/config.toml` has an alias named `clippy`, a `rustc`, `rustc-wrapper` or `rustc-workspace-wrapper`, or an `include`; or `rust-toolchain.toml` names a toolchain by `path`; or Rust flags, `build.warnings` or an alias would hide every warning, also in the environment, in a folder above or in Cargo's home |
+| `flutter` | an `analysis_options.yaml`, or a file it includes, names an analyzer plugin or could |
+| `swift` | a `.swiftlint.yml` takes its `parent_config` or `child_config` from an address, names one that is not there, or sets `write_baseline` or `check_for_updates` |
+
+The settings in YAML are read when they are plain: one key on each line, with plain values and lists. An anchor, an
+alias, a tag, a map in braces or a variable is not read, and what is not read counts as unknown: exit code 2, before
+the tool starts. The same holds for a string over several lines in the settings of Cargo.
 
 A tool that says how many problems it found is checked against the number the pack read. When the two differ the answer
 is UNKNOWN, not a shorter list.
@@ -175,6 +179,7 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 - Known vulnerabilities in the crates. `stacks show` prints the audit command, which asks a database.
 - What a build script or a procedural macro does.
 - A crate below the folder that is not a member of its workspace, such as one for fuzzing: check it with `--at`.
+- A single lint that is allowed in the sources, in the `lints` table of `Cargo.toml` or in `rustflags`: Clippy does not report it, and does not say so.
 
 ### C and C++ (`cpp`)
 

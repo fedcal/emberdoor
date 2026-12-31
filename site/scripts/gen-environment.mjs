@@ -86,6 +86,11 @@ const VARS = [
     it: 'Impostazione di Claude Code che sposta la sua cartella dei plugin, `~/.claude/plugins` se non è impostata. `emberdoor profile` e `scripts/install.mjs` vi leggono, senza mai scriverci, il nome con cui è registrato il marketplace.',
   },
   {
+    name: 'CARGO_HOME', audience: 'user',
+    en: 'The folder of Cargo. The Rust pack of `emberdoor stacks check` reads `config.toml` there, to see whether a setting hides the warnings of Clippy. Without it: `.cargo` in your home folder.',
+    it: 'La cartella di Cargo. Il pacchetto Rust di `emberdoor stacks check` legge lì `config.toml`, per vedere se un\'impostazione nasconde gli avvisi di Clippy. Se manca: `.cargo` nella tua cartella personale.',
+  },
+  {
     name: 'XDG_CONFIG_HOME', audience: 'runtime',
     en: 'The base folder of personal settings on Linux and other systems. The code graph reads `git/ignore` under it, or under `~/.config` when unset, to leave out of the graph the files your own Git ignores.',
     it: 'La cartella base delle impostazioni personali su Linux e altri sistemi. Il grafo del codice vi legge `git/ignore`, o sotto `~/.config` se non è impostata, per lasciare fuori dal grafo i file che il tuo Git ignora.',

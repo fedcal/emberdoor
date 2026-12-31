@@ -35,7 +35,9 @@ some projects.
    packs (`NOTHING_FETCHED` in `emberdoor-core/lib/stack-packs/tools.mjs`). Add to it when a new tool needs one.
    When a setting of the project would make the tool use the network, write a file or run another program in its
    place, a check answers `unknown` and the tool names that check in `after`: it is then not started. See
-   `scripts/rust/check.mjs`.
+   `scripts/rust/check.mjs`. **What such a check does not read is unknown**, never absent: read YAML with
+   `scripts/shared/yaml-lite.mjs`, ask `unreadable` first, and take a null of `child` or `items` as unknown. A setting
+   that hides every finding, or a file it names and that is not there, is a reason as well.
 2. **Nothing is written into the project.** Point caches and build records at `{temp}`. Try the real tool on a
    project in a clean git state, then look at `git status`. Never write "never changes a file" when code of the project
    runs: say what Emberdoor asks of the tool, and put the rest in `notCovered`.

@@ -5,6 +5,7 @@
  * pack through the command a person types. No test needs the tool or a network.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -70,8 +71,8 @@ export const replay = (id, name, recording = readRecording(id)) => check(id, rec
 export const withoutTools = (id, name, recording = readRecording(id)) => check(id, recording, name, tree());
 
 /** What scripts/<script> answers to `args` in a project with these files: its reasons, or true when it has none. */
-export function answerOf(script, args, files, at = '.') {
-  const r = spawnSync(process.execPath, [path.join(PLUGINS, 'emberdoor-dev', 'scripts', script), ...args], { cwd: path.join(project(files), at), encoding: 'utf8' });
+export function answerOf(script, args, files, at = '.', env = {}) {
+  const r = spawnSync(process.execPath, [path.join(PLUGINS, 'emberdoor-dev', 'scripts', script), ...args], { cwd: path.join(project(files), at), encoding: 'utf8', env: { ...process.env, CARGO_HOME: path.join(os.tmpdir(), 'no-cargo-home'), ...env } });
   const { unknown, findings } = JSON.parse(r.stdout);
   if (r.status !== (unknown.length ? 2 : findings.length ? 1 : 0)) throw new Error(`exit ${r.status} does not match the answer`);
   return unknown.length ? unknown.join('; ') : true;

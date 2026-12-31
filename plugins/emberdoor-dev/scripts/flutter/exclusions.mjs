@@ -19,28 +19,27 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { nothing, unknown } from '../shared/answer.mjs';
 import { filesNamed, upwards } from '../shared/settings.mjs';
-import { block, items, linesOf, unreadable } from '../shared/yaml-lite.mjs';
+import { block, child, items, linesOf, unreadable } from '../shared/yaml-lite.mjs';
 import { readJson, readText } from '../node-typescript/project.mjs';
 
 const OPTIONS = 'analysis_options.yaml';
 const MAX_INCLUDES = 20;
 
 /**
- * { include, exclude, plugins } of one options file: lists, or null for one that cannot be read; plugins is true when
- * the file names a plugin, or could.
+ * { include, exclude, plugins } of one options file: lists, or null for one that cannot be read; plugins is true, false,
+ * or null when it cannot be told, and then exclude is null too.
  */
 export function readOptions(text) {
-  if (unreadable(text)) return { include: null, exclude: null, plugins: true };
+  if (unreadable(text)) return { include: null, exclude: null, plugins: null };
   const lines = linesOf(text);
   const include = block(lines, 'include', true);
   const analyzer = block(lines, 'analyzer', true);
-  const inline = analyzer?.value ?? '';
-  const part = (key) => (analyzer && !inline ? block(analyzer.lines, key) : null);
-  const exclude = part('exclude');
-  const hidden = !exclude && /\bexclude\b/.test([inline, ...(analyzer?.lines ?? [])].join('\n'));
+  const part = (key) => (analyzer ? child(analyzer, key) : { found: null });
+  const [exclude, inner] = [part('exclude'), part('plugins')];
+  const listed = (found) => (found ? items(found) : []);
   return {
-    include: include ? items(include) : [], exclude: exclude ? items(exclude) : hidden ? null : [],
-    plugins: Boolean(block(lines, 'plugins', true) ?? part('plugins')) || /\bplugins\b/.test(inline),
+    include: listed(include), exclude: exclude && listed(exclude.found),
+    plugins: block(lines, 'plugins', true) ? true : inner && Boolean(inner.found),
   };
 }
 

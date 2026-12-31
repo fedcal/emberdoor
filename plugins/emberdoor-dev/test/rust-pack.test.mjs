@@ -2,7 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cleanUp } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
+import { cleanUp, project } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
 import { NO_STAND_IN, answerOf, readAll, replay, withoutTools } from './review-pack-helpers.mjs';
 
 after(cleanUp);
@@ -43,11 +43,28 @@ test('the settings that put another program in the place of the compiler', () =>
   for (const text of ['[build]\nrustc-wrapper = "./w.sh"\n', 'build.rustc-workspace-wrapper="w"\n', 'build = { rustc = "x" }\n', '[build]\n"rustc" = "x"\n', 'alias.clippy = ["check"]\n', 'include = ["more.toml"]\n', '[build]\n"rustc\\u002dwrapper" = "x"\n']) {
     assert.match(String(at(config, text)), /\.cargo\/config\.toml sets/, text);
   }
+  assert.match(String(at(config, '[env]\nA = """\n#"""\n[build]\nrustc-wrapper = "x"\n')), /a string over several lines/);
+  assert.match(String(at(config, "[env]\nA = '''\n#'''\n")), /a string over several lines/);
   assert.match(String(at('.cargo/config', '[alias]\nclippy = "check"\n')), /\.cargo\/config sets an alias/);
   assert.match(String(at(config, '[alias]\nclippy = "check"\n', 'm')), /\.\.\/\.cargo\/config\.toml sets an alias/);
   assert.match(String(at('rust-toolchain.toml', '[toolchain]\npath = "../mine"\n')), /rust-toolchain\.toml sets a toolchain by its path/);
   for (const text of ['# rustc-wrapper = "x"\n[build]\njobs = 2 # clippy = "check"\n', '[alias]\nlint = "clippy --all"\n', '[target.x86_64-unknown-linux-gnu]\nlinker = "clang"\nrustflags = ["-Dwarnings"]\n']) assert.equal(at(config, text), true, text);
   assert.equal(at('rust-toolchain.toml', '[toolchain]\nchannel = "stable"\n'), true);
+});
+
+test('what hides every warning is refused, in the settings and in the environment', () => {
+  const at = (text, env) => answerOf('rust/check.mjs', ['settings'], { 'Cargo.toml': '', '.cargo/config.toml': text }, '.', env);
+  for (const text of ['[build]\nrustflags = ["--cap-lints=allow"]\n', '[target."cfg(all())"]\nrustflags = "--cap-lints warn"\n', '[build]\nrustflags = ["-A", "warnings"]\n', '[build]\nrustflags = ["-Aclippy::all"]\n', '[build]\nrustflags = [\n  "--allow",\n  "warnings",\n]\n', '[build]\nwarnings = "allow"\n']) {
+    assert.match(String(at(text)), /hides? warnings/, text);
+  }
+  for (const env of [{ RUSTFLAGS: '--cap-lints=allow' }, { CARGO_BUILD_RUSTFLAGS: '-Awarnings' }, { CARGO_ENCODED_RUSTFLAGS: '-A\u001fwarnings' }, { CARGO_BUILD_WARNINGS: 'allow' }]) assert.match(String(at('', env)), /hides? warnings/, JSON.stringify(env));
+  for (const text of ['[build]\nrustflags = ["@args"]\n', '[build]\nrustflags = ["\\u002d-cap-lints=allow"]\n', '[build]\nrustflags = 1\n']) assert.match(String(at(text)), /does not read, which could hide warnings/, text);
+  for (const env of [{ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: '--cap-lints=allow' }, { RUSTFLAGS: '@args' }]) assert.match(String(at('', env)), /hides warnings or could/);
+  assert.match(String(at('', { CARGO_ALIAS_CLIPPY: 'check' })), /in place of Clippy/);
+  const home = project({ 'config.toml': '[build]\nrustc-wrapper = "sccache"\n' });
+  assert.equal(at('', { CARGO_HOME: home }), true, 'a wrapper of the person is their choice');
+  assert.match(String(at('', { CARGO_HOME: project({ 'config.toml': '[build]\nrustflags = "--cap-lints=allow"\n' }) })), /config\.toml sets rustflags that hide warnings/);
+  assert.equal(at('[build]\nwarnings = "deny"\nrustflags = ["-Dwarnings", "-A", "clippy::too_many_arguments", "-C", "target-cpu=native"]\n', { RUSTFLAGS: '-Dwarnings' }), true);
 });
 
 test('clean code is 0, and nothing of the project changed', { skip: NO_STAND_IN }, () => {

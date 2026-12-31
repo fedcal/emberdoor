@@ -30,11 +30,15 @@ test('an analyzer plugin is refused before the analyzer starts', { skip: NO_STAN
 
 test('a plugin is found where it can stand', () => {
   const at = (files, dir = '.') => plugins(path.join(project(typeof files === 'string' ? { 'analysis_options.yaml': files } : files), dir)).unknown.join('; ');
-  for (const text of ['plugins:\n  odd: ^1.0.0\n', 'analyzer:\n  plugins:\n    - odd\n', 'analyzer: { plugins: [odd] }\n', '"plugins" :\n  odd: any\n', '{ plugins: { odd: any } }\n', '"plug\\u0069ns":\n  odd: any\n']) assert.match(at(text), /names an analyzer plugin/, text);
+  for (const text of ['plugins:\n  odd: ^1.0.0\n', 'analyzer:\n  plugins:\n    - odd\n', '"plugins" :\n  odd: any\n']) assert.match(at(text), /names an analyzer plugin/, text);
   const named = 'plugins:\n  odd: any\n';
   assert.match(at({ 'analysis_options.yaml': 'include: conf/base.yaml\n', 'conf/base.yaml': named }), /conf\/base\.yaml names an analyzer plugin/);
   assert.match(at({ 'analysis_options.yaml': named, 'pkgs/a/pubspec.yaml': '' }, 'pkgs/a'), /\.\.\/\.\.\/analysis_options\.yaml names/);
   assert.match(at('include: package:lints/all.yaml\n'), /it is not known whether an analyzer plugin is named/);
+  const inside = '\n  plugins:\n    - odd\n';
+  for (const text of ['analyzer: { plugins: [odd] }\n', '{ plugins: { odd: any } }\n', '"plug\\u0069ns":\n  odd: any\n', `analyzer: &a${inside}`, `analyzer: !!map${inside}`, 'x: &a\n  plugins: [odd]\nanalyzer: *a\n', 'analyzer: {\n  plugins: [odd]\n}\n', 'analyzer:\n  <<: *a\n', '{\n  "plugins": { "odd": "any" }\n}\n', '--- { plugins: { odd: any } }\n', '--- {\n  plugins: { odd: any } }\n']) {
+    assert.match(at(text), /not known whether an analyzer plugin/, text);
+  }
   assert.equal(at('# plugins:\nanalyzer:\n  errors:\n    todo: ignore\nlinter:\n  rules: [avoid_print]\n'), '');
 });
 
