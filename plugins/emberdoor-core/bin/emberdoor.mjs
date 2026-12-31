@@ -1249,7 +1249,7 @@ function help() {
                                   write a markdown artefact as one HTML file that opens without a network
   emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor|sign]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
-  emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
+  emberdoor bench hooks [--n 50] [--cold] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget); --cold adds the first start of each
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
   emberdoor bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
   emberdoor gates corpus          run the benign corpus through the gates: false-block rate per gate, with its denominator

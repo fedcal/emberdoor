@@ -118,6 +118,15 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
+      - name: Time the first start of each hook on a fresh Windows machine (ROADMAP M85), published and never a gate
+        # Before every other step that starts a hook. The runner is new, and the antivirus reads each program the
+        # first time it starts. Node itself has already started once, in setup-node.
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          node plugins/emberdoor-core/bin/emberdoor.mjs bench hooks --cold --n 10 \
+            --out "bench-hooks-cold-${{ matrix.os }}-node${{ matrix.node }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Unit tests for every plugin, with a coverage floor (Linux legs)
         # The thresholds fail the run on every Linux leg, so coverage cannot regress unnoticed on any
         # Node line. They sit about a point under what the suite currently measures (96.75 line /
@@ -166,7 +175,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}
-          path: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json
+          path: bench-hooks-*.json
           if-no-files-found: error
 
   offline:

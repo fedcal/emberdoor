@@ -77,6 +77,30 @@ describe('emberdoor bench hooks', () => {
   });
 });
 
+describe('emberdoor bench hooks --cold (M85, REQ-BENCH-P-008)', () => {
+  test('the first start of each hook is a figure of its own, apart from the others', () => {
+    const out = path.join(dir, 'cold.json');
+    const r = bench('hooks', '--cold', '--n', '2', '--out', out);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const m = JSON.parse(fs.readFileSync(out, 'utf8'));
+    for (const [k, h] of Object.entries(m.hooks)) {
+      // The two transcript cases start stop-verify again: a second start is not a first one.
+      assert.equal(h.cold > 0, !k.includes('transcript'), k);
+      assert.equal(h.n, 2, 'the first start is not counted among the runs');
+    }
+    assert.ok(m.uptimeSeconds > 0, 'how long the machine had been on');
+    assert.match(r.stdout, /hook\s+cold\s+p50\s+p95\s+max/);
+    assert.match(r.stdout, /cold: the first start .* this command cannot tell whether/);
+    assert.equal(bench('compare', out, out).status, 0, 'the file is read as any other');
+  });
+  test('without --cold nothing says cold', () => {
+    const out = path.join(dir, 'warm.json');
+    const r = bench('hooks', '--n', '1', '--out', out);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.doesNotMatch(r.stdout + fs.readFileSync(out, 'utf8'), /cold|uptime/);
+  });
+});
+
 /* M100 review F5, F6, F12: nothing comparable is "could not measure", a hook that cannot load is not
  * a timing, and --out never replaces a file or follows a link. */
 describe('review F5: compare and noise refuse what they cannot measure', () => {

@@ -16,6 +16,16 @@ test('every leg of the test matrix times the measured hooks and keeps the file, 
   assert.match(legs, /upload-artifact@[0-9a-f]{40}/);
 });
 
+test('the Windows legs time the first start of each hook before anything else starts one (M85)', () => {
+  const legs = job(workflow('validate.yml'), 'test');
+  const step = /- name: Time the first start[\s\S]*?(?=\n      - )/.exec(legs)?.[0] ?? '';
+  assert.match(step, /if: runner\.os == 'Windows'\n/);
+  assert.match(step, /bench hooks --cold/);
+  assert.match(step, /--out "bench-hooks-cold-/);
+  assert.ok(legs.indexOf(step) < legs.indexOf('- name: Unit tests'), 'the unit tests start every hook');
+  assert.match(legs, /path: bench-hooks-\*\.json/);
+});
+
 test('the release takes the files of the tagged commit and attaches them', () => {
   const release = job(workflow('release.yml'), 'release');
   assert.match(release, /gh run download "\$run"[^\n]*bench-hooks-\*/);

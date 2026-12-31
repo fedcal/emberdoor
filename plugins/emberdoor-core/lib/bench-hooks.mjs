@@ -84,8 +84,12 @@ function timeOnce({ script, input, probe }, root) {
   return { ms, cpu: probe ? Number(fs.readFileSync(cpuFile, 'utf8')) : null };
 }
 
-/** Measure every hook `n` times in a throwaway project: `{ format, version, n, node, platform, hooks }`. */
-export function measureHooks(n) {
+/**
+ * Measure every hook `n` times in a throwaway project: `{ format, version, n, node, platform, hooks }`.
+ * With `cold` (M85) each hook also has the time of its first start, which is not one of the `n`, and the
+ * file says how long the machine had been on. A script timed in several cases has one first start.
+ */
+export function measureHooks(n, { cold = false } = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-bench-')));
   try {
     fs.mkdirSync(path.join(root, '.git'));
@@ -96,14 +100,19 @@ export function measureHooks(n) {
     writeTranscripts(root);
     const hooks = {};
     const cases = Object.entries(payloads(root)).map(([name, input]) => ({ name, input, script: path.join(HOOKS, `${name.split(',')[0]}.mjs`), probe: name === SHORT || name === LONG, runs: [] }));
-    for (const c of cases) timeOnce(c, root); // one warm-up run each, not counted
+    const first = new Map(); // the first start of each script: the warm-up run, not counted among the runs
+    for (const c of cases) {
+      const { ms } = timeOnce(c, root);
+      if (!first.has(c.script)) first.set(c.script, { name: c.name, ms });
+    }
+    const started = Object.fromEntries([...first.values()].map((f) => [f.name, round(f.ms)]));
     // In turn, so that a change in the load of the machine falls on every case alike.
     for (let i = 0; i < n; i += 1) for (const c of cases) c.runs.push(timeOnce(c, root));
     for (const { name, runs, probe } of cases) {
       const samples = runs.map((r) => r.ms);
-      hooks[name] = { p50: round(percentile(samples, 50)), p95: round(percentile(samples, 95)), max: round(Math.max(...samples)), n, ...(probe ? { cpu50: round(percentile(runs.map((r) => r.cpu), 50)) } : {}) };
+      hooks[name] = { p50: round(percentile(samples, 50)), p95: round(percentile(samples, 95)), max: round(Math.max(...samples)), n, ...(probe ? { cpu50: round(percentile(runs.map((r) => r.cpu), 50)) } : {}), ...(cold && started[name] !== undefined ? { cold: started[name] } : {}) };
     }
-    return { format: FORMAT, version: 1, n, node: process.version, platform: process.platform, hooks };
+    return { format: FORMAT, version: 1, n, node: process.version, platform: process.platform, ...(cold ? { uptimeSeconds: Math.round(os.uptime()) } : {}), hooks };
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -118,11 +127,14 @@ function transcriptLine({ hooks }) {
 
 export function renderHooks(m) {
   const w = Math.max(...Object.keys(m.hooks).map((k) => k.length)) + 2;
+  const cold = m.uptimeSeconds !== undefined;
+  const cell = (x) => String(x).padStart(8);
   return [
     `Emberdoor hook runtime cost: ${m.n} runs per hook, wall time in ms including Node start-up (${m.platform}, node ${m.node})`,
-    `${'hook'.padEnd(w)}${'p50'.padStart(8)}${'p95'.padStart(8)}${'max'.padStart(8)}`,
-    ...Object.entries(m.hooks).map(([k, v]) => `${k.padEnd(w)}${String(v.p50).padStart(8)}${String(v.p95).padStart(8)}${String(v.max).padStart(8)}`),
+    `${'hook'.padEnd(w)}${cold ? cell('cold') : ''}${'p50'.padStart(8)}${'p95'.padStart(8)}${'max'.padStart(8)}`,
+    ...Object.entries(m.hooks).map(([k, v]) => `${k.padEnd(w)}${cold ? cell(v.cold ?? '-') : ''}${String(v.p50).padStart(8)}${String(v.p95).padStart(8)}${String(v.max).padStart(8)}`),
     ...transcriptLine(m),
+    ...(cold ? [`cold: the first start of each hook by this command, on a machine that had been on for ${m.uptimeSeconds} s. It is a real cold start only if no session ran the hooks since the machine started or the plugin changed: this command cannot tell whether one did.`] : []),
     'Measured and published; there is no latency budget and no gate on these figures.',
   ].join('\n');
 }
@@ -198,15 +210,15 @@ function split(args, names) {
 
 export function benchCommand(args, { out = console.log, errOut = console.error } = {}) {
   const [sub, ...more] = Array.isArray(args) ? args : [];
-  const usage = () => { errOut('usage: emberdoor bench hooks [--n <1-1000>] [--out <file> [--force]] | compare <base.json> <candidate.json> [--threshold <percent>] | noise <run.json> <run.json>... [--threshold <percent>]'); return 2; };
+  const usage = () => { errOut('usage: emberdoor bench hooks [--n <1-1000>] [--cold] [--out <file> [--force]] | compare <base.json> <candidate.json> [--threshold <percent>] | noise <run.json> <run.json>... [--threshold <percent>]'); return 2; };
   try {
     if (sub === 'hooks') {
       const force = more.includes('--force');
-      const p = split(more.filter((a) => a !== '--force'), ['--n', '--out']);
+      const p = split(more.filter((a) => !['--force', '--cold'].includes(a)), ['--n', '--out']);
       if (!p || p.rest.length) return usage();
       const n = p.flags['--n'] === undefined ? DEFAULT_N : intArg(p.flags['--n'], 1, MAX_N);
       if (n === null) return usage();
-      const m = measureHooks(n);
+      const m = measureHooks(n, { cold: more.includes('--cold') });
       if (p.flags['--out'] && !writeNew(p.flags['--out'], `${JSON.stringify(m, null, 2)}\n`, force)) {
         out('could-not-measure: the --out file already exists or is a link; name a new file, or pass --force to replace a regular file.');
         return 2;

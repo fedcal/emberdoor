@@ -53,7 +53,8 @@ esac
   fs.writeFileSync(output, '');
   const env = { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, HOME: dir, TAG: 'v1.2.3', VERSION: '1.2.3', SHA: git('rev-parse', 'HEAD'), GITHUB_REF: 'refs/tags/v1.2.3', GITHUB_REPOSITORY: 'o/r', RUNNER_TEMP: temp, GITHUB_OUTPUT: output, GITHUB_ENV: path.join(dir, 'env'), HAS_LIST: '' };
   const run = (step, over = {}) => { const r = spawnSync('bash', ['-c', step.run], { cwd: repo, env: { ...env, ...over }, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
-  return { run, asked: () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''), output: () => fs.readFileSync(output, 'utf8'), later: () => Object.fromEntries((fs.existsSync(env.GITHUB_ENV) ? fs.readFileSync(env.GITHUB_ENV, 'utf8') : '').split('\n').filter(Boolean).map((l) => l.split('='))) };
+  const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
+  return { run, put: (name, text) => write(path.join(repo, name), text), asset: (name, text) => write(path.join(temp, 'assets', name), text), notes: () => fs.readFileSync(path.join(temp, 'notes.md'), 'utf8'), asked: () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''), output: () => fs.readFileSync(output, 'utf8'), later: () => Object.fromEntries((fs.existsSync(env.GITHUB_ENV) ? fs.readFileSync(env.GITHUB_ENV, 'utf8') : '').split('\n').filter(Boolean).map((l) => l.split('='))) };
 }
 
 const LIST = /^List the hook files/;
@@ -81,6 +82,31 @@ describe('the release job', { skip: process.platform === 'win32' && 'the job run
     const create = w.asked().split('\n').find((l) => l.startsWith('release create'));
     assert.match(create, /release-files\.json/);
     assert.match(create, /bench-hooks-linux\.json/);
+  });
+
+  test('the notes quote the first start of each hook, or say that it was not measured', (t) => {
+    const quote = steps[index(/first start/)];
+    assert.ok(index(/^Take the hook timings/) < index(/first start/));
+    const script = path.join(REPO, 'scripts', 'cold-notes.mjs');
+    for (const [cold, expected] of [[41.5, /\| `guard-bash` \| 41\.5 \/ 20 \|/], [null, /not measured for this release/]]) {
+      const w = world(t);
+      const file = JSON.stringify({ format: 'emberdoor-bench-hooks', version: 1, n: 10, node: 'v24.1.0', platform: 'win32', hooks: { 'guard-bash': { p50: 20, p95: 22, max: 23, n: 10, ...(cold ? { cold } : {}) } } });
+      w.put('scripts/cold-notes.mjs', fs.readFileSync(script, 'utf8'));
+      w.asset('bench-hooks-cold-windows-latest-node24.json', file);
+      assert.equal(w.run(steps[index(/^Take the notes/)]).code, 0);
+      const r = w.run(quote);
+      assert.equal(r.code, 0, r.out);
+      assert.match(w.notes(), /^- a change$/m, 'the notes of the version stay');
+      assert.match(w.notes(), expected);
+      assert.equal(/::warning::/.test(r.out), !cold);
+    }
+  });
+
+  test('an older tag without the script keeps its notes as they are', (t) => {
+    const w = world(t);
+    assert.equal(w.run(steps[index(/^Take the notes/)]).code, 0);
+    assert.equal(w.run(steps[index(/first start/)]).code, 0);
+    assert.doesNotMatch(w.notes(), /first start/i);
   });
 
   test('an older tag without the builder: a warning, no list, and the release goes on', (t) => {
