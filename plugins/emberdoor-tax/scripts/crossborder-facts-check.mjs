@@ -14,7 +14,7 @@
  */
 import path from 'node:path';
 
-import { kernel, kernelProblem } from '../lib/kernel.mjs';
+import { kernel, kernelProblem } from '../lib/kernel-live.mjs';
 
 const ID = 'cross-border-facts';
 const ASK = {
