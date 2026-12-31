@@ -1,4 +1,4 @@
-/** The checks of six plugins print, read and fail through one frame, kept as equal copies: a plugin cannot import from another. */
+/** The checks of several plugins print, read and fail through one frame, kept as equal copies: a plugin cannot import from another. */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,8 +8,8 @@ import { after, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PLUGINS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const HOLDERS = ['data', 'dev', 'ops', 'platforms', 'research', 'risk'].map((p) => path.join(PLUGINS, `emberdoor-${p}`));
 const frameOf = (plugin) => path.join(plugin, 'lib', 'check-frame.mjs');
+const HOLDERS = fs.readdirSync(PLUGINS).map((p) => path.join(PLUGINS, p)).filter((p) => fs.existsSync(frameOf(p)));
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'frame-')));
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -22,6 +22,7 @@ function check(body, options = '') {
 }
 
 test('the copies are equal, and no script that uses one writes the helpers again', () => {
+  assert.ok(HOLDERS.length > 1);
   const first = fs.readFileSync(frameOf(HOLDERS[0]), 'utf8');
   for (const plugin of HOLDERS) {
     assert.equal(fs.readFileSync(frameOf(plugin), 'utf8'), first, plugin);
@@ -42,6 +43,10 @@ test('text from a file stays on its line, whatever it holds', () => {
 
 test('the exit code is that of the check; what stops it is 2, and says why without the text of the file', () => {
   assert.deepEqual([check('return 0;').code, check('return 1;').code, check("return f.unread('x');").code], [0, 1, 2]);
+  for (const body of ['', 'return undefined;', 'return true;', "return '0';"]) {
+    const none = check(body);
+    assert.deepEqual([none.code, none.err], [2, 'could not measure: the check gave no answer\n'], body);
+  }
   fs.writeFileSync(path.join(root, 'bad.json'), '{ "salary of Ada": ');
   const bad = check("f.json('bad.json');");
   assert.deepEqual([bad.code, bad.err], [2, 'could not measure: a file is not JSON\n']);

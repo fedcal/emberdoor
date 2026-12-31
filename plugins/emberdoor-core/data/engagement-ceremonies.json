@@ -16,13 +16,14 @@
     },
     "acceptanceCheck": {
       "choices": [
+        "off",
         "warn",
         "gate"
       ],
       "solo": "warn",
       "sme": "warn",
       "enterprise": "gate",
-      "about": "what a gap found before acceptance does: warn prints it, gate refuses the acceptance"
+      "about": "what a gap found before acceptance does: warn prints it, gate refuses the acceptance, off does not look and says so"
     },
     "staffingProposal": {
       "choices": [

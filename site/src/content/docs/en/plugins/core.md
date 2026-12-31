@@ -191,8 +191,10 @@ writes nothing; `status eng-0001 --indicators` prints seven figures, each with i
 files, dependencies, personal data, prices, public claims and so on. Each says whether that review is required, and
 its state. A reviewer that took part in the work does not count, and neither does a review older than the last
 committed change. Whether a missing review stops the closing or is only said follows the scale: at `solo` it is said.
-A name in a file proves nothing, so a review counts only when a hook saw that agent write it; without that hook the
-line reads `unverified producer`. A line is a review by a named agent, never an assurance opinion.
+A name in a file proves nothing, so a review counts only when a hook saw that agent write it. **This version does not have
+that hook yet:** a review that was done reads `unverified producer`, and no required review can read `satisfied`. At `solo`,
+the default, this is only said. At the other scales it stops the closing, and the person who decides can waive the line, with
+a reason and a last day, through `emberdoor decide`. A line is a review by a named agent, never an assurance opinion.
 
 **What waits for a person** is in one queue, with the other decisions: a proposal to accept, a review to waive (with
 a reason and a last day), a budget that was passed. `emberdoor decide` answers it. A waiver holds for the state that

@@ -194,7 +194,10 @@ sicurezza, dipendenze, dati personali, prezzi, affermazioni pubbliche e così vi
 serve, e a che punto è. Chi ha partecipato al lavoro non vale come revisore, e non vale una revisione più vecchia
 dell'ultima modifica registrata in git. Se una revisione che manca ferma la chiusura, o viene solo detta, dipende
 dalla scala: con `solo` viene detta. Un nome scritto in un file non prova nulla: una revisione vale solo se un hook ha
-visto quell'agente scriverla; senza quell'hook la riga dice `unverified producer`. Una riga è la revisione di un
+visto quell'agente scriverla. **Questa versione non ha ancora quell'hook:** una revisione fatta risulta
+`unverified producer`, e nessuna revisione richiesta può risultare `satisfied`. Con `solo`, la scala predefinita, viene
+soltanto detto. Con le altre scale ferma la chiusura, e chi decide può rinunciare a quella riga, con un motivo e un ultimo
+giorno, con `emberdoor decide`. Una riga è la revisione di un
 agente con un nome, mai un giudizio di attestazione.
 
 **Che cosa aspetta una persona** sta in un'unica coda, insieme alle altre decisioni: una proposta da accettare, una

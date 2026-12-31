@@ -46,14 +46,9 @@ license: Apache-2.0
 
 ## What to give back
 
-What is still open; or, if nothing is, the line below with the ids of the facts and runbooks. The person who
-decides runs it in a terminal of their own, and adds what came of the expected result if they know it:
-
-```text
-emberdoor engagement close eng-0001 --by "Their Name" --learned "fact-0050, runbook deploy"
-```
-
-`close --check` prints the line as it has to be typed on this machine.
+What is still open; or, if nothing is, the line that `close --check` printed, as it has to be typed on this machine, with
+the ids of the facts and runbooks after `--learned`. The person who decides runs it in a terminal of their own, and adds
+`--outcome` with what came of the expected result if they know it.
 
 ## Limits
 

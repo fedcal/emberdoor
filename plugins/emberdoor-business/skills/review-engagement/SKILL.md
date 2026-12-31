@@ -32,7 +32,7 @@ license: Apache-2.0
    | `missing`, department not enabled | tell the person: they enable it or waive the review |
    | `blocked` | read the finding, have it fixed by who wrote the work, then ask the same reviewer again |
    | `undetermined` | a control has no evidence: collect it; never rewrite the status |
-   | `unverified producer` | no hook saw who wrote it: ask the reviewer itself to write it again |
+   | `unverified producer` | no hook saw who wrote it, and this version of Emberdoor has none that could. Do not ask for the review again: it would read the same. Tell the person, who can waive the line |
    | `could-not-measure` | the line says what is missing: paths that the project never listed, a plan, a commit |
 
 4. **Send the reviewers out in one wave**, named `<id>.review`. An agent whose own output is not a verdict signs
@@ -40,7 +40,9 @@ license: Apache-2.0
    work to judge it.
 5. **The whole work last.** If row SO-10 is `missing`, dispatch `emberdoor-business:engagement-quality-reviewer`
    with the id, after every other row is settled: it reads them.
-6. Run the check again.
+6. Run the check once more, and stop there. In this version no required review can read `satisfied`: the best a line can
+   reach is `unverified producer`. At scale `solo` it is only said at the closing; at the other scales it stops the closing
+   until the person waives it.
 
 A review that will not be done is waived, not skipped. The person who decides runs the `decide` line that
 

@@ -11,6 +11,7 @@
  */
 
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 import { listEngagements } from './engagement.mjs';
 import { FAILING, reviewRows } from './engagement-reviews.mjs';
@@ -20,7 +21,9 @@ import { spendOf, wavesOf } from './engagement-state.mjs';
 const sha = (v) => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const item = (kind, subject, question, more = {}) => ({ kind, subject, question, from: 'emberdoor', since: null, choices: null, sha256: sha([kind, subject, question]), ...more });
 
-const proposal = (doc) => item('engagement', doc.id, `Accept this work? ${doc.title}`, { since: doc.opened, sha256: sha(doc), command: `emberdoor engagement accept ${doc.id} --by "${doc.request.decisionOwner}"` });
+/** The command of this version: `engagement` is not a verb of the `emberdoor` program yet, so the script is named. */
+const SCRIPT = fileURLToPath(new URL('../scripts/engagement.mjs', import.meta.url));
+const proposal = (doc) => item('engagement', doc.id, `Accept this work? ${doc.title}`, { since: doc.opened, sha256: sha(doc), command: `node "${SCRIPT}" accept ${doc.id} --by "${doc.request.decisionOwner}"` });
 
 function waivers(doc, root, rules) {
   return reviewRows(doc, { root, rules, waves: wavesOf(root, doc.id) }).filter((r) => r.disposition === 'gate' && [...FAILING, 'could-not-measure'].includes(r.state))

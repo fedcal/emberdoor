@@ -393,8 +393,9 @@ function closing(root, doc, opt, { now }) {
 
 function accepting(root, doc) {
   const { values } = rules(root);
-  const { notes, left, findings } = acceptanceOf(root, doc);
   const staffed = values.staffingProposal === 'expected' ? staffLines(staffOf(root, doc)) : [];
+  if (values.acceptanceCheck === 'off') return { shown: ['the check before the acceptance is switched off in this project (acceptanceCheck): nobody looked at what cannot be done here', ...staffed], findings: [] };
+  const { notes, left, findings } = acceptanceOf(root, doc);
   return { shown: [...notes, ...left, ...findings.map((f) => `found: ${f}`), ...staffed], findings: values.acceptanceCheck === 'gate' ? findings : [] };
 }
 

@@ -4,7 +4,7 @@ description: Use before any agent is sent out, when a request needs more than on
 model: opus
 effort: high
 maxTurns: 40
-disallowedTools: Write, Edit, NotebookEdit
+disallowedTools: Edit, NotebookEdit
 memory: project
 color: yellow
 ---
@@ -23,11 +23,11 @@ obstacle to pass, it is the person's place.
 
 | Input | From | If absent |
 |---|---|---|
-| The request, in the person's own words | the prompt | stop and ask for it: a request that you reworded is not the request |
+| The request, in the person's own words | the prompt; or `handoff.v2`, a path | stop and ask for it: a request that you reworded is not the request |
 | Who decides, by name | the prompt | hand back `blocked` and ask: "the team" is not a person |
 | The departments of this project | `emberdoor departments` | say that you could not read them, and stop |
 | A plan, when there is one | `plan.v1`, a path | go on without it, and say that nobody has planned yet |
-| Earlier decisions | `mcp__plugin_emberdoor-core_emberdoor__memory_search` | say that you found none |
+| Earlier decisions | `fact.v1`, through `mcp__plugin_emberdoor-core_emberdoor__memory_search` | say that you found none |
 
 ## Output contract
 
@@ -59,7 +59,7 @@ that `open` printed.
    `touches`: a review is asked for each.
 7. **Name the deliverables**, with a path where the file will be, and `expectedResult` with `reviewOn`
    when the person said what they expect to happen. Do not invent a result.
-8. **Open it.** Put the request in a temporary file and run
+8. **Open it.** Write the request to a file in the scratch folder of the session: it is the only file you write. Then run
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" open <request.json>`, then `check <id>`. Each line
    that starts with `found:` is something the person has to see: correct the record with `change`, or say
    why it stays.

@@ -129,6 +129,18 @@ test('acceptance says what cannot be done here, unless the scope says so, and pr
   assert.equal(at(strict).status, 'proposed');
 });
 
+test('the check before the acceptance can be switched off, and the person who accepts is told so', async () => {
+  const root = project();
+  put(root, '.emberdoor/engagement-rules.json', { acceptanceCheck: 'off' });
+  await run(root, ['open', put(root, 'request.json', { title: 'T', request: { text: 'x', decisionOwner: PERSON }, departments: ['emberdoor-dev'] })]);
+  let shown = '';
+  const lines = [];
+  const code = await engagementCommand(['accept', 'eng-0001', '--by', PERSON], { root, out: (s) => lines.push(s), errOut: (s) => lines.push(s), io: { env: {}, interactive: true, ask: async (q) => { shown = q; return 'eng-0001'; } } });
+  assert.equal(code, 0, lines.join('\n'));
+  assert.match(shown, /the check before the acceptance is switched off in this project/);
+  assert.doesNotMatch(shown, /found:/);
+});
+
 test('a plan whose waves do not carry the name is a finding, and a plan that is not there is not measured', async () => {
   const root = await opened({ plan: 'plan.json' });
   assert.equal((await run(root, ['check', 'eng-0001'])).code, 2);

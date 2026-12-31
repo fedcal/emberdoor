@@ -184,8 +184,10 @@ test('a proposal waits in the same queue, and is answered only with its own comm
   fs.mkdirSync(path.join(root, '.emberdoor'));
   await run(root, ['open', put(root, 'request.json', { title: 'T', request: { text: 'x', decisionOwner: PERSON }, departments: ['emberdoor-dev'] })]);
   const r = await run(root, ['needed']);
-  assert.deepEqual([r.code, /engagement accept eng-0001/.test(r.text)], [1, true], r.text);
-  const { id } = queue(root).waiting[0];
+  assert.deepEqual([r.code, / accept eng-0001/.test(r.text)], [1, true], r.text);
+  const { id, command } = queue(root).waiting[0];
+  const [, script] = /^node "([^"]+)" accept eng-0001 --by "Ada Neri"$/.exec(command) ?? [];
+  assert.ok(script && fs.existsSync(script), `a command that this version has: ${command}`);
   assert.equal((await decide(root, id, { answer: 'yes', by: PERSON }, { interactive: true, now: new Date(), ask: async () => id })).code, 2);
   assert.equal((await run(await accepted(), ['needed'])).code, 0);
 });

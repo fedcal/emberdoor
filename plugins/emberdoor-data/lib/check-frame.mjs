@@ -7,7 +7,7 @@
  *   json(file)                its content; a byte order mark is allowed
  *   oneLine(s)                text of a file made safe to print: one line, no control or direction signs, 300 characters
  *   unread(one or a list)     says "could not measure" for each on stderr, and gives 2
- *   runCheck(main, says)      runs main(argv); its number is the exit code, and what it throws is 2
+ *   runCheck(main, says)      runs main(argv); its number is the exit code. What it throws is 2, and so is no number
  */
 import fs from 'node:fs';
 
@@ -36,5 +36,8 @@ function reason(e, { unreadable = 'a file cannot be read', notJson = 'a file is 
 }
 
 export function runCheck(main, says) {
-  try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(reason(e, says)); }
+  try {
+    const code = main(process.argv.slice(2));
+    process.exitCode = Number.isInteger(code) ? code : unread('the check gave no answer');
+  } catch (e) { process.exitCode = unread(reason(e, says)); }
 }

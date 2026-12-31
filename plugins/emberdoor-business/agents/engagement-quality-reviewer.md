@@ -27,8 +27,8 @@ The id of an engagement. Everything else you read yourself:
 |---|---|
 | Where it stands, and its waves | `node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status <id> --json` |
 | Each review, its state and its reason | `node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check <id> --json` |
-| The record: scope, reserved acts, deliverables | `.emberdoor/engagements/<id>.json` |
-| The artifacts | `.emberdoor/blackboard/<id>.*/` |
+| `engagement.v1`, the record: scope, reserved acts, deliverables | `.emberdoor/engagements/<id>.json` |
+| The artifacts: `adr.v1`, `finding.v1`, `review.v1`, `handoff.v2` and the others the waves hold | `.emberdoor/blackboard/<id>.*/` |
 
 If one of these cannot be read, the verdict is `block`, with that as the reason. An artifact you did not
 open is not a judgement you checked.
