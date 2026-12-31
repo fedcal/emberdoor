@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { readinessOf } from '../../core/engine/readiness.mjs';
+import { personCommands } from '../../core/plugin-list.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, Disclosure, Frame, Link, List, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
@@ -8,7 +9,7 @@ import { Line, PageState } from '../../ui/task-pieces.jsx';
 
 const TONE = { ok: 'success', missing: 'danger', 'too-old': 'danger', 'not-known': 'unmeasured', later: 'unmeasured', seen: 'info' };
 /** The remedies that are a command, which the person runs: the app shows it. */
-const COMMANDS = { update: 'claude update', 'sign-in': 'claude auth login' };
+const COMMANDS = { update: () => ['claude update'], 'sign-in': () => ['claude auth login'], 'for-person': personCommands };
 const ASKED = ['claude --version', 'claude auth status', 'claude plugin list --json'];
 /** How many plugins of others are named here. The page of the plugins has them all. */
 const NAMED = 5;
@@ -41,13 +42,13 @@ function Ways({ back = true }) {
 }
 
 /** The one main button, with what it does said before it is pressed. What is wrong after it is named, and has no button. */
-function Next({ found: { todo, then } }) {
+function Next({ found: { todo, then }, plugins }) {
   const { t, session } = useInterface();
   const [shown, setShown] = useState(false);
   const [on, goOn] = useWayBack();
   const show = () => setShown(true);
   const act = {
-    install: session.openEngineGuide, update: show, 'sign-in': () => { show(); return session.signInToEngine(); },
+    install: session.openEngineGuide, update: show, 'for-person': show, 'sign-in': () => { show(); return session.signInToEngine(); },
     'check-again': session.checkEngine, 'go-on': goOn,
   }[todo] ?? (() => session.show('plugins'));
   const starts = { install: 'engineCheck.guide', 'sign-in': 'engineCheck.signIn', 'check-again': 'engineCheck.look' }[todo];
@@ -59,7 +60,7 @@ function Next({ found: { todo, then } }) {
       {shown && COMMANDS[todo] && (
         <Stack space="tight" id="engine-command">
           <Words>{t(`engineCheck.command.${todo}`)}</Words>
-          <Code framed>{COMMANDS[todo]}</Code>
+          {COMMANDS[todo](plugins).map((run) => <Code key={run} framed>{run}</Code>)}
           {todo === 'update' && <Words quiet>{t('engineCheck.command.packages')}</Words>}
           <Words quiet>{t('engineCheck.command.then')}</Words>
         </Stack>
@@ -168,7 +169,7 @@ export default function EngineCheckScreen() {
     <>
       <Panels>
         {/* Another thing to do is another step: what was opened for the one before is closed. */}
-        <Panel as="main"><Next key={found.todo} found={found} /><SixChecks facts={facts} found={found} /><Unprotected found={found} /></Panel>
+        <Panel as="main"><Next key={found.todo} found={found} plugins={facts.list.plugins} /><SixChecks facts={facts} found={found} /><Unprotected found={found} /></Panel>
         <Panel as="side">
           {found.todo !== 'go-on' && <><WorksAnyway missing={facts.claude.state === 'absent'} /><Waits /></>}
           <Others facts={facts} />

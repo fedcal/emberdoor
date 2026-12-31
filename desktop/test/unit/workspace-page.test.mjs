@@ -205,3 +205,81 @@ test('the words on a plate can be read in every theme, and the policy of the pag
   for (const [theme, roles] of Object.entries(PALETTE)) for (const [front, back, least] of PAIRS) assert.ok(ratio(roles[front], roles[back]) >= least, `${theme} ${front} on ${back}`);
   assert.doesNotMatch(await readFile(at('../../src/web/drawings.jsx'), 'utf8'), /DOMParser|createPolicy|createContextualFragment|\.style\b/);
 });
+
+const PROGRAM = { taskId: TASK, phase: 'analysis', since: null, state: 'running', agents: 'none-yet' };
+const programs = (...some) => ({ ...shownOf(emptyPlaces()), programs: some.map((one) => ({ ...PROGRAM, ...one })) });
+
+test('a program at work without an agent is said in words, with its phase and since when, and no house is called dark', async () => {
+  const cases = [
+    ['en', { since: nowAt(125_000) }, /The program\nClaude Code is working on the analysis, for 2 minutes\. No agent has a desk yet\./],
+    ['it', { since: nowAt(125_000) }, /Il programma\nClaude Code sta lavorando all’analisi, da 2 minuti\. Nessun agente è ancora alla sua scrivania\./],
+    ['en', { since: nowAt(65_000), phase: 'code' }, /working on the code, for 1 minute\./],
+    ['it', { since: nowAt(65_000), phase: 'code' }, /sta lavorando al codice, da 1 minuto\./],
+    ['en', { since: nowAt(5_000) }, /for less than a minute\./],
+    ['en', { since: nowAt(2 * 3_600_000) }, /working on the analysis, since .*\d/],
+    ['en', { agents: 'none-now' }, /No agent is at work now\./],
+    ['it', { agents: 'none-now' }, /Nessun agente è al lavoro adesso\./],
+    ['en', { state: 'may-still-run', since: '2026-12-25T10:20:00Z' }, /may still be working on the analysis\. It began on Dec 25, 2026, /],
+    ['it', { state: 'may-still-run', since: '2026-12-25T10:20:00Z' }, /ancora lavorando all’analisi\. Ha cominciato il 25 dic 2026, /],
+    ['en', { state: 'may-still-run', agents: 'some' }, /Claude Code may still be working on the analysis\. Since when is not known\./],
+    ['it', { state: 'may-still-run', phase: null, taskId: null }, /Claude Code potrebbe stare ancora lavorando a qualcosa\. Da quando non si sa\./],
+  ];
+  for (const [language, one, said] of cases) for (const view of ['house', 'list']) {
+    const open = await page(programs(one), { language });
+    open.session.lookAtWorkspace({ view });
+    assert.match(open.words(), said);
+    assert.doesNotMatch(open.words(), /house is dark|nobody is at work|casa è spenta/i);
+    assert.equal(open.figures().length, 0);
+    assert.deepEqual(workspacePart.heading(open.session.getState()).lead, [one.state ? 'workspace.lead.doubt' : 'workspace.lead.program']);
+  }
+  for (const phase of ['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']) for (const language of ['en', 'it']) assert.ok((await page(programs({ phase }), { language })).words());
+});
+
+test('with an agent at work the figure says it, and two programs are told apart by their task', async () => {
+  const works = await page({ ...told(TEAM), programs: [{ ...PROGRAM, agents: 'some' }] });
+  assert.equal(works.byId('workspace-program'), undefined);
+  const two = await page(programs({}, { taskId: 'github:example/orders#71', phase: 'code' }));
+  assert.match(two.words(), /70: Claude Code is working on the analysis[\s\S]*71: Claude Code is working on the code/);
+  const ended = await page({ ...told(TEAM.slice(0, 3)), programs: [{ ...PROGRAM, agents: 'none-now' }] });
+  assert.match(ended.words(), /No agent is at work now/);
+  assert.equal(ended.figures().length, 1, 'who has ended keeps the desk');
+});
+
+test('a question without a desk looks for the person all the same, and is counted', async () => {
+  const open = await page({ ...programs({}), asks: [{ taskId: TASK }] });
+  assert.match(open.words(), /Your desk\nThe program has asked something for 70\. The work goes on after your answer\.\nRead and answer/);
+  assert.equal(workspacePart.count(open.session.getState()), 1);
+  assert.deepEqual(workspacePart.heading(open.session.getState()).lead, ['workspace.lead', { working: 0, asking: 1, unknown: 0 }]);
+  assert.match((await page({ ...shownOf(emptyPlaces()), asks: [{ taskId: TASK }] }, { language: 'it' })).words(), /Il programma ha chiesto qualcosa per 70/);
+});
+
+test('a document that nobody is named for is told as such, and its desk is not said to have none', async () => {
+  const unnamed = (valid) => ['handoff', { handoff: { file: 'docs/a.md', valid } }];
+  for (const status of ['completed', 'failed']) {
+    const list = [starts('t-1', ANALYST), ['worker-ended', { worker: { id: 't-1', run: 1 }, status }]];
+    const { words } = await page(told([...list, unnamed(true)]));
+    assert.match(words(), /A document was delivered in this work, and by whom is not known[\s\S]*docs\/a\.md was delivered\. By whom is not known\./);
+    assert.doesNotMatch(words(), /without a document/);
+    assert.match((await page(told([...list, unnamed(true)]), { language: 'it' })).words(), /da chi non si sa/);
+    assert.match((await page(told([...list, unnamed(false)]))).words(), /docs\/a\.md was written, and cannot be verified: it is not delivered/);
+  }
+});
+
+test('an agent that has delivered and goes on is not said to be nobody', async () => {
+  const goesOn = told(TEAM.slice(0, 2));
+  assert.deepEqual(goesOn.desks.map(({ state }) => state), ['delivered']);
+  const lead = (...agents) => workspacePart.heading({ workspace: { ...goesOn, programs: agents.map((one) => ({ ...PROGRAM, agents: one })) } }).lead;
+  assert.deepEqual([lead('some'), lead('none-now', 'some'), lead('none-now')], [['workspace.lead.handed'], ['workspace.lead.handed'], ['workspace.lead.program']]);
+  assert.match(speak('en')('workspace.lead.handed'), /has not ended yet/);
+  assert.match(speak('it')('workspace.lead.handed'), /non ha ancora finito/);
+});
+
+test('when the app could not read the documents of a run it says so, and not that there is none', async () => {
+  for (const status of ['completed', 'failed']) {
+    const list = [starts('t-1', ANALYST), ['worker-ended', { worker: { id: 't-1', run: 1 }, status }], ['run-ended', { ended: 'finished', unread: true }]];
+    const { words } = await page(told(list));
+    assert.match(words(), /The app could not read every document of this work/);
+    assert.doesNotMatch(words(), /without a document/);
+    assert.match((await page(told(list), { language: 'it' })).words(), /L’app non è riuscita a leggere tutti i documenti di questo lavoro/);
+  }
+});

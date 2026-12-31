@@ -12,7 +12,7 @@
  */
 import path from 'node:path';
 import { run, spawnAlone } from '../../run.mjs';
-import { bornOf, endEach, endGroup, isGroupThere, startedBy, stillThere } from './family.mjs';
+import { bornOf, carrying, endEach, endGroup, isGroupThere, startedBy, stillThere } from './family.mjs';
 import { createLines } from './lines.mjs';
 
 export const TIMES = Object.freeze({
@@ -26,6 +26,8 @@ export const TIMES = Object.freeze({
   /** Between one look at what it has started and the next, while it runs. */
   everyMs: 1_000,
 });
+/** After so many looks without an answer the group and what was seen are all that is known. */
+const MOST_SILENT = 10;
 const WINDOWS = process.platform === 'win32';
 const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -34,13 +36,22 @@ const endTree = (pid) => run(path.win32.join(process.env.SYSTEMROOT ?? 'C:\\Wind
 
 /**
  * What the program has started, as far as it was seen: it is looked at while it runs, until `ended` is kept. Those that left
- * its group are found by who started them.
+ * its group are found by who started them, and at the end by the order of the run that they still have.
  */
-function createFamily(pid, ended, { lookMs, everyMs }) {
+function createFamily({ pid, ended, runId, times: { lookMs, everyMs } }) {
+  const since = Date.now();
   let seen = [];
-  async function add(from) {
-    const now = await startedBy(from, seen);
+  function keep(now) {
     seen = [...seen.filter((one) => !now.some((other) => other.pid === one.pid && other.born === one.born)), ...now];
+  }
+  const add = async (from) => keep(await startedBy(from, seen));
+  /** Whether it could be looked at. `ps` can be late on a computer that is busy, so one look without an answer is not the last. */
+  let silent = 0;
+  async function addCarrying() {
+    const now = await carrying(runId, since);
+    if (now === null) { silent += 1; return WINDOWS || silent > MOST_SILENT; }
+    keep(now);
+    return true;
   }
   async function watch() {
     let isOver = false;
@@ -56,8 +67,9 @@ function createFamily(pid, ended, { lookMs, everyMs }) {
       for (let wait = lookMs; ; wait = Math.min(2 * wait, 1_000)) {
         // Its own number says nothing any more: it can belong to another program by now.
         await add(null);
+        const isLookedAt = await addCarrying();
         const left = await stillThere(seen);
-        if (left.length === 0 && !isGroupThere(pid)) return;
+        if (isLookedAt && left.length === 0 && !isGroupThere(pid)) return;
         if (isGroupThere(pid)) endGroup(pid);
         endEach(left);
         await pause(wait);
@@ -75,7 +87,7 @@ function listen(child, onLine) {
 }
 
 /**
- * Starts `program` and gives back what the run needs of it, or null when nothing was started.
+ * Starts `program`, whose environment has the order of `runId`, and gives back what the run needs of it, or null when nothing was started.
  *   pid, born()      its number, and when it began as the system says it
  *   write(object)    one line on its input
  *   leave()          closes its input: it ends when it has nothing left to do
@@ -84,7 +96,7 @@ function listen(child, onLine) {
  *   hasEnded()       whether the program itself is gone: what it had started may take a moment longer
  *   silent           kept when its output is closed, also when it stays
  */
-export function launch({ program, args, cwd, env, onLine, times = TIMES, start = spawnAlone }) {
+export function launch({ program, args, cwd, env, runId, onLine, times = TIMES, start = spawnAlone }) {
   let child;
   try { child = start(program, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'], shell: false, windowsHide: true, detached: !WINDOWS }); } catch { return null; }
   child.on('error', () => {});
@@ -95,7 +107,7 @@ export function launch({ program, args, cwd, env, onLine, times = TIMES, start =
   const silent = listen(child, onLine);
   let hasEnded = false;
   const ended = new Promise((resolve) => { child.once('exit', (code) => { hasEnded = true; resolve(code); }); });
-  const family = createFamily(pid, ended, times);
+  const family = createFamily({ pid, ended, runId, times });
   const gone = ended.then(async (code) => {
     await family.endLeft();
     await Promise.race([silent, pause(times.drainMs)]);

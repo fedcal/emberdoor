@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { poseAfter, STATES, tradeOf, walkAfter } from '../../../brand/source/figures/index.mjs';
 import { alreadySeated, countsOf, emptyPlaces, enter, nameOf, poseOf, ROOMS, roomsOf, seen, shownOf } from '../../src/core/engine/places.mjs';
-import { commands } from '../../src/parts/workspace/computer.mjs';
 import { createStandIn, ORDER } from '../engine/stand-in.mjs';
 import { ANALYSIS, ANALYST, crowd, HANDOFF, UNTIDY } from '../engine/runs.mjs';
 
@@ -30,7 +29,7 @@ const desksAt = (places, second = 5) => seen(shownOf(places).desks, ms(second));
 const one = (places, second) => { const desks = desksAt(places, second); assert.equal(desks.length, 1); return desks[0]; };
 
 test('no event, no desk; and what is no news of a worker changes nothing', () => {
-  assert.deepEqual(shownOf(emptyPlaces()), { desks: [], last: null });
+  assert.deepEqual(shownOf(emptyPlaces()), { desks: [], last: null, programs: [], asks: [] });
   const tell = run('r-1');
   const places = after([tell('ready')]);
   assert.deepEqual(shownOf(places).desks, []);
@@ -246,19 +245,56 @@ test('the rooms: security has one of its own, an agent that nobody knows is not 
   assert.equal(nameOf(null), null);
 });
 
-test('the command answers for the project that is open, and tells the window that a desk changed and never which', async () => {
-  const [heard, told] = [[], []];
-  let folder = '/work/orders';
-  const made = commands({ project: { folder: () => folder }, engine: { subscribe: (listener) => heard.push(listener) }, runs: { of: () => null }, tell: (...given) => told.push(given) });
-  assert.deepEqual(await made['workspace.read']({ project: folder }), { desks: [], last: null });
-  heard[0](run('r-1')('worker-started', starts('t-1', DEVELOPER)));
-  heard[0]({ v: 1, kind: 'holds-changed', at: at(2) });
-  assert.deepEqual(told, [['workspace']]);
-  assert.equal((await made['workspace.read']({ project: folder })).desks[0].agent, DEVELOPER);
-  await assert.rejects(made['workspace.read']({ project: '/other' }), /other-project/);
-  folder = '/work/other';
-  assert.deepEqual((await made['workspace.read']({ project: folder })).desks, [], 'the tasks of another project are not of this one');
-  commands({ project: { folder: () => folder }, engine: { subscribe() {} }, runs: { seats: (listener) => heard.push(listener) }, tell: (...given) => told.push(given) });
-  heard[1](seat('seat-taken', WRITER));
-  assert.equal(told.length, 2);
+const hold = (more = {}) => ({ folder: '/work/orders', taskId: TASK, phase: 'analysis', runId: 'r-1', since: at(0), state: 'running', ...more });
+
+test('a document that nobody is named for is told, and no desk of that run says any more that there is none', () => {
+  const unnamed = { handoff: { file: DOCUMENT, valid: true } };
+  for (const isLate of [true, false]) for (const status of ['completed', 'failed']) {
+    const tell = run('r-1');
+    const end = () => tell('worker-ended', { ...who(), status });
+    const places = after([tell('worker-started', starts('t-1', DEVELOPER)), ...(isLate ? [end(), tell('handoff', unnamed)] : [tell('handoff', unnamed), end()])]);
+    const desk = one(places);
+    assert.deepEqual([desk.unsure, desk.document, desk.state], [true, null, status === 'completed' ? 'ended' : 'stopped'], `${isLate} ${status}`);
+    if (isLate) assert.deepEqual(shownOf(places).last, { kind: 'handoff', taskId: TASK, agent: null, unnamed: true, at: at(3), document: DOCUMENT, valid: true });
+    const next = run('r-2', 20);
+    const later = after([tell('run-ended', { ended: 'finished' }), next('ready'), next('worker-started', starts('t-1', WRITER))], places);
+    assert.deepEqual(desksAt(later, 22).map(({ agent, unsure }) => [agent, unsure]), [[DEVELOPER, true], [WRITER, false]], 'and it stays so for that run only');
+  }
+  const tell = run('r-1');
+  const refused = after([tell('worker-started', starts('t-1', DEVELOPER)), tell('worker-ended', { ...who(), status: 'completed' }), tell('handoff', { handoff: { file: DOCUMENT, valid: false } })]);
+  assert.deepEqual([one(refused).unsure, shownOf(refused).last.valid], [false, false], 'one that is not valid is delivered by nobody');
+});
+
+test('when the app could not read what a run has kept, no desk of that run is said to have no document', () => {
+  for (const status of ['completed', 'failed']) {
+    const tell = run('r-1');
+    const ended = after([tell('worker-started', starts('t-1', DEVELOPER)), tell('worker-ended', { ...who(), status })]);
+    const over = (more) => one(after([tell('run-ended', { ended: 'finished', ...more })], ended));
+    assert.deepEqual([one(ended).unread, over({ unread: true }).unread, over({}).unread], [false, true, false], status);
+    const next = run('r-2', 20);
+    const again = after([tell('run-ended', { ended: 'finished', unread: true }), next('ready'), next('worker-started', starts('t-1', DEVELOPER))], ended);
+    assert.equal(one(again).unread, false, 'a new work begins without the doubt');
+  }
+});
+
+test('a program that is held is there with its phase, and with whether an agent of its run is at work', () => {
+  const tell = run('r-1');
+  const agents = (places, more) => shownOf(places, [hold(more)]).programs.map((one) => one.agents);
+  assert.deepEqual(shownOf(emptyPlaces(), [hold()]).programs, [{ taskId: TASK, phase: 'analysis', since: at(0), state: 'running', agents: 'none-yet' }], 'and neither its folder nor its run');
+  const ready = after([tell('ready')]);
+  const works = after([tell('worker-started', starts('t-1', DEVELOPER))], ready);
+  const ended = after([tell('worker-ended', { ...who(), status: 'completed' })], works);
+  assert.deepEqual([ready, works, ended].map((places) => agents(places)[0]), ['none-yet', 'some', 'none-now']);
+  assert.deepEqual(agents(works, { runId: 'r-2' }), ['none-now'], 'who works in another run is not of this one, and has a desk all the same');
+  assert.deepEqual(agents(after([seat('seat-taken', WRITER)])), ['none-now'], 'and so has who was brought into the team');
+  assert.deepEqual(agents(after([seat('seat-taken', WRITER), freed(WRITER, 1)])), ['none-yet']);
+  assert.deepEqual(shownOf(works, [hold({ taskId: null, phase: null, since: null, folder: null, state: 'may-still-run' })]).programs, [{ taskId: null, phase: null, since: null, state: 'may-still-run', agents: 'none-yet' }]);
+});
+
+test('a question that no desk shows is there on its own, until it is answered', () => {
+  const tell = run('r-1');
+  const asks = (id, more = {}) => ({ question: { id, about: 'permission' }, ...more });
+  const up = after([tell('worker-started', starts('t-1', DEVELOPER)), tell('question', asks('q-1')), tell('question', asks('q-2', who())), tell('question', asks('q-3', who('t-9')))]);
+  assert.deepEqual(shownOf(up).asks, [{ taskId: TASK }, { taskId: TASK }], 'without a worker, and of one that nobody heard begin');
+  assert.deepEqual(shownOf(after([tell('question-closed', asks('q-1')), tell('question-closed', asks('q-3'))], up)).asks, []);
 });

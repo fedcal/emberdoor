@@ -14,12 +14,14 @@ export const isFirst = ({ type, subtype }) => type === 'system' && subtype === '
  * Why this run may not work, or null: another mode, or without the plugin that has the gates. The plugin can be among those
  * that loaded and among the errors too, when a part of it is missing: that part can be the gates. A plugin that is there
  * without the skill of the phase is too old for the work. When the program lists no commands at all, nobody knows it.
+ * `version` is the one that was checked, or null when that was not known: another one was not looked at, and gets no work.
  */
-export function wrongIn({ permissionMode, plugins, plugin_errors: errors, slash_commands: commands }, skill) {
+export function wrongIn({ permissionMode, plugins, plugin_errors: errors, slash_commands: commands, claude_code_version: now }, skill, version = null) {
   if (permissionMode !== MODE) return 'mode';
   const hasLoaded = listOf(plugins).some((one) => isCore(one?.name)) && !listOf(errors).some((one) => isCore(one?.plugin));
   const hasSkill = !Array.isArray(commands) || commands.some((name) => name === skill || name === `/${skill}`);
-  return hasLoaded && hasSkill ? null : 'plugins-missing';
+  if (!hasLoaded || !hasSkill) return 'plugins-missing';
+  return version === null || now === version ? null : 'changed';
 }
 /** The mode can change while it works, and then the program says so. */
 export const hasOtherMode = ({ type, subtype, permissionMode }) => type === 'system' && subtype === 'status' && permissionMode !== undefined && permissionMode !== MODE;

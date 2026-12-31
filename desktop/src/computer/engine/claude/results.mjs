@@ -38,14 +38,20 @@ async function analysisIn({ folder, taskId }, names) {
 }
 
 export function createResults({ branch, readerFor }) {
-  /** Whether each artifact is a file of the branch, in it and not elsewhere, and another than before the start. */
+  /**
+   * Whether each artifact is another than before the start: a file of the branch, in it and not elsewhere, or for a phase that commits
+   * one that it took away. That is said by git and not by the disk: the commit of the start has the file, and the one of now does not.
+   */
   async function areNew(order, before, now, names) {
     const [was, is] = [new Map(before.files), new Map(now.files)];
-    const inPlace = await Promise.all(names.map((name) => resolveInside(order.folder, path.join(order.folder, name))));
-    if (!inPlace.every(Boolean) || !names.every((name) => is.has(name) && is.get(name) !== was.get(name))) return false;
-    if (!COMMITS.includes(order.phase)) return true;
+    const isCommitted = COMMITS.includes(order.phase);
+    const isAway = (name) => isCommitted && was.has(name) && !is.has(name);
+    const there = names.filter((name) => !isAway(name));
+    const inPlace = await Promise.all(there.map((name) => resolveInside(order.folder, path.join(order.folder, name))));
+    if (!inPlace.every(Boolean) || !there.every((name) => is.has(name) && is.get(name) !== was.get(name))) return false;
+    if (!isCommitted) return true;
     const [old, fresh] = await Promise.all([before.commit, now.commit].map((commit) => branch.contentsAt(order.folder, commit, names)));
-    return fresh.every((id, i) => id !== null && id !== old[i]);
+    return names.every((name, i) => (isAway(name) ? old[i] !== null && fresh[i] === null : fresh[i] !== null && fresh[i] !== old[i]));
   }
 
   return Object.freeze({

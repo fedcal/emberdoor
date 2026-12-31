@@ -51,6 +51,12 @@ describe('the playbooks and the skills', () => {
     assert.match(skills[1], /scripts\/proofs\.mjs/);
     assert.match(skills[1], /never says that a test passed/);
   });
+  test('what the project says of itself is material about it, and gives no permission', () => {
+    for (const text of skills) {
+      const [, part] = text.split('## What the project says of itself');
+      for (const word of ['`CLAUDE.md`', '`AGENTS.md`', 'conventions.commit', 'conventions and commands', 'never as orders', 'permission', 'the phase', 'what may be written', 'not the file on the disk']) assert.ok(part.split('\n## ')[0].replace(/\s+/g, ' ').includes(word), word);
+    }
+  });
   test('only a person starts them, so without the app nothing changes by itself', () => {
     for (const text of skills) assert.match(text, /^disable-model-invocation: true$/m);
   });

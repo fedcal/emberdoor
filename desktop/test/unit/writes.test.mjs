@@ -335,3 +335,21 @@ test('when the app is closed the call that is going is waited for, and no other 
   assert.deepEqual((await s.again().writes.open()).writes.map(({ outcome }) => outcome), ['partly']);
   assert.equal((await s.press()).calls[0].reason, 'stopped');
 });
+
+test('who asked for a write is asked once more after the yes, and anything but true sends nothing', async () => {
+  const order = [];
+  const s = app();
+  s.said.during = () => order.push('yes');
+  const { preview } = await s.writes.prepare(MOVE);
+  assert.equal((await s.writes.send(preview.id, { stillAllowed: async () => { order.push('asked'); return true; } })).outcome, 'done');
+  assert.deepEqual(order, ['yes', 'asked']);
+  for (const stillAllowed of [async () => false, async () => null, async () => { throw new Error('not read'); }]) {
+    const no = app();
+    const { preview: shown } = await no.writes.prepare(MOVE);
+    const result = await no.writes.send(shown.id, { stillAllowed });
+    assert.deepEqual([...endsOf(result), result.calls[0].reason, result.calls[0].detail, no.writer.sent], ['refused', 'not-sent', 'changed', 'changed-since', []]);
+  }
+  const declined = app({ answer: false });
+  const { preview: last } = await declined.writes.prepare(MOVE);
+  await declined.writes.send(last.id, { stillAllowed: () => assert.fail('nobody said yes') });
+});

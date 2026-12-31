@@ -76,6 +76,8 @@ function coreRow({ state, plugins, unreadable }) {
   if (core.state === 'elsewhere') return row('missing', 'elsewhere');
   if (core.state === 'off') return row('missing', 'off');
   if (core.state !== 'on') return row('not-known', 'not-said');
+  // The agents are started without what a project brings (computer/engine/claude/options.mjs), so this one would not be there.
+  if (core.onlyHere) return row('missing', 'one-project');
   return core.broken ? row('not-known', 'broken') : row('ok', 'on');
 }
 
@@ -99,6 +101,8 @@ function departmentsRow({ state, plugins, unreadable }) {
   const known = versions.filter(Boolean).toSorted(compareVersions);
   const values = { version: known[0], last: known.at(-1), needed: FIRST_GOOD };
   if (known.some((version) => !isNewEnough(version))) return row('too-old', 'too-old', values);
+  const narrow = ours.filter((plugin) => plugin !== core && plugin.onlyHere);
+  if (narrow.length > 0) return row('missing', 'one-project', { names: narrow.map(({ name }) => name).join(', ') });
   const doubt = doubtAbout(ours, unreadable);
   if (doubt) return row('not-known', doubt);
   if (used.length === 0) return LATER;
@@ -118,7 +122,7 @@ function othersRow({ state, plugins, unreadable }) {
 }
 
 /** What puts a row right that is wrong, by its reason or by its name. */
-const REMEDY = { absent: 'install', version: 'update', signIn: 'sign-in', none: 'add', elsewhere: 'add', off: 'turn-on', departments: 'renew' };
+const REMEDY = { absent: 'install', version: 'update', signIn: 'sign-in', none: 'add', elsewhere: 'add', off: 'turn-on', 'one-project': 'for-person', departments: 'renew' };
 /** Not wrong for certain, and an update is what helps. */
 const UPDATED = ['cannot-ask', 'odd'];
 /** What the page of the plugins explains better than another look. */

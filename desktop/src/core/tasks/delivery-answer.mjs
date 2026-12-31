@@ -10,12 +10,14 @@
  *   factOf(answer)             `delivery` of interface 1.3, and isNotRead(answer) whether its name is in `unread`
  *   isConfirmed(facts)         whether something that cannot be taken back may rest on it: a merge, all that follows
  *   isKnownNotMerged(facts)    whether nothing of the task is merged, as far as both can tell: a cancelling needs this one
+ *   whyNoWork(facts)           why no agent begins on the task: 'already-merged', 'task-cancelled'; 'not-read' holds nobody; or null
  *
  * Whoever can push can add a well-formed step to the record. So a confirmed answer is a reason to go on and look, and never
  * takes the place of what the merge asks GitHub by itself.
  */
 import { readText, valueOf } from '../json-text.mjs';
 import { jiraIn } from './jira-task.mjs';
+import { STATES } from './steps.mjs';
 
 /** Whether each answer means that nobody could read the state. Then the work goes on before the merge, with a notice, and nothing after it. */
 const NOT_READ = Object.freeze({ known: false, 'no-record': false, 'not-used': false, 'not-of-this-project': false, 'not-read': true, damaged: true, contradictory: true });
@@ -118,6 +120,11 @@ const SIDES = Object.freeze({
   ...Object.fromEntries(['merged', 'in_release', 'delivered'].map((state) => [state, AFTER])),
 });
 
+/** A state in which the record knows of no merge. A release has only merged work, so none of its states is one. */
+export const isBeforeMerge = (state) => Object.hasOwn(SIDES, state) && SIDES[state].merged === null;
+/** Those that only a change can begin. */
+export const beganWithChange = (state) => Object.hasOwn(SIDES, state) && SIDES[state] === BEGUN;
+
 /** `change` is what changeIn answers. It never fills a hole of the record: of any other answer nothing changes. */
 export function confirm(found, change) {
   if (found.answer !== 'known') return found;
@@ -133,3 +140,11 @@ export const isConfirmed = ({ delivery, deliveryRead, unread }) => Boolean(deliv
  * only when GitHub has none at all, and no release of the record ever had the task.
  */
 export const isKnownNotMerged = (facts) => isConfirmed(facts) && facts.deliveryRead.change === 'none' && facts.deliveryRead.released === false;
+
+/** A word of a later plugin is not known, so it is like one that was not read. */
+export function whyNoWork({ delivery, unread }) {
+  if (unread.includes('delivery') || (delivery && !Object.hasOwn(STATES, delivery.state))) return 'not-read';
+  if (!delivery) return null;
+  if (delivery.state === 'cancelled') return 'task-cancelled';
+  return isBeforeMerge(delivery.state) ? null : 'already-merged';
+}

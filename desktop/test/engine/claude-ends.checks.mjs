@@ -1,14 +1,15 @@
 /** A run from its start to its end, however it goes: src/computer/engine/claude/, with the stand-in program. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PHASES } from '../../src/core/engine/events.mjs';
-import { workOf } from '../../src/computer/engine/claude/options.mjs';
+import { DEPTHS, PHASES } from '../../src/core/engine/events.mjs';
+import { ORDER_VARIABLE, orderText, workOf } from '../../src/computer/engine/claude/options.mjs';
 import { inKernel } from '../repository.mjs';
 import { TIMES } from '../../src/computer/engine/claude/program.mjs';
-import { createBench, first, isThere, later, READY, result, SOON, until, WELL } from './claude-bench.mjs';
+import { createBench, FAST, first, isThere, later, READY, result, SOON, until, WELL } from './claude-bench.mjs';
 
 const WINDOWS = process.platform === 'win32';
 
@@ -155,7 +156,7 @@ test('its input stays open while an agent works behind the conversation', async 
 });
 
 /** The app always looks for handoffs, and a look takes a moment: the ends are the same with it. */
-const slowly = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: () => later(400), close: async (isCut) => { if (!isCut) await later(400); } }) };
+const slowly = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: () => later(400), close: async (isCut) => { if (!isCut) await later(400); }, isUnread: () => false }) };
 
 for (const [what, more] of [['', {}], [', also while handoffs are read slowly, as in the app', { handoffs: slowly }]]) test(`a stop settles within 9 seconds when both signals are ignored, and nothing that it started is left${what}`, { skip: WINDOWS, timeout: 30_000 }, async (t) => {
   const bench = await createBench(t, { deaf: ['SIGINT', 'SIGTERM'], times: TIMES, ...more, work: [{ child: 'group' }, { child: 'own' }] });
@@ -202,6 +203,47 @@ test('a program that ends by itself leaves no program behind, also one that had 
     if (isLeft) process.kill(child, 'SIGKILL');
     assert.equal(isLeft, false);
   }
+});
+
+test('a program that a short-lived helper has started in a group of its own is ended too, after a stop and after a good end', { skip: WINDOWS, timeout: 30_000 }, async (t) => {
+  for (const isStopped of [true, false]) {
+    // Between two looks: its helper is gone before anybody could see who started it.
+    const bench = await createBench(t, { times: { ...FAST, everyMs: 60_000 }, work: [{ child: 'helped' }, ...(isStopped ? [{ wait: 60_000 }] : WELL)] });
+    await bench.start();
+    const childOf = async () => (await bench.seen()).find((one) => one.child)?.child;
+    await until(childOf);
+    if (isStopped) await bench.program.stop(bench.runId, 'now'); else await bench.over();
+    const child = await childOf();
+    const isLeft = isThere(child);
+    if (isLeft) process.kill(child, 'SIGKILL');
+    assert.equal(isLeft, false, isStopped ? 'after a stop' : 'after a good end');
+  }
+});
+
+test('a program that carries another run, or none, is not ended', { skip: WINDOWS }, async (t) => {
+  const others = [{ [ORDER_VARIABLE]: orderText({ runId: randomUUID(), order: { taskId: 'local:#X', folder: '/x' } }) }, {}].map((more) => spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore', env: { ...process.env, ...more } }));
+  t.after(() => others.forEach((one) => one.kill('SIGKILL')));
+  const bench = await createBench(t);
+  await bench.start();
+  await bench.over();
+  assert.deepEqual(others.map(({ pid }) => isThere(pid)), [true, true]);
+});
+
+test('a start that is still being looked at when the app closes starts nothing, and nothing starts after it', async (t) => {
+  let bench;
+  bench = await createBench(t, { check: async () => { await bench.program.close(); return READY; } });
+  assert.deepEqual([await bench.start(), bench.started], [{ state: 'no', reason: 'failed' }, []]);
+  assert.deepEqual([await bench.start({ runId: randomUUID() }), bench.started], [{ state: 'no', reason: 'failed' }, []]);
+});
+
+test('another version than the one that was checked gets no work, and one that was not known is not refused', async (t) => {
+  for (const more of [{ claude_code_version: '99.0.0' }, { claude_code_version: undefined }]) {
+    const bench = await createBench(t, { first: [first(more)] });
+    assert.deepEqual(await bench.start(), { state: 'no', reason: 'changed' });
+    assert.deepEqual([bench.ended(), await bench.work(), isThere(bench.pids[0])], [['program-ended'], [], false]);
+  }
+  const bench = await createBench(t, { ready: { ...READY, version: null }, first: [first({ claude_code_version: '99.0.0' })] });
+  assert.deepEqual(await bench.start(), { state: 'started' });
 });
 
 test('a stop after this phase lets it end', async (t) => {
@@ -273,6 +315,14 @@ test('each phase starts its own skill of the plugin, which no model may start by
     assert.match(text, /^user-invocable: true$/m);
     assert.ok(/^argument-hint: "(.*)"$/m.exec(text)[1].split(/[^a-z-]+/).includes(word), `${skill} knows the phase ${word}`);
   }
+});
+
+test('the depth that was chosen goes before the phase of an analysis, as its skill takes it', async () => {
+  const command = (order) => workOf({ order }).message.content;
+  const hint = /^argument-hint: "(.*)"$/m.exec(await readFile(inKernel('skills/analyse-task/SKILL.md'), 'utf8'))[1];
+  assert.ok(hint.includes(`[${DEPTHS.join('|')}] [analysis|`), hint);
+  for (const depth of DEPTHS) for (const phase of ['analysis', 'analysis-changes']) assert.equal(command({ phase, depth }), `/emberdoor-core:analyse-task ${depth} ${phase}`);
+  assert.equal(command({ phase: 'analysis', depth: null }), '/emberdoor-core:analyse-task analysis', 'nobody chose');
 });
 
 test('a run starts when the program lists the skill of its phase, or lists nothing at all', async (t) => {

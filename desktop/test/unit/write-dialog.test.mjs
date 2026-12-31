@@ -48,8 +48,8 @@ test('every kind that this slice writes can be asked for in both languages, with
 test('what changes is said from what to what, and who goes away is seen', async () => {
   const lineOf = async (one, at = 2) => (await shown(dialogOf(one))).lines[at];
   assert.equal(await lineOf(EVERY[0]), 'State: from “open” to “closed”');
-  assert.equal(await lineOf(EVERY[1]), 'People who have it: from "anna", "bianca" to "bianca"');
-  assert.equal(await lineOf(EVERY[2]), 'People who have it: nothing any more, before it was "anna"');
+  assert.equal(await lineOf(EVERY[1]), 'Who has it: from "anna", "bianca" to "bianca"');
+  assert.equal(await lineOf(EVERY[2]), 'Who has it: "anna" is taken away');
   assert.deepEqual((await shown(dialogOf(EVERY[4]))).lines.slice(2), ['Title: from “Old” to “New”', 'Text: left empty', 'Labels: "bug", "ui"']);
   const labels = (after) => lineOf(preview('fields', [call('labels', null, after)]));
   assert.deepEqual([await labels('a | b'), await labels('a", "b'), await labels('a\nb')], ['Labels: "a | b"', 'Labels: "a\\", \\"b"', 'Labels: "a", "b"'], 'one label never looks like two');
@@ -70,7 +70,7 @@ test('a long text is said line by line, and what does not fit is counted and nev
   const wide = (await shown(dialogOf(preview('comment', [call('comment', null, one)])))).lines;
   assert.equal(wide.slice(3).map((line) => line.trim()).join(''), one, 'a wide line goes on under itself, and the dialog cuts none of it');
   const over = (await shown(dialogOf(preview('fields', [call('text', 'before\nit', 'after\nit')])))).lines;
-  assert.match(over[2], /characters: 8\. It takes the place of a text with 9/);
+  assert.match(over[2], /characters: 8\. It replaces a text of 9/);
   const many = Array.from({ length: 6 }, () => ({ name: 'files', value: text }));
   assert.ok(dialogOf(preview('commit', [call('commit', null, SHA, many)])).lines.length <= 20);
 });
@@ -104,7 +104,7 @@ test('both languages have the same texts, and every word that a write can answer
   for (const more of MORES) assert.ok(`confirm.task.write.more.${more}.new` in en, more);
   assert.deepEqual(WRITE_REASONS.filter((reason) => !(`task.write.reason.${reason}` in en)), []);
   const read = (folder) => readdirSync(new URL(`../../src/${folder}/tasks/`, import.meta.url)).filter((name) => name.endsWith('.mjs')).map((name) => [name, readFileSync(new URL(`../../src/${folder}/tasks/${name}`, import.meta.url), 'utf8')]);
-  const files = [...read('core'), ...read('services'), ...read('computer')].filter(([name]) => /^(?:writes|write-[a-z]+|github-(?:answer|calls|plan|things|write|write-paths)|git-[a-z]+|jira-[a-z]+)\.mjs$/.test(name)).map(([, text]) => text).join('\n');
+  const files = [...read('core'), ...read('services'), ...read('computer')].filter(([name]) => /^(?:writes|write-[a-z]+|github-(?:answer|calls|plan|things|write|write-paths)|git-[a-z]+|jira-[a-z]+|merge|github-merge)\.mjs$/.test(name)).map(([, text]) => text).join('\n');
   const PAIR = /detail: '([a-z-]+)'|\b(?:no|failed|notSent|withCall|unknown|unknownCall)\((?:call, )?'[a-z-]+', '([a-z-]+)'|(?:return|\?\?|\?|:) '((?:no|never|bad|list|one|not|other|changed)-[a-z-]+)'/g;
   const used = new Set([...files.matchAll(PAIR)].map((found) => found.slice(1).find(Boolean)).filter((word) => !WRITE_REASONS.includes(word) && !['not-sent', 'not-read', 'not-known', 'no-site'].includes(word)));
   assert.ok(used.size > 40, String(used.size));

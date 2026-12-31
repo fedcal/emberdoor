@@ -4,6 +4,8 @@
  *   read({ fresh, waits })   what computer/tasks/delivery-record.mjs answers, with `readAt`: `{ state: 'read' | 'not-used' | 'not-read', … }`.
  *                            Who reads another kind of file of that branch takes `others` from here, so there is one fetch for both
  *
+ *   watch(listener)          is called when the record of the open project says something else than before
+ *
  * A page never waits for it: it gets the last answer, or "not read" with the reason `reading`, and is told when there is another
  * (ahead.mjs). GitHub is not asked. With `fresh` both are asked now, and waited for. When they say different things they are asked
  * once more, because a merge can come between two questions. `waits` is for work in the background: the shared answer, waited for.
@@ -16,10 +18,12 @@ const ISSUE = /^[1-9]\d{0,8}$/;
 
 export function createRecord({ deliveryRecord, project, now = () => new Date(), tell = () => {}, tasks: { facts } }) {
   if (!deliveryRecord) return null;
+  const listeners = new Set();
   const record = readAhead({
     ask: async (folder) => ({ ...await deliveryRecord.read(folder), readAt: now().toISOString() }), now,
     wordsOf: ({ readAt, ...said }) => JSON.stringify(said),
     onNews: (folder) => { if (folder === project.folder()) tell('task'); },
+    onAnswer: (folder) => { if (folder === project.folder()) for (const listener of [...listeners]) listener(); },
   });
   const readFrom = async (folder, { fresh, waits }) => (fresh ? record.fresh(folder) : waits ? record.whole(folder) : record.page(folder));
 
@@ -50,6 +54,7 @@ export function createRecord({ deliveryRecord, project, now = () => new Date(), 
   }, { tells: 'deliveryRead' });
 
   return Object.freeze({
+    watch(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     read: async ({ fresh = false, waits = false } = {}) => {
       const folder = project.folder();
       return folder ? readFrom(folder, { fresh, waits }) : { state: 'not-read', reason: 'no-project' };

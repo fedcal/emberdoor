@@ -8,6 +8,8 @@
  *   node scripts/engine-trial.mjs asks --start     the same, and each question comes to this terminal
  *   node scripts/engine-trial.mjs stop --start     the same as `closed`, and a stop after the first agent has begun
  *   … --resume <project> <run>                     goes on with an earlier run, in the project that it printed
+ *
+ * Ctrl-C ends the trial and the program that it started, and says when nothing of it is left.
  */
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -19,7 +21,8 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createEngineCheck } from '../src/computer/engine/check.mjs';
-import { argumentsOf, factsOf, ORDER_VARIABLE, orderText, skillOf } from '../src/computer/engine/claude/options.mjs';
+import { argumentsOf, factsOf, isSession, ORDER_VARIABLE, orderText, skillOf } from '../src/computer/engine/claude/options.mjs';
+import { launch } from '../src/computer/engine/claude/program.mjs';
 import * as files from '../src/computer/files.mjs';
 import { askForPlugins, locateClaude } from '../src/computer/locate.mjs';
 import { run, spawnAlone } from '../src/computer/run.mjs';
@@ -39,6 +42,10 @@ const LEAST_USD = 0.01;
 const FIRST_MS = 20_000;
 const [KEY, TEXT] = ['TRIAL-1', 'docs/tasks/TRIAL-1/text.md'];
 const later = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+/** In a project of the trial: the ids of its conversations. Only these can be gone on with. */
+const RUNS = 'runs.json';
+const runsIn = async (home) => { const list = await files.readJson(path.join(home, RUNS)); return Array.isArray(list) ? list : []; };
+const HOW_TO_RESUME = 'To go on with a run: the name of a part other than first, --start, --resume, the full path of its project and the run, both as the trial printed them.';
 
 /** A repository with one task and its worktree, in a folder of its own that stays there to be looked at. */
 export async function makeProject() {
@@ -71,27 +78,39 @@ export function shownBy(text) {
   };
 }
 
+const GONE = 'Nothing of it is left.';
+const notGone = (why) => `Something of it may still be there (${why}). Look with: ps -axo pid,command`;
+/** Ends what `end` ends when the person ends the trial, and tells them whether it is gone. Gives back what waits for that. */
+function endWith(signal, end, say) {
+  let ending = Promise.resolve();
+  const act = () => { say({ ending: 'You ended the trial. The program is being ended: this can take ten seconds.' }); ending = end().then((left) => say({ ended: left ?? GONE }), (error) => say({ ended: notGone(error.message) })); };
+  if (signal.aborted) act(); else signal.addEventListener('abort', act, { once: true });
+  return async () => { signal.removeEventListener('abort', act); await ending; };
+}
+
 /**
  * Starts the program and gives it nothing: whether the first message comes by itself. When it does not, it gets the line that
  * asks for nothing, and the same is looked at again. Then its input is closed.
  */
-async function firstMessage({ describe, start, home, say, firstMs }) {
+async function firstMessage({ describe, start, home, say, firstMs, signal, textSoFar }) {
   const order = orderIn(home);
   const runId = randomUUID();
   const machine = await describe({ project: order.folder });
   const { program } = await locateClaude(machine);
-  const child = start(program, argumentsOf({ runId, order: { ...order, limitUsd: LEAST_USD }, config: null }), { cwd: order.folder, env: { ...machine.env, [ORDER_VARIABLE]: orderText({ runId, order }) } });
-  let text = '';
-  child.stdout.setEncoding('utf8').on('data', (more) => { text += more; });
-  const gone = new Promise((resolve) => { child.once('exit', resolve); });
-  const comes = async () => { for (const from = Date.now(); Date.now() - from < firstMs && shownBy(text).mode === null;) await later(50); return shownBy(text).mode !== null; };
+  const args = argumentsOf({ runId, order: { ...order, limitUsd: LEAST_USD }, config: null });
+  const child = launch({ program, args, cwd: order.folder, env: { ...machine.env, [ORDER_VARIABLE]: orderText({ runId, order }) }, runId, onLine: () => {}, start });
+  if (child === null) { say({ stopped: ['Claude Code could not be started.'] }); return; }
+  const ended = endWith(signal, () => child.end(), say);
+  const hasCome = () => shownBy(textSoFar()).mode !== null;
+  const comes = async () => { for (const from = Date.now(); Date.now() - from < firstMs && !hasCome() && !child.hasEnded();) await later(50); return hasCome(); };
   const withoutInput = await comes();
-  if (!withoutInput) child.stdin.write(`${JSON.stringify(factsOf({ runId, order }))}\n`);
-  say({ firstMessageWithoutInput: withoutInput, firstMessageAfterTheFacts: withoutInput ? null : await comes() });
-  child.stdin.end();
-  const late = setTimeout(() => child.kill('SIGTERM'), firstMs);
-  await gone;
-  clearTimeout(late);
+  if (!withoutInput) child.write(factsOf({ runId, order }));
+  const afterTheFacts = withoutInput ? null : await comes();
+  if (!signal.aborted) say({ firstMessageWithoutInput: withoutInput, firstMessageAfterTheFacts: afterTheFacts });
+  await child.leave();
+  const isGone = await Promise.race([child.gone.then(() => true), later(firstMs).then(() => false)]);
+  if (!isGone) await child.end().catch((error) => say({ ended: notGone(error.message) }));
+  await ended();
 }
 
 /** One question to the person at the terminal. Only the word that is asked for is a yes. */
@@ -105,7 +124,7 @@ async function askHere({ port, ask, say }, { id, about }) {
   say({ answer: await port.answer(id, allow ? { allow: true, shown: question.print } : { allow: false }), allow, afterSeconds: Math.round((Date.now() - from) / 1000) });
 }
 
-async function phase({ part, describe, start, home, resume, ask, say }) {
+async function phase({ part, describe, start, home, resume, ask, say, signal }) {
   const { program, port } = createPort({ describe, directory: path.join(home, 'processes'), engineCheck: createEngineCheck({ describe }), approved: async () => false, asks: part === 'asks', start });
   const over = Promise.withResolvers();
   let asked = Promise.resolve();
@@ -121,9 +140,20 @@ async function phase({ part, describe, start, home, resume, ask, say }) {
     }
     if (kind === 'run-ended') over.resolve();
   });
+  /** A start that is still being looked at is held too, so it has an id. */
+  const ended = endWith(signal, async () => {
+    const answers = await Promise.all(port.holds().map(({ runId }) => port.stop(runId, 'now')));
+    await program.close();
+    over.resolve();
+    return answers.every((one) => one === 'stopped' || one === 'over') ? null : notGone('it did not end in time');
+  }, say);
   const answer = await port.start(orderIn(home, resume));
   say({ start: answer });
-  if (answer.state === 'started') await over.promise;
+  if (answer.state === 'started') {
+    if (resume === null) await files.writeJson(path.join(home, RUNS), [...await runsIn(home), answer.runId]);
+    await over.promise;
+  }
+  await ended();
   await program.close();
 }
 
@@ -149,12 +179,22 @@ async function lacking(describe, folder) {
   return missing;
 }
 
-/** `start`, `describe` and `ask` are given by a test, which never starts the real program. */
-export async function trial({ part, resume = null, home: earlier = null, describe, ask, say, start = spawnAlone, firstMs = FIRST_MS }) {
+/** Why the trial cannot go on with this run, or null. It never starts a new one instead: that would cost without being asked for. */
+async function notToResume({ part, home, resume }) {
+  if (part === 'first' || typeof home !== 'string' || !isSession(resume)) return HOW_TO_RESUME;
+  return (await runsIn(home)).includes(resume) ? null : `The project ${home} has no run ${resume} that this trial has started.`;
+}
+
+/** `start`, `describe` and `ask` are given by a test, which never starts the real program. `signal` ends it. */
+export async function trial({ part, resume = null, home: earlier = null, describe, ask, say, start = spawnAlone, firstMs = FIRST_MS, signal = new AbortController().signal }) {
+  const problem = resume === null && earlier === null ? null : await notToResume({ part, home: earlier, resume });
+  if (problem !== null) { say({ stopped: [problem] }); return null; }
   const home = earlier ?? await makeProject();
   const folder = path.join(home, 'work');
   const wanting = await lacking(describe, folder);
+  if (signal.aborted) wanting.push('You ended the trial before anything was started.');
   if (wanting.length > 0) { say({ stopped: wanting }); return null; }
+  if (resume !== null) say({ resumes: `${resume}, with ${MOST_USD} USD of its own: what it has cost before is not in it` });
   let text = '';
   const kept = path.join(home, `said-${part}-${Date.now()}.jsonl`);
   const file = createWriteStream(kept);
@@ -163,23 +203,50 @@ export async function trial({ part, resume = null, home: earlier = null, describ
     child?.stdout.on('data', (more) => { text += more; file.write(more); });
     return child;
   };
-  await (part === 'first' ? firstMessage : phase)({ part, describe, start: heard, home, resume, ask, say, firstMs });
+  await (part === 'first' ? firstMessage : phase)({ part, describe, start: heard, home, resume, ask, say, firstMs, signal, textSoFar: () => text });
   await new Promise((resolve) => { file.end(resolve); });
   say({ project: home, said: kept, ...shownBy(text) });
   return home;
 }
 
+/** What was asked for: `{ part, home, resume }`, both null for a new project, `{}` when nothing is to be started, or `{ problem }`. */
+export function readArguments(args) {
+  let given;
+  try { given = parseArgs({ args, options: { start: { type: 'boolean', default: false }, resume: { type: 'boolean', default: false } }, allowPositionals: true }); } catch (error) { return { problem: error.message }; }
+  const { values, positionals: [part, ...rest] } = given;
+  if (!values.start || !Object.hasOwn(PARTS, part ?? '')) return {};
+  if (!values.resume) return rest.length === 0 ? { part, home: null, resume: null } : { problem: `Nobody knows what "${rest[0]}" is for. ${HOW_TO_RESUME}` };
+  const [home, resume] = rest;
+  return part !== 'first' && rest.length === 2 && path.isAbsolute(home) && isSession(resume) ? { part, home, resume } : { problem: HOW_TO_RESUME };
+}
+
+/**
+ * Every way in which the person ends the script: Ctrl-C, which a terminal gives to whoever reads its lines and not as a signal,
+ * the signals, and a window that is closed. Without a terminal nobody can answer a question, so that ends the part `asks`.
+ */
+export function askedToEnd({ part, process: own, terminal }) {
+  const ends = new AbortController();
+  for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) own.on(name, () => ends.abort());
+  terminal.on('SIGINT', () => ends.abort());
+  if (part === 'asks') terminal.on('close', () => ends.abort());
+  return ends.signal;
+}
+
 async function main() {
-  const { values, positionals: [part, home, before] } = parseArgs({ options: { start: { type: 'boolean', default: false }, resume: { type: 'boolean', default: false } }, allowPositionals: true });
-  if (!values.start || !Object.hasOwn(PARTS, part ?? '')) {
+  const { problem = null, part, home, resume } = readArguments(process.argv.slice(2));
+  if (part === undefined) {
+    if (problem !== null) console.log(problem);
     for (const [name, what] of Object.entries(PARTS)) console.log(`${name.padEnd(8)}${what}${name === 'first' ? '' : `, for ${MOST_USD} USD at most`}`);
     console.log('Nothing was started. Add --start after the name of a part. It uses your account.');
     return;
   }
   const { describe } = createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run });
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  // A window that is closed takes the output away, and the program has to be ended all the same.
+  process.stdout.on('error', () => {});
+  const signal = askedToEnd({ part, process, terminal });
   try {
-    await trial({ part, ...(values.resume ? { home, resume: before } : {}), describe, ask: (text) => terminal.question(text), say: (one) => console.log(JSON.stringify(one)) });
+    await trial({ part, home, resume, describe, ask: (text) => terminal.question(text), say: (one) => console.log(JSON.stringify(one)), signal });
   } finally { terminal.close(); }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

@@ -113,6 +113,8 @@ const WRITERS = {
   'computer/tasks/delivery-record.mjs': 'a temporary folder of its own',
   'computer/tasks/document-files.mjs': 'nowhere: it opens a document only to read it',
   'computer/engine/claude/marks.mjs': 'the data of the app',
+  // The folder is made only through the rule: `analysis` and `work` of worktree.mjs.
+  'computer/engine/worktree.mjs': 'the folder of a task, outside the project', 'computer/engine/task-text.mjs': 'the folder of a task, outside the project',
   // The program that carries a question to the person, and the local socket it speaks through. Both go when the run ends.
   'computer/engine/claude/channel.mjs': 'a temporary folder of its own', 'computer/engine/claude/questions.mjs': 'the temporary folder of the channel',
 };

@@ -8,6 +8,7 @@ export default {
         desk('desk-3', 'emberdoor-dev:appsec-reviewer', 'seated', { at: null }), desk('desk-4', null, 'stopped', { status: 'failed' }),
       ],
       last: { kind: 'question', taskId: 'github:example/orders#70', agent: 'emberdoor-dev:spring-engineer', at: '2026-12-25T10:24:00Z' },
+      programs: [{ taskId: 'github:example/orders#71', phase: 'code', since: '2026-12-25T10:20:00Z', state: 'may-still-run', agents: 'none-yet' }], asks: [],
     },
   },
 };

@@ -40,7 +40,8 @@ const FIELDS = Object.freeze({
   'waiting-for-service': { needs: [], may: ['worker'] },
   quiet: { needs: [], may: ['worker'] },
   'phase-ended': { needs: ['status'], may: [] },
-  'run-ended': { needs: ['ended'], may: [] },
+  /** `unread`: the app could not read every document that the run has kept, so of no worker may it be said that it has none. */
+  'run-ended': { needs: ['ended'], may: ['unread'] },
 });
 
 /** A name, never a sentence, a path or an option: it begins with a letter or a digit, and has no space and no slash. */
@@ -80,6 +81,7 @@ const CHECKS = Object.freeze({
   question: (value) => isObject(value) && onlyHas(value, ['id', 'about'], []) && isName(value.id) && ABOUT.includes(value.about),
   handoff: (value) => isObject(value) && onlyHas(value, ['file', 'valid'], []) && isInside(value.file) && typeof value.valid === 'boolean',
   ended: (value) => ENDINGS.includes(value),
+  unread: (value) => value === true,
 });
 const copied = (value) => (isObject(value) ? Object.freeze({ ...value }) : value);
 
@@ -233,18 +235,26 @@ export function readRelease(raw) {
 }
 
 export const PHASES = Object.freeze(['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']);
+/** How deep an analysis goes, in the words of the skill (DEPTHS in plugins/emberdoor-core/lib/task-analysis.mjs). */
+export const DEPTHS = Object.freeze(['short', 'full', 'deep']);
 const LEAST_USD = 0.01;
+const HAVE_DEPTH = Object.freeze(['analysis', 'analysis-changes']);
 const ORDER_NEEDS = ['taskId', 'phase', 'folder', 'team', 'materials'];
 const isMaterial = (value) => sameKeys(value, ['what', 'outside']) && isText(value.what) && typeof value.outside === 'boolean';
 const isFullPath = (value) => isText(value) && /^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(value);
 
-/** An order as it is given to a program, or null when any part of it is not right. Nothing in it can be read as an option. */
+/**
+ * An order as it is given to a program, or null when any part of it is not right. Nothing in it can be read as an option.
+ * Only an analysis has a `depth`, and it is null when nobody chose one.
+ */
 export function readOrder(raw) {
-  if (!isObject(raw) || !onlyHas(raw, ORDER_NEEDS, ['approval', 'resume', 'limitUsd'])) return null;
-  const { taskId, phase, folder, team, materials, approval = null, resume = null, limitUsd = null } = raw;
+  if (!isObject(raw) || !onlyHas(raw, ORDER_NEEDS, ['approval', 'resume', 'limitUsd', 'depth'])) return null;
+  const { taskId, phase, folder, team, materials, approval = null, resume = null, limitUsd = null, depth = null } = raw;
+  const takesDepth = HAVE_DEPTH.includes(phase);
   const isRight = isTaskId(taskId) && PHASES.includes(phase) && isFullPath(folder)
     && Array.isArray(team) && team.every(isName) && Array.isArray(materials) && materials.every(isMaterial)
-    && (approval === null || isInside(approval)) && (resume === null || isName(resume)) && (limitUsd === null || (Number.isFinite(limitUsd) && limitUsd >= LEAST_USD));
+    && (approval === null || isInside(approval)) && (resume === null || isName(resume)) && (limitUsd === null || (Number.isFinite(limitUsd) && limitUsd >= LEAST_USD))
+    && (depth === null || (takesDepth && DEPTHS.includes(depth)));
   if (!isRight) return null;
-  return Object.freeze({ taskId, phase, folder, team: Object.freeze([...team]), materials: Object.freeze(materials.map((one) => Object.freeze({ ...one }))), approval, resume, limitUsd });
+  return Object.freeze({ taskId, phase, folder, team: Object.freeze([...team]), materials: Object.freeze(materials.map((one) => Object.freeze({ ...one }))), approval, resume, limitUsd, ...(takesDepth ? { depth } : {}) });
 }

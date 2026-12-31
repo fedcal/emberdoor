@@ -207,26 +207,26 @@ function createEnding({ runId, given, order, before, claim, questions, voice, on
   /** `gone` when the program said its last word, `over` when that was told, or when nothing more will be. */
   let [isGone, isOver] = [false, false];
   const drop = () => { isOver = true; questions.end(); voice.end(); };
-  function tellEnd(cause, ended) {
+  function tellEnd(cause, { ended, unread }) {
     voice.send(endingOf(cause));
     drop();
     onOver();
-    voice.send({ kind: 'run-ended', ended });
+    voice.send({ kind: 'run-ended', ended, ...(unread ? { unread } : {}) });
   }
   /** The program is gone: only now can nothing change any more, so only now is it looked at how the phase ended. */
-  async function endRun(ended) {
+  async function endRun({ ended, unread }) {
     isGone = true;
     onGone();
     questions.end();
-    tellEnd(await causeOf({ runId, given, order, before }, claim, ended), ended);
+    tellEnd(await causeOf({ runId, given, order, before }, claim, ended), { ended, unread });
   }
   return {
     drop,
     endRun,
     /** A stop has settled, so the program is gone, also when it does not say so. */
-    stopped() { if (!isGone && !isOver) { claim.says('stopped', false); endRun('stopped'); } },
+    stopped() { if (!isGone && !isOver) { claim.says('stopped', false); endRun({ ended: 'stopped' }); } },
     /** A person released the folder: nobody knows whether the program is gone, and nothing is looked at. */
-    giveUp: () => tellEnd('cut-short', 'given-up'),
+    giveUp: () => tellEnd('cut-short', { ended: 'given-up' }),
     isGone: () => isGone,
     isOver: () => isOver,
   };
@@ -254,7 +254,7 @@ export function createRun({ runId, order, before, given, tell, isAsked, onGone, 
     if (news === null || (news.kind === 'question' && isAsked(news.question.id))) leaveOut();
     else if (voice.isEarlier(news.worker)) note('earlier-run');
     else if (news.kind === 'question-closed' && questions.isClosed(news.question.id)) note('question-unknown');
-    else if (news.kind === 'phase-ended') { claim.says(news.status, questions.areUp()); voice.hear(); } else if (news.kind === 'run-ended') endRun(news.ended);
+    else if (news.kind === 'phase-ended') { claim.says(news.status, questions.areUp()); voice.hear(); } else if (news.kind === 'run-ended') endRun(news);
     else {
       claim.follow(news);
       voice.publish(named(news, order, note), news.kind === 'question' ? printed(given, news, about) : null);

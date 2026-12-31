@@ -37,7 +37,7 @@ The two words are kept apart. One never fills a hole of the other.
 | Asked with | What it gets | Who |
 |---|---|---|
 | nothing | at once the last answer, or `not-read` with the reason `reading`, and with it the notice. One question for all goes out when that answer is older than ten seconds. When another answer comes, the window is told (`task`) and reads again | the page and the list |
-| `{ waits: true }` | the same shared answer, waited for | the seats of the agents, which have nobody in front of them |
+| `{ waits: true }` | the same shared answer, waited for | the seats of the agents, which have nobody in front of them, and the start of an agent |
 | `{ fresh: true }` | a reading of now, always, with the word of GitHub | the panel and the press of a merge, a cancelling and all that follows |
 
 - **A failure is kept for ten seconds too**, counted from when it came. Forty tasks without a network ask once, and the page does not wait for that one either.
@@ -70,8 +70,10 @@ The two words are kept apart. One never fills a hole of the other.
 
 The states of the second row begin only with a change. There "none" says that GitHub does not find it, for instance because "Closes #70" was taken out, and not that nothing is merged.
 
-**Confirmed is not enough for a cancelling.** GitHub names only the newest change of a task. After a release that was refused, the first change is merged, a second one is open, and the record is back at `in_development`: all of it is true, and the code is merged. So a cancelling asks `isKnownNotMerged(facts)`: confirmed, GitHub has no change of the task at all, open or merged, and no release of the record ever had the task (`deliveryRead.released` is false). While a pull request is open the app offers no cancelling; whoever wants one closes the pull request first.
-To allow it with an open pull request, `delivery read` of the plugin has to say whether **any** change of the task is merged: in `tasksFrom` of `lib/adapters/github-reader.mjs`, `mine.some((c) => c.merged)` beside the newest, as one more fact in `facts[]`.
+**Confirmed is not enough for a cancelling.** GitHub names only the newest change of a task. After a release that was refused, the first change is merged, a second one is open, and the record is back at `in_development`: all of it is true, and the code is merged. So a cancelling asks `isKnownNotMerged(facts)`: confirmed, GitHub has no change of the task at all, open or merged, and no release of the record ever had the task (`deliveryRead.released` is false). While a pull request is open the app offers no cancelling.
+
+**The way to cancel then, which works today:** close the pull request, and close the issue on GitHub as not planned. The engine takes the record to `cancelled` from every state before the merge. Closing the pull request alone is not enough: the plugin does not count a closed change, so the record stays where it was, and from `in_verification` on "none" confirms nothing.
+To offer it in the app, `delivery read` of the plugin has to say whether **any** change of the task is merged, and whether there are closed ones: in `tasksFrom` of `lib/adapters/github-reader.mjs`, from `mine` and not only from the newest, as more facts in `facts[]`. With at least one change found and none merged a cancelling is safe.
 
 ## The way out
 
@@ -82,15 +84,7 @@ To allow it with an open pull request, `delivery read` of the plugin has to say 
 - If the candidate, the tests and the receipt still come for the last commit of that change, and in a project with a development environment also what is seen and tested there, the record goes on to `merged` by itself. This is the way out that exists today, and the page should say it: the word of the record (`recorded.state`), the word of GitHub (`change`), and "run the checks of that change again".
 - If they can no longer run, nothing in the app may help: with a button the app would call verified what nobody verified. Merge, cancelling, publication, trial and production stay closed, and that is right.
 
-**What the plugin needs for that second case. Not built here:**
-
-1. The contract, in `plugins/emberdoor-core/schemas`: in a new version of the delivery file (`tenant.v2` as long as no release has shipped it, or else `tenant.v3`), a list `mergedUnverified`, with entries `{ task, change, commit, by, at, reason }`, written by a person and never by an agent, like `confirmations`.
-2. `plugins/emberdoor-delivery/lib/states.mjs`: `merged` among the moves of `in_verification`, `dev_queued` and `in_functional_test`, and the same arrows in the diagram of ADR-0009, section 4, which `test/states.test.mjs` compares.
-3. `plugins/emberdoor-delivery/lib/task-rules.mjs`: in those three rules, after the look at a failure and only when the task cannot go on otherwise, `step('merged', ['change', …])` when `change.merged` and an entry names this task, this change and this merge commit, from an account that `mayConfirm` accepts. The evidence of the step says `stated`, and by whom. A test that failed still sends the task back, whatever the entry says.
-4. `lib/confirmations.mjs` and `lib/review.mjs`: the entry counts only under the rule that already holds for `confirmations`, that an approver has to review every change of the file. `status` shows the words beside the state, as `confirmed` does.
-5. A decision that is not mine: whether a release may carry such a task to production, or only after the tests of its own acceptance. Until it is taken, the step to `merged` must not be built.
-
-Until then the app has nothing to change but its words.
+**Decided on 31 December 2026: it stays closed.** There is no signed statement of a person for a change that was merged without its tests, neither in the plugin nor in the app. It would need a new list in the delivery file, `merged` among the moves of those three states (`lib/states.mjs`, `lib/task-rules.mjs`, ADR-0009 section 4), and a decision on whether such a task may go to production.
 
 ## Not copied from the branch that was refused
 
@@ -107,48 +101,30 @@ For the withdrawal of an approval, which is not built here. One fetch, two readi
 - `state` is `not-read`, with the same reasons, or `not-used`: neither is "there is no withdrawal". Damaged steps of the delivery do not hide the other files. `rewritten` is true when the branch lost a commit that was read before: then a withdrawal may be missing.
 - **The plugin finds a problem in every place of the branch that it does not know**, and then the whole record is `damaged` for everybody, and its engine stops too. Today it knows `tasks/`, `releases/` and `decisions/<key>/<id>.json`. A new folder needs the plugin first, in every version that a team uses.
 
-## What D6 and D1 have to change
+## What D6 and D1 rest on now
 
-Tried on 31 December 2026 in a throw-away copy: both branches joined this one without a conflict, and their tests passed before the change. With the change and the fixtures below, they passed again. What the review added since (`isKnownNotMerged`, the approvals, the second look) was not tried there yet.
+Done in the commit that joined them with this reader, because the fact alone would have opened a merge and a cancelling on the word of the record.
 
-**Both, and `taskPublish`, `trial` and `production` too**
+| Where | What it asks |
+|---|---|
+| `core/tasks/merge.mjs`, `whyNotYet` | the step, nothing missing, and `isConfirmed(facts)` |
+| `core/tasks/back.mjs`, cancelling | `isKnownNotMerged(facts)` **and** that the notes of the app know of no merge (`isMergedBy(facts) === false`). The app finds a pull request by the name of its branch, and GitHub ties it to the task only by "Closes #70": so after a merge that the app sent, also one whose end nobody knows, GitHub can still say "none" |
+| `core/tasks/back.mjs`, pause and going on | not the record (decision 2). Only when GitHub says that the work is merged there is no pause |
+| `core/tasks/back.mjs`, opening again | a record that was read, because it may say that the task is cancelled there |
+| `parts/taskMerge/computer.mjs`, `parts/taskBack/computer.mjs` | everything with `{ fresh: true }`: for the panel, for what is prepared, and at the press |
+| `services/tasks/writes.mjs`, `send(previewId, { stillAllowed })` | everything once more after the yes in the dialog of the system, which a person can leave open for an hour. Anything but `true` sends nothing: `changed`, `changed-since`. Of a pause or a cancelling only the first write asks it, because the comment follows from the state |
+| `services/engine/start.mjs` | no agent starts on a task that the record calls merged, in a release, delivered or cancelled: `already-merged`, `task-cancelled`. A record that could not be read stops nobody, and the dialog says so. It is looked at again after the yes |
+| the seats of the agents | `{ waits: true }`, and once more whenever the record says something else (`tasks.record.watch`). So an answer that was a moment old, or a failure, does not keep a seat taken for good: the next reading that anybody asks for frees it |
 
-1. **Everything is read now.** `tasks.facts.read(id, { fresh: true })`, then `isConfirmed(facts)`. `stepOf` alone is not enough: it lets `confirmed: null` through, because it also draws the page.
-2. **The approvals are read now too.** `fresh` does not reach them yet: `services/tasks/facts.mjs` gives them as this computer last fetched them, so an approval that somebody took back on another computer still counts. After the join with `work/app-mend`, in `OWN.approvals`:
-
-   ```js
-   approvals: { read: async (task, { fresh }) => { if (fresh) await latest(task.id); return approvalsOf(task); } }
-   ```
-
-   where `latest` throws for every word of `approvals.latest` but `'ok'`, so that `approvals` goes in `unread` and nothing is merged. `approvalsOf` has to pass `{ fresh }` on to `looking.judging`, which otherwise keeps the rules and the account for ten seconds. The test: a withdrawal that is only on the remote stops the merge.
-3. **Everything is read once more after the dialog of the system.** A person can leave it open for an hour. `services/tasks/writes.mjs` repeats only the plan of the platform there (`whyNot`). `send(previewId, { stillAllowed })` calls `stillAllowed()` after the yes and before the request, and sends nothing when it does not answer true. D1 and D6 give the same function that opened the panel, with `fresh`. The test: a withdrawal, or a merge, that comes while the dialog is open.
-4. **The page says how to get out**, as above: the paths for `damaged`; for `contradictory`, both words.
-
-**D6, `core/tasks/back.mjs`**
+**Still to do, R-1: the approvals.** `fresh` does not reach them: they are what this computer fetched last, so an approval that somebody took back on another computer still counts. The place is marked in `services/tasks/facts.mjs`. After the join with `work/app-mend`:
 
 ```js
-import { isKnownNotMerged } from './delivery-answer.mjs';
-const NEEDED = Object.freeze(['mapped', 'approvals', 'analysis', 'run']);          // without 'delivery'
-const whyNoCancel = ({ delivery, deliveryRead }) => {
-  if (!delivery) return deliveryRead?.answer ?? 'merge-not-known';
-  return deliveryRead?.released ? 'was-released' : deliveryRead?.change === 'open' ? 'change-open' : 'not-confirmed';
-};
-const cancelling = (facts) => (isKnownNotMerged(facts) ? { can: ['cancel'], cannot: [] } : { can: [], cannot: not(whyNoCancel(facts), 'cancel') });
-// cancelled(): opening again waits for the record, which may say that the task is cancelled there
-const why = facts.unread.includes('delivery') ? facts.deliveryRead?.answer ?? 'not-read' : facts.delivery?.state === 'cancelled' ? 'by-record' : hasStandingYes(facts) ? 'stands' : null;
+approvals: { read: async (task, { fresh }) => { if (fresh) await latest(task.id); return approvalsOf(task); } }
 ```
 
-- `parts/taskBack/computer.mjs`, in `situation`: `tasks.facts.read(id, { fresh: true })`. It serves the page, the preparation and the press.
-- `previous` and `revert`: `notYet` gives `'not-merged'` only for `isKnownNotMerged(facts)`, and `whyNoCancel(facts)` otherwise, so that one page does not give two reasons.
-- **No pause when GitHub says "merged"**: with `contradictory` and `deliveryRead.change === 'merged'`, `pause` and `analysis` go to `cannot`, with the reason `contradictory`. The word of GitHub is there only with `fresh`, which this panel uses.
-- `parts/taskBack/words.mjs`: `taskBack.why.<answer>` for `no-record`, `not-used`, `not-of-this-project`, `not-read`, `damaged`, `contradictory`, `not-confirmed`, `change-open` and `was-released`, below.
-- Tests: `deliveryRead: { answer: 'known', confirmed: true, change: 'none', released: false }` beside every `delivery` of the fixtures; a row for an open change, one for a release that had the task, one for each of `in_verification`, `dev_queued` and `in_functional_test`; `delivery` leaves the list of what takes every way away; rows for each answer.
+`latest` throws for every word of `approvals.latest` but `'ok'`, so that `approvals` goes in `unread` and nothing is merged. `approvalsOf` has to pass `{ fresh }` on to `looking.judging`, which otherwise keeps the rules and the account for ten seconds. The test: a withdrawal that is only on the remote stops the merge, also while the dialog is open.
 
-**D1**
-
-- `core/tasks/merge.mjs`, `whyNotYet`: when the step is right and nothing is missing, `isConfirmed(facts) ? null : { why: ['task.why.record-only', {}], missing: ['delivery'] }`.
-- `parts/taskMerge/computer.mjs`, in `notYetOf`: `tasks.facts.read(id, { fresh: true })`. It serves the page and the press.
-- Tests: the same field in `FACTS`; a row for `confirmed: false` and one for `null`. The questions to GitHub about the pull request, its commit and its checks stay as they are.
+**For `taskPublish`, `trial` and `production`, which are empty today:** `tasks.facts.read(id, { fresh: true })`, then `isConfirmed(facts)`, and `stillAllowed` for what they send. `stepOf` alone is not enough: it lets `confirmed: null` through, because it also draws the page.
 
 ## Limits
 
@@ -161,27 +137,35 @@ const why = facts.unread.includes('delivery') ? facts.deliveryRead?.answer ?? 'n
 - `delivery read` asks about more than the change, and the app loses the word of GitHub also when something else in that answer failed. A command for the change alone would mend it.
 - The reasons of the plugin itself are not passed on: the page knows `no-answer`, not why. An address of the remote with a name that only the person's ssh settings know is always "not read".
 - When the app is closed during a reading, an `emberdoor-record-…` folder can stay among the temporary files of the system. It has the delivery file and the record, and no credential.
-- How many tasks a person has open is counted from the page's answer: while the record is being read, a merged task that is still open on the platform counts as open.
+- How many tasks a person has open is counted from the page's answer: while the record is being read, a task that the record calls delivered or cancelled, and that is still open on the platform, counts as open. It changes a notice and stops nothing.
+- While the record is being read the page says "Not read", as after a failure. The reason `reading` is there for a better sentence, and no page uses it yet.
+- When somebody writes the branch again while two readings overlap, one of them can miss it. The next reading finds it.
 - One damaged step closes the merges of the whole project. That is on purpose: a record that somebody changed is not believed in part.
 - That the branch was written again is noticed only while the app runs. After a restart of the app the new branch is the first one that it sees. Kept on the disk, a team that starts its record again would find every task closed for good.
 - `src/computer/tasks/delivery-program.mjs` is older, is used by nothing, and has the two faults that the trial found: it takes the local reference as it is, and does not tell damaged steps from none.
 
 ## Words
 
-Proposals. Only the last one is in the app, as `task.why.record-only`, because the step already needs it; the others wait for D6 and D1.
+All proposals, and all in the app behind the two switches. `task.why.record-only` was there before them.
 
-| Answer | English | Italian |
+| Key | English | Italian |
 |---|---|---|
-| `no-record` | The delivery record says nothing of this task, so the app does not know whether its code is merged. | Il registro della consegna non dice nulla di questa attività, quindi l’app non sa se il codice è già unito. |
-| `not-used` | This project does not record its deliveries. | Questo progetto non tiene un registro della consegna. |
-| `not-read` | The delivery record could not be read. | Il registro della consegna non si è potuto leggere. |
-| `damaged` | The delivery record has a problem, so nothing in it is used. | Il registro della consegna ha un problema, quindi l’app non ne usa nulla. |
-| `contradictory` | The delivery record and GitHub say different things. Look at both before you go on. | Il registro della consegna e GitHub dicono cose diverse. Guardali tutti e due prima di andare avanti. |
-| `contradictory`, GitHub says merged | GitHub says that the change is merged, and the delivery record is still at “{state}”. If this does not change in a few minutes, run the checks of that change again. | GitHub dice che la modifica è già unita, e il registro della consegna è ancora a «{state}». Se tra qualche minuto non cambia, riesegui i controlli di quella modifica. |
-| `damaged`, the way out | Look at {path} on the branch emberdoor/delivery. A commit that puts it right is enough. | Guarda {path} sul ramo emberdoor/delivery. Basta un commit che lo rimetta a posto. |
-| `change-open` | A pull request of this task is open. Close it first, then the task can be cancelled. | Una pull request di questa attività è aperta. Chiudila, poi l’attività si può annullare. |
-| `was-released` | This task was already in a release, so some of its code is merged. | Questa attività è già stata in un rilascio, quindi parte del suo codice è già unita. |
-| `not-of-this-project` | The delivery record of this project is not about this task. | Il registro della consegna di questo progetto non riguarda questa attività. |
-| not confirmed | Only the delivery record says this. The platform did not confirm it. | Lo dice solo il registro della consegna. La piattaforma non l’ha confermato. |
+| `task.why.record-only` | Only the delivery record says this. The platform did not confirm it. | Lo dice solo il registro della consegna. La piattaforma non l’ha confermato. |
+| `taskBack.why.no-record` | The delivery record says nothing of this task, so the app does not know whether its code is merged. | Il registro della consegna non dice nulla di questa attività, quindi l’app non sa se il codice è già unito. |
+| `taskBack.why.not-used` | This project does not record its deliveries, so the app does not know whether the code is merged. | Questo progetto non tiene un registro della consegna, quindi l’app non sa se il codice è già unito. |
+| `taskBack.why.not-of-this-project` | The delivery record of this project is not about this task. | Il registro della consegna di questo progetto non riguarda questa attività. |
+| `taskBack.why.not-read` | The delivery record could not be read, so the app does not know whether the code is merged. | Il registro della consegna non si è potuto leggere, quindi l’app non sa se il codice è già unito. |
+| `taskBack.why.damaged` | The delivery record has a problem, so nothing in it is used. | Il registro della consegna ha un problema, quindi l’app non ne usa nulla. |
+| `taskBack.why.contradictory` | The delivery record and GitHub say different things. Look at both before you go on. | Il registro della consegna e GitHub dicono cose diverse. Guardali tutti e due prima di andare avanti. |
+| `taskBack.why.merged-there` | GitHub says that the change is merged, and the delivery record does not say it yet. If that does not change in a few minutes, run the checks of that change again. | GitHub dice che la modifica è già unita, e il registro della consegna non lo dice ancora. Se tra qualche minuto non cambia, riesegui i controlli di quella modifica. |
+| `taskBack.why.not-confirmed` | Only the delivery record says that the code is not merged. GitHub did not confirm it. | Che il codice non è unito lo dice solo il registro della consegna. GitHub non l’ha confermato. |
+| `taskBack.why.change-open` | A pull request of this task is open. To cancel, close the pull request, then close the issue on GitHub as not planned. | Una pull request di questa attività è aperta. Per annullare, chiudi la pull request, poi chiudi la issue su GitHub come non pianificata. |
+| `taskBack.why.change-gone` | The delivery record knows of a change that GitHub does not find any more. To cancel, look whether it was merged. If it was not, close the issue on GitHub as not planned. | Il registro della consegna conosce una modifica che GitHub non trova più. Per annullare, guarda se è stata unita. Se non lo è, chiudi la issue su GitHub come non pianificata. |
+| `taskBack.why.was-released` | This task was already in a release, so some of its code is merged. | Questa attività è già stata in un rilascio, quindi parte del suo codice è già unita. |
+| `analysisRun.no.already-merged` | The delivery record says that the code of this task is merged already, so Claude Code was not started. | Il registro della consegna dice che il codice di questa attività è già unito, quindi Claude Code non è partito. |
+| `analysisRun.no.task-cancelled` | The delivery record says that this task is cancelled, so Claude Code was not started. | Il registro della consegna dice che questa attività è annullata, quindi Claude Code non è partito. |
+| `confirm.engine.start.delivery-not-read` | The delivery record could not be read. The code of this task may be merged already. | Il registro della consegna non si è potuto leggere. Il codice di questa attività potrebbe essere già unito. |
+
+Not in the app yet, for the page of a damaged record, which has the path in `deliveryRead.problems`: "Look at {path} on the branch emberdoor/delivery. A commit that puts it right is enough." / «Guarda {path} sul ramo emberdoor/delivery. Basta un commit che lo rimetta a posto.»
 
 The notice before the merge is the one that the page already has: "Not read: the delivery record. What is said here may be incomplete." / «Non letto: il registro della consegna. Quello che è scritto qui può essere incompleto.»

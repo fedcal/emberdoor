@@ -79,7 +79,7 @@ for (const [name, fault, reason, detail] of BROKEN) {
     const last = { places: '/project/search', read: '/issue/PRE-70', transitions: '/issue/PRE-70/transitions', abilities: '/mypermissions', types: '/issue/createmeta/PRE/issuetypes', list: '/search/jql' };
     for (const input of READS) {
       jira.faults = { [`GET ${last[input.do]}`]: fault };
-      const r = await run(input, name === 'too large' ? { limits: { callMs: 5000, totalMs: 20000 } } : {});
+      const r = await run(input, fault === silent ? { limits: { callMs: 400, totalMs: 5000 } } : {});
       assert.deepEqual([r.state, r.reason, r.detail, 'value' in r], ['not-read', reason, detail, false], input.do);
       if (reason === 'too-many-requests') assert.equal(r.retryAfter, 17);
     }
@@ -141,7 +141,8 @@ for (const [name, fault, outcome, reason] of [
     for (const [what, input] of Object.values(POSTS)) {
       const sent = writes();
       jira.faults = { [what]: fault };
-      const r = await run(input);
+      // The calls before the write have this limit too, so it is one that they never reach.
+      const r = await run(input, fault === silent ? { limits: { callMs: 1500, totalMs: 20_000 } } : {});
       assert.deepEqual([r.call.outcome, r.call.reason, writes() - sent], [outcome, reason, 1], what);
       if (name === 'refused') assert.deepEqual([r.fields, JSON.stringify(r).includes(KEY)], [['duedate'], false]);
     }

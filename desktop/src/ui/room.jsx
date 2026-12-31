@@ -21,7 +21,8 @@ export const useIsThere = () => { const { parts } = useInterface(); return (id) 
 
 const TONES = { seated: 'neutral', working: 'info', waiting: 'info', asking: 'warning', delivered: 'success', ended: 'neutral', stopped: 'danger', 'not-known': 'unmeasured' };
 /** The word of a state is not enough for two figures that look the same: which of the facts it is stands under it. */
-function factOf({ state, status, at, document: paper }, t, time) {
+function factOf({ state, status, at, unsure, unread, document: paper }, t, time) {
+  if ((unsure || unread) && !paper && ['ended', 'stopped'].includes(state)) return t(`workspace.fact.${unsure ? 'unsure' : 'unread'}`, { time });
   if (state === 'delivered') return paper;
   if (state === 'stopped') return t(paper ? 'workspace.fact.stopped-with' : 'workspace.fact.stopped', { document: paper, time });
   if (state === 'not-known') return at && status === null ? t('workspace.fact.silent', { time }) : t('workspace.fact.end-not-known');

@@ -68,6 +68,8 @@ export function createBranch({ describe }) {
       const git = await gitIn(folder);
       return Promise.all(names.map(async (name) => /^\d+ blob ([0-9a-f]+)\t/.exec(await git('--literal-pathspecs', 'ls-tree', '-z', '--full-tree', commit, '--', name))?.[1] ?? null));
     },
+    /** What every checkout of one repository has in common, to tell projects apart: its git folder. It can be anywhere. */
+    homeOf: async (folder) => (await (await gitIn(folder))('rev-parse', '--path-format=absolute', '--git-common-dir')).trim(),
     /** The main checkout of the repository, where what is kept of a task is. It is `folder` itself when that is the main one. */
     async mainOf(folder) {
       const common = (await (await gitIn(folder))('rev-parse', '--path-format=absolute', '--git-common-dir')).trim();

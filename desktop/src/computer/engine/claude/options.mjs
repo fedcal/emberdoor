@@ -63,9 +63,10 @@ export function factsOf({ runId, order: { taskId, phase, team, materials, approv
 /**
  * What starts the work. Both skills have `disable-model-invocation`, so asked for in words they would never start: this is
  * the command that a person would type. It has fixed words only, because a line without `client_composed` is read for commands.
+ * The depth and the phase are words of closed lists (`readOrder`). Without a depth the skill takes its own.
  */
-export function workOf({ order: { phase } }) {
-  const { client_composed: _, ...command } = message(`/${skillOf(phase)} ${phase}`);
+export function workOf({ order: { phase, depth = null } }) {
+  const { client_composed: _, ...command } = message(['/' + skillOf(phase), depth, phase].filter(Boolean).join(' '));
   return command;
 }
 

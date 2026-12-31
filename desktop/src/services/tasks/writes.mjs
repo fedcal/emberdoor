@@ -8,6 +8,7 @@
  *     leave the same: something that nobody knows, and that is not sent again.
  *   - While one write is unknown, nothing is sent for its task and its item on the platform (core/tasks/write-holds.mjs). `look`
  *     finds out by reading, or a person lets it go.
+ *   - Who asked for it can be asked again after the yes (`stillAllowed`): a dialog can stay open for an hour, and only true sends.
  *   - One write at a time for each task and each item, also after a restart: a program that is still there from before is waited for.
  *
  * write-sender.mjs sends, write-looker.mjs finds out, and write-keeper.mjs has the disk and the rule of what is held.
@@ -68,13 +69,14 @@ function createPreparer({ keeper, previews }) {
 }
 
 /** Asks, unless a rule lets it go, and reads again. Null when it can go on, or why nothing is sent: `{ outcome, reason, detail }`. */
-async function whyNot({ keeper, askToConfirm, rule }, { shown, plan, writer, done }) {
+async function whyNot({ keeper, askToConfirm, rule, stillAllowed }, { shown, plan, writer, done }) {
   const stopped = await keeper.stop({ ...shown, calls: done });
   if (stopped) return { reason: 'not-allowed', detail: stopped.detail };
   // Two previews of what is left of one write: after the first was sent, the second would send the same calls.
   const record = await keeper.find(shown.writeId);
   if ((record ? doneOf(record).length : 0) !== done.length) return { reason: 'changed', detail: 'changed-since' };
   if (rule.how !== 'alone' && !await askToConfirm(dialogOf(shown, { isFirst: rule.how === 'first' }))) return { outcome: 'cancelled' };
+  if (await Promise.resolve().then(stillAllowed).catch(() => false) !== true) return { reason: 'changed', detail: 'changed-since' };
   const again = await planned(writer, { change: shown.change, writeId: shown.writeId, task: shown.task, done });
   if (again.state !== 'ready') return again;
   const differs = whyNotSame(plan, again);
@@ -113,7 +115,7 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
 
   const ruling = createRuling();
 
-  async function sendOne(one) {
+  async function sendOne(one, stillAllowed) {
     const { shown, plan, done } = one;
     const about = { ...shown, calls: done };
     const nothing = ({ outcome, reason, detail }, by = 'press') => resultOf({ writeId: shown.writeId, account: plan.account, at: keeper.time(), by, calls: [...done, ...plan.calls.map((call) => notSent(call, reason, detail))] }, outcome);
@@ -123,7 +125,7 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
     try {
       const rule = await ruling.of(one);
       const by = rule.how === 'alone' ? 'rule' : 'press';
-      const stopped = await whyNot({ keeper, askToConfirm, rule }, one);
+      const stopped = await whyNot({ keeper, askToConfirm, rule, stillAllowed }, one);
       const work = stopped ? Promise.resolve(nothing(stopped, by)) : sendAll(one, by);
       going.add(work);
       try { const result = await work; await rule.ended(result.outcome); return result; } finally { going.delete(work); }
@@ -132,10 +134,10 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
   return {
     ...createPreparer({ keeper, previews }),
     giveRules: ruling.giveRules,
-    async send(previewId) {
+    async send(previewId, { stillAllowed = () => true } = {}) {
       const one = previews.get(previewId);
       if (!one) throw new CommandError('unexpected');
-      one.result ??= sendOne(one).catch((error) => { one.result = null; throw error; });
+      one.result ??= sendOne(one, stillAllowed).catch((error) => { one.result = null; throw error; });
       return one.result;
     },
     look,
