@@ -151,8 +151,8 @@ if (!fn) {
 // The last line of defence for issue #157: a command that meets a file-system error it did not
 // handle itself says which path and why in one line and exits 2 (could not measure). Anything
 // that is not a file-system error is a defect and keeps its stack trace.
-// Commands that ask which plugins are enabled. The others that do say it in their own words.
-const NEEDS_ENABLED = new Set(['tokens', 'packs', 'stacks', 'register', 'departments']);
+// Commands that ask which plugins are enabled. The others that do say it in their own words; a `profile` with a name writes, and has its own exits.
+const NEEDS_ENABLED = new Set(['tokens', 'packs', 'stacks', 'register', 'departments', ...(rest.length ? [] : ['profile'])]);
 try {
   await fn(rest);
   if (NEEDS_ENABLED.has(cmd) && !rest.includes('--plugins-dir') && !rest.includes('--budget')) {

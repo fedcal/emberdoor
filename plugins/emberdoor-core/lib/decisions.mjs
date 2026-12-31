@@ -30,6 +30,7 @@ import path from 'node:path';
 import { paths } from './emberdoor.mjs';
 import { entry, readBytes, readText, why } from './read-whole.mjs';
 import { confineTarget } from './check-kinds.mjs';
+import { unreadSettings } from './plugins.mjs';
 import { agentNames, checkRows, loadDescriptions, readRows, rowsFile, today } from './registers.mjs';
 import { keptRegisters } from './register-rows.mjs';
 import { clean, instant, isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
@@ -153,7 +154,8 @@ function misplaced(root) {
   const { ids, strange } = keptRegisters(root);
   const like = ids.filter((id) => id !== signOffs().id && ALMOST.test(id));
   const { registers } = like.length ? loadDescriptions({ root }) : {};
-  return [...strange.filter((s) => s.name !== '.emberdoor/registers').map((s) => `.emberdoor/registers/${clean(s.name)} ${s.message}`),
+  const unread = like.length ? unreadSettings({ root }).map((f) => `${f.reason}, so which plugins describe a register is not known`) : [];
+  return [...unread, ...strange.filter((s) => s.name !== '.emberdoor/registers').map((s) => `.emberdoor/registers/${clean(s.name)} ${s.message}`),
     ...like.filter((id) => !registers.has(id)).map((id) => `.emberdoor/registers/${path.basename(rowsFile(root, id).file ?? id)} is not a register that is known here: signatures are read from ${signOffs().id}.json or .csv`)];
 }
 

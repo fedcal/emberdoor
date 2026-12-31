@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from './bounded-spawn.mjs';
 import { unreadSettings } from '../lib/plugins.mjs';
+import { loadDescriptions } from '../lib/registers.mjs';
 
 const CLI = fileURLToPath(new URL('../bin/emberdoor.mjs', import.meta.url));
 const bases = [];
@@ -60,6 +61,36 @@ describe('a command that needs the enabled plugins', () => {
       assert.notEqual(r.code, 0);
     });
   }
+  test('profile without a name lists the profiles, names the file and exits 2', () => {
+    const r = computer({ project: BROKEN }).run('profile');
+    assert.match(r.stdout, /Available profiles:/);
+    assert.match(r.out, /\.claude\/settings\.json is not valid JSON/);
+    assert.equal(r.code, 2, r.out);
+    assert.equal(computer({ user: GOOD }).run('profile').code, 0);
+  });
+  test('decisions names the file when a register may be known to a plugin that is on', () => {
+    for (const [text, named] of [[BROKEN, true], [GOOD, false]]) {
+      const c = computer({ project: text });
+      fs.mkdirSync(path.join(c.root, '.emberdoor', 'registers'), { recursive: true });
+      const before = c.run('decisions');
+      assert.doesNotMatch(before.out, /is not valid JSON/, 'with no such register the enabled plugins are not asked');
+      fs.writeFileSync(path.join(c.root, '.emberdoor', 'registers', 'old-sign-offs.json'), '{}');
+      const r = c.run('decisions');
+      assert.equal(r.code, 2, r.out);
+      assert.equal(r.out.includes('.claude/settings.json is not valid JSON'), named, r.out);
+    }
+  });
+  test('the scripts of the plugins do not depend on what is enabled, so they have nothing to say', () => {
+    const [broken, good] = [BROKEN, GOOD].map((text) => loadDescriptions({ root: computer({ project: text }).root }).agents);
+    assert.ok(good.size > 0);
+    assert.deepEqual(broken, good, 'the names of the agents are those of every plugin, on or off');
+    const plugins = path.join(path.dirname(CLI), '..', '..');
+    const files = fs.readdirSync(plugins).filter((p) => p !== 'emberdoor-core').flatMap((p) => ['lib', 'scripts', 'hooks']
+      .map((d) => path.join(plugins, p, d)).filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.mjs')).map((f) => path.join(d, f))));
+    const calls = files.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => l.includes('loadDescriptions(')).map((l) => ({ f, l })));
+    assert.ok(calls.length > 5);
+    assert.deepEqual(calls.filter(({ l }) => !/enabled: null|\)\.agents|const \{ agents \} =/.test(l)), [], 'a call that uses more must name the settings file');
+  });
   test('tokens does not say that no settings file names a plugin', () => {
     const { out } = computer({ project: BROKEN }).run('tokens');
     assert.doesNotMatch(out, /no settings file names an enabled plugin|upper bound|would add at most/);
