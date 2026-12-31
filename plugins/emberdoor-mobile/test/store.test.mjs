@@ -91,6 +91,14 @@ describe('release plans for store builds', () => {
     release(plan([...GOOD, 'Roll back the server API if the error rate rises']), 0);
   });
 
+  test('a plan written in Italian is read the same way', () => {
+    const good = ['Rilascio graduale su Google Play; l\'interruttore di spegnimento disattiva la funzione.', 'La correzione urgente è una nuova versione inviata alla revisione.'];
+    release(plan([...good, 'Non esiste rollback di una build dello store', 'Senza rollback: si ferma la distribuzione']), 0);
+    release(plan([...good, 'In caso di problemi torniamo alla versione precedente']), 1, /rollback/i);
+    release(plan([...good, 'Ripristinare la build precedente su Play']), 1);
+    release(plan([...good, 'Se il tasso di errore non scende, rollback']), 1);
+  });
+
   test('a rollback step for a store build exits 1', () => {
     release(plan([...GOOD, 'Rollback to the previous version in Play Console']), 1, /rollback/i);
     release(plan([...GOOD, 'If the crash rate does not drop, roll back']), 1);

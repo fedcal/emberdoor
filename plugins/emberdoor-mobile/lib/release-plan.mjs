@@ -6,14 +6,15 @@ import { MAX_BYTES } from './files.mjs';
 import { RULES } from './cli.mjs';
 
 const STORE = /\bgoogle play\b|\bplay (store|console|track)\b|\bapp store\b|\btestflight\b|\b(aab|ipa|apk)\b|\b(ios|android|mobile) (app|build|release)\b|\bstore (build|submission|release)\b|\bphased release\b/i;
-const ROLLBACK = /\broll(s|ed|ing)?[\s-]?back(s)?\b|\bdowngrad(e|es|ed|ing)\b|\brevert(s|ed|ing)?\b[^.]{0,30}\b(release|version|build|app)\b/i;
+const ROLLBACK = /\broll(s|ed|ing)?[\s-]?back(s)?\b|\bdowngrad(e|es|ed|ing)\b|\brevert(s|ed|ing)?\b[^.]{0,30}\b(release|version|build|app)\b|\b(torn|ripristin)\w*\b[^.]{0,30}\b(version|build|release)e?\b[^.]{0,10}\bprecedente\b/i;
 // The denial has to lead straight to the word: "does not drop, roll back" is an instruction.
-const DENIED = /\b(no|not|never|without|cannot|can't|nor)\s+([\w']+\s+){0,3}?(roll|downgrad|revert)/i;
+// In Italian "non scende, rollback" is an instruction too: the words stop at punctuation.
+const DENIED = /\b(no|not|never|without|cannot|can't|nor|nessun|senza|mai|non (esiste|c'è|si (può|puo) fare|è possibile|prevede))\s+([\w']+\s+){0,3}?(roll|downgrad|revert|ripristin|torn)/i;
 // Only what is rolled back excuses the word: a server named elsewhere in the sentence does not.
 const SERVER = '(server|backend|back-end|api|database|migration|feature flag|flag|web)';
 const SERVER_SIDE = new RegExp(`\\b${SERVER}\\b[ \\w-]{0,20}\\brollback\\b|\\broll(s|ed|ing)?[\\s-]?back\\b[^.,;:]{0,30}\\b${SERVER}\\b`, 'i');
-const KILL_SWITCH = /kill[\s-]?switch|feature[\s-]?flag|remote config/i;
-const HOTFIX = /hot[\s-]?fix|expedited review|new (build|release|version|bundle)|fix[\s-]forward/i;
+const KILL_SWITCH = /kill[\s-]?switch|feature[\s-]?flag|remote config|interruttore di (spegnimento|emergenza)/i;
+const HOTFIX = /hot[\s-]?fix|expedited review|new (build|release|version|bundle)|fix[\s-]forward|correzione urgente|nuova (build|versione)/i;
 const NOT_STEPS = new Set(['outOfScope', 'reuseSearch', 'schema', 'producedBy', 'agent']);
 
 /** Every text of the plan with where it stands. */
