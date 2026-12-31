@@ -23,10 +23,11 @@ function kernelRoot() {
 }
 
 const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs',
-  'workpaper.mjs', 'workpaper-make.mjs'];
-/** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
-const USED = ['brief', 'cell', 'checkRegister', 'claimsInFile', 'clean', 'config', 'cut', 'defaultPluginsDir', 'fingerprint', 'isDate', 'isObject', 'latestWorkpaper', 'loadActs', 'loadDescriptions',
-  'noticesFor', 'paperId', 'printJson', 'readRows', 'readWorkpaper', 'rowsFile', 'stateName', 'today', 'verifyWorkpaper', 'withPaper'];
+  'contract-rules.mjs', 'signals.mjs', 'workpaper.mjs', 'workpaper-make.mjs'];
+/** What is called here, in emberdoor-economics and in emberdoor-tax: this is one file in both. A kernel without one of them would break half way, with the exit code of a finding. */
+const USED = ['artifactProblems', 'brief', 'cell', 'checkRegister', 'claimsInFile', 'clean', 'config', 'cut', 'defaultPluginsDir', 'fingerprint', 'isDate',
+  'isObject', 'latestWorkpaper', 'loadActs', 'loadDescriptions', 'noticesFor', 'paperId', 'paths', 'printJson', 'readRows', 'readWorkpaper', 'rowsFile',
+  'signalProblems', 'stateName', 'today', 'verifyWorkpaper', 'withPaper'];
 
 async function loadKernel() {
   const root = kernelRoot();
@@ -35,6 +36,9 @@ async function loadKernel() {
     const parts = Object.assign({}, ...(await Promise.all(PARTS.map((name) => import(pathToFileURL(path.join(root, 'lib', name)))))));
     const missing = USED.filter((name) => typeof parts[name] !== 'function');
     if (missing.length) throw new Error(`it has no ${missing.join(', ')}`);
+    const dir = path.join(root, 'schemas');
+    /** What is wrong with a contract artifact, as a list. */
+    parts.contractProblems = (name, data) => parts.artifactProblems(name, { dir, schema: JSON.parse(fs.readFileSync(path.join(dir, `${name}.schema.json`), 'utf8')) }, data);
     return { parts };
   } catch (e) {
     return { problem: `${KERNEL} at ${root} does not fit this version of the plugin: update both (${e.message})` };

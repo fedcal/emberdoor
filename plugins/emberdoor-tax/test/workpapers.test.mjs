@@ -212,3 +212,8 @@ test('a needed folder with nothing, or an empty file: 1; no folder, no file, a f
   for (const folder of ['none', 'empty', '..', '.']) assert.equal(p.run('records-index.mjs', '2026', '--folder', folder).code, 2, folder);
   assert.equal(p.run('records-index.mjs', '2026').code, 2);
 });
+
+test('the loader of the kernel is one file, the same as in emberdoor-economics', () => {
+  const at = (plugin) => fs.readFileSync(new URL(`../../${plugin}/lib/kernel-live.mjs`, import.meta.url), 'utf8');
+  assert.equal(at('emberdoor-tax'), at('emberdoor-economics'));
+});

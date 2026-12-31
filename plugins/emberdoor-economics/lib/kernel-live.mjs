@@ -23,9 +23,11 @@ function kernelRoot() {
 }
 
 const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs',
-  'contract-rules.mjs', 'signals.mjs', 'workpaper-make.mjs'];
-/** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
-const USED = ['artifactProblems', 'brief', 'checkRegister', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'loadDescriptions', 'cell', 'withPaper', 'noticesFor', 'paths', 'printJson', 'readRows', 'rowsFile', 'signalProblems', 'stateName', 'today'];
+  'contract-rules.mjs', 'signals.mjs', 'workpaper.mjs', 'workpaper-make.mjs'];
+/** What is called here, in emberdoor-economics and in emberdoor-tax: this is one file in both. A kernel without one of them would break half way, with the exit code of a finding. */
+const USED = ['artifactProblems', 'brief', 'cell', 'checkRegister', 'claimsInFile', 'clean', 'config', 'cut', 'defaultPluginsDir', 'fingerprint', 'isDate',
+  'isObject', 'latestWorkpaper', 'loadActs', 'loadDescriptions', 'noticesFor', 'paperId', 'paths', 'printJson', 'readRows', 'readWorkpaper', 'rowsFile',
+  'signalProblems', 'stateName', 'today', 'verifyWorkpaper', 'withPaper'];
 
 async function loadKernel() {
   const root = kernelRoot();
