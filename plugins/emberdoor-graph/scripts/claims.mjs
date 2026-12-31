@@ -2,7 +2,8 @@
 /**
  * No sentence may say the project graph saves tokens until a measured run exists, and then only with
  * a link to it. A sentence is a claim when it holds "graph", a saving word and "token"; on the graph's own
- * pages, where "it" is the graph, the word is not needed.
+ * pages, where "it" is the graph, the word is not needed. This is a list of words in two languages: a claim in other
+ * words passes it, so a clean result is no proof that nobody makes one.
  *
  *   node claims.mjs [--root <repository>]     exit 0 none · 1 claims named by file:line · 2 nothing read
  */
@@ -14,9 +15,9 @@ const NAMES_GRAPH = /\bgraph|\bgrafo/i;
 const OWN_PAGE = /(?:^|\/)emberdoor-graph\/|\/plugins\/graph\.mdx?$/;
 // `\b` knows no accented letter, so the ends of a word are written out.
 const SAVES = [
-  'fewer|less|smaller|lighter|cheaper|thrift\\w*|frugal\\w*|sav(?:e|es|ed|ing|ings)|spar(?:e|es|ed|ing)|half|halv\\w*|third|quarter|fraction',
+  'fewer|less|smaller|lighter|cheaper|thrift\\w*|frugal\\w*|sav(?:e|es|ed|ing|ings)|spar(?:e|es|ed|ing)|half|halv\\w*|third|quarter|tenth|fraction|few|low',
   '(?:reduc|decreas|shrink|shrank|minimi[sz]|lower|trim|slash|drop|cut|econom|conserv|optimi[sz]|efficien)\\w*',
-  'meno|minor\\w*|metà|terzo|quarto|legger\\w*|(?:risparmi|riduc|ridu[rz]|ridott|dimezz|abbass|tagli|diminu|allegger|contien|ottimizz|minimizz|accorci)\\w*',
+  'meno|minor\\w*|metà|terzo|quarto|decimo|poch[io]|basso|cal(?:a|ano|are|ato|ati)|legger\\w*|(?:risparmi|riduc|ridu[rz]|ridott|dimezz|abbass|tagli|diminu|allegger|contien|ottimizz|minimizz|accorci)\\w*',
 ].join('|');
 const TOKENS = /(?<!\p{L})tokens?(?!\p{L})/iu;
 const SAVING = new RegExp(`(?<!\\p{L})(?:${SAVES})(?!\\p{L})|\\d\\s?%|(?<![\\p{L}\\d])\\d+(?:x|×)`, 'iu');
@@ -88,7 +89,7 @@ export function repositoryTexts(root) {
     return e.isFile() ? [rel] : [];
   });
   const read = (f) => /(?:^|\/)README[^/]*\.md$/i.test(f) || (/^plugins\//.test(f) && /\.mdx?$/.test(f)) || (/^plugins\/[^/]+\/(?:data|profiles|\.claude-plugin)\/.*\.json$/.test(f))
-    || (/^(?:site\/src|scripts\/data)\//.test(f) && /\.(?:mdx?|astro|[cm]?[jt]s|json)$/.test(f) && !/\/project\/(?:roadmap|changelog|decisions)\.mdx?$/.test(f));
+    || (/^(?:site\/src\/|scripts\/data\/|site\/astro\.config\.)/.test(f) && /\.(?:mdx?|astro|[cm]?[jt]s|json)$/.test(f) && !/\/project\/(?:roadmap|changelog|decisions)\.mdx?$/.test(f));
   return walk('').filter((f) => read(f) || f === '.claude-plugin/marketplace.json');
 }
 

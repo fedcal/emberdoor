@@ -106,9 +106,11 @@ test('REQ-GRAPH-011: every README, site page and plugin page is read, and a page
   ]);
 });
 
-test('REQ-GRAPH-011: a saving is a claim in other words too, in both languages and wherever the site takes its text', () => {
+// The check is a list of words. It finds the wordings below and those like them, and another one can still pass it.
+test('REQ-GRAPH-011: a saving is a claim in other words too (a list of words, not a proof), in both languages and wherever the site takes its text', () => {
   const claims = [
     'The graph decreases tokens by a lot.', 'The graph shrinks your token use.', 'The graph minimises tokens.', 'The graph spares you tokens.', 'The graph is token-efficient.', 'The graph is lighter on tokens.',
+    'The graph spends a tenth of the tokens.', 'The graph keeps token use low.', 'Il grafo usa un decimo dei token.', 'Con il grafo i token calano.', 'Il grafo fa spendere pochi token.',
     'The graph lowers token use.', 'The graph trims tokens.', 'The graph saves tokens.', 'Tokens drop with the graph.',
     'Il grafo abbassa i token.', 'Il grafo taglia i token.', 'Con il grafo i token costano la metà.', 'Il grafo diminuisce i token.', 'Con il grafo spendi meno token.', 'Il grafo risparmia token.', 'Il grafo dimezza i token.', 'Il grafo riduce i token.', 'Il grafo alleggerisce il consumo di token.',
   ];
@@ -116,7 +118,7 @@ test('REQ-GRAPH-011: a saving is a claim in other words too, in both languages a
   const root = project({ 'README.md': `${[...claims, ...fair].join('\n\n')}\n` });
   assert.deepEqual(unbackedClaims(root, ['README.md']), claims.map((_, i) => `README.md:${i * 2 + 1}`));
   const text = '{ "a": "The project graph reduces tokens by 70%." }\n';
-  const places = ['site/src/data/departments.json', 'site/src/components/Home.astro', 'site/src/i18n/en.ts', 'scripts/data/plugin-readmes.json', 'plugins/emberdoor-pmo/.claude-plugin/plugin.json', 'plugins/emberdoor-core/data/departments.json', 'plugins/emberdoor-core/profiles/full.json', '.claude-plugin/marketplace.json'];
+  const places = ['site/astro.config.mjs', 'site/src/data/departments.json', 'site/src/components/Home.astro', 'site/src/i18n/en.ts', 'scripts/data/plugin-readmes.json', 'plugins/emberdoor-pmo/.claude-plugin/plugin.json', 'plugins/emberdoor-core/data/departments.json', 'plugins/emberdoor-core/profiles/full.json', '.claude-plugin/marketplace.json'];
   const tree = project(Object.fromEntries(places.map((p) => [p, text])));
   assert.deepEqual(unbackedClaims(tree, repositoryTexts(tree)).sort(), places.map((p) => `${p}:1`).sort());
 });
