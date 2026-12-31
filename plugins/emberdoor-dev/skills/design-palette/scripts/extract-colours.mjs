@@ -4,9 +4,10 @@
 //
 // Usage: node extract-colours.mjs [folder] [--exclude <path>]... [--json report.json]
 //
-// Read: CSS, SCSS, Sass, Less, PostCSS; the styles of HTML, Vue, Svelte and Astro files; JavaScript and TypeScript
-// (a Tailwind theme, a theme object, styles in a template); design-token JSON; Android colour resources, Apple
-// colour sets, Flutter `Color(0x...)`. Everything else that may hold a colour is named as NOT READ.
+// Read: CSS, SCSS, Sass, Less, PostCSS; SVG; the styles, attributes and scripts of HTML, Vue, Svelte and Astro files and of
+// server templates (PHP, ERB, Twig, Jinja, Handlebars, Razor and others); JavaScript and TypeScript (a Tailwind theme, a
+// theme object, styles in a template); classes such as `bg-[#ff0000]`; design-token JSON and other JSON with a colour in it; Android colour resources, Apple
+// colour sets, Flutter `Color(0x...)`. Another file with a colour in it is named as NOT READ. Pictures are not opened.
 //
 // Exit codes: 0 everything that may hold a colour was read; 2 a part was not, or there was no colour at all.
 
@@ -15,19 +16,25 @@ import path from 'node:path';
 import process from 'node:process';
 import { isMain, parseCssColor } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
+import { arbitraryClasses } from '../../design-tokens/scripts/tailwind-classes.mjs';
 import { separation, toHex } from './palette-color.mjs';
 
 const NEAR = 0.02; // Emberdoor's judgement: two colours this close in OKLab were meant to be one
 const MAX_BYTES = 2 * 1024 * 1024;
 const SHOWN = 6;
 const STYLE = new Set(['.css', '.scss', '.sass', '.less', '.pcss', '.postcss']);
-const MARKUP = new Set(['.html', '.htm', '.vue', '.svelte', '.astro']);
+/** Pages that a server fills in: read like HTML, with the code between their marks read like a script. */
+export const TEMPLATES = ['.php', '.phtml', '.erb', '.ejs', '.twig', '.jinja', '.jinja2', '.j2', '.njk', '.liquid', '.hbs', '.handlebars', '.mustache', '.cshtml', '.razor', '.jsp', '.ftl', '.tpl', '.heex', '.leex'];
+const MARKUP = new Set(['.html', '.htm', '.vue', '.svelte', '.astro', '.svg', ...TEMPLATES]);
 const SCRIPTS = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx']);
 /** Styling methods that are seen and not read. The pattern says when such a file holds a colour at all. */
 const UNREAD = {
   '.styl': ['Stylus', /./], '.swift': ['Swift colours', /\b(UI|NS)?Color\s*\(/], '.kt': ['Kotlin colours', /\bColor\s*\(/],
   '.xaml': ['XAML', /#[0-9a-f]{6,8}\b|Brush/i], '.qml': ['QML', /\bcolor\s*:/], '.storyboard': ['Apple storyboard', /<color\b/], '.xib': ['Apple interface file', /<color\b/],
 };
+/** Other languages: a colour in quotes, or in a style, says that the file holds one. */
+const OTHER = new Set(['.py', '.java', '.go', '.rb', '.cs', '.c', '.cc', '.cpp', '.h', '.hpp', '.m', '.mm', '.rs', '.scala', '.groovy', '.lua', '.r', '.ex', '.exs', '.sql', '.json', '.yaml', '.yml', '.toml', '.xml', '.ini', '.properties', '.pug', '.haml', '.slim', '.mdx']);
+const HOLDS_COLOUR = /["'\s:=]#(?:[0-9a-f]{6}|[0-9a-f]{8})["'\s;,)]|colou?r["']?\s*[:=]\s*["']?#[0-9a-f]{3,8}\b/i;
 export const HEX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/gi;
 export const FUNCTION = /\b(?:rgba?|hsla?|oklch|oklab)\((?:[^()]|\((?:[^()])*\))*\)/gi;
 const COMPUTED = /\b(?:color-mix|color|lab|lch|hwb|darken|lighten|saturate|desaturate|fade|mix|tint|shade|scale-color|adjust-color|adjust-hue|color\.(?:adjust|scale|change|mix)|theme)\(/i;
@@ -57,15 +64,20 @@ function fromStyle(text, at, note, offset = 0) {
   for (const m of text.matchAll(/([$@]?-{0,2}[a-zA-Z_][\w-]*)\s*:\s*([^;{}\n]+(?:\n(?!\s*[\w$@-]+\s*:)[^;{}]*)?)/g)) {
     const [, name, value] = m;
     if (!COLOUR_PROPERTY.test(name)) continue;
-    const from = offset + m.index + m[0].length - value.length;
-    let rest = value;
-    for (const re of [FUNCTION, HEX]) rest = rest.replace(re, (literal, i) => { const c = readable(literal); if (c) note.colour(c, at(from + i), name); else note.unread('computed colour or another colour space', at(from + i), literal); return ' '.repeat(literal.length); });
-    const computed = COMPUTED.exec(rest);
-    if (computed && !/^--?[\w-]*font|url/i.test(name)) note.unread('computed colour or another colour space', at(from + computed.index), value.trim().slice(0, 50));
-    for (const v of rest.matchAll(/var\(\s*(--[\w-]+)|(?<![\w-])([$@][\w-]+)/g)) note.uses(v[1] ?? v[2], at(from + v.index), name);
-    for (const word of rest.matchAll(/(?<![\w$@.-])[a-z]{3,}(?![\w(-])/gi)) if (!/^(transparent|currentcolor|inherit|none)$/i.test(word[0])) { const c = readable(word[0].toLowerCase()); if (c) note.colour(c, at(from + word.index), name); }
+    fromValue(value, offset + m.index + m[0].length - value.length, name, at, note);
   }
 }
+
+/** One value: its colours, the variables it uses and what is computed. */
+function fromValue(value, from, name, at, note) {
+  let rest = value;
+  for (const re of [FUNCTION, HEX]) rest = rest.replace(re, (literal, i) => { const c = readable(literal); if (c) note.colour(c, at(from + i), name); else note.unread('computed colour or another colour space', at(from + i), literal); return ' '.repeat(literal.length); });
+  const computed = COMPUTED.exec(rest);
+  if (computed && !/^--?[\w-]*font|url/i.test(name)) note.unread('computed colour or another colour space', at(from + computed.index), value.trim().slice(0, 50));
+  for (const v of rest.matchAll(/var\(\s*(--[\w-]+)|(?<![\w-])([$@][\w-]+)/g)) note.uses(v[1] ?? v[2], at(from + v.index), name);
+  for (const word of rest.matchAll(/(?<![\w$@.-])[a-z]{3,}(?![\w(-])/gi)) { const c = named(word[0]); if (c) note.colour(c, at(from + word.index), name); }
+}
+const named = (word) => (/^[a-z]{3,}$/i.test(word) && !/^(transparent|currentcolor|inherit|none)$/i.test(word) ? readable(word.toLowerCase()) : null);
 
 function fromMarkup(text, at, note) {
   const clean = text.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
@@ -74,17 +86,45 @@ function fromMarkup(text, at, note) {
     fromStyle(blank(m[2], { line: /lang=/.test(m[1]) }), at, note, m.index + m[1].length);
   }
   for (const m of clean.matchAll(/\bstyle\s*=\s*("|')([\s\S]*?)\1/g)) fromStyle(m[2], at, note, m.index + m[0].length - m[2].length - 1);
+  // Attributes that hold a colour: those of SVG, the old ones of HTML and the colour of the browser's bar.
+  for (const m of clean.matchAll(/\s(fill|stroke|stop-color|flood-color|lighting-color|bgcolor|color)\s*=\s*(["'])([^"'{}<$]*)\2/gi)) fromValue(m[3], m.index + m[0].length - m[3].length - 1, m[1].toLowerCase(), at, note);
+  for (const m of clean.matchAll(/<meta\b[^>]*name\s*=\s*["']?theme-color[^>]*>/gi)) { const c = /content\s*=\s*["']([^"']+)/i.exec(m[0]); if (c) fromValue(c[1], m.index + c.index, 'theme-color', at, note); }
+  const code = [/(<script\b(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)<\/script>/gi, /(<\?(?:php|=)?)([\s\S]*?)(?:\?>|$)/gi, /(<%[=-]?)([\s\S]*?)%>/g, /(\{%-?)([\s\S]*?)%\}/g];
+  for (const re of code) for (const m of clean.matchAll(re)) if (!/^<\?xml/i.test(m[0])) fromScript(m[2], (i) => at(m.index + m[1].length + i), note);
 }
 
 /** The nearest `key:` before a value: `primary`, or `error` for `error: { main: '#d32f2f' }`. */
 const keyBefore = (text, i) => [...text.slice(Math.max(0, i - 160), i).matchAll(/["']?([\w-]+)["']?\s*:/g)].slice(-3).map((m) => m[1]).join('-') || 'value';
 
+/** Words that are a colour and also something else count only where a name says that a colour stands here. */
+const COLOUR_KEY = /colou?r|palette|theme|background|\bbg|fill|stroke|border|outline|shadow|surface|\bink\b|accent|brand|primary|secondary|gradient/i;
+
+/** The names of the objects that a place stands in: `theme-palette` in `theme = { palette: { x: 'red' } }`. */
+function objectsAround(text, i) {
+  const names = [];
+  for (let k = i - 1, depth = 0; k >= Math.max(0, i - 3000); k -= 1) {
+    if (text[k] === '}') depth += 1;
+    else if (text[k] === '{' && (depth -= 1) < 0) { depth = 0; names.push(/([\w$-]+)["']?\s*[:=(]\s*[[(]?\s*$/.exec(text.slice(Math.max(0, k - 60), k))?.[1] ?? ''); }
+  }
+  return names.join('-');
+}
+
 function fromScript(text, at, note) {
   const clean = blank(text, { line: true });
-  for (const m of clean.matchAll(/(["'])((?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^"'\n]*\)))\1/gi)) {
-    const c = readable(m[2]);
-    if (c) note.colour(c, at(m.index), keyBefore(clean, m.index)); else if (/\(/.test(m[2])) note.unread('computed colour or another colour space', at(m.index), m[2]);
+  for (const m of clean.matchAll(/(["'])((?:\\.|(?!\1)[^\\\n])*)\1/g)) {
+    const [, , value] = m;
+    const from = m.index + 1;
+    if (/^#[0-9a-f]{3,8}$/i.test(value) || /^(?:rgba?|hsla?|oklch|oklab)\([^]*\)$/i.test(value)) {
+      const c = readable(value);
+      if (c) note.colour(c, at(from), keyBefore(clean, m.index)); else if (/\(/.test(value)) note.unread('computed colour or another colour space', at(from), value);
+      continue;
+    }
+    const key = /([\w$-]+)["']?\s*[:=]\s*\{?\s*$/.exec(clean.slice(Math.max(0, m.index - 60), m.index))?.[1];
+    if (!key) continue;
+    if (named(value)) { if (COLOUR_KEY.test(key) || COLOUR_KEY.test(objectsAround(clean, m.index))) note.colour(named(value), at(from), key); else note.unread('word that is also a colour name', at(from), `${key}: ${value}`); continue; }
+    if (COLOUR_PROPERTY.test(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)) && !/^[$-]/.test(key)) fromValue(value, from, key, at, note);
   }
+  for (const m of clean.matchAll(/([\w$-]*colou?r[\w$-]*)["']?\s*[:=]\s*(0x[0-9a-f]{6})\b/gi)) note.unread('colour written as a number', at(m.index), `${m[1]}: ${m[2]}`);
   for (const m of clean.matchAll(/`((?:\\.|[^`\\])*)`/g)) if (/[\w-]+\s*:\s*[^;`]+;/.test(m[1])) fromStyle(m[1], at, note, m.index + 1);
 }
 
@@ -92,7 +132,8 @@ const fromAndroid = (text, at, note) => { for (const m of text.matchAll(/<color\
   const h = m[2].slice(1); // Android writes the opacity first
   const c = readable(h.length === 8 ? `#${h.slice(2)}${h.slice(0, 2)}` : h.length === 4 ? `#${h.slice(1)}${h[0]}` : m[2]);
   if (c) note.colour(c, at(m.index), m[1]); } };
-const fromFlutter = (text, at, note) => { for (const m of blank(text, { line: true }).matchAll(/(\w+)?\s*[=:]?\s*(?:const\s+)?Color\(\s*0x([0-9a-f]{8})\s*\)/gi)) note.colour(readable(`#${m[2].slice(2)}${m[2].slice(0, 2)}`), at(m.index), m[1] ?? 'value'); };
+/** Finds `Color(0x...)` first and looks back for its name: the other way round is slow on a long file. */
+const fromFlutter = (text, at, note) => { const clean = blank(text, { line: true }); for (const m of clean.matchAll(/\bColor\(\s*0x([0-9a-f]{8})\s*\)/gi)) note.colour(readable(`#${m[1].slice(2)}${m[1].slice(0, 2)}`), at(m.index), /(\w+)\s*[=:]\s*(?:const\s+)?$/.exec(clean.slice(Math.max(0, m.index - 80), m.index))?.[1] ?? 'value'); };
 
 function fromColourSet(text, file, note) {
   const part = (v) => (/^0x/i.test(v) ? parseInt(v, 16) : /\./.test(v) ? Number(v) * 255 : Number(v));
@@ -105,11 +146,14 @@ function fromColourSet(text, file, note) {
 }
 const fromTokens = (text, at, note) => { for (const m of text.matchAll(/"([\w$-]+)"\s*:\s*"(#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^"]*\))"/gi)) { const c = readable(m[2]); if (c) note.colour(c, at(m.index), m[1].startsWith('$') ? keyBefore(text, m.index) : m[1]); } };
 
+/** Any other JSON: only whole strings of six or eight digits, because `"#1234"` may be the number of an issue. */
+const fromJson = (text, at, note) => { for (const m of text.matchAll(/"(#(?:[0-9a-f]{6}|[0-9a-f]{8}))"/gi)) note.colour(readable(m[1]), at(m.index), keyBefore(text, m.index)); };
+
 /** The reader of one file, or null when it is no place for colours. */
 function readerOf(file) {
   const ext = path.extname(file).toLowerCase();
   if (STYLE.has(ext)) return (t, at, note) => fromStyle(blank(t, { line: ext !== '.css' }), at, note);
-  if (MARKUP.has(ext)) return (t, at, note) => { fromMarkup(t, at, note); if (ext !== '.html' && ext !== '.htm') for (const m of t.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi)) fromScript(m[2], (i) => at(m.index + m[1].length + i), note); };
+  if (MARKUP.has(ext)) return fromMarkup;
   if (SCRIPTS.has(ext)) return fromScript;
   if (ext === '.dart') return fromFlutter;
   if (/\.colorset\/Contents\.json$/.test(file)) return (t, at, note) => fromColourSet(t, file, note);
@@ -127,8 +171,9 @@ export function extract(root, { exclude = [] } = {}) {
   closed.forEach((dir) => say('folder that could not be opened', dir));
   let read = 0;
   for (const file of files.sort()) {
-    const reader = readerOf(file);
-    const other = UNREAD[path.extname(file).toLowerCase()];
+    let reader = readerOf(file);
+    const ext = path.extname(file).toLowerCase();
+    const other = UNREAD[ext] ?? (OTHER.has(ext) ? [`colour in a ${ext} file`, HOLDS_COLOUR] : null);
     if (!reader && !other) continue;
     const skip = leftOut(file, { drop });
     if (skip) { left[skip] = (left[skip] ?? 0) + 1; continue; }
@@ -140,6 +185,7 @@ export function extract(root, { exclude = [] } = {}) {
       if (stat.size > MAX_BYTES) { say('file over 2 MB', file); continue; }
       text = readFileSync(full, 'utf8').replace(/\r\n/g, '\n');
     } catch (e) { if (e.code !== 'ENOENT') say('file that could not be opened', file); continue; }
+    if (!reader && ext === '.json') { if (!HOLDS_COLOUR.test(text)) continue; reader = fromJson; }
     if (!reader) { if (other[1].test(text)) say(other[0], file); continue; }
     read += 1;
     const at = lineCounter(text);
@@ -156,7 +202,8 @@ export function extract(root, { exclude = [] } = {}) {
       unread(what, line, value) { say(what, `${file}:${line}`, value); },
     };
     try { reader(text, at, note); } catch (e) { say('file that could not be understood', `${file} (${e.message.slice(0, 60)})`); }
-    if (MARKUP.has(path.extname(file)) || /\.[jt]sx$/.test(file)) for (const m of text.matchAll(TAILWIND)) classes.push({ file, line: at(m.index), text: m[0], name: `--color-${m[1]}` });
+    if (MARKUP.has(ext) || SCRIPTS.has(ext)) for (const a of arbitraryClasses(text)) for (const re of [HEX, FUNCTION]) for (const l of a.value.matchAll(re)) { const c = readable(l[0]); if (c) note.colour(c, at(a.at), a.utility); else note.unread('computed colour or another colour space', at(a.at), a.text); }
+    if (MARKUP.has(ext) || /\.[jt]sx$/.test(file)) for (const m of text.matchAll(TAILWIND)) classes.push({ file, line: at(m.index), text: m[0], name: `--color-${m[1]}` });
   }
   const usedThrough = (list) => { for (const r of list) for (const hex of new Set(names.get(r.name) ?? [])) { const c = colours.get(hex); c.uses.push({ file: r.file, line: r.line, name: r.property, through: r.name }); rolesOf(r.property).forEach((x) => c.roles.add(x)); } };
   usedThrough(references);
@@ -184,7 +231,7 @@ function print(r) {
   for (const g of r.groups) console.log(`SAME INTENT?  ${g.join(', ')}: closer than ${NEAR} in OKLab. Ask which one is meant; do not pick in silence`);
   for (const [what, places] of Object.entries(r.unread)) console.error(`NOT READ  ${what}: ${some(places)}`);
   if (!r.colours.length) console.error('NOT READ  no colour was found in this folder');
-  console.log('A role is read from a name or a property. In JavaScript only values in quotes are seen, not a colour that is put together while the program runs.');
+  console.log('A role is read from a name or a property. In code only values in quotes are seen, not a colour that is put together while the program runs. Colours inside pictures are not read, except SVG.');
 }
 
 function main(argv) {

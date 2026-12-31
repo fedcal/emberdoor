@@ -49,10 +49,11 @@ teal *is* calm stays a judgement: say so. Each seed then goes through the steps 
 node "${CLAUDE_SKILL_DIR}/scripts/extract-colours.mjs" . --json colours.json
 ```
 
-It reads CSS, SCSS, Sass, Less, the styles in HTML, Vue, Svelte and Astro, JavaScript and TypeScript themes (Tailwind
-included), design-token JSON, Android resources, Apple colour sets and Flutter. For each colour: how often, where, and
-the roles its names and properties suggest. `SAME INTENT?` groups colours closer than 0.02: ask which one is meant.
-`NOT READ` names the rest, for example Stylus, a colour computed by a function, or a class of Tailwind's own palette.
+It reads CSS, SCSS, Sass, Less, SVG, the styles, attributes and scripts of HTML, Vue, Svelte, Astro and server templates
+(PHP, Twig, ERB and others), JavaScript and TypeScript themes (Tailwind and its `bg-[#0b5fff]` included), JSON, Android
+resources, Apple colour sets and Flutter. For each colour: how often, where, and the roles its names and properties suggest. `SAME INTENT?` groups colours closer than 0.02: ask which one is meant.
+`NOT READ` names the rest, and the exit code is 2: Stylus, a Python file with a colour in it, a colour computed by a
+function, a word such as `red` where nothing says that it is a colour, or a class of Tailwind's own palette.
 
 ## Series of a chart
 

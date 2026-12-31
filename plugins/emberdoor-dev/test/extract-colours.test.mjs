@@ -98,3 +98,47 @@ test('vendored files are left out and counted', () => {
   assert.equal(r.report.colours.length, 1);
   assert.match(r.all, /Left out: 1 vendored/);
 });
+
+describe('colours that were passed over in silence', () => {
+  const hexes = (files) => { const r = run(files); return { ...r, list: r.report.colours.map((c) => c.hex).sort() }; };
+  test('a colour by its name in a JavaScript theme, a border and an attribute', () => {
+    const r = hexes({ 'theme.ts': "export const theme = { palette: { primary: 'rebeccapurple' }, border: '1px solid #cccccc' };\n", 'A.tsx': 'export const A = () => <path fill="tomato" style={{ background: "linear-gradient(#000, gold)" }} />;\n' });
+    assert.deepEqual(r.list, ['#000000', '#663399', '#cccccc', '#ff6347', '#ffd700']);
+    assert.equal(r.code, 0, r.all);
+  });
+  test('a word that is also a colour, where nothing says so, is not counted and is said', () => {
+    const r = hexes({ 'a.js': "const c = { color: '#111111' };\nconst team = { name: 'red' };\n" });
+    assert.deepEqual(r.list, ['#111111']);
+    assert.equal(r.code, 2);
+    assert.match(r.all, /NOT READ {2}word that is also a colour name: name: red at a\.js:2/);
+  });
+  test('SVG files, and SVG and old attributes inside a page', () => {
+    const r = hexes({ 'logo.svg': '<svg><style>.a{fill:#0b5fff}</style><path class="a"/><path fill="red" stroke="none"/><stop stop-color="rgb(1,2,3)"/></svg>\n', 'a.html': '<meta name="theme-color" content="#abcdef">\n<svg><path fill="#123456"/></svg>\n<script>const c = { color: "#654321" };</script>\n' });
+    assert.deepEqual(r.list, ['#010203', '#0b5fff', '#123456', '#654321', '#abcdef', '#ff0000']);
+    assert.equal(r.code, 0, r.all);
+  });
+  test('templates of a server: the page, its styles and the code in it', () => {
+    const r = hexes({ 'page.php': "<?php $brand = '#112233'; ?>\n<p style=\"color: #445566\" class=\"bg-[#778899]\">x</p>\n<style>.a { color: teal }</style>\n", 'mail.twig': "{% set ink = '#0a0b0c' %}\n<td bgcolor=\"#0d0e0f\">x</td>\n" });
+    assert.deepEqual(r.list, ['#008080', '#0a0b0c', '#0d0e0f', '#112233', '#445566', '#778899']);
+    assert.equal(r.code, 0, r.all);
+  });
+  test('a language with no reader is named when it holds a colour, and not when it holds none', () => {
+    const base = { 'a.css': 'a { color: #111 }\n' };
+    const r = run({ ...base, 'chart.py': "INK = '#ff8800'\n", 'Badge.java': 'String c = "#00ff00";\n', 'mail.pug': 'p(style="color:#ff0")\n', 'data.yaml': 'line: "#ff00aa"\n' });
+    assert.equal(r.code, 2);
+    for (const f of ['chart.py', 'Badge.java', 'mail.pug', 'data.yaml']) assert.match(r.all, new RegExp(`NOT READ .*${f.replace('.', '\\.')}`));
+    assert.equal(run({ ...base, 'a.py': 'x = 1\n' }).code, 0);
+  });
+  test('any JSON is read for whole colours, and the number of an issue is not one', () => {
+    const r = hexes({ 'chart.json': '{"series":["#ff00aa","#1234"],"issue":"#123"}\n' });
+    assert.deepEqual(r.list, ['#ff00aa']);
+    assert.equal(r.code, 0, r.all);
+  });
+  test('a number that may be a colour is said', () => { const r = run({ 'a.js': "const m = { color: 0xff0000, ink: '#111111' };\n" }); assert.equal(r.code, 2); assert.match(r.all, /NOT READ {2}colour written as a number: color: 0xff0000/); });
+  test('a long Dart file is read in no time, and the name of its colour is kept', () => {
+    const started = Date.now();
+    const r = run({ 'a.dart': `${'final wordWithoutAnyColourInIt = compute(anotherLongWord);\n'.repeat(12000)}static const Color brand = const Color(0xFF0B5FFF);\n` });
+    assert.equal(r.colour('#0b5fff').uses[0].name, 'brand', r.all);
+    assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
+  });
+});
