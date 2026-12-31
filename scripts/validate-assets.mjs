@@ -676,7 +676,7 @@ const driftGates = [
   } catch (e) { err(file, e.message); }
 }
 // ROADMAP M111 (REQ-CONS-ORG-017): a gate key that nobody registered is a gate that nothing evaluates.
-for (const plugin of fs.readdirSync(PLUGINS)) {
+for (const plugin of pluginFolders(PLUGINS)) {
   const dir = path.join(PLUGINS, plugin, 'playbooks');
   if (!fs.existsSync(dir)) continue;
   for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {

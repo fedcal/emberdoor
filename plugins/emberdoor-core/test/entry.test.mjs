@@ -17,6 +17,7 @@ after(() => fs.rmSync(root, { recursive: true, force: true }));
 /** Script -> arguments that end at once, write nothing and say something. */
 const STARTED = {
   'plugins/emberdoor-business/scripts/fleet-lint.mjs': ['--no-such-option'],
+  'plugins/emberdoor-business/scripts/engagement.mjs': ['no-such-verb'],
   'plugins/emberdoor-business/scripts/metric-compute.mjs': [],
   'plugins/emberdoor-pmo/scripts/jira-read.mjs': ['--no-such-option'],
   'scripts/contributors.mjs': ['--no-such-option'],

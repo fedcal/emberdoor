@@ -1,7 +1,7 @@
 ---
 name: engagement-status
 description: Say where the engagements of this project stand — the state, artifacts, open hand-overs and measured spend of one, everything that waits for the person, and what was forgotten across all of them. Use when somebody asks where the work is, what is blocked or what it has cost. Not for a status report to stakeholders on a delivery plan.
-allowed-tools: Read Grep Glob Bash
+allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep *)
 disallowed-tools: Write Edit
 argument-hint: "[engagement id]"
 user-invocable: true

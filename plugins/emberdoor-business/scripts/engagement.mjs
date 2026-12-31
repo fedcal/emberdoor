@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { startedDirectly } from '../lib/entry.mjs';
+
 const REL = path.join('scripts', 'engagement.mjs');
 
 export function coreScript(pluginRoot) {
@@ -21,7 +23,7 @@ export function coreScript(pluginRoot) {
   return best ? path.join(cache, best, REL) : null;
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const script = coreScript(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
   if (script) process.exitCode = spawnSync(process.execPath, [script, ...process.argv.slice(2)], { stdio: 'inherit' }).status ?? 2;
   else { console.error('could not measure: emberdoor-core with the engagement command is not installed beside this plugin'); process.exitCode = 2; }

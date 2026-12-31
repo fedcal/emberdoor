@@ -1,7 +1,7 @@
 ---
 name: staff-engagement
 description: Show who would work on an engagement — the agents of each department on it that are installed here, the departments that are missing, and those that the change manifest names and nobody listed — and compare it with the plan. Use after an engagement is proposed and before the first wave. Not for choosing models or for designing new roles.
-allowed-tools: Read Grep Glob Bash
+allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff *)
 disallowed-tools: Write Edit
 argument-hint: "<engagement id>"
 user-invocable: true

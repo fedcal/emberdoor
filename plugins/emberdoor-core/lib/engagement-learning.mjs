@@ -20,14 +20,17 @@ import { runGit } from './safe-git.mjs';
 
 const posix = (p) => p.split(path.sep).join('/');
 const TWICE = 2;
+/** What git gets from a record is a commit and never an option. */
+const SHA = /^[0-9a-f]{7,64}$/;
 
 export function captured(doc, root, to = 'HEAD') {
   const from = (doc.history ?? []).find((h) => h.to === 'accepted')?.commit;
   if (!from) return { unknown: 'the commit at the acceptance was not recorded, so what was captured since is not known' };
+  if (![from, to].every((c) => c === 'HEAD' || SHA.test(c))) return { unknown: 'a commit in the record is not one, so what was captured since is not known' };
   const p = paths(root);
   const [facts, runbooks] = [path.join(p.memory, 'facts'), p.runbooks].map((d) => `${posix(path.relative(root, d))}/`);
   try {
-    const files = String(runGit(root, ['diff', '--name-only', '--diff-filter=AM', '--relative', '-z', from, to, '--', facts, runbooks])).split('\0').filter((f) => f.endsWith('.md'));
+    const files = String(runGit(root, ['diff-tree', '-r', '--name-only', '--diff-filter=AM', '--relative', '-z', from, to, '--', facts, runbooks])).split('\0').filter((f) => f.endsWith('.md'));
     return { facts: files.filter((f) => f.startsWith(facts)), runbooks: files.filter((f) => f.startsWith(runbooks)) };
   } catch { return { unknown: 'git cannot say what changed since the acceptance' }; }
 }
