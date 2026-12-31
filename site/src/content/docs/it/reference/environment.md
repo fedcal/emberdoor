@@ -57,6 +57,7 @@ Usate dagli script di un checkout di Emberdoor e dalla CI. Non influiscono su un
 <!-- gen:internal -->
 | Variabile | Chi la imposta | Dove viene letta | Cosa fa |
 |---|---|---|---|
+| `EMBERDOOR_TODAY` | CI e script del repository | `plugins/emberdoor-dev/scripts/go/check.mjs`<br>`plugins/emberdoor-dev/scripts/react-next/check.mjs` | La data che i controlli dei pack `go` e `react-next` confrontano con la scadenza delle loro tabelle datate; se non impostata, è oggi. La impostano le prove. Una data nel passato fa sembrare attuale una tabella scaduta. |
 | `EMBERDOOR_LIB_URL` | CI e script del repository | `scripts/quickstart-timing.mjs` | `scripts/quickstart-timing.mjs` passa l'URL del file `lib/emberdoor.mjs` al proprio processo figlio. Strumento del repository; non per gli utenti. |
 | `GITHUB_STEP_SUMMARY` | CI e script del repository | `scripts/quickstart-timing.mjs` | File di GitHub Actions a cui `scripts/quickstart-timing.mjs` aggiunge la propria tabella, se impostato. |
 | `GITHUB_ACTIONS` | CI e script del repository | `scripts/refresh-lifecycle.mjs` | Impostata da GitHub Actions. `scripts/refresh-lifecycle.mjs` registra `verifiedOn` solo quando vale `true`, salva l'indirizzo dell'esecuzione (da `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` e `GITHUB_RUN_ID`) e stampa gli errori come annotazioni. |

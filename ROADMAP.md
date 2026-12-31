@@ -173,12 +173,12 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 3 of 61 | 5% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; two boxes of M194, the TypeScript agent, and one of M193 are ticked; its routing run and its reading by a person are open |
 | Phase 2 · Business departments | 37 of 80 | 46% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 13 of 40 | 33% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; six boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
-| Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
+| Phase 4 · Stacks and mobile | 26 of 29 | 90% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 1 of 61 | 2% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 1 of 5 | 20% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 334 of 1172 | 28% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. |
+| **All of §5** | 356 of 1172 | 30% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. |
 
 
 ---
@@ -4384,8 +4384,19 @@ modes before merge. This is measured by research-01 CW checks shipped moving fro
 
 **Exit criteria:**
 
-- [ ] Each CW check has fixtures for exit 0, 1 and 2. Heuristic rows never exit 0 as `pass`.
-- [ ] The pipeline template is valid under `actionlint`, or the `validate.yml` equivalent.
+- [x] Each CW check has fixtures for exit 0, 1 and 2. Heuristic rows never exit 0 as `pass`.
+      **Met:** `node --test plugins/emberdoor-dev/test/react-next-pack.test.mjs` printed 22 passed,
+      0 failed (2026-12-25): CW1 to CW11 and CW20 to CW22 are checks of the `react-next` pack and
+      CW19 is its `support` item, each with cases for 0, 1 and 2; on a clean project the ten
+      heuristic checks are all `review`. CW1 and CW2 knew three advisories only that day; since
+      2026-12-31 `references/react-advisories.json` holds the critical and high ones of the GitHub
+      Advisory Database, written by `scripts/refresh-react-advisories.mjs`. The pack was not run on a real project.
+- [x] The pipeline template is valid under `actionlint`, or the `validate.yml` equivalent. **Met:**
+      `actionlint` is not on the machine used, so the stand-in is
+      `node --test plugins/emberdoor-ops/test/deploy-templates.test.mjs`, which the `test` job of
+      `validate.yml` runs: 46 passed, 0 failed (2026-12-25), with `react-next.yml` checked for shape,
+      pinned actions, references between jobs and steps, and `bash -n` on each script. It does not
+      check expressions or action inputs, as `actionlint` would. The workflow has not run on GitHub.
 
 **Agents:** `appsec-reviewer`, `frontend-performance-engineer`, `pipeline-engineer`, `angular-engineer`
 (cross-review).
@@ -4427,8 +4438,12 @@ Dockerfile, both of which are missing today.
 
 **Exit criteria:**
 
-- [ ] The fixtures cover C8 and C9.
-- [ ] `govulncheck` output with no data exits 2.
+- [x] The fixtures cover C8 and C9. **Met:** `node --test plugins/emberdoor-dev/test/go-pack.test.mjs`
+      printed 17 passed, 0 failed (2026-12-25). C8 is the `support` item on the `go` line, C9 the
+      `toolchain` check against the dated patch table `references/go-toolchains.json`; each has cases
+      for 0, 1 and 2. Go is not installed on the machine that ran them.
+- [x] `govulncheck` output with no data exits 2.
+      **Met:** `node --test plugins/emberdoor-dev/test/go-pack.test.mjs`: the check asks for the exit code of the run as well, and a second independent review confirmed it with a real `govulncheck` (2026-12-31).
 
 **Agents:** `supply-chain-guardian`, `pipeline-engineer`.
 
@@ -4449,8 +4464,14 @@ measured by C12–C15 moving from **0 to 4**.
 
 **Exit criteria:**
 
-- [ ] An NU1905 fixture exits 2, never 0.
-- [ ] A `direct` mode below net10.0 is reported as transitive-blind.
+- [x] An NU1905 fixture exits 2, never 0. **Met:**
+      `node --test plugins/emberdoor-dev/test/dotnet-pack.test.mjs` printed 10 passed, 0 failed
+      (2026-12-25): the fixture exits 2 from `scripts/dotnet/check.mjs audit-report` and from
+      `emberdoor stacks check dotnet`. The assets file is written by the test in the shape restore
+      writes; the .NET SDK is not on the machine used.
+- [x] A `direct` mode below net10.0 is reported as transitive-blind. **Met:** the same run: `direct`
+      written out on net8.0 and net9.0, and `direct` by default, give a finding that says
+      "transitive-blind" (`check.mjs audit-settings`).
 
 **Agents:** `supply-chain-guardian`, `pipeline-engineer`.
 
@@ -4473,9 +4494,12 @@ and build checks. This is measured by JVM frameworks covered moving from **1 (Sp
 
 **Exit criteria:**
 
-- [ ] The research brief exists.
-- [ ] A `<source>1.8</source>` fixture recommends `<release>8</release>`.
-- [ ] A parent-POM override exits 2 (declared, not effective).
+- [x] The research brief exists.
+      **Met:** `docs/research/stacks/jvm-beyond-spring.md`; it is thin on framework conventions and says so (2026-12-31).
+- [x] A `<source>1.8</source>` fixture recommends `<release>8</release>`.
+      **Met:** `node --test plugins/emberdoor-dev/test/jvm-pack.test.mjs` (2026-12-31).
+- [x] A parent-POM override exits 2 (declared, not effective).
+      **Met:** `node --test plugins/emberdoor-dev/test/jvm-pack.test.mjs` (2026-12-31).
 
 **Agents:** `domain-researcher`, `spring-engineer`, `licence-analyst`.
 
@@ -4496,8 +4520,15 @@ a pipeline template and Trusted Publishing. This is measured by research-01 G12'
 
 **Exit criteria:**
 
-- [ ] Fixtures for C16–C19.
-- [ ] The template is linted.
+- [x] Fixtures for C16–C19. **Met:** `node --test plugins/emberdoor-dev/test/python-pack.test.mjs`
+      printed 12 passed, 0 failed (2026-12-25): C16 to C19 each have cases for 0, 1 and 2, and so has
+      Trusted Publishing. C19 only says "possible" and its clean answer is review, never pass.
+- [x] The template is linted. **Met:** `actionlint` is not on the machine used, so the stand-in is
+      `node --test plugins/emberdoor-ops/test/deploy-templates.test.mjs`, which the `test` job of
+      `validate.yml` runs: 46 passed, 0 failed (2026-12-25), with `python.yml` and
+      `python-release.yml` checked for shape, pinned actions, references between jobs and steps, and
+      `bash -n` on each script. It does not check expressions or action inputs, as `actionlint`
+      would. Neither workflow has run on GitHub.
 
 **Agents:** `python-engineer`, `fastapi-engineer`, `pipeline-engineer`.
 
@@ -4529,8 +4560,11 @@ and says so.
 
 **Exit criteria:**
 
-- [ ] Fixtures for every K-A row.
-- [ ] A manifest-only fixture states "source manifest; merged manifest not seen".
+- [x] Fixtures for every K-A row. **Met:** `node scripts/run-box-tests.mjs
+      plugins/emberdoor-mobile/test/android.test.mjs` printed "18 tests ran, 0 skipped, 0 failed: the box
+      holds (exit 0)"; the fixtures cover K-A1 to K-A10 (2026-12-25; fixtures only, no real project).
+- [x] A manifest-only fixture states "source manifest; merged manifest not seen". **Met:** the same command;
+      "a manifest-only project states that the merged manifest was not seen" asserts that exact text (2026-12-25).
 
 **Agents:** `appsec-reviewer`, `accessibility-engineer` (device-run limits, M-53), a new incubating
 mobile agent.
@@ -4557,7 +4591,10 @@ build processing and export-compliance state. Without it the K-I checks run at T
 
 **Exit criteria:**
 
-- [ ] Fixtures for every K-I row, including a binary plist that exits 2.
+- [x] Fixtures for every K-I row, including a binary plist that exits 2. **Met:**
+      `node scripts/run-box-tests.mjs plugins/emberdoor-mobile/test/ios.test.mjs` printed "11 tests ran,
+      0 skipped, 0 failed: the box holds (exit 0)"; "a binary property list is not measured" asserts exit 2
+      (2026-12-25; fixtures only, no real project).
 
 **Agents:** `appsec-reviewer`, `privacy-engineer` (read-only), `pipeline-engineer`.
 
@@ -4578,8 +4615,11 @@ K-R1–K-R3 and K-F1–K-F5 moving from **0 to 8**.
 
 **Exit criteria:**
 
-- [ ] Fixtures for every row.
-- [ ] K-R3 without `node_modules` exits 2.
+- [x] Fixtures for every row. **Met:** `node scripts/run-box-tests.mjs
+      plugins/emberdoor-mobile/test/cross-platform.test.mjs` printed "13 tests ran, 0 skipped, 0 failed: the
+      box holds (exit 0)"; the fixtures cover K-R1 to K-R3 and K-F1 to K-F5 (2026-12-25; no real project).
+- [x] K-R3 without `node_modules` exits 2. **Met:** the same command; the test "K-R3 without node_modules
+      exits 2" (2026-12-25).
 
 **Agents:** `appsec-reviewer`, `test-strategist`.
 
@@ -4610,8 +4650,12 @@ other than the preparer. A release plan never relies on a connector being presen
 
 **Exit criteria:**
 
-- [ ] A CJK keyword fixture over 100 bytes but under 100 characters exits 1.
-- [ ] A release plan with a "rollback" step for a store build exits 1.
+- [x] A CJK keyword fixture over 100 bytes but under 100 characters exits 1. **Met:**
+      `node scripts/run-box-tests.mjs plugins/emberdoor-mobile/test/store.test.mjs` printed "13 tests ran,
+      0 skipped, 0 failed: the box holds (exit 0)"; the test of that name uses 48 characters, 112 bytes
+      (2026-12-25).
+- [x] A release plan with a "rollback" step for a store build exits 1. **Met:** the same command; "a rollback
+      step for a store build exits 1" (2026-12-25). The plan is read by its words; fixtures only.
 
 **Agents:** `release-engineer`, `launch-strategist`, `compliance-engine` (read-only).
 
@@ -4620,12 +4664,16 @@ other than the preparer. A release plan never relies on a connector being presen
 #### Phase 4 gate
 
 - [ ] M44–M54 are released.
-- [ ] `emberdoor-mobile` is marked `incubating`, with coverage > 0.
-- [ ] `emberdoor-dev`'s new agents are marked incubating, in their frontmatter or their catalogue.
-- [ ] Every stack in §1 has at least one check, a pipeline template and a lifecycle entry.
+- [x] `emberdoor-mobile` is marked `incubating`, with coverage > 0.
+      **Met:** `marketplace.json`, `plugin.json`, and `node scripts/task-coverage.mjs emberdoor-mobile` printed 6 of 7 (2026-12-31).
+- [x] `emberdoor-dev`'s new agents are marked incubating, in their frontmatter or their catalogue.
+      **Met:** the description of `react-next-engineer` starts with `[incubating]`; the agents added for other milestones are not of this phase (2026-12-31).
+- [x] Every stack in §1 has at least one check, a pipeline template and a lifecycle entry.
+      **Met:** `node --test plugins/emberdoor-dev/test/phase4-stacks.test.mjs`, with the pack and template tests (2026-12-31).
 - [ ] Re-test R13 (the size of `emberdoor-dev`): record the agent count and owner overlap, and decide
       whether to split.
-- [ ] Every vertical's `emberdoor-core` range reads the current minor.
+- [x] Every vertical's `emberdoor-core` range reads the current minor.
+      **Met:** every dependency reads `^0.3.0` with the core at 0.3.10, checked on the files (2026-12-31).
 
 ### 5.7 Phase 5: Standards
 

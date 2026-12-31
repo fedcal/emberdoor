@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-31",
   "preRelease": true,
   "roadmap": {
-    "ticked": 334,
+    "ticked": 356,
     "total": 1172,
     "revised": "2026-12-31"
   },
@@ -16,7 +16,7 @@
     "seconds": 770
   },
   "gates": 26,
-  "pluginCount": 31,
+  "pluginCount": 32,
   "plugins": [
     {
       "id": "emberdoor-accounting",
@@ -96,7 +96,7 @@
       "version": "0.3.10",
       "status": "stable",
       "defaultEnabled": false,
-      "agents": 21,
+      "agents": 22,
       "skills": 26
     },
     {
@@ -152,6 +152,15 @@
       "defaultEnabled": false,
       "agents": 1,
       "skills": 3
+    },
+    {
+      "id": "emberdoor-mobile",
+      "slug": "mobile",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 1
     },
     {
       "id": "emberdoor-office",

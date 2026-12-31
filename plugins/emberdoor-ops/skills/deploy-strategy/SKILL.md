@@ -24,6 +24,16 @@ requests and limits (`kubernetes-engineer`), or for platforms whose rollout mech
 control — on Vercel, Netlify, Render or Railway, use the platform's immutable-deployment rollback
 and write the runbook around **that**, at step 5.
 
+**An installed store build cannot be rolled back.** For an Android or iOS app none of the three
+strategies applies. Halting a Google Play rollout leaves what is installed, and the documented remedy is
+a new release with a fixed bundle ([Play help](https://support.google.com/googleplay/android-developer/answer/6346149)).
+Halting a full release only gives new users the previous version
+([Play help](https://support.google.com/googleplay/android-developer/answer/16285429)). An Apple phased
+release can be paused; its page describes no revert
+([App Store Connect help](https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/);
+all read 2026-12-25). Plan a kill switch and a hotfix lane instead of a rollback runbook; the server behind
+the app is still covered by the steps below.
+
 ## Step 1 — Gather the inputs that decide the answer
 
 None of these are optional. Missing any one of them means you are guessing.

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-105 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
+107 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
 
 Agents write their artifact with the `blackboard_write` tool of the `emberdoor` MCP server, which validates it against the contract before the file lands at `.emberdoor/blackboard/<wave>/<agent>.json`. Contracts are listed in [Contracts](/en/reference/contracts/). "Max turns" is the `maxTurns` value in the file at generation time.
 
@@ -52,7 +52,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 
 ## emberdoor-dev
 
-21 agents. [Plugin page](/en/plugins/dev/)
+22 agents. [Plugin page](/en/plugins/dev/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `persistence-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `protocol-engineer` | `sonnet` | `medium` | 60 | all tools | memory: project |
 | `python-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
+| `react-next-engineer` | `sonnet` | `medium` | 70 | all tools | memory: project |
 | `security-architect` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `service-versioning-engineer` | `opus` | `high` | 100 | all tools | memory: project |
 | `solution-architect` | `opus` | `high` | 80 | all tools | memory: project |
@@ -94,12 +95,13 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `persistence-engineer` | Use for JPA/Hibernate correctness and performance — fetch strategies, N+1 detection, entity graphs, projections and DTO queries, optimistic locking, JDBC batching, second-level cache decisions, and knowing when to abandon JPA for jOOQ or plain SQL. Delegate here whenever an entity mapping, a repository method or a slow ORM-backed endpoint is in question. | `review.v1` → `.emberdoor/blackboard/<wave>/persistence-engineer.json` |
 | `protocol-engineer` | Use to pick a wire protocol and use it correctly — HTTP/1.1 vs HTTP/2 vs HTTP/3, REST maturity, gRPC, GraphQL, WebSocket, SSE, AMQP, Kafka, MQTT, CoAP — and to get transport and authorization mechanics right (TLS, mTLS, OAuth 2.x/OIDC flows, token binding). Cites the governing RFC or standard for every claim and states when each protocol is the wrong choice. Do not use for business payload design or for broker capacity planning. | `adr.v1` → `.emberdoor/blackboard/<wave>/protocol-engineer.json` |
 | `python-engineer` | Use for general-purpose Python application and library code that is not a FastAPI service — type hints and static typing with mypy/pyright, packaging and dependency management with pyproject.toml (uv, Poetry, Hatch, pip-tools), async/await and structured concurrency, error-handling architecture, performance profiling, and pytest test design. Delegate here before writing or reviewing any Python module, CLI tool, library, worker or batch/data-processing script. For FastAPI routers, Pydantic API schemas or async SQLAlchemy request sessions, use fastapi-engineer instead. | `review.v1` → `.emberdoor/blackboard/<wave>/python-engineer.json` |
+| `react-next-engineer` | Delegate here before changing what a Next.js app exposes to the client or where it checks authorization. For Angular use angular-engineer; for TypeScript with no React use typescript-engineer; for an adversarial security review use appsec-reviewer. | `review.v1` → `.emberdoor/blackboard/<wave>/react-next-engineer.json` |
 | `security-architect` | Use before freezing a design, whenever a new trust boundary appears (new integration, new tenant model, new public endpoint, new file upload, new queue consumer), and after any security incident. Produces risk.v1 artifacts. | `risk.v1` → `.emberdoor/blackboard/<wave>/security-architect.json` |
 | `service-versioning-engineer` | Use for compatibility across service boundaries — SemVer applied to services versus APIs, choosing between URI, media-type and header versioning, consumer-driven contract testing, deprecation windows with RFC 8594 Sunset and RFC 9745 Deprecation headers, coordinating a release that spans several services, and surviving database/API version skew during a rolling deploy. Delegate here before making any change that a different team's code can observe. | `adr.v1` → `.emberdoor/blackboard/<wave>/service-versioning-engineer.json` |
 | `solution-architect` | Use for decisions that are expensive to reverse — component boundaries, consistency and state models, runtime and deployment topology, build-vs-buy, technology selection. Drives backwards from ISO/IEC 25010 quality attributes to structure, forces at least two genuinely different options, scores them against weighted attributes and emits an adr.v1 artifact plus a fitness function per decision. Do not use for writing code, tuning a query, or designing a payload. | `adr.v1` → `.emberdoor/blackboard/<wave>/solution-architect.json` |
 | `spring-engineer` | Use for Spring Boot 3 application code — package structure, dependency injection, configuration binding, transaction boundaries, Bean Validation, RFC 9457 error handling, Testcontainers integration tests, virtual-threads vs reactive choices, Actuator and graceful shutdown. Delegate here before writing or reviewing any controller, service, or Spring configuration class. | `review.v1` → `.emberdoor/blackboard/<wave>/spring-engineer.json` |
 | `supply-chain-guardian` | Use before a release, when adding a dependency, when a CVE lands, or when hardening CI. | `review.v1` → `.emberdoor/blackboard/<wave>/supply-chain-guardian.json` |
-| `typescript-engineer` | Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces (React, Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts or .tsx files, or when moving JavaScript to TypeScript. For a package that depends on @angular/core, use angular-engineer instead. | `review.v1` → `.emberdoor/blackboard/<wave>/typescript-engineer.json` |
+| `typescript-engineer` | Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces without React or Angular (Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts files, or when moving JavaScript to TypeScript. For React or Next.js and .tsx files use react-next-engineer, for React Native mobile-engineer (emberdoor-mobile), and for a package that depends on @angular/core angular-engineer. | `review.v1` → `.emberdoor/blackboard/<wave>/typescript-engineer.json` |
 | `ux-architect` | Use before building a flow, when a flow has high abandonment, when a form is painful, or when a design system is drifting. Not for WCAG conformance testing, visual branding or performance budgets. | `review.v1` → `.emberdoor/blackboard/<wave>/ux-architect.json` |
 
 ## emberdoor-quality
@@ -413,6 +415,18 @@ This plugin has no agents.
 0 agents. [Plugin page](/en/plugins/games/)
 
 This plugin has no agents.
+
+## emberdoor-mobile
+
+1 agent. [Plugin page](/en/plugins/mobile/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `mobile-engineer` | `sonnet` | `medium` | 60 | all tools | memory: project |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `mobile-engineer` | Delegate here before a store submission or when writing a mobile release plan. It uploads and publishes nothing. For an adversarial security review use appsec-reviewer; for web React or Angular use the web engineers. | `review.v1` → `.emberdoor/blackboard/<wave>/mobile-engineer.json` |
 
 ## emberdoor-office
 

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-138 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
+139 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
@@ -682,6 +682,24 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `verify-game` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+
+## emberdoor-mobile
+
+1 skills. [Plugin page](/en/plugins/mobile/)
+
+| Skill | Invocation | Example |
+|---|---|---|
+| `check-mobile` | `/emberdoor-mobile:check-mobile [project folder]` | `/emberdoor-mobile:check-mobile ./my-app` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `check-mobile` | Use before a store submission or when writing a mobile release plan. It reads repository files only; it uploads and publishes nothing. | project folder -> findings per row, exit 0/1/2 |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `check-mobile` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`; Disallowed tools: `mcp__*` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 

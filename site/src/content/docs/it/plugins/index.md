@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-Emberdoor include 31 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `emberdoor-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Emberdoor include 32 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `emberdoor-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -22,7 +22,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
-| [`emberdoor-dev`](/it/plugins/dev/) | Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità. | stabile | no | 21 | 26 |
+| [`emberdoor-dev`](/it/plugins/dev/) | Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità. | stabile | no | 22 | 26 |
 | [`emberdoor-quality`](/it/plugins/quality/) | Strategia di test, test di contratto ed end-to-end, prestazioni, osservabilità e affidabilità. | stabile | no | 6 | 5 |
 | [`emberdoor-workflow`](/it/plugins/workflow/) | Abitudini di ingegneria per qualsiasi stack: design, pianificazione, test prima del codice, debug, revisione e chiusura di un branch. | in incubazione | no | 1 | 7 |
 | [`emberdoor-ops`](/it/plugins/ops/) | Consegna e rilascio: pipeline, container, Kubernetes, Terraform, cloud e rilasci. | stabile | no | 6 | 5 |
@@ -34,6 +34,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 | [`emberdoor-service`](/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. | in incubazione | no | 1 | 1 |
 | [`emberdoor-platforms`](/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. | in incubazione | no | 2 | 1 |
 | [`emberdoor-games`](/it/plugins/games/) | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. | in incubazione | no | 0 | 1 |
+| [`emberdoor-mobile`](/it/plugins/mobile/) | In incubazione. Controlli per Android, iOS, React Native, Flutter, schede degli store e piani di rilascio. | in incubazione | no | 1 | 1 |
 | [`emberdoor-office`](/it/plugins/office/) | Mostra quali agenti lavorano, con quale strumento e chi aspetta. Guarda e basta. | in incubazione | no | 0 | 1 |
 
 ## Reparti economici e di gestione

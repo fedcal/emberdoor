@@ -27,18 +27,18 @@ The list comes from the [README](https://github.com/fedcal/emberdoor/blob/main/R
 
 ## What exists today
 
-31 plugins ship, each one a department: 13 are stable and 18 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-25 from the repository root:
+32 plugins ship, each one a department: 13 are stable and 18 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-25 from the repository root:
 
 ```bash
 ls -d plugins/*/.claude-plugin | wc -l # 30
-ls -d plugins/*/agents/* | wc -l  # 105
-ls -d plugins/*/skills/* | wc -l  # 138
+ls -d plugins/*/agents/* | wc -l  # 107
+ls -d plugins/*/skills/* | wc -l  # 139
 ```
 
 | Plugin | Department | Agents | Skills |
 |---|---|---|---|
 | `emberdoor-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 10 |
-| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 21 | 26 |
+| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 22 | 26 |
 | `emberdoor-quality` | Quality: test strategy, contract and end-to-end testing, performance, observability, SRE | 6 | 5 |
 | `emberdoor-workflow` | Workflow: design, plan, test first, debugging, review, finishing a branch (incubating) | 1 | 7 |
 | `emberdoor-research` | Research and documentation: domain research, technical discovery, docs engineering | 6 | 7 |

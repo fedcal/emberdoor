@@ -56,6 +56,12 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   page and the day it was read. LinkedIn picture limits are dated data.
 - CI makes one real `ffmpeg` run and times the hooks that `bench hooks` measures on every leg; the release attaches the
   timings. Every built site page is checked for the line that says who created the project.
+- **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
+  release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
+  `rollback` field takes a closed list of values. The workflows have not run on GitHub.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm` and `angular`, the agent `react-next-engineer`, and
+  checks and pipeline templates for Go, .NET and Python. The Python pack no longer reports `-e .[dev]` as unpinned, and
+  the React advisory refresh refuses an answer that would empty or shrink the table.
 
 ### Fixed
 
@@ -137,6 +143,17 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Added
 
+- **Stack packs for Go, Python and .NET** in `emberdoor-dev`, run by `emberdoor stacks check`. Each reads files and
+  starts nothing; what cannot be told exits 2. Go: the `toolchain` line, and the report of `govulncheck` with the exit
+  code of its run (`govulncheck.exit`). Python: the build table, a cap on `requires-python`, unpinned requirements,
+  possible unsafe loads and how the package is published. .NET: nullable, the NuGet audit settings and what the last
+  restore said.
+- **A stack pack for React and Next.js.** Secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is
+  done, image and Server Action settings, and the critical and high advisories listed in
+  `references/react-advisories.json` on the date written there. A check that reads code by its text is never a pass.
+- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
+  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
+  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 - **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
   `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
   (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which

@@ -117,14 +117,14 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-31 plugins (13 stable and 18 incubating), 105 agents, 138 skills and twenty-five contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
+32 plugins (13 stable and 19 incubating), 107 agents, 139 skills and twenty-five contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 31 plugins
-ls -d plugins/*/agents/* | wc -l        # 105 agents
-ls -d plugins/*/skills/* | wc -l        # 138 skills
+ls -d plugins/*/.claude-plugin | wc -l # 32 plugins
+ls -d plugins/*/agents/* | wc -l        # 107 agents
+ls -d plugins/*/skills/* | wc -l        # 139 skills
 ls plugins/emberdoor-core/schemas | wc -l # 25 schemas
 node --test 'plugins/*/test/*.test.mjs' # 10330 tests, 0 failures
 ```
@@ -133,7 +133,7 @@ The test count was measured on 2026-12-25 (macOS, Node v26.13.1, 283 s). CI runs
 
 ## What it costs in tokens
 
-`emberdoor tokens --budget` prints what Emberdoor itself adds. On 2026-12-25, with **all 31 plugins** enabled, their names, descriptions and session-start text come to about 30,600 tokens per session, over the project's own ceiling of 5,000. With `emberdoor-core` alone it is about 1,370, so enable only the plugins you use. A prompt unrelated to any recorded fact adds about 127 more (mean of 20 fixed prompts on this repository's 44 facts; ceiling 150). These are estimates at four characters per token; the tokens billed for a real session were not measured. The [cost of each plugin](https://emberdoor.federicocalo.dev/en/concepts/token-economy/#what-emberdoor-itself-adds-against-a-budget) is beside Claude Code's own estimate.
+`emberdoor tokens --budget` prints what Emberdoor itself adds. On 2026-12-25, with **all 32 plugins** enabled, their names, descriptions and session-start text come to about 30,600 tokens per session, over the project's own ceiling of 5,000. With `emberdoor-core` alone it is about 1,370, so enable only the plugins you use. A prompt unrelated to any recorded fact adds about 127 more (mean of 20 fixed prompts on this repository's 44 facts; ceiling 150). These are estimates at four characters per token; the tokens billed for a real session were not measured. The [cost of each plugin](https://emberdoor.federicocalo.dev/en/concepts/token-economy/#what-emberdoor-itself-adds-against-a-budget) is beside Claude Code's own estimate.
 
 ## Requirements
 

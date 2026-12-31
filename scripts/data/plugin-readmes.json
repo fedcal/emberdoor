@@ -760,6 +760,31 @@
       "note": "No duration, end marker or refused licence list is proposed: without them the answer is 2."
     }
   },
+  "emberdoor-mobile": {
+    "summary": "emberdoor-mobile is a plugin that checks a mobile project and its store release from the repository files: Android, iOS, React Native, Flutter, listing limits and release plans.",
+    "forWho": [
+      "An upload is refused for a target API level, a missing purpose string or an old Xcode, and nobody saw it coming.",
+      "A release plan says roll back, and a store build cannot be rolled back.",
+      "The keyword field fits in characters and is refused in bytes."
+    ],
+    "notFor": [
+      "Reviewing application code, testing on a device or saying that an app is accessible.",
+      "Uploading, publishing, changing a rollout or filling a store questionnaire.",
+      "Saying what a store policy or a law requires of a particular app."
+    ],
+    "example": {
+      "skill": "emberdoor-mobile:check-mobile",
+      "text": "Check the mobile project in the current folder. The skill runs the checks that fit it and reports each defect, each item for review and each thing it could not measure."
+    },
+    "limits": [
+      "Only repository files are read: not the merged manifest, the built bundle or the store consoles.",
+      "Some checks match names in source text; their clean answer is a review, not a pass.",
+      "Store limits and levels are dated values: read the source again when the date is old."
+    ],
+    "config": {
+      "keys": []
+    }
+  },
   "emberdoor-office": {
     "summary": "emberdoor-office is a plugin that shows which agents are working in your Claude Code sessions, on which tool, for how long, and which one waits for a permission.",
     "forWho": [

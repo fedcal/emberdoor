@@ -117,14 +117,14 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-31 plugin (13 stabili e 18 in incubazione), 105 agenti, 138 skill e venticinque schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+32 plugin (13 stabili e 19 in incubazione), 107 agenti, 139 skill e venticinque schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 31 plugins
-ls -d plugins/*/agents/* | wc -l        # 105 agents
-ls -d plugins/*/skills/* | wc -l        # 138 skills
+ls -d plugins/*/.claude-plugin | wc -l # 32 plugins
+ls -d plugins/*/agents/* | wc -l        # 107 agents
+ls -d plugins/*/skills/* | wc -l        # 139 skills
 ls plugins/emberdoor-core/schemas | wc -l # 25 schemas
 node --test 'plugins/*/test/*.test.mjs' # 10330 tests, 0 failures
 ```
@@ -133,7 +133,7 @@ Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 283
 
 ## Quanto costa in token
 
-`emberdoor tokens --budget` stampa quanto aggiunge Emberdoor stesso. Il 2026-12-25, con **tutti i 31 plugin** abilitati, nomi, descrizioni e testo di avvio fanno circa 30.600 token per sessione, oltre il tetto di 5.000 che il progetto si è dato. Con il solo `emberdoor-core` sono circa 1.370: abilita solo i plugin che usi. Un prompt che non riguarda nessun fatto registrato ne aggiunge circa altri 127 (media di 20 prompt fissi sui 44 fatti di questo repository; tetto 150). Sono stime a quattro caratteri per token; i token fatturati di una sessione reale non sono stati misurati. Il [costo di ogni plugin](https://emberdoor.federicocalo.dev/it/concepts/token-economy/#quanto-aggiunge-emberdoor-stesso-rispetto-a-un-budget) è accanto alla stima di Claude Code.
+`emberdoor tokens --budget` stampa quanto aggiunge Emberdoor stesso. Il 2026-12-25, con **tutti i 32 plugin** abilitati, nomi, descrizioni e testo di avvio fanno circa 30.600 token per sessione, oltre il tetto di 5.000 che il progetto si è dato. Con il solo `emberdoor-core` sono circa 1.370: abilita solo i plugin che usi. Un prompt che non riguarda nessun fatto registrato ne aggiunge circa altri 127 (media di 20 prompt fissi sui 44 fatti di questo repository; tetto 150). Sono stime a quattro caratteri per token; i token fatturati di una sessione reale non sono stati misurati. Il [costo di ogni plugin](https://emberdoor.federicocalo.dev/it/concepts/token-economy/#quanto-aggiunge-emberdoor-stesso-rispetto-a-un-budget) è accanto alla stima di Claude Code.
 
 ## Requisiti
 

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-Emberdoor ships 31 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Emberdoor ships 32 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -22,7 +22,7 @@ Build, test, ship and run the software.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`emberdoor-dev`](/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 21 | 26 |
+| [`emberdoor-dev`](/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 22 | 26 |
 | [`emberdoor-quality`](/en/plugins/quality/) | Test strategy, contract and end-to-end testing, performance, observability and reliability. | stable | no | 6 | 5 |
 | [`emberdoor-workflow`](/en/plugins/workflow/) | Engineering habits for any stack: design, planning, test-first work, debugging, review and finishing a branch. | incubating | no | 1 | 7 |
 | [`emberdoor-ops`](/en/plugins/ops/) | Delivery and deploy: pipelines, containers, Kubernetes, Terraform, cloud and releases. | stable | no | 6 | 5 |
@@ -34,6 +34,7 @@ Build, test, ship and run the software.
 | [`emberdoor-service`](/en/plugins/service/) | Service management: service definitions and the readiness review. | incubating | no | 1 | 1 |
 | [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 2 | 1 |
 | [`emberdoor-games`](/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. | incubating | no | 0 | 1 |
+| [`emberdoor-mobile`](/en/plugins/mobile/) | Incubating. Checks for Android, iOS, React Native, Flutter, store listings and release plans. | incubating | no | 1 | 1 |
 | [`emberdoor-office`](/en/plugins/office/) | Shows which agents are working, on what tool and who waits. It only looks. | incubating | no | 0 | 1 |
 
 ## Economic and management departments

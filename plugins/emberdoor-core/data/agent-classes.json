@@ -162,6 +162,16 @@
       "class": "implementation",
       "independentClass": "implementation"
     },
+    "react-next-engineer": {
+      "class": "implementation",
+      "independentClass": "implementation",
+      "note": "Added 2026-12-31 (M45, M51). independentClass was written by the author of the agent, so it is not blind."
+    },
+    "mobile-engineer": {
+      "class": "implementation",
+      "independentClass": "implementation",
+      "note": "Added 2026-12-31 (M45, M51). independentClass was written by the author of the agent, so it is not blind."
+    },
     "typescript-engineer": {
       "class": "implementation",
       "independentClass": "implementation"
