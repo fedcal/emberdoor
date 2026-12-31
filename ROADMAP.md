@@ -102,7 +102,7 @@ each scoped and none decided (Q167), and one constraint on publishing to claude.
 **Revision 2l, 2026-12-17: the second comparison.** The maintainer asked whether the roadmap held
 everything the first comparison found, and for a new search. Every numbered requirement has a home:
 580 of 600 in a milestone or a Track E box, 20 in §9. Three things were missing: projects the first
-comparison had not read, the 436 declined items that still have no id (M135), and five homes the
+comparison had not read, the 431 declined items that still have no id (M135), and five homes the
 register had not updated. The second comparison adds **14 requirements** (`REQ-CMP-001` to `-014`,
 [`2026-12-17-refresh.md`](docs/research/parity/2026-12-17-refresh.md)): 10 in seven existing
 milestones, 4 in **M140** (§5.19). What is open is in Q170 to Q177.
@@ -12758,7 +12758,7 @@ are questions, and neither is the other. Always write the letter.
 | Q172 | For the check that a test can fail: which changes trigger it, how many lines does it try, and may it block? | M140 | No value is proposed; measure the time it takes first |
 | Q174 | After how many days is a row of a competitive record old, if the project sets nothing? | M25 | No value is proposed. Emberdoor's own is each quarter (Q77) |
 | Q175 | The licence of `Dicklesworthstone/destructive_command_guard` grants nothing to Anthropic or to those acting for it, and counts analysing as use. May it be read with Claude? | the next comparison | Not read since 2026-12-17. It is a legal question; nobody here answers it |
-| Q176 | The 436 declined items have no id, so no comparison can check them. Does the numbering, the first box of M135, start before the rest of that milestone? | M135, Q152 | The planner's view: yes |
+| Q176 | The 431 declined items have no id, so no comparison can check them. Does the numbering, the first box of M135, start before the rest of that milestone? | M135, Q152 | The planner's view: yes |
 | Q177 | What is the default level (off, warn, ask or deny) when tests were deleted or skipped, and when an agent switches Emberdoor's hooks off? | M140, M97 | The planner's view: deny for the first, as for any claim with no proof; ask for the second |
 | Q180 | In what order do M145 to M151 start, and do they start now? M148 started with D130, M149 and M150 with D148 as the coordinator applies it; the question is open for the other four | M145 to M151, §5.14.1 | Now: M145, M147 and the defects of M151, which are partly built; then M146, M148, M149, M150 |
 | Q181 | Two state colours count as separate at a distance of 0.08 in OKLab, for typical and simulated vision. No standard sets a number. Is this default right? | M145 | 0.08: common red and green pairs measure about 0.05 for simulated deutan vision; a project can change it |
