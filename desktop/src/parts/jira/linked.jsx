@@ -1,10 +1,11 @@
 /** Screen E-49: which account answered, when and what it may do, and the way to disconnect. */
-import { commandFor, rightsOf, splitKey, toolOf } from '../../core/tasks/jira-link.mjs';
+import { rightsOf, splitKey } from '../../core/tasks/jira-link.mjs';
 import { Badge, Button, Code, Facts, List, Message, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line, PageState } from '../../ui/task-pieces.jsx';
 import { STARTS } from './page.mjs';
-import { atStart, Next, OpenAtlassian, useDay, useSay } from './pieces.jsx';
+import { Others } from './others.jsx';
+import { atStart, Clear, Next, OpenAtlassian, useDay, useSay } from './pieces.jsx';
 
 const MAY = { yes: 'success', no: 'neutral', 'not-known': 'unmeasured' };
 
@@ -45,7 +46,8 @@ function Rights({ said: { last, project } }) {
   );
 }
 
-export function Linked({ link: { said, fresh } }) {
+export function Linked({ link }) {
+  const { said, fresh } = link;
   const { session } = useInterface();
   const say = useSay();
   const isBlind = said.last.state !== 'answered';
@@ -66,27 +68,18 @@ export function Linked({ link: { said, fresh } }) {
           <Section id="disconnect" title={say('forget')}><Words>{say('forget.explain')}</Words><Row><Button id="forget-link" onPress={session.forgetJira}>{say('forget.do')}</Button></Row></Section>
         </Panel>
       </Panels>
+      <Others link={link} />
     </>
   );
 }
 
-/** How to take the key away too: the app cannot, because it never had it. */
-function Clear({ was: { email, key }, platform }) {
-  const say = useSay();
-  const { place, name } = splitKey(key);
-  if (place === 'env') return <Words>{say('gone.env', { name })}</Words>;
-  const command = commandFor('clear', { platform, email, key });
-  if (!command) return <Words>{say('gone.odd', { name, tool: toolOf(platform).words.tool })}</Words>;
-  return <><Words>{say('gone.store')}</Words><Code framed>{command}</Code></>;
-}
-
-export function Gone({ was, platform }) {
+export function Gone({ was }) {
   const { session } = useInterface();
   const say = useSay();
   return (
     <>
       <Message id="link-gone" tone="success" body={<><Words strong>{say('gone.done')}</Words><Words>{say('gone.tasks')}</Words></>} />
-      <Section id="key-is-there" title={say('gone.key')}><Clear was={was} platform={platform} /><Words>{say('gone.revoke')}</Words><OpenAtlassian /></Section>
+      <Section id="key-is-there" title={say('gone.key')}>{was.key && <Clear was={was} platform={was.platform} />}<Words>{say('gone.revoke')}</Words><OpenAtlassian /></Section>
       <Next id="to-connections" text={say('to-connections')} explain={say('gone.next')} onPress={() => session.show('connect')} />
     </>
   );

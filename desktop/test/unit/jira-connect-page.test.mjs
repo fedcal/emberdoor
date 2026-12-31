@@ -151,6 +151,97 @@ test('disconnecting forgets both, says how to take the key away, and the page be
   assert.deepEqual([link().view, link().gone, link().form.email], ['connect', null, '']);
 }));
 
+const OTHER = 'other.atlassian.net';
+const keepOther = (it, value = { email: 'mia@example.com', key: 'store:jira-other' }) => it.given.dataStore.write('jira', OTHER, { format: 1, id: OTHER, value });
+const remembered = async (it, site) => (await it.given.dataStore.read('jira', site)).state;
+
+test('a site that the project does not name is listed on both pages, and disconnected there; what was typed stays', withApp({}, async (app) => {
+  const { session, texts, it, link } = app;
+  await keepOther(it);
+  await session.show('jira');
+  session.typeSignIn('email', 'luca@example.com');
+  says(texts(), 'Siti che l’app ricorda ancora', OTHER, 'mia@example.com, chiave jira-other', 'Un altro tuo progetto può usarli.');
+  it.said.answers.push(false);
+  await session.forgetOtherJira(link().said.others[0]);
+  assert.deepEqual([await remembered(it, OTHER), session.getState().status.key], ['found', 'jira.status.cancelled']);
+  await session.forgetOtherJira(link().said.others[0]);
+  assert.deepEqual([await remembered(it, OTHER), link().view, link().form.email, session.getState().focus.id], ['absent', 'connect', 'luca@example.com', 'title']);
+  says(texts(), `${OTHER} è scollegato.`, 'secret-tool clear service jira-other account mia@example.com', 'revocala anche nella pagina di Atlassian');
+  silentAbout(texts(), 'mia@example.com, chiave jira-other', 'Jira non è più collegata.');
+  await session.show('connect');
+  await session.show('jira');
+  silentAbout(texts(), 'Siti che l’app ricorda ancora');
+}));
+
+test('beside a connected account the others are listed too, and that account stays', withApp({}, async (app) => {
+  const { session, texts, it, link } = app;
+  await keepOther(it);
+  await connected(app);
+  says(texts(), 'Mia', 'Siti che l’app ricorda ancora', OTHER);
+  await session.forgetOtherJira(link().said.others[0]);
+  assert.deepEqual([link().view, await remembered(it, SITE), await remembered(it, OTHER)], ['linked', 'found', 'absent']);
+  says(texts(), 'Mia', `${OTHER} è scollegato.`);
+}));
+
+test('one that this app cannot read can be taken away too, and nothing is said of its key', withApp({}, async ({ session, texts, it, link }) => {
+  await keepOther(it, { email: 'x' });
+  await session.show('jira');
+  says(texts(), OTHER, 'Quello che è stato tenuto non si legge.');
+  await session.forgetOtherJira(link().said.others[0]);
+  assert.equal(await remembered(it, OTHER), 'absent');
+  says(texts(), `${OTHER} è scollegato.`);
+  silentAbout(texts(), 'secret-tool');
+}));
+
+test('a project that does not name Jira, or not where, leads to the sites that are still remembered', async () => {
+  for (const file of ['{}', fileOf({ site: 'https://jira.example.com' }), fileOf({ project: null })]) {
+    await withApp({ file }, async ({ session, texts, card, it, link }) => {
+      await keepOther(it);
+      await session.readJira();
+      await session.show('connect');
+      assert.equal(card().includes('Vedi i siti che ricorda'), file === '{}', 'the other cards lead to the page already');
+      await session.show('jira');
+      says(texts(), 'Siti che l’app ricorda ancora', OTHER);
+      await session.forgetOtherJira(link().said.others[0]);
+      says(texts(), `${OTHER} è scollegato.`, 'secret-tool clear service jira-other');
+    })();
+  }
+});
+
+test('the file names another site since the page was read: what was disconnected is that site, and the page is about the new one', async () => {
+  let file = fileOf();
+  await withApp({ more: { delivery: { text: async () => file } } }, async (app) => {
+    await connected(app);
+    file = fileOf({ site: `https://${OTHER}` });
+    await app.session.forgetJira();
+    assert.equal(await remembered(app.it, SITE), 'absent');
+    assert.deepEqual([app.link().view, app.link().said.site, app.link().form.names.store], ['connect', OTHER, 'jira-other']);
+    says(app.texts(), `${SITE} è scollegato.`);
+    silentAbout(app.texts(), 'Jira non è più collegata.');
+  })();
+});
+
+test('the file names a listed site by the time it is disconnected, and that one could not be read: the page can still be drawn', async () => {
+  let file = fileOf();
+  await withApp({ more: { delivery: { text: async () => file } } }, async ({ session, texts, it, link }) => {
+    await keepOther(it, { email: 'x' });
+    await session.show('jira');
+    file = fileOf({ site: `https://${OTHER}` });
+    await session.forgetOtherJira(link().said.others[0]);
+    assert.equal(link().view, 'gone');
+    says(texts(), 'Jira non è più collegata.');
+  })();
+});
+
+test('disconnecting while a check goes on: the page stays where it says so, also when the check ends after that', withApp({}, async (app) => {
+  const { session, link } = app;
+  await connected(app);
+  const checking = session.checkJira();
+  await session.forgetJira();
+  await checking;
+  assert.deepEqual([link().view, link().checking, session.getState().status.key], ['gone', false, 'jira.gone.lead']);
+}));
+
 test('on Windows the page asks for nothing, and without a site or a project it leads to the configuration', async () => {
   const windows = { workbench: { describe: async () => ({ platform: 'win32' }) } };
   for (const [options, words, card] of [
@@ -189,6 +280,11 @@ test('every state is whole in English too', async () => {
       await connected(app);
       app.texts();
       app.texts('connect');
+      await keepOther(app.it);
+      await app.session.readJira();
+      app.texts();
+      await app.session.forgetOtherJira(app.link().said.others[0]);
+      app.texts();
     })();
   }
 });

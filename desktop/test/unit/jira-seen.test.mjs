@@ -26,6 +26,17 @@ test('who answered is kept in memory alone: only a time is written', async () =>
   assert.deepEqual(await open(memory).seen.of(SITE), { last: null, answeredAt: AT }, 'after the app was opened again');
 });
 
+test('the name of the account is cleaned before it is remembered: nothing in it turns the text around or hides', async () => {
+  const { seen, tell } = open();
+  const last = async () => (await seen.of(SITE)).last;
+  tell('abilities', account('Luca\u202eitnoC\u200b'));
+  assert.equal((await last()).name, 'Luca\uFFFDitnoC\uFFFD');
+  tell('abilities', { state: 'not-read', reason: 'not-found-or-no-right', at: AT, name: 'Mia\nRossi' });
+  assert.equal((await last()).name, 'Mia\uFFFDRossi');
+  tell('abilities', { state: 'not-read', reason: 'no-network' });
+  assert.equal((await last()).name, null);
+});
+
 test('a list that goes well does not say who it was, and ends a trouble; one that fails for the key begins it', async () => {
   const { seen, tell } = open();
   const last = async () => (await seen.of(SITE)).last;

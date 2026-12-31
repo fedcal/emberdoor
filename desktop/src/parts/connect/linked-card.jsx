@@ -46,9 +46,16 @@ function Where({ id, said: { site, project }, say }) {
   );
 }
 
-function Next({ id, card, why, say }) {
+function Next({ id, card, why, said, say }) {
   const { session } = useInterface();
-  if (card === 'absent') return <Button id={`next-${id}`} onPress={() => session.show('config')}>{say('card.absent.do')}</Button>;
+  if (card === 'absent') {
+    return (
+      <>
+        <Button id={`next-${id}`} onPress={() => session.show('config')}>{say('card.absent.do')}</Button>
+        {said.others && <Button id={`others-${id}`} name={say('card.others.name')} onPress={() => session.show(id)}>{say('card.others.do')}</Button>}
+      </>
+    );
+  }
   // Asking again helps when nobody answered. For the rest the page says what to do.
   if (card === 'unchecked' && (!why || why === 'silent')) return <Button id={`next-${id}`} primary name={say('card.unchecked.name')} starts={`${id}.check`} onPress={session.checkJira}>{say('card.unchecked.do')}</Button>;
   const what = card === 'unchecked' ? 'trouble' : card;

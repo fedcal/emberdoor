@@ -6,6 +6,7 @@ import { Badge, Button, Choice, Code, Facts, Field, Frame, Heading, Link, List, 
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
 import { STARTS } from './page.mjs';
+import { Others } from './others.jsx';
 import { Next, OpenAtlassian, useSay } from './pieces.jsx';
 
 const Numbers = ({ texts }) => <List kind="numbers" items={texts.map((text) => ({ key: text, content: <Words>{text}</Words> }))} />;
@@ -149,7 +150,7 @@ function NoProgram() {
 
 const NOT_SAID = { none: 'site', 'no-site': 'site', 'no-project': 'project' };
 
-export function Connect({ link }) {
+function Step({ link }) {
   const { session } = useInterface();
   const say = useSay();
   const { said, form, shown, checking } = link;
@@ -172,3 +173,6 @@ export function Connect({ link }) {
     </>
   );
 }
+
+/** While Jira is asked there is only that. */
+export const Connect = ({ link }) => <><Step link={link} />{!link.checking && <Others link={link} />}</>;

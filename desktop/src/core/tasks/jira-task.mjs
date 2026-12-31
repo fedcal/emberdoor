@@ -91,6 +91,15 @@ export function signInFrom(content, site) {
   return { email: value.email, key: value.key, ...(value.cloudId ? { cloudId: value.cloudId } : {}) };
 }
 
+/**
+ * The sites in these documents of the store, without `site`: `{ site, email, key }`, by name. Both are null in one that this app cannot
+ * read, which can be taken away like the others.
+ */
+export function signInsBeside(contents, site) {
+  const sites = contents.filter((one) => one?.id !== site && siteOf(`https://${one?.id}`) === one?.id);
+  return sites.map((one) => { const { email = null, key = null } = signInFrom(one, one.id) ?? {}; return { site: one.id, email, key }; }).sort((a, b) => (a.site < b.site ? -1 : 1));
+}
+
 /* ---------------------------------------------------------------- why not */
 
 /** The details of the program that the app has a sentence for, and under which name. Of all others the reason says enough. */

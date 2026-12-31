@@ -1,6 +1,7 @@
 /** What both pages of this part are made of. */
+import { commandFor, splitKey, toolOf } from '../../core/tasks/jira-link.mjs';
 import { dayWordOf, when } from '../../core/when.mjs';
-import { Button, Frame, Row, Words } from '../../ui/kit.jsx';
+import { Button, Code, Frame, Row, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line } from '../../ui/task-pieces.jsx';
 import { textOf } from './page.mjs';
@@ -36,4 +37,14 @@ export function OpenAtlassian() {
   const { session } = useInterface();
   const say = useSay();
   return <Row><Button id="open-atlassian" onPress={session.openAtlassian}>{say('atlassian')}</Button></Row>;
+}
+
+/** How to take the key away too: the app cannot, because it never had it. */
+export function Clear({ was: { email, key }, platform }) {
+  const say = useSay();
+  const { place, name } = splitKey(key);
+  if (place === 'env') return <Words>{say('gone.env', { name })}</Words>;
+  const command = commandFor('clear', { platform, email, key });
+  if (!command) return <Words>{say('gone.odd', { name, tool: toolOf(platform).words.tool })}</Words>;
+  return <><Words>{say('gone.store')}</Words><Code framed>{command}</Code></>;
 }

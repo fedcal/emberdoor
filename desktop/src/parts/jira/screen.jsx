@@ -8,6 +8,6 @@ export default function JiraScreen() {
   const { t, state: { jiraLink } } = useInterface();
   if (!jiraLink) return null;
   if (jiraLink.said.state === 'failed') return <Message id="link-failed" tone="warning">{t(`error.${jiraLink.said.error}`)}</Message>;
-  if (jiraLink.view === 'gone') return <Gone was={jiraLink.gone} platform={jiraLink.said.platform} />;
+  if (jiraLink.view === 'gone') return <Gone was={jiraLink.gone} />;
   return jiraLink.view === 'linked' ? <Linked link={jiraLink} /> : <Connect link={jiraLink} />;
 }

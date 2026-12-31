@@ -2,7 +2,8 @@
  * The email and the name of a key, for the site that the open project names. **They come from the person and never from a file of the
  * project**: who chooses the name chooses which secret goes to the site as a password (interface 2.3). So the question of the system
  * says the site too, and what was given for one site serves no other. The key itself is refused when it is typed here.
- * `jira.forget` takes both away from this computer. The key and the file of the project stay as they are.
+ * `jira.forget` takes both away from this computer, also for a site that the project does not name any more, and stops a check of that
+ * site. A write is left to end. The key and the file of the project stay as they are.
  *
  * Jira is asked only by `jira.check`, after a press. `jira.read` says what is known already, whichever part had asked.
  */
@@ -10,7 +11,7 @@ import { createJiraProgram } from '../../computer/tasks/jira-program.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { commandFor, splitKey, whyOf } from '../../core/tasks/jira-link.mjs';
-import { jiraIn, problemsOfSignIn, SIGN_INS, signInFrom } from '../../core/tasks/jira-task.mjs';
+import { jiraIn, problemsOfSignIn, SIGN_INS, signInFrom, signInsBeside } from '../../core/tasks/jira-task.mjs';
 import { createRecords } from '../../services/records.mjs';
 
 const FORMAT = 1;
@@ -20,10 +21,13 @@ const KEYS_PAGE = 'https://id.atlassian.com/manage-profile/security/api-tokens';
 const SELDOM = { most: 10, within: 60_000 };
 const isText = (value) => typeof value === 'string' && value.length <= 400;
 
-/** What is known here of the connection: `{ state, site?, project?, platform?, email?, key?, last?, answeredAt? }`. */
+/**
+ * What is known here of the connection: `{ state, site?, project?, platform?, email?, key?, last?, answeredAt?, others? }`. `others` are
+ * the sites that are remembered and not named by the project, when there are any.
+ */
 function createReading({ delivery, dataStore, workbench, jiraSeen }) {
   const siteOf = async (folder) => jiraIn(await delivery.text(folder));
-  async function read(folder) {
+  async function here(folder) {
     const said = await siteOf(folder);
     if (said.state !== 'found') return { state: said.state };
     const { platform } = await workbench.describe({ project: folder });
@@ -35,6 +39,14 @@ function createReading({ delivery, dataStore, workbench, jiraSeen }) {
     // What was answered about another project of the same site says nothing of this one. What was said of the key does.
     const isElsewhere = last?.place && last.place !== `${site}/${project}` && (last.state === 'answered' || whyOf(last) === 'blind');
     return { state: 'found', site, project, platform, email: signIn?.email ?? null, key: signIn?.key ?? null, last: isElsewhere ? { state: 'asked', at: last.at } : last, answeredAt };
+  }
+  async function read(folder) {
+    const said = await here(folder);
+    if (said.state === 'not-on-windows') return said;
+    const others = signInsBeside(await dataStore.list(SIGN_INS), said.site ?? null);
+    if (others.length === 0) return said;
+    const { platform } = await workbench.describe({ project: folder });
+    return { ...said, platform, others };
   }
   return { siteOf, read };
 }
@@ -48,18 +60,20 @@ function createChecking({ project, program, read }) {
       const before = await read(folder);
       if (before.state !== 'found' || !before.email) return { said: before, isStopped: false };
       const mine = new AbortController();
-      going = mine;
+      going = { site: before.site, stop: () => mine.abort() };
       try {
         const answer = await ask(`${before.site}/${before.project}`, AbortSignal.any([mine.signal, project.left()]));
         return { said: await read(folder), isStopped: answer.state === 'not-read' && answer.reason === 'stopped' };
       } finally { going = null; }
     },
-    stop: () => going?.abort(),
+    stop: () => going?.stop(),
+    /** Only when it is this site that is asked. */
+    stopFor(site) { if (going?.site === site) going.stop(); },
   };
 }
 
 /** Keeping an email with the name of a key, and forgetting them. Each asks the person first. */
-function createKeeping({ project, dataStore, askToConfirm, jiraSeen }, { siteOf, read }) {
+function createKeeping({ project, dataStore, askToConfirm, jiraSeen }, { siteOf, read }, checking) {
   const records = createRecords(dataStore, { collection: SIGN_INS, format: FORMAT });
 
   async function save(request) {
@@ -83,14 +97,14 @@ function createKeeping({ project, dataStore, askToConfirm, jiraSeen }, { siteOf,
   async function forget(request) {
     const { site } = request;
     const said = await siteOf(project.seen(request));
-    if (said.state !== 'found' || said.site !== site) return { outcome: 'other-site' };
     // Also one that this app cannot read goes away: nothing of it is wanted any more.
-    if ((await dataStore.read(SIGN_INS, site)).state === 'absent') return { outcome: 'nothing' };
-    const lines = [['confirm.jira.forget.what'], ['confirm.jira.forget.tasks'], ['confirm.jira.forget.key']];
+    if ((await dataStore.read(SIGN_INS, site)).state === 'absent') return { outcome: said.state === 'found' && said.site === site ? 'nothing' : 'other-site' };
+    const lines = [['confirm.jira.forget.what'], ['confirm.jira.forget.site', { site }], ['confirm.jira.forget.tasks'], ['confirm.jira.forget.key']];
     if (!await askToConfirm({ title: ['confirm.jira.forget.title'], lines, button: ['confirm.jira.forget.button'], no: ['confirm.jira.forget.no'] })) return { outcome: 'cancelled' };
     project.seen(request);
     await dataStore.remove(SIGN_INS, site);
     await jiraSeen.clear(site);
+    checking.stopFor(site);
     return { outcome: 'forgotten' };
   }
   return { save, forget };
@@ -101,8 +115,8 @@ export function commands(given, { jira = createJiraProgram } = {}) {
   const { project, copyText, openListed } = given;
   const reading = createReading(given);
   const { read } = reading;
-  const { save, forget } = createKeeping(given, reading);
   const checking = createChecking({ project, program: jira(given), read });
+  const { save, forget } = createKeeping(given, reading, checking);
 
   return {
     'jira.read': async (request) => read(project.seen(request)),

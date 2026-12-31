@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import { mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createJsonStore } from '../../src/computer/json-store.mjs';
 import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { ON } from '../../src/parts/index.mjs';
@@ -23,6 +24,8 @@ import { NO_STAND_IN } from './start.mjs';
 
 const skip = ON.tasks ? NO_STAND_IN : 'the switch of the tasks is off';
 const EMAIL = 'luca@example.com';
+const OTHER = 'other.atlassian.net';
+const OTHER_EMAIL = 'luca.other@example.com';
 const PASTED = 'ATATT3xFfGF0pastedpastedpastedpasted';
 const MAP = { provider: 'jira', stepStates: { 'to-do': 'To Do', 'in-analysis': 'In Progress' } };
 
@@ -287,6 +290,28 @@ s.page.on('pageerror', (error) => broken.push(error.stack));
     assert.deepEqual([jira.site.writes(), jira.site.jira.assignee, jira.site.jira.status], [2, ME, 'In Progress']);
   });
 
+  test('a site that the project does not name is listed, and disconnected by itself; the connected one stays', async () => {
+    await createJsonStore(s.data).write('jira', OTHER, { format: 1, id: OTHER, value: { email: OTHER_EMAIL, key: 'store:jira-other' } });
+    await openPage();
+    await shows(at('forget-other-1'));
+    assert.equal(await at('forget-other-1').getAttribute('aria-label'), `Disconnect: ${OTHER}`);
+    assert.match(await text(), /Sites the app still remembers[\s\S]*luca\.other@example\.com, key jira-other/);
+    await drawn('others', async () => { await openPage(); await shows(at('forget-other-1')); });
+    const before = jira.asked.length;
+    await s.answerDialogs(1);
+    await at('forget-other-1').press('Enter');
+    await shows(at('other-gone'));
+    assert.ok((await s.asked()).detail.includes(OTHER));
+    assert.match(await text(), /Mia[\s\S]*other\.atlassian\.net is disconnected\./);
+    for (const [width, height] of [[1280, 800], [320, 640]]) {
+      await setSize(s, width, height);
+      assert.deepEqual([await s.script(CUT), (await runAxe(s)).wrong], [[], []], `${width}`);
+    }
+    await setSize(s, 1280, 800);
+    assert.equal(jira.asked.length, before, 'nobody was asked');
+    for (const [name, inside] of await filesIn(s.data)) assert.ok(!inside.includes(OTHER_EMAIL), name);
+  });
+
   test('disconnecting forgets the email and the name, keeps the tasks, and says where the key still is', async () => {
     await openPage();
     await s.answerDialogs(0);
@@ -304,7 +329,7 @@ s.page.on('pageerror', (error) => broken.push(error.stack));
       await pictures(`gone-${width}-dark`);
     }
     await setSize(s, 1280, 800);
-    for (const [name, inside] of await filesIn(path.join(s.data, 'data')).catch(() => [])) assert.ok(!inside.includes(EMAIL), name);
+    for (const [name, inside] of await filesIn(s.data)) assert.ok(!inside.includes(EMAIL), name);
     await goTo(s.page, 'connect');
     await shows(s.page.locator('[data-platform=jira][data-connection=normal]'));
     await goTo(s.page, 'tasks');

@@ -2,6 +2,8 @@
  * What Jira last said to this app, for each site, whichever part asked: the pages of the connection say it without asking again. It is
  * kept in memory. Only the time of the last answer is written, so that it can be said after the app was opened again.
  */
+import { plain } from '../../core/plain.mjs';
+
 export const ANSWERED = 'jira-answered';
 /** A list is many answers: the time is written again only after this long. */
 const AGAIN_MS = 60_000;
@@ -41,14 +43,14 @@ export function createJiraSeen({ dataStore }, { now = () => new Date() } = {}) {
     const at = answer.at ?? now().toISOString();
     if (answer.state !== 'not-read') {
       times.keep(site, at);
-      if (name === 'abilities') last.set(site, { state: 'answered', place, at, name: answer.value.name, can: answer.value.can });
+      if (name === 'abilities') last.set(site, { state: 'answered', place, at, name: plain(answer.value.name), can: answer.value.can });
       // Another reading that goes well ends a trouble, and does not say whose account it is.
       else if (last.get(site)?.state !== 'answered') last.set(site, { state: 'asked', at });
       return;
     }
     if (answer.name) times.keep(site, at);
     if (answer.reason === 'stopped' || (name !== 'abilities' && !OF_THE_KEY.includes(answer.detail))) return;
-    last.set(site, { state: 'not-read', place, at, reason: answer.reason, detail: answer.detail ?? null, name: answer.name ?? null });
+    last.set(site, { state: 'not-read', place, at, reason: answer.reason, detail: answer.detail ?? null, name: answer.name ? plain(answer.name) : null });
   }
 
   return Object.freeze({
