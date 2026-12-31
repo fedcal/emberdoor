@@ -134,7 +134,7 @@ test('a sentence that states no fact is a heading, a request or a permission, an
 
 test('the kinds count once somebody other than their author has confirmed these entries', () => {
   const digest = digestOf(base);
-  says({ file: { confirmed: null } }, 2, /nobody but their author.*[\s\S]*kinds given by Ann on 2026-12-31/);
+  says({ file: { confirmed: null } }, 2, /nobody but their author.*digest: [0-9a-f]{64}\n[\s\S]*kinds given by Ann on 2026-12-31/);
   says({ file: { confirmed: { by: 'ann ', on: '2026-12-31', digest } } }, 2, /cannot confirm them/);
   says({ file: { confirmed: { by: 'Bob', on: '2026-12-31', digest: 'other' } } }, 2, /changed after Bob confirmed/);
   says({ file: { kindsGiven: null } }, 1, /who gave the kinds/);

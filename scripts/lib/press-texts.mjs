@@ -165,7 +165,7 @@ const person = (who) => typeof who?.by === 'string' && who.by.trim() !== '' && i
 function checkReaders(report, { kindsGiven, confirmed }, entries) {
   if (!person(kindsGiven)) { defect(report, ENTRIES, '`kindsGiven` needs `by` and `on`: who gave the kinds, and when'); return []; }
   const said = [`kinds given by ${kindsGiven.by} on ${kindsGiven.on}`];
-  if (!person(confirmed)) unmeasured(report, ENTRIES, 'nobody but their author has confirmed the kinds');
+  if (!person(confirmed)) unmeasured(report, ENTRIES, `nobody but their author has confirmed the kinds; who does writes by, on and this digest: ${digestOf(entries)}`);
   else if (confirmed.by.trim().toLowerCase() === kindsGiven.by.trim().toLowerCase()) unmeasured(report, ENTRIES, `${confirmed.by} gave the kinds and cannot confirm them`);
   else if (confirmed.digest !== digestOf(entries)) unmeasured(report, ENTRIES, `the entries changed after ${confirmed.by} confirmed them on ${confirmed.on}; the digest of these is ${digestOf(entries)}`);
   else said.push(`confirmed by ${confirmed.by} on ${confirmed.on}`);
