@@ -3,7 +3,7 @@
   "name": "emberdoor-graph",
   "displayName": "Emberdoor Graph",
   "version": "0.3.9",
-  "description": "What depends on a file and what a change touches, with the line behind every edge, and no answer when stale.",
+  "description": "What depends on a file and what a change touches, with the line behind every edge, and no answer when stale. Off until you turn them on: a query log and what sends.",
   "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
   "homepage": "https://emberdoor.federicocalo.dev",
   "repository": "https://github.com/fedcal/emberdoor",

@@ -210,3 +210,24 @@ test('REQ-GRAPH-037: with keys in the environment and no setting, every command 
   assert.ok(LOCAL_ONLY.every((c) => Object.hasOwn(MORE, c)));
   assert.equal(s.seen.length, 0);
 });
+
+const DOCS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'site', 'src', 'content', 'docs');
+test('both pages list every capability with what it sends, in both languages, and say that none was tried', { skip: fs.existsSync(DOCS) ? false : 'not a source checkout' }, () => {
+  const words = {
+    en: [/othing leaves the machine unless you turned on a named capability that sends, listed here/, /None[^.]* was tried on the real service/],
+    it: [/ulla lascia la macchina, a meno che tu non abbia acceso una funzione con un nome che invia, elencata qui/, /Nessuna è stata provata sul servizio reale/],
+  };
+  for (const loc of ['en', 'it']) {
+    const said = ['plugins', 'start'].map((dir) => {
+      const text = fs.readFileSync(path.join(DOCS, loc, dir, dir === 'start' ? 'limits.md' : 'graph.md'), 'utf8');
+      for (const w of words[loc]) assert.match(text, w, `${loc}/${dir}`);
+      return Object.entries(CAPABILITIES).map(([id, c]) => {
+        const row = text.split(/\r?\n/).find((l) => l.startsWith(`| \`${id}\` | \`${c.command}\` | `));
+        assert.ok(row, `${loc}/${dir} does not list ${id}`);
+        return row.split(' | ')[2].replace(/ \|$/, '');
+      });
+    });
+    assert.deepEqual(said[0], said[1], loc);
+    if (loc === 'en') assert.deepEqual(said[0], Object.values(CAPABILITIES).map((c) => c.sends));
+  }
+});

@@ -318,6 +318,19 @@ la tua lettura.
 
 - Il [grafo del progetto](/it/plugins/graph/#limiti) (`emberdoor-graph`, in incubazione) legge gli import con delle espressioni: una relazione può essere sbagliata in entrambi i sensi, e non esistono relazioni di simboli o chiamate.
 - Il suo elenco di ciò che una modifica tocca dice dove guardare, non prova che il resto funzioni ancora. Ogni suo limite nomina il test che lo mostra.
+- Con questo plugin nulla lascia la macchina, a meno che tu non abbia acceso una funzione con un nome che invia, elencata qui. Nessuna è stata provata sul servizio reale. [Come accenderne una](/it/plugins/graph/#invio).
+
+| Nome | Comando | Che cosa invia |
+|---|---|---|
+| `fetch` | `add` | una richiesta GET per l'indirizzo che indichi, e il tuo indirizzo IP |
+| `model` | `read` | tutto il testo dei file che nomini, con i loro percorsi, e la tua chiave |
+| `neo4j` | `push neo4j` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, e la tua credenziale del database |
+| `falkordb` | `push falkordb` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, e la tua credenziale del database |
+| `workspace` | `export-shortcut` | l'id del documento, attraverso lo strumento a riga di comando che hai configurato e con il suo accesso |
+| `database` | `schema` | una domanda su nomi di tabelle, colonne e chiavi, attraverso psql e con la sua credenziale |
+| `updates` | `check-update` | una richiesta GET che non dice nulla del tuo progetto, e il tuo indirizzo IP |
+| `clone` | `clone` | l'indirizzo del repository e il branch, attraverso git e con il suo accesso |
+| `install` | `tools install` | il nome del pacchetto, attraverso pip, che per i file può contattare altri host |
 
 ## Che cosa un reparto non fa mai
 

@@ -301,6 +301,19 @@ what its pages say. That is for the tests, the reviews and your own reading.
 
 - The [project graph](/en/plugins/graph/#limits) (`emberdoor-graph`, incubating) reads imports with patterns: an edge can be wrong in both directions, and there is no symbol or call edge.
 - Its list of what a change touches is a place to look, not proof that nothing else breaks. Each of its limits names the test that shows it.
+- With this plugin nothing leaves the machine unless you turned on a named capability that sends, listed here. None was tried on the real service. [How to turn one on](/en/plugins/graph/#sending).
+
+| Name | Command | What it sends |
+|---|---|---|
+| `fetch` | `add` | one GET request for the address you give, and your IP address |
+| `model` | `read` | the whole text of the files you name, with their paths, and your key |
+| `neo4j` | `push neo4j` | every node and edge of the graph: paths, headings, package names, and your database credential |
+| `falkordb` | `push falkordb` | every node and edge of the graph: paths, headings, package names, and your database credential |
+| `workspace` | `export-shortcut` | the id of the document, through the command-line tool you configured and with its own sign-in |
+| `database` | `schema` | a question about table, column and key names, through psql and with its own credential |
+| `updates` | `check-update` | one GET request that says nothing about your project, and your IP address |
+| `clone` | `clone` | the repository address and the branch, through git and with its own sign-in |
+| `install` | `tools install` | the name of the package, through pip, which may contact other hosts for the files |
 
 ## What a department never does
 

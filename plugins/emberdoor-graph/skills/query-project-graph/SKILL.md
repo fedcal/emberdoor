@@ -15,7 +15,8 @@ license: Apache-2.0
 # Ask the project graph
 
 The graph holds names and relations, never file contents. It is computed from the tree, so it can be
-deleted and rebuilt at any time. Nothing is sent anywhere and no project code is run.
+deleted and rebuilt at any time. The questions below send nothing and run no project code.
+Commands that can send something are off and ask a person at a terminal: name the command to the user, never run it for them.
 
 ## Run it
 
