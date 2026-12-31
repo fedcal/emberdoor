@@ -259,6 +259,7 @@ describe('outcome harness: sessions and arms', () => {
     assert.throws(() => claudeFlags('B2', { model: 'm' }), new RegExp(SP + "-dir"));
     assert.equal(armSpec('B1').needsComparison, false);
     assert.equal(armSpec('B1').emberdoorInit, true);
+    assert.deepEqual(armSpec('B1').pluginDirs, every.map((p) => path.join(ROOT, 'plugins', p)));
     assert.equal(armSpec('B0').emberdoorInit, false);
   });
 
