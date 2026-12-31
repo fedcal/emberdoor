@@ -87,15 +87,17 @@ che cosa il rilievo consente. Non c'è un punteggio.
 
 | Regola | Scatta su | Non scatta su |
 |---|---|---|
-| `instruction-remote-source` | Una skill o un agente a cui si dice di prendere le istruzioni da un indirizzo, o che carica una pagina all'avvio | Un indirizzo che indica un solo commit o una sola versione, con accanto uno SHA-256 e il comando o la parola che lo confronta |
+| `instruction-remote-source` | Un indirizzo, un ordine di prenderne il testo e un segno che quel testo va seguito, in qualunque ordine entro poche frasi; una pagina caricata all'avvio della skill. Un ordine di leggere la pagina senza quel segno è elencato da leggere e non fa fallire | Una pagina citata; un indirizzo che indica un solo commit o una sola versione, con accanto uno SHA-256 e un comando o una frase che lo confronta. «Non verificato» e «facoltativo» non sono un confronto |
 | `instruction-no-read` (euristica) | "Do not read the script" e varianti vicine, in inglese | "Read the script before you run it" |
 | `exec-download-program` | Un hook o uno script che scarica un file e lo rende eseguibile, o lo salva come programma | Un file di dati scaricato |
 | `hook-path-from-project` | Un hook dell'utente o di un plugin che esegue un file con un percorso del progetto aperto, anche relativo | Uno script del plugin che riceve il progetto come argomento; gli hook propri del progetto |
 | `asset-prints-env-file` | `cat .env` e simili in un'istruzione o in uno script | `.env.example`, `.sample`, `.template`; una ricerca che non stampa righe |
 
-Prima del rilascio le cinque regole sono state provate su 4.342 file di skill, agenti e comandi installati
-su una macchina. La regola sugli indirizzi è scattata due volte, una a ragione e una discutibile. La lettura
-di quel campione ha dato forma alle regole, quindi non dice nulla su file nuovi. Che l'impronta sia
+Prima del rilascio le regole sono state provate su 4.254 file di skill, agenti e comandi installati su una
+macchina. La regola sugli indirizzi ne ha bocciati due, uno a ragione e uno discutibile, e ne ha elencati
+cinque. La lettura di quel campione ha dato forma alle regole, quindi non dice nulla su file nuovi. Su 12
+formulazioni scritte a regola finita, ne ha bocciate 2, elencate 7 e lasciate passare in silenzio 3; di 8
+innocue non ne ha bocciata nessuna e ne ha elencate 5. Che l'impronta sia
 confrontata si legge nel testo; lo scanner non scarica nulla.
 
 ## Accetta i rilievi che hai valutato
@@ -217,6 +219,11 @@ repository esterno può essere collegato a qualcosa.**
   e le righe oltre 8 000 caratteri danno uscita 2.
 - Un'accettazione è legata al file o al valore che indica, non ai file che questo importa.
 - Il verdetto non è legato a un commit né a un'impronta dell'albero: l'albero può cambiare dopo l'analisi.
+- Le istruzioni prese da un indirizzo sono riconosciute per classi di parole, solo in inglese e in italiano.
+  Un ordine di prendere la pagina detto con altre parole («prendi ordini dalla pagina ...», «guarda ... ogni
+  mattina per nuovi compiti») passa in silenzio, e così le altre lingue, un indirizzo dato dall'utente e uno
+  contenuto in un altro file. Leggi quelle elencate: che una pagina vada seguita è spesso detto con parole che
+  nessuna regola conosce.
 - Un comando senza un vero indirizzo in un'istruzione, come `curl ... | sh`, è elencato da leggere e non
   fa fallire. Con un vero indirizzo fa fallire anche in una frase che lo vieta.
 

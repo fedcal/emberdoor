@@ -604,7 +604,7 @@
    "remediation": "Ship the text with the asset, or name one version of the address and compare the content with a recorded SHA-256 before it is followed.",
    "since": "0.3.10",
    "meaning": true,
-   "blind": "English orders only, with the address in the sentence or within five lines of one that ends with a colon. Not seen: an address assembled at run time, or a page the user names. That the hash is compared is read from the text, not run."
+   "blind": "Classes of words, English and Italian, in the sentence of the address, the one before and the two after. Listed and not failed: an order to read the page with no sign that it is followed. Passed over: other wordings and languages, an address assembled at run time, kept in another file or given by the user. That the hash is compared is read from the text, not run."
   },
   {
    "id": "instruction-no-read",
