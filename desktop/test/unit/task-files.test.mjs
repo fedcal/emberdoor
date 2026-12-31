@@ -149,7 +149,7 @@ test('nothing is offered that the difference would not show as it is, or that th
   ]) assert.deepEqual(said(name, before, next), [[code], null], what);
   assert.deepEqual(said(TRACKER, windows, windows.replace('PRE', 'ORD'))[0], [], 'the ends that the file has already are kept');
   assert.doesNotMatch(JSON.stringify(said(TRACKER, MAP.replace('PRE', token), MAP)[1].lines), /ghp_/, 'a credential that goes away is not shown');
-  assert.throws(() => changeOf('delivery.json', MAP, MAP), /no such file/);
+  assert.throws(() => changeOf('delivery.json', MAP, MAP), /no such file/, 'the delivery file can be read and never written');
 });
 
 const GOOD = json(RULES);
@@ -162,7 +162,8 @@ test('the file is the one of the main branch of the remote, with the commit it i
   assert.deepEqual(await main.read(project, TASKS), { ...from, text: GOOD });
   assert.deepEqual(await main.read(project, TRACKER), { ...from, text: MAP });
   assert.deepEqual(taskRulesOf(await main.read(project, TASKS)).approvers, RULES.approvers.analysis);
-  await assert.rejects(main.read(project, 'delivery.json'), /no such file/);
+  assert.equal((await main.read(project, 'delivery.json')).state, 'absent', 'it may be read');
+  await assert.rejects(main.read(project, 'config.json'), /no such file/);
 });
 
 /** What the author of a task can do with a branch of their own, or on this computer without the remote's yes. */

@@ -110,6 +110,7 @@ const WRITERS = {
   // git also adds objects to the project and moves a branch there. That goes through the rule: writes-wired.test.mjs.
   'computer/tasks/git-own.mjs': 'a temporary folder of its own',
   'computer/tasks/project-file-writer.mjs': 'the project', 'computer/tasks/main-branch-file.mjs': 'a temporary folder of its own',
+  'computer/tasks/delivery-record.mjs': 'a temporary folder of its own',
   'computer/tasks/document-files.mjs': 'nowhere: it opens a document only to read it',
   'computer/engine/claude/marks.mjs': 'the data of the app',
   // The program that carries a question to the person, and the local socket it speaks through. Both go when the run ends.
