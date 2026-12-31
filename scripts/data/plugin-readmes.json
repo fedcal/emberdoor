@@ -438,11 +438,13 @@
     "config": { "keys": ["procurement.categories"], "note": "Without it any category is accepted." }
   },
   "emberdoor-people": {
-    "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and names what is missing.",
+    "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and checks job ads, tools used in hiring, and the access of people who join, stay or leave.",
     "forWho": [
       "A milestone is about to be promised and nobody has asked who can do each part of it.",
       "One person or one agent holds a skill the whole plan leans on.",
-      "The plan asks for more hours in a period than the project has."
+      "The plan asks for more hours in a period than the project has.",
+      "A job ad is about to be published, or a prompt is about to sort applicants.",
+      "Somebody left and nobody can say whether every access was closed."
     ],
     "notFor": [
       "Rating, ranking or comparing people, or any advice on hiring, pay, promotion or dismissal. No field exists for it.",
@@ -456,9 +458,10 @@
     "limits": [
       "It does not compare the level a need asks for with the work shown as evidence. A person judges that.",
       "A skill held by one holder only is counted by the skill, not reported by the check.",
-      "There is no learning plan yet, and no check on job ads, onboarding or offboarding."
+      "The check on job ads and on applicant ranking reads English and Italian words. It gives no opinion on the law.",
+      "The access review reads an export you saved. It opens no system and revokes nothing."
     ],
-    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek"], "note": "Neither has a default: the checks that read them answer 2 until you choose." }
+    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek", "people.accessInactiveDays", "people.accessReviewDays"], "note": "None has a default: the checks that read them answer 2 until you choose." }
   },
   "emberdoor-assurance": {
     "summary": "emberdoor-assurance is a plugin that prepares work for an examination: the documents an examiner asked for, the control tests and the audit plan, each a list with a check.",

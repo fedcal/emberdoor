@@ -227,7 +227,7 @@
     {
       "name": "emberdoor-people",
       "source": "./plugins/emberdoor-people",
-      "description": "[incubating] Which skills a plan needs, who holds them and what is missing. It never rates a person or advises on hiring.",
+      "description": "[incubating] Skill gaps, learning plans, job ad pay checks and access reviews. It never rates a person or advises on who to hire.",
       "category": "management",
       "tags": [
         "people",

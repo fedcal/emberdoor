@@ -1,16 +1,16 @@
 ---
 title: emberdoor-people
-description: "Quali competenze servono a un piano, chi può mostrarle, che cosa manca e se le ore bastano. Non valuta le persone e non consiglia assunzioni."
+description: "Competenze mancanti e piani di apprendimento, retribuzione negli annunci, strumenti che classificano i candidati e revisione degli accessi. Non valuta mai una persona e non dice chi assumere."
 sidebar:
   order: 10.1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-people` confronta un piano con ciò che il progetto sa fare. Indica ogni competenza che nessuno
 ha, ognuna che poggia su una sola persona o un solo agente, e ogni periodo che chiede più ore di quelle che
 ci sono.
 
-È **in incubazione**: nuovo, piccolo e spento finché non lo abiliti. Contiene una skill e tre registri.
+È **in incubazione**: nuovo, piccolo e spento finché non lo abiliti.
 
 ## Abilitarlo
 
@@ -74,7 +74,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 Questo plugin non registra hook.
 <!-- gen:hooks:end -->
 
-## I tre registri
+## I tre registri delle competenze
 
 Sono file semplici in `.emberdoor/registers/`. Puoi compilarli a mano o da un foglio di calcolo:
 `emberdoor.mjs register example <id> --csv` stampa l'intestazione.
@@ -98,6 +98,41 @@ stato possibile misurare, e non vale come superato. Risponde `2` finché non sce
 | `people.hoursPerWeek` | Su quante ore a settimana può contare l'intero progetto? |
 | `people.maxPeople` | Quante persone possono comparire nei file prima che qualcuno li riveda per la privacy e il diritto del lavoro? |
 
+## Colmare una competenza mancante
+
+`/emberdoor-people:plan-learning <id>` scrive un piano breve per una competenza che nessuno ha. Ogni passo è un esercizio nel
+tuo repository, con un comando che mostra che è stato fatto. Se la competenza non manca, si ferma e non scrive nulla.
+
+## Prima di assumere
+
+`/emberdoor-people:check-hiring` esegue due controlli:
+
+| Controllo | Che cosa segnala |
+|---|---|
+| `job-ad-check.mjs <annuncio.md>` | un annuncio senza retribuzione quando l'attività opera nell'UE, una domanda sulla retribuzione passata, un intervallo fuori dal registro `pay-bands` |
+| `screening-check.mjs <cartella>` | uno script o un prompt che mette in classifica, dà punteggi o scarta candidati |
+
+La direttiva (UE) 2023/970, art. 5, dà ai candidati la retribuzione o il suo intervallo prima del colloquio, per esempio
+nell'annuncio. Che cosa ti obbliga lo decide la legge nazionale, ed Emberdoor non ne ha letta nessuna: un rilievo è una domanda.
+
+Uno strumento che classifica i candidati diventa una segnalazione a `emberdoor-legal`: che cosa è stato visto, e una domanda. Non è
+mai un giudizio. Uno strumento comprato da altri non viene visto: fatti la stessa domanda anche su quello.
+
+## Chi può ancora entrare
+
+`/emberdoor-people:review-access` tiene tre registri ed esegue due controlli:
+
+- `emberdoor.mjs register check joiners-leavers`: gli accessi rimasti aperti dopo l'ultimo giorno di qualcuno.
+- `access-review.mjs --campaign <nome>`: nell'esportazione di un sistema, ogni account senza una decisione, senza una persona che
+  ne risponde, o non usato da più tempo di quanto ammetti.
+
+Scegli tu due periodi in `.emberdoor/config.json`. Senza, la revisione risponde `2`:
+
+| Chiave | La domanda a cui risponde |
+|---|---|
+| `people.accessInactiveDays` | Dopo quanti giorni senza uso qualcuno deve scrivere perché un account resta? |
+| `people.accessReviewDays` | Quanti giorni possono passare tra due revisioni dello stesso sistema? |
+
 ## Che cosa scrive sulle persone
 
 Il minimo che serve. Un solo file elenca le persone, bastano le iniziali, e per ognuna c'è la data in cui
@@ -109,11 +144,12 @@ Oltre il numero che scegli, il controllo ti chiede di fermarti finché non li ha
 conosce la privacy e il diritto del lavoro.
 
 `node plugins/emberdoor-people/scripts/check-names.mjs` rifiuta questi file finché git non li ignora (esito 1;
-2 quando git non può dirlo). Non legge identificativi né note, quindi non vede un nome completo o un giudizio
+2 quando git non può dirlo). Indica anche chi deve leggerli prima che li veda qualcuno di esterno: `emberdoor-legal:privacy-engineer`. Non legge identificativi né note, quindi non vede un nome completo o un giudizio
 scritto lì.
 
 ## Limiti
 
 - Non confronta il livello richiesto con il lavoro mostrato. Lo giudica una persona.
 - Una competenza con un solo titolare la conta `plan-capacity` quando lo esegui. Il controllo non la segnala.
-- Non c'è ancora un piano di apprendimento, né un controllo su annunci di lavoro, ingressi e uscite.
+- I controlli sugli annunci e sulla classifica dei candidati cercano parole e cifre in inglese e in italiano.
+- La revisione degli accessi legge un'esportazione che hai salvato. Un account che non c'è nell'esportazione non viene visto.

@@ -24,7 +24,7 @@ const MODULES = {
   'register-values.mjs': ['normal'],
   'reserved-acts.mjs': ['noticesFor'],
   'parse/index.mjs': ['parseCsv'],
-  'emberdoor.mjs': ['config'],
+  'emberdoor.mjs': ['config', 'paths'],
 };
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */

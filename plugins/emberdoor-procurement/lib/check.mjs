@@ -63,9 +63,9 @@ export function createCheck() {
       for (const f of r.findings) found.push({ rule: `${id}/${f.rule}`, message: `${f.id ?? '*'} ${f.field}: ${f.message}` });
       for (const u of r.unmeasured) unmeasured.push(`${id}: ${u}`);
     },
-    finish({ limit, json = false }) {
+    finish({ limit, json = false, extra = {} }) {
       const code = unmeasured.length ? 2 : found.length ? 1 : 0;
-      if (json) process.stdout.write(`${JSON.stringify({ code, findings: found, unmeasured, facts, limit }, null, 2)}\n`);
+      if (json) process.stdout.write(`${JSON.stringify({ code, findings: found, unmeasured, facts, limit, ...extra }, null, 2)}\n`);
       else {
         const lines = [...facts, ...found.map((f) => `FOUND  ${f.rule}: ${f.message}`), ...unmeasured.map((u) => `NOT MEASURED  ${u}`),
           `result ${code}: ${found.length} found, ${unmeasured.length} not measured. ${limit}`];
