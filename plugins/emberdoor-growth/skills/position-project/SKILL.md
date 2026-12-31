@@ -264,6 +264,11 @@ from step 7. Check it with `contract_validate` against `adr.v1` before you call 
 Record the chosen claim as a `decision` fact with `memory_write` so later launch, audience and
 fundraising work inherits it instead of re-deriving a different one.
 
+## The competitor register
+
+When the project has `marketing/competitors.json`, read it before writing the alternatives (`map-competitors` prints
+it as a landscape). An expired row backs no claim of the position.
+
 ## Keep the comparison checkable
 
 A comparison is true on the day it is written. When the product will be compared again, keep

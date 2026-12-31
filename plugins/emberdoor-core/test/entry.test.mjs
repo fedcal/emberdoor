@@ -82,6 +82,7 @@ const STARTED = {
   'scripts/rename/stubs.mjs': [],
   'plugins/emberdoor-dev/skills/check-rendered-page/scripts/check-page.mjs': [],
   'plugins/emberdoor-growth/skills/check-claim-sources/scripts/check-claims.mjs': [],
+  'plugins/emberdoor-growth/skills/map-competitors/scripts/read-register.mjs': [],
   'plugins/emberdoor-growth/skills/position-project/scripts/competitor-watch.mjs': [],
   'site/scripts/refresh-test-count.mjs': ['--no-such-option'],
   'plugins/emberdoor-dev/skills/choose-pattern/scripts/patterns.mjs': ['--no-such-option'],

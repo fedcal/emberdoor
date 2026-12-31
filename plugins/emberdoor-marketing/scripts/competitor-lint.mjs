@@ -11,11 +11,11 @@
 //
 // Expiry has no default: how long a claim stays good is the owner's to say. The history of the weights is written by
 // hand, so this shows a change that was recorded, and cannot see one that was not.
+import { after, expiryDaysOf } from '../lib/expiry.mjs';
 import { check, isDay, isNumber, isObject, isStated, isText } from '../lib/inputs.mjs';
 
 const list = (v) => (Array.isArray(v) ? v : []);
 const isAddress = (v) => isText(v) && /^https?:\/\/\S+$/i.test(v);
-const after = (day, days) => new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10);
 
 check(import.meta.url, {
   title: 'competitor register',
@@ -35,7 +35,7 @@ check(import.meta.url, {
     if (!isAddress(row?.source)) found(where, 'no source address');
     if (!isStated(row?.grade)) found(where, 'no evidence grade');
     if (!isDay(row?.retrievedOn) || row.retrievedOn > on) { found(where, 'no retrieval date, or one in the future'); return; }
-    const days = doc.expiryDays?.[row.type] ?? doc.expiryDays?.default;
+    const days = expiryDaysOf(doc, row);
     if (!isNumber(days) || days <= 0) missing(where, 'no expiry: set "expiryDays" for its type or "default"');
     else if (after(row.retrievedOn, days) < on) found(where, `expired on ${after(row.retrievedOn, days)}: read the source again before the claim is used`);
   });

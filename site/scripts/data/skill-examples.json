@@ -88,6 +88,7 @@
   "emberdoor-growth:check-claim-sources": "dist --sources claims.json",
   "emberdoor-growth:find-collaborators": "--gap capacity --trial",
   "emberdoor-growth:plan-launch": "--date 2027-02-10 --channel hackernews,devto",
+  "emberdoor-growth:map-competitors": "marketing/competitors.json",
   "emberdoor-growth:position-project": "--against \"a shell script\" --audience \"solo maintainers\"",
   "emberdoor-growth:prepare-fundraise": "--type grant",
   "emberdoor-legal:accessibility-statement": "--instrument en301549 --scope https://example.com/app/*",

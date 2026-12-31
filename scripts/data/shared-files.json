@@ -16,7 +16,8 @@
     "plugins/emberdoor-economics/lib/kernel.mjs": "the kernel found beside the plugin, for the scripts of the departments",
     "plugins/emberdoor-economics/lib/kernel-live.mjs": "the kernel found on the disk or on PATH, for economics and tax",
     "plugins/emberdoor-procurement/lib/check.mjs": "the library of the department scripts",
-    "plugins/emberdoor-core/lib/secrets.mjs": "the known formats of secrets"
+    "plugins/emberdoor-core/lib/secrets.mjs": "the known formats of secrets",
+    "plugins/emberdoor-marketing/lib/expiry.mjs": "how long a row of the competitor register stays good"
   },
   "namesakes": {
     "plugins/emberdoor-accounting/lib/kernel.mjs": "loads more parts of the kernel",
