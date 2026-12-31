@@ -27,6 +27,16 @@ import { datedIn, lateEvidence, releaseFacts, requestIn, without } from './late.
 import { REPLACED_BY } from './confirmations.mjs';
 import { NOBODY, deliveredBy } from './production.mjs';
 
+/** A step rests on the answer of a rule, and the rule has just said that it cannot tell: nobody contradicts the step. */
+const ASKED = { promotion: 'promotion', receipt: 'receipt' };
+const unknownFor = (step, given, unknown) => unknown.findLast((u) => (!given || u.at === step.at) && [step.cause, ...step.evidence].some((e) => ASKED[e.kind] === u.kind)) ?? null;
+/** The same rules, with a note of every time one of them could not tell. */
+function noting(seams, unknown) {
+  if (!seams) return seams;
+  const note = (kind) => (...args) => { const a = seams[kind](...args); if (a.status === 'could-not-measure') unknown.push({ kind, reason: a.reason, at: args.at(-1)?.at }); return a; };
+  return { ...seams, promotion: note('promotion'), receipt: note('receipt') };
+}
+
 /** With more facts than this, nobody looks for the late one: the search computes the history once for each. */
 const MAX_CANDIDATES = 300;
 
@@ -160,6 +170,8 @@ function reasonFor(input, { given, unasked }, step) {
   if (refs.length && !givenOtherwise(given[steps.indexOf(step)], step) && !contradicted(input, step)) {
     return { outcome: 'could-not-measure', reason: `step ${step.seq} of the record names ${refs[0]}, which the platform does not give` };
   }
+  const unknown = refs.length ? null : unknownFor(step, given[steps.indexOf(step)], input.unknown);
+  if (unknown) return { outcome: 'could-not-measure', unread: unknown.reason, reason: `step ${step.seq} of the record rests on the ${unknown.kind} rule, and that cannot be asked again now: ${unknown.reason}` };
   const mine = steps.at(-1).to;
   const theirs = compute(input, input.sources, input.tenant, []).at(-1)?.to ?? 'no state';
   return { outcome: 'refused', reason: mine === theirs ? `step ${step.seq} of the record says something that the platforms do not` : `the record says ${mine}, and the platforms give ${theirs}: they do not say what step ${step.seq} says` };
@@ -198,9 +210,10 @@ function asked(input, files) {
 
 export function settle(given) {
   const releases = given.releases ?? [];
-  const input = { ...given, releases, sources: { facts: given.facts, releases } };
+  const unknown = [];
+  const input = { ...given, seams: noting(given.seams, unknown), unknown, releases, sources: { facts: given.facts, releases } };
   const recorded = input.steps;
-  const stop = ({ outcome, reason }, doubted, canReconcile = null) => ({ outcome, reason, added: [], steps: recorded, unconfirmed: doubted.map((s) => s.seq), canReconcile });
+  const stop = ({ outcome, reason, unread = null }, doubted, canReconcile = null) => ({ outcome, reason, unread, added: [], steps: recorded, unconfirmed: doubted.map((s) => s.seq), canReconcile });
   const go = (first) => {
     const added = [...first, ...compute(input, input.sources, input.tenant, [...recorded, ...first])];
     return { outcome: 'ok', reason: null, added, steps: [...recorded, ...added], unconfirmed: [], canReconcile: null };

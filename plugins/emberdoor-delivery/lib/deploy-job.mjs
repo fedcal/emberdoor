@@ -61,8 +61,17 @@ export function rehearsalJob(tenant, environment, { ask }) {
   };
 }
 
-/** The end of a halt (REQ-DELIV-046): somebody starts it with a reason, and it is good only when every target could be seen. It deploys nothing. */
-export const resumeJob = (environment) => ({ id: `resume-${environment.id}`, environment, steps: [{ id: 'seen', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.after }] });
+/**
+ * The end of a halt (REQ-DELIV-046): somebody starts it with a reason, and it is good only when every target could be seen and the environment
+ * passes its own test. It deploys nothing. Whether the version that it saw ends the halt is said by lib/environment-runs.mjs.
+ */
+export const resumeJob = (environment) => ({
+  id: `resume-${environment.id}`, environment,
+  steps: [
+    { id: 'seen', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.after },
+    ...(environment.commands.verify ? [{ id: 'verify', when: 'good', command: environment.commands.verify, minutes: environment.timeoutMinutes ?? DEFAULT_MINUTES }] : []),
+  ],
+});
 
 export function deployJob(tenant, environment, { ask }) {
   const components = componentsOf(tenant, environment);

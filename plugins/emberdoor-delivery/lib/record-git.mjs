@@ -27,11 +27,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { MAX_FILES } from './record-format.mjs';
+
 export const RECORD_BRANCH = 'emberdoor/delivery';
 const BRANCH_REF = `refs/heads/${RECORD_BRANCH}`;
 const SEEN_REF = 'refs/emberdoor/delivery';
 const STAMP = 'emberdoor-delivery-fetched.json';
-const MAX_FILES = 50_000;
 /** Impersonal on purpose: the record holds no name and no address. */
 const IDENTITY = { GIT_AUTHOR_NAME: 'emberdoor-delivery', GIT_COMMITTER_NAME: 'emberdoor-delivery', GIT_AUTHOR_EMAIL: '', GIT_COMMITTER_EMAIL: '' };
 
@@ -55,7 +56,7 @@ function readFiles(git, tip) {
     const [mode, , oid] = line.slice(0, tab).split(' ');
     return { mode, oid, path: line.slice(tab + 1) };
   });
-  if (entries.length > MAX_FILES) throw new Error(`the record has more than ${MAX_FILES} files`);
+  if (entries.length > MAX_FILES) throw new Error(`the record has more than ${MAX_FILES} files, and no version reads such a record: nothing was measured`);
   const out = must(git(['cat-file', '--batch'], { input: entries.map((e) => `${e.oid}\n`).join('') }), 'read the record').out;
   const files = new Map();
   let at = 0;

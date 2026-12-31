@@ -81,7 +81,7 @@ const kept = (command) => `code=0\n${command} || code=$?\necho "exit=$code" >> "
 function emberdoorStep(step) {
   const command = `${TOOL} ${line(step.emberdoor)}`;
   const run = step.summary ? `set -o pipefail\n${command} | tee -a "$GITHUB_STEP_SUMMARY"` : kept(step.into ? `${command} > ${word(step.into)}` : command);
-  return { shell: 'bash', run: `${SAME}\n${run}` };
+  return { ...(step.mayFail ? { 'continue-on-error': true } : {}), shell: 'bash', run: `${SAME}\n${run}` };
 }
 
 /** A command of the project. The secrets of an environment go to the commands of that environment and to `observe`, and to nothing else. */

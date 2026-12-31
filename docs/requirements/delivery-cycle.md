@@ -514,7 +514,8 @@ The user's pipeline does the rollback; Emberdoor generates the step, gives it th
 Kind: functional · Priority: must · Milestone: M156 · Source: failure path "failed rollback"
 
 - **Given** a rollback that fails or whose digest cannot be observed, **when** it ends, **then** the run fails, the release is `rollback-failed`, the environment is `halted`, and every promotion to it is refused. The run's title and summary give the digests observed and the runbook's path, so the chat app that shows the run shows them.
-- **Given** a halted environment, **when** a person starts the pipeline's `resume` job on the platform with a reason (it runs `emberdoor delivery resume <environment>`), **then** the digests are observed first, and promotions are examined again only if they are known.
+- **Given** a halted environment, **when** a person starts the pipeline's `resume` job on the platform with a reason (it runs `emberdoor delivery observe <environment>` and the environment's `verify`), **then** the digests are observed first, and promotions are examined again only if they are wholly the ones of before or wholly the ones that were being deployed.
+- **Given** a failed run that only the record still has, **when** a promotion is examined, **then** the environment is still halted and the check exits 2 with the name of the run (ADR-0009, R6).
 
 ### REQ-DELIV-047 · A release that cannot go back is said to be so
 Kind: functional · Priority: should · Milestone: M156 · Source: `release-engineer.md`

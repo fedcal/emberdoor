@@ -44,11 +44,11 @@ function resultCheck(id, test, none, red) {
 }
 
 /** The tests of the build: on this source tree and against no environment. */
-function buildChecks(tenant, tests, onTree) {
+function buildChecks(tenant, tests, onTree, unread = null) {
   const last = (kind) => lastOf(tests, (t) => t.kind === kind && !t.environment && onTree(t));
   const skip = tenant.endToEnd?.skip === true ? [check('end-to-end', 'pass', `skipped by the delivery file: ${tenant.endToEnd.reason}`)] : [];
   return [
-    ...requiredKinds(tenant).map((kind) => resultCheck(kind, last(kind), ['fail', `no ${kind} test ran on this source tree`], `the last ${kind} run on this source tree is red`)),
+    ...requiredKinds(tenant).map((kind) => resultCheck(kind, last(kind), unread ? ['could-not-measure', `the item ${unread} could not be read, so nobody can say whether a ${kind} test ran`] : ['fail', `no ${kind} test ran on this source tree`], `the last ${kind} run on this source tree is red`)),
     ...skip,
     resultCheck(ONE_BUILD, last(ONE_BUILD), ['could-not-measure', 'nobody looked whether the address of an environment is inside the artefact'], 'the address of an environment is inside the artefact, so it cannot serve another one'),
   ];
@@ -123,7 +123,7 @@ export function judgeRelease(input) {
     configured(tenant, to, name),
     ...(to?.role === 'production' && !accepted.length ? [check('accepted', 'fail', 'the delivery file has no acceptance environment, so nobody accepted it')] : []),
     treeCheck(input),
-    ...buildChecks(tenant, tests, onTree),
+    ...buildChecks(tenant, tests, onTree, [...tasks].find(([, t]) => !t)?.[0] ?? null),
     ...receiptChecks(input),
     ...before.map((e) => environmentCheck(e, tests, release.digests)),
     ...accepted.map((e) => acceptanceCheck(input, e)),

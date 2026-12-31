@@ -2,21 +2,28 @@
  * What happened to an environment as a whole: rehearsals of the way back, deployments, and the end of a halt (REQ-DELIV-044, -046, -047).
  * Node standard library only. Pure functions of facts that were read from the platform in this run.
  *
- *   haltOf(runs)                 -> null | { at, ref, reason }     nothing is deployed there until a person looked at it
+ *   haltOf(runs, copies)         -> null | { at, ref, reason, onlyCopied }     nothing is deployed there until a person looked at it
  *   wayBack(input)               -> { possible, rehearsal: { at, ref } | null, checks }
  *   environmentChecks(input)     -> [check]                        for lib/promotion.mjs
  *   entryOf, fileOfRun, placeOfRun, problemInRunEntry              the copy of a run in the record
  *
- * input = { tenant, to: environment, at, environments, fileOf }
+ * input = { tenant, to: environment, at, environments, fileOf, copies }
  *   environments   Map of an id to { runs } or { reason }: a platform that was not read, or could not be
+ *   copies         [{ environment, run }] of the record
  *   fileOf(commit) the delivery file of a commit of the default branch (lib/past-files.mjs)
  * run = { job: rehearsal | deployment | resume, ended: good | bad, onMain, commit, by, before, asked, after, at, ref }
  *   onMain   the platform says that the pipeline of this run is the file of the default branch
  *   commit   the commit of the default branch whose files the run used
  *   before, asked, after   the digests that ran there first, the ones that were to be deployed, the ones seen last; null when nobody knows
  *
- * THE RECORD OPENS NOTHING HERE. A copy of each run is kept for people, and no rule reads it: a rehearsal or the end of a halt that
- * only the record has is as if it were not there, and a halt that was taken out of the record is found again in the failed run.
+ * A COPY IN THE RECORD MAY CLOSE, AND NEVER OPEN. A failed run that the platform no longer gives still halts the environment, and the
+ * answer is then "not measured": somebody can have deleted that run, or somebody can have written the copy. A rehearsal, a deployment that
+ * went well or the end of a halt that only the record has is as if it were not there. So when the platform has forgotten both a failed run
+ * and the resume that ended it, a person starts `resume` once more.
+ *
+ * `past`: the question is what a step of the record rested on when it was written, and not whether something may be deployed now. Then the
+ * copies stand in for the runs that the platform has forgotten, or no old step could be asked again. They never stand against a run that it
+ * still gives. Nothing is deployed on that answer: `promote` asks for now, without `past`.
  */
 import { bytesOf, hashOf } from './advance.mjs';
 import { lastOf, problemIn, sameDigests } from './facts.mjs';
@@ -38,15 +45,29 @@ function brokenBy(run) {
 /** A person started it on the platform, from the pipeline of the default branch, and the digests could be seen. */
 const resumes = (run) => run.job === 'resume' && run.ended === 'good' && run.onMain && Boolean(run.by) && Boolean(run.after?.length);
 
-export function haltOf(runs) {
+const sameRun = (a, b) => a.ref === b.ref && a.job === b.job;
+/** It ends a halt only when one version is there, whole: the one of before, or the one that was being deployed. */
+const looked = (run, halt) => resumes(run) && halt.versions.some((v) => v && sameDigests(run.after, v));
+
+function haltAmong(runs) {
   return [...runs].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).reduce((halt, run) => {
     if (run.job !== 'resume') {
       const reason = brokenBy(run);
       // A deployment that went well does not end a halt: only a person does.
-      return reason ? { at: run.at, ref: run.ref, reason } : halt;
+      return reason ? { at: run.at, ref: run.ref, reason, versions: [run.before, run.asked] } : halt;
     }
-    return resumes(run) ? null : halt;
+    return halt && looked(run, halt) ? null : halt;
   }, null);
+}
+
+const forgottenIn = (runs, copies) => copies.filter((c) => !runs.some((r) => sameRun(r, c)));
+const copiesOf = (copies, id) => copies.filter((c) => c.environment === id).map((c) => c.run);
+
+export function haltOf(runs, copies = [], { past = false } = {}) {
+  const forgotten = forgottenIn(runs, copies).filter((c) => past || c.job !== 'resume');
+  const [seen, all] = [haltAmong(runs), forgotten.length ? haltAmong([...runs, ...forgotten]) : null];
+  const halt = seen ?? all;
+  return halt ? { at: halt.at, ref: halt.ref, reason: halt.reason, onlyCopied: !seen } : null;
 }
 
 /** What the way back depends on: the commands, and what is deployed with them. */
@@ -69,10 +90,11 @@ function notRehearsed(run, { tenant, to, at, fileOf }, environment) {
 
 /** The rehearsal that counts for this environment, or why there is none. Only another environment than production is one to rehearse in. */
 function rehearsalFor(input) {
-  const { tenant, environments } = input;
+  const { tenant, environments, copies = [], past = false } = input;
+  const runsOf = (id) => { const runs = environments.get(id)?.runs ?? []; return past ? [...runs, ...forgottenIn(runs, copiesOf(copies, id))] : runs; };
   const others = tenant.environments.filter((e) => e.role !== 'production');
   const unread = others.map((e) => environments.get(e.id)?.reason).find(Boolean) ?? (others.every((e) => environments.get(e.id)) ? null : 'nobody read what was rehearsed');
-  const runs = others.flatMap((e) => (environments.get(e.id)?.runs ?? []).filter((r) => r.job === 'rehearsal' && r.at <= input.at).map((run) => ({ run, at: run.at, why: notRehearsed(run, input, e.id) })));
+  const runs = others.flatMap((e) => runsOf(e.id).filter((r) => r.job === 'rehearsal' && r.at <= input.at).map((run) => ({ run, at: run.at, why: notRehearsed(run, input, e.id) })));
   const good = lastOf(runs, (r) => !r.why);
   if (good) return check('rehearsal', 'pass', null, good.run.ref);
   if (unread) return check('rehearsal', 'could-not-measure', unread);
@@ -94,10 +116,12 @@ export function wayBack(input) {
   return { possible: true, rehearsal: run ? { at: run.at, ref: run.ref } : null, checks: [found] };
 }
 
-function haltCheck({ to, environments, at }) {
+function haltCheck({ to, environments, at, copies = [], past = false }) {
   const read = environments.get(to.id);
   if (!read?.runs) return check('not-halted', 'could-not-measure', read?.reason ?? `nobody read what happened in ${to.id}`);
-  const halt = haltOf(read.runs.filter((r) => r.at <= at));
+  const before = (list) => list.filter((r) => r.at <= at);
+  const halt = haltOf(before(read.runs), before(copiesOf(copies, to.id)), { past });
+  if (halt?.onlyCopied) return check('not-halted', 'could-not-measure', `the record says that ${to.id} was halted: ${halt.reason}. The platform no longer gives that run, so nobody can say. A person looks at it and starts \`resume\` on the platform`, halt.ref);
   return halt ? check('not-halted', 'fail', `${to.id} is halted: ${halt.reason}. A person looks at it and starts \`resume\` on the platform`, halt.ref) : check('not-halted', 'pass');
 }
 export const environmentChecks = (input) => (input.to ? [haltCheck(input), ...wayBack(input).checks] : []);

@@ -42,7 +42,7 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery read [<item or release>] [--repository <owner/name>] [--json]
         what your platform shows now: items, changes, checks, releases, environments. It only reads,
         through your own gh or the token your delivery file names, and writes nothing
-  emberdoor delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
+  emberdoor delivery reconcile [--task <key> | --branch <name>] [--release <id>] [--remote <name>] [--json]
         read the platforms, compute the state again, and add what is new to the record (a branch of
         your repository) and to the check on the commit. No platform can be read yet: exit 2
   emberdoor delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
@@ -93,7 +93,7 @@ export const USAGE = `emberdoor delivery: check and record the way to production
 const COMMANDS = {
   check: { flags: ['online', 'plans'], run: check, render: renderCheck, coded: true },
   read: { values: ['repository'], key: 'optional', run: read, render: renderRead },
-  reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
+  reconcile: { values: ['task', 'release', 'branch', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
   promote: { flags: ['before-approval', 'read-only', 'page'], values: ['check', 'release', 'task', 'branch', 'commit', 'remote'], run: promote, render: renderPromote },

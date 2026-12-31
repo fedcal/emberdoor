@@ -85,7 +85,7 @@ export function renderCheck(r, { plans = false } = {}) {
 const age = (seconds) => (seconds < 3600 ? `${Math.floor(seconds / 60)} min` : seconds < 172_800 ? `${Math.floor(seconds / 3600)} h` : `${Math.floor(seconds / 86_400)} days`);
 const heading = (r, what) => [`${what} of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, `Record: ${r.record.branch}, last read ${r.record.fetchedAt ? clean(r.record.fetchedAt) : 'never'}`, ''];
 const ending = (r, words) => `${words[r.verdict] ?? r.verdict}${r.reason ? `: ${clean(r.reason, 400)}` : ''} (exit ${r.exitCode})`;
-const problemLines = (problems) => problems.map((p) => `  problem   ${clean(p.path)}: ${clean(p.message, 400)}`);
+const problemLines = (problems, notice = null) => [...(notice ? [`  notice    ${clean(notice, 400)}`] : []), ...problems.map((p) => `  problem   ${clean(p.path)}: ${clean(p.message, 400)}`)];
 
 /** What stood behind the weakest yes of a release: never only "accepted" or "live". */
 const BEHIND = {
@@ -156,7 +156,7 @@ const overlapLines = ({ overlaps, notCompared }) => [
 export function renderStatus(r) {
   // Every release ever rejected stays in the record: only the one that was asked for opens the text.
   const asked = r.releases.length === 1 && !r.tasks.length ? r.releases : [];
-  const out = [...rejectedLines(asked), ...heading(r, 'Recorded state'), ...problemLines(r.problems)];
+  const out = [...rejectedLines(asked), ...heading(r, 'Recorded state'), ...problemLines(r.problems, r.notice)];
   for (const [title, list] of [['Tasks', r.tasks], ['Releases', r.releases]]) {
     if (!list.length) continue;
     out.push(title);
@@ -193,7 +193,7 @@ export function renderWhy(r) {
 }
 
 export function renderVerify(r) {
-  const out = [...heading(r, 'Verification of the record'), ...problemLines(r.problems), `  ${r.steps} steps and ${r.results} results read`, ''];
+  const out = [...heading(r, 'Verification of the record'), ...problemLines(r.problems, r.notice), `  ${r.steps} steps and ${r.results} results read`, ''];
   if (r.proves.length) out.push('This proves:', ...r.proves.map((s) => `  - ${s}`));
   out.push('This does not prove:', ...r.doesNotProve.map((s) => `  - ${s}`), '');
   out.push(ending(r, { intact: 'Intact', findings: 'The record was changed, or holds what is not a step', 'could-not-measure': 'Could not measure' }));
@@ -201,7 +201,7 @@ export function renderVerify(r) {
 }
 
 export function renderReconcile(r) {
-  const out = [...rejectedLines(r.subjects.filter((s) => s.kind === 'release')), `Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
+  const out = [...rejectedLines(r.subjects.filter((s) => s.kind === 'release')), `Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems, r.notice)];
   for (const s of r.subjects) {
     out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ? clean(stateWords(s.state, s.confirmed)) : (s.outcome === 'ok' ? 'nothing recorded' : 'no state to show')}  [${s.outcome}]`, ...behind(s));
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);

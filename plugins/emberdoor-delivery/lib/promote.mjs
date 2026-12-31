@@ -13,7 +13,7 @@
  * before that person is asked, so that they see what they approve: then a release that waits only for them is a 0.
  */
 import { entries, counting } from './history.mjs';
-import { isItemKey, isReleaseId } from './ids.mjs';
+import { isItemKey, isReleaseId, itemIn } from './ids.mjs';
 import { firstReason, judgeRelease, judgeTask, verdictOf } from './promotion.mjs';
 import { reconcile } from './reconcile.mjs';
 import { opens } from './decisions.mjs';
@@ -69,7 +69,7 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   const candidates = proofs.candidates(ledger);
   const same = commit && commit !== release.commit ? [{ id: 'asked-commit', status: 'fail', reason: 'the pipeline runs on another commit than the one of this release', ref: null }] : [];
   const path = proofs.hotfix(ledger, tenant, release, now);
-  const extra = [...path.checks, ...proofs.extra(tenant, to, now)];
+  const extra = [...path.checks, ...proofs.extra(tenant, to, now, ledger)];
   const checks = [...same, ...judgeRelease({ tenant, to, name: clean(name), release, tasks, candidates, at: now, cutAt: cutAt(steps), skipDevelopment: path.hotfix, extra })];
   const found = verdictOf(checks);
   const approval = to?.role === 'production' ? approvalOf(release, to, state, tasks) : null;
@@ -78,25 +78,18 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   // What runs there now, as the platform says it: null for a component that nobody saw there.
   const present = lastOf(release.observations, (o) => o.environment === name && o.at < now)?.digests ?? (to?.role === 'production' ? release.previous : null) ?? [];
   const changes = release.digests.map(({ component, digest }) => ({ id: component, present: present.find((p) => p.component === component)?.digest ?? null, next: digest }));
-  return { verdict, reason: why ?? firstReason(checks), state, promotion, changes, rollback: to?.role === 'production' ? backOf(proofs.wayBack(tenant, to, now)) : null };
+  return { verdict, reason: why ?? firstReason(checks), state, promotion, changes, rollback: to?.role === 'production' ? backOf(proofs.wayBack(tenant, to, now, ledger)) : null };
 }
 
 function judgedTask({ tenant, proofs, now, ledger }, result, { name, commit }) {
   const to = tenant.environments.find((e) => e.id === name) ?? null;
   const checks = judgeTask({ tenant, to, name: clean(name), task: result.facts, commit, candidates: proofs.candidates(ledger), at: now });
-  if (to) checks.push(...proofs.extra(tenant, to, now));
+  if (to) checks.push(...proofs.extra(tenant, to, now, ledger));
   if (to && to.role !== 'development') checks.push({ id: 'role', status: 'fail', reason: `only a release goes to ${to.id}: one task goes to development`, ref: null });
   const candidate = result.facts.candidates.find((c) => c.commit === commit);
   const verdict = verdictOf(checks);
   const promotion = documentOf({ tenant, now, to: name, about: { task: result.id }, digests: candidate?.digests ?? [], source: { commit, tree: candidate?.tree ?? null }, tasks: [result.id], checks, approval: null, verdict });
   return { verdict, reason: firstReason(checks), state: counting(result.steps).at(-1)?.to ?? null, promotion };
-}
-
-/** The key of the item that a branch is for: `feature/ORD-142`, `hotfix/ORD-142`, `ORD-142-text`. Null when it names none, or more than one. */
-export function itemIn(branch) {
-  if (typeof branch !== 'string') return undefined;
-  const found = [...new Set(branch.match(/(?<![A-Za-z0-9])[A-Z][A-Z0-9_]{1,30}-\d{1,9}(?![A-Za-z0-9])/g) ?? (/(?:^|\/)(\d{1,9})(?=-|$)/.exec(branch) ?? []).slice(1))];
-  return found.length === 1 ? found[0] : null;
 }
 
 const problemWith = ({ check: name, release, task, commit }) => {
@@ -123,7 +116,7 @@ export async function promote(ctx, options) {
   if (r.problems.length || own?.outcome === 'refused') return end({ ...base, state: own?.state ?? null }, 'refused', own?.reason ?? r.reason);
   // The platform answered, and does not have what a step of the record says: a hand can have written that step. Whether the
   // platform once had it, `reconcile` cannot tell, and says so with a 2. Nothing is promoted on such a record either way.
-  if (own?.outcome === 'could-not-measure' && own.unconfirmed.length && result?.facts) return end({ ...base, state: own.state ?? null }, 'refused', `the record holds a step that nothing confirms: ${own.reason}`);
+  if (own?.outcome === 'could-not-measure' && own.unconfirmed.length && !own.unread && result?.facts) return end({ ...base, state: own.state ?? null }, 'refused', `the record holds a step that nothing confirms: ${own.reason}`);
   const j = release ? judgedRelease(seen, result, { name, commit: options.commit, beforeApproval: options['before-approval'] }) : judgedTask(seen, result, { name, commit: options.commit });
   const unread = j.verdict === 'allowed' && own.outcome !== 'ok';
   return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, changes: j.changes ?? null, rollback: j.rollback ?? null, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });

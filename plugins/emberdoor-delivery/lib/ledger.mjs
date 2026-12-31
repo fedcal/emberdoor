@@ -4,6 +4,8 @@
  *   readLedger(files, { tenant, kernel }) -> { subjects, results, problems }
  *       subjects = { task: Map, release: Map } of steps, results = the same of entries (lib/results.mjs)
  *       and evidence = Map of a commit to its reduced receipt (lib/receipt-evidence.mjs)
+ *       and newer = the number of a format that this version does not know, or null: then nothing else was read (lib/record-format.mjs)
+ *       and formatWritten, size = whether the format of this version is in it, and how many files it has
  *       and runs = [{ environment, run }], copies of what happened to an environment, which open nothing
  *   fileOf(step), resultFileOf(entry) -> { path, bytes }
  *
@@ -20,6 +22,7 @@ import { counting, isHeld, isReassigned, isReconciled, keptBy } from './history.
 import { entryBytes, entryId, problemInEntry } from './results.mjs';
 import { placeOfEvidence, problemInEvidence } from './receipt-evidence.mjs';
 import { placeOfRun, problemInRunEntry } from './environment-runs.mjs';
+import { formatIn, isFormatFile } from './record-format.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { clean } from './text.mjs';
 
@@ -101,13 +104,17 @@ function chain(entries, where) {
 }
 
 export function readLedger(files, { tenant, kernel }) {
+  const format = formatIn(files);
+  const about = { newer: format.newer, formatWritten: format.written, size: files.size };
+  if (format.newer) return { ...about, subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() }, evidence: new Map(), runs: [], problems: [] };
   const { schema, dir } = kernel.loadSchema('delivery-step.v1');
-  const problems = [];
+  const problems = [...format.problems];
   const found = { task: new Map(), release: new Map() };
   const results = { task: new Map(), release: new Map() };
   const evidence = new Map();
   const runs = [];
   for (const [file, content] of files) {
+    if (isFormatFile(file)) continue;
     const proof = placeOfEvidence(file);
     if (proof) {
       const { entry, problem } = readEvidence(proof, content, { tenant });
@@ -140,5 +147,5 @@ export function readLedger(files, { tenant, kernel }) {
       subjects[kind].set(id, c.steps);
     }
   }
-  return { subjects, results, evidence, runs, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
+  return { ...about, subjects, results, evidence, runs, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
 }

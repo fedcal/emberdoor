@@ -17,6 +17,7 @@ import { repositoryOf } from './repository.mjs';
 import { stateFiles } from './state-folders.mjs';
 import { readTenant } from './tenant.mjs';
 import { clean, utcSeconds } from './text.mjs';
+import { fileOfFormat, newerSentence } from './record-format.mjs';
 import { readLedger } from './ledger.mjs';
 
 const PUSHES = 5;
@@ -42,10 +43,11 @@ function publish(record, entry, { tenant, kernel, now }) {
     if (state.status !== 'ok') return { exitCode: 2, reason: state.reason };
     if (state.rewritten) return { exitCode: 1, reason: 'the branch of the record was rewritten or removed: run emberdoor delivery verify-ledger' };
     const ledger = readLedger(record.files(state.tip), { tenant, kernel });
+    if (ledger.newer) return { exitCode: 2, reason: newerSentence(ledger.newer) };
     if (ledger.problems.length) return { exitCode: 1, reason: 'the record has problems: run emberdoor delivery verify-ledger' };
     const there = ledger.evidence.get(entry.commit);
     if (there) return { exitCode: 0, reason: 'this commit has a receipt in the record already', entry: there };
-    const pushed = record.push(record.commit(state.tip, [evidenceFileOf(entry)]));
+    const pushed = record.push(record.commit(state.tip, [evidenceFileOf(entry), ...(ledger.formatWritten ? [] : [fileOfFormat()])]));
     if (pushed === 'pushed') { record.refresh(now); return { exitCode: 0, reason: null, entry }; }
     if (pushed === 'denied') return { exitCode: 2, reason: `the remote refused the push to ${RECORD_BRANCH}` };
   }

@@ -1,5 +1,5 @@
 /**
- * `emberdoor delivery reconcile [--task <key>] [--release <id>]` (REQ-DELIV-007, -012, -013, -017 to -020).
+ * `emberdoor delivery reconcile [--task <key> | --branch <name>] [--release <id>]` (REQ-DELIV-007, -012, -013, -017 to -020).
  *
  * Reads the platforms, computes the steps, adds them to the record and sets the check on the commit.
  * It starts nothing, moves no task and sends no message. It does not know how it reached the place
@@ -7,6 +7,10 @@
  *
  * It may be started twice, late, out of order, or be killed: it always reads the present facts, and
  * its two writes (the record, then the check) are made only when they are not there yet.
+ *
+ * WHAT IT IS ASKED ABOUT DECIDES ITS EXIT CODE. With a task, a branch that carries the key of one, or a release, only that one counts. With
+ * nothing named it looks at everything that is open, and one red test of anybody ends it with 1: that is for a person or a schedule, and
+ * no job of a pipeline may wait for it.
  *
  * Every result it reads is recorded, also when the steps are refused (lib/results.mjs). When the record
  * cannot be written, no check gets better, and one that said `success` and is not proven now loses it.
@@ -24,11 +28,12 @@ import { createProofs } from './proofs.mjs';
 import { repositoryOf } from './repository.mjs';
 import { createGit } from './git.mjs';
 import { RECORD_BRANCH, openRecord } from './record-git.mjs';
+import { fileOfFormat, nearEnd, newerSentence } from './record-format.mjs';
 import { fileOf, readLedger, resultFileOf } from './ledger.mjs';
 import { openAdapter } from './adapters/index.mjs';
 import { isFinal, waitsFor } from './states.mjs';
 import { lastOf, problemIn } from './facts.mjs';
-import { isItemKey } from './ids.mjs';
+import { isItemKey, itemIn } from './ids.mjs';
 import { utcSeconds } from './text.mjs';
 import { askedOfNobody, cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting, entries } from './history.mjs';
@@ -205,6 +210,7 @@ const PUSH_REASON = {
 /** The record as it is at one tip, and why nothing may be added to it. A file that was taken out shows only in the history. */
 function readRecord(record, tip, tenant, kernel) {
   const ledger = readLedger(record.files(tip), { tenant: tenant.tenant, kernel });
+  if (ledger.newer) return { ledger, stop: { outcome: 'could-not-measure', reason: newerSentence(ledger.newer), problems: [] } };
   const history = tip ? record.history(tip) : { complete: true, problems: [] };
   const problems = [...ledger.problems, ...history.problems];
   if (problems.length) return { ledger, stop: { outcome: 'refused', reason: 'the record has problems: run emberdoor delivery verify-ledger', problems } };
@@ -224,7 +230,8 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     const results = await plan({ wanted, ledger, tenant, fileOf: tenantAt, readFacts, review, seams: seamsFor(ledger), actor, look, touched });
     const known = new Set((ledger.runs ?? []).map((r) => r.path));
     const runs = runsRead().map(({ environment, run }) => fileOfRun(entryOf(tenant, environment, run))).filter((f) => !known.has(f.path));
-    const files = [...results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]), ...runs];
+    const wanting = [...results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]), ...runs];
+    const files = wanting.length && !ledger.formatWritten ? [...wanting, fileOfFormat()] : wanting;
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes, ledger });
     if (!files.length || readOnly) return done('ok', null);
     const commit = record.commit(tip, files);
@@ -353,13 +360,16 @@ function shown(r, check, tenant) {
     ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) }
       : { confirmed: r.confirmed ?? null, production: r.production ?? [], missing: r.missing ?? [], unproven: r.unproven ?? null }),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
-    newResults: r.results.length, unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, problems: r.problems, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
+    newResults: r.results.length, unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, unread: r.unread ?? null, problems: r.problems, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
   };
 }
 
-export async function reconcile(ctx, options = {}) {
-  const base = { command: 'reconcile', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null }, problems: [], subjects: [], calls: [] };
+export async function reconcile(ctx, given = {}) {
+  const { branch, ...rest } = given;
+  const options = branch === undefined ? rest : { ...rest, task: itemIn(branch) };
+  const base = { command: 'reconcile', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null }, problems: [], notice: null, subjects: [], calls: [] };
   const end = (outcome, reason, more = {}) => ({ ...base, ...more, verdict: outcome, exitCode: EXIT[outcome], reason });
+  if (options.task === null) return end('could-not-measure', 'the branch does not carry the key of one item, so nobody can say which task it is for');
   for (const key of ['task', 'release']) if (options[key] && !isItemKey(options[key])) return end('refused', `that is not a key a ${key} can have`);
 
   const now = utcSeconds(ctx.now?.());
@@ -397,6 +407,6 @@ export async function reconcile(ctx, options = {}) {
   // A release that was only read for a task counts through that task, as far as the one rule says so.
   const asked = subjects.filter((s) => s.asked);
   return end(worst([w.outcome, ...asked.map((s) => s.outcome), ...problemOutcomes(asked)]), w.reason, {
-    tenant: tenant.tenant, record: { branch: RECORD_BRANCH, tip: w.tip }, problems: w.problems, subjects, calls: [...opened.client.log(), ...push],
+    tenant: tenant.tenant, record: { branch: RECORD_BRANCH, tip: w.tip }, problems: w.problems, notice: nearEnd((w.ledger ?? w.unusable)?.size ?? 0), subjects, calls: [...opened.client.log(), ...push],
   });
 }

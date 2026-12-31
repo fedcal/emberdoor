@@ -55,6 +55,7 @@ When a run has both findings and something it could not measure, it exits 1.
 - `--online` and `read` know GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit code 2.
 - It does not read whether the automations of your tracker and your chat are active. It lists them for you to look at.
 - It accepts one production environment.
+- The format of [the record](#the-record) and of the pipeline that it prints may still change until the first release of the delivery cycle. Do not rely on either yet.
 
 ## What GitHub shows now
 
@@ -280,6 +281,16 @@ If that is what happened, ask for a new computation in the delivery file, in a r
 
 The next run adds one step that names the late fact, and computes the state again from the facts. You cannot choose the state. The old steps stay in the record and no longer count.
 `status` shows the account as *said by*, because nothing proves who wrote it. A task that the release carried needs a request of its own.
+
+**When versions differ.** The record says which format it has. A version of Emberdoor that meets a newer one reads nothing, ends with exit code 2 and says so: update Emberdoor there, or the commit that your pipeline uses. It does not mean that the record is damaged.
+
+**When a deployment broke an environment.** Nothing more is deployed there until a person has looked and starts `resume` on your platform. It counts only when one version is there, whole: the one of before, or the one that was being deployed.
+If your platform has deleted the failed run, the record still remembers it: the exit code is 2, and a new `resume` is needed.
+
+**Your platform may ask for the approval of production twice.** In the pipeline that `emberdoor delivery pipeline` prints, the deployment and the second look after the tests both use the secrets of production, so your platform can hold each of them for a person. This is safe: the second one deploys nothing. It only looks whether the same version is still there.
+
+**Which refs may deploy.** The pipeline deploys to production from a published release. On GitHub the rule of the environment has to name the tags of your releases, and your default branch for `resume`. A rule with branches only stops every release.
+Also limit who may create those tags: whoever can create one chooses the commit.
 
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 

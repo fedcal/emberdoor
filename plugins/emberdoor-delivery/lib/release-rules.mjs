@@ -155,7 +155,10 @@ const RULES = {
   rollback_failed: (r, c) => {
     const { seen, decision } = inside(r, c, c.production);
     const d = decision('resumed');
-    return d?.by && seen && sameDigests(seen.digests, r.previous) ? step('rolled_back', ['observation', seen], ['decision', d]) : null;
+    if (!d?.by || !seen) return null;
+    if (sameDigests(seen.digests, r.previous)) return step('rolled_back', ['observation', seen], ['decision', d]);
+    // Repaired forward: its own version is there, whole. It is tested again before anybody calls it live.
+    return sameDigests(seen.digests, r.digests) ? step('verifying', ['observation', seen], ['decision', d]) : null;
   },
 };
 

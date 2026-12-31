@@ -55,6 +55,7 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 - `--online` e `read` conoscono solo il sito pubblico di GitHub. Con GitLab, Azure DevOps, un tuo server o un'altra pipeline il codice di uscita è 2.
 - Non legge se le automazioni del tracker e della chat sono attive. Le elenca perché tu le guardi.
 - Accetta un solo ambiente di produzione.
+- Il formato del [registro](#il-registro) e della pipeline che mostra può ancora cambiare fino al primo rilascio del ciclo di consegna. Per ora non farci affidamento.
 
 ## Che cosa mostra GitHub adesso
 
@@ -281,6 +282,16 @@ Se è andata così, chiedi un nuovo calcolo nel file della consegna, in un commi
 
 L'esecuzione successiva aggiunge un passo che indica il fatto in ritardo, e ricalcola lo stato dai fatti. Lo stato non lo scegli tu. I passi vecchi restano nel registro e non contano più.
 `status` mostra l'account come *said by* (così dice il file), perché nulla dimostra chi l'ha scritto. Un'attività contenuta nel rilascio ha bisogno di una richiesta propria.
+
+**Quando le versioni sono diverse.** Il registro dice quale formato ha. Una versione di Emberdoor che ne trova uno più nuovo non legge nulla, termina con codice di uscita 2 e lo dice: aggiorna Emberdoor lì, oppure il commit che usa la tua pipeline. Non vuol dire che il registro è danneggiato.
+
+**Quando una distribuzione ha rotto un ambiente.** Lì non si distribuisce più nulla finché una persona non ha guardato e avvia `resume` sulla tua piattaforma. Conta solo se c'è una versione sola, intera: quella di prima, o quella che si stava distribuendo.
+Se la tua piattaforma ha eliminato l'esecuzione fallita, il registro la ricorda ancora: il codice di uscita è 2 e serve un nuovo `resume`.
+
+**La tua piattaforma può chiedere due volte l'approvazione della produzione.** Nella pipeline che `emberdoor delivery pipeline` mostra, la distribuzione e il secondo controllo dopo i test usano entrambi i segreti della produzione, quindi la piattaforma può fermare ciascuno dei due in attesa di una persona. È sicuro: il secondo non distribuisce nulla. Guarda solo se c'è ancora la stessa versione.
+
+**Da dove si può distribuire.** La pipeline distribuisce in produzione da un rilascio pubblicato. Su GitHub la regola dell'ambiente deve nominare i tag dei tuoi rilasci, e il branch predefinito per `resume`. Una regola con soli branch ferma ogni rilascio.
+Limita anche chi può creare quei tag: chi ne crea uno sceglie il commit.
 
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
 

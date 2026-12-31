@@ -15,3 +15,10 @@ export const isReleaseId = safe;
 
 /** The key in `known` that differs from `key` only by case: two folders on one system, one on another. */
 export const caseTwin = (key, known) => known.find((k) => k !== key && k.toLowerCase() === key.toLowerCase()) ?? null;
+
+/** The key of the item that a branch is for: `feature/ORD-142`, `hotfix/ORD-142`, `ORD-142-text`. Null when it names none, or more than one. */
+export function itemIn(branch) {
+  if (typeof branch !== 'string') return undefined;
+  const found = [...new Set(branch.match(/(?<![A-Za-z0-9])[A-Z][A-Z0-9_]{1,30}-\d{1,9}(?![A-Za-z0-9])/g) ?? (/(?:^|\/)(\d{1,9})(?=-|$)/.exec(branch) ?? []).slice(1))];
+  return found.length === 1 ? found[0] : null;
+}

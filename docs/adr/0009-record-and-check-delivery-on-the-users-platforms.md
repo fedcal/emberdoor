@@ -9,6 +9,8 @@
 - **Supersedes:** —
 - **Superseded by:** —
 - **Review by:** the end of the closing trial (M163 by script, M164 with real accounts), before the first release of the cycle
+- **Reviewed:** on 2026-12-31 an agent in the role `solution-architect`, which wrote neither, judged two designs of this record as they were in commit `34c306f3e`: how the pipeline fetches Emberdoor (section 2), and `resume` (section 11).
+  Both stand, with nine changes, R1 to R9, which are marked where they are made. The architect has still to read them
 - **Building before the decision:** on 2026-12-24 the maintainer said "develop everything, at the end we do the tests" (relayed by the coordinator, who read it as leave to build on this record now). That is not an acceptance: the status stays `proposed`, the formats can change, and they are frozen only at the first release, after the trial (`ROADMAP.md` D132, Q192)
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
@@ -166,6 +168,10 @@ not measure. The pipeline stops on 1 and 2.
 It runs inside jobs that exist anyway: after the build, after the functional tests, before and after each deployment. There is
 no schedule by default, because it would spend the user's minutes (REQ-DELIV-058).
 
+**A job of the record names its task or its release (R9).** A run that names nothing looks at everything that is open, and one red test of anybody ends it with 1. So no job waits for such a run:
+the job that others wait for runs `reconcile --branch` or `--release` first, and only that decides how it ends. The rest of the record is brought up to date by a second step whose end counts for nothing.
+A red task then stops its own way, and no other change, release or hotfix.
+
 **The least permission.** The job that writes the record is separate from build and test, and runs no code of the pull request: it reads git objects
 and results. It has the right to write to this repository, and no other token. On GitHub that is *contents: write*, plus the right to set a
 check if the check is not simply the job's own result. That right reaches every branch without protection. So whoever takes this job could write to them,
@@ -179,9 +185,17 @@ and `check` reports a main branch that is not protected. Dependencies of the pro
 | **An action pinned by commit** | short; the usual way on GitHub | GitHub only, so GitLab and Azure DevOps need another; an organisation can forbid actions from outside |
 | **Fetching Emberdoor's public repository at one commit**, then running it with Node | the same two lines on every forge; git names a commit by the hash of its content, so another content cannot answer to that name | needs the network and the public repository at every run |
 
-**Proposed: the third, with the first for a runner that cannot reach the public repository.** In both the pipeline holds the full commit, never a tag or a branch;
-what was fetched is compared with it before it runs, and a difference stops the pipeline with exit 2. The runner needs git and Node, and no Claude Code. The version changes only
-by a pull request a person merges. The choice is settled in M155, before the first pipeline is generated for anyone, because changing it later means changing every user's pipeline.
+**Proposed: the third.** The pipeline holds the full commit, never a tag or a branch;
+what was fetched is compared with it before it runs, and a difference stops the pipeline with exit 2. The runner needs git and Node, and no Claude Code.
+The choice is settled in M155, before the first pipeline is generated for anyone, because changing it later means changing every user's pipeline.
+
+**What the pin protects from, and what it does not (R3).** It protects from a change upstream: nobody can put other code behind that commit. It does **not** protect from who can push a branch to this repository. The platform runs
+the pipeline file of the commit or ref of the event ([GitHub](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflows), read by the reviewer on 2026-12-31), so a pull request that changes the pin runs with its own pin before anybody merges it,
+also in the job that writes the record. That job is as trustworthy as every person who can push. Accepted for the first release: forks are left out, and who can push a branch can usually push to the record too. The next step, when a rule of the platform lets
+only the pipeline write the record, is two files: the build runs from the change, and the job of the record starts after it from the default branch (`workflow_run` on GitHub; the other platforms were not looked at).
+
+**Not built yet (R4, R5).** `pipeline --at` takes any full commit: it does not look whether that commit is one of a published release of Emberdoor. The address is fixed in the code, so a runner that cannot reach the public repository cannot use the pipeline, and the committed copy of the table does not exist.
+The permanent address has to be settled before the first pipeline is given to anyone, because every job holds it.
 
 An event only says where to look. Its content is never taken as the fact, so a duplicated, late or lost event is harmless.
 
@@ -192,8 +206,8 @@ An event only says where to look. Its content is never taken as the fact, so a d
 | An item is assigned | the tracker tells the person. With a vendor's agent, the platform starts it, at the user's cost |
 | Work begins | the developer runs `pick`, or the vendor's agent opens a branch |
 | Build, tests, development | the forge's event for the pull request |
-| Acceptance | the forge's event for the merge, on the main branch |
-| Production | the platform's approval of the waiting job; or a person, by hand, when production is `manual` |
+| Acceptance | the forge's event for a published release (R1) |
+| Production | the same event, and then the platform's approval of the waiting job; or a person, by hand, when production is `manual` |
 
 After the push nothing needs a session (A5). Changes made only in the tracker, such as a new assignee, are read at the next run or `pick`.
 
@@ -252,7 +266,8 @@ stateDiagram-v2
   verifying --> rolling_back: checks failed
   rolling_back --> rolled_back: previous digest observed
   rolling_back --> rollback_failed: failed or unknown
-  rollback_failed --> rolled_back: a person repairs and resumes
+  rollback_failed --> rolled_back: a person resumes, and the previous digests are there
+  rollback_failed --> verifying: a person resumes, and the digests of the release are there, whole
   live --> [*]
   rolled_back --> [*]
   rejected --> [*]
@@ -326,6 +341,13 @@ stateDiagram-v2
   way back is the previous digest. A `forward-only` release has none and must name a repair path first (REQ-DELIV-047).
 - **`rollback_failed` halts the environment:** every promotion to it is refused until a person resumes it. Repeating a failed rollback on
   an unknown state can do harm, so nothing repeats it.
+- **`resume` has one meaning, for the environment and for the release (R7).** It counts when a person started it on the platform, from the pipeline of the default branch, and the digests it saw are wholly the ones of before or wholly the ones that
+  were being deployed. Mixed, unknown or other digests end nothing: a person first brings one of the two versions there. With the ones of before the release is `rolled_back`. With its own it was repaired forward and goes to `verifying`, where it is tested
+  again before it is `live`. The job looks, runs the environment's `verify`, and deploys nothing.
+- **A copy in the record may close, and never open (R6).** Anyone who can write to a repository may delete a run there, and a platform keeps runs and their files for a limited time. So a failed run that only the record still has halts the environment, and the answer is exit 2 with its name.
+  Only a later `resume` that the platform gives ends it. The cost: once the platform has forgotten both the failed run and the `resume` that ended it, a person starts `resume` again, each time that happens. A forged copy causes a delay and no release.
+  For an old step the copies do stand in, because the question there is what the step rested on when it was written. Nothing is deployed on that answer: the promotion rule asks for now.
+- **What cannot be asked again is not a contradiction.** When a recorded step rests on the promotion rule or on a receipt, and the rule cannot tell now because an item or an environment cannot be read, the answer is exit 2 and names what was not read. Exit 1 stays for a platform that answers something else.
 
 ### 6. Which artefact is promoted
 
@@ -364,7 +386,15 @@ A hotfix cannot start from main when main holds work that is not accepted:
 4. a person accepts and a person approves production, as always;
 5. its source commit is tagged, and a pull request brings the change to main. Until that is merged, the next normal release is refused.
 
-The production environment must accept deployments from the main branch and from `hotfix/*`.
+**The rule of the environment names tags (R1).** Acceptance and production start from a published release. GitHub compares the rule "deployment branches and tags" of an environment with `GITHUB_REF`
+([read 2026-12-31](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)), and for a release that is `refs/tags/<tag>`
+([read 2026-12-31](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). So a rule that names only the main branch and `hotfix/*` refuses every deployment of a release. The rule has to name:
+
+- the pattern of the **tags** that a release has, for the deployment. Name patterns are set for branches and for tags apart;
+- the **default branch**, for what a person starts by hand there (`resume`): that run has the ref of the branch it was started on.
+
+Whoever may create a tag of that pattern chooses the commit, and with it the pipeline file. So a rule of the platform has to say who may create such tags. The approval of a person stays in front of production in every case.
+None of this was tried on a real GitHub.
 
 ### 8. The receipt
 
@@ -413,12 +443,19 @@ platform did not enforce. Acceptance follows the same rule. Emberdoor reads the 
 Branch `emberdoor/delivery`, with no common history with the code, protected against forced pushes and deletion where the plan offers rulesets (S6):
 
 ```text
+format-<n>.json                the format of the record; the highest number counts
 tasks/<item>/<seq>.json        one step of a task
 releases/<id>/<seq>.json       one step of a release
 <the folder of either>/results/<sha256>.json  one result that was seen
 evidence/<commit>/<kind>.json  reduced receipt, test results, candidate
-environments/<name>/<seq>.json deployments, rehearsals, halts
+environments/<name>/<sha256>.json  copy of a run: deployment, rehearsal, end of a halt
 ```
+
+**The format has a number (R2).** The record lives in the user's repository and is read by versions that nobody can update from here: a pipeline holds one commit of Emberdoor, and each person's machine another. The number is raised with every new kind of file, step or move.
+A version that meets a higher one than it knows reads nothing and ends with exit 2, "written by a newer version of Emberdoor". Exit 1 stays for damage: what a version does not know in a record of its own format. A file of the record is never changed, so each number is a file of its own.
+This has to be there before the first release, because a pin already in use cannot learn it. Until that release the format may still change without a new number.
+
+**The record has an end.** Above 50,000 files no version reads it, and every command ends with exit 2. From 40,000 on `reconcile`, `status` and `verify-ledger` say so. At 200 files a day the end comes after 250 days. A new start from a snapshot is **not built**, and how long a large record takes to read was not measured.
 
 One file per step: two subjects never conflict, and two writers of the same step always do. Each entry holds the hash of the one
 before it for the same subject. A result is chained to nothing: its name is the hash of what it says, and the history of the branch shows when one was taken out.
@@ -432,8 +469,8 @@ branch can add a well-formed entry that says one of them is true. **A forged ent
 
 | Fact | What the check asks for | What stays possible |
 |---|---|---|
-| Rehearsal | the CI run named in `cause.ref` is read from the forge: it exists, it is the generated pipeline as it is on the main branch, its rehearsal job ended well, with these digests | none by editing the record |
-| End of a halt | the same, for the pipeline's `resume` job. A person starts it on the platform, so the forge says who. A halt deleted from the record is computed again from the failed run | someone with the right to start the job starts it: it is their act, with their name |
+| Rehearsal | the platform's own list of runs of the environment is read, not the entry (R8): a run of the pipeline of the main branch, whose rehearsal ended well, with these digests | none by editing the record |
+| End of a halt | the same list, for the pipeline's `resume` job, which runs `observe` and the environment's `verify`. A person starts it on the platform, so the forge says who. A halt deleted from the record is computed again from the failed run | someone with the right to start the job starts it: it is their act, with their name |
 | Receipt | **nothing outside the developer's machine can confirm it.** CI's own run on the same commit must be green, and a receipt never replaces it | a false receipt beside a green run. The answer says that no platform confirms the receipt |
 
 **The barrier that remains is the platform's approval**, given by a person who sees the digests and the evidence. Where production is `manual` there is no such
@@ -509,7 +546,7 @@ There is **no outbox**: Emberdoor changes no state together with a message. Its 
 
 | Hop | Bound | At the bound |
 |---|---|---|
-| Runs for one environment | one, the others in the forge's queue: 100 on GitHub with `queue: max` (S3) | new ones are dropped by the forge, and seen as cancelled |
+| Runs for one environment | one, the others in the forge's queue: 100 on GitHub with `queue: max` (S3). The queue holds a job, not a chain of jobs: the functional tests between a deployment and the second look are outside it, so another change can be deployed in the middle | new ones are dropped by the forge, and seen as cancelled. A deployment in the middle is found by the second look: that run is lost, and passes nothing |
 | Calls to one provider in a run | one at a time, 100 at most, 5 minutes in total | exit 2 |
 
 **Retry policy.** 1. *What:* reads and record pushes, on time-outs, 408, 429, 502, 503, 504; never 400, 401, 403, 404, 422. 2. *Wait:* full jitter,

@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { run } from '../lib/cli.mjs';
+import { loadPipelineStacks } from '../lib/data.mjs';
+import { pipelineFor } from '../lib/pipeline.mjs';
 import { problemsIn } from '../lib/pipeline-rules.mjs';
 import { CORE, MARKER_TOKEN, PLUGIN, cleanEnv, cleanTemps, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { AT, MODELS, generated, stepOf } from './fixtures/pipeline.mjs';
@@ -170,4 +172,16 @@ test('a value of the delivery file cannot become an expression of the platform o
   assert.equal(bad.status, 1);
   const odd = generated((t) => { t.endToEnd.command = ['node', "a'; echo $(id) `id`"]; });
   assert.ok(stepOf(odd.raw.jobs, 'end-to-end', 'tests').run.includes("node 'a'\\''; echo $(id) `id`'"));
+});
+
+test('no job waits for a run of the record that names nothing: a red test of somebody else stops nobody (docs/adr/0009, section 2)', () => {
+  const { jobs } = pipelineFor(tenant(), { stacks: loadPipelineStacks().stacks, exists: () => false });
+  const waitedFor = new Set(jobs.flatMap((j) => j.needs));
+  const records = jobs.filter((j) => j.writesRecord);
+  assert.ok(records.some((j) => waitedFor.has(j.id)));
+  for (const j of records.filter((r) => waitedFor.has(r.id))) {
+    const deciding = j.steps.filter((s) => s.emberdoor?.[0] === 'reconcile' && !s.mayFail);
+    assert.equal(deciding.length, 1, j.id);
+    assert.ok(['--branch', '--release'].includes(deciding[0].emberdoor[1]), `${j.id}: ${JSON.stringify(deciding[0].emberdoor)}`);
+  }
 });

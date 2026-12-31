@@ -44,7 +44,7 @@ export async function hotfix(ctx, { key: item, remote }) {
   const production = seen.tenant.environments.find((e) => e.role === 'production');
   if (live.outcome !== 'ok' || !live.facts) return end('could-not-measure', `the release ${id} could not be confirmed: ${live.reason ?? 'the platform did not say'}`, more);
   if (!seenLive(live.facts, production.id)) return end('could-not-measure', `the platform does not show the digests of ${id} in ${production.id}`, more);
-  const halt = seen.proofs.extra(seen.tenant, production, seen.now).find((c) => c.id === 'not-halted');
+  const halt = seen.proofs.extra(seen.tenant, production, seen.now, seen.ledger).find((c) => c.id === 'not-halted');
   if (halt.status !== 'pass') return end(halt.status === 'fail' ? 'refused' : 'could-not-measure', halt.reason, more);
   const branch = `${HOTFIX}${item}`;
   return makeBranch(createGit({ root: ctx.root, kernel: ctx.kernel, env: ctx.env, spawn: ctx.spawn }), branch, live.facts.commit, { ...more, commit: live.facts.commit, branch });

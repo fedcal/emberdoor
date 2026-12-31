@@ -117,6 +117,7 @@ commit, release }` with `status` one of `succeeded`, `failed`, `started`, `waiti
 | `tenant` | string or null | null when no valid tenant file was read |
 | `record` | object | `{ branch, tip, fetchedAt }`: the branch, its last commit, and when this clone last read it. `reconcile` has no `fetchedAt` |
 | `reason` | string or null | one sentence when the command could not do its work |
+| `notice` | string or null | `reconcile`, `status`, `verify-ledger`: the record comes near the number of files above which nothing reads it. Show it; the exit code does not change |
 | `problems[]` | `{ path, message }` | what is wrong in the record. `message` is a sentence, like `reason` |
 
 **Who may approve is read for each environment.** Where `approvers` of an environment is missing or empty, nobody may approve
@@ -204,6 +205,7 @@ that has not ended and at the release that went live last. While the review rule
 | `newResults` | number | the test results that this run saw for the first time and recorded. They are recorded also when `outcome` is not `ok` |
 | `enforcement`, `cannotPromote` | as in `status` | releases only |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
+| `unread` | string or null | a recorded step rests on a rule that cannot be asked again now, and this is what could not be read. The exit code is 2: say that nobody can tell, not that the record is wrong |
 | `problems[]` | `{ code, release, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `release` is null for a result of the subject itself. For a task it can name a release: the last live one that holds every merged change or may hold them, or else the first one that was live with it. That result keeps the task from `delivered`, and from no other state. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured), `gone` (the platform does not give it any more as it was recorded) or, for a task only, `unread` (the newer release `release` is live, and it cannot be told whether it holds every merged change; `ref` is that release). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |

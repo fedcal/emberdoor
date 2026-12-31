@@ -68,10 +68,20 @@ const endToEndJob = (tenant) => (tenant.endToEnd?.command ? [job({
   ],
 })] : []);
 
-/** It runs also after a red job: a failure is a fact, and the record has to hold it. */
-const recordJob = (id, on, needs) => job({
+/** What a job of the record is about: the item of the branch, or the release. A `resume` is about an environment, and nothing waits for it. */
+const SUBJECT = { change: ['--branch', { from: 'branch' }], release: ASKED, person: [] };
+
+/**
+ * It runs also after a red job: a failure is a fact, and the record has to hold it. Other jobs wait for it, so it is about one task or one
+ * release: a red test of somebody else stops nobody here. The rest of the record is brought up to date after that, and its end counts for nothing.
+ */
+const recordJob = (id, on, needs, subject = SUBJECT[on]) => job({
   id, on, needs, always: true, writesRecord: true,
-  steps: [...TRUSTED, ...(needs.length ? [{ id: 'found', use: 'fetch-all' }, { id: 'say', use: 'say-results' }] : []), { id: 'reconcile', when: 'good', emberdoor: ['reconcile', '--json'], into: 'emberdoor-record.json' }],
+  steps: [
+    ...TRUSTED, ...(needs.length ? [{ id: 'found', use: 'fetch-all' }, { id: 'say', use: 'say-results' }] : []),
+    { id: 'reconcile', when: 'good', emberdoor: ['reconcile', ...subject, '--json'], into: 'emberdoor-record.json' },
+    ...(subject.length ? [{ id: 'others', when: { after: 'emberdoor' }, emberdoor: ['reconcile', '--json'], into: 'emberdoor-record-others.json', mayFail: true }] : []),
+  ],
 });
 
 /** The jobs of one environment: deploy, test from outside, and look again. */
@@ -111,7 +121,7 @@ function byPerson(tenant) {
   const one = (e, what, { id, steps }) => {
     const only = { job: what, environment: e.id };
     const own = job({ id, on: 'person', only, secretsOf: e, approvedBy: held(e), steps: [...TRUSTED, ...steps, keep(id)] });
-    return [own, { ...recordJob(`record-${id}`, 'person', [id]), only }];
+    return [own, { ...recordJob(`record-${id}`, 'person', [id], what === 'rehearse' ? ASKED : []), only }];
   };
   const hasCommands = (e) => e.commands?.deploy && e.commands?.observe;
   // Where nothing holds production, no job of ours is for it, not even one that only looks.

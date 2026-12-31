@@ -4,7 +4,7 @@
  *   createProofs({ git, root, kernel, main }) ->
  *     read(kind, id, facts)     facts that this run read from the platforms; the rules see nothing else
  *     environment(id, answer)   what happened in one environment: { runs } or { reason }
- *     extra(tenant, to, at)     the checks that are about the environment and not about the release
+ *     extra(tenant, to, at, ledger)     the checks that are about the environment and not about the release
  *     live(id, answer)          the facts of a release that ran in production before the one that is judged
  *     hotfix(ledger, tenant, release, at)   lib/hotfix.mjs for that release: does it skip development, and what does it owe?
  *     runsRead()                [{ environment, run }] that this run read
@@ -32,7 +32,7 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
   const environments = new Map();
   const lives = new Map();
   const look = createLook(git);
-  const input = (tenant, to, at) => ({ tenant, to, at, environments, fileOf });
+  const input = (tenant, to, at, ledger) => ({ tenant, to, at, environments, fileOf, copies: ledger?.runs ?? [] });
   let line;
   const mainLine = () => { line = line === undefined ? main() : line; return line; };
   const candidates = (ledger) => createCandidates({ git, root, kernel, evidence: ledger.evidence, main: mainLine });
@@ -56,7 +56,7 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
       promotion(release, role, { tenant, at, cutAt }) {
         const to = tenant.environments.find((e) => e.role === role) ?? null;
         const path = hotfix(ledger, tenant, release, at);
-        const extra = [...path.checks, ...environmentChecks(input(tenant, to, at))];
+        const extra = [...path.checks, ...environmentChecks({ ...input(tenant, to, at, ledger), past: true })];
         const checks = judgeRelease({ tenant, to, name: role, release, tasks: tasksOf(release, at), candidates: own, at, cutAt, skipDevelopment: path.hotfix, extra });
         return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}`, ...(path.hotfix ? { skipped: skippedBy(tenant, path) } : {}) };
       },
@@ -66,8 +66,8 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
     live: (id, answer) => { lives.set(id, answer); },
     hotfix,
     environment: (id, answer) => { environments.set(id, answer); },
-    extra: (tenant, to, at) => environmentChecks(input(tenant, to, at)),
-    wayBack: (tenant, to, at) => wayBack(input(tenant, to, at)),
+    extra: (tenant, to, at, ledger) => environmentChecks(input(tenant, to, at, ledger)),
+    wayBack: (tenant, to, at, ledger) => wayBack(input(tenant, to, at, ledger)),
     runsRead: () => [...environments].flatMap(([environment, e]) => (e.runs ?? []).map((run) => ({ environment, run }))),
     read: (kind, id, facts) => { if (kind === 'task') tasks.set(id, facts); }, seams, candidates, tasksOf,
   };

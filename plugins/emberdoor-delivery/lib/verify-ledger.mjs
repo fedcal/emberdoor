@@ -7,6 +7,7 @@
 import { createGit } from './git.mjs';
 import { RECORD_BRANCH, openRecord } from './record-git.mjs';
 import { readLedger } from './ledger.mjs';
+import { nearEnd, newerSentence } from './record-format.mjs';
 import { loadPlatforms } from './data.mjs';
 import { repositoryOf } from './repository.mjs';
 import { readTenant } from './tenant.mjs';
@@ -41,6 +42,7 @@ export function openLedger(ctx, { fetch = false, remote } = {}) {
   const { tip, fetchedAt } = record.lastSeen();
   if (!fetchedAt && !tip) return { problem: { exitCode: 2, reason: 'this clone never read the record: add --fetch' } };
   const ledger = readLedger(record.files(tip), { tenant: own.tenant.tenant, kernel: ctx.kernel });
+  if (ledger.newer) return { problem: { exitCode: 2, reason: newerSentence(ledger.newer) } };
   return { tenant: own.tenant, git, record, tip, fetchedAt, rewritten, ledger };
 }
 
@@ -49,7 +51,7 @@ const REWRITTEN = { path: RECORD_BRANCH, message: 'the branch was rewritten or r
 export function verifyLedger(ctx, options = {}) {
   const base = {
     command: 'verify-ledger', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null, fetchedAt: null },
-    steps: 0, results: 0, problems: [], proves: [], doesNotProve: [...DOES_NOT_PROVE],
+    steps: 0, results: 0, problems: [], notice: null, proves: [], doesNotProve: [...DOES_NOT_PROVE],
   };
   const o = openLedger(ctx, options);
   if (o.problem) return { ...base, ...o.problem, verdict: 'could-not-measure' };
@@ -60,7 +62,7 @@ export function verifyLedger(ctx, options = {}) {
   const count = (maps) => maps.flatMap((m) => [...m.values()]).reduce((n, list) => n + list.length, 0);
   const steps = count([task, release]);
   const results = count(Object.values(o.ledger.results));
-  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, steps, results, problems };
+  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, steps, results, problems, notice: nearEnd(o.ledger.size) };
   if (problems.length) return { ...report, verdict: 'findings', exitCode: 1, reason: null };
   if (!history.complete) return { ...report, verdict: 'could-not-measure', exitCode: 2, reason: 'this clone holds only a part of the history: fetch the branch in full' };
   return { ...report, verdict: 'intact', exitCode: 0, reason: null, proves: [...PROVES] };

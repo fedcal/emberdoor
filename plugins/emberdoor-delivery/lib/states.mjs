@@ -40,7 +40,7 @@ const RELEASE = Object.freeze({
   live: end(),
   rolling_back: next(['rolled_back', 'rollback_failed'], 'pipeline', 'the previous digests seen in production'),
   rolled_back: end(),
-  rollback_failed: next(['rolled_back'], 'person on call', 'a person who repairs production and says so. Nothing repeats the rollback'),
+  rollback_failed: next(['rolled_back', 'verifying'], 'person on call', 'a person who repairs production and says so. Nothing repeats the rollback'),
   rejected: end(),
   superseded: end(),
 });
