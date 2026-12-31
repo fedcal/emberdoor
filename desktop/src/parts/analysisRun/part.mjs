@@ -20,10 +20,10 @@ async function look(kit, id) {
   put(kit, id, reply.ok ? { ask: reply.data } : { askError: reply.error });
 }
 
-async function load(kit, id, { anew = false, save = false } = {}) {
+async function load(kit, id, { anew = false } = {}) {
   if (!kit.get().project) return;
   if (kit.get().analysisRun?.id !== id) kit.change({ analysisRun: { id, state: 'reading', ask: null, askError: null, form: FORM, refused: null } });
-  const reply = await kit.request('analysisRun.read', { ...requestOf(kit), retry: anew, save });
+  const reply = await kit.request('analysisRun.read', requestOf(kit));
   if (kit.get().analysisRun?.id !== id) return;
   // Without an answer the last thing that was known stays, and the page says that it is old.
   put(kit, id, reply.ok ? { ...reply.data, state: 'read' } : { state: 'failed', error: reply.error });
@@ -35,7 +35,6 @@ const limitOf = (text) => { const typed = text.trim().replace(',', '.'); return 
 
 const actions = (kit) => ({
   readAnalysisRun: (id) => load(kit, id, { anew: true }),
-  saveLeftAnalysis: async (id) => { await load(kit, id, { save: true }); kit.moveTo('panel-analysisRun'); },
   limitOfRun: limitOf,
   changeRunForm(more) { const { id, form } = kit.get().analysisRun; put(kit, id, { form: { ...form, ...more }, refused: null }); },
   startAnalysis() {
@@ -48,6 +47,12 @@ const actions = (kit) => ({
       kit.moveTo('panel-analysisRun');
     }, 'analysisRun.starting');
   },
+  /** The end that could not be written down, or the document that a closed app has left. */
+  saveTeamDocument: () => kit.act('analysisRun.save', requestOf(kit), async ({ outcome }) => {
+    await load(kit, kit.get().analysisRun.id, { anew: true });
+    kit.say(outcome === 'saved' ? 'analysisRun.said.saved' : outcome === 'not-known' ? 'analysisRun.said.still-held' : 'analysisRun.said.not-saved');
+    kit.moveTo('panel-analysisRun');
+  }, 'analysisRun.saving'),
   stopAnalysis: () => kit.act('analysisRun.stop', { ...requestOf(kit), runId: kit.get().analysisRun.run.runId }, ({ outcome }) => kit.say(outcome === 'not-known' ? 'analysisRun.said.no-answer' : 'analysisRun.said.stopped'), 'analysisRun.stopping'),
   answerAnalysis: (question, reply) => kit.act('analysisRun.answer', { ...requestOf(kit), question, reply }, async ({ outcome }) => {
     kit.say(`analysisRun.answered.${outcome}`);
@@ -59,7 +64,7 @@ const actions = (kit) => ({
 /** The analysis made by the team: asked for (E-11), and followed (E-12). */
 export default definePart({
   id: 'analysisRun', place: 'task', panel: { steps: ['to-do', 'in-analysis'], order: 15 }, words, screen: () => import('./screen.jsx'),
-  commands: ['analysisRun.read', 'analysisRun.ask', 'analysisRun.start', 'analysisRun.stop', 'analysisRun.answer'],
+  commands: ['analysisRun.read', 'analysisRun.ask', 'analysisRun.start', 'analysisRun.save', 'analysisRun.stop', 'analysisRun.answer'],
   quiet: ['analysisRun.read', 'analysisRun.ask'],
   perProject: { analysisRun: null },
   onNews: { analysisRun: (kit) => { const { analysisRun } = kit.get(); return analysisRun ? load(kit, analysisRun.id) : undefined; } },

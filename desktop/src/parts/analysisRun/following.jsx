@@ -57,13 +57,13 @@ export function Following({ it: { run, room, questions, chapters } }) {
 }
 
 /** The app was closed over the end of a run, and its document has every part. To save it starts nobody. */
-export function Left({ run, taskId }) {
+export function Left({ run }) {
   const { t, session } = useInterface();
   return (
     <Section id="run-left" level={3} calls title={t('analysisRun.left')}>
       <Words>{t('analysisRun.left.what')}</Words>
       <Code>{run.folder}</Code>
-      <Row><Button id="run-save" starts="analysisRun.read" onPress={() => session.saveLeftAnalysis(taskId)}>{t('analysisRun.left.save')}</Button></Row>
+      <Row><Button id="run-save" starts="analysisRun.save" onPress={() => session.saveTeamDocument()}>{t('analysisRun.left.save')}</Button></Row>
     </Section>
   );
 }
@@ -84,13 +84,13 @@ export function Over({ it: { run, chapters } }) {
 }
 
 /** It is over, and the app could not write down how: only a person tries again. */
-export function NotClosed({ run, again }) {
-  const { t } = useInterface();
+export function NotClosed({ run }) {
+  const { t, session } = useInterface();
   return (
     <Section id="run-not-closed" level={3} calls title={t('analysisRun.not-closed')}>
       <Words>{t('analysisRun.not-closed.what')}</Words>
       <Code>{run.folder}</Code>
-      <Row>{again}</Row>
+      <Row><Button id="analysis-run-again" starts="analysisRun.save" onPress={() => session.saveTeamDocument()}>{t('analysisRun.again')}</Button></Row>
     </Section>
   );
 }

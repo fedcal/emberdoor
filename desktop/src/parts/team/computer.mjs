@@ -86,15 +86,16 @@ async function choiceAfter(there, task, what, stamp) {
 const isWhatWasShown = (shown, { tip, analysis }) => shown?.tip === tip && shown?.analysis === analysis;
 
 /** What is asked before a file that is not a choice about this task gives its place to the proposal. */
-const overQuestion = ({ otherTask }) => ({
+const overQuestion = ({ fault, otherTask }) => ({
   title: ['confirm.team.reset.title'], button: ['confirm.team.reset.button'],
-  lines: [otherTask ? ['confirm.team.reset.other', { task: otherTask }] : ['confirm.team.reset.unreadable'], ['confirm.team.reset.kept']],
+  lines: [fault === 'other-task' ? ['confirm.team.reset.other', { task: otherTask }] : [`confirm.team.reset.${fault === 'newer' ? 'newer' : 'unreadable'}`], ['confirm.team.reset.kept']],
 });
 
 /** Why this version of the team is not changed, or null. A file that cannot be read gives its place only to the proposal. */
 function whyNot(there, { act, seen }) {
   if (there.view.stage !== 'assigned') return 'not-assigned';
   if (!there.saved) return 'no-analysis';
+  if (there.saved.fault === 'no-file') return 'team-file-no-file';
   if (there.saved.state === 'unreadable' && act !== 'reset') return 'team-file-not-read';
   return isWhatWasShown(seen, there.seen) ? null : 'branch-moved';
 }

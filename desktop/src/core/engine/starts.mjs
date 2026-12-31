@@ -233,9 +233,11 @@ export function createStarts({ given, runs, tell }) {
   const stops = createStops({ given, holds, runs });
   const left = createLeft({ given, holds, ids });
   const begin = createBeginning({ given, runs, tell, holds, stops });
-  left.ask();
+  const firstAnswer = left.ask();
   return {
     holds: holds.told,
+    /** The same, when the program has said once what was left, or has not in ten seconds. Until then `holds` cannot know of it. */
+    heldNow: () => firstAnswer.then(holds.told),
     async start(raw) {
       const order = readOrder(raw);
       if (order === null) return no('failed');

@@ -52,7 +52,7 @@ function lettersOf(pattern) {
 }
 /** One tool, by its whole name. */
 export const isOneTool = (pattern) => /^\^mcp__[\w-]+\$$/.test(pattern);
-/** First the patterns that can hold for the most tools, and last the names of one tool, so that no wide one is only counted. */
+/** First the patterns that begin with the fewest fixed letters, and last the names of one tool. It is a guess at how wide each is, so whoever shows only some says what the others can be. */
 export const widestFirst = (patterns) => [
   ...patterns.filter((one) => !isOneTool(one)).map((one) => ({ one, letters: lettersOf(one) })).sort((a, b) => a.letters - b.letters).map(({ one }) => one),
   ...patterns.filter(isOneTool),

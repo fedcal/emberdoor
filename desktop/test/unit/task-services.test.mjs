@@ -136,6 +136,7 @@ const SWITCHED_OFF = {
   tell: 'over',
   stop: 'over',
   holds: [],
+  heldNow: [],
   release: 'free',
 };
 

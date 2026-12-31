@@ -34,7 +34,10 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). Of th
 | `src/main/engine.mjs` | all of it put together |
 
 When the app is closed over the end of an analysis, its note still says that it goes on. A document with every part is then offered as a version (`left`), by one press and
-without a start, and the page says that nobody knows how the work ended. With a part missing the analysis was interrupted.
+without a start (`analysisRun.save`, which the log notes), and the page and the commit (`Team-End: not-known`) say that nobody knows how the work ended. With a part
+missing, or when the document is the one that was there before the run began, the analysis was interrupted. While a program may be at work in that folder, or nobody
+knows where, it is `not-known`: nothing is offered, and it is looked at again just before the version is written. A save and a start of one task never go on together.
+Just after a start of the app `holds()` does not know yet what was left, so whoever decides by it asks `heldNow()`, which waits for the first answer, ten seconds at most.
 
 ## What it is started with
 

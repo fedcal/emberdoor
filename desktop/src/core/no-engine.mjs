@@ -14,6 +14,7 @@ export const engine = Object.freeze({
   tell: async () => 'over',
   stop: async () => 'over',
   holds: () => Object.freeze([]),
+  heldNow: async () => Object.freeze([]),
   release: async () => 'free',
   subscribe: () => nothing,
 });

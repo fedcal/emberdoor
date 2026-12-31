@@ -39,7 +39,7 @@ import { createStarts } from './starts.mjs';
 
 export { LONGEST_CHECK_MS, LONGEST_STOP_MS, MOST_HELD } from './run.mjs';
 export { LONGEST_START_MS, REASONS } from './starts.mjs';
-export const ENGINE_PARTS = Object.freeze(['check', 'start', 'question', 'answer', 'tell', 'stop', 'holds', 'release', 'subscribe']);
+export const ENGINE_PARTS = Object.freeze(['check', 'start', 'question', 'answer', 'tell', 'stop', 'holds', 'heldNow', 'release', 'subscribe']);
 export const STOPS = Object.freeze(['now', 'after-this-phase']);
 /** What the port tells `note`: names only, for the log and to be counted. */
 export const NOTES = Object.freeze(['news-refused', 'news-too-late', 'earlier-run', 'agent-not-in-team', 'question-unknown', 'check-failed', 'listener-failed', 'program-failed', 'program-late', 'left-unreadable', 'run-id-repeated']);
@@ -112,6 +112,7 @@ export function createEngine(given) {
       return starts.stop(runId, when);
     },
     holds: starts.holds,
+    heldNow: starts.heldNow,
     release: starts.release,
     subscribe,
   });
