@@ -87,18 +87,30 @@ describe('the release job', { skip: process.platform === 'win32' && 'the job run
   test('the notes quote the first start of each hook, or say that it was not measured', (t) => {
     const quote = steps[index(/first start/)];
     assert.ok(index(/^Take the hook timings/) < index(/first start/));
-    const script = path.join(REPO, 'scripts', 'cold-notes.mjs');
-    for (const [cold, expected] of [[41.5, /\| `guard-bash` \| 41\.5 \/ 20 \|/], [null, /not measured for this release/]]) {
+    const file = (node, cold, over = {}) => JSON.stringify({ format: 'emberdoor-bench-hooks', version: 1, n: 10, node: `v${node}.1.0`, platform: 'win32', hooks: { 'guard-bash': { p50: 20, p95: 22, max: 23, n: 10, ...(cold ? { cold } : {}) } }, ...over });
+    const both = { 24: file(24, 41.5), 26: file(26, 43) };
+    for (const [files, expected, whole] of [
+      [both, /\| `guard-bash` \| 41\.5 \/ 20 \| 43 \/ 20 \|/, true],
+      // A leg with no figure is named, and the figures of the other stay.
+      [{ 24: both[24] }, /\| `guard-bash` \| 41\.5 \/ 20 \|\n\nNo figure from the Windows leg of Node 26\./, false],
+      [{ ...both, 26: '{ cut' }, /41\.5 \/ 20 \|\n\nNo figure from the Windows leg of Node 26\./, false],
+      [{ ...both, 26: file(26, null) }, /No figure from the Windows leg of Node 26\./, false],
+      [{ ...both, 26: file(24, 43) }, /No figure from the Windows leg of Node 26\./, false],
+      [{ ...both, 26: file(26, 43, { platform: 'linux' }) }, /No figure from the Windows leg of Node 26\./, false],
+      [{ 24: file(24, null) }, /not measured for this release/, false],
+      [{}, /not measured for this release/, false],
+    ]) {
       const w = world(t);
-      const file = JSON.stringify({ format: 'emberdoor-bench-hooks', version: 1, n: 10, node: 'v24.1.0', platform: 'win32', hooks: { 'guard-bash': { p50: 20, p95: 22, max: 23, n: 10, ...(cold ? { cold } : {}) } } });
-      w.put('scripts/cold-notes.mjs', fs.readFileSync(script, 'utf8'));
-      w.asset('bench-hooks-cold-windows-latest-node24.json', file);
+      for (const name of ['cold-notes.mjs', 'lib/node-lts.mjs']) w.put(`scripts/${name}`, fs.readFileSync(path.join(REPO, 'scripts', name), 'utf8'));
+      const lines = JSON.parse(fs.readFileSync(path.join(REPO, 'scripts', 'data', 'node-lts.json'), 'utf8'));
+      w.put('scripts/data/node-lts.json', JSON.stringify({ ...lines, lines: lines.lines.filter((l) => ['24', '26'].includes(l.node)) }));
+      for (const [node, text] of Object.entries(files)) w.asset(`bench-hooks-cold-windows-latest-node${node}.json`, text);
       assert.equal(w.run(steps[index(/^Take the notes/)]).code, 0);
       const r = w.run(quote);
       assert.equal(r.code, 0, r.out);
       assert.match(w.notes(), /^- a change$/m, 'the notes of the version stay');
       assert.match(w.notes(), expected);
-      assert.equal(/::warning::/.test(r.out), !cold);
+      assert.equal(/::warning::/.test(r.out), !whole, r.out);
     }
   });
 

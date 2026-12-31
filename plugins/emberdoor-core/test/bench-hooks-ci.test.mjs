@@ -20,6 +20,7 @@ test('the Windows legs time the first start of each hook before anything else st
   const legs = job(workflow('validate.yml'), 'test');
   const step = /- name: Time the first start[\s\S]*?(?=\n      - )/.exec(legs)?.[0] ?? '';
   assert.match(step, /if: runner\.os == 'Windows'\n/);
+  assert.match(step, /^\s+continue-on-error: true$/m, 'a figure that is no gate cannot turn the leg red');
   assert.match(step, /bench hooks --cold/);
   assert.match(step, /--out "bench-hooks-cold-/);
   assert.ok(legs.indexOf(step) < legs.indexOf('- name: Unit tests'), 'the unit tests start every hook');

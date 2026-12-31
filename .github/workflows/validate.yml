@@ -121,8 +121,11 @@ jobs:
       - name: Time the first start of each hook on a fresh Windows machine (ROADMAP M85), published and never a gate
         # Before every other step that starts a hook. The runner is new, and the antivirus reads each program the
         # first time it starts. Node itself has already started once, in setup-node.
+        # A hook that does not start here leaves this leg without the figure, which the release notes say. That
+        # every hook starts is tested further on, by steps that do fail.
         if: runner.os == 'Windows'
         timeout-minutes: 5
+        continue-on-error: true
         run: |
           set -euo pipefail
           node plugins/emberdoor-core/bin/emberdoor.mjs bench hooks --cold --n 10 \

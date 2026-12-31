@@ -5,24 +5,33 @@
  *
  *   node scripts/cold-notes.mjs <folder with the bench-hooks-*.json files>
  *
- * Exit 0 with a table. Exit 2 when no file holds a first start, or one cannot be read: the text printed
- * then says that it was not measured, so that the notes never leave the figure out in silence.
+ * The Windows legs are those of the matrix, one for each line of scripts/data/node-lts.json.
+ *
+ * Exit 0 when every leg has its figures. Exit 2 when one has none, or its file cannot be read: the text printed
+ * then names the leg, or says that nothing was measured, so that the notes never leave a figure out in silence.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DATA_REL, loadNodeLts, matrixOf } from './lib/node-lts.mjs';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TITLE = '\n### First start of each hook on Windows\n';
 const number = (x) => typeof x === 'number' && Number.isFinite(x) && x > 0;
 
-/** The runs with a first start, by Node line. Throws on a file that is not what the command writes. */
-function coldRuns(folder) {
-  const names = fs.readdirSync(folder).filter((n) => /^bench-hooks-cold-.*\.json$/.test(n)).sort();
-  return names.map((name) => {
+/** The figures of the leg of one Node line, or null, with the reason in the log. */
+function runOf(folder, line) {
+  const name = `bench-hooks-cold-windows-latest-node${line}.json`;
+  try {
     const run = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8'));
-    if (run.format !== 'emberdoor-bench-hooks' || run.platform !== 'win32' || !/^v\d+\.\d+\.\d+$/.test(run.node)) throw new Error(name);
+    if (run.format !== 'emberdoor-bench-hooks' || run.platform !== 'win32' || !new RegExp(`^v${line}\\.\\d+\\.\\d+$`).test(run.node)) throw new Error('it is not the file of that leg');
     const hooks = Object.entries(run.hooks).filter(([hook, h]) => /^[a-z-]+$/.test(hook) && number(h.cold) && number(h.p50));
+    if (!hooks.length) throw new Error('it holds no first start');
     return { node: run.node, hooks: Object.fromEntries(hooks) };
-  }).filter((run) => Object.keys(run.hooks).length);
+  } catch (e) {
+    console.error(`cold-notes: no figure from ${name}: ${e.message}`);
+    return null;
+  }
 }
 
 function table(runs) {
@@ -36,8 +45,10 @@ function table(runs) {
   ].join('\n');
 }
 
-let runs = [];
-try { runs = coldRuns(process.argv[2]); } catch (e) { console.error(`cold-notes: could not read the figures: ${e.message}`); }
+const legs = matrixOf(loadNodeLts(path.join(ROOT, DATA_REL))).node.map((line) => ({ line, run: runOf(process.argv[2] ?? '', line) }));
+const runs = legs.filter((l) => l.run).map((l) => l.run);
+const missing = legs.filter((l) => !l.run).map((l) => l.line);
 console.log(TITLE);
 console.log(runs.length ? table(runs) : 'The first start of the hooks on Windows was not measured for this release.');
-process.exitCode = runs.length ? 0 : 2;
+if (runs.length && missing.length) console.log(`\nNo figure from the Windows ${missing.length > 1 ? 'legs' : 'leg'} of Node ${missing.join(', ')}.`);
+process.exitCode = missing.length ? 2 : 0;

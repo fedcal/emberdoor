@@ -188,7 +188,7 @@ jobs:
           if [ ! -f scripts/cold-notes.mjs ]; then exit 0; fi
           code=0
           node scripts/cold-notes.mjs "$RUNNER_TEMP/assets" > "$RUNNER_TEMP/cold.md" || code=$?
-          if [ "$code" = 2 ]; then echo "::warning::the first start of the hooks was not measured, and the notes say so"
+          if [ "$code" = 2 ]; then echo "::warning::the first start of the hooks was not measured on every Windows leg, and the notes say where"
           elif [ "$code" != 0 ]; then exit "$code"; fi
           cat "$RUNNER_TEMP/cold.md" >> "$RUNNER_TEMP/notes.md"
 
