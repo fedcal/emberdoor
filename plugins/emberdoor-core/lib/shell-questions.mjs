@@ -21,6 +21,7 @@ import { driveFolder, driveWord, folderReadings } from './drive-folder.mjs';
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
+import { spelledOut } from './spelled-words.mjs';
 import { commandName, isAbsolute, resolveAgainst } from './switchboard-write.mjs';
 import { FOLD_CASE } from './write-rules.mjs';
 
@@ -171,8 +172,8 @@ function takesAway({ name, args, cwd, pwsh }, roots, seen) {
  * `roots`: the folders that hold the project's state. `commitLevel`: `off`, `ask` or `deny`.
  */
 export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false }) {
-  // Also without quotes and escapes: `g"i"t` is git.
-  if (!WORTH_READING.test(command) && !WORTH_READING.test(command.replace(/["'\\]/g, ''))) return { questions: [], untold: false };
+  // Also with its words spelled out: `g"i"t` is git.
+  if (![command, command.replace(/["'\\]/g, ''), ...(pwsh ? [] : spelledOut(command))].some((text) => WORTH_READING.test(text))) return { questions: [], untold: false };
   const found = new Map();
   const seen = newPlaces();
   const real = roots.map((r) => same(realPlace(r, seen) ?? r));

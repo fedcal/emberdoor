@@ -67,6 +67,7 @@ import { hasState, stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
+import { spelledOut } from '../lib/spelled-words.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
 import { COMMIT, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
@@ -436,7 +437,12 @@ function hooksOffQuestion() {
 }
 
 // What is ordinary work and can cost some: asked, not refused (lib/shell-questions.mjs says why, for each).
-const work = shellQuestions(text, { cwd: sessionCwd, roots: [...new Set([...policy.chain, ...(hasState(stateRoot) ? [stateRoot] : [])])], commitLevel: cfg.defaultBranchCommit, pwsh: tool === POWERSHELL });
+const workIn = (reading) => shellQuestions(reading, { cwd: sessionCwd, roots: [...new Set([...policy.chain, ...(hasState(stateRoot) ? [stateRoot] : [])])], commitLevel: cfg.defaultBranchCommit, pwsh: tool === POWERSHELL });
+const work = workIn(text);
+// The same question about a default value that the command holds is put once.
+for (const reading of tool === POWERSHELL ? [] : spelledOut(text, { defaults: true })) {
+  work.questions.push(...workIn(reading).questions.filter((q) => !work.questions.some((known) => known.gate === q.gate)));
+}
 
 /** The questions about ordinary work that no override covers. A commit that the project denies ends the run. */
 function workQuestions() {
