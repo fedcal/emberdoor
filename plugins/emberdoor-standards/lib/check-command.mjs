@@ -9,13 +9,17 @@ import { clean } from './printable.mjs';
 
 const SHOWN = 40;
 
-/** { root, allow, json, paths, problems }. `allow` holds what the person accepts as not read. */
-export function readArgs(argv, { allow: canAllow = [] } = {}) {
+/**
+ * { root, allow, json, paths, problems }. `allow` holds what the person accepts as not read. `values` names more
+ * options with a value: --only x becomes `only: 'x'`.
+ */
+export function readArgs(argv, { allow: canAllow = [], values = [] } = {}) {
   const out = { root: process.cwd(), allow: [], json: false, paths: [], problems: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--json') out.json = true;
     else if (a === '--root' && argv[i + 1] !== undefined) out.root = argv[(i += 1)];
+    else if (values.includes(a) && argv[i + 1] !== undefined) out[a.slice(2)] = argv[(i += 1)];
     else if (a === '--allow' && canAllow.length && argv[i + 1] !== undefined) out.allow.push(...argv[(i += 1)].split(','));
     else if (a.startsWith('-')) out.problems.push(`unknown argument ${a}, or it needs a value`);
     else out.paths.push(a);
