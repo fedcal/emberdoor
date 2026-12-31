@@ -21,8 +21,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Security
 
-- The shell check on Emberdoor's own settings is stricter for a call that runs a program such as `python3` or `node`, so a
-  harmless one can be refused more often. It is still a guard, not a wall ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+- The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
+  how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
+  ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
 
 ### Changed
 

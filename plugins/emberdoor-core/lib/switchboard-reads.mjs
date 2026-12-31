@@ -366,8 +366,16 @@ function codeNames(code) {
   return SETTINGS_FILE.test(foldName(code)) || (ACTS.test(code) && namesSwitchboard(code.replace(ELSEWHERE, ' ')));
 }
 
-/** A program that can take a part out of a text. */
-const CUTS_TEXT = /\b(?:node(?:js)?|deno|bun|tsx|ts-node|python[\d.]*|ruby|perl|php|[gmn]?awk|lua|osascript|rscript|tclsh|sqlite3|pwsh|powershell)\b/i;
+/**
+ * Programs that take no part out of a text they are given. The list is short on purpose: a call with any other program,
+ * or with one that is not spelled out, is asked about. No program that starts another one belongs here.
+ */
+const CUTS_NOTHING = new Set(['cp', 'mv', 'rm', 'mkdir', 'touch', 'chmod', 'ln', 'cd', 'echo', 'true', 'cat', 'ls', 'test']);
+const GIT_CUTS_NOTHING = new Set(['add', 'commit', 'rm', 'mv', 'status', 'push']);
+const cutsNothing = ({ words: [first, second], toFile, heredocs }) => !toFile && !heredocs.length && Boolean(first?.plain) && !first.glob
+  && (CUTS_NOTHING.has(first.text) || (first.text === 'git' && Boolean(second?.plain) && GIT_CUTS_NOTHING.has(second.text)));
+/** What the shell fills in, runs or escapes: it can take a part out of a text by itself. */
+const FILLED_IN = /[$`\\]|[<>=]\(/;
 const FROM_FOLDER = new RegExp(`${DIR}[\\\\/][\\w.@+\\\\/-]*`, 'g');
 /** Does the text hold the path of one of the files, also as a part of a longer name? */
 const holdsFile = (text) => (step(text.length) ?? foldName(text).match(FROM_FOLDER) ?? []).some((p) => WHOLE_NAME.test(path.posix.normalize(toPosix(p))));
@@ -413,17 +421,18 @@ function nameStays(commands, { moved, cwd, typed, parts }) {
 export function namesWithoutProof(command, { pwsh = false, text = command, cwd = '' } = {}) {
   const named = mentionsSwitchboard(text, cwd);
   // A program can cut the name out of a longer one. This is asked beside the first question, never instead of it.
-  const inPart = (t) => (pwsh || CUTS_TEXT.test(t)) && holdsFile(t.replace(/\\\r?\n|\0/g, '').replace(/\$?['"]/g, ''));
-  const parts = inPart(text);
-  if (!named && !parts) return false;
+  const holds = (t) => holdsFile(t.replace(/\\\r?\n|\0/g, '').replace(/\$?['"]/g, ''));
+  const held = holds(text);
+  if (!named && !held) return false;
   if (pwsh) return !pwshOnlyReads(command) && !pwshOnlyReads(withoutPwshComments(command).text);
   // A comment runs nothing and names nothing: a plain read beside it stays one. The rule on writes reads both texts.
   const [whole, judged] = [withoutComments(command), withoutComments(text)];
   const bare = whole.open ? command : whole.text;
-  if (!judged.open && judged.text !== text && !mentionsSwitchboard(judged.text, cwd) && !(parts && inPart(judged.text))) return false;
+  if (!judged.open && judged.text !== text && !mentionsSwitchboard(judged.text, cwd) && !(held && holds(judged.text))) return false;
   const { ok, commands: found, heredocs } = scan(bare, { wide: true });
   if (!ok) return true;
   const commands = withKnownPaths(found);
+  const parts = held && (FILLED_IN.test(bare) || !commands.every(cutsNothing));
   const moved = IN_STATE_DIR.test(foldName(toPosix(cwd))) || commands.some((c) => c.words.some((w) => w.text === 'cd'));
   const typed = heredocs.reduceRight((all, h) => step(all.length) ?? all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), bare);
   const stays = (inParts) => nameStays(commands, { moved, cwd, typed, parts: inParts });

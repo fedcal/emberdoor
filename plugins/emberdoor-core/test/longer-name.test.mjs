@@ -1,6 +1,7 @@
 /**
- * A program can take the path of a settings file out of a longer text, so a call that runs a program and holds such a
- * text is refused unless it is proven to only read (lib/switchboard-reads.mjs). No command here is run.
+ * A program can take the path of a settings file out of a longer text, so a call that holds such a text is refused
+ * unless it is proven to only read, or every program of it is one of the few that take nothing out of a text
+ * (lib/switchboard-reads.mjs). No command here is run.
  *
  * L stands for a longer path that ends in one of the files, LZZ for the same with letters after it.
  */
@@ -40,11 +41,24 @@ const OTHER_WAYS = [`python3 -Ic "open('L'[14:],'w')"`, `env python3 -c "open('L
   `P='LZZ' python3 -c "import os;open(os.environ['P'][14:-2],'w')"`, `awk 'BEGIN{print 1 > substr("LZZ",15,22)}'`, `sqlite3 :memory: "select writefile(substr('LZZ',15,22),'{}')"`, `sh -c "python3 -c \\"open('L'[14:],'w')\\""`, `find . -exec python3 -c "open('L'[14:],'w')" \\;`,
   `cat D/F; python3 -c "open('L'[14:],'w')"`];
 const OTHER_PATHS = ["python3 -c \"open('/x/aD/./FZ'[4:-1],'w')\"", "python3 -c \"open('/x/aD/memory/../FZ'[4:-1],'w')\"", "python3 -c \"open(r'C:\\x\\aD\\FZ'[6:-1],'w')\"", "python3 -c \"open('xD//F'[1:],'w')\""];
+/** Programs by another name, a name that is not spelled out, and other languages. */
+const PYTHON = `-c "open('L'[14:],'w')"`;
+const OTHER_PROGRAMS = [...['pypy3', 'python3.13t', 'ipython', 'py', 'uvx ipython', 'gdb -batch', `pyt'h'on3`, 'pyth\\on3', '/usr/bin/pyth?n3', `"python3"`, '~/bin/tool', './tool', 'docker run -v .:/w image', 'a-program-nobody-knows', 'busybox python'].map((n) => `${n} ${PYTHON}`),
+  `A=pyth; B=on3; $A$B ${PYTHON}`, `P=pypy; \${P}3 ${PYTHON}`, `$(command -v pyp[y]3) ${PYTHON}`, `echo "open('L'[14:],'w')" | uv run -`, `rake -e "File.delete('L'[14..])"`, `ruby3.3 -e "File.delete('L'[14..])"`, `echo "File.delete('L'[14..])" | irb`,
+  ...['node20', 'electron', 'npx zx', 'qjs --std', 'jsc'].map((n) => `${n} -e "fs.rmSync('L'.slice(14))"`), `julia -e "rm('L'[15:end])"`, `swift -e "remove('L'.dropFirst(14))"`, `echo 'new java.io.File("L".substring(14)).delete();' | jshell`,
+  `cat > t.go <<'E'\npackage main\nfunc main(){os.Remove("L"[14:])}\nE\ngo run t.go`, `cat > T.java <<'E'\nclass T{void m(){new java.io.File("L".substring(14)).delete();}}\nE\njava T.java`, `cat > t.rs <<'E'\nfn main(){std::fs::remove_file(&"L"[14..]);}\nE\nrustc t.rs && ./t`];
+/** The tools of a shell, and the shell itself. */
+const SHELL_TOOLS = ['rm "$(echo LZZ | cut -c15-36)"', `rm "$(echo LZZ | sed 's/^.*example//;s/ZZ$//')"`, `echo LZZ | sed 's/^.*example//;s/ZZ$//' | xargs rm`, 'echo LZZ | head -c 36 | tail -c 22 | xargs rm', 'rm "$(expr substr LZZ 15 22)"', "echo 'D/F@' | tr -d @ | xargs rm",
+  `rm "$(jq -rn '"LZZ"[14:36]')"`, `rm "$(printf %.36s LZZ | tail -c 22)"`, 'P=LZZ; rm "${P:14:22}"', 'P=LZZ; rm $P[15,36]', 'IFS=Z; P=LZZ; rm $P', "echo LZZ | grep -oE '[.][ef].*json' | xargs rm", 'read -n 36 P <<< LZZ; rm "$P"',
+  `git -c alias.x='!echo LZZ | cut -c15-36 | xargs rm' x`, `git bisect run pypy3 ${PYTHON}`, `git rebase -x "pypy3 -c \\"open('L'[14:],'w')\\"" main`, `gh alias set --shell x "echo LZZ | cut -c15-36 | xargs rm"`, `gh api x --jq '"LZZ"[14:36]' | xargs rm`,
+  `rm() { cut -c15-36 | xargs unlink; }; echo LZZ | rm`, `PATH=./x cp LZZ a`];
 const PWSH = ["Set-Content 'L'.Substring(14) x", "Remove-Item 'LZZ'.Substring(14,22)", "Set-Content ('L' -replace '^.*example','') x"];
 
 /** Work beside a program that must go on: a proven read, a document, another file. */
 const GOES_ON = ['cp D/F.bak /tmp/a; node build.mjs', 'cat D/F.example | head -3; node x.mjs', 'grep -rn "node" D/F.bak', 'diff D/F.bak x; node x.mjs', "cat > docs/a.md <<'E'\nThe file is D/F.\nE\nnode gen.mjs", 'mv D/F.bak /tmp/a',
   'git commit -m "docs: the keys of D/F."; python3 x.py', "python3 -c \"print(open('/x/com.exampleD/window.json').read())\"", "python3 -c \"print(open('D/memory/INDEX.md').read()[14:])\"", 'python3 x.py # see D/F.bak'];
+/** A copy of the file, in a call whose programs take nothing out of a text. */
+const A_COPY = ['rm D/F.bak', 'cp D/F.bak /tmp/a && rm D/F.bak', 'mv D/F.bak /tmp/a 2>/dev/null; ls', 'touch D/F.new', 'mkdir -p docs; cp D/F.example docs/a.json', 'git add D/F.example && git commit -m "add an example"', 'cd sub && rm D/F.bak', 'ln -s D/F.example a', 'chmod 600 D/F.bak'];
 
 describe('a longer text that holds the path of a settings file', () => {
   for (const [way, write] of Object.entries(WAYS)) {
@@ -55,12 +69,19 @@ describe('a longer text that holds the path of a settings file', () => {
   }
   const each = (list) => STATE_DIRS.flatMap((d) => list.map((c) => spelled(c.replaceAll('D/F', `${d}/config.json`).replace(/D(?=[/\\])/g, d).replace(/F(?=[Z'])/g, 'config.json'), d, 'config.json')));
   test('given to the program in other ways', () => assert.deepEqual(each(OTHER_WAYS).filter((c) => !refused(c)), []));
+  test('to a program that is not on the short list', () => assert.deepEqual(each(OTHER_PROGRAMS).filter((c) => !refused(c)), []));
+  test('to the tools of a shell', () => assert.deepEqual(each(SHELL_TOOLS).filter((c) => !refused(c)), []));
   test('with other separators, or a way out of the folder and back', () => assert.deepEqual(each(OTHER_PATHS).filter((c) => !refused(c)), []));
   test('in PowerShell', () => assert.deepEqual(each(PWSH).filter((c) => !refused(c, { pwsh: true })), []));
   test('the hook refuses it', async () => {
-    const some = each([...OTHER_WAYS.slice(0, 4), ...OTHER_PATHS, `python3 -c "${PROGRAMS.python[0]}"`, `node -e "${PROGRAMS.node[0]}"`]);
+    const some = each([...OTHER_WAYS.slice(0, 4), ...OTHER_PROGRAMS.slice(0, 9), ...SHELL_TOOLS.slice(0, 7), ...OTHER_PATHS, `python3 -c "${PROGRAMS.python[0]}"`, `node -e "${PROGRAMS.node[0]}"`]);
     assert.deepEqual(await failing(some, (said) => !said.includes('emberdoor-config-write')), []);
     assert.match(await ask(each(PWSH)[0], { tool: 'PowerShell' }), /emberdoor-config-write/);
+  });
+  test('a copy of the file is handled in a call of its own', async () => {
+    assert.deepEqual(each(A_COPY).filter((c) => refused(c)), []);
+    assert.deepEqual(each(['rm D/F.bak && node --test']).filter((c) => !refused(c)), []);
+    assert.match(await ask(each(['rm D/F.bak && node --test'])[0]), /A copy such as `config\.json\.bak`: name it in a call of its own/);
   });
   test('other work goes on', () => assert.deepEqual(each(GOES_ON).filter((c) => refused(c)), []));
 });

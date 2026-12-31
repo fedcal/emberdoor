@@ -4,7 +4,7 @@
   "files": {
     "data/outward-tools.json": "549618af0bc2c280c4e51523410b05bf1682676962bbc3fb4a6d3e3d74ee7ada",
     "hooks/connector-gate.mjs": "4e8df8e64227c4a6a139b157fd3f309cb63f328534aebda62ac9d04bfa83365f",
-    "hooks/guard-bash.mjs": "8a4f18d5a66f3ada3e321a9985fc4c777bd8b1cdd3d674daa1ff42274d293c5d",
+    "hooks/guard-bash.mjs": "d4b0da49dccc36692f507a448c4871d61f49adb32c2be9d66ec65ae7d9631246",
     "hooks/guard-write.mjs": "c262718c50be67771ed58b691b4646088859ddbfbaf348e137b872cc2c19d3f3",
     "hooks/hooks.json": "9fbfe1a163f431daad2e52ee08ff21c576ff1fc598d74c217fe23d3bf56b1961",
     "hooks/lateral-inject.mjs": "6f0a4bc30c8dc5e2fbef49dc73d8832074c65fcdda357a3cd0f8055d90caff78",
@@ -99,7 +99,7 @@
     "lib/strictest.mjs": "11063afe372a40ea5c83ee8eb1bd9db7d96dc39b26a100623d633c174439fd15",
     "lib/strike.mjs": "a9d74cbdac4bb89f188b048356e177ed97d9d575217259ac41de4b2e45b83cde",
     "lib/switchboard-carry.mjs": "d8dfb4b39a466f8204b1375da42c5980dc4d7325c870cad949cb7b2c0688553b",
-    "lib/switchboard-reads.mjs": "a120780319aca90c16fba5072db3a52d5b2b8b87f74602aa35dcf903044ba0c8",
+    "lib/switchboard-reads.mjs": "f7813b3375e3f73ff146a518a346b14693eac21a4efa44b2c2100a0cc720b692",
     "lib/switchboard-write.mjs": "f48b5f23f61c091b4cf01f9c16124dbdfe504e69e2152f129eeb2517e76922f0",
     "lib/test-order.mjs": "59c3f018be9e15c840b2c547270a68773983a88ad6b071b217ae904c41dd3960",
     "lib/test-reach.mjs": "4c4781eb97da96888ed859b11d6904012b7f773d1947bad2ad791781802e46b1",
