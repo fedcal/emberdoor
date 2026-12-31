@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // What did the work of the project leave behind, flow by flow, for the controls of the adopted standards?
 //
-//   node flow-map-check.mjs [--domain infra] [--flow F18] [--root <project>] [--on YYYY-MM-DD] [--from YYYY-MM-DD] [--write <wave>] [--json]
+//   node flow-map-check.mjs --all | [--domain infra] [--flow F18] [--root <project>] [--on YYYY-MM-DD] [--from YYYY-MM-DD] [--write <wave>] [--json]
 //
-// Domains: sdlc, product, infra, finance, customers, people, leadership. Without --domain and --flow it reports the nine shared
-// records of ims-check.mjs too. --flows <file> and --catalogue <file> read another table; --plugins-dir <folder> reads the
+// Domains: sdlc, product, infra, finance, customers, people, leadership. --all, or neither --domain nor --flow, reports every flow and the
+// nine shared records of ims-check.mjs. --flows <file> and --catalogue <file> read another table; --plugins-dir <folder> reads the
 // registers of every plugin of a folder.
 // Exit 0 no gap; 1 a record is missing or incomplete, or a row names a control that no pack holds; 2 something could not
 // be read, or nothing was measured. 2 wins over 1. A question for a person (undetermined) is always printed, and beside
@@ -29,9 +29,10 @@ function chosen(rows, args) {
 }
 
 export async function run(argv) {
-  const args = readArgs(argv, { values: ['--domain', '--flow', '--on', '--from', '--write', '--flows', '--catalogue', '--plugins-dir'] });
+  const args = readArgs(argv, { flags: ['--all'], values: ['--domain', '--flow', '--on', '--from', '--write', '--flows', '--catalogue', '--plugins-dir'] });
   if (args.paths.length) args.problems.push(`${args.paths[0]} is not expected`);
   for (const k of ['on', 'from']) if (args[k] !== undefined && !isDay(args[k])) args.problems.push(`--${k} needs a day as YYYY-MM-DD, not "${args[k]}"`);
+  if (args.all && (args.domain || args.flow)) args.problems.push('--all goes without --domain and --flow');
   if (args.problems.length) throw new Error(args.problems.join('; '));
   const rows = read(args.flows ?? FLOWS);
   const project = withFlows(await openProject({ root: args.root, on: args.on, from: args.from, pluginsDir: args['plugins-dir'] }), { catalogue: args.catalogue });

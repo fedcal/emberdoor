@@ -90,6 +90,30 @@ test('a domain ends with 0 when each of its flows left its record', () => {
     assert.equal(r.status, 0, r.stdout + r.stderr);
   }
   assert.equal(json(checkFlows(company(), '--domain', 'infra', '--json')).results.filter((r) => r.state === 'evidence-complete').length, 8);
+  const sdlc = json(checkFlows(company(), '--domain', 'sdlc', '--json')).results;
+  assert.deepEqual(sdlc.map((r) => [r.id, r.state]), Array.from({ length: 8 }, (_, i) => [`F0${i + 1}`, 'evidence-complete']));
+});
+
+/** The states of section 4.14.4 of the roadmap, and no other. */
+const STATES = ['evidence-complete', 'no-occurrence', 'not-applicable', 'excluded', 'attested', 'undetermined', 'gap', 'could-not-measure'];
+test('--all prints one state for each of F01 to F41 and I1 to I9, and none of them is "compliant"', () => {
+  const ids = [...FLOWS.map((r) => r.id), ...Array.from({ length: 9 }, (_, i) => `I${i + 1}`)];
+  for (const root of [company(), folder()]) {
+    const { results } = json(checkFlows(root, '--all', '--json'));
+    assert.deepEqual(results.map((r) => r.id), ids);
+    for (const r of results) assert.ok(STATES.includes(r.state), `${r.id} ${r.state}`);
+    const text = checkFlows(root, '--all').stdout;
+    for (const id of ids) assert.equal(text.split('\n').filter((l) => l.startsWith(`${id} `) && STATES.some((s) => l.endsWith(`: ${s}`))).length, 1, id);
+  }
+  assert.equal(checkFlows(company(), '--all').status, 0);
+  for (const part of [['--domain', 'infra'], ['--flow', 'F18']]) assert.equal(checkFlows(company(), '--all', ...part).status, 2, 'all, or a part');
+});
+
+test('a copied register serves only F14, whose plugin does not have it yet; every other flow reads the registers that are shipped', () => {
+  const copies = path.join(PLUGIN, 'test', 'fixtures', 'sibling-registers');
+  const ids = fs.existsSync(copies) ? fs.readdirSync(copies, { recursive: true }).map(String).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json')) : [];
+  const using = FLOWS.filter((r) => JSON.stringify(r).match(/"register":"([\w-]+)"/g)?.some((m) => ids.includes(m.slice(12, -1)))).map((r) => r.id);
+  assert.ok(using.every((id) => id === 'F14'), using.join());
 });
 
 test('a project with nothing has gaps and questions, and never a flow that looks done', () => {

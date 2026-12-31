@@ -130,7 +130,7 @@ i registri degli altri plugin. Si avviano con `node <cartella del plugin>/script
 | Script | A che cosa risponde |
 |---|---|
 | `ims-check.mjs` | Le nove registrazioni comuni ci sono, sono complete e non sono scadute? |
-| `flow-map-check.mjs --domain infra` | Il lavoro ha lasciato le sue registrazioni? Ambiti: sdlc, product, infra, finance, customers, people, leadership. |
+| `flow-map-check.mjs --all` | Il lavoro ha lasciato le sue registrazioni? Stampa uno stato per ognuno dei 41 flussi e per le nove registrazioni comuni. Per una parte sola, `--domain infra`: sdlc, product, infra, finance, customers, people, leadership. |
 | `evidence-index.mjs --period 2026-01-01..2026-12-31` | Per ogni controllo, quali registrazioni ci sono nel periodo? Le pull request unite e le release vengono da esportazioni che salvi tu. |
 | `gap-analysis.mjs` | Per ogni controllo delle norme adottate: una registrazione, una lacuna, la dichiarazione di una persona o una domanda aperta. |
 | `soa-build.mjs --check` | Ogni controllo dell'Allegato A della ISO/IEC 27001 è stato deciso, e ogni esclusione è motivata? |

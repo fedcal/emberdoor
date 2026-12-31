@@ -24,6 +24,7 @@ test('the shipped catalogue has nothing wrong, and a row for each of the 25 doma
   assert.deepEqual(wrongIn(catalogue, { packs, legal }), []);
   assert.equal(catalogue.domains.length, 25);
   assert.equal(new Set(catalogue.rows.flatMap((r) => r.domains)).size, 25);
+  for (const d of catalogue.domains) assert.ok(catalogue.rows.some((r) => r.domains.includes(d) && r.edition.value !== 'unknown' && r.edition.source && r.edition.checkedOn), `${d}: a row whose edition was read`);
 });
 
 test('an edition needs a source and a day; an unknown needs where somebody looked and a question', () => {
