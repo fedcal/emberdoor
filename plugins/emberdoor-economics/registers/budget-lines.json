@@ -10,7 +10,7 @@
     "period": { "type": "text", "about": "The month, as YYYY-MM.", "required": true, "pattern": "[0-9]{4}-(0[1-9]|1[0-2])" },
     "line": { "type": "text", "about": "The name of the line in the approved budget.", "required": true },
     "accounts": { "type": "list", "of": { "type": "text" }, "about": "The codes of the accounts in the chart of accounts whose entries belong to this line. All of them income, or all of them expense.", "required": true },
-    "budgeted": { "type": "text", "about": "What was planned for the month, as text with a point before the decimals: 1234.50.", "required": true, "pattern": "[0-9]+([.][0-9]+)?" },
+    "budgeted": { "type": "text", "about": "What was planned for the month, in the currency of the journal, as text with a point before the decimals: 1234.50.", "required": true, "pattern": "[0-9]+([.][0-9]+)?" },
     "reportedActual": { "type": "text", "about": "What the budget report shows as spent or earned in the month, written the same way. A minus sign is allowed.", "required": true, "pattern": "-?[0-9]+([.][0-9]+)?" },
     "nothingBooked": { "type": "boolean", "about": "True only when you know that the ledger has no entry for this line in the month. Without it, a missing total is not taken for zero." },
     "document": { "type": "evidence", "about": "The approved budget the line comes from.", "required": true }

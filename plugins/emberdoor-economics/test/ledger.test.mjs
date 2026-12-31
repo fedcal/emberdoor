@@ -135,7 +135,7 @@ test('late debts are listed with the rule and no rate, and lateness is no findin
   const debt = { id: 'studio', creditor: 'Example Studio', amount: 900, currency: 'EUR', due: '2026-02-13', document: 'documents/hosting.txt', state: 'open' };
   const r = books().put('creditors', [debt, { ...debt, id: 'later', due: '2026-04-30', document: 'documents/rent.txt' }]).run('late-payment-exposure.mjs');
   assert.equal(r.code, 0, r.said);
-  assert.match(r.said, /Example Studio: 900 EUR, due 2026-02-13, 30 days late/);
+  assert.match(r.said, /studio: 900 EUR, due 2026-02-13, 30 days late/);
   assert.match(r.said, /without the necessity of a reminder/);
   assert.match(r.said, /No rate is given here/);
   assert.equal(books().run('late-payment-exposure.mjs').code, 2);
@@ -160,6 +160,26 @@ test('the cash-flow statement ties to the bank: every formula reads the lines it
   holds('net change in cash', `D${at('net cash from operating')}+D${at('net cash from investing')}+D${at('net cash from financing')}`);
   holds('closing cash', `D${at('opening cash')}+D${at('net change in cash')}+D${at('effect of exchange rates')}`);
   holds('difference', `D${at('closing cash')}-D${at('closing balance the bank shows')}`);
+});
+
+test('12.000 is twelve thousand to some readers and twelve to others: it is refused, never read as 12', () => {
+  for (const amount of ['12.000', '800.000']) assert.equal(reconcile(books().rows('budget-lines', set('2026-01-rent', { reportedActual: amount }))).code, 2, amount);
+  assert.equal(reconcile(books().rows('journal', (rows) => rows.map((r) => (r.id === '1-a' ? { ...r, debit: '800.000' } : r)))).code, 2);
+  for (const amount of ['1.200,00', '800 EUR', '800,00']) assert.notEqual(reconcile(books().rows('budget-lines', set('2026-01-rent', { reportedActual: amount }))).code, 0, amount);
+});
+
+test('an invoice whose months have not ended, with nothing booked, was not compared: 2, and beside others a note', () => {
+  const later = { serviceFrom: '2027-01-01', serviceTo: '2027-01-31', entries: [] };
+  assert.equal(cutoff(books().rows('period-costs', (rows) => [{ ...rows[0], ...later }])).code, 2);
+  const r = cutoff(books().rows('period-costs', set('rent-01', later)));
+  assert.equal(r.code, 0, r.said);
+  assert.match(r.said, /3 invoices compared, 1 not yet/);
+});
+
+test('the answers name rows by their id, never a person, a party or a free text', () => {
+  const late = { id: 'd1', creditor: 'Secret Creditor', amount: 900, currency: 'EUR', due: '2026-02-13', document: 'documents/hosting.txt', state: 'open' };
+  const b = books().rows('period-costs', (rows) => rows.map((r) => ({ ...r, party: 'Secret Party', serviceFrom: '2025-12-01', inOneMonth: 'Secret Person decided' }))).put('creditors', [late]);
+  for (const script of ['check-cutoff.mjs', 'late-payment-exposure.mjs']) assert.doesNotMatch(b.run(script).said, /Secret/, script);
 });
 
 test('what was not researched is listed', () => {

@@ -26,7 +26,7 @@ function exposure(rows, on, { rule, nationalRate }) {
   const late = rows.filter((r) => r.state === 'open' && r.due < on).sort((a, b) => (a.due < b.due ? -1 : 1));
   const others = rows.filter((r) => ['disputed', 'agreed-later'].includes(r.state) && r.due < on).length;
   return [
-    ...late.map((r) => `${kernel.brief(r.creditor)}: ${r.amount} ${r.currency}, due ${r.due}, ${daysBetween(r.due, on)} days late (${kernel.brief(r.id)}).`),
+    ...late.map((r) => `${kernel.brief(r.id)}: ${r.amount} ${r.currency}, due ${r.due}, ${daysBetween(r.due, on)} days late.`),
     late.length ? `Interest may be running on ${late.length} of these debts: ${rule.statement} ${rule.article}, ${rule.source.url}` : 'No open debt in the list is past its due day.',
     ...(late.length ? [`When it starts: ${rule.startsWhen}`, `No rate is given here. ${nationalRate.ask} Look in: ${nationalRate.whereToLook}`] : []),
     ...(others ? [`${others} more past their day are disputed or have a later date agreed, and are not in the list.`] : []),

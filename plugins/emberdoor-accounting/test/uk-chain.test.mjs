@@ -83,6 +83,11 @@ test('the UK pack is no child of the EU pack, and expires', () => {
   assert.equal(chain(undefined, ['--on', '2028-01-01']).exit, 2);
 });
 
+test('GB is the same country', () => {
+  const r = month('uk-chain').run('check-records-chain.mjs', '--jurisdiction', 'GB', ...ON);
+  assert.equal(r.exit, 0, r.said);
+});
+
 test('the check of invoices says that this pack lists nothing about them: 2', () => {
   const r = month('eu-invoices').run('check-invoice-rules.mjs', '--jurisdiction', 'uk', ...ON);
   assert.equal(r.exit, 2);

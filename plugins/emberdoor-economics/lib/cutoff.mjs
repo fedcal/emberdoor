@@ -28,7 +28,7 @@ function byMonth(entries, { moves, chart }, direction) {
 
 function oneInvoice(row, books, on) {
   const { money, moves } = books;
-  const at = `${kernel.brief(row.id)}  ${kernel.brief(row.party)}`;
+  const at = kernel.brief(row.id);
   const say = (n) => `${fromMinor(n, money.decimals)} ${money.currency}`;
   const net = toMinor(row.net, money.decimals);
   if (net === null) return { unmeasured: [`${at}: net has more decimals than ${money.currency}, and nothing is rounded here`] };
@@ -38,6 +38,7 @@ function oneInvoice(row, books, on) {
   const entries = (row.entries ?? []).map((e) => String(e).trim());
   const absent = entries.filter((e) => !moves.some((m) => m.entry === e));
   if (absent.length) return { findings: [{ at, rule: 'entry-not-in-journal', message: `${absent.map((e) => kernel.brief(e)).join(', ')} is not in the journal`, why: 'Its month cannot be compared until the entry is found' }] };
+  if (!ended.length && !entries.length) return { later: true };
   const booked = [...byMonth(entries, books, row.direction)].filter(([, units]) => units !== 0).sort(([a], [b]) => (a < b ? -1 : 1));
   const span = service.length === 1 ? service[0] : `${service[0]} to ${service.at(-1)}`;
   const total = booked.reduce((n, [, units]) => n + units, 0);
@@ -55,8 +56,10 @@ export function cutoff(books, on) {
   if (!rows.length) return { findings: [], unmeasured: ['no invoice is in the list, so no month was compared'], notes: [] };
   const each = rows.map((r) => oneInvoice(r, books, on));
   const kept = rows.filter((r) => r.inOneMonth);
+  const later = each.filter((e) => e.later).length;
+  const compared = rows.length - later;
   return {
-    findings: each.flatMap((e) => e.findings ?? []), unmeasured: each.flatMap((e) => e.unmeasured ?? []),
-    notes: [`${rows.length} ${rows.length === 1 ? 'invoice' : 'invoices'} compared.`, ...kept.map((r) => `${kernel.brief(r.id)}: kept in one month by a decision: ${kernel.brief(r.inOneMonth)}.`)],
+    findings: each.flatMap((e) => e.findings ?? []), unmeasured: [...each.flatMap((e) => e.unmeasured ?? []), ...(compared ? [] : ['no month of any invoice in the list has ended, and nothing is booked, so nothing was compared'])],
+    notes: [`${compared} ${compared === 1 ? 'invoice' : 'invoices'} compared${later ? `, ${later} not yet: no month of it has ended` : ''}.`, ...kept.map((r) => `${kernel.brief(r.id)}: kept in one month by a decision that is written in its row.`)],
   };
 }

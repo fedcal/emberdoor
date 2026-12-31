@@ -33,7 +33,9 @@ function readRates(root, jurisdiction, on) {
   const { report, rows } = openBooks(root, { need: [], may: ['tax-rates'], on, money: false });
   const code = jurisdiction.replace(/-tax$/, '');
   const mine = rows['tax-rates'].filter((r) => code === 'eu' || r.jurisdiction === code);
-  return { report, rates: mine };
+  // The EU list does not say in which country the seller is, so the rates of every country in the table pass.
+  const countries = [...new Set(mine.map((r) => String(r.jurisdiction)))].sort();
+  return { report, rates: mine, mixed: code === 'eu' && countries.length > 1 ? [`Your table holds rates of ${countries.map((c) => kernel.brief(c)).join(', ')}, and a rate of any of them was accepted: which country's rate a sale needs was not compared.`] : [] };
 }
 
 export function checkInvoiceRules(root, { on, jurisdiction } = {}) {
@@ -45,7 +47,7 @@ export function checkInvoiceRules(root, { on, jurisdiction } = {}) {
   const table = readRates(root, tax.pack.id, on);
   const found = ruleFindings(intents, tax.data, { jurisdiction: tax.pack.id.replace(/-tax$/, ''), rates: table.report.unmeasured.length ? [] : table.rates });
   const format = tax.data.einvoicing?.schemas ? formatFindings(intents, tax.data.einvoicing) : {};
-  const whole = join(join(join(base, table.report), found), { ...format, notes: [...(format.notes ?? []), usedPack(tax)] });
+  const whole = join(join(join(base, table.report), found), { ...format, notes: [...(format.notes ?? []), ...table.mixed, usedPack(tax)] });
   return { ...whole, says: intents.length ? ['This says that no row lacks a detail or a mention this list asks for, and that no number is missing between the first and the last.'] : [] };
 }
 

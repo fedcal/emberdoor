@@ -181,3 +181,10 @@ test('a clean answer never says that an invoice is valid or correct', () => {
   assert.match(out, /does not say that an invoice is valid/);
   assert.doesNotMatch(out, /\b(compliant|certified|approved)\b/i);
 });
+
+test('with the EU list, rates of two countries in the table are said to be mixed', () => {
+  const m = month('eu-invoices');
+  const [rate] = m.rows('tax-rates');
+  m.put('tax-rates', [rate, { ...rate, id: 'other', jurisdiction: 'yy' }]);
+  assert.match(m.run('check-invoice-rules.mjs', '--jurisdiction', 'eu', '--on', '2026-12-31').said, /holds rates of xx, yy, and a rate of any of them was accepted/);
+});

@@ -69,7 +69,7 @@ else {
   const line = (s) => (kernel ? kernel.cut(kernel.clean(String(s)), 1_000) : String(s));
   if (args.json || process.argv.includes('--json')) console.log(kernel ? kernel.printJson({ code, status, ...r, boundary: BOUNDARY }) : JSON.stringify({ code, status, ...r, boundary: BOUNDARY }, null, 2));
   else {
-    for (const f of r.findings) console.log(line(`${f.at}  ${f.rule}: ${f.message}. ${f.why}`));
+    for (const f of r.findings) console.log(line(`${f.at}  ${f.rule}: ${f.message}${f.why ? `. ${f.why}` : ''}`));
     for (const u of r.unmeasured) console.log(line(`could not measure: ${u}`));
     for (const u of r.undetermined) console.log(line(`undetermined  ${u.ask}`));
     for (const s of [`status: ${status}`, BOUNDARY, ...r.notices.map((n) => `Notice: ${n}`)]) console.log(line(s));

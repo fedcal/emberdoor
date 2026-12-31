@@ -105,6 +105,13 @@ test('a category at its budget: 0; above it 1, and 0 with an amendment', () => {
   assert.match(amended.said, /An amendment is recorded/);
 });
 
+test('a budget nobody can read is not skipped, and hours are named by row, not by person', () => {
+  assert.ok(run('cost-statement-check.mjs', { 'grant-call-rules': [{ ...RULES[0], budget: '12.000' }] }).rules.includes('unreadable-amount'));
+  const r = run('timesheet-check.mjs', { 'grant-timesheets': [{ ...HOURS, hours: '7.75' }] });
+  assert.doesNotMatch(r.said, /Ada/);
+  assert.match(r.report.findings[0].at, /^a /);
+});
+
 test('no answer says that a project or a cost is eligible', () => {
   for (const script of ALL) assert.doesNotMatch(run(script).said, /is eligible for|are eligible/);
 });

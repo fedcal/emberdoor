@@ -16,7 +16,7 @@ function print(report, json) {
   const code = report.unmeasured.length ? 2 : report.findings.length ? 1 : 0;
   const line = (s) => (kernel ? kernel.cut(kernel.clean(String(s)), MAX_SHOWN) : String(s));
   if (json) { console.log(kernel ? kernel.printJson({ code, ...report }) : JSON.stringify({ code, ...report }, null, 2)); return code; }
-  for (const f of report.findings) console.log(line(`${f.at}  ${f.rule}: ${f.message}. ${f.why}`));
+  for (const f of report.findings) console.log(line(`${f.at}  ${f.rule}: ${f.message}${f.why ? `. ${f.why}` : ''}`));
   for (const u of report.unmeasured) console.log(line(`could not measure: ${u}`));
   for (const n of report.notes) console.log(line(n));
   console.log(VERDICT[code]);

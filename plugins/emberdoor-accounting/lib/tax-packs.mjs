@@ -16,6 +16,8 @@ import { kernel } from './kernel.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SUFFIX = '-tax';
+/** The ISO code of a country whose pack has the name people use. */
+const ALSO = { gb: 'uk' };
 const nothing = (...unmeasured) => ({ pack: null, data: null, name: null, unmeasured });
 
 const loadOwn = (packsDir) => kernel.loadPacks({ sources: [{ plugin: 'emberdoor-accounting', root: ROOT, packsDir }] });
@@ -38,7 +40,8 @@ export function openTaxPack(root, { jurisdiction, on = kernel.today(), packsDir 
   const wanted = jurisdiction ?? kernel.config(root).accounting?.jurisdiction;
   if (typeof wanted !== 'string' || !wanted.trim()) return nothing(`Whose tax rules apply? (set accounting.jurisdiction in ${configName(root)}, or give --jurisdiction: ${covered(packsDir).join(', ')})`);
   const loaded = loadOwn(packsDir);
-  const id = `${wanted.trim().toLowerCase().replace(/-tax$/, '')}${SUFFIX}`;
+  const code = wanted.trim().toLowerCase().replace(/-tax$/, '');
+  const id = `${ALSO[code] ?? code}${SUFFIX}`;
   const pack = loaded.packs.find((p) => p.key === `tax/${id}`);
   const broken = loaded.problems.find((p) => path.basename(p.file, '.json') === id && p.level === 'error');
   if (broken) return nothing(`the tax pack ${id} cannot be used: ${kernel.brief(broken.message)}`);

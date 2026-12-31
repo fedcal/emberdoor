@@ -25,7 +25,7 @@ export function timesheetFindings(rows, { capacity }) {
   const units = (r) => toMinor(r.hours, HOUR_DECIMALS) ?? 0;
   const show = (n) => String(n / 10 ** HOUR_DECIMALS);
   return group(rows, (r) => JSON.stringify([same(r.person), r.day])).flatMap(([, mine]) => {
-    const at = `${kernel.brief(mine[0].person)}  ${mine[0].day}`;
+    const at = `${mine.map((r) => kernel.brief(r.id)).join(', ')}  ${mine[0].day}`;
     const worked = mine.filter((r) => !r.absent).reduce((n, r) => n + units(r), 0);
     return [
       ...(worked > capacity ? [{ at, rule: 'more-than-a-day', message: `${show(worked)} hours, and the limit you chose is ${show(capacity)}`, why: 'An auditor adds up every project of the day' }] : []),
@@ -59,6 +59,7 @@ function overBudget(costs, categories, { money }) {
     const rule = categories.get(key);
     const budget = rule?.budget === undefined ? null : toMinor(rule.budget, money.decimals);
     const total = mine.reduce((n, c) => n + (toMinor(c.amount, money.decimals) ?? 0), 0);
+    if (rule?.budget !== undefined && budget === null) return [{ finding: { at: `category ${kernel.brief(rule.name)}`, rule: 'unreadable-amount', message: `its budget ${kernel.brief(rule.budget)} has more decimals than ${money.currency}`, why: 'Nothing is rounded or guessed here' } }];
     if (!rule || budget === null || total <= budget) return [];
     const over = `${kernel.brief(rule.name)}: ${fromMinor(total, money.decimals)} ${money.currency} claimed, ${fromMinor(budget, money.decimals)} in the agreement`;
     return [rule.amendment ? { note: `${over}. An amendment is recorded.` } : { finding: { at: `category ${kernel.brief(rule.name)}`, rule: 'over-the-budget', message: over, why: 'Ask the funder for an amendment before you claim it, and record it' } }];
