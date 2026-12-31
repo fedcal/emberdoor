@@ -8,7 +8,8 @@
  *   judge(task, reading)       the answer: known, no-record, not-used, not-of-this-project, not-read or damaged
  *   confirm(answer, change)    the same with the word of GitHub beside it, or contradictory
  *   factOf(answer)             `delivery` of interface 1.3, and isNotRead(answer) whether its name is in `unread`
- *   isConfirmed(facts)         whether something that cannot be taken back may rest on it: a merge, a cancelling, all that follows
+ *   isConfirmed(facts)         whether something that cannot be taken back may rest on it: a merge, all that follows
+ *   isKnownNotMerged(facts)    whether nothing of the task is merged, as far as both can tell: a cancelling needs this one
  *
  * Whoever can push can add a well-formed step to the record. So a confirmed answer is a reason to go on and look, and never
  * takes the place of what the merge asks GitHub by itself.
@@ -39,11 +40,15 @@ const isProblem = (one) => isObject(one) && isText(one.path) && isText(one.messa
 const entriesIn = (list) => (Array.isArray(list) && list.every(isEntry) && new Set(list.map(({ id }) => id)).size === list.length
   ? list.map(({ id, state, since, cause }) => ({ id, state, since, by: isText(cause?.ref) ? cause.ref : null })) : null);
 
+/** The tasks that a release has, or null when it does not say it. */
+const keysIn = (items) => (Array.isArray(items) && items.every(isText) ? [...items] : null);
+
 export function recordIn(printed) {
   const report = reportIn(printed, 'status', { shown: 0, findings: 1 });
   if (!report || !isTime(report.record?.fetchedAt) || !(report.record.tip === null || isText(report.record.tip))) return null;
-  const [tasks, releases] = [entriesIn(report.tasks), entriesIn(report.releases)];
-  if (!tasks || !releases || !Array.isArray(report.problems) || !report.problems.every(isProblem)) return null;
+  const [tasks, listed] = [entriesIn(report.tasks), entriesIn(report.releases)];
+  if (!tasks || !listed || !Array.isArray(report.problems) || !report.problems.every(isProblem)) return null;
+  const releases = listed.map((one, i) => ({ ...one, items: keysIn(report.releases[i].items) }));
   return { tip: report.record.tip, problems: report.problems.map(({ path, message }) => ({ path, message })), tasks, releases };
 }
 
@@ -94,18 +99,21 @@ export function judge(task, reading) {
   if (problems.length > 0) return answer('damaged', { problems });
   const found = reading.tasks.find(({ id }) => id === task.key);
   if (!found) return answer('no-record');
+  // A task gets into a release only when it is merged, and a release that was refused sends it back to the development.
+  const released = reading.releases.some(({ items }) => !Array.isArray(items) || items.includes(task.key));
   const { state, since } = (found.state === 'in_release' && reading.releases.find(({ id }) => found.by === `release/${id}`)) || found;
-  return answer('known', { recorded: { state, since }, ofTask: found.state });
+  return answer('known', { recorded: { state, since }, ofTask: found.state, released });
 }
 
 const CONFIRMS = Object.freeze({ merged: false, open: false, none: false });
 const BEFORE = Object.freeze({ merged: null, open: true, none: true });
+const BEGUN = Object.freeze({ ...BEFORE, none: false });
 const AFTER = Object.freeze({ merged: true, open: false, none: null });
 /** Whether the word of GitHub confirms each state of the record; null where the two cannot both be right. */
 const SIDES = Object.freeze({
-  ...Object.fromEntries(['planned', 'in_analysis', 'analysis_ready', 'assigned', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'blocked', 'cancelled'].map((state) => [state, BEFORE])),
-  // Without a change that GitHub ties to the task there is nothing to merge that anybody could point at.
-  mergeable: Object.freeze({ ...BEFORE, none: false }),
+  ...Object.fromEntries(['planned', 'in_analysis', 'analysis_ready', 'assigned', 'in_development', 'blocked', 'cancelled'].map((state) => [state, BEFORE])),
+  // The plugin gets to these only from a change. "None" says that GitHub does not find it, not that it is not merged.
+  ...Object.fromEntries(['in_verification', 'dev_queued', 'in_functional_test', 'mergeable'].map((state) => [state, BEGUN])),
   // A change that is open on a merged task is a new one, and says nothing of the first.
   ...Object.fromEntries(['merged', 'in_release', 'delivered'].map((state) => [state, AFTER])),
 });
@@ -120,3 +128,8 @@ export function confirm(found, change) {
 
 export const factOf = ({ answer: name, recorded }) => (name === 'known' ? recorded : null);
 export const isConfirmed = ({ delivery, deliveryRead, unread }) => Boolean(delivery) && !unread.includes('delivery') && deliveryRead?.answer === 'known' && deliveryRead.confirmed === true;
+/**
+ * GitHub names one change for each task, the newest, so while one is open an older one can be merged. It is known that nothing is
+ * only when GitHub has none at all, and no release of the record ever had the task.
+ */
+export const isKnownNotMerged = (facts) => isConfirmed(facts) && facts.deliveryRead.change === 'none' && facts.deliveryRead.released === false;

@@ -1,7 +1,7 @@
 /** Which of seven answers the delivery record gives about one task, from what the program of the plugin printed. */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changeIn, confirm, factOf, isConfirmed, isNotRead, judge, placesIn, recordIn } from '../../src/core/tasks/delivery-answer.mjs';
+import { changeIn, confirm, factOf, isConfirmed, isKnownNotMerged, isNotRead, judge, placesIn, recordIn } from '../../src/core/tasks/delivery-answer.mjs';
 import { STATES } from '../../src/core/tasks/steps.mjs';
 
 const AT = '2026-12-31T09:00:00Z';
@@ -110,6 +110,7 @@ describe('the record and GitHub together', () => {
   const both = (state, change, by) => { const found = confirm(judge(taskOf(), read({ tasks: [entry('70', state, by)], releases: [entry('r-7', 'live')] })), change); return found.answer === 'contradictory' ? 'contradictory' : found.confirmed; };
   const ROWS = [
     // state, merged, open, none, not known
+    ...['in_verification', 'dev_queued', 'in_functional_test'].map((state) => [state, 'contradictory', true, false, false]), // each began with a change, so "none" only says that nobody finds it
     ['in_development', 'contradictory', true, true, false], ['blocked', 'contradictory', true, true, false], ['mergeable', 'contradictory', true, false, false],
     ['merged', true, false, 'contradictory', false], ['in_release', true, false, 'contradictory', false], ['delivered', true, false, 'contradictory', false],
     ['cancelled', 'contradictory', true, true, false], ['replaced', false, false, false, false], ['in_the_moon', false, false, false, false],
@@ -129,6 +130,38 @@ describe('the record and GitHub together', () => {
     assert.equal(isConfirmed({ ...facts({ answer: 'known', confirmed: true }), unread: ['delivery'] }), false, 'what was not read confirms nothing');
     for (const one of [facts({ answer: 'known', confirmed: false }), facts({ answer: 'known', confirmed: null }), facts(undefined), facts(null), facts({ answer: 'known', confirmed: true }, null), facts({ answer: 'contradictory', confirmed: true })]) assert.equal(isConfirmed(one), false, JSON.stringify(one));
   });
+  test('a release says which tasks it has, and one that does not say it well says nothing', () => {
+    const release = (items) => ({ ...entry('r-7', 'live'), items });
+    const itemsOf = (items) => recordIn(said(report({ releases: [release(items)] }))).releases[0].items;
+    assert.deepEqual([itemsOf(['70', '71']), itemsOf([]), itemsOf(['70', 7]), itemsOf('70'), itemsOf(undefined)], [['70', '71'], [], null, null, null]);
+  });
+
+  describe('nothing of the task is merged, which a cancelling takes', () => {
+    const release = (more) => ({ ...entry('r-7', 'rejected'), items: ['70'], ...more });
+    const facts = ({ state = 'in_development', change = 'none', releases = [], unread = [] }) => {
+      const found = confirm(judge(taskOf(), read({ tasks: [entry('70', state)], releases })), change);
+      return { delivery: factOf(found), deliveryRead: found, unread };
+    };
+    test('is known when GitHub gave the whole list and has no change, and no release ever had the task', () => {
+      for (const state of ['planned', 'assigned', 'in_development', 'blocked']) assert.equal(isKnownNotMerged(facts({ state })), true, state);
+      assert.equal(isKnownNotMerged(facts({ releases: [release({ items: ['71'] })] })), true);
+    });
+    test('is not known while a change is open: an older one may be merged, and GitHub names only the newest', () => {
+      for (const state of ['in_development', 'in_verification', 'mergeable']) assert.equal(isKnownNotMerged(facts({ state, change: 'open' })), false, state);
+      assert.equal(isConfirmed(facts({ state: 'mergeable', change: 'open' })), true, 'the merge of the open one goes on');
+    });
+    test('is not so for a task that a release had and sent back, whatever GitHub finds', () => {
+      for (const change of ['none', 'open']) assert.equal(isKnownNotMerged(facts({ change, releases: [release()] })), false, change);
+      assert.equal(isKnownNotMerged(facts({ releases: [release({ items: undefined })] })), false, 'nor when a release does not say what it has');
+    });
+    test('is not known in a state that a change began, after the merge, or without a confirmed record', () => {
+      for (const state of ['in_verification', 'dev_queued', 'in_functional_test', 'mergeable', 'merged', 'delivered', 'replaced']) for (const change of ['merged', 'open', 'none', null]) assert.equal(isKnownNotMerged(facts({ state, change })), false, `${state} ${change}`);
+      assert.equal(isKnownNotMerged(facts({ change: null })), false);
+      assert.equal(isKnownNotMerged(facts({ unread: ['delivery'] })), false);
+      for (const deliveryRead of [undefined, null, judge(taskOf(), read({ tasks: [entry('70', 'planned')] }))]) assert.equal(isKnownNotMerged({ delivery: { state: 'planned', since: AT }, deliveryRead, unread: [] }), false);
+    });
+  });
+
   test('every state of a task has its side of the merge', () => {
     const ofTasks = Object.keys(STATES).slice(0, Object.keys(STATES).indexOf('cut'));
     assert.deepEqual(ofTasks.filter((state) => both(state, 'merged') === false), ['replaced']);
