@@ -60,6 +60,20 @@ const ELSEWHERE = {
   mediawiki: /^--$/,
 };
 
+/**
+ * AsciiDoc has many more marks than the table: a line is converted only when, the listed constructs
+ * taken away, plain words and punctuation are all that is left.
+ */
+function outsideClosedList(text) {
+  const rest = text
+    .replace(/(?<!["'])`([^`]+)`(?!["'])/g, (m, code) => (/[{+]|^[*_#^~]|[*_#^~]$/.test(code) ? m : ' '))
+    .replace(/(?:link:|(?=https?:\/\/))[^\s[\]]+\[([^\]]+)\]/g, ' $1 ')
+    .replace(/https?:\/\/[\w./?=&%~#-]*[\w/]/g, ' ')
+    .replace(/(?<![\w*])\*(?=[^\s*])([^*]*[^\s*])\*(?![\w*])/g, ' $1 ')
+    .replace(/(?<![\w_])_(?=[^\s_])([^_]*[^\s_])_(?![\w_])/g, ' $1 ');
+  return /[^\p{L}\p{M}\p{N}\s.,:;!?'"()/%&$€£@=\u2019\u201c\u201d\u2013\u2014-]|&#?\w+;/u.test(rest);
+}
+
 function markupConverter(format, table) {
   return (source) => {
     const lines = source.replace(/^\uFEFF/, '').split(/\r?\n/);
@@ -68,6 +82,7 @@ function markupConverter(format, table) {
     const consumed = [];
     const drop = (i, words) => { if (words?.length) consumed.push({ line: i + 1, words }); };
     const blank = (i) => i === 0 || lines[i - 1].trim() === '';
+    const closed = (text, i) => { if (format === 'asciidoc' && outsideClosedList(text)) outside('a mark that is not on the closed list', i); };
     let previous = null;
     for (let i = 0; i < lines.length; i += 1) {
       const line = lines[i].trimEnd();
@@ -96,6 +111,7 @@ function markupConverter(format, table) {
         const m = row.line.exec(line);
         if (row.list && previous !== 'list' && !blank(i)) outside('a list that starts inside a paragraph', i);
         drop(i, row.drop);
+        if (!row.raw) closed(m.at(-1), i);
         out.push(row.write(m, row.raw ? '' : inline(m.at(-1), i, inlines, consumed)));
         previous = row.list ? 'list' : 'line';
         continue;
@@ -104,6 +120,9 @@ function markupConverter(format, table) {
       if (REJECT[format].test(line) || !table.some((c) => c.paragraph)) outside('a construct that has no row in the table', i);
       if (previous === 'list') outside('a line that goes on from a list item', i);
       for (const rule of inlines) if (rule.dropIf) for (const m of line.matchAll(rule.inline)) if (m[0].startsWith(rule.dropIf)) drop(i, wordsIn(rule.dropIf));
+      // The line under a document title is the author, which is not a paragraph.
+      if (format === 'asciidoc' && i > 0 && /^= /.test(lines[i - 1])) outside('a line under the document title', i);
+      closed(line, i);
       const written = inline(line, i, inlines);
       if (/^([#>=|]|[+-] |\d+[.)]\s|~~~)|^([-=]+|([*_] ?){3,})\s*$/.test(written)) outside('a line that Markdown would read as something else', i);
       out.push(written);

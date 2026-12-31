@@ -2,6 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import { cleanup, normalise, project, read, write } from './normalise-helpers.mjs';
 import { CONVERTERS, attempt, restyleHeadings } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
 
@@ -57,4 +58,30 @@ test('a password written as `password: value` is masked in the preview, and the 
   const out = normalise(root, 'plan').out;
   assert.ok(out.includes('password:') && !out.includes('EXAMPLE-not-real'), out);
   assert.match(out, /masked/);
+});
+
+test('AsciiDoc converts a closed list only: any other mark leaves the file whole', () => {
+  for (const s of ['a #marked# word\n', 'say "`this`" now\n', "say '`this`' now\n", 'a footnote:[x]\n', 'see {name}\n', 'a & b &copy; c\n', 'snake_case word\n', 'x ~low~\n', '= T\nAn Author\n', '* item #one#\n', '== Head #x#\n', 'run `a{b}`\n']) assert.ok(left('asciidoc', s), JSON.stringify(s));
+  assert.equal(CONVERTERS.asciidoc('= T\n\nSee https://x.invalid/a_b and *bold*, _soft_, `snake_case` (50%).\n').text, '# T\n\nSee https://x.invalid/a_b and **bold**, *soft*, `snake_case` (50%).\n');
+});
+
+test('a password is masked however its key is written', () => {
+  const lines = ['DB_PASSWORD=EXAMPLE-one', 'client_secret: EXAMPLE-two', 'password = "EXAMPLE three"', '"password": "EXAMPLE-four"', '**Password:** EXAMPLE-five', '`token`: EXAMPLE-six'];
+  const root = project({ 'a.md': `${lines.join('\n---\n\n')}\n---\n`, 'b.md': '# B\n', 'c.md': '# C\n' });
+  const out = normalise(root, 'plan').out;
+  assert.doesNotMatch(out, /EXAMPLE|three/);
+});
+
+test('a file saved under the new name, or written into after the move aside, is kept', async () => {
+  const { apply } = await import('../skills/docs-site/scripts/doc-normalise.mjs');
+  for (const [save, check] of [
+    [(root) => write(root, 'b.md', 'MINE\n'), (root) => assert.equal(read(root, 'b.md'), 'MINE\n')],
+    [(root) => fs.appendFileSync(path.join(root, fs.readdirSync(root).find((f) => f.endsWith('.orig'))), 'MINE\n'), (root) => assert.ok(fs.readdirSync(root).some((f) => f.endsWith('.orig') && read(root, f).includes('MINE')))],
+  ]) {
+    const root = project({ 'a.rst': DOC, 'b.rst': DOC });
+    normalise(root, 'plan');
+    let once = false;
+    apply(root, { rename: (from, to) => { if (!once) save(root); once = true; fs.renameSync(from, to); } });
+    check(root);
+  }
 });

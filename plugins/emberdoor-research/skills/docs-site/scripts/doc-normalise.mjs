@@ -255,7 +255,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
 }
 
 /** `password: value` and its like, which the scanner may not know: the value is not printed. */
-const SECRET_WORD = /(\b(?:password|passwd|pwd|passphrase|secret|token|api[-_ ]?key)\b["']?[ \t]*[:=][ \t]*)(?!\[masked\])[^\s"',;]+/gi;
+const SECRET_WORD = /((?:password|passwd|pwd|passphrase|secret|token|api[-_ ]?key)[\w-]*["'`*_]{0,3}[ \t]*[:=][`*_]{0,3}[ \t]*)(?!\[masked\])("[^"]*"|'[^']*'|[^\s,;]+)/gi;
 
 /**
  * The changed lines, old then new, and every one of them. The shortest form is worked out when the
