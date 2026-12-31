@@ -365,8 +365,8 @@ Che cosa pretendono i controlli:
   perché, e un tempo dichiarato misurato ha una registrazione.
 
 Che cosa non vedono: un'opzione migliore che nessuno ha scritto, due opzioni che dicono la stessa cosa con
-altre parole, o se un tempo stimato è giusto. I controlli non sommano nemmeno i minuti di un processo: lo
-fa la skill, con gli addendi in vista. Emberdoor prepara la scelta. La prende una persona, e niente di
+altre parole, o se un tempo stimato è giusto. `node scripts/process-lint.mjs` somma i minuti di ogni processo e
+tiene separati quelli misurati da quelli stimati. Emberdoor prepara la scelta. La prende una persona, e niente di
 questo è consulenza finanziaria, legale o fiscale.
 
 ## Obiettivi, decisioni difficili e annunci

@@ -1,0 +1,107 @@
+{
+  "format": "register.1",
+  "id": "quotes",
+  "title": "Offers received",
+  "purpose": "Who offered what, when, at which price and for how long?",
+  "boundary": "A clean check says each offer is complete and its document is in the project. It does not read the document.",
+  "requirements": [
+    "REQ-CONS-STRAT-034"
+  ],
+  "fields": {
+    "event": {
+      "type": "ref",
+      "about": "The id of the sourcing event.",
+      "required": true,
+      "to": "sourcing-events"
+    },
+    "vendor": {
+      "type": "text",
+      "about": "Who offers.",
+      "required": true
+    },
+    "document": {
+      "type": "evidence",
+      "about": "The offer as it was received.",
+      "required": true
+    },
+    "receivedAt": {
+      "type": "time",
+      "about": "When it arrived.",
+      "required": true,
+      "notFuture": true
+    },
+    "price": {
+      "type": "number",
+      "about": "The amount for one period.",
+      "required": true,
+      "min": 0
+    },
+    "currency": {
+      "type": "text",
+      "about": "The currency code, for example EUR.",
+      "required": true,
+      "pattern": "[A-Z]{3}"
+    },
+    "period": {
+      "type": "choice",
+      "about": "What the price covers.",
+      "required": true,
+      "values": [
+        "once",
+        "month",
+        "quarter",
+        "year"
+      ]
+    },
+    "termMonths": {
+      "type": "number",
+      "about": "For how many months it binds.",
+      "required": true,
+      "min": 0
+    },
+    "noticeDays": {
+      "type": "number",
+      "about": "The days of notice to leave.",
+      "required": true,
+      "min": 0,
+      "whole": true
+    }
+  },
+  "rules": [
+    {
+      "id": "offer-twice",
+      "kind": "unique",
+      "fields": [
+        "event",
+        "vendor"
+      ],
+      "why": "A new offer from the same supplier replaces the old one, or says so in its name."
+    }
+  ],
+  "example": [
+    {
+      "id": "mail-a",
+      "event": "mail",
+      "vendor": "Example Mail",
+      "document": "https://example.org/offer-a",
+      "receivedAt": "2026-12-05T10:00:00Z",
+      "price": 20,
+      "currency": "EUR",
+      "period": "month",
+      "termMonths": 12,
+      "noticeDays": 30
+    },
+    {
+      "id": "mail-b",
+      "event": "mail",
+      "vendor": "Example Post",
+      "document": "https://example.org/offer-b",
+      "receivedAt": "2026-12-06T10:00:00Z",
+      "price": 15,
+      "currency": "EUR",
+      "period": "month",
+      "termMonths": 24,
+      "noticeDays": 90
+    }
+  ]
+}

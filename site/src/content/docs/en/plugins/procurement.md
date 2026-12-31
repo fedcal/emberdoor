@@ -47,6 +47,17 @@ something was, **2** when it could not measure, for example because there is no 
 
 The skill runs both. Two suppliers in one category are listed, not reported: one may be there in case the other fails.
 
+## Compare offers
+
+```text title="Claude Code prompt"
+/emberdoor-procurement:run-sourcing-event "customers get every message we send"
+```
+
+The criteria and their weights are written before anybody reads an offer. Four registers hold the need, the criteria, the offers and the
+scores. `node scripts/sourcing-lint.mjs` prints the weighted score of each offer. It exits **1** for an offer that came before the
+criteria, for a single offer with no reason, for a missing score, and for a chosen supplier that lacks something it must have. The
+highest score is not the choice: a person chooses, orders and pays.
+
 ## Agents
 
 <!-- gen:agents:start -->

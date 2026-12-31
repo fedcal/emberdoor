@@ -41,10 +41,10 @@ cannot be undone by you. A person does it, after they saw the exact command or s
 ## 3. Check
 
 ```bash
-emberdoor.mjs register check combination-items
+node ${CLAUDE_PLUGIN_ROOT}/scripts/combination-lint.mjs
 ```
 
-On day one, `access-not-revoked-today` names each person who still has access and should not. The day before it is silent, so
-read the list of `access` rows then. `done` needs something to show.
+Before day one it warns about each person who must lose access and still has it. On the day itself that is a finding,
+`access-not-revoked-today`. `done` needs something to show.
 
 What the price or the shares should be is not here. For contracts and for who owns the code, ask a lawyer.

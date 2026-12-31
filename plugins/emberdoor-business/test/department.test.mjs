@@ -68,6 +68,25 @@ test('REQ-CONS-STRAT-039: no group forgotten, and nobody who leaves keeps access
   assert.deepEqual(on('2027-02-02'), ['access-not-revoked']);
 });
 
+test('combination-lint warns before day one and finds on the day', () => {
+  const rows = change(example('combination-items'), 1, { losesAccess: true }).map((r) => ({ ...r, dayOne: '2027-02-01' }));
+  const run = (day, r = rows) => project({ rows: r ? { 'combination-items': r } : {} }).script('combination-lint.mjs', '--on', day);
+  const before = run('2027-01-31');
+  assert.equal(before.code, 0);
+  assert.ok(before.facts.some((x) => x.startsWith('WARNING  c2')));
+  assert.deepEqual(rules(run('2027-02-01')), ['combination-items/access-not-revoked-today']);
+  assert.equal(run('2027-02-01', null).code, 2);
+});
+
+test('REQ-CONS-STRAT-033: totals of work and waiting, with measured and estimated apart', () => {
+  const run = (runbookAbove, patch = {}) => project({ rows: { processes: [{ ...example('processes')[0], frequencyPerMonth: 4, runbook: undefined, ...patch }], 'process-steps': example('process-steps').filter((s) => s.process === example('processes')[0].id) }, config: { business: { processRunbookAbove: runbookAbove } } }).script('process-lint.mjs', '--on', '2026-12-31');
+  const ok = run(4);
+  assert.deepEqual([ok.code, ok.findings], [0, []], 'exactly the frequency allowed');
+  assert.match(ok.facts.join('\n'), /work: \d+ min measured, \d+ min estimated[\s\S]*waiting: \d+ min measured/);
+  assert.deepEqual(rules(run(3)), ['processes/no-runbook']);
+  assert.equal(run(undefined).code, 2);
+});
+
 const KR = example('key-results')[0];
 const PLAN = { schema: 'plan.v1', producedBy: 'roadmap-planner', goal: 'Answer sooner', waves: [{ id: 'wave-1', tasks: [{ id: 't1', description: 'Shared inbox', agent: 'emberdoor-dev:spring-engineer' }], gate: { acceptance: ['REQ-0001'] } }] };
 function benefits({ kr = {}, row = {}, on = '2026-12-31', plan = PLAN, rows } = {}) {

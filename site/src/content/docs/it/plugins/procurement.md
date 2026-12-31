@@ -47,6 +47,17 @@ qualcosa, **2** se non ha potuto misurare, per esempio perché l'elenco `vendors
 
 La skill li esegue entrambi. Due fornitori nella stessa categoria vengono elencati, non segnalati come problema: uno può essere la riserva dell'altro.
 
+## Confrontare le offerte
+
+```text title="Prompt di Claude Code"
+/emberdoor-procurement:run-sourcing-event "i clienti ricevono ogni messaggio che inviamo"
+```
+
+I criteri e i loro pesi si scrivono prima che qualcuno legga un'offerta. Quattro registri tengono il bisogno, i criteri, le offerte e i
+punteggi. `node scripts/sourcing-lint.mjs` stampa il punteggio pesato di ogni offerta. Esce con **1** per un'offerta arrivata prima dei
+criteri, per una sola offerta senza un motivo, per un punteggio che manca, e per un fornitore scelto a cui manca una cosa obbligatoria. Il
+punteggio più alto non è la scelta: è una persona che sceglie, ordina e paga.
+
 ## Agenti
 
 <!-- gen:agents:start -->

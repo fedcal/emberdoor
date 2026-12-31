@@ -1,0 +1,78 @@
+{
+  "format": "register.1",
+  "id": "sourcing-events",
+  "title": "Sourcing events",
+  "purpose": "What do we need to buy, by which criteria, and why did a person choose this offer?",
+  "boundary": "A clean check says the criteria came before the offers and the choice names a person. sourcing-lint.mjs also compares the offers. Neither says that the price is good.",
+  "requirements": [
+    "REQ-CONS-STRAT-034"
+  ],
+  "fields": {
+    "need": {
+      "type": "text",
+      "about": "What must be true after the purchase, without naming a product.",
+      "required": true
+    },
+    "criteriaFixedAt": {
+      "type": "time",
+      "about": "When the person agreed the criteria and their weights.",
+      "required": true,
+      "notFuture": true
+    },
+    "singleSourceReason": {
+      "type": "text",
+      "about": "Why there is one offer only."
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "decided",
+        "dropped"
+      ]
+    },
+    "chosen": {
+      "type": "ref",
+      "about": "The id of the offer chosen.",
+      "to": "quotes"
+    },
+    "totalCost": {
+      "type": "evidence",
+      "about": "The cost over the years you will use it, for example the result of tco-model."
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who chose."
+    },
+    "why": {
+      "type": "text",
+      "about": "Why, in the words of who chose."
+    }
+  },
+  "rules": [
+    {
+      "id": "choice-not-explained",
+      "kind": "need",
+      "when": {
+        "state": "decided"
+      },
+      "fields": [
+        "chosen",
+        "totalCost",
+        "decidedBy",
+        "why"
+      ],
+      "why": "A choice has an offer, a cost over the years, a person and a reason."
+    }
+  ],
+  "example": [
+    {
+      "id": "mail",
+      "need": "Customers get every message we send, and we see the ones that fail",
+      "criteriaFixedAt": "2026-12-01T09:00:00Z",
+      "state": "open"
+    }
+  ]
+}

@@ -72,6 +72,7 @@
   "emberdoor-business:plan-combination": "\"tool-b into tool-a\"",
   "emberdoor-economics:review-cost-base": "--check",
   "emberdoor-research:write-policy-brief": "consultations/data-access.md",
+  "emberdoor-procurement:run-sourcing-event": "\"customers get every message we send\"",
   "emberdoor-tax:prepare-tax-questions": "2026",
   "emberdoor-economics:ai-spend-report": "--since 2026-11-01 --until 2026-11-30",
   "emberdoor-economics:budget-tracking": "review --period 2026-11",

@@ -47,4 +47,5 @@ emberdoor.mjs register check programme-checks
 ```
 
 `complete-and-failing` blocks: the report says done, and the command says no. `stale-export` means that the report was made from
-old data; how old you allow is `business.healthMaxExportAgeDays`. Give each one to the person who answers for the milestone.
+old data; how old you allow is `business.healthMaxExportAgeDays`. The checker then writes one `review.v1` with
+`dimension: "programme-health"`: `block` when the check answers 1, `pass` when it answers 0, and no verdict when it answers 2. Give each one to the person who answers for the milestone.

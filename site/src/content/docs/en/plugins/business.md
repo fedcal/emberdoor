@@ -359,8 +359,8 @@ What the checks hold you to:
   time called measured has a record.
 
 What they do not see: a better option that nobody wrote down, two options that say the same thing in
-other words, or whether an estimated time is right. The checks do not add up the minutes of a process
-either. The skill does it with the figures in view. Emberdoor lays out the choice. A person takes it, and
+other words, or whether an estimated time is right. `node scripts/process-lint.mjs` adds up the minutes
+of each process, and keeps measured and estimated apart. Emberdoor lays out the choice. A person takes it, and
 nothing here is investment, legal or tax advice.
 
 ## Goals, hard decisions and announcements
