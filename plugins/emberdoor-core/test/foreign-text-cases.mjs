@@ -54,6 +54,7 @@ export const CASES = [
   { script: KERNEL, text: 'what the check of a pack looks for, as JSON', files: PACKS, args: ['packs', 'check', 'crafted', '--plugins-dir', 'pl'] },
   { script: KERNEL, text: 'a file name in the inventory, as JSON', files: { '.emberdoor/config.json': {}, '.emberdoor/inventory/inventory.json': INVENTORY }, args: ['inventory', 'show', '--json'] },
   { script: KERNEL, text: 'the name of an agent in the model audit, as JSON', files: { 'ag/a.md': `---\nname: ${NAME}\ndescription: d\n---\nbody\n` }, args: ['models', 'audit', '--agents', 'ag', '--json'] },
+  ...['uninstall', 'repair'].map((command) => ({ script: KERNEL, text: `a path in the install record, ${command}`, files: { '.emberdoor/install-state.json': { version: 1, mode: 'local', files: [{ path: `.claude/agents/${CODES}.md`, sha256: 'x' }, { path: '../' + EVIL, sha256: 'x' }] } }, args: [command] })),
   { script: PROBE, text: 'the label of a run, on a port where nothing answers', files: {}, args: ['http://127.0.0.1:9/', '20', '1', '--warmup', '0', '--label', EVIL] },
   { script: PROBE, text: 'an option after the three values', files: {}, args: ['http://127.0.0.1:9/', '20', '1', `--${EVIL}`] },
   { script: PROBE, text: 'an address that is none', files: {}, args: [CODES, '20', '1', '--warmup', '0'] },
