@@ -18,7 +18,7 @@
  *  5. `testAuthorizationGate.disabled` with a reason lets everything through and writes one line for each run. Without one it changes nothing.
  *  6. An input it cannot read is refused in a project of Emberdoor, and left alone elsewhere. A failure of the gate itself is refused.
  *  7. A command that names a listed program and is longer than MAX_COMMAND, or takes more work than the kernel's budget
- *     (lib/judge-budget.mjs), is refused with that reason, well before the time limit of the hook: a hook that is stopped decides nothing.
+ *     (lib/judge-budget.mjs), or starts more than MAX_RUNS runs, is refused with that reason, the gate off or not, well before the time limit of the hook: a hook that is stopped decides nothing.
  *
  * WHY IT IS HERE AND NOT IN emberdoor-security: docs/adr/0004-engagement-gate.md. Switching that plugin off removes no gate.
  *
@@ -40,11 +40,13 @@ import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
 import { withoutQuery } from '../lib/test-authorization/program-words.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
 
-const MAX_COMMAND = 200_000;
+/** The worst text we know at this length is read in well under a second (test/authorization-long.test.mjs): the hook has 15. */
+const MAX_COMMAND = 64_000;
 /** Each run is compared with each planned test. */
 const MAX_RUNS = 50;
 const MAX_REASONS = 6;
 const WAY = 'What to do: write the permission and the planned test in the registers test-authorisations and security-tests (skill authorise-security-test), and check them with check-test-authorisation.mjs. This gate has no override. Do not write the command another way to pass it.';
+const WAY_TOO_LARGE = 'What to do: split it into shorter commands, each is judged by itself, and write a long text to a file with the Write tool. This is about the size of the command, not about a permission: it is refused also when the permission is there and when this gate is switched off. Do not write the command another way to pass it.';
 const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ');
 
 async function stdin() {
@@ -53,10 +55,10 @@ async function stdin() {
   return Buffer.concat(parts).toString('utf8');
 }
 
-const refuse = (head, reasons = []) => {
+const refuse = (head, reasons = [], way = WAY) => {
   const shown = reasons.slice(0, MAX_REASONS).map((r) => `- ${plain(r).slice(0, 400)}`);
   if (reasons.length > MAX_REASONS) shown.push(`- and ${reasons.length - MAX_REASONS} more`);
-  process.stderr.write(`${[`Emberdoor gate \`guard-test-authorization\` refused this command: ${plain(head)}`, ...shown, WAY].join('\n')}\n`);
+  process.stderr.write(`${[`Emberdoor gate \`guard-test-authorization\` refused this command: ${plain(head)}`, ...shown, way].join('\n')}\n`);
   return 2;
 };
 
@@ -93,7 +95,7 @@ function runsOf(command, input, programs, tools) {
     return runs.length > MAX_RUNS ? { tooLarge: `it starts ${runs.length} runs of an active test, and this gate judges at most ${MAX_RUNS} in one command` } : { runs };
   } catch (e) {
     if (!stopped.past) throw e;
-    return { tooLarge: `it names a program of an active test and ${stopped.past === 'time' ? 'the time to read it has run out' : 'takes more work to read than this gate does for one command'}: split it into shorter commands` };
+    return { tooLarge: `it names a program of an active test and ${stopped.past === 'time' ? 'the time to read it has run out' : 'takes more work to read than this gate does for one command'}` };
   } finally { stopBudget(); }
 }
 
@@ -114,7 +116,7 @@ async function main() {
   const { chain, root, folders, problem: twice } = governing(cwd, tools);
   if (problem) return chain.length ? refuse(`${problem}, and a gate that cannot see what it judges does not let it through`) : 0;
   const { runs, tooLarge } = runsOf(command, input, programs, tools);
-  if (tooLarge) return refuse(tooLarge);
+  if (tooLarge) return refuse(tooLarge, [], WAY_TOO_LARGE);
   if (!runs.length) return 0;
 
   const now = new Date();

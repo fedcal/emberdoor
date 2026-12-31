@@ -48,21 +48,42 @@ function arithmetic(text, at, isListed) {
 /** What is left out of a text still runs the commands in its `$( … )`. */
 const kept = (text) => substitutions(text).map((s) => `$(${s})\n`).join('');
 
+/** Where the pattern of a `case` begins at the end of `text`: at the last `in`, or at the sign that ended the branch before. -1: there is none. */
+function patternStart(text) {
+  const sign = Math.max(text.lastIndexOf('\n'), text.lastIndexOf(';'), text.lastIndexOf('&'));
+  const found = /^[^]*\bin(?=\s)/.exec(text.slice(sign + 1));
+  if (found) return sign + 1 + found[0].length - 2;
+  if (text[sign] === '\n') return /\bin$/.test(text.slice(Math.max(0, sign - 3), sign)) ? sign - 2 : sign;
+  const ended = /(?:;;&?|;&)$/.exec(text.slice(Math.max(0, sign - 2), sign + 1));
+  return ended ? sign + 1 - ended[0].length : -1;
+}
+
 /** `out` ends with a pattern of `case`, and its `)` comes next: what stands in the pattern is no command. Looks back to the last sign that ends a command. */
 function dropPattern(out, floor) {
   let from = out.length - 1;
   while (from > floor && !/[\n;&]/.test(out[from])) from -= 1;
-  from = Math.max(floor, from - 2);
-  const text = out.splice(from).join('');
-  const pattern = /(?:\bin\s|;;&?|;&|\n)(?!.*\bin\s)[^\n;&]*$/.exec(text);
-  if (pattern) out.push(text.slice(0, pattern.index), '\n', kept(text.slice(pattern.index))); else out.push(text, '\n');
+  // The three characters before it say whether it is `;;` or `in`. A long piece is parted, not read again at each `)`.
+  for (let near = 0; from > floor && near < 3; near += out[from].length) {
+    from -= 1;
+    if (out[from].length > 3) { out.splice(from, 1, out[from].slice(0, -3), out[from].slice(-3)); from += 1; }
+  }
+  const text = out.splice(Math.max(floor, from)).join('');
+  const at = patternStart(text);
+  if (at >= 0) out.push(text.slice(0, at), '\n', kept(text.slice(at))); else out.push(text, '\n');
+}
+
+/** Does a command begin at `at`? Looks back over the blanks to the sign or the word before it. */
+function startsThere(text, at, fresh) {
+  let i = at - 1;
+  while (i >= 0 && /\s/.test(text[i])) { if (text[i] === '\n') return true; i -= 1; }
+  return i < 0 ? fresh : /[;&|(]/.test(text[i]) || /\b(?:do|then|else)$/.test(text.slice(Math.max(0, i - 5), i + 1));
 }
 
 /** How many `case` of a `$( … )` have no `esac` yet. Counts what was written since the last time. */
 function openCases(frame, out) {
   const text = out.slice(frame.seen).join('');
-  const starts = text.match(frame.fresh ? /(?:^|[\n;&|(]|\b(?:do|then|else))\s*case\s/g : /(?:[\n;&|(]|\b(?:do|then|else))\s*case\s/g) ?? [];
-  frame.cases += starts.length - (text.match(/\besac\b/g) ?? []).length;
+  for (const { index } of text.matchAll(/\bcase\s/g)) if (startsThere(text, index, frame.fresh)) frame.cases += 1;
+  frame.cases -= (text.match(/\besac\b/g) ?? []).length;
   [frame.seen, frame.fresh] = [out.length, false];
   return frame.cases > 0;
 }
@@ -129,7 +150,7 @@ export function prepare(command, isListed) {
       continue;
     }
     if (ch === '(') {
-      const before = out.slice(-80).join('').slice(-80);
+      const before = out.slice(-80).map((s) => s.slice(-80)).join('').slice(-80);
       if (command[i + 1] === '(') { const end = arithmetic(command, i, isListed); if (end > 0) { push('true'); i = end - 1; continue; } }
       const defines = /(?:^|[\s;&|{}])[\w-]+[ \t]*$/.exec(before);
       const shut = /^\([ \t]*\)/.exec(command.slice(i, i + 20));

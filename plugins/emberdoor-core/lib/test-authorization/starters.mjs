@@ -74,7 +74,7 @@ const afterWord = (args, word) => { const at = args.indexOf(word); return at < 0
 
 /** From the arguments of a program, the texts among them that a shell runs. */
 export const TEXTS = {
-  flock: option('-c', '--command'), script: (args) => args.flatMap((a, i) => (/^(?:-[a-z]*c|--command)$/.test(a) ? [args[i + 1] ?? ''] : /^(?:--command=|-[a-z]{0,9}?c)(.+)$/s.exec(a)?.slice(1) ?? [])), npx: option('-c', '--call'), npm: option('-c', '--call'), 'nix-shell': option('--run', '--command'), vagrant: option('-c', '--command'), fly: option('-C', '--command'), flyctl: option('-C', '--command'),
+  flock: option('-c', '--command'), script: (args) => args.flatMap((a, i) => (/^(?:-[a-z]*c|--command)$/.test(a) ? [args[i + 1] ?? ''] : /^(?:--command=|-[a-z]*?c)(.+)$/s.exec(a)?.slice(1) ?? [])), npx: option('-c', '--call'), npm: option('-c', '--call'), 'nix-shell': option('--run', '--command'), vagrant: option('-c', '--command'), fly: option('-C', '--command'), flyctl: option('-C', '--command'),
   gcloud: option('--command'), ansible: option('-a', '--args'), rsync: option('-e', '--rsh'), scp: option('-S'), sftp: option('-S'), man: option('-P', '--pager'), sort: option('--compress-program'), hyperfine: (args) => args, concurrently: (args) => args, trap: (args) => args.slice(0, 1),
   tar: (args) => [...option('--to-command', '-I', '--use-compress-program')(args), ...args.filter((a) => a.includes('checkpoint-action=exec=')).map((a) => a.split('=exec=')[1])],
   ssh: (args) => valuesOf(args, ['-o']).filter((v) => /^\w*command[= ]/i.test(v)).map((v) => v.replace(/^\w+[= ]\s*/, '')),
@@ -112,7 +112,7 @@ function pastOptions(args, takesValue) {
   return args.slice(args[at] === '--' ? at + 1 : at);
 }
 const optionValue = (args, name) => { const at = args.findIndex((a) => a === name || a.startsWith(`${name}=`)); return at < 0 ? null : args[at] === name ? args[at + 1] ?? '' : args[at].slice(name.length + 1); };
-export const image = (word) => plainName(String(word).replace(/@.*$/, '').replace(/:[^/]*$/, ''));
+export const image = (word) => { const [place] = String(word).split('@'); const slash = place.lastIndexOf('/') + 1; return plainName(place.slice(0, slash) + place.slice(slash).split(':')[0]); };
 
 /**
  * The commands a container tool runs: [{ words }] when they are written out, [{ named, words }] when the image is what runs.
@@ -120,7 +120,7 @@ export const image = (word) => plainName(String(word).replace(/@.*$/, '').replac
  */
 export function inContainer(tool, args) {
   let rest = pastOptions(args, (o) => GLOBAL.has(o));
-  const reads = args.some((a) => /^(?:-[a-z]*i[a-z]*|--interactive|--stdin)(?:=true)?$/.test(a));
+  const reads = args.some((a) => { const o = a.replace(/=true$/, ''); return o === '--interactive' || o === '--stdin' || (/^-[a-z]+$/.test(o) && o.includes('i')); });
   let composed = tool === 'docker-compose';
   if (rest[0] === 'compose') { composed = true; rest = pastOptions(rest.slice(1), (o) => GLOBAL.has(o)); } else if (rest[0] === 'container') rest = rest.slice(1);
   const [sub, ...after] = rest;

@@ -50,7 +50,7 @@ test('N12: code and commands written against their option', () => {
   assert.deepEqual(missed([
     `python3 -c'${py}'`, `python3 -Ic'${py}'`, `python3 -W ignore -c '${py}'`, `perl -e'system "${B}"'`, `perl -we 'system "${B}"'`, `perl -e 'print 1;' -e 'system "${B}"'`, `ruby -e'system "${B}"'`, `node --eval="require('child_process').execSync('${B}')"`, `node -e"require('child_process').execSync('${B}')"`,
     `node --print="require('child_process').execSync('${B}')"`, `deno eval "new Deno.Command('nmap', {args: ['198.51.100.7']}).spawn()"`, `php -r'system("${B}");'`, `lua -e'os.execute("${B}")'`, `Rscript -e 'system("${B}")'`, `osascript -e'do shell script "${B}"'`,
-    `su -c'${B}'`, `su kali -c "${B}"`, `su kali --command="${B}"`, `su - kali --command "${B}"`, `fish --command="${B}"`, `fish -c'${B}'`, `runuser -l kali -c "${B}"`, `runuser -u kali -- ${B}`, `sg docker -c "${B}"`, `sg docker "${B}"`, `bash -cx "${B}"`, `bash -xc "${B}"`, `tcsh -c "${B}"`, `nu -c "${B}"`,
+    `bash -xxxxxxxxxxxc "${B}"`, `bash -xxxxxxxxxxxc'${B}'`, `python3 -bbbbbbbbbbbbc'import os; os.system("${B}")'`, `script -qqqqqqqqqqqqc'${B}'`, `su -c'${B}'`, `su kali -c "${B}"`, `su kali --command="${B}"`, `su - kali --command "${B}"`, `fish --command="${B}"`, `fish -c'${B}'`, `runuser -l kali -c "${B}"`, `runuser -u kali -- ${B}`, `sg docker -c "${B}"`, `sg docker "${B}"`, `bash -cx "${B}"`, `bash -xc "${B}"`, `tcsh -c "${B}"`, `nu -c "${B}"`,
     `script -qc"${B}" /dev/null`, `flock x -c"${B}"`,
   ]), []);
 });

@@ -88,7 +88,7 @@ export function targetsOf(spec, args) {
   return targets.length ? { targets: [...targets.flatMap((t) => t.split(',')), ...named].map(systemOf) } : { problem: `no target of ${spec.name} is written in the command` };
 }
 /** "ssh://192.0.2.3:22" is about the machine 192.0.2.3. A web address stays as it is, with its path. */
-const systemOf = (text) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) && !/^https?:/i.test(text) ? text.replace(/^[^:]+:\/\//, '').replace(/[:/].*$/, '') : text);
+const systemOf = (text) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) && !/^https?:/i.test(text) ? text.replace(/^[^:]+:\/\//, '').replace(/[:/].*$/s, '') : text);
 
 const WEB = /^https?:\/\//i;
 export const withoutQuery = (target) => (WEB.test(target) ? target.replace(/^([a-z]+:\/\/)[^/?#]*@/i, '$1').replace(/[?#].*$/s, '') : target);

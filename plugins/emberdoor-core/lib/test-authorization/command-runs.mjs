@@ -36,7 +36,9 @@ const WORDS_BEFORE = new Set(['!', 'if', 'then', 'else', 'elif', 'while', 'until
 const PWSH_OPERATOR = /^-[ic]?(?:not)?(?:match|eq|ne|like|contains|in|gt|lt|ge|le|replace|split|join|is|as|and|or|f)$/i;
 /** Options of a language whose value is code: in the next word, or in the same one. */
 const CODE_NEXT = /^-(?:\w*[cerE]|-eval|-print)$/;
-const CODE_JOINED = /^(?:--(?:eval|print)=|-\w{0,9}?[cerEp](?=\w*\W))(.+)$/s;
+const CODE_JOINED = /^--(?:eval|print)=(.+)$/s;
+/** A text glued to its option, `-lc"ls a"`: what follows the first of `letters` in a cluster that another sign ends. */
+const glued = (word, letters) => { const run = /^-\w*/.exec(word)?.[0] ?? word; const at = run.length < word.length ? run.slice(1).search(letters) : -1; return at < 0 ? undefined : word.slice(at + 2); };
 /** `sudo -iu kali`: the last letter of the cluster takes the next word. */
 const clustered = (w, word) => /^-[A-Za-z]{2,}$/.test(word) && w.takes.has(`-${word.at(-1)}`) && !w.takes.has(word.slice(0, 2));
 /** The commands after each `-exec` of find, up to its `;` or `{} +`. */
@@ -300,8 +302,8 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   function shellOf(args, depth, input, opener = null) {
     for (let i = 0; i < args.length; i += 1) {
       const a = args[i];
-      if (/^(?:-[a-z]{0,9}c[a-z]{0,9}|--(?:session-|init-)?command)$/i.test(a)) { evaluate(args.slice(i + 1).find((w) => !w.startsWith('-')) ?? '', depth, { input }); return; }
-      const [, joined] = /^(?:--(?:session-|init-)?command=|-[a-z]{0,9}?c(?=\w*\W))(.+)$/is.exec(a) ?? [];
+      if ((/^-[a-z]+$/i.test(a) && /c/i.test(a)) || /^--(?:session-|init-)?command$/i.test(a)) { evaluate(args.slice(i + 1).find((w) => !w.startsWith('-')) ?? '', depth, { input }); return; }
+      const joined = /^--(?:session-|init-)?command=(.+)$/is.exec(a)?.[1] ?? glued(a, /c/i);
       if (joined !== undefined) { evaluate(joined, depth, { input }); return; }
     }
     args.forEach((a, i) => { if (/^--(?:rcfile|init-file)$/.test(a)) scriptOf([args[i + 1]], null, depth); });
@@ -370,7 +372,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
       const a = plain[i];
       if (IS_INPUT.test(a)) break;
       if (!a.startsWith('-')) { if (!told) scriptNamed(args, plain, i, depth, input); return; }
-      const [, joined] = CODE_JOINED.exec(args[i]) ?? [];
+      const joined = CODE_JOINED.exec(args[i])?.[1] ?? glued(args[i], /[cerEp]/);
       if (joined !== undefined) line(joined);
       else if (CODE_NEXT.test(a) || (a === '-p' && /^node/.test(name))) { i += 1; line(args[i]); } else if (/^-[WX]$/.test(a)) i += 1;
       told ||= joined !== undefined || CODE_NEXT.test(a);

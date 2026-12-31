@@ -10,7 +10,7 @@
  */
 
 /** What looks like a web address, an address of version 4, one of version 6, and a full name in any alphabet. */
-const SYSTEMS = [/:\/\//, /\d+\.\d+\.\d+/, /[0-9a-f]*::|([0-9a-f]+:){3}/i, /^[\p{L}\p{N}_*-]+(\.[\p{L}\p{N}_*-]+)*\.(\p{L}{2,}|xn--[a-z0-9-]+|\*)([:/]|$)/iu];
+const SYSTEMS = [/:\/\//, /(?<!\d)\d+\.\d+\.\d+/, /::|(?<![0-9a-f])([0-9a-f]+:){3}/i, /^[\p{L}\p{N}_*-]+(\.[\p{L}\p{N}_*-]+)*\.(\p{L}{2,}|xn--[a-z0-9-]+|\*)([:/]|$)/iu];
 
 /** Parts and patterns of a system. None of them can be compared, so each is a doubt. */
 const HINTS = [
@@ -32,7 +32,7 @@ const PLAIN = new Set([
 const tidy = (sentence) => String(sentence).normalize('NFKC').replace(/\p{Cf}/gu, '').replaceAll('\u3002', '.').replaceAll('\u2019', "'");
 
 export function systemsIn(sentence) {
-  return tidy(sentence).split(/[\s,;"'<>(){}|=`\u00ab\u00bb\u2018-\u201f]+/).map((w) => w.replace(/^(?!::)[^\p{L}\p{N}_*[]+|[^\p{L}\p{N}_*\]/]+$/gu, ''))
+  return tidy(sentence).split(/[\s,;"'<>(){}|=`\u00ab\u00bb\u2018-\u201f]+/).map((w) => w.replace(/^(?!::)[^\p{L}\p{N}_*[]+|(?<![^\p{L}\p{N}_*\]/])[^\p{L}\p{N}_*\]/]+$/gu, ''))
     .filter((w) => SYSTEMS.some((like) => like.test(w)));
 }
 
