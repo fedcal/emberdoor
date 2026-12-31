@@ -1,6 +1,6 @@
 ---
 name: provision-environment
-description: Create or extend Terraform/OpenTofu for a new environment, with remote state and locking, secrets handling and least-privilege identity for CI and workloads. Use when adding staging or production, splitting a shared account, moving from local state to remote, or replacing long-lived cloud keys with OIDC federation.
+description: Creates or extends an environment with Terraform or OpenTofu, with state, secrets and OIDC. Use when adding staging or production, or when replacing long-lived cloud keys.
 user-invocable: true
 argument-hint: "[env-name] [--cloud aws|azure|gcp] [--layer network|data|platform|apps] [--plan-only]"
 model: opus
@@ -23,6 +23,10 @@ separate, mostly manual, one-time task), or to hand-provision resources through 
 
 Assume `terraform`; substitute `tofu` throughout if the repository uses OpenTofu. Pick one per
 repository and record which in the README.
+
+## What it covers and when to use it
+
+Create or extend Terraform/OpenTofu for a new environment, with remote state and locking, secrets handling and least-privilege identity for CI and workloads. Use when adding staging or production, splitting a shared account, moving from local state to remote, or replacing long-lived cloud keys with OIDC federation.
 
 ## Step 0 — Runbook first
 

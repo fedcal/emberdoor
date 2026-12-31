@@ -1,6 +1,6 @@
 ---
 name: scaffold-pipeline
-description: Generate a complete, hardened GitHub Actions pipeline for the project type detected in the repository (Node/Angular, Java with Maven or Gradle, containerised service) with build, test, quality gate, security scan, SBOM, release and environment-gated deploy. Use when a repository has no CI, when CI covers only tests, or when an existing pipeline needs OIDC, SHA-pinned actions and least-privilege permissions.
+description: Writes a complete GitHub Actions pipeline for the project type it finds. Use when a repository has no CI, or when CI only runs tests and lacks OIDC, pinned actions or a deploy.
 user-invocable: true
 argument-hint: "[--type node|angular|maven|gradle|container] [--deploy k8s|paas|none] [--dry-run]"
 model: sonnet
@@ -22,6 +22,10 @@ to a cloud with a long-lived key.
 **Do not use it when** the CI system is not GitHub Actions (the principles port, the YAML does
 not — say so and stop), or when the request is really about slow or flaky tests, which belongs to
 `emberdoor-quality`.
+
+## What it covers and when to use it
+
+Generate a complete, hardened GitHub Actions pipeline for the project type detected in the repository (Node/Angular, Java with Maven or Gradle, containerised service) with build, test, quality gate, security scan, SBOM, release and environment-gated deploy. Use when a repository has no CI, when CI covers only tests, or when an existing pipeline needs OIDC, SHA-pinned actions and least-privilege permissions.
 
 ## Step 1 — Detect, do not assume
 

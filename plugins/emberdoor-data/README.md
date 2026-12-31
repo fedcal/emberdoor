@@ -20,6 +20,12 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apa
 - The data platform underneath (warehouse modelling, ingestion, query performance). That is `emberdoor-dev`.
 - Problems that are a SQL query. If a business metric is one, a model is not the answer, and the agents say so.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `model-evaluator`: Not for LLMs (llm-evaluator).
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -51,10 +57,10 @@ Declared input → output: `requirement.v1 -> plan.v1 + docs/data/<dataset>.prof
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `data-analyst` | Use before any feature engineering or model is proposed, when a dataset is new or has changed, when a stakeholder asks "what does the data show", or when a result is about to be reported as significant. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/data-analyst.json` |
-| `ml-engineer` | Use when a model is about to be trained, when a notebook trains a model with no baseline or no held-out set, or when a reported accuracy cannot be reproduced. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/ml-engineer.json` |
-| `mlops-engineer` | Use when a notebook or a one-off training script is about to become a service, when nobody can say which model version is currently serving, when a production model has no monitoring, or when a bad deployment has no way back. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/mlops-engineer.json` |
-| `model-evaluator` | Use before a model is approved for deployment, when only accuracy has been reported, when a model's error rate might differ by subgroup, or when a live model's inputs may have shifted since training. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/model-evaluator.json` |
+| `data-analyst` | Use when data is new, when asked what it shows, or before a result is called significant. Not to train (ml-engineer). | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/data-analyst.json` |
+| `ml-engineer` | Use when a model is trained or its accuracy cannot be reproduced. Not to judge one (model-evaluator). | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/ml-engineer.json` |
+| `mlops-engineer` | Use when a notebook becomes a service or nobody knows which model is live. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/mlops-engineer.json` |
+| `model-evaluator` | Use before it is approved, or when only accuracy is known. Not for LLMs (llm-evaluator). | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/model-evaluator.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -62,11 +68,11 @@ Declared input → output: `requirement.v1 -> plan.v1 + docs/data/<dataset>.prof
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-data:evaluate-model [model-card] [--subgroup column]` | Evaluate a trained model the way its problem type actually demands — the right metric family for classification, regression, ranking or forecasting, calibration checked rather than assumed, performance broken out by subgroup, comparison against the baseline restated with uncertainty, error analysis on real misclassified/mispredicted cases, and an explicit statement of what the numbers do NOT license someone to conclude. | plan.v1 (from train-model) -> review.v1 + docs/models/<model>.evaluation.md |
-| `/emberdoor-data:explore-dataset [dataset-path] [--question "..."]` | Reproducible exploratory analysis before any model is trained — detect the language and ecosystem in play (Python/pandas, Java data mining, R, SQL-only), profile shape and types, quantify missingness and outliers, check correlations, hunt target and temporal leakage, and reach an explicit verdict on whether the dataset can answer the stated question. | requirement.v1 -> plan.v1 + docs/data/<dataset>.profile.md |
-| `/emberdoor-data:productionise-notebook [notebook-or-script-path] [--target batch\|service\|scheduled\|jar]` | Turn an exploratory notebook or script into reproducible, servable code — extract logic into modules with tests, pin seeds and dependency versions, package it for how it will actually run (batch job, service endpoint, scheduled pipeline, or a Java artifact), and wire the minimum monitoring that catches drift and decay after deployment. | docs/models/<model>.card.md -> src/<module>/ + .emberdoor/runbooks/<model>-monitoring.md |
-| `/emberdoor-data:run-experiment <registration.json> [--size \| --export <file.csv>]` | Write down a two-variant experiment before it starts - hypothesis, one metric, smallest effect worth acting on, significance, power, sample size, stop rule - commit it, and read the result only when the size is reached, as an effect with its interval. | a hypothesis -> a committed registration, then an effect with its interval |
-| `/emberdoor-data:train-model [dataset-profile] [--task classification\|regression\|forecasting\|ranking]` | Go from a trivial baseline to a defensible model — pick the split strategy correctly (temporal, grouped or random, treated as three genuinely different cases), cross-validate honestly, engineer features without leaking the target, tune within the fold, and pass the model through the single gate that matters: does it actually beat the baseline by more than noise. | plan.v1 (from explore-dataset) -> plan.v1 + docs/models/<model>.card.md |
+| `/emberdoor-data:evaluate-model [model-card] [--subgroup column]` | Evaluates a trained model against its baseline, with errors and subgroups, and writes the report. | plan.v1 (from train-model) -> review.v1 + docs/models/<model>.evaluation.md |
+| `/emberdoor-data:explore-dataset [dataset-path] [--question "..."]` | Profiles a dataset, with missing values, outliers and leakage, and says if it can answer the question. | requirement.v1 -> plan.v1 + docs/data/<dataset>.profile.md |
+| `/emberdoor-data:productionise-notebook [notebook-or-script-path] [--target batch\|service\|scheduled\|jar]` | Turns a notebook or script into tested modules with pinned versions and monitoring. | docs/models/<model>.card.md -> src/<module>/ + .emberdoor/runbooks/<model>-monitoring.md |
+| `/emberdoor-data:run-experiment <registration.json> [--size \| --export <file.csv>]` | Registers an A/B test before it starts and reads it only at the planned size. | a hypothesis -> a committed registration, then an effect with its interval |
+| `/emberdoor-data:train-model [dataset-profile] [--task classification\|regression\|forecasting\|ranking]` | Trains a model from a baseline, with honest splits and validation, and checks that it beats it. | plan.v1 (from explore-dataset) -> plan.v1 + docs/models/<model>.card.md |
 <!-- gen:skills:end -->
 
 ## Hooks

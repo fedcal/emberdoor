@@ -1,6 +1,6 @@
 ---
 name: evaluate-model
-description: Evaluate a trained model the way its problem type actually demands — the right metric family for classification, regression, ranking or forecasting, calibration checked rather than assumed, performance broken out by subgroup, comparison against the baseline restated with uncertainty, error analysis on real misclassified/mispredicted cases, and an explicit statement of what the numbers do NOT license someone to conclude. Use before a model is approved for production, before a stakeholder repeats an accuracy or R² number in a meeting, when a metric was picked before the problem was understood, or when subgroup or fairness performance has never been checked. Produces docs/models/<model>.evaluation.md.
+description: Evaluates a trained model against its baseline, with errors and subgroups, and writes the report. Use before approval, or before an accuracy figure is repeated. Not for LLMs (build-eval-suite).
 allowed-tools: Read Grep Glob Bash Write Edit mcp__plugin_emberdoor-core_emberdoor__blackboard_read
 argument-hint: "[model-card] [--subgroup column]"
 user-invocable: true
@@ -23,6 +23,10 @@ sceptic can use to decide whether to ship, and that names its own blind spots.
 
 Run this after `train-model` has already produced a baseline-comparison verdict; this skill goes
 deeper than that gate — calibration, subgroups, error analysis, and the limits of the numbers.
+
+## What it covers and when to use it
+
+Evaluate a trained model the way its problem type actually demands — the right metric family for classification, regression, ranking or forecasting, calibration checked rather than assumed, performance broken out by subgroup, comparison against the baseline restated with uncertainty, error analysis on real misclassified/mispredicted cases, and an explicit statement of what the numbers do NOT license someone to conclude. Use before a model is approved for production, before a stakeholder repeats an accuracy or R² number in a meeting, when a metric was picked before the problem was understood, or when subgroup or fairness performance has never been checked. Produces docs/models/<model>.evaluation.md.
 
 ## When not to use this
 

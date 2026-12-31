@@ -1,6 +1,6 @@
 ---
 name: design-agent-tools
-description: Design or repair the tool surface an LLM agent acts through — one responsibility per tool, schema-constrained arguments, structured errors the model can recover from, capped and paginated results, an explicit side-effect class per tool with runtime enforcement, idempotency keys on irreversible effects, and the loop budgets and termination conditions that keep a run bounded. Use before giving an agent its first tool, when an agent loops, retries, misuses arguments or takes an action nobody authorised, or when adding a write capability to an existing agent.
+description: Designs the tools an LLM agent calls, with arguments, errors, side effects and limits. Use before an agent's first tool or a write tool, or when it retries or misuses arguments.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[agent-or-module-path]"
 user-invocable: true
@@ -19,6 +19,10 @@ prompt: a well-shaped tool makes the wrong call impossible to express, while a v
 every ambiguity into a production effect.
 
 Work in this order: **inventory → contracts → errors → effects → budgets → tests**.
+
+## What it covers and when to use it
+
+Design or repair the tool surface an LLM agent acts through — one responsibility per tool, schema-constrained arguments, structured errors the model can recover from, capped and paginated results, an explicit side-effect class per tool with runtime enforcement, idempotency keys on irreversible effects, and the loop budgets and termination conditions that keep a run bounded. Use before giving an agent its first tool, when an agent loops, retries, misuses arguments or takes an action nobody authorised, or when adding a write capability to an existing agent.
 
 ## When not to use this
 

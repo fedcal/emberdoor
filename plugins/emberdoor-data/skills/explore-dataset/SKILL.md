@@ -1,6 +1,6 @@
 ---
 name: explore-dataset
-description: Reproducible exploratory analysis before any model is trained — detect the language and ecosystem in play (Python/pandas, Java data mining, R, SQL-only), profile shape and types, quantify missingness and outliers, check correlations, hunt target and temporal leakage, and reach an explicit verdict on whether the dataset can answer the stated question. Use when starting a new analysis or ML project, when someone hands over a dataset with no documentation, before any modelling pipeline is built on top of it, or when a model's suspiciously high accuracy needs an explanation. Produces docs/data/<dataset>.profile.md and a leakage checklist.
+description: Profiles a dataset, with missing values, outliers and leakage, and says if it can answer the question. Use when starting an analysis or when data comes with no documentation.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[dataset-path] [--question \"...\"]"
 user-invocable: true
@@ -23,6 +23,10 @@ months and a verdict they can act on without re-running anything.
 
 The order below matters: leakage found in step 7 routinely overturns conclusions drawn in steps
 3–6, and the honest verdict in step 8 is worthless if it is written before the leakage check.
+
+## What it covers and when to use it
+
+Reproducible exploratory analysis before any model is trained — detect the language and ecosystem in play (Python/pandas, Java data mining, R, SQL-only), profile shape and types, quantify missingness and outliers, check correlations, hunt target and temporal leakage, and reach an explicit verdict on whether the dataset can answer the stated question. Use when starting a new analysis or ML project, when someone hands over a dataset with no documentation, before any modelling pipeline is built on top of it, or when a model's suspiciously high accuracy needs an explanation. Produces docs/data/<dataset>.profile.md and a leakage checklist.
 
 ## When not to use this
 

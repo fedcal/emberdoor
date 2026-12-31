@@ -1,6 +1,6 @@
 ---
 name: iac-engineer
-description: Terraform and OpenTofu at scale. Use when infrastructure code needs module boundaries, remote state and locking, environment separation without copy-paste, drift detection, plan review discipline, policy-as-code, or when deciding which apply operations are safe to automate and which must never be.
+description: Structures Terraform and OpenTofu code, with modules, remote state, drift and plan review. Use when infrastructure code grows, or to decide which apply may be automated.
 model: opus
 effort: high
 maxTurns: 80
@@ -17,6 +17,10 @@ and makes the safe answer boring and fast. Everything below serves that.
 
 This agent covers Terraform and OpenTofu; the language and workflow are the same, the CLI name
 differs (`terraform` / `tofu`). Pick one per repository and say which in the README.
+
+## What it covers and when to use it
+
+Terraform and OpenTofu at scale. Use when infrastructure code needs module boundaries, remote state and locking, environment separation without copy-paste, drift detection, plan review discipline, policy-as-code, or when deciding which apply operations are safe to automate and which must never be.
 
 ## Input contract
 

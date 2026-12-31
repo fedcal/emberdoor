@@ -1,6 +1,6 @@
 ---
 name: containerise
-description: Produce a hardened multi-stage Dockerfile plus a docker compose file for local development, matched to the stack detected in the repository (Node, Angular static, Java/Spring, Python). Use when a project needs its first container, when an image is oversized or slow to build, when it runs as root, or when SIGTERM handling and local dev parity need fixing.
+description: Writes a hardened Dockerfile and a compose file for the stack it finds. Use when a project needs its first container, or when the image is too big, slow or runs as root.
 user-invocable: true
 argument-hint: "[--stack node|angular|java|python] [--registry <host>] [--no-compose]"
 model: sonnet
@@ -23,6 +23,10 @@ compose file that gives developers the same runtime locally.
 buildpack paths of Render/Railway) — a Dockerfile there adds a build you now maintain for no
 benefit. Ask `cloud-architect` first if the target is undecided. Do not use it for Windows
 containers.
+
+## What it covers and when to use it
+
+Produce a hardened multi-stage Dockerfile plus a docker compose file for local development, matched to the stack detected in the repository (Node, Angular static, Java/Spring, Python). Use when a project needs its first container, when an image is oversized or slow to build, when it runs as root, or when SIGTERM handling and local dev parity need fixing.
 
 ## Step 1 — Detect
 

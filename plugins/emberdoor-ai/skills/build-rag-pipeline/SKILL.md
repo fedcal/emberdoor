@@ -1,6 +1,6 @@
 ---
 name: build-rag-pipeline
-description: Stand up or repair a retrieval pipeline the measurable way — audit the corpus, build a labelled query set before the index exists, baseline with lexical search, then add embeddings, hybrid fusion and reranking one variable at a time with recall@k recorded for each. Use when starting a RAG feature, when a RAG system returns wrong or empty answers, before changing an embedding model or chunker, or when someone proposes fixing retrieval by editing the prompt. Produces docs/rag/<index>.md, a versioned query set and a CI retrieval gate.
+description: Builds or repairs a RAG pipeline step by step, measuring recall on labelled queries. Use when starting one, when answers are wrong or empty, or before a new chunker or embedding model.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[corpus-path] [--diagnose]"
 user-invocable: true
@@ -19,6 +19,10 @@ reproduce tomorrow, not a demo that answered three questions correctly.
 
 The order below is not a suggestion. Steps 1–3 exist because teams that skip them cannot tell
 whether anything they did afterwards helped.
+
+## What it covers and when to use it
+
+Stand up or repair a retrieval pipeline the measurable way — audit the corpus, build a labelled query set before the index exists, baseline with lexical search, then add embeddings, hybrid fusion and reranking one variable at a time with recall@k recorded for each. Use when starting a RAG feature, when a RAG system returns wrong or empty answers, before changing an embedding model or chunker, or when someone proposes fixing retrieval by editing the prompt. Produces docs/rag/<index>.md, a versioned query set and a CI retrieval gate.
 
 ## When not to use this
 

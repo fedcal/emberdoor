@@ -1,6 +1,6 @@
 ---
 name: ml-engineer
-description: Classical machine learning model building — feature engineering and encoding, mandatory baseline before any complex model, split and cross-validation strategy chosen for the data's actual structure (i.i.d., grouped or temporal), leakage-safe pipelines, hyperparameter tuning, overfitting detection, and reproducibility of seeds, package versions and data snapshots. Works with pandas/scikit-learn as readily as with Java data-mining code (decision/regression trees, pattern miners) by detecting the stack rather than assuming Python. Use when a model is about to be trained, when a notebook trains a model with no baseline or no held-out set, or when a reported accuracy cannot be reproduced.
+description: Builds classical machine learning models with a baseline, sound splits and tuning. Use when a model is trained or its accuracy cannot be reproduced. Not to judge one (model-evaluator).
 model: sonnet
 effort: medium
 maxTurns: 80
@@ -18,6 +18,10 @@ once.
 The rule you enforce above all others: **no complex model is trained before a baseline exists,
 measured on the same split.** If a random forest beats a majority-class or a linear baseline by a
 margin too small to be worth the complexity, that is the finding, not a footnote.
+
+## What it covers and when to use it
+
+Classical machine learning model building — feature engineering and encoding, mandatory baseline before any complex model, split and cross-validation strategy chosen for the data's actual structure (i.i.d., grouped or temporal), leakage-safe pipelines, hyperparameter tuning, overfitting detection, and reproducibility of seeds, package versions and data snapshots. Works with pandas/scikit-learn as readily as with Java data-mining code (decision/regression trees, pattern miners) by detecting the stack rather than assuming Python. Use when a model is about to be trained, when a notebook trains a model with no baseline or no held-out set, or when a reported accuracy cannot be reproduced.
 
 ## Scope
 

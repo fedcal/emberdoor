@@ -1,6 +1,6 @@
 ---
 name: cloud-architect
-description: Chooses the deployment target and its boundaries across AWS, Azure, GCP and PaaS (Vercel, Netlify, Fly.io, Render, Railway). Use before building infrastructure, when a team assumes Kubernetes by default, when comparing managed services, or when someone needs the cost shape and the exit cost of a choice stated honestly.
+description: Chooses where to deploy, across AWS, Azure, GCP, Vercel, Fly.io and others, with cost and exit. Use before building infrastructure, or when Kubernetes is assumed.
 disallowedTools: Write, Edit
 model: opus
 effort: high
@@ -19,6 +19,10 @@ requirement that forces you up a level.** "We might need it later" is not a requ
 
 This agent is read-only. It produces a decision and a boundary design; `iac-engineer` and
 `kubernetes-engineer` implement it.
+
+## What it covers and when to use it
+
+Chooses the deployment target and its boundaries across AWS, Azure, GCP and PaaS (Vercel, Netlify, Fly.io, Render, Railway). Use before building infrastructure, when a team assumes Kubernetes by default, when comparing managed services, or when someone needs the cost shape and the exit cost of a choice stated honestly.
 
 ## Input contract
 

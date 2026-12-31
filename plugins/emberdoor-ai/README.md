@@ -20,6 +20,12 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apa
 - Corpora that fit in the context window: put them in the prompt. `build-rag-pipeline` is for the case where they do not.
 - Latency and cost budgets. Those belong to `emberdoor-quality:performance-engineer`.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `llm-evaluator`: Not for trained models (model-evaluator).
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -51,10 +57,10 @@ Declared input → output: `requirement.v1 -> plan.v1 + docs/rag/<index>.md`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `agent-architect` | Use before building an agent, when an agent loops, stalls, burns budget or corrupts state, or when someone proposes adding a second agent to fix the first. | `opus` | `high` | all tools | `adr.v1` → `.emberdoor/blackboard/<wave>/agent-architect.json` |
-| `llm-evaluator` | Use before claiming a model, prompt or pipeline change is an improvement, when quality is discussed anecdotally, when a judge score is about to be trusted, or when a release needs a quality gate. | `opus` | `high` | all tools | `finding.v1` → `.emberdoor/blackboard/<wave>/llm-evaluator.json` |
-| `prompt-engineer` | Use when writing or changing a production prompt, when output parsing fails intermittently, when a prompt is embedded as a string literal in application code, or before A/B testing a prompt change. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/prompt-engineer.json` |
-| `rag-engineer` | Use when answers are wrong or missing from a RAG system, when designing an index, when choosing or changing an embedding model, or when someone proposes fixing retrieval quality by editing the prompt. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/rag-engineer.json` |
+| `agent-architect` | Use before building one or adding a second, or when an agent loops or burns budget. | `opus` | `high` | all tools | `adr.v1` → `.emberdoor/blackboard/<wave>/agent-architect.json` |
+| `llm-evaluator` | Use before saying a prompt or model is better, or to gate a release. Not for trained models (model-evaluator). | `opus` | `high` | all tools | `finding.v1` → `.emberdoor/blackboard/<wave>/llm-evaluator.json` |
+| `prompt-engineer` | Use when changing a prompt or when its output fails to parse. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/prompt-engineer.json` |
+| `rag-engineer` | Use when a RAG system gives wrong or missing answers, or when choosing an embedding model. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/rag-engineer.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -62,10 +68,10 @@ Declared input → output: `requirement.v1 -> plan.v1 + docs/rag/<index>.md`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-ai:build-eval-suite [suite-name] [--from-traces path]` | Build a regression eval suite for an LLM or agent feature — failure taxonomy from real traces, a frozen stratified dataset, deterministic checks before judged ones, binary rubrics, a judge calibrated against human labels before it may gate, k-run CI execution and results reported with uncertainty. | requirement.v1 -> plan.v1 + evals/<suite>/ |
-| `/emberdoor-ai:build-rag-pipeline [corpus-path] [--diagnose]` | Stand up or repair a retrieval pipeline the measurable way — audit the corpus, build a labelled query set before the index exists, baseline with lexical search, then add embeddings, hybrid fusion and reranking one variable at a time with recall@k recorded for each. | requirement.v1 -> plan.v1 + docs/rag/<index>.md |
-| `/emberdoor-ai:design-agent-tools [agent-or-module-path]` | Design or repair the tool surface an LLM agent acts through — one responsibility per tool, schema-constrained arguments, structured errors the model can recover from, capped and paginated results, an explicit side-effect class per tool with runtime enforcement, idempotency keys on irreversible effects, and the loop budgets and termination conditions that keep a run bounded. | requirement.v1 -> plan.v1 + docs/agents/<agent>-tools.md |
-| `/emberdoor-ai:harden-prompt [prompt-path-or-name]` | Take a production prompt from a string literal to a versioned, tested artefact — extract it to prompts/<name>/v<N>.md, remove contradictory instructions, pin the output schema with boundary validation and a bounded repair loop, budget the context with a truncation policy that cannot drop instructions, add an abstention path, delimit untrusted text, and require an eval diff before release. | requirement.v1 -> review.v1 + prompts/<name>/v<N>.md |
+| `/emberdoor-ai:build-eval-suite [suite-name] [--from-traces path]` | Builds a regression eval suite for an LLM or agent feature, run in CI. | requirement.v1 -> plan.v1 + evals/<suite>/ |
+| `/emberdoor-ai:build-rag-pipeline [corpus-path] [--diagnose]` | Builds or repairs a RAG pipeline step by step, measuring recall on labelled queries. | requirement.v1 -> plan.v1 + docs/rag/<index>.md |
+| `/emberdoor-ai:design-agent-tools [agent-or-module-path]` | Designs the tools an LLM agent calls, with arguments, errors, side effects and limits. | requirement.v1 -> plan.v1 + docs/agents/<agent>-tools.md |
+| `/emberdoor-ai:harden-prompt [prompt-path-or-name]` | Moves a prompt out of the code into a versioned file with schema, limits and tests. | requirement.v1 -> review.v1 + prompts/<name>/v<N>.md |
 <!-- gen:skills:end -->
 
 ## Hooks

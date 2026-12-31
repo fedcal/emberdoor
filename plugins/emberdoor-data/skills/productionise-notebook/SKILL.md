@@ -1,6 +1,6 @@
 ---
 name: productionise-notebook
-description: Turn an exploratory notebook or script into reproducible, servable code — extract logic into modules with tests, pin seeds and dependency versions, package it for how it will actually run (batch job, service endpoint, scheduled pipeline, or a Java artifact), and wire the minimum monitoring that catches drift and decay after deployment. Use when a notebook produces a result someone wants to rely on repeatedly, before a model or analysis moves from "someone's laptop" to a shared or scheduled environment, when a notebook cannot be re-run top-to-bottom and reproduce its own output, or when there is no plan for noticing when a shipped model goes stale. Produces src/<module>/, tests, a pinned environment manifest, and a monitoring checklist.
+description: Turns a notebook or script into tested modules with pinned versions and monitoring. Use when its result is needed again, or before it leaves one laptop.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[notebook-or-script-path] [--target batch|service|scheduled|jar]"
 user-invocable: true
@@ -22,6 +22,10 @@ way it will actually be consumed, with the minimum monitoring in place before an
 Run this after `train-model` and `evaluate-model` have already produced a model card and an
 evaluation with a ship recommendation — productionising a model that has not cleared that gate
 just moves an unverified result into a place where more people will trust it.
+
+## What it covers and when to use it
+
+Turn an exploratory notebook or script into reproducible, servable code — extract logic into modules with tests, pin seeds and dependency versions, package it for how it will actually run (batch job, service endpoint, scheduled pipeline, or a Java artifact), and wire the minimum monitoring that catches drift and decay after deployment. Use when a notebook produces a result someone wants to rely on repeatedly, before a model or analysis moves from "someone's laptop" to a shared or scheduled environment, when a notebook cannot be re-run top-to-bottom and reproduce its own output, or when there is no plan for noticing when a shipped model goes stale. Produces src/<module>/, tests, a pinned environment manifest, and a monitoring checklist.
 
 ## When not to use this
 

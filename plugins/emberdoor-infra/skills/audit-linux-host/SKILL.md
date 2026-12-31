@@ -1,6 +1,6 @@
 ---
 name: audit-linux-host
-description: Say what is missing on an Ubuntu or Debian server, from output a person collected on it - SSH password and root login as they really take effect, ufw, container ports Docker opens past the firewall, automatic security updates, a waiting restart. Each finding has a dated source and a fix with the way back in. Use before a server goes live, after changing SSH or the firewall, or when nobody knows how a server was set up. It never connects to a host. Not for Windows Server, Kubernetes or Terraform environments.
+description: Reviews an Ubuntu or Debian server from saved output, with SSH, firewall, Docker ports and updates. Use before a server goes live or after changing SSH. It never connects to a host.
 allowed-tools: Read Grep Glob
 disallowed-tools: mcp__*
 argument-hint: "[export folder]"
@@ -14,6 +14,10 @@ license: Apache-2.0
 ---
 
 # Audit a Linux host without touching it
+
+## What it covers and when to use it
+
+Say what is missing on an Ubuntu or Debian server, from output a person collected on it - SSH password and root login as they really take effect, ufw, container ports Docker opens past the firewall, automatic security updates, a waiting restart. Each finding has a dated source and a fix with the way back in. Use before a server goes live, after changing SSH or the firewall, or when nobody knows how a server was set up. It never connects to a host. Not for Windows Server, Kubernetes or Terraform environments.
 
 ## Limits
 

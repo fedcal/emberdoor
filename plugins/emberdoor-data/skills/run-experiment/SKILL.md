@@ -1,6 +1,6 @@
 ---
 name: run-experiment
-description: Write down a two-variant experiment before it starts - hypothesis, one metric, smallest effect worth acting on, significance, power, sample size, stop rule - commit it, and read the result only when the size is reached, as an effect with its interval. Use when someone plans an A/B test, asks how many users it needs, wants to stop one early, or shares a winning variant. Never gives a verdict before the registered size, and never a bare p-value. Not for exploring past data (explore-dataset), for training or judging a model (evaluate-model), or for more than two variants.
+description: Registers an A/B test before it starts and reads it only at the planned size. Use when asked how many users it needs, to stop early, or which variant won. Not for past data (explore-dataset).
 argument-hint: "<registration.json> [--size | --export <file.csv>]"
 user-invocable: true
 model: sonnet
@@ -15,6 +15,10 @@ license: Apache-2.0
 
 Looking at a chart every day and stopping when it looks good finds winners that are noise. Here the rules are written and
 committed before the first day, and the script stays silent until the size is reached.
+
+## What it covers and when to use it
+
+Write down a two-variant experiment before it starts - hypothesis, one metric, smallest effect worth acting on, significance, power, sample size, stop rule - commit it, and read the result only when the size is reached, as an effect with its interval. Use when someone plans an A/B test, asks how many users it needs, wants to stop one early, or shares a winning variant. Never gives a verdict before the registered size, and never a bare p-value. Not for exploring past data (explore-dataset), for training or judging a model (evaluate-model), or for more than two variants.
 
 ## 1. Write the registration
 

@@ -18,13 +18,6 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 - Signing in to a tenant or calling its API.
 - Licence, roadmap or support terms of a vendor.
 
-What the agents themselves say they are not for:
-
-<!-- gen:notfor:start -->
-- `platform-configuration-engineer`: Do not use to deploy, to sign in to a tenant, or to decide whether to customise (platform-fit-analyst).
-- `platform-fit-analyst`: Do not use to make the change (platform-configuration-engineer) or choose a platform.
-<!-- gen:notfor:end -->
-
 ## Install
 
 <!-- gen:install:start -->
@@ -56,8 +49,8 @@ Declared input → output: `repository and owner answers -> platform-profile and
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `platform-configuration-engineer` | Use when metadata, configuration or extension code of a packaged platform is being changed, in the project's files, to record it with its reason and a test. Do not use to deploy, to sign in to a tenant, or to decide whether to customise (platform-fit-analyst). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-configuration-engineer.json` |
-| `platform-fit-analyst` | Use when a requirement is about to be met by customising a packaged platform (SAP, Salesforce, ServiceNow and the like): use the standard, configure, extend, or change the process. Do not use to make the change (platform-configuration-engineer) or choose a platform. | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-fit-analyst.json` |
+| `platform-configuration-engineer` | Use when making such a change. Not to decide whether to customise (platform-fit-analyst). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-configuration-engineer.json` |
+| `platform-fit-analyst` | Use before customising. Not to make the change (platform-configuration-engineer). | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/platform-fit-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -65,7 +58,7 @@ Declared input → output: `repository and owner answers -> platform-profile and
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-platforms:record-platform` | Declare which vendor platforms a project touches (SAP, Oracle, Salesforce, ServiceNow, Workday, Microsoft business applications), whose tenant each environment is, and every customisation with its reason and upgrade impact. | repository and owner answers -> platform-profile and customisations registers |
+| `/emberdoor-platforms:record-platform` | Records the vendor platforms, tenants and customisations of a project (SAP, Salesforce, ServiceNow, Workday). | repository and owner answers -> platform-profile and customisations registers |
 <!-- gen:skills:end -->
 
 ## Hooks

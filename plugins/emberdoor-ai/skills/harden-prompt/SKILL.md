@@ -1,6 +1,6 @@
 ---
 name: harden-prompt
-description: Take a production prompt from a string literal to a versioned, tested artefact — extract it to prompts/<name>/v<N>.md, remove contradictory instructions, pin the output schema with boundary validation and a bounded repair loop, budget the context with a truncation policy that cannot drop instructions, add an abstention path, delimit untrusted text, and require an eval diff before release. Use before changing a live prompt, when output parsing fails intermittently, when a prompt lives inline in application code, or when a model upgrade is planned.
+description: Moves a prompt out of the code into a versioned file with schema, limits and tests. Use before changing a live prompt or upgrading the model, or when parsing fails at times.
 argument-hint: "[prompt-path-or-name]"
 user-invocable: true
 model: sonnet
@@ -19,6 +19,10 @@ last Tuesday" to a versioned artefact with a schema, a test and a rollback.
 **The gate that governs everything below: no prompt change ships without an eval diff.** If no
 eval suite exists, that is finding number one — build the minimum with `build-eval-suite` and come
 back. A prompt edit released on the strength of three manual spot checks is an untested deploy.
+
+## What it covers and when to use it
+
+Take a production prompt from a string literal to a versioned, tested artefact — extract it to prompts/<name>/v<N>.md, remove contradictory instructions, pin the output schema with boundary validation and a bounded repair loop, budget the context with a truncation policy that cannot drop instructions, add an abstention path, delimit untrusted text, and require an eval diff before release. Use before changing a live prompt, when output parsing fails intermittently, when a prompt lives inline in application code, or when a model upgrade is planned.
 
 ## When not to use this
 

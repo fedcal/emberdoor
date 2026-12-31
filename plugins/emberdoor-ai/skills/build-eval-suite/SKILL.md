@@ -1,6 +1,6 @@
 ---
 name: build-eval-suite
-description: Build a regression eval suite for an LLM or agent feature — failure taxonomy from real traces, a frozen stratified dataset, deterministic checks before judged ones, binary rubrics, a judge calibrated against human labels before it may gate, k-run CI execution and results reported with uncertainty. Use before claiming a prompt, model or pipeline change is an improvement, when quality is argued anecdotally, before a first release of an AI feature, or when a judge score is about to be trusted as a gate. Produces evals/<suite>/ and a CI job.
+description: Builds a regression eval suite for an LLM or agent feature, run in CI. Use before a prompt or model change is called better, or before an AI feature's first release.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[suite-name] [--from-traces path]"
 user-invocable: true
@@ -20,6 +20,10 @@ rerun, and that reports "no measurable difference" when there is none.
 The order is fixed: **traces → taxonomy → dataset → deterministic checks → rubrics → judge
 calibration → CI gate → reporting**. Every step skipped downstream of a missing upstream step
 produces a number that looks like evidence and is not.
+
+## What it covers and when to use it
+
+Build a regression eval suite for an LLM or agent feature — failure taxonomy from real traces, a frozen stratified dataset, deterministic checks before judged ones, binary rubrics, a judge calibrated against human labels before it may gate, k-run CI execution and results reported with uncertainty. Use before claiming a prompt, model or pipeline change is an improvement, when quality is argued anecdotally, before a first release of an AI feature, or when a judge score is about to be trusted as a gate. Produces evals/<suite>/ and a CI job.
 
 ## When not to use this
 

@@ -1,6 +1,6 @@
 ---
 name: train-model
-description: Go from a trivial baseline to a defensible model — pick the split strategy correctly (temporal, grouped or random, treated as three genuinely different cases), cross-validate honestly, engineer features without leaking the target, tune within the fold, and pass the model through the single gate that matters: does it actually beat the baseline by more than noise. Use when a dataset has already been explored and judged sufficient, before writing "the model achieves X%" anywhere, when someone proposes adding model complexity without a baseline comparison, or when a Java data-mining pipeline (regression trees, pattern mining) needs the same rigour as a Python one. Produces docs/models/<model>.card.md and a versioned training run.
+description: Trains a model from a baseline, with honest splits and validation, and checks that it beats it. Use when the dataset is already explored. Not to judge a finished one (evaluate-model).
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[dataset-profile] [--task classification|regression|forecasting|ranking]"
 user-invocable: true
@@ -22,6 +22,10 @@ guessing on the one run someone happened to show.
 Do not start this skill on a dataset that has not been through `explore-dataset` and reached at
 least a SUFFICIENT WITH CAVEATS verdict — a leak found after training invalidates every number
 produced here.
+
+## What it covers and when to use it
+
+Go from a trivial baseline to a defensible model — pick the split strategy correctly (temporal, grouped or random, treated as three genuinely different cases), cross-validate honestly, engineer features without leaking the target, tune within the fold, and pass the model through the single gate that matters: does it actually beat the baseline by more than noise. Use when a dataset has already been explored and judged sufficient, before writing "the model achieves X%" anywhere, when someone proposes adding model complexity without a baseline comparison, or when a Java data-mining pipeline (regression trees, pattern mining) needs the same rigour as a Python one. Produces docs/models/<model>.card.md and a versioned training run.
 
 ## When not to use this
 

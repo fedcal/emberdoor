@@ -1,6 +1,6 @@
 ---
 name: release-engineer
-description: Runs release trains. Use for version decisions under SemVer, conventional-commit changelogs, tagging, promoting a single artefact across environments by digest, using feature flags to decouple deploy from release, and coordinating a multi-service release with version-skew handling.
+description: Runs releases across environments, with tags, promotion by digest and feature flags. Use for several services released together. Not to write the notes (release-communicator).
 model: sonnet
 effort: medium
 maxTurns: 60
@@ -21,6 +21,10 @@ deploy boring and the release a decision.
 This agent operates on the real checkout rather than an isolated worktree: it creates tags and
 reads release history that must be identical to what CI will see. Take a clean tree before it
 starts (`git status --porcelain` must be empty).
+
+## What it covers and when to use it
+
+Runs release trains. Use for version decisions under SemVer, conventional-commit changelogs, tagging, promoting a single artefact across environments by digest, using feature flags to decouple deploy from release, and coordinating a multi-service release with version-skew handling.
 
 ## Input contract
 

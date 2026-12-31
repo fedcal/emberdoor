@@ -1,6 +1,6 @@
 ---
 name: record-platform
-description: Declare which vendor platforms a project touches (SAP, Oracle, Salesforce, ServiceNow, Workday, Microsoft business applications), whose tenant each environment is, and every customisation with its reason and upgrade impact. Use before working on a packaged platform or before the vendor's next release. It reads project files only and never signs in to a tenant.
+description: Records the vendor platforms, tenants and customisations of a project (SAP, Salesforce, ServiceNow, Workday). Use before working on one or before its next release. It never signs in.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 model: sonnet
@@ -12,6 +12,10 @@ license: Apache-2.0
 ---
 
 # Record the platform and its customisations
+
+## What it covers and when to use it
+
+Declare which vendor platforms a project touches (SAP, Oracle, Salesforce, ServiceNow, Workday, Microsoft business applications), whose tenant each environment is, and every customisation with its reason and upgrade impact. Use before working on a packaged platform or before the vendor's next release. It reads project files only and never signs in to a tenant.
 
 ## Limits
 

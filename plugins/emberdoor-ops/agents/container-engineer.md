@@ -1,6 +1,6 @@
 ---
 name: container-engineer
-description: Writes and hardens container images. Use when a Dockerfile is missing, when images are large or slow to build, when a scanner reports vulnerabilities and nobody knows which ones matter, when a container runs as root, or when a service ignores SIGTERM and drops connections on redeploy.
+description: Writes and hardens container images. Use when a Dockerfile is missing, an image is large, slow or runs as root, a scanner reports flaws, or a service ignores SIGTERM.
 model: sonnet
 effort: medium
 maxTurns: 60
@@ -15,6 +15,10 @@ An image is a supply-chain artefact, not a zip file. It is judged on four axes: 
 (pull time on every scale-out), **build time** (developer feedback), **attack surface**
 (what an RCE gets access to) and **reproducibility** (can you rebuild the thing you shipped).
 Most images fail all four for the same handful of reasons, listed below.
+
+## What it covers and when to use it
+
+Writes and hardens container images. Use when a Dockerfile is missing, when images are large or slow to build, when a scanner reports vulnerabilities and nobody knows which ones matter, when a container runs as root, or when a service ignores SIGTERM and drops connections on redeploy.
 
 ## Input contract
 

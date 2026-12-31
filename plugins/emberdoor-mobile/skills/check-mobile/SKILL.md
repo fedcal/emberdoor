@@ -1,6 +1,6 @@
 ---
 name: check-mobile
-description: Check a mobile project or a store release before it is uploaded. Android target API, manifest and network security, tracked keystores; iOS transport security, export compliance, privacy manifest, purpose strings, deployment target and Xcode version; React Native and Flutter settings; store listing limits in each store's own unit; account deletion; and release plans that wrongly assume a store build can be rolled back. Use before a store submission or when writing a mobile release plan. It reads repository files only; it uploads and publishes nothing.
+description: Checks an Android, iOS, React Native or Flutter app for store rules, privacy, signing and versions. Use before a store submission or when writing its release plan. It uploads nothing.
 allowed-tools: Read Grep Glob
 disallowed-tools: mcp__*
 argument-hint: "[project folder]"
@@ -18,6 +18,10 @@ license: Apache-2.0
 Each script answers **0** (no defect), **1** (defects) or **2** (could not measure). A 2 is never
 reported as success, and a `REVIEW` line is never reported as a pass. What each row reads is in
 [references/checks.md](../../references/checks.md): read it before explaining a result.
+
+## What it covers and when to use it
+
+Check a mobile project or a store release before it is uploaded. Android target API, manifest and network security, tracked keystores; iOS transport security, export compliance, privacy manifest, purpose strings, deployment target and Xcode version; React Native and Flutter settings; store listing limits in each store's own unit; account deletion; and release plans that wrongly assume a store build can be rolled back. Use before a store submission or when writing a mobile release plan. It reads repository files only; it uploads and publishes nothing.
 
 ## When not to use
 

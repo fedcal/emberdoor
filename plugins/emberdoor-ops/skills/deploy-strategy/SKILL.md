@@ -1,6 +1,6 @@
 ---
 name: deploy-strategy
-description: Choose and configure the deployment strategy for a service (rolling update, blue-green or canary), size its parameters from measurements, and write the rollback procedure as an Emberdoor runbook. Use before the first production deploy, after a bad rollout, when adopting progressive delivery, or when nobody can state how a rollback happens.
+description: Chooses rolling, blue-green or canary for a service and writes the rollback runbook. Use before the first production deploy, after a bad rollout, or when nobody knows how to roll back.
 user-invocable: true
 argument-hint: "[service] [--strategy rolling|blue-green|canary] [--dry-run]"
 model: opus
@@ -33,6 +33,10 @@ release can be paused; its page describes no revert
 ([App Store Connect help](https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/);
 all read 2026-12-25). Plan a kill switch and a hotfix lane instead of a rollback runbook; the server behind
 the app is still covered by the steps below.
+
+## What it covers and when to use it
+
+Choose and configure the deployment strategy for a service (rolling update, blue-green or canary), size its parameters from measurements, and write the rollback procedure as an Emberdoor runbook. Use before the first production deploy, after a bad rollout, when adopting progressive delivery, or when nobody can state how a rollback happens.
 
 ## Step 1 — Gather the inputs that decide the answer
 

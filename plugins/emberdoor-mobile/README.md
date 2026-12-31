@@ -20,6 +20,12 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 - Uploading, publishing, changing a rollout or filling a store questionnaire.
 - Saying what a store policy or a law requires of a particular app.
 
+What the agents themselves say they are not for:
+
+<!-- gen:notfor:start -->
+- `mobile-engineer`: Not for web (react-next-engineer).
+<!-- gen:notfor:end -->
+
 ## Install
 
 <!-- gen:install:start -->
@@ -51,7 +57,7 @@ Declared input → output: `project folder -> findings per row, exit 0/1/2`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `mobile-engineer` | Delegate here before a store submission or when writing a mobile release plan. It uploads and publishes nothing. For an adversarial security review use appsec-reviewer; for web React or Angular use the web engineers. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/mobile-engineer.json` |
+| `mobile-engineer` | Use for Gradle, Xcode, manifests and store files. Not for web (react-next-engineer). | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/mobile-engineer.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -59,7 +65,7 @@ Declared input → output: `project folder -> findings per row, exit 0/1/2`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-mobile:check-mobile [project folder]` | Check a mobile project or a store release before it is uploaded. Android target API, manifest and network security, tracked keystores; iOS transport security, export compliance, privacy manifest, purpose strings, deployment target and Xcode version; React Native and Flutter settings; store listing limits in each store's own unit; account deletion; and release plans that wrongly assume a store build can be rolled back. | project folder -> findings per row, exit 0/1/2 |
+| `/emberdoor-mobile:check-mobile [project folder]` | Checks an Android, iOS, React Native or Flutter app for store rules, privacy, signing and versions. | project folder -> findings per row, exit 0/1/2 |
 <!-- gen:skills:end -->
 
 ## Hooks

@@ -1,6 +1,6 @@
 ---
 name: check-delivery
-description: Write or review the delivery file of a project (.emberdoor/delivery.json) and run `emberdoor.mjs delivery check` on it - which parts of the way to production are configured, what is missing, what the user's platform does not enforce and what costs money on their accounts. Use when a project is about to get its first environments, when nobody can say whether the approval of production is enforced, or before a release. Do not use it to deploy, to approve, to write a pipeline or to change a platform's settings.
+description: Writes or reviews .emberdoor/delivery.json and checks which steps to production are set up and enforced. Use before a first environment or a release. It does not deploy or approve.
 allowed-tools: Read Grep Glob
 user-invocable: true
 argument-hint: "[--online]"
@@ -16,6 +16,10 @@ license: Apache-2.0
 
 The user's own platforms run the delivery: tracker, chat, CI, approvals. This skill describes them in
 one file and reports what is missing. It deploys nothing, approves nothing and changes no setting.
+
+## What it covers and when to use it
+
+Write or review the delivery file of a project (.emberdoor/delivery.json) and run `emberdoor.mjs delivery check` on it - which parts of the way to production are configured, what is missing, what the user's platform does not enforce and what costs money on their accounts. Use when a project is about to get its first environments, when nobody can say whether the approval of production is enforced, or before a release. Do not use it to deploy, to approve, to write a pipeline or to change a platform's settings.
 
 ## Inputs
 

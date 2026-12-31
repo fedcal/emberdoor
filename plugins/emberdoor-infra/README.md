@@ -58,8 +58,8 @@ This plugin ships no agents.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-infra:audit-linux-host [export folder]` | Say what is missing on an Ubuntu or Debian server, from output a person collected on it - SSH password and root login as they really take effect, ufw, container ports Docker opens past the firewall, automatic security updates, a waiting restart. Each finding has a dated source and a fix with the way back in. | output saved on the host -> missing rules with source, date and fix |
-| `/emberdoor-infra:prove-backups [system]` | Keep a register of backups in which only a restore somebody really tried counts, together with a copy an intruder cannot delete and a failure alert that reached a person. | restore records + the owner's answers -> .emberdoor/registers/backups.json, checked |
+| `/emberdoor-infra:audit-linux-host [export folder]` | Reviews an Ubuntu or Debian server from saved output, with SSH, firewall, Docker ports and updates. | output saved on the host -> missing rules with source, date and fix |
+| `/emberdoor-infra:prove-backups [system]` | Keeps a register of backups where only a restore really tried counts. | restore records + the owner's answers -> .emberdoor/registers/backups.json, checked |
 <!-- gen:skills:end -->
 
 ## Hooks
