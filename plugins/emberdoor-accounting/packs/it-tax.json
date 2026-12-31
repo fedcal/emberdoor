@@ -301,7 +301,20 @@
         {
           "id": "customer-without-number",
           "about": "Article 72(2)(f) names no number for this customer. Our reading: a private customer resident abroad, or a business outside the EU.",
+          "notWith": {
+            "words": [
+              "customer-owes-tax",
+              "goods-to-another-member-state"
+            ],
+            "article": "Art. 226(4)",
+            "rule": "the invoice carries the VAT number of a customer who owes the tax or receives goods under Article 138"
+          },
           "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
             {
               "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",

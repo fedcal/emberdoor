@@ -139,7 +139,18 @@ test('Italy asks every invoice for the VAT number or the codice fiscale of the c
 test('a customer for whom the article names no number has a word of its own, and the answer says so', () => {
   const r = first({ customerTaxId: '', circumstances: ['customer-without-number'] });
   assert.equal(r.exit, 0, r.said);
-  assert.match(r.said, /1 row leaves customerTaxId empty because of customer-without-number\. .*for the adviser to confirm/);
+  assert.match(r.said, /1 row leaves customerTaxId empty because of customer-without-number: training\. .*for the adviser to confirm/);
+  assert.match(first({ circumstances: ['customer-without-number'] }).said, /customer-without-number is written, and customerTaxId holds a number: training/);
+});
+
+test('a customer without a number cannot owe the tax or buy goods sent to another Member State: 1', () => {
+  for (const word of ['customer-owes-tax', 'goods-to-another-member-state']) {
+    const r = first({ customerTaxId: '', circumstances: ['customer-without-number', word], mentions: ['Inversione contabile'], taxRate: '', taxRateSource: undefined, tax: '0.00', total: '100.00', taxNote: 'To be confirmed' });
+    assert.equal(r.exit, 1, word);
+    assert.deepEqual(r.rules, ['circumstances-exclude-each-other'], word);
+    assert.match(r.report.findings[0].message, new RegExp(`customer-without-number stands beside ${word}`));
+    assert.match(r.report.findings[0].why, /Art\. 226\(4\)/);
+  }
 });
 
 test('a list that Italy changes keeps every other entry of the EU list', () => {

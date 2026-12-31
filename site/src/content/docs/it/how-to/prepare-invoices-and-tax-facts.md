@@ -40,6 +40,7 @@ letti.
    `margin-collectors-items`, `tax-representative`. Per una vendita in
    inversione contabile scrivi `customer-owes-tax`. L'Italia ne ha altre due: `customer-must-issue-invoice`, quando il cliente emette
    la fattura per un obbligo proprio, e `customer-without-number`, quando la legge non indica un numero per quel cliente.
+   La seconda non può stare accanto a `customer-owes-tax` o `goods-to-another-member-state`, che richiedono il numero.
    In Italia ogni altra riga richiede `customerTaxId`: la partita IVA, oppure il codice fiscale di un cliente privato.
 2. Copia ogni aliquota che usi nel registro `tax-rates`, con la pagina che hai letto. Il plugin non contiene aliquote.
 3. Esegui il controllo dalla cartella del plugin:

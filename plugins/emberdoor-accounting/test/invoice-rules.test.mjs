@@ -206,6 +206,7 @@ test('tax that does not follow from net and rate: one cent apart passes, two do 
   };
   assert.equal(accept('0.05').exit, 0);
   assert.equal(accept('0.04').exit, 1);
+  assert.match(accept('0.05').said, /accepted because accounting\.tolerances\.invoiceTax is 0\.05: training/);
   const unreadable = accept('five cents');
   assert.equal(unreadable.exit, 2);
   assert.match(unreadable.said, /accounting\.tolerances\.invoiceTax/);
@@ -224,6 +225,28 @@ test('a rate with decimals and a credit note are worked out exactly', () => {
 test('a sentence that denies the reverse charge is not the mention', () => {
   assert.deepEqual(check(changed(1, { mentions: [], taxNote: 'No reverse charge applies here' })).rules, ['missing-mention']);
   assert.equal(check(changed(1, { mentions: [], taxNote: 'Article 196. Reverse charge.' })).exit, 0);
+  for (const taxNote of ['Reverse charge - Art. 196', 'Inversione contabile art. 17 comma 6']) assert.equal(check(changed(1, { mentions: [], taxNote })).exit, 0, taxNote);
+  const denied = check(changed(1, { mentions: [], taxNote: 'Reverse charge - not applicable' }));
+  assert.deepEqual(denied.rules, ['missing-mention']);
+  assert.match(denied.report.findings[0].why, /Write it in mentions/);
+});
+
+test('an accepted difference smaller than the currency can show leaves one smallest unit, and stops nothing', () => {
+  const yen = (tax, total) => {
+    const m = changed(0, { currency: 'JPY', decimals: 0, net: '100', unitPrice: '50', tax, total });
+    m.config({ version: 1, accounting: { jurisdiction: 'eu', tolerances: { invoiceTax: '0.20' } } });
+    return check(m);
+  };
+  assert.equal(yen('201', '301').exit, 0, yen('201', '301').said);
+  assert.deepEqual(yen('202', '302').rules, ['tax-differs-from-rate']);
+});
+
+test('a rate on a sale without tax is said, and named', () => {
+  const source = { title: 'Invented table', url: 'https://example.org/rates', checkedOn: '2026-01-02' };
+  const r = check(changed(1, { taxRate: '200', taxRateSource: source }));
+  assert.equal(r.exit, 0, r.said);
+  assert.match(r.said, /taxRate is filled in, and circumstances says that no tax is charged: training-abroad/);
+  assert.doesNotMatch(check(changed(1, { taxRate: '0', taxRateSource: source })).said, /no tax is charged:/);
 });
 
 test('capitals in the name of the issuer do not start another count, and a finding does not print the name', () => {

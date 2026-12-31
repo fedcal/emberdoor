@@ -20,7 +20,7 @@
     "tolerances": {
       "type": "object",
       "readBy": ["scripts/check-close.mjs", "scripts/seal-journal.mjs", "scripts/statements-tie-check.mjs", "scripts/check-invoice-rules.mjs"],
-      "description": "reconciliation: the largest unexplained difference you accept between an account and its statement, as an amount such as \"0\". No default: without it a reconciliation is reported as not measured. statements: the same for a line of the draft statements and its accounts. invoiceTax: how far the tax of a planned invoice may be from net times rate, when tax is rounded line by line. Without it, or below that, one smallest unit of the currency."
+      "description": "reconciliation: the largest unexplained difference you accept between an account and its statement, as an amount such as \"0\". No default: without it a reconciliation is reported as not measured. statements: the same for a line of the draft statements and its accounts. invoiceTax: how far the tax of a planned invoice may be from net times rate, when tax is rounded line by line. One figure for every currency; without it, or below that, one smallest unit of the currency. The answer names each row it let pass."
     }
   }
 }

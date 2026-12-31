@@ -39,6 +39,7 @@ exits 2 instead of using an old list. An engineer read the lists, and no tax pro
    `margin-collectors-items`, `tax-representative`. For a sale under the reverse
    charge write `customer-owes-tax`. Italy has two more: `customer-must-issue-invoice`, when the customer issues the invoice under a
    duty of its own, and `customer-without-number`, when the law names no number for the customer.
+   The second cannot stand beside `customer-owes-tax` or `goods-to-another-member-state`, which need the number.
    In Italy every other row needs `customerTaxId`: the VAT number, or the codice fiscale of a private customer.
 2. Copy each tax rate you use into the register `tax-rates`, with the page you read. No rate ships with the plugin.
 3. Run the check from the folder of the plugin:
