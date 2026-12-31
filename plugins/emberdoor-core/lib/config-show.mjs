@@ -138,6 +138,9 @@ export function doctorLayerChecks(report) {
   for (const k of report.keys.filter((x) => x.loosened)) {
     checks.push({ status: 'note', label: `configuration: "${k.key}" is ${show(k.value)} from the ${k.origin} layer, looser than the team's ${show(k.team)}`, detail: '' });
   }
+  for (const k of report.keys.filter((x) => x.overruled !== undefined)) {
+    checks.push({ status: 'note', label: `configuration: "${k.key}" is ${show(k.value)} from the team's file, looser than your own ${show(k.overruled)}`, detail: '' });
+  }
   for (const r of report.refused) {
     checks.push({ status: 'fail', label: r.key ? `configuration: the ${r.layer} layer sets "${r.key}" to ${show(r.value)}, which is not applied: ${r.reason}` : `configuration: ${r.reason}`, detail: '' });
   }

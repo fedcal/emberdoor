@@ -605,7 +605,7 @@ export function configLayers(root, opts = {}) {
   // What made Emberdoor hold the stricter side, for doctor, `config show` and session start.
   const uncertain = [
     ...out.layers.filter((l) => l.note).map((l) => l.note),
-    ...teams.flatMap((t) => (t.unreadable ? [`${t.file} cannot be read, so no personal layer loosens a gate here`] : [])),
+    ...teams.flatMap((t) => (t.unreadable ? [`${t.file} cannot be read: what the team set there is not in effect, the defaults hold in its place, and no personal layer loosens a gate here`] : [])),
   ];
   return { config: out.config, keys, governing: chain, layers: [...out.layers, ...teamLayers], issues: out.issues, lockIssues, uncertain };
 }

@@ -333,7 +333,7 @@ export function loadPersonalLayers({ projectDir = null, env = process.env, platf
       const spelled = nameOnDisk(base, LOCAL_FILE);
       // Each state folder of a level governs it, and none can be trusted more than another (lib/state-folders.mjs).
       if (stateBases(projectDir).length > 1) entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: 'is not read: this project holds more than one state folder. Join them first' };
-      else if (answer === 'tracked') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: true, reason: `is tracked by git, so it is not read: a local file belongs to one person. Read it first: its values came with the repository. If they are yours, run \`git rm --cached ${state}/${LOCAL_FILE}\` and commit; if not, delete it` };
+      else if (answer === 'tracked') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: true, reason: `is tracked by git, so it is not read: a local file belongs to one person. Read it first: its values came with the repository. If they are yours, run \`git rm --cached ${state}/${LOCAL_FILE}\` yourself, in a terminal, and commit; if not, delete it` };
       else if (answer === 'unknown') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: `is not read: git could not say whether it is tracked, or ${state} is a symbolic link` };
       else if (spelled !== LOCAL_FILE) entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: `is not read: the file in ${state} has another name that this file system treats as the same. Rename it to ${LOCAL_FILE} if it is yours` };
     }
@@ -483,6 +483,8 @@ export function resolveLayers({ registry, team, teamSets, locks = [], global = n
       continue;
     }
     if (sets.global && origin !== 'global') row.shadowed.push({ layer: 'global', value: getKey(layers.global, key) });
+    // D34: the team's file holds, also when it is the looser one. A clone can bring it, so the person is told.
+    if (entry.kind === 'gate' && sets.global && origin === 'team' && looser(entry, teamValue, getKey(layers.global, key), ctx)) row.overruled = getKey(layers.global, key);
 
     const mine = locks.filter((l) => l.key === key);
     if (mine.length) {
@@ -515,6 +517,7 @@ export function resolveLayers({ registry, team, teamSets, locks = [], global = n
       else if (row.origin === 'team' && sets.team && !same(row.value, forced)) row.shadowed.push({ layer: 'team', value: row.value });
       row.value = forced;
       row.origin = 'managed';
+      delete row.overruled;
       row.lock = 'managed';
       row.loosened = looser(entry, forced, teamValue, ctx);
     }

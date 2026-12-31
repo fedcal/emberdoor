@@ -255,6 +255,18 @@ describe('session start tells the person what a personal layer loosens (issue #2
     assert.match(compact.context, /`enforcement` is "off"/);
   });
 
+  test('a project looser than the person\'s own settings is told, at the start and by doctor', () => {
+    const f = fixture({ team: { enforcement: 'warn', securityLevels: { secrets: 'relaxed' } }, global: { enforcement: 'gate', securityLevels: { secrets: 'locked' }, indexTokenBudget: 5 } });
+    const { system } = f.start();
+    assert.match(system, /this project is looser than your own settings for 2 gates/);
+    assert.ok(system.includes(`\`securityLevels.secrets\` is "relaxed" here; ${f.globalFile} says "locked"`), system);
+    assert.match(f.cli('doctor').out, /"enforcement" is "warn" from the team's file, looser than your own "gate"/);
+    assert.equal(fixture({ team: { enforcement: 'gate' }, global: { enforcement: 'warn' } }).start().system, '', 'a stricter project needs no word');
+  });
+  test('a team file that cannot be read: the start says that its settings are not in effect', () => {
+    assert.match(fixture({ team: '{"securityLevels":' }).start().system, /what the team set there is not in effect, the defaults hold/);
+  });
+
   test('a value held back is named too, with what holds instead', () => {
     const f = fixture();
     f.start('one');

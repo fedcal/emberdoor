@@ -170,7 +170,8 @@ export function layerNotice(report, recorded) {
   const held = report.keys.filter((k) => k.held);
   const problems = [...report.layers.filter((l) => l.layer !== 'team' && ['unreadable', 'ignored'].includes(l.state)).map((l) => `${l.file} ${l.reason}${l.layer === 'managed' ? '; the strictest gates hold' : '; it has no effect'}`), ...(report.uncertain ?? [])];
   const refused = refusedLines(report, fileOf);
-  if (!loosened.length && !held.length && !problems.length && !refused.length) return null;
+  const overruled = report.keys.filter((k) => k.overruled !== undefined);
+  if (!loosened.length && !held.length && !problems.length && !refused.length && !overruled.length) return null;
   const out = [];
   if (loosened.length) {
     out.push(`Emberdoor: ${loosened.length} gate setting${loosened.length === 1 ? ' is' : 's are'} looser here than the team's configuration.`);
@@ -180,6 +181,11 @@ export function layerNotice(report, recorded) {
   if (held.length) {
     out.push(`Emberdoor: ${held.length} personal setting${held.length === 1 ? ' is' : 's are'} not in force in this session, because the file changed after the session started${recorded === 'failed' ? ' or its starting state could not be recorded' : ' or the session has no record of it'}.`);
     for (const k of held) out.push(`- \`${k.key}\`: ${fileOf(k.held.layer)} asks for ${shown(k.held.value)}; ${shown(k.value)} holds until a new session starts`);
+  }
+  if (overruled.length) {
+    out.push(`Emberdoor: this project is looser than your own settings for ${overruled.length} gate${overruled.length === 1 ? '' : 's'}, and the project's file holds here.`);
+    for (const k of overruled) out.push(`- \`${k.key}\` is ${shown(k.value)} here; ${fileOf('global')} says ${shown(k.overruled)}`);
+    out.push(`To keep yours in this project, set it in the project's config.local.json.`);
   }
   if (problems.length) out.push('Emberdoor: a configuration file could not be used.', ...problems.map((p) => `- ${p}`));
   if (refused.length) out.push(`Emberdoor: ${refused.length} personal setting${refused.length === 1 ? ' does' : 's do'} not apply.`, ...refused);
