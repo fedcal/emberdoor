@@ -134,6 +134,25 @@ patterns that fit nothing. When a record that may name the file is all that was 
 Naming a path is all that is proven. Open the record before you rely on it. A decision in another format than Markdown is not
 read as a record: the answers count those files, and an empty answer names the ones that contain the path.
 
+## Tools for the model
+
+With the plugin on, Claude Code starts a local MCP server, `graph`, with seven tools that only read: `importers`, `imports`,
+`impact`, `path`, `outline`, `find` and `status`. They give the same answers as the commands, from the stored graph, and
+never build it, store anything or send anything. Every answer starts with a line that says whether the graph is fresh and which
+folder was read:
+
+```text title="First line of an answer"
+fresh: true  tree: /work/shop
+```
+
+Read that folder. A session that works in another checkout of the project, such as an agent in its own worktree, would get answers
+about the wrong files: use the command there. A stale or missing graph is an error with the command that builds it.
+
+The names, descriptions and schemas of the seven tools are about 600 tokens, estimated at four characters per token. By default Claude
+Code loads only the names and the instructions of a server at the start of a session, and a definition
+[when it needs one](https://code.claude.com/docs/en/mcp) (read on 2026-12-31). With the plugin off they cost nothing.
+`emberdoor tokens` prints the figure for your plugins. Whether the tools save tokens in real work was not measured.
+
 ## Groups, map and exports
 
 A group is the nearest folder with the manifest of a package, else the folder of the first level. Groups depend on the list of

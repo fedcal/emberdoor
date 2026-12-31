@@ -87,7 +87,7 @@ function parse(argv) {
  * Without --root: the nearest folder upwards that holds a state folder or a repository, else the current one.
  * The project root the kernel knows is not used: in a worktree it is the main checkout, with other files.
  */
-function projectRoot(given) {
+export function projectRoot(given) {
   if (given !== undefined) return path.resolve(given);
   for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
     if (hasState(dir) || fs.existsSync(path.join(dir, '.git'))) return dir;
@@ -157,7 +157,7 @@ function doBuild(root, settings, o, out) {
   const text = serialise(graph);
   writeGraph(root, text, { manifest: manifestOf(made, text, settings), artifact: settings.artifact });
   const files = graph.nodes.filter((n) => n.kind === 'file').length;
-  record(root, 'graph_build', { files, extracted });
+  if (o.count) record(root, 'graph_build', { files, extracted });
   const { changed, added, removed } = changes(before, graph);
   const [nodes, edges] = keyed(graph);
   const [oldNodes, oldEdges] = keyed(before);
@@ -191,8 +191,9 @@ function compare(root, settings) {
   return { ...state, stored, moved, hint: buildHint(root, !state.fresh && !moved.length) };
 }
 
-function status(root, settings, out) {
+function status(root, settings, o, out) {
   const s = compare(root, settings);
+  o.seen(s.fresh);
   out(s.fresh ? 'fresh' : 'STALE');
   s.moved.forEach((m) => out(m));
   // Counts and blind spots of the tree as it is now, not as the stored file says it was.
@@ -242,8 +243,8 @@ const searchCommand = (graph, root) => (files) => {
 const asOfToday = (graph) => { const today = new Date().toISOString().slice(0, 10); return { ...graph, nodes: graph.nodes.map((n) => (n.kind === 'fact' ? { ...n, name: onDay(n.name, today) } : n)) }; };
 
 /** Says why the stored graph gives no answer. */
-function refuseStale(root, state, out) {
-  record(root, 'graph_stale');
+function refuseStale(root, state, o, out) {
+  if (o.count) record(root, 'graph_stale');
   out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
   out(state.hint);
   return 2;
@@ -252,7 +253,7 @@ function refuseStale(root, state, out) {
 function view(root, settings, o, out) {
   if (o.live) throw new CouldNotMeasure('view writes its page beside the stored graph, and --live stores nothing');
   const state = compare(root, settings);
-  if (!state.fresh && !o.allowStale) return refuseStale(root, state, out);
+  if (!state.fresh && !o.allowStale) return refuseStale(root, state, o, out);
   const graph = asOfToday(state.fresh ? state.built : state.stored);
   const page = viewPage(graph, {
     possible: state.fresh ? state.open.filter((x) => x.files) : [], doubts: state.fresh ? state.doubts : [], limit: settings.viewNodeLimit,
@@ -268,12 +269,13 @@ function ask(root, settings, command, o, out) {
   if (!texts.length && (range || command === 'impact')) { out('no changed file'); return 0; }
   const live = o.live ? build(root, settings) : null;
   const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, gone: live.gone, doubts: live.doubts, unopened: live.unopened } : compare(root, settings);
-  if (!state.fresh && !o.allowStale) return refuseStale(root, state, out);
+  o.seen(state.fresh);
+  if (!state.fresh && !o.allowStale) return refuseStale(root, state, o, out);
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
   const graph = asOfToday(state.fresh ? state.built : state.stored);
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
   const result = answer(graph, command, texts, { gone: state.fresh ? state.gone : [], doubts: state.fresh ? state.doubts : [], below: range?.below, groups: o.groups, onlyMap: o.map, format: o.format, places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
-  record(root, 'graph_lookup', { results: result.lines.length });
+  if (o.count) record(root, 'graph_lookup', { results: result.lines.length });
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
   return result.code;
@@ -286,9 +288,10 @@ function toStdout() {
 }
 const stopped = (err) => { if (err.code !== 'EPIPE') throw err; };
 
-export function run(argv, { out = toStdout() } = {}) {
+/** `count: false` keeps no count of the question, and `seen` is told whether the stored graph is fresh: for mcp/server.mjs. */
+export function run(argv, { out = toStdout(), count = true, seen = () => {} } = {}) {
   try {
-    const o = parse(argv);
+    const o = { ...parse(argv), count, seen };
     const [command, ...rest] = o.args;
     if (o.help || command === 'help') { out(USAGE); return 0; }
     const [least, most] = Object.hasOwn(QUESTIONS, command ?? '') ? QUESTIONS[command] : ['build', 'status', 'view'].includes(command) ? [0, 0] : [1, 0];
@@ -298,7 +301,7 @@ export function run(argv, { out = toStdout() } = {}) {
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new CouldNotMeasure('--root is not a folder');
     const settings = readSettings(root);
     if (command === 'build') return doBuild(root, settings, o, out);
-    if (command === 'status') return status(root, settings, out);
+    if (command === 'status') return status(root, settings, o, out);
     if (command === 'view') return view(root, settings, o, out);
     return ask(root, settings, command, o, out);
   } catch (err) {

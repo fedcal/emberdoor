@@ -14,7 +14,7 @@ const SCRIPT = path.join(PLUGIN, 'scripts', 'graph.mjs');
 const OUTWARD = path.join(PLUGIN, 'lib', 'outward');
 const NETWORK = /(?:from|import|import\(|require\()\s*['"](?:node:)?(?:http2?|https|net|tls|dgram|dns|undici|inspector)(?:\/[a-z]+)?['"]|\bfetch\s*\(|\bWebSocket\b|\bEventSource\b/;
 
-const sources = () => ['lib', 'scripts'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true }).map((f) => path.join(PLUGIN, d, String(f)))).filter((f) => f.endsWith('.mjs'));
+const sources = () => ['lib', 'scripts', 'mcp'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true }).map((f) => path.join(PLUGIN, d, String(f)))).filter((f) => f.endsWith('.mjs'));
 
 test('no source names a network module, and the folder for consented sending is empty', () => {
   assert.ok(sources().length > 10);

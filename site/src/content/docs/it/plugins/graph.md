@@ -139,6 +139,24 @@ dieci, insieme ai modelli che non corrispondono a nulla. Quando si è trovato so
 È provato solo che il percorso viene nominato. Apri il documento prima di basarti su di esso. Una decisione in un formato diverso da
 Markdown non viene letta come decisione: le risposte contano quei file, e una risposta vuota nomina quelli che contengono il percorso.
 
+## Strumenti per il modello
+
+Con il plugin attivo Claude Code avvia un server MCP locale, `graph`, con sette strumenti di sola lettura: `importers`, `imports`,
+`impact`, `path`, `outline`, `find` e `status`. Danno le stesse risposte dei comandi, dal grafo salvato, e non lo costruiscono, non
+salvano nulla e non inviano nulla. Ogni risposta comincia con una riga che dice se il grafo è aggiornato e quale cartella è stata letta:
+
+```text title="Prima riga di una risposta"
+fresh: true  tree: /work/shop
+```
+
+Controlla quella cartella. Una sessione che lavora in un'altra copia del progetto, come un agente nel suo worktree, avrebbe risposte
+sui file sbagliati: lì usa il comando. Un grafo mancante o non aggiornato è un errore, con il comando che lo costruisce.
+
+Nomi, descrizioni e schemi dei sette strumenti sono circa 600 token, stimati a quattro caratteri per token. Di norma Claude Code
+carica all'avvio solo i nomi e le istruzioni di un server, e una definizione
+[quando serve](https://code.claude.com/docs/en/mcp) (letto il 2026-12-31). Con il plugin spento non costano nulla.
+`emberdoor tokens` stampa la cifra dei tuoi plugin. Se gli strumenti fanno risparmiare token nel lavoro reale non è stato misurato.
+
 ## Gruppi, mappa ed esportazioni
 
 Un gruppo è la cartella più vicina con il manifest di un pacchetto, altrimenti la cartella di primo livello. I gruppi dipendono solo
