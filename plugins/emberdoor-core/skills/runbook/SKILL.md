@@ -41,6 +41,10 @@ Required structure:
 7. Definition of done
 8. Changelog (dated)
 
+For a platform the project runs on that published a new version, start from
+`references/platform-update-runbook.md`: five steps that need no program of Emberdoor. Where the project lists
+its platforms in `.emberdoor/platforms.json`, `emberdoor platform status` and `delta` do the first two.
+
 ## The revision rule
 
 A runbook that failed you is not a bad runbook, it is an incomplete one. When a step did not work:

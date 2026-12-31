@@ -1,0 +1,4 @@
+{ "statements": [
+  { "text": "The rows are sorted by WidgetKit, and the project's own sort is gone.", "version": "3.2.0", "date": "2026-12-31", "basis": "run", "command": "node --test src/list.test.mjs", "output": "pass 2, fail 0" },
+  { "text": "The start is faster on machines with one processor.", "version": "3.2.0", "date": "2026-12-31", "basis": "not verified", "settle": "time the start on a machine with one processor, on 3.1.0 and on 3.2.0" }
+] }

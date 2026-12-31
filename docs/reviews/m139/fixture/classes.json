@@ -1,0 +1,7 @@
+{
+  "3.1.0#1": { "class": "not-relevant", "quote": "- The `theme` option is an error." },
+  "3.1.0#2": { "class": "opportunity", "quote": "- `list()` takes a `limit`.", "files": ["src/list.mjs"] },
+  "3.2.0#1": { "class": "native", "quote": "- `list()` now sorts its rows. A project no longer has to do it.", "files": ["src/list.mjs"], "action": "removed", "tests": { "command": "node --test src/list.test.mjs", "exit": 0, "output": "pass 2, fail 0" } },
+  "3.2.0#2": { "class": "not-relevant", "quote": "- The `theme` option is accepted again with a warning.", "reverses": "3.1.0#1" },
+  "3.2.0#3": { "class": "not-relevant", "quote": "- Faster start on machines with one processor." }
+}

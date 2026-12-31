@@ -1,0 +1,20 @@
+$ emberdoor platform status
+claude-code:
+  pinned        2.1.352  (.github/workflows/validate.yml:150)
+  installed     2.1.358  (claude --version)
+  last checked  2.1.352  (AUTHORING.md:14)
+  newest        2.1.358  (.foundry/scratch/claude-code-changelog.md, its newest heading)
+  they differ
+exit 1
+
+$ emberdoor platform delta claude-code
+claude-code: 301 entries after 2.1.352 up to 2.1.358, word for word, in .foundry/platform/claude-code-2.1.352-2.1.358.json
+exit 0
+
+$ emberdoor platform check .foundry/platform/claude-code-2.1.352-2.1.358.json .foundry/platform/claude-code-classes.json
+reversed: 2.1.353#36 by 2.1.354#112: class documentation
+reversed: 2.1.353#98 by 2.1.354#127: class not-relevant
+reversed: 2.1.353#109 by 2.1.354#128: class documentation
+301 entries, 0 finding(s). A class is the judgement of whoever wrote it.
+exit 0
+

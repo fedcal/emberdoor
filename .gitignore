@@ -7,6 +7,9 @@
 .foundry/metrics/
 .foundry/blackboard/
 .foundry/install-state.json
+# Changelogs of others, copied word for word by `emberdoor platform delta`: not ours to publish
+.emberdoor/platform/
+.foundry/platform/
 
 # Who asked not to be listed as a contributor (scripts/contributors.mjs): never committed
 scripts/data/contributors.leave-out

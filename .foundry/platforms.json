@@ -1,0 +1,12 @@
+{
+  "platforms": [
+    {
+      "id": "claude-code",
+      "names": ["Claude Code"],
+      "pinned": { "file": ".github/workflows/validate.yml", "after": "@anthropic-ai/claude-code@" },
+      "installed": { "program": "claude" },
+      "checked": { "file": "AUTHORING.md", "after": "Last checked, entry by entry: Claude Code" },
+      "changelog": { "file": ".foundry/scratch/claude-code-changelog.md" }
+    }
+  ]
+}

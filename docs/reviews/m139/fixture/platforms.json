@@ -1,0 +1,3 @@
+{ "platforms": [{ "id": "widgetkit", "names": ["WidgetKit"],
+  "pinned": { "file": "package.json", "after": "\"widgetkit\":" }, "installed": { "file": "installed.txt" },
+  "checked": { "file": "CHECKED.md", "after": "last checked on" }, "changelog": { "file": "CHANGELOG-widgetkit.md" } }] }

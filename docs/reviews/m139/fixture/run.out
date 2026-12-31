@@ -1,0 +1,56 @@
+$ emberdoor platform status
+widgetkit:
+  pinned        3.2.0  (package.json:1)
+  installed     3.2.0  (installed.txt:1)
+  last checked  3.0.0  (CHECKED.md:1)
+  newest        3.2.0  (CHANGELOG-widgetkit.md, its newest heading)
+  they differ
+exit 1
+
+$ emberdoor platform delta widgetkit
+widgetkit: 5 entries after 3.0.0 up to 3.2.0, word for word, in .emberdoor/platform/widgetkit-3.0.0-3.2.0.json
+exit 0
+
+$ emberdoor platform check record.json classes.json
+reversed: 3.1.0#1 (- The `theme` option is an error.) by 3.2.0#2 (- The `theme` option is accepted again with a warning.): class not-relevant
+5 entries, 0 finding(s). A class is the judgement of whoever wrote it.
+exit 0
+
+$ emberdoor platform statements statements.json
+2 statement(s), 0 finding(s).
+exit 0
+
+$ emberdoor platform places
+widgetkit  CHECKED.md:1  3.0.0  STALE
+widgetkit  README.md:3  3.2.0  current
+widgetkit  README.md:5  3.0.0  dated, left as written
+widgetkit  package.json:1  3.2.0  current
+widgetkit  src/list.mjs:1  3.2.0  current
+widgetkit  statements.json:2  3.2.0  current
+6 place(s), 1 stale.
+exit 1
+
+$ node --test
+ℹ pass 2
+ℹ fail 0
+
+(the "last checked" line is changed to 3.2.0)
+$ emberdoor platform places
+widgetkit  CHECKED.md:1  3.2.0  current
+widgetkit  README.md:3  3.2.0  current
+widgetkit  README.md:5  3.0.0  dated, left as written
+widgetkit  package.json:1  3.2.0  current
+widgetkit  src/list.mjs:1  3.2.0  current
+widgetkit  statements.json:2  3.2.0  current
+6 place(s), 0 stale.
+exit 0
+
+$ emberdoor platform status
+widgetkit:
+  pinned        3.2.0  (package.json:1)
+  installed     3.2.0  (installed.txt:1)
+  last checked  3.2.0  (CHECKED.md:1)
+  newest        3.2.0  (CHANGELOG-widgetkit.md, its newest heading)
+  they agree
+exit 0
+

@@ -514,6 +514,22 @@ continue is not documented: [UNVERIFIED].
   `settings.local.json` (changelog 2.1.353). The hooks reference still says a project `false` overrides a
   user `true`: [UNVERIFIED].
 
+Last checked, entry by entry: Claude Code **2.1.358** (2026-12-31). The 301 changelog entries after 2.1.352 each
+got a class with `emberdoor platform` (record: `docs/reviews/m139/`). That added these, read and not tested. Each is a fault that a user below 2.1.354 can still meet:
+
+- A background subagent with its own worktree, resumed after a limit before it had changed anything, could
+  write in the main checkout.
+- `SessionStart` hooks were skipped when the configuration folder is read-only: no memory index, no message.
+- A session could keep the `model` of a skill, meant for one turn, after it moved to the background or was
+  resumed. A skill with `model: opus` or `sonnet` used the session's model where the organisation allows only
+  an older version. On Amazon Bedrock, Google Cloud's Agent Platform and Microsoft Foundry, from 2.1.354 such
+  a skill gets the session's version of that family.
+- `grep` in the `Bash` tool could hide lines, or keep blank ones, with a filter such as `grep -vE '(a|b)'`. A
+  check that counts what such a filter leaves could read clean.
+- The desktop app showed no diff for a file that a shell command edited while a `PostToolUse` hook runs for
+  `Bash`; `emberdoor-core` registers one.
+- The totals in the Stats of `/usage` were two to three times too high.
+
 **A `Bash` result without an error is not proof that the command finished.** A command can move to the
 background: because it was started there, at its timeout, when the user or a message moves it. The result
 Claude then gets is not an error. For a command moved to deliver a message, and for one with a long `sleep`,

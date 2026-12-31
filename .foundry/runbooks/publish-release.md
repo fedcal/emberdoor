@@ -69,6 +69,19 @@ Each must be independently confirmed before step 1.
    `## [Unreleased]` section lists what ships.
 4. `claude --version` is not newer than the pin in `.github/workflows/validate.yml` unless the tree
    uses something newer and you move the pin in the same release (trap 12).
+5. The state of the platform is known. The list is `.foundry/platforms.json`; the changelog is a local copy, because
+   the command fetches nothing:
+
+   ```bash
+   mkdir -p "$MAIN/.foundry/scratch"
+   curl -fsSL https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md -o "$MAIN/.foundry/scratch/claude-code-changelog.md"
+   (cd "$MAIN" && node "$MAIN/plugins/emberdoor-core/bin/emberdoor.mjs" platform status)
+   ```
+
+   Exit 0: the four versions agree. Exit 1: they differ. Read which. A pin older than the rest is the normal state
+   (precondition 4). "Last checked" older than "newest" means that nobody has read what changed: follow
+   `plugins/emberdoor-core/skills/runbook/references/platform-update-runbook.md` first, or write in the release
+   report which versions are not checked. Exit 2: a version was not read. Fix that; do not release on it.
 
 ## Rules that hold at every step
 
@@ -783,6 +796,8 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-31 - Precondition 5: `emberdoor platform status` before a release (M139). The command was run that day on
+  this repository with a changelog copied from the cache of Claude Code; the `curl` line was not run.
 - 2026-12-31 - Local gates of 0.3.9, nothing published: the bare-environment wrapper now links `npm` (trap 44) and
   the capital-letters test no longer counts in coverage (trap 42).
 - 2026-12-25 - Released 0.3.7 (pull request #395, tag on its merge commit `4da9f8a5`): `Validate`, `Documentation`
