@@ -1187,6 +1187,8 @@ function help() {
                                 its examples say? exits 0, 1 or 2; an agent's writes are held to them from the first session
   emberdoor rules list            the same rules in words, and which are in force; the ones you keep for every project too
   emberdoor rules example         a valid rules file to start from, on standard output
+  emberdoor rules audit           which rules of your CLAUDE.md files a gate enforces here, which a hook could enforce and
+                                none does, and which no hook can decide; exits 0, 1 or 2, no model call [--json] [<file.md> ...]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)

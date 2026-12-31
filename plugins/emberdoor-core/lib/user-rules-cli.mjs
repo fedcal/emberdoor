@@ -4,6 +4,7 @@
  *   emberdoor rules check     can the file be applied, and does each rule do what its examples say?
  *   emberdoor rules list      the rules in plain words, and which are in force today
  *   emberdoor rules example   a valid starting file on standard output
+ *   emberdoor rules audit     which rules of the CLAUDE.md files a gate enforces (lib/rules-audit.mjs)
  *
  * Exit codes follow the check convention: 0 every rule holds, 1 findings, 2 could not measure (no
  * file, one that cannot be read, or examples that take longer than the limit). Reads only; the file is changed by a person, or by an agent
@@ -12,10 +13,11 @@
 import path from 'node:path';
 import { policyChain } from './emberdoor.mjs';
 import { stateName } from './state-folders.mjs';
+import { auditCommand } from './rules-audit.mjs';
 import { gatesCommand, readGateLog, RULE_ID } from './gates-report.mjs';
 import { RULES_FILE, readRulesFile, rulesFiles, expired, exampleFailures, patternClock } from './user-rules.mjs';
 
-const USAGE = 'usage: emberdoor rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example';
+const USAGE = 'usage: emberdoor rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example | audit [--json] [<file.md> ...]';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The starting file: one rule of each kind, each with an example that stops and one that passes. */
@@ -133,6 +135,7 @@ const BOUNDARY = 'A rule reads the call an agent makes. A program that the call 
 
 /** Run `emberdoor rules <args>` and return the exit code. */
 export function rulesCommand(args, { root, out = console.log, errOut = console.error } = {}) {
+  if (args[0] === 'audit') return auditCommand(args.slice(1), { root, out, errOut });
   const opt = parse(args);
   if (!opt) { errOut(USAGE); return 1; }
   if (opt.sub === 'example') { out(JSON.stringify(EXAMPLE, null, 2)); return 0; }
