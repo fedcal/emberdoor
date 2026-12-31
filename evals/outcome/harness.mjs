@@ -202,7 +202,9 @@ export function parseStreamJson(stdout) {
  */
 export const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Skill', 'Agent', 'Bash(node:*)', 'Bash(npm test:*)', 'Bash(npm run:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'mcp__plugin_emberdoor-core_emberdoor'];
 export const MAX_TURNS = 60;
-export const EMBERDOOR_PLUGINS = ['emberdoor-core', 'emberdoor-dev', 'emberdoor-quality'];
+/** Every plugin of the marketplace (D58): the list is read, so a plugin added later is in B1 and changes its hash. */
+export const EMBERDOOR_PLUGINS = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'))
+  .plugins.map((p) => p.name).sort();
 
 /**
  * Per-arm plugin directories and environment. [UNVERIFIED] for 2.1.332, and a blocking check

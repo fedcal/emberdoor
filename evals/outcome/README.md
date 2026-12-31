@@ -49,7 +49,7 @@ measured `usage` replaces them.
 | Arm | What is installed | Purpose |
 |---|---|---|
 | B0 | nothing: plain Claude Code | baseline |
-| B1 | `emberdoor-core`, `emberdoor-dev`, `emberdoor-quality`; the project initialised with `emberdoor init`. **No superpowers**: since 2026-12-08 Emberdoor does not depend on it, and a B1 run whose start-up event names superpowers is void | Emberdoor as shipped; B1 − B0 is the primary comparison |
+| B1 | every plugin listed in `.claude-plugin/marketplace.json` (D58); the project initialised with `emberdoor init`. **No superpowers**: since 2026-12-08 Emberdoor does not depend on it, and a B1 run whose start-up event names superpowers is void | Emberdoor as shipped; B1 − B0 is the primary comparison |
 | B2 | `superpowers` only (optional competitor arm, `--arms B0,B1,B2 --superpowers-dir <dir>`; never in the default plan) | B1 − B2 compares Emberdoor with the incumbent methodology |
 
 The default plan is the pilot approved on 2026-12-08: B0 and B1, dev split, k=3, 54 runs. Its
@@ -248,8 +248,8 @@ the probe passed and that the points below were read from it. Verified without a
 accepted flags, and `claude plugin list` in a fresh config directory shows built-in plugins only
 (no Emberdoor, no superpowers). Still **[UNVERIFIED]** until the probe, because they need a session:
 
-1. `--plugin-dir <dir>` loads a plugin from a directory for one session (B1: the three
-   Emberdoor plugins).
+1. `--plugin-dir <dir>` loads a plugin from a directory for one session (B1: every
+   Emberdoor plugin of the marketplace).
 2. A fresh, empty `CLAUDE_CONFIG_DIR` keeps the user's installed plugins (this maintainer has
    Emberdoor and superpowers installed at user level) out of B0 and superpowers out of B1 in a
    real session, not only in `claude plugin list`.

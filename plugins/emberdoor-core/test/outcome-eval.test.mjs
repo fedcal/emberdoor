@@ -250,7 +250,9 @@ describe('outcome harness: sessions and arms', () => {
     }
     const pluginDirs = (f) => f.flatMap((x, i) => (f[i - 1] === '--plugin-dir' ? [x] : []));
     assert.deepEqual(pluginDirs(flags.B0), []);
-    assert.deepEqual(pluginDirs(flags.B1), ['emberdoor-core', 'emberdoor-dev', 'emberdoor-quality'].map((p) => path.join(ROOT, 'plugins', p)), 'B1 is Emberdoor only: no other plugin');
+    const every = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8')).plugins.map((p) => p.name).sort();
+    assert.ok(every.length > 3 && every.every((p) => p.startsWith('emberdoor-')));
+    assert.deepEqual(pluginDirs(flags.B1), every.map((p) => path.join(ROOT, 'plugins', p)), 'B1 is every Emberdoor plugin and no other');
     assert.deepEqual(pluginDirs(flags.B2), ['/sp']);
     assert.throws(() => claudeFlags('B0', {}), /model is required/);
     assert.doesNotThrow(() => claudeFlags('B1', { model: 'm' }), 'B1 needs no the comparison dir');
@@ -417,7 +419,7 @@ describe('outcome harness: sessions and arms', () => {
     assert.match(b0.hash, /^[0-9a-f]{64}$/);
     assert.equal(armSetup('B1').hash, b1.hash, 'deterministic');
     assert.notEqual(b0.hash, b1.hash);
-    assert.deepEqual(b1.plugins.map((p) => p.name), ['emberdoor-core', 'emberdoor-dev', 'emberdoor-quality']);
+    assert.deepEqual(b1.plugins.map((p) => p.name), JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8')).plugins.map((p) => p.name).sort());
     assert.ok(b1.plugins.every((p) => /^[0-9a-f]{64}$/.test(p.sha256)));
     assert.equal(b1.emberdoorInit, true);
     assert.ok(!JSON.stringify(b1).includes(os.tmpdir()), 'no per-run temp path in the hash input');
