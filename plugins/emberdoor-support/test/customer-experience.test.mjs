@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+function project(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cx-'));
+  for (const [rel, body] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), typeof body === 'string' ? body : JSON.stringify(body));
+  }
+  return dir;
+}
+const run = (script, files, ...args) => spawnSync(process.execPath, [fileURLToPath(new URL(`../scripts/${script}`, import.meta.url)), ...args, '--root', project(files)], { encoding: 'utf8', timeout: 20000 });
+const is = (r, code, text) => { assert.equal(r.status, code, r.stdout + r.stderr); if (text) assert.match(r.stdout, text); };
+
+const world = { 'dep.json': { departments: [{ id: 'emberdoor-support' }] }, '.emberdoor/registers/metric-registry.json': { rows: [{ id: 'csat' }] } };
+const stage = { id: 'buy', owner: 'emberdoor-support', metric: 'csat', touchpoints: [], pains: [{ text: 'slow', evidence: 'e.md', grade: 'B' }] };
+const journey = (s) => run('check-journey.mjs', { ...world, 'journey.json': { segments: [{ id: 'new', stages: [s] }] } }, '--departments', 'dep.json');
+
+test('journey: owner, metric and graded pain points', () => {
+  is(journey(stage), 0);
+  is(journey({ ...stage, owner: undefined }), 1, /no owning department/);
+  is(journey({ ...stage, pains: [{ text: 'x', synthetic: true }] }), 1, /synthetic/);
+  is(run('check-journey.mjs', {}), 2);
+});
+
+test('blueprint: a failure path covered by something that exists', () => {
+  const step = { id: 's1', stage: 'buy', owner: 'ada', system: 'shop', failure: 'payment fails', cover: 'runbook:payments' };
+  const check = (s) => run('check-blueprint.mjs', { '.emberdoor/runbooks/payments.md': 'x', 'blueprint.json': { steps: [s] } });
+  is(check(step), 0);
+  is(check({ ...step, failure: '' }), 1, /no failure path/);
+  is(check({ ...step, cover: 'runbook:none' }), 1, /does not exist/);
+  is(run('check-blueprint.mjs', {}), 2);
+});
+
+test('interface states: empty, loading and error on every screen', () => {
+  const states = { empty: 'e.tsx', loading: 'l.tsx', error: 'x.tsx' };
+  const check = (s) => run('check-ui-states.mjs', { 'e.tsx': '', 'l.tsx': '', 'x.tsx': '', 'ui-flows.json': { screens: [{ id: 'list', ...s }] } });
+  is(check({ states }), 0);
+  is(check({ states: { empty: 'e.tsx', loading: 'l.tsx' } }), 1, /no error state/);
+  is(check({ states: { ...states, error: 'gone.tsx' } }), 1, /does not exist/);
+  is(run('check-ui-states.mjs', {}), 2);
+});
+
+test('knowledge base: overdue articles and uncovered categories, largest first', () => {
+  const files = (reviewBy) => ({ 'a.md': 'x', 'knowledge-base.json': { articles: [{ file: 'a.md', owner: 'Ada', reviewBy, categories: ['login'] }] } });
+  const check = (tickets, reviewBy = '2026-12-31') => run('check-knowledge-base.mjs', { ...files(reviewBy), ...(tickets ? { 't.csv': `category\n${tickets.join('\n')}\n` } : {}) }, '--on', '2026-12-31', ...(tickets ? ['--export', 't.csv'] : []));
+  is(check(['login']), 0);
+  is(check(['login'], '2026-12-30'), 1, /past its review date/);
+  is(check(['export', 'billing', 'billing']), 1, /"billing": 2[\s\S]*"export": 1/);
+  is(check(null, '2026-12-30'), 2, /past its review date/);
+});
+
+test('loyalty terms: a clause for each rule, and a manifest for a change', () => {
+  const rule = { id: 'expiry', kind: 'expiry', value: '12 months', clause: '4.2' };
+  const check = (doc, extra = {}) => run('check-loyalty-terms.mjs', { 'terms.md': '4.2. Points expire.\n', 'loyalty-terms.json': { termsFile: 'terms.md', rules: [rule], previous: [], ...doc }, ...extra });
+  is(check({}), 0);
+  is(check({ rules: [{ ...rule, clause: '' }] }), 1, /cites no clause/);
+  is(check({ rules: [{ ...rule, clause: '4' }] }), 1, /not in terms\.md/);
+  const changed = { previous: [{ ...rule, value: '24 months' }] };
+  is(check(changed), 1, /no change-impact\.v1/);
+  is(check({ ...changed, impact: 'i.json' }, { 'i.json': { schema: 'change-impact.v1', files: ['accounting/a', 'legal/b', 'support/c'] } }), 0);
+  is(check({ termsFile: 'gone.md' }), 2);
+});
+
+test('assistant: live only with an eval run of the policies as they are', () => {
+  const policy = 'Refunds within 14 days.';
+  const evalRun = { id: 'run-1', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') } };
+  const live = { status: 'live', policies: { refund: ['p.md'] }, escalation: 'support queue', maxTurnsBeforeHuman: 4, disclosure: 'You are talking to an automated assistant.', actions: [{ tool: 'get_order', class: 'read' }], evalRun };
+  const check = (a, text = policy) => run('check-assistant.mjs', { 'p.md': text, 'assistant.json': a, '.emberdoor/config.json': { support: { assistant: { policyBoundClasses: ['refund'], maxTurnsBeforeHuman: 6 } } } });
+  is(check(live), 0);
+  is(check({ ...live, evalRun: undefined }), 1, /no eval run/);
+  is(check({ ...live, policies: {} }), 1, /no policy file/);
+  is(check({ ...live, actions: [{ tool: 'create_refund' }] }), 1, /irreversible/);
+  is(check(live, 'changed'), 1, /p\.md is not the file/);
+  is(check({ ...live, maxTurnsBeforeHuman: 9 }), 1, /limit is 6/);
+  is(check({ ...live, status: 'draft', evalRun: undefined }), 0);
+  is(run('check-assistant.mjs', {}), 2);
+});
