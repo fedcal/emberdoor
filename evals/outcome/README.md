@@ -266,14 +266,17 @@ were not made.
 version. In all three:
 
 - the home folder the system has for the account must hold nothing of a person (keys, logins of other tools, a
-  Claude Code login or settings), and `HOME` must be that same folder;
+  Claude Code login or settings), and `HOME` must be that same folder. Two files are read, because an account made
+  for the pilot can have them: an `.npmrc` may set `prefix` and nothing else, and a `.claude.json` may hold no
+  login, key, token or MCP server. What they hold is never printed;
 - exactly one credential variable must be set, and no other variable may look like a credential;
 - `claude --version` must be the one given with `--claude-version`;
 - the shell must be clean: a variable that Claude Code sets in the shells it starts (`CLAUDECODE` and two more)
   stops the run.
 
-A separate account is refused when it is not the one in use, when it may administer the computer, when it keeps
-files in folders such as `~/Documents`, or when its groups cannot be read.
+A separate account is refused when it is not the one in use, when it may administer the computer (also through the
+groups `docker` and `lxd`, which give root), when it keeps files in folders such as `~/Documents`, or when its groups
+or one of those folders cannot be read. Folders with no file in them, such as the ones macOS makes, are not files.
 
 What this does not prove: it looks at a list of known places, so an account can hold something it does not
 name; and a shell in which someone removed those variables is not recognised.

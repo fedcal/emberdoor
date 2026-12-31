@@ -8,12 +8,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { placeOf, placeProblems, shellProblems, thisComputer, versionProblems } from '../../../evals/outcome/place.mjs';
+import { folderState, placeOf, placeProblems, shellProblems, thisComputer, versionProblems } from '../../../evals/outcome/place.mjs';
 import { EMBERDOOR_PLUGINS, ROOT, armSettings, armSetup, builtinPlugins, expectedSurface, fixtureTree, parseStreamJson, scratchDir, surfaceProblems, ALLOWED_TOOLS } from '../../../evals/outcome/harness.mjs';
 import { args, loadDataset, runCampaign, runEval, unknownWords } from '../../../evals/outcome/run.mjs';
 
-const computer = ({ platform = 'linux', there = [], prints = { id: 'staff' }, user = 'ann', home = '/home/ann', envHome = home, files = [] } = {}) => ({
-  platform, user, home, envHome, holdsFiles: (d) => files.includes(d.split(path.sep).at(-1)), exists: (f) => there.includes(f.split(path.sep).join('/')), run: (cmd) => prints[cmd] ?? null,
+const computer = ({ platform = 'linux', there = [], prints = { id: 'staff' }, user = 'ann', home = '/home/ann', envHome = home, files = [], closed = [], text = {} } = {}) => ({
+  platform, user, home, envHome, folder: (d) => (closed.includes(d.split(path.sep).at(-1)) ? 'closed' : files.includes(d.split(path.sep).at(-1)) ? 'files' : 'empty'),
+  read: (f) => text[f.split(path.sep).join('/')] ?? null, exists: (f) => there.includes(f.split(path.sep).join('/')), run: (cmd) => prints[cmd] ?? null,
 });
 const TOKEN = { ANTHROPIC_API_KEY: 'k' };
 
@@ -44,8 +45,9 @@ describe('what stops a paid run', () => {
   for (const file of ['.ssh', '.aws', '.config/gh', '.netrc', '.claude/.credentials.json', '.claude.json', '.npmrc']) {
     test(`a home that holds ${file}, also in a container`, () => {
       const there = [...inside.there, `/home/ann/${file}`];
-      assert.ok(problems({ there }).join().includes(`~/${file}`));
-      assert.ok(problems({ there }, { separateAccount: 'ann' }).join().includes(`~/${file}`));
+      const text = { '/home/ann/.npmrc': '//registry.example/:_authToken=x', '/home/ann/.claude.json': '{"oauthAccount":{"accountUuid":"x"}}' };
+      assert.ok(problems({ there, text }).join().includes(`~/${file}`));
+      assert.ok(problems({ there, text }, { separateAccount: 'ann' }).join().includes(`~/${file}`));
     });
   }
   test('no credential, or two', () => {
@@ -61,9 +63,56 @@ describe('what stops a paid run', () => {
     const own = (on) => problems(on, { separateAccount: 'ann' }).join();
     assert.match(own({ prints: { id: 'staff everyone admin\n' } }), /may administer this computer \(admin\)/);
     assert.match(own({ prints: { id: 'ann sudo' } }), /\(sudo\)/);
+    for (const group of ['docker', 'lxd']) assert.match(own({ prints: { id: `ann ${group}\n` } }), new RegExp(`may administer this computer \\(${group}\\)`), 'the group gives the whole computer');
     assert.match(own({ files: ['Documents', 'Desktop'] }), /keeps files in ~\/Desktop, ~\/Documents/);
+    const closed = own({ files: ['Desktop'], closed: ['Documents'] });
+    assert.match(closed, /~\/Documents could not be read/);
+    assert.match(closed, /keeps files in ~\/Desktop:/, 'only what was seen is said to be there');
     assert.match(own({ prints: {} }), /groups of ann could not be read/);
     assert.match(own({ platform: 'win32' }), /could not be read/, 'nothing is recognised on Windows');
+  });
+  test('a folder holds files, is empty, or could not be read', () => {
+    const home = scratchDir('outcome-folders-');
+    const at = (...names) => path.join(home, ...names);
+    try {
+      fs.mkdirSync(at('Music', 'Music', 'Media'), { recursive: true });
+      fs.writeFileSync(at('Music', '.localized'), '');
+      assert.equal(folderState(at('Music')), 'empty', 'folders inside folders, and a hidden name, are no files of a person');
+      assert.equal(folderState(at('absent')), 'empty');
+      fs.writeFileSync(at('Music', 'Music', 'Media', 'song.txt'), 'x');
+      assert.equal(folderState(at('Music')), 'files');
+      fs.mkdirSync(at('Linked'));
+      fs.symlinkSync(at('Music'), at('Linked', 'elsewhere'), 'junction');
+      assert.equal(folderState(at('Linked')), 'files', 'a link is not followed, and is something');
+      fs.writeFileSync(at('a-file'), 'x');
+      assert.equal(folderState(at('a-file')), 'closed');
+    } finally { fs.rmSync(home, { recursive: true, force: true }); }
+  });
+  describe('a file of settings is read, and only what it holds of a person is refused', () => {
+    const on = (name, text) => problems({ there: [...inside.there, `/home/ann/${name}`], text: { [`/home/ann/${name}`]: text } });
+    for (const [why, name, text] of [
+      ['an .npmrc with only the folder for programs', '.npmrc', '# mine\n; also\n\nprefix = /home/ann/.npm-global\n'],
+      ['an empty .npmrc', '.npmrc', ''],
+      ['what claude writes at its first start', '.claude.json', '{"numStartups":1,"userID":"invented","tokenLimit":5,"projects":{},"mcpServers":{}}'],
+    ]) test(`${why} stops nothing`, () => assert.deepEqual(on(name, text), []));
+    for (const [why, name, text] of [
+      ['a token', '.npmrc', 'prefix=/x\n//registry.example/:_authToken=INVENTED'],
+      ['another registry', '.npmrc', 'registry=https://ann:INVENTED@registry.example/'],
+      ['a line that is no setting', '.npmrc', 'INVENTED'],
+      ['a login', '.claude.json', '{"oauthAccount":{"accountUuid":"INVENTED"}}'],
+      ['a key', '.claude.json', '{"primaryApiKey":"INVENTED"}'],
+      ['a token deeper down', '.claude.json', '{"a":[{"accessToken":"INVENTED"}]}'],
+      ['a server of the person', '.claude.json', '{"mcpServers":{"mine":{"command":"INVENTED"}}}'],
+      ['a server of a project', '.claude.json', '{"projects":{"/x":{"mcpServers":{"mine":{"headers":{"X":"INVENTED"}}}}}}'],
+      ['a value with the shape of a credential', '.claude.json', `{"note":"INVENTED ${['ghp', 'a'.repeat(36)].join('_')}"}`],
+    ]) test(`${name} with ${why} stops the run, and the value is not printed`, () => {
+      const said = on(name, text).join();
+      assert.ok(said.includes(`~/${name}`), said);
+      assert.doesNotMatch(said, /INVENTED|ghp/);
+    });
+    for (const [name, text] of [['.npmrc', null], ['.claude.json', null], ['.claude.json', '{"oauth'], ['.claude.json', '[]']]) {
+      test(`${name} that cannot be read is said so: ${text}`, () => assert.match(on(name, text).join(), new RegExp(`~/\\${name} could not be read`)));
+    }
   });
   test('an account the system does not know', () => assert.match(problems({ ...inside, user: null, home: null }).join(), /does not know this account/));
   test('this computer: my own account is refused by its own name, with HOME as it is and on an empty folder', () => {

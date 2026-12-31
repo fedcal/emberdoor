@@ -22,12 +22,12 @@ const argv = process.argv.slice(2), config = process.env.CLAUDE_CONFIG_DIR ?? ''
 const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const settings = read(path.join(config, 'settings.json')) ?? {};
 fs.appendFileSync(${JSON.stringify(seen)}, JSON.stringify({ argv, settings, env: Object.keys(process.env).sort(), home: fs.readdirSync(process.env.HOME), cwd: process.cwd() }) + '\\n');
+const how = fs.readFileSync(${JSON.stringify(mode)}, 'utf8');
 const say = (x) => console.log(typeof x === 'string' ? x : JSON.stringify(x));
 if (argv[0] === '--version') say('2.1.358 (Claude Code)');
-else if (argv[0] === 'plugin') say([{ id: 'cc-plugin-verbs@builtin', enabled: true }]);
-else if (argv[0] === 'auth') say({ loggedIn: Boolean(process.env.ANTHROPIC_API_KEY), authMethod: 'api_key' });
+else if (argv[0] === 'plugin') say(how === 'no-list' ? 'an answer that is no list' : [{ id: 'cc-plugin-verbs@builtin', enabled: true }]);
+else if (argv[0] === 'auth') say({ loggedIn: how !== 'no-login' && Boolean(process.env.ANTHROPIC_API_KEY), authMethod: 'api_key' });
 else {
-  const how = fs.readFileSync(${JSON.stringify(mode)}, 'utf8');
   const on = argv.flatMap((w, i) => (argv[i - 1] === '--plugin-dir' ? [w] : [])).map((d) => ({ d, m: read(path.join(d, '.claude-plugin', 'plugin.json')) }))
     .filter(({ m }) => settings.enabledPlugins?.[m.name + '@inline'] ?? m.defaultEnabled !== false);
   const servers = on.flatMap(({ d, m }) => Object.keys(read(path.join(d, '.mcp.json'))?.mcpServers ?? {}).map((s) => ({ name: 'plugin:' + m.name + ':' + s, status: how })));
@@ -39,14 +39,14 @@ const pricing = path.join(dir, 'pricing.json');
 fs.writeFileSync(pricing, JSON.stringify({ asOf: '2026-12-31', currency: 'USD', models: { 'model-x': { inputPerMTok: 1, outputPerMTok: 1 } } }));
 
 /** Runs `main` in its own process, on an invented computer: a container unless the test says otherwise. */
-function harness(words, { computer = '{ ...base, exists: (f) => f === "/.dockerenv" }', status = 'connected', env = {} } = {}) {
+function harness(words, { prices = pricing, computer = '{ ...base, exists: (f) => f === "/.dockerenv" }', status = 'connected', env = {} } = {}) {
   fs.writeFileSync(seen, '');
   fs.writeFileSync(mode, status);
   const out = path.join(dir, 'run.json');
   fs.rmSync(out, { force: true });
   const script = `import { main } from ${JSON.stringify(new URL('../../../evals/outcome/run.mjs', import.meta.url).href)};
     const base = { platform: 'linux', user: 'pilot', home: '/home/pilot', envHome: '/home/pilot', exists: () => false, run: () => null };
-    process.exitCode = await main(${JSON.stringify([...words, '--model', 'model-x', '--pricing', pricing, '--out', out, '--max-usd-per-run', '1', '--max-usd-total', '5'])}, { computer: ${computer}, lockFile: ${JSON.stringify(path.join(dir, 'lock'))} });`;
+    process.exitCode = await main(${JSON.stringify([...words, '--model', 'model-x', '--pricing', prices, '--out', out, '--max-usd-per-run', '1', '--max-usd-total', '5'])}, { computer: ${computer}, lockFile: ${JSON.stringify(path.join(dir, 'lock'))} });`;
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
     cwd: ROOT, encoding: 'utf8', timeout: 110_000, env: { PATH: [bin, process.env.PATH].join(path.delimiter), HOME: dir, ANTHROPIC_API_KEY: 'invented-for-this-test', ...env },
   });
@@ -95,6 +95,25 @@ for (const [why, words, more, said] of [
   assert.match(r.text, said);
   assert.deepEqual(r.calls, []);
 });
+
+const unpriced = path.join(dir, 'other-prices.json');
+fs.writeFileSync(unpriced, JSON.stringify({ asOf: '2026-12-31', currency: 'USD', models: { 'model-y': { inputPerMTok: 1, outputPerMTok: 1 } } }));
+for (const [why, more, said] of [
+  ['the model has no price', { prices: unpriced }, /the plan is UNPRICED \(/],
+  ['there is no price list', { prices: path.join(dir, 'absent.json') }, /the plan is UNPRICED \(/],
+  ['claude is not signed in', { status: 'no-login' }, /claude is not authenticated in a fresh CLAUDE_CONFIG_DIR/],
+  ['claude does not list the plugins built into it', { status: 'no-list' }, /claude did not list the plugins built into it/],
+]) for (const [kind, words] of [['probe', PROBE], ['run', ['--execute', '--isolation-verified', '--claude-version', '2.1.358', '--limit', '1']]]) {
+  test(`no session starts when ${why}: ${kind}`, { skip }, () => {
+    const r = harness(words, more);
+    assert.equal(r.code, 2, r.text);
+    const reasons = r.text.split('Refusing to execute:')[1] ?? '';
+    assert.match(reasons, said);
+    assert.equal(reasons.match(/^- /gm)?.length, 1, `that is the only reason: ${reasons}`);
+    assert.ok(r.calls.length > 0 && r.calls.every((c) => c.argv[0] !== '-p'));
+    assert.equal(r.run, null, 'no run file');
+  });
+}
 
 test('another version than the pinned one is refused, and no session starts', { skip }, () => {
   const r = harness(['--probe', '--claude-version', '2.1.357']);
