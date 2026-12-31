@@ -19,6 +19,7 @@ supersedes the old one.
 | [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 | [0010](0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | accepted | 2026-12-24 | — |
 | [0012](0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
+| [0015](0015-limit-the-text-of-standards.md) | Repeat almost no text of a standard, and count what is repeated | proposed | 2026-12-31 | — |
 
 ## Status values
 
