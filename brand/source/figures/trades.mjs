@@ -1,3 +1,4 @@
+import { PLAYS } from './plays.mjs';
 /**
  * The figure of each agent: colour, clothes and tool say the trade, the face is only a face.
  *
@@ -47,14 +48,14 @@ const PEOPLE = {
   business: { 'fleet-architect': 11, 'decision-steward': 13, 'evidence-grader': 14 },
 };
 
-const row = (department, own) => {
+const row = (department, own, play) => {
   const [look, wear, tool] = [own].flat();
   const usual = DEPARTMENTS[department];
-  return Object.freeze({ department, look, cloth: usual.cloth, wear: wear ?? usual.wear, tool: tool ?? usual.tool });
+  return Object.freeze({ department, look, cloth: usual.cloth, wear: wear ?? usual.wear, tool: tool ?? usual.tool, play });
 };
 
 /** Every agent that has a figure, by the name it has in its plugin, without the plugin. */
-export const TRADES = Object.freeze(Object.fromEntries(Object.entries(PEOPLE).flatMap(([department, people]) => Object.entries(people).map(([agent, own]) => [agent, row(department, own)]))));
+export const TRADES = Object.freeze(Object.fromEntries(Object.entries(PEOPLE).flatMap(([department, people]) => Object.entries(people).map(([agent, own]) => [agent, row(department, own, PLAYS[agent])]))));
 
 /** The figure of `plugin:agent` or `agent`, or null: an agent that is not told, or not drawn, gets no invented trade. */
 export function tradeOf(agent) {

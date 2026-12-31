@@ -8,6 +8,8 @@ import { drawDesk } from './desk.mjs';
 import { tradeOf } from './trades.mjs';
 
 const MOVES = ['sit', 'leave'];
+/** The poses that a new one can come out of with a gesture of its own: a hand that goes down, a head that comes up. */
+const FROM = ['asking', 'stopped'];
 /** A small figure is head and tool. The raised hand is further to the right, and an empty chair is seen closer. */
 const CLOSE = Object.freeze({ asking: '52 34 108 88', empty: '50 66 100 81', usual: '24 34 108 88' });
 const escaped = (text) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.codePointAt(0)};`);
@@ -31,12 +33,12 @@ function turnOf(turn) {
  * `fresh` and `move` belong to the news that brought them, so a drawing for later news leaves them out.
  * Who comes to its desk and does not work yet is `resting` with `move` and without `fresh`: a sip is for who has ended.
  */
-export function marksOf({ state, live = false, fresh = false, move = null, gone = false, since = null }) {
+export function marksOf({ state, live = false, fresh = false, move = null, from = null, gone = false, since = null }) {
   if (!Object.hasOwn(STATES, state)) throw new Error(`no such state of a figure: ${state}`);
   if (move !== null && !MOVES.includes(move)) throw new Error(`no such movement of a figure: ${move}`);
   const heard = live && state !== 'unknown' && state !== 'empty';
   const time = heard || fresh || move ? timeOf(since) : null;
-  return [`data-w="${state}"`, heard && 'data-live=""', fresh && 'data-new=""', move && `data-move="${move}"`, time && `data-since="${time}"`, gone && 'data-gone=""'].filter(Boolean).join(' ');
+  return [`data-w="${state}"`, heard && 'data-live=""', fresh && 'data-new=""', fresh && FROM.includes(from) && `data-from="${from}"`, move && `data-move="${move}"`, time && `data-since="${time}"`, gone && 'data-gone=""'].filter(Boolean).join(' ');
 }
 
 function framed(kind, { agent, word, turn = 0, key = '', ...at }, box) {

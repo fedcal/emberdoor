@@ -1,48 +1,46 @@
 /**
  * Looks after the movements of the figures inside `root`, so that only news starts one. The browser starts an animation
- * again whenever a page is drawn again or a stop is released. Here each one is taken to the moment that belongs to its
- * news: it goes on, or it is over. It also waits while nobody sees it, and the sheet goes from one desk to the other.
+ * again whenever a page is drawn again. Here each one is taken to the moment that belongs to its news: what is done once
+ * goes on, or is over; what goes round goes on for as long as the state lasts, also after a stop is released. It waits
+ * while nobody sees it, and the sheet goes from one desk to the other.
  *
- * It writes nothing on the figures. Call `scan` after each drawing, `news` when an event of a worker arrives and nothing
- * is drawn again, and `stop` when the page goes away.
+ * It writes nothing on the figures. Call `scan` after each drawing and `stop` when the page goes away.
  */
-const HEARD_MS = 60_000;
+import { playStyle } from './work.mjs';
+
 /** The time of an event has only seconds, and a page takes a moment to draw it: news so young begins from the start. */
 const JUST_NOW_MS = 3000;
 /** Less than this is the time between two looks at the clock, and no reason to touch a movement. */
 const NEAR_MS = 100;
+/** What goes round begins when what is done once is over. `sit` counts for whoever arrives. */
+const LEAD_MS = Object.freeze({ sit: 1950, working: 900, asking: 1100, waiting: 1400, delivered: 3300, resting: 4700, stopped: 2000 });
+/** Those who were at work already do not move as one: each of the ten turns is so much further. */
+const APART_MS = 1370;
 /** The sheet leaves when the hand has put it down, and each further one, up to nine, a little later. */
-const FLIGHT = Object.freeze({ delay: 900, duration: 1500, apart: 250, most: 9 });
+const FLIGHT = Object.freeze({ delay: 1500, duration: 1500, apart: 250, most: 9 });
 const SHEET = Object.freeze({ width: 38, height: 46 });
 const OVER = -Infinity;
 
 /** What was seen in each page, by the key of the desk. It outlives a view that is closed and opened again. */
 const seenIn = new WeakMap();
-const memoryOf = (page) => seenIn.get(page) ?? seenIn.set(page, new Map()).get(page);
+const memoryOf = (page) => seenIn.get(page) ?? seenIn.set(page, { desks: new Map(), plays: new Set() }).get(page);
 
 /** `gesture` and `loop` are when the movements done once and those that go round began; `heard` is the last news. */
-function remembered(known, { pose, move, fresh, since }, now) {
+function remembered(known, { pose, move, fresh, since, turn }, now) {
+  const isNew = !known || pose !== known.pose || (move && move !== known.move);
+  if (!isNew && since <= known.heard) return { ...known, move };
   const begun = now - since < JUST_NOW_MS ? now : since;
-  if (!known || pose !== known.pose || (move && move !== known.move)) return { pose, move, heard: since, gesture: begun, loop: begun };
-  if (since <= known.heard) return { ...known, move };
-  const again = fresh || Boolean(move);
-  const silent = known.loop === OVER || since - known.heard > HEARD_MS;
-  return { pose, move, heard: since, gesture: again ? begun : known.gesture, loop: again || silent ? begun : known.loop };
+  const again = isNew || fresh || Boolean(move);
+  const loop = move || fresh ? begun + (LEAD_MS[move || pose] ?? 0) : begun - turn * APART_MS;
+  return { pose, move, heard: since, gesture: again ? begun : known.gesture, loop: isNew || fresh ? loop : known.loop };
 }
 
-/** The end of a movement that goes round is 60 seconds after the last news, at the end of a turn. */
-function prolong(animation, { heard, loop }) {
-  if (heard <= loop || loop === OVER) return;
-  const { duration, delay } = animation.effect.getTiming();
-  animation.effect.updateTiming({ iterations: Math.ceil((heard - loop - delay) / Number(duration)) + Math.ceil(HEARD_MS / Number(duration)) });
-}
-
-/** Takes one movement to the moment that belongs to its news. One with no news is over. */
+/** Takes one movement to the moment that belongs to its news. */
 function place(animation, entry, now) {
-  const round = animation.effect.getTiming().iterations > 1;
-  if (entry && round) prolong(animation, entry);
-  const at = entry ? now - (round ? entry.loop : entry.gesture) : Infinity;
-  if (at >= animation.effect.getComputedTiming().endTime) {
+  if (!entry) { animation.cancel(); return; }
+  const round = animation.effect.getTiming().iterations === Infinity;
+  const at = now - (round ? entry.loop : entry.gesture);
+  if (!round && at >= animation.effect.getComputedTiming().endTime) {
     if (animation.playState !== 'finished') animation.finish();
     return;
   }
@@ -50,17 +48,12 @@ function place(animation, entry, now) {
   if (animation.playState === 'paused') animation.play();
 }
 
-/** The steps of a sheet from one point to another, in an arc. */
+/** The steps of a sheet from one point to another: [how far, how high, how it is turned, size, moment]. It goes over the heads, and down at the end. */
+const AIR = [[0, 0, 0, 0.7, 0], [0.02, 0.1, -9, 1, 0.12], [0.12, 0.55, -14, 1.05, 0.24], [0.36, 0.95, -6, 1.08, 0.4], [0.66, 1.05, 6, 1.08, 0.57], [0.9, 0.88, 12, 1.04, 0.73], [1, 0.12, 2, 1, 0.9], [1, 0, 0, 0.8, 1]];
 function arc([ax, ay], [bx, by]) {
-  const lift = Math.min(60, 24 + Math.abs(bx - ax) / 8);
-  const at = (x, y, more = '') => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${more}`;
-  return [
-    { transform: at(ax, ay, 'scale(.6)'), opacity: 0 },
-    { transform: at(ax, ay - 14, 'scale(1)'), opacity: 1, offset: 0.14 },
-    { transform: at((ax + bx) / 2, (ay + by) / 2 - lift, 'rotate(-5deg)'), opacity: 1, offset: 0.52 },
-    { transform: at(bx, by - 8, 'scale(1)'), opacity: 1, offset: 0.88 },
-    { transform: at(bx, by, 'scale(.9)'), opacity: 0 },
-  ];
+  const high = 84 + Math.min(20, Math.abs(bx - ax) / 20);
+  const side = Math.sign(bx - ax) || 1;
+  return AIR.map(([share, up, turn, size, offset]) => ({ transform: `translate(${(ax + (bx - ax) * share).toFixed(1)}px,${(ay + (by - ay) * share - high * up).toFixed(1)}px) rotate(${turn * side}deg) scale(${size})`, opacity: offset % 1 ? 1 : 0, offset }));
 }
 
 /** The way from one desk to the other in the house of the sheet, or null when one of the two is not there. */
@@ -72,22 +65,32 @@ function wayOf(sheet, view) {
   if (!desks.every(Boolean)) return null;
   return arc(...desks.map((svg) => {
     const { left, top, width, height } = svg.getBoundingClientRect();
-    return [(left + width / 2 - box.left) / zoom - SHEET.width / 2, (top + height * 0.6 - box.top) / zoom - SHEET.height / 2];
+    return [(left + width * 0.78 - box.left) / zoom - SHEET.width / 2, (top + height * 0.6 - box.top) / zoom - SHEET.height / 2];
   }));
 }
 
 export function figureMotion(root, { still = '[data-motion=none]', moving = '[data-motion=on]' } = {}) {
   const page = root.ownerDocument;
   const view = page.defaultView;
-  const memory = memoryOf(page);
+  const { desks: memory, plays } = memoryOf(page);
   const lessMotion = view.matchMedia('(prefers-reduced-motion:reduce)');
   const figures = new Map();
   const flying = new Map();
   const carried = new WeakSet();
   /** What a person chose for this page counts more than the setting of the computer, and a stop more than all. */
   const isStill = (element) => Boolean(element.closest(still)) || (lessMotion.matches && !element.closest(moving));
-  /** Only the movements of style.mjs: a light that fades is not one of them. */
+  /** Only the movements of style.mjs and work.mjs: a light that fades is not one of them. */
   const movesOf = (svg) => svg.getAnimations({ subtree: true }).filter((animation) => animation instanceof view.CSSAnimation);
+
+  /** The work of a trade is written when somebody of that trade is first seen at it. */
+  const learn = (svgs) => {
+    const names = [...new Set(svgs.map((svg) => svg.classList[2]))].filter((name) => name && !plays.has(name));
+    if (names.length === 0) return;
+    for (const name of names) plays.add(name);
+    const sheet = new view.CSSStyleSheet();
+    sheet.replaceSync(names.map(playStyle).join('\n'));
+    page.adoptedStyleSheets = [...page.adoptedStyleSheets, sheet];
+  };
 
   const recall = (key, news) => {
     if (!key || !(news.since > 0)) return null;
@@ -97,10 +100,10 @@ export function figureMotion(root, { still = '[data-motion=none]', moving = '[da
   };
   const recallDesk = (svg) => {
     const { w, move = '', new: fresh, since } = svg.closest('.fg').dataset;
-    return recall(svg.dataset.key, { pose: w, move, fresh: fresh !== undefined, since: Number(since) });
+    return recall(svg.dataset.key, { pose: w, move, fresh: fresh !== undefined, since: Number(since), turn: Number(svg.classList[1].slice(1)) });
   };
-  /** Whatever was going on is over, until there is other news. */
-  const hush = (key) => { if (memory.has(key)) memory.set(key, { ...memory.get(key), gesture: OVER, loop: OVER }); };
+  /** What was done once is over, until there is other news. */
+  const hush = (key) => { if (memory.has(key)) memory.set(key, { ...memory.get(key), gesture: OVER }); };
 
   const settle = (svg) => {
     const entry = recallDesk(svg);
@@ -120,13 +123,13 @@ export function figureMotion(root, { still = '[data-motion=none]', moving = '[da
   const carry = (sheet) => {
     if (carried.has(sheet)) return;
     carried.add(sheet);
-    const entry = recall(keyOf(sheet), { pose: 'sheet', move: '', fresh: true, since: Number(sheet.dataset.since) });
+    const entry = recall(keyOf(sheet), { pose: 'sheet', move: '', fresh: true, since: Number(sheet.dataset.since), turn: 0 });
     if (isStill(sheet)) { hush(keyOf(sheet)); return; }
     const delay = FLIGHT.delay + Math.min(FLIGHT.most, Math.max(0, Number(sheet.dataset.wait) || 0)) * FLIGHT.apart;
     const at = entry ? Date.now() - entry.gesture : Infinity;
     const way = at < delay + FLIGHT.duration ? wayOf(sheet, view) : null;
     if (!way) return;
-    const flight = sheet.animate(way, { duration: FLIGHT.duration, delay, easing: 'ease-in-out', fill: 'backwards' });
+    const flight = sheet.animate(way, { duration: FLIGHT.duration, delay, fill: 'backwards' });
     flight.currentTime = at;
     flight.onfinish = () => flying.delete(sheet);
     flying.set(sheet, flight);
@@ -136,11 +139,13 @@ export function figureMotion(root, { still = '[data-motion=none]', moving = '[da
   const scan = () => {
     for (const svg of [...figures.keys()]) if (!svg.isConnected) { eye.unobserve(svg); figures.delete(svg); }
     for (const sheet of [...flying.keys()]) if (!sheet.isConnected) flying.delete(sheet);
-    for (const svg of root.querySelectorAll('.fg-svg')) if (!figures.has(svg)) { figures.set(svg, { seen: true, still: isStill(svg) }); eye.observe(svg); }
+    const all = [...root.querySelectorAll('.fg-svg')];
+    learn(all);
+    for (const svg of all) if (!figures.has(svg)) { figures.set(svg, { seen: true, still: isStill(svg) }); eye.observe(svg); }
     settleAll();
     for (const sheet of root.querySelectorAll('.fg-sheet')) carry(sheet);
   };
-  /** A stop, and its release, end what was going on: neither of the two is news. */
+  /** A stop ends what was done once, and its release does not begin it again: neither of the two is news. */
   const stopOrGo = () => {
     for (const sheet of [...flying.keys()]) if (isStill(sheet)) land(sheet);
     for (const [svg, was] of figures) {
@@ -168,17 +173,6 @@ export function figureMotion(root, { still = '[data-motion=none]', moving = '[da
 
   return Object.freeze({
     scan,
-    /** An event of the worker drawn in `figure` arrived now, and its pose is the same. */
-    news(figure) {
-      for (const svg of figure.querySelectorAll('.fg-svg')) {
-        const known = memory.get(svg.dataset.key);
-        if (!known || !figures.has(svg) || isStill(svg)) continue;
-        const now = Date.now();
-        const silent = known.loop === OVER || now - known.heard > HEARD_MS;
-        memory.set(svg.dataset.key, { ...known, heard: now, loop: silent ? now : known.loop });
-        settle(svg);
-      }
-    },
     count: () => figures.size,
     stop() {
       eye.disconnect();

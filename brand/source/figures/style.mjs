@@ -1,11 +1,11 @@
 /**
  * The style of the figures. The rules without a movement are the still poses, and say everything by themselves; the
- * movements lie on top, one group for each name of MOVEMENTS. Every turn ends in the still pose, and none goes on for
- * more than 60 seconds without news. Only `transform` and `opacity` move.
+ * movements lie on top, one group for each name of MOVEMENTS. What is done once ends in the still pose; what goes round
+ * goes on for as long as the state lasts. Only `transform` and `opacity` move. The work of each trade is in work.mjs.
  */
 import { PALETTE } from '../palette.mjs';
 import { MOVEMENTS } from './events.mjs';
-import { KEYS } from './keyframes.mjs';
+import { frames, read, turns } from './score.mjs';
 
 /** Colours of the drawing that change with the light: of the room, and of nobody's skin or clothes. */
 const DAY = '--off:#cfcac4;--on:#f7dfba;--floor:#9b7350;--dim:.96;--grey:.75;--cone:rgb(255 214 130/.62);--edge:none';
@@ -22,7 +22,7 @@ const POSES = `
 .fg-word{font:600 14px/18px var(--font,system-ui,sans-serif);color:var(--ink)}
 ${LIT} :is(.cone,.bulb,.screen,.codeline){opacity:1}${LIT} .fig,.fg-face .fig{filter:none}
 [data-w=asking] .cone{fill:var(--call)}[data-w=asking] .bulb{fill:#f09a5a}[data-w=unknown] .fig{filter:grayscale(1) brightness(var(--dim)) contrast(.65)!important;opacity:.7}
-.f-head,.f-breath{transform-origin:100px 86px}.f-eyes{transform-origin:100px 64.500px}.f-wave{transform-origin:142px 66px}.f-tilt{transform-origin:157px 111px}.f-put{transform-origin:156px 105px}
+.f-head{transform-origin:100px 86px}.f-breath,.f-go,.f-chair{transform-origin:100px 124px}.f-eyes{transform-origin:100px 64.500px}.f-wave{transform-origin:142px 66px}.f-tilt{transform-origin:157px 111px}.f-put,.f-tick{transform-origin:156px 105px}
 .f-reach,.f-cup,[data-gone] .f-go{opacity:0}
 [data-w=working] .f-head{transform:rotate(-3deg)}[data-w=working] .f-look{transform:translate(-1.300px,.9px)}
 [data-w=waiting] .f-head{transform:rotate(4deg)}[data-w=waiting] .f-look{transform:translate(1.400px,.9px)}
@@ -33,36 +33,69 @@ ${LIT} :is(.cone,.bulb,.screen,.codeline){opacity:1}${LIT} .fig,.fg-face .fig{fi
 .fg-sheet{position:absolute;left:0;top:0;z-index:3;width:38px;height:46px;opacity:0;pointer-events:none}
 `;
 
-/** Ten starting points, half a second from each other, so the desks of a room do not move as one. */
-const TURNS = Array.from({ length: 10 }, (_, turn) => `.o${turn}{--o:${turn / 2}}`).join('');
-const ROUND = 'ease-in-out calc(var(--o)*-1s)';
-const BUSY = '[data-live][data-w=working]';
-/** The names of the keyframes that a tool can ask for with a class; part.mjs writes the class. */
-const TOOLS = [...KEYS.matchAll(/@keyframes (w-[a-z0-9]+)/g)].map(([, name]) => name);
-
-/** A worker breathes while it is heard, and the light follows its pose: with the news that gave it that pose. */
-const breath = (state) => `[data-live][data-w=${state}] .f-breath{animation:f-breath 5s ${ROUND} 12 both}[data-live][data-w=${state}] .f-eyes{animation:f-blink 6s ${ROUND} 10 both}`;
-const light = (state) => `[data-w=${state}] :is(.cone,.bulb,.screen,.codeline){transition:opacity .6s}`;
-const alive = (...states) => states.map((state) => breath(state) + light(state)).join('');
-
-/** The rules of each movement, by its name in MOVEMENTS. A hand that goes down has none; the sheet between two desks is moved by motion.mjs. */
-const RULES = {
-  'seat-taken': '[data-move=sit] .f-go{animation:f-sit 1.700s ease-in-out 1 both}[data-move=sit] .f-roll{animation-name:f-rollin}',
-  'worker-busy': `${alive('working')}${BUSY} .f-w{animation:none 6s ${ROUND} 10 both}${BUSY} .f-w.s5{animation-duration:5s;animation-iteration-count:12}${TOOLS.map((name) => `${BUSY} .f-w.a-${name}{animation-name:${name}}`).join('')}
-${BUSY} .f-head{animation:f-nod 6s ${ROUND} 10 both}${BUSY} .f-look{animation:f-read 6s ${ROUND} 10 both}`,
-  'worker-started': `[data-w=working][data-move=sit] :is(.cone,.bulb){animation:f-lamp 1.700s ease-out 1 both}
-${BUSY}[data-move=sit] :is(.f-w,.f-head,.f-look){animation-delay:1.700s;animation-iteration-count:9}${BUSY}[data-move=sit] .f-w.s5{animation-iteration-count:11}`,
-  question: `${alive('asking')}[data-live][data-w=asking] .f-up{animation:f-sway 6s ease-in-out .9s 9 both}[data-live][data-w=asking] .f-wave{animation:f-wave 6s ease-in-out .9s 9 both}
-[data-new][data-w=asking] .f-up{animation:f-raise .9s ease-out 1 both}[data-new][data-live][data-w=asking] .f-up{animation:f-raise .9s ease-out 1 backwards,f-sway 6s ease-in-out .9s 9 forwards}`,
-  'question-closed': '',
-  handoff: `${alive('delivered')}[data-new][data-w=delivered] .f-put{animation:f-put 1.600s ease-in-out 1 both}[data-new][data-w=delivered] .f-reach{animation:f-reach 1.600s ease-in-out 1 both}[data-new][data-w=delivered] .f-ar{animation:f-away 1.600s linear 1 both}[data-new][data-w=delivered] .f-tick{animation:f-tick 1.600s ease-out 1 both}`,
-  'waiting-for-service': `${alive('waiting')}[data-new][data-w=waiting] .f-head{animation:f-glance 2.800s ease-in-out 1 both}[data-new][data-w=waiting] .f-look{animation:f-seek 2.800s ease-in-out 1 both}`,
-  'worker-ended': `${alive('resting', 'stopped')}[data-new][data-w=resting] .f-cup{animation:f-sip 4.200s ease-in-out 1 both}[data-new][data-w=resting] .f-tilt{animation:f-tilt 4.200s ease-in-out 1 both}[data-new][data-w=resting] :is(.f-ar,.f-mug){animation:f-gone 4.200s linear 1 both}[data-new][data-w=resting] .f-head{animation:f-drink 4.200s ease-in-out 1 both}
-[data-new][data-w=stopped] .f-head{animation:f-stop 1.400s ease-in-out 1 both}[data-new][data-w=stopped] .f-breath{animation:f-sink 1.400s ease-in-out 1 both}`,
-  quiet: light('unknown'),
-  'seat-freed': `${light('empty')}[data-move=leave] .f-go{animation:f-leave 1.700s ease-in-out 1 both}[data-move=leave] .f-roll{animation-name:f-rollout}`,
+/** The pieces that a state moves, by their letter in a score. */
+const PIECES = { b: 'breath', n: 'head', e: 'look', r: 'ar', l: 'al', u: 'up', v: 'wave', h: 'hands', g: 'go', c: 'chair', s: 'put', a: 'reach', d: 'ar', k: 'tick', j: 'tray', m: 'mug', p: 'cup', t: 'tilt' };
+const GONE = '0,0,0,1,0';
+/** The still pose of head and eyes where it is not straight, as in POSES. */
+const HOMES = {
+  working: { n: [-3, 0, 0, 1, 1], e: [-1.3, 0.9] }, waiting: { n: [4, 0, 0, 1, 1], e: [1.4, 0.9] }, stopped: { n: [2, 1.5, 0, 1, 1], e: [0, 0.9] },
 };
+const homeOf = (state) => ({ e: [0, 0], ...HOMES[state] });
 
+/**
+ * The rules of one score. Three movements may lie on a piece: what goes round (--l), the breath (--a) and what is done
+ * once (--s), which is on top and gives way when it ends.
+ */
+function scene(name, where, score, { state, once = false, ends = {} } = {}) {
+  const home = homeOf(state);
+  const marks = [...new Set([...score.matchAll(/ ~?([a-z])/g)].map(([, id]) => id))];
+  const { pieces, seconds } = read(`${score}/${once ? '.01' : '.8'}${marks.map((id) => ` ${id}${ends[id] ?? ''}`).join('')}`, home);
+  return Object.entries(pieces).map(([id, line]) => `${frames(`${name}-${id}`, line, { id, seconds })}
+${where}${where.endsWith('.f-roll') ? '' : ' '}.f-${PIECES[id]}{--${once ? 's' : 'l'}:${turns(`${name}-${id}`, seconds, once)}}`).join('\n');
+}
+
+const live = (state) => `[data-live][data-w=${state}]`;
+/** Who has just come sits down first: that is another movement. */
+const fresh = (state) => `[data-new][data-w=${state}]:not([data-move])`;
+/** Who is heard breathes, and blinks; the light follows the pose. */
+const breath = (state, seconds = 4.7) => `${live(state)} .f-breath{--a:f-air ${seconds}s ease-in-out infinite both}${live(state)} .f-eyes{--l:f-blink 5.3s linear infinite both}`;
+const light = (state) => `[data-w=${state}] :is(.cone,.bulb,.screen,.codeline){transition:opacity .6s}`;
+const AIR = '@keyframes f-air{0%,100%{transform:none}42%,52%{transform:translateY(-.7px) scale(.994,1.024)}}@keyframes f-blink{0%,54%,57.5%,61%,100%{transform:none}55.5%,56.200%,59.200%{transform:scaleY(.08)}}@keyframes f-lamp{0%,70%{opacity:0}100%{opacity:1}}';
+
+const RULES = {
+  /* comes in three steps, goes up on its chair, and the chair takes the weight; who uses a wheelchair rolls in and brakes */
+  'seat-taken': `${scene('sit', '[data-move=sit]', '/0 g-3,-12,56,1,0 n6 e-1.6,.4 r-16 l14/.22 g-6,-18,44 r18 l-16/.2 g-3,-12,33 n2/.22 g-6,-19,20 r-16 l16/.2 g-2,-13,9/.26 g1,-20,0,1.03 r14 l-14 n-3/.24! g0,1.5,0,.93 n7,2/.2 c0,1.2/.02 g0,-1,0,1.02 n-2/.3 g c', { once: true })}
+${scene('in', '[data-move=sit] .f-roll', '/0 g0,0,58,1,0/.25 g-2,0,46/1 g2.5/.3 g-1.2/.3 g', { once: true })}`,
+  'worker-busy': `${breath('working')}${light('working')}`,
+  /* takes a breath, comes to the tool with both hands, and only then begins */
+  'worker-started': `${scene('start', fresh('working'), '/0 h0,6,14 b1,1.5 n4,1 e.6,.5/.28 h0,8,16 b3,-3 n1,-1/.42 h0,-5,2 b-5,1 n-8,1 e/.25 h b n', { state: 'working', once: true })}
+${scene('again', `[data-from=stopped]${fresh('working')}`, '/0 b0,3 n6,3 e0,.9/.3 b0,3.5 n8,3/.5 b4,-4 n0,-2 e0,-.6/.35 b-4,1 n-7,1 e/.25 b n', { state: 'working', once: true })}
+[data-w=working][data-move=sit] :is(.cone,.bulb){--s:f-lamp 2.200s ease-out 1 backwards}`,
+  /* the hand goes back, then up in an arc, a little too far, and stays; every few seconds the fingers call again */
+  question: `${breath('asking')}${light('asking')}
+${scene('call', live('asking'), '/1 b0,-1/.3 u8 v18 n4 b1.5,-2/.3 u-5 v-18/.3 u7 v16/.3 u-4 v-14 n3/.45 u v b0,-1/1.7 n b/.5 n7 e1.4,.2/.8/.5 n-3 e-1,.2/.6/.4 n e/1', { state: 'asking' })}
+${scene('raise', fresh('asking'), '/0 u72 v30 n-4 e-1.3,.9 b-2/.18 u80 v36 b-3,2 n-6/.44 u-12 v-26 b2,-4 n5 e0,-.4/.2 u5 v12 b0,-1/.2 u-2 v n e/.18 u b', { state: 'asking', once: true })}`,
+  /* the hand comes down, and the work goes on */
+  'question-closed': scene('down', `[data-from=asking]${fresh('working')}`, '/0 r-128 n3 b1,-2/.5! r14 b-2,1.5 n-7/.22 r-6/.2 r b n', { state: 'working', once: true }),
+  /* takes the sheet over in an arc, lays it down, ticks it, and nods */
+  handoff: `${breath('delivered')}${light('delivered')}
+${scene('look', live('delivered'), '/4.5/.8 n7 e1.5,.9 b2/1/.9 n-4 e-1,0 b/1.2/.7 n e/3', { state: 'delivered' })}
+${scene('give', fresh('delivered'), '/0 s-14,12,-15,1,0 a52,0,0,1,0 d0,0,0,1,1 k0,0,0,.2,0 b-2 n-4 e-1.3,.9/.14 s-14,11,-15,1,1 a52,0,0,1,1 d0,0,0,1,0/.52 s-9,-16,-4 a-34 b5,-2 n9,-1 e1.6,.3/.12/.26! s3,1.5 a5 b6,1 n10,1 e1.6,.9 j0,1/.14 s-1,-.5 a0 j/.12 s0/.12 k0,0,0,.2,0/.2 k-6,-1,0,1.35,1/.16 k0/.1 d0,0,0,1,0 a0/.4 a48,0,-8,1,0 d0,0,0,1,1 b1 n-2 e0,0/.18 n7,2/.2 n-1/.25 n b', { state: 'delivered', once: true, ends: { a: GONE } })}`,
+  /* turns to the empty tray, looks, looks up, and the fingers drum */
+  'waiting-for-service': `${breath('waiting')}${light('waiting')}
+${scene('wait', live('waiting'), '/.9/.6 n9,1 e1.7,1 b4/.9/.55 n-3 e-.8,-.7 b-1,-1/.9/.5 n6 e1.6,.7 b2/.2 r-13/.1! r3/.14 r-13/.1! r3/.14 r-13/.1! r3/.9 b3,1.5 n8,2/.4/.5 b n e r/1.6', { state: 'waiting' })}
+${scene('turn', fresh('waiting'), '/0 n-5 e-1.3,.9 b-3/.16 n-8 b-4/.5 n11,1 e1.8,1 b6/.5/.3 n b e', { state: 'waiting', once: true })}`,
+  /* a sip when all went well; the shoulders go down when not */
+  'worker-ended': `${breath('resting', 5.4)}${breath('stopped', 6.2)}${light('resting')}${light('stopped')}
+${scene('rest', live('resting'), '/3.4/.9 n7 e1.4,-.2 b2/1.5/1 n-6 e-1.3,0 b-1.5/1.4/.8 n b e/3', { state: 'resting' })}
+${scene('sip', fresh('resting'), '/0 p0,0,0,1,0 t0 d0,0,0,1,1 m0,0,0,1,1/.3 p0,0,0,1,0 n5 e1.5,.9 b2/.02 p0,0,0,1,1 d0,0,0,1,0 m0,0,0,1,0/.16 p2/.75 p-112,1,-9 t106 n1 e0,.6 b0,-1/.3 p-118,0,-11 t92 n-7,-1 e0,-.3 b-3,-1/.35 p-115,1,-10 t100/.35 p-118,0,-11 t90/.25/.85 p3 t-4 n5,1 e1.4,.9 b1,1/.14 p0 t0/.12/.02 p0,0,0,1,0 d0,0,0,1,1 m0,0,0,1,1/.35 b0,-3 n-1,-1 e0,-.4/.6 b0,1.5 n2,1/.35 b n e', { state: 'resting', once: true, ends: { p: GONE } })}
+${scene('halt', fresh('stopped'), '/0 b-2 n-4,0 e-1.3,.9 l-14 r12/.3 b1,-3 n-1,-1.5 e0,-.4 l4 r-4/.75 b0,3 n6,4 e0,.9 l0 r0/.5 b0,3/.5 b n', { state: 'stopped', once: true })}`,
+  quiet: light('unknown'),
+  /* leans forward, gets up, pushes the chair back and goes */
+  'seat-freed': `${light('empty')}
+${scene('leave', '[data-move=leave]', '/0/.28 g-2,0,0,.94 n6 b0/.32 g2,-17,0,1.03 n-2 c0,0,-4/.2 g0,-14 c2,0,-3/.22 g5,-19,14 n5 r-16 l14 c/.2 g3,-13,26 r16 l-14/.22 g5,-19,40/.22 g3,-13,56,1,0', { once: true, ends: { g: '3,-13,56,1,0' } })}
+${scene('out', '[data-move=leave] .f-roll', '/0/.3 g2.5,0,-3/1.1 g-2,0,46/.25 g0,0,58,1,0', { once: true, ends: { g: '0,0,58,1,0' } })}`,
+};
 /**
  * The whole sheet. `themes` says how a page shows each theme (light is the one without a mark), and `still` what an
  * ancestor carries when a person has stopped the movements. The computer's own setting for less motion does the same,
@@ -72,7 +105,9 @@ export function figureStyle({ themes = { dark: '[data-look=dark]' }, still = '[d
   const themed = Object.entries(themes).map(([theme, mark]) => `:is(${mark} .fg,${mark}.fg){${colours(theme)}}`).join('\n');
   const moves = Object.keys(RULES).filter((name) => Object.hasOwn(MOVEMENTS, name)).map((name) => `/* ${name} */${RULES[name]}`).join('\n');
   const none = 'animation:none!important;transition:none!important';
-  return `.fg{${colours('light')}}\n${themed}${POSES}${TURNS}\n${KEYS}\n${moves}
+  return `.fg{${colours('light')}}\n${themed}${POSES}
+.fg :is([data-part],.cone,.bulb){--l:none;--a:none;--s:none;animation:var(--l),var(--a),var(--s);animation-composition:replace,add,replace}
+${AIR}\n${moves}
 ${still} .fg *,.fg${still} *,${still} .fg-sheet{${none}}
 @media (prefers-reduced-motion:reduce){.fg:not(${moving},${moving} *) *,.fg-sheet:not(${moving} *){${none}}}
 `;
