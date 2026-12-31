@@ -4,6 +4,7 @@
  *
  *   of(task)                   every answer of this task as the step takes it (interface 1.3): `{ file, approval, valid }`. It throws when nobody can say
  *   latest(taskId)             asks the platform for the answers that others gave or took back, before a phase starts: 'ok', or why nobody can say.
+ *                              `gone` when an answer that is known here is not on the platform any more: then no approval holds
  *                              A task that is only here, or that is not here any more, needs no question
  *   look(task)                 all that the page shows: see approval-look.mjs
  *   approve(task, seen)        a yes to the version that was seen, and to no other

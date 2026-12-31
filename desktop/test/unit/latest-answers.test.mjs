@@ -61,6 +61,53 @@ describe('the branches of a task on the platform', { skip: process.platform === 
     assert.deepEqual([await s.latest(), s.git('rev-parse', TIP)], ['gone', s.first]);
   });
 
+  describe('a withdrawal that this clone knows is never forgotten', () => {
+    /** The yes was merged, and it was taken back on the branch of the analysis. `more` is what the main branch has beside the yes. */
+    async function takenBack(more = {}) {
+      const s = await open();
+      await s.tell('main', { [PATH]: whole(), [`${FOLDER}/1.json`]: 'yes', ...more });
+      const known = await s.tell('analysis/70', { [`${FOLDER}/2.json`]: 'withdrawn' });
+      assert.deepEqual([await s.latest(), await s.names()], ['ok', ['1.json', '2.json']]);
+      return { ...s, known, there: (...args) => s.git('--git-dir', s.remote, 'update-ref', ...args) };
+    }
+    const stays = async (s) => assert.deepEqual([await s.latest(), await s.names(), s.git('rev-parse', TIP)], ['gone', ['1.json', '2.json'], s.known]);
+
+    test('when the branch that has it is deleted there, and the main one has only the yes', async () => {
+      const s = await takenBack();
+      s.there('-d', 'refs/heads/analysis/70');
+      await stays(s);
+      await stays(s);
+    });
+
+    test('when the branch is made again or moved back without it', async () => {
+      const s = await takenBack();
+      s.there('refs/heads/analysis/70', s.first);
+      await stays(s);
+    });
+
+    test('when another answer has its number', async () => {
+      const s = await takenBack({ [`${FOLDER}/2.json`]: 'another yes' });
+      s.there('-d', 'refs/heads/analysis/70');
+      await stays(s);
+    });
+
+    test('and once the main branch has it too, the branch can go', async () => {
+      const s = await takenBack({ [`${FOLDER}/2.json`]: 'withdrawn' });
+      s.there('-d', 'refs/heads/analysis/70');
+      assert.deepEqual([await s.latest(), await s.names(), s.refs()], ['ok', ['1.json', '2.json'], ['refs/heads/analysis/70']]);
+    });
+  });
+
+  test('answers that were on the main branch are not forgotten when it is written anew', async () => {
+    const s = await open();
+    const before = s.git('rev-parse', 'refs/heads/main');
+    await s.tell('main', { [PATH]: whole(), [`${FOLDER}/1.json`]: 'yes', [`${FOLDER}/2.json`]: 'withdrawn' });
+    s.git('--git-dir', s.remote, 'update-ref', '-d', 'refs/heads/analysis/70');
+    assert.equal(await s.latest(), 'ok');
+    s.git('--git-dir', s.remote, 'update-ref', 'refs/heads/main', before);
+    assert.deepEqual([await s.latest(), await s.names()], ['gone', ['1.json', '2.json']]);
+  });
+
   test('without an answer of the platform nothing is known, and nothing moves', async () => {
     const s = await open();
     await s.tell('analysis/70', { [`${FOLDER}/2.json`]: 'withdrawn' });

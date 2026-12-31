@@ -2,13 +2,14 @@
  * Asks the platform where the branch of an analysis and the main branch are now, and brings both here, as `git fetch` does for these two alone.
  * Without it an answer that a colleague took back is seen only after somebody runs that command.
  *
- *   bring(project, key)   'ok' when both are as the platform said in this call; `gone` when the branch is not there any more and the main
- *                         branch has no analysis of this task; any other word of main-branch-file.mjs is why nobody can say
+ *   bring(project, key)   'ok' when both are as the platform said in this call; `gone` when the platform does not have any more what this clone
+ *                         knows: the branch, and no analysis on the main one, or an answer to it, such as a withdrawal. Then nothing
+ *                         moves. Any other word of main-branch-file.mjs is why nobody can say
  *
  * What the platform names is fetched into a repository of our own, empty but for the commits that are here already, over the store of objects of
  * the project. So nothing of the project runs, and only what is new comes. Then the two notes of the clone, `refs/remotes/origin/…`, go
  * from where they were to where the platform is. No branch of the person moves, and no file. After a merge that took the branch away,
- * its note goes as with `git fetch --prune`: the answers are then those of the main branch.
+ * its note goes as with `git fetch --prune`: the answers are then those of the main branch, when it has every one that is known here.
  */
 import { constants } from 'node:fs';
 import { copyFile, mkdtemp, rm } from 'node:fs/promises';
@@ -59,6 +60,16 @@ async function move(git, { name, from, to }) {
   if (code !== 0 && await tipOf(git, name) !== to) stop('not-fetched');
 }
 
+/**
+ * Whether each answer that is read here now is still read once the notes have moved: the same file with the same bytes. Answers are never
+ * changed or deleted, so one that is missing was lost with its branch, and without it a yes that was taken back would hold again.
+ */
+async function hasAllAnswers(own, folder, before, after) {
+  const answersAt = async (commit) => (commit ? (await whole(own('ls-tree', '-r', commit, '--', `${folder}/approvals/`))).split('\n').filter(Boolean) : []);
+  const [known, there] = [await answersAt(before), new Set(await answersAt(after))];
+  return known.every((one) => there.has(one));
+}
+
 async function bringInto(copy, { start, git, project, key, protocols, networkMs, signIn }) {
   const [main, address, { common, format, prefix }] = [await mainOf(git), await addressOf(git, protocols), await placeOf(git)];
   const branch = branchOf(key);
@@ -74,7 +85,9 @@ async function bringInto(copy, { start, git, project, key, protocols, networkMs,
   const moves = [{ name: main.branch, from: main.commit, to: there.main }, { name: branch, from: tip, to: there.tip }].filter(({ from, to }) => from !== to);
   const wanted = moves.filter(({ to }) => to);
   if (wanted.length > 0) await fetchAll({ ask, own }, wanted, [main.commit, tip]);
-  if (tip && !there.tip && (await whole(own('ls-tree', '--name-only', there.main, '--', `${prefix}${folderOf(key)}`))) === '') return 'gone';
+  const folder = `${prefix}${folderOf(key)}`;
+  if (tip && !there.tip && (await whole(own('ls-tree', '--name-only', there.main, '--', folder))) === '') return 'gone';
+  if (!await hasAllAnswers(own, folder, tip ?? main.commit, there.tip ?? there.main)) return 'gone';
   const signed = start(['-C', project], { env: SIGNED });
   for (const one of moves) await move(signed, one);
   return 'ok';
