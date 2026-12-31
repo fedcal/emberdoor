@@ -4,7 +4,8 @@
  *   openTaxPack(root, { jurisdiction, on })   { pack, data, name, unmeasured: [] }
  *   covered()                                 the jurisdictions a pack exists for
  *
- * A jurisdiction without a pack is said to be not covered. A pack whose day to be read again has passed is
+ * A jurisdiction without a pack is said to be not covered, in the words of the kernel's coverage() (M112), and `notes` holds what to
+ * ask an adviser there. A pack whose day to be read again has passed is
  * not used: a list copied from a law gets old without anybody touching it. Both are "could not measure".
  */
 
@@ -45,7 +46,10 @@ export function openTaxPack(root, { jurisdiction, on = kernel.today(), packsDir 
   const pack = loaded.packs.find((p) => p.key === `tax/${id}`);
   const broken = loaded.problems.find((p) => path.basename(p.file, '.json') === id && p.level === 'error');
   if (broken) return nothing(`the tax pack ${id} cannot be used: ${kernel.brief(broken.message)}`);
-  if (!pack) return nothing(`not covered: no tax pack exists for ${kernel.brief(wanted)}, so none of its rules was checked. Covered: ${covered(packsDir).join(', ')}`);
+  if (!pack) {
+    const [none] = kernel.coverage({ kind: 'tax', jurisdictions: [code], on, loaded }).rows;
+    return { ...nothing(`not covered: ${kernel.brief(none.message)}. ${none.limitation ?? ''} Covered: ${covered(packsDir).join(', ')}`), notes: (none.questions ?? []).map((q) => `ask an adviser there: ${q}`) };
+  }
   const resolved = kernel.resolvePack(loaded, pack.key);
   const old = outOfDate(resolved.data, resolved.chain, on);
   return old.length ? nothing(...old) : { pack: resolved, data: resolved.data, name: pack.header.name, unmeasured: [] };

@@ -104,6 +104,8 @@ and finds two rows with the same issuer, series, number and rate, also when the 
 An intent is not an invoice: nothing is issued.
 
 For what the EU, Italy, the United Kingdom and the United States add, see [Prepare invoices and tax facts](/en/how-to/prepare-invoices-and-tax-facts/).
+For any other country the answer is "not covered" with exit 2 and the questions for an adviser there. The rules of a neighbour are never
+used instead.
 
 ## A draft for the accountant
 

@@ -136,6 +136,16 @@ test('042.2: the cost statement of a funded project is kept, and its three check
   assert.match(doc.limitations.join(), /1 cost is dated outside/);
 });
 
+test('042.2: the files behind the statement go into one folder, each with its fingerprint', () => {
+  const p = project('funded-project-q1');
+  assert.equal(p.run('cost-statement-check.mjs', ...Q1, '--engagement', 'example-2026').code, 0);
+  const r = p.core('evidence-pack.mjs', '--engagement', 'example-2026', '--out', 'pack-q1');
+  assert.equal(r.code, 0, r.all);
+  const index = fs.readFileSync(p.file('pack-q1/index.json'), 'utf8');
+  for (const name of ['documents/hosting.txt', 'documents/licence.txt', 'grant-timesheets.json']) assert.ok(index.includes(name), name);
+  assert.equal(p.core('evidence-pack.mjs', '--verify', 'pack-q1').code, 0);
+});
+
 test('042.2: hours over the limit stop the statement, and a period nobody gave is asked', () => {
   const p = project('funded-project-q1');
   assert.equal(p.run('cost-statement-check.mjs', '--on', '2026-04-10', '--workpaper').code, 2);

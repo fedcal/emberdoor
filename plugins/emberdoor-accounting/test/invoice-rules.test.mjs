@@ -163,7 +163,12 @@ test('nobody said what is special about the sale: 2, never a pass; a word the pa
 test('a jurisdiction with no pack is said to be not covered: 2; so is no jurisdiction at all', () => {
   const r = check(month('eu-invoices'), '--jurisdiction', 'ch');
   assert.equal(r.exit, 2);
-  assert.match(r.said, /not covered: no tax pack exists for ch/);
+  assert.match(r.report.unmeasured.join(), /not covered: no tax pack for CH: none of its rules was checked\. No tax pack covers CH, so no rule of CH was checked/, 'in the words of the kernel');
+  assert.equal(r.report.notes.filter((n) => /^ask an adviser there: .*CH.*\?$/.test(n)).length, 4, 'the questions, and no analysis');
+  assert.deepEqual(r.rules.filter((rule) => rule !== 'missing-detail'), r.rules, 'no rule of another country was used');
+  const india = check(month('eu-invoices'), '--jurisdiction', 'IN');
+  assert.equal(india.exit, 2);
+  assert.match(india.said, /no tax pack for IN/);
   const m = month('eu-invoices');
   m.config({ version: 1 });
   assert.equal(check(m).exit, 2);

@@ -106,6 +106,8 @@ imponibile e imposta, e trova due righe con lo stesso emittente, serie, numero e
 l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene emesso nulla.
 
 Per ciò che aggiungono l'UE, l'Italia, il Regno Unito e gli Stati Uniti, vedi [Preparare fatture e dati fiscali](/it/how-to/prepare-invoices-and-tax-facts/).
+Per ogni altro paese la risposta è «non coperto», con uscita 2 e le domande per un consulente di quel paese. Le regole di un paese vicino
+non vengono mai usate al loro posto.
 
 ## Una bozza per il commercialista
 
