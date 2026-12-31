@@ -142,6 +142,19 @@ oscurato a volte si può ricavare dal totale e dagli altri gruppi. Una percentua
 che coincide per caso con un altro valore passa. Il brief di ricerca, il controllo del questionario
 e la scheda dei dati dello studio non sono stati realizzati.
 
+## Interviste
+
+`synthesise-interviews` prepara un piccolo studio e scrive osservazioni che citano ciò che le persone hanno detto. `insight-lint.mjs` apre
+ogni trascrizione e cerca le parole alla riga o al minuto indicati.
+
+```bash
+node scripts/insight-lint.mjs study/checkout.json
+```
+
+Esce con `1` quando una citazione non è lì, quando dietro un'osservazione ci sono troppe poche persone, quando il piano è venuto dopo una
+sessione, o quando un partecipante è scritto con il nome. Esce con `2` quando non può leggere una trascrizione, o finché
+`research.insights` non è impostato, per esempio `{ "minExcerpts": 3, "minParticipants": 2 }`. Non stampa mai una citazione.
+
 ## Hook
 
 <!-- gen:hooks:start -->

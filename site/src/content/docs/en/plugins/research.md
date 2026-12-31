@@ -142,6 +142,19 @@ sometimes be worked out from the total and the other groups. A typed percentage 
 equal another figure passes. The research brief, the questionnaire check and the study data sheet
 are not built.
 
+## Interviews
+
+`synthesise-interviews` plans a small study and writes insights that quote what people said. `insight-lint.mjs` opens each transcript and
+looks for the words at the line or time given.
+
+```bash
+node scripts/insight-lint.mjs study/checkout.json
+```
+
+It exits `1` when an excerpt is not there, when too few people stand behind an insight, when the plan came after a session, or when a
+participant is written as a name. It exits `2` when it cannot read a transcript, or while `research.insights` is not set, for example
+`{ "minExcerpts": 3, "minParticipants": 2 }`. It never prints an excerpt.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

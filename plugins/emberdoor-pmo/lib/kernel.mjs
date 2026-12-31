@@ -24,7 +24,9 @@ const MODULES = {
   'register-values.mjs': ['normal', 'valueProblems'],
   'reserved-acts.mjs': ['noticesFor'],
   'parse/index.mjs': ['parseCsv'],
-  'emberdoor.mjs': ['config', 'paths', 'validate'],
+  'contract-rules.mjs': ['artifactProblems'],
+  'safe-git.mjs': ['runGit'],
+  'emberdoor.mjs': ['config', 'paths'],
 };
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */
@@ -49,7 +51,8 @@ export async function loadKernel(opts = {}) {
     for (const n of names) out[n] = mod[n];
   }
   /** What is wrong with a contract artifact, as a list; empty when it is valid. */
-  out.contractProblems = (name, data) => out.validate(JSON.parse(fs.readFileSync(path.join(lib, '..', 'schemas', `${name}.schema.json`), 'utf8')), data);
+  const dir = path.join(lib, '..', 'schemas');
+  out.contractProblems = (name, data) => out.artifactProblems(name, { dir, schema: JSON.parse(fs.readFileSync(path.join(dir, `${name}.schema.json`), 'utf8')) }, data);
   return out;
 }
 
@@ -57,7 +60,7 @@ export async function loadKernel(opts = {}) {
 function ownDescriptions(kernel, root) {
   const registers = new Map();
   const dir = path.join(PLUGIN_ROOT, 'registers');
-  for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+  for (const name of (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => f.endsWith('.json'))) {
     const file = path.join(dir, name);
     const d = JSON.parse(fs.readFileSync(file, 'utf8'));
     registers.set(d.id, { d, plugin: path.basename(PLUGIN_ROOT), file });

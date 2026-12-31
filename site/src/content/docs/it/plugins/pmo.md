@@ -159,6 +159,23 @@ La skill viene eseguita da `requirements-analyst` (modello `opus`). `--check-onl
 
 Ogni oggetto in output è un `requirement.v1` con `id`, `kind`, `title`, `userStory`, `acceptanceCriteria[]`, `priority`, `tracesTo[]` e `owner`.
 
+## Un cambiamento che altri reparti devono conoscere
+
+Un requisito o una voce del backlog che tocca un prezzo, dati personali, un mercato o una politica nomina i reparti che devono agire, in un
+[manifesto `change-impact.v1`](/it/how-to/trace-a-change/). `write-requirements`, `roadmap` e `groom-backlog` eseguono lo stesso controllo:
+
+```bash
+node scripts/impact-gate.mjs requirements.json --changes changes
+```
+
+| Uscita | Significato |
+|---|---|
+| 0 | Ogni voce che tocca uno dei quattro cita un manifesto valido (`impact:CHG-7`), oppure dice `impact:none: <perché>`, che viene stampato |
+| 1 | Una voce è respinta: nessun manifesto, uno non valido, o uno che riguarda un altro cambiamento |
+| 2 | Impossibile misurare: nessun file, nessuna voce, o un manifesto che non si può leggere |
+
+Trova gli argomenti dalle parole, in inglese e in italiano. Una voce che lo dice con altre parole non viene vista, quindi le skill lo chiedono anche.
+
 ## Hook
 
 <!-- gen:hooks:start -->

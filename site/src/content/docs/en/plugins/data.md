@@ -118,6 +118,24 @@ Output: `docs/data/orders.profile.md` (ecosystem, provenance, per-column table, 
 
 Output: `.emberdoor/runbooks/churn-monitoring.md` (what is monitored, thresholds and method, who is alerted, which retrain or rollback each alert triggers), `docs/models/churn.production.md` (target, packaging, lockfile location, reproducibility test, runbook link) and a `plan.v1` at `.emberdoor/blackboard/<wave>/productionise-notebook.json`. The input model card is `docs/models/<model>.card.md`.
 
+## Experiments
+
+`run-experiment` writes an A/B test down before it starts, and reads it only when it is over.
+
+```bash
+node scripts/readout.mjs experiments/signup.json --size
+node scripts/readout.mjs experiments/signup.json --export exports/signup.csv
+```
+
+| Exit | Meaning |
+|---|---|
+| 0 | The effect and its interval |
+| 1 | The registration was committed on or after the first day, changed after its commit, or names too few units for its effect |
+| 2 | No verdict: fewer units than registered, still running, or an export that is not one row for each unit |
+
+You choose the significance and the power: neither has a default. The script compares two variants, by a share or by a mean. It never
+prints an effect before the registered size, and it does not know whether the units were assigned at random.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

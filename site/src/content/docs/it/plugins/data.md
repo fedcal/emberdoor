@@ -118,6 +118,24 @@ Output: `docs/data/orders.profile.md` (ecosistema, provenienza, tabella per colo
 
 Output: `.emberdoor/runbooks/churn-monitoring.md` (che cosa si monitora, soglie e metodo, chi viene avvisato, quale riaddestramento o rollback innesca ogni allarme), `docs/models/churn.production.md` (destinazione, packaging, posizione del lockfile, test di riproducibilità, link al runbook) e un `plan.v1` in `.emberdoor/blackboard/<wave>/productionise-notebook.json`. La model card in ingresso è `docs/models/<model>.card.md`.
 
+## Esperimenti
+
+`run-experiment` scrive un test A/B prima che cominci, e lo legge solo quando è finito.
+
+```bash
+node scripts/readout.mjs experiments/signup.json --size
+node scripts/readout.mjs experiments/signup.json --export exports/signup.csv
+```
+
+| Uscita | Significato |
+|---|---|
+| 0 | L'effetto e il suo intervallo |
+| 1 | La registrazione è stata salvata in git il primo giorno o dopo, è cambiata dopo, o prevede troppe poche unità per il suo effetto |
+| 2 | Nessun verdetto: meno unità di quelle registrate, test ancora in corso, o un file che non ha una riga per ogni unità |
+
+Significatività e potenza le scegli tu: nessuna delle due ha un valore predefinito. Lo script confronta due varianti, su una quota o su una
+media. Non stampa mai un effetto prima della dimensione registrata, e non sa se le unità sono state assegnate a caso.
+
 ## Hook
 
 <!-- gen:hooks:start -->

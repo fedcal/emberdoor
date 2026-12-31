@@ -64,6 +64,8 @@
   "emberdoor-business:deliberate-decision": "\"Do we raise the price in spring?\"",
   "emberdoor-business:run-premortem": "docs/adr/0042-raise-the-price.md",
   "emberdoor-business:check-change-message": "comms/facts.md \"comms/audience-*.md\"",
+  "emberdoor-data:run-experiment": "experiments/signup.json --export exports/signup.csv",
+  "emberdoor-research:synthesise-interviews": "study/checkout.json --check",
   "emberdoor-tax:prepare-tax-questions": "2026",
   "emberdoor-economics:ai-spend-report": "--since 2026-11-01 --until 2026-11-30",
   "emberdoor-economics:budget-tracking": "review --period 2026-11",

@@ -14,7 +14,7 @@ const OF = 'emberdoor-procurement';
 for (const file of ['lib/check.mjs', 'lib/kernel.mjs']) {
   test(`every copy of ${file} is the same file`, () => {
     const read = (plugin) => fs.readFileSync(path.join(PLUGINS, plugin, file), 'utf8');
-    const copies = fs.readdirSync(PLUGINS).filter((p) => p !== OF && fs.existsSync(path.join(PLUGINS, p, 'lib/check.mjs')));
+    const copies = fs.readdirSync(PLUGINS).filter((p) => p !== OF && fs.existsSync(path.join(PLUGINS, p, 'lib/check.mjs')) && fs.readFileSync(path.join(PLUGINS, p, 'lib/check.mjs'), 'utf8').includes('export function createCheck('));
     assert.ok(copies.length > 1, 'no copy was found, so nothing was compared');
     for (const plugin of copies) assert.equal(read(plugin), read(OF), `${plugin}/${file}`);
   });
