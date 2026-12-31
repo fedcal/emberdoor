@@ -124,6 +124,8 @@ emberdoor — Emberdoor for Claude Code
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor plan lint <plan.json> what can be computed about a plan.v2: a task with no test, a step that cannot be run, a
                                 task against a recorded decision (exit 0 none, 1 findings, 2 could-not-measure)
+  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it; plan done <plan.json> <task>
+                                writes it in the ledger (exit 0, 1 stuck or refused, 2 could-not-measure)
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
@@ -276,7 +278,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 152 files, 21 entries)
+  ok   hook integrity: match (emberdoor-core: 153 files, 21 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -352,6 +354,20 @@ The comparison with the decisions reads the titles of the active facts, and only
 words, such as "does not depend on X" or "Y, not X". It does not understand meaning: the last line says how many
 decisions were compared and how many need a reader. A task that names the fact id has dealt with it. A task that changes
 documents only needs a check, not a test.
+
+## `emberdoor plan next` and `emberdoor plan done`
+
+They keep the place in a `plan.v2`, so a run that was cut short goes on where it stopped.
+
+| Command | Does | Exit |
+|---|---|---|
+| `plan next <plan.json> [--json]` | prints the first task that is not done and waits for nothing, and the line that closes it | 0 a task, or the plan is complete; 1 stuck; 2 could not measure |
+| `plan done <plan.json> <task id>` | writes the task in the ledger, `.emberdoor/scratch/plans/` | 0 written, 1 refused, 2 could not measure |
+
+The line that closes a task is `( its check ) && emberdoor plan done ...`, for a POSIX shell. The entry is written only if the check ended
+with 0, and the check stays in sight of the shell gates. Running `plan done` by itself writes the entry too: the ledger
+says where a run is, it does not prove that the work is right. A task changed after it was done is to be done again.
+The `emberdoor-execute-plan` workflow uses both commands, with a new agent for each task.
 
 ## `emberdoor impact`
 

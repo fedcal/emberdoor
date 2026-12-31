@@ -115,6 +115,8 @@ emberdoor — Emberdoor for Claude Code
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor plan lint <plan.json> what can be computed about a plan.v2: a task with no test, a step that cannot be run, a
                                 task against a recorded decision (exit 0 none, 1 findings, 2 could-not-measure)
+  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it; plan done <plan.json> <task>
+                                writes it in the ledger (exit 0, 1 stuck or refused, 2 could-not-measure)
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
@@ -269,7 +271,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 152 files, 21 entries)
+  ok   hook integrity: match (emberdoor-core: 153 files, 21 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -348,6 +350,20 @@ Il confronto con le decisioni legge i titoli dei fatti attivi, e solo quelli che
 "non usiamo X" o "Y, non X". Non capisce il significato: l'ultima riga dice quante decisioni sono state confrontate e
 quante richiedono un lettore. Un'attività che nomina l'id del fatto lo ha già affrontato. Un'attività che cambia solo
 documenti richiede un controllo, non un test.
+
+## `emberdoor plan next` e `emberdoor plan done`
+
+Tengono il segno in un `plan.v2`, così un'esecuzione interrotta riprende da dove si era fermata.
+
+| Comando | Cosa fa | Uscita |
+|---|---|---|
+| `plan next <plan.json> [--json]` | stampa la prima attività non finita che non aspetta nulla, e la riga che la chiude | 0 un'attività, o il piano è completo; 1 bloccato; 2 non misurabile |
+| `plan done <plan.json> <id attività>` | scrive l'attività nel registro, `.emberdoor/scratch/plans/` | 0 scritta, 1 rifiutata, 2 non misurabile |
+
+La riga che chiude un'attività è `( il suo controllo ) && emberdoor plan done ...`, per una shell POSIX. La voce viene scritta solo se il
+controllo è finito con 0, e il controllo resta visibile ai gate della shell. Anche `plan done` da solo scrive la voce: il
+registro dice a che punto è un'esecuzione, non prova che il lavoro sia giusto. Un'attività cambiata dopo essere stata
+finita è da rifare. Il workflow `emberdoor-execute-plan` usa i due comandi, con un agente nuovo per ogni attività.
 
 ## `emberdoor impact`
 

@@ -16,9 +16,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { activeFacts, emberdoorInitialised, loadSchema, oneLine, validate } from './emberdoor.mjs';
+import { markDone, nextTask } from './plan-ledger.mjs';
 import { isNonCode, loadStacks } from './stacks.mjs';
 
-const USAGE = 'usage: emberdoor plan lint <plan.json> [--json]';
+const USAGE = 'usage: emberdoor plan lint|next <plan.json> [--json]\n       emberdoor plan done <plan.json> <task id>';
 const TYPES = new Set(['decision', 'constraint', 'convention', 'glossary']);
 const NOT = String.raw`(?:does not|do not|doesn't|don't|must not|may not|cannot|can't|will not|is not|are not|never|no longer(?!\s+than)|non|mai)`;
 /** Verbs that only say "have it": the thing alone is then what is rejected. */
@@ -105,17 +106,38 @@ export function lintPlan(plan, facts = []) {
   return { findings: [...out, ...findings], compared, unread };
 }
 
+/** `plan next` and `plan done`: exit 0 done or something to do, 1 stuck or refused, 2 not measured. */
+function ledgerCommand(sub, { file, id, plan, root, json, out, errOut, cannot }) {
+  try {
+    if (sub === 'done') {
+      const r = markDone(root, file, plan, id);
+      if (r.problem) return cannot(r.problem);
+      if (r.refused) { errOut(`plan done: not recorded: ${oneLine(r.refused)}`); return 1; }
+      out(r.already ? `${oneLine(id)} was already recorded` : `${oneLine(id)} recorded`);
+      return 0;
+    }
+    const next = nextTask(root, file, plan);
+    if (json) out(JSON.stringify(next, null, 2));
+    else {
+      const count = `${next.done.length} of ${next.total} task(s) done`;
+      out(next.state === 'complete' ? `${count}: the plan is complete, run its closing checks` : next.state === 'stuck' ? `${count}: stuck, ${oneLine(next.why)}` : `${count}\nnext: ${oneLine(next.task.id)}  ${oneLine(next.task.title)}\nwhen it is finished: ${oneLine(next.finish)}`);
+    }
+    return next.state === 'stuck' ? 1 : 0;
+  } catch (e) { return cannot(`the ledger cannot be read or written: ${oneLine(e.message)}`); }
+}
+
 export function planCommand(args, { root, out = console.log, errOut = console.error } = {}) {
   const json = args.includes('--json');
   const [sub, file, ...rest] = args.filter((a) => a !== '--json');
-  if (sub !== 'lint' || !file || rest.length || file.startsWith('-')) { errOut(USAGE); return 2; }
-  const cannot = (why) => { errOut(`plan lint: could not measure: ${why}`); return 2; };
+  if (!['lint', 'next', 'done'].includes(sub) || !file || rest.length !== (sub === 'done' ? 1 : 0) || file.startsWith('-')) { errOut(USAGE); return 2; }
+  const cannot = (why) => { errOut(`plan ${sub}: could not measure: ${why}`); return 2; };
   let plan;
   try { plan = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')); } catch (e) { return cannot(`${oneLine(file)} ${e.code === 'ENOENT' ? 'is not there' : 'cannot be read as JSON'}`); }
   if (plan?.schema !== 'plan.v2') return cannot(`${oneLine(file)} is not a plan.v2`);
   const { schema, dir } = loadSchema('plan.v2');
   const wrong = validate(schema, plan, { schemaDir: dir });
   if (wrong.length) return cannot(`the plan does not follow its schema: ${oneLine(wrong[0]?.message ?? wrong[0])}`);
+  if (sub !== 'lint') return ledgerCommand(sub, { file, id: rest[0], plan, root, json, out, errOut, cannot });
   const memory = emberdoorInitialised(root);
   let facts = [];
   try { if (memory) facts = activeFacts(root); } catch (e) { return cannot(`the project memory cannot be read: ${oneLine(e.message)}`); }
