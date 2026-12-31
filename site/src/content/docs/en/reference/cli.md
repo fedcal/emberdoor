@@ -184,7 +184,14 @@ There is no setting that allows the link, because a project could carry that set
 
 ## `emberdoor doctor`
 
-No arguments. It reads and reports: no file or folder of the project is created or changed.
+With no argument it runs the checks below. Two options run something else instead:
+
+- `--security` is [`emberdoor scan`](#emberdoor-scan), with the same options and exit codes.
+- `--verify-release [--json]` compares the hook files with the list attested by the release: exit 0 all as
+  released, 1 a file differs, is missing or was added, 2 the list could not be fetched, attested or read. It needs
+  `gh` and the network. See [what provenance does not show](/en/start/limits/#what-provenance-does-not-show).
+
+It reads and reports: no file or folder of the project is created or changed.
 
 Runs the state checks (directory, `config.json`, setting types, enforcement level, facts, index budget, duplicate titles, reasoning, runbook rollback, expired overrides, blackboard artifacts), then the checks that look outside `.emberdoor`: the `node` runtime on PATH (printed first), hook integrity, MCP server health, connector tiers, hook coexistence, rule files, the scale lines and the model-class lines. It prints one line per check. Each line is prefixed `  ok  `, ` FAIL `, ` CNM  ` (could not measure) or ` note `. A failing check adds an indented second line with the detail. The exact set and wording are in the captured run below; the number of lines depends on how many MCP servers and model overrides the installation declares.
 

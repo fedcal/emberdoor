@@ -294,6 +294,12 @@ A signature, an attestation or a chained record can show where a file or a recor
 it was not changed afterwards. It does **not** show that the published code is correct, safe or does
 what its pages say. That is for the tests, the reviews and your own reading.
 
+`emberdoor doctor --verify-release` compares the hook files on your computer with a list attested by the release
+workflow. It needs `gh`, signed in, and the network. Without them, or for a release made before the list
+existed, it exits 2 and establishes nothing. It covers what the hooks execute, the plugin manifests and
+`.mcp.json`, not the text of agents and skills. The checker lies in the folder it checks: whoever can write
+that folder can change the checker too, so in doubt run it from a fresh copy.
+
 ## What `emberdoor impact check` and signals do not do
 
 - [`emberdoor impact check`](/en/how-to/trace-a-change/) says that a file changed, not that it changed in the right way.

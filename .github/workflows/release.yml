@@ -116,6 +116,8 @@ jobs:
     permissions:
       contents: write # creates the release
       actions: read # to download the hook timings of the Validate run
+      id-token: write # the identity of this workflow signs the attestation; there is no key to keep
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,6 +140,26 @@ jobs:
           flags=(--verify-tag)
           [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Emberdoor $TAG" --notes-file "$notes" "${flags[@]}"
+
+      # What `emberdoor doctor --verify-release` reads (ROADMAP M99, D50): the hashes of the hook files of the
+      # tagged commit, attested by this workflow. It runs before anything else is attached.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: List the hook files of the tagged commit
+        env:
+          SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA" || { echo "::error::the checkout is not the tagged commit"; exit 1; }
+          node scripts/release-files.mjs --out release-files.json --commit "$SHA"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-files.json
+      - name: Attach the list to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" release-files.json --clobber --repo "$GITHUB_REPOSITORY"
 
       - name: Publish the hook timings of the tagged commit with the release (ROADMAP M100)
         env:

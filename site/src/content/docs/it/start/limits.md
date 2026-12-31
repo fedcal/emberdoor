@@ -311,6 +311,12 @@ registrazione, e che non è stato cambiato dopo. **Non** dimostrano che il codic
 corretto, sicuro o faccia quello che dicono le sue pagine. Per questo ci sono i test, le revisioni e
 la tua lettura.
 
+`emberdoor doctor --verify-release` confronta i file degli hook sul tuo computer con un elenco attestato dal
+flusso di rilascio. Richiede `gh`, con l'accesso fatto, e la rete. Senza, o per un rilascio precedente
+all'elenco, esce con 2 e non stabilisce nulla. Copre ciò che gli hook eseguono, i manifesti dei plugin e
+`.mcp.json`, non il testo di agenti e skill. Il controllo sta nella cartella che controlla: chi può scrivere
+in quella cartella può cambiare anche il controllo, quindi nel dubbio eseguilo da una copia nuova.
+
 ## Che cosa `emberdoor impact check` e i segnali non fanno
 
 - [`emberdoor impact check`](/it/how-to/trace-a-change/) dice che un file è cambiato, non che è cambiato nel modo giusto.
