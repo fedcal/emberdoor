@@ -90,6 +90,7 @@ export function buildForecast(plan, opening, weeks) {
   }
   const used = new Set(moves.map((m) => m.line));
   const notes = plan.lines.filter((l) => !used.has(l.id)).map((l) => `${l.id} moves no money between ${plan.start} and ${end}`);
+  if (opening.assumed) notes.push(opening.assumed);
   if (opening.later) notes.push(`the bank export also holds entries from ${plan.start} on (${opening.later}): they are not in the opening balance, so they must be lines of the plan`);
   return { forecast: { format: FORMAT, currency: plan.currency, decimals, bank: plan.bank, openingDate: opening.date, weeks: out }, notes };
 }

@@ -49,13 +49,14 @@ function check(root, file) {
   // Without the two stamps nobody can tell whether the inputs changed since.
   const unstamped = doc?.bankSha256 && doc.plan?.file && doc.plan.sha256 ? []
     : ['the forecast does not record the bank export and the plan it was made from: make it again'];
-  return { ...r, unmeasured: [...r.unmeasured, ...unstamped], findings: [...r.findings, ...stale(root, doc ?? {}, opening)] };
+  return { ...r, unmeasured: [...r.unmeasured, ...unstamped], findings: [...r.findings, ...stale(root, doc ?? {}, opening)], notes: opening.assumed ? [`note: ${opening.assumed}`] : [] };
 }
 
 function report(r) {
   for (const f of r.findings) console.log(`${f.week ? `${f.week}  ` : ''}${f.message}`);
   for (const u of r.unmeasured) console.log(`could not measure: ${u}`);
   if (r.code === 0) console.log(`${r.figures.weeks} weeks add up. Lowest: week ${r.figures.lowest.week}, ${r.figures.lowest.closing} ${r.figures.currency}. ${BOUNDARY}`);
+  for (const n of r.notes ?? []) console.log(n);
   for (const s of r.signals) console.log(`signal negative-week: week ${s.week}, ending ${s.ends}, closes at ${s.closing}`);
 }
 

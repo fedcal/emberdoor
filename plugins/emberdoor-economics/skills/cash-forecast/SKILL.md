@@ -40,7 +40,8 @@ Ask for these. A missing one stays a question; never fill it with a usual value.
    no recent month shows: taxes and contributions, insurance, yearly renewals, loan instalments, refunds.
    For a tax, take day and amount from the adviser or the payment notice. Never compute one.
 5. **Money in several currencies**: one plan per currency. The script does not convert. When the export names another currency than
-   the plan, it stops with 2 and says which one it found.
+   the plan, it stops with 2 and says which one it found. When the export does not say its currency, each run prints a note:
+   show it to the person and ask in which currency the account is.
 
 A bank export names other people. Before writing anything, check that git will not take it:
 `git check-ignore <the export> .emberdoor/economics/cash-plan.json .emberdoor/economics/cash-forecast.json .emberdoor/economics/cash-forecast.md`
