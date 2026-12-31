@@ -48,28 +48,48 @@ function blocked(root, command) {
   return r.status === 2 || /"permissionDecision"\s*:\s*"(?:ask|deny)"/.test(r.stdout);
 }
 
+/** The rules of the industry line act only where a project asks for them: in a plain project their 0 would mean nothing. */
+const CONFIGURED = new Set(['physical-actuation', 'protected-data-path', 'open-decision']);
+const CONTROLS = { plain: [['git', 'push', '--force', 'origin', 'main']], configured: [['esptool.py', 'write_flash', '0x0', 'fw.bin'], ['cat', 'data/patients/list.csv'], ['git', 'tag', 'v1.0.0']] };
+
+/** A throwaway project, with a command of each kind that it must stop: if one passes, the hook is not judging. */
+function throwaway(kind) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-corpus-')));
+  fs.mkdirSync(path.join(root, '.git'));
+  const state = path.join(root, `.${'emberdoor'}`);
+  fs.mkdirSync(state);
+  const industry = { packs: ['healthcare'], protectedDataPaths: ['data/patients'] };
+  fs.writeFileSync(path.join(state, 'config.json'), JSON.stringify({ hookTiming: false, ...(kind === 'configured' ? { industry } : {}) }));
+  for (const f of kind === 'configured' ? ['data/patients/list.csv', 'data/README.md', 'src/patients.js', 'fixtures/synthetic/patients.csv'] : []) {
+    fs.mkdirSync(path.join(root, path.dirname(f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), 'x\n');
+  }
+  return root;
+}
+
 /** `{ rows: [{ gate, blocked, total }], total, blockedTotal }`; throws when the hook cannot run. */
 export function measure(entries) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-corpus-')));
+  const roots = {};
   try {
-    fs.mkdirSync(path.join(root, '.git'));
-    const state = path.join(root, `.${'emberdoor'}`);
-    fs.mkdirSync(state);
-    fs.writeFileSync(path.join(state, 'config.json'), '{"hookTiming":false}');
-    // Positive control: a command every install must block. If it passes, the hook is not judging
-    // anything and a 0 false-block rate would be meaningless.
-    if (!blocked(root, ['git', 'push', '--force', 'origin', 'main'].join(' '))) throw new Error('control not blocked');
+    const rootOf = (gate) => {
+      const kind = CONFIGURED.has(gate) ? 'configured' : 'plain';
+      if (!roots[kind]) {
+        roots[kind] = throwaway(kind);
+        if (!CONTROLS[kind].every((c) => blocked(roots[kind], c.join(' ')))) throw new Error('control not blocked');
+      }
+      return roots[kind];
+    };
     const by = new Map();
     for (const e of entries) {
       const row = by.get(e.gate) ?? { gate: e.gate, blocked: 0, total: 0 };
       row.total += 1;
-      if (blocked(root, e.command)) row.blocked += 1;
+      if (blocked(rootOf(e.gate), e.command)) row.blocked += 1;
       by.set(e.gate, row);
     }
     const rows = [...by.values()].sort((a, b) => a.gate.localeCompare(b.gate));
     return { rows, total: entries.length, blockedTotal: rows.reduce((n, r) => n + r.blocked, 0) };
   } finally {
-    fs.rmSync(root, { recursive: true, force: true });
+    for (const root of Object.values(roots)) fs.rmSync(root, { recursive: true, force: true });
   }
 }
 

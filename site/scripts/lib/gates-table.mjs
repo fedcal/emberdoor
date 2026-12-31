@@ -9,6 +9,8 @@ export const DECISION = {
   secrets: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
   'ask-write': { en: 'ask at `gate` and at `warn`', it: 'ask con `gate` e con `warn`' },
   'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
+  // physical-actuation follows its own key, not `enforcement`.
+  'ask-physical': { en: 'ask at every `enforcement` level; deny with `industry.actuation: "deny"`', it: 'ask a ogni livello di `enforcement`; deny con `industry.actuation: "deny"`' },
   stop: { en: 'block at `gate` and at `warn`', it: 'block con `gate` e con `warn`' },
   // strike-check follows its own key, not `enforcement`.
   'stop-strike': { en: 'by `lateralStrike`: `block` blocks, `warn` adds context', it: 'secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto' },
@@ -17,6 +19,7 @@ export const DECISION = {
 export const SWITCH = {
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`', 'person-decision': '`enforcement: "off"`',
+  'physical-actuation': '`product.physical-actuation: false`, decided by a person', 'protected-data-path': '`industry.protectedDataPaths` unset (default)', 'open-decision': '`industry.packs` unset (default)',
   'emberdoor-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 

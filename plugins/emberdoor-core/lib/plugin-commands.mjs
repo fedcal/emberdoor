@@ -24,6 +24,8 @@ import { REFUSED, checkWritable, readInside, readPlain } from './safe-write.mjs'
 import { findSecret } from './write-rules.mjs';
 import { planSpawn } from '../scripts/win-spawn.mjs';
 
+const INDUSTRY_LINE = new Set(['emberdoor-industry', 'emberdoor-robotics']);
+
 export async function runPluginCommand({ plugin, module, args, root, pluginsDir = defaultPluginsDir(), errOut = console.error }) {
   const found = pluginRoots(pluginsDir).find((p) => p.name === plugin);
   const file = found && path.join(found.root, ...module.split('/'));
@@ -37,5 +39,7 @@ export async function runPluginCommand({ plugin, module, args, root, pluginsDir 
     return 2;
   }
   const { run } = await import(pathToFileURL(file).href);
-  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED } });
+  // The industry line reads facts, decisions and packs through the kernel; the other plugins do not pay for loading it.
+  const industry = INDUSTRY_LINE.has(plugin) ? await import('./industry-kit.mjs') : undefined;
+  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, industry } });
 }

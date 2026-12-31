@@ -1,0 +1,228 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "aerospace",
+    "kind": "industry",
+    "name": "Aerospace",
+    "scope": "Simulators, ground tools, drones and software for aircraft or space, as evidence only.",
+    "parent": "robotics",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.aerospace",
+        "product.aerial"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "fact": "sector.aerospace",
+      "question": "Is the software for aircraft, space or their ground systems?",
+      "whoAnswers": "the engineering lead",
+      "changes": "The records of the robotics pack and the configuration index."
+    },
+    {
+      "fact": "product.aerial",
+      "question": "Does it fly?",
+      "whoAnswers": "the operator",
+      "changes": "The flight record is a question to the operator and the aviation authority."
+    }
+  ],
+  "references": [
+    {
+      "id": "std-do178",
+      "standard": "do178"
+    },
+    {
+      "id": "std-ecss",
+      "standard": "ecss"
+    },
+    {
+      "id": "std-as9100",
+      "standard": "as9100"
+    },
+    {
+      "id": "std-easa",
+      "standard": "easa"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "do178",
+      "designation": "DO-178",
+      "publisher": "RTCA",
+      "source": "https://www.rtca.org/do-178/",
+      "checkedOn": "2026-12-08",
+      "edition": "DO-178C (2011)",
+      "note": "The publisher's page also names the supplements DO-331, DO-332 and DO-333."
+    },
+    {
+      "id": "ecss",
+      "designation": "ECSS active standards",
+      "publisher": "European Cooperation for Space Standardization",
+      "source": "https://ecss.nl/standards/active-standards/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://ecss.nl/standards/active-standards/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "as9100",
+      "designation": "AS9100",
+      "publisher": "IAQG",
+      "source": "https://iaqg.org/standards/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://iaqg.org/standards/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "easa",
+      "designation": "EASA material on airborne software and drones",
+      "publisher": "EASA",
+      "source": "https://www.easa.europa.eu/en/domains/aircraft-products/airborne-software",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.easa.europa.eu/en/domains/aircraft-products/airborne-software: a browser challenge page was returned"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "requirement-trace",
+      "title": "Requirement and test trace",
+      "purpose": "Which test covers which requirement, and which of them nobody covers.",
+      "ownerRole": "the test owner",
+      "locate": {
+        "globs": [
+          "**/{trace,traceability,trace-matrix}*.{csv,json,md}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "check": "lifecycle",
+      "references": [
+        "std-do178",
+        "std-ecss"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "tool-versions",
+      "title": "Tool-version records",
+      "purpose": "The compiler, the analysers and the generators, with the version that made the release.",
+      "ownerRole": "the engineering lead",
+      "locate": {
+        "globs": [
+          "**/{tool-versions,toolchain}*.{md,csv,json}",
+          ".tool-versions"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "staleWhen": {
+        "newer": [
+          "**/{Dockerfile,CMakeLists.txt,toolchain.cmake}"
+        ]
+      },
+      "references": [
+        "std-do178"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "configuration-index",
+      "title": "Configuration index",
+      "purpose": "What a release is made of: files, versions and digests.",
+      "ownerRole": "the release owner",
+      "locate": {
+        "globs": [
+          "**/{configuration-index,release-index}*.{md,csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "references": [
+        "std-ecss"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "detect": [
+    {
+      "fact": "product.aerial",
+      "globs": [
+        "requirements*.txt",
+        "pyproject.toml",
+        "package.json",
+        "**/*.{param,plan,waypoints}"
+      ],
+      "contains": [
+        "pymavlink",
+        "dronekit",
+        "mavsdk",
+        "px4",
+        "ardupilot",
+        "QGC WPL"
+      ],
+      "why": "a drone library or a flight plan"
+    },
+    {
+      "fact": "sector.aerospace",
+      "globs": [
+        "requirements*.txt",
+        "pyproject.toml"
+      ],
+      "contains": [
+        "poliastro",
+        "astropy",
+        "orekit",
+        "skyfield"
+      ],
+      "why": "a library for orbits or flight"
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "airworthy",
+      "phrases": [
+        "airworthy",
+        "DO-178C certified",
+        "DO-178C compliant",
+        "flight certified",
+        "approved by EASA",
+        "approved by the FAA"
+      ],
+      "why": "Airworthiness and software levels are decided by the authority."
+    }
+  ],
+  "boundary": {
+    "never": [
+      "makes a statement about airworthiness or a software level",
+      "says that a flight is allowed"
+    ],
+    "notCovered": [
+      "Aviation law: no source could be read.",
+      "Export control."
+    ]
+  },
+  "scale": {
+    "notes": "Simulators, ground tools and hobby drones need the trace and the flight question of the robotics pack."
+  }
+}

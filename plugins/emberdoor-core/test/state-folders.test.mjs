@@ -45,6 +45,7 @@ const LOOSE = {
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
   verify: { gate: 'phrase', refuse: 'phrases', unrecognised: 'silent', subagents: false, profiles: { test: ['true'] }, claims: { done: ['test', 'lint'] }, stacks: [{ id: 'mine', markers: ['x'], recognise: { test: ['true'] } }] },
   tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
+  industry: { actuation: 'ask', packs: ['retail-consumer'] },
 };
 const STRICT = {
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, verifyOnStop: true, protectedPaths: ['only/here/**'],
@@ -54,6 +55,7 @@ const STRICT = {
   connectors: { gate: true, toolClasses: { irreversible: ['^mcp__chat__'], outward: ['^mcp__notes__'] } },
   verify: { gate: 'receipt', refuse: 'claims', unrecognised: 'claim', subagents: true, profiles: { test: ['npm test'] }, claims: { done: ['test'] } },
   tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
+  industry: { actuation: 'deny', protectedDataPaths: ['data/patients'], actuationCommands: ['move-arm'], packs: ['healthcare'] },
 };
 const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn' };
 
@@ -124,6 +126,9 @@ const AT_LEAST = {
   runtime: notLowerIn('unsupported', 'warn', 'block'),
   // A pack runs the project's own tools: only one that each folder names.
   stacks: (pair, one) => subset(pair?.packs, one?.packs),
+  // One "deny" is enough, and what either folder protects or asks about stays so.
+  industry: (pair, one) => (one?.actuation !== 'deny' || pair?.actuation === 'deny')
+    && ['packs', 'protectedDataPaths', 'actuationCommands'].every((k) => subset(one?.[k] ?? [], pair?.[k] ?? [])),
   // Recording and printing: the pair never records or prints more than one folder allows.
   hookTiming: (pair, one) => one !== false || pair === false,
   diagnose: (pair, one) => (pair?.export !== true || one?.export === true)

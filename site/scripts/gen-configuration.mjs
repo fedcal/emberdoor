@@ -49,6 +49,7 @@ const TYPE = {
   readBeforeWrite: 'boolean', hookTiming: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
   tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', learning: 'object', overheadBudget: 'object', verify: 'object', tdd: 'object',
   stacks: 'object',
+  industry: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -72,6 +73,7 @@ const READERS = {
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
   connectors: { files: ['hooks/connector-gate.mjs'], en: 'connector-gate hook', it: 'hook connector-gate' },
+  industry: { files: ['lib/actuation.mjs', 'lib/protected-data.mjs', 'lib/release-decisions.mjs', 'lib/lenses.mjs'], en: 'guard-bash hook (`actuation`, `actuationCommands`, `protectedDataPaths`, `packs`), guard-read hook (`protectedDataPaths`), lateral-inject hook (`packs`: the lines for an agent), `emberdoor industry` (`packs`, `claimScanPaths`, `scale`, `healthcare`), `emberdoor packs lint` (`lensMaxTokens`)', it: 'hook guard-bash (`actuation`, `actuationCommands`, `protectedDataPaths`, `packs`), hook guard-read (`protectedDataPaths`), hook lateral-inject (`packs`: le righe per un agente), `emberdoor industry` (`packs`, `claimScanPaths`, `scale`, `healthcare`), `emberdoor packs lint` (`lensMaxTokens`)' },
   stacks: { files: ['lib/stacks-cli.mjs'], en: '`emberdoor stacks check` without a name: the packs to run. With two state folders, only a pack that both name', it: '`emberdoor stacks check` senza un nome: i pacchetti da eseguire. Con due cartelle di stato, solo un pacchetto che entrambe nominano' },
   diagnose: { files: ['lib/diagnose-session.mjs'], en: '`emberdoor transcript slice` and `emberdoor transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`emberdoor transcript slice` e `emberdoor transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
   runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `emberdoor doctor`' },
@@ -108,6 +110,7 @@ const ALLOWED = {
   verify: () => expectedOf('verify'),
   tdd: () => expectedOf('tdd'),
   stacks: () => expectedOf('stacks'),
+  industry: () => expectedOf('industry'),
   diagnose: () => expectedOf('diagnose'),
 };
 function memExpected(sub) {
@@ -119,6 +122,7 @@ const showDefault = (k, lang) => {
   const it = lang === 'it';
   if (k === 'protectedPaths') return `${DEFAULT_PROTECTED_PATHS.length} globs, ${it ? '[elenco sotto](#percorsi-protetti-predefiniti)' : '[listed below](#default-protected-paths)'}`;
   if (k === 'scale') return it ? 'non impostata (si risolve in `solo`)' : 'unset (resolves to `solo`)';
+  if (k === 'industry') return it ? 'non impostata (nessun pacchetto attivo; `actuation` vale `ask`)' : 'unset (no pack is on; `actuation` is `ask`)';
   if (k === 'stacks') return it ? 'non impostata (nessun pacchetto viene eseguito da solo)' : 'unset (no pack runs by itself)';
   if (defaults[k] === undefined) return it ? 'non impostata (gate attivo, nessuna classe di strumenti)' : 'unset (gate on, no custom tool classes)';
   return `\`${JSON.stringify(defaults[k])}\``;
@@ -220,10 +224,10 @@ function pluginKeysBlock(lang) {
 
 /** The default list; that the state folder's files need no line in it is said only while it is true. */
 function protectedBlock(lang) {
-  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 4) throw new Error('gen-configuration: the state folder is no longer protected under every name');
+  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 5) throw new Error('gen-configuration: the state folder is no longer protected under every name');
   return `${fence(DEFAULT_PROTECTED_PATHS.join('\n'))}\n\n${lang === 'it'
-    ? 'I tre file della configurazione e `decisions.jsonl`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
-    : 'The three configuration files and `decisions.jsonl`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.'}`;
+    ? 'I tre file della configurazione, `decisions.jsonl` e la cartella `industry/decisions`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
+    : 'The three configuration files, `decisions.jsonl` and the folder `industry/decisions`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.'}`;
 }
 
 /** `emberdoor init` writes this file; capture it by reading the literal from bin/emberdoor.mjs behaviour. */

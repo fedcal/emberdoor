@@ -1,0 +1,349 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "education",
+    "kind": "industry",
+    "name": "Education",
+    "scope": "Course tools, learning apps and school software.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.education",
+        "users.minors",
+        "data.children"
+      ]
+    },
+    "lawFacts": [
+      "users.minors",
+      "data.children",
+      "sector.education"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "sector.education",
+      "question": "Is the product used by a school, a university or a training provider?",
+      "whoAnswers": "the product owner",
+      "changes": "The learner-data map and the interoperability record."
+    },
+    {
+      "fact": "users.minors",
+      "question": "Can a person under age use it?",
+      "whoAnswers": "the product owner",
+      "changes": "The controls for children in the legal packs, and the age and consent record."
+    },
+    {
+      "fact": "data.children",
+      "question": "Do you process data about children?",
+      "whoAnswers": "the privacy owner",
+      "changes": "The same."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-gdpr-8-children",
+      "law": "eu#eu-gdpr-8-children"
+    },
+    {
+      "id": "law-eu-gdpr-35-dpia",
+      "law": "eu#eu-gdpr-35-dpia"
+    },
+    {
+      "id": "law-na-coppa-children",
+      "law": "north-america#na-coppa-children"
+    },
+    {
+      "id": "law-in-dpdp-children",
+      "law": "uk-apac-latam#in-dpdp-children"
+    },
+    {
+      "id": "ferpa",
+      "title": "FERPA (US Department of Education, student privacy)",
+      "source": "https://studentprivacy.ed.gov/ferpa",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "std-1edtech",
+      "standard": "1edtech"
+    },
+    {
+      "id": "std-xapi",
+      "standard": "xapi"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "1edtech",
+      "designation": "1EdTech standards",
+      "publisher": "1EdTech",
+      "source": "https://www.1edtech.org/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.1edtech.org/standards: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "xapi",
+      "designation": "xAPI",
+      "publisher": "ADL",
+      "source": "https://adlnet.gov/projects/xapi/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://adlnet.gov/projects/xapi/: no response"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "learner-data-map",
+      "title": "Learner-data map",
+      "purpose": "Each kind of data about a learner, why it is kept, who sees it and when it is deleted.",
+      "ownerRole": "the privacy owner",
+      "locate": {
+        "globs": [
+          "**/{learner-data,learner-data-map,student-data,dati-studenti}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when a field is added",
+      "check": "register",
+      "producer": "privacy-engineer",
+      "references": [
+        "law-eu-gdpr-35-dpia",
+        "ferpa"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "age-consent",
+      "title": "Age and consent path",
+      "purpose": "How age is asked, what happens under the limit, and who can agree for a child.",
+      "ownerRole": "the privacy owner",
+      "locate": {
+        "globs": [
+          "docs/**/*{consent,age,consenso,minori}*.md"
+        ],
+        "ask": "How do you learn the age, and who agrees for a child?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "users.minors",
+          "data.children"
+        ]
+      },
+      "references": [
+        "law-eu-gdpr-8-children",
+        "law-na-coppa-children"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "interop-versions",
+      "title": "Interoperability-version register",
+      "purpose": "Which learning platforms you connect to, with which standard and version.",
+      "ownerRole": "the integration owner",
+      "locate": {
+        "globs": [
+          "**/{interoperability,lms-integrations,integrazioni-lms}.{csv,json}",
+          "**/imsmanifest.xml"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when a platform is added",
+      "check": "register",
+      "references": [
+        "std-1edtech"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility report",
+      "purpose": "What a learner with a disability can and cannot do, as tested.",
+      "ownerRole": "the product owner",
+      "locate": {
+        "globs": [
+          "**/*{accessibility,accessibilita}*.{md,html,json,pdf}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "producer": "accessibility-engineer",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "privacy-engineer",
+      "text": "A learner is often a child and never chose the tool. Marks, absences and support needs are read by few people and deleted on a stated day."
+    },
+    {
+      "agent": "accessibility-engineer",
+      "text": "A learner cannot choose another tool: a barrier is an exclusion. Test the whole path of an exercise with the keyboard and a screen reader."
+    },
+    {
+      "agent": "ux-architect",
+      "text": "Write for the age that uses it. No streak, countdown or shame message to make a child stay."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Learner",
+      "definition": "The person who studies with the product.",
+      "notThis": "The customer, who is the school or a parent.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.education",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml",
+        "composer.json",
+        "**/imsmanifest.xml",
+        "version.php"
+      ],
+      "contains": [
+        "moodle",
+        "lti",
+        "pylti",
+        "h5p",
+        "scorm",
+        "open-edx",
+        "imscp"
+      ],
+      "why": "a learning platform or a course package"
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "learner-data-map",
+        "title": "Learner-data map",
+        "columns": [
+          {
+            "name": "data",
+            "aliases": [
+              "field",
+              "category",
+              "dato",
+              "campo"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "purpose",
+            "aliases": [
+              "why",
+              "finalita",
+              "scopo"
+            ],
+            "required": true
+          },
+          {
+            "name": "who sees it",
+            "aliases": [
+              "access",
+              "recipients",
+              "accesso",
+              "destinatari"
+            ],
+            "required": true
+          },
+          {
+            "name": "deleted",
+            "aliases": [
+              "retention",
+              "conservazione",
+              "cancellazione"
+            ],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "interop-versions",
+        "title": "Learning-platform integrations",
+        "columns": [
+          {
+            "name": "platform",
+            "aliases": [
+              "partner",
+              "interface",
+              "operator",
+              "interfaccia",
+              "operatore"
+            ],
+            "required": true
+          },
+          {
+            "name": "format",
+            "aliases": [
+              "message",
+              "standard",
+              "specification",
+              "formato",
+              "messaggio"
+            ],
+            "required": true
+          },
+          {
+            "name": "version",
+            "aliases": [
+              "release",
+              "versione"
+            ],
+            "required": true
+          },
+          {
+            "name": "checked",
+            "aliases": [
+              "read on",
+              "verificato"
+            ],
+            "required": true,
+            "kind": "past-date"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "says that a product may be used with children in a given country",
+      "grades or ranks a learner"
+    ],
+    "notCovered": [
+      "Curricula and accreditation.",
+      "School procurement rules."
+    ]
+  },
+  "scale": {
+    "notes": "A course tool or a learning app needs the learner-data map and the accessibility report."
+  }
+}

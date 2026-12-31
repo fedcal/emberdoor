@@ -389,6 +389,19 @@
       ]
     },
     {
+      "name": "emberdoor-industry",
+      "source": "./plugins/emberdoor-industry",
+      "description": "[incubating] What an industry expects of a project: its questions, the records it asks for and checks on them. It judges no product.",
+      "category": "governance",
+      "tags": [
+        "industry",
+        "healthcare",
+        "robotics",
+        "retail",
+        "records"
+      ]
+    },
+    {
       "name": "emberdoor-delivery",
       "source": "./plugins/emberdoor-delivery",
       "description": "[incubating] Delivery on your own platforms: one file for tracker, chat, components and environments, and a check of what is missing, what is not enforced and what costs money.",

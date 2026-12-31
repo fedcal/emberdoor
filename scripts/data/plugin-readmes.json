@@ -460,6 +460,30 @@
     ],
     "config": { "keys": [], "note": "It reads no keys. Rows live in `.emberdoor/registers/`." }
   },
+  "emberdoor-industry": {
+    "summary": "emberdoor-industry is a plugin that knows what fourteen industries expect of a project: the questions to answer, the records to keep and checks on the ones that are files.",
+    "forWho": [
+      "You build software for health care, robots, food, shops, finance or another field with rules of its own.",
+      "Someone will ask for your records and you do not know which ones exist.",
+      "You keep a catalogue, a list of lots or an interface table and want its mistakes found."
+    ],
+    "notFor": [
+      "Saying that a product is safe, compliant, validated or cleared.",
+      "Deciding whether a product is a medical device or a machine, or which route it follows.",
+      "Assessing code against a law (`emberdoor-legal`)."
+    ],
+    "example": {
+      "skill": "emberdoor-industry:index-evidence",
+      "text": "List the records the chosen packs expect, find each one, and check the registers. What nobody can see from here becomes a question for its owner."
+    },
+    "limits": [
+      "No practitioner of these industries has read the lists of records yet: treat them as proposals.",
+      "It sees that a record is there and some of its mistakes, not whether it is good enough.",
+      "It reads the name in a decision and cannot prove who typed it.",
+      "US healthcare rules (HIPAA) are not covered: three controls exist and the research is not finished."
+    ],
+    "config": { "keys": [], "note": "The `industry` block is read by the kernel: `packs`, `protectedDataPaths`, `actuation`, `actuationCommands`, `claimScanPaths`, `lensMaxTokens`, `scale` and `healthcare`. No pack is on until you name it." }
+  },
   "emberdoor-risk": {
     "summary": "emberdoor-risk is a plugin that keeps the risks, the obligations and the continuity of a whole business as lists with an owner, a date and a check.",
     "forWho": [

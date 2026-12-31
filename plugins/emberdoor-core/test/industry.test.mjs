@@ -1,0 +1,117 @@
+/** ROADMAP M132, M133 · what a project says about its industry, the decisions of a person, and the question before a release. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, test } from 'node:test';
+
+import { decidedNo, factValue, personProblem, readDecision, readFacts } from '../lib/industry.mjs';
+import { openDecisions, packsById, settledFacts } from '../lib/industry-packs.mjs';
+import { isRelease, releaseQuestion } from '../lib/release-decisions.mjs';
+import { gatePolicy, config } from '../lib/emberdoor.mjs';
+import { salvageIndustry, strictestIndustry, validIndustry } from '../lib/industry-config.mjs';
+
+const roots = [];
+after(() => roots.forEach((r) => fs.rmSync(r, { recursive: true, force: true })));
+function project(files) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-ind-')));
+  roots.push(root);
+  fs.mkdirSync(path.join(root, '.git'));
+  for (const [name, body] of Object.entries({ 'config.json': {}, ...files })) {
+    const f = path.join(root, '.emberdoor', name);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, typeof body === 'string' ? body : JSON.stringify(body));
+  }
+  return root;
+}
+const D1 = { answer: 'medical-purpose', decidedBy: 'Ada Rossi', decidedOn: '2026-12-01' };
+const answers = ['no-medical-purpose', 'medical-purpose'];
+const ask = (root, command) => releaseQuestion({ policy: gatePolicy(root), texts: [command] });
+
+describe('profile', () => {
+  test('both documented shapes give the same facts, and what is missing is unknown', () => {
+    for (const body of [{ 'data.health': true, 'sector.health': 'yes' }, { facts: { 'data.health': true, 'sector.health': 'yes' } }]) {
+      const p = readFacts(project({ 'compliance/profile.json': body }));
+      assert.equal(factValue(p, 'data.health'), true);
+      assert.equal(factValue(p, 'sector.health'), 'unknown', 'a word is not an answer');
+      assert.equal(factValue(p, 'data.real-patient'), 'unknown');
+      assert.equal(p.problem, undefined);
+    }
+    assert.equal(readFacts(project({})).found, false);
+    assert.equal(readFacts(project({})).problem, undefined);
+    assert.equal(readFacts(project({ 'compliance/profile.json': '{' })).problem, 'is not JSON');
+    assert.equal(decidedNo(readFacts(project({ 'compliance/profile.json': { 'data.health': false } })), 'data.health'), false);
+  });
+});
+
+describe('a decision', () => {
+  test('counts with an answer the pack knows, the name of a person and a day that is past', () => {
+    const state = (r) => readDecision(project({ 'industry/decisions/healthcare.d1.json': r }), 'healthcare', 'd1', { answers });
+    assert.equal(state(D1).state, 'recorded');
+    for (const [change, reason] of [[{ decidedBy: '' }, /decidedBy/], [{ decidedBy: 'Claude' }, /not the name of a person/], [{ decidedBy: 'product-assurance-engineer' }, /not the name of a person/], [{ decidedOn: '2999-01-01' }, /future/], [{ decidedOn: '2026-02-30' }, /decidedOn/], [{ answer: 'maybe' }, /does not know/], [{ answer: '' }, /no answer/]]) {
+      const r = state({ ...D1, ...change });
+      assert.equal(r.state, 'open', JSON.stringify(change));
+      assert.match(r.problem, reason);
+    }
+    assert.equal(state('{').state, 'unreadable');
+    assert.equal(readDecision(project({}), 'healthcare', 'd1').problem, 'no record');
+  });
+  test('names of people are accepted, names of programs are not', () => {
+    for (const n of ['Ada Rossi', 'Claude Monet', 'Dr. J. O\'Neil', '李小龙']) assert.equal(personProblem(n), null, n);
+    for (const n of ['claude', 'Claude Code', 'AI', 'the user', 'emberdoor-core:memory-curator', 'TBD', ' ']) assert.ok(personProblem(n), n);
+  });
+});
+
+describe('industry packs of a project', () => {
+  test('a pack that adds to another brings it along, and one that is not installed is named', () => {
+    assert.deepEqual(packsById(['automotive']).packs.map((p) => p.id), ['robotics', 'automotive']);
+    assert.deepEqual(packsById(['nope']), { packs: [], missing: ['nope'] });
+  });
+  test('the answer on the intended purpose settles the fact; a profile that says the opposite leaves it open', () => {
+    const packs = packsById(['healthcare']).packs;
+    const no = { ...D1, answer: 'no-medical-purpose' };
+    assert.equal(settledFacts(project({ 'industry/decisions/healthcare.d1.json': no }), packs).facts['product.medical-purpose'], false);
+    const both = settledFacts(project({ 'industry/decisions/healthcare.d1.json': no, 'compliance/profile.json': { 'product.medical-purpose': true } }), packs);
+    assert.equal(both.facts['product.medical-purpose'], 'unknown');
+    assert.equal(both.disagree.length, 1);
+  });
+});
+
+describe('the question before a release (REQ-CONS-IND-034)', () => {
+  test('knows a release from work that looks like one', () => {
+    for (const c of ['git tag v1.0.0', 'git tag -a v1 -m x', 'git push --tags', 'git push origin v1.2.0', 'npm publish', 'npm version minor', 'gh release create v1', 'twine upload dist/*', 'cargo publish', 'docker push x/y:1', './mvnw deploy', 'bash -c "git tag v1"', 'npx semantic-release', 'fastlane deliver', 'npm test && npm publish']) assert.ok(isRelease(c), c);
+    for (const c of ['git tag', 'git tag -l', 'git tag -d v1', 'git push', 'npm publish --dry-run', 'npm run publish-docs', 'gh release list', 'git commit -m "npm publish"', 'echo git tag v1', 'docker build -t x .']) assert.equal(isRelease(c), false, c);
+  });
+  test('asked while the intended purpose is open, with the owner and the place of the answer', () => {
+    const cfg = { industry: { packs: ['healthcare'] } };
+    const q = ask(project({ 'config.json': cfg }), 'git tag v1.0.0');
+    assert.match(q, /healthcare d1: What is this software intended for\?/);
+    assert.match(q, /For the product owner/);
+    assert.match(q, /industry\/decisions/);
+    assert.equal(ask(project({ 'config.json': cfg }), 'git status'), null);
+    assert.equal(ask(project({}), 'git tag v1.0.0'), null, 'no pack was chosen');
+  });
+  test('"no medical purpose", decided by a person, ends it; "medical purpose" opens the others; a "no" to use holds it', () => {
+    const cfg = { 'config.json': { industry: { packs: ['healthcare'] } } };
+    const d = (id, r) => ({ [`industry/decisions/healthcare.${id}.json`]: { ...D1, ...r } });
+    assert.equal(ask(project({ ...cfg, ...d('d1', { answer: 'no-medical-purpose' }) }), 'git tag v1'), null);
+    const open = openDecisions({ root: project({ ...cfg, ...d('d1', {}) }), cfg: cfg['config.json'], blocks: 'release' }).open.map((x) => x.id);
+    assert.deepEqual(open, ['d2', 'd3', 'd5']);
+    const all = { ...d('d1', {}), ...d('d2', { answer: 'device' }), ...d('d3', { answer: 'eu-device-route' }) };
+    assert.equal(ask(project({ ...cfg, ...all, ...d('d5', { answer: 'yes' }) }), 'git tag v1'), null);
+    assert.match(ask(project({ ...cfg, ...all, ...d('d5', { answer: 'no' }) }), 'git tag v1'), /recorded answer is "no"/);
+  });
+});
+
+describe('configuration', () => {
+  test('the valid part of a block with an error is kept, and "allow" is not a value', () => {
+    assert.equal(validIndustry({ actuation: 'allow' }), false);
+    assert.deepEqual(salvageIndustry({ actuation: 'allow', protectedDataPaths: 'data/x', packs: ['healthcare'] }), { packs: ['healthcare'], protectedDataPaths: ['data/x'] });
+    const root = project({ 'config.json': { industry: { actuation: 'dney', protectedDataPaths: ['data/x', 3] } } });
+    assert.deepEqual(config(root).industry, { protectedDataPaths: ['data/x'] });
+  });
+  test('two folders: every path counts and one "deny" is enough', () => {
+    const r = strictestIndustry([{ industry: { protectedDataPaths: ['a'] } }, { industry: { protectedDataPaths: ['b'], actuation: 'deny' } }, {}]);
+    assert.deepEqual([r.protectedDataPaths, r.actuation], [['a', 'b'], 'deny']);
+  });
+});

@@ -1,0 +1,1634 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "healthcare",
+    "kind": "industry",
+    "name": "Healthcare and life sciences",
+    "scope": "Software that touches health data, is meant for a medical purpose, or keeps records a medicines or device regulator requires.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the regulation texts and official pages listed below. No regulatory professional has read it yet: treat every list as a proposal and check it with one before you rely on it.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.health",
+        "sector.life-sciences",
+        "sector.medical-device",
+        "data.health",
+        "product.medical-purpose",
+        "org.gxp-system"
+      ]
+    },
+    "lawFacts": [
+      "sector.health",
+      "data.health"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "product.medical-purpose",
+      "question": "Do you, as the party placing this software on the market, intend it for a medical purpose: diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease?",
+      "whoAnswers": "the product owner",
+      "changes": "Yes or unknown: the device-software records apply and decisions D1 to D3 are open. No, decided by a named person: they do not apply."
+    },
+    {
+      "fact": "sector.health",
+      "question": "Is the product used in health care, or by people about their own health?",
+      "whoAnswers": "the product owner",
+      "changes": "The health controls of the legal packs."
+    },
+    {
+      "fact": "sector.life-sciences",
+      "question": "Is it used in research, trials or production of medicines?",
+      "whoAnswers": "the product owner",
+      "changes": "The records for regulated computerised systems."
+    },
+    {
+      "fact": "sector.medical-device",
+      "question": "Do you make a medical device, or a part or accessory of one?",
+      "whoAnswers": "the product owner",
+      "changes": "The device-software records."
+    },
+    {
+      "fact": "data.health",
+      "question": "Does the software process information about a person's physical or mental health?",
+      "whoAnswers": "the product owner, with the privacy owner",
+      "changes": "The health-data controls and the provenance of fixtures."
+    },
+    {
+      "fact": "data.real-patient",
+      "question": "Are records of identifiable patients in this working tree, or reachable from it?",
+      "whoAnswers": "the data owner",
+      "changes": "Name the folders in industry.protectedDataPaths: they are then not read into the conversation."
+    },
+    {
+      "fact": "product.learning-component",
+      "question": "Does a shipped component learn after release, or is a trained model part of the product?",
+      "whoAnswers": "the engineering lead",
+      "changes": "Dated data, evaluation and change records of the model."
+    },
+    {
+      "fact": "org.gxp-system",
+      "question": "Is this software used to create, change or keep records that a medicines or device regulator requires?",
+      "whoAnswers": "the quality owner of the organisation that uses it",
+      "changes": "The validation evidence of a computerised system."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-gdpr-9-special-category",
+      "law": "eu#eu-gdpr-9-special-category"
+    },
+    {
+      "id": "law-eu-gdpr-35-dpia",
+      "law": "eu#eu-gdpr-35-dpia"
+    },
+    {
+      "id": "law-eu-nis2-risk-measures",
+      "law": "eu#eu-nis2-risk-measures"
+    },
+    {
+      "id": "law-eu-nis2-incident-reporting",
+      "law": "eu#eu-nis2-incident-reporting"
+    },
+    {
+      "id": "law-it-nis2-transposition",
+      "law": "it#it-nis2-transposition"
+    },
+    {
+      "id": "law-gbl-iso27001-a8-12-leakage",
+      "law": "global-baseline#gbl-iso27001-a8-12-leakage"
+    },
+    {
+      "id": "law-na-state-health-data",
+      "law": "north-america#na-state-health-data"
+    },
+    {
+      "id": "law-na-hipaa-security-rule",
+      "law": "north-america#na-hipaa-security-rule"
+    },
+    {
+      "id": "law-na-hipaa-privacy-baa",
+      "law": "north-america#na-hipaa-privacy-baa"
+    },
+    {
+      "id": "law-na-hipaa-breach-notification",
+      "law": "north-america#na-hipaa-breach-notification"
+    },
+    {
+      "id": "law-eu-aiact-classification",
+      "law": "eu#eu-aiact-classification"
+    },
+    {
+      "id": "mdr",
+      "title": "Regulation (EU) 2017/745 on medical devices, as published",
+      "source": "http://publications.europa.eu/resource/celex/32017R0745",
+      "checkedOn": "2026-12-08",
+      "note": "The text as published, not a consolidated version."
+    },
+    {
+      "id": "mdcg",
+      "title": "MDCG endorsed documents and other guidance (European Commission)",
+      "source": "https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en",
+      "checkedOn": "2026-12-08",
+      "note": "Lists the guidance on qualification and classification of software (June 2025) and on cybersecurity (July 2020)."
+    },
+    {
+      "id": "ehds",
+      "title": "European Health Data Space (European Commission page)",
+      "source": "https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space-regulation-ehds_en",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "cfr-21-11",
+      "title": "21 CFR Part 11, Electronic Records; Electronic Signatures",
+      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-21.xml?part=11",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "cfr-21-820",
+      "title": "21 CFR Part 820, Quality Management System Regulation",
+      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-21.xml?part=820",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "cfr-45-170",
+      "title": "45 CFR § 170.215, standards for health-information exchange",
+      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-45.xml?part=170&section=170.215",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "cfr-45-164",
+      "title": "45 CFR Part 164, Security and Privacy; de-identification in § 164.514(a) and (b)",
+      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-45.xml?part=164",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "mhra",
+      "title": "Software and AI as a Medical Device Change Programme (MHRA)",
+      "source": "https://www.gov.uk/government/publications/software-and-ai-as-a-medical-device-change-programme",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "eudralex-4",
+      "title": "EudraLex Volume 4, with Annex 11 (European Commission)",
+      "source": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "std-iec-62304",
+      "standard": "iec-62304"
+    },
+    {
+      "id": "std-iec-82304-1",
+      "standard": "iec-82304-1"
+    },
+    {
+      "id": "std-iec-81001-5-1",
+      "standard": "iec-81001-5-1"
+    },
+    {
+      "id": "std-iso-14971",
+      "standard": "iso-14971"
+    },
+    {
+      "id": "std-iec-tr-80002-1",
+      "standard": "iec-tr-80002-1"
+    },
+    {
+      "id": "std-aami-cr34971",
+      "standard": "aami-cr34971"
+    },
+    {
+      "id": "std-iec-62366-1",
+      "standard": "iec-62366-1"
+    },
+    {
+      "id": "std-aami-tir57",
+      "standard": "aami-tir57"
+    },
+    {
+      "id": "std-iso-iec-29147",
+      "standard": "iso-iec-29147"
+    },
+    {
+      "id": "std-iso-iec-30111",
+      "standard": "iso-iec-30111"
+    },
+    {
+      "id": "std-iso-13485",
+      "standard": "iso-13485"
+    },
+    {
+      "id": "std-gamp5",
+      "standard": "gamp5"
+    },
+    {
+      "id": "std-fhir",
+      "standard": "fhir"
+    },
+    {
+      "id": "std-snomed",
+      "standard": "snomed"
+    },
+    {
+      "id": "std-icd",
+      "standard": "icd"
+    },
+    {
+      "id": "std-loinc",
+      "standard": "loinc"
+    },
+    {
+      "id": "std-dicom",
+      "standard": "dicom"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "iec-62304",
+      "designation": "IEC 62304",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/22794",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.1 (2006+AMD1:2015), 2015-06-26"
+    },
+    {
+      "id": "iec-82304-1",
+      "designation": "IEC 82304-1",
+      "publisher": "IEC",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=82304-1",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.0, 2016-10",
+      "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
+    },
+    {
+      "id": "iec-81001-5-1",
+      "designation": "IEC 81001-5-1",
+      "publisher": "IEC",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=81001-5-1",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.0, 2021-12",
+      "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
+    },
+    {
+      "id": "iso-14971",
+      "designation": "ISO 14971",
+      "publisher": "ISO",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=14971",
+      "checkedOn": "2026-12-08",
+      "edition": "Third Edition, 2019-12",
+      "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
+    },
+    {
+      "id": "iec-tr-80002-1",
+      "designation": "IEC TR 80002-1",
+      "publisher": "IEC",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=14971",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.0, 2009-09",
+      "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
+    },
+    {
+      "id": "aami-cr34971",
+      "designation": "AAMI CR34971",
+      "publisher": "AAMI",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=14971",
+      "checkedOn": "2026-12-08",
+      "edition": "2022",
+      "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
+    },
+    {
+      "id": "iec-62366-1",
+      "designation": "IEC 62366-1",
+      "publisher": "IEC",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=62366",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.1, 2020-06",
+      "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
+    },
+    {
+      "id": "aami-tir57",
+      "designation": "AAMI TIR57",
+      "publisher": "AAMI",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/search.cfm",
+      "checkedOn": "2026-12-08",
+      "edition": "2016",
+      "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
+    },
+    {
+      "id": "iso-iec-29147",
+      "designation": "ISO/IEC 29147",
+      "publisher": "ISO and IEC",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/search.cfm",
+      "checkedOn": "2026-12-08",
+      "edition": "First edition, 2014-02-15",
+      "note": "The edition the FDA recognises; whether a later one exists was not read."
+    },
+    {
+      "id": "iso-iec-30111",
+      "designation": "ISO/IEC 30111",
+      "publisher": "ISO and IEC",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/search.cfm",
+      "checkedOn": "2026-12-08",
+      "edition": "First edition, 2013-11-01 (R2019)",
+      "note": "The edition the FDA recognises; whether a later one exists was not read."
+    },
+    {
+      "id": "iso-13485",
+      "designation": "ISO 13485",
+      "publisher": "ISO",
+      "source": "https://www.iso.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iso.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "gamp5",
+      "designation": "GAMP 5",
+      "publisher": "ISPE",
+      "source": "https://ispe.org/publications/guidance-documents/gamp-5-guide-2nd-edition",
+      "checkedOn": "2026-12-08",
+      "edition": "Second Edition, July 2022"
+    },
+    {
+      "id": "fhir",
+      "designation": "HL7 FHIR",
+      "publisher": "HL7",
+      "source": "https://hl7.org/fhir/",
+      "checkedOn": "2026-12-08",
+      "edition": "R5 (v5.0.0) at the publisher",
+      "note": "The US rule names Release 4.0.1. The version is a fact of each context, never \"the latest\"."
+    },
+    {
+      "id": "snomed",
+      "designation": "SNOMED CT",
+      "publisher": "SNOMED International",
+      "source": "https://www.snomed.org/what-is-snomed-ct",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.snomed.org/what-is-snomed-ct: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "icd",
+      "designation": "International Classification of Diseases",
+      "publisher": "World Health Organization",
+      "source": "https://www.who.int/standards/classifications/classification-of-diseases",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.who.int/standards/classifications/classification-of-diseases: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "loinc",
+      "designation": "LOINC",
+      "publisher": "Regenstrief Institute",
+      "source": "https://loinc.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://loinc.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "dicom",
+      "designation": "DICOM",
+      "publisher": "NEMA",
+      "source": "https://www.dicomstandard.org/current",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.dicomstandard.org/current: page read, it states no edition"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "h01",
+      "title": "Intended-purpose record",
+      "purpose": "What the product is meant for, in the words of the person who places it on the market.",
+      "ownerRole": "product owner",
+      "locate": {
+        "decision": "d1"
+      },
+      "repoObservable": "none",
+      "freshness": "when the purpose or the public text changes",
+      "references": [
+        "mdr",
+        "mdcg"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h02",
+      "title": "Qualification and class record",
+      "purpose": "Whether the software is a device, and its class.",
+      "ownerRole": "regulatory lead",
+      "locate": {
+        "decision": "d2"
+      },
+      "repoObservable": "none",
+      "freshness": "when the purpose changes",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "mdr",
+        "mdcg"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h03",
+      "title": "Regulatory route per market",
+      "purpose": "Which route is followed in which market.",
+      "ownerRole": "regulatory lead",
+      "locate": {
+        "decision": "d3"
+      },
+      "repoObservable": "none",
+      "freshness": "when a market is added",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "mdr",
+        "mhra",
+        "cfr-21-820"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h04",
+      "title": "Software development plan",
+      "purpose": "Who does what, with which tools and which reviews.",
+      "ownerRole": "engineering lead",
+      "locate": {
+        "globs": [
+          "docs/**/*{development-plan,sviluppo-software}*.md"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "std-iec-62304"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h05",
+      "title": "Software requirements with stable identifiers",
+      "purpose": "Each requirement keeps its number when it is reworded.",
+      "ownerRole": "product owner",
+      "locate": {
+        "globs": [
+          "**/{requirements,requisiti}/**/*.{json,md,csv}",
+          "**/{requirements,requisiti,srs}.{json,md,csv}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "check": "lifecycle",
+      "producer": "requirements-analyst",
+      "references": [
+        "std-iec-62304",
+        "std-iec-82304-1"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h06",
+      "title": "Architecture and design decisions",
+      "purpose": "Why the software is built as it is.",
+      "ownerRole": "engineering lead",
+      "locate": {
+        "globs": [
+          "docs/{adr,decisions}/**/*.{md,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "producer": "solution-architect",
+      "references": [
+        "std-iec-62304"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h07",
+      "title": "Third-party component list",
+      "purpose": "Every component you did not write, with its version.",
+      "ownerRole": "engineering lead",
+      "locate": {
+        "globs": [
+          "**/*{sbom,cyclonedx,spdx}*.{json,xml}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "producer": "supply-chain-guardian",
+      "staleWhen": {
+        "newer": [
+          "**/{package-lock.json,pnpm-lock.yaml,yarn.lock,poetry.lock,uv.lock,Cargo.lock,go.sum,pom.xml,build.gradle}"
+        ]
+      },
+      "references": [
+        "std-iec-62304",
+        "std-iec-81001-5-1"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h08",
+      "title": "Risk file",
+      "purpose": "Hazards, what controls them, what verifies each control, and who accepted what is left.",
+      "ownerRole": "risk owner",
+      "locate": {
+        "globs": [
+          "**/{hazards,risk-file,pericoli}.json"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "check": "hazards",
+      "producer": "product-assurance-engineer",
+      "references": [
+        "std-iso-14971",
+        "std-iec-tr-80002-1",
+        "std-aami-cr34971"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h09",
+      "title": "Verification record per requirement",
+      "purpose": "Which test covers which requirement, and its last result.",
+      "ownerRole": "test owner",
+      "locate": {
+        "globs": [
+          "**/*{verification,test-report,junit}*.{xml,json,md}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "producer": "test-strategist",
+      "staleWhen": {
+        "newer": [
+          "{src,lib,app}/**"
+        ]
+      },
+      "references": [
+        "std-iec-62304"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h10",
+      "title": "Release record",
+      "purpose": "Version, digest of what was shipped, and the problems known on that day.",
+      "ownerRole": "release owner",
+      "locate": {
+        "globs": [
+          "**/releases/**/*.{md,json}",
+          "**/release-record*.{md,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "producer": "release-engineer",
+      "references": [
+        "std-iec-62304"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h11",
+      "title": "Change record per release",
+      "purpose": "What changed since the release before, and which requirements it touches.",
+      "ownerRole": "engineering lead",
+      "locate": {
+        "globs": [
+          "CHANGELOG.md",
+          "**/change-record*.{md,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "staleWhen": {
+        "newer": [
+          "**/{requirements,requisiti}/**",
+          "**/{requirements,requisiti,srs}.{json,md,csv}"
+        ]
+      },
+      "references": [
+        "std-iec-62304"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h12",
+      "title": "Problem-report log",
+      "purpose": "What users reported, what was found, how it ended.",
+      "ownerRole": "support owner",
+      "locate": {
+        "globs": [
+          "**/{problem-reports,complaints,segnalazioni}*.{csv,json,md}"
+        ],
+        "ask": "Where are problem reports kept, if in a tracker?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "std-iec-62304"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h13",
+      "title": "Security records",
+      "purpose": "A threat model newer than the code it covers, and a way to report and handle a weakness.",
+      "ownerRole": "security owner",
+      "locate": {
+        "globs": [
+          "**/*threat-model*.{md,json}",
+          "SECURITY.md",
+          ".github/SECURITY.md"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "check": "security",
+      "producer": "security-architect",
+      "references": [
+        "std-iec-81001-5-1",
+        "std-aami-tir57",
+        "std-iso-iec-30111",
+        "std-iso-iec-29147",
+        "mdcg"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h14",
+      "title": "Usability-engineering file",
+      "purpose": "How use errors were looked for and what was changed.",
+      "ownerRole": "usability owner",
+      "locate": {
+        "ask": "Who keeps the usability file and when was it last updated?"
+      },
+      "repoObservable": "none",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "std-iec-62366-1"
+      ],
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h15",
+      "title": "Clinical-evaluation documents",
+      "purpose": "That they exist and who signed them. Emberdoor does not read them.",
+      "ownerRole": "clinical evaluator",
+      "locate": {
+        "decision": "d6"
+      },
+      "repoObservable": "none",
+      "freshness": "as the evaluation plan says",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "mdr",
+        "mdcg"
+      ],
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h16",
+      "title": "Data-protection records for health data",
+      "purpose": "The purpose, the legal basis, who receives the data and the impact assessment.",
+      "ownerRole": "privacy owner",
+      "locate": {
+        "globs": [
+          "**/*{dpia,ropa,privacy-record,registro-trattamenti}*.{md,json,csv}"
+        ],
+        "ask": "Where are the record of processing and the impact assessment?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "data.health"
+        ]
+      },
+      "producer": "privacy-engineer",
+      "references": [
+        "law-eu-gdpr-9-special-category",
+        "law-eu-gdpr-35-dpia",
+        "law-na-hipaa-security-rule"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h17",
+      "title": "Provenance of test data that looks like health data",
+      "purpose": "For each fixture: synthetic, or de-identified, by which method and by whom.",
+      "ownerRole": "data owner",
+      "locate": {
+        "globs": [
+          "**/fixtures-provenance.json"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when a fixture is added",
+      "appliesWhen": {
+        "anyOf": [
+          "data.health",
+          "sector.health"
+        ]
+      },
+      "check": "fixtures",
+      "references": [
+        "cfr-45-164",
+        "law-eu-gdpr-9-special-category"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h18",
+      "title": "Learning-component records",
+      "purpose": "The data version, the evaluation with results per subgroup, and what changed since the model before.",
+      "ownerRole": "ML owner",
+      "locate": {
+        "globs": [
+          "**/model-record*.json"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.learning-component"
+        ]
+      },
+      "check": "model",
+      "producer": "model-evaluator",
+      "references": [
+        "std-aami-cr34971",
+        "law-eu-aiact-classification"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h19",
+      "title": "Exchange standard and version per context",
+      "purpose": "For each market or partner: the standard, the version you implement, and the output of your own validator.",
+      "ownerRole": "integration owner",
+      "locate": {
+        "globs": [
+          "**/{exchange-standards,standard-di-scambio}.{csv,json}"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "when a context or a version changes",
+      "check": "exchange",
+      "producer": "integration-architect",
+      "references": [
+        "std-fhir",
+        "cfr-45-170",
+        "ehds",
+        "std-dicom"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h20",
+      "title": "Code systems with version and licence",
+      "purpose": "Which terminologies the code uses, in which version, under which terms.",
+      "ownerRole": "integration owner",
+      "locate": {
+        "globs": [
+          "**/{code-systems,terminologie}.{csv,json}"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "when a code system is added",
+      "check": "code-systems",
+      "producer": "licence-analyst",
+      "references": [
+        "std-snomed",
+        "std-icd",
+        "std-loinc"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h21",
+      "title": "Post-release monitoring plan",
+      "purpose": "How problems in use reach you and who reads them.",
+      "ownerRole": "product owner",
+      "locate": {
+        "globs": [
+          "docs/**/*{monitoring-plan,post-market,sorveglianza}*.md"
+        ],
+        "ask": "How do reports from use reach you, and who reads them?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "mdr"
+      ],
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h22",
+      "title": "Validation evidence of a regulated computerised system",
+      "purpose": "Requirements, risks, a test per requirement, and a release approved by a named person.",
+      "ownerRole": "quality owner",
+      "locate": {
+        "globs": [
+          "**/computerised-system*.json"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "org.gxp-system"
+        ]
+      },
+      "check": "computerised-system",
+      "references": [
+        "cfr-21-11",
+        "eudralex-4",
+        "std-gamp5"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h23",
+      "title": "Information supplied to users",
+      "purpose": "The instructions and the label.",
+      "ownerRole": "regulatory lead",
+      "locate": {
+        "ask": "Who keeps the instructions for use and the label, and which version is current?"
+      },
+      "repoObservable": "none",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "references": [
+        "mdr"
+      ],
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "h24",
+      "title": "Quality-system records",
+      "purpose": "The records of the management system, kept by the shared management-system core and not a second time here.",
+      "ownerRole": "quality owner",
+      "locate": {
+        "globs": [
+          ".emberdoor/ims/**/*.json",
+          ".foundry/ims/**/*.json"
+        ],
+        "ask": "Where are the quality-system records kept?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "check": "management-system",
+      "references": [
+        "std-iso-13485",
+        "cfr-21-820"
+      ],
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "question": "What is this software intended for? Is it a medical purpose: diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease?",
+      "ownerRole": "product owner",
+      "answers": [
+        "no-medical-purpose",
+        "medical-purpose"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "sector.health",
+          "sector.life-sciences",
+          "sector.medical-device",
+          "data.health",
+          "product.medical-purpose"
+        ]
+      },
+      "blocks": "release",
+      "settles": {
+        "fact": "product.medical-purpose",
+        "yes": "medical-purpose",
+        "no": "no-medical-purpose"
+      }
+    },
+    {
+      "id": "d2",
+      "question": "Is the software a medical device where you place it on the market, and of which class?",
+      "ownerRole": "regulatory lead",
+      "answers": [
+        "not-a-device",
+        "device"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "blocks": "release"
+    },
+    {
+      "id": "d3",
+      "question": "Which regulatory route is followed, market by market?",
+      "ownerRole": "regulatory lead",
+      "answers": [
+        "no-route-needed",
+        "eu-device-route",
+        "us-device-route",
+        "uk-device-route"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "blocks": "release"
+    },
+    {
+      "id": "d4",
+      "question": "Is each risk that is left acceptable? One record per hazard in the risk file.",
+      "ownerRole": "risk owner",
+      "answers": [
+        "accepted",
+        "not-accepted"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "blocks": "nothing",
+      "each": "hazard"
+    },
+    {
+      "id": "d5",
+      "question": "May this version be used with patients?",
+      "ownerRole": "the person responsible for release",
+      "answers": [
+        "yes",
+        "no"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "blocks": "release",
+      "refuses": [
+        "no"
+      ]
+    },
+    {
+      "id": "d6",
+      "question": "Is the clinical evidence adequate?",
+      "ownerRole": "clinical evaluator",
+      "answers": [
+        "adequate",
+        "not-adequate"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.medical-purpose"
+        ]
+      },
+      "blocks": "nothing"
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "requirements-analyst",
+      "text": "A requirement about diagnosis, dose, an alert or what a clinician sees is a possible hazard source: mark it and link it to the risk file."
+    },
+    {
+      "agent": "privacy-engineer",
+      "text": "Health data is a special category in the EU and protected under the US rule. Every fixture that looks like health data has a stated provenance, and logs are read for health data."
+    },
+    {
+      "agent": "integration-architect",
+      "text": "The version of the exchange standard is a fact of each market and partner, not a preference. Record it per context; never write \"the latest\"."
+    },
+    {
+      "agent": "protocol-engineer",
+      "text": "The version of the exchange standard is a fact of each market and partner, not a preference. Record it per context; never write \"the latest\"."
+    },
+    {
+      "agent": "security-architect",
+      "text": "The threat model, the component list and the way to report a weakness are records of the release, not extras."
+    },
+    {
+      "agent": "supply-chain-guardian",
+      "text": "The threat model, the component list and the way to report a weakness are records of the release, not extras."
+    },
+    {
+      "agent": "test-strategist",
+      "text": "Each requirement has a test that carries its identifier. A requirement with no test is a broken link whatever the coverage figure says."
+    },
+    {
+      "agent": "model-evaluator",
+      "text": "Report results per declared subgroup with the data version. What a difference means for care is for a clinician."
+    },
+    {
+      "agent": "ai-governance-analyst",
+      "text": "Report results per declared subgroup with the data version. What a difference means for care is for a clinician."
+    },
+    {
+      "agent": "release-engineer",
+      "text": "No tag without a release record and a change record. A hotfix is a release."
+    },
+    {
+      "agent": "launch-strategist",
+      "text": "A medical claim in public text can change what the product is in law. New copy about health goes back to the person who decided the intended purpose."
+    },
+    {
+      "agent": "positioning-strategist",
+      "text": "A medical claim in public text can change what the product is in law. New copy about health goes back to the person who decided the intended purpose."
+    },
+    {
+      "agent": "business-case-analyst",
+      "text": "External assessment, testing and professional review are cost lines. Leave the price empty until the user has a quote."
+    },
+    {
+      "agent": "cost-engineer",
+      "text": "External assessment, testing and professional review are cost lines. Leave the price empty until the user has a quote."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Intended purpose",
+      "definition": "The use the party placing the product on the market states for it, in the label, the instructions and the public text.",
+      "notThis": "What a user does with it on their own.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    },
+    {
+      "term": "Synthetic data",
+      "definition": "Records made up by a program that never belonged to a person.",
+      "notThis": "Real records with the names removed.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    },
+    {
+      "term": "Hazard",
+      "definition": "A possible source of harm to a person.",
+      "notThis": "A defect, a finding or a project risk.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.health",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml",
+        "pom.xml",
+        "build.gradle*",
+        "**/*.{hl7,dcm,cda}"
+      ],
+      "contains": [
+        "fhir",
+        "hapi-fhir",
+        "pydicom",
+        "dcmtk",
+        "hl7",
+        "MSH|"
+      ],
+      "why": "a health-exchange or imaging library or message"
+    },
+    {
+      "fact": "data.health",
+      "globs": [
+        "**/*.{csv,json,sql,prisma,py,ts,java}"
+      ],
+      "contains": [
+        "diagnosis",
+        "icd10",
+        "blood_pressure",
+        "patient_id",
+        "diagnosi",
+        "codice_paziente"
+      ],
+      "why": "field names of health data"
+    }
+  ],
+  "routes": [
+    {
+      "id": "eu-device",
+      "title": "EU medical-device route",
+      "decision": "d3",
+      "answer": "eu-device-route",
+      "source": "http://publications.europa.eu/resource/celex/32017R0745",
+      "checkedOn": "2026-12-08",
+      "note": "Labels only, a proposal nobody in regulatory affairs has read. The set for a given class is for the regulatory lead.",
+      "documents": [
+        {
+          "label": "Intended-purpose statement",
+          "author": "human",
+          "record": "h01",
+          "references": [
+            "mdr"
+          ]
+        },
+        {
+          "label": "Qualification and class rationale",
+          "author": "human",
+          "record": "h02",
+          "references": [
+            "mdcg"
+          ]
+        },
+        {
+          "label": "Risk-management file with accepted residual risks",
+          "author": "human",
+          "record": "h08",
+          "references": [
+            "std-iso-14971"
+          ]
+        },
+        {
+          "label": "Clinical evaluation",
+          "author": "human",
+          "record": "h15",
+          "references": [
+            "mdcg"
+          ]
+        },
+        {
+          "label": "Declaration of conformity",
+          "author": "human"
+        },
+        {
+          "label": "Instructions for use and label",
+          "author": "human",
+          "record": "h23"
+        },
+        {
+          "label": "Component list",
+          "author": "derivable",
+          "record": "h07",
+          "references": [
+            "std-iec-62304"
+          ]
+        },
+        {
+          "label": "Requirement and test trace",
+          "author": "derivable",
+          "record": "h05",
+          "references": [
+            "std-iec-62304"
+          ]
+        },
+        {
+          "label": "Change record",
+          "author": "derivable",
+          "record": "h11",
+          "references": [
+            "std-iec-62304"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us-device",
+      "title": "US medical-device route",
+      "decision": "d3",
+      "answer": "us-device-route",
+      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-21.xml?part=820",
+      "checkedOn": "2026-12-08",
+      "note": "Labels only. FDA guidance pages answered 404 to this reader, so the content of a submission is not listed.",
+      "documents": [
+        {
+          "label": "Intended-use statement",
+          "author": "human",
+          "record": "h01"
+        },
+        {
+          "label": "Regulatory submission",
+          "author": "human"
+        },
+        {
+          "label": "Risk-management file with accepted residual risks",
+          "author": "human",
+          "record": "h08",
+          "references": [
+            "std-iso-14971"
+          ]
+        },
+        {
+          "label": "Quality-system records",
+          "author": "human",
+          "record": "h24",
+          "references": [
+            "cfr-21-820"
+          ]
+        },
+        {
+          "label": "Component list",
+          "author": "derivable",
+          "record": "h07"
+        },
+        {
+          "label": "Requirement and test trace",
+          "author": "derivable",
+          "record": "h05"
+        },
+        {
+          "label": "Change record",
+          "author": "derivable",
+          "record": "h11"
+        }
+      ]
+    },
+    {
+      "id": "uk-device",
+      "title": "UK medical-device route",
+      "decision": "d3",
+      "answer": "uk-device-route",
+      "source": "https://www.gov.uk/government/publications/software-and-ai-as-a-medical-device-change-programme",
+      "checkedOn": "2026-12-08",
+      "note": "The programme page was read; the UK regulations themselves were not. Labels only.",
+      "documents": [
+        {
+          "label": "Intended-purpose statement",
+          "author": "human",
+          "record": "h01",
+          "references": [
+            "mhra"
+          ]
+        },
+        {
+          "label": "Risk-management file with accepted residual risks",
+          "author": "human",
+          "record": "h08"
+        },
+        {
+          "label": "Component list",
+          "author": "derivable",
+          "record": "h07"
+        },
+        {
+          "label": "Change record",
+          "author": "derivable",
+          "record": "h11"
+        }
+      ]
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "medical-purpose",
+      "phrases": [
+        "diagnoses",
+        "diagnose your",
+        "detects cancer",
+        "detects disease",
+        "treats your",
+        "treatment of disease",
+        "cures",
+        "prevents disease",
+        "predicts disease",
+        "diagnostica",
+        "cura la",
+        "rileva malattie",
+        "previene malattie"
+      ],
+      "why": "It states a medical purpose. The intended purpose is decided by a person, and public text can change it."
+    },
+    {
+      "id": "validated",
+      "phrases": [
+        "fully validated",
+        "gxp validated",
+        "gxp compliant",
+        "hipaa compliant",
+        "hipaa certified",
+        "fda approved",
+        "fda cleared",
+        "mdr compliant",
+        "ce marked medical",
+        "conforme al mdr",
+        "validato gxp"
+      ],
+      "why": "Validation is a conclusion of the quality owner; Emberdoor lists evidence."
+    }
+  ],
+  "data": {
+    "exchange": {
+      "contexts": [
+        {
+          "context": "us-certified",
+          "names": [
+            "us",
+            "usa",
+            "united states",
+            "onc",
+            "us-certified",
+            "stati uniti"
+          ],
+          "standard": "fhir",
+          "version": "4.0.1",
+          "wording": "HL7 FHIR Release 4.0.1",
+          "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-45.xml?part=170&section=170.215",
+          "checkedOn": "2026-12-08"
+        }
+      ],
+      "publisher": [
+        {
+          "standard": "fhir",
+          "version": "5.0.0",
+          "source": "https://hl7.org/fhir/",
+          "checkedOn": "2026-12-08"
+        }
+      ],
+      "aliases": {
+        "fhir": {
+          "r5": "5.0.0",
+          "r4b": "4.3.0",
+          "r4": "4.0.1",
+          "stu3": "3.0.2"
+        }
+      }
+    },
+    "codeSystems": [
+      {
+        "id": "snomed-ct",
+        "name": "SNOMED CT",
+        "patterns": [
+          "http://snomed.info/sct"
+        ]
+      },
+      {
+        "id": "loinc",
+        "name": "LOINC",
+        "patterns": [
+          "http://loinc.org",
+          "https://loinc.org"
+        ]
+      },
+      {
+        "id": "icd-10",
+        "name": "ICD-10",
+        "patterns": [
+          "http://hl7.org/fhir/sid/icd-10",
+          "http://id.who.int/icd/release/10"
+        ]
+      },
+      {
+        "id": "icd-11",
+        "name": "ICD-11",
+        "patterns": [
+          "http://id.who.int/icd/release/11"
+        ]
+      },
+      {
+        "id": "rxnorm",
+        "name": "RxNorm",
+        "patterns": [
+          "http://www.nlm.nih.gov/research/umls/rxnorm"
+        ]
+      },
+      {
+        "id": "atc",
+        "name": "ATC",
+        "patterns": [
+          "http://www.whocc.no/atc"
+        ]
+      },
+      {
+        "id": "ucum",
+        "name": "UCUM",
+        "patterns": [
+          "http://unitsofmeasure.org"
+        ]
+      }
+    ],
+    "healthFieldNames": [
+      "diagnosis",
+      "diagnoses",
+      "icd10",
+      "icd_10",
+      "medication",
+      "dosage",
+      "allergy",
+      "allergies",
+      "symptom",
+      "symptoms",
+      "blood_pressure",
+      "blood_type",
+      "heart_rate",
+      "glucose",
+      "lab_result",
+      "patient",
+      "patient_id",
+      "mrn",
+      "date_of_birth",
+      "diagnosi",
+      "farmaco",
+      "terapia",
+      "allergie",
+      "sintomi",
+      "pressione",
+      "gruppo_sanguigno",
+      "paziente",
+      "codice_fiscale",
+      "referto"
+    ]
+  },
+  "boundary": {
+    "never": [
+      "decides whether software is a medical device, or its class",
+      "gives clinical guidance or judges clinical evidence",
+      "prepares or sends a regulatory submission",
+      "says that software is safe, validated or compliant"
+    ],
+    "notCovered": [
+      "US healthcare rules (HIPAA): the legal pack holds three controls; the research toward a full pack is not finished.",
+      "Rules on promoting medicines and devices.",
+      "Prices, reimbursement and procurement of health services.",
+      "Pharmacovigilance reporting."
+    ]
+  },
+  "scale": {
+    "notes": "One person needs: a recorded answer on the intended purpose before any feature work; no real patient data in the repository and a stated provenance for every fixture; and, if the purpose is medical or unknown, requirement, test and release links from the first commit, because they cannot be rebuilt later. A regulatory professional answers D2, D3 and D6."
+  }
+}

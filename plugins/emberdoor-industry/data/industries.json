@@ -1,0 +1,17 @@
+{
+  "_comment": "Industries people ask about and whether a pack exists. The limits page lists the ones without: test/industry-limits.test.mjs compares the two. `pack` is the id of a pack in packs/.",
+  "checkedOn": "2026-12-31",
+  "with": ["aerospace", "agriculture-food", "automotive", "education", "energy-utilities", "financial-services", "healthcare", "media", "public-sector", "real-estate-construction", "retail-consumer", "robotics", "telecom", "transport-logistics"],
+  "without": [
+    { "id": "insurance", "en": "insurance", "it": "assicurazioni" },
+    { "id": "pharmacy", "en": "pharmacies and dispensing", "it": "farmacie e dispensazione" },
+    { "id": "hospitality", "en": "hotels, restaurants and tourism", "it": "alberghi, ristoranti e turismo" },
+    { "id": "chemicals", "en": "chemicals and mining", "it": "chimica e industria estrattiva" },
+    { "id": "defence", "en": "defence", "it": "difesa" },
+    { "id": "gambling", "en": "gambling and betting", "it": "gioco d'azzardo e scommesse" },
+    { "id": "legal-services", "en": "legal services", "it": "servizi legali" },
+    { "id": "fashion", "en": "fashion and textiles", "it": "moda e tessile" },
+    { "id": "non-profit", "en": "charities and non-profit bodies", "it": "enti benefici e non profit" },
+    { "id": "sport", "en": "sport and fitness", "it": "sport e fitness" }
+  ]
+}

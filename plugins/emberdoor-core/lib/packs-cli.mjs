@@ -7,6 +7,8 @@
  *                                                       profile, its applicability; `start` there says
  *                                                       that a duty starts on a later day
  *   emberdoor packs check <ref> [--control <id>]          run the controls' checks[]: check-result.v1 JSON
+ *   emberdoor packs lint [<file>|<ref>]                   the rules of an industry pack and its links, followed:
+ *                                                       without a name, every industry pack installed
  *
  * Exit codes: 0 clean, 1 problems (a pack not loaded, an [UNVERIFIED] crosswalk, a check that failed),
  * 2 could not measure (no pack found, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
@@ -23,6 +25,7 @@ import { pluginNamed } from './names.mjs';
 import { currentProduct, packSources } from './plugins.mjs';
 import { COMMAND } from './stack-packs/detect.mjs';
 import { startNote } from './pack-days.mjs';
+import { packsLint } from './packs-lint.mjs';
 
 function parse(args) {
   const opt = { sub: 'list', ref: null, json: false, profile: null, control: null, pluginsDir: null };
@@ -51,6 +54,7 @@ function noPacks(pluginsDir) {
 /** Run the subcommand; returns the exit code. `out` and `errOut` take one string each. */
 export async function packsCommand(args, { root, out = console.log, errOut = console.error } = {}) {
   const opt = parse(args);
+  if (opt.sub === 'lint') return packsLint(opt, { root, out, errOut });
   const loaded = loadEnabledPacks({ root, ...(opt.pluginsDir ? { pluginsDir: path.resolve(opt.pluginsDir), enabled: null } : {}) });
   const notLoaded = loaded.problems.filter((p) => p.level !== 'warning');
   if (opt.sub === 'list') {
@@ -58,8 +62,8 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     if (opt.json) out(JSON.stringify({ packs: rows, problems: loaded.problems }, null, 2));
     else {
       for (const [i, r] of rows.entries()) {
-        const { stack } = loaded.packs[i];
-        const holds = stack ? `${String(stack.checks.length + stack.tools.length).padStart(3)} checks  ` : `${String(r.controls).padStart(3)} controls`;
+        const { stack, industry } = loaded.packs[i];
+        const holds = industry ? `${String(industry.records.length).padStart(3)} records ` : stack ? `${String(stack.checks.length + stack.tools.length).padStart(3)} checks  ` : `${String(r.controls).padStart(3)} controls`;
         out(`${r.key.padEnd(32)} ${r.format}  ${holds}  ${r.plugin}${r.parent ? `  parent ${r.parent}` : ''}`);
       }
       for (const p of loaded.problems) out(`${p.level}: ${p.file}: ${p.message}`);
@@ -71,7 +75,7 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     return notLoaded.length ? 1 : 0;
   }
   if (!['show', 'check'].includes(opt.sub) || !opt.ref) {
-    errOut('usage: emberdoor packs [list|show <ref>|check <ref>] [--json] [--profile <file>] [--control <id>] [--plugins-dir <dir>]');
+    errOut('usage: emberdoor packs [list|show <ref>|check <ref>|lint [<file>|<ref>]] [--json] [--profile <file>] [--control <id>] [--plugins-dir <dir>]');
     return 2;
   }
   const found = findPack(loaded, opt.ref);
@@ -95,6 +99,7 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     return 0;
   }
   if (resolved.stack) { errOut(`${resolved.key} is a stack pack: run it with ${COMMAND} stacks check ${resolved.id}`); return 2; }
+  if (resolved.industry) { errOut(`${resolved.key} is an industry pack and has no controls to check: ${COMMAND} industry index ${resolved.id}`); return 2; }
   const results = [];
   for (const c of controls) results.push(...await runControlChecks(c, { projectDir: root }));
   out(JSON.stringify(results, null, 2));

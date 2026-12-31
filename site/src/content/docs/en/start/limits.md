@@ -132,6 +132,21 @@ Generated from the `packs/` directories, `data/known-stacks.json` and `data/stac
 
 <!-- gen:stacks:end -->
 
+## Industries with no pack
+
+An industry pack lists what an industry expects of a project: questions, records and who owns them. Fourteen
+exist: aerospace, agriculture and food, automotive, education, energy and utilities, financial services,
+healthcare and life sciences, media, public sector, real estate and construction, retail and consumer goods,
+robotics, telecom, transport and logistics. No practitioner of these industries has read them yet.
+
+There is no pack for insurance, pharmacies and dispensing, hotels, restaurants and tourism, chemicals and mining, defence, gambling and betting, legal services, fashion and textiles, charities and non-profit bodies, sport and fitness.
+For any other industry not named above there is none either. With no pack, Emberdoor does not know what your
+field expects, and it does not say so on its own.
+
+What the packs do not cover: United States healthcare rules (HIPAA), beyond three controls; the rules on
+promoting medicines and devices; aviation law, because no source could be read. Several editions of standards
+are recorded as unknown, because their publisher refused the page.
+
 ## What the completion gate does not prove
 
 In a receipt of `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` means only that a command that checks this kind of claim ran and passed in this session: in the checkout that was edited, after the last edit it saw, with exit code 0 or the complete summary of a known runner. Where that command was a part of the checks, may have been, or ran fewer tests than a count it reads in the message, the word is `partly`. In doubt it is `not-verified`. The [gate page](/en/reference/gates/verify-before-claiming/) states the rule. It does not prove:
@@ -308,6 +323,8 @@ agents are all in place.
   conclusion, and it never chooses a sample.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
+- **Industry** (`emberdoor-industry`). It never says that a product is safe, valid, compliant or cleared,
+  never decides what the law calls it, and never answers a question that belongs to a person.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

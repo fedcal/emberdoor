@@ -1,0 +1,1110 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "robotics",
+    "kind": "industry",
+    "name": "Robotics, automation and embedded software",
+    "scope": "Robots, machines, controllers, firmware and anything that moves, heats, switches or flies.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the regulation text and the official pages listed below. No machine-safety specialist has read it yet: treat every list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.robotics",
+        "sector.manufacturing",
+        "product.physical-actuation",
+        "product.embedded-firmware",
+        "product.autonomous-mobile",
+        "product.aerial"
+      ]
+    },
+    "lawFacts": [
+      "sector.manufacturing",
+      "product.connected-device"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "product.physical-actuation",
+      "question": "Can this software cause motion, force, heat or electrical energy in the physical world?",
+      "whoAnswers": "the engineering lead",
+      "changes": "Commands that can reach a machine are asked every time; the test, hazard and simulation records apply."
+    },
+    {
+      "fact": "product.safety-function",
+      "question": "Has anyone relied on this software to keep a person from harm: a stop, a speed or force limit, a zone, an interlock?",
+      "whoAnswers": "the person responsible for the machine's risk assessment",
+      "changes": "Safety functions are declared by that person and traced to a verification."
+    },
+    {
+      "fact": "users.near-machine",
+      "question": "Is anyone other than you within reach of the machine while it runs?",
+      "whoAnswers": "the same person",
+      "changes": "Instructions and warnings for them are expected."
+    },
+    {
+      "fact": "sector.robotics",
+      "question": "Is the product a robot or software for one?",
+      "whoAnswers": "the engineering lead",
+      "changes": "The workspace and simulation records."
+    },
+    {
+      "fact": "sector.manufacturing",
+      "question": "Is it used on a production line or in a plant?",
+      "whoAnswers": "the engineering lead",
+      "changes": "Network-security controls and the industrial-security records."
+    },
+    {
+      "fact": "product.embedded-firmware",
+      "question": "Does the project build firmware that runs on a board?",
+      "whoAnswers": "the embedded lead",
+      "changes": "The build record and the static-analysis report."
+    },
+    {
+      "fact": "product.autonomous-mobile",
+      "question": "Does it move through a space by itself?",
+      "whoAnswers": "the engineering lead",
+      "changes": "The operating-environment statement names the space."
+    },
+    {
+      "fact": "product.aerial",
+      "question": "Does it fly?",
+      "whoAnswers": "the operator",
+      "changes": "The flight record is a question to the operator; no aviation rule is stated here."
+    },
+    {
+      "fact": "product.learning-component",
+      "question": "Does a trained model take part in perceiving or controlling?",
+      "whoAnswers": "the engineering lead",
+      "changes": "Dated data, evaluation and change records of the model."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-nis2-risk-measures",
+      "law": "eu#eu-nis2-risk-measures"
+    },
+    {
+      "id": "law-eu-nis2-incident-reporting",
+      "law": "eu#eu-nis2-incident-reporting"
+    },
+    {
+      "id": "law-it-nis2-transposition",
+      "law": "it#it-nis2-transposition"
+    },
+    {
+      "id": "law-eu-cra-essential-requirements",
+      "law": "eu#eu-cra-essential-requirements"
+    },
+    {
+      "id": "law-eu-cra-vulnerability-handling",
+      "law": "eu#eu-cra-vulnerability-handling"
+    },
+    {
+      "id": "law-gbl-sbom-retain",
+      "law": "global-baseline#gbl-sbom-retain"
+    },
+    {
+      "id": "law-eu-aiact-classification",
+      "law": "eu#eu-aiact-classification"
+    },
+    {
+      "id": "machinery-regulation",
+      "title": "Regulation (EU) 2023/1230 on machinery, as published",
+      "source": "http://publications.europa.eu/resource/celex/32023R1230",
+      "checkedOn": "2026-12-08",
+      "note": "Read with its corrigendum: the published text gives other dates."
+    },
+    {
+      "id": "machinery-corrigendum",
+      "title": "Corrigendum to Regulation (EU) 2023/1230 (OJ L 169, 4.7.2023, p. 35)",
+      "source": "http://publications.europa.eu/resource/celex/32023R1230R%2801%29",
+      "checkedOn": "2026-12-31",
+      "note": "Points 5, 6 and 10 replace 14 January 2027 with 20 January 2027."
+    },
+    {
+      "id": "machinery-page",
+      "title": "Machinery (European Commission page)",
+      "source": "https://single-market-economy.ec.europa.eu/sectors/mechanical-engineering/machinery_en",
+      "checkedOn": "2026-12-31",
+      "note": "States that the regulation applies as of 20 January 2027."
+    },
+    {
+      "id": "machinery-directive",
+      "title": "Directive 2006/42/EC, named on the same page",
+      "source": "https://single-market-economy.ec.europa.eu/sectors/mechanical-engineering/machinery_en",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "osha-robotics",
+      "title": "Robotics (OSHA): no specific OSHA standard for the robotics industry",
+      "source": "https://www.osha.gov/robotics",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "std-iec-61508-1",
+      "standard": "iec-61508-1"
+    },
+    {
+      "id": "std-iec-61508-3",
+      "standard": "iec-61508-3"
+    },
+    {
+      "id": "std-iec-62061",
+      "standard": "iec-62061"
+    },
+    {
+      "id": "std-iec-60204-1",
+      "standard": "iec-60204-1"
+    },
+    {
+      "id": "std-iec-61131-3",
+      "standard": "iec-61131-3"
+    },
+    {
+      "id": "std-iec-62443-3-3",
+      "standard": "iec-62443-3-3"
+    },
+    {
+      "id": "std-iec-62443-4-1",
+      "standard": "iec-62443-4-1"
+    },
+    {
+      "id": "std-iso-12100",
+      "standard": "iso-12100"
+    },
+    {
+      "id": "std-iso-10218",
+      "standard": "iso-10218"
+    },
+    {
+      "id": "std-iso-13849-1",
+      "standard": "iso-13849-1"
+    },
+    {
+      "id": "std-iso-ts-15066",
+      "standard": "iso-ts-15066"
+    },
+    {
+      "id": "std-misra",
+      "standard": "misra"
+    },
+    {
+      "id": "std-rep-2004",
+      "standard": "rep-2004"
+    },
+    {
+      "id": "std-opc-ua",
+      "standard": "opc-ua"
+    },
+    {
+      "id": "std-aviation",
+      "standard": "aviation"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "iec-61508-1",
+      "designation": "IEC 61508-1",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/5515",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 2.0, 2010-04-30"
+    },
+    {
+      "id": "iec-61508-3",
+      "designation": "IEC 61508-3",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/5517",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 2.0, 2010-04-30"
+    },
+    {
+      "id": "iec-62061",
+      "designation": "IEC 62061",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/59927",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 2.0, 2021-03-22"
+    },
+    {
+      "id": "iec-60204-1",
+      "designation": "IEC 60204-1",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/26037",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 6.0, 2016-10-13"
+    },
+    {
+      "id": "iec-61131-3",
+      "designation": "IEC 61131-3",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/68533",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 4.0, 2025-05-22"
+    },
+    {
+      "id": "iec-62443-3-3",
+      "designation": "IEC 62443-3-3",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/7033",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.0, 2013-08-07"
+    },
+    {
+      "id": "iec-62443-4-1",
+      "designation": "IEC 62443-4-1",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/33615",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.0, 2018-01-15"
+    },
+    {
+      "id": "iso-12100",
+      "designation": "ISO 12100",
+      "publisher": "ISO",
+      "source": "https://www.osha.gov/robotics/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.osha.gov/robotics/standards: read only as ANSI/ISO 12100-2012, the US adoption OSHA names; ISO refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "iso-10218",
+      "designation": "ISO 10218-1 and ISO 10218-2",
+      "publisher": "ISO",
+      "source": "https://www.osha.gov/robotics/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.osha.gov/robotics/standards: named by OSHA without an edition; ISO refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "iso-13849-1",
+      "designation": "ISO 13849-1",
+      "publisher": "ISO",
+      "source": "https://www.iso.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iso.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "iso-ts-15066",
+      "designation": "ISO/TS 15066",
+      "publisher": "ISO",
+      "source": "https://www.osha.gov/robotics/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "2016",
+      "note": "As named by OSHA; ISO's own page was not read."
+    },
+    {
+      "id": "misra",
+      "designation": "MISRA guidelines",
+      "publisher": "MISRA",
+      "source": "https://misra.org.uk/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://misra.org.uk/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "rep-2004",
+      "designation": "REP 2004, Package Quality Categories",
+      "publisher": "Open Robotics",
+      "source": "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-2004.rst",
+      "checkedOn": "2026-12-08",
+      "edition": "Status: Active"
+    },
+    {
+      "id": "opc-ua",
+      "designation": "OPC UA",
+      "publisher": "OPC Foundation",
+      "source": "https://opcfoundation.org/about/opc-technologies/opc-ua/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://opcfoundation.org/about/opc-technologies/opc-ua/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "aviation",
+      "designation": "EU and national rules on unmanned aircraft",
+      "publisher": "EASA",
+      "source": "https://www.easa.europa.eu/en/domains/drones-air-mobility",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.easa.europa.eu/en/domains/drones-air-mobility: a browser challenge page was returned; no aviation rule was read"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "b01",
+      "title": "Use-case statement with a success measure",
+      "purpose": "What the robot must do, and the number by which you will know.",
+      "ownerRole": "product owner",
+      "locate": {
+        "globs": [
+          "docs/**/*{use-case,caso-d-uso}*.{md,json}"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "when the use changes",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b02",
+      "title": "Operating-environment statement",
+      "purpose": "The space, the people in it, the energy sources, and the stop that does not depend on this software.",
+      "ownerRole": "risk owner",
+      "locate": {
+        "decision": "d1"
+      },
+      "repoObservable": "none",
+      "freshness": "when the place or the people change",
+      "references": [
+        "machinery-regulation",
+        "std-iso-12100"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b03",
+      "title": "Legal-qualification and route record",
+      "purpose": "Whether machinery law applies, and what follows.",
+      "ownerRole": "risk owner",
+      "locate": {
+        "decision": "d2"
+      },
+      "repoObservable": "none",
+      "freshness": "when the product or the market changes",
+      "references": [
+        "machinery-regulation",
+        "machinery-corrigendum",
+        "machinery-directive",
+        "osha-robotics"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b04",
+      "title": "Hazard list with the function that addresses each",
+      "purpose": "Each hazard, its control, and who accepted what is left.",
+      "ownerRole": "risk owner",
+      "locate": {
+        "globs": [
+          "**/{hazards,risk-file,pericoli}.json"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "check": "hazards",
+      "producer": "product-assurance-engineer",
+      "references": [
+        "std-iso-12100",
+        "std-iso-10218",
+        "std-iso-ts-15066",
+        "std-iec-62061",
+        "std-iec-61508-1"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b05",
+      "title": "Safety-function requirements with verification",
+      "purpose": "What each safety function must do, as the risk owner decided it, and the test that shows it.",
+      "ownerRole": "risk owner, with the test owner",
+      "locate": {
+        "decision": "d3"
+      },
+      "repoObservable": "none",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.safety-function"
+        ]
+      },
+      "references": [
+        "std-iec-62061",
+        "std-iec-61508-3",
+        "std-iso-13849-1"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b06",
+      "title": "Requirements, interfaces and design decisions",
+      "purpose": "What each node or module does and why.",
+      "ownerRole": "engineering lead",
+      "locate": {
+        "globs": [
+          "**/{requirements,requisiti}/**/*.{json,md,csv}",
+          "**/{requirements,requisiti}.{json,md,csv}",
+          "docs/adr/**/*.md"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "producer": "solution-architect",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b07",
+      "title": "Simulation scenarios and results",
+      "purpose": "Which scenarios passed on which version of the control path.",
+      "ownerRole": "robotics engineer",
+      "locate": {
+        "globs": [
+          ".emberdoor/robotics/simulation.json",
+          ".foundry/robotics/simulation.json"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each change of the control path",
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "check": "simulation",
+      "producer": "robotics-engineer",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b08",
+      "title": "Physical test log",
+      "purpose": "What ran, where, who was present and what stopped it, signed by the person who was there.",
+      "ownerRole": "test owner",
+      "locate": {
+        "decision": "d5"
+      },
+      "repoObservable": "none",
+      "freshness": "each session on hardware",
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b09",
+      "title": "Workspace manifest",
+      "purpose": "The platform release, the packages, and the quality category each one declares.",
+      "ownerRole": "robotics engineer",
+      "locate": {
+        "globs": [
+          "**/package.xml"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "sector.robotics",
+          "product.autonomous-mobile"
+        ]
+      },
+      "check": "workspace",
+      "producer": "robotics-engineer",
+      "references": [
+        "std-rep-2004"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b10",
+      "title": "Firmware build record",
+      "purpose": "Toolchain version, configuration and digest of what was built, so that the same source gives the same file.",
+      "ownerRole": "embedded engineer",
+      "locate": {
+        "globs": [
+          "**/firmware-build*.json"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.embedded-firmware"
+        ]
+      },
+      "check": "firmware",
+      "producer": "embedded-engineer",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b11",
+      "title": "Static-analysis report",
+      "purpose": "The findings of your own tool, counted by its own severities.",
+      "ownerRole": "embedded engineer",
+      "locate": {
+        "globs": [
+          "**/{cppcheck,clang-tidy,static-analysis,misra}*.{xml,json,sarif,txt}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.embedded-firmware"
+        ]
+      },
+      "producer": "embedded-engineer",
+      "staleWhen": {
+        "newer": [
+          "**/*.{c,cc,cpp,h,hpp,ino,rs}"
+        ]
+      },
+      "references": [
+        "std-misra"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b12",
+      "title": "Security records of a networked machine",
+      "purpose": "Threat model, update path, and who holds the credentials.",
+      "ownerRole": "security owner",
+      "locate": {
+        "globs": [
+          "**/*threat-model*.{md,json}",
+          "SECURITY.md"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "check": "security",
+      "producer": "security-architect",
+      "references": [
+        "std-iec-62443-4-1",
+        "std-iec-62443-3-3",
+        "law-eu-cra-essential-requirements"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b13",
+      "title": "Change record with parameter files",
+      "purpose": "What changed in code and in parameters since the release before.",
+      "ownerRole": "engineering lead",
+      "locate": {
+        "globs": [
+          "CHANGELOG.md",
+          "**/change-record*.{md,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "staleWhen": {
+        "newer": [
+          "**/{config,params,launch}/**/*.{yaml,yml,param,launch.py}"
+        ]
+      },
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b14",
+      "title": "Learning-component records",
+      "purpose": "The data version, the evaluation on recorded data, and what changed since the model before.",
+      "ownerRole": "ML owner",
+      "locate": {
+        "globs": [
+          "**/model-record*.json"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.learning-component"
+        ]
+      },
+      "check": "model",
+      "producer": "model-evaluator",
+      "references": [
+        "machinery-regulation",
+        "law-eu-aiact-classification"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b15",
+      "title": "Instructions and warnings for people near the machine",
+      "purpose": "What they must know before it starts.",
+      "ownerRole": "product owner",
+      "locate": {
+        "globs": [
+          "docs/**/*{instructions,istruzioni,warnings,avvertenze,manual}*.{md,pdf}"
+        ],
+        "ask": "What are the people near the machine told, and where is it written?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "users.near-machine"
+        ]
+      },
+      "references": [
+        "machinery-regulation"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b16",
+      "title": "Flight authorisation and operating category",
+      "purpose": "No legal pack covers this. Consult the aviation authority of the place where it flies.",
+      "ownerRole": "operator",
+      "locate": {
+        "ask": "What does the aviation authority of the place where it flies require of you, and where is the answer kept?"
+      },
+      "repoObservable": "none",
+      "freshness": "before each place or season",
+      "appliesWhen": {
+        "anyOf": [
+          "product.aerial"
+        ]
+      },
+      "references": [
+        "std-aviation"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "b17",
+      "title": "Electrical-equipment and controller-program records",
+      "purpose": "The drawings and the controller program that match the machine.",
+      "ownerRole": "controls engineer",
+      "locate": {
+        "globs": [
+          "**/*.{st,scl,awl,l5x,ap17,plcproj}"
+        ],
+        "ask": "Where are the electrical drawings, and do they match the machine?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "sector.manufacturing"
+        ]
+      },
+      "references": [
+        "std-iec-60204-1",
+        "std-iec-61131-3"
+      ],
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "question": "Where does it run, who is present, and what stops it without this software?",
+      "ownerRole": "risk owner",
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "blocks": "hardware"
+    },
+    {
+      "id": "d2",
+      "question": "Is the product machinery, or a safety component of a machine, where it is placed on the market or put into service?",
+      "ownerRole": "risk owner",
+      "answers": [
+        "machinery-law-applies",
+        "machinery-law-does-not-apply"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "blocks": "release"
+    },
+    {
+      "id": "d3",
+      "question": "Which functions are safety functions, and what must each one do?",
+      "ownerRole": "risk owner",
+      "appliesWhen": {
+        "anyOf": [
+          "product.safety-function"
+        ]
+      },
+      "blocks": "release"
+    },
+    {
+      "id": "d4",
+      "question": "Is each risk that is left acceptable? One record per hazard in the risk file.",
+      "ownerRole": "risk owner",
+      "answers": [
+        "accepted",
+        "not-accepted"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "blocks": "nothing",
+      "each": "hazard"
+    },
+    {
+      "id": "d5",
+      "question": "May this version run with people near the machine, and who was present at the test?",
+      "ownerRole": "the person present",
+      "answers": [
+        "yes",
+        "no"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "blocks": "hardware",
+      "refuses": [
+        "no"
+      ]
+    },
+    {
+      "id": "d6",
+      "question": "Does anyone claim that a safety standard is met, and who checked?",
+      "ownerRole": "risk owner",
+      "answers": [
+        "no-claim",
+        "claim-checked-by-a-body"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.safety-function"
+        ]
+      },
+      "blocks": "nothing"
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "requirements-analyst",
+      "text": "A requirement that limits speed, force, a zone or a stop time is a possible safety function: send it to the risk owner. The number in it is theirs; never propose one."
+    },
+    {
+      "agent": "solution-architect",
+      "text": "Keep the path that can stop the machine apart from the path that makes it clever, and write which process or controller owns each stop."
+    },
+    {
+      "agent": "integration-architect",
+      "text": "Keep the path that can stop the machine apart from the path that makes it clever, and write which process or controller owns each stop."
+    },
+    {
+      "agent": "test-strategist",
+      "text": "A simulation scenario is a test with an identifier. A test on hardware is a record signed by the person who was there."
+    },
+    {
+      "agent": "e2e-engineer",
+      "text": "A simulation scenario is a test with an identifier. A test on hardware is a record signed by the person who was there."
+    },
+    {
+      "agent": "security-architect",
+      "text": "The worst case of a machine on a network is that somebody else moves it. Credentials and the update path are part of the record."
+    },
+    {
+      "agent": "release-engineer",
+      "text": "Firmware and a robot graph are not undone by redeploying. Flashing is never a pipeline step without a person's answer."
+    },
+    {
+      "agent": "pipeline-engineer",
+      "text": "Firmware and a robot graph are not undone by redeploying. Flashing is never a pipeline step without a person's answer."
+    },
+    {
+      "agent": "model-evaluator",
+      "text": "Evaluate on recorded data and say so. Nothing in that result describes how the machine behaves."
+    },
+    {
+      "agent": "cost-engineer",
+      "text": "Hardware, safety components, assessment by third parties and insurance are cost lines the user prices."
+    },
+    {
+      "agent": "business-case-analyst",
+      "text": "Hardware, safety components, assessment by third parties and insurance are cost lines the user prices."
+    },
+    {
+      "agent": "launch-strategist",
+      "text": "A video of a robot near people is a statement about who may be near it: check the recorded answers first."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Safety function",
+      "definition": "A function whose failure can raise the risk to a person, declared by the person responsible for the risk assessment.",
+      "notThis": "Any feature that makes the robot careful.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    },
+    {
+      "term": "Control path",
+      "definition": "The code and parameters that decide what the machine does next.",
+      "notThis": "The logs, the dashboard and the documentation.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    },
+    {
+      "term": "Simulation result",
+      "definition": "Which scenarios passed on which files.",
+      "notThis": "Evidence of how the hardware behaves.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.robotics",
+      "globs": [
+        "**/package.xml",
+        "**/*.{urdf,xacro}"
+      ],
+      "contains": [
+        "ament_",
+        "catkin",
+        "rclcpp",
+        "rclpy",
+        "<robot"
+      ],
+      "why": "a ROS package or a robot description"
+    },
+    {
+      "fact": "product.embedded-firmware",
+      "globs": [
+        "platformio.ini",
+        "**/{sdkconfig,west.yml,prj.conf,memory.x}",
+        "**/*.{ino,ioc,ld}"
+      ],
+      "why": "files of a firmware build"
+    },
+    {
+      "fact": "product.physical-actuation",
+      "globs": [
+        "requirements*.txt",
+        "pyproject.toml",
+        "package.json",
+        "Cargo.toml",
+        "platformio.ini"
+      ],
+      "contains": [
+        "gpiozero",
+        "RPi.GPIO",
+        "pymodbus",
+        "python-can",
+        "johnny-five",
+        "embassy",
+        "moveit",
+        "servo",
+        "stepper"
+      ],
+      "why": "a library that drives pins, buses or motors"
+    }
+  ],
+  "routes": [
+    {
+      "id": "eu-machinery",
+      "title": "EU machinery",
+      "decision": "d2",
+      "answer": "machinery-law-applies",
+      "source": "http://publications.europa.eu/resource/celex/32023R1230R%2801%29",
+      "checkedOn": "2026-12-31",
+      "note": "Regulation (EU) 2023/1230 applies from 20 January 2027 (Article 54 as corrected; the text first published said 14 January 2027). Until then Directive 2006/42/EC. Labels only, a proposal no specialist has read.",
+      "documents": [
+        {
+          "label": "Risk assessment",
+          "author": "human",
+          "record": "b04",
+          "references": [
+            "machinery-regulation"
+          ]
+        },
+        {
+          "label": "Safety functions and what each must do",
+          "author": "human",
+          "record": "b05"
+        },
+        {
+          "label": "Declaration of conformity or of incorporation",
+          "author": "human"
+        },
+        {
+          "label": "Instructions for use",
+          "author": "human",
+          "record": "b15"
+        },
+        {
+          "label": "Drawings and circuit diagrams",
+          "author": "human",
+          "record": "b17"
+        },
+        {
+          "label": "Software version and build record",
+          "author": "derivable",
+          "record": "b10"
+        },
+        {
+          "label": "Requirement and test trace",
+          "author": "derivable",
+          "record": "b06"
+        },
+        {
+          "label": "Change record",
+          "author": "derivable",
+          "record": "b13"
+        }
+      ]
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "safe-robot",
+      "phrases": [
+        "safe to work next to",
+        "safe around people",
+        "collision-proof",
+        "inherently safe",
+        "sicuro vicino alle persone",
+        "robot sicuro"
+      ],
+      "why": "Whether a machine is safe is for the person responsible and a competent body."
+    },
+    {
+      "id": "level",
+      "phrases": [
+        "SIL 2 certified",
+        "SIL 3 certified",
+        "SIL certified",
+        "PL d certified",
+        "ISO 10218 compliant",
+        "ISO 13849 compliant",
+        "MISRA compliant",
+        "conforme alla direttiva macchine"
+      ],
+      "why": "A performance or integrity level is assigned and assessed by people."
+    }
+  ],
+  "data": {
+    "applicationDates": [
+      {
+        "instrument": "Regulation (EU) 2023/1230",
+        "date": "2027-01-20",
+        "source": "http://publications.europa.eu/resource/celex/32023R1230R%2801%29",
+        "where": "corrigendum, point 10 (Article 54)",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Regulation (EU) 2023/1230",
+        "date": "2027-01-20",
+        "source": "https://single-market-economy.ec.europa.eu/sectors/mechanical-engineering/machinery_en",
+        "where": "Commission page",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Regulation (EU) 2023/1230",
+        "date": "2027-01-14",
+        "source": "http://publications.europa.eu/resource/celex/32023R1230",
+        "where": "text first published, replaced by the corrigendum",
+        "checkedOn": "2026-12-08",
+        "superseded": true
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "certifies that a machine is safe",
+      "states a performance level, an integrity level or a conformity",
+      "moves a physical system without a person's answer",
+      "proposes a stop time, a force or a speed limit"
+    ],
+    "notCovered": [
+      "Aviation law: no source could be read.",
+      "Electrical installation.",
+      "The behaviour of hardware: only files and results are seen."
+    ]
+  },
+  "scale": {
+    "notes": "One person at home or in a workshop needs four things: simulation before hardware each time the control path changes; a written answer to who is near it and what stops it without the software; the question before every flash or launch; and the build record from the first commit."
+  }
+}

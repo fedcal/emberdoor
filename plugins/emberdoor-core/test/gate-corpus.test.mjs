@@ -18,7 +18,7 @@ describe('gate benign corpus', () => {
   test('every rule of guard-bash has at least 4 benign commands', () => {
     const rules = ['emberdoor-config-write', 'rm-recursive-force', 'git-push-force', 'git-reset-hard-remote', 'git-clean-force', 'db-drop', 'chmod-777', 'curl-pipe-shell', 'history-rewrite'];
     for (const r of rules) assert.ok(GUARD_BASH.includes(`id: '${r}'`), `${r} is no longer a guard-bash rule: update the corpus`);
-    for (const rule of new Set(rules)) {
+    for (const rule of new Set([...rules, 'physical-actuation', 'protected-data-path', 'open-decision'])) {
       assert.ok(entries.filter((e) => e.gate === rule).length >= 4, `${rule} has too few benign commands`);
     }
     assert.equal(rejected, 0);

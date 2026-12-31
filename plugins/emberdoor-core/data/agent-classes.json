@@ -496,6 +496,24 @@
       "independentClass": "implementation",
       "blind": false,
       "note": "Added 2026-12-25 (M115-M131). independentClass was set with the declaration visible, so it is not a blind label."
+    },
+    "industry-profiler": {
+      "class": "review",
+      "independentClass": "review",
+      "blind": false,
+      "note": "Added 2026-12-31 (M132). independentClass was set with the declaration visible, so it is not a blind label."
+    },
+    "regulatory-evidence-analyst": {
+      "class": "legal",
+      "independentClass": "legal",
+      "blind": false,
+      "note": "Added 2026-12-31 (M132). independentClass was set with the declaration visible, so it is not a blind label."
+    },
+    "product-assurance-engineer": {
+      "class": "implementation",
+      "independentClass": "implementation",
+      "blind": false,
+      "note": "Added 2026-12-31 (M132). independentClass was set with the declaration visible, so it is not a blind label."
     }
   },
   "_independentClass": "Blind second-opinion class per agent (ROADMAP M68), labelled on 2026-11-30 by one LLM labeller from each agent's name, description and tools only, with model:/effort: lines removed, and BEFORE the declarations or this file were opened. It is NEVER seeded from the current model declarations (that would be circular). It does not change `class`, the audit's pass/fail or any agent's model: it is a measured second opinion (62 of 81 agree with the declared model and effort, 63 with the seeded class; 18 agents carry an independentClass different from their class; Cohen's kappa 0.57, 95% CI 0.40..0.74; one labeller, no human labels, so not ground truth). `emberdoor models audit` reports the disagreement count and lists each agent in --json evidence. typescript-engineer was added on 2026-12-25 and is not in those 81: its independentClass was written by the author of the agent, so it is not blind and is no second opinion. Source: .emberdoor/scratch/research-2026-11-30/blind-agent-classes.json (not committed)."

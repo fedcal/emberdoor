@@ -1,0 +1,239 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "media",
+    "kind": "industry",
+    "name": "Media and publishing",
+    "scope": "Sites, apps, podcasts, videos and publications that show other people's work or carry advertising.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.media",
+        "product.ad-tech"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "fact": "sector.media",
+      "question": "Do you publish text, images, sound or video as your activity, not only about your own product?",
+      "whoAnswers": "the publisher",
+      "changes": "The rights register and the disclosure note are expected."
+    },
+    {
+      "fact": "product.ad-tech",
+      "question": "Do you select, place or measure advertising for others?",
+      "whoAnswers": "the publisher",
+      "changes": "The disclosure note and the advertising controls of the legal packs apply."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-eprivacy-terminal-access",
+      "law": "eu#eu-eprivacy-terminal-access"
+    },
+    {
+      "id": "ec-dsa",
+      "title": "Digital Services Act package (European Commission page)",
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/digital-services-act-package",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "ec-avmsd",
+      "title": "Audiovisual and media services (European Commission page)",
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/audiovisual-and-media-services",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "std-c2pa",
+      "standard": "c2pa"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "c2pa",
+      "designation": "C2PA Technical Specification",
+      "publisher": "Coalition for Content Provenance and Authenticity",
+      "source": "https://c2pa.org/specifications/specifications/2.2/index.html",
+      "checkedOn": "2026-12-08",
+      "edition": "2.2",
+      "note": "The edition of the page that was read. Whether a later one exists was not checked."
+    }
+  ],
+  "records": [
+    {
+      "id": "content-rights",
+      "title": "Content-rights register",
+      "purpose": "For each image, track, font, clip or text of others: who owns it, under which licence, and until when.",
+      "ownerRole": "the publisher",
+      "locate": {
+        "globs": [
+          "{docs,content,legal,rights}/**/*rights*.{csv,json}",
+          "**/{rights-register,content-rights,registro-diritti,licenze-contenuti}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when an asset is added, and before a licence ends",
+      "check": "register",
+      "references": [
+        "ec-dsa"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "ad-disclosure",
+      "title": "Advertising and sponsorship disclosure note",
+      "purpose": "What is paid for, who paid, and where the reader is told.",
+      "ownerRole": "the publisher",
+      "locate": {
+        "globs": [
+          "docs/**/*{disclosure,sponsor,pubblicita}*.md"
+        ],
+        "ask": "Is any content paid for or exchanged, and where is the reader told?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each paid item",
+      "references": [
+        "ec-avmsd"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "content-provenance",
+      "title": "Provenance manifests of the media you sign",
+      "purpose": "Only if you adopted a provenance format: which files carry a manifest and which tool wrote it.",
+      "ownerRole": "the publisher",
+      "locate": {
+        "ask": "Did you adopt a content-provenance format such as C2PA? If yes, which files carry a manifest?"
+      },
+      "repoObservable": "none",
+      "freshness": "each release",
+      "references": [
+        "std-c2pa"
+      ],
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "licence-analyst",
+      "text": "Assets are licensed work too: images, fonts, music and clips belong in the content-rights register, with the proof of the licence and its last day."
+    },
+    {
+      "agent": "launch-strategist",
+      "text": "A paid or exchanged mention is disclosed where the reader sees it. An asset with no row in the content-rights register is not used in a campaign."
+    },
+    {
+      "agent": "audience-builder",
+      "text": "A paid or exchanged mention is disclosed where the reader sees it. An asset with no row in the content-rights register is not used in a campaign."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Licence end",
+      "definition": "The last day an asset may be used under the permission you hold.",
+      "notThis": "The day the file was downloaded.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.media",
+      "globs": [
+        "**/{podcast,rss}.xml",
+        "**/*rights-register*.{csv,json}",
+        "**/{hugo.toml,_episodes/*.md}"
+      ],
+      "why": "files of a publication or a podcast"
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "content-rights",
+        "title": "Content-rights register",
+        "columns": [
+          {
+            "name": "asset",
+            "aliases": [
+              "file",
+              "work",
+              "opera",
+              "contenuto",
+              "path"
+            ],
+            "required": true,
+            "key": true,
+            "kind": "project-file"
+          },
+          {
+            "name": "owner",
+            "aliases": [
+              "author",
+              "rights holder",
+              "titolare",
+              "autore"
+            ],
+            "required": true
+          },
+          {
+            "name": "licence",
+            "aliases": [
+              "license",
+              "permission",
+              "licenza"
+            ],
+            "required": true
+          },
+          {
+            "name": "source",
+            "aliases": [
+              "url",
+              "fonte",
+              "proof",
+              "contract",
+              "contratto"
+            ],
+            "required": true
+          },
+          {
+            "name": "expires",
+            "aliases": [
+              "expiry",
+              "until",
+              "scadenza",
+              "valid until"
+            ],
+            "kind": "expiry"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "rules on a copyright question",
+      "says that a use is fair use, a quotation or in the public domain"
+    ],
+    "notCovered": [
+      "Duties of large online platforms.",
+      "The rules of each advertising network."
+    ]
+  },
+  "scale": {
+    "notes": "A creator or a small publisher needs the rights register and the disclosure note. Duties that depend on the size of a platform are not listed."
+  }
+}

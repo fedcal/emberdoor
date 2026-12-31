@@ -1,0 +1,491 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "financial-services",
+    "kind": "industry",
+    "name": "Financial services",
+    "scope": "Software that moves money, keeps balances, scores people, reads bank accounts or sells insurance.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.finance",
+        "sector.insurance",
+        "org.financial-entity",
+        "product.payments",
+        "product.credit-scoring"
+      ]
+    },
+    "lawFacts": [
+      "sector.finance",
+      "sector.insurance",
+      "org.financial-entity",
+      "product.payments",
+      "product.credit-scoring"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "sector.finance",
+      "question": "Does the product offer or support payments, credit, savings or investments?",
+      "whoAnswers": "the product owner",
+      "changes": "Records and controls for finance."
+    },
+    {
+      "fact": "sector.insurance",
+      "question": "Does it offer or support insurance?",
+      "whoAnswers": "the product owner",
+      "changes": "Records and controls for insurance."
+    },
+    {
+      "fact": "org.financial-entity",
+      "question": "Are you yourself authorised or registered as a financial entity?",
+      "whoAnswers": "the legal owner",
+      "changes": "The operational-resilience controls of the EU pack."
+    },
+    {
+      "fact": "product.payments",
+      "question": "Does the product take or start payments?",
+      "whoAnswers": "the engineering lead",
+      "changes": "The payment-data boundary record."
+    },
+    {
+      "fact": "product.credit-scoring",
+      "question": "Does it rate a person's ability to pay?",
+      "whoAnswers": "the product owner",
+      "changes": "The AI and automated-decision controls."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-gdpr-22-automated-decisions",
+      "law": "eu#eu-gdpr-22-automated-decisions"
+    },
+    {
+      "id": "law-eu-aiact-risk-management",
+      "law": "eu#eu-aiact-risk-management"
+    },
+    {
+      "id": "law-eu-aiact-data-governance",
+      "law": "eu#eu-aiact-data-governance"
+    },
+    {
+      "id": "law-eu-aiact-technical-documentation",
+      "law": "eu#eu-aiact-technical-documentation"
+    },
+    {
+      "id": "law-eu-aiact-human-oversight",
+      "law": "eu#eu-aiact-human-oversight"
+    },
+    {
+      "id": "law-eu-dora-ict-risk",
+      "law": "eu#eu-dora-ict-risk"
+    },
+    {
+      "id": "law-eu-dora-third-party",
+      "law": "eu#eu-dora-third-party"
+    },
+    {
+      "id": "law-eu-dora-resilience-testing",
+      "law": "eu#eu-dora-resilience-testing"
+    },
+    {
+      "id": "law-na-glba-safeguards",
+      "law": "north-america#na-glba-safeguards"
+    },
+    {
+      "id": "law-na-state-ai-discrimination",
+      "law": "north-america#na-state-ai-discrimination"
+    },
+    {
+      "id": "law-au-privacy-reform-automated-decisions",
+      "law": "uk-apac-latam#au-privacy-reform-automated-decisions"
+    },
+    {
+      "id": "std-pci-dss",
+      "standard": "pci-dss"
+    },
+    {
+      "id": "std-basel",
+      "standard": "basel"
+    },
+    {
+      "id": "std-mifid2",
+      "standard": "mifid2"
+    },
+    {
+      "id": "std-solvency2",
+      "standard": "solvency2"
+    },
+    {
+      "id": "std-ifrs17",
+      "standard": "ifrs17"
+    },
+    {
+      "id": "std-iso20022",
+      "standard": "iso20022"
+    },
+    {
+      "id": "std-fatf",
+      "standard": "fatf"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "pci-dss",
+      "designation": "PCI DSS",
+      "publisher": "PCI Security Standards Council",
+      "source": "https://www.pcisecuritystandards.org/document_library/",
+      "checkedOn": "2026-12-08",
+      "edition": "v4.0.1"
+    },
+    {
+      "id": "basel",
+      "designation": "Basel Framework",
+      "publisher": "Bank for International Settlements",
+      "source": "https://www.bis.org/basel_framework/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.bis.org/basel_framework/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "mifid2",
+      "designation": "MiFID II (interactive single rulebook)",
+      "publisher": "ESMA",
+      "source": "https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mifid-ii",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mifid-ii: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "solvency2",
+      "designation": "Solvency II",
+      "publisher": "EIOPA",
+      "source": "https://www.eiopa.europa.eu/browse/regulation-and-policy/solvency-ii_en",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.eiopa.europa.eu/browse/regulation-and-policy/solvency-ii_en: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "ifrs17",
+      "designation": "IFRS 17 Insurance Contracts",
+      "publisher": "IFRS Foundation",
+      "source": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "iso20022",
+      "designation": "ISO 20022",
+      "publisher": "ISO",
+      "source": "https://www.iso20022.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iso20022.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "fatf",
+      "designation": "FATF Recommendations",
+      "publisher": "FATF",
+      "source": "https://www.fatf-gafi.org/en/topics/fatf-recommendations.html",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.fatf-gafi.org/en/topics/fatf-recommendations.html: refused (HTTP 403)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "licensing-status",
+      "title": "Licensing-status record",
+      "purpose": "Whether the activity needs an authorisation or runs through an authorised partner, as a person decided it.",
+      "ownerRole": "the legal owner",
+      "locate": {
+        "decision": "d1"
+      },
+      "repoObservable": "none",
+      "freshness": "when the activity or the country changes",
+      "references": [
+        "std-mifid2"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "payment-boundary",
+      "title": "Payment-data boundary",
+      "purpose": "Which component ever sees card data. The safe answer for a small product is none: the provider's hosted page does.",
+      "ownerRole": "the security owner",
+      "locate": {
+        "globs": [
+          "docs/**/*{payment,pci,pagament}*.md"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "appliesWhen": {
+        "anyOf": [
+          "product.payments"
+        ]
+      },
+      "staleWhen": {
+        "newer": [
+          "**/{payment,payments,checkout,billing}/**"
+        ]
+      },
+      "producer": "security-architect",
+      "references": [
+        "std-pci-dss"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "provider-terms",
+      "title": "Provider-terms register",
+      "purpose": "Each provider the money or the bank data goes through, what it does, the agreement and its end.",
+      "ownerRole": "the legal owner",
+      "locate": {
+        "globs": [
+          "**/{provider-terms,providers,fornitori-servizi}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when a provider changes",
+      "check": "register",
+      "references": [
+        "law-eu-dora-third-party"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "title": "Reconciliation of balances against the provider's statement",
+      "purpose": "That what the product believes it holds equals what the provider reports.",
+      "ownerRole": "the finance owner",
+      "locate": {
+        "globs": [
+          "**/{reconciliation,riconciliazione}*.{csv,md}"
+        ],
+        "ask": "Who compares your balances with the provider's statement, and how often?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each month",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "question": "Does this activity need an authorisation, or does it run through a partner that has one?",
+      "ownerRole": "the legal owner",
+      "answers": [
+        "runs-through-a-partner",
+        "authorised",
+        "no-authorisation-needed"
+      ],
+      "blocks": "release"
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "security-architect",
+      "text": "Keep card numbers and bank credentials out of the project's own systems: a hosted page or a token from the provider. The payment-boundary record states which component sees what."
+    },
+    {
+      "agent": "integration-architect",
+      "text": "Every call that moves money carries an idempotency key and is reconciled with the provider's statement."
+    },
+    {
+      "agent": "privacy-engineer",
+      "text": "Bank transactions reveal health, belief and habits. Keep only the fields the purpose needs, and none in logs."
+    },
+    {
+      "agent": "business-case-analyst",
+      "text": "Provider fees are inputs the user gives; no rate or fee is stated from memory."
+    },
+    {
+      "agent": "positioning-strategist",
+      "text": "No sentence that recommends a product, promises a return or says that money is protected."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Authorised partner",
+      "definition": "The company with the licence through which a regulated activity is run.",
+      "notThis": "A payment library or an API client.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    },
+    {
+      "term": "Reconciliation",
+      "definition": "Comparing your own balances with the provider's statement for the same day.",
+      "notThis": "A test that the API answers.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "product.payments",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml",
+        "pom.xml",
+        "build.gradle*",
+        "composer.json",
+        "Gemfile"
+      ],
+      "contains": [
+        "stripe",
+        "adyen",
+        "braintree",
+        "paypal",
+        "mollie",
+        "nexi",
+        "satispay"
+      ],
+      "why": "a payment library among the dependencies"
+    },
+    {
+      "fact": "sector.finance",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml"
+      ],
+      "contains": [
+        "plaid",
+        "truelayer",
+        "tink",
+        "gocardless",
+        "nordigen"
+      ],
+      "why": "a library that reads bank accounts"
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "investment-advice",
+      "phrases": [
+        "we recommend investing",
+        "we recommend investments",
+        "guaranteed return",
+        "risk-free return",
+        "rendimento garantito",
+        "investimento sicuro"
+      ],
+      "why": "Recommending an investment is a regulated service."
+    },
+    {
+      "id": "no-licence",
+      "phrases": [
+        "no licence is needed",
+        "no license is needed",
+        "non serve autorizzazione"
+      ],
+      "why": "Whether a licence is needed is a decision of the legal owner."
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "provider-terms",
+        "title": "Provider-terms register",
+        "columns": [
+          {
+            "name": "provider",
+            "aliases": [
+              "supplier",
+              "fornitore",
+              "name",
+              "nome"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "service",
+            "aliases": [
+              "function",
+              "servizio",
+              "what it does"
+            ],
+            "required": true
+          },
+          {
+            "name": "authorisation",
+            "aliases": [
+              "authorization",
+              "licence number",
+              "register entry",
+              "autorizzazione"
+            ],
+            "required": true
+          },
+          {
+            "name": "agreement",
+            "aliases": [
+              "contract",
+              "terms",
+              "contratto",
+              "url"
+            ],
+            "required": true
+          },
+          {
+            "name": "ends",
+            "aliases": [
+              "expiry",
+              "end",
+              "renewal",
+              "scadenza"
+            ],
+            "kind": "expiry"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "gives financial advice",
+      "says that an activity needs no licence",
+      "states a threshold, a rate or a capital figure"
+    ],
+    "notCovered": [
+      "Prudential reporting.",
+      "Anti-money-laundering programmes: emberdoor-risk and a responsible person."
+    ]
+  },
+  "scale": {
+    "notes": "A small product works through a licensed provider. The pack keeps card data out of the project's own systems and records what the provider takes on."
+  }
+}

@@ -152,6 +152,21 @@ const VALID = {
       }],
     },
   },
+  'pack.v5': {
+    schema: 'pack.v5',
+    pack: {
+      id: 'example', kind: 'industry', name: 'Example', scope: 'Projects in a fictitious industry.', lastReviewed: null,
+      basis: 'Fictitious fixture.', appliesWhen: { anyOf: ['sector.health'] },
+    },
+    questions: [{ fact: 'sector.health', question: 'Is it?', whoAnswers: 'product owner', changes: 'the records below' }],
+    references: [{ id: 'law-1', law: 'eu#eu-gdpr-35-dpia' }],
+    records: [{
+      id: 'r1', title: 'A record', purpose: 'So that somebody can read it.', ownerRole: 'product owner', locate: { globs: ['docs/r1.md'] },
+      repoObservable: 'full', freshness: 'each release', references: ['law-1'], scale: ['solo'],
+    }],
+    boundary: { never: ['says that a duty is met'], notCovered: [] },
+    scale: { notes: 'The same for one person.' },
+  },
   'pack.v2': {
     schema: 'pack.v2',
     pack: {
@@ -375,6 +390,16 @@ const INVALID = {
     ['tool that would be downloaded', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], from: 'npx' }] } }), 'from: must be one of'],
     ['tool named by a path', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], name: '../bin/x' }] } }), 'does not match'],
     ['reading item with a check in it', (d) => ({ ...d, stack: { ...d.stack, reading: [{ ...d.stack.reading[0], pattern: 'x' }] } }), 'unexpected property "pattern"'],
+  ],
+  'pack.v5': [
+    ['schema is pack.v3', (d) => ({ ...d, schema: 'pack.v3' }), 'must equal "pack.v5"'],
+    ['a control', (d) => ({ ...d, controls: [] }), 'unexpected property "controls"'],
+    ['loads always', (d) => ({ ...d, pack: { ...d.pack, appliesWhen: { always: true } } }), 'unexpected property "always"'],
+    ['no condition to load', (d) => ({ ...d, pack: without(d.pack, 'appliesWhen') }), 'missing required property "appliesWhen"'],
+    ['nothing it never says', (d) => ({ ...d, boundary: { never: [], notCovered: [] } }), 'never'],
+    ['a record nobody owns', (d) => ({ ...d, records: [without(d.records[0], 'ownerRole')] }), 'missing required property "ownerRole"'],
+    ['the text of a duty', (d) => ({ ...d, references: [{ ...d.references[0], requirement: 'You shall' }] }), 'unexpected property "requirement"'],
+    ['a long text', (d) => ({ ...d, records: [{ ...d.records[0], purpose: 'x'.repeat(401) }] }), 'purpose'],
   ],
   'pack.v2': [
     ['schema is pack.v1', (d) => ({ ...d, schema: 'pack.v1' }), 'must equal "pack.v2"'],

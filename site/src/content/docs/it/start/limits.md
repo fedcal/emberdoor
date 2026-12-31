@@ -134,6 +134,22 @@ Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.
 
 <!-- gen:stacks:end -->
 
+## Settori senza pacchetto
+
+Un pacchetto di settore elenca che cosa un settore si aspetta da un progetto: domande, documenti e chi ne
+risponde. Ne esistono quattordici: aerospazio, agricoltura e alimentare, automotive, istruzione, energia e
+servizi pubblici, servizi finanziari, sanità e scienze della vita, media, settore pubblico, immobiliare e
+costruzioni, commercio e beni di consumo, robotica, telecomunicazioni, trasporti e logistica. Nessun
+professionista di questi settori li ha ancora letti.
+
+Non c'è un pacchetto per assicurazioni, farmacie e dispensazione, alberghi, ristoranti e turismo, chimica e industria estrattiva, difesa, gioco d'azzardo e scommesse, servizi legali, moda e tessile, enti benefici e non profit, sport e fitness.
+Non c'è nemmeno per qualunque altro settore non nominato qui sopra. Senza pacchetto, Emberdoor non sa che cosa si
+aspetta il tuo settore, e non te lo dice da solo.
+
+Che cosa i pacchetti non coprono: le regole sanitarie degli Stati Uniti (HIPAA), oltre a tre controlli; le
+regole sulla promozione di medicinali e dispositivi; il diritto aeronautico, perché nessuna fonte si è potuta leggere.
+Diverse edizioni di norme sono registrate come sconosciute, perché l'editore ha rifiutato la pagina.
+
 ## Che cosa il gate di completamento non dimostra
 
 In una ricevuta di `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` significa soltanto che un comando che controlla questo tipo di dichiarazione è stato eseguito ed è riuscito in questa sessione: nel checkout modificato, dopo l'ultima modifica che il gate ha visto, con codice di uscita 0 o con il riepilogo completo di un runner noto. Dove quel comando era una parte dei controlli, può esserlo stato, o ha eseguito meno test di un conteggio che riconosce nel messaggio, la parola è `partly`. Nel dubbio è `not-verified`. La [pagina del gate](/it/reference/gates/verify-before-claiming/) riporta la regola. Non dimostra:
@@ -325,6 +341,8 @@ loro agenti di ruolo.
   o una conclusione, e non sceglie mai un campione.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
+- **Settori** (`emberdoor-industry`). Non dice mai che un prodotto è sicuro, valido, conforme o autorizzato,
+  non decide mai come lo chiama la legge, e non risponde mai a una domanda che spetta a una persona.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

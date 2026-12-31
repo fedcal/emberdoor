@@ -19,7 +19,8 @@
  * Identity is (kind, id): a tax pack "it" and a jurisdiction pack "it" coexist, and `parent`
  * resolves inside the same kind. A pack.v1 file is kind jurisdiction with no parent; its controls
  * are carried unchanged, so its control count is the one on disk. A pack.v3 file of kind stack has no
- * controls: it carries `stack`, which lib/stack-packs/ reads and `stacks` runs.
+ * controls: it carries `stack`, which lib/stack-packs/ reads and `stacks` runs. A pack.v5 file (an
+ * industry) has none either: it carries `industry`, which lib/industry.mjs and emberdoor-industry read.
  */
 
 import fs from 'node:fs';
@@ -65,8 +66,9 @@ function normalize(doc, format, { plugin, root, file }) {
   const origin = { pack: key, plugin, pluginRoot: root };
   return {
     format, kind, id: header.id, key, plugin, pluginRoot: root, file, header: { ...header },
-    parent: format === 'pack.v2' ? header.parent ?? null : null,
-    appliesWhen: format === 'pack.v2' ? header.appliesWhen ?? null : null,
+    parent: ['pack.v2', 'pack.v5'].includes(format) ? header.parent ?? null : null,
+    appliesWhen: ['pack.v2', 'pack.v5'].includes(format) ? header.appliesWhen ?? null : null,
+    ...(format === 'pack.v5' ? { industry: doc } : {}),
     ...(doc.stack ? { stack: doc.stack, boundary: doc.boundary } : {}),
     controls: (doc.controls ?? []).map((c) => normalizeControl(c, origin)),
     subdivisions: (doc.subdivisions ?? []).map((s) => ({

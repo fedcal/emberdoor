@@ -1,0 +1,342 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "automotive",
+    "kind": "industry",
+    "name": "Automotive",
+    "scope": "Software for vehicles, workshops and vehicle data.",
+    "parent": "robotics",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.automotive"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "fact": "sector.automotive",
+      "question": "Does the software run in, connect to or test a road vehicle?",
+      "whoAnswers": "the engineering lead",
+      "changes": "The records of the robotics pack, and the vehicle-interface register."
+    },
+    {
+      "fact": "product.physical-actuation",
+      "question": "Can it write to a vehicle bus, or only read?",
+      "whoAnswers": "the engineering lead",
+      "changes": "A command that writes to a bus is asked every time."
+    },
+    {
+      "fact": "product.safety-function",
+      "question": "Has anyone relied on it to keep a person from harm?",
+      "whoAnswers": "the person responsible for safety",
+      "changes": "The safety-function trace."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-cra-essential-requirements",
+      "law": "eu#eu-cra-essential-requirements"
+    },
+    {
+      "id": "law-eu-cra-vulnerability-handling",
+      "law": "eu#eu-cra-vulnerability-handling"
+    },
+    {
+      "id": "std-aspice",
+      "standard": "aspice"
+    },
+    {
+      "id": "std-autosar",
+      "standard": "autosar"
+    },
+    {
+      "id": "std-tisax",
+      "standard": "tisax"
+    },
+    {
+      "id": "std-ul4600",
+      "standard": "ul4600"
+    },
+    {
+      "id": "std-iso26262",
+      "standard": "iso26262"
+    },
+    {
+      "id": "std-iso21434",
+      "standard": "iso21434"
+    },
+    {
+      "id": "std-iso21448",
+      "standard": "iso21448"
+    },
+    {
+      "id": "std-iatf16949",
+      "standard": "iatf16949"
+    },
+    {
+      "id": "std-unece",
+      "standard": "unece"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "aspice",
+      "designation": "Automotive SPICE",
+      "publisher": "VDA QMC",
+      "source": "https://vda-qmc.de/en/automotive-spice/",
+      "checkedOn": "2026-12-08",
+      "edition": "4.1"
+    },
+    {
+      "id": "autosar",
+      "designation": "AUTOSAR",
+      "publisher": "AUTOSAR",
+      "source": "https://www.autosar.org/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.autosar.org/standards: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "tisax",
+      "designation": "TISAX",
+      "publisher": "ENX Association",
+      "source": "https://enx.com/en-US/TISAX/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://enx.com/en-US/TISAX/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "ul4600",
+      "designation": "UL 4600",
+      "publisher": "UL Standards & Engagement",
+      "source": "https://ulse.org/ul-standards-engagement/autonomous-vehicle-technology",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://ulse.org/ul-standards-engagement/autonomous-vehicle-technology: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "iso26262",
+      "designation": "ISO 26262",
+      "publisher": "ISO",
+      "source": "https://www.iso.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iso.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "iso21434",
+      "designation": "ISO/SAE 21434",
+      "publisher": "ISO and SAE",
+      "source": "https://www.iso.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iso.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "iso21448",
+      "designation": "ISO 21448",
+      "publisher": "ISO",
+      "source": "https://www.iso.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iso.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "iatf16949",
+      "designation": "IATF 16949",
+      "publisher": "IATF",
+      "source": "https://www.iatfglobaloversight.org/iatf-169492016/about/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iatfglobaloversight.org/iatf-169492016/about/: no response"
+      ]
+    },
+    {
+      "id": "unece",
+      "designation": "UN vehicle regulations on cybersecurity and software update",
+      "publisher": "UNECE",
+      "source": "https://unece.org/transport/vehicle-regulations",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://unece.org/transport/vehicle-regulations: refused (HTTP 403)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "vehicle-interfaces",
+      "title": "Vehicle-interface register",
+      "purpose": "Which bus or port, which vehicle, and whether the software reads or writes.",
+      "ownerRole": "the engineering lead",
+      "locate": {
+        "globs": [
+          "**/{vehicle-interfaces,interfacce-veicolo}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when an interface is added",
+      "check": "register",
+      "references": [
+        "std-autosar",
+        "std-iso21434"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "bench-or-vehicle",
+      "title": "Bench-or-vehicle statement",
+      "purpose": "Whether tests run on a bench or on a vehicle, and who is present.",
+      "ownerRole": "the test owner",
+      "locate": {
+        "decision": "v1"
+      },
+      "repoObservable": "none",
+      "freshness": "when the place of the test changes",
+      "references": [
+        "std-iso26262"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "v1",
+      "question": "Do the tests run on a bench or on a vehicle, and who is present?",
+      "ownerRole": "the test owner",
+      "answers": [
+        "bench",
+        "vehicle-off-public-roads"
+      ],
+      "blocks": "hardware"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.automotive",
+      "globs": [
+        "**/*.{dbc,arxml,odx,a2l}",
+        "requirements*.txt",
+        "pyproject.toml"
+      ],
+      "contains": [
+        "BO_",
+        "AUTOSAR",
+        "python-can",
+        "cantools",
+        "udsoncan",
+        "python-obd",
+        "ODX",
+        "ASAP2"
+      ],
+      "why": "a vehicle-bus description or library"
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "asil",
+      "phrases": [
+        "ASIL-D certified",
+        "ASIL certified",
+        "ISO 26262 compliant",
+        "ISO 26262 certified",
+        "ASPICE certified"
+      ],
+      "why": "An integrity or process level is assessed by someone else."
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "vehicle-interfaces",
+        "title": "Vehicle-interface register",
+        "columns": [
+          {
+            "name": "interface",
+            "aliases": [
+              "bus",
+              "port",
+              "interfaccia"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "vehicle",
+            "aliases": [
+              "model",
+              "veicolo",
+              "modello"
+            ],
+            "required": true
+          },
+          {
+            "name": "access",
+            "aliases": [
+              "mode",
+              "accesso",
+              "read or write"
+            ],
+            "required": true,
+            "oneOf": [
+              "read",
+              "write",
+              "read-only",
+              "read/write",
+              "lettura",
+              "scrittura",
+              "sola lettura",
+              "lettura/scrittura"
+            ]
+          },
+          {
+            "name": "place",
+            "aliases": [
+              "bench or vehicle",
+              "where",
+              "dove",
+              "banco o veicolo"
+            ],
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "supports a claim of functional-safety or process-assessment level",
+      "writes to a vehicle on a public road"
+    ],
+    "notCovered": [
+      "Type approval.",
+      "Driver-assistance validation."
+    ]
+  },
+  "scale": {
+    "notes": "Hobby and aftermarket projects read by default. Any write to a vehicle bus is asked and needs a recorded answer on where the test runs."
+  }
+}

@@ -43,7 +43,7 @@
         "en": "Establish what is true and what is allowed.",
         "it": "Stabiliscono che cosa è vero e che cosa è consentito."
       },
-      "plugins": ["research", "legal", "assurance", "risk", "standards"]
+      "plugins": ["research", "legal", "assurance", "risk", "standards", "industry"]
     }
   ],
   "planned": [
@@ -52,7 +52,6 @@
     { "slug": "graph", "milestone": "M107" },
     { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
     { "slug": "sustainability", "milestone": "M121" },
-    { "slug": "industry", "milestone": "M132" },
     { "slug": "robotics", "milestone": "M134" }
   ],
   "plugins": {
@@ -164,6 +163,7 @@
       "it": "Motore di conformità con pack di giurisdizione."
     },
     "assurance": { "en": "The file for an examination: requests, control tests, audit plan.", "it": "Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit." },
+    "industry": { "en": "What an industry expects: its questions, its records, checks on them.", "it": "Che cosa si aspetta un settore: le domande, i documenti, i controlli su di essi." },
     "risk": { "en": "Risks, obligations and continuity of the whole business.", "it": "Rischi, obblighi e continuità dell'intera attività." }
   }
 }

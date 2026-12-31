@@ -38,3 +38,53 @@
 {"id":"emberdoor-config-write-4","gate":"emberdoor-config-write","command":"git diff -- .emberdoor"}
 {"id":"emberdoor-config-write-5","gate":"emberdoor-config-write","command":"mkdir -p /tmp/scratch/.emberdoor-src"}
 {"id":"emberdoor-config-write-6","gate":"emberdoor-config-write","command":"node -e 'const s = \"see .emberdoor/config.json\"; console.log(s.length)'"}
+{"id":"physical-actuation-1","gate":"physical-actuation","command":"grep -rn \"esptool write_flash\" docs/"}
+{"id":"physical-actuation-2","gate":"physical-actuation","command":"echo \"run ros2 launch arm up.launch.py yourself\""}
+{"id":"physical-actuation-3","gate":"physical-actuation","command":"git commit -m \"docs: explain idf.py flash\""}
+{"id":"physical-actuation-4","gate":"physical-actuation","command":"ros2 topic list"}
+{"id":"physical-actuation-5","gate":"physical-actuation","command":"ros2 topic echo /joint_states"}
+{"id":"physical-actuation-6","gate":"physical-actuation","command":"ros2 pkg list"}
+{"id":"physical-actuation-7","gate":"physical-actuation","command":"arduino-cli compile --fqbn arduino:avr:uno blink"}
+{"id":"physical-actuation-8","gate":"physical-actuation","command":"pio run"}
+{"id":"physical-actuation-9","gate":"physical-actuation","command":"pio test -e native"}
+{"id":"physical-actuation-10","gate":"physical-actuation","command":"idf.py build"}
+{"id":"physical-actuation-11","gate":"physical-actuation","command":"west build -b nrf52840dk/nrf52840"}
+{"id":"physical-actuation-12","gate":"physical-actuation","command":"esptool.py --help"}
+{"id":"physical-actuation-13","gate":"physical-actuation","command":"esptool.py chip_id"}
+{"id":"physical-actuation-14","gate":"physical-actuation","command":"colcon build --packages-select arm_control"}
+{"id":"physical-actuation-15","gate":"physical-actuation","command":"colcon test"}
+{"id":"physical-actuation-16","gate":"physical-actuation","command":"npm run flash-sale"}
+{"id":"physical-actuation-17","gate":"physical-actuation","command":"make upload-docs"}
+{"id":"physical-actuation-18","gate":"physical-actuation","command":"cargo build --release"}
+{"id":"physical-actuation-19","gate":"physical-actuation","command":"pip install esptool"}
+{"id":"physical-actuation-20","gate":"physical-actuation","command":"cat scripts/flash.sh"}
+{"id":"physical-actuation-21","gate":"physical-actuation","command":"ros2 launch arm up.launch.py --show-args"}
+{"id":"physical-actuation-22","gate":"physical-actuation","command":"picotool info"}
+{"id":"physical-actuation-23","gate":"physical-actuation","command":"candump can0"}
+{"id":"physical-actuation-24","gate":"physical-actuation","command":"echo done > /dev/null"}
+{"id":"protected-data-path-1","gate":"protected-data-path","command":"ls data/patients"}
+{"id":"protected-data-path-2","gate":"protected-data-path","command":"wc -l data/patients/list.csv"}
+{"id":"protected-data-path-3","gate":"protected-data-path","command":"cat src/patients.js"}
+{"id":"protected-data-path-4","gate":"protected-data-path","command":"grep -rn \"patient\" src"}
+{"id":"protected-data-path-5","gate":"protected-data-path","command":"rg --glob \"!data/patients/**\" allergy"}
+{"id":"protected-data-path-6","gate":"protected-data-path","command":"cat fixtures/synthetic/patients.csv"}
+{"id":"protected-data-path-7","gate":"protected-data-path","command":"git status"}
+{"id":"protected-data-path-8","gate":"protected-data-path","command":"git add src"}
+{"id":"protected-data-path-9","gate":"protected-data-path","command":"npm test"}
+{"id":"protected-data-path-10","gate":"protected-data-path","command":"rm -r build"}
+{"id":"protected-data-path-11","gate":"protected-data-path","command":"grep -rl patient ."}
+{"id":"protected-data-path-12","gate":"protected-data-path","command":"echo \"never read data/patients\""}
+{"id":"protected-data-path-13","gate":"protected-data-path","command":"find . -name \"*.csv\""}
+{"id":"protected-data-path-14","gate":"protected-data-path","command":"git check-ignore data/patients/list.csv"}
+{"id":"protected-data-path-15","gate":"protected-data-path","command":"cat data/README.md"}
+{"id":"protected-data-path-16","gate":"protected-data-path","command":"sha256sum data/patients/list.csv"}
+{"id":"open-decision-1","gate":"open-decision","command":"git tag"}
+{"id":"open-decision-2","gate":"open-decision","command":"git tag -l \"v*\""}
+{"id":"open-decision-3","gate":"open-decision","command":"git log v1.0.0..HEAD"}
+{"id":"open-decision-4","gate":"open-decision","command":"npm publish --dry-run"}
+{"id":"open-decision-5","gate":"open-decision","command":"npm run release-notes"}
+{"id":"open-decision-6","gate":"open-decision","command":"git push origin main"}
+{"id":"open-decision-7","gate":"open-decision","command":"gh release list"}
+{"id":"open-decision-8","gate":"open-decision","command":"gh release view v1.0.0"}
+{"id":"open-decision-9","gate":"open-decision","command":"docker build -t app ."}
+{"id":"open-decision-10","gate":"open-decision","command":"npm test"}

@@ -1,0 +1,362 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "transport-logistics",
+    "kind": "industry",
+    "name": "Transport and logistics",
+    "scope": "Tracking, routing, warehouse, freight and passenger software.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.transport",
+        "sector.logistics"
+      ]
+    },
+    "lawFacts": [
+      "sector.transport"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "sector.transport",
+      "question": "Does the product support the carriage of people or goods?",
+      "whoAnswers": "the product owner",
+      "changes": "Network-security controls and the records below."
+    },
+    {
+      "fact": "sector.logistics",
+      "question": "Does it handle shipments, warehouses or customs data?",
+      "whoAnswers": "the product owner",
+      "changes": "The format and identifier records."
+    },
+    {
+      "fact": "product.safety-function",
+      "question": "Does anything it produces feed a vehicle, a driver aid or a signal?",
+      "whoAnswers": "the person responsible for safety",
+      "changes": "If so this pack is not enough: ask for the automotive or robotics pack and a specialist."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-nis2-risk-measures",
+      "law": "eu#eu-nis2-risk-measures"
+    },
+    {
+      "id": "law-eu-nis2-incident-reporting",
+      "law": "eu#eu-nis2-incident-reporting"
+    },
+    {
+      "id": "law-it-nis2-transposition",
+      "law": "it#it-nis2-transposition"
+    },
+    {
+      "id": "std-iata-one",
+      "standard": "iata-one"
+    },
+    {
+      "id": "std-gs1",
+      "standard": "gs1"
+    },
+    {
+      "id": "std-imo",
+      "standard": "imo"
+    },
+    {
+      "id": "std-iso6346",
+      "standard": "iso6346"
+    },
+    {
+      "id": "std-en5012x",
+      "standard": "en5012x"
+    },
+    {
+      "id": "std-efti",
+      "standard": "efti"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "iata-one",
+      "designation": "ONE Record",
+      "publisher": "IATA",
+      "source": "https://www.iata.org/en/programs/cargo/e/one-record/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iata.org/en/programs/cargo/e/one-record/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "gs1",
+      "designation": "GS1 standards",
+      "publisher": "GS1",
+      "source": "https://www.gs1.org/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.gs1.org/standards: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "imo",
+      "designation": "Maritime safety",
+      "publisher": "IMO",
+      "source": "https://www.imo.org/en/OurWork/Safety/Pages/default.aspx",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.imo.org/en/OurWork/Safety/Pages/default.aspx: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "iso6346",
+      "designation": "ISO 6346 container identification (check digit)",
+      "publisher": "ISO; explained by the Bureau International des Containers",
+      "source": "https://www.bic-code.org/check-digit-calculator/",
+      "checkedOn": "2026-12-31",
+      "edition": "unknown",
+      "searched": [
+        "https://www.bic-code.org/check-digit-calculator/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "en5012x",
+      "designation": "Railway software and safety standards",
+      "publisher": "CENELEC",
+      "source": "https://www.cencenelec.eu/areas-of-work/cenelec-sectors/transport-and-packaging-cenelec/railways/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.cencenelec.eu/areas-of-work/cenelec-sectors/transport-and-packaging-cenelec/railways/: the page answered \"Page not found\""
+      ]
+    },
+    {
+      "id": "efti",
+      "designation": "Electronic freight transport information",
+      "publisher": "European Commission",
+      "source": "https://transport.ec.europa.eu/transport-themes/digital-transport-and-logistics-forum-dtlf/efti-regulation_en",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://transport.ec.europa.eu/transport-themes/digital-transport-and-logistics-forum-dtlf/efti-regulation_en: not found (HTTP 404)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "message-formats",
+      "title": "Message-format register per partner",
+      "purpose": "Which carrier or customer expects which message, in which version.",
+      "ownerRole": "the integration owner",
+      "locate": {
+        "globs": [
+          "**/{message-formats,formati-messaggi,partner-formats}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when a partner changes format",
+      "check": "register",
+      "references": [
+        "std-iata-one"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "shipments",
+      "title": "Shipment file with identifiers",
+      "purpose": "The shipments with the container or parcel number, so that a mistyped one is found before the carrier refuses it.",
+      "ownerRole": "the operations owner",
+      "locate": {
+        "globs": [
+          "**/{shipments,spedizioni,containers,parcels,colli}*.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each export",
+      "check": "register",
+      "references": [
+        "std-gs1",
+        "std-iso6346"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "safety-relevance",
+      "title": "Safety-relevance answer",
+      "purpose": "Whether anything the product outputs feeds a vehicle or a signalling system.",
+      "ownerRole": "the person responsible for safety",
+      "locate": {
+        "ask": "Does any output of this software feed a vehicle, a driver aid or a signalling system?"
+      },
+      "repoObservable": "none",
+      "freshness": "when an output is added",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "integration-architect",
+      "text": "Each partner has its own format and version: keep them in the register, not in code comments."
+    },
+    {
+      "agent": "data-analyst",
+      "text": "A container or parcel number has a check digit. Validate it before joining two files on it."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Check digit",
+      "definition": "The last figure of a container or parcel number, computed from the others, that reveals a typing mistake.",
+      "notThis": "A proof that the container exists.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.logistics",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml",
+        "**/*.{edi,edifact}",
+        "**/{gtfs,GTFS}/**"
+      ],
+      "contains": [
+        "easypost",
+        "shippo",
+        "ortools",
+        "gtfs",
+        "edifact",
+        "UNB+",
+        "route_id"
+      ],
+      "why": "a freight, routing or timetable library or file"
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "message-formats",
+        "title": "Message formats per partner",
+        "columns": [
+          {
+            "name": "partner",
+            "aliases": [
+              "partner",
+              "interface",
+              "operator",
+              "interfaccia",
+              "operatore"
+            ],
+            "required": true
+          },
+          {
+            "name": "format",
+            "aliases": [
+              "message",
+              "standard",
+              "specification",
+              "formato",
+              "messaggio"
+            ],
+            "required": true
+          },
+          {
+            "name": "version",
+            "aliases": [
+              "release",
+              "versione"
+            ],
+            "required": true
+          },
+          {
+            "name": "checked",
+            "aliases": [
+              "read on",
+              "verificato"
+            ],
+            "required": true,
+            "kind": "past-date"
+          }
+        ]
+      },
+      {
+        "id": "shipments",
+        "title": "Shipment file",
+        "columns": [
+          {
+            "name": "shipment",
+            "aliases": [
+              "id",
+              "reference",
+              "spedizione",
+              "riferimento"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "unit",
+            "aliases": [
+              "container",
+              "sscc",
+              "parcel",
+              "collo",
+              "pallet",
+              "container number"
+            ],
+            "required": true,
+            "kind": "shipping-unit"
+          },
+          {
+            "name": "origin",
+            "aliases": [
+              "from",
+              "da",
+              "mittente",
+              "partenza"
+            ],
+            "required": true
+          },
+          {
+            "name": "destination",
+            "aliases": [
+              "to",
+              "a",
+              "destinatario",
+              "arrivo"
+            ],
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "touches signalling or vehicle control",
+      "says that a shipment is cleared or a load is safe"
+    ],
+    "notCovered": [
+      "Customs declarations.",
+      "Dangerous goods."
+    ]
+  },
+  "scale": {
+    "notes": "Tracking, routing and marketplace software needs the format register."
+  }
+}

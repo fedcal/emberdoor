@@ -1,0 +1,821 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/pack.v5.schema.json",
+  "title": "Industry pack",
+  "description": "What an industry expects a project to keep, as data. It points at the law (a control of a jurisdiction pack) and at standards (designation, edition, official page) and holds the text of neither: there is no field for a duty, and every text is short on purpose. It loads only on facts of the project profile, never always. The rules this validator cannot express are in lib/industry-pack.mjs. pack.v3 also describes an industry kind; no reader was ever published for it, and this format replaces that part.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pack",
+    "questions",
+    "references",
+    "records",
+    "boundary",
+    "scale"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pack.v5"
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "scope",
+        "lastReviewed",
+        "basis",
+        "appliesWhen"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 60,
+          "description": "equals the filename without .json"
+        },
+        "kind": {
+          "const": "industry"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "parent": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 60,
+          "description": "another industry pack whose records, decisions, lenses and limits this one adds to"
+        },
+        "lastReviewed": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "description": "the day a person who works in the industry reviewed it; null until then"
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "where the list of records comes from, and who has not read it yet"
+        },
+        "appliesWhen": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "the facts that load the pack; there is no \"always\"",
+          "properties": {
+            "allOf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "anyOf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "noneOf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "lawFacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "every control of a loaded jurisdiction pack that asks for one of these facts must have a law row here; `emberdoor packs lint` counts both"
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "question",
+          "whoAnswers",
+          "changes"
+        ],
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "whoAnswers": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "changes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "one per fact the pack uses: an unknown fact is asked, never assumed"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "law": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+#[a-z0-9-]+$",
+            "description": "jurisdiction pack # control"
+          },
+          "standard": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60,
+            "description": "an id in pendingStandards"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "an official text no pack holds yet; then source and checkedOn are needed"
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "description": "exactly one of law, standard, title"
+    },
+    "pendingStandards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "designation",
+          "publisher",
+          "source",
+          "checkedOn",
+          "edition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "designation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "edition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "\"unknown\" when no edition was read at an official page; then \"searched\" says where one looked"
+          },
+          "searched": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "minItems": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "purpose",
+          "ownerRole",
+          "locate",
+          "repoObservable",
+          "freshness",
+          "scale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "ownerRole": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "appliesWhen": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "allOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "anyOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "noneOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "locate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "globs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "minItems": 1
+              },
+              "ask": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "decision": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "maxLength": 60
+              }
+            },
+            "description": "where the record is looked for: files of the project, a decision a person records, or a question to a person"
+          },
+          "repoObservable": {
+            "type": "string",
+            "enum": [
+              "full",
+              "partial",
+              "none"
+            ]
+          },
+          "freshness": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "staleWhen": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "newer": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "minItems": 1,
+                "description": "files whose later change makes the record stale"
+              }
+            }
+          },
+          "check": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60,
+            "description": "a check of the department that reads the record itself"
+          },
+          "producer": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60,
+            "description": "an agent that can prepare it"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "maxLength": 60
+            }
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "solo",
+                "sme",
+                "enterprise"
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "question",
+          "ownerRole",
+          "blocks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "ownerRole": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "maxLength": 60
+            },
+            "minItems": 2
+          },
+          "appliesWhen": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "allOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "anyOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "noneOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "blocks": {
+            "type": "string",
+            "enum": [
+              "release",
+              "hardware",
+              "nothing"
+            ]
+          },
+          "each": {
+            "type": "string",
+            "enum": [
+              "hazard"
+            ],
+            "description": "one record for each hazard of the risk file, checked with it"
+          },
+          "refuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "maxLength": 60
+            },
+            "minItems": 1,
+            "description": "answers that hold back what the decision blocks"
+          },
+          "settles": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact",
+              "yes",
+              "no"
+            ],
+            "properties": {
+              "fact": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "yes": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "maxLength": 60
+              },
+              "no": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "maxLength": 60
+              }
+            },
+            "description": "the answer settles this fact of the profile"
+          }
+        }
+      },
+      "description": "what only a person decides"
+    },
+    "lenses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent",
+          "text"
+        ],
+        "properties": {
+          "agent": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          }
+        }
+      },
+      "description": "what an agent that exists is told when the pack is chosen"
+    },
+    "glossary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term",
+          "definition",
+          "notThis",
+          "source",
+          "checkedOn"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "notThis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "own-words, or the id of a reference of this pack"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "description": "candidates for the project memory, never written there by the pack"
+    },
+    "detect": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "globs",
+          "why"
+        ],
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "globs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 1
+          },
+          "contains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minItems": 1,
+            "description": "one of these words must be in the file"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "description": "evidence in a repository that suggests the pack: `emberdoor init` names it and enables nothing"
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "decision",
+          "answer",
+          "source",
+          "checkedOn",
+          "documents"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "decision": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "answer": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "author"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "author": {
+                  "type": "string",
+                  "enum": [
+                    "human",
+                    "derivable"
+                  ]
+                },
+                "record": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$",
+                  "maxLength": 60
+                },
+                "references": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]*$",
+                    "maxLength": 60
+                  }
+                }
+              }
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "description": "the documents a route expects, as labels. \"human\": Emberdoor writes none of it"
+    },
+    "forbiddenClaims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phrases",
+          "why"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "phrases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minItems": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "dated values a check of the department reads"
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "never",
+        "notCovered"
+      ],
+      "properties": {
+        "never": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "minItems": 1
+        },
+        "notCovered": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notes"
+      ],
+      "properties": {
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        }
+      }
+    }
+  }
+}

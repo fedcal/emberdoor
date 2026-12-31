@@ -1,0 +1,324 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "retail-consumer",
+    "kind": "industry",
+    "name": "Retail and consumer goods",
+    "scope": "Shops, catalogues, marketplaces and products sold to consumers.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.retail",
+        "sector.consumer-goods"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "fact": "sector.retail",
+      "question": "Do you sell goods, online or in a shop?",
+      "whoAnswers": "the shop owner",
+      "changes": "The catalogue, price and consumer-information records."
+    },
+    {
+      "fact": "sector.consumer-goods",
+      "question": "Do you make or import goods that consumers use?",
+      "whoAnswers": "the product owner",
+      "changes": "The same, with the product identifiers yours to assign."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-eprivacy-terminal-access",
+      "law": "eu#eu-eprivacy-terminal-access"
+    },
+    {
+      "id": "law-na-marketing-communications",
+      "law": "north-america#na-marketing-communications"
+    },
+    {
+      "id": "std-pci-dss",
+      "standard": "pci-dss"
+    },
+    {
+      "id": "std-gs1",
+      "standard": "gs1"
+    },
+    {
+      "id": "std-gpsr",
+      "standard": "gpsr"
+    },
+    {
+      "id": "std-espr",
+      "standard": "espr"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "pci-dss",
+      "designation": "PCI DSS",
+      "publisher": "PCI Security Standards Council",
+      "source": "https://www.pcisecuritystandards.org/document_library/",
+      "checkedOn": "2026-12-08",
+      "edition": "v4.0.1"
+    },
+    {
+      "id": "gs1",
+      "designation": "GS1 standards",
+      "publisher": "GS1",
+      "source": "https://www.gs1.org/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.gs1.org/standards: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "gpsr",
+      "designation": "General Product Safety Regulation (Commission page)",
+      "publisher": "European Commission",
+      "source": "https://commission.europa.eu/business-economy-euro/product-safety-and-requirements/product-safety/general-product-safety-regulation_en",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://commission.europa.eu/business-economy-euro/product-safety-and-requirements/product-safety/general-product-safety-regulation_en: not found (HTTP 404)"
+      ]
+    },
+    {
+      "id": "espr",
+      "designation": "Ecodesign for Sustainable Products Regulation (Commission page)",
+      "publisher": "European Commission",
+      "source": "https://commission.europa.eu/energy-climate-change-environment/standards-tools-and-labels/products-labelling-rules-and-requirements/ecodesign-sustainable-products-regulation_en",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://commission.europa.eu/energy-climate-change-environment/standards-tools-and-labels/products-labelling-rules-and-requirements/ecodesign-sustainable-products-regulation_en: not found (HTTP 404)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "catalogue",
+      "title": "Catalogue with product identifiers",
+      "purpose": "Each article with its identifier, so that a wrong or repeated one is found before the marketplace refuses the file.",
+      "ownerRole": "the catalogue owner",
+      "locate": {
+        "globs": [
+          "**/{catalogue,catalog,products,prodotti,articoli,listino}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each catalogue export",
+      "check": "register",
+      "references": [
+        "std-gs1"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "price-provenance",
+      "title": "Provenance of prices and promotions",
+      "purpose": "Where a price comes from, from which day, and the lower price it is compared with.",
+      "ownerRole": "the shop owner",
+      "locate": {
+        "globs": [
+          "**/{price-history,storico-prezzi,promotions,promozioni}.{csv,json}"
+        ],
+        "ask": "Where is the earlier price behind each discount recorded?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each promotion",
+      "check": "register",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "consumer-information",
+      "title": "Consumer-information checklist",
+      "purpose": "The pages a buyer must be able to read: seller, price, delivery, returns, complaints.",
+      "ownerRole": "the shop owner",
+      "locate": {
+        "globs": [
+          "**/*{terms,returns,resi,recesso,condizioni,shipping,spedizioni}*.{md,mdx,html,astro,liquid,php}"
+        ]
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "producer": "ux-architect",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "ux-architect",
+      "text": "The total price, the delivery cost and the way to return an item are visible before the order is placed."
+    },
+    {
+      "agent": "privacy-engineer",
+      "text": "An order history is personal data with a purpose and an end. Card data stays with the payment provider."
+    },
+    {
+      "agent": "positioning-strategist",
+      "text": "A discount names the earlier price it is measured against; without a recorded earlier price there is no discount claim."
+    },
+    {
+      "agent": "data-analyst",
+      "text": "A product is identified by its GTIN or SKU, never by its title."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "GTIN",
+      "definition": "The number under the barcode that identifies an article for every seller.",
+      "notThis": "The SKU, which one shop assigns for itself.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.retail",
+      "globs": [
+        "package.json",
+        "composer.json",
+        "requirements*.txt",
+        "pyproject.toml",
+        "config/settings_schema.json",
+        "**/shopify.theme.toml"
+      ],
+      "contains": [
+        "shopify",
+        "woocommerce",
+        "magento",
+        "medusa",
+        "prestashop",
+        "saleor",
+        "theme_info"
+      ],
+      "why": "a shop platform"
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "catalogue",
+        "title": "Product catalogue",
+        "columns": [
+          {
+            "name": "sku",
+            "aliases": [
+              "id",
+              "code",
+              "codice",
+              "handle",
+              "variant sku"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "title",
+            "aliases": [
+              "name",
+              "nome",
+              "descrizione",
+              "description"
+            ],
+            "required": true
+          },
+          {
+            "name": "gtin",
+            "aliases": [
+              "ean",
+              "barcode",
+              "ean13",
+              "upc",
+              "variant barcode",
+              "codice a barre"
+            ],
+            "required": true,
+            "kind": "gtin",
+            "unique": true
+          },
+          {
+            "name": "price",
+            "aliases": [
+              "prezzo",
+              "variant price",
+              "listino"
+            ],
+            "kind": "amount"
+          }
+        ]
+      },
+      {
+        "id": "price-provenance",
+        "title": "Price and promotion history",
+        "columns": [
+          {
+            "name": "sku",
+            "aliases": [
+              "id",
+              "code",
+              "codice"
+            ],
+            "required": true
+          },
+          {
+            "name": "price",
+            "aliases": [
+              "prezzo"
+            ],
+            "required": true,
+            "kind": "amount"
+          },
+          {
+            "name": "from",
+            "aliases": [
+              "since",
+              "dal",
+              "start"
+            ],
+            "required": true,
+            "kind": "date"
+          },
+          {
+            "name": "previous",
+            "aliases": [
+              "earlier price",
+              "prezzo precedente",
+              "compare at price",
+              "lowest"
+            ],
+            "kind": "amount"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "states a consumer-law deadline or right without the legal pack",
+      "says that a product is safe"
+    ],
+    "notCovered": [
+      "Consumer contract law of each country.",
+      "Product-safety files of a manufacturer."
+    ]
+  },
+  "scale": {
+    "notes": "A small shop needs the identifier check, the consumer information and a hosted payment page."
+  }
+}

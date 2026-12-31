@@ -220,6 +220,48 @@ export const GATES = {
     },
     input: 'emberdoor decide d-3f9a1c20be --choose sign --by "Ada Example"',
   },
+  'physical-actuation': {
+    kind: 'ask-physical', script: 'guard-bash.mjs', override: null,
+    en: {
+      summary: 'Asks you before a shell command that can reach a machine: writing firmware to a board, starting a robot\'s program, sending a message to a bus or to a serial port.',
+      fires: 'The command holds a program of `data/actuation-patterns.json` with the word that makes it act (`esptool.py write_flash`, `pio run -t upload`, `ros2 launch`, `cansend`, `make flash`), or writes to a serial port, a bus or a pin under `/dev` or `/sys/class`. Quotes, `bash -c`, `ssh`, `$( … )` and `sudo` are read through. Broad words such as `make upload` count only when the project profile says that it moves something, builds firmware or is a robot. It is asked at every `enforcement` level, `off` included, because it has its own setting: `industry.actuation` is `ask` or `deny`. The question names the open decisions of the industry packs you chose and says whether a simulation covers the control path as it is now. It ends for a project when a person writes `product.physical-actuation: false` in its profile with their name and the day.',
+      miss: 'A program with another name, one started from a script (`./flash.sh`, `python drive.py`), one named by a variable, and what a tool other than the shell does. Add your own commands to `industry.actuationCommands`. The rule sees the command and not the machine: it cannot tell a simulator from hardware or whether somebody is near it. In headless mode (`claude -p`) the ask is a denial. There is no override.',
+    },
+    it: {
+      summary: 'Chiede conferma prima di un comando di shell che può raggiungere una macchina: scrivere il firmware su una scheda, avviare il programma di un robot, mandare un messaggio su un bus o su una porta seriale.',
+      fires: 'Il comando contiene un programma di `data/actuation-patterns.json` con la parola che lo fa agire (`esptool.py write_flash`, `pio run -t upload`, `ros2 launch`, `cansend`, `make flash`), oppure scrive su una porta seriale, un bus o un pin sotto `/dev` o `/sys/class`. Virgolette, `bash -c`, `ssh`, `$( … )` e `sudo` vengono attraversati. Parole generiche come `make upload` contano solo se il profilo del progetto dice che muove qualcosa, che produce firmware o che è un robot. La conferma viene chiesta a ogni livello di `enforcement`, anche con `off`, perché la regola ha una sua impostazione: `industry.actuation` vale `ask` o `deny`. La richiesta nomina le decisioni ancora aperte dei pacchetti di settore che hai scelto e dice se una simulazione copre il codice di controllo così com\'è ora. Per un progetto finisce quando una persona scrive `product.physical-actuation: false` nel profilo, con il suo nome e il giorno.',
+      miss: 'Un programma con un altro nome, uno avviato da uno script (`./flash.sh`, `python drive.py`), uno indicato con una variabile, e quello che fa uno strumento diverso dalla shell. Aggiungi i tuoi comandi a `industry.actuationCommands`. La regola vede il comando e non la macchina: non distingue un simulatore dall\'hardware e non sa se c\'è qualcuno vicino. In modalità headless (`claude -p`) la richiesta è un diniego. Non esiste un override.',
+    },
+    input: 'esptool.py write_flash 0x0 fw.bin',
+  },
+  'protected-data-path': {
+    kind: 'limit', script: 'guard-read.mjs, guard-bash.mjs', override: null,
+    en: {
+      summary: 'Keeps files declared as real personal data out of the conversation.',
+      fires: 'A person listed folders or globs in `industry.protectedDataPaths`, and a Read, a Grep that shows lines, or a shell command would open one of them: by name, through a link, by a glob, or as a folder that a search reads through. Listing names, sizes or digests is allowed. The list of every state folder above the working directory counts, `enforcement: "warn"` does not soften it, and a mistake in another part of the `industry` block does not switch it off. With no list the gate is silent.',
+      miss: 'A program that opens the file by itself, a file you mention with `@` in the prompt, an MCP server, and data you did not declare. `enforcement: "off"` switches it off with the other gates. There is no override.',
+    },
+    it: {
+      summary: 'Tiene fuori dalla conversazione i file dichiarati come dati personali reali.',
+      fires: 'Una persona ha elencato cartelle o glob in `industry.protectedDataPaths`, e una Read, una Grep che mostra le righe o un comando di shell ne aprirebbe uno: per nome, attraverso un link, con un glob, o come cartella attraversata da una ricerca. Elencare nomi, dimensioni o impronte è consentito. Conta l\'elenco di ogni cartella di stato sopra la cartella di lavoro, `enforcement: "warn"` non lo attenua, e un errore in un\'altra parte del blocco `industry` non lo spegne. Senza elenco il gate tace.',
+      miss: 'Un programma che apre il file da solo, un file che citi con `@` nel prompt, un server MCP, e i dati che non hai dichiarato. `enforcement: "off"` lo spegne insieme agli altri gate. Non esiste un override.',
+    },
+    input: 'cat data/patients/list.csv',
+  },
+  'open-decision': {
+    kind: 'ask-write', script: 'guard-bash.mjs', override: null,
+    en: {
+      summary: 'Asks you before a command that prepares a release while a decision that holds releases is open.',
+      fires: 'The project names an industry pack in `industry.packs`, that pack has a question only a person answers (for health software: what is it intended for?), nobody has recorded an answer with a name and a day, and the command creates a tag, a release or a published package: `git tag v1.0.0`, `git push --tags`, `gh release create`, `npm publish`, `docker push` and the like. A recorded answer that says no holds it too, and so does a profile that says the opposite of the decision.',
+      miss: 'A release made on a web page or by a pipeline, and a publishing command it does not know. It reads the name in the record and cannot prove who typed it. `enforcement: "off"` switches it off. In headless mode (`claude -p`) the ask is a denial.',
+    },
+    it: {
+      summary: 'Chiede conferma prima di un comando che prepara un rilascio mentre è aperta una decisione che trattiene i rilasci.',
+      fires: 'Il progetto nomina un pacchetto di settore in `industry.packs`, quel pacchetto ha una domanda a cui risponde solo una persona (per il software sanitario: a che cosa è destinato?), nessuno ha registrato una risposta con nome e giorno, e il comando crea un tag, un rilascio o un pacchetto pubblicato: `git tag v1.0.0`, `git push --tags`, `gh release create`, `npm publish`, `docker push` e simili. Lo trattiene anche una risposta registrata che dice no, e un profilo che dice il contrario della decisione.',
+      miss: 'Un rilascio fatto da una pagina web o da una pipeline, e un comando di pubblicazione che non conosce. Legge il nome nel documento e non può dimostrare chi lo ha scritto. `enforcement: "off"` lo spegne. In modalità headless (`claude -p`) la richiesta è un diniego.',
+    },
+    input: 'git tag v1.0.0',
+  },
   'read-before-write': {
     kind: 'ask-write', script: 'guard-write.mjs (ledger: track-read.mjs)', override: 'read-before-write',
     en: {

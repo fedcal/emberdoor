@@ -40,7 +40,7 @@ export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 
 /** The same files as globs, one per name and file: protected by the code, whatever a config lists. */
 export const ALWAYS_PROTECTED = Object.freeze(
-  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl'].map((file) => `**/${dir}/${file}`)));
+  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl', 'industry/decisions/**'].map((file) => `**/${dir}/${file}`)));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 

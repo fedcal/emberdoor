@@ -1,0 +1,391 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "public-sector",
+    "kind": "industry",
+    "name": "Public sector",
+    "scope": "Services of public bodies and products sold to them.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.public",
+        "org.public-body",
+        "org.sells-to-eu-public-sector",
+        "org.sells-to-us-federal"
+      ]
+    },
+    "lawFacts": [
+      "sector.public",
+      "org.public-body",
+      "org.sells-to-eu-public-sector",
+      "org.sells-to-us-federal"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "sector.public",
+      "question": "Is the service part of a public administration's activity?",
+      "whoAnswers": "the product owner",
+      "changes": "The network-security controls and the records below."
+    },
+    {
+      "fact": "org.public-body",
+      "question": "Are you a public body?",
+      "whoAnswers": "the legal owner",
+      "changes": "Accessibility and reuse controls apply to you directly."
+    },
+    {
+      "fact": "org.sells-to-eu-public-sector",
+      "question": "Do you sell to public bodies in the EU?",
+      "whoAnswers": "the sales owner",
+      "changes": "Tender requirements and accessibility evidence."
+    },
+    {
+      "fact": "org.sells-to-us-federal",
+      "question": "Do you sell to US federal agencies?",
+      "whoAnswers": "the sales owner",
+      "changes": "US accessibility and information-protection references."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-gdpr-37-dpo",
+      "law": "eu#eu-gdpr-37-dpo"
+    },
+    {
+      "id": "law-eu-nis2-risk-measures",
+      "law": "eu#eu-nis2-risk-measures"
+    },
+    {
+      "id": "law-eu-nis2-incident-reporting",
+      "law": "eu#eu-nis2-incident-reporting"
+    },
+    {
+      "id": "law-it-nis2-transposition",
+      "law": "it#it-nis2-transposition"
+    },
+    {
+      "id": "law-eu-en301549-conformance",
+      "law": "eu#eu-en301549-conformance"
+    },
+    {
+      "id": "law-eu-wad-public-sector",
+      "law": "eu#eu-wad-public-sector"
+    },
+    {
+      "id": "law-it-stanca-accessibility",
+      "law": "it#it-stanca-accessibility"
+    },
+    {
+      "id": "law-it-agid-accessibility-guidelines",
+      "law": "it#it-agid-accessibility-guidelines"
+    },
+    {
+      "id": "law-it-cad-comparative-assessment",
+      "law": "it#it-cad-comparative-assessment"
+    },
+    {
+      "id": "law-it-cad-reuse-open-source",
+      "law": "it#it-cad-reuse-open-source"
+    },
+    {
+      "id": "law-it-agid-software-acquisition-guidelines",
+      "law": "it#it-agid-software-acquisition-guidelines"
+    },
+    {
+      "id": "law-it-agid-interoperability",
+      "law": "it#it-agid-interoperability"
+    },
+    {
+      "id": "law-it-public-procurement-documentation",
+      "law": "it#it-public-procurement-documentation"
+    },
+    {
+      "id": "law-it-agid-cloud-qualification",
+      "law": "it#it-agid-cloud-qualification"
+    },
+    {
+      "id": "law-na-section-508",
+      "law": "north-america#na-section-508"
+    },
+    {
+      "id": "law-uk-public-sector-accessibility",
+      "law": "uk-apac-latam#uk-public-sector-accessibility"
+    },
+    {
+      "id": "std-sp800-171",
+      "standard": "sp800-171"
+    },
+    {
+      "id": "std-fedramp",
+      "standard": "fedramp"
+    },
+    {
+      "id": "std-eidas",
+      "standard": "eidas"
+    },
+    {
+      "id": "std-cmmc",
+      "standard": "cmmc"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "sp800-171",
+      "designation": "NIST SP 800-171",
+      "publisher": "NIST",
+      "source": "https://csrc.nist.gov/pubs/sp/800/171/r3/final",
+      "checkedOn": "2026-12-08",
+      "edition": "Rev. 3 (May 2024)"
+    },
+    {
+      "id": "fedramp",
+      "designation": "FedRAMP",
+      "publisher": "US General Services Administration",
+      "source": "https://www.fedramp.gov/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.fedramp.gov/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "eidas",
+      "designation": "eIDAS Regulation (Commission page)",
+      "publisher": "European Commission",
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/eidas-regulation",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://digital-strategy.ec.europa.eu/en/policies/eidas-regulation: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "cmmc",
+      "designation": "CMMC",
+      "publisher": "US Department of Defense",
+      "source": "https://dodcio.defense.gov/CMMC/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://dodcio.defense.gov/CMMC/: refused (HTTP 403)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "tender-requirements",
+      "title": "Tender-requirements register",
+      "purpose": "Each requirement of the tender, who answers it, the evidence, and the day it is due.",
+      "ownerRole": "the bid owner",
+      "locate": {
+        "globs": [
+          "**/{tender,gara,bando,bid}*/**/*{requirements,requisiti}*.{csv,json}",
+          "**/{tender-requirements,requisiti-gara}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each tender",
+      "check": "register",
+      "references": [
+        "law-it-public-procurement-documentation"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "accessibility-report",
+      "title": "Accessibility conformance report",
+      "purpose": "What was tested against which level, by whom, and what failed.",
+      "ownerRole": "the product owner",
+      "locate": {
+        "globs": [
+          "**/*{accessibility,accessibilita,vpat}*.{md,pdf,html,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "producer": "accessibility-compliance-analyst",
+      "references": [
+        "law-eu-en301549-conformance"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "data-location",
+      "title": "Data-location statement",
+      "purpose": "Where the data is stored and processed, supplier by supplier.",
+      "ownerRole": "the operations owner",
+      "locate": {
+        "globs": [
+          "docs/**/*{data-location,hosting,ubicazione-dati}*.md"
+        ],
+        "ask": "In which countries is the data stored and processed, and by whom?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "references": [
+        "law-it-agid-cloud-qualification"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "licence-report",
+      "title": "Open-source licence report",
+      "purpose": "The components, their licences and what may be reused.",
+      "ownerRole": "the engineering lead",
+      "locate": {
+        "globs": [
+          "**/{THIRD_PARTY*,NOTICE,NOTICE.*}",
+          "**/*{licence-report,license-report}*.{md,json,csv}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each release",
+      "producer": "licence-analyst",
+      "references": [
+        "law-it-cad-reuse-open-source"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "accessibility-compliance-analyst",
+      "text": "A public buyer asks for the test evidence behind the statement: name the standard, the level, the method and the failures."
+    },
+    {
+      "agent": "licence-analyst",
+      "text": "Reuse by other administrations may be expected: state under which licence the code can be shared and what blocks it."
+    },
+    {
+      "agent": "cloud-architect",
+      "text": "The region and the qualification of the cloud service are tender facts. State them with the source and the day."
+    },
+    {
+      "agent": "requirements-analyst",
+      "text": "Each requirement of the tender keeps its own number and gets one owner and one piece of evidence."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Tender requirement",
+      "definition": "One numbered demand of a call, answered with evidence.",
+      "notThis": "A feature request.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "org.sells-to-eu-public-sector",
+      "globs": [
+        "publiccode.yml",
+        "**/publiccode.yml",
+        "**/{gara,bando,tender}*/**/*.{md,csv,pdf}"
+      ],
+      "why": "a publiccode.yml file or tender documents"
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "authorised",
+      "phrases": [
+        "FedRAMP authorized",
+        "FedRAMP authorised",
+        "FedRAMP certified",
+        "CMMC certified",
+        "AgID certified",
+        "certificato AgID"
+      ],
+      "why": "An authorisation is granted by the programme, not by the supplier."
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "tender-requirements",
+        "title": "Tender-requirements register",
+        "columns": [
+          {
+            "name": "id",
+            "aliases": [
+              "requirement",
+              "requisito",
+              "n",
+              "ref"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "text",
+            "aliases": [
+              "description",
+              "testo",
+              "descrizione"
+            ],
+            "required": true
+          },
+          {
+            "name": "owner",
+            "aliases": [
+              "responsible",
+              "responsabile"
+            ],
+            "required": true
+          },
+          {
+            "name": "evidence",
+            "aliases": [
+              "answer",
+              "document",
+              "prova",
+              "risposta",
+              "documento"
+            ],
+            "required": true
+          },
+          {
+            "name": "due",
+            "aliases": [
+              "deadline",
+              "scadenza",
+              "entro"
+            ],
+            "kind": "expiry"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "handles classified or export-controlled material",
+      "says that a product holds an authorisation"
+    ],
+    "notCovered": [
+      "Bid pricing.",
+      "Authorisation programmes that need a sponsor."
+    ]
+  },
+  "scale": {
+    "notes": "A supplier or a civic project needs the tender register and the accessibility report. Authorisation programmes are for vendors with a sponsor."
+  }
+}

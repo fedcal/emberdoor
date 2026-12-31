@@ -1,0 +1,357 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "energy-utilities",
+    "kind": "industry",
+    "name": "Energy and utilities",
+    "scope": "Software for energy, water and metering: monitoring, forecasts, home energy, market data.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.energy",
+        "sector.water"
+      ]
+    },
+    "lawFacts": [
+      "sector.energy",
+      "sector.water"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "sector.energy",
+      "question": "Does the product serve energy production, supply, metering or trading?",
+      "whoAnswers": "the product owner",
+      "changes": "Network-security controls and the interface inventory."
+    },
+    {
+      "fact": "sector.water",
+      "question": "Does it serve drinking or waste water?",
+      "whoAnswers": "the product owner",
+      "changes": "The same."
+    },
+    {
+      "fact": "product.physical-actuation",
+      "question": "Can it switch, charge, open or close anything, or only read?",
+      "whoAnswers": "the engineering lead",
+      "changes": "A command that writes to equipment is asked every time."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-nis2-risk-measures",
+      "law": "eu#eu-nis2-risk-measures"
+    },
+    {
+      "id": "law-eu-nis2-incident-reporting",
+      "law": "eu#eu-nis2-incident-reporting"
+    },
+    {
+      "id": "law-it-nis2-transposition",
+      "law": "it#it-nis2-transposition"
+    },
+    {
+      "id": "std-iec61850",
+      "standard": "iec61850"
+    },
+    {
+      "id": "std-iec62443-3-3",
+      "standard": "iec62443-3-3"
+    },
+    {
+      "id": "std-iec62443-4-1",
+      "standard": "iec62443-4-1"
+    },
+    {
+      "id": "std-entsoe",
+      "standard": "entsoe"
+    },
+    {
+      "id": "std-nerc",
+      "standard": "nerc"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "iec61850",
+      "designation": "IEC 61850",
+      "publisher": "IEC",
+      "source": "https://iec61850.dvl.iec.ch/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://iec61850.dvl.iec.ch/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "iec62443-3-3",
+      "designation": "IEC 62443-3-3",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/7033",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.0, 2013-08-07"
+    },
+    {
+      "id": "iec62443-4-1",
+      "designation": "IEC 62443-4-1",
+      "publisher": "IEC",
+      "source": "https://webstore.iec.ch/en/publication/33615",
+      "checkedOn": "2026-12-08",
+      "edition": "Edition 1.0, 2018-01-15"
+    },
+    {
+      "id": "entsoe",
+      "designation": "Network codes",
+      "publisher": "ENTSO-E",
+      "source": "https://www.entsoe.eu/network_codes/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.entsoe.eu/network_codes/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "nerc",
+      "designation": "Reliability Standards",
+      "publisher": "NERC",
+      "source": "https://www.nerc.com/standards/reliability-standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.nerc.com/standards/reliability-standards: page read, it states no edition"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "interface-inventory",
+      "title": "Inventory of interfaces to operational systems",
+      "purpose": "Each connection to a meter, inverter, controller or plant system, and whether it can write.",
+      "ownerRole": "the engineering lead",
+      "locate": {
+        "globs": [
+          "**/{interface-inventory,interfaces,interfacce}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when an interface is added",
+      "check": "register",
+      "references": [
+        "std-iec62443-3-3"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "data-sources",
+      "title": "Data-source register",
+      "purpose": "Meter, weather and market data: provider, terms of use, and the day they were read.",
+      "ownerRole": "the data owner",
+      "locate": {
+        "globs": [
+          "**/{data-sources,fonti-dati}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when a source is added",
+      "check": "register",
+      "references": [
+        "std-entsoe"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "read-only-boundary",
+      "title": "Read-only boundary",
+      "purpose": "Which component could write to equipment and what stops it.",
+      "ownerRole": "the security owner",
+      "locate": {
+        "globs": [
+          "docs/**/*{read-only,sola-lettura,boundary}*.md"
+        ],
+        "ask": "Which component can send a command to equipment, and what stops it from doing so by mistake?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each release",
+      "producer": "security-architect",
+      "references": [
+        "std-iec62443-4-1"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "security-architect",
+      "text": "Separate reading from writing: the component that reads a meter has no credential that can switch it."
+    },
+    {
+      "agent": "integration-architect",
+      "text": "State for each interface whether it can write. A retry on a command is a second command."
+    },
+    {
+      "agent": "data-analyst",
+      "text": "Meter data of a home says when people are there. Name the provider, the terms and the resolution."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Read-only boundary",
+      "definition": "The point after which no component holds a credential that can command equipment.",
+      "notThis": "A user interface without buttons.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.energy",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml"
+      ],
+      "contains": [
+        "entsoe-py",
+        "pvlib",
+        "pandapower",
+        "pypsa",
+        "openems",
+        "sunspec",
+        "iec61850",
+        "dlms"
+      ],
+      "why": "a library for energy data or equipment"
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "interface-inventory",
+        "title": "Interface inventory",
+        "columns": [
+          {
+            "name": "system",
+            "aliases": [
+              "device",
+              "interface",
+              "sistema",
+              "dispositivo"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "protocol",
+            "aliases": [
+              "protocollo"
+            ],
+            "required": true
+          },
+          {
+            "name": "access",
+            "aliases": [
+              "mode",
+              "direction",
+              "accesso",
+              "read or write"
+            ],
+            "required": true,
+            "oneOf": [
+              "read",
+              "write",
+              "read-only",
+              "read/write",
+              "lettura",
+              "scrittura",
+              "sola lettura",
+              "lettura/scrittura"
+            ]
+          },
+          {
+            "name": "owner",
+            "aliases": [
+              "responsabile",
+              "operator",
+              "gestore"
+            ],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "data-sources",
+        "title": "Data-source register",
+        "columns": [
+          {
+            "name": "source",
+            "aliases": [
+              "name",
+              "dataset",
+              "fonte",
+              "nome"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "provider",
+            "aliases": [
+              "owner",
+              "publisher",
+              "fornitore",
+              "titolare"
+            ],
+            "required": true
+          },
+          {
+            "name": "licence",
+            "aliases": [
+              "license",
+              "terms",
+              "licenza",
+              "condizioni"
+            ],
+            "required": true
+          },
+          {
+            "name": "checked",
+            "aliases": [
+              "read on",
+              "checkedon",
+              "verificato",
+              "letto il"
+            ],
+            "required": true,
+            "kind": "past-date"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "operates or commands grid or plant equipment",
+      "says that an installation is safe or secure"
+    ],
+    "notCovered": [
+      "Grid connection rules of a country.",
+      "Tariffs and incentives."
+    ]
+  },
+  "scale": {
+    "notes": "Home-energy and open-data projects need the source register and the read-only boundary."
+  }
+}

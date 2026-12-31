@@ -65,6 +65,9 @@ import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
+import { actuationQuestion } from '../lib/actuation.mjs';
+import { GATE as PROTECTED_DATA, protectedInCommand, protectedSets, readReason } from '../lib/protected-data.mjs';
+import { releaseQuestion } from '../lib/release-decisions.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -305,7 +308,8 @@ const policy = gatePolicy(payloadCwd(input));
 sessionCwd = payloadCwd(input) || '';
 if (!policy) noOpinion();
 const { root, cfg } = policy;
-if (cfg.enforcement === 'off') noOpinion();
+// M132: a command that can move a machine is asked at every level, because that rule has its own setting.
+if (cfg.enforcement === 'off') { if (typeof commandField === 'string') escalatePhysical([commandRulesText(commandField.slice(0, MAX_COMMAND_CHARS))]); noOpinion(); }
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.
@@ -378,6 +382,13 @@ if (secretWrite) {
     `The content a shell command writes${rel ? ` to \`${rel}\`` : ' to a file'} is scanned as a Write to that file is. This rule has no override.`);
 }
 
+// M132: files declared as real personal data are not printed into the conversation. Never softened, no override.
+const personal = protectedInCommand({ texts, cwd: sessionCwd || root, sets: protectedSets(policy) });
+if (personal) {
+  recordMetric(root, { kind: 'gate_blocked', gate: PROTECTED_DATA, tool, ...skillFields });
+  decide('PreToolUse', 'deny', readReason(personal.declared, 'what this shell command reads'));
+}
+
 // A second state folder beside the project's own, refused as guard-write refuses it.
 const second = writeVerdicts.map((v) => v.second).find(Boolean) ?? null;
 if (second) {
@@ -405,6 +416,13 @@ function protectedQuestion() {
   return { gate: 'protected-path', why, wayOut: always || uncheckedWrite ? null : overrideHint('protected-path') };
 }
 
+/** M133: a release while a decision that holds releases is open (lib/release-decisions.mjs). */
+function releaseGate() {
+  const q = releaseQuestion({ policy, texts });
+  if (q) recordMetric(root, { kind: 'gate_escalated', gate: 'open-decision', tool, ...skillFields });
+  return q && { gate: 'open-decision', why: q, wayOut: null };
+}
+
 /**
  * The decision of a person this command would record, or null. Naming the command is not running it,
  * and for bash that is proven for one form of commit only (lib/only-reads.mjs): in doubt, ask.
@@ -416,9 +434,22 @@ function personQuestion() {
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
 }
 
+/** M132: does this command reach a machine (lib/actuation.mjs)? With industry.actuation "deny" the run ends here. */
+function physicalQuestion(readings) {
+  const found = actuationQuestion({ policy, texts: readings });
+  if (!found) return null;
+  recordMetric(root, { kind: found.decision === 'deny' ? 'gate_blocked' : 'gate_escalated', gate: 'physical-actuation', tool, family: found.family });
+  if (found.decision === 'deny') decide('PreToolUse', 'deny', `Emberdoor gate \`physical-actuation\` blocked this command: this project sets industry.actuation to "deny".\n${found.why}`);
+  return { gate: 'physical-actuation', why: found.why, wayOut: 'This rule has no override: a person answers each time.' };
+}
+function escalatePhysical(readings) {
+  const q = physicalQuestion(readings);
+  if (q) decide('PreToolUse', fromSkill ? 'deny' : 'ask', `Emberdoor gate \`${q.gate}\`: ${q.why}`);
+}
+
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [physicalQuestion(texts), releaseGate(), personQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   if (!asked.length) return;

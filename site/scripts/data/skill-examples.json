@@ -136,5 +136,11 @@
   "emberdoor-workflow:shape-change": "\"export a report as CSV\"",
   "emberdoor-workflow:test-first": "\"quote a field that holds a comma\"",
   "emberdoor-workflow:write-plan": ".emberdoor/blackboard/feat-csv/shape-change.json",
-  "emberdoor-delivery:check-delivery": "--online"
+  "emberdoor-delivery:check-delivery": "--online",
+  "emberdoor-industry:profile-sector": "--pack healthcare",
+  "emberdoor-industry:index-evidence": "--range v1.2.0..HEAD",
+  "emberdoor-industry:trace-hazards": "docs/risk/hazards.json",
+  "emberdoor-industry:trace-lifecycle": "--range v1.2.0..HEAD",
+  "emberdoor-industry:record-decision": "healthcare d1",
+  "emberdoor-industry:author-industry-pack": "hospitality"
 }

@@ -58,6 +58,7 @@ import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
+import { proposeIndustry } from '../lib/industry-evidence.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -120,6 +121,8 @@ const commands = {
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
+  industry: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-industry', module: 'lib/cli.mjs', args, root: ROOT }); },
+  robotics: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-robotics', module: 'lib/cli.mjs', args, root: ROOT }); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   validateCmd,
   profile,
@@ -189,6 +192,7 @@ function init() {
   buildIndex(ROOT);
   console.log(`${created ? 'Initialised' : 'Repaired'} Emberdoor state in ${path.relative(process.cwd(), P.base) || path.basename(P.base)}`);
   for (const line of proposeStacks(ROOT)) console.log(line);
+  for (const line of proposeIndustry(ROOT, config(ROOT))) console.log(line);
   console.log('Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.');
 }
 

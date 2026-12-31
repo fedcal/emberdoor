@@ -1,0 +1,321 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "real-estate-construction",
+    "kind": "industry",
+    "name": "Real estate and construction",
+    "scope": "Listing, planning, building-data and site software.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.real-estate",
+        "sector.construction"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "fact": "sector.real-estate",
+      "question": "Does the product list, value, rent or manage property?",
+      "whoAnswers": "the product owner",
+      "changes": "The property-data and listing records."
+    },
+    {
+      "fact": "sector.construction",
+      "question": "Does it support design or work on a building site?",
+      "whoAnswers": "the product owner",
+      "changes": "The model inventory."
+    }
+  ],
+  "references": [
+    {
+      "id": "ec-epbd",
+      "title": "Energy Performance of Buildings Directive (European Commission page)",
+      "source": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficient-buildings/energy-performance-buildings-directive_en",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "std-ukbim",
+      "standard": "ukbim"
+    },
+    {
+      "id": "std-ifc",
+      "standard": "ifc"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "ukbim",
+      "designation": "UK BIM Framework standards",
+      "publisher": "UK BIM Framework",
+      "source": "https://www.ukbimframework.org/standards/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.ukbimframework.org/standards/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "ifc",
+      "designation": "Industry Foundation Classes",
+      "publisher": "buildingSMART International",
+      "source": "https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/: refused (HTTP 403)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "model-inventory",
+      "title": "Inventory of model files with schema version",
+      "purpose": "Which building model is current and which schema its file declares.",
+      "ownerRole": "the project lead",
+      "locate": {
+        "globs": [
+          "**/*.ifc",
+          "**/{model-inventory,modelli}.csv"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each delivery",
+      "check": "model-files",
+      "references": [
+        "std-ifc",
+        "std-ukbim"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "property-data",
+      "title": "Data-provenance register for property data",
+      "purpose": "Cadastre, prices, maps and photographs: provider, terms, and the day they were read.",
+      "ownerRole": "the data owner",
+      "locate": {
+        "globs": [
+          "**/{property-data,data-sources,fonti-dati}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when a source is added",
+      "check": "register",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "listings",
+      "title": "Listing file",
+      "purpose": "The adverts with the facts a reader needs: address or area, price, energy class, and the day it was updated.",
+      "ownerRole": "the agent",
+      "locate": {
+        "globs": [
+          "**/{listings,annunci,immobili}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each export",
+      "check": "register",
+      "appliesWhen": {
+        "anyOf": [
+          "sector.real-estate"
+        ]
+      },
+      "references": [
+        "ec-epbd"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "data-analyst",
+      "text": "An asking price is not a sale price. Say which one a series holds, from whom and for which days."
+    },
+    {
+      "agent": "licence-analyst",
+      "text": "Maps, cadastral data and photographs each have their own terms: a public page is not a licence to copy."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Asking price",
+      "definition": "What the advert asks.",
+      "notThis": "A valuation, or the price at which the property was sold.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.construction",
+      "globs": [
+        "**/*.{ifc,rvt,bcf}",
+        "requirements*.txt",
+        "package.json"
+      ],
+      "contains": [
+        "FILE_SCHEMA",
+        "ifcopenshell",
+        "web-ifc"
+      ],
+      "why": "building models or a library that reads them"
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "valuation",
+      "phrases": [
+        "is worth",
+        "market value of the property is",
+        "valore di mercato dell'immobile è",
+        "vale sicuramente"
+      ],
+      "why": "A valuation others rely on is given by a valuer."
+    },
+    {
+      "id": "sound",
+      "phrases": [
+        "structurally sound",
+        "strutturalmente sicuro"
+      ],
+      "why": "Structural soundness is a professional's opinion."
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "property-data",
+        "title": "Property-data sources",
+        "columns": [
+          {
+            "name": "source",
+            "aliases": [
+              "name",
+              "dataset",
+              "fonte",
+              "nome"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "provider",
+            "aliases": [
+              "owner",
+              "publisher",
+              "fornitore",
+              "titolare"
+            ],
+            "required": true
+          },
+          {
+            "name": "licence",
+            "aliases": [
+              "license",
+              "terms",
+              "licenza",
+              "condizioni"
+            ],
+            "required": true
+          },
+          {
+            "name": "checked",
+            "aliases": [
+              "read on",
+              "checkedon",
+              "verificato",
+              "letto il"
+            ],
+            "required": true,
+            "kind": "past-date"
+          }
+        ]
+      },
+      {
+        "id": "listings",
+        "title": "Property listings",
+        "columns": [
+          {
+            "name": "listing",
+            "aliases": [
+              "id",
+              "ref",
+              "annuncio",
+              "codice",
+              "riferimento"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "location",
+            "aliases": [
+              "address",
+              "area",
+              "indirizzo",
+              "zona",
+              "comune"
+            ],
+            "required": true
+          },
+          {
+            "name": "price",
+            "aliases": [
+              "rent",
+              "prezzo",
+              "canone"
+            ],
+            "required": true,
+            "kind": "amount"
+          },
+          {
+            "name": "energy",
+            "aliases": [
+              "energy class",
+              "epc",
+              "ape",
+              "classe energetica"
+            ],
+            "required": true
+          },
+          {
+            "name": "updated",
+            "aliases": [
+              "date",
+              "aggiornato",
+              "data"
+            ],
+            "kind": "past-date"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "gives a valuation, a structural opinion or an investment opinion",
+      "says that a building meets a rule"
+    ],
+    "notCovered": [
+      "Planning permission.",
+      "Health and safety on the site."
+    ]
+  },
+  "scale": {
+    "notes": "Listing, planning and building-data tools need the source register and an honest price label."
+  }
+}

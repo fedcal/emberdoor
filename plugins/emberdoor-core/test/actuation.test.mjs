@@ -1,0 +1,125 @@
+/** ROADMAP M132 · REQ-CONS-IND-012: a command that can reach a machine is always asked, with a corpus of its own. */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { spawnSync } from './bounded-spawn.mjs';
+import { actuationIn, actuationPatterns } from '../lib/actuation.mjs';
+import { parseCorpus, CORPUS_FILE } from '../lib/gate-corpus.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const HOOK = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
+const corpus = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'data', 'actuation-corpus.json'), 'utf8'));
+const roots = [];
+after(() => roots.forEach((r) => fs.rmSync(r, { recursive: true, force: true })));
+
+export function project(cfg = {}, files = {}) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-act-')));
+  roots.push(root);
+  fs.mkdirSync(path.join(root, '.git'));
+  const all = { '.emberdoor/config.json': cfg, ...files };
+  for (const [name, body] of Object.entries(all)) {
+    fs.mkdirSync(path.join(root, path.dirname(name)), { recursive: true });
+    fs.writeFileSync(path.join(root, name), typeof body === 'string' ? body : JSON.stringify(body));
+  }
+  return root;
+}
+function run(root, command, extra = {}) {
+  const env = { ...process.env };
+  for (const k of ['CLAUDE_PROJECT_DIR', 'EMBERDOOR_PROJECT_DIR']) delete env[k];
+  const r = spawnSync('node', [HOOK], { input: JSON.stringify({ cwd: root, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command }, ...extra }), encoding: 'utf8', cwd: root, env });
+  if (r.status === 2) return { decision: 'deny', why: r.stderr };
+  assert.equal(r.status, 0, r.stderr);
+  const out = r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+  return { decision: out?.permissionDecision ?? 'pass', why: out?.permissionDecisionReason ?? '' };
+}
+const FLASH = 'esptool.py write_flash 0x0 fw.bin';
+const profile = (body) => ({ '.emberdoor/compliance/profile.json': body });
+const no = { decidedBy: 'Ada Rossi', decidedOn: '2026-12-01' };
+
+describe('the corpus', () => {
+  test('every line that reaches a machine is matched, and every family has at least one line', () => {
+    const missed = corpus.asked.filter((c) => !actuationIn(c));
+    assert.deepEqual(missed, []);
+    const seen = new Set([...corpus.asked, ...corpus.declared].map((c) => actuationIn(c, { declared: true })?.id));
+    assert.deepEqual(actuationPatterns().families.map((f) => f.id).filter((id) => !seen.has(id) && id !== 'cargo-probe'), []);
+  });
+  test('the broad words are asked only in a project that declared a machine', () => {
+    assert.deepEqual(corpus.declared.filter((c) => actuationIn(c)), []);
+    assert.deepEqual(corpus.declared.filter((c) => !actuationIn(c, { declared: true })), []);
+  });
+  test('no benign command of any gate is matched, declared or not', () => {
+    const { entries } = parseCorpus(fs.readFileSync(CORPUS_FILE, 'utf8'));
+    const mine = entries.filter((e) => e.gate === 'physical-actuation');
+    assert.ok(mine.length >= 20);
+    assert.deepEqual(entries.filter((e) => actuationIn(e.command)).map((e) => e.command), []);
+    assert.deepEqual(mine.filter((e) => actuationIn(e.command, { declared: true })).map((e) => e.command), []);
+  });
+  test('what the rule cannot see is written down, and really is not seen', () => {
+    assert.deepEqual(corpus.notSeen.filter((c) => actuationIn(c, { declared: true })), []);
+  });
+  test('every family names a source or says there is none', () => {
+    for (const f of actuationPatterns().families) assert.match(f.source, /^https:\/\/|no published source/, f.id);
+  });
+});
+
+describe('the gate', () => {
+  test('asks with nothing declared, and says what it cannot know', () => {
+    const r = run(project(), FLASH);
+    assert.equal(r.decision, 'ask');
+    assert.match(r.why, /cannot tell a simulator from hardware/);
+    assert.match(r.why, /product\.physical-actuation": false with their name/);
+  });
+  test('asks at every enforcement level, "off" included: it has its own setting', () => {
+    for (const enforcement of ['gate', 'warn', 'off']) assert.equal(run(project({ enforcement }), FLASH).decision, 'ask', enforcement);
+  });
+  test('a "no" counts only with the name of a person and a day, in both shapes of the profile', () => {
+    const fact = { 'product.physical-actuation': false };
+    assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': no } })), FLASH).decision, 'pass');
+    assert.equal(run(project({}, profile({ facts: fact, provenance: { 'product.physical-actuation': no } })), FLASH).decision, 'pass');
+    assert.equal(run(project({}, profile(fact)), FLASH).decision, 'ask');
+    for (const decidedBy of ['Claude', 'emberdoor-dev:security-architect', 'agent', '']) {
+      assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': { ...no, decidedBy } } })), FLASH).decision, 'ask', decidedBy);
+    }
+    assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': { ...no, decidedOn: '2999-01-01' } } })), FLASH).decision, 'ask');
+    assert.equal(run(project({}, profile('{ not json')), FLASH).decision, 'ask');
+  });
+  test('"deny" stops it, "allow" is not a value, and a typo beside it changes nothing', () => {
+    assert.equal(run(project({ industry: { actuation: 'deny' } }), FLASH).decision, 'deny');
+    assert.equal(run(project({ industry: { actuation: 'allow' } }), FLASH).decision, 'ask');
+    assert.equal(run(project({ industry: { actuation: 'deny', packs: 7 } }), FLASH).decision, 'deny');
+  });
+  test('an own command of the project is asked, written as a list or as one string', () => {
+    for (const actuationCommands of [['scripts/move-arm.sh'], 'scripts/move-arm.sh', ['move-arm.sh']]) {
+      assert.equal(run(project({ industry: { actuationCommands } }), './scripts/move-arm.sh up'.replace('./', '')).decision, 'ask', JSON.stringify(actuationCommands));
+    }
+  });
+  test('a skill that injects the command is refused: nobody can be asked there', () => {
+    const r = run(project(), FLASH, { hook_event_name: 'PreSkillShellCommand' });
+    assert.equal(r.decision, 'deny');
+  });
+  test('a nested project without the setting does not lower the one above', () => {
+    const root = project({ industry: { actuation: 'deny' } }, { 'fw/.emberdoor/config.json': '{}' });
+    assert.equal(run(path.join(root, 'fw'), FLASH).decision, 'deny');
+  });
+  test('the questions on hardware of a chosen pack are in the prompt', () => {
+    const r = run(project({ industry: { packs: ['robotics'] } }), FLASH);
+    assert.match(r.why, /robotics d1: Where does it run, who is present, and what stops it/);
+    assert.match(run(project({ industry: { packs: ['nope'] } }), FLASH).why, /"nope" is chosen and not installed/);
+  });
+  test('the prompt says whether a simulation covers the control path as it is now', () => {
+    const cfg = { robotics: { hardwarePaths: ['src/control'] } };
+    const files = { 'src/control/a.cpp': 'int a;' };
+    assert.match(run(project(cfg, files), FLASH).why, /No simulation result exists/);
+    const digest = crypto.createHash('sha256').update('int a;').digest('hex');
+    const result = { scenarios: 2, passed: 2, failed: 0, finishedAt: '2026-12-30T10:00:00Z', files: { 'src/control/a.cpp': digest } };
+    const state = { '.emberdoor/robotics/simulation.json': result };
+    assert.match(run(project(cfg, { ...files, ...state }), FLASH).why, /Scenarios passed: 2 of 2 on 2026-12-30\. This says nothing about the hardware/);
+    assert.match(run(project(cfg, { 'src/control/a.cpp': 'int b;', ...state }), FLASH).why, /No current simulation result: `?src\/control\/a\.cpp/);
+    assert.match(run(project(cfg, { ...files, 'src/control/new.cpp': 'x', ...state }), FLASH).why, /No current simulation result: `?src\/control\/new\.cpp/);
+  });
+});

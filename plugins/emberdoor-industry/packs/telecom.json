@@ -1,0 +1,282 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "telecom",
+    "kind": "industry",
+    "name": "Telecommunications",
+    "scope": "Software that uses operator interfaces, sends messages or calls, or builds on open telecom stacks.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.telecom",
+        "sector.digital-infrastructure"
+      ]
+    },
+    "lawFacts": [
+      "sector.telecom",
+      "sector.digital-infrastructure"
+    ]
+  },
+  "questions": [
+    {
+      "fact": "sector.telecom",
+      "question": "Do you offer calls, messages or connectivity to the public?",
+      "whoAnswers": "the product owner",
+      "changes": "Network-security controls; an authorisation may be needed."
+    },
+    {
+      "fact": "sector.digital-infrastructure",
+      "question": "Do you run infrastructure others depend on: hosting, DNS, exchange, trust services?",
+      "whoAnswers": "the operations owner",
+      "changes": "The same controls."
+    }
+  ],
+  "references": [
+    {
+      "id": "law-eu-nis2-risk-measures",
+      "law": "eu#eu-nis2-risk-measures"
+    },
+    {
+      "id": "law-eu-nis2-incident-reporting",
+      "law": "eu#eu-nis2-incident-reporting"
+    },
+    {
+      "id": "law-it-nis2-transposition",
+      "law": "it#it-nis2-transposition"
+    },
+    {
+      "id": "std-3gpp",
+      "standard": "3gpp"
+    },
+    {
+      "id": "std-etsi",
+      "standard": "etsi"
+    },
+    {
+      "id": "std-tmf",
+      "standard": "tmf"
+    },
+    {
+      "id": "std-gsma",
+      "standard": "gsma"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "3gpp",
+      "designation": "3GPP releases",
+      "publisher": "3GPP",
+      "source": "https://www.3gpp.org/specifications-technologies/releases",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.3gpp.org/specifications-technologies/releases: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "etsi",
+      "designation": "ETSI standards",
+      "publisher": "ETSI",
+      "source": "https://www.etsi.org/standards",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.etsi.org/standards: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "tmf",
+      "designation": "Open Digital Architecture",
+      "publisher": "TM Forum",
+      "source": "https://www.tmforum.org/oda/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.tmforum.org/oda/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "gsma",
+      "designation": "GSMA security",
+      "publisher": "GSMA",
+      "source": "https://www.gsma.com/solutions-and-impact/technologies/security/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.gsma.com/solutions-and-impact/technologies/security/: refused (HTTP 403)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "interface-versions",
+      "title": "Specification version per interface",
+      "purpose": "Which release of which specification each interface implements, as you declare it.",
+      "ownerRole": "the engineering lead",
+      "locate": {
+        "globs": [
+          "**/{interface-versions,versioni-interfacce}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "when an interface or its specification changes",
+      "check": "register",
+      "references": [
+        "std-3gpp",
+        "std-etsi"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "numbering-note",
+      "title": "Numbering and lawful-processing note",
+      "purpose": "Where the numbers come from, who may use them and what is kept about calls and messages.",
+      "ownerRole": "the legal owner",
+      "locate": {
+        "ask": "Who assigned the numbers you use, and which data about calls and messages do you keep, for how long?"
+      },
+      "repoObservable": "none",
+      "freshness": "each year",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "service-status",
+      "title": "Outage and status record",
+      "purpose": "What stopped, from when to when, and whom you told.",
+      "ownerRole": "the operations owner",
+      "locate": {
+        "globs": [
+          "**/{incidents,incidenti,outages}/**/*.md",
+          "**/{incidents,outages}.csv"
+        ],
+        "ask": "Where are outages written down?"
+      },
+      "repoObservable": "partial",
+      "freshness": "each outage",
+      "references": [
+        "law-eu-nis2-incident-reporting"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "protocol-engineer",
+      "text": "Name the release of the specification for each interface. \"Supports 5G\" is not a version."
+    },
+    {
+      "agent": "integration-architect",
+      "text": "An operator interface has its own limits and windows: record them with the version you built against."
+    },
+    {
+      "agent": "security-architect",
+      "text": "Call and message records say who spoke with whom. They are the asset to protect, more than the content."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Release",
+      "definition": "A frozen set of 3GPP specifications that an interface is built against.",
+      "notThis": "A version of your own software.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.telecom",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml",
+        "**/{kamailio.cfg,asterisk.conf,extensions.conf,srsenb.conf,open5gs/*.yaml}"
+      ],
+      "contains": [
+        "twilio",
+        "vonage",
+        "kamailio",
+        "asterisk",
+        "srsran",
+        "open5gs",
+        "infobip",
+        "dialplan"
+      ],
+      "why": "a telephony or mobile-network stack"
+    }
+  ],
+  "data": {
+    "registers": [
+      {
+        "id": "interface-versions",
+        "title": "Interface and specification versions",
+        "columns": [
+          {
+            "name": "interface",
+            "aliases": [
+              "partner",
+              "interface",
+              "operator",
+              "interfaccia",
+              "operatore"
+            ],
+            "required": true
+          },
+          {
+            "name": "format",
+            "aliases": [
+              "message",
+              "standard",
+              "specification",
+              "formato",
+              "messaggio"
+            ],
+            "required": true
+          },
+          {
+            "name": "version",
+            "aliases": [
+              "release",
+              "versione"
+            ],
+            "required": true
+          },
+          {
+            "name": "checked",
+            "aliases": [
+              "read on",
+              "verificato"
+            ],
+            "required": true,
+            "kind": "past-date"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "operates a public network",
+      "claims conformance to a specification"
+    ],
+    "notCovered": [
+      "Authorisation to offer services in a country.",
+      "Lawful interception."
+    ]
+  },
+  "scale": {
+    "notes": "Software that uses operator interfaces needs the version register."
+  }
+}

@@ -14,6 +14,7 @@ import { validConnectors } from './outward-tools.mjs';
 import { envValue } from './names.mjs';
 import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
 import { OVERHEAD_BUDGET, strictest } from './strictest.mjs';
+import { INDUSTRY_EXPECTED, salvageIndustry, validIndustry } from './industry-config.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
@@ -82,7 +83,7 @@ export function policyChain(cwd) {
 }
 
 /** The settings every governing project level votes on; the others are the nearest level's own. */
-const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'connectors', 'runtime', 'scale'];
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'connectors', 'runtime', 'scale', 'industry'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
@@ -282,6 +283,8 @@ const bool = { check: (v) => typeof v === 'boolean', expected: 'true or false' }
  * instead, and `configIssues()` reports it so `emberdoor doctor` can say so out loud.
  */
 const CONFIG_RULES = {
+  // M132: the industry block. A part that is not valid is named and the rest of it still counts (`salvage`).
+  industry: { check: validIndustry, expected: INDUSTRY_EXPECTED, salvage: salvageIndustry },
   indexTokenBudget: positiveNumber,
   handoffSummaryTokenBudget: positiveNumber,
   enforcement: { check: (v) => ['gate', 'warn', 'off'].includes(v), expected: 'one of "gate", "warn", "off"' },
@@ -424,7 +427,8 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
       continue;
     }
     if (!rule.check(value)) {
-      issues.push(`config.json: "${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead`);
+      issues.push(`config.json: "${key}" must be ${rule.expected}, got ${shownJson(value)} — ${rule.salvage ? 'using what is valid in it' : 'using the built-in default instead'}`);
+      if (rule.salvage?.(value)) merged[key] = rule.salvage(value);
       continue;
     }
     merged[key] = value;

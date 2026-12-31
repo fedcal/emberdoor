@@ -8,12 +8,16 @@
     "it": "Recupera solo i fatti che corrispondono al prompt e segnala il runbook il cui trigger corrisponde; basato su parole chiave e offline."
   },
   "guard-bash.mjs": {
-    "en": "Blocks the commands that destroy work or history; every block names its rule and the documented way out.",
-    "it": "Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata."
+    "en": "Blocks the commands that destroy work or history; every block names its rule and the documented way out. Asks before a command that can reach a machine, at every enforcement level, and before a release while a decision of a chosen industry pack is open.",
+    "it": "Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. Chiede conferma prima di un comando che può raggiungere una macchina, a ogni livello di enforcement, e prima di un rilascio finché è aperta una decisione di un pacchetto di settore scelto."
   },
   "guard-write.mjs": {
     "en": "Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read.",
     "it": "Tre gate sulle scritture: nega le credenziali scritte in file tracciati, chiede conferma sui percorsi protetti, chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto."
+  },
+  "guard-read.mjs": {
+    "en": "Keeps the files declared as real personal data in `industry.protectedDataPaths` out of the conversation. Silent in a project that declares none.",
+    "it": "Tiene fuori dalla conversazione i file dichiarati come dati personali reali in `industry.protectedDataPaths`. Silenzioso in un progetto che non ne dichiara."
   },
   "connector-gate.mjs": {
     "en": "Asks before an MCP tool that `data/outward-tools.json` classifies as `outward` or `irreversible`; a tool name the table does not know counts as outward.",
@@ -28,8 +32,8 @@
     "it": "Registra quali file la sessione ha letto o scritto, per il gate read-before-write. Non stampa nulla e non blocca mai."
   },
   "lateral-inject.mjs": {
-    "en": "Injects the \"Scan wide, strike narrow\" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise.",
-    "it": "Inietta la card \"Scan wide, strike narrow\" nei subagent pilota quando `lateral.enabled` è `true`; altrimenti tace."
+    "en": "Injects the \"Scan wide, strike narrow\" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise. Adds the lines for that agent from the industry packs the project chose.",
+    "it": "Inietta la card \"Scan wide, strike narrow\" nei subagent pilota quando `lateral.enabled` è `true`; altrimenti tace. Aggiunge le righe per quell'agente dai pacchetti di settore scelti dal progetto."
   },
   "subagent-firewall.mjs": {
     "en": "Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long.",

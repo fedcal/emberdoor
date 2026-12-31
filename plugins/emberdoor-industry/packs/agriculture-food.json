@@ -1,0 +1,331 @@
+{
+  "schema": "pack.v5",
+  "pack": {
+    "id": "agriculture-food",
+    "kind": "industry",
+    "name": "Agriculture and food",
+    "scope": "Farm data, traceability, recipes, food production and small food businesses.",
+    "lastReviewed": null,
+    "basis": "Drawn up by Emberdoor on 2026-12-08 and 2026-12-31 from the official pages listed below and from the documents small companies in the sector keep. Nobody who works in the sector has read it yet: treat the list as a proposal.",
+    "appliesWhen": {
+      "anyOf": [
+        "sector.agriculture",
+        "sector.food"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "fact": "sector.agriculture",
+      "question": "Does the product serve a farm, a crop or animals?",
+      "whoAnswers": "the farm or product owner",
+      "changes": "The sensor-data record; for machinery that moves, the robotics pack too."
+    },
+    {
+      "fact": "sector.food",
+      "question": "Does it serve food that people eat: production, storage, kitchen, sale?",
+      "whoAnswers": "the food-business owner",
+      "changes": "The lot traceability record."
+    },
+    {
+      "fact": "product.physical-actuation",
+      "question": "Does it open a valve, start a pump, steer or drop anything?",
+      "whoAnswers": "the engineering lead",
+      "changes": "A command that writes to equipment is asked every time."
+    }
+  ],
+  "references": [
+    {
+      "id": "ec-foodlaw",
+      "title": "General Food Law (European Commission page)",
+      "source": "https://food.ec.europa.eu/horizontal-topics/general-food-law_en",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "cfr-117",
+      "title": "21 CFR Part 117, title read: Current Good Manufacturing Practice, Hazard Analysis, and Risk-Based Preventive Controls for Human Food",
+      "source": "https://www.ecfr.gov/api/versioner/v1/structure/current/title-21.json",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "std-codex",
+      "standard": "codex"
+    },
+    {
+      "id": "std-iso22000",
+      "standard": "iso22000"
+    },
+    {
+      "id": "std-globalgap",
+      "standard": "globalgap"
+    },
+    {
+      "id": "std-isobus",
+      "standard": "isobus"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "codex",
+      "designation": "Codes of practice",
+      "publisher": "Codex Alimentarius (FAO, WHO)",
+      "source": "https://www.fao.org/fao-who-codexalimentarius/codex-texts/codes-of-practice/en/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.fao.org/fao-who-codexalimentarius/codex-texts/codes-of-practice/en/: page read, it states no edition"
+      ]
+    },
+    {
+      "id": "iso22000",
+      "designation": "ISO 22000",
+      "publisher": "ISO",
+      "source": "https://www.iso.org/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.iso.org/: refused (HTTP 403)"
+      ]
+    },
+    {
+      "id": "globalgap",
+      "designation": "GLOBALG.A.P. IFA",
+      "publisher": "FoodPLUS",
+      "source": "https://www.globalgap.org/what-we-offer/solutions/ifa-v6/",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.globalgap.org/what-we-offer/solutions/ifa-v6/: not found (HTTP 404)"
+      ]
+    },
+    {
+      "id": "isobus",
+      "designation": "ISO 11783",
+      "publisher": "ISO; Agricultural Industry Electronics Foundation",
+      "source": "https://www.aef-online.org/the-aef/isobus.html",
+      "checkedOn": "2026-12-08",
+      "edition": "unknown",
+      "searched": [
+        "https://www.aef-online.org/the-aef/isobus.html: not found (HTTP 404)"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "lots",
+      "title": "Lot and batch traceability",
+      "purpose": "Each lot you produce linked to the lots it was made from, so that a recall can be answered in minutes.",
+      "ownerRole": "the food-business owner",
+      "locate": {
+        "globs": [
+          "**/{lots,lotti,batches,traceability,tracciabilita}*.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each production day",
+      "check": "lots",
+      "appliesWhen": {
+        "anyOf": [
+          "sector.food"
+        ]
+      },
+      "references": [
+        "ec-foodlaw",
+        "cfr-117"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "sensor-data",
+      "title": "Sensor-data provenance",
+      "purpose": "Which sensor, where, since when, and the day it was last compared with a reference.",
+      "ownerRole": "the farm owner",
+      "locate": {
+        "globs": [
+          "**/{sensors,sensori}.{csv,json}"
+        ]
+      },
+      "repoObservable": "full",
+      "freshness": "each season",
+      "check": "register",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "hazard-plan",
+      "title": "Hazard plan of the food business",
+      "purpose": "That a plan exists, who wrote it and when it was last reviewed. Emberdoor does not read its content.",
+      "ownerRole": "the food-business owner",
+      "locate": {
+        "ask": "Who wrote the hazard plan (HACCP) and when was it last reviewed?"
+      },
+      "repoObservable": "none",
+      "freshness": "each year, and when a recipe changes",
+      "appliesWhen": {
+        "anyOf": [
+          "sector.food"
+        ]
+      },
+      "references": [
+        "std-codex"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    }
+  ],
+  "lenses": [
+    {
+      "agent": "data-analyst",
+      "text": "A yield or a dose is tied to a field, a season and a sensor. Without the day it was last compared with a reference, a sensor series is a hint."
+    },
+    {
+      "agent": "integration-architect",
+      "text": "A lot number is the key that a recall follows: never re-use one and never join on a product name."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Lot",
+      "definition": "A quantity made or received together, followed by one number.",
+      "notThis": "A product code, which many lots share.",
+      "source": "own-words",
+      "checkedOn": "2026-12-31"
+    }
+  ],
+  "detect": [
+    {
+      "fact": "sector.food",
+      "globs": [
+        "**/{lotti,lots,haccp,HACCP}*.{csv,xlsx,json,md,pdf}"
+      ],
+      "why": "lot or hazard-plan files"
+    },
+    {
+      "fact": "sector.agriculture",
+      "globs": [
+        "package.json",
+        "requirements*.txt",
+        "pyproject.toml"
+      ],
+      "contains": [
+        "farmos",
+        "agml",
+        "pyfao56",
+        "isobus",
+        "sentinelhub"
+      ],
+      "why": "a library for farm data"
+    }
+  ],
+  "forbiddenClaims": [
+    {
+      "id": "food-safe",
+      "phrases": [
+        "is safe to eat",
+        "food safe guaranteed",
+        "sicuro da mangiare",
+        "allergen free guaranteed",
+        "garantito senza allergeni"
+      ],
+      "why": "Whether food is safe is for the food business and the authority."
+    }
+  ],
+  "data": {
+    "lots": {
+      "output": [
+        "lot",
+        "output lot",
+        "lotto",
+        "lotto prodotto",
+        "batch",
+        "finished lot"
+      ],
+      "inputs": [
+        "input lots",
+        "input lot",
+        "ingredients",
+        "lotti materie prime",
+        "lotto materia prima",
+        "from lots",
+        "ingredient lot"
+      ],
+      "supplier": [
+        "supplier",
+        "fornitore",
+        "origin"
+      ]
+    },
+    "registers": [
+      {
+        "id": "sensor-data",
+        "title": "Sensor register",
+        "columns": [
+          {
+            "name": "sensor",
+            "aliases": [
+              "id",
+              "sensore",
+              "device"
+            ],
+            "required": true,
+            "key": true
+          },
+          {
+            "name": "place",
+            "aliases": [
+              "field",
+              "location",
+              "campo",
+              "posizione"
+            ],
+            "required": true
+          },
+          {
+            "name": "measures",
+            "aliases": [
+              "quantity",
+              "unit",
+              "misura",
+              "grandezza"
+            ],
+            "required": true
+          },
+          {
+            "name": "compared",
+            "aliases": [
+              "calibrated",
+              "calibration",
+              "tarato",
+              "taratura"
+            ],
+            "required": true,
+            "kind": "past-date"
+          }
+        ]
+      }
+    ]
+  },
+  "boundary": {
+    "never": [
+      "says that food is safe",
+      "says that a hazard plan is adequate"
+    ],
+    "notCovered": [
+      "Allergen labelling.",
+      "Plant-protection products and their doses."
+    ]
+  },
+  "scale": {
+    "notes": "A small producer needs the lot file: which lots went into which product, and where they were sold."
+  }
+}

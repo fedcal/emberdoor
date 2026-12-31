@@ -515,7 +515,12 @@
       "status": "planned",
       "milestone": "M132",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-industry:industry-profiler", "reason": "Reads what a project's files suggest about its industry and turns it into questions with evidence; compliance-engine starts from facts already set."},
+        {"agent": "emberdoor-industry:regulatory-evidence-analyst", "reason": "Reads which records a chosen route expects against what exists and what each open one waits for; compliance-engine assesses controls of a law, not records of an industry."},
+        {"agent": "emberdoor-industry:product-assurance-engineer", "reason": "Repairs the links from hazard to control to test and from requirement to release, with the people who own them; test-strategist decides what to test and follows no hazard."}
+      ]
     },
     {
       "id": "emberdoor-robotics",
