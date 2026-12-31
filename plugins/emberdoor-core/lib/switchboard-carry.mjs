@@ -45,7 +45,9 @@ const OTHER_PROGRAM = /^(?:node|deno|bun|python[\d.]*|ruby|perl|php|jq|psql|sqli
 const DOCUMENT = /\.(?:mdx?|markdown|txt|rst|adoc|html?|css|csv|tsv|svg|log|diff|patch)$/i;
 const COPIES = /^(?:cp|mv|ln|install|rsync|ditto|scp|git mv)\b/;
 /** A hook or a hidden file is started by other programs, whatever its text looks like. */
-const STARTED_BY_OTHERS = /(?:^|\/)\.[^/]+(?:\/[^/]*)?$|hook|husky/i;
+export const STARTED_BY_OTHERS = /(?:^|\/)\.[^/]+(?:\/[^/]*)?$|hook|husky/i;
+/** A folder of such files: after a `cd` into it the name of the file does not say so. */
+export const THEIR_FOLDER = /hook|husky|\.git\/|(?:^|\/)\.(?:git|config)(?:\/|$)/i;
 
 /** How many times a value may pass from one variable to the next, against the order they are written in. */
 const MAX_ROUNDS = 12;
@@ -153,7 +155,7 @@ function storedIsData(command, commands) {
   if (others.some((own) => own.some((w) => names.some((n) => w.text.includes(n)) && /^-|=/.test(w.text)))) return false;
   // A program or its settings: nothing in the call may start one. `sed` and `awk` run a file given with `-f`.
   return others.every((own) => !own.length || (own[0].plain && (RUNS_NOTHING.has(own[0].text) || (/^(?:sed|awk|find)$/.test(own[0].text) && !own.some((w) => /^-(?:f|exec|ok|delete)/.test(w.text))))))
-    && !commands.some((c) => [...c.words, ...c.targets].some((w) => STARTED_BY_OTHERS.test(w.text) && /hook|husky|\.git\//i.test(w.text)));
+    && !commands.some((c) => [...c.words, ...c.targets].some((w) => THEIR_FOLDER.test(w.text)));
 }
 
 /** Does the word stand for this file? `*.md` does when the pattern can be its name. */

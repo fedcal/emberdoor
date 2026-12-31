@@ -26,7 +26,7 @@ import { foldName } from './fold-name.mjs';
 import { scan } from './heredoc-data.mjs';
 import { readsByOptions } from './run-options.mjs';
 import { withoutComments, withoutPwshComments } from './shell-comments.mjs';
-import { isOtherProgram, nameStaysPut, otherLanguage } from './switchboard-carry.mjs';
+import { isOtherProgram, nameStaysPut, otherLanguage, THEIR_FOLDER } from './switchboard-carry.mjs';
 import { STATE_DIRS, SUBST, expandBraces, isSwitchboardPath, namesSwitchboard, openedExpansions, toPosix, withSubst } from './switchboard-write.mjs';
 
 /* ------------------------------------------------------------------ naming it */
@@ -322,6 +322,7 @@ function onlyReads({ words, targets, heredocs }, moved) {
   if (name === 'sed' && args.some((a, i) => isUnknown(a) && !(a.path && args.slice(0, i).some((b) => !/^-/.test(b.text) && b.text !== '')))) return false;
   if (args.some((a, i) => mayBeOption(a) && !((name === 'git' || name === 'gh') && message(a, i)))) return false;
   if ((name === 'cp' || name === 'uniq') && args.some((a) => a.glob)) return false;
+  if (name === 'cp' && THEIR_FOLDER.test(args[args.length - 1]?.text ?? '')) return false;
   if (moved && DESTINATION.has(name) && !DESTINATION.get(name)(args.map((a) => a.text))?.startsWith('/')) return false;
   return proof(args.map((a) => a.text));
 }
@@ -366,30 +367,61 @@ function codeNames(code) {
   return SETTINGS_FILE.test(foldName(code)) || (ACTS.test(code) && namesSwitchboard(code.replace(ELSEWHERE, ' ')));
 }
 
+/**
+ * Programs that take no part out of a text they are given. The list is short on purpose: a call with any other program,
+ * or with one that is not spelled out, is asked about. No program that starts another one belongs here.
+ */
+const CUTS_NOTHING = new Set(['cp', 'mv', 'rm', 'mkdir', 'touch', 'chmod', 'ln', 'cd', 'echo', 'true', 'cat', 'ls', 'test']);
+const GIT_CUTS_NOTHING = new Set(['add', 'commit', 'rm', 'mv', 'status']);
+const cutsNothing = ({ words: [first, second], toFile, heredocs }) => !toFile && !heredocs.length && Boolean(first?.plain) && !first.glob
+  && (CUTS_NOTHING.has(first.text) || (first.text === 'git' && Boolean(second?.plain) && GIT_CUTS_NOTHING.has(second.text)));
+/** What the shell fills in, runs or escapes: it can take a part out of a text by itself. */
+const FILLED_IN = /[$`\\]|[<>=]\(/;
+const FROM_FOLDER = new RegExp(`${DIR}[\\\\/][\\w.@+\\\\/-]*`, 'g');
+/** Does the text hold the path of one of the files, also as a part of a longer name? */
+const holdsFile = (text) => (step(text.length) ?? foldName(text).match(FROM_FOLDER) ?? []).some((p) => WHOLE_NAME.test(path.posix.normalize(toPosix(p))));
+
 /** `node -e '…'`: the text after `-e` is a program too, and lib/switchboard-write.mjs judges it as well. */
 const isCode = (words, i) => i > 1 && /^-(?:[cep]|-eval|-print)$/.test(words[i - 1].text) && (step(i) ?? true) && words.slice(0, i - 1).some(isOtherProgram);
 
-/** The second proof (lib/switchboard-carry.mjs). Something must hold the name in one piece. */
-function nameStays(commands, { moved, cwd, typed }) {
+/**
+ * The second proof (lib/switchboard-carry.mjs). Something must hold the name in one piece. With `parts`, a longer
+ * name that holds it counts too.
+ */
+function nameStays(commands, { moved, cwd, typed, parts }) {
   if (IN_STATE_DIR.test(foldName(toPosix(cwd)))) return false;
   const code = new Set(commands.flatMap((c) => c.words.filter((w, i) => isCode(c.words, i))));
   const known = new Map(); // one text is read once
   const names = (w) => {
     const key = `${code.has(w)} ${w.text}`;
-    if (!known.has(key)) known.set(key, code.has(w) ? codeNames(w.text) : mentionsSwitchboard(w.text));
+    if (!known.has(key)) known.set(key, (code.has(w) ? codeNames(w.text) : mentionsSwitchboard(w.text)) || (parts && holdsFile(w.text)));
     return known.get(key);
   };
-  const holding = commands.filter((c) => [...c.words, ...c.targets, ...c.given, ...c.read].some(names) || bodyNames(c));
+  const inBody = (c) => bodyNames(c) || (parts && c.heredocs.some((h) => holdsFile(h.body)));
+  const holding = commands.filter((c) => [...c.words, ...c.targets, ...c.given, ...c.read].some(names) || inBody(c));
   const below = commands.some((c) => c.words.some((w, i) => c.words[i - 1]?.text === 'cd' && IN_STATE_DIR.test(foldName(w.text))));
   const content = holding.every((c) => PRINTS_CONTENT.has(c.words[0]?.text));
+  // The call holds the longer name, and no word as scan() reads it does: a backslash can be the difference.
+  if (parts && !holding.length) return false;
   // Only in the text of another program.
   if (!holding.length && (code.size || !mentionsSwitchboard(typed, cwd))) return !mentionsSwitchboard([...code].reduce((all, w) => step(all.length) ?? all.replace(w.text, ''), typed), cwd);
   return holding.length > 0 && nameStaysPut(commands, {
     names,
-    bodyNames,
+    bodyNames: inBody,
     onlyReads: (c) => onlyReads(c, moved) || (content && readsContent(c)),
     reaches: (text) => moved && (below || SETTINGS_WORD.test(text)) && !/(?:^|\/)\.{0,2}$/.test(text) && landsOnIt(text),
   });
+}
+
+const NAMES_FOLDER = new RegExp(DIR);
+/** Lists of what a tool leaves out: hidden files that start nothing. */
+const IGNORE_LIST = /(?:^|\/)\.(?:git|docker|npm|prettier|eslint)ignore$/;
+/** Does the call write to a file what can hold the name? A folder that only `cd` or the file written to names is not in the text. */
+function storesName(commands) {
+  const files = commands.flatMap((c) => (c.words.some((w) => w.text === 'tee') ? [...c.targets, ...c.words] : c.targets)).filter((w) => !IGNORE_LIST.test(w.text));
+  if (!files.length) return false;
+  return commands.some((c) => c.words.some((w) => THEIR_FOLDER.test(w.text))) || files.some((w) => THEIR_FOLDER.test(w.text) || /(?:^|\/)\.[^/.][^/]*$/.test(w.text))
+    || commands.some((c) => c.heredocs.some((h) => NAMES_FOLDER.test(foldName(h.body))) || (c.words[0]?.text !== 'cd' && [...c.words, ...c.given, ...c.read].some((w) => NAMES_FOLDER.test(foldName(w.text)))));
 }
 
 /**
@@ -399,16 +431,23 @@ function nameStays(commands, { moved, cwd, typed }) {
  *        heredocs that are data; `cwd`: the session's directory
  */
 export function namesWithoutProof(command, { pwsh = false, text = command, cwd = '' } = {}) {
-  if (!mentionsSwitchboard(text, cwd)) return false;
+  const named = mentionsSwitchboard(text, cwd);
+  // A program can cut the name out of a longer one. This is asked beside the first question, never instead of it.
+  const holds = (t) => holdsFile(t.replace(/\\\r?\n|\0/g, '').replace(/\$?['"]/g, ''));
+  const held = holds(text);
+  if (!named && !held) return false;
   if (pwsh) return !pwshOnlyReads(command) && !pwshOnlyReads(withoutPwshComments(command).text);
   // A comment runs nothing and names nothing: a plain read beside it stays one. The rule on writes reads both texts.
   const [whole, judged] = [withoutComments(command), withoutComments(text)];
   const bare = whole.open ? command : whole.text;
-  if (!judged.open && judged.text !== text && !mentionsSwitchboard(judged.text, cwd)) return false;
+  if (!judged.open && judged.text !== text && !mentionsSwitchboard(judged.text, cwd) && !(held && holds(judged.text))) return false;
   const { ok, commands: found, heredocs } = scan(bare, { wide: true });
   if (!ok) return true;
   const commands = withKnownPaths(found);
+  const parts = held && (FILLED_IN.test(bare) || !commands.every(cutsNothing));
   const moved = IN_STATE_DIR.test(foldName(toPosix(cwd))) || commands.some((c) => c.words.some((w) => w.text === 'cd'));
   const typed = heredocs.reduceRight((all, h) => step(all.length) ?? all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), bare);
-  return !commands.every((c) => onlyReads(c, moved)) && !nameStays(commands, { moved, cwd, typed });
+  const stays = (inParts) => nameStays(commands, { moved, cwd, typed, parts: inParts });
+  // A command that only reads can still write what it prints into a file that another program starts.
+  return (storesName(commands) || !commands.every((c) => onlyReads(c, moved))) && !((!named || stays(false)) && (!parts || stays(true)));
 }

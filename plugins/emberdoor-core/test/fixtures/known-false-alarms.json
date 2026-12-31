@@ -86,6 +86,9 @@
  {"kind":"only a search or a look","command":"$F init; ls .emberdoor"},
  {"kind":"only a search or a look","command":"node $S/f.mjs $T init; ls -a $T $T/.emberdoor","passes":true},
 
+ {"kind":"a program that reads a folder whose name ends in ours","command":"python3 -c \"print(open('/x/com.example.emberdoor/config.json').read())\""},
+ {"kind":"a program that reads a folder whose name ends in ours","command":"node -e \"console.log(require('fs').readFileSync('/x/com.example.emberdoor/config.json','utf8'))\""},
+
  {"kind":"a project made for a test","command":"ln -s $C/plain.txt $H/.emberdoor/overrides.json"},
  {"kind":"a project made for a test","command":"rm -rf $B/.emberdoor $B/sub/.emberdoor"},
  {"kind":"a project made for a test","command":"mkdir $S/.emberdoor"},
