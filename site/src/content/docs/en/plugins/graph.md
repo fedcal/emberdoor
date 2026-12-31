@@ -48,6 +48,18 @@ file is listed and not followed. If the change deletes a file, the imports that 
 
 The plugin's own script gives the same answers without the kernel: `node scripts/graph.mjs --help`.
 
+### Certain and possible
+
+A line ends with `[matched]` only when the file is certain. That is a short, closed list: a relative path, or a prefix you
+mapped in `graph.aliases`, that one file alone fits; `paths` and `baseUrl` of a tsconfig that extends and references nothing; a
+package the importer's own `package.json` declares by folder or as `workspace:`, or maps in `imports`; a Python package, or a
+module, in the importer's own source root; a Java class in its own source root, or in `src/main/java` asked from the tests.
+
+Everything else that finds a file ends with `[possible: <why>]`: a tsconfig that extends another, `$lib` of SvelteKit, a
+package the importer does not declare, two files that both fit, `require` under another name, a Python module in another
+folder, a Java class in another source root. `impact` goes on through a possible link, lists what lies behind it last, and
+never counts it as reached. With only possible lines the exit code is 2.
+
 | Command | Answer |
 |---|---|
 | `impact <file>...` | the files a change reaches, nearest first; `-` reads the names from standard input |
@@ -79,12 +91,13 @@ The graph never says that nothing uses a file. An empty answer is one of two:
   gave no edge, an import that was not followed and could be this one, or a file or folder that was not opened. Up to five
   places are listed, with their line. A gap that does not concern the file does not count.
 
-Both end with the command that searches the text for the name. Run it before you delete or move a file, whatever the exit code.
+`impact` follows the same rule when only a document or a manifest names the file, and also looks at settings files that name
+it by its path. Both answers end with the command that searches the text for the name, whatever `--budget` is. Run it before you delete or move a file, whatever the exit code.
 
 ```text title="An empty answer"
 could not measure: no import of src/worker.ts was found, and 1 place(s) that may hold one were not read or not followed:
   src/pool.ts:7  names it, and nothing was followed there
-next: search the text: git grep --untracked -nF -e "worker"
+next: search the text: git -C "/work/shop" grep --untracked -nF -e "worker"
 ```
 
 ## Store the graph, or do not
@@ -113,7 +126,7 @@ In `.emberdoor/config.json`, under `graph`:
 | Key | Effect |
 |---|---|
 | `include`, `exclude` | globs of what enters the graph and what does not |
-| `aliases` | import prefix to folder, for example `{ "@/": "src/" }`, for JavaScript and TypeScript. `baseUrl` and `paths` of a tsconfig or jsconfig, and `$lib` of SvelteKit, are read without it |
+| `aliases` | import prefix to folder, for example `{ "@/": "src/" }`, for JavaScript and TypeScript. It makes such an import certain where a tsconfig only makes it possible |
 | `artifact` | `tracked` (default) or `ignored` |
 | `queryBudget`, `queryDepth` | the default of `--budget` and `--depth` |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | limits: 1000000 bytes a file, 20000 files, 60 seconds. A project can lower them, not raise them |
@@ -141,7 +154,7 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 | There is no symbol, call or inheritance edge. | `there is no symbol, call or inheritance edge` |
 | Name matching has no notion of meaning: `find authentication` does not find `login.mjs`. | `a name search has no notion of meaning` |
 | An impact list is a place to look, not proof that nothing else breaks. Code that opens a file by a computed name is not in it, and an empty list says so. | `an impact list is a place to look, not proof that nothing else breaks` |
-| A computed import, an alias you have not mapped, a wildcard, a name that two folders hold or a Python name found only inside a package is counted in a note, not followed. When it could be the file you ask about, an empty answer is could-not-measure and lists it. | `an import that cannot be proven is counted, not followed` |
+| A computed import, an alias you have not mapped, a wildcard, a class name that two things could mean is counted in a note, not followed. When it could be the file you ask about, an empty answer is could-not-measure and lists it. | `an import that cannot be proven is counted, not followed` |
 | Java classes of one package use each other without an import, and that use is no edge: an empty answer lists the files of the package that name the class. | `Java classes of one package use each other without an import` |
 | Two paths that differ only by case are two files, and an import with the wrong case is counted as `similar-name`. A system that ignores case keeps only one of them, so its graph differs from the one Linux gives. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | Line endings are part of a file. A checkout that rewrites them gives another graph, so with a tracked graph set them in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |

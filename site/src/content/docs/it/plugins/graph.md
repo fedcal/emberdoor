@@ -48,6 +48,19 @@ nomina un file viene elencato e non seguito. Se la modifica cancella un file, gl
 
 Lo script del plugin dà le stesse risposte senza il kernel: `node scripts/graph.mjs --help`.
 
+### Certo e possibile
+
+Una riga finisce con `[matched]` solo quando il file è certo. È un elenco breve e chiuso: un percorso relativo, o un prefisso
+indicato in `graph.aliases`, a cui corrisponde un solo file; `paths` e `baseUrl` di un tsconfig che non estende e non richiama
+altri; un pacchetto che il `package.json` di chi importa dichiara come cartella o come `workspace:`, o indica in `imports`; un
+package o un modulo Python nella stessa radice dei sorgenti di chi importa; una classe Java nella stessa radice, o in
+`src/main/java` se chiesta dai test.
+
+Tutto il resto che trova un file finisce con `[possible: <motivo>]`: un tsconfig che ne estende un altro, `$lib` di SvelteKit, un
+pacchetto che chi importa non dichiara, due file che corrispondono entrambi, `require` con un altro nome, un modulo Python in
+un'altra cartella, una classe Java in un'altra radice. `impact` prosegue anche attraverso un collegamento possibile, elenca
+per ultimo ciò che sta dietro e non lo conta mai come raggiunto. Con sole righe possibili il codice di uscita è 2.
+
 | Comando | Risposta |
 |---|---|
 | `impact <file>...` | i file che la modifica raggiunge, dal più vicino; `-` legge i nomi dallo standard input |
@@ -80,13 +93,15 @@ Il grafo non dice mai che nessuno usa un file. Una risposta vuota è di due tipi
   il file e non ha dato relazioni, un import non seguito che potrebbe essere questo, un file o una cartella non aperti. Ne
   vengono elencati al massimo cinque, con la riga. Una lacuna che non riguarda il file non conta.
 
-Entrambe finiscono con il comando che cerca il nome nel testo. Eseguilo prima di cancellare o spostare un file, qualunque sia
+`impact` segue la stessa regola quando solo un documento o un manifest nomina il file, e guarda anche i file di
+configurazione che lo nominano con il suo percorso. Entrambe le risposte finiscono con il comando che cerca il nome nel testo,
+qualunque sia `--budget`. Eseguilo prima di cancellare o spostare un file, qualunque sia
 il codice di uscita.
 
 ```text title="Una risposta vuota"
 could not measure: no import of src/worker.ts was found, and 1 place(s) that may hold one were not read or not followed:
   src/pool.ts:7  names it, and nothing was followed there
-next: search the text: git grep --untracked -nF -e "worker"
+next: search the text: git -C "/work/shop" grep --untracked -nF -e "worker"
 ```
 
 ## Salvare il grafo, oppure no
@@ -116,7 +131,7 @@ In `.emberdoor/config.json`, sotto `graph`:
 | Chiave | Effetto |
 |---|---|
 | `include`, `exclude` | i glob di ciò che entra nel grafo e di ciò che resta fuori |
-| `aliases` | dal prefisso di un import a una cartella, per esempio `{ "@/": "src/" }`, per JavaScript e TypeScript. `baseUrl` e `paths` di un tsconfig o jsconfig, e `$lib` di SvelteKit, vengono letti senza indicarli |
+| `aliases` | dal prefisso di un import a una cartella, per esempio `{ "@/": "src/" }`, per JavaScript e TypeScript. Rende certo un import che un tsconfig rende solo possibile |
 | `artifact` | `tracked` (predefinito) oppure `ignored` |
 | `queryBudget`, `queryDepth` | il valore predefinito di `--budget` e `--depth` |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | i limiti: 1000000 byte per file, 20000 file, 60 secondi. Un progetto può abbassarli, non alzarli |
@@ -145,7 +160,7 @@ Ogni limite è mostrato da un test con quel nome in [`limits.test.mjs`](https://
 | Non esistono relazioni di simboli, chiamate o ereditarietà. | `there is no symbol, call or inheritance edge` |
 | La ricerca per nome non capisce il significato: `find authentication` non trova `login.mjs`. | `a name search has no notion of meaning` |
 | Un elenco di impatto dice dove guardare, non prova che il resto funzioni ancora. Il codice che apre un file con un nome calcolato non c'è, e un elenco vuoto lo dice. | `an impact list is a place to look, not proof that nothing else breaks` |
-| Un import calcolato, un alias che non hai indicato, un carattere jolly, un nome presente in due cartelle o un nome Python trovato solo dentro un package viene contato in una nota, non seguito. Se potrebbe essere il file di cui chiedi, una risposta vuota risulta non misurabile e lo elenca. | `an import that cannot be proven is counted, not followed` |
+| Un import calcolato, un alias che non hai indicato, un carattere jolly, un nome di classe che può indicare due cose viene contato in una nota, non seguito. Se potrebbe essere il file di cui chiedi, una risposta vuota risulta non misurabile e lo elenca. | `an import that cannot be proven is counted, not followed` |
 | Le classi Java dello stesso package si usano senza import, e quell'uso non è una relazione: una risposta vuota elenca i file del package che nominano la classe. | `Java classes of one package use each other without an import` |
 | Due percorsi diversi solo per maiuscole e minuscole sono due file, e un import con le maiuscole sbagliate viene contato come `similar-name`. Un sistema che non le distingue ne tiene uno solo, quindi il suo grafo è diverso da quello di Linux. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | I fine riga fanno parte del file. Un checkout che li riscrive dà un altro grafo: se il grafo è nel repository, fissali in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
