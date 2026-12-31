@@ -39,7 +39,7 @@ export const EVENT_COLUMNS = Object.freeze({
   gate_override_used: 'overrideUsed',
 });
 const COLUMNS = Object.freeze(Object.values(EVENT_COLUMNS));
-/** M100: a gate that warned and let the call through, and the auto-mode classifier's decision. */
+/** M100: a gate that warned and let the call through, and what followed a question (lib/gate-decisions.mjs) or the classifier. */
 export const WARNED_KIND = 'gate_warned';
 export const DECISION_KIND = 'gate_decision';
 export const REPORTED_KINDS = Object.freeze([...Object.keys(EVENT_COLUMNS), WARNED_KIND, DECISION_KIND]);

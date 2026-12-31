@@ -377,9 +377,13 @@ function recoveryAdvice({ rule, useName, line, errorClass: cls }) {
   return `Read the result at line ${line} ${read} and fix the cause it names before running the ${useName} call again, once and alone.`;
 }
 
-/** One gate event as a sentence. `gate_decision` has no gate id: the classifier decided. */
+/** What was seen after a gate's question (lib/gate-decisions.mjs): who answered is not recorded. */
+const AFTER = Object.freeze({ 'the-call-ran': 'ran, so it was approved', 'the-call-never-ran': 'was not seen to run before the session ended' });
+const followed = (e) => (e.decidedBy === 'not-recorded' && Object.hasOwn(AFTER, e.basis ?? '') ? AFTER[e.basis] : null);
+/** One gate event as a sentence. A `gate_decision` of the classifier has no gate id. */
 function gateStatement(e, use) {
   const where = `${e.ts ? ` at ${e.ts}` : ''}${use ? `; the call is at transcript line ${use.line}` : ''}`;
+  if (e.kind === 'gate_decision' && followed(e)) return `The ${e.tool && e.tool !== 'unknown' ? `${e.tool} ` : ''}call that a gate had asked about ${followed(e)}${where}. Who answered is not recorded.`;
   if (e.kind === 'gate_decision') return `The auto-mode classifier ${e.decision ?? 'decided on'} ${article(e.tool)} ${e.tool} call${where}.`;
   return `Gate ${e.gate} ${VERB[e.kind]} ${article(e.tool)} ${e.tool} call${e.outcome ? ` (decision: ${e.outcome})` : ''}${where}.`;
 }
@@ -480,7 +484,7 @@ function buildClaims(name, scan, state, gate) {
   if (gate.events) {
     for (const e of gate.events.slice(0, LIST_MAX)) {
       const use = e.toolUseId ? state.byId.get(e.toolUseId) : null;
-      const title = e.kind === 'gate_decision' ? `Auto-mode classifier ${e.decision ?? 'decision'}` : `Gate ${e.gate} ${VERB[e.kind]}`;
+      const title = e.kind === 'gate_decision' && followed(e) ? `Gate question ${e.decision}` : e.kind === 'gate_decision' ? `Auto-mode classifier ${e.decision ?? 'decision'}` : `Gate ${e.gate} ${VERB[e.kind]}`;
       claims.push({
         severity: e.kind === 'gate_blocked' || e.decision === 'denied' ? 'medium' : 'info', category: 'gate-decision', title, confidence: 'high',
         cites: [{ file: e.file, line: e.line }, ...(use ? [T(use.line)] : [])],

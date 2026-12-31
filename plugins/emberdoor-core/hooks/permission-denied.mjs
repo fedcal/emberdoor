@@ -6,8 +6,8 @@
  * denies a permission dialog, when a PreToolUse hook blocks, or when a `deny` rule matches
  * (https://code.claude.com/docs/en/hooks, "PermissionDenied"). So this records one half of
  * `gate_decision`: `denied`, decided by the classifier, joined to the gate's `gate_escalated`
- * event by `toolUseId`. An approval and a human denial are not observable by a hook and are not
- * recorded.
+ * event by `toolUseId`. For a question that a person answered, lib/gate-decisions.mjs records whether
+ * the call ran.
  *
  * Record-only: it prints nothing (no `retry`), never blocks, and never stores the command, the
  * description, a path or the reason text. `reasonClass` is a fixed value (M100 review F9): a slug

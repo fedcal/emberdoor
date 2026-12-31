@@ -165,6 +165,34 @@
             ]
           }
         ]
+      },
+      {
+        "matcher": "Bash|Monitor|PowerShell|Write|Edit|NotebookEdit|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "async": true,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/gate-decision.mjs"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|Monitor|PowerShell|Write|Edit|NotebookEdit|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "async": true,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/gate-decision.mjs"
+            ]
+          }
+        ]
       }
     ],
     "SubagentStart": [
