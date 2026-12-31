@@ -65,6 +65,7 @@ import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { planCommand } from '../lib/plan-lint.mjs';
+import { briefCommand } from '../lib/brief.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
@@ -130,6 +131,7 @@ const commands = {
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   plan: (args) => { process.exitCode = planCommand(args, { root: ROOT }); },
   impact: (args) => { process.exitCode = impactCommand(args); },
+  brief: (args) => { process.exitCode = briefCommand(args, { root: ROOT }); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   security: (args) => { process.exitCode = securityCommand(args, { root: ROOT }); },
   hooks: (args) => { process.exitCode = hooksCommand(args, hooksContext()); },
@@ -1234,6 +1236,8 @@ function help() {
   emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
   emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
                                 2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  emberdoor brief check <file>    does a text name the brief it answers, and is that brief there and valid? (exit 0 each
+                                one does, 1 one does not, 2 could-not-measure)
   emberdoor notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]

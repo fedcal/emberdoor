@@ -223,6 +223,12 @@ const VALID = {
       { department: 'legal', artefacts: [{ path: 'legal/terms.md', waiver: { owner: 'Test Owner', reason: 'The terms name no price.', until: '2026-06-30' } }] },
     ],
   },
+  'brief.v1': {
+    schema: 'brief.v1', producedBy: 'test-agent', id: 'spring-launch', purpose: 'announcement',
+    objective: { text: 'More teams try the free plan.', metric: 'trial-starts' }, audience: ['small-teams'], message: 'You can start without a card.',
+    claims: [{ text: 'Set up takes under ten minutes.', evidence: 'docs/setup-times.md' }], mandatory: ['the price page'], exclusions: ['named competitors'],
+    approver: 'Test Owner', due: '2027-02-01', tracesTo: ['REQ-1'],
+  },
   'workpaper.v1': {
     schema: 'workpaper.v1', producedBy: 'test-agent', id: 'bank-2026-11', engagement: null, department: 'emberdoor-accounting',
     title: 'Bank account, November 2026', period: '2026-11', preparedOn: '2026-12-02', intendedUsers: ['self'],
@@ -486,6 +492,14 @@ const INVALID = {
     ['a waiver with no date', (d) => ({ ...d, departments: [{ department: 'legal', artefacts: [{ path: 'a.md', waiver: { owner: 'x', reason: 'x' } }] }] }), 'missing required property "until"'],
     ...['../other/a.md', '/etc/a.md', 'a/../../b.md', 'support\\a.md', 'C:/a.md', 'support/', './a.md', 'a//b.md'].map((bad) => (
       [`the path ${bad}`, (d) => ({ ...d, departments: [{ department: 'support', artefacts: [{ path: bad }] }] }), '#/departments/0/artefacts/0/path: does not match'])),
+    ['unexpected property', (d) => ({ ...d, approved: true }), 'unexpected property "approved"'],
+  ],
+  'brief.v1': [
+    ['a claim with no evidence', (d) => ({ ...d, claims: [{ text: 'x' }] }), '#/claims/0: missing required property "evidence"'],
+    ['an objective with no metric', (d) => ({ ...d, objective: { text: 'x' } }), '#/objective: missing required property "metric"'],
+    ['a purpose nobody defined', (d) => ({ ...d, purpose: 'internal' }), '#/purpose: must be one of'],
+    ['no audience', (d) => ({ ...d, audience: [] }), '#/audience: needs at least 1'],
+    ['no approver', (d) => without(d, 'approver'), 'missing required property "approver"'],
     ['unexpected property', (d) => ({ ...d, approved: true }), 'unexpected property "approved"'],
   ],
   'workpaper.v1': [

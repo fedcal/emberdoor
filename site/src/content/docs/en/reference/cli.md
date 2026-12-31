@@ -59,11 +59,22 @@ emberdoor — Emberdoor for Claude Code
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
+  emberdoor rules check           can the project's own rules (.emberdoor/rules.json) be applied, and does each do what
+                                its examples say? exits 0, 1 or 2; an agent's writes are held to them from the first session
+  emberdoor rules list            the same rules in words, and which are in force; the ones you keep for every project too
+  emberdoor rules example         a valid rules file to start from, on standard output
+  emberdoor rules install <pack.json> [--project]   add a pack of rules to the ones you keep for every project, or to this
+                                project's; two packs that speak about the same files are refused, with both names
+  emberdoor rules promote         the corrections you gave that wait, with their ids; with <id> --rule <rule.json>
+                                --accepted-by "<name>" it prints one as a rule with its origin, for a person to put in the file
+  emberdoor rules audit           which rules of your CLAUDE.md files a gate enforces here, which a hook could enforce and
+                                none does, and which no hook can decide; exits 0, 1 or 2, no model call [--json] [<file.md> ...]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
   emberdoor bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
   emberdoor gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  emberdoor gates report --rules  the same, with one row per own rule by its id: these are your words, read them first
   emberdoor gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
@@ -99,6 +110,8 @@ emberdoor — Emberdoor for Claude Code
   emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
   emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
                                 2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  emberdoor brief check <file>    does a text name the brief it answers, and is that brief there and valid? (exit 0 each
+                                one does, 1 one does not, 2 could-not-measure)
   emberdoor notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
@@ -383,6 +396,29 @@ Compares a `change-impact.v1` manifest with the commits of this branch. It reads
 | `impact links [<event>]` | lists the changes the matrix knows, or the departments one of them touches | 0 printed, 2 no such event |
 
 See [Trace a change through the departments](/en/how-to/trace-a-change/).
+
+## `emberdoor brief`
+
+Reads texts and briefs, and writes nothing. A brief is a `brief.v1` file kept as `.emberdoor/briefs/<id>.json`. The contract is experimental: it can change until a release freezes it.
+
+| Command | Does | Exit |
+|---|---|---|
+| `brief check <file>...` | says whether each text names the brief it answers, in its front matter (`brief: <id>`) or in the `brief` field of a JSON file, and whether that brief is there, valid and meant for a text | 0 each one does, 1 one does not, 2 could not measure |
+
+It does not say that the text keeps to its brief. An HTML page has no front matter, so it always names none.
+
+## `emberdoor rules`
+
+| Command | Does | Exit |
+|---|---|---|
+| `rules check` | says whether the project's own rules can be applied and do what their examples say | 0 yes, 1 findings, 2 could not measure |
+| `rules list` | prints the same rules in words, and which are in force | 0 printed, 2 could not measure |
+| `rules example` | prints a rules file to start from | 0 |
+| `rules audit [<file.md>...]` | says which rules of your `CLAUDE.md` files a gate enforces | 0 none is left that a hook could enforce, 1 one is, 2 could not measure |
+| `rules install <pack.json> [--project]` | adds a pack of rules | 0 installed or already there, 1 refused, 2 could not measure |
+| `rules promote [<id> --rule <rule.json> --accepted-by "<name>"]` | lists the corrections that wait, or prints one as a rule; it writes nothing | 0 printed, 1 the rule is wrong, 2 could not measure |
+
+See [Enforce rules of your own](/en/how-to/keep-your-own-rules/).
 
 ## `emberdoor memory`
 

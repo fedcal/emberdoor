@@ -6,6 +6,7 @@
  * own (LIST_RULES), applied wherever a list is validated.
  */
 import { isCalendarDate, validate } from './emberdoor.mjs';
+import { briefProblems } from './brief-rules.mjs';
 import { engagementProblems } from './engagement.mjs';
 import { evidenceIndexProblems } from './evidence-index.mjs';
 import { receiptProblems } from './receipt.mjs';
@@ -30,6 +31,7 @@ function impactProblems(manifest) {
 const RULES = {
   'receipt.v1': receiptProblems, 'signal.v1': signalProblems, 'change-impact.v1': impactProblems,
   'workpaper.v1': workpaperProblems, 'evidence-index.v1': evidenceIndexProblems, 'engagement.v1': (doc) => engagementProblems(doc),
+  'brief.v1': briefProblems,
 };
 const LIST_RULES = { 'signal.v1': signalListProblems };
 
