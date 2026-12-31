@@ -88,3 +88,10 @@ test('the plan has one task per customisation, and is not written while one has 
   assert.equal(doc.waves[0].gate.releaseOn, row.releaseOn);
   assert.equal(plan('--release', 'Another').code, 2);
 });
+
+test('no register of this plugin takes a fact of the vendor without the page and the day it was read', () => {
+  assert.deepEqual(broken('platform-profile', {}), []);
+  assert.deepEqual(broken('platform-profile', { factSource: undefined }), ['vendor-fact-without-source']);
+  assert.equal(broken('platform-profile', { factSource: { title: 'Editions', url: 'https://example.com/e' } }).length, 1, 'a page with no day');
+  assert.deepEqual(broken(id, { vendorSource: undefined }), ['missing-field']);
+});
