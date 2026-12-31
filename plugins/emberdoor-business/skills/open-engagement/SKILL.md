@@ -1,6 +1,6 @@
 ---
 name: open-engagement
-description: Turn a request that crosses departments into a proposed engagement record — first check whether it is worth one, then agree what is in, what is out, who decides and which reserved acts are near, and hand the person the exact line that accepts it. Use at the start of work that needs several departments, sends something out or comes near a professional's act. Not for running the work, and not for a request that one department covers.
+description: Turn a request that crosses departments into a proposed engagement record for the person to accept. Use before work that needs several departments or comes near a professional's act. Not for one department's work.
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check *) Agent
 argument-hint: "<request text or file>"
 user-invocable: true

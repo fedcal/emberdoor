@@ -49,6 +49,17 @@ test('a task with an agent and no check and no skill is refused', () => {
   assert.deepEqual(problems({ clerk: CITES }, { tasks: [{ id: 'count-stock', assets: [agent, CHECK] }] }), []);
 });
 
+test('a cited task with no check and no skill is refused, also beside one that has them', () => {
+  const tasks = [{ id: 'count-stock', assets: [] }, { id: 'count-money' }, { id: 'count-boxes', assets: [CHECK] }];
+  for (const id of ['count-stock', 'count-money']) {
+    for (const line of [`\`${id}\``, `\`count-boxes\`, \`${id}\``]) {
+      const said = problems({ clerk: `**Catalogued tasks:** ${line}` }, { tasks });
+      assert.deepEqual([said.length, said[0].includes(`clerk.md cites the task ${id}, which has no check and no skill`)], [1, true], line);
+    }
+  }
+  assert.deepEqual(problems({ clerk: '**Catalogued tasks:** `count-boxes`' }, { tasks }), []);
+});
+
 test('the list of agents that wait only shrinks: one that cites a task, one that is gone and one listed twice must leave it', () => {
   assert.deepEqual(problems({ clerk: 'Nothing.' }, { waiting: ['desk:clerk'] }), []);
   assert.match(problems({ clerk: CITES }, { waiting: ['desk:clerk'] }).join(), /desk:clerk now cites a task: take it off/);

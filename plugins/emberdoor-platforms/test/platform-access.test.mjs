@@ -66,6 +66,8 @@ test('a row whose day cannot be read makes the login of that person unknown, nev
   assert.equal(two.code, 2, two.text);
   assert.doesNotMatch(two.text, /days ago|never logged in/);
   assert.match(two.text, /could not measure: ada: /);
+  assert.equal(check(`${HEAD}ada,Admin,2026-12-19\nada,Admin,30/12/2026\n`, strict).code, 0, 'a login within the limit is enough, whatever the other row says');
+  assert.equal(check(`${HEAD}root,Admin,2026-12-19\nbob,Read,30/12/2026\n`, strict).code, 0, 'only the login of an administrator is judged');
   const only = check(`${HEAD}ada,Admin,30/12/2026\n`, strict);
   assert.equal(only.code, 2);
   assert.doesNotMatch(only.text, /nobody in the export holds/);

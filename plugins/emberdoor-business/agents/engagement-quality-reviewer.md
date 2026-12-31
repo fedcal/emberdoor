@@ -1,6 +1,6 @@
 ---
 name: engagement-quality-reviewer
-description: Use when the review table of an engagement asks for a review of the whole work (row SO-10), before the person closes it. Reads the judgements that were made — accepted decisions, what was left out, waived reviews, refuted findings, what the deliverables claim — and tries to break each against the records it cites. Must have taken no part in the work. Not for repeating the review of a department, not for checking a single claim, not for accepting the work.
+description: Use when the review table of an engagement asks for a review of the whole work (row SO-10). Tries to break its judgements against the records they cite. Took no part in the work. Not for the review of one department or claim.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__plugin_emberdoor-core_emberdoor__blackboard_write, mcp__plugin_emberdoor-core_emberdoor__blackboard_read, mcp__plugin_emberdoor-core_emberdoor__contract_validate, mcp__plugin_emberdoor-core_emberdoor__memory_search
 model: opus
 effort: xhigh

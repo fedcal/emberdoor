@@ -1,6 +1,6 @@
 ---
 name: close-engagement
-description: Prepare the end of an engagement — list what still stands open, collect what was learned as facts and runbooks, look for causes that came back in several engagements, and give the person the exact line that closes it. Use when the deliverables are finished. Not for accepting the work in the person's place, and not for abandoning it.
+description: List what still stands open in an engagement and what was learned, then give the person the line that closes it. Use when the deliverables are finished. Not for accepting the work.
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" close * --check) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" learn *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes *) Agent
 argument-hint: "<engagement id>"
 user-invocable: true

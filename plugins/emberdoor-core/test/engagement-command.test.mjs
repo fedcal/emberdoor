@@ -117,9 +117,10 @@ test('a request that meets no condition gets no record; each condition is named;
 test('acceptance says what cannot be done here, unless the scope says so, and prints the reserved act', async () => {
   const missing = await opened({ departments: ['emberdoor-core', 'no-such-department'] });
   assert.match((await run(missing, ['check', 'eng-0001'])).text, /found: no-such-department is not a department/);
-  const planned = await run(await opened({ departments: ['emberdoor-core', 'emberdoor-procurement'] }), ['check', 'eng-0001']);
+  const later = JSON.parse(fs.readFileSync(new URL('../data/departments.json', import.meta.url), 'utf8')).departments.find((d) => d.status === 'planned' && !fs.existsSync(new URL(`../../${d.id}`, import.meta.url)));
+  const planned = await run(await opened({ departments: ['emberdoor-core', later.id] }), ['check', 'eng-0001']);
   assert.equal(planned.code, 1);
-  assert.match(planned.text, /emberdoor-procurement is planned \(M29\)/);
+  assert.ok(planned.text.includes(`${later.id} is planned (${later.milestone})`), planned.text);
   const said = await opened({ departments: ['emberdoor-core', 'no-such-department'], scope: { out: ['what no-such-department would do'] } });
   assert.equal((await run(said, ['check', 'eng-0001'])).code, 0);
   const legal = { departments: ['emberdoor-legal'] };

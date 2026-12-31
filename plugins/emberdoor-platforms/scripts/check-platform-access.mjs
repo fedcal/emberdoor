@@ -10,7 +10,8 @@
  *   "adminMaxIdleDays": 60, "exportedOn": "2026-12-20", "exportMaxAgeDays": 30 }
  * A role of the policy that nobody in the export holds may be written differently there, or the separator may be another:
  * that is not measured, unless "unusedRoles": ["..."] says that you looked and nobody holds it. One user may be on several rows. The last login starts with a day as YYYY-MM-DD; an empty one means never.
- * A row whose day cannot be read makes the login of that person unknown: they are never called idle, and their roles still count.
+ * A row whose day cannot be read makes the login of an administrator unknown, unless another row shows one within the limit.
+ * They are never called idle for it, and their roles still count.
  * Exit 0: neither was found. 1: each account is named with the rule. 2: could not measure: no policy, an old export.
  */
 import fs from 'node:fs';
@@ -48,14 +49,20 @@ function usersOf(rows, { columns, roleSeparator = ';' }) {
   return [...users.values()];
 }
 
+const lastLogin = (user) => Math.max(...user.logins.filter((v) => v && !badDay(v)).map(day), -Infinity);
+const idleDays = (user, on) => Math.floor((on - lastLogin(user)) / DAY);
+
+/** A day that cannot be read matters only for an administrator whose other rows show no login within the limit. */
+const loginUnknown = (user, p, on) => user.logins.some(badDay) && p.adminRoles.some((r) => user.roles.includes(same(r))) && idleDays(user, on) > p.adminMaxIdleDays;
+
 function findingsOf(user, p, on) {
   const has = (role) => user.roles.includes(same(role));
   const out = p.neverTogether.filter(([a, b]) => has(a) && has(b)).map(([a, b]) => `${user.name}: holds "${a}" and "${b}"`);
   if (!p.adminRoles.some(has)) return out;
-  if (user.logins.some(badDay)) return out;
-  const last = Math.max(...user.logins.filter(Boolean).map(day), -Infinity);
+  if (loginUnknown(user, p, on)) return out;
+  const last = lastLogin(user);
   if (last === -Infinity) return [...out, `${user.name}: an administrator who never logged in`];
-  const idle = Math.floor((on - last) / DAY);
+  const idle = idleDays(user, on);
   return idle > p.adminMaxIdleDays ? [...out, `${user.name}: an administrator, last login ${idle} days ago, the limit is ${p.adminMaxIdleDays}`] : out;
 }
 
@@ -80,7 +87,7 @@ function main(argv) {
   const absent = [...new Set([...p.neverTogether.flat(), ...p.adminRoles])].filter((r) => !known.has(same(r)) && !unused.has(same(r)));
   const findings = users.flatMap((u) => findingsOf(u, p, on));
   for (const f of findings) console.log(oneLine(f));
-  const undated = users.filter((u) => u.logins.some(badDay)).map((u) => `${u.name}: a last login does not start with a day as YYYY-MM-DD, so whether the account is idle is not known`);
+  const undated = users.filter((u) => loginUnknown(u, p, on)).map((u) => `${u.name}: a last login does not start with a day as YYYY-MM-DD, so whether the account is idle is not known`);
   const holes = [...(nameless.length ? [`${nameless.length} data row${nameless.length === 1 ? ' has' : 's have'} no user, the first is ${nameless[0]}`] : []), ...undated, ...absent.map((r) => `nobody in the export holds "${r}": check how the platform writes it and what separates two roles; if nobody has it, add it to unusedRoles`)];
   if (holes.length) unread(holes);
   if (findings.length) return 1;

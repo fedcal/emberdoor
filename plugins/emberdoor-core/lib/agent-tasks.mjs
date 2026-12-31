@@ -2,7 +2,7 @@
  * No agent before its task is in a catalogue (ROADMAP M110, REQ-CONS-MKT-001). Node standard library only.
  *
  * An agent cites its tasks in its body, on a line of its own: **Catalogued tasks:** `open-engagement`, `staff-engagement`.
- * They are tasks of references/tasks.json of its plugin. The line is asked for because a skill often has the name of a
+ * They are tasks of references/tasks.json of its plugin, each with a check or a skill. The line is asked for because a skill often has the name of a
  * task, so a name in the text would not show that anybody looked for the task.
  *
  * The agents that were here before the rule wait in data/agents-without-a-task.json. That list only shrinks: `atMost` is
@@ -32,16 +32,16 @@ export function agentsOf(installed) {
 
 const cited = (text) => [...text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').matchAll(CITATION)].flatMap(([, rest]) => [...rest.matchAll(/`([^`]+)`/g)].map((m) => m[1]));
 
-/** The catalogue of one plugin: { ids } , or { ids: null } with none, or with a problem when it cannot be read. */
+/** The catalogue of one plugin: { ids, done }, `done` with a check or a skill; { ids: null } with none; or a problem when it cannot be read. */
 function catalogue(plugin, at) {
   const file = path.join(at, CATALOGUE);
   if (!entry(file)) return { ids: null, problems: [] };
   try {
     const { tasks } = JSON.parse(readText(file));
     if (!Array.isArray(tasks)) throw new Error('it has no "tasks" list');
-    const types = (t) => (t.assets ?? []).map((a) => a.type);
-    const alone = tasks.filter((t) => types(t).includes('agent') && !types(t).some((x) => ['check', 'skill'].includes(x)));
-    return { ids: new Set(tasks.map((t) => t.id)), problems: alone.map((t) => `the task ${t.id} of ${plugin} names an agent, and no check or skill`) };
+    const has = (t, ...types) => (t.assets ?? []).some((a) => types.includes(a.type));
+    const alone = tasks.filter((t) => has(t, 'agent') && !has(t, 'check', 'skill'));
+    return { ids: new Set(tasks.map((t) => t.id)), done: new Set(tasks.filter((t) => has(t, 'check', 'skill')).map((t) => t.id)), problems: alone.map((t) => `the task ${t.id} of ${plugin} names an agent, and no check or skill`) };
   } catch (e) { return { ids: new Set(), unread: true, problems: [`${plugin}/${CATALOGUE} cannot be read (${e instanceof SyntaxError ? 'not JSON' : why(e)})`] }; }
 }
 
@@ -52,7 +52,7 @@ export function taskProblems(installed, waitingFile = WAITING_FILE) {
   const agents = agentsOf(installed);
   const settled = new Set();
   for (const { agent, plugin, name, file } of agents) {
-    const { ids, unread } = books.get(plugin);
+    const { ids, done, unread } = books.get(plugin);
     if (unread) continue;
     const at = `${plugin}/agents/${name}`;
     const tasks = cited(readText(file));
@@ -62,7 +62,9 @@ export function taskProblems(installed, waitingFile = WAITING_FILE) {
     else {
       const wrong = tasks.filter((t) => !ids.has(t));
       out.push(...wrong.map((t) => `${at} cites the task ${t}, which is not in ${plugin}/${CATALOGUE}`));
-      if (!wrong.length) settled.add(agent);
+      const empty = tasks.filter((t) => ids.has(t) && !done.has(t));
+      out.push(...empty.map((t) => `${at} cites the task ${t}, which has no check and no skill: write one of the two first`));
+      if (!wrong.length && !empty.length) settled.add(agent);
     }
   }
   const here = new Set(agents.map((a) => a.agent));

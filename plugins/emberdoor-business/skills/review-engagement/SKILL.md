@@ -1,6 +1,6 @@
 ---
 name: review-engagement
-description: Bring the reviews of an engagement up to date — print which reviews its changes require and the state of each, send out the missing reviewers in one wave, then ask for the independent review of the whole work when it is required. Use when the work is done and before the person closes it, or after a late change. Not for reviewing a diff on its own.
+description: Print which reviews an engagement requires and the state of each, then send out the missing ones. Use when the work is done, before it is closed. Not for reviewing one diff.
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed *) Agent
 argument-hint: "<engagement id>"
 user-invocable: true
