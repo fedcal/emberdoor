@@ -113,3 +113,25 @@ describe('learning component, security, computerised system, quality system (REQ
     assert.match(chosen.out, /\[can be derived from the project\]/);
   });
 });
+
+describe('the fixed statement, and what is not covered (M112)', () => {
+  test('the index, a release, a decision form and the output of the validator all carry it', async () => {
+    const root = make({ 'docs/requirements/a.md': '# REQ-001 A\n', 'test/a.test.js': 'REQ-001' }, { industry: { healthcare: { validatorCommand: 'node -e 0' } } });
+    await run(root, ['index']);
+    await run(root, ['release', '1.0.0']);
+    await run(root, ['decisions', 'new', 'healthcare', 'd1']);
+    await run(root, ['validate']);
+    for (const f of ['index.json', 'releases/1.0.0.json', 'decisions/healthcare.d1.json', 'validator.json']) {
+      const { statement } = JSON.parse(fs.readFileSync(path.join(root, '.emberdoor/industry', f), 'utf8'));
+      assert.match(statement.join(' '), /not a statement of safety, clinical validity, conformity or clearance[\s\S]*Not clinical advice/, f);
+    }
+    for (const args of [['hazards', '--json'], ['lifecycle', '--json']]) assert.match((await run(root, args)).out, /not a statement of safety|no hazard file/);
+  });
+  test('the rules on promoting medicines and devices are named as not covered, in the pack and on both limits pages', () => {
+    const pack = JSON.parse(fs.readFileSync(new URL('../packs/healthcare.json', import.meta.url), 'utf8'));
+    assert.ok(pack.boundary.notCovered.some((x) => /promoting medicines and devices/.test(x)));
+    const page = (lang) => fs.readFileSync(new URL(`../../../site/src/content/docs/${lang}/start/limits.md`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    assert.match(page('en'), /do not cover: United States healthcare rules \(HIPAA\)[^.]*promoting medicines and devices/);
+    assert.match(page('it'), /regole sulla promozione di medicinali e dispositivi/);
+  });
+});

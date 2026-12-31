@@ -167,7 +167,7 @@ export function runValidator(project, kernel, spawn) {
   const base = path.join(kit.stateBase(root), 'industry');
   const commit = kit.git(root, ['rev-parse', 'HEAD'])?.trim() ?? null;
   const dirty = (kit.git(root, ['status', '--porcelain=v1']) ?? '').trim() !== '';
-  const record = { command, exitCode: r.status, ranAt: new Date().toISOString(), commit, workingTreeChanged: dirty, output: 'validator-output.txt', note: 'The result of the user\'s own tool, stored as it came. Emberdoor draws no conclusion from it.' };
+  const record = { statement: project.lines, command, exitCode: r.status, ranAt: new Date().toISOString(), commit, workingTreeChanged: dirty, output: 'validator-output.txt', note: 'The result of the user\'s own tool, stored as it came. Emberdoor draws no conclusion from it.' };
   kit.writeFile(root, path.join(base, 'validator-output.txt'), output);
   kit.writeFile(root, path.join(base, 'validator.json'), `${JSON.stringify(record, null, 2)}\n`);
   return { record, unmeasured: [] };
