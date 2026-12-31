@@ -414,9 +414,11 @@ function nameStays(commands, { moved, cwd, typed, parts }) {
 }
 
 const NAMES_FOLDER = new RegExp(DIR);
+/** Lists of what a tool leaves out: hidden files that start nothing. */
+const IGNORE_LIST = /(?:^|\/)\.(?:git|docker|npm|prettier|eslint)ignore$/;
 /** Does the call write to a file what can hold the name? A folder that only `cd` or the file written to names is not in the text. */
 function storesName(commands) {
-  const files = commands.flatMap((c) => (c.words.some((w) => w.text === 'tee') ? [...c.targets, ...c.words] : c.targets));
+  const files = commands.flatMap((c) => (c.words.some((w) => w.text === 'tee') ? [...c.targets, ...c.words] : c.targets)).filter((w) => !IGNORE_LIST.test(w.text));
   if (!files.length) return false;
   return commands.some((c) => c.words.some((w) => THEIR_FOLDER.test(w.text))) || files.some((w) => THEIR_FOLDER.test(w.text) || /(?:^|\/)\.[^/.][^/]*$/.test(w.text))
     || commands.some((c) => c.heredocs.some((h) => NAMES_FOLDER.test(foldName(h.body))) || (c.words[0]?.text !== 'cd' && [...c.words, ...c.given, ...c.read].some((w) => NAMES_FOLDER.test(foldName(w.text)))));

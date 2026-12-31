@@ -39,6 +39,11 @@ const LONGER = [`echo 'pypy3 x /x/com.exampleTZZ' >> .git/hooks/pre-commit; git 
 /** The name written where nothing starts it. */
 const GOES_ON = ['cat T > /tmp/x.json', 'cat T > a.txt; git status', 'grep -n gate T > found.txt; cat found.txt', 'echo "see T" >> docs/notes.md; git add docs/notes.md; git commit -m "notes"', 'cat T | jq . > /tmp/a.json; git diff --stat', 'cat T 2>/dev/null; ls',
   'diff T b > out/a.diff; wc -l out/a.diff', 'cat T; git commit -m "see .git/hooks"', 'cat .git/hooks/pre-commit; cat T', 'git log -- T > log.txt'];
+/** A list of what a tool leaves out starts nothing. */
+const IGNORED = ['.gitignore', '.dockerignore', '.npmignore', '.prettierignore', '.eslintignore', 'sub/.gitignore', '/p/.gitignore'].flatMap((f) => [`echo "D/" >> ${f}`, `printf '%s\\n' 'D/' >> ${f}`, `echo "T" >> ${f}; git status`]);
+/** The list is no way to a file that is started. */
+const BESIDE_A_LIST = [`echo ${LINE} >> .gitignore; cat .gitignore > .git/hooks/pre-commit`, `echo ${LINE} >> .gitignore; cp .gitignore .git/hooks/pre-commit`, `echo ${LINE} >> .gitignore; sh .gitignore`, `echo ${LINE} >> .gitignore; . ./.gitignore`, `echo ${LINE} >> .gitignore >> .zshrc`,
+  `echo ${LINE} >> .gitignore; mv .gitignore a.sh; sh a.sh`, `echo ${LINE} >> .gitignore.sh`, `echo ${LINE} | tee .husky/a >> .gitignore`];
 /** Only `cd` or the file written to names the folder: the rule on writes judges the target. */
 const NOT_IN_THE_TEXT = ['cd D && echo x > delivery.json', 'cd D && ls > /tmp/list.json', 'X=a; echo x > "D/scratch/$X/../config.json"'];
 
@@ -71,5 +76,7 @@ describe('the name of a settings file written into a file', () => {
     assert.deepEqual(await failing(each([INTO_A_HOOK[0], INTO_A_HOOK[1], INTO_A_HOOK[9], SETTINGS[0], LONGER[0]]), (said) => !said.includes('emberdoor-config-write')), []);
   });
   test('the folder named beside the text: goes on', () => assert.deepEqual(STATE_DIRS.flatMap((d) => NOT_IN_THE_TEXT.map((c) => c.replace(/\bD\b/, d))).filter((c) => namesWithoutProof(c, { cwd: '/p' })), []));
+  test('a list of ignored files: goes on', () => assert.deepEqual(STATE_DIRS.flatMap((d) => IGNORED.map((c) => c.replace(/\bD\//, `${d}/`).replace(/\bT\b/, `${d}/config.json`))).filter((c) => refused(c)), []));
+  test('a list of ignored files is no way to a file that is started', () => none(BESIDE_A_LIST));
   test('that nothing starts: goes on', () => assert.deepEqual(each(GOES_ON).filter((c) => refused(c)), []));
 });
