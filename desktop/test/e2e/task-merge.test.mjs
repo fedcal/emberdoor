@@ -92,7 +92,7 @@ describe('the merge of a task', { skip }, () => {
 
   test('the commands merge neither that task nor one that nobody has begun', async () => {
     await s.answerDialogs(1);
-    for (const [key, step] of [['1', 'task.why.platform-only'], ['2', 'task.why.planned']]) {
+    for (const [key, step] of [['1', 'task.why.mergeable'], ['2', 'task.why.planned']]) {
       const id = `github:${REPO}#${key}`;
       const read = await asked('taskMerge.read', { id });
       assert.deepEqual([read.ok, read.data.state, read.data.preview, read.data.notYet.why[0]], [true, 'read', null, step], JSON.stringify(read));

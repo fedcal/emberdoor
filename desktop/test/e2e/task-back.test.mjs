@@ -112,7 +112,7 @@ describe('stopping a task and going on', { skip }, () => {
     await s.page.locator('#back-pause').waitFor();
     assert.match(await panel(), /The state goes from In Progress to Blocked, and your reason is added as a comment/);
     // Nobody gives the delivery record yet, so the app does not know whether it is merged: it is not cancelled, and nothing is said of the customers (requirement 248).
-    assert.match(await panel(), /Cancel the task.*: The app has read no delivery record of this task, so it does not know whether the code is merged already/);
+    assert.match(await panel(), /Cancel the task.*: The delivery record could not be read, so the app does not know whether the code is merged/);
     assert.deepEqual([await s.page.locator('#back-cancel, #back-way-cancel').count(), /Customers see nothing|has not left its branch/.test(await panel())], [0, false]);
     await picture('ways');
     assert.deepEqual([(await runAxe(s)).wrong, await sent()], [[], []]);

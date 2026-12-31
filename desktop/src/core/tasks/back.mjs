@@ -115,7 +115,17 @@ const afterMerge = (step) => ({ can: step === 'done' ? ['reopen', 'revert'] : ['
  * is offered, because something of it could not be taken back. `facts.merges` is what `mergesIn` gives.
  */
 export function waysOf(facts, step) {
-  if (facts.unread.some((name) => NEEDED.includes(name))) return nothing('not-read');
+  const unread = facts.unread.filter((name) => NEEDED.includes(name));
+  if (unread.length === 0) return placed(facts, step);
+  // Without the network the platform cannot be asked for the approvals. A pause and going on can be taken back, so they stay, and nothing else does.
+  if (!facts.approvalsUnasked || unread.some((name) => name !== 'approvals')) return nothing('not-read');
+  const found = placed(facts, step);
+  const stays = (way) => way === 'pause' || way === 'resume' || way === 'reopen';
+  return { ...found, can: found.can.filter(stays), cannot: [...found.cannot.filter(({ way }) => !found.can.includes(way)), ...not('not-confirmed', ...found.can.filter((way) => !stays(way)))] };
+}
+
+/** The ways of a task whose facts are there. */
+function placed(facts, step) {
   if (!isPlaced(step)) return nothing('not-known');
   if (facts.approvals?.some(({ written }) => written === false)) return nothing('withdrawal');
   // The step that is shown is the earlier one: a card that was left behind does not undo a merge.

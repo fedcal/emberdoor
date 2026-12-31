@@ -49,7 +49,7 @@ export function createFacts({ tasks: { store }, digest, runOf, approvalsOf, late
       // Without a project nobody can say it, and then the approvals are not read either.
       let lost = null;
       try { lost = lostOf(task); } catch { /* as above */ }
-      return { ...Object.assign({}, ...read.map(({ more }) => more)), ...(lost ? { approvalsLost: lost } : {}), task, taskNow: digest.sha256(textToHash(task)), ...Object.fromEntries(read.map(({ name, value }) => [name, value])), unread: read.filter(({ failed }) => failed).map(({ name }) => name) };
+      return { ...Object.assign({}, ...read.map(({ more }) => more)), ...(lost ? { approvalsLost: lost } : {}), ...(fresh && !isLatest ? { approvalsUnasked: true } : {}), task, taskNow: digest.sha256(textToHash(task)), ...Object.fromEntries(read.map(({ name, value }) => [name, value])), unread: read.filter(({ failed }) => failed).map(({ name }) => name) };
     },
   });
 }
