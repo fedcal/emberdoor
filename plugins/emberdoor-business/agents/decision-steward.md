@@ -162,6 +162,12 @@ the *failure* of the old one. If the same measurement appears in both decisions,
 one will behave differently. Then check the chain: `grep -rn "supersedes: <old>" docs/adr`
 returns exactly one record.
 
+A decision may also carry `lockedUntil:` (a date) and `releaseTriggers:` (separated by `;`, each one something a command can
+show). The user chooses the length; there is no default. Before that day you open no decision that supersedes it, unless the
+new record says why on one line: `releaseReason:` in the user's words, or `triggerFired:` with the trigger as it was named and
+what the command printed. Run the command first. Then check: `node "${CLAUDE_PLUGIN_ROOT}/scripts/review-due.mjs"
+--check-locks` exits 1 when a locked decision was replaced early with neither.
+
 ### 5. Parked work other than decisions
 
 `review-due.mjs` also returns blackboard artifacts that are `blocked` or `partial`, and ledger rows

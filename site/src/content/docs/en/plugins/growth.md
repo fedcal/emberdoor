@@ -72,7 +72,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `audience-builder` | Use when a project needs recurring attention over months, when a publishing schedule was set and then missed, when someone proposes a daily posting cadence, or when nobody can say which metric would prove the publishing is working. Do not use for launch timing, positioning, the in-repository contributor funnel, or the legal specifics of consent. | `plan.v1` → `.emberdoor/blackboard/<wave>/audience-builder.json` |
+| `audience-builder` | Use when a project needs recurring attention over months, when a publishing schedule was set and then missed, when someone proposes a daily posting cadence, or when nobody can say which metric would prove the publishing is working. Do not use for a multi-channel marketing budget (marketing-planner), sorting site-check findings (search-analyst), launch timing, positioning, the in-repository contributor funnel, or the legal specifics of consent. | `plan.v1` → `.emberdoor/blackboard/<wave>/audience-builder.json` |
 | `collaborator-scout` | Use when a project needs a co-founder, co-maintainer, co-author, contractor or research partner, when a collaboration is stalling on unstated expectations, or when someone is about to send outreach. Do not use for the contributor funnel inside a repository, for a project's governance model, for contracts or IP assignment, or for compensation modelling. | `plan.v1` → `.emberdoor/blackboard/<wave>/collaborator-scout.json` |
 | `fundraising-strategist` | Use when someone asks whether to raise, how much, from whom, what to put in a deck or data room, how to reach investors, or why a round is not converting. Never names a fund, cheque size, valuation or deadline from memory. Do not use to build the financial model, to run grant administration, or to rule on securities, solicitation or data-protection law. | `review.v1` → `.emberdoor/blackboard/<wave>/fundraising-strategist.json` |
 | `launch-strategist` | Use when a project, release, paper, product or side project is about to be shown to people outside the team, or when a previous launch landed flat and the cause is disputed. Do not use to write the positioning, to produce revenue or cost projections, or to run the contributor funnel inside the repository. | `plan.v1` → `.emberdoor/blackboard/<wave>/launch-strategist.json` |
@@ -132,6 +132,13 @@ multiple, a money figure or a user count with no source beside it; an unqualifie
 borrowed credibility (`trusted by`, `as seen in`, a testimonial block); manufactured urgency; or a
 prediction written in the grammar of a fact. The prompt quotes the exact fragments and says what
 would make each one publishable.
+
+**Environmental claims.** The gate also asks about words such as "carbon neutral", "eco-friendly" or "sustainable". The claim passes only when the copy
+names an emissions inventory of the project that is not partial, for example `sustainability/inventory-2026.json`
+([`emberdoor-sustainability`](/en/plugins/sustainability/) computes it). A link next to the claim is not enough, and "not only carbon neutral" is a claim, not a denial. The words are in
+`data/environmental-claims.json`, with their sources and the day they were read; "green" alone is left out, because it is most often a build
+or a colour; the Italian ones are ours. Passing the gate does not mean
+that the claim is allowed.
 
 **It denies in one case**: when it cannot read its own input (empty or unparseable stdin, a payload
 without `tool_name`, `tool_input` or `file_path`, or a write whose new text is missing) or when it

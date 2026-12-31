@@ -107,7 +107,7 @@ export function judgeChoice(c, patterns) {
   }
   if (problems.length) return { verdict: 'refused', lines: problems };
   const undo = patterns.find((p) => p.id === c.chosen)?.undo ?? c.undo;
-  return { verdict: 'accepted', lines: [`Accepted: ${c.chosen === 'none' ? 'no pattern' : c.chosen}.`, c.chosen !== 'none' && undo !== 'easy' ? 'Hard to undo: record it with emberdoor-dev:write-adr, with one command that fails when the code stops following it.' : 'Easy to undo: one line in the change is enough.'] };
+  return { verdict: 'accepted', lines: [`Accepted: ${c.chosen === 'none' ? 'no pattern' : c.chosen}.`, c.chosen !== 'none' && undo !== 'easy' ? 'Hard to undo: record it with emberdoor-dev:write-adr, with one command that fails when the code stops following it (prove-rule.mjs shows that it does).' : 'Easy to undo: one line in the change is enough.'] };
 }
 
 /** Every text of the file is made fit to be printed on one line, because this script only compares and prints it. */

@@ -60,22 +60,25 @@ function filesOf(root) {
   });
 }
 
-/** Attributes of one tag, read with quotes and braces balanced, so that `a > b` in a handler is not its end. */
-function readTag(text, from) {
+/**
+ * Attributes of one tag, read with quotes and braces balanced, so that `a > b` in a handler is not its end.
+ * `computed`, a Set, receives the names whose value is an expression in braces, and '...' for a spread.
+ */
+export function readTag(text, from, computed = new Set()) {
   const attributes = new Map();
   let i = from;
   while (i < text.length) {
     while (/[\s/]/.test(text[i] ?? '')) i += 1;
     if (i >= text.length || text[i] === '>') break;
     const start = i;
-    if (text[i] === '{') { i = closing(text, i); continue; } // {...props}
+    if (text[i] === '{') { computed.add('...'); i = closing(text, i); continue; } // {...props}
     while (i < text.length && !/[\s=>]/.test(text[i]) && !text.startsWith('/>', i)) i += 1;
     const name = text.slice(start, i);
     let value = '';
     if (text[i] === '=') {
       const v = i + 1;
       if (text[v] === '"' || text[v] === "'") { const end = text.indexOf(text[v], v + 1); i = end === -1 ? text.length : end + 1; }
-      else if (text[v] === '{') i = closing(text, v);
+      else if (text[v] === '{') { computed.add(name); i = closing(text, v); }
       else { i = v; while (i < text.length && !/[\s>]/.test(text[i])) i += 1; }
       value = text.slice(v, i).replace(/^["'{]|["'}]$/g, '').trim();
     }

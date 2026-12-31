@@ -1,0 +1,145 @@
+{
+  "format": "register.1",
+  "id": "market-entries",
+  "title": "Market entries",
+  "purpose": "What do we know about this market, what does it cost to serve, who has answered on the rules, and do we go?",
+  "boundary": "A clean check says the assessment is complete and that nobody goes before the rules were answered. It never says that an activity is allowed there.",
+  "requirements": [
+    "REQ-CONS-STRAT-023"
+  ],
+  "fields": {
+    "market": {
+      "type": "text",
+      "about": "The country or the segment.",
+      "required": true
+    },
+    "case": {
+      "type": "ref",
+      "about": "The id of the case, when there is one.",
+      "to": "strategy-cases"
+    },
+    "demand": {
+      "type": "text",
+      "about": "Who asked, how many, and what they did.",
+      "required": true
+    },
+    "demandGrade": {
+      "type": "choice",
+      "about": "The grade of that evidence, from grade-evidence.",
+      "required": true,
+      "values": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "UNKNOWN"
+      ]
+    },
+    "alternatives": {
+      "type": "text",
+      "about": "What people there use today, doing nothing included.",
+      "required": true
+    },
+    "costToServe": {
+      "type": "evidence",
+      "about": "The estimate, as a file of the project."
+    },
+    "rules": {
+      "type": "choice",
+      "about": "Have the questions on local rules been answered by a person who may answer them?",
+      "required": true,
+      "values": [
+        "pending",
+        "answered"
+      ]
+    },
+    "rulesAnswer": {
+      "type": "evidence",
+      "about": "The answer, with who gave it."
+    },
+    "verdict": {
+      "type": "choice",
+      "about": "What the person chose.",
+      "required": true,
+      "values": [
+        "go",
+        "no-go",
+        "defer"
+      ]
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who chose.",
+      "required": true
+    },
+    "reviewOn": {
+      "type": "date",
+      "about": "The day you look again."
+    }
+  },
+  "rules": [
+    {
+      "id": "go-before-the-rules",
+      "kind": "forbid",
+      "when": {
+        "verdict": "go",
+        "rules": "pending"
+      },
+      "why": "Nobody has answered on the local rules yet, and the verdict is to go."
+    },
+    {
+      "id": "answer-not-kept",
+      "kind": "need",
+      "when": {
+        "rules": "answered"
+      },
+      "fields": [
+        "rulesAnswer"
+      ],
+      "why": "Keep the answer and who gave it."
+    },
+    {
+      "id": "go-without-cost",
+      "kind": "need",
+      "when": {
+        "verdict": "go"
+      },
+      "fields": [
+        "costToServe",
+        "reviewOn"
+      ],
+      "why": "Say what it costs to serve them before you go."
+    },
+    {
+      "id": "deferred-for-ever",
+      "kind": "need",
+      "when": {
+        "verdict": "defer"
+      },
+      "fields": [
+        "reviewOn"
+      ],
+      "why": "A choice put off needs the day you take it."
+    },
+    {
+      "id": "review-overdue",
+      "kind": "due",
+      "field": "reviewOn",
+      "why": "The day to look at this market again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "market-austria",
+      "market": "Austria",
+      "demand": "Four studios asked for an invoice in October",
+      "demandGrade": "B",
+      "alternatives": "A spreadsheet",
+      "rules": "pending",
+      "verdict": "defer",
+      "decidedBy": "Ada Example",
+      "reviewOn": "2099-06-30"
+    }
+  ]
+}

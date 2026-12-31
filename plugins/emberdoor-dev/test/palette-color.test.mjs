@@ -39,6 +39,11 @@ describe('sRGB to OKLCH and back', () => {
 });
 
 describe('simulated colour vision', () => {
+  test('tritan vision reproduces the published reference pictures, colour for colour', () => {
+    const { pairs } = JSON.parse(fs.readFileSync(new URL('./fixtures/colour/tritan-reference.json', import.meta.url), 'utf8'));
+    assert.equal(pairs.length, 729);
+    for (const [colour, seen] of pairs.map((p) => p.split(' '))) near(parseCssColor(simulate(`#${colour}`, 'tritan')).rgb, parseCssColor(`#${seen}`).rgb, 1.001);
+  });
   test('greys stay grey: each published row sums to one', () => {
     for (const v of VISIONS) near(parseCssColor(simulate('#808080', v)).rgb, [128, 128, 128], 1);
   });

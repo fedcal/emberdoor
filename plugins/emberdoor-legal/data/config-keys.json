@@ -1,0 +1,11 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "legal",
+  "keys": {
+    "noticeWindowDays": {
+      "type": "number",
+      "readBy": ["registers/contracts.json"],
+      "description": "How many days before the last day to give notice a contract with no decision is reported. No default: without it `emberdoor register check contracts` answers 2."
+    }
+  }
+}

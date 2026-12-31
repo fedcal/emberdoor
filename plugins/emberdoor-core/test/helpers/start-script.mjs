@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { PRODUCT_NAMES } from '../../lib/names.mjs';
+
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-start-'));
 const AT_ONCE = 6;
@@ -21,8 +23,9 @@ export function folder(files = {}) {
   return dir;
 }
 
+const OURS = ['claude', ...PRODUCT_NAMES];
 /** No plugin data, no project of the session, an empty home. */
-const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR|FOUNDRY)/i.test(k))), HOME: folder(), USERPROFILE: folder() };
+const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !OURS.some((n) => k.toLowerCase().startsWith(n)))), HOME: folder(), USERPROFILE: folder() };
 
 export const start = (script, args, cwd) => new Promise((done) => {
   const child = spawn(process.execPath, [path.join(REPO, script), ...args], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: TIME_LIMIT });

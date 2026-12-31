@@ -6,7 +6,7 @@
 import path from 'node:path';
 
 import { parseArgs } from './cash-files.mjs';
-import { kernel, kernelProblem } from './kernel.mjs';
+import { kernel, kernelProblem } from './kernel-live.mjs';
 
 const MAX_SHOWN = 1_000;
 const EMPTY = { findings: [], unmeasured: [], notes: [], notices: [], boundaries: [] };

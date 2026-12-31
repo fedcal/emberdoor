@@ -62,11 +62,13 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 <!-- gen:agents:start -->
 | Agente | Modello | Effort | Turni max | Strumenti | Note |
 |---|---|---|---|---|---|
+| `pricing-analyst` | `opus` | `high` | 40 | tutti gli strumenti tranne `NotebookEdit` |  |
 | `revenue-analyst` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
+| `pricing-analyst` | Use when a project is about to charge for the first time or to change how it charges, to compare charging models on the same assumptions and record the choice. Do not use to model a price already chosen (business-case-analyst), to check a price list or discount (revenue-analyst) or to position the product (positioning-strategist). | `adr.v1` → `.emberdoor/blackboard/<wave>/pricing-analyst.json` |
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skill

@@ -3,7 +3,7 @@ title: emberdoor-business
 description: "Governo di un'attività gestita come flotta di agenti: ruoli, registro delle azioni scritto da una macchina, decisioni verificate sui risultati, evidenze."
 sidebar:
   order: 10
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-business` è lo strato di governo per un'attività gestita come flotta di agenti. Fornisce
@@ -100,7 +100,9 @@ riconosce solo da un `rowLimit` che dichiari o da una riga con celle mancanti.
 | `decision-steward` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 | `evidence-grader` | `sonnet` | `medium` | 60 | tutti gli strumenti | memory: project |
 | `fleet-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
+| `integration-planner` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
 | `process-analyst` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+| `programme-assurer` | `opus` | `xhigh` | 40 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` |  |
 | `strategy-analyst` | `opus` | `high` | 40 | tutti gli strumenti |  |
 
 | Agente | Quando usarlo | Scrive |
@@ -108,7 +110,9 @@ riconosce solo da un `rowLimit` che dichiari o da una riga con celle mancanti.
 | `decision-steward` | Use to drive a business decision to its measured outcome — before it is taken, to make it reviewable (what must become true, the command or source that measures it, the review date or verifiable trigger); at the due date, to measure it, record the real outcome and a one-line lesson; and when the outcome contradicts the decision, to open a superseding decision instead of editing the old one. Also the reader of review-due.mjs output. Emits adr.v1. Do not use to write the ADR itself, to give legal advice, or to model money. | `adr.v1` → `.emberdoor/blackboard/<wave>/decision-steward.json` |
 | `evidence-grader` | Use before a business claim is allowed to inform a decision — a market-size figure, a customer-demand statement, an interview quote, a competitor assertion, a survey result. Grades the evidence behind each claim A to E, marks model-generated or simulated input as synthetic (which can never carry a grade or enter an evidence list), and says "unknown" when nothing supports or refutes the claim. Emits finding.v1. Do not use to substantiate outbound marketing copy, to run statistics, or to conduct interviews. | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-grader.json` |
 | `fleet-architect` | Use to design, shrink or repair the set of agent roles that runs a project's business functions — deriving each role from work that exists (an artifact, a recurring task, a named owner), giving it a write perimeter and an escalation target, and giving every dormant role a falsifiable wake-up trigger. Also use when a fleet has grown past what anyone launches, when a roster disagrees with the files on disk, or before adding a role. Emits plan.v1. Do not use to hire people, to orchestrate a wave, or to write the role files themselves. | `plan.v1` → `.emberdoor/blackboard/<wave>/fleet-architect.json` |
+| `integration-planner` | Use when two projects or teams become one, a maintainer takes one over, a fork is absorbed or one splits: sequence what must be true before, on and after day one. Do not use for systems that exchange data (integration-architect), for a data room (transaction-coordinator) or to find a partner (collaborator-scout). | `plan.v1` → `.emberdoor/blackboard/<wave>/integration-planner.json` |
 | `process-analyst` | Use when recurring work stalls or depends on one memory: map its steps, hand-offs and waits and name the waste. Do not use to measure a delivery board (flow-analyst), write the runbook (runbook-author) or design agent roles (fleet-architect). | `handoff.v2` → `.emberdoor/blackboard/<wave>/process-analyst.json` |
+| `programme-assurer` | Use when a report says a programme is on track and a decision depends on it, or at a gate: run the commands that prove each milestone, then compare. Do not use to write the report (delivery-reporter), to check one claim (evidence-verifier) or to replan (roadmap-planner). | `review.v1` → `.emberdoor/blackboard/<wave>/programme-assurer.json` |
 | `strategy-analyst` | Use when a strategic choice needs options a person can compare, including carrying on as today, with criteria fixed before scoring. Do not use after the choice (decision-steward), to write positioning (positioning-strategist) or for technology picks. | `handoff.v2` → `.emberdoor/blackboard/<wave>/strategy-analyst.json` |
 <!-- gen:agents:end -->
 
@@ -118,32 +122,56 @@ riconosce solo da un `rowLimit` che dichiari o da una riga con celle mancanti.
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `audit-agent-fleet` | `/emberdoor-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/emberdoor-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
+| `check-change-message` | `/emberdoor-business:check-change-message <fact-sheet> [<variants glob>]` | `/emberdoor-business:check-change-message comms/facts.md "comms/audience-*.md"` |
 | `compute-metrics` | `/emberdoor-business:compute-metrics [<metric name>] [--root <project>]` | `/emberdoor-business:compute-metrics trial-conversion --root .` |
+| `deliberate-decision` | `/emberdoor-business:deliberate-decision "<question>" \| <record.json> --check` | `/emberdoor-business:deliberate-decision "Do we raise the price in spring?"` |
 | `design-role-fleet` | `/emberdoor-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/emberdoor-business:design-role-fleet --wave w1 --functions functions.json` |
 | `frame-strategy` | `/emberdoor-business:frame-strategy "<question>" \| <case-id> [--check]` | `/emberdoor-business:frame-strategy "Which customers do we build the first paid version for?"` |
 | `grade-evidence` | `/emberdoor-business:grade-evidence <claims.json>` | `/emberdoor-business:grade-evidence claims.json` |
 | `map-process` | `/emberdoor-business:map-process "<process>" \| <process-id> [--check]` | `/emberdoor-business:map-process "Send the monthly invoices"` |
+| `plan-combination` | `/emberdoor-business:plan-combination "<what becomes what>" [--check]` | `/emberdoor-business:plan-combination "tool-b into tool-a"` |
 | `review-decisions` | `/emberdoor-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/emberdoor-business:review-decisions --root . --on 2026-12-08` |
+| `review-portfolio` | `/emberdoor-business:review-portfolio [--ideas] [--check]` | `/emberdoor-business:review-portfolio --ideas` |
+| `run-premortem` | `/emberdoor-business:run-premortem <plan or ADR> [--check]` | `/emberdoor-business:run-premortem docs/adr/0042-raise-the-price.md` |
+| `set-decision-rights` | `/emberdoor-business:set-decision-rights [--check]` | `/emberdoor-business:set-decision-rights --check` |
+| `set-objectives` | `/emberdoor-business:set-objectives [--period <name>] [--check]` | `/emberdoor-business:set-objectives --period 2027-Q1` |
+| `track-benefits` | `/emberdoor-business:track-benefits [--health] [--check]` | `/emberdoor-business:track-benefits --health` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
+| `check-change-message` | Use before a reorganisation, a price change, a move, an incident note or a launch is announced to more than one audience. Sends nothing. Not for proving a marketing claim (emberdoor-growth check-claim-sources), or for finding which departments a change touches (emberdoor-core impact). | one fact sheet + texts for each audience -> figures and dates that do not agree |
 | `compute-metrics` | Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (emberdoor-data) or for accounting figures that need a person's sign-off. | metric registry + CSV export -> value with window, row count and file hash |
+| `deliberate-decision` | Use when a decision touches several departments, when every option hurts, or when one voice has been winning. Costs several agent runs. Never decides. Not for options with weighted scores (frame-strategy), for a technology choice (emberdoor-research evaluate-technology), or for a decision that is cheap to undo. | a question -> .emberdoor/deliberations/<name>.json, checked |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
 | `frame-strategy` | Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (emberdoor-research evaluate-technology), a full financial plan (emberdoor-economics business-plan), positioning text (emberdoor-growth), or reviewing decisions already past their date (review-decisions). | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
 | `map-process` | Use when a recurring task stalls, takes longer than anyone can explain, depends on one person's memory, or before automating it. Not for writing the runbook itself (emberdoor-core runbook), measuring a delivery board (emberdoor-pmo flow-analyst), or designing agent roles (design-role-fleet). | a recurring task as people describe it -> processes and process-steps, checked |
+| `plan-combination` | Use before a merger of projects, a maintainer hand-over or a split. Never transfers a name, a repository or an access by itself, and never values the deal. Not for the records of a company transaction (emberdoor-deals), for extracting a service from code (emberdoor-dev decompose-service), or for finding the partner (emberdoor-growth find-collaborators). | a decision to combine or separate -> combination-items register and a plan in waves |
 | `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics). | docs/adr + parked items -> measured outcomes and dispositions |
+| `review-portfolio` | Use when somebody has more projects than hours, when a project continues out of habit, or when an idea is being built and nobody tested it. Never decides, and never ranks people. Not for choosing between options of one question (frame-strategy), for a delivery backlog (emberdoor-pmo groom-backlog), or for the design of an experiment (emberdoor-data run-experiment). | projects + hours + ideas -> portfolio and idea-funnel registers, checked |
+| `run-premortem` | Use before committing to a plan, a launch, a price or a budget, or when a plan rests on something nobody checked. Never says that a plan will work. Not for a security threat model (emberdoor-dev threat-model), for the regular review of known risks (emberdoor-pmo risk-review), or for an incident that happened (emberdoor-quality postmortem). | a plan -> assumptions register and risk.v1 files, checked |
+| `set-decision-rights` | Use when two people think a decision is theirs, when nobody does, when everything waits for one person, or before agents get more freedom. Never gives a right to anybody by itself. Not for permissions in software (emberdoor-dev identity-engineer), for open source governance (emberdoor-oss governance-architect), or for designing agent roles (design-role-fleet). | types of decision -> decision-rights register, compared with docs/adr |
+| `set-objectives` | Use when a team sets or reviews goals or OKRs, when a goal has no number, or when nobody can say which goal a piece of work serves. Never chooses a goal, and never types a grade. Not for choosing a direction (frame-strategy), for defining a metric (compute-metrics), for a delivery plan (emberdoor-pmo roadmap), or for rating people. | goals in words -> objectives and key-results registers, checked, with computed grades |
+| `track-benefits` | Use when a programme is approved, when a milestone is called done, or when somebody asks whether a finished project was worth it. Keeps delivered and worked as two facts. Never reports a benefit nobody measured as met. Not for writing a status report (emberdoor-pmo status-report), for goals with no initiative (set-objectives), or for the money model (emberdoor-economics business-plan). | plan.v1 + key-results -> benefits and programme-checks registers, checked |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `audit-agent-fleet` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |
+| `check-change-message` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `compute-metrics` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `deliberate-decision` | `opus` | `high` | tu o Claude | tutti gli strumenti |  | no |
 | `design-role-fleet` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `mcp:blackboard_write`; Strumenti vietati: `Write`, `Edit` |  | no |
 | `frame-strategy` | `opus` | `high` | tu o Claude | tutti gli strumenti |  | no |
 | `grade-evidence` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |
 | `map-process` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `plan-combination` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `review-decisions` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:memory_write` |  | no |
+| `review-portfolio` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `run-premortem` | `opus` | `high` | tu o Claude | tutti gli strumenti |  | no |
+| `set-decision-rights` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `set-objectives` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `track-benefits` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
@@ -269,7 +297,7 @@ la ragione per cui gli script esistono.
 |---|---|---|
 | 0 | pulito: tutto ciò che è stato dichiarato è stato misurato e non è stato trovato nulla | nulla è scaduto |
 | 1 | almeno una violazione | qualcosa è scaduto, oppure, con `--fail-undated`, qualcosa è senza data |
-| 2 | impossibile da misurare: una directory è mancante o illeggibile, un file non si può leggere, una directory non contiene agenti, il roster non si può leggere, oppure gli argomenti non sono utilizzabili | impossibile da misurare: `--root` manca, nessuna delle quattro posizioni esiste, un file non si può leggere, oppure gli argomenti non sono utilizzabili |
+| 2 | impossibile da misurare: una directory è mancante o illeggibile, un file non si può leggere, una directory non contiene agenti, il roster non si può leggere, oppure gli argomenti non sono utilizzabili | impossibile da misurare: `--root` manca, nessuna delle sei posizioni esiste, un file non si può leggere, oppure gli argomenti non sono utilizzabili |
 
 Il codice 2 risponde a una domanda: il controllo ha misurato qualcosa? Un controllo non deve mai
 risultare verde perché il suo input si è spostato. Un refuso nel percorso, una cartella rinominata o
@@ -302,7 +330,7 @@ l'input che dovrebbe leggere un generatore di roster.
 ### review-due
 
 Uso: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--fail-undated]
-[--pending-days <n>]`. Legge quattro posti:
+[--pending-days <n>] [--check-locks]`. Legge sei posti:
 
 - `.emberdoor/blackboard`: artefatti il cui `status` di primo livello è `blocked`, `partial`,
   `awaiting-reply` o `in-progress`, con una data in `reviewBy`, `reviewOn`, `review_on`, `reviewDate`,
@@ -315,6 +343,9 @@ Uso: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--f
   sostituisce. Una riga non porta alcuna promessa, quindi risulta scaduta quando è più vecchia di
   `--pending-days` giorni, che per impostazione predefinita sono uno. Quel valore predefinito è
   un'ipotesi, non una misura. Il `reviewOn` di una riga, se c'è, prevale.
+
+- `.emberdoor/registers`: le righe di `objectives`, `assumptions`, `processes` e `strategy-cases` che aspettano ancora il loro giorno.
+- `.emberdoor/deliberations`: una decisione con un giorno per guardare il risultato e ancora nessun esito.
 
 Un elemento è scaduto quando la sua data è strettamente precedente a `--on`: una revisione prevista
 oggi non è ancora in ritardo. Gli elementi parcheggiati senza una data utilizzabile vengono
@@ -362,9 +393,71 @@ Che cosa pretendono i controlli:
   perché, e un tempo dichiarato misurato ha una registrazione.
 
 Che cosa non vedono: un'opzione migliore che nessuno ha scritto, due opzioni che dicono la stessa cosa con
-altre parole, o se un tempo stimato è giusto. I controlli non sommano nemmeno i minuti di un processo: lo
-fa la skill, con gli addendi in vista. Emberdoor prepara la scelta. La prende una persona, e niente di
+altre parole, o se un tempo stimato è giusto. `node scripts/process-lint.mjs` somma i minuti di ogni processo e
+tiene separati quelli misurati da quelli stimati. Emberdoor prepara la scelta. La prende una persona, e niente di
 questo è consulenza finanziaria, legale o fiscale.
+
+## Obiettivi, decisioni difficili e annunci
+
+| Skill | A che cosa risponde | Il suo controllo |
+|---|---|---|
+| `set-objectives` | Quale numero dice che un obiettivo è raggiunto, da quanto a quanto, entro quando, e chi può misurarlo? | `okr-lint.mjs` |
+| `deliberate-decision` | Che cosa vede ogni reparto, chi non è d'accordo e perché, e che cosa ha scelto la persona? | `deliberation-lint.mjs` |
+| `run-premortem` | Che cosa deve essere vero perché il piano funzioni, e che cosa mostrerebbe che non lo è? | `assumption-lint.mjs` |
+| `check-change-message` | Personale, clienti e partner sentono le stesse cifre e le stesse date? | `comms-check.mjs` |
+
+Ogni controllo esce con `0` se non ha trovato nulla, `1` se indica qualcosa, `2` se non ha potuto misurare.
+
+- Un risultato chiave come "Valutare la soddisfazione dei clienti" è un'attività, anche con "nel Q1" o un anno accanto: `okr-lint.mjs` chiede che cosa sarà cambiato. I voti
+  sono calcolati dai tre numeri e mai scritti a mano. Quanti obiettivi ammetti lo dice `business.okrRange`, senza valore predefinito.
+- `deliberation-lint.mjs` confronta i pareri. Ti mostra dieci parole di fila presenti in due pareri e assenti dalla scheda iniziale e dalle
+  prove. Indica anche un dissenso perso nella sintesi e una decisione che nessuna persona ha preso. Ogni parere è l'esecuzione di un
+  agente, quindi una deliberazione ne costa diverse.
+- Un'ipotesi ancora aperta che poggia su prove di grado D o E ha bisogno di un file `risk.v1`.
+- `comms-check.mjs` legge "1 March 2027", "1 marzo 2027" e "01/03/2027" come lo stesso giorno, e "12.000 €" e "EUR 12,000" come lo
+  stesso importo. Non vede una cifra scritta in lettere e non invia nulla.
+
+Una decisione può anche restare chiusa per un periodo. Scrivi `lockedUntil: 2027-03-01` nella sua scheda: `review-due.mjs
+--check-locks` esce con `1` quando un'altra decisione la sostituisce prima di quel giorno senza `releaseReason:` e senza
+`triggerFired:`.
+
+Che cosa non vedono: se un obiettivo merita di essere raggiunto, se un parere è buono, o un'ipotesi che nessuno ha scritto. Non
+danno mai un voto a una persona.
+
+## Progetti, benefici e chi decide
+
+| Skill | Registri | A che cosa risponde |
+|---|---|---|
+| `frame-strategy` | `issue-tree`, `scenarios`, `market-entries` | Quali domande più piccole decidono questa, che cosa può cambiare intorno a noi, e che cosa sappiamo di un nuovo mercato? |
+| `review-portfolio` | `portfolio`, `idea-funnel` | Quali progetti prendono le ore, e che cosa fermerebbe ogni idea? |
+| `track-benefits` | `benefits`, `programme-checks` | Il lavoro finito ha portato ciò per cui è stato pagato, e l'ultimo rapporto è d'accordo con i comandi? |
+| `set-decision-rights` | `decision-rights` | Chi prende quale decisione, chi lo sostituisce, e che cosa può decidere da solo un agente? |
+| `plan-combination` | `combination-items` | Quando due progetti diventano uno, o uno diventa due, che cosa deve essere vero il primo giorno? |
+
+```bash
+node scripts/benefits-lint.mjs
+node scripts/programme-health.mjs --plan plans/support.json
+node scripts/decision-rights-lint.mjs
+```
+
+- Un beneficio punta a un risultato chiave, così i suoi numeri sono scritti una volta sola. Il suo stato è calcolato. Un valore misurato
+  prima del suo giorno non conta, e un beneficio che nessuno ha misurato dopo il suo giorno esce con `1`: non è raggiunto.
+- `programme-health.mjs` confronta il registro `programme-checks` con i gate del `plan.v1`. Un gate fallito esce con `1` qualunque cosa
+  dica il rapporto, e così un comando che nessuno ha eseguito o una fase senza comandi. Lo script non esegue niente.
+  Stampa il giudizio della verifica: `block` quando ha trovato qualcosa, anche se altro non si è potuto misurare.
+  `programme-record.mjs` scrive le righe, e accetta solo un comando del piano.
+- `decision-rights-lint.mjs` legge le decisioni registrate che hanno la riga `decisionType:`. Indica una decisione accettata dietro cui
+  non c'è una persona.
+- Un nuovo mercato non può avere `go` finché le domande sulle regole locali sono aperte.
+
+Tre numeri li scegli tu e non hanno un valore predefinito: `business.scenariosMax`, `business.portfolioHours` e
+`business.healthMaxExportAgeDays`. Finché non li scegli, il controllo che ne ha bisogno risponde `2`.
+
+## Che cosa questo reparto non fa mai
+
+Non sceglie mai al posto della persona che decide, non firma mai per lei, non trasferisce mai un repository, un nome
+o un accesso, e non dà mai consigli di investimento, legali o fiscali. Ogni
+caso e ogni decisione nomina una persona, e i controlli rifiutano lì il nome di un agente.
 
 ## Il file delle affermazioni
 

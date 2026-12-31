@@ -49,6 +49,7 @@ describe('text on a tint, over the worst background', () => {
   });
 });
 
+const layers = (css, ...flags) => { const f = path.join(dir, `l${n += 1}.css`); fs.writeFileSync(f, css); const r = spawnSync(process.execPath, [path.join(SKILL, 'scripts', 'check-layers.mjs'), f, ...flags], { encoding: 'utf8' }); return { code: r.status, all: r.stdout + r.stderr }; };
 const safe = `:root{--tint:rgb(255 255 255 / .8);--solid:#fff;--fg:#111}
 .glass{background-color:var(--solid);color:var(--fg);border:1px solid #666}
 @supports (backdrop-filter: blur(1px)){.glass{background-color:var(--tint);backdrop-filter:blur(12px)}}
@@ -83,11 +84,11 @@ describe('recipes', () => {
   for (const f of files) {
     const text = fs.readFileSync(path.join(SKILL, 'references', f), 'utf8').replace(/\r\n/g, '\n');
     test(`${f} has every part a recipe owes`, () => {
-      for (const h of ['When to use it', 'When not to use it', 'Tokens', 'Code', 'Fallbacks', 'Cost', 'Check']) assert.match(text, new RegExp(`^## ${h}$`, 'm'), h);
+      for (const h of ['When to use it', 'When not to use it', 'Beside the plain version', 'Tokens', 'Code', 'Fallbacks', 'Cost', 'Check']) assert.match(text, new RegExp(`^## ${h}$`, 'm'), h);
     });
     test(`the code of ${f} passes its own check`, () => {
       const css = [...text.matchAll(/```css\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n');
-      const r = runCss(css);
+      const r = f.includes('glass') ? runCss(css) : layers(css, ...(f.includes('dark-first') ? ['--dark-first'] : []));
       assert.equal(r.code, 0, r.all);
     });
   }

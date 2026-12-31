@@ -164,7 +164,7 @@ whether it is filled.
 |---|---|---|
 | `need` | `when`, `fields` | a matching row leaves one of the fields empty |
 | `forbid` | `when`, `permission` | a row matches |
-| `due` | `field`, `when`, `permission` | the date is before today |
+| `due` | `field`, `when`, `permission`, `within` | the date is before today. With `within` (a number of days, a setting or a number field) instead: the date comes in that many days, today included |
 | `age` | `field`, `max`, `unit`, `when` | the row is older than the limit in `days` or `hours` |
 | `compare` | `field`, `is`, `than`, `when` | the comparison does not hold; `<`, `<=`, `>` and `>=` need numbers or dates on both sides. Two `path` fields are equal when they lead to the same file or to files with the same bytes |
 | `unique` | `fields`, `when` | two rows carry the same values |

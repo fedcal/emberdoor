@@ -7,7 +7,7 @@
  * Was more spent than planned? That is news, not a mistake: it is printed as a note.
  */
 
-import { kernel } from './kernel.mjs';
+import { kernel } from './kernel-live.mjs';
 import { movement } from './ledger.mjs';
 import { fromMinor, toMinor } from './money.mjs';
 

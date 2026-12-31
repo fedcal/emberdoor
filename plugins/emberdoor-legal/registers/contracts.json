@@ -1,0 +1,44 @@
+{
+  "format": "register.1",
+  "id": "contracts",
+  "title": "Contracts",
+  "purpose": "Which contracts bind us, until when, by which day must we say something, and who decides?",
+  "boundary": "A clean check says no recorded contract has a notice date that passed, or comes soon, without a decision. It does not say a contract is valid, that its dates were read correctly, or that every contract is here.",
+  "requirements": ["REQ-CONS-FIN-028", "REQ-CONS-FIN-027"],
+  "regulated": ["legal-advice"],
+  "settings": {
+    "noticeWindow": { "key": "legal.noticeWindowDays", "type": "number", "ask": "How many days before the last day to give notice do you want to hear about a contract nobody has decided on?" }
+  },
+  "fields": {
+    "title": { "type": "text", "about": "What the contract is for.", "required": true },
+    "counterparty": { "type": "text", "about": "The other party, as the contract names it.", "required": true },
+    "document": { "type": "evidence", "about": "Where the signed text is: a file of the project or an address.", "required": true },
+    "state": { "type": "choice", "about": "Is it in force?", "required": true, "values": ["draft", "in-force", "ended"] },
+    "startsOn": { "type": "date", "about": "The first day of the term." },
+    "endsOn": { "type": "date", "about": "The last day of the term. Leave out when it has none." },
+    "renewal": { "type": "choice", "about": "What the text says happens at the end: it renews by itself, it renews only if both agree, it ends, or it has no end.", "required": true, "values": ["automatic", "by-agreement", "ends", "open-ended"] },
+    "noticeBy": { "type": "date", "about": "The last day to say that we end it or change it, worked out by a person from the clause." },
+    "noticeClause": { "type": "text", "about": "Where the text says so, for example \"cl. 12.2\"." },
+    "governingLaw": { "type": "text", "about": "The law the text names. Write \"not stated\" when it names none.", "required": true },
+    "owner": { "type": "person", "about": "Who answers for this contract here.", "required": true },
+    "decision": { "type": "choice", "about": "What the owner decided for the end of the current term. It counts only for the notice day in `decisionFor`.", "values": ["renew", "end", "renegotiate"] },
+    "decidedBy": { "type": "person", "about": "Who decided." },
+    "decidedOn": { "type": "date", "about": "The day of the decision.", "notFuture": true },
+    "decisionFor": { "type": "date", "about": "The notice day this decision answers, copied from `noticeBy`. A decision for an earlier term is reported: decide again, or clear it." },
+    "obligations": { "type": "list", "about": "The ids of its dated duties in the obligations calendar.", "of": { "type": "ref", "to": "obligations" } }
+  },
+  "rules": [
+    { "id": "notice-passed", "kind": "due", "field": "noticeBy", "when": { "state": "in-force", "decision": { "filled": false } }, "why": "The last day to give notice has passed and nobody decided. Ask a lawyer what can still be done." },
+    { "id": "notice-near", "kind": "due", "field": "noticeBy", "within": { "setting": "noticeWindow" }, "when": { "state": "in-force", "decision": { "filled": false } }, "why": "The last day to give notice is close and nobody has decided." },
+    { "id": "no-notice-date", "kind": "need", "when": { "state": "in-force", "renewal": "automatic" }, "fields": ["noticeBy", "noticeClause", "endsOn"], "why": "A contract that renews by itself needs the day by which you can stop it, and the clause that gives it." },
+    { "id": "no-term", "kind": "need", "when": { "state": "in-force", "renewal": ["by-agreement", "ends"] }, "fields": ["endsOn"], "why": "It is said to end, and nobody has written when." },
+    { "id": "term-over", "kind": "due", "field": "endsOn", "when": { "state": "in-force" }, "why": "The last day has passed and the contract is still marked as in force. If it renewed, write the new term and its notice day; if it ended, say so." },
+    { "id": "decided-by-nobody", "kind": "need", "when": { "decision": { "filled": true } }, "fields": ["decidedBy", "decidedOn", "decisionFor"], "why": "A person decides, on a day, for one notice day." },
+    { "id": "decision-for-another-term", "kind": "compare", "field": "decisionFor", "is": "=", "than": { "field": "noticeBy" }, "when": { "state": "in-force", "decision": { "filled": true } }, "why": "The decision is about another notice day, so it says nothing about this one." },
+    { "id": "decided-too-late", "kind": "compare", "field": "decidedOn", "is": "<=", "than": { "field": "noticeBy" }, "when": { "state": "in-force", "decision": ["end", "renegotiate"] }, "why": "The decision came after the last day to give notice." },
+    { "id": "notice-after-the-end", "kind": "compare", "field": "noticeBy", "is": "<=", "than": { "field": "endsOn" }, "why": "Notice is given before the term ends: one of the two dates is wrong." }
+  ],
+  "example": [
+    { "id": "hosting", "title": "Hosting of the customer site", "counterparty": "Example Hosting Ltd", "document": "https://example.com/contracts/hosting", "state": "in-force", "startsOn": "2026-01-01", "endsOn": "2098-12-31", "renewal": "automatic", "noticeBy": "2098-10-02", "noticeClause": "cl. 12.2", "governingLaw": "Italy", "owner": "Ada Example", "obligations": ["domain-2027"] }
+  ]
+}

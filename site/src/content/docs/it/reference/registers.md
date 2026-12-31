@@ -165,7 +165,7 @@ prova o di una fonte si può chiedere solo se è compilata.
 |---|---|---|
 | `need` | `when`, `fields` | una riga interessata lascia vuoto uno dei campi |
 | `forbid` | `when`, `permission` | una riga corrisponde |
-| `due` | `field`, `when`, `permission` | la data è precedente a oggi |
+| `due` | `field`, `when`, `permission`, `within` | la data è prima di oggi. Con `within` (un numero di giorni, un'impostazione o un campo numerico) invece: la data arriva entro quei giorni, oggi compreso |
 | `age` | `field`, `max`, `unit`, `when` | la riga è più vecchia del limite in `days` o `hours` |
 | `compare` | `field`, `is`, `than`, `when` | il confronto non vale; `<`, `<=`, `>` e `>=` vogliono numeri o date da entrambe le parti. Due campi `path` sono uguali quando portano allo stesso file o a file con gli stessi byte |
 | `unique` | `fields`, `when` | due righe hanno gli stessi valori |

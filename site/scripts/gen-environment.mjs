@@ -86,6 +86,11 @@ const VARS = [
     it: 'Impostazione di Claude Code che sposta la sua cartella dei plugin, `~/.claude/plugins` se non è impostata. `emberdoor profile` e `scripts/install.mjs` vi leggono, senza mai scriverci, il nome con cui è registrato il marketplace.',
   },
   {
+    name: 'XDG_CONFIG_HOME', audience: 'runtime',
+    en: 'The base folder of personal settings on Linux and other systems. The code graph reads `git/ignore` under it, or under `~/.config` when unset, to leave out of the graph the files your own Git ignores.',
+    it: 'La cartella base delle impostazioni personali su Linux e altri sistemi. Il grafo del codice vi legge `git/ignore`, o sotto `~/.config` se non è impostata, per lasciare fuori dal grafo i file che il tuo Git ignora.',
+  },
+  {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',
     en: 'Macro `${CLAUDE_SKILL_DIR}` in skill prose. `scripts/validate-assets.mjs` checks that the file it points at exists. No Emberdoor code reads it as a variable.',
     it: 'Macro `${CLAUDE_SKILL_DIR}` nella prosa delle skill. `scripts/validate-assets.mjs` verifica che il file indicato esista. Nessun codice Emberdoor la legge come variabile.',

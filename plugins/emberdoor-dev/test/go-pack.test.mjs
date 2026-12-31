@@ -107,9 +107,9 @@ describe('govulncheck output', () => {
     assert.deepEqual([r.code, r.findings.length, r.findings[0].file, r.findings[0].line], [1, 1, 'main.go', 9]);
     assert.match(r.findings[0].text, /GO-1.*fixed in v0\.3\.8/);
   });
-  test('a failed run still shows what it had reached, and is 2', () => {
+  test('a failed run still shows what it had reached: 1, and the failed run is named', () => {
     const r = script('vuln', scanned(report(CONFIG, SBOM, finding('GO-1', 'Parse')), '1\n'));
-    assert.deepEqual([r.code, r.findings.length, r.unknown.length], [2, 1, 1]);
+    assert.deepEqual([r.code, r.findings.length, r.unknown.length], [1, 1, 1]);
   });
   test('a module that is required and not reached is review, never clean', () => {
     const files = scanned(report(CONFIG, SBOM, finding('GO-2')));

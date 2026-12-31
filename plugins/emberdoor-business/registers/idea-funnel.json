@@ -1,0 +1,104 @@
+{
+  "format": "register.1",
+  "id": "idea-funnel",
+  "title": "Idea funnel",
+  "purpose": "Which ideas are being tested, what would stop each one, and which were built without a test?",
+  "boundary": "A clean check says each idea in a test can be stopped and each one built has evidence. It does not say the idea is good.",
+  "requirements": [
+    "REQ-CONS-STRAT-025"
+  ],
+  "fields": {
+    "idea": {
+      "type": "text",
+      "about": "The idea, in one sentence.",
+      "required": true
+    },
+    "stage": {
+      "type": "choice",
+      "about": "Where it is.",
+      "required": true,
+      "values": [
+        "idea",
+        "test",
+        "build",
+        "stopped",
+        "shipped"
+      ]
+    },
+    "assumptionUnderTest": {
+      "type": "text",
+      "about": "What must be true for it to be worth building."
+    },
+    "stopIf": {
+      "type": "text",
+      "about": "The result that stops it, with a number."
+    },
+    "stopOn": {
+      "type": "date",
+      "about": "The day you look at the result and decide."
+    },
+    "registration": {
+      "type": "path",
+      "about": "The registration of the experiment, when there is one (emberdoor-data run-experiment). It holds the criterion."
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "What the test showed."
+    },
+    "updated": {
+      "type": "date",
+      "about": "The day of the last change.",
+      "required": true,
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "test-without-a-stop",
+      "kind": "need",
+      "when": {
+        "stage": "test"
+      },
+      "fields": [
+        "assumptionUnderTest",
+        "stopIf",
+        "stopOn"
+      ],
+      "why": "A test that nothing can stop is a project."
+    },
+    {
+      "id": "built-without-test",
+      "kind": "need",
+      "when": {
+        "stage": [
+          "build",
+          "shipped"
+        ]
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "It is being built, or was shipped, and nothing says that the test passed."
+    },
+    {
+      "id": "stop-date-passed",
+      "kind": "due",
+      "field": "stopOn",
+      "when": {
+        "stage": "test"
+      },
+      "why": "The day to decide has passed and the idea is still in test."
+    }
+  ],
+  "example": [
+    {
+      "id": "i1",
+      "idea": "Print the invoice from the phone",
+      "stage": "test",
+      "assumptionUnderTest": "People invoice away from the desk",
+      "stopIf": "Less than 10 of 50 use it twice",
+      "stopOn": "2099-06-30",
+      "updated": "2026-12-31"
+    }
+  ]
+}

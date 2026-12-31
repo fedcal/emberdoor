@@ -23,7 +23,7 @@ Twenty-four limits, each with where to check it. They were checked against the c
 7. **No claim about results.** Nobody has measured whether sessions with Emberdoor give better results. The evaluation is designed and has not been run. [The evaluation](https://github.com/fedcal/emberdoor/blob/main/evals/outcome/README.md), [#111](https://github.com/fedcal/emberdoor/issues/111)
 8. **Claude Code only.** Emberdoor is a marketplace of Claude Code plugins; other coding agents are not supported. [The marketplace file](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json), [roadmap, section 9](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md)
 9. **One maintainer**, and no succession plan. [Who reviews changes](https://github.com/fedcal/emberdoor/blob/main/.github/CODEOWNERS), [governance](https://github.com/fedcal/emberdoor/blob/main/GOVERNANCE.md)
-10. **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira reader (`jira-read.mjs`), to the Jira site you name; and the page check, which opens in your browser the address you give it. Claude Code and the commands you run have their own network use. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
+10. **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira reader (`jira-read.mjs`), to the Jira site you name; and the page check, which opens in your browser the address you give it. The agent office, when you start it, listens on 127.0.0.1 only and opens no connection outward. Claude Code and the commands you run have their own network use. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
 11. **Disciplines are not proven by a gate.** Whether a test is good or a review is deep enough is a judgement. Routing a request to a discipline is planned and not built. [Milestone M93 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md), [#140](https://github.com/fedcal/emberdoor/issues/140)
 12. **Some domains and stacks are not covered.** What was declined is [listed below](#asked-for-and-declined). Most stacks have no pack of their own: [this table](#stacks-with-no-pack) shows which ones do. Emberdoor gives no legal advice, holds no licence to practise and ships no personal-productivity tools. [What was asked for, with its decision](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151)
 13. **The security checks are partial.** There is no egress firewall: the network rule matches the text of a command, and in headless mode (`claude -p`) a question cannot be shown, so it becomes a denial. `emberdoor scan` reads configuration and runs no hook and no server. On Windows its rule on file permissions reports that it could not measure. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/scan.test.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/connector-gate.test.mjs), [#144](https://github.com/fedcal/emberdoor/issues/144)
@@ -288,6 +288,23 @@ does not understand them.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 
+## What `emberdoor platform` does not do
+
+It fetches nothing and runs no file of the project: the changelog is a file you save, and an installed
+version is asked only of a short list of programs. It reads versions written as numbers under a
+Markdown heading. `places` looks only at lines that name the platform. A class given to an entry is the judgement of a model or a person; the check confirms
+that each entry has one, is quoted as written and is backed, not that the class is right.
+
+## What the document converter does not do
+
+The `docs-site` skill converts a document to Markdown only when every construct in it is in the
+[published list](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-research/skills/docs-site/references/constructs.md).
+Anything else leaves the whole document as it is. HTML leaves most real pages that way: a `<title>`
+element or an attribute on `<meta>` is enough. The preview masks a value only when a key containing
+`password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` or `api_key` is followed by `:`, `=`,
+`:=`, `==` or `=>`, or when it follows `Bearer`. An unquoted value is masked up to the first space.
+A secret written any other way, in a sentence or a table for example, is printed.
+
 ## What provenance does not show
 
 A signature, an attestation or a chained record can show where a file or a record came from, and that
@@ -302,6 +319,14 @@ what its pages say. That is for the tests, the reviews and your own reading.
 - It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
 - An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
 
+## What the project graph does not see
+
+- The [project graph](/en/plugins/graph/#limits) (`emberdoor-graph`, incubating) reads imports with patterns: an edge can be wrong in both directions, and there is no symbol or call edge.
+- Its list of what a change touches is a place to look, not proof that nothing else breaks. Each of its limits names the test that shows it.
+- `python -m <module>` in a shell script, and an import through a link of another name, are not followed. The
+  graph still exits 0 on them, with a warning and the text search to run.
+- What the graph does to token use has not been measured.
+
 ## What a department never does
 
 Each department page states what it never does. These are the lines of the departments with role agents
@@ -314,6 +339,8 @@ or checks in place, collected so far; a department can still get more role agent
   hire, pay, promote, keep or let go.
 - **Assurance** (`emberdoor-assurance`). It never issues an audit opinion, a certificate or a
   conclusion, and it never chooses a sample.
+- **Legal and compliance** (`emberdoor-legal`). It never says that a clause, a contract or a product is
+  valid, lawful or compliant, and it never signs, files or gives notice.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
 - **Accounting** (`emberdoor-accounting`). It never issues financial statements, an accountant's report
@@ -325,6 +352,12 @@ or checks in place, collected so far; a department can still get more role agent
   creditor comes first. It never decides on funding and never says that a project is eligible.
 - **Tax** (`emberdoor-tax`). It never says that a tax is due, that a cost can be deducted, how much to pay, or
   that an authority will accept something. It files nothing.
+- **Strategy and organisation** (`emberdoor-business`). It never chooses for the person who decides, never signs
+  for them, and never gives investment, legal or tax advice. It never transfers a repository, a name or an access.
+- **Procurement** (`emberdoor-procurement`). It never chooses a supplier, orders, pays, signs or writes to one, and
+  it never says that a supplier is safe.
+- **Sustainability** (`emberdoor-sustainability`). It never says that a project, a product or a company is
+  sustainable, carbon neutral or in line with a reporting standard, and it never fills a gap with an estimate.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

@@ -148,7 +148,7 @@ function hslToRgb(h, s, l) {
   const c = (1 - Math.abs(2 * l - 1)) * s;
   const x = c * (1 - Math.abs(((H / 60) % 2) - 1));
   const m = l - c / 2;
-  const seg = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(H / 60) % 6];
+  const seg = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(H / 60) % 6] ?? [NaN, NaN, NaN]; // a hue that is no number
   return seg.map((v) => (v + m) * 255);
 }
 
@@ -219,16 +219,26 @@ function stripComments(css, lineComments) {
 /** Custom properties with where they were declared. */
 export const extractTokens = (css, opts) => extractDeclarations(css, opts).filter((d) => d.name.startsWith('--'));
 
+/** The selector of a nested rule. A parent with several parts goes in `:is()`, as the CSS Nesting module reads it. */
+function within(parent, inner) {
+  const outer = splitTop(parent).length > 1 ? `:is(${parent})` : parent;
+  return splitTop(inner).map((part) => (part.includes('&') ? part.replaceAll('&', outer) : `${outer} ${part}`)).join(', ');
+}
+
 /**
  * Every declaration with the selector and the at-rule conditions around it.
- * @returns {{selector:string, conditions:string[], name:string, value:string, important?:true}[]}
+ * With `lines`, each one also has the line it starts on. Comments that span lines must be blanked before, or they shift it.
+ * With `nest`, a rule inside a rule gets its whole selector: `.a { &:hover {} .b {} }` gives `.a:hover` and `.a .b`.
+ * @returns {{selector:string, conditions:string[], name:string, value:string, important?:true, line?:number}[]}
  */
-export function extractDeclarations(css, { lineComments = false } = {}) {
+export function extractDeclarations(css, { lineComments = false, lines = false, nest = false } = {}) {
   const out = [];
   const stack = []; // preludes of the open blocks
   let buf = '';
   let depth = 0; // parentheses, so that `;` inside url(data:...) does not end a declaration
   let quote = null;
+  let line = 1;
+  let began = 0; // the line of the first character of this declaration; 0 before it
   const declare = () => {
     const m = /^\s*(-{0,2}[a-zA-Z_][a-zA-Z0-9_-]*)\s*:\s*([\s\S]+?)\s*$/.exec(buf);
     if (m) {
@@ -236,21 +246,24 @@ export function extractDeclarations(css, { lineComments = false } = {}) {
       let selector = '';
       for (const p of stack) {
         const at = /^@([\w-]+)\s*([\s\S]*)$/.exec(p);
-        if (!at) selector = p;
+        if (!at) selector = nest && selector ? within(selector, p) : p;
         else if (at[1] === 'theme') selector = ':root'; // Tailwind CSS 4 writes its tokens in @theme
         else if (at[1] !== 'layer') conditions.push(at[1] === 'media' ? at[2].trim() : `@${at[1]} ${at[2].trim()}`);
       }
-      out.push({ selector, conditions, name: m[1], value: m[2].replace(/\s*!important$/i, ''), ...(/!important$/i.test(m[2]) ? { important: true } : {}) });
+      out.push({ selector, conditions, name: m[1], value: m[2].replace(/\s*!important$/i, ''), ...(/!important$/i.test(m[2]) ? { important: true } : {}), ...(lines ? { line: began } : {}) });
     }
     buf = '';
+    began = 0;
   };
   for (const c of stripComments(css, lineComments)) {
+    if (!began && c.trim()) began = line;
+    if (c === '\n') line += 1;
     if (quote) { buf += c; if (c === quote) quote = null; continue; }
     if (c === '"' || c === "'") { quote = c; buf += c; continue; }
     if (c === '(') depth += 1;
     if (c === ')') depth = Math.max(0, depth - 1);
-    if (depth === 0 && c === '{') { stack.push(buf.trim().replace(/\s+/g, ' ')); buf = ''; }
-    else if (depth === 0 && c === '}') { declare(); stack.pop(); }
+    if (depth === 0 && c === '{') { stack.push(buf.trim().replace(/\s+/g, ' ')); buf = ''; began = 0; }
+    else if (depth === 0 && c === '}') { declare(); stack.pop(); began = 0; }
     else if (depth === 0 && c === ';') declare();
     else buf += c;
   }

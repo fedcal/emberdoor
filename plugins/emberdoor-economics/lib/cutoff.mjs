@@ -8,7 +8,7 @@
  * split over several months is a policy, and it is not judged here.
  */
 
-import { kernel } from './kernel.mjs';
+import { kernel } from './kernel-live.mjs';
 import { addMonths, fromMinor, toMinor } from './money.mjs';
 
 const RESULT = ['income', 'expense'];

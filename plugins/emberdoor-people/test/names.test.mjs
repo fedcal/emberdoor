@@ -33,10 +33,22 @@ test('ignored: 0, and it says what it cannot see', () => {
   const r = run(project({ ignore: '.emberdoor/registers/' }));
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /does not read ids or notes/);
+  assert.match(r.out, /before anybody outside sees this file.*privacy review by emberdoor-legal:privacy-engineer/);
   assert.doesNotMatch(r.out, /mario|slow/);
 });
 
 test('without git, or with no file, nothing can be told: 2', () => {
   assert.equal(run(project({ git: false })).status, 2);
   assert.equal(run(project({ holders: false })).status, 2);
+});
+
+test('leavers and access decisions name people too; with no register there is nothing to flag', () => {
+  for (const id of ['joiners-leavers', 'access-campaigns', 'access-decisions']) {
+    const root = project({ holders: false });
+    fs.writeFileSync(path.join(root, '.emberdoor', 'registers', `${id}.csv`), 'id\n');
+    const r = run(root);
+    assert.equal(r.status, 1, id);
+    assert.match(r.out, /privacy review by emberdoor-legal:privacy-engineer/);
+  }
+  assert.doesNotMatch(run(project({ holders: false })).out, /privacy review/);
 });

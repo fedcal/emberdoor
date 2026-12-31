@@ -124,7 +124,7 @@ export function printReport(report, print = console.log, printError = console.er
   const count = (rows, s) => rows.filter((r) => r.status === s).length;
   out(`contrast: ${count(report.contrast, 'pass')} of ${report.contrast.length} pass | separation: ${count(report.separation, 'pass')} of ${report.separation.length} pass | colour alone: ${report.cues.length} findings`);
   out('Cues are declared in the manifest, not seen on the page: look at the page to check that each one is there.');
-  out('The deficiencies are simulated with a model (Machado et al. 2009); its tritan result is an approximation. Distances are between solid fills and do not replace a test with people.');
+  out('The deficiencies are simulated with models (protan and deutan: Machado et al. 2009; tritan: Brettel et al. 1997). Distances are between solid fills and do not replace a test with people.');
 }
 
 function parseArgs(args) {

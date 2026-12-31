@@ -22,6 +22,7 @@ import { visibleLine } from '../../../lib/printable.mjs';
 import {
   readDeclarations, readThemes, resolve, parseCssColor, luminance, contrastRatio, composite, showRatio, isMain, readLowering, describeLowering,
 } from '../../design-tokens/scripts/check-token-contrast.mjs';
+import { motionFindings } from './motion.mjs';
 
 const DEFAULT_OVER = ['#000000', '#ffffff'];
 
@@ -67,14 +68,13 @@ function missingRules(rules) {
   if (!rules.some((d) => /^border(-(width|style|color|block|inline))?$/.test(d.name) && !/^(0|none)\b/.test(d.value))) {
     found.push('no border: forced colours removes shadows and background images, so the edge disappears');
   }
-  const moves = rules.some((d) => /^(transition|animation)(-name|-property|-duration)?$/.test(d.name) && d.value !== 'none' && !inMedia(d, 'prefers-reduced-motion'));
-  if (moves && !rules.some((d) => inMedia(d, 'prefers-reduced-motion'))) found.push('it moves, and no @media (prefers-reduced-motion: reduce) rule stops it');
   return found;
 }
 
 const last = (rules, test) => rules.filter(test).at(-1)?.value;
 
-function colourIn(tokens, value) {
+/** The colour of a value in a theme, or null when this script cannot read it. */
+export function colourIn(tokens, value) {
   if (!value) return null;
   const r = resolve(new Map([...tokens, ['(value)', value]]), '(value)');
   const c = r.error ? null : parseCssColor(r.value);
@@ -82,7 +82,7 @@ function colourIn(tokens, value) {
 }
 
 /** True when `inner` selects something inside what `outer` selects: `.glass p`, `.glass > .title`. */
-const isInside = (inner, outer) => inner.split(',').some((part) => part.trim().startsWith(`${outer} `) || part.trim().startsWith(`${outer}>`));
+export const isInside = (inner, outer) => inner.split(',').some((part) => part.trim().startsWith(`${outer} `) || part.trim().startsWith(`${outer}>`));
 
 function checkFiles(files, limits) {
   const findings = [];
@@ -94,10 +94,12 @@ function checkFiles(files, limits) {
   if (selectors.length === 0) unmeasured.push('no rule uses backdrop-filter in these files');
   for (const selector of selectors) {
     const rules = all.filter((d) => d.selector === selector);
-    findings.push(...missingRules(rules).map((m) => `${selector}: ${m}`));
+    findings.push(...missingRules(rules).map((m) => `${selector}: ${m}`), ...motionFindings(rules, all));
     const glass = rules.filter((d) => !d.conditions.some((c) => !c.startsWith('@supports')));
     const tintValue = last(glass, (d) => /^background(-color)?$/.test(d.name));
     const inside = all.filter((d) => d.name === 'color' && !d.conditions.some((c) => !c.startsWith('@supports')) && isInside(d.selector, selector));
+    const elsewhere = all.filter((d) => /^(color|background(-color)?)$/.test(d.name) && (d.selector === selector || isInside(d.selector, selector)) && d.conditions.some((c) => !c.startsWith('@supports') && !/prefers-reduced-|prefers-contrast|forced-colors|print/.test(c)));
+    unmeasured.push(...new Set(elsewhere.map((d) => `${d.selector}: its colours under ${d.conditions.filter((c) => !c.startsWith('@supports')).join(' ')} are not measured: set a token there, and the token is measured in that theme`)));
     const texts = [[selector, last(glass, (d) => d.name === 'color')], ...[...new Map(inside.map((d) => [d.selector, d.value]))]];
     for (const [theme, tokens] of themes) {
       for (const [where, textValue] of texts) {

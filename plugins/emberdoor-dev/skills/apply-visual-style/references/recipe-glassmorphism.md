@@ -18,6 +18,13 @@ and the page is still there". That message is the only reason to pay for it.
   no Working Group consensus yet, so it can differ between browsers.
 - A list item that repeats. Give the list one surface.
 
+## Beside the plain version
+
+| Option | Legibility | Speed | Upkeep |
+|---|---|---|---|
+| Plain: opaque surface, border, one elevation | a contrast that is known | no blur to draw | none |
+| Glassmorphism | the worst contrast over any background, 4.5:1 with the tint below | more drawing in every frame that scrolls: see Cost | the rules that remove it, and two checks in CI |
+
 ## Tokens
 
 The opaque colour comes first; the tint is the same colour with an opacity that passes over black and
@@ -90,9 +97,30 @@ Support data: MDN browser-compat-data, read 2026-12-17. Check it again for your 
 ## Cost
 
 The browser redraws the blurred area whenever something behind it changes, which on a scrolling page is
-every frame. The cost grows with the area, the radius and the number of layers. Keep one layer, keep it
-small, and do not animate the radius. **This recipe gives no number, because none was measured here**:
-record a scroll on the weakest device you support, with the blur and without it, and compare the frames.
+every frame. Keep one layer, keep it small, and do not animate the radius.
+
+Recorded on 2026-12-31 with the code of this recipe, scrolling, 390 pixels wide, on an Apple M6 with
+Google Chrome 159 and the page's processor time slowed 4 times. Time the browser spent drawing one frame, median and
+95th percentile:
+
+| Page | Without the blur | With the blur |
+|---|---|---|
+| one bar, 8% of the window | 0.17 ms, 0.23 ms | 0.63 ms, 0.70 ms |
+| one sheet over the whole window | 0.17 ms, 0.23 ms | 0.63 ms, 0.70 ms |
+| four bars inside each other | 0.17 ms, 0.23 ms | 0.94 ms, 1.06 ms |
+
+In every run, with the blur and without it, a frame came every 16.7 ms and none was late, which says that this computer is fast and nothing about a phone. The figures are
+processor time in the browser. **The work of the graphics chip is not in them**, so a blur over the whole window looks as
+cheap as a bar, and it is not known here whether it is. Layers inside each other do show. Measure your own page, and
+on the weakest device you support:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/measure-blur.mjs" dist/index.html --budget blur-budget.json --css src/styles/glass.css
+```
+
+`blur-budget.json` holds your limits, for example `{ "addedP95Ms": 2, "blurredShare": 0.25, "nested": 1 }`. There is no
+default, because a limit depends on the device. With no browser the script counts the blurred surfaces in the CSS,
+says that the cost was not measured and exits 2.
 
 ## Check
 

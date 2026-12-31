@@ -8,7 +8,8 @@ import { startedDirectly } from '../lib/entry.mjs';
 import { runGit } from '../lib/safe-git.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 
-const files = (root) => ['skill-needs', 'skill-holders', 'skills-held'].flatMap((id) => ['json', 'csv'].map((ext) => `${stateName(root)}/registers/${id}.${ext}`));
+const REGISTERS = ['skill-needs', 'skill-holders', 'skills-held', 'joiners-leavers', 'access-campaigns', 'access-decisions'];
+const files = (root) => REGISTERS.flatMap((id) => ['json', 'csv'].map((ext) => `${stateName(root)}/registers/${id}.${ext}`));
 const BOUNDARY = 'It does not read ids or notes: it cannot tell a full name, or a judgement about a person, written there. Read them before anyone else does. It does not look at copies already committed or sent.';
 
 /** git's own exit code: 0 ignored, 1 not ignored, anything else could not say. */
@@ -38,6 +39,7 @@ export function run(argv) {
     }
   }
   if (!exposed && !unknown) console.log(`${found.length} register file(s) of people, each ignored by git.`);
+  if (found.length) console.log(`before anybody outside sees ${found.length === 1 ? 'this file' : 'one of these files'}, or a text made from it: privacy review by emberdoor-legal:privacy-engineer`);
   console.log(BOUNDARY);
   return exposed ? 1 : unknown ? 2 : 0;
 }
