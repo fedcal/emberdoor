@@ -150,7 +150,7 @@ jobs:
     name: Look for new editions of the standards
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90 # GitHub allows a number of calls an hour, which hosted machines can share: the step waits up to 65 minutes for them
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -159,7 +159,7 @@ jobs:
         with:
           node-version: 22
       - name: Compare the editions (exit 1 a row is past its day or an edition changed, 2 a source could not be read)
-        run: node plugins/emberdoor-standards/scripts/edition-watch.mjs --online
+        run: node plugins/emberdoor-standards/scripts/edition-watch.mjs --online --wait-minutes 65
 
   standards-say:
     name: Say that a standard needs a reading
@@ -177,7 +177,7 @@ jobs:
         run: |
           set -euo pipefail
           TITLE='Standards: an entry needs a reading'
-          BODY="The log of [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) names each entry that is past its day, each new edition and each source that could not be read. An entry past its day is for a person to read at the address given, not for a program. A source that could not be read does not mean that the edition is still current. No entry was changed."
+          BODY="The log of [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) names each entry that is past its day, each new edition and each source that could not be read. An entry past its day is for a person to read at the address given, not for a program. A source that could not be read does not mean that the edition is still current. Where the log says that a service limits the calls, that is the limit of the service: it says nothing about a standard, and the job can be run again later. No entry was changed."
           NUMBER=$(gh issue list --state open --app github-actions --limit 100 --json number,title \
             | TITLE="$TITLE" node -e 'const l = JSON.parse(require("fs").readFileSync(0, "utf8")); process.stdout.write(String(l.find((i) => i.title === process.env.TITLE)?.number ?? ""))')
           if [ -n "$NUMBER" ]; then
