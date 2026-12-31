@@ -80,10 +80,14 @@ function documents(project) {
 }
 
 /** The findings about people without the values: a wrong one may hold a name, an address or a number of account. The field is enough to find it. */
+const QUIET = {
+  'unknown-reference': 'names no row of the register it points at', 'evidence-missing': 'names a file that is not in the project, or that is empty',
+  'unknown-field': 'is not a field of this register', expired: 'has passed',
+};
 function quiet(read) {
   const findings = (read.findings ?? []).map((f) => {
     if (f.message.startsWith('is empty')) return { ...f, message: 'is empty' };
-    return { ...f, message: f.rule === 'unknown-reference' ? 'names no row of the register it points at' : 'has a value this register cannot take' };
+    return { ...f, message: QUIET[f.rule] ?? 'has a value this register cannot take' };
   });
   return { ...read, findings };
 }

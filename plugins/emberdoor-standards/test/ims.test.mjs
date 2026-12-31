@@ -115,6 +115,14 @@ test('I6: a wrong value is never printed, only its field, and another person tha
     assert.match(r.stdout, field);
     assert.doesNotMatch(r.stdout + r.stderr, /Mario|mario@|IT60/, String(field));
   }
+  for (const [more, why] of [
+    [{ evidenceIn: 'project', evidence: 'docs/mario-rossi.md', checkedOn: '2026-10-01', keptAt: undefined }, /evidence names a file that is not in the project, or that is empty/],
+    [{ expires: '2026-01-31' }, /expires has passed/], [{ level: 'Mario' }, /level is not a field of this register/],
+  ]) {
+    const r = checkIms(organisation(competence(more)), '--only', 'I6');
+    assert.match(r.stdout, why);
+    assert.doesNotMatch(r.stdout, /mario|2026-01-31/i);
+  }
   const other = run({ ...skills(), ...pointing({ person: 'Bruno Other' }) }, 'I6');
   assert.equal(other.state, 'undetermined');
   assert.match(other.ask.join(), /^comp-db: is the person of this row the one that holds ae-postgres/);

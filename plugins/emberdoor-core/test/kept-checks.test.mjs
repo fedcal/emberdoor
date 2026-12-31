@@ -81,23 +81,23 @@ test('the record is valid, says how the check ended, and the command ends the sa
   assert.equal(keep('unknown', {}).status, 2);
 });
 
-test('the workflow keeps the four, each under a name that F04 knows', async () => {
+test('the workflow keeps three, each under a name that F04 knows, and nothing public tells what code scanning found', async () => {
   const { KINDS } = await import('../../emberdoor-standards/lib/build-checks.mjs');
   const text = workflow('validate.yml');
-  const jobs = { tests: 'tests-complete', 'secret-scan': 'secrets', 'npm-audit': 'dependencies', codeql: 'weak-code' };
+  const jobs = { tests: 'tests-complete', 'secret-scan': 'secrets', 'npm-audit': 'dependencies' };
   for (const [id, name] of Object.entries(jobs)) {
     const body = job(text, name);
     assert.match(body, new RegExp(`node scripts/keep-check\\.mjs ${id}\\b`), name);
     assert.match(body, new RegExp(`name: check-result-${id}\\n`), name);
     assert.match(body, /if: always\(\)\n\s+with:|if: always\(\)\n\s+uses: actions\/upload-artifact/, `${name} keeps a failure too`);
   }
-  for (const kind of Object.values(KINDS)) assert.equal(Object.keys(jobs).filter((id) => kind.known.includes(id)).length, 1, kind.name);
-  assert.match(job(text, 'weak-code'), /security-events: read/);
-  assert.doesNotMatch(text, /security-events: write/);
+  for (const kind of Object.values(KINDS)) assert.equal([...Object.keys(jobs), 'codeql'].filter((id) => kind.known.includes(id)).length, 1, kind.name);
+  for (const name of ['validate.yml', 'release.yml']) assert.doesNotMatch(workflow(name), /keep-check\.mjs codeql|security-events|check-result-codeql/, 'the logs and files of a public repository are public');
 });
 
-test('the release attaches the four results of the tagged commit', () => {
+test('the release attaches the three results of the tagged commit', () => {
   const release = job(workflow('release.yml'), 'release');
+  assert.match(release, /"\$count" -eq 3/);
   assert.match(release, /--pattern 'check-result-\*'/);
   assert.match(release, /gh release upload "\$TAG"[^\n]*check-result-\*\.json/);
 });

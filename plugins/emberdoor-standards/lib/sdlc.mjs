@@ -95,7 +95,7 @@ function releases(project) {
   const policies = files.filter((f) => /^(?:\.github\/|docs\/)?(?:SECURITY|SUPPORT)\.md$/i.test(f)).map((f) => ({ f, says: supportIn(c.read(f) ?? '') }));
   const unclear = policies.filter((p) => p.says === 'unclear').map((p) => p.f);
   const noPolicy = unclear.length
-    ? open(`Does ${unclear.join(' or ')} say for how long a version is supported? A sentence is not read as an answer: put it under the heading "Supported versions".`, unclear.map((f) => path.join(project.root, f)))
+    ? open(`Does ${unclear.join(' or ')} say for how long a version is supported? A sentence is not read as an answer: put it under the heading "Supported versions", without the words of an empty template.`, unclear.map((f) => path.join(project.root, f)))
     : gap('neither SECURITY.md nor SUPPORT.md says for how long a version is supported');
   return joined([done(read.file),
     ...lacks('released without a software bill of materials', (r) => r.assets.some((a) => SBOM(a))),

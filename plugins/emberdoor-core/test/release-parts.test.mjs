@@ -76,6 +76,16 @@ test('one job signs and cannot write, the other writes and cannot sign, and a re
   assert.match(parts, /persist-credentials: false/);
 });
 
+test('nothing is signed when the run belongs to another commit than the tag', () => {
+  const parts = job('parts');
+  const stop = parts.indexOf('[ "$GITHUB_SHA" = "$SHA" ]');
+  assert.ok(stop > 0 && stop < parts.indexOf('attest-build-provenance@'), 'the attestation names the commit of the run');
+  assert.match(parts, /SHA: \$\{\{ needs\.verify\.outputs\.sha \}\}/);
+  assert.match(parts, /ref: \$\{\{ needs\.verify\.outputs\.sha \}\}/);
+  const runbook = fs.readFileSync(path.join(ROOT, '.foundry', 'runbooks', 'publish-release.md'), 'utf8');
+  for (const [line] of runbook.matchAll(/gh workflow run release\.yml[^`\n]*/g)) assert.match(line, /--ref "\$TAG"/);
+});
+
 test('the names of the files are the ones that F05 looks for', async () => {
   const { SBOM, PROVENANCE } = await import('../../emberdoor-standards/lib/sdlc.mjs');
   assert.ok(SBOM('emberdoor-9.8.7.cdx.json') && PROVENANCE('emberdoor-9.8.7.provenance.sigstore.json'));

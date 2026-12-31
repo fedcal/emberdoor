@@ -346,30 +346,3 @@ jobs:
           path: kept/check-result-npm-audit.json
           overwrite: true # a job that is run again replaces its own result
           if-no-files-found: error
-
-  weak-code:
-    name: What code scanning says of this commit, kept and reported
-    # The default setup of CodeQL analyses each push to main by itself. This job waits for that analysis and starts none.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    permissions:
-      contents: read
-      security-events: read # to read the analyses and whether an alert is open
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - name: Read the analysis of this commit, and keep the result (flow F04)
-        # Reported, not blocking. The log and the record are public, so they never say how many alerts are open, or where.
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/keep-check.mjs codeql --out kept --report-only 20 /language:actions /language:javascript-typescript
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: check-result-codeql
-          path: kept/check-result-codeql.json
-          overwrite: true # a job that is run again replaces its own result
-          if-no-files-found: error

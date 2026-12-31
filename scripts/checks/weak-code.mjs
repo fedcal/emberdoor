@@ -1,5 +1,6 @@
 /**
- * What GitHub's code scanning (CodeQL, default setup) says of the commit being built. It reads the analysis and starts none.
+ * What GitHub's code scanning (CodeQL, default setup) says of one commit of main. It reads the analysis and starts none.
+ * Not for a workflow: the logs and the files of a public repository are public, and this says whether an alert is open.
  *   node scripts/checks/weak-code.mjs <minutes to wait> <category>...
  * Exit 0 no open alert on main, 1 open alerts, 2 no complete analysis of this commit. Reads GITHUB_REPOSITORY, GITHUB_SHA, GH_TOKEN.
  */

@@ -115,7 +115,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 30 verticals' `emberdoor-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -148,9 +148,9 @@ If a sub-agent produced part of the work with `isolation: worktree`, it may have
 
 ### 3. Lockstep bump, in `$REL`
 
-All thirty-one plugins and the marketplace move to `VERSION` in one commit.
+All plugins and the marketplace move to `VERSION` in one commit.
 
-1. `version` in each of the 30 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
+1. `version` in each of the `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
    lists them (skip the `emberdoor-core` dependency lines, which hold a range).
 2. **Only at a minor bump:** rewrite every `"version": "^X.Y.0"` range in the verticals'
@@ -188,6 +188,18 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
    Merging two branches that both touched hook code leaves the manifest stale: regenerate after the
    merge.
 7. Commit: `git -C "$REL" commit -am "chore(release): prepare X.Y.Z"`.
+8. Write what the release touches, who let it out and the way back (flow F06). It comes after the commit
+   of the bump, because it compares `HEAD` with the last published tag:
+
+   ```bash
+   (cd "$REL" && node scripts/release-records.mjs --approved-by maintainer --approved-on <YYYY-MM-DD> --cannot-undo "<text, or nothing>")
+   ```
+
+   The day is the one on which the maintainer let this release out, or gave the standing instruction that
+   covers it. **Never write an approval that nobody gave: without one, stop here and ask.** In
+   `--cannot-undo` name what a user keeps after going back, for example a state file in a newer format.
+   Read the two files in `docs/records/releases/vX.Y.Z/`, commit them, and run the command again if more
+   work is merged into the release branch.
 
 ### 4. Local gates, from a clean tree
 
@@ -200,6 +212,7 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
 (cd "$REL" && node --test --test-timeout=600000 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
+(cd "$REL" && node scripts/release-records.mjs --check)
 (cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build && npm run check:links)
 ```
 
@@ -210,8 +223,10 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "32 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "<number> plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
+- `release-records --check`: "the impact, the approval and the way back of X.Y.Z are written". Exit 1 names
+  the record that is absent; exit 2 means that the tags are not here (`git fetch --tags`).
 - Site: `npm run gen` runs 32 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
 
@@ -357,30 +372,43 @@ Expected: five jobs, all `success`:
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
-| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty-one plugins on the same commit |
+| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each plugin on the same commit |
 | Source, list of parts and attestation | `emberdoor-X.Y.Z.tar.gz`, `emberdoor-X.Y.Z.cdx.json` and the signed statement of where they were built; it cannot write to the repository |
-| GitHub release with this version's notes only | the release with those files, notes cut from the `[X.Y.Z]` section, then the four `check-result-*.json` of the commit |
+| GitHub release with this version's notes only | the release with those files, notes cut from the `[X.Y.Z]` section, then the three `check-result-*.json` of the commit |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
 
 ```bash
-git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 30
+git ls-remote --tags origin "*--v$VERSION" | grep -cv '\^{}'          # the tags that are there
+git ls-tree -r --name-only "$TAG" plugins | grep -c '/\.claude-plugin/plugin\.json$'   # the plugins: the same number
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
-gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name'   # the three emberdoor-* files, four check-result-*
+gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name'   # the three emberdoor-* files, three check-result-*
 dir=$(mktemp -d) && gh release download "$TAG" --repo "$REPO" --pattern 'emberdoor-*' --dir "$dir"
 gh attestation verify "$dir/emberdoor-$VERSION.tar.gz" --repo "$REPO"
 gh attestation verify "$dir/emberdoor-$VERSION.cdx.json" --repo "$REPO"
 ```
 
 The `parts` job and the check results have not run on GitHub yet (written on 2026-12-31). Read both with
-care at the first release that has them, and write the outcome in the changelog of this runbook. A
-`parts` job that fails stops the release before it is created; the plugin tags may be there already.
-A cause in the workflow or in GitHub: run the workflow again. A cause in the tagged tree: the next patch.
+care at the first release that has them, and write the outcome in the changelog of this runbook.
 
-At 0.3.5: 14 `<plugin>--v0.3.5` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.5`. Re-running is
-idempotent: `gh workflow run release.yml --repo "$REPO" -f version="$TAG"`. A red `smoke-install` cannot
-be fixed by moving the tag: publish the next patch (Rollback).
+Keep the results where flow F04 looks for them, on the maintainer's machine. What code scanning found is
+asked for here and not in a workflow, because the logs and files of a public repository are public. The
+folder is not in git; never commit the file or attach it to anything:
+
+```bash
+KEPT="$MAIN/.foundry/blackboard/release-$VERSION"
+gh release download "$TAG" --repo "$REPO" --pattern 'check-result-*' --dir "$KEPT" --clobber
+GITHUB_REPOSITORY="$REPO" GITHUB_SHA=$(git -C "$MAIN" rev-parse "$TAG^{commit}") \
+  node "$MAIN/scripts/keep-check.mjs" codeql --out "$KEPT" 5 /language:actions /language:javascript-typescript
+```
+
+Exit 1 there means that an alert is open: read the Security tab. Exit 2 means that the analysis of this
+commit is not there yet.
+
+At 0.3.5: 14 `<plugin>--v0.3.5` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.5`. A job that failed
+is run again as Rollback says. A red `smoke-install` cannot be fixed by moving the tag: publish the next
+patch (Rollback).
 
 ### 11. Roadmap sync
 
@@ -524,7 +552,8 @@ Stop, and do not go on, unless the stated condition holds.
    or pending row (18 pass + 2 skipping at 0.3.0). A watch that ended is not that table.
 4. **Before the tag (step 9):** `Validate` is `success` on the merge commit, and the site URLs of step 8
    return 200.
-5. **Before announcing:** the four `Release` jobs are `success` and 30 per-plugin tags exist.
+5. **Before announcing:** the five `Release` jobs are `success`, and there is one per-plugin tag for each plugin
+   (the two numbers of step 10 are the same).
 
 ## Rollback
 
@@ -535,6 +564,9 @@ Stop, and do not go on, unless the stated condition holds.
 | Merged, not tagged | A new commit on `main` through a new pull request. Do not rewrite `main`. If the number was wrong (trap 5), a second pull request renumbers it before the tag. |
 | Bad Pages deploy | Fixed by a new commit on `main`: `Documentation` runs again on the push. Nothing to roll back by hand; the previous deploy is replaced, not restored. |
 | Tag pushed, a `Release` job red or the release is bad | **A pushed tag is never moved or deleted**: consumers pin tags and dependency ranges resolve against `<plugin>--vX.Y.Z`. Withdraw the release by publishing the next patch, and say in its changelog entry which version is withdrawn and why. A tag on the wrong commit makes `release-tags.mjs --create` and the workflow fail on purpose. A failed `smoke-install` is the same case: fix forward, do not retag. |
+| `parts` red: the tags are there and the release is not | Installs work, because they need only the tags. Read the log. When the cause is GitHub or the network: `gh run rerun <RUN_ID> --repo "$REPO" --failed`. When it is in the tagged tree, or in the workflow of the tag: the next patch, as above. |
+| `release` red after the release was created: files are missing | Compare `gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name'` with step 10, then `gh run rerun <RUN_ID> --repo "$REPO" --failed`. It leaves the notes alone and attaches the files again. "expected 3 check results": read the `Validate` run of the push to `main`, run its failed jobs again, then this one. |
+| The run is too old for GitHub to run it again | `gh workflow run release.yml --repo "$REPO" --ref "$TAG" -f version="$TAG"`. **Always with `--ref`**: the attestation names the commit of the run, and without it that is the head of `main`. `parts` stops when the two differ. |
 | Roadmap sync wrote the wrong thing | The roadmap wins: fix `ROADMAP.md`, merge, re-run the sync (see `sync-roadmap-to-github`). Never edit issue bodies by hand. |
 | Local machine | `claude plugin update` again after the fix release; nothing to undo locally. |
 
@@ -763,9 +795,10 @@ A release is done when every box holds:
       and the raw `marketplace.json` on `main` shows `X.Y.Z`.
 - [ ] The annotated tag `vX.Y.Z` is on `origin/main`'s merge commit.
 - [ ] `release.yml` ran five jobs, all `success`.
-- [ ] The release carries its source, its list of parts, the attestation and the four check results, and
+- [ ] The release carries its source, its list of parts, the attestation and the three check results, and
       `gh attestation verify` accepts the first two.
-- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 30 tags, each on the commit of `vX.Y.Z`.
+- [ ] The two records of step 3 are in the tagged tree, and name an approval that somebody gave.
+- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists one tag for each plugin, on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
 - [ ] The roadmap sync was applied with `DRIFT ... : 0`; a dry run says "Nothing to change".
@@ -778,8 +811,10 @@ A release is done when every box holds:
 
 ## Changelog
 
-- 2026-12-31 - `release.yml` has a fifth job, `parts`, and attaches the four check results of the commit
-  (#434, #435). Step 10 and the definition of done follow. Neither has run on GitHub yet.
+- 2026-12-31 - `release.yml` has a fifth job, `parts`, and attaches three check results of the commit (#434, #435);
+  what code scanning found stays on the maintainer's machine. Step 3 writes the impact, the approval and the way back
+  (#436). A run is started again with `gh run rerun` or with `--ref "$TAG"`, because the attestation names the commit
+  of the run. The number of plugins is read and no longer written. No new job has run on GitHub yet.
 - 2026-12-31 - Local gates of 0.3.9, nothing published: the bare-environment wrapper now links `npm` (trap 44) and
   the capital-letters test no longer counts in coverage (trap 42).
 - 2026-12-25 - Released 0.3.7 (pull request #395, tag on its merge commit `4da9f8a5`): `Validate`, `Documentation`

@@ -1,5 +1,6 @@
 /**
- * The four checks whose result every build keeps: { code, text }, code 0 clean, 1 found, 2 not measured.
+ * The four checks of flow F04: { code, text }, code 0 clean, 1 found, 2 not measured. Every build keeps the result of three. That of
+ * code scanning is asked for by a maintainer on his own machine: a build of a public repository has no private place for it.
  * The text ends in a public record, so it never holds a credential or the place of an open weakness. Node standard library only.
  */
 import { spawnSync } from 'node:child_process';

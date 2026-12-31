@@ -349,13 +349,13 @@ test('F38: the latest review of the period is the one judged, whatever an older 
 
 test('F05: a part with a known heading says for how long a version is supported, and a sentence is a question for a person', () => {
   const said = (text) => flow('F05', { 'SECURITY.md': `# Security\n\n${text}\n` });
-  for (const text of ['## Supported versions\n\nOnly the latest one.', '### Support policy\n\n| Version | Until |\n|---|---|\n| 2 | 2027-06 |', 'Supported Versions\n------------------\n\n12 months.']) assert.deepEqual([said(text).exit, said(text).state], [0, 'evidence-complete'], text);
-  for (const text of ['Not even the latest release is supported.', 'We never fix bugs in the latest version.', 'We do not support the latest version.', 'Only the latest version receives security fixes.', 'No version is supported until further notice.', 'Support tickets are answered within 2 months.']) {
+  for (const text of ['## Supported versions\n\nOnly the latest one.', '## Supported versions\n\nThe latest one. What to do: update.', '### Support policy\n\n| Version | Until |\n|---|---|\n| 2 | 2027-06 |', 'Supported Versions\n------------------\n\n12 months.', '## 2. Supported versions\n\nOnly the latest one.', '## 🛡️ Supported versions\n\nOnly the latest one.', '## Supported versions\n\n### Kernel\n\nEach version, for 12 months.']) assert.deepEqual([said(text).exit, said(text).state], [0, 'evidence-complete'], text);
+  for (const text of ['Not even the latest release is supported.', 'We never fix bugs in the latest version.', 'We do not support the latest version.', 'Only the latest version receives security fixes.', 'No version is supported until further notice.', 'Support tickets are answered within 2 months.', '## Supported versions\n\nUse this section to tell people about which versions of your project are\ncurrently being supported with security updates.\n\n| Version | Supported |\n|---|---|\n| 5.1.x | yes |']) {
     const r = said(text);
     assert.deepEqual([r.exit, r.state], [0, 'undetermined'], text);
     assert.match(r.text, /SECURITY\.md.*Supported versions/, text);
   }
-  for (const text of ['Write to us.', '## Supported versions', '## Supported versions\n\n<which ones>', '## Supported versions\n\n## Contact\n\nWrite to us.', '```\n## Supported versions\nx\n```']) assert.match(said(text).text, /neither SECURITY\.md nor SUPPORT\.md says/, text);
+  for (const text of ['Write to us.', '## Supported versions', '## Supported versions\n\n<which ones>', '## Supported versions\n\n## Contact\n\nWrite to us.', '```\n## Supported versions\nx\n```', ...['TBD', 'To be decided.', 'We have not decided yet.', 'N/A', '**N/A**', '| Version | Until |\n|---|---|\n| all | TBD |', '### Kernel'].map((body) => `## Supported versions\n\n${body}`)]) assert.match(said(text).text, /neither SECURITY\.md nor SUPPORT\.md says/, text);
 });
 
 test('a record whose day cannot be read is named and ends with 2, never skipped for an older one', () => {

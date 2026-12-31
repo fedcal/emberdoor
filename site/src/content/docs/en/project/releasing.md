@@ -60,7 +60,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    | `verify` | Runs `release-tags.mjs --check --tag vX.Y.Z` on the tagged commit. | The tag is lightweight, malformed or off `main`; the manifests, marketplace and changelog disagree; no `Validate` run succeeded on that commit. |
    | `plugin-tags` | Creates and pushes the `<plugin>--vX.Y.Z` annotated tags, one for each of the 35 plugins, on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
    | `parts` | Makes the source archive and the list of its parts, and signs a statement of where they were built. It cannot write to the repository. | A plugin has another version or no licence, or brings packages that the list would not name. |
-   | `release` | Creates the GitHub release if it does not exist, with those files and with notes cut from `[X.Y.Z]` only. Then it adds the check results of the commit. | That section is empty, or only some of the four check results are there. |
+   | `release` | Creates the GitHub release if it does not exist, with those files and with notes cut from `[X.Y.Z]` only. Then it adds the check results of the commit. | That section is empty, or only some of the three check results are there. |
    | `smoke-install` | In an empty configuration directory: adds `fedcal/emberdoor#vX.Y.Z`, installs `emberdoor-core` and `emberdoor-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
 
    Re-running skips tags that already sit on the same commit and leaves an existing release alone.
@@ -91,7 +91,7 @@ releases have none of them.
 | `emberdoor-X.Y.Z.tar.gz` | The source at the tag. |
 | `emberdoor-X.Y.Z.cdx.json` | The list of its parts, in [CycloneDX 1.5](https://cyclonedx.org/docs/1.5/json/): each plugin with its version, its licence and the plugins it needs. The plugins bring no third-party package, and a plugin that did would stop the job. The packages that build this site and the desktop app are not in it. |
 | `emberdoor-X.Y.Z.provenance.sigstore.json` | The signed statement that this repository's workflow built the two files above, and from which commit. |
-| `check-result-*.json` | Four results for the tagged commit: the tests, the search for credentials, the search for known weaknesses in the dependencies, and code scanning. |
+| `check-result-*.json` | Three results for the tagged commit: the tests, the search for credentials, and the search for known weaknesses in the dependencies. |
 
 To check that the files come from this repository:
 

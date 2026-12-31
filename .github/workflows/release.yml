@@ -124,7 +124,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.CHECKOUT_REF }}
+          ref: ${{ needs.verify.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -132,6 +132,7 @@ jobs:
       - id: make
         name: Make the source archive and the list of its parts (flow F05)
         env:
+          SHA: ${{ needs.verify.outputs.sha }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
@@ -140,6 +141,8 @@ jobs:
             echo "made=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # The attestation names the commit of the run. Started by hand on main, that is not the commit of the tag.
+          [ "$GITHUB_SHA" = "$SHA" ] || { echo "::error::this run belongs to $GITHUB_SHA and $TAG to $SHA: start it again with --ref $TAG"; exit 1; }
           node scripts/release-parts.mjs --version "$VERSION" --out parts
           echo "made=true" >> "$GITHUB_OUTPUT"
       - id: attest
@@ -218,20 +221,20 @@ jobs:
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'bench-hooks-*' --dir "$RUNNER_TEMP/bench"
           gh release upload "$TAG" "$RUNNER_TEMP"/bench/*/bench-hooks-*.json --clobber --repo "$GITHUB_REPOSITORY"
 
-      - name: Publish the four check results of the tagged commit with the release (flow F04)
+      - name: Publish the three check results of the tagged commit with the release (flow F04)
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.verify.outputs.sha }}
         run: |
           set -euo pipefail
-          # Only the push to main keeps the four: code scanning reads main.
+          # What code scanning found is not among them: the files of a release are public.
           run=$(gh run list --workflow validate.yml --commit "$SHA" --branch main --event push --status success --limit 1 \
             --repo "$GITHUB_REPOSITORY" --json databaseId --jq '.[0].databaseId // empty')
           test -n "$run" || { echo "::error::no successful Validate run of the push to main to take the results from"; exit 1; }
           count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --paginate \
             --jq '.artifacts[] | select(.name | startswith("check-result-")) | .name' | wc -l)
           if [ "$count" -eq 0 ]; then echo "::warning::the Validate run $run is older than the check results; none published"; exit 0; fi
-          [ "$count" -eq 4 ] || { echo "::error::expected 4 check results in the Validate run $run, found $count"; exit 1; }
+          [ "$count" -eq 3 ] || { echo "::error::expected 3 check results in the Validate run $run, found $count"; exit 1; }
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'check-result-*' --dir "$RUNNER_TEMP/checks"
           gh release upload "$TAG" "$RUNNER_TEMP"/checks/*/check-result-*.json --clobber --repo "$GITHUB_REPOSITORY"
 
