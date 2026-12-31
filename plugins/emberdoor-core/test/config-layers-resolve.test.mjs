@@ -152,9 +152,10 @@ describe('layer resolver: team locks beat the personal layers', () => {
     assert.equal(out.config.enforcement, 'gate');
   });
 
+  const LEVEL_KEYS = KERNEL_KEYS.map((e) => e.key).filter((k) => k.startsWith('securityLevels.'));
   test('a lock is never misread open: an unknown value and a min on an unordered key read as locked', () => {
     const parsed = parseLocks({ enforcement: 'open', secretScan: { min: false }, lateralStrike: { min: 'loud' }, nonsense: 'locked', indexTokenBudget: { min: 1 }, _comment: 'x' }, KERNEL_KEYS);
-    assert.deepEqual(parsed.locks.map((l) => [l.key, l.type]), [['enforcement', 'locked'], ['secretScan', 'locked'], ['lateralStrike', 'locked'], ['indexTokenBudget', 'locked']]);
+    assert.deepEqual(parsed.locks.map((l) => [l.key, l.type]), [['enforcement', 'locked'], ...LEVEL_KEYS.map((k) => [k, 'locked']), ['secretScan', 'locked'], ['lateralStrike', 'locked'], ['indexTokenBudget', 'locked']]);
     assert.equal(parsed.issues.length, 5);
     assert.match(parsed.issues.find((i) => i.includes('nonsense')), /it locks nothing$/, 'a name that matches no setting is said to lock nothing');
     for (const wrong of ['all', ['enforcement'], true, null]) {
@@ -168,7 +169,7 @@ describe('layer resolver: team locks beat the personal layers', () => {
   test('a lock covers the keys below its name, is found in any case, and holds the lists that exempt from its gate (finding F8)', () => {
     const keys = (raw) => parseLocks(raw, KERNEL_KEYS).locks.map((l) => l.key).sort();
     assert.deepEqual(keys({ connectors: 'locked' }), KERNEL_KEYS.map((e) => e.key).filter((k) => k.startsWith('connectors.')).sort());
-    assert.deepEqual(keys({ Enforcement: 'locked' }), ['enforcement']);
+    assert.deepEqual(keys({ Enforcement: 'locked' }), ['enforcement', ...LEVEL_KEYS].sort(), 'a level can loosen what `enforcement` says, so its lock holds the levels too (M97)');
     assert.equal(parseLocks({ Enforcement: 'locked' }, KERNEL_KEYS).issues.length, 1);
     assert.deepEqual(keys({ 'connectors.gate': 'locked' }), ['connectors.gate', 'connectors.toolClasses.local', 'connectors.toolClasses.read']);
     const out = resolve({ teamFile: {}, locks: { 'connectors.gate': 'locked' }, local: { connectors: { toolClasses: { read: ['.*'] } } } });
