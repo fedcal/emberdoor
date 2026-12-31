@@ -43,7 +43,7 @@
       },
       {
         "kind": "audit",
-        "command": "dotnet restore -p:NuGetAuditMode=all"
+        "command": "dotnet restore -p:NuGetAuditMode=all --force -warnaserror:NU1900,NU1903,NU1904,NU1905"
       }
     ],
     "lifecycle": [

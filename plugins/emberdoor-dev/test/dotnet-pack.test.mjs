@@ -4,6 +4,7 @@
  */
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +49,13 @@ describe('NU1905: no data is never clean', () => {
       app('net10.0', '<NuGetAudit>false</NuGetAudit>', assets()), app('net10.0', '', { 'App/obj/project.assets.json': '{' }),
     ];
     assert.deepEqual(cases.map((f) => script('audit-report', f).code), cases.map(() => 2));
+  });
+  test('NoWarn or a suppression in Directory.Build.targets is seen too', () => {
+    const targets = (body) => app('net10.0', '', { ...assets(), 'Directory.Build.targets': `<Project>\n  ${body}\n</Project>\n` });
+    const hidden = script('audit-report', targets('<PropertyGroup><NoWarn>$(NoWarn);NU1905</NoWarn></PropertyGroup>'));
+    assert.deepEqual([hidden.code, /NU1905/.test(hidden.unknown.join(' '))], [2, true]);
+    const suppressed = script('audit-settings', targets('<ItemGroup><NuGetAuditSuppress Include="https://github.com/advisories/GHSA-x" /></ItemGroup>'));
+    assert.deepEqual([suppressed.code, suppressed.findings[0]?.file], [1, 'Directory.Build.targets']);
   });
   test('a reported package is 1 with its severity, and silence is review', () => {
     const r = script('audit-report', app('net10.0', '', assets('NU1903')));
@@ -102,4 +110,12 @@ describe('C12 and C13: framework and Nullable', () => {
       app('net10.0', `<Nullable Condition="'a'=='b'">enable</Nullable>`), app('netstandard2.0')].map((f) => script('nullable', f).code);
     assert.deepEqual(codes, [0, 1, 1, 2, 0]);
   });
+});
+
+// Restore only warns, and exits 0 with a vulnerable package or with no data: the codes are made errors.
+test('the audit command of the pack fails on a high or critical package and on no data', () => {
+  const pack = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'packs', 'dotnet.json'), 'utf8'));
+  const { command } = pack.stack.verify.find((v) => v.kind === 'audit');
+  assert.match(command, /-p:NuGetAuditMode=all .*--force/);
+  for (const code of ['NU1900', 'NU1903', 'NU1904', 'NU1905']) assert.match(command, new RegExp(`-warnaserror:[\\w,]*${code}`), code);
 });

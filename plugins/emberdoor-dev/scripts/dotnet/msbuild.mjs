@@ -34,7 +34,9 @@ export function projectOf(dir, rel, text) {
   const before = ['Directory.Build.props', 'Directory.Packages.props'].map((n) => nearest(folder, n)).filter(Boolean);
   const chain = [...before, { file, text }].map((f) => ({ name: posix(dir, f.file), text: f.text === undefined ? undefined : blank(f.text), problem: f.problem }));
   const after = nearest(folder, 'Directory.Build.targets');
-  return { dir, rel, folder, chain, after: after?.text === undefined ? '' : blank(after.text) };
+  const targets = after ? { name: posix(dir, after.file), text: after.text === undefined ? undefined : blank(after.text), problem: after.problem } : null;
+  // `files` is every file that can silence a warning: what is imported before the project, and after it.
+  return { dir, rel, folder, chain, files: targets ? [...chain, targets] : chain, after: targets?.text ?? '' };
 }
 
 /** Every <name>value</name>, with whether a Condition, a Choose or a Target stands around it. */

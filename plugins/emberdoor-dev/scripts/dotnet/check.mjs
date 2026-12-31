@@ -45,7 +45,7 @@ function nullableIn(project) {
 /* ------------------------------------------------------ audit settings */
 
 function suppressed(project) {
-  return project.chain.flatMap((f) => {
+  return project.files.flatMap((f) => {
     const raw = readText(path.join(project.dir, ...f.name.split('/'))).text ?? '';
     return [...raw.matchAll(/<NuGetAuditSuppress\b/g)]
       .filter((m) => !/-->\s*$/.test(raw.slice(0, m.index)) && !/<NuGetAuditSuppress\b[^>]*>\s*$/.test(raw.slice(0, m.index)))
@@ -95,8 +95,10 @@ function reportIn(project) {
   if (audit.problem) return unknown(audit.problem);
   if (off(audit)) return unknown(`${project.rel}: NuGetAudit is false, so restore audited nothing`);
   // Read in the text, not evaluated: $(NoWarn);NU1905 and a conditional one hide the warning too.
-  const silenced = Object.keys(NO_DATA).filter((c) => project.chain.some((f) => new RegExp(`<NoWarn[^>]*>[^<]*${c}`).test(f.text ?? '')));
+  const silenced = Object.keys(NO_DATA).filter((c) => project.files.some((f) => new RegExp(`<NoWarn[^>]*>[^<]*${c}`).test(f.text ?? '')));
   if (silenced.length) return unknown(`${project.rel}: NoWarn hides ${silenced.join(', ')}, so missing data would not show`);
+  const unread = project.files.find((f) => f.text === undefined);
+  if (unread) return unknown(unread.problem ?? `${unread.name} cannot be read`);
   const { logs, rel, problem } = logsOf(project);
   if (problem) return unknown(problem);
   const gaps = logs.filter((l) => Object.hasOwn(NO_DATA, l?.code)).map((l) => `${rel}: ${l.code}, ${NO_DATA[l.code]}: this is no data, not no vulnerabilities`);
