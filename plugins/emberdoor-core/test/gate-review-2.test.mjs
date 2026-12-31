@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ensureDirs, gatePolicy, policyOverride } from '../lib/emberdoor.mjs';
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
+import { MOST, TIMES, growth } from './growth.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS = path.join(HERE, '..', 'hooks');
@@ -245,10 +246,8 @@ describe('item 3: emberdoor-config-write resolves write targets, cd included', (
   test('the detector itself agrees, and is linear on a long command', () => {
     for (const command of WRITES) assert.ok(writesSwitchboard(command), command);
     for (const command of READS) assert.ok(!writesSwitchboard(command), command);
-    const long = `${'echo a; cd x; '.repeat(7000)}cat .emberdoor/config.json`;
-    const t0 = process.hrtime.bigint();
-    assert.equal(writesSwitchboard(long), false);
-    assert.ok(Number(process.hrtime.bigint() - t0) / 1e6 < 500, 'scan took over 500 ms');
+    const grows = growth((text) => assert.equal(writesSwitchboard(text), false), 'echo a; cd x; ', 98_000, { tail: 'cat .emberdoor/config.json' });
+    assert.ok(grows < MOST, `${TIMES} times the text takes ${grows.toFixed(1)} times the work`);
   });
 });
 

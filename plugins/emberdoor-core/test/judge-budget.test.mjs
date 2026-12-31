@@ -15,12 +15,12 @@ import { ON, cleanUp, project } from './helpers/decision-project.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { tokenize } from '../lib/switchboard-write.mjs';
 import { valuesOf } from '../lib/shell-values.mjs';
-import { NO_CLOCK, ROOT, STATE, askHook, askInTime, askWithWork, failing } from './shell-gate-fixture.mjs';
+import { NO_CLOCK, ROOT, STATE, askHook, askInTime, askWithWork, failing, slowness } from './shell-gate-fixture.mjs';
 import { bashShapes, many, pwshShapes } from './large-command-shapes.mjs';
 
 after(cleanUp);
 const WRITE = `echo x > ${STATE}/config.json`;
-/** Processor time, so that a busy machine does not fail the test. More than MAX_MS, so it holds on a slow one too. */
+/** Processor time on the machine of `slowness()`, so that a busy or a slow one does not fail the test. More than MAX_MS. */
 const LIMIT = 6000;
 /** What a hook may take on the clock, from hooks/hooks.json. */
 const HOOK_MS = 15_000;
@@ -43,10 +43,11 @@ describe('the steps end a judgement, not the clock', () => {
   const shapes = bashShapes(WRITE);
   const HEAVY = ['walks with a shell', 'walks in an output', 'texts with commands in quotes', 'cuts for another shell', 'find: folders times names', 'sort: options and files'];
   test('a command with too much work is refused for its steps, with the clock standing still', async () => {
+    const most = LIMIT * await slowness();
     for (const name of HEAVY) {
       const { said, steps, took } = await askWithWork(shapes[name], { load: [NO_CLOCK] });
       assert.match(said, /config-write|too large to judge as one command/, name);
-      assert.ok(steps > 1_000_000 && took <= LIMIT, `${name}: ${steps} steps, ${Math.round(took)} ms`);
+      assert.ok(steps > 1_000_000 && took <= most, `${name}: ${steps} steps, ${Math.round(took)} ms`);
     }
   });
   test('and it is answered in less than half the time a hook has', async () => {

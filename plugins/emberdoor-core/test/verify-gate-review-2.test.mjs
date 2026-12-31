@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, codeFor, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, OTHER_WORDS, NEUTRAL, SILENT } from './gate-harness.mjs';
 import { commandEvents, loadStacks, ignoredTarget } from '../lib/stacks.mjs';
 import { projectPlaces } from '../lib/project-paths.mjs';
+import { MOST, TIMES, growth } from './growth.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROWS = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'verify-gate', 'review2-commands.json'), 'utf8'));
@@ -287,18 +288,11 @@ describe('N3: documentation written after a passing run does not make it stale',
 });
 
 describe('N4: no expression is quadratic on text an agent chooses', () => {
-  // CPU time of this process, not the clock: a machine busy with other work does not count against the expression.
-  // A quadratic one needs billions of steps on 300,000 characters, so it stays far above the limit.
-  const timed = (command) => {
-    const started = process.cpuUsage();
-    commandEvents(command, { data });
-    const used = process.cpuUsage(started);
-    return (used.user + used.system) / 1000;
-  };
-  for (const [label, text] of [['key', `npm test --${'key'.repeat(100_000)}!`], ['auth', `npm test --${'auth'.repeat(75_000)}`], ['an environment name', `${'PASSWORD_'.repeat(30_000)}=x npm test`], ['an ignore-failure option', `npm test --${'ignore-'.repeat(40_000)}!`], ['an option value', `go test -run ${'('.repeat(300_000)}x`], ['a glued word', `npm test ${'a='.repeat(150_000)}`]]) {
-    test(`${label}: 300,000 characters in under 400 ms`, () => {
-      const ms = timed(text);
-      assert.ok(ms < 400, `${ms.toFixed(0)} ms`);
+  for (const [label, unit, head, tail] of [['key', 'key', 'npm test --', '!'], ['auth', 'auth', 'npm test --', ''], ['an environment name', 'PASSWORD_', '', '=x npm test'],
+    ['an ignore-failure option', 'ignore-', 'npm test --', '!'], ['an option value', '(', 'go test -run ', 'x'], ['a glued word', 'a=', 'npm test ', '']]) {
+    test(`${label}: ${TIMES} times the text, up to 190,000 characters, takes about ${TIMES} times the work`, () => {
+      const grows = growth((command) => commandEvents(command, { data }), unit, 190_000, { head, tail });
+      assert.ok(grows < MOST, `${grows.toFixed(1)} times the work`);
     });
   }
   test('the command of the review, through the hook, inside the budget', () => {

@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ensureDirs } from '../lib/emberdoor.mjs';
 import { writesSwitchboard, namesSwitchboard } from '../lib/switchboard-write.mjs';
+import { MOST, TIMES, cost, growth } from './growth.mjs';
 import { guardConfig, guardPermissions } from '../lib/profile-guard.mjs';
 
 // A temporary HOME, never the real one and never the project: the CLI refuses to apply a
@@ -344,15 +345,15 @@ describe('F3: redirections, quoting and the writers the review listed', () => {
 
 describe('T1: brace expansion is bounded', () => {
   test('more than 8 groups counts as protected, and stays fast', () => {
-    const t0 = process.hrtime.bigint();
-    assert.equal(writesSwitchboard(`echo x > ${'{a,b}'.repeat(22)}`), true);
-    assert.equal(writesSwitchboard(`echo x > .{${'a,'.repeat(49_000)}`), false);
-    assert.equal(writesSwitchboard(`echo x > .${'{'.repeat(99_000)}`), true);
-    assert.equal(writesSwitchboard(`echo x > .${'*'.repeat(99_000)}b`), false);
-    assert.equal(writesSwitchboard(`echo x > ${'${'.repeat(49_000)}`, '/tmp/x'), false);
-    assert.equal(writesSwitchboard(`echo x > .emberdoor/${'{a,b}'.repeat(8)}${'c'.repeat(99_000)}`, '/tmp/x'), true);
-    assert.equal(writesSwitchboard(`echo x > .emberdoor/${'a*'.repeat(49_000)}`, '/tmp/x'), false);
-    assert.ok(Number(process.hrtime.bigint() - t0) / 1e6 < 1000, 'brace and glob handling is not linear');
+    const groups = (n) => () => assert.equal(writesSwitchboard(`echo x > ${'{a,b}'.repeat(n)}`), true);
+    // Written out, 22 groups are 4,194,304 names.
+    assert.ok(cost(groups(22)) < Math.max(cost(groups(9)), 1) * MOST, 'the groups are written out');
+    const DOT = 'echo x > .emberdoor/';
+    for (const [head, unit, tail, protects] of [['echo x > .{', 'a,', '', false], ['echo x > .', '{', '', true], ['echo x > .', '*', 'b', false],
+      ['echo x > ', '${', '', false], [`${DOT}${'{a,b}'.repeat(8)}`, 'c', '', true], [DOT, 'a*', '', false]]) {
+      const grows = growth((text) => assert.equal(writesSwitchboard(text, '/tmp/x'), protects), unit, 99_000, { head, tail });
+      assert.ok(grows < MOST, `${head}${unit}: ${TIMES} times the text takes ${grows.toFixed(1)} times the work`);
+    }
   });
 
   test('a few groups are expanded and judged', () => {

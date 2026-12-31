@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { STATE_DIRS, namesSwitchboard } from '../lib/switchboard-write.mjs';
 import { mentionsSwitchboard } from '../lib/switchboard-reads.mjs';
 import { filledIn, valuesOf } from '../lib/shell-values.mjs';
-import { ask, failing } from './shell-gate-fixture.mjs';
+import { ask, askInTime, failing } from './shell-gate-fixture.mjs';
 
 const FILES = ['config.json', 'overrides.json', 'approvals.json'];
 const everywhere = (list) => STATE_DIRS.flatMap((d) => list.map((c) => c.replace(/\bS\b/g, `${d}/config.json`).replaceAll('D/', `${d}/`)));
@@ -78,8 +78,6 @@ test('ordinary commands with an expansion pass', async () => {
 
 test('many expansions are read in time', async () => {
   for (const part of ['${a:-', '${a[', '${(', '${', '${a:-b}', '${a:-$', '}:-', '${a:=b}']) {
-    const start = performance.now();
-    await ask(`cat notes.md > ${part.repeat(Math.floor(90_000 / part.length))}`);
-    assert.ok(performance.now() - start < 5000, part);
+    assert.ok((await askInTime(`cat notes.md > ${part.repeat(Math.floor(90_000 / part.length))}`, 5000)).ok, part);
   }
 });

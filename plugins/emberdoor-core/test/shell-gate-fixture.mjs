@@ -50,12 +50,28 @@ export async function askWithWork(command, { tool = 'Bash', load = [] } = {}) {
 }
 
 /**
- * The answer to a long command, and whether the hook used less than `limit` ms of processor time: the clock says how
- * busy the machine is as well.
+ * An ordinary command, and the processor time it takes on the Mac where the limits of these tests were written. Of 2,000
+ * characters only: a reader that became quadratic must slow the long command and not the measure it is held against.
+ */
+const [REFERENCE, REFERENCE_MS] = ['cd src && npm test; cp a.md b.md; '.repeat(60), 120];
+let slower;
+/**
+ * How many times slower this machine is than that Mac, never less than one. A runner of CI that also counts coverage needs
+ * three times as long for the same judgement, so a limit in ms alone says which machine it is.
+ */
+export const slowness = () => (slower ??= (async () => {
+  const [one, other] = [await askWithWork(REFERENCE), await askWithWork(REFERENCE)];
+  return Math.max(1, Math.min(one.took, other.took) / REFERENCE_MS);
+})());
+
+/**
+ * The answer to a long command, and whether the hook used less than `limit` ms of processor time (the clock says how busy
+ * the machine is as well), with the limit measured against the reference: a judgement is slow beside an ordinary one.
  */
 export async function askInTime(command, limit, { tool = 'Bash' } = {}) {
+  const most = limit * await slowness();
   const { said, took } = await askWithWork(command, { tool });
-  return { said, ok: took > 0 && took <= limit, took };
+  return { said, ok: took > 0 && took <= most, took };
 }
 
 /** One command that each rule of the shell gate answers. */
