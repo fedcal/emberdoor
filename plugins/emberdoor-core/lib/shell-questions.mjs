@@ -151,7 +151,8 @@ function takesAway({ name, args, cwd }, roots, seen, pwsh) {
   if (!moves && !(REMOVERS.has(name) && options.some((o) => (pwsh ? /^-r/i : /^-[A-Za-z]*[rR]|^--recursive$/).test(o)))) return false;
   // The last word of a move is where to: moving something into the project takes nothing away.
   const taken = moves && !options.some((o) => /^(?:-t|--target-directory)/.test(o)) ? operands.slice(0, args.at(-1) === null ? undefined : -1) : operands;
-  return taken.some((t) => {
+  // A folder named many times is looked up once.
+  return [...new Set(taken)].some((t) => {
     if (!path.isAbsolute(t) && cwd === null) return false;
     const at = path.resolve(cwd ?? '/', t);
     // A link is removed itself, not what it points at: only the folder above it is followed.

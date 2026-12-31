@@ -20,6 +20,8 @@ const parsed = (text) => { try { return JSON.parse(text); } catch { return undef
 
 /** Is the absolute path `file` a JSON file under `industry/` of a state folder? */
 export function isRecordFile(file) {
+  // Asked about every write of a command: a name that is not JSON is not folded letter by letter.
+  if (!/\.json$/iu.test(file)) return false;
   const parts = foldName(path.resolve(file)).split(/[\\/]+/);
   if (!parts.at(-1).endsWith('.json')) return false;
   return parts.some((name, i) => STATE_DIRS.includes(name) && parts[i + 1] === 'industry' && i + 2 < parts.length);
