@@ -22,6 +22,7 @@ const AFTER_INNER = /(?:::=|:?[-=+])/y;
 /** `2>&1` and `>/dev/null` keep nothing of what a program prints. */
 const NOT_KEPT = />&\d|>\s*\/dev\/null\b/y;
 const at = (re, text, i) => { re.lastIndex = i; return re.exec(text)?.[0].length ?? 0; };
+const heredocAt = (cmd, i) => { HEREDOC.lastIndex = i; const [, strip, delim] = HEREDOC.exec(cmd); return { strip: strip === '-', delim: delim.replace(/['"\\]/g, ''), quoted: /['"\\]/.test(delim) }; };
 /** Programs that take a text and run it as a command. */
 const TAKES_COMMAND = /^(?:.*\/)?(?:(?:ba|da|k|z)?sh|ssh|su|eval)$/;
 const quoted = (value) => `'${value.replaceAll("'", "'\\''")}'`;
@@ -98,26 +99,51 @@ class Speller {
   endOfOutput() {
     const { cmd, i } = this;
     if (cmd[i] === '`') { const end = cmd.indexOf('`', i + 1); return end === -1 ? cmd.length : end + 1; }
-    let depth = 0;
-    for (let j = i + 1; j < cmd.length; j += 1) {
-      if (cmd[j] === '\\') j += 1;
-      else if (cmd[j] === '(') depth += 1;
-      else if (cmd[j] === ')' && (depth -= 1) === 0) return j + 1;
+    const open = ['(']; // what is open: a `(`, or a `"` inside which only `$(` opens one
+    let heredocs = [];
+    for (let j = i + 2; j < cmd.length; j += 1) {
+      const ch = cmd[j];
+      const text = open.at(-1) === '"';
+      if (ch === '\\') j += 1;
+      else if (ch === '"') { if (text) open.pop(); else open.push('"'); }
+      else if (ch === '(' && (!text || cmd[j - 1] === '$')) open.push('(');
+      else if (text) continue;
+      else if (ch === ')') { open.pop(); if (!open.length) return j + 1; }
+      else if (ch === "'") j = this.endOfQuote(j);
+      else if (ch === '#' && /[\s;&|(]/.test(cmd[j - 1])) { const end = cmd.indexOf('\n', j); j = (end === -1 ? cmd.length : end) - 1; }
+      else if (ch === '<' && cmd[j + 1] === '<') {
+        if (cmd[j + 2] === '<') { j += 2; continue; }
+        const length = at(HEREDOC, cmd, j);
+        if (length) { heredocs.push(heredocAt(cmd, j)); j += length - 1; }
+      } else if (ch === '\n' && heredocs.length) { j = skipBodies(cmd, j + 1, heredocs) - 1; heredocs = []; }
     }
     return cmd.length;
+  }
+  /** The place of the `'` that closes the one at `from`, or the end; in `$'…'` a backslash keeps the next character. */
+  endOfQuote(from) {
+    const { cmd } = this;
+    if (cmd[from - 1] !== '$') { const end = cmd.indexOf("'", from + 1); return end === -1 ? cmd.length : end; }
+    let end = from + 1;
+    while (end < cmd.length && cmd[end] !== "'") end += cmd[end] === '\\' ? 2 : 1;
+    return end;
   }
 
   newline() {
     this.copy(1);
     if (!this.heredocs.length) return;
-    const end = skipBodies(this.cmd, this.i, this.heredocs);
+    const { heredocs } = this;
     this.heredocs = [];
-    const body = this.cmd.slice(this.i, end);
-    const inner = this.bodies ? read(body, { bodies: true }) : null;
-    this.out.push(inner?.text ?? body);
-    this.defaults ||= Boolean(inner?.defaults);
-    this.scripts.push(...(inner?.scripts ?? []));
-    this.i = end;
+    for (const heredoc of heredocs) {
+      const end = skipBodies(this.cmd, this.i, [heredoc]);
+      const typed = this.cmd.slice(this.i, end);
+      // Without quotes on its end word the shell takes these backslashes out before the program gets the body.
+      const body = heredoc.quoted || !this.bodies ? typed : typed.replace(/\\([$`\\\n])/g, (_, c) => (c === '\n' ? '' : c));
+      const inner = this.bodies ? read(body, { bodies: true }) : null;
+      this.out.push(inner?.text ?? body);
+      this.defaults ||= Boolean(inner?.defaults);
+      this.scripts.push(...(inner?.scripts ?? []));
+      this.i = end;
+    }
   }
 
   run() {
@@ -129,9 +155,8 @@ class Speller {
       else if (ch === "'" || (ch === '$' && next === "'")) {
         const escapes = ch === '$';
         const from = this.i + (escapes ? 2 : 1);
-        let end = from;
-        if (escapes) while (end < cmd.length && cmd[end] !== "'") end += cmd[end] === '\\' ? 2 : 1; else end = cmd.indexOf("'", from);
-        if (end === -1 || end >= cmd.length) { this.begin(); this.open = true; break; }
+        const end = this.endOfQuote(from - 1);
+        if (end >= cmd.length) { this.begin(); this.open = true; break; }
         this.begin().quoted = true;
         this.add(escapes ? decodeAnsiC(cmd.slice(from, end)) : cmd.slice(from, end), end + 1);
       } else if (ch === '"' || (ch === '$' && next === '"')) {
@@ -143,7 +168,7 @@ class Speller {
       else if (ch === '#' && !this.word) { const end = cmd.indexOf('\n', this.i); this.copy((end === -1 ? cmd.length : end) - this.i); }
       else if (ch === '<' && next === '<') {
         const length = cmd[this.i + 2] === '<' ? 0 : at(HEREDOC, cmd, this.i);
-        if (length) { const [, strip, delim] = (HEREDOC.lastIndex = this.i, HEREDOC.exec(cmd)); this.heredocs.push({ strip: strip === '-', delim: delim.replace(/['"\\]/g, '') }); }
+        if (length) this.heredocs.push(heredocAt(cmd, this.i));
         this.copy(length || (cmd[this.i + 2] === '<' ? 3 : 2));
       } else if (ch === '\n') { this.newline(); this.endPipeline(); }
       else if (ch === '|' && next === '|') { this.copy(2); this.endPipeline(); }

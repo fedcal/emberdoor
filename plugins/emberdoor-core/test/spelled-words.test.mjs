@@ -27,7 +27,12 @@ describe('each rule reads each of its words, however it is quoted', () => {
   });
   test('in a command inside another', async () => {
     const [, first] = same('rm').slice(4);
-    const all = [`sudo ${first} -rf x`, `echo $(${first} -rf x)`, `a && ${first} -rf x`, `bash -c "${first.replace('$', '\\$')} -rf x"`, `sh <<'E'\n${first} -rf x\nE`, `eval ${first} -rf x`, `x="$(date +"%H")"; ${first} -rf x`, `echo it\\'s; ${first} -rf x`];
+    const all = [`sudo ${first} -rf x`, `echo $(${first} -rf x)`, `a && ${first} -rf x`, `bash -c "${first.replace('$', '\\$')} -rf x"`, `sh <<'E'\n${first} -rf x\nE`, `sh <<E\n${first.replaceAll('$', '\\$')} -rf x\nE`, `cat <<A; sh <<E\na\nA\n${first.replace('$', '\\$')} -rf x\nE`, `eval ${first} -rf x`, `x="$(date +"%H")"; ${first} -rf x`, `echo it\\'s; ${first} -rf x`];
+    assert.deepEqual(await failing(all, (said) => !said.includes('`rm-recursive-force`')), []);
+  });
+  test('after a message kept in a heredoc, whatever quotes the message holds', async () => {
+    const messages = ["it's", 'say "a', 'a :) b', "it's (a", 'plain'];
+    const all = messages.flatMap((m) => [same('rm')[5], same('rm')[6]].flatMap((w) => [`git commit -m "$(cat <<'E'\n${m}\nE\n)" && ${w} -rf x`, `git commit -m "$(cat <<'E'\n${m}\nE\n)"\n${w} -rf x`]));
     assert.deepEqual(await failing(all, (said) => !said.includes('`rm-recursive-force`')), []);
   });
   test('the questions about ordinary work', async () => {
@@ -39,14 +44,16 @@ test('ordinary commands with such quotes keep their answer', async () => {
   const all = ["printf $'a\\tb\\n'", "printf $'Use\\n\\ngit push --force\\n'", "IFS=$'\\n' read -r -d '' a", "while IFS=$'\\t' read -r a b; do echo \"$a\"; done < docs/f", "grep -n $'chmod\\t777' docs/f", "grep $'\\t' docs/f | sort -t$'\\t' -k2", "rg $'git\\tfilter-branch' docs",
     "awk -F$'\\t' '{print $1}' docs/f", "git commit -m $'feat: a\\n\\ngit push --force is refused'", "git add -A && git commit -m $'feat: a\\n\\ngit push --force is refused\\nchmod\\t777 too'", "gh pr create --title a --body $'a\\n\\ngit push --force'", 'rm -r "${DIR:-build}"', 'rm -f ${F:-a.txt}', '"${PYTHON:-python3}" -m pytest',
     'git push ${REMOTE:-origin} work', 'chmod ${MODE:-755} a', 'curl ${URL:-https://a} | jq .', 'git reset --hard ${REF:-HEAD}', 'git clean -n', "tr $'\\n' ' ' < docs/f", "echo $'\\e[31mred\\e[0m'", 'cp a "docs/${NAME:-b}.txt"', "sed -n '1,5p' docs/f",
-    'docker build -t $REGISTRY/$ORG/$APP .', 'curl "https://$HOST/$VERSION/$ID"', 'git push "$REMOTE" "$BRANCH"', '"$BIN" --force -r x', 'rm -r "$TMP"', '$SUDO rm -r build', 'git reset --hard "${SHA:-HEAD}"', 'for f in "${FILES[@]}"; do cat "$f"; done', 'export PATH="${HOME}/bin:${PATH:+:$PATH}"', 'test -n "${CI:-}" || npm test', 'git -C "${ROOT:-.}" status --short'];
+    'docker build -t $REGISTRY/$ORG/$APP .', 'curl "https://$HOST/$VERSION/$ID"', 'git push "$REMOTE" "$BRANCH"', '"$BIN" --force -r x', 'rm -r "$TMP"', '$SUDO rm -r build', 'git reset --hard "${SHA:-HEAD}"', 'for f in "${FILES[@]}"; do cat "$f"; done', 'export PATH="${HOME}/bin:${PATH:+:$PATH}"', 'test -n "${CI:-}" || npm test', 'git -C "${ROOT:-.}" status --short',
+    `git commit -m "$(cat <<'E'\nfix: it's done\n\nThe text says $'x' and \${A:-b}\nE\n)" && git push origin work`, `gh pr create --title a --body "$(cat <<'E'\nIt's "a\n- 'npm test' passes\nE\n)"`];
   assert.deepEqual(await failing(all, (said) => said !== ''), []);
 });
 
 describe('spelledOut', () => {
   const read = (command) => spelledOut(command, { harmless: onlyPrints })[0] ?? command;
   test('joins the pieces of a word, and quotes one that needs it', () => {
-    for (const [typed, spelled] of [['a"b"\'c\'$\'\\x64\' e', 'abcd e'], ["a $'b c'", "a 'b c'"], ['a "it\'s"', 'a "it\'s"'], ["a it\\'s", "a 'it'\\''s'"], ['a \\\nb', 'a b'], ['a "$X/b" "$(c "d")"', 'a "$X/b" "$(c "d")"'], ['${A:-${B:-c}}d', 'cd'], ['${${A}:-c} d', 'c d'], ["'${A:-c}' d", "'${A:-c}' d"], ['${A%.js} ${#A} ${${A}}', '${A%.js} ${#A} ${${A}}'], ["$'ab\\0c' d", 'ab d']]) {
+    for (const [typed, spelled] of [['a"b"\'c\'$\'\\x64\' e', 'abcd e'], ["a $'b c'", "a 'b c'"], ['a "it\'s"', 'a "it\'s"'], ["a it\\'s", "a 'it'\\''s'"], ['a \\\nb', 'a b'], ['a "$X/b" "$(c "d")"', 'a "$X/b" "$(c "d")"'], ['${A:-${B:-c}}d', 'cd'], ['${${A}:-c} d', 'c d'], ["'${A:-c}' d", "'${A:-c}' d"], ['${A%.js} ${#A} ${${A}}', '${A%.js} ${#A} ${${A}}'], ["$'ab\\0c' d", 'ab d'],
+      ['"$(a "b)" $(c \')\') # )\n)" \'d\'', '"$(a "b)" $(c \')\') # )\n)" d'], ['"$(a "$(b ")")")" \'d\'', '"$(a "$(b ")")")" d'], ["\"$(a $'\\')')\" 'd'", "\"$(a $'\\')')\" d"]]) {
       assert.equal(read(typed), spelled, typed);
     }
   });
@@ -62,7 +69,7 @@ describe('spelledOut', () => {
 describe('a long command', () => {
   const shapes = (size) => Object.fromEntries(Object.entries({
     'quotes': "$'a\\x41' \"b\"c ", 'pieces of one word': "'a'\"b\"$'c'", 'default values': '${A#:-b} ', 'default values, one in the other': '${A:-', 'variables': '${A#}"$B"c ', 'open variables': '"${${',
-    'outputs in quotes': '"$(a "b")" ', 'commands': "'a#';", 'heredocs': "cat <<'E'\n'a' b\nE\n", 'open quotes': "\\' \" ", 'comments': "'a' # '\n", 'messages': "git commit -m $'a\\n#';",
+    'outputs in quotes': '"$(a "b")" ', 'outputs never closed': '"$(a "b" ', 'heredocs in outputs': '"$(a <<E\n\'b (\nE\n)" ', 'commands': "'a#';", 'heredocs': "cat <<'E'\n'a' b\nE\n", 'open quotes': "\\' \" ", 'comments': "'a' # '\n", 'messages': "git commit -m $'a\\n#';",
   }).map(([name, unit]) => [name, many(unit, size)]));
   const cost = (text) => Math.min(...[1, 2, 3].map(() => { const at = process.cpuUsage(); spelledOut(text, { harmless: onlyPrints }); const { user, system } = process.cpuUsage(at); return (user + system) / 1000; }));
   const TIMES = 8;

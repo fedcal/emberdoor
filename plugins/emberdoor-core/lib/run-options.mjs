@@ -233,7 +233,7 @@ export function everyCommand(command, { pwsh = false, quotedOnly = false } = {})
     const read = shell.get(text) ?? text;
     const inner = pwsh ? [] : nestedCommands(read).filter((n) => !quotedOnly || n.quoted || n.around).map((n) => n.text);
     // With `quotedOnly` the caller takes quotes off by itself, and needs no more than the default values.
-    const spelled = pwsh ? [] : nestedCommands(read).flatMap((n) => spelledOut(n.text, { defaults: quotedOnly, harmless: onlyPrints }));
+    const spelled = pwsh ? [] : [{ text: read }, ...nestedCommands(read)].flatMap((n) => spelledOut(n.text, { defaults: quotedOnly, harmless: onlyPrints }));
     for (const found of [...inner, ...optionCommands(read), ...spelled]) all.add(found);
   }
   return [...all];
