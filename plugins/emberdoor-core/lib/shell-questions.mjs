@@ -22,6 +22,7 @@ import { commitSubject } from './commit-message.mjs';
 import { commitPlace, gitFolders, isFolder, knowsBranch } from './default-branch.mjs';
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
+import { PLAIN_READERS } from './read-only-commands.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
 import { targetFolders } from './shell-tokens.mjs';
 import { commandName, resolveAgainst } from './switchboard-write.mjs';
@@ -31,6 +32,9 @@ import { FOLD_CASE } from './write-rules.mjs';
 export const DISCARD = 'git-discard-work';
 export const COMMIT = 'git-commit-default-branch';
 export const REMOVAL = 'project-folder-removal';
+
+/** Commands that write no file unless the shell sends their output to one. */
+const WRITES_NO_FILE = new Set([...PLAIN_READERS, 'echo', 'printf', 'cd', 'pwd', 'true', 'test', '[', 'export', 'set', 'sleep']);
 
 export const UNWATCHED = 'In a session that nobody watches, this question is a refusal.';
 
@@ -180,18 +184,18 @@ export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false,
   const real = roots.map((r) => same(realPlace(r, seen) ?? r));
   const branches = new Branches();
   let untold = false;
-  let files = true;
+  let files = true; // nothing so far can have written a file, so the message in one is the one that is committed
   const commits = [];
   for (const placed of placedCommands(command, cwd, { pwsh })) {
-    files &&= !placed.writes?.length;
     if (!found.has(REMOVAL) && takesAway(placed, real, seen, pwsh)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
     const call = commandName(placed.name) === 'git' ? gitCall(placed) : null;
+    files &&= !placed.writes?.length && (Boolean(call) || WRITES_NO_FILE.has(commandName(placed.name)));
     if (!call) continue;
     branches.follow(call);
     const lost = discards(call);
     if (lost && !found.has(DISCARD)) found.set(DISCARD, { gate: DISCARD, why: DISCARD_WHY[lost], level: 'ask' });
     if (call.sub !== 'commit' || commitsNothing(call.args)) continue;
-    commits.push(call);
+    commits.push({ ...call, files });
     if (commitLevel === 'off' || found.has(COMMIT)) continue;
     const { state, branch } = branches.place(call.cwd);
     if (state === 'default') found.set(COMMIT, { gate: COMMIT, why: COMMIT_WHY(shownBranch(branch)), level: commitLevel });
@@ -199,7 +203,7 @@ export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false,
   }
   // With two commits, a here-document does not say which of them it belongs to.
   const text = commits.length === 1 ? typed : '';
-  return { questions: [...found.values()], untold, subjects: commits.map(({ args, cwd: at }) => commitSubject({ args, command: text, cwd: at, files })).filter(Boolean) };
+  return { questions: [...found.values()], untold, subjects: commits.map(({ args, cwd: at, files: told }) => commitSubject({ args, command: text, cwd: at, files: told })).filter(Boolean) };
 }
 
 /** The name of a branch is text from outside: only its usual characters reach the message. */

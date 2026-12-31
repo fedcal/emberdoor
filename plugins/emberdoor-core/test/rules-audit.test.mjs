@@ -49,6 +49,11 @@ describe('ten labelled rules', () => {
     assert.deepEqual([found.class, found.gate], ['enforced', 'rule:no-generated']);
   });
 
+  test('a rule that names two things is enforced only when both are stopped', () => {
+    const rules = '- Never edit `package-lock.json` or `docs/a.md`.\n- Never edit `docs/a.md` or `package-lock.json`.\n- Never edit `package-lock.json` or `yarn.lock`.\n';
+    assert.deepEqual(json(project(rules)).data.rules.map((r) => r.class), ['not-enforced', 'not-enforced', 'enforced']);
+  });
+
   test('with enforcement off nothing is enforced', () => {
     assert.equal(json(project(TEN, { config: { enforcement: 'off' } })).data.counts.enforced, 0);
   });

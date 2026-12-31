@@ -70,6 +70,29 @@ describe('through the shell gate', () => {
     assert.ok(noted(await runShell(root, `git -C ${root} commit --file=bad.txt`)));
   });
 
+  test('a file that the same command writes is not read: it does not hold the message yet', async () => {
+    fs.writeFileSync(path.join(root, 'later.txt'), 'changes\n');
+    assert.ok(noted(await runShell(root, 'git commit -F later.txt')), 'read when nothing writes it');
+    for (const c of ['echo "feat: add it" > later.txt && git commit -F later.txt', "printf 'fix: x' | tee later.txt; git commit -F later.txt", 'cp ../m.txt later.txt && git commit --file=later.txt']) {
+      assert.equal(noted(await runShell(root, c)), false, c);
+    }
+    for (const c of ['git add -A && git commit -F later.txt', 'git commit -F later.txt && rm later.txt', 'cat later.txt; git commit -F later.txt', `cd ${root} && git commit -F later.txt`]) assert.ok(noted(await runShell(root, c)), c);
+  });
+
+  test('a project inside another keeps the stricter of the two settings', async () => {
+    const inside = async (outer, inner) => {
+      const top = repo({ config: { commitMessage: outer } });
+      const cwd = path.join(top, 'inner');
+      fs.mkdirSync(path.join(cwd, '.emberdoor'), { recursive: true });
+      fs.writeFileSync(path.join(cwd, '.emberdoor', 'config.json'), JSON.stringify({ commitMessage: inner }));
+      const r = await runShell(top, 'git commit -m "changes"', { cwd });
+      return outcome(r).decision === 'none' ? (noted(r) ? 'warn' : 'off') : outcome(r).decision;
+    };
+    for (const [outer, inner, wanted] of [['deny', 'off', 'deny'], ['off', 'deny', 'deny'], ['warn', 'off', 'warn'], ['off', 'warn', 'warn'], ['off', 'off', 'off']]) {
+      assert.equal(await inside(outer, inner), wanted, `${outer} outside, ${inner} inside`);
+    }
+  });
+
   test('the key switches it off, or makes it a refusal, and an override lifts the refusal', async () => {
     assert.equal(noted(await runShell(repo({ config: { commitMessage: 'off' } }), 'git commit -m "changes"')), false);
     const strict = await runShell(repo({ config: { commitMessage: 'deny' } }), 'git commit -m "changes"');
