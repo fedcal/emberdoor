@@ -238,7 +238,7 @@ export function extractDeclarations(css, { lineComments = false, lines = false, 
   let depth = 0; // parentheses, so that `;` inside url(data:...) does not end a declaration
   let quote = null;
   let line = 1;
-  let began = 1;
+  let began = 0; // the line of the first character of this declaration; 0 before it
   const declare = () => {
     const m = /^\s*(-{0,2}[a-zA-Z_][a-zA-Z0-9_-]*)\s*:\s*([\s\S]+?)\s*$/.exec(buf);
     if (m) {
@@ -253,16 +253,17 @@ export function extractDeclarations(css, { lineComments = false, lines = false, 
       out.push({ selector, conditions, name: m[1], value: m[2].replace(/\s*!important$/i, ''), ...(/!important$/i.test(m[2]) ? { important: true } : {}), ...(lines ? { line: began } : {}) });
     }
     buf = '';
+    began = 0;
   };
   for (const c of stripComments(css, lineComments)) {
-    if (!buf.trim() && c.trim()) began = line;
+    if (!began && c.trim()) began = line;
     if (c === '\n') line += 1;
     if (quote) { buf += c; if (c === quote) quote = null; continue; }
     if (c === '"' || c === "'") { quote = c; buf += c; continue; }
     if (c === '(') depth += 1;
     if (c === ')') depth = Math.max(0, depth - 1);
-    if (depth === 0 && c === '{') { stack.push(buf.trim().replace(/\s+/g, ' ')); buf = ''; }
-    else if (depth === 0 && c === '}') { declare(); stack.pop(); }
+    if (depth === 0 && c === '{') { stack.push(buf.trim().replace(/\s+/g, ' ')); buf = ''; began = 0; }
+    else if (depth === 0 && c === '}') { declare(); stack.pop(); began = 0; }
     else if (depth === 0 && c === ';') declare();
     else buf += c;
   }
