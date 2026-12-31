@@ -232,8 +232,16 @@ describe('what is not recorded', () => {
 
   test('without an adapter nothing is guessed: unsupported, exit 2, nothing written', async () => {
     await open();
-    const r = await reconcile(p.ctx(p.clone(), { http: {} }), all);
+    const r = await reconcile(p.ctx(p.clone(), { http: { adapters: { facts: { tracker: {}, forge: {}, ci: {} } } } }), all);
     assert.deepEqual([r.exitCode, r.verdict], [2, 'unsupported']);
+    assert.deepEqual(p.record(), {});
+  });
+
+  test('with the adapters that are shipped, a tracker that none of them reads is not known: exit 2, nothing written', async () => {
+    await open();
+    // Without `baseUrl` this would ask the real platform.
+    const r = await reconcile(p.ctx(p.clone(), { http: { client: { baseUrl: p.server.url } } }), all);
+    assert.equal(r.exitCode, 2, JSON.stringify(r));
     assert.deepEqual(p.record(), {});
   });
 });
