@@ -7,11 +7,37 @@ import { clean } from './query.mjs';
 import { CouldNotMeasure } from './scope.mjs';
 
 const web = () => import('./outward/web.mjs');
+const programs = () => import('./outward/programs.mjs');
+const local = () => import('./local-files.mjs');
 /** command: [module, function, least names, most names, options with a value, flags] */
 export const MORE = Object.freeze({
+  // may open a connection, or start a program that does
   add: [web, 'add', 1, 1],
   'check-update': [web, 'checkUpdate', 0, 0],
+  read: [() => import('./outward/model.mjs'), 'read', 1, 20],
+  push: [() => import('./outward/push.mjs'), 'push', 1, 1],
+  schema: [programs, 'schema', 0, 0],
+  'export-shortcut': [programs, 'exportShortcut', 1, 1],
+  clone: [programs, 'clone', 2, 2, ['branch']],
+  transcribe: [programs, 'transcribe', 1, 1, ['model']],
+  // never do
+  cypher: [() => import('./notes.mjs'), 'cypher', 0, 0, ['name']],
+  vault: [() => import('./notes.mjs'), 'vault', 1, 1],
+  together: [() => import('./together.mjs'), 'together', 2, 20, ['every'], ['watch']],
+  save: [() => import('./saved.mjs'), 'save', 0, 0, ['question', 'answer', 'file', 'result']],
+  lessons: [() => import('./saved.mjs'), 'lessons', 0, 0],
+  instructions: [local, 'instructions', 0, 0, [], ['remove']],
+  tools: [local, 'find', 1, 2, [], ['break-system-packages']],
+  'merge-driver': [local, 'mergeDriver', 0, 0, [], ['remove']],
+  'merge-files': [local, 'mergeFiles', 3, 3],
+  'hook-check': [() => import('./more.mjs'), 'hookCheck', 0, 0],
 });
+export const LOCAL_ONLY = Object.freeze(['cypher', 'vault', 'together', 'save', 'lessons', 'instructions', 'merge-driver', 'merge-files', 'hook-check']);
+
+export function hookCheck(root, args, options, { out }) {
+  out('hook-check does nothing: it is here so that a script written for another tool does not fail');
+  return 0;
+}
 
 function parse(argv, [, , least, most, values = [], flags = []]) {
   const args = [];
@@ -38,8 +64,10 @@ function parse(argv, [, , least, most, values = [], flags = []]) {
  */
 export async function runMore(argv, { out, projectRoot, seam = {} }) {
   try {
-    const row = MORE[argv[0]];
-    const { args, options } = parse(argv.slice(1), row);
+    const asked = MORE[argv[0]];
+    const { args, options } = parse(argv.slice(1), asked);
+    // `tools find` looks at this machine; `tools install` starts a program that connects.
+    const row = argv[0] === 'tools' && args[0] === 'install' ? [programs, 'install'] : asked;
     const root = projectRoot(options.root);
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new CouldNotMeasure('--root is not a folder');
     return await (await row[0]())[row[1]](root, args, options, { out: (s) => out(clean(s)), seam });

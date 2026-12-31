@@ -9,7 +9,11 @@ export const estimateTokens = (text) => (text ? Math.ceil(text.length / 4) : 0);
 // eslint-disable-next-line no-control-regex
 export const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ');
 
-const words = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/** Words of any script. A script written without spaces is cut by the segmenter of Node, which needs no package. */
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const segmenter = new Intl.Segmenter('und', { granularity: 'word' });
+const words = (s) => s.normalize('NFKC').replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1 $2').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean)
+  .flatMap((w) => (NO_SPACES.test(w) ? [...segmenter.segment(w)].filter((x) => x.isWordLike).map((x) => x.segment) : [w]));
 const label = (n) => n.path ?? n.name;
 
 /**
@@ -25,6 +29,8 @@ export function match(graph, text, { kinds = null } = {}) {
     (n) => n.path !== undefined && n.path.endsWith(`/${text}`) && n.kind !== 'heading',
     (n) => n.name.toLowerCase() === low,
     (n) => want !== '' && words(n.name).join(' ') === want,
+    // Where no space parts the words, a query for one of them must find the name that holds it.
+    (n) => NO_SPACES.test(want) && ` ${words(n.name).join(' ')} `.includes(` ${want} `),
   ];
   for (const rule of rules) {
     const hits = pool.filter(rule);
@@ -70,10 +76,13 @@ export function links(graph, node, direction, kinds) {
     .sort((a, b) => (a.edge.evidence.path < b.edge.evidence.path ? -1 : a.edge.evidence.path > b.edge.evidence.path ? 1 : a.edge.evidence.line - b.edge.evidence.line));
 }
 
+/** Beside the basis, never instead of it: ` confidence 0.7 (assigned by a model)`. Nothing for an edge with no number. */
+export const sureness = (edge) => (edge.confidence ? ` confidence ${Number(edge.confidence.value.toFixed(2))} (assigned by ${edge.confidence.assignedBy === 'model' ? 'a model' : `the ${edge.confidence.assignedBy}`})` : '');
+
 /** `path:line  kind  name  [basis]`: where it was read, and the other end when that is another file. */
 export const line = ({ edge, other }) => {
   const name = label(other) === edge.evidence.path ? '' : `  ${label(other)}`;
-  return clean(`${edge.evidence.path}:${edge.evidence.line}  ${edge.kind}${name}  [${edge.basis}]${edge.typeOnly ? ' type-only' : ''}`);
+  return clean(`${edge.evidence.path}:${edge.evidence.line}  ${edge.kind}${name}  [${edge.basis}]${edge.typeOnly ? ' type-only' : ''}${sureness(edge)}`);
 };
 
 /**

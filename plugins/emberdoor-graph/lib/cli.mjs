@@ -42,6 +42,25 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
   --root <dir>   --budget <tokens, estimated; not with --json>   --depth <n>   --json
   --live         build in memory and answer from that; stores nothing, needs no stored graph
   --allow-stale  answer from the stored graph although the tree changed
+  --confidence   a number beside each basis, and who assigned it
+  --html         accepted for scripts written for another tool; it does nothing
+
+also, with the command first on the line:
+  cypher [--name <project>]          the graph as Cypher statements on standard output
+  vault <new folder>                 one note per node, linked to each other
+  together <folder> <folder>... [--watch] [--every <seconds>]
+                                     one graph over several folders, on this machine
+  save --question <text> --answer <text> [--file <file>] [--result useful|dead-end], lessons
+                                     keep an answer, and what several teach, as memory candidates
+  instructions, merge-driver [--remove]
+                                     show a change to CLAUDE.md, or to the git settings of this clone, and ask
+  tools find                         look for the programs below and keep their paths
+off until a person turns each on for one destination (graph.outward in the settings), and asked:
+  add <address>   check-update   read <file>...   push neo4j|falkordb   schema   export-shortcut <file>
+  clone <address> <new folder> [--branch <name>]   tools install whisper [--break-system-packages]
+starts a program of yours: transcribe <file> [--model <name>]
+
+support the project: https://github.com/fedcal/emberdoor
 
 exit 0 answered | 1 no match, ambiguous, stale, or a file that is not in the graph | 2 could not measure, which
 includes finding nothing while a place that may hold a use of the file was not read or not followed
@@ -51,7 +70,7 @@ An empty answer never means that nothing uses the file: search the text before y
 
 const LISTED = 10;
 const some = (list) => list.slice(0, LISTED).map(clean).join(', ') + (list.length > LISTED ? `, … ${list.length - LISTED} more` : '');
-const FLAGS = { '--allow-stale': 'allowStale', '--json': 'json', '--check': 'check', '--full': 'full', '--live': 'live', '--show-skipped': 'showSkipped', '--help': 'help', '-h': 'help' };
+const FLAGS = { '--allow-stale': 'allowStale', '--json': 'json', '--check': 'check', '--full': 'full', '--live': 'live', '--show-skipped': 'showSkipped', '--confidence': 'confidence', '--html': 'html', '--help': 'help', '-h': 'help' };
 const VALUES = { '--root': 'root', '--budget': 'budget', '--depth': 'depth' };
 
 function parse(argv) {
@@ -225,6 +244,14 @@ const searchCommand = (graph, root) => (files) => {
   return graph.build.ignoreRules === 'git' ? `git -C ${quoted(root)} grep --untracked -nF ${words}${left}` : `grep -rnF ${words} ${quoted(root)}${left}`;
 };
 
+/**
+ * `--confidence`: a number on every edge that has none, assigned by this program and called so. It is one divided by the
+ * number of files that fit, so 1 for an edge; it is no measure of whether the import runs. A model's number stays.
+ */
+const numbered = (graph) => ({ ...graph, edges: graph.edges.map((e) => (e.confidence ? e : { ...e, confidence: { value: 1, assignedBy: 'program' } })) });
+const possibleOnes = (state, o) => (state.fresh ? state.open.filter((x) => x.files) : [])
+  .map((x) => (o.confidence ? { ...x, why: `${x.why}; confidence ${Number((1 / x.files.length).toFixed(2))}, assigned by the program: ${x.files.length} file(s) fit` } : x));
+
 function ask(root, settings, command, o, out) {
   const texts = names(root, o.args.slice(1));
   if (!texts.length && command === 'impact') { out('no changed file'); return 0; }
@@ -237,9 +264,9 @@ function ask(root, settings, command, o, out) {
     return 2;
   }
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
-  const graph = state.fresh ? state.built : state.stored;
+  const graph = o.confidence ? numbered(state.fresh ? state.built : state.stored) : state.fresh ? state.built : state.stored;
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
-  const result = answer(graph, command, texts, { places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
+  const result = answer(graph, command, texts, { places, search: searchCommand(graph, root), maybe: possibleOnes(state, o), budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));

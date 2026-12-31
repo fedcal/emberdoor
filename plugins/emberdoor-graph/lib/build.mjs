@@ -25,6 +25,7 @@ export const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /** `%`, `#` and `~` separate the parts of an id, so inside a part they are written as codes. */
 const part = (s) => s.normalize('NFC').replace(/[%#~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 export const fileId = (rel) => `file:${ROOT_ID}/${part(rel)}`;
+export const conceptId = (name) => `concept:${ROOT_ID}/${part(name.replace(/^[/\\]+/, '') || '-')}`;
 
 /** Names are free text; a graph string never looks like an absolute path. */
 const safeName = (name) => {
@@ -155,6 +156,9 @@ function relate(file, extracted, tree, check) {
   return finish();
 }
 
+/** The node of one file as scan() gives it. */
+export const fileNode = (f) => ({ id: fileId(f.rel), kind: 'file', path: f.rel, name: safeName(path.posix.basename(f.rel)), bytes: f.bytes, sha256: f.sha256, ...(f.binary ? { binary: true } : {}) });
+
 /** Directories are met many times and packages by many files; a file or a heading must be new. */
 function nodeSet() {
   const nodes = new Map();
@@ -172,7 +176,7 @@ function structure(read, add, sources) {
   const edges = new Map();
   for (const f of read) {
     let child = f.path;
-    let childId = add({ id: fileId(f.path), kind: 'file', path: f.path, name: safeName(path.posix.basename(f.path)), bytes: f.bytes, sha256: f.sha256, ...(f.binary ? { binary: true } : {}), ...(sources.has(f.path) ? { sourceUrl: sources.get(f.path) } : {}) });
+    let childId = add({ ...fileNode({ ...f, rel: f.path }), ...(sources.has(f.path) ? { sourceUrl: sources.get(f.path) } : {}) });
     while (child.includes('/')) {
       const dir = path.posix.dirname(child);
       const id = add({ id: `directory:${ROOT_ID}/${part(dir)}`, kind: 'directory', path: dir, name: safeName(path.posix.basename(dir)) });

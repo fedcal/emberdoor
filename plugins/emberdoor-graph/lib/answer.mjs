@@ -1,6 +1,6 @@
 /** Turns a question into the lines of its answer, with a note for everything that could make it incomplete. */
 import fs from 'node:fs';
-import { match, suggest, candidates, links, line, withinBudget, clean } from './query.mjs';
+import { match, suggest, candidates, links, line, withinBudget, clean, sureness } from './query.mjs';
 import { impact, neighbours, shortestPath } from './impact.mjs';
 import { HARMLESS, ext } from './concerns.mjs';
 
@@ -126,7 +126,7 @@ function outline(graph, node, budget) {
 
 const labels = (graph) => { const names = new Map(graph.nodes.map((n) => [n.id, n.path ?? n.name])); return (id) => names.get(id); };
 /** `distance  path:line  kind  target  [basis]`: the file that would feel the change, and the line that says why. */
-const step = (label, after = '') => ({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${e.kind}  ${label(e.to)}  [${e.basis}${e.basis === 'possible' ? `: ${e.why}` : after}]${e.typeOnly ? ' type-only' : ''}`);
+const step = (label, after = '') => ({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${e.kind}  ${label(e.to)}  [${e.basis}${e.basis === 'possible' ? `: ${e.why}` : after}]${e.typeOnly ? ' type-only' : ''}${sureness(e)}`);
 
 /** A path the import `base` would have found, had the file been there. */
 const wouldBe = (base, file) => file === base || (file.startsWith(`${base}.`) && !file.slice(base.length).includes('/')) || file.startsWith(`${base}/index.`);
@@ -256,7 +256,7 @@ export function answer(graph, command, texts, { budget, depth = Infinity, dangli
       return { code: 2, lines: withinBudget(head, possible.map(possibleRow), notes, budget, keep), results: [], possible, notes: [...head, ...notes, ...keep] };
     }
     const label = labels(graph);
-    const rows = steps.map(({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${label(e.from)}  ${e.kind}  ${label(e.to)}  [${e.basis}]`));
+    const rows = steps.map(({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${label(e.from)}  ${e.kind}  ${label(e.to)}  [${e.basis}]${sureness(e)}`));
     const notes = caveats(graph, [node]);
     return { code: 0, lines: withinBudget([], [...rows, ...possible.map(possibleRow)], notes, budget), results: steps, possible, notes };
   }
