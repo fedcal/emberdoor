@@ -1,0 +1,15 @@
+{
+  "plugin": "emberdoor-procurement",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    { "id": "see-renewals-in-time", "title": "Know which supplier renews and decide before the notice period runs out", "driver": "H", "source": "ROADMAP.md, M29", "covered": true,
+      "assets": [{ "type": "check", "path": "registers/vendors.json" }, { "type": "skill", "path": "skills/keep-vendors/SKILL.md" }], "tests": ["test/vendors.test.mjs"] },
+    { "id": "match-sub-processors", "title": "Check that each sub-processor a privacy document names has a data processing agreement", "driver": "R", "source": "ROADMAP.md, M29", "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/dpa-check.mjs" }], "tests": ["test/vendors.test.mjs"] },
+    { "id": "add-up-spend-and-credits", "title": "Add up spend by supplier and category, and work out service credits", "driver": "H", "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-033", "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/vendor-score.mjs" }, { "type": "check", "path": "registers/service-terms.json" }], "tests": ["test/vendors.test.mjs"] },
+    { "id": "list-ict-contracts-of-a-financial-entity", "title": "List the ICT contracts of a financial entity and those behind a critical function", "driver": "R", "source": "ROADMAP.md, M29", "covered": true,
+      "assets": [{ "type": "check", "path": "registers/ict-arrangements.json" }], "tests": ["test/vendors.test.mjs"] }
+  ]
+}

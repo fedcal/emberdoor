@@ -414,6 +414,29 @@
       "note": "Packs are JSON files under the plugin; the project profile chooses which apply."
     }
   },
+  "emberdoor-procurement": {
+    "summary": "emberdoor-procurement is a plugin that keeps one list of suppliers with owner, data, agreement, renewal and notice, and names the ones that need a decision now.",
+    "forWho": [
+      "A subscription renewed and nobody had decided to keep it.",
+      "You must publish a list of sub-processors and cannot say which of them signed a data processing agreement.",
+      "A service was down and nobody checked what the contract gives back."
+    ],
+    "notFor": [
+      "Choosing a technology or a product. `evaluate-technology` in `emberdoor-research` does that.",
+      "Reading a contract against your positions. `review-contract` in `emberdoor-legal` does that.",
+      "Cancelling, paying or claiming a credit. A person does."
+    ],
+    "example": {
+      "skill": "emberdoor-procurement:keep-vendors",
+      "text": "Check the list against two exports. The answer names each renewal inside its own notice period, each supplier you pay with no row, and the credit your recorded terms give for a month below the service level."
+    },
+    "limits": [
+      "It sees only the suppliers in the list, in the privacy document and in the exports you give it.",
+      "The sub-processor check reads tables and lists in Markdown, not prose, and matches names, not agreements.",
+      "The list for a financial entity is a working list, not the official register with its templates."
+    ],
+    "config": { "keys": ["procurement.categories"], "note": "Without it any category is accepted." }
+  },
   "emberdoor-people": {
     "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and names what is missing.",
     "forWho": [

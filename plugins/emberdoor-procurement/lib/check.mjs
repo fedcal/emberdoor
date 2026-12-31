@@ -1,0 +1,77 @@
+/**
+ * What the scripts of this plugin share: arguments, an export of the project read whole, and one answer.
+ * 0 nothing found, 1 something found, 2 could not measure. 2 wins over 1, as in `emberdoor register check`,
+ * and what was found is still printed. Node standard library only.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const MAX_BYTES = 20_000_000;
+
+/** `--name value` for each name in `values`, `--name` for each in `flags`. Anything else is an error, never ignored. */
+export function args(argv, { values = [], flags = [] }) {
+  const out = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const name = argv[i].startsWith('--') ? argv[i].slice(2) : null;
+    if (flags.includes(name)) out[name] = true;
+    else if (values.includes(name) && argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) { out[name] = argv[i + 1]; i += 1; } else return { error: `does not know ${JSON.stringify(argv[i])}, or its value is missing` };
+  }
+  return out;
+}
+
+/** The text of a file inside the project, or why it was not read. A link that leads outside is refused. */
+export function projectText(root, rel) {
+  let file;
+  try { file = fs.realpathSync(path.resolve(root, rel)); } catch { return { error: `${rel} does not exist` }; }
+  if (!file.startsWith(fs.realpathSync(root) + path.sep)) return { error: `${rel} is outside the project` };
+  const stat = fs.statSync(file);
+  if (!stat.isFile() || stat.size > MAX_BYTES) return { error: `${rel} is not a file of at most ${MAX_BYTES} bytes` };
+  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  return text.trim() ? { text } : { error: `${rel} is empty` };
+}
+
+/** An export as { rows } with the columns it must have, or { error }. The separator is read from the header. */
+export function csvExport(kernel, root, rel, need) {
+  const read = projectText(root, rel);
+  if (read.error) return read;
+  const head = read.text.split(/\r?\n|\r/, 1)[0];
+  const parsed = kernel.parseCsv(read.text, { header: true, delimiter: !head.includes(',') && head.includes(';') ? ';' : ',' });
+  if (!parsed.ok) return { error: `${rel}: ${parsed.detail ?? parsed.reason}` };
+  const absent = need.filter((c) => !parsed.header.includes(c));
+  if (absent.length) return { error: `${rel} has no column ${absent.join(', ')}` };
+  return parsed.value.length ? { rows: parsed.value } : { error: `${rel} has no row of data` };
+}
+
+/** A plain decimal, or null: 1.500 and 1,5 are read as written, and "1,500.00" is nobody's guess. */
+export const decimal = (s) => (/^-?\d+(\.\d+)?$/.test(String(s).trim()) ? Number(s) : null);
+
+/** Names compared without case or spacing: `example mail` and `Example  Mail` are one supplier. */
+export const sameName = (s) => String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+
+const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
+
+export function createCheck() {
+  const found = [];
+  const unmeasured = [];
+  const facts = [];
+  return {
+    find: (rule, message) => { found.push({ rule, message }); },
+    unmeasured: (message) => { unmeasured.push(message); },
+    fact: (message) => { facts.push(message); },
+    /** What the register itself says is part of the answer: a script never hides a finding of its own list. */
+    register: (id, r) => {
+      for (const f of r.findings) found.push({ rule: `${id}/${f.rule}`, message: `${f.id ?? '*'} ${f.field}: ${f.message}` });
+      for (const u of r.unmeasured) unmeasured.push(`${id}: ${u}`);
+    },
+    finish({ limit, json = false }) {
+      const code = unmeasured.length ? 2 : found.length ? 1 : 0;
+      if (json) process.stdout.write(`${JSON.stringify({ code, findings: found, unmeasured, facts, limit }, null, 2)}\n`);
+      else {
+        const lines = [...facts, ...found.map((f) => `FOUND  ${f.rule}: ${f.message}`), ...unmeasured.map((u) => `NOT MEASURED  ${u}`),
+          `result ${code}: ${found.length} found, ${unmeasured.length} not measured. ${limit}`];
+        process.stdout.write(`${lines.map(oneLine).join('\n')}\n`);
+      }
+      return code;
+    },
+  };
+}

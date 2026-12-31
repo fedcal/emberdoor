@@ -31,7 +31,7 @@ export const MARKETPLACE_ID = 'emberdoor';
 /** Every plugin of ours, by the part after the product name. The only ones a rule is carried over for. */
 export const OWN_PLUGINS = Object.freeze([
   'accounting', 'ai', 'assurance', 'business', 'core', 'data', 'deals', 'delivery', 'dev', 'economics', 'games', 'growth', 'infra', 'legal',
-  'marketing', 'office', 'ops', 'oss', 'people', 'platforms', 'pmo', 'quality', 'research', 'risk', 'sales', 'security', 'service', 'standards', 'support',
+  'marketing', 'office', 'ops', 'oss', 'people', 'platforms', 'pmo', 'procurement', 'quality', 'research', 'risk', 'sales', 'security', 'service', 'standards', 'support',
   'tax', 'workflow',
 ]);
 

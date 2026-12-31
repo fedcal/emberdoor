@@ -175,6 +175,17 @@
       ]
     },
     {
+      "name": "emberdoor-procurement",
+      "source": "./plugins/emberdoor-procurement",
+      "description": "[incubating] Know every supplier: owner, data, contract, renewal and notice. Reports what is late and what a missed service level is worth.",
+      "category": "business",
+      "tags": [
+        "procurement",
+        "vendors",
+        "renewals"
+      ]
+    },
+    {
       "name": "emberdoor-deals",
       "source": "./plugins/emberdoor-deals",
       "description": "[incubating] Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",

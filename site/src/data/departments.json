@@ -25,7 +25,7 @@
         "en": "Cost, plan and govern the work.",
         "it": "Calcolano i costi, pianificano e governano il lavoro."
       },
-      "plugins": ["economics", "accounting", "tax","deals", "pmo", "business", "people"]
+      "plugins": ["economics", "accounting", "tax", "procurement", "deals", "pmo", "business", "people"]
     },
     {
       "id": "social",
@@ -47,7 +47,6 @@
     }
   ],
   "planned": [
-    { "slug": "procurement", "milestone": "M29" },
     { "slug": "mobile", "milestone": "M51" },
     { "slug": "graph", "milestone": "M107" },
     { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
@@ -122,6 +121,10 @@
     "tax": {
       "en": "Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice.",
       "it": "Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali."
+    },
+    "procurement": {
+      "en": "Suppliers: owner, data, agreement, renewal and notice, and what a missed service level is worth.",
+      "it": "Fornitori: responsabile, dati, accordo, rinnovo e preavviso, e quanto vale un livello di servizio mancato."
     },
     "deals": {
       "en": "Prepare a sale, a purchase or a funding round: the data room, with every document answered for.",
