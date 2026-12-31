@@ -10,7 +10,15 @@ const formsOf = (group, forms, names) => Object.entries(names).flatMap(([id, nam
 const forLists = (forms) => Object.fromEntries(Object.entries(forms).map(([form, text]) => [form, text.replace(/[“«](\{\w+\})[”»]/g, '$1')]));
 const said = (forms, what, lists, more) => Object.fromEntries([...formsOf('what', forms, what), ...formsOf('what', forLists(forms), lists), ...formsOf('more', forms, more)]);
 
+/** The same words in the dialog and on the pages. */
+const forBoth = (marks) => Object.fromEntries(Object.entries(marks).flatMap(([mark, text]) => [[`confirm.task.write.mark.${mark}`, text], [`task.write.mark.${mark}`, text]]));
+
 const en = {
+  ...forBoth({
+    added: 'The file now begins with a byte order mark, which some editors write. It is not part of the text, and is not drawn here.',
+    removed: 'The file began with a byte order mark, which some editors write, and now it does not. It was not part of the text, and is not drawn here.',
+    there: 'The file begins with a byte order mark, which some editors write. It is not part of the text, stays as it is, and is not drawn here.',
+  }),
   ...said({
     set: 'NAME: from “{before}” to “{after}”',
     new: 'NAME: “{after}”',
@@ -84,6 +92,12 @@ const en = {
   'task.write.detail.leads-elsewhere': 'That step now leads to another state.',
   'task.write.detail.list-may-lag': 'The new task is not in the list, and that proves nothing. Look on the platform.',
   'task.write.detail.list-not-read': 'The list of the writes that are not over cannot be read.',
+  'task.write.detail.made-already': 'It is on the platform already. It is not made a second time.',
+  'task.write.detail.made-not-known': 'The history of this task cannot be read on this computer, so it may be on the platform already. Nothing is sent. Look there, and create a new task if it is missing.',
+  'task.write.detail.kind-differs': 'The type is not the one that was sent.',
+  'task.write.detail.person-differs': 'It does not have the person that was sent.',
+  'task.write.detail.several-differ': 'More than one thing is not as it was sent: look at the text, the type and the person.',
+  'task.write.detail.text-differs': 'The text is not the one that was sent.',
   'task.write.detail.may-be-ours': 'This account made something that may be this one, or another one that looks the same. Look on the platform.',
   'task.write.detail.moved': 'It has another place or another name on the platform now.',
   'task.write.detail.needs-fields': 'The platform asks for something more for this step. Do it there.',
@@ -133,6 +147,11 @@ const en = {
 };
 
 const it = {
+  ...forBoth({
+    added: 'Il file adesso comincia con un segno che alcuni programmi scrivono, il byte order mark. Non fa parte del testo, e qui non è disegnato.',
+    removed: 'Il file cominciava con un segno che alcuni programmi scrivono, il byte order mark, e adesso non più. Non faceva parte del testo, e qui non è disegnato.',
+    there: 'Il file comincia con un segno che alcuni programmi scrivono, il byte order mark. Non fa parte del testo, resta com’è, e qui non è disegnato.',
+  }),
   ...said({
     set: 'NAME: da «{before}» a «{after}»',
     new: 'NAME: «{after}»',
@@ -206,6 +225,12 @@ const it = {
   'task.write.detail.leads-elsewhere': 'Adesso quel passaggio porta a un altro stato.',
   'task.write.detail.list-may-lag': 'La nuova attività non è nell’elenco, e questo non prova nulla. Guarda sulla piattaforma.',
   'task.write.detail.list-not-read': 'L’elenco delle scritture non finite non si può leggere.',
+  'task.write.detail.made-already': 'Sulla piattaforma c’è già. Non viene creata una seconda volta.',
+  'task.write.detail.made-not-known': 'La storia di questa attività non si può leggere su questo computer, quindi può essere già sulla piattaforma. Non viene inviato niente. Guarda là e, se manca, crea un’attività nuova.',
+  'task.write.detail.kind-differs': 'Il tipo non è quello che è stato inviato.',
+  'task.write.detail.person-differs': 'Non ha la persona che è stata inviata.',
+  'task.write.detail.several-differ': 'Più di una cosa non è come è stata inviata: guarda il testo, il tipo e la persona.',
+  'task.write.detail.text-differs': 'Il testo non è quello che è stato inviato.',
   'task.write.detail.may-be-ours': 'Questo account ha creato qualcosa che può essere questo, oppure un altro che gli somiglia. Guarda sulla piattaforma.',
   'task.write.detail.moved': 'Sulla piattaforma adesso ha un altro posto o un altro nome.',
   'task.write.detail.needs-fields': 'Per questo passaggio la piattaforma chiede qualcosa in più. Fallo là.',

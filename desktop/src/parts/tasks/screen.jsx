@@ -126,6 +126,13 @@ function TaskPage({ tasks }) {
   );
 }
 
+/** The way to what happens by itself, with or without tasks in the list. */
+function Rules() {
+  const { t, session, parts } = useInterface();
+  if (!hasPage(parts, 'taskRules')) return null;
+  return <Row><Button id="open-rules" onPress={() => session.show('taskRules')}>{t('tasks.rules')}</Button></Row>;
+}
+
 export default function TasksScreen() {
   const { state } = useInterface();
   const { project, example, tasks } = state;
@@ -133,5 +140,5 @@ export default function TasksScreen() {
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel></Panels>;
   if (isCreating(state)) return <NewTask />;
   const isEmpty = tasks?.rows?.length === 0;
-  return <><Former primary={isEmpty} />{tasks?.rows ? <TaskPage tasks={tasks} /> : <NoList tasks={tasks} />}</>;
+  return <><Former primary={isEmpty} />{tasks?.rows ? <TaskPage tasks={tasks} /> : <NoList tasks={tasks} />}<Rules /></>;
 }

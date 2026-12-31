@@ -1,57 +1,12 @@
 /** Sending a new task to GitHub, one of this computer, and the parts of a divided one, against an invented GitHub (slice W3). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDigest } from '../../src/computer/tasks/digest.mjs';
-import { createGithubPlaces } from '../../src/computer/tasks/github-places.mjs';
-import { createGithubWrite } from '../../src/computer/tasks/github-write.mjs';
-import { CommandError } from '../../src/core/command-error.mjs';
 import { localTask } from '../../src/core/tasks/create.mjs';
 import { taskOfIssue } from '../../src/core/tasks/github-task.mjs';
 import { moved, named, newSplit } from '../../src/core/tasks/split.mjs';
 import { problemsOf } from '../../src/core/tasks/task.mjs';
-import { commands } from '../../src/parts/taskCreate/computer.mjs';
-import { createHistory } from '../../src/services/tasks/history.mjs';
-import { createStore } from '../../src/services/tasks/store.mjs';
-import { createWrites } from '../../src/services/tasks/writes.mjs';
-import { createMemoryStore } from '../memory-store.mjs';
-import { createGithub, givenOf, PLACE } from '../tasks/github.mjs';
-
-const PROJECT = '/work/orders';
-const DRAFT = { title: 'Mark who did not come', text: 'On paper today.', first: 'The day shows it', second: 'It can be searched' };
-const BOARD = { id: 'PVT_1', status: 'To do' };
-const MINE = localTask('LOCAL-t7kq4m', DRAFT);
-
-/** An app over an invented GitHub. `again()` is the same computer after the app was started anew. */
-function setup({ memory = createMemoryStore(), github = createGithub(), repository = PLACE } = {}) {
-  const now = () => new Date(github.clock.at);
-  const said = { answers: [], dialogs: 0, told: [], opened: [], during: () => {} };
-  let open = PROJECT;
-  let leave = new AbortController();
-  const project = {
-    folder: () => open, need: () => open, left: () => leave.signal, changing: (act) => act,
-    seen(request) { if (request?.project !== open) throw new CommandError('other-project'); return open; },
-  };
-  const given = { ...givenOf(), project };
-  const history = createHistory({ dataStore: memory.store, now });
-  const store = createStore({ dataStore: memory.store, project, digest: createDigest() });
-  const askToConfirm = async () => { said.dialogs += 1; await said.during(said.dialogs); return said.answers.length > 0 ? said.answers.shift() : true; };
-  const writes = createWrites({ dataStore: memory.store, askToConfirm, githubWrite: createGithubWrite(given, { startProgram: github.startProgram, now, wait: async () => {} }), project, tasks: { history, store }, now, uptime: () => said.uptime ?? 0 });
-  const platform = { read: async (id) => { const issue = github.issues.get(Number(id.split('#')[1])); if (said.cannotRead) throw new Error('no'); return { state: 'ok', value: taskOfIssue({ ...issue, html_url: `https://github.com/${PLACE}/issues/${issue.number}`, comments: 0 }, { repository: PLACE, at: github.at() }) }; } };
-  const letters = '23456789bcdf';
-  let count = 0;
-  const all = commands({
-    ...given, tasks: { store, history, writes }, tell: (name) => said.told.push(name), issueWords: (number) => ({ conditions: 'It is done when', partOf: number && `Part of ${number}` }),
-    delivery: { read: async () => (repository ? { state: 'found', repository } : { state: 'absent' }), text: async () => null }, openListed: async (page) => { said.opened.push(page); return page; },
-  }, { places: createGithubPlaces(given, { startProgram: github.startProgram, now }), platforms: { github: platform }, draw: () => { count += 1; return `${letters[count % 12]}${letters[Math.floor(count / 12)]}222`; } });
-  const run = (name, more = {}) => all[`taskCreate.${name}`]({ project: open, provider: 'github', ...more });
-  const keys = async () => (await store.entries()).tasks.map(({ key }) => key).toSorted();
-  return {
-    github, memory, said, store, history, writes, run, keys, again: () => setup({ memory, github, repository }),
-    openOther() { leave.abort(); leave = new AbortController(); open = '/work/other'; },
-    async press(more = {}) { const answer = await run('prepare', { draft: DRAFT, ...more }); return answer.state === 'ready' ? run('send', { previewId: answer.preview.id }) : answer; },
-  };
-}
-const issues = ({ github }) => github.sent.filter(([method, path]) => method === 'POST' && path.endsWith('/issues'));
+import { BOARD, DRAFT, issues, MINE, PROJECT, setup } from '../tasks/create-app.mjs';
+import { PLACE } from '../tasks/github.mjs';
 
 test('a board can take a task without a status, and then none is sent', async () => {
   const s = setup();
@@ -243,6 +198,82 @@ test('a task of this computer is divided here: nothing is sent, and the parts na
   assert.match(preview.calls[0].more[0].value, /Part of #74$/);
   await s.run('send', { previewId: preview.id });
   assert.equal((await s.history.read(`github:${PLACE}#74`)).entries.find(({ what, part }) => what === 'split' && part.title === 'Show it').part.key, '75');
+});
+
+test('what is left of a write of one project cannot be sent from another', async () => {
+  const s = setup();
+  s.github.before = () => { if (s.github.sent.length === 1) s.github.fate = 'refused'; };
+  const { result: { writeId, outcome } } = await s.press({ board: BOARD });
+  s.github.before = () => {};
+  s.github.fate = null;
+  assert.equal(outcome, 'partly');
+  s.openOther();
+  const [asked, sent, dialogs] = [s.github.asked.length, s.github.sent.length, s.said.dialogs];
+  await assert.rejects(s.run('resume', { writeId }), /unexpected/);
+  assert.deepEqual([s.github.asked.length, s.github.sent.length, s.said.dialogs], [asked, sent, dialogs]);
+  assert.deepEqual((await s.run('open')).writes, []);
+});
+
+test('a write of another project that holds a task with the same title can be looked at from here, or nobody could go on', async () => {
+  const s = setup();
+  s.github.fate = 'lost-before';
+  const { result: { writeId } } = await s.press();
+  s.github.fate = null;
+  s.openOther();
+  const held = await s.run('prepare', { draft: DRAFT });
+  assert.deepEqual([held.detail, held.writeId, held.elsewhere], ['one-is-unknown', writeId, PROJECT], 'and the page can say which folder to open');
+  s.github.clock.at += 10 * 60_000;
+  const sent = s.github.sent.length;
+  const looked = await s.run('look', { writeId: held.writeId });
+  assert.deepEqual([looked.result.outcome, looked.placed ?? null, s.github.sent.length, await s.keys()], ['unknown', null, sent, []]);
+  assert.equal((await s.run('letGo', { writeId })).answer, 'let-go');
+  assert.equal((await s.run('prepare', { draft: DRAFT })).state, 'ready');
+});
+
+test('a folder is named only for a write that is not of the open project, and only when it is known', async () => {
+  const s = setup();
+  s.github.fate = 'lost-before';
+  const { result: { writeId } } = await s.press();
+  s.github.fate = null;
+  const here = await s.run('prepare', { draft: DRAFT });
+  assert.deepEqual([here.detail, here.writeId, 'elsewhere' in here], ['one-is-unknown', writeId, false]);
+  const [{ key }] = (await s.store.entries()).tasks;
+  s.openOther();
+  await s.store.save([localTask(key, DRAFT)]);
+  assert.equal('elsewhere' in await s.run('prepare', { draft: DRAFT }), false, 'the open one has the task too, so it can be decided here');
+  await s.store.forget();
+  await s.store.save([localTask('LOCAL-t99999', DRAFT)]);
+  assert.equal((await s.run('prepare', { id: 'local:#LOCAL-t99999' })).elsewhere, PROJECT, 'also for one that is here already');
+  const whole = taskOfIssue({ ...s.github.issues.get(70), html_url: `https://github.com/${PLACE}/issues/70`, comments: 0 }, { repository: PLACE, at: s.github.at() });
+  await s.store.save([{ ...whole, fields: { ...whole.fields, conditions: { read: ['A', 'B'] } } }]);
+  const divided = await s.run('prepareParts', { id: whole.id, split: named(split, 0, DRAFT.title) });
+  assert.deepEqual([divided.writeId, divided.elsewhere], [writeId, PROJECT], 'and for a part');
+  await s.memory.lose('task-lists', PROJECT);
+  const nowhere = await s.run('prepare', { draft: DRAFT });
+  assert.deepEqual([nowhere.writeId, 'elsewhere' in nowhere], [writeId, false], 'no folder is made up');
+});
+
+test('from another project nobody can say that a number is the task: the one that has it is not lost', async () => {
+  const s = setup();
+  await s.store.save([MINE]);
+  const { preview } = await s.run('prepare', { id: MINE.id });
+  s.said.during = () => { s.said.during = () => {}; s.openOther(); };
+  await s.run('send', { previewId: preview.id, project: PROJECT });
+  const later = s.again();
+  const twin = localTask('LOCAL-t22222', DRAFT);
+  await later.store.save([twin]);
+  later.github.fate = 'lost-before';
+  const { result: { writeId } } = await later.press({ id: twin.id });
+  later.github.fate = null;
+  later.github.clock.at += 10 * 60_000;
+  assert.equal((await later.run('itIsThis', { writeId, number: '74' })).answer, 'taken');
+  later.openOther();
+  const [asked, dialogs] = [later.github.asked.length, later.said.dialogs];
+  await assert.rejects(later.run('itIsThis', { writeId, number: '74' }), /unexpected/);
+  assert.deepEqual([later.github.asked.length, later.said.dialogs], [asked, dialogs], 'nothing is asked of anybody');
+  const back = later.again();
+  await back.run('open');
+  assert.deepEqual(await back.keys(), ['74', 'LOCAL-t22222']);
 });
 
 test('what the window makes up is refused, and only an issue of this repository is opened', async () => {

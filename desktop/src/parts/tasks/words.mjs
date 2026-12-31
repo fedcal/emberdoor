@@ -73,6 +73,7 @@ export default {
     'tasks.read-between': '{platform}: read between {from} and {to}.',
     'tasks.add': 'Add work',
     'tasks.add.explain': 'A task that you create here stays only on this computer: the group does not see it.',
+    'tasks.rules': 'What it does by itself',
     'tasks.unseen': 'The group does not see it.',
     'tasks.unseen.explain': 'Nobody else can read it, take it or approve it. If you lose this computer, you lose the task.',
 
@@ -174,6 +175,7 @@ export default {
     'tasks.read-between': '{platform}: letto tra {from} e {to}.',
     'tasks.add': 'Aggiungi lavoro',
     'tasks.add.explain': 'Un’attività che crei qui resta solo su questo computer: il gruppo non la vede.',
+    'tasks.rules': 'Che cosa fa da sola',
     'tasks.unseen': 'Il gruppo non la vede.',
     'tasks.unseen.explain': 'Nessun altro può leggerla, prenderla o approvarla. Se perdi questo computer, la perdi.',
 

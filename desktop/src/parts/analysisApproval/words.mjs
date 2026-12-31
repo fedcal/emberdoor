@@ -4,7 +4,7 @@
  */
 export const OWN_REASONS = Object.freeze([
   'analysis-not-read', 'open-question', 'incomplete', 'rules-not-read', 'rules-damaged', 'nobody', 'account-not-known', 'send-first', 'not-on-the-list', 'own-work', 'approvals-not-read',
-  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive',
+  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'author-not-read', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive',
 ]);
 
 export default {
@@ -120,6 +120,7 @@ export default {
     'analysisApproval.stop.rules-not-read': 'The list of who may approve was not read from the main branch of the platform, and an older copy does not count. It takes the network.',
     'analysisApproval.stop.rules-damaged': 'The file with who may approve is not in its form. Correct tasks.json on the main branch first.',
     'analysisApproval.stop.nobody': 'The project does not say who may approve. Write it in tasks.json, on the main branch, under “approvers”.',
+    'analysisApproval.write-approvers': 'Write who approves',
     'analysisApproval.stop.account-not-known': 'The app does not know your account on the platform. Sign in to its program first.',
     'analysisApproval.stop.send-first': 'This task is only on this computer, and you do not work alone, or the app cannot tell. Send it to the platform first: the others have to see what is approved.',
     'analysisApproval.stop.not-on-the-list': 'Your account is not on the list of who may approve. It is the turn of somebody who is.',
@@ -134,6 +135,7 @@ export default {
     'analysisApproval.stop.task-gone': 'The task is not in the app any more.',
     'analysisApproval.stop.task-not-read': 'The text of the task was not read from the platform, so nobody knows whether it is still the same.',
     'analysisApproval.stop.task-changed': 'The text of the task on the platform is another one. Bring it here with an import, look at the analysis, then answer.',
+    'analysisApproval.stop.author-not-read': 'git did not say what your name is on this computer. Without it the app cannot tell whether you wrote a part of this analysis, and cannot sign an answer. Try again.',
     'analysisApproval.stop.no-author': 'git does not know your name on this computer. Set it with: git config --global user.name and git config --global user.email',
     'analysisApproval.stop.no-yes': 'There is no yes of yours to take back.',
     'analysisApproval.stop.look-first': 'First look whether the last thing sent arrived.',
@@ -280,6 +282,7 @@ export default {
     'analysisApproval.stop.rules-not-read': 'L’elenco di chi può approvare non è stato letto dal ramo principale della piattaforma, e una copia vecchia non vale. Serve la rete.',
     'analysisApproval.stop.rules-damaged': 'Il file con chi può approvare non ha la forma giusta. Prima correggi tasks.json sul ramo principale.',
     'analysisApproval.stop.nobody': 'Il progetto non dice chi può approvare. Scrivilo in tasks.json, sul ramo principale, sotto «approvers».',
+    'analysisApproval.write-approvers': 'Scrivi chi approva',
     'analysisApproval.stop.account-not-known': 'L’app non conosce il tuo account sulla piattaforma. Prima accedi con il suo programma.',
     'analysisApproval.stop.send-first': 'Questa attività è solo su questo computer, e non lavori da solo, o l’app non può saperlo. Prima mandala alla piattaforma: gli altri devono vedere che cosa si approva.',
     'analysisApproval.stop.not-on-the-list': 'Il tuo account non è nell’elenco di chi può approvare. Tocca a qualcuno che c’è.',
@@ -294,6 +297,7 @@ export default {
     'analysisApproval.stop.task-gone': 'L’attività non è più nell’app.',
     'analysisApproval.stop.task-not-read': 'Il testo dell’attività non è stato letto dalla piattaforma, quindi nessuno sa se è ancora lo stesso.',
     'analysisApproval.stop.task-changed': 'Sulla piattaforma il testo dell’attività è un altro. Portalo qui con un’importazione, guarda l’analisi, poi rispondi.',
+    'analysisApproval.stop.author-not-read': 'git non ha detto come ti chiami su questo computer. Senza saperlo l’app non può dire se hai scritto una parte di questa analisi, e non può firmare una risposta. Riprova.',
     'analysisApproval.stop.no-author': 'Su questo computer git non conosce il tuo nome. Dillo con: git config --global user.name e git config --global user.email',
     'analysisApproval.stop.no-yes': 'Non c’è un tuo sì da ritirare.',
     'analysisApproval.stop.look-first': 'Prima guarda se l’ultima cosa mandata è arrivata.',

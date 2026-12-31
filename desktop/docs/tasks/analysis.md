@@ -61,14 +61,19 @@ A row that is not known does not stop the approval: it is shown, and lets nobody
 - **A version is a commit that changed the file**, and its number is a count. So one that somebody made by hand is a version too, with their name. The file has no number in it: the approval has the digest of its bytes, which is what counts.
 - A new branch begins at the main one, as this clone knows it (`refs/remotes/origin/HEAD`), or at what is open here when the project has no platform. It never begins at the branch that somebody is working on while there is a platform.
 - `save` is refused when the last version is not the one that the person had before them (`other-version`), when the branch is open in a folder (`branch-in-use`), when the two branches have parted (`apart`), and when a number stands for another condition (`number-moved`).
-- **The app does not fetch the branch.** What a colleague sent is seen after a `git fetch` of the person. When the platform's branch is further on, that one is read, and the next version goes on from it.
+- **The app does not fetch the branch.** What a colleague sent is seen after a `git fetch` of the person. So the page says when that was, in every state of a task that can be on a platform, and with no analysis it says that none is known *on this computer*.
+  The time is that of `FETCH_HEAD`, and only when all the branches of `origin` were asked for (`src/computer/tasks/last-fetch.mjs`). After a clone, a fetch of one branch, a fetch from another repository or one that failed it is "not known". It is also not known when the only branch of the platform is the one that is open: git writes the same then as for a fetch of that branch alone. When the platform's branch is further on, that one is read, and the next version goes on from it.
 - When a part of the history is missing, as in a clone with `--depth`, the version is not known: `history-not-read`.
+- **A file can begin with a byte order mark** (U+FEFF), as some editors write it. The mark stays in the file as it is: a correction, a part that goes back and a new version neither add it nor take it away. It is part of the bytes, so of the digest, and an approval lapses when it comes or goes.
+  It is no part of the text: no page and no dialog draws it, and where a whole file or its difference is shown one sentence says that it is there, that it came or that it went. When two versions are joined it is no choice: the change of whoever added it or took it away stays.
+  Anywhere else the same character is one that nobody sees, and it is refused. The rule is in `src/core/byte-order-mark.mjs`.
 - The message of the commit has `Task-Text:`, the digest of the text of the task that was read when it was saved.
 
 **A save sends nothing.** Sending is `tasks.writes` with the kind `commit`, one version at a time. A task that is only on this computer is refused before anything is prepared.
-After `done` the clone notes where the platform's branch is, as `git push` does.
+After `done` the clone notes where the platform's branch is, as `git push` does, also when git does not say who the person is. When it cannot be noted the version is sent all the same, and until the next `git fetch` the page says that the others do not see it yet.
 
-The fact `analysis` of the step is null with no analysis and in a folder that is no repository. It throws when there is one that cannot be read, two languages included. Many tasks ask together: they share one look at the branches for two seconds, and
+The fact `analysis` of the step is null with no analysis and in a folder that is no repository. It throws when there is one that cannot be read, two languages included, and when git did not say:
+`no-git`, `git-silent` (no answer in time) and `git-refused`. `no-repository` is only what git itself said. `author` throws in the same three cases, and is null only when git has no name. Many tasks ask together: they share one look at the branches for two seconds, and
 the answer about one task is kept as long as its branches do not move.
 
 ## The draft
@@ -86,6 +91,8 @@ the answer about one task is kept as long as its branches do not move.
 - A piece cannot change another part: a title of a part, a block that is not closed or a character that nobody sees is refused, and the words stay in the field.
 - What is typed is saved half a second after the first letter that is not saved yet. While that fails, the page says so, the words stay in the field, and `unsaved` is true. Another task can be opened meanwhile: the words are there again when the first one is.
 - A version that arrived meanwhile is joined part by part. Only when both changed the same part the person chooses, with both texts whole in sight.
+  The choices are about one version, whose commit goes back with them (`seen`). When another one is there by then, nothing is joined: the page shows the two texts of now, and nothing is chosen.
+- The computer's side keeps the text that was opened until there is a draft. So the first letter is saved also when a version arrived, or the analysis went away or cannot be read, after the page was opened.
 
 ## What is missing
 

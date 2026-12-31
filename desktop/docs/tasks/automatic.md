@@ -8,7 +8,9 @@ This is slice D7, against threat T39. The rules are `automatic` in `tasks.json` 
 The contract has four names: `taking`, `analysisReady`, `merged` and `done`. **Only `taking` lets something go** (REQ-DESK-195):
 
 - `assignee`, only for the person themselves, and only when nobody has the task;
-- `state`, on a board, only to the state that the group matched to "in analysis" ([state-map.md](state-map.md)).
+- `state`, on a board, only out of a state that the group matched to "to do", and only to the one that it matched to "in analysis" ([state-map.md](state-map.md)). The person must have the task, and nobody else beside them.
+
+So these ask: a card without a state, one in any other column, a state that says "to do" beside another step, and a task that somebody else has, also together with the person. **On Jira every change asks**: neither rule knows the form of its changes yet.
 
 The other three are read and written, and let nothing go: no document says what they are about. A change that names one is refused with `no-rule`. When it is decided, their kinds go into `KINDS` of `src/core/tasks/automatic.mjs`.
 
@@ -22,7 +24,9 @@ All of these, or the dialog asks:
 1. The person did not ask to be asked. They can only be stricter than the group.
 2. The last one that went by itself for this task ended well.
 3. The group says `alone-and-tell`, in the file that was fetched from the main branch for this very change. An older copy is never used. When the remote does not answer, it asks.
-4. A first change of the same kind was agreed in the dialog, in this folder, for the same place and with the same account. That dialog says what follows from the yes.
+4. For `state`, the matching is that of `tracker.json`, out of the same fetch. A copy that was fetched before does not count, and neither does the delivery file of the working folder. Its `provider` must be the platform of the task: two platforms can have states of the same name.
+5. For `state`, the platform said just now who has the task. When it does not answer, it asks.
+6. A first change of the same kind was agreed in the dialog, in this folder, for the same place and with the same account. That dialog says what follows from the yes.
 
 After any outcome that is not `done`, that task asks from then on. For the others the choice holds. Nobody tries again.
 That a change goes by itself is on the disk before it is sent, as a task that asks: so a crash leaves a task that asks too.
@@ -37,9 +41,10 @@ const { by } = await tasks.writes.send(preview.id);   // 'rule' when nobody was 
 ```
 
 - `because` is a name and never a yes. The service answers, not the part.
+- **After a `state` that is `done`, read who has the task once more, and tell the person when it is not who it was or could not be read.** `taskTake` does it (`holdersAfter`), by a rule and by a press. Nothing is undone.
 - **Tell the person each time `by` is `rule`,** also when a later change fails. The history has it too.
 - Everything else is as in [writes.md](writes.md): the preview, the second reading, one call once, the reading back.
-- **Each change with a reason waits for a fetch of the main branch,** also in a project without rules, unless the person asked to be asked or the task stopped. How long that takes was not measured. A change without a reason does not wait.
+- **Each change with a reason waits for a fetch of the main branch,** also in a project without rules, unless the person asked to be asked or the task stopped. How long that takes was not measured. A change without a reason does not wait. One of `state` waits for a reading of the task as well, when the group switched the rule on.
 
 Only this service gives its answer to `writes` (`giveRules`, once, when the app starts), so no part can put its own in its place.
 
@@ -56,19 +61,16 @@ Only this service gives its answer to `writes` (`giveRules`, once, when the app 
 
 **Without a `tasks.json` none is made.** The file has to say who is in the group and who approves, and nobody chose that here.
 
-## Open choices: there is no page yet
+## The pages
 
-The approved E-30 and the contract do not agree, so nothing was drawn. The maintainer chooses:
+Approved on 25 December 2026, drawn again after the first E-30 did not agree with the contract.
 
-1. **Eleven rows or four names.** E-30 has a choice for eight steps. The contract has none for asking for the analysis, starting the development, merging, deleting the branch, publishing and sending back, and three of these may never go by a rule (`NEVER_BY_RULE`).
-2. **Three words or two.** E-30 has "by hand", "ask me" and "by itself". The contract has the last two.
-3. **What `analysisReady`, `merged` and `done` are about.** Each is the name of a step of the app, so the likely meaning is that the state on the platform follows at that step, and for `done` that the task is closed.
-4. **Where a person is stricter.** E-30 draws one choice for the project, and not one for the group beside one of the person.
-5. **The file.** The dialog of E-30 names `.emberdoor/delivery.json`. The contract and F4 have `tasks.json`.
-6. **A project without `tasks.json`:** who writes the first one, with the members and the approvers.
-
-**Until there is a page, nobody can ask to be asked in the app.** So a part that names a rule waits for the page.
+- **E-30** (`src/parts/taskRules/`), reached from the list of the tasks: the four names, the choice of the group beside that of the person, what never has a choice, and what stopped. For the three names that let nothing go the page says so, and "now for you" says "ask me first" whatever the group chose. Matching what those three do to what the page says they will do is open until their parts send a reason.
+- **E-46 and E-47** (`src/parts/taskApprovers/`), reached from E-30 and from the panel of the approval when nobody may approve. They write the first `tasks.json`, or change only `members` and `approvers.analysis` of the one that is there. An account of the file that GitHub did not name stays in sight and stays written until the person takes its tick away.
+- The people are those that `GET repos/{owner}/{repo}/collaborators` names with `permissions.push`. GitHub answers it only to somebody who may write, so for everybody else who they are is not known, and nothing is written.
+- No new file is written while the main branch has one that the folder does not have: the other rules of the group would be lost at the merge.
 
 ## What is not proven
 
 - Nothing was sent to the real GitHub, and no real main branch was fetched for this slice: the platform and the branch of its tests are invented.
+- Somebody can take the task between the reading of who has it and the sending. The second reading before a card is sent compares its state, not its people. The card is moved then, and the person is told right after, by the third reading. Somebody who takes it later still is seen at the next reading of the task.

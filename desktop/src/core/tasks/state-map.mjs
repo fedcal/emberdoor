@@ -55,6 +55,9 @@ export function readMap(text) {
   return isMap(map) && isOthers(others) ? { state: 'read', map, others } : none('damaged');
 }
 
+/** The platform that the text of a tracker.json names, or null. Two platforms can have states of the same name. */
+export const providerIn = (text) => parsed(text)?.provider ?? null;
+
 /** `{ state of the platform: neutral word }` of the text of a delivery file; empty when there is none to read. */
 export function deliveryMapIn(text) {
   const map = text === null ? null : parsed(text)?.tracker?.stateMap;
@@ -102,6 +105,9 @@ export function mapsOf({ found, delivery }) {
 
 /** The state of the platform that a step is written as, or null: "not matched". */
 export const stateFor = (maps, step) => (maps.state === 'known' ? own(maps.map, step) : null);
+
+/** Whether a state of the platform says this step and no other. One that says several says none of them for sure. */
+export const saysOnly = (maps, state, step) => maps.state === 'known' && maps.reads.get(state)?.join() === step;
 
 /** The words of the framework that a state of the platform stands for (`TaskFacts.mapped`), or null. */
 export const wordsFor = (maps, state) => (maps.state === 'known' ? maps.reads.get(state)?.map((step) => WORDS[step]) ?? null : null);
