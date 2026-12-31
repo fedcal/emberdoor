@@ -1,6 +1,6 @@
 ---
 title: Storia del progetto
-description: Come Emberdoor è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.3.9 e i due punti di svolta di dicembre 2026.
+description: Come Emberdoor è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.3.10 e i due punti di svolta di dicembre 2026.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
@@ -50,6 +50,7 @@ Fino alla release 0.3.5 il prodotto si chiamava Foundry e i nomi di plugin e com
 | 2026-12-25 | 0.3.7 | `emberdoor inventory` e il primo stack pack; registri con un controllo; quattordici reparti in incubazione; una persona viene interpellata prima che si registri la sua decisione. |
 | 2026-12-25 | 0.3.8 | I controlli sulle credenziali riconoscono più forme scritte e più nomi di campo. |
 | 2026-12-31 | 0.3.9 | Una preferenza ripetuta può diventare una regola, spenta finché non la accendi; `memory_write` rifiuta ciò che sembra contenere un segreto; nuovi agenti di ruolo, tra cui `typescript-engineer`, e due nuove skill. |
+| 2026-12-31 | 0.3.10 | Claude chiede prima di un commit sul ramo principale e prima che i gate vengano spenti; il controllo sulle impostazioni di Emberdoor è corretto; `doctor` nomina un plugin abilitato e non installato. |
 
 I tag per plugin (`foundry-core--v0.2.9` e gli altri dodici analoghi) sono stati creati il 2026-12-07 e di nuovo per 0.2.10 il 2026-12-08, così che gli intervalli di dipendenza si risolvano su di essi.
 

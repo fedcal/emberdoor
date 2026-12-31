@@ -1,6 +1,6 @@
 ---
 title: Project history
-description: How Emberdoor started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.9 and the two turning points of December 2026.
+description: How Emberdoor started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.10 and the two turning points of December 2026.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
@@ -53,6 +53,7 @@ Dates are the git tag dates (`git tag --sort=creatordate`). Each row gives the o
 | 2026-12-25 | 0.3.7 | `emberdoor inventory` and the first stack pack; registers with a check; fourteen incubating departments; a person is asked before their decision is recorded. |
 | 2026-12-25 | 0.3.8 | The checks for credentials recognise more written forms and more field names. |
 | 2026-12-31 | 0.3.9 | A preference you repeat can become a rule, off until you turn it on; `memory_write` refuses what seems to hold a secret; new role agents, `typescript-engineer` among them, and two new skills. |
+| 2026-12-31 | 0.3.10 | Claude asks before a commit on the default branch and before the gates are switched off; the check on Emberdoor's own settings is corrected; `doctor` names a plugin that is enabled and not installed. |
 
 Per-plugin tags (`foundry-core--v0.2.9` and the twelve like it) were created on 2026-12-07 and again for 0.2.10 on 2026-12-08, so that dependency ranges resolve against them.
 

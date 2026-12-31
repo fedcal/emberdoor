@@ -7,6 +7,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.10] — 2026-12-31
+
 ### Added
 
 - **Claude asks before it commits on the default branch (#270).** The question names the branch and says how to make a
