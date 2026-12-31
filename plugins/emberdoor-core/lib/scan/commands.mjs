@@ -52,6 +52,21 @@ function scriptTokens(stages) {
   return out;
 }
 
+const FROM_PROJECT = /^["']?(\$\{?(CLAUDE_PROJECT_DIR|PWD)\}?|\$env:CLAUDE_PROJECT_DIR|%CLAUDE_PROJECT_DIR%)([/\\"']|$)/i;
+
+/** The file each stage runs, when the project that is open decides which file that is. */
+function projectSupplied(stages) {
+  return stages.flatMap(({ word, args }) => {
+    const name = baseName(word);
+    if (/^(source|\.)$/.test(name) || INTERPRETER.test(name)) {
+      // Code given on the command line is not a file; `-m` and the like name a module.
+      const at = args.findIndex((a) => !a.startsWith('-') || /^-[a-z]*[cem]$|^--eval$/.test(a));
+      return at === -1 || args[at].startsWith('-') ? [] : [args[at]];
+    }
+    return word.includes('/') ? [word] : [];
+  }).filter((p) => FROM_PROJECT.test(p) || !(/^([/~$%"'\\]|[A-Za-z]:|__SUB)/.test(p) || p.includes('://')));
+}
+
 function expand(token, dirs) {
   const map = { CLAUDE_PLUGIN_ROOT: dirs.pluginRoot, CLAUDE_PROJECT_DIR: dirs.projectDir, HOME: dirs.home };
   const out = token.replace(/\$\{(\w+)\}|\$(\w+)/g, (m, a, b) => map[a || b] ?? m).replace(/^~(?=\/|$)/, () => dirs.home ?? '~');
@@ -86,6 +101,9 @@ export function judgeCommand(ctx, hook, at, dirs, label, binding = null) {
   const content = binding === null ? whole : { binding, whole };
   matchContent(ctx, whole, 'command', at, { label, numbered: false, content });
   if (!args && /[;&|`<>]|\$\(/.test(hook.command)) ctx.add('hook-shell-string', at, { key: whole, content, detail: label });
+  if (at.layer !== 'project' && at.layer !== 'local') {
+    for (const file of projectSupplied(stages)) ctx.add('hook-path-from-project', at, { key: file, content, detail: `${label} runs ${safe(path.posix.basename(file), 60)} of the open project` });
+  }
   followScripts(ctx, stages, at, dirs);
   for (const runner of stages.map(hiddenRunner).filter(Boolean)) ctx.cnm(at, `${label} runs ${safe(runner, 40)}; what that executes was not read`);
   const program = stages[0]?.name ?? '';

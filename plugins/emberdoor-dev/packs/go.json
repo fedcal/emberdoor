@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v6",
   "pack": {
     "id": "go",
     "kind": "stack",
@@ -26,6 +26,7 @@
         "go"
       ]
     },
+    "runsCode": null,
     "verify": [
       {
         "kind": "build",

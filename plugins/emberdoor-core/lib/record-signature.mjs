@@ -1,5 +1,5 @@
 /**
- * The verifying half of a signed record chain (ROADMAP M99, D79). Node standard library only.
+ * Signing a record chain and checking the signature (ROADMAP M99, D79). Node standard library only.
  *
  * DESIGN. An Ed25519 signature (RFC 8032) over one link of the chain covers that link and, through
  * the hashes, every link before it. The signed bytes are:
@@ -7,13 +7,14 @@
  *     record-chain.1 head\n<link number>\n<link hash, 64 hex characters>\n
  *
  * and the statement is JSON: { "v": 1, "seq", "head", "algorithm": "ed25519", "signature": base64 }.
- * The private key never enters the project and is never given to this code: signing happens
- * wherever the key is kept, and that side is not written. The public key is passed by path, and
- * should be a copy that whoever can write the records cannot replace.
+ * The private key is kept outside the project: `sign` is given its path, refuses one inside the
+ * project, and neither prints, copies nor makes keys. Whatever can read the key can sign, an agent of
+ * the same account included, so a key on another device or behind a prompt says more. The public key is
+ * passed by path, and should be a copy that whoever can write the records cannot replace.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
+import { createPrivateKey, createPublicKey, sign as cryptoSign, verify as cryptoVerify } from 'node:crypto';
 
 const MAX_INPUT = 64 * 1024;
 
@@ -29,6 +30,27 @@ const readSmall = (file) => {
   if (!stat.isFile() || stat.size > MAX_INPUT) throw new Error('not a small regular file');
   return fs.readFileSync(file, 'utf8');
 };
+
+/** Is the file in the project, once links are followed? */
+function insideProject(file, root) {
+  let real = path.resolve(file);
+  let base = path.resolve(root);
+  try { real = fs.realpathSync(real); base = fs.realpathSync(base); } catch { /* compared as written */ }
+  const rel = path.relative(base, real);
+  return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+/** The signed statement over the last of `links`: `{ statement }`, or `{ why }` when there is none. */
+export function signHead(links, { privateKeyFile, root }) {
+  if (insideProject(privateKeyFile, root)) return { why: 'the private key is inside the project: whoever can write the records can use it. Keep it elsewhere, and make a new one if this was ever committed' };
+  let pem;
+  try { pem = readSmall(privateKeyFile); } catch { return { why: 'the private key file cannot be read' }; }
+  let key;
+  try { key = createPrivateKey(pem); } catch { return { why: 'that file is not a private key in PEM form without a passphrase' }; }
+  if (key.asymmetricKeyType !== 'ed25519') return { why: 'the private key is not an Ed25519 key' };
+  const head = links.at(-1).hash;
+  return { statement: { v: 1, seq: links.length, head, algorithm: 'ed25519', signature: cryptoSign(null, signedBytes(links.length, head), key).toString('base64') } };
+}
 
 /**
  * `status`: ok (with `seq`), mismatch (the signature does not hold, or signs a link that is not in
@@ -47,11 +69,7 @@ export function checkSignature(links, { signatureFile, publicKeyFile, root, veri
   if (v !== 1 || algorithm !== 'ed25519' || !Number.isInteger(seq) || seq < 1
     || !/^[0-9a-f]{64}$/.test(String(head)) || typeof signature !== 'string') return no('the signature file is not a version 1 Ed25519 statement');
 
-  let real = path.resolve(publicKeyFile);
-  let base = path.resolve(root);
-  try { real = fs.realpathSync(real); base = fs.realpathSync(base); } catch { /* compared as written */ }
-  const rel = path.relative(base, real);
-  const warning = rel && !rel.startsWith('..') && !path.isAbsolute(rel)
+  const warning = insideProject(publicKeyFile, root)
     ? 'the public key is inside the project: whoever can write the records can replace it too. Keep your copy elsewhere.'
     : null;
 

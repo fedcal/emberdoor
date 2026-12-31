@@ -2,10 +2,11 @@
 import { fileURLToPath } from 'node:url';
 import { defect, isDay, note, readJson, unmeasured } from './report.mjs';
 import { extensionFits, isVideo } from './media.mjs';
+import { startingValue } from './starting-values.mjs';
 
 export const CHANNELS_FILE = fileURLToPath(new URL('../data/channels.json', import.meta.url));
 /** A proposed starting value, not a platform's rule. `marketing.limitMaxAgeDays` changes it. */
-export const DEFAULT_MAX_AGE_DAYS = 90;
+export const DEFAULT_MAX_AGE_DAYS = startingValue('limitMaxAgeDays');
 
 export function loadChannels(report, file = CHANNELS_FILE) {
   const r = readJson(file);

@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v6",
   "pack": {
     "id": "jvm",
     "kind": "stack",
@@ -29,6 +29,7 @@
         "gradle"
       ]
     },
+    "runsCode": null,
     "verify": [
       {
         "kind": "test",

@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I ventisette schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I ventotto schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -11,7 +11,8 @@ rispedisce ciò che non valida all'agente che l'ha scritto, con l'elenco delle v
 
 Gli schemi stanno in `plugins/emberdoor-core/schemas/*.schema.json`, sono JSON Schema 2020-12 e sono
 versionati nel nome del file. **Rompere uno schema significa aggiungere `*.v2`, mai modificare
-`*.v1`.**
+`*.v1`.** L'unica eccezione è uno schema segnato come sperimentale nella tabella qui sotto: può cambiare finché
+non è congelato.
 
 Due campi sono obbligatori in ogni artefatto:
 
@@ -30,7 +31,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I venticinque contratti
+## I ventotto contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -48,7 +49,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker in una forma indipendente dal fornitore | `tracker-operator`, `github-operator` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in uno stato | il runner dei controlli del kernel, `lib/checks.mjs` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
-| `pack.v3` | Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
+| `pack.v3` | La forma precedente di un pacchetto di stack, ancora letta; non dice quale codice del progetto viene eseguito | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
+| `pack.v6` | Sperimentale: può ancora cambiare senza una nuova versione, in ogni rilascio, finché non è congelato. Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, quale codice del progetto fanno partire, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
@@ -760,6 +762,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `pack.v3` | `schemas/pack.v3.schema.json` | `schema`, `pack`, `boundary` | 9 |
 | `pack.v4` | `schemas/pack.v4.schema.json` | `schema`, `pack`, `controls` | 7 |
+| `pack.v6` | `schemas/pack.v6.schema.json` | `schema`, `pack`, `boundary`, `stack` | 4 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
 | `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
 | `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 22 |
@@ -1072,6 +1075,17 @@ proprietà aggiuntive rifiutate.
 | `data` | `object` | no | — |
 | `changes` | `array<object>` | no | — |
 | `rateTableSource` | `object` | no | — |
+
+### `pack.v6` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "pack.v6"` | sì | — |
+| `pack` | `object` | sì | — |
+| `boundary` | `object` | sì | — |
+| `stack` | `object` | sì | — |
 
 ### `plan.v1` campi
 

@@ -156,7 +156,7 @@ An entry names the gate id, a reason and an expiry date:
 
 ## What is recorded
 
-Each decision appends one line to `.emberdoor/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` and `gate_warned` with a hash of the file path or the tool, `gate_override_used` with the reason's length and hash, and `gate_decision` when the auto-mode classifier denies a call. Tool and agent names keep letters, digits and `_.:-` only. Hook timings go to `timings.jsonl` beside it, so they never push gate events out of the log. If `events.jsonl` is not a regular file (a link, a FIFO), nothing is written to it and no hook waits. Count them per gate:
+Each decision appends one line to `.emberdoor/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` and `gate_warned` with a hash of the file path or the tool, `gate_override_used` with the reason's length and hash, and `gate_decision` when the auto-mode classifier denies a call, or when a call that a gate had asked about runs (`approved`) or was not seen to run before the session ended (`unknown`). A person's refusal is never written as `denied`, because Claude Code tells no hook how a person answered. Tool and agent names keep letters, digits and `_.:-` only. Hook timings go to `timings.jsonl` beside it, so they never push gate events out of the log. If `events.jsonl` is not a regular file (a link, a FIFO), nothing is written to it and no hook waits. Count them per gate:
 
 ```bash
 node plugins/emberdoor-core/bin/emberdoor.mjs gates report [--json]
@@ -173,5 +173,5 @@ Exit `0` when measured, `2` when the log cannot be read. A gate that fires const
 | `track-read.mjs` | `PostToolUse` | Fills the read ledger for `read-before-write` |
 | `lateral-inject.mjs` | `SubagentStart` | Sends the lateral protocol card to pilot agents when `lateral.enabled` is `true` |
 | `precompact-persist.mjs` | `PreCompact` | Asks for unrecorded decisions to be written to memory |
-| `model-switch.mjs` | `PostModelSwitch` | Records a `model_switch` metric |
+| `model-switch.mjs` | `PostModelSwitch` | Records a `model_switch` metric, and says that the next request starts a new prompt cache when the old one was still warm |
 | `session-end.mjs` | `SessionEnd` | Records one telemetry line (budget 1.5 s) |

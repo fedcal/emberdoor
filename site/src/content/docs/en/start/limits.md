@@ -110,7 +110,7 @@ A stack pack holds the checks for one technology. `emberdoor init` proposes the 
 
 Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
 
-7 of 19 known stacks have a pack. A stack that is not in this table is not recognised at all.
+11 of 19 known stacks have a pack. A stack that is not in this table is not recognised at all.
 
 | Stack | Pack | Plugin | Planned in |
 |---|---|---|---|
@@ -121,17 +121,17 @@ Generated from the `packs/` directories, `data/known-stacks.json` and `data/stac
 | Python | `python` | `emberdoor-dev` | shipped |
 | React and Next.js | `react-next` | `emberdoor-dev` | shipped |
 | Angular | `angular` | `emberdoor-dev` | shipped |
+| Rust | `rust` | `emberdoor-dev` | shipped |
+| Swift and iOS | `swift` | `emberdoor-dev` | shipped |
+| C and C++ | `cpp` | `emberdoor-dev` | shipped |
+| Dart and Flutter | `flutter` | `emberdoor-dev` | shipped |
 | Android | no pack |  | M51 |
-| C and C++ | no pack |  | M104 |
-| Dart and Flutter | no pack |  | M53 |
 | Deno | no pack |  | not planned |
 | Django | no pack |  | M104 |
 | Elixir | no pack |  | not planned |
 | PHP | no pack |  | M104 |
 | React Native | no pack |  | M53 |
 | Ruby and Rails | no pack |  | M104 |
-| Rust | no pack |  | M104 |
-| Swift and iOS | no pack |  | M52 |
 | Vue and Nuxt | no pack |  | M104 |
 
 <!-- gen:stacks:end -->
@@ -157,7 +157,7 @@ In a receipt of `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` m
 - **Options with no rule.** Options that skip tests, filter them to nothing or ignore failures are read through a general pattern and a table. A runner option outside both is not recognised, and the output check is the only net.
 - **A live session on Windows or with PowerShell.** The path rules (drive letters, case, both separators) and the PowerShell write rules are tested with recorded payloads, not in a live session.
 
-For the receipt it reads the last 64 KiB of the transcript, and up to 4 MiB where those do not settle it. A claim whose run lies further back is recorded as could-not-measure. A message with one of the listed phrases makes it read the whole transcript. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
+For the receipt it reads the last 64 KiB of the transcript, and up to 4 MiB where those do not settle it. A claim whose run lies further back is recorded as could-not-measure. A message with one of the listed phrases makes it read the last 400 lines of the turn, and never more than 16 MiB: a check further back than that is not credited, and the stop is refused. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
 
 ## When a hook cannot run
 
@@ -247,6 +247,8 @@ Each limit below names where the behaviour is documented.
   neither, opened from a subfolder, a folder beside it is not recognised. Your home folder never counts as
   a project here, even under git, because what is installed there is yours. If your home folder is the
   project itself, Emberdoor can therefore start a `git` or `claude` that is in it.
+- **A very long command is refused unread.** A shell command over 100,000 characters is denied, even when it is
+  harmless. Write it to a script file and run the script: the gate then sees only the command that starts it.
 - **Child processes.** A process that a command starts can write files that no hook sees. `node build.js` is one command to the gate, even if the script calls `fs.rmSync` on a directory tree.
 
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a
@@ -262,14 +264,15 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
   from parts or held in a variable, a library no rule names, and a download run by another file escape it.
 - It does not read the code of packaged, remote or installed MCP servers, installed programs a hook
   names, managed settings or other harnesses, and it does not test whether a deny rule is enforced.
-- Steps described in words escape it; the phrase rules are English only. Its rules for persistence,
+- Steps described in words escape it; the phrase rules are English only. An agent sent to
+  an address is found by a command, a tool or an order in English and Italian; a linked address can pass in silence. Its rules for persistence,
   destruction and weakened settings cover a few shapes only.
 - An acceptance is bound to the file or value it names, not to what that file imports.
 - What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and
   give exit 0 when nothing names them and they are data, documents or outside the agent folders.
-- The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
-  validated against a committed schema; the self-scan in CI is non-blocking;
-  there is no `emberdoor doctor --security`. There is no general detection or false-positive rate: one
+- The first slice is not finished (M96): the exit-code box awaits an independent review; the SARIF
+  schema is fetched by CI and is not in the repository; the self-scan in CI is non-blocking.
+  There is no general detection or false-positive rate: one
   reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 
 The full list is on [the scan page](/en/how-to/scan-agent-surface/#what-it-does-not-see).
@@ -313,6 +316,12 @@ A secret written any other way, in a sentence or a table for example, is printed
 A signature, an attestation or a chained record can show where a file or a record came from, and that
 it was not changed afterwards. It does **not** show that the published code is correct, safe or does
 what its pages say. That is for the tests, the reviews and your own reading.
+
+`emberdoor doctor --verify-release` compares the hook files on your computer with a list attested by the release
+workflow. It needs `gh`, signed in, and the network. Without them, or for a release made before the list
+existed, it exits 2 and establishes nothing. It covers what the hooks execute, the plugin manifests and
+`.mcp.json`, not the text of agents and skills. The checker lies in the folder it checks: whoever can write
+that folder can change the checker too, so in doubt run it from a fresh copy.
 
 ## What `emberdoor impact check` and signals do not do
 

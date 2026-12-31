@@ -112,7 +112,7 @@ repository, e [`emberdoor stacks check`](/it/how-to/check-a-stack/) ne esegue un
 
 Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.json`. "Nessun pacchetto" significa che lo stack è riconosciuto e nominato, e che nessun controllo suo viene eseguito: possono comunque esistere agenti che lo conoscono. "Non riconosciuto" significa che nemmeno `init` lo nomina.
 
-7 dei 19 stack conosciuti hanno un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
+11 dei 19 stack conosciuti hanno un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
 
 | Stack | Pacchetto | Plugin | Previsto in |
 |---|---|---|---|
@@ -123,17 +123,17 @@ Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.
 | Python | `python` | `emberdoor-dev` | distribuito |
 | React and Next.js | `react-next` | `emberdoor-dev` | distribuito |
 | Angular | `angular` | `emberdoor-dev` | distribuito |
+| Rust | `rust` | `emberdoor-dev` | distribuito |
+| Swift and iOS | `swift` | `emberdoor-dev` | distribuito |
+| C and C++ | `cpp` | `emberdoor-dev` | distribuito |
+| Dart and Flutter | `flutter` | `emberdoor-dev` | distribuito |
 | Android | nessun pacchetto |  | M51 |
-| C and C++ | nessun pacchetto |  | M104 |
-| Dart and Flutter | nessun pacchetto |  | M53 |
 | Deno | nessun pacchetto |  | non previsto |
 | Django | nessun pacchetto |  | M104 |
 | Elixir | nessun pacchetto |  | non previsto |
 | PHP | nessun pacchetto |  | M104 |
 | React Native | nessun pacchetto |  | M53 |
 | Ruby and Rails | nessun pacchetto |  | M104 |
-| Rust | nessun pacchetto |  | M104 |
-| Swift and iOS | nessun pacchetto |  | M52 |
 | Vue and Nuxt | nessun pacchetto |  | M104 |
 
 <!-- gen:stacks:end -->
@@ -159,7 +159,7 @@ In una ricevuta di `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified
 - **Opzioni senza regola.** Le opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti sono lette con un pattern generale e una tabella. Un'opzione di un runner fuori da entrambi non viene riconosciuta, e l'unica rete è il controllo dell'output.
 - **Una sessione dal vivo su Windows o con PowerShell.** Le regole sui percorsi (lettere di unità, maiuscole, entrambi i separatori) e quelle sulle scritture PowerShell sono provate con payload registrati, non in una sessione dal vivo.
 
-Per la ricevuta legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB dove quelli non bastano. Una dichiarazione la cui esecuzione sta più indietro viene registrata come non misurabile. Un messaggio con una delle frasi dell'elenco gli fa leggere tutto il trascritto. Un trascritto illeggibile non dà alcun parere e registra una metrica `gate_could_not_measure`. Rifiuta uno stop una volta per turno; con `"claims"` al massimo due, poi lo rilascia con una ricevuta `completed` e un avviso. `verify.gate: "phrase"` lascia solo il gate della 0.3.5, senza ricevuta.
+Per la ricevuta legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB dove quelli non bastano. Una dichiarazione la cui esecuzione sta più indietro viene registrata come non misurabile. Un messaggio con una delle frasi dell'elenco gli fa leggere le ultime 400 righe del turno, e mai più di 16 MiB: un controllo più indietro non viene contato, e lo stop è rifiutato. Un trascritto illeggibile non dà alcun parere e registra una metrica `gate_could_not_measure`. Rifiuta uno stop una volta per turno; con `"claims"` al massimo due, poi lo rilascia con una ricevuta `completed` e un avviso. `verify.gate: "phrase"` lascia solo il gate della 0.3.5, senza ricevuta.
 
 ## Quando un hook non riesce a girare
 
@@ -253,6 +253,9 @@ Ogni limite indica dove il comportamento è documentato.
   riconosciuta. La tua cartella home qui non conta mai come progetto, nemmeno sotto git, perché ciò che vi
   è installato è tuo. Se la tua cartella home è proprio il progetto, Emberdoor può quindi avviare un `git`
   o un `claude` che si trova lì.
+- **Un comando lunghissimo è rifiutato senza essere letto.** Un comando di shell oltre i 100.000 caratteri è
+  negato anche quando è innocuo. Scrivilo in un file di script ed esegui lo script: il gate vede allora solo il
+  comando che lo avvia.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code
@@ -271,15 +274,16 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
 - Non legge il codice dei server MCP in pacchetto, remoti o installati, i programmi installati che un hook
   nomina, le impostazioni gestite né gli altri strumenti agentici, e non verifica se una regola di
   negazione è applicata.
-- Gli sfuggono i passaggi descritti a parole; le regole sulle frasi valgono solo per l'inglese. Le regole
+- Gli sfuggono i passaggi descritti a parole; le regole sulle frasi valgono solo per l'inglese. Un agente
+  mandato a un indirizzo è riconosciuto da un comando, uno strumento o un ordine in inglese e in italiano; un indirizzo dietro un link può passare in silenzio. Le regole
   su persistenza, distruzione e impostazioni indebolite coprono poche forme.
 - Un'accettazione è legata al file o al valore che indica, non a ciò che quel file importa.
 - Ciò che non riesce a leggere lo indica per nome, con uscita 2; i file che identifica e non valuta sono
   contati, e danno uscita 0 quando nessuno li nomina e sono dati, documenti o fuori dalle cartelle
   dell'agente.
 - La prima parte non è finita (M96): il criterio sui codici di uscita attende una revisione indipendente;
-  il SARIF non è convalidato con uno schema versionato; l'analisi di Emberdoor stesso in CI non è bloccante;
-  `emberdoor doctor --security` non esiste. Non c'è un tasso generale di
+  lo schema del SARIF è scaricato dalla CI e non è nel repository; l'analisi di Emberdoor stesso in CI non è bloccante.
+  Non c'è un tasso generale di
   rilevamento o di falsi positivi: l'unica misura sono i campioni di un revisore, e di quelli scritti per le
   regole più recenti ne sono stati colti 16 su 70.
 
@@ -332,6 +336,12 @@ Una firma, un'attestazione o un registro concatenato possono mostrare da dove vi
 registrazione, e che non è stato cambiato dopo. **Non** dimostrano che il codice pubblicato sia
 corretto, sicuro o faccia quello che dicono le sue pagine. Per questo ci sono i test, le revisioni e
 la tua lettura.
+
+`emberdoor doctor --verify-release` confronta i file degli hook sul tuo computer con un elenco attestato dal
+flusso di rilascio. Richiede `gh`, con l'accesso fatto, e la rete. Senza, o per un rilascio precedente
+all'elenco, esce con 2 e non stabilisce nulla. Copre ciò che gli hook eseguono, i manifesti dei plugin e
+`.mcp.json`, non il testo di agenti e skill. Il controllo sta nella cartella che controlla: chi può scrivere
+in quella cartella può cambiare anche il controllo, quindi nel dubbio eseguilo da una copia nuova.
 
 ## Che cosa `emberdoor impact check` e i segnali non fanno
 

@@ -649,13 +649,17 @@ Rules beyond the table (a maintainer decision, 2026-11-30, correctable):
   justification, or through a project override. Reasons, from the registry's sources: it is
   positioned for the hardest, long-horizon work and sits highest in the cost order (S5, S27); it
   requires 30-day data retention and is unavailable under zero data retention (S6); it returns a 400
-  for forced tool use (S6). The audit fails an unjustified `fable`.
+  for forced tool use (S6). The audit fails an unjustified `fable`. What the alias runs on depends on the
+  provider (fact-0241). Which work class it serves best is **not settled**: no measurement was made.
 - **`inherit`.** The agent takes its caller's model, so its class cannot be checked. Never for the
-  adversarial-verification class: the caller's model is not under the agent's control.
+  adversarial-verification class: the caller's model is not under the agent's control. What it gives
+  when a workflow script starts the agent is **not settled** (fact-0243), so elsewhere declare it only
+  with a justification.
 - **Pinned full ids (`claude-…`).** Allowed only when the id has an entry in `models.json`. The audit
   fails a pinned id whose retirement date has passed and reports a deprecated one; the validator
   warns on both and on an id with no entry. Prefer an alias: an alias follows the provider's
-  current model, a pin does not.
+  current model, a pin does not. A pin is a default, not a guarantee: a caller's `model` parameter and
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` both win over it (fact-0242).
 - **Effort per model.** Use only a level the resolved model accepts (registry `effort`). `haiku`
   resolves to Haiku 5.5 on the Anthropic API but to Haiku 4.5 on every other provider (the registry lists
   them), where effort has no effect, so `effort: low` on a `haiku` agent saves tokens only on the
@@ -735,10 +739,11 @@ Every agent declares, verbatim, in its body:
 Schemas live in `plugins/emberdoor-core/schemas/*.schema.json` (JSON Schema 2020-12) and are
 versioned by filename: `finding.v1`, `adr.v1`, `plan.v1`, `requirement.v1`, `risk.v1`,
 `estimate.v1`, `compliance-check.v1`, `review.v1`, `handoff.v1`, `handoff.v2`, `fact.v1`, `tracker-item.v1`,
-`check-result.v1`, `pack.v2`, `pack.v3`, `pack.v4`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
+`check-result.v1`, `pack.v2`, `pack.v3`, `pack.v4`, `pack.v6`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
 by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the kernel loader (`lib/packs.mjs`).
-`pack.v3` is the same for a pack with no legal text, today a stack pack: its rules are in
-`plugins/emberdoor-dev/packs/STACK-PACK.md`. `pack.v4` is `pack.v2` whose controls may carry the day and the
+`pack.v6` is the same for a stack pack, which has no legal text: its rules are in
+`plugins/emberdoor-dev/packs/STACK-PACK.md`. It is experimental: it can change in place until it is
+frozen. `pack.v3` is its older form, frozen and still read. `pack.v4` is `pack.v2` whose controls may carry the day and the
 official text they were read against (`plugins/emberdoor-legal/packs/PACK-FORMAT.v4.md`).
 `strike.v1` is the trace of the opt-in "Scan wide, strike narrow" pilot (M13); it is written under the agent name
 `<agent>.strike`, and its cross-field rules live in `lib/strike.mjs`.

@@ -19,5 +19,6 @@ test('every leg of the test matrix times the measured hooks and keeps the file, 
 test('the release takes the files of the tagged commit and attaches them', () => {
   const release = job(workflow('release.yml'), 'release');
   assert.match(release, /gh run download "\$run"[^\n]*bench-hooks-\*/);
-  assert.match(release, /gh release upload "\$TAG"[^\n]*bench-hooks-\*\.json/);
+  assert.match(release, /cp "\$RUNNER_TEMP"\/bench\/\*\/bench-hooks-\*\.json "\$RUNNER_TEMP\/assets\/"/);
+  assert.match(release, /gh release create "\$TAG" "\$\{assets\[@\]\}"/);
 });

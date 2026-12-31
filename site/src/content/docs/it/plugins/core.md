@@ -11,7 +11,7 @@ last_reviewed: "2026-12-08"
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
-livelli di memoria, i ventisette schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
+livelli di memoria, i ventotto schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
 senza un controllo a sostegno e bloccano i ritorni sovradimensionati dei subagent, il server MCP che rende
 economico il recupero della memoria, e la riga di comando `emberdoor`.
 
@@ -124,6 +124,8 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Valida un file scritto sotto `.emberdoor/blackboard/` rispetto al suo contratto e riporta gli errori all'agente. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Registra quali file la sessione ha letto o scritto, per il gate read-before-write. Non stampa nulla e non blocca mai. |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s |  | Con `verify.warnings` o `verify.refuse: "claims"` avvisa il parent, una sola volta, quando un subagent è tornato senza una ricevuta `verified`, e perché; con le impostazioni predefinite tace, e non blocca mai. |
+| `PostToolUse` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | nessuno |  | Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata, o che una chiamata su cui un gate aveva fatto una domanda è stata eseguita (solo nomi, mai il comando). Non stampa nulla e non blocca mai. |
+| `PostToolUseFailure` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | nessuno |  | Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata, o che una chiamata su cui un gate aveva fatto una domanda è stata eseguita (solo nomi, mai il comando). Non stampa nulla e non blocca mai. |
 | `SubagentStart` | (ogni occorrenza) | `lateral-inject.mjs` | 10 s |  | Inietta la card "Scan wide, strike narrow" nei subagent pilota quando `lateral.enabled` è `true`; altrimenti tace. |
 | `SubagentStop` | (ogni occorrenza) | `subagent-firewall.mjs` | 15 s |  | Misura il riepilogo restituito da un subagent e lo rimanda a scrivere un artefatto quando è troppo lungo. |
 | `SubagentStop` | (ogni occorrenza) | `strike-check.mjs` | 10 s |  | Verifica che un agente pilota chiuda la risposta con una riga `STRIKE:`; non fa nulla con `lateralStrike: "off"`. |
@@ -131,17 +133,17 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `Stop` | (ogni occorrenza) | `stop-verify.mjs` | 25 s |  | Rifiuta un turno che dice una frase di un breve elenco in inglese, come "all tests pass", quando nessun controllo che conosce vi è terminato senza errori, come faceva il gate della 0.3.5. Per ogni altra dichiarazione ricostruisce una ricevuta dal transcript e da git: `verified` quando un comando del tipo dichiarato è riuscito dopo l'ultima modifica, altrimenti `partly` o `not-verified`. La ricevuta viene mostrata solo con `verify.warnings`; `verify.refuse` rifiuta di più. Gira su `Stop` e `SubagentStop`. |
 | `PreCompact` | (ogni occorrenza) | `precompact-persist.mjs` | 20 s |  | Orienta il riassunto di compattazione a conservare ciò che la sessione ha imparato; non blocca. |
 | `SessionEnd` | (ogni occorrenza) | `session-end.mjs` | 5 s |  | Registra una riga di telemetria in locale; nessuna rete. |
-| `PostModelSwitch` | (ogni occorrenza) | `model-switch.mjs` | 5 s |  | Registra una metrica `model_switch`; non blocca e non stampa mai. |
-| `PermissionDenied` | (ogni occorrenza) | `permission-denied.mjs` | 10 s |  | Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata a uno strumento (solo la categoria, mai il comando). Non stampa nulla e non blocca mai. |
+| `PostModelSwitch` | (ogni occorrenza) | `model-switch.mjs` | 5 s |  | Registra una metrica `model_switch` e avvisa quando il cambio abbandona una cache ancora calda; non blocca mai. |
+| `PermissionDenied` | (ogni occorrenza) | `permission-outcome.mjs` | 10 s |  | Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata, o che una chiamata su cui un gate aveva fatto una domanda è stata eseguita (solo nomi, mai il comando). Non stampa nulla e non blocca mai. |
 <!-- gen:hooks:end -->
 
 ## Che cos'altro contiene
 
 ### Contratti
 
-Venticinque file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Ventotto file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1` e `receipt.v1`. Gli agenti
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`, `receipt.v1`, `graph.v1`, `pack.v4` e `pack.v6`. Gli agenti
 `context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/it/reference/contracts/).

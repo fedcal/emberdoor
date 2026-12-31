@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import { readHookInput, projectRoot, paths, recordMetric, config, noOpinion } from '../lib/emberdoor.mjs';
 import { readEvents, summarizeUsage, budgetWarnings, waveEstimate } from '../lib/usage.mjs';
+import { recordNoRunSeen } from '../lib/gate-decisions.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
@@ -36,4 +37,6 @@ recordMetric(root, {
   ...(warnings.length ? { budgetWarnings: warnings } : {}),
 });
 
+// The questions of this session with no run of their call seen (M100).
+try { if (typeof input.session_id === 'string' && input.session_id) recordNoRunSeen(root, input.session_id); } catch { /* a record must never break session end */ }
 noOpinion();

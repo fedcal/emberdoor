@@ -41,7 +41,10 @@ emberdoor — Emberdoor for Claude Code
 
   emberdoor init                  create or repair .emberdoor state in this project
   emberdoor doctor                check state, memory, runbooks, artifacts, hook integrity,
-                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure)
+                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure);
+                                --security runs `emberdoor scan`, with the same options and result;
+                                --verify-release compares the hook files with the attested list of
+                                the release (needs gh and the network; exit 0 the same, 1 not, 2 no anchor)
   emberdoor memory index          rebuild the memory index
   emberdoor memory search <q>     search stored facts
   emberdoor memory candidates     list pending correction candidates (not memory)
@@ -58,12 +61,12 @@ emberdoor — Emberdoor for Claude Code
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
-  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
+  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor|sign]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
   emberdoor bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
-  emberdoor gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  emberdoor gates corpus          run the benign corpus through the gates: false-block rate per gate, with its denominator
   emberdoor gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
@@ -194,7 +197,14 @@ There is no setting that allows the link, because a project could carry that set
 
 ## `emberdoor doctor`
 
-No arguments. It reads and reports: no file or folder of the project is created or changed.
+With no argument it runs the checks below. Two options run something else instead:
+
+- `--security` is [`emberdoor scan`](#emberdoor-scan), with the same options and exit codes.
+- `--verify-release [--json]` compares the hook files with the list attested by the release: exit 0 all as
+  released, 1 a file differs, is missing or was added, 2 the list could not be fetched, attested or read. It needs
+  `gh` and the network. See [what provenance does not show](/en/start/limits/#what-provenance-does-not-show).
+
+It reads and reports: no file or folder of the project is created or changed.
 
 Runs the state checks (directory, `config.json`, setting types, enforcement level, facts, index budget, duplicate titles, reasoning, runbook rollback, expired overrides, blackboard artifacts), then the checks that look outside `.emberdoor`: the `node` runtime on PATH (printed first), hook integrity, MCP server health, connector tiers, hook coexistence, rule files, the scale lines and the model-class lines. It prints one line per check. Each line is prefixed `  ok  `, ` FAIL `, ` CNM  ` (could not measure) or ` note `. A failing check adds an indented second line with the detail. The exact set and wording are in the captured run below; the number of lines depends on how many MCP servers and model overrides the installation declares.
 
@@ -253,7 +263,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 125 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 128 files, 22 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -297,7 +307,7 @@ a `finding.v1` with its rule id, fingerprint, layer and source kind.
 Exit 0 says no known pattern was found and nothing met was left unread, not that the tree is safe; 1 is a finding at or above the threshold, 2 could not measure: something was skipped or
 unreadable, nothing to scan was found, or the command could not run, a usage error included. Decision
 files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
-The scanner is a first slice (M96): no `doctor --security`, no tested SARIF schema validation, no run on
+`emberdoor doctor --security` runs the same scanner with the same options. It is a first slice (M96): its SARIF output is checked against the official schema in CI only, no run on
 Windows, and its exit-code box awaits an independent review. See [Scan your agent configuration](/en/how-to/scan-agent-surface/).
 
 ## `emberdoor inventory`
@@ -488,6 +498,7 @@ gate events: 7
 warned: 1
   read-before-write: 1
 auto-mode classifier denied: 1, approved: 0, timeout: 0
+after a question approved: 1, unknown: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Emberdoor gate id. The id is never printed.
 ```
@@ -503,6 +514,7 @@ The output is built from an allow-list; it is not the log with fields removed.
 | `total`, `gate events` | sums of the rows |
 | `warned` | `gate_warned` events: a gate that warned and let the call through, one line per built-in gate id. Not part of `gate events` |
 | `auto-mode classifier` | `gate_decision` events, by their `decision`: `denied`, `approved` or `timeout`. The decision was Claude Code's, not a gate's |
+| `after a question` | what followed a gate's question. `approved`: the call ran. `unknown`: the session ended and no run was seen; it may have been refused, never answered, or be running still, or its question was too far back in the log when it ran. Claude Code tells no hook how a person answered, so no refusal by a person is counted. When a run is reported later, `approved` takes the place of `unknown` |
 | `malformed lines` | lines that are not a JSON object. They are counted and never printed |
 
 **What it never prints.** Those fields (`kind`, `gate`, `decision`) are the only ones the command reads from an event, so
@@ -533,7 +545,8 @@ reach your terminal, because no text from the log is ever echoed.
     "rules": [{ "id": "read-before-write", "warned": 1 }],
     "other": 0
   },
-  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 },
+  "afterQuestion": { "approved": 1, "unknown": 0 }
 }
 ```
 
@@ -634,7 +647,8 @@ measure (no pack, with the reason on standard error, an unknown ref, an unreadab
 ## `emberdoor stacks`
 
 Says which stacks a repository uses and runs the pack for one, with the tools the project already has. It
-downloads nothing. [How to check a Node.js project](/en/how-to/check-a-stack/) explains the answers.
+asks for no download, and says before it starts what code of the project runs. [How to check a
+project](/en/how-to/check-a-stack/) explains the answers and what each pack leaves out.
 
 | Command | What it does |
 |---|---|
@@ -1025,7 +1039,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, pack.v4, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, pack.v4, pack.v6, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

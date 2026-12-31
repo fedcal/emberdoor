@@ -152,6 +152,31 @@ const VALID = {
       }],
     },
   },
+  'pack.v6': {
+    schema: 'pack.v6',
+    pack: { id: 'example', kind: 'stack', name: 'Example', scope: 'Projects with an example.json.', lastReviewed: null },
+    boundary: { never: ['says that code is correct'], notCovered: [] },
+    stack: {
+      detect: { stacks: ['node'], evidence: [{ kind: 'glob', target: 'example.json' }] },
+      runsCode: 'The configuration of the linter is a program.',
+      variables: [{ name: 'runner', default: 'example', when: [{ value: 'other', needs: [{ kind: 'glob', target: 'other.lock' }] }] }],
+      verify: [{ kind: 'test', command: '{runner} test', needs: [{ kind: 'json-path', target: 'example.json', path: '$.test' }] }],
+      lifecycle: ['node'],
+      checks: [{
+        id: 'lock', title: 'No lockfile', severity: 'high', kind: 'glob', target: 'example.lock', failureMode: 'Two installs differ.', remedy: 'Commit the lockfile.',
+        source: { title: 'Example', url: 'https://example.test/lock', checkedOn: '2026-01-15' },
+      }],
+      tools: [{
+        id: 'lint', title: 'The linter reports a problem', from: 'npm-package', name: 'example-lint', args: ['.'], after: ['lock'], exit: { clean: [0], findings: [1] },
+        output: { format: 'lines', pattern: '^(?<file>.+):(?<line>\\d+): (?<message>.+)$', looked: '^ok ', totals: [{ pattern: '^(?<count>\\d+) problems$' }], severities: [{ said: '*', severity: 'low' }] },
+        failureMode: 'A rule of the project is broken.', source: { title: 'Example', url: 'https://example.test/lint', checkedOn: '2026-01-15' },
+      }],
+      reading: [{
+        id: 'races', title: 'Two writers, one file', severity: 'medium', look: 'Writes without a lock.', failureMode: 'One write is lost.',
+        source: { title: 'Example', url: 'https://example.test/races', checkedOn: '2026-01-15' },
+      }],
+    },
+  },
   'pack.v4': {
     schema: 'pack.v4',
     pack: {
@@ -394,6 +419,12 @@ const INVALID = {
     ['tool that would be downloaded', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], from: 'npx' }] } }), 'from: must be one of'],
     ['tool named by a path', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], name: '../bin/x' }] } }), 'does not match'],
     ['reading item with a check in it', (d) => ({ ...d, stack: { ...d.stack, reading: [{ ...d.stack.reading[0], pattern: 'x' }] } }), 'unexpected property "pattern"'],
+  ],
+  'pack.v6': [
+    ['schema is pack.v3', (d) => ({ ...d, schema: 'pack.v3' }), 'must equal "pack.v6"'],
+    ['an industry pack stays in pack.v3', (d) => ({ ...d, pack: { ...d.pack, kind: 'industry' } }), '#/pack/kind: must be one of'],
+    ['it does not say what code of the project runs', (d) => ({ ...d, stack: without(d.stack, 'runsCode') }), 'missing required property "runsCode"'],
+    ['a total without a pattern', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], output: { ...d.stack.tools[0].output, totals: [{}] } }] } }), 'missing required property "pattern"'],
   ],
   'pack.v4': [
     ['schema is pack.v2', (d) => ({ ...d, schema: 'pack.v2' }), 'must equal "pack.v4"'],

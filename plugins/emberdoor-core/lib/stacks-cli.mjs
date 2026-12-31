@@ -11,7 +11,8 @@
  *   --plugins-dir <dir>   read the plugins of this directory, all of them enabled
  *
  * `check` RUNS THE PROJECT'S OWN TOOLS (its installed compiler and linter), and those read the project's
- * configuration, which can be code. It is as safe as running them yourself, no safer. It downloads nothing.
+ * configuration, which can be code. It is as safe as running them yourself, no safer. It asks for no download.
+ * What code of the project a pack runs is printed on the error stream before anything starts.
  * Naming a pack, or listing it in the configuration, is the confirmation; nothing else starts one.
  *
  * EXIT CODES
@@ -114,6 +115,12 @@ function list(o, { packs, plugins, problems }) {
 
 /* ---------------------------------------------------------------- show */
 
+/** What code of the project a pack runs: the text of pack.v6, null for none. An older pack with tools does not say. */
+function runsCode({ stack }) {
+  if (stack.runsCode !== undefined) return stack.runsCode;
+  return stack.tools.length ? 'this pack does not say what code of this project its tools run. A tool reads the configuration of the project, which can be a program' : null;
+}
+
 function show(o, pack) {
   const { stack, boundary, header } = pack;
   const commands = verifyCommands(stack, o.at);
@@ -126,6 +133,7 @@ function show(o, pack) {
     'Support dates it reads from the dated table:', `  ${stack.lifecycle.join(', ') || 'none'}`, '',
     'Checks it runs:', ...stack.checks.map(row), '',
     "Static tools it runs, the project's own:", ...stack.tools.map((t) => `  ${t.id}: ${commandOf(t)}`), '',
+    'Code of the project it runs:', `  ${runsCode(pack) ?? 'none'}`, '',
     'No tool reports these; a reader has to look, and what a model says about them is its reading:',
     ...stack.reading.flatMap((r) => [row(r), `            ${r.look}`]), '',
     ...(stack.idioms ? [`How this stack is written well: ${path.join(pack.pluginRoot, stack.idioms)}`, ''] : []),
@@ -175,11 +183,13 @@ function chosenPacks(o, { packs, problems }) {
   });
 }
 
-async function check(o, found) {
+async function check(o, found, errOut) {
   const reports = [];
   for (const pack of chosenPacks(o, found)) {
     const gap = notHere(o, pack);
     if (gap) throw new Error(gap);
+    const code = runsCode(pack);
+    if (code) errOut(pack.stack.runsCode ? `${pack.id} runs code of this project: ${code}` : `${pack.id}: ${code}.`);
     reports.push({ pack, ...await runPack(pack, { at: o.at, top: o.top, timeoutMs: o.timeoutMs }) });
   }
   const exitCode = [2, 1].find((c) => reports.some((r) => r.exitCode === c)) ?? 0;
@@ -193,7 +203,7 @@ export async function stacksCommand(argv, { root, out = console.log, errOut = co
   try {
     const o = options(argv, root);
     const found = stackPacks({ root: o.top, pluginsDir: o.pluginsDir });
-    const answer = o.sub === 'list' ? list(o, found) : o.sub === 'show' ? { exitCode: 0, text: show(o, chosenPacks(o, found)[0]) } : await check(o, found);
+    const answer = o.sub === 'list' ? list(o, found) : o.sub === 'show' ? { exitCode: 0, text: show(o, chosenPacks(o, found)[0]) } : await check(o, found, errOut);
     out(answer.text);
     return answer.exitCode;
   } catch (e) {

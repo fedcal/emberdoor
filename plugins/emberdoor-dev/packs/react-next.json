@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v6",
   "pack": {
     "id": "react-next",
     "kind": "stack",
@@ -40,6 +40,7 @@
         }
       ]
     },
+    "runsCode": null,
     "verify": [
       {
         "kind": "typecheck",

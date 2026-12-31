@@ -48,7 +48,7 @@ function project(t, changes = {}, start = START) {
 }
 const manifest = (departments, change = {}) => ({
   schema: 'change-impact.v1', producedBy: 'requirements-analyst', id: 'CHG-1',
-  change: { event: 'pricing-change', summary: 'The team plan costs more.', ...change },
+  change: { event: Object.keys(DEPARTMENTS).every((d) => departments[d]) ? 'pricing-change' : 'a-test-change', summary: 'The team plan costs more.', ...change },
   departments: Object.entries(departments).map(([department, a]) => ({ department, artefacts: [a].flat().map((x) => (typeof x === 'string' ? { path: x } : x)) })),
 });
 /** The manifest is kept out of the repository, as one on the blackboard is. */
@@ -94,6 +94,23 @@ describe('exit 1 and exit 0: a listed file changed on the branch, or carries a w
       assert.equal(check(p, manifest({ ...DEPARTMENTS, [one]: { path: DEPARTMENTS[one], waiver: waiver() } })).code, 0, one);
       assert.ok(r.out.includes(`${one}: ${DEPARTMENTS[one]}`), r.out);
     }
+  });
+
+  test('a pricing manifest that leaves one of the five out fails and says what it owes, whatever else it lists', (t) => {
+    const all = Object.keys(DEPARTMENTS);
+    const p = project(t, changed(...all));
+    for (const one of all) {
+      const { [one]: _, ...rest } = DEPARTMENTS;
+      const r = check(p, manifest({ ...rest, product: 'README.md' }, { event: 'pricing-change' }));
+      assert.equal(r.code, 1, one);
+      assert.match(r.out, new RegExp(`FAIL ${one} is not listed`));
+    }
+    // A department with no such file yet says so with a dated waiver.
+    const none = { path: 'support/macros/none.md', waiver: waiver({ reason: 'There is no support desk.' }) };
+    assert.equal(check(p, manifest({ ...DEPARTMENTS, support: none })).code, 0);
+    assert.match(check(p, manifest({ ...DEPARTMENTS, support: { ...none, waiver: waiver({ until: '2026-06-01' }) } })).out, /ended on 2026-06-01/);
+    // Another event proposes and obliges nothing.
+    assert.equal(check(p, manifest({ legal: DEPARTMENTS.legal }, { event: 'new-market' })).code, 0);
   });
 
   test('a new file and a deleted file count as changed; a new mode, an edit not committed and a missing file do not', (t) => {
@@ -180,11 +197,11 @@ describe('a file that cites the policy that changed', () => {
 });
 
 describe('what the matrix proposes', () => {
-  test('a department the matrix marks and the manifest leaves out is named, and does not change the exit', (t) => {
-    const r = check(project(t, changed('support')), manifest({ support: DEPARTMENTS.support }));
+  test('a department the matrix marks and the manifest leaves out is named, and does not change the exit unless the row obliges it', (t) => {
+    const r = check(project(t, changed('support')), manifest({ support: DEPARTMENTS.support }, { event: 'new-market' }));
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /not listed: accounting, finance, sales, marketing, legal, product/);
-    assert.match(r.out, /signal\.v1[^\n]*strategy/);
+    assert.match(r.out, /not listed: accounting, marketing, legal, product, strategy/);
+    assert.match(r.out, /signal\.v1[^\n]*finance, sales, people/);
   });
   test('an event the matrix does not know is said', (t) => {
     const r = check(project(t, changed('support')), manifest({ support: DEPARTMENTS.support }, { event: 'office-move' }));
@@ -206,6 +223,7 @@ describe('what the matrix proposes', () => {
       assert.equal(`${i + 1}. ${e.title}`, row[0]);
       const marked = (sign) => data.departments.filter((d, k) => row[k + 1] === sign).map((d) => d.id);
       assert.deepEqual([e.act, e.signal], [marked('●'), marked('○')], e.id);
+      for (const d of Object.keys(e.must ?? {})) assert.ok(e.act.includes(d), `${e.id}: ${d} is obliged and not marked`);
     });
     const known = new Set(JSON.parse(fs.readFileSync(path.join(CORE, 'data', 'departments.json'), 'utf8')).departments.map((d) => d.id));
     for (const d of data.departments) assert.ok(known.has(d.plugin), d.plugin);
@@ -259,6 +277,7 @@ describe('the same check from its two other doors', () => {
     const links = run(p, 'links', 'pricing-change');
     assert.equal(links.status, 0);
     assert.match(links.stdout, /must act: accounting \(emberdoor-accounting\)/);
+    assert.match(links.stdout, /fails without: accounting \(the price list\), sales \(the price book\)/);
     assert.equal(run(p, 'links', 'nothing').status, 2);
     assert.equal(run(p, 'links').stdout.trim().split('\n').length, 21);
   });

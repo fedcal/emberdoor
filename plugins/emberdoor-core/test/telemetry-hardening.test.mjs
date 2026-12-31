@@ -68,7 +68,7 @@ describe('review F4: gate events hold counts and ids only', () => {
     const root = project();
     const evil = 'CANARYtool a@b /x';
     const payload = { cwd: root, session_id: 's CANARYsession', agent_type: 'CANARYagent /x', tool_use_id: 'CANARYuse /x', tool_input: { command: ['git', 'push', '--force', 'origin', 'main'].join(' ') } };
-    for (const [hook, event, tool] of [['guard-bash.mjs', 'PreToolUse', 'Bash'], ['guard-bash.mjs', 'PreToolUse', evil], ['permission-denied.mjs', 'PermissionDenied', evil]]) {
+    for (const [hook, event, tool] of [['guard-bash.mjs', 'PreToolUse', 'Bash'], ['guard-bash.mjs', 'PreToolUse', evil], ['permission-outcome.mjs', 'PermissionDenied', evil]]) {
       const r = spawnSync(process.execPath, [path.join(HERE, '..', 'hooks', hook)], {
         input: JSON.stringify({ ...payload, hook_event_name: event, tool_name: tool, reason: '[x]' }),
         cwd: root, encoding: 'utf8', timeout: 6000, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root },

@@ -1,26 +1,29 @@
 /**
- * `records seal | check | anchor` over lib/record-chain.mjs.
+ * `records seal | check | anchor | sign` over lib/record-chain.mjs.
  *
  * Exit: 0 every link holds and every sealed record is as it was; 1 something does not hold, and the
  * first place is named; 2 it could not be measured (no chain, unreadable, a sealed file that is not
  * on this computer, a bad argument). As for registers, 2 wins over 1 and the findings are still printed.
  * `seal` still adds links when a sealed file is not on this computer, and answers 2.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 import { foldName } from './fold-name.mjs';
 import { verify, seal, anchorOf, checkAnchor, checkCommittedAnchor, chainRel, LIMIT } from './record-chain.mjs';
-import { checkSignature } from './record-signature.mjs';
+import { checkSignature, signHead } from './record-signature.mjs';
 
 const USAGE = `usage: emberdoor records seal [--include <file>]... [--accept-changed]
        emberdoor records check [--include <file>]... [--anchor <n:hash>] [--anchor-commit <rev>]
                              [--signature <file> --public-key <file>]
-       emberdoor records anchor`;
+       emberdoor records anchor
+       emberdoor records sign --private-key <file outside the project> --out <file>`;
 
-const VALUED = new Set(['--include', '--anchor', '--anchor-commit', '--signature', '--public-key']);
+const VALUED = new Set(['--include', '--anchor', '--anchor-commit', '--signature', '--public-key', '--private-key', '--out']);
 const ALLOWED = {
   seal: ['--include', '--accept-changed'],
   check: ['--include', '--anchor', '--anchor-commit', '--signature', '--public-key'],
   anchor: [],
+  sign: ['--private-key', '--out'],
 };
 
 function parse(sub, args, root) {
@@ -124,6 +127,16 @@ function sealCommand(root, options, out, errOut) {
   return 2;
 }
 
+/** Signs the last link of a chain that holds. The key is read, used and forgotten. */
+function signCommand(root, links, options, out, errOut) {
+  const { statement, why } = signHead(links, { privateKeyFile: options.privateKey, root });
+  if (!statement) { errOut(`could not sign: ${why}.`); return 2; }
+  fs.writeFileSync(path.resolve(options.out), `${JSON.stringify(statement)}\n`);
+  out(`Signed link ${statement.seq} and every link before it. Statement: ${printable(options.out)}`);
+  out('Rows added later are not covered: seal and sign again. `emberdoor records check --signature <file> --public-key <file>` checks it.');
+  return 0;
+}
+
 export function recordsCommand(args, { root, out = console.log, errOut = console.error }) {
   const [sub, ...rest] = args;
   if (!Object.hasOwn(ALLOWED, sub ?? '')) { errOut(USAGE); return 2; }
@@ -132,13 +145,15 @@ export function recordsCommand(args, { root, out = console.log, errOut = console
   try {
     if (sub === 'seal') return sealCommand(root, options, out, errOut);
     if (sub === 'check') return check(root, options, out);
+    if (sub === 'sign' && !(options.privateKey && options.out)) { errOut(`sign takes --private-key and --out\n${USAGE}`); return 2; }
     const state = verify(root);
     const unmeasured = state.unreadable.length + state.away.length;
     if (state.breaks.length || unmeasured || !state.links.length) {
       printState(state, out);
-      errOut('could not measure: there is no chain that holds to take an anchor from.');
+      errOut('could not measure: there is no chain that holds to take an anchor from or to sign.');
       return unmeasured || !state.breaks.length ? 2 : 1;
     }
+    if (sub === 'sign') return signCommand(root, state.links, options, out, errOut);
     out(anchorOf(state.links));
     return 0;
   } catch (err) {

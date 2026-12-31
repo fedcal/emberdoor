@@ -227,11 +227,12 @@ describe('formats: pack.v1 stays frozen, an unknown format is refused', () => {
     assert.equal(packFormat({ schema: 'pack.v2' }), 'pack.v2');
     assert.equal(packFormat({ schema: 'pack.v3' }), 'pack.v3');
     assert.equal(packFormat({ schema: 'pack.v4' }), 'pack.v4');
-    assert.equal(packFormat({ schema: 'pack.v5' }), null);
+    assert.equal(packFormat({ schema: 'pack.v6' }), 'pack.v6');
+    assert.equal(packFormat({ schema: 'pack.v9' }), null);
   });
 
   test('a file of a format this loader does not know is rejected, never read as another one', () => {
-    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v5', pack: {}, controls: [] } }) }) });
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v9', pack: {}, controls: [] } }) }) });
     assert.equal(r.packs.length, 0);
     assert.match(r.problems[0].message, /unknown pack format/);
   });
@@ -348,6 +349,16 @@ describe('rates, retention and adoption', () => {
     for (const doc of cases) assert.ok(errorsOf(doc, 'fx-std.json').length > 0);
   });
 
+  test('a standard whose condition could hold without its adopts.* fact is refused, not only one that never names it', () => {
+    const withWhen = (appliesWhen) => errorsOf({ ...std, pack: { ...std.pack, appliesWhen } }, 'fx-std.json').some((m) => /applies by adoption/.test(m));
+    for (const w of [{ anyOf: ['adopts.fx-std', 'markets.eu'] }, { noneOf: ['adopts.fx-std'] }, { allOf: ['markets.eu'], noneOf: ['adopts.fx-std'] }, { allOf: ['markets.eu'], anyOf: ['adopts.fx-std', 'data.health'] }]) {
+      assert.ok(withWhen(w), JSON.stringify(w));
+    }
+    for (const w of [{ allOf: ['adopts.fx-std'] }, { anyOf: ['adopts.fx-std', 'adopts.fx-two'] }, { allOf: ['adopts.fx-std'], anyOf: ['markets.eu', 'markets.uk'] }, { allOf: ['adopts.fx-std'], noneOf: ['data.health'] }]) {
+      assert.ok(!withWhen(w), JSON.stringify(w));
+    }
+  });
+
   test('pack.v2 rejects a fact outside the vocabulary, but accepts adopts.* and site.*', () => {
     const bad = { ...std, controls: [{ ...std.controls[0], appliesWhen: { allOf: ['markets.atlantis'] } }, std.controls[1]] };
     assert.ok(errorsOf(bad, 'fx-std.json').some((m) => /not in the fact vocabulary/.test(m)));
@@ -372,6 +383,26 @@ describe('rates, retention and adoption', () => {
   test('the pack id must equal the filename', () => {
     assert.ok(errorsOf(std, 'other.json').some((m) => /does not equal the filename/.test(m)));
   });
+});
+
+// Phase 5 gate, FM-8. The packs of this repository, and one that tries to load beside another fact.
+test('no voluntary-standard pack loads for a project that has not said it adopts the standard', () => {
+  const std = fixture('fx-standards/packs/fx-std.json');
+  const sly = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'sly/fx-std.json': { ...std, pack: { ...std.pack, appliesWhen: { anyOf: ['adopts.fx-std', 'markets.eu'] } } } }) }) });
+  assert.equal(sly.packs.length, 0);
+
+  const everything = Object.fromEntries(Object.entries(V1_FACTS).flatMap(([ns, names]) => names.map((n) => [`${ns}.${n}`, true])));
+  for (const pluginsRoot of [FX_PLUGINS, REPO_PLUGINS]) {
+    const loaded = loadPacks({ sources: packSources({ pluginsDir: pluginsRoot }) });
+    for (const pack of loaded.packs.filter((p) => p.kind === 'standard')) {
+      const resolved = resolvePack(loaded, pack.key);
+      for (const adopted of [undefined, false]) {
+        const facts = controlsOf(resolved, { inherited: false }).flatMap((c) => [resolved.appliesWhen, c.appliesWhen]).filter(Boolean).flatMap((p) => ['allOf', 'anyOf', 'noneOf'].flatMap((k) => p[k] ?? []));
+        const profile = { ...everything, ...Object.fromEntries(facts.map((x) => [x, x.startsWith('adopts.') ? adopted : true])) };
+        for (const c of controlsOf(resolved, { inherited: false })) assert.notEqual(applicability(resolved, c, profile).status, 'in-scope', `${pack.key} ${c.controlId}, adopts ${adopted}`);
+      }
+    }
+  }
 });
 
 describe('applicability is three-valued', () => {

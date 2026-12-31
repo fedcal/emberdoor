@@ -88,6 +88,8 @@ Declared input → output: `session -> fact.v1`.
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | Validates a file written under `.emberdoor/blackboard/` against its contract and reports the errors back to the agent. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | Records which files this session has read or written, for the read-before-write gate. Never prints and never blocks. |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | With `verify.warnings` or `verify.refuse: "claims"`, tells the parent, once, when a subagent returned without a `verified` receipt, and why; silent as shipped, and never blocks. |
+| `PostToolUse` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
+| `PostToolUseFailure` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
 | `SubagentStart` | (every occurrence) | `lateral-inject.mjs` | Injects the "Scan wide, strike narrow" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise. |
 | `SubagentStop` | (every occurrence) | `subagent-firewall.mjs` | Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long. |
 | `SubagentStop` | (every occurrence) | `strike-check.mjs` | Checks that a pilot agent ends its reply with a `STRIKE:` line; does nothing at `lateralStrike: "off"`. |
@@ -95,8 +97,8 @@ Declared input → output: `session -> fact.v1`.
 | `Stop` | (every occurrence) | `stop-verify.mjs` | Refuses a turn that says one of a short list of English phrases, such as "all tests pass", when no check it knows ended without an error in it, as the gate of 0.3.5 did. For every other claim it rebuilds a receipt from the transcript and git: `verified` when a command of the claimed kind passed after the last edit, `partly` or `not-verified` otherwise. The receipt is shown only with `verify.warnings`; `verify.refuse` refuses more. Runs on `Stop` and `SubagentStop`. |
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | Records one telemetry line locally; no network. |
-| `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | Records one `model_switch` metric; never blocks and never prints. |
-| `PermissionDenied` | (every occurrence) | `permission-denied.mjs` | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
+| `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | Records one `model_switch` metric and says when the switch gives up a warm prompt cache; never blocks. |
+| `PermissionDenied` | (every occurrence) | `permission-outcome.mjs` | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
 <!-- gen:hooks:end -->
 
 ## Configuration

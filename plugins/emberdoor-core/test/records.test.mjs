@@ -251,6 +251,59 @@ test('a bad signature over a sound chain fails verification, exit 1', (t) => {
   assert.equal(run(dir, ...args).code, 1, 'and a broken chain fails too');
 });
 
+/** A key pair in a folder outside the project, as a person keeps it. */
+function keyPair(t) {
+  const { privateKey, publicKey: pub } = generateKeyPairSync('ed25519');
+  const outside = project(t, { 'pub.pem': pub.export({ type: 'spki', format: 'pem' }) });
+  fs.writeFileSync(path.join(outside, 'own.pem'), privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
+  return { own: path.join(outside, 'own.pem'), pub: path.join(outside, 'pub.pem'), sig: path.join(outside, 'head.sig.json') };
+}
+
+test('the ledger is signed with a key kept outside the project, and the signature holds until something changes', (t) => {
+  const dir = sealed(t);
+  const k = keyPair(t);
+  const signed = run(dir, 'sign', '--private-key', k.own, '--out', k.sig);
+  assert.equal(signed.code, 0, signed.out);
+  assert.doesNotMatch(signed.out, /PRIVATE/);
+  const args = ['check', '--signature', k.sig, '--public-key', k.pub];
+  const good = run(dir, ...args);
+  assert.equal(good.code, 0, good.out);
+  assert.match(good.out, /signature: holds up to link \d+/);
+
+  const other = keyPair(t);
+  assert.equal(run(dir, 'check', '--signature', k.sig, '--public-key', other.pub).code, 1, 'another key: a bad signature');
+
+  // The whole chain written again over other rows: the chain holds by itself, the signature does not.
+  write(dir, LEDGER, ledger(1, 9, 3));
+  assert.equal(run(dir, ...args).code, 1, 'a row was changed: a broken chain');
+  fs.rmSync(path.join(dir, CHAIN));
+  assert.equal(run(dir, 'seal').code, 0);
+  assert.equal(run(dir, 'check').code, 0);
+  assert.match(run(dir, ...args).out, /BREAKS {2}signature:/);
+  assert.equal(run(dir, ...args).code, 1);
+});
+
+test('signing refuses a key inside the project, by a link too, a wrong key, and a chain that does not hold', (t) => {
+  const dir = sealed(t);
+  const k = keyPair(t);
+  const sign = (key, out = k.sig) => run(dir, 'sign', '--private-key', key, '--out', out);
+  fs.copyFileSync(k.own, path.join(dir, 'own.pem'));
+  assert.equal(sign(path.join(dir, 'own.pem')).code, 2);
+  assert.match(sign(path.join(dir, 'own.pem')).out, /inside the project/);
+  if (process.platform !== 'win32') {
+    const link = path.join(path.dirname(k.own), 'link.pem');
+    fs.symlinkSync(path.join(dir, 'own.pem'), link);
+    assert.match(sign(link).out, /inside the project/);
+  }
+  assert.equal(sign(k.pub).code, 2, 'a public key signs nothing');
+  assert.equal(sign(`${k.own}.missing`).code, 2);
+  assert.equal(run(dir, 'sign', '--private-key', k.own).code, 2, 'nowhere to write');
+  assert.equal(fs.existsSync(k.sig), false);
+  write(dir, LEDGER, ledger(1, 9, 3));
+  assert.equal(sign(k.own).code, 1, 'a broken chain is not signed');
+  assert.equal(fs.existsSync(k.sig), false);
+});
+
 test('a good signature is tied to its link (with the verifier replaced, to see what it is given)', (t) => {
   const dir = sealed(t);
   const { links } = parseChain(fs.readFileSync(path.join(dir, CHAIN)));
