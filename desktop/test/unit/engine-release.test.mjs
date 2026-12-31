@@ -254,7 +254,7 @@ test('the folder of an order is read as it is on the disk, and a line that ends 
 const STAND_IN = fileURLToPath(new URL('../engine/claude.mjs', import.meta.url));
 
 /** The whole side as main.mjs makes it, on a real project, with a program that stands for Claude Code: the real one is never looked for. */
-async function wholeSide(t, answers) {
+async function wholeSide(t, answers, latest = async () => 'ok') {
   const project = await createProject(t);
   const [bin, scenario, data] = ['bin', 'scenario.json', 'data'].map((name) => path.join(project.home, name));
   await mkdir(bin);
@@ -271,7 +271,7 @@ async function wholeSide(t, answers) {
   const started = [];
   const side = await createEngineSide({
     electron: { app: { getPath: () => data } }, dataStore: store, workbench, about: { person: 'maria' }, askToConfirm, settings: { get: () => ({ language: 'en' }) }, onQuit: (act) => quits.push(act),
-    tasks: { approvals: null, facts: { read: async () => null }, history: createHistory({ dataStore: store }) },
+    tasks: { approvals: { latest }, facts: { read: async () => null }, history: createHistory({ dataStore: store }) },
   }, { start: (file, args, options) => { started.push(file); return spawnAlone(process.execPath, [STAND_IN, scenario, ...args], options); } });
   t.after(() => Promise.all(quits.map((quit) => quit())));
   const events = [];
@@ -296,6 +296,13 @@ test('put together: a person lets agents in, a run delivers an analysis, and a p
   assert.deepEqual([it.runs.of(TASK), told.length > 0, it.shown.length], [null, true, 2]);
   assert.deepEqual(await it.engine.start({ ...it.order('code'), approval: 'docs/tasks/PRE-70/approvals/1.json' }), { state: 'no', reason: 'not-approved' });
   assert.equal(it.started.length, 1);
+});
+
+test('put together: before a phase that needs an approval the platform is asked about that task, and without its answer nothing starts', { skip: UNIX }, async (t) => {
+  const asked = [];
+  const it = await wholeSide(t, [true], async (id) => { asked.push(id); return 'not-fetched'; });
+  assert.deepEqual(await it.engine.start({ ...it.order('code'), approval: 'docs/tasks/PRE-70/approvals/1.json' }), { state: 'no', reason: 'platform-not-read' });
+  assert.deepEqual([asked, it.started, it.engine.holds()], [[TASK], [], []]);
 });
 
 test('put together: when the app closes, what it started ends with it', { skip: UNIX }, async (t) => {
