@@ -250,8 +250,16 @@ riconosce affatto i dati personali.
   con il tuo account di scrivere quel file.
 
 `emberdoor memory note <testo>` conserva una nota privata nella cartella scratch, che git ignora. Non è un fatto: non viene
-data a nessuna sessione e `memory_search` non la trova, solo `recall` la trova. Una nota con un segreto
-riconosciuto viene rifiutata. `emberdoor memory notes` stampa per intero le più recenti (`--days`, in partenza 30, e `--limit`, 10).
+data a nessuna sessione e `memory_search` non la trova. `emberdoor memory notes` stampa le più recenti (`--days`, in partenza
+30, e `--limit`, 10), ognuna fino a 4.000 caratteri, il massimo che `note` accetta. Anche `recall` le trova.
+
+- **Quando è un agente a eseguire `notes` o `recall`, ciò che stampano arriva al modello.** Vengono tolti solo i segreti che
+  Emberdoor riconosce.
+- **Una nota viene rifiutata** quando vi si riconosce un segreto, e quando git traccia il file delle note o non lo ignora: un
+  commit potrebbe portarla con sé. La risposta indica il file e che cosa fare, `git rm --cached` se è tracciato. `notes`
+  avvisa quando il file è tracciato.
+- **Il file è leggibile solo dal tuo account.** Se altri potevano leggerlo, viene chiuso alla nota successiva. Windows non ha
+  questi permessi: lì contano quelli della cartella.
 
 Nulla viene richiamato da solo, e nulla di ciò che si trova diventa memoria se non lo scrive il `memory-curator`.
 

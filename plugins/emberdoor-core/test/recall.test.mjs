@@ -216,6 +216,74 @@ test('notes: the latest first, each one whole and marked as quoted text, within 
   for (const args of [['--days', '0'], ['--limit', 'x'], ['zebra']]) assert.equal(s.recall('notes', ...args).status, 2, args.join(' '));
 });
 
+test('a note that git would carry is not written, and the command that stops it is named', () => {
+  const s = setup({ on: false });
+  const git = (...args) => {
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: s.root, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  git('init', '-q');
+  const name = '.emberdoor/scratch/notes.jsonl';
+  const file = path.join(s.root, name);
+  const first = s.recall('note', 'the zebra idea');
+  assert.equal(first.status, 0, first.stdout);
+  assert.match(first.stdout, /which git ignores[\s\S]*memory recall[\s\S]*memory notes[\s\S]*goes to the model/);
+  assert.doesNotMatch(s.recall('notes').stdout, /tracked/);
+
+  git('add', '-f', name);
+  git('commit', '-q', '-m', 'by mistake');
+  const before = fs.readFileSync(file, 'utf8');
+  const refused = s.recall('note', 'the private okapi');
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.ok(refused.stdout.includes(`git rm --cached -- ${name}`), refused.stdout);
+  assert.doesNotMatch(refused.stdout, /git ignores/);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+  const shown = s.recall('notes');
+  assert.equal(shown.status, 0);
+  assert.match(shown.stdout, /tracked by git[\s\S]*git rm --cached[\s\S]*the zebra idea/);
+
+  git('rm', '-q', '--cached', '--', name);
+  assert.equal(s.recall('note', 'the private okapi').status, 0, 'the command it names is enough');
+  git('commit', '-q', '-a', '-m', 'no longer tracked');
+  assert.equal(git('ls-files', '--', name), '');
+
+  fs.writeFileSync(path.join(s.root, '.emberdoor', 'scratch', '.gitignore'), '!notes.jsonl\n');
+  const open = s.recall('note', 'one more');
+  assert.equal(open.status, 1, 'not tracked, but the next `git add` would take it');
+  assert.match(open.stdout, /does not ignore/);
+  assert.ok(!fs.readFileSync(file, 'utf8').includes('one more'));
+});
+
+test('where git cannot be asked, the answer does not say that git ignores the note', () => {
+  const r = setup({ on: false }).recall('note', 'the zebra idea');
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /could not be asked/);
+  assert.doesNotMatch(r.stdout, /git ignores/);
+});
+
+test('the notes file is for its owner only, also one that was not', { skip: process.platform === 'win32' && 'no file modes' }, () => {
+  const s = setup({ on: false });
+  const file = path.join(s.root, '.emberdoor', 'scratch', 'notes.jsonl');
+  const mode = () => (fs.statSync(file).mode & 0o777).toString(8);
+  s.recall('note', 'one');
+  assert.equal(mode(), '600');
+  fs.chmodSync(file, 0o644);
+  s.recall('note', 'two');
+  assert.equal(mode(), '600');
+});
+
+test('a note as long as `note` accepts is printed whole; a longer one, written by hand, is cut and said to be', () => {
+  const s = setup({ on: false });
+  s.recall('note', `${'word '.repeat(799)}last`);
+  assert.match(s.recall('notes').stdout, /word last$/m);
+  assert.doesNotMatch(s.recall('notes').stdout, /cut here/);
+  fs.appendFileSync(path.join(s.root, '.emberdoor', 'scratch', 'notes.jsonl'), `${JSON.stringify({ at: '2099-01-01T00:00:00.000Z', text: 'long '.repeat(3000) })}\n`);
+  const { stdout } = s.recall('notes', '--limit', '1');
+  assert.match(stdout, /cut here: 4000 of 15000 characters/);
+  assert.ok(stdout.length < 4600, String(stdout.length));
+});
+
 test('a wrong call is 2, and a project without a state folder gets nothing written', () => {
   const s = setup();
   for (const args of [[], ['--limit', '0', 'x1'], ['zebra', '--after', 'yesterday'], ['--read', '../x:1'], ['zebra', '--nonsense']]) assert.equal(s.recall('recall', ...args).status, 2, args.join(' '));

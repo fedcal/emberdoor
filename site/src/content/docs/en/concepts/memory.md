@@ -245,8 +245,14 @@ recognise personal data at all.
   writing that file.
 
 `emberdoor memory note <text>` keeps a private note in the scratch folder, which git ignores. It is not a fact: no session
-is given it and `memory_search` does not find it, only `recall` does. A note with a recognised secret is refused.
-`emberdoor memory notes` prints the latest ones whole (`--days`, 30 at first, and `--limit`, 10).
+is given it and `memory_search` does not find it. `emberdoor memory notes` prints the latest ones (`--days`, 30 at first, and
+`--limit`, 10), each up to 4,000 characters, the most `note` accepts. `recall` finds them too.
+
+- **When an agent runs `notes` or `recall`, what they print goes to the model.** Only the secrets Emberdoor recognises are taken out.
+- **A note is refused** when a secret is recognised in it, and when git tracks the notes file or does not ignore it: a commit
+  could carry it. The answer names the file and what to do, `git rm --cached` for a tracked one. `notes` warns of a tracked file.
+- **The file is readable by your account only.** One that others could read is closed at the next note. Windows has no such modes:
+  there the rights of the folder count.
 
 Nothing is recalled by itself, and nothing found becomes memory unless the `memory-curator` writes it.
 

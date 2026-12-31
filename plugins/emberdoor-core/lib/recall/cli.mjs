@@ -7,8 +7,8 @@
  *   recall --read <session>:<line> [--around n]                            the messages around one hit
  *   recall --on | --off                                                  read the transcripts, or not: a person's own choice
  *   recall --forget                                                       delete the index of the transcripts
- *   note <text>                                                           a private note, found by recall only
- *   notes [--days n] [--limit n]                                          the latest notes, each one whole
+ *   note <text>                                                           a private note; refused where git would carry it
+ *   notes [--days n] [--limit n]                                          the latest notes, each up to MAX_NOTE characters
  *
  * Exit 0 searched, 1 refused, 2 nothing could be searched or a wrong call.
  */
@@ -19,8 +19,9 @@ import { ignoreScratch } from '../candidate-store.mjs';
 import { secretKind } from '../corrections.mjs';
 import { cutSafe, flatten, redactString } from '../diagnose-redact.mjs';
 import { AGENT_SHELL } from '../decisions-cli.mjs';
-import { readInside, safeAppend } from '../safe-write.mjs';
+import { checkWritable, readInside, safeAppend } from '../safe-write.mjs';
 import { listRecaps } from '../session-close.mjs';
+import { carriedByGit } from './carried.mjs';
 import { switchFile, switchTranscripts, transcriptsOn } from './switch.mjs';
 import { forgetTranscripts, readAround, searchTranscripts, wordsOf } from './transcripts.mjs';
 
@@ -129,14 +130,36 @@ function recall(root, args) {
   };
 }
 
+/** Append to a file that only its owner can read. One that others could read is closed first. */
+function appendForOwner(root, file, data) {
+  checkWritable(root, file); // so that a link is refused, not followed
+  const now = fs.statSync(file, { throwIfNoEntry: false });
+  if (now && now.mode & 0o077) fs.chmodSync(file, now.mode & 0o700);
+  const usual = process.umask(0o077);
+  try { safeAppend(root, file, data); } finally { process.umask(usual); }
+}
+
+/** What to say of a notes file that git tracks, or null. */
+const trackedText = ({ state, name }) => (state !== 'tracked' ? null
+  : `${name} is tracked by git, so a commit can carry your private notes. In the project folder run \`git rm --cached -- ${name}\` and commit: the file stays on this computer. What was committed before stays in the history.`);
+
 function note(root, args) {
   const text = args.join(' ').trim();
   if (!text || text.length > MAX_NOTE) return usage;
   const secret = text.split('\n').map(secretKind).find(Boolean);
   if (secret) return { code: 1, text: `Not kept: the note seems to hold a secret (${secret}).` };
+  const file = notesFile(root);
+  const tracked = trackedText(carriedByGit(root, file));
+  if (tracked) return { code: 1, text: `Not kept: ${tracked}` };
   ignoreScratch(root);
-  safeAppend(root, notesFile(root), `${JSON.stringify({ at: new Date().toISOString(), text })}\n`);
-  return { code: 0, text: 'Kept in the scratch folder, which git ignores. It is not memory: only `emberdoor memory recall` finds it.' };
+  const { state, name } = carriedByGit(root, file);
+  if (state === 'open') return { code: 1, text: `Not kept: git does not ignore ${name}, so the next \`git add\` could take it. Put a line with \`*\` in the .gitignore of that folder, then write the note again.` };
+  appendForOwner(root, file, `${JSON.stringify({ at: new Date().toISOString(), text })}\n`);
+  return {
+    code: 0,
+    text: `Kept in the scratch folder, ${state === 'ignored' ? 'which git ignores' : 'but git could not be asked whether it ignores that folder'}. It is not memory: no session is given it and \`memory_search\` does not find it.\n`
+      + '`emberdoor memory recall` and `emberdoor memory notes` print it. When an agent runs them, what they print goes to the model.',
+  };
 }
 
 function notes(root, args) {
@@ -146,14 +169,20 @@ function notes(root, args) {
   const lines = String(readInside(root, notesFile(root)) ?? '').split('\n').filter((l) => l.trim());
   const all = lines.flatMap((l) => jsonLines(l)).filter((n) => typeof n.text === 'string' && Number.isFinite(Date.parse(n.at)))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  if (!all.length) return { code: 2, text: 'could-not-measure: this project has no private note' };
+  const tracked = trackedText(carriedByGit(root, notesFile(root)));
+  if (!all.length) return { code: 2, text: ['could-not-measure: this project has no private note', ...(tracked ? [`Warning: ${tracked}`] : [])].join('\n') };
   const since = Date.now() - days * 86_400_000;
   const shown = all.filter((n) => Date.parse(n.at) >= since).slice(0, limit);
   const damaged = lines.length - all.length;
-  const quoted = (n) => [new Date(n.at).toISOString().slice(0, 10), ...redactString(n.text).split(/\r?\n/).map((l) => `    | ${flatten(l)}`)].join('\n');
+  const quoted = (n) => {
+    const text = redactString(n.text);
+    return [new Date(n.at).toISOString().slice(0, 10), ...cutSafe(text, MAX_NOTE).split(/\r?\n/).map((l) => `    | ${flatten(l)}`),
+      ...(text.length > MAX_NOTE ? [`    (cut here: ${MAX_NOTE} of ${text.length} characters)`] : [])].join('\n');
+  };
   return {
     code: 0,
     text: [`${shown.length} of ${all.length} note(s), from the last ${days} days${damaged ? `; ${damaged} line(s) cannot be read` : ''}`,
+      ...(tracked ? [`Warning: ${tracked}`] : []),
       ...(shown.length ? [QUOTED, ''] : []), ...shown.map(quoted)].join('\n'),
   };
 }
