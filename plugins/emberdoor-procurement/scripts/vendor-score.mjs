@@ -45,11 +45,17 @@ function spend(check, { rows, comma }, find) {
 }
 
 function credits(check, { rows, comma }, find, terms) {
+  const seen = new Set();
   rows.forEach((r, i) => {
     const measured = decimal(r.availability, comma);
     const v = find(r.vendor);
     if (!v) return check.find('vendor-not-recorded', `availability row ${i + 1} names ${r.vendor || '(nobody)'}, who has no row in the vendors register`);
     if (measured === null || measured < 0 || measured > 100 || !/^\d{4}-(0[1-9]|1[0-2])$/.test(r.month.trim())) return check.unmeasured(`availability row ${i + 1}: the month or the per cent cannot be read`);
+    // 0.999 is a share, or a service that was down all month: the export does not say.
+    if (measured > 0 && measured <= 1) return check.unmeasured(`availability row ${i + 1}: ${r.availability} can be a share or a per cent. Write 99.9 for 99.9%`);
+    const month = [v.id, r.service.trim(), r.month.trim()].join('|');
+    if (seen.has(month)) return check.unmeasured(`availability row ${i + 1}: ${v.name}, ${r.service}, ${r.month} is there twice, so the month was credited once`);
+    seen.add(month);
     const steps = terms.filter((t) => t.vendor === v.id && t.service === r.service.trim());
     if (!steps.length) return check.unmeasured(`${v.name}, ${r.service}: no service level is recorded, so a miss would not be seen`);
     const [step] = steps.filter((t) => measured < t.below).sort((a, b) => a.below - b.below);

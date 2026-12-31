@@ -402,11 +402,14 @@ They never score a person.
 
 ```bash
 node scripts/benefits-lint.mjs
+node scripts/programme-health.mjs --plan plans/support.json
 node scripts/decision-rights-lint.mjs
 ```
 
 - A benefit points at a key result, so its numbers are written once. Its state is computed. A value measured before its day does not
   count, and a benefit nobody measured after its day exits `1`: it is not met.
+- `programme-health.mjs` compares the `programme-checks` register with the gates of the `plan.v1`. A failed gate exits `1` whatever the
+  report says, and so does a command nobody ran or a wave with no command. It runs nothing itself.
 - `decision-rights-lint.mjs` reads the decision records that carry `decisionType:`. It names an accepted one with no person behind it.
 - A new market cannot be a `go` while the questions on local rules are open.
 

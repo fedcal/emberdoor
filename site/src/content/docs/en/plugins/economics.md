@@ -101,7 +101,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 `review-cost-base` goes through what is paid for every month, quarter or year. Each row of the `cost-lines` register says what stops when
 you stop paying, and what a person decided. `node scripts/cost-base-lint.mjs` prints a yearly total for each class and currency, and never
 adds two currencies. It exits `1` for a line that stays and that nobody can explain, and `2` when a line has no readable amount or
-currency: then there is no total.
+currency, or one that can be read two ways (`12.000`): then there is no total.
 
 ## Hooks
 

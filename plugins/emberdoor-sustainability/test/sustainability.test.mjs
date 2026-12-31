@@ -11,10 +11,17 @@ const target = (patch) => project({ rows: { 'materiality-topics': [TOPIC], 'redu
 
 test('topics and targets: 0, 1 and 2', () => {
   assert.deepEqual([target({}).code, target({}).findings], [0, []]);
+  const after = (patch) => rules(target({ by: '2027-01-05', actualOn: '2027-01-05', ...patch }));
+  assert.deepEqual(after({ actual: 1200 }), ['target-missed-down'], 'the day passed and nothing changed');
+  assert.deepEqual(after({ actual: 801 }), ['target-missed-down']);
+  assert.deepEqual(after({ actual: 800 }), []);
+  assert.deepEqual(after({ actual: 700, actualOn: '2027-01-04' }), ['measured-before-the-day']);
+  assert.deepEqual(after({ direction: 'up', baseline: 10, target: 50, actual: 49 }), ['target-missed-up']);
+  assert.deepEqual(rules(target({ direction: 'up' })), ['wrong-direction-up']);
   assert.equal(target({ baseline: undefined }).code, 1);
   assert.equal(target({ measuredBy: undefined }).code, 1);
   assert.deepEqual(rules(target({ by: '2027-01-09' })), ['target-day-passed']);
-  assert.deepEqual(rules(target({ target: 1200 })), ['nothing-to-change']);
+  assert.deepEqual(rules(target({ target: 1200 })), ['wrong-direction-down']);
   assert.equal(project({}).check('reduction-targets').code, 2);
   assert.equal(project({ rows: { 'materiality-topics': [{ ...TOPIC, evidence: undefined }] } }).check('materiality-topics').code, 1);
   assert.equal(project({}).check('materiality-topics').code, 2);
@@ -50,6 +57,12 @@ test('an expired factor, one with no dated source, two for one activity', () => 
 test('Italian figures in an export with ";", and an amount that could be read two ways', () => {
   const it = run({ csv: 'activity;quantity;unit;period;source\nElectricity;1.200,50;kWh;2026;bollette\n' });
   assert.deepEqual([it.code, it.totalKgCO2e], [0, 300.125]);
+  for (const q of ['1.200', '12.000']) assert.deepEqual(rules(run({ csv: `${HEAD}electricity,${q},kWh,2026,bills\n` })), ['could-not-measure'], q);
+  assert.equal(run({ csv: `${HEAD}electricity,0.250,kWh,2026,bills\n` }).totalKgCO2e, 0.063);
+  assert.deepEqual(rules(run({ csv: `${HEAD}electricity,-1200,kWh,2026,bills\n` })), ['could-not-measure']);
+  assert.deepEqual(rules(run({ factors: [{ ...FACTOR, kgCO2ePerUnit: -0.25 }] })), ['factor-unreadable']);
+  const twice = run({ csv: `${HEAD}${ROW}${ROW}` });
+  assert.deepEqual([twice.code, rules(twice), twice.totalKgCO2e, twice.partial], [1, ['row-twice'], 300, true]);
   assert.deepEqual(rules(run({ csv: `${HEAD}electricity,"1.200,50",kWh,2026,bills\n` })), ['could-not-measure']);
 });
 

@@ -7,12 +7,12 @@
  * It checks the register `cost-lines` and prints a yearly total for each class and currency. Currencies are never
  * added together.
  *
- * EXIT CODES: 0 nothing found · 1 something found · 2 could not measure: no register, or a line with no currency or
- * no amount, and then no total is printed. Node >= 22, standard library only.
+ * EXIT CODES: 0 nothing found · 1 something found · 2 could not measure: no register, or a line with no currency, no
+ * amount, or one that can be read two ways (12.000), and then no total is printed. Node >= 22, standard library only.
  */
 import path from 'node:path';
 
-import { args, createCheck } from '../lib/check.mjs';
+import { args, createCheck, doubtfulFigures } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 
@@ -33,7 +33,9 @@ async function main(argv) {
   check.register('cost-lines', register);
   const unread = register.rows.filter((r) => !/^[A-Z]{3}$/.test(r.currency ?? '') || !Number.isFinite(r.amount) || !IN_A_YEAR[r.period]);
   for (const r of unread) check.unmeasured(`${r.id}: with no readable amount, currency code or period there is no total`);
-  if (unread.length || !register.rows.length) return done();
+  const doubtful = doubtfulFigures(kernel, root, 'cost-lines', ['amount']);
+  doubtful.forEach(check.unmeasured);
+  if (unread.length || doubtful.length || !register.rows.length) return done();
   const totals = new Map();
   for (const r of register.rows) {
     const key = `${r.class}  ${r.currency}`;

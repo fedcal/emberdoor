@@ -65,6 +65,15 @@
       "required": true,
       "min": 0,
       "whole": true
+    },
+    "personalData": {
+      "type": "boolean",
+      "about": "Would this supplier process personal data for you? Ask, never assume.",
+      "required": true
+    },
+    "dataAgreement": {
+      "type": "evidence",
+      "about": "The data processing agreement of the offer you chose, or where it is signed."
     }
   },
   "rules": [
@@ -89,7 +98,8 @@
       "currency": "EUR",
       "period": "month",
       "termMonths": 12,
-      "noticeDays": 30
+      "noticeDays": 30,
+      "personalData": false
     },
     {
       "id": "mail-b",
@@ -101,7 +111,8 @@
       "currency": "EUR",
       "period": "month",
       "termMonths": 24,
-      "noticeDays": 90
+      "noticeDays": 90,
+      "personalData": true
     }
   ]
 }

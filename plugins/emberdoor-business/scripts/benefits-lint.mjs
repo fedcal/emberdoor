@@ -12,9 +12,10 @@
  */
 import path from 'node:path';
 
-import { args, createCheck, projectText } from '../lib/check.mjs';
+import { args, createCheck, doubtfulFigures } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { readPlan } from '../lib/plans.mjs';
 
 const LIMIT = 'A benefit that was met does not prove that the initiative caused it.';
 
@@ -27,12 +28,8 @@ export function stateOf({ measureOn }, result, today) {
 
 /** Every id in the waves and tasks of a plan, or why it was not read. */
 function planIds(kernel, root, file) {
-  const read = projectText(root, file);
-  if (read.error) return { error: read.error };
-  let plan;
-  try { plan = JSON.parse(read.text); } catch { return { error: `${file} is not JSON` }; }
-  const wrong = kernel.contractProblems('plan.v1', plan);
-  if (plan?.schema !== 'plan.v1' || wrong.length) return { error: `${file} is not a valid plan.v1` };
+  const { plan, error } = readPlan(kernel, root, file);
+  if (error) return { error };
   return { ids: new Set(plan.waves.flatMap((w) => [w.id, ...w.tasks.map((t) => t.id)])) };
 }
 
@@ -51,6 +48,7 @@ async function main(argv) {
   check.register('benefits', benefits);
   // `never-measured` is about the day of the key result; the day of the benefit is judged here.
   check.register('key-results', { ...results, findings: results.findings.filter((f) => f.rule !== 'never-measured') });
+  doubtfulFigures(kernel, root, 'key-results', ['baseline', 'target', 'actual']).forEach(check.unmeasured);
   const plans = new Map();
   for (const b of benefits.rows) {
     if (b.plan && !plans.has(b.plan)) plans.set(b.plan, planIds(kernel, root, b.plan));

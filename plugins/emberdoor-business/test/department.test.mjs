@@ -9,7 +9,7 @@ const CASE = example('strategy-cases');
 const OPTIONS = example('strategy-options');
 const BUSINESS = { strategyMinOptions: 2, scenariosMax: 3, portfolioHours: 10, healthMaxExportAgeDays: 14 };
 const rules = (r) => [...new Set(r.findings.map((f) => f.rule))].sort();
-const look = (id, rows, { others = {}, config = BUSINESS, on = '2026-12-31', files = {} } = {}) => project({ rows: { 'strategy-cases': CASE, 'strategy-options': OPTIONS, assumptions: example('assumptions'), ...others, [id]: rows }, config: { business: config }, files }).check(id, on);
+const look = (id, rows, { others = {}, config = BUSINESS, on = '2026-12-31', files = { 'plans/support.json': '{}' } } = {}) => project({ rows: { 'strategy-cases': CASE, 'strategy-options': OPTIONS, assumptions: example('assumptions'), ...others, [id]: rows }, config: { business: config }, files }).check(id, on);
 const change = (rows, i, patch) => rows.map((r, n) => (n === i ? { ...r, ...patch } : r));
 const breaks = (id, i, patch, rule, more) => assert.ok(rules(look(id, change(example(id), i, patch), more)).includes(rule), `${id}: ${rule}`);
 
@@ -52,9 +52,27 @@ test('REQ-CONS-STRAT-023 to -026: market, scenarios, funnel, portfolio', () => {
 
 test('REQ-CONS-STRAT-028: the report says complete and the command failed, or the export is old', () => {
   breaks('programme-checks', 0, { exitCode: 1 }, 'complete-and-failing');
-  assert.equal(look('programme-checks', change(example('programme-checks'), 0, { exitCode: 1, reported: 'in-progress' })).code, 0);
+  for (const reported of ['in-progress', 'not-started', 'not-mentioned']) breaks('programme-checks', 0, { exitCode: 1, reported }, 'gate-failing');
   breaks('programme-checks', 0, { exportOn: '2026-12-01' }, 'stale-export');
   assert.equal(look('programme-checks', example('programme-checks'), { config: {} }).code, 2);
+});
+
+const wave = (id, gate) => ({ id, tasks: [{ id: `${id}-t`, description: 'Work', agent: 'emberdoor-dev:spring-engineer' }], gate });
+const HEALTH = { schema: 'plan.v1', producedBy: 'roadmap-planner', goal: 'Answer sooner', waves: [wave('M1', { commands: ['npm test', 'npm run lint'] }), wave('M2', { check: 'npm run test:e2e' })] };
+const CHECKS = [['M1', 'npm test'], ['M1', 'npm run lint'], ['M2', 'npm run test:e2e']].map(([milestone, command], i) => ({ ...example('programme-checks')[0], id: `h${i}`, plan: 'plans/p.json', milestone, command }));
+const health = (rows, { plan = HEALTH, argv = [] } = {}) => project({ rows: rows ? { 'programme-checks': rows } : {}, files: { 'plans/p.json': JSON.stringify(plan) }, config: { business: BUSINESS } }).script('programme-health.mjs', '--on', '2026-12-31', ...argv);
+
+test('REQ-CONS-STRAT-028: every gate of the plan has a row, and a failed one never exits 0', () => {
+  assert.deepEqual([health(CHECKS).code, health(CHECKS).findings, health(CHECKS).unmeasured], [0, [], []]);
+  assert.deepEqual(rules(health(change(CHECKS, 1, { exitCode: 1, reported: 'in-progress' }))), ['programme-checks/gate-failing']);
+  assert.deepEqual(rules(health(change(CHECKS, 1, { exitCode: 1 }))), ['programme-checks/complete-and-failing']);
+  assert.deepEqual(rules(health(CHECKS.slice(0, 2))), ['gate-not-checked'], 'a milestone nobody typed');
+  assert.deepEqual(rules(health(change(CHECKS, 2, { milestone: 'M9' }))), ['gate-not-checked', 'orphan-check']);
+  assert.deepEqual(rules(health(change(CHECKS, 2, { command: 'true' }))), ['another-command', 'gate-not-checked']);
+  assert.deepEqual(rules(health(CHECKS, { plan: { ...HEALTH, waves: [...HEALTH.waves, wave('M3', { acceptance: ['REQ-0001'] })] } })), ['no-verifiable-gate']);
+  assert.equal(health(CHECKS, { plan: { waves: [] } }).code, 2);
+  assert.equal(health(null, { argv: ['--plan', 'plans/p.json'] }).code, 2, 'no register');
+  assert.equal(health([]).code, 2);
 });
 
 test('REQ-CONS-STRAT-039: no group forgotten, and nobody who leaves keeps access on day one', () => {

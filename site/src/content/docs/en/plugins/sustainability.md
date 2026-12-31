@@ -18,7 +18,8 @@ It never says that you comply with a standard or a law, never calls a project ca
 ## Topics and targets
 
 `set-sustainability-targets` keeps two registers. `materiality-topics` says which topics matter, to whom, and what shows it.
-`reduction-targets` holds the numbers to change. A target with no baseline is refused.
+`reduction-targets` holds the numbers to change. A target with no baseline is refused, and one whose day passed without reaching its
+value is reported.
 
 ## The inventory
 
@@ -36,7 +37,7 @@ read and the day it expires.
 | Result | Meaning |
 |---|---|
 | 0 | every row was computed |
-| 1 | a row could not be computed, or a factor expired or has no dated source. The total says "partial: n of m rows" |
+| 1 | a row could not be computed, is there twice, is below zero or can be read two ways (`1.200`), or a factor expired or has no dated source. The total says "partial: n of m rows" |
 | 2 | there is no factors file, no activity file or no rows, so there is no total |
 
 With `--json` the answer is an inventory file. When public copy says "carbon neutral" or something like it, the gate of

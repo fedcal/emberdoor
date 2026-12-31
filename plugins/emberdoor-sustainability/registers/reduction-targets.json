@@ -3,7 +3,7 @@
   "id": "reduction-targets",
   "title": "Targets",
   "purpose": "From which number to which number, by when, measured where?",
-  "boundary": "A clean check says each target starts from a baseline and has a source. It does not say that the target is enough, or that it will be reached.",
+  "boundary": "A clean check says each target starts from a baseline and has a source, and that none whose day passed was missed. It does not say that the target is enough, or that it will be reached.",
   "requirements": [
     "REQ-CONS-STRAT-035"
   ],
@@ -40,6 +40,15 @@
       "about": "The value to reach.",
       "required": true
     },
+    "direction": {
+      "type": "choice",
+      "about": "Is it reached by going down or by going up?",
+      "required": true,
+      "values": [
+        "down",
+        "up"
+      ]
+    },
     "by": {
       "type": "date",
       "about": "The day to reach it.",
@@ -67,16 +76,6 @@
   },
   "rules": [
     {
-      "id": "nothing-to-change",
-      "kind": "compare",
-      "field": "target",
-      "is": "!=",
-      "than": {
-        "field": "baseline"
-      },
-      "why": "The target is the baseline."
-    },
-    {
       "id": "actual-without-day",
       "kind": "need",
       "when": {
@@ -99,6 +98,79 @@
         }
       },
       "why": "The day has passed and nobody wrote the value."
+    },
+    {
+      "id": "wrong-direction-down",
+      "kind": "compare",
+      "field": "target",
+      "is": "<",
+      "than": {
+        "field": "baseline"
+      },
+      "when": {
+        "direction": "down"
+      },
+      "why": "The target is not below the baseline, so there is nothing to bring down."
+    },
+    {
+      "id": "wrong-direction-up",
+      "kind": "compare",
+      "field": "target",
+      "is": ">",
+      "than": {
+        "field": "baseline"
+      },
+      "when": {
+        "direction": "up"
+      },
+      "why": "The target is not above the baseline, so there is nothing to raise."
+    },
+    {
+      "id": "target-missed-down",
+      "kind": "compare",
+      "field": "actual",
+      "is": "<=",
+      "than": {
+        "field": "target"
+      },
+      "when": {
+        "direction": "down",
+        "by": {
+          "past": true
+        }
+      },
+      "why": "The day has passed and the value is above the target. Say so, and let the owner decide what follows."
+    },
+    {
+      "id": "target-missed-up",
+      "kind": "compare",
+      "field": "actual",
+      "is": ">=",
+      "than": {
+        "field": "target"
+      },
+      "when": {
+        "direction": "up",
+        "by": {
+          "past": true
+        }
+      },
+      "why": "The day has passed and the value is below the target. Say so, and let the owner decide what follows."
+    },
+    {
+      "id": "measured-before-the-day",
+      "kind": "compare",
+      "field": "actualOn",
+      "is": ">=",
+      "than": {
+        "field": "by"
+      },
+      "when": {
+        "by": {
+          "past": true
+        }
+      },
+      "why": "A value from before the day does not say whether the target was reached."
     }
   ],
   "example": [
@@ -110,6 +182,7 @@
       "baseline": 1200,
       "baselineOn": "2026-12-31",
       "target": 800,
+      "direction": "down",
       "by": "2099-12-31",
       "measuredBy": "the bills of the provider",
       "owner": "Ada Example"

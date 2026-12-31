@@ -43,7 +43,7 @@ qualcosa, **2** se non ha potuto misurare, per esempio perché l'elenco `vendors
 | Script | Che cosa confronta |
 |---|---|
 | `dpa-check.mjs --document <file>` | i sub-responsabili nominati in un documento sulla privacy, in una tabella o in un elenco, con le righe che hanno un accordo |
-| `vendor-score.mjs --spend <csv> --availability <csv>` | ciò che paghi con l'elenco, e la disponibilità misurata con le condizioni registrate. Stampa il rimborso |
+| `vendor-score.mjs --spend <csv> --availability <csv>` | ciò che paghi con l'elenco, e la disponibilità misurata con le condizioni registrate. Stampa il rimborso. Un mese scritto due volte, o `0.999` dove serve una percentuale, non viene indovinato |
 
 La skill li esegue entrambi. Due fornitori nella stessa categoria vengono elencati, non segnalati come problema: uno può essere la riserva dell'altro.
 
@@ -55,7 +55,8 @@ La skill li esegue entrambi. Due fornitori nella stessa categoria vengono elenca
 
 I criteri e i loro pesi si scrivono prima che qualcuno legga un'offerta. Quattro registri tengono il bisogno, i criteri, le offerte e i
 punteggi. `node scripts/sourcing-lint.mjs` stampa il punteggio pesato di ogni offerta. Esce con **1** per un'offerta arrivata prima dei
-criteri, per una sola offerta senza un motivo, per un punteggio che manca, e per un fornitore scelto a cui manca una cosa obbligatoria. Il
+criteri, per una sola offerta senza un motivo, per un punteggio che manca, per un fornitore scelto a cui manca una cosa obbligatoria, e per uno che tratterà dati personali senza un
+accordo. Il
 punteggio più alto non è la scelta: è una persona che sceglie, ordina e paga.
 
 ## Agenti

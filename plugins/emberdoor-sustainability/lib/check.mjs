@@ -53,6 +53,23 @@ export function decimal(value, comma = false) {
   return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(s) ? Number(s.replaceAll('.', '').replace(',', '.')) : null;
 }
 
+/** 12.000 typed in a file separated by "," is twelve thousand in Rome and twelve in London. An amount like it is refused. */
+export const twoWays = (value, comma = false) => !comma && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(String(value).trim());
+
+/** The figures of a register, as they were typed, that can be read two ways: the kernel has already chosen one reading. */
+export function doubtfulFigures(kernel, root, id, fields) {
+  const { file } = kernel.rowsFile(root, id);
+  if (!file) return [];
+  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  const say = (where, field, value) => `${id}${where}: ${field} ${value} can be read two ways. Write it with no separator for the thousands, or with two decimals`;
+  if (!/\.csv$/i.test(file)) return fields.flatMap((f) => [...text.matchAll(new RegExp(`"${f}"\\s*:\\s*"?(-?\\d[\\d.]*)`, 'g'))].filter((m) => twoWays(m[1])).map((m) => say('', f, m[1])));
+  const head = text.split(/\r?\n|\r/, 1)[0];
+  const comma = !head.includes(',') && head.includes(';');
+  const parsed = kernel.parseCsv(text, { header: true, delimiter: comma ? ';' : ',' });
+  if (!parsed.ok) return []; // the register check says why it cannot be read
+  return parsed.value.flatMap((row, i) => fields.filter((f) => twoWays(row[f] ?? '', comma)).map((f) => say(` row ${i + 1}`, f, row[f])));
+}
+
 /** Names compared without case or spacing: `example mail` and `Example  Mail` are one supplier. */
 export const sameName = (s) => String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 

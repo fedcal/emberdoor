@@ -22,3 +22,21 @@ test('kept with no purpose is 1; no currency, no amount or no register is 2 with
   }
   assert.equal(run(null).code, 2);
 });
+
+test('an amount that can be read two ways is refused, never guessed, in a spreadsheet and in JSON', () => {
+  const head = 'id,line,vendor,amount,currency,period,purpose,class,disposition,decidedBy,reviewOn';
+  const file = (sep, amount) => `${head.replaceAll(',', sep)}\n${['l1', 'Hosting', 'Example', amount, 'EUR', 'year', 'The site stops', 'keeps-the-lights-on', 'keep', 'Ada Example', '2099-01-01'].join(sep)}\n`;
+  const csv = (sep, amount) => project({ files: { '.emberdoor/registers/cost-lines.csv': file(sep, amount) } }).script('cost-base-lint.mjs', '--on', '2026-12-31');
+  for (const amount of ['12.000', '1.500', '1.234.567']) {
+    const r = csv(',', amount);
+    assert.deepEqual([r.code, totals(r)], [2, []], amount);
+  }
+  assert.match(csv(',', '12.000').unmeasured.join(), /12\.000/);
+  assert.ok(totals(csv(',', '12000')).join().includes('12000.00 a year'));
+  assert.equal(csv(',', '12000').code, 0);
+  assert.ok(totals(csv(',', '12.50')).join().includes('12.50 a year'));
+  assert.ok(totals(csv(';', '12000,50')).join().includes('12000.50 a year'));
+  assert.equal(csv(';', '12.000,50').code, 2, 'the register reader does not take it, and says so');
+  const json = `{"register":"cost-lines","rows":[${JSON.stringify(LINE).replace(/"amount":[^,]+/, '"amount": 12.000')}]}`;
+  assert.equal(project({ files: { '.emberdoor/registers/cost-lines.json': json } }).script('cost-base-lint.mjs', '--on', '2026-12-31').code, 2);
+});

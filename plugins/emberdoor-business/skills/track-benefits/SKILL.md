@@ -37,15 +37,16 @@ changed.
 ## 3. Is the report true? (`--health`)
 
 This is done by somebody who did not write the report: start `emberdoor-research:evidence-verifier` when it is installed, or a new
-agent. Give it the plan and the tracker export, and **not** the status report. It runs the exit criterion of each milestone and writes one
-row of `programme-checks`: the command, what it answered, the day. Only then read the report, and fill in `reported`.
+agent. Give it the plan and the tracker export, and **not** the status report. It runs every command in the gate of each wave of the
+`plan.v1`, and writes one row of `programme-checks` for each: the plan, the wave, the command, what it answered, the day. Only then read the report, and fill in `reported`.
 
 Run only commands that read or test. One that deploys, sends or deletes is not a check: ask for another.
 
 ```bash
-emberdoor.mjs register check programme-checks
+node ${CLAUDE_PLUGIN_ROOT}/scripts/programme-health.mjs --plan plans/support.json
 ```
 
-`complete-and-failing` blocks: the report says done, and the command says no. `stale-export` means that the report was made from
+A failed gate exits `1` whatever the report says: `complete-and-failing` when the report says done, `gate-failing` otherwise.
+`gate-not-checked` is a command of the plan with no row, and `no-verifiable-gate` a wave with no command at all: neither is healthy. `stale-export` means that the report was made from
 old data; how old you allow is `business.healthMaxExportAgeDays`. The checker then writes one `review.v1` with
 `dimension: "programme-health"`: `block` when the check answers 1, `pass` when it answers 0, and no verdict when it answers 2. Give each one to the person who answers for the milestone.

@@ -328,6 +328,10 @@
           "path": "registers/programme-checks.json"
         },
         {
+          "type": "check",
+          "path": "scripts/programme-health.mjs"
+        },
+        {
           "type": "skill",
           "path": "skills/track-benefits/SKILL.md"
         }

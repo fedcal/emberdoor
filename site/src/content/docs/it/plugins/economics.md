@@ -102,7 +102,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 `review-cost-base` passa in rassegna ciò che si paga ogni mese, trimestre o anno. Ogni riga del registro `cost-lines` dice che cosa si ferma
 se smetti di pagare, e che cosa ha deciso una persona. `node scripts/cost-base-lint.mjs` stampa un totale annuo per ogni classe e valuta, e
 non somma mai due valute. Esce con `1` per una riga che resta e che nessuno sa spiegare, e con `2` quando una riga non ha un importo o una
-valuta leggibili: in quel caso non c'è un totale.
+valuta leggibili, o un importo che si può leggere in due modi (`12.000`): in quel caso non c'è un totale.
 
 ## Hook
 

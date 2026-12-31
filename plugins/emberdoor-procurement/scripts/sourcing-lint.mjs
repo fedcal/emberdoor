@@ -7,12 +7,13 @@
  * It joins the registers `sourcing-events`, `sourcing-criteria`, `quotes` and `quote-scores`, and prints the weighted
  * score of each offer. An offer that lacks a must gets no score.
  *
- * EXIT CODES: 0 nothing found · 1 something found · 2 could not measure: a register is missing.
+ * EXIT CODES: 0 nothing found · 1 something found · 2 could not measure: a register is missing, or a price
+ * can be read two ways (1.500).
  * Node >= 22, standard library only.
  */
 import path from 'node:path';
 
-import { args, createCheck } from '../lib/check.mjs';
+import { args, createCheck, doubtfulFigures } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 
@@ -27,6 +28,7 @@ function checkOffer(check, event, quote, criteria, scores) {
   for (const c of open) check.find('not-scored', `${quote.id} has no ${c.kind === 'must' ? 'answer' : 'score'} on ${c.id}`);
   const lacks = criteria.filter((c) => c.kind === 'must' && value(c) === false);
   if (event.chosen === quote.id) for (const c of lacks) check.find('must-not-met', `${quote.id} was chosen and lacks ${c.id}`);
+  if (event.chosen === quote.id && quote.personalData === true && !quote.dataAgreement) check.find('no-dpa-review', `${quote.id} was chosen, will process personal data, and has no agreement: hand it to emberdoor-legal:privacy-engineer, and write the agreement in dataAgreement`);
   const total = criteria.filter((c) => c.kind === 'want').reduce((sum, c) => sum + (value(c) ?? 0) * (c.weightPercent ?? 0), 0) / 100;
   check.fact(`${event.id}  ${quote.id}  ${lacks.length ? `out: lacks ${lacks.map((c) => c.id).join(', ')}` : open.length ? 'not compared: a score is missing' : `${total.toFixed(2)} of 10`}  ${quote.price} ${quote.currency}, ${quote.period}`);
 }
@@ -58,6 +60,7 @@ async function main(argv) {
     check.register(id, r);
     rows[id] = r.rows;
   }
+  doubtfulFigures(kernel, root, 'quotes', ['price']).forEach(check.unmeasured);
   for (const event of rows['sourcing-events']) if (event.state !== 'dropped') checkEvent(check, event, rows);
   return done();
 }

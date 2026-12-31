@@ -408,11 +408,14 @@ danno mai un voto a una persona.
 
 ```bash
 node scripts/benefits-lint.mjs
+node scripts/programme-health.mjs --plan plans/support.json
 node scripts/decision-rights-lint.mjs
 ```
 
 - Un beneficio punta a un risultato chiave, così i suoi numeri sono scritti una volta sola. Il suo stato è calcolato. Un valore misurato
   prima del suo giorno non conta, e un beneficio che nessuno ha misurato dopo il suo giorno esce con `1`: non è raggiunto.
+- `programme-health.mjs` confronta il registro `programme-checks` con i gate del `plan.v1`. Un gate fallito esce con `1` qualunque cosa
+  dica il rapporto, e così un comando che nessuno ha eseguito o una fase senza comandi. Lo script non esegue niente.
 - `decision-rights-lint.mjs` legge le decisioni registrate che hanno la riga `decisionType:`. Indica una decisione accettata dietro cui
   non c'è una persona.
 - Un nuovo mercato non può avere `go` finché le domande sulle regole locali sono aperte.

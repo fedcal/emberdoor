@@ -31,6 +31,17 @@ test('a missing score, a choice with no reason, weights that do not add up', () 
   assert.deepEqual(rules(run(change('sourcing-criteria', 1, { weightPercent: 60 }))), ['sourcing-criteria/weights-do-not-add-up']);
 });
 
+test('REQ-CONS-STRAT-034: a chosen supplier of personal data with no agreement exits 1', () => {
+  const chosen = (patch) => run({ ...change('sourcing-events', 0, DECIDED), ...change('quotes', 0, patch) });
+  const bad = chosen({ personalData: true });
+  assert.deepEqual([bad.code, rules(bad)], [1, ['no-dpa-review']]);
+  assert.match(bad.findings[0].message, /privacy-engineer/);
+  assert.equal(chosen({ personalData: true, dataAgreement: 'https://example.org/dpa' }).code, 0);
+  assert.equal(chosen({ personalData: false }).code, 0);
+  assert.equal(run({ ...change('sourcing-events', 0, DECIDED), ...change('quotes', 1, { personalData: true }) }).code, 0, 'an offer nobody chose');
+  assert.deepEqual(rules(chosen({ personalData: undefined })), ['quotes/missing-field'], 'nobody asked: said, not assumed');
+});
+
 test('a missing register is 2, never 0', () => {
   assert.equal(run({ quotes: undefined }).code, 2);
   assert.equal(project({}).script('sourcing-lint.mjs').code, 2);

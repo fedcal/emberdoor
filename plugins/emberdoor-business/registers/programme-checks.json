@@ -3,7 +3,7 @@
   "id": "programme-checks",
   "title": "Programme health",
   "purpose": "Where the last report says a milestone is complete, does the command that proves it agree?",
-  "boundary": "A clean check says the commands agree with the report and the tracker export is recent. It does not say that the right things are being built.",
+  "boundary": "A clean check says no recorded gate failed and the tracker export is recent. Only programme-health.mjs sees a milestone of the plan that has no row. Neither says that the right things are being built.",
   "requirements": [
     "REQ-CONS-STRAT-028"
   ],
@@ -15,14 +15,19 @@
     }
   },
   "fields": {
+    "plan": {
+      "type": "path",
+      "about": "The plan.v1 file the milestone belongs to.",
+      "required": true
+    },
     "milestone": {
       "type": "text",
-      "about": "The milestone.",
+      "about": "The id of the wave in that plan.",
       "required": true
     },
     "command": {
       "type": "text",
-      "about": "The exit criterion, as a command.",
+      "about": "A command of the gate of that wave, as the plan writes it.",
       "required": true
     },
     "exitCode": {
@@ -73,6 +78,19 @@
       "why": "The report says complete, and the command that proves it failed."
     },
     {
+      "id": "gate-failing",
+      "kind": "forbid",
+      "when": {
+        "exitCode": {
+          "not": 0
+        },
+        "reported": {
+          "not": "complete"
+        }
+      },
+      "why": "The command that proves this milestone failed. A failed gate is never clean, whatever the report says."
+    },
+    {
       "id": "stale-export",
       "kind": "age",
       "field": "exportOn",
@@ -81,11 +99,22 @@
       },
       "unit": "days",
       "why": "The report rests on an export older than you allow."
+    },
+    {
+      "id": "checked-twice",
+      "kind": "unique",
+      "fields": [
+        "plan",
+        "milestone",
+        "command"
+      ],
+      "why": "One row for one command: when you run it again, write the new answer over the old one."
     }
   ],
   "example": [
     {
       "id": "h1",
+      "plan": "plans/support.json",
       "milestone": "M2",
       "command": "npm run test:e2e",
       "exitCode": 0,

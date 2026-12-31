@@ -28,6 +28,7 @@ complies with it: that is for somebody who may say so.
 
 One row of `reduction-targets` for each number to change. Measure the baseline before you write the target. With no baseline there
 is no target yet: say what to measure, where, by when. `measuredBy` names a command or a source that somebody can open.
+`direction` says whether it goes down or up: once the day has passed, a value on the wrong side of the target is reported.
 
 ## 3. Check
 

@@ -43,7 +43,7 @@ something was, **2** when it could not measure, for example because there is no 
 | Script | What it compares |
 |---|---|
 | `dpa-check.mjs --document <file>` | the sub-processors named in a privacy document, in a table or a list, with the rows that have an agreement |
-| `vendor-score.mjs --spend <csv> --availability <csv>` | what you pay with the list, and the measured availability with the recorded terms. It prints the credit |
+| `vendor-score.mjs --spend <csv> --availability <csv>` | what you pay with the list, and the measured availability with the recorded terms. It prints the credit. A month that is there twice, or `0.999` where a per cent is expected, is not guessed |
 
 The skill runs both. Two suppliers in one category are listed, not reported: one may be there in case the other fails.
 
@@ -55,7 +55,7 @@ The skill runs both. Two suppliers in one category are listed, not reported: one
 
 The criteria and their weights are written before anybody reads an offer. Four registers hold the need, the criteria, the offers and the
 scores. `node scripts/sourcing-lint.mjs` prints the weighted score of each offer. It exits **1** for an offer that came before the
-criteria, for a single offer with no reason, for a missing score, and for a chosen supplier that lacks something it must have. The
+criteria, for a single offer with no reason, for a missing score, for a chosen supplier that lacks something it must have, and for one that will process personal data with no agreement. The
 highest score is not the choice: a person chooses, orders and pays.
 
 ## Agents

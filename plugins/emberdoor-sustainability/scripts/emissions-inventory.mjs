@@ -9,13 +9,13 @@
  * `sustainability.factorsFile`. No factor is shipped, no unit is converted, and no gap is filled with an average.
  * --json prints the inventory: keep it as a file, and copy that makes a climate claim can point at it.
  *
- * EXIT CODES: 0 every row computed · 1 a row that could not be computed, or a factor that expired or has no dated
+ * EXIT CODES: 0 every row computed · 1 a row that could not be computed or is there twice, or a factor that expired or has no dated
  * source · 2 could not measure: no factors file, no activity file, or one with no rows.
  * Node >= 22, standard library only.
  */
 import path from 'node:path';
 
-import { args, createCheck, csvExport, decimal, projectText, sameName } from '../lib/check.mjs';
+import { args, createCheck, csvExport, decimal, projectText, sameName, twoWays } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
 
@@ -36,7 +36,7 @@ function readFactors(root, file) {
 
 /** Why a factor cannot be used, or null. On the day it expires it is still good. */
 function factorProblem(f, today) {
-  if (typeof f.kgCO2ePerUnit !== 'number' || !Number.isFinite(f.kgCO2ePerUnit)) return ['factor-unreadable', 'its factor is not a number'];
+  if (typeof f.kgCO2ePerUnit !== 'number' || !Number.isFinite(f.kgCO2ePerUnit) || f.kgCO2ePerUnit < 0) return ['factor-unreadable', 'its factor is not a number, or is below zero'];
   if (typeof f.source !== 'string' || !f.source.trim() || !isDay(f.retrieved) || !isDay(f.expires) || f.retrieved > today) return ['factor-without-source', 'its factor lacks a source, the day it was read or the day it expires'];
   return f.expires < today ? ['factor-expired', `its factor expired on ${f.expires}`] : null;
 }
@@ -44,7 +44,8 @@ function factorProblem(f, today) {
 /** { kg, factor } or { rule, why }. */
 function compute(row, comma, factors, today) {
   const quantity = decimal(row.quantity, comma);
-  if (quantity === null) return { rule: 'could-not-measure', why: 'its quantity is empty or can be read two ways' };
+  if (quantity === null || twoWays(row.quantity, comma)) return { rule: 'could-not-measure', why: 'its quantity is empty or can be read two ways' };
+  if (quantity < 0) return { rule: 'could-not-measure', why: 'its quantity is below zero, and nothing here says what it takes away' };
   if (!row.source?.trim() || !row.period?.trim()) return { rule: 'could-not-measure', why: 'it has no source or no period' };
   const same = factors.filter((f) => sameName(f?.activity) === sameName(row.activity) && String(f?.unit ?? '').trim() === String(row.unit ?? '').trim());
   if (!same.length) return { rule: 'could-not-measure', why: `there is no factor for this activity in ${row.unit?.trim() || 'a unit nobody wrote'}` };
@@ -68,7 +69,9 @@ async function main([file, ...argv]) {
   const activity = csvExport(kernel, root, file, COLUMNS);
   if (activity.error) check.unmeasured(activity.error);
   if (factors.error || activity.error) return done();
-  const rows = activity.rows.map((row, i) => ({ line: i + 2, row, ...compute(row, activity.comma, factors.factors, today) }));
+  const key = (row) => JSON.stringify(COLUMNS.map((c) => sameName(row[c])));
+  const first = new Map(activity.rows.map((row, i) => [key(row), i]).reverse());
+  const rows = activity.rows.map((row, i) => ({ line: i + 2, row, ...(first.get(key(row)) < i ? { rule: 'row-twice', why: `it is the same as row ${first.get(key(row)) + 2}` } : compute(row, activity.comma, factors.factors, today)) }));
   for (const r of rows) {
     if (r.rule) check.find(r.rule, `row ${r.line}, ${r.row.activity}: could not measure, ${r.why}`);
     else check.fact(`row ${r.line}, ${r.row.activity}, ${r.row.period}: ${r.kg.toFixed(3)} kg CO2e  (${r.factor.source}, read ${r.factor.retrieved})`);
