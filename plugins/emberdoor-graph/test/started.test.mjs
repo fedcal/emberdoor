@@ -55,7 +55,7 @@ test('each program gets a closed list of variables and an empty folder nobody el
       assert.equal(got.env.HOME, got.cwd, 'no .netrc of the person: there is no sign-in');
       assert.ok(got.env.GIT_CEILING_DIRECTORIES, 'and no settings of a repository above the folder');
     }
-    if (name === 'python3') assert.match(got.args, /^-I -m pip --isolated /);
+    if (name === 'python3') assert.match(got.args, /^-E -m pip --isolated /);
     if (name === 'exporter') { assert.equal(got.env.EXPORT_PROFILE, 'mine'); assert.match(r.text, /EXPORT_PROFILE/, 'a variable the person added is shown'); }
   }
 });

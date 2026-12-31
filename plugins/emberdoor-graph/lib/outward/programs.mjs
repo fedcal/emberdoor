@@ -168,7 +168,9 @@ export async function install(root, [, name], options, { out, seam }) {
   const to = destination(conf.to, ['https:']);
   const force = options['break-system-packages'] === true;
   const program = chosen(root, 'python3', seam) ?? 'python3';
-  const args = ['-I', '-m', 'pip', '--isolated', 'install', '--disable-pip-version-check', '--user', '--index-url', `${to.origin}/simple`, ...(force ? ['--break-system-packages'] : []), PACKAGES[name]];
+  // Not -I: it also hides the person's own packages folder, and pip then refuses --user. -E, the closed environment and
+  // the empty folder start() makes keep out what -I would.
+  const args = ['-E', '-m', 'pip', '--isolated', 'install', '--disable-pip-version-check', '--user', '--index-url', `${to.origin}/simple`, ...(force ? ['--break-system-packages'] : []), PACKAGES[name]];
   await authorise({ root, id: 'install', to: to.origin, sends: `the name of the package ${PACKAGES[name]}`, details: [`runs: ${shown(program, args)}`], out, seam });
   if (force) {
     const { yes, why } = await (seam.ask ?? askPerson)('This also overrides the protection of the Python your system uses, and can break programs that need it. Override it?');

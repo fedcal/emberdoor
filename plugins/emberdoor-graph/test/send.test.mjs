@@ -183,7 +183,7 @@ test('REQ-GRAPH-058, -059, -060: a branch, a model and a package reach the progr
 
   p.asked.length = 0;
   const r = await more(root, p.seam, 'tools', 'install', 'whisper');
-  assert.match(r.text, /runs: python3 -I -m pip --isolated install --disable-pip-version-check --user --index-url https:\/\/pypi\.example\.org\/simple openai-whisper\n/, 'the command is shown');
+  assert.match(r.text, /runs: python3 -E -m pip --isolated install --disable-pip-version-check --user --index-url https:\/\/pypi\.example\.org\/simple openai-whisper\n/, 'the command is shown');
   assert.equal(p.asked.length, 1);
   assert.ok(!ran[2].includes('--break-system-packages'));
   p.asked.length = 0;
