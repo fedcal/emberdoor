@@ -1,7 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { fileURLToPath } from 'node:url';
 import { waiting } from '../brand/source/press.mjs';
+import { shippedPackages } from './scripts/lib/shipped.mjs';
 
 // Published to GitHub Pages on its own domain, which is set in the repository's Pages settings: `site`
 // repeats it and the base path is '/'. A CNAME file would be ignored, because a workflow publishes.
@@ -19,6 +21,8 @@ export default defineConfig({
     '/it/roadmap': '/it/project/roadmap/',
   },
   integrations: [
+    // Writes down which packages end up in the built files, for scripts/check-notices.mjs.
+    shippedPackages({ root: fileURLToPath(new URL('.', import.meta.url)) }),
     starlight({
       title: 'Emberdoor',
       description:

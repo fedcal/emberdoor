@@ -1,0 +1,118 @@
+// The licence notices of the packages whose code the site sends. Fixtures; the built site itself is read by `postbuild`.
+// Run: node --test site/test/notices.test.mjs
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { noticeBlock, noticeOf, packageOf } from '../../scripts/lib/notices.mjs';
+import { originOf, shippedPackages } from '../scripts/lib/shipped.mjs';
+
+const site = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const script = path.join(site, 'scripts', 'check-notices.mjs');
+const temp = (t) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'notices-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return dir; };
+const fill = (dir, files) => { for (const [name, body] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), typeof body === 'string' ? body : JSON.stringify(body)); } };
+
+const foot = (lang) => `<footer><a href="/${lang}/project/notices/">x</a></footer>`;
+const notices = (...all) => all.map((h) => `<h3 id="x">${h}</h3><pre>MIT</pre>`).join('');
+const ALL = ['kit 1.0.0 (MIT)', 'pagefind 2.0.0 (MIT)'];
+const GOOD = {
+  'dist/en/index.html': foot('en'), 'dist/it/index.html': foot('it'),
+  'dist/en/project/notices/index.html': notices(...ALL), 'dist/it/project/notices/index.html': notices(...ALL),
+  'dist/_astro/page.js': 'x', 'dist/pagefind/pagefind.js': 'x',
+  '.astro/shipped.json': { files: { '_astro/page.js': { packages: ['kit'], unknown: [] } }, styles: { packages: ['kit'], unknown: [] } },
+  'package-lock.json': { packages: { '': {}, 'node_modules/kit': { version: '1.0.0' }, 'node_modules/pagefind': { version: '2.0.0' }, 'node_modules/kit/node_modules/inner': { version: '9.0.0' } } },
+  'src/data/shipped-packages.json': [],
+};
+function check(t, files, ...args) {
+  const dir = temp(t);
+  fill(dir, files);
+  const r = spawnSync(process.execPath, [script, '--site', dir, ...args], { encoding: 'utf8' });
+  return { code: r.status, out: r.stdout + r.stderr, dir };
+}
+
+test('each shipped package has its notice in both languages: exit 0', (t) => {
+  const r = check(t, GOOD);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /2 packages/);
+});
+
+test('a missing notice, one of another version, or no link at the foot: exit 1, by name', (t) => {
+  const without = check(t, { ...GOOD, 'dist/it/project/notices/index.html': notices(ALL[0]) });
+  assert.equal(without.code, 1);
+  assert.match(without.out, /\/it\/project\/notices\/ has no notice of pagefind 2\.0\.0/);
+  assert.equal(check(t, { ...GOOD, 'dist/en/project/notices/index.html': notices('kit 0.9.0 (MIT)', ALL[1]) }).code, 1);
+  assert.equal(check(t, { ...GOOD, 'dist/en/project/notices/index.html': notices('other-kit 1.0.0 (MIT)', ALL[1]) }).code, 1);
+  const unlinked = check(t, { ...GOOD, 'dist/en/index.html': '<a href="/en/project/notices/">x</a><footer></footer>' });
+  assert.equal(unlinked.code, 1);
+  assert.match(unlinked.out, /foot of \/en\//);
+});
+
+test('code that nobody can account for: exit 1, and it is not written in the list', (t) => {
+  for (const file of ['dist/_astro/late.js', 'dist/x/font.woff2']) {
+    const r = check(t, { ...GOOD, [file]: 'x' });
+    assert.equal(r.code, 1, file);
+    assert.ok(r.out.includes(file.slice('dist/'.length)), r.out);
+  }
+  const strange = { ...GOOD, '.astro/shipped.json': { files: { '_astro/page.js': { packages: ['kit'], unknown: ['virtual:strange'] } }, styles: { packages: [], unknown: [] } } };
+  const r = check(t, strange, '--write');
+  assert.equal(r.code, 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(r.dir, 'src/data/shipped-packages.json'), 'utf8')), []);
+});
+
+test('--write puts down the packages found', (t) => {
+  const r = check(t, GOOD, '--write');
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(r.dir, 'src/data/shipped-packages.json'), 'utf8')), ['kit', 'pagefind']);
+});
+
+test('no build, no record of it, or a build where nothing was found: exit 2', (t) => {
+  const { '.astro/shipped.json': _, ...unrecorded } = GOOD;
+  assert.equal(check(t, unrecorded).code, 2);
+  assert.equal(check(t, { 'package-lock.json': {} }).code, 2);
+  assert.equal(check(t, { 'dist/en/index.html': foot('en'), '.astro/shipped.json': { files: {}, styles: { packages: [], unknown: [] } }, 'package-lock.json': { packages: {} } }).code, 2);
+});
+
+test('where a module comes from', () => {
+  assert.deepEqual(originOf('/a/node_modules/@x/kit/dist/a.js?v=1'), { name: '@x/kit' });
+  assert.deepEqual(originOf('C:\\a\\node_modules\\kit\\a.js'), { name: 'kit' });
+  assert.equal(packageOf('/a/node_modules/kit/node_modules/inner/a.js'), 'inner');
+  assert.deepEqual(originOf('\0virtual:starlight/pagefind-config'), { name: '@astrojs/starlight' });
+  assert.deepEqual(originOf('\0vite/preload-helper.js'), { name: 'vite' });
+  assert.deepEqual(originOf('/a/site/src/lib/look.ts'), { own: true });
+  assert.deepEqual(originOf('C:\\a\\site\\src\\look.ts'), { own: true });
+  assert.deepEqual(originOf('\0somebody:helper'), { unknown: 'somebody:helper' });
+});
+
+test('the record has what each browser file holds, without what the bundler dropped', (t) => {
+  const root = temp(t);
+  const { hooks } = shippedPackages({ root });
+  let plugin;
+  hooks['astro:config:setup']({ updateConfig: (c) => { [plugin] = c.vite.plugins; } });
+  const chunk = { type: 'chunk', modules: { '/n/node_modules/kit/a.js': { renderedLength: 9 }, '/n/node_modules/unused/a.js': { renderedLength: 0 } } };
+  const ids = (...all) => () => all.values();
+  plugin.generateBundle.call({ environment: { name: 'client' }, getModuleIds: ids('/n/node_modules/looks/a.css') }, {}, { 'a.js': chunk });
+  plugin.generateBundle.call({ environment: { name: 'prerender' }, getModuleIds: ids('/n/node_modules/server/a.js') }, {}, { 'server.js': chunk, 'b.css': { type: 'asset', originalFileNames: [] } });
+  hooks['astro:build:done']();
+  const record = JSON.parse(fs.readFileSync(path.join(root, '.astro/shipped.json'), 'utf8'));
+  assert.deepEqual(Object.keys(record.files), ['a.js', 'b.css']);
+  assert.deepEqual(record.files['a.js'].packages, ['kit']);
+  assert.deepEqual(record.styles.packages, ['looks']);
+});
+
+test('a notice is the licence file, a folder of them, or what the package states', (t) => {
+  const dir = temp(t);
+  const pack = { name: 'kit', version: '1.0.0', license: 'MIT', author: { name: 'Ada Example' } };
+  fill(dir, { 'file/package.json': pack, 'file/LICENSE.md': 'Copyright A\r\n```\nx\n```\n', 'folder/package.json': pack, 'folder/LICENSE/ONE': 'Copyright B', 'folder/LICENSE/TWO': 'Copyright C', 'none/package.json': pack, 'none/licences-list.js': 'x' });
+  assert.equal(noticeOf(path.join(dir, 'file')).text, 'Copyright A\n```\nx\n```');
+  assert.match(noticeBlock(noticeOf(path.join(dir, 'file'))), /^### kit 1\.0\.0 \(MIT\)\n\n````text\n/);
+  assert.equal(noticeOf(path.join(dir, 'folder')).text, 'Copyright B\n\nCopyright C');
+  assert.match(noticeOf(path.join(dir, 'none')).text, /no licence file.*licence MIT, author Ada Example/);
+});
+
+test('the check runs after every build', () => {
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(site, 'package.json'), 'utf8'));
+  assert.match(scripts.postbuild, /check-notices\.mjs/);
+});
