@@ -51,40 +51,66 @@ const programOf = (word, programs) => programs.get(plainName(word)) ?? programs.
 
 /**
  * Which list of the program an option stands in, and the value it carries itself: "--url=x", or "-ux" for an option of one
- * letter. A value of null is the next word. Only what decides about targets is looked for in the glued form.
+ * letter. A value of null is the next word. An option in no list has `list: null`: nobody read what it may name.
  */
 function optionOf(spec, arg) {
+  const same = spec.dashes === 'either' ? (text) => text.replace(/^--?/, '-') : (text) => text;
+  const word = same(arg);
+  const inList = (list, test) => spec[list].map(same).find(test);
+  for (const list of ['from', 'to', 'takes', 'alone']) if (inList(list, (o) => o === word)) return { list, value: null };
   for (const list of ['from', 'to', 'takes']) {
-    if (spec[list].includes(arg)) return { list, value: null };
-    const long = spec[list].find((o) => arg.startsWith(`${o}=`));
-    if (long) return { list, value: arg.slice(long.length + 1) };
+    const joined = inList(list, (o) => word.startsWith(`${o}=`));
+    if (joined) return { list, value: word.slice(joined.length + 1) };
   }
+  if (arg.startsWith('--')) return { list: null, value: null };
+  if (inList('glued', (o) => word.startsWith(o))) return { list: 'takes', value: '' };
   for (const list of ['from', 'to']) {
-    const glued = spec[list].find((o) => /^-[A-Za-z]{1,2}$/.test(o) && !arg.startsWith('--') && arg.startsWith(o));
-    if (glued) return { list, value: arg.slice(glued.length) };
+    const glued = inList(list, (o) => /^-[A-Za-z]{1,2}$/.test(o) && word.startsWith(o));
+    if (glued) return { list, value: word.slice(glued.length) };
   }
   return { list: null, value: null };
 }
 
+/** The scripts a program would load, or why they are refused. Each one does what its own kind of test does. */
+function scriptsOf({ name, scripts, dashes }, arg, next) {
+  if (!scripts) return null;
+  const [option, ...joined] = arg.split('=');
+  if (option !== scripts.option && !(dashes === 'either' && `-${option}` === scripts.option)) return null;
+  const asked = (joined.length ? joined.join('=') : next ?? '').split(',');
+  const other = asked.find((s) => !scripts.harmless.includes(s.trim()));
+  return { own: joined.length > 0, problem: other === undefined ? null : `the script ${JSON.stringify(other)} of ${name} is not one of those known to do no more than look: ${scripts.harmless.join(', ')}` };
+}
+
+/** Words that only ask a program about itself, when they are all it is given ("-h" with a value is the host of nikto). */
+const ABOUT_ITSELF = /^(--?help|--?version|-hh?|-V|-Version|-Help)$/;
+const NAMES_A_SYSTEM = /:\/\/|\d+\.\d+\.\d+\.\d+/;
+
 /** The targets among the words after a program, by the description of that program. */
 export function targetsOf(spec, args) {
-  if (args.length === 1 && /^(--version|--help|-V)$/.test(args[0])) return { harmless: true };
+  if (args.length === 1 && (spec.reads === 'never' ? /^--(help|version)$/ : ABOUT_ITSELF).test(args[0])) return { harmless: true };
   if (spec.reads === 'none') return { targets: [] };
   if (spec.reads === 'never') return { problem: `the targets of ${spec.name} cannot be read from its command line` };
   const [words, targets] = [[], []];
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
+    if (!arg.startsWith('-')) { words.push(arg); continue; }
+    const scripts = scriptsOf(spec, arg, args[i + 1]);
+    if (scripts?.problem) return { problem: scripts.problem };
+    if (scripts) { i += scripts.own ? 0 : 1; continue; }
     const { list, value } = optionOf(spec, arg);
+    if (list === null) return { problem: `${spec.name} has an option this gate does not know, ${arg.replace(/=.*$/s, '').slice(0, 40)}: it may name another system` };
     if (list === 'from') return { problem: `${spec.name} takes its targets from ${arg}, which is not read here: write them in the command` };
-    if (list && value === null) i += 1;
+    if (list !== 'alone' && value === null) i += 1;
     if (list === 'to') targets.push(value ?? args[i] ?? '');
-    else if (!list && !arg.startsWith('-')) words.push(arg);
   }
   const left = words[0] !== undefined && spec.skip.includes(words[0]) ? words.slice(1) : words;
+  const beyond = spec.reads === 'first' ? left.slice(1).find((w) => NAMES_A_SYSTEM.test(w)) : undefined;
+  if (beyond !== undefined) return { problem: `${JSON.stringify(beyond.slice(0, 80))} may be a second target of ${spec.name}` };
   if (spec.reads === 'words') targets.push(...left);
   else if (spec.reads === 'first') targets.push(...left.slice(0, 1));
   else if (left.length) return { problem: `${JSON.stringify(left[0])} may be a target of ${spec.name} or not: write each option with its value as one word` };
-  return targets.length ? { targets: targets.map(systemOf) } : { problem: `no target of ${spec.name} is written in the command` };
+  // One word may hold several targets with commas between them.
+  return targets.length ? { targets: targets.flatMap((t) => t.split(',')).map(systemOf) } : { problem: `no target of ${spec.name} is written in the command` };
 }
 /** "ssh://192.0.2.3:22" is about the machine 192.0.2.3. A web address stays as it is, with its path. */
 const systemOf = (text) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) && !/^https?:/i.test(text) ? text.replace(/^[^:]+:\/\//, '').replace(/[:/].*$/, '') : text);

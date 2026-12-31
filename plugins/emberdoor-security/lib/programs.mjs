@@ -1,7 +1,7 @@
 /**
  * The programs of data/active-test-programs.json, and what makes that file unusable.
  *
- *   loadPrograms(doc)       Map: a name in small letters -> { name, category, reads, takes, to, from, skip }
+ *   loadPrograms(doc)       Map: a name in small letters -> { name, category, reads, dashes, scripts, takes, alone, glued, to, from, skip }
  *   programProblems(doc)    every reason the file cannot be used, as sentences; empty when there is none
  *   plainName(word)         the name a shell would look for: no folder, no .exe, .cmd, .bat or .ps1, small letters
  *
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 
 export const CATEGORIES = Object.freeze(['network-scanning', 'web-scanning', 'credential-testing', 'exploitation', 'wireless-testing', 'post-exploitation']);
 const READS = ['words', 'first', 'option', 'none', 'never'];
-const LISTS = ['takes', 'to', 'from', 'skip'];
+const LISTS = ['takes', 'alone', 'to', 'from'];
 const NAME = /^[a-z0-9][a-z0-9._+-]*$/;
 /** Names many scripts give to their own commands: gating one would refuse work that has nothing to do with a test. */
 const COMMON = new Set(['sh', 'bash', 'zsh', 'cmd', 'node', 'python', 'python3', 'perl', 'ruby', 'git', 'npm', 'npx', 'curl', 'wget', 'ssh', 'docker', 'make', 'test', 'run', 'scan', 'start', 'build', 'java', 'go', 'cat', 'echo', 'grep', 'find', 'sudo', 'env', 'nc', 'openssl']);
@@ -41,9 +41,9 @@ export function programProblems(doc) {
         seen.set(name, category);
       }
       if (!READS.includes(p.reads)) out.push(`${p.names[0]} does not say where its targets stand`);
-      if ((p.reads === 'option') !== Boolean(p.to?.length)) out.push(`${p.names[0]}: "to" goes with "option", and only with it`);
-      const options = LISTS.slice(0, 3).flatMap((k) => p[k] ?? []);
-      for (const o of options) if (!/^-{1,2}[A-Za-z0-9][\w-]*$/.test(o)) out.push(`${p.names[0]}: ${JSON.stringify(o)} is not an option`);
+      if (p.reads === 'option' && !p.to?.length) out.push(`${p.names[0]}: "option" needs the options of "to"`);
+      const options = LISTS.flatMap((k) => p[k] ?? []);
+      for (const o of [...options, ...(p.glued ?? []), ...(p.scripts ? [p.scripts.option] : [])]) if (!/^-{1,2}[A-Za-z0-9][\w-]*$/.test(o)) out.push(`${p.names[0]}: ${JSON.stringify(o)} is not an option`);
       if (new Set(options).size !== options.length) out.push(`${p.names[0]}: one option stands in two lists`);
     }
   }
@@ -53,6 +53,6 @@ export function programProblems(doc) {
 export function loadPrograms(doc = readFile()) {
   const problems = programProblems(doc);
   if (problems.length) throw new Error(`the list of programs cannot be used: ${problems[0]}`);
-  const none = { takes: [], to: [], from: [], skip: [] };
+  const none = { dashes: 'exact', scripts: null, takes: [], alone: [], glued: [], to: [], from: [], skip: [] };
   return new Map(Object.entries(doc.categories).flatMap(([category, { programs }]) => programs.flatMap(({ names, ...spec }) => names.map((name) => [name, { ...none, ...spec, name, category }]))));
 }

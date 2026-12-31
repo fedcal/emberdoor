@@ -32,7 +32,7 @@ test('a name that can never match, a common command, a double and an entry with 
   assert.match(add({ names: ['curl'], reads: 'never' })[0], /common command/);
   assert.match(add({ names: ['nmap'], reads: 'never' })[0], /stands in network-scanning and in web-scanning/);
   assert.match(add({ names: ['tool'] })[0], /where its targets stand/);
-  assert.match(add({ names: ['tool'], reads: 'option' })[0], /"to" goes with "option"/);
+  assert.match(add({ names: ['tool'], reads: 'option' })[0], /"option" needs the options of "to"/);
   assert.match(add({ names: ['tool'], reads: 'words', takes: ['p'] })[0], /is not an option/);
   assert.match(add({ names: ['tool'], reads: 'words', takes: ['-p'], from: ['-p'] })[0], /two lists/);
   assert.match(change((c) => { delete c.exploitation; })[0], /exploitation is missing/);
