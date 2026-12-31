@@ -17,7 +17,7 @@ revision 2k adapting a project to a platform update (M139) and revision 2l what 
 other projects found (M140), and revision 2n visual design and engineering craft (M145 to M151). On 2026-12-24, revision 2o adds the
 end-to-end delivery cycle, the desktop application and the integration guides (M152 to M174), and revision 2p a first preview of the application and
 the first slices of new sectors (M175 to M186). On 2026-12-25, revision 2q adds the application as a platform of tasks and an agent for TypeScript
-(M187 to M194). Each is listed in §11.
+(M187 to M194). On 2026-12-31, revision 2r says what the next releases carry (§5.1.1). Each is listed in §11.
 
 **Revision 2d, 2026-12-05: validation first, then breadth.** The maintainer's decisions D22–D25
 (§7.2) set the headline (**"rules applied, not suggested"**), put three plugins on the first
@@ -141,6 +141,10 @@ framework does the work through the Claude Code CLI, and its agents are seen as 
 among them, and one more adds the missing agent for TypeScript (M194). **On 2026-12-25 the maintainer approved the whole map of its screens: the code may start, outside the preview, whose scope does not change** (D160, D162).
 The parts with Claude inside the window are built now and published only after Anthropic's answer (D159, D165, Q203). **None of it is available today.** What is open is in Q222 to Q227.
 On 2026-12-25 the maintainer also decided that the first users and the interviews of Track V are found little by little through LinkedIn and are not a priority now (D161, §5.13); no threshold changes.
+
+**Revision 2r, 2026-12-31: what the next releases carry.** `0.3.8` and `0.3.9` were released on the same day, and one patch is left before the minor rolls over
+(§2.4). `0.3.10` stays narrow: corrections to the core and dependency updates, and the stack packs only if their review passes first. Standards, mobile and the rest of M69 move to
+`0.4.0` or later, and M95 is not in `0.3.10`. The programme, with the condition of each line, is in §5.1.1. No box is ticked and no milestone is added.
 
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
@@ -269,7 +273,8 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 - **Version numbers are targets, not identities.** Each milestone reached is a patch release, and
   so is every real, verified improvement that is not on this list. An unplanned fix therefore takes
   the next patch number and shifts the target versions after it. Cite a milestone by its ID. The
-  version number tells you only the order the milestones are expected to ship in.
+  version number tells you only the order the milestones are expected to ship in. For the releases nearest
+  to now, §5.1.1 says what each one carries and on what condition; it wins over the target in a heading.
 - **Phases end at a gate, not at a version.** Since 2026-12-08 a version number no longer marks a
   phase (§2.4). A phase is closed when **every** exit box of its gate is ticked, and it is cited by
   name ("Phase 1 · Foundation", "the Phase 1 gate"). A phase never closes because its work "feels
@@ -303,7 +308,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
-  orders them. **The start-now table of §5.14.1 is the one place that says which of them are
+  orders them, except M95 since revision 2r. **The start-now table of §5.14.1 is the one place that says which of them are
   current work.** A box that begins "Added by revision 2e" was added on 2026-12-08, before its
   milestone started, and sits inside that milestone's exit criteria.
 - **Nothing provisional is published (D37).** A sentence in this file is either decided, with its
@@ -2132,6 +2137,37 @@ It shipped:
     ship before a lower-numbered sibling, which then takes a later patch number (see
     [How to read](#how-to-read-this-roadmap)).
 
+#### 5.1.1 What the next releases carry (revision 2r)
+
+The contents and the conditions are here. The target dates are on GitHub's release milestones (D146, §5.12). A line that is
+not ready when a release is cut leaves that release; the release does not wait for it.
+
+| Release | What it carries | Condition to be in it | If the condition does not hold |
+|---|---|---|---|
+| `0.3.10` | corrections to the core | reviewed by someone who did not write them | the correction waits for `0.4.0` |
+| `0.3.10` | dependency updates | every check on `main` is green | the update waits for `0.4.0` |
+| `0.3.10` | public issues #270, #269, #303 and #181, and #294, #230, #314, #356, #299 and #292 | each one is fixed with a test and reviewed | the issue stays open and goes to `0.4.0` |
+| `0.3.10` | stack packs and pipeline templates: Go, Python, .NET, React and Next.js (M47, M50, M48, M45) | their independent review passes before the release is cut, action SHAs, image digests and version data included | they go to `0.4.0` |
+| `0.4.0` | every `emberdoor-core` range rewritten to `^0.4.0` (§2.4) | none: the release cannot go out without it | the release waits |
+| `0.4.0` or later | standards packs (M56 to M61) | each source is read again by a reviewer | the packs that were read ship, the others wait |
+| `0.4.0` or later | what is left of the scanner (M96) | its open boxes are met | it goes to the next patch |
+| `0.4.0` or later | mobile checks (M51 to M54), a new plugin | the branch is finished, tested as a whole and reviewed | it goes to the next patch |
+| `0.4.0` or later | the rest of M69 | the five answers of its spike are recorded as facts, observed on the real runtime | M69 stays open; nothing else waits for it |
+| `0.4.0` or later | issues #297 and #268: whether a failed run, or a run with no test, refuses a completion by default | the precision of that refusal is measured, and then the maintainer decides | the default stays as it is |
+| `0.4.1` or later | M95, first part: the write gate on every configuration layer, the hook registry, the failure policy and the idle deadline | the work is joined to a released `0.4.0` and reviewed | it goes to the next patch |
+| after that part | M95, second part: the layers, the locks and `config show --origin` | the first part is released (D34 puts the write gate first) | no layer ships |
+| after M30 | M62 | a pack format in which a control carries `checkedOn` | M62 stays open |
+
+- **There is no `0.3.11`.** After patch 10 the minor rolls over (§2.4). A fault found in `0.3.10` is corrected in `0.4.0`, and a `0.4.0` asks users to
+  update the kernel and the verticals together. That is why `0.3.10` is narrow.
+- **#270 and #269 come forward.** They were planned in M93 and in M97. The rest of those milestones does not move, and a box there is ticked only when its
+  whole text holds. The part of #270 on commits to the default branch needs a default level, which is Q173.
+- **M44 and M172 hold no release.** What was built of them is on `main`. M44's last box needs a merged CI run that writes `verifiedOn`; M172's last box needs a person.
+- **The standards packs may ship before M55.** M56 to M61 need from it the plugin `emberdoor-standards`, which is on `main`, and the `adopts.*` facts, which their own
+  branch has to bring. M55's own pack is not needed first, and M55 keeps its target.
+- **M95 is not in `0.3.10`.** Two of its 16 boxes are met. Its work is on a branch that has to be joined to `main` again and has had no independent review.
+- **If `0.4.0` has more than can be reviewed,** its lines leave from the bottom: mobile first, then M96, then the standards packs not yet read. The order is the planner's.
+
 ### 5.2 Why external evidence is a parallel track
 
 **Superseded in part by D24 (revision 2d, 2026-12-05).** The reasoning below stays as written for
@@ -2898,7 +2934,9 @@ Today there is no registry, no audit and no rule for `fable`, `inherit` or pinne
 **Depends on:** M11 (the three-code convention and `check-result.v1`), M13 (the frozen dataset the
 eval-before-change rule runs on) and M16 (`profiles/scales.json`).
 
-#### M69 · Measured token accounting and budgets · target `0.3.10`
+#### M69 · Measured token accounting and budgets · target `0.4.0` or later, after its spike
+
+**Revision 2r.** Nine of its 11 boxes are met. The two open ones wait for the five spike answers, which have to be observed on the real runtime. It moves from `0.3.10` to `0.4.0` or later.
 
 **Outcome.** By M69, a user can see what a session, an agent and a model actually consumed, kept
 apart from what Emberdoor estimated, and can set a budget that warns before a wave or workflow
@@ -4292,7 +4330,7 @@ from **9 to ≥ 20**, and `verifiedOn` moving from `null` to a CI-recorded date.
 
 **Depends on:** M11.
 
-#### M45 · React and Next.js · target `0.6.8`
+#### M45 · React and Next.js · target `0.3.10` or `0.4.0`
 
 **Outcome.** By M45, a Next.js team catches the documented authorization and secret-leak failure
 modes before merge. This is measured by research-01 CW checks shipped moving from **0 to ≥ 15** of
@@ -4344,7 +4382,7 @@ provenance and strictness. This is measured by research-01 C1–C7 moving from *
 
 **Depends on:** M44.
 
-#### M47 · Go · target `0.6.10`
+#### M47 · Go · target `0.3.10` or `0.4.0`
 
 **Outcome.** By M47, a Go team's `go.mod` `go` and `toolchain` lines and its vulnerability scanning
 are checked. This is measured by C8 and C9 moving from **0 to 2**, plus a pipeline template and a
@@ -4365,7 +4403,7 @@ Dockerfile, both of which are missing today.
 
 **Depends on:** M44.
 
-#### M48 · .NET and C# · target `0.7.0`
+#### M48 · .NET and C# · target `0.3.10` or `0.4.0`
 
 **Outcome.** By M48, a .NET team cannot mistake NuGet's silence for "no vulnerabilities". This is
 measured by C12–C15 moving from **0 to 4**.
@@ -4412,7 +4450,7 @@ and build checks. This is measured by JVM frameworks covered moving from **1 (Sp
 
 **Depends on:** M44.
 
-#### M50 · Python gaps · target `0.7.2`
+#### M50 · Python gaps · target `0.3.10` or `0.4.0`
 
 **Outcome.** By M50, Python projects get the checks they lack: `requires-python` compared with EOL,
 a pipeline template and Trusted Publishing. This is measured by research-01 G12's gaps moving from
@@ -4434,7 +4472,7 @@ a pipeline template and Trusted Publishing. This is measured by research-01 G12'
 
 **Depends on:** M44.
 
-#### M51 · Android · target `0.7.3`
+#### M51 · Android · target `0.4.0` or later
 
 **Outcome.** By M51, an Android team catches target-API, manifest and network-security failures that
 would block Play or ship an insecure build. This is measured by K-A1–K-A10 moving from **0 to 10**.
@@ -4468,7 +4506,7 @@ mobile agent.
 
 **Depends on:** M44 and M10.
 
-#### M52 · iOS · target `0.7.4`
+#### M52 · iOS · target `0.4.0` or later
 
 **Outcome.** By M52, an iOS team catches ATS, export-compliance, privacy-manifest, purpose-string,
 deployment-target and Xcode-floor issues before upload. This is measured by K-I1–K-I6 moving from
@@ -4494,7 +4532,7 @@ build processing and export-compliance state. Without it the K-I checks run at T
 
 **Depends on:** M51.
 
-#### M53 · React Native and Flutter · target `0.7.5`
+#### M53 · React Native and Flutter · target `0.4.0` or later
 
 **Outcome.** By M53, cross-platform mobile teams get the K-R and K-F checks. This is measured by
 K-R1–K-R3 and K-F1–K-F5 moving from **0 to 8**.
@@ -4516,7 +4554,7 @@ K-R1–K-R3 and K-F1–K-F5 moving from **0 to 8**.
 
 **Depends on:** M51.
 
-#### M54 · Store release · target `0.7.6`
+#### M54 · Store release · target `0.4.0` or later
 
 **Outcome.** By M54, a mobile release plan has a kill switch and a hotfix lane instead of a rollback
 runbook, and store metadata fits each store's limits **in the store's own unit**. This is measured
@@ -4629,7 +4667,7 @@ The checks:
 adds the `adopts.*` facts and the `std-secdev` pack to it, and its controls link to the `gbl-*`
 identifiers M73's flows cite through `mapsTo`.
 
-#### M56 · Information security · target `0.7.8`
+#### M56 · Information security · target `0.4.0` or later
 
 **Outcome.** By M56, an ISMS manager gets edition-pinned ISO/IEC 27001-family controls, including
 the clause 4–10 management-system evidence. This is measured by missing 27001 items in research-04
@@ -4655,7 +4693,7 @@ the clause 4–10 management-system evidence. This is measured by missing 27001 
 
 **Depends on:** M55.
 
-#### M57 · Assurance schemes · target `0.7.9`
+#### M57 · Assurance schemes · target `0.4.0` or later
 
 **Outcome.** By M57, a company facing a SOC 2 attestation, a PCI DSS assessment or a CSF profile
 gets scheme-correct language: an attestation is not a certificate. It also gets the repository-side
@@ -4680,7 +4718,7 @@ evidence. This is measured by schemes covered moving from **2 partial to 3 editi
 
 **Depends on:** M55.
 
-#### M58 · Quality and engineering · target `0.7.10`
+#### M58 · Quality and engineering · target `0.4.0` or later
 
 **Outcome.** By M58, a quality manager gets edition-pinned quality and lifecycle standards mapped to
 repository evidence. This is measured by quality standards with a pack moving from **0 to 7**.
@@ -4705,7 +4743,7 @@ repository evidence. This is measured by quality standards with a pack moving fr
 
 **Depends on:** M55.
 
-#### M59 · Continuity and risk · target `0.8.0`
+#### M59 · Continuity and risk · target `0.4.0` or later
 
 **Outcome.** By M59, continuity and risk standards are covered, with `watch` entries for the
 editions under revision. This is measured by the packs covering 22301 (under revision, ISO/CD at
@@ -4724,7 +4762,7 @@ editions under revision. This is measured by the packs covering 22301 (under rev
 
 **Depends on:** M55 and M43.
 
-#### M60 · AI management · target `0.8.1`
+#### M60 · AI management · target `0.4.0` or later
 
 **Outcome.** By M60, an AI-shipping company gets ISO/IEC 42001, 23894 and 22989 (and 42005:2025 for
 impact assessment), aligned with the AI Act as amended. This is measured by AI standards with a pack
@@ -4762,7 +4800,7 @@ moving from **0 ISO** (AI RMF only) **to 4**.
 
 **Depends on:** M55 and M01.
 
-#### M61 · ESG and integrity · target `0.8.2`
+#### M61 · ESG and integrity · target `0.4.0` or later
 
 **Outcome.** By M61, the ESG, health-and-safety and integrity standards are present and honest.
 Most controls are `repoObservable: none` and resolve to `undetermined` with an `ask:`, never to a
@@ -4783,6 +4821,8 @@ false pass. This is measured by packs moving from **0 to 5**: 14001:2026, 45001 
 **Depends on:** M55.
 
 #### M62 · EU instruments re-read · target `0.8.3`
+
+**Revision 2r.** Its box asks for `checkedOn` on each control, and no published pack format has that field. The format that M30 moves the packs to has to carry it, so M62 closes after M30 and not with the standards packs of `0.4.0`.
 
 **Outcome.** By M62, `eu.json` controls for NIS2, DORA and CRA have been re-read against S1 text,
 and EN 301 549's status is settled. This is measured by research-04 "not yet researched" items on
@@ -5587,6 +5627,8 @@ to its section in this file and copies its exit-criteria checkboxes. No due date
 
 **Revision 2p (D146).** That holds for the milestones above, which the sync writes. GitHub also has **release milestones** (`Release 0.3.5` and those after
 it, and `App preview 1`), made and dated by the coordinator, outside this file and outside the sync. A target date lives there and is reviewed at each release.
+**Revision 2r.** Their titles and contents follow §5.1.1. `Release 0.3.10` was titled "Configuration for teams, site direction and support dates", which M95 would have
+carried; its title becomes `Release 0.3.10 — Corrections to the core and dependency updates`.
 
 **Revision 2i (D96).** The sync workflow's ceiling is 300 writes per run; it was 60. The script's
 own default stays 25, and a dry run prints its write count before anything is applied. The
@@ -7235,7 +7277,11 @@ run" without it.
 
 **Carries:** CL-10 and CL-11 (12 rows; REQ-MKT-015 of CL-10 is declined, §9).
 
-#### M95 · Every protection and setting visibly true: preflight, configuration for teams, hook registry · target: unassigned (D26: starts now) · P0
+#### M95 · Every protection and setting visibly true: preflight, configuration for teams, hook registry · target: `0.4.1` or later (D26: started) · P0
+
+**Revision 2r.** M95 is not in `0.3.10`, and the planner does not expect it in `0.4.0`. Two of its 16 boxes are met. The rest is on a branch that has
+fallen behind `main`, has to be joined to it again and has had no independent review. It ships in two parts: first the write gate on every layer, the hook registry, the
+failure policy and the idle deadline; then the layers, the locks and the inspection command (§5.1.1). No box changes.
 
 **Revision 2i (D76, D47, D66, D88).** A managed layer, installed by an administrator and not
 overridable, is designed now, above global, team and local. A local configuration file that git
@@ -12979,6 +13025,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T45 | The preview waits behind other work (revision 2p) | a box of M175 waits for a review or for a person while a department or a milestone of §5.26 or, since revision 2q, of §5.27 is getting one; or a second slice of a new sector starts before the first has been used on real work | the queue of reviews; the branches | the preview goes first and the other line is parked until that box holds; the second slice stops |
 | T46 | A screen is refused (revision 2q) | the maintainer answers "no" or "change" for a screen that was drawn again, or that differs from the approved map | the verdicts written beside the drawings | the screen is drawn again and its requirement with it; the milestone waits; if the change touches the journey, §5.27 gets a revision |
 | T47 | An act with no person (revision 2q) | the application writes on a platform with no press and no rule accepted the first time, or one yes is recorded that no person gave | the tests of M187, M188 and M190; an issue | treat as `sev:1` (as T38): the writes are off in the next version, until a test reproduces the case |
+| T48 | The last patch of a minor (revision 2r) | a fault in `0.3.10`, or in any later patch 10, needs a release before the next minor is ready | an issue; the release checks | the next minor goes out with that correction and the rewritten ranges only; every other line of §5.1.1 moves to the patch after it |
 
 **Rollback when a trigger fires:**
 
@@ -14310,6 +14357,31 @@ the reading that D157 replaces a part of D134, of §5.22 and, later, of the appr
 measured (Input ledger), so there is no length for the path of §5.27. The drafts of the requirements are not in this repository.
 
 **The start-now table.** M187 to M194 enter it: 7 as `now` and 1 as `open`. M177 moves from `later` to `now` (D165). Counts: `now` 164, `later` 14, `open` 11, `after-m107-measurement` 1.
+
+### Revision 2r, 2026-12-31: what the next releases carry
+
+**What caused it.** `0.3.8` and `0.3.9` were released on the same day, and `0.3.10` is the last patch before the minor rolls over. The contents of `0.3.10` and
+what moves out of it are the coordinator's decision, under the maintainer's standing authorisation to follow this roadmap. It is not a numbered decision of the maintainer.
+
+**What moved.**
+
+| Milestones | Printed before | Printed now | Why |
+|---|---|---|---|
+| M45, M47, M48, M50 | `0.6.8`, `0.6.10`, `0.7.0`, `0.7.2` | `0.3.10` or `0.4.0` | built on a branch; the review decides which |
+| M56 to M61 | `0.7.8` to `0.8.2` | `0.4.0` or later | built on a branch; each source has to be read again |
+| M51 to M54 | `0.7.3` to `0.7.6` | `0.4.0` or later | the branch is not finished; it adds a plugin |
+| M69 | `0.3.10` | `0.4.0` or later, after its spike | two boxes wait for answers from the real runtime |
+| M95 | unassigned | `0.4.1` or later | not on `main`, not reviewed; it ships in two parts |
+| M62 | `0.8.3` | `0.8.3` | unchanged; its box needs a field that no pack format has |
+
+**Counts.** No milestone, box, decision, question or risk is added or removed, and no box is ticked: §5 stays at 280 of 1172. One trigger is added, T48. The start-now table does not change.
+
+**What is the planner's.** The two parts of M95 and its target; the order in which lines leave `0.4.0`; T48. The coordinator asked for a judgement on M95: `0.4.0` is not
+realistic for it, because 14 boxes are open and its gate code has to be joined again and then reviewed by someone who did not write it.
+
+**Dates.** This file still sets none (§10). They are on GitHub's release milestones (D146).
+
+**What this revision did not do.** It gives no estimate and no hours, since no throughput is measured (Input ledger). It writes no memory fact and changes no plugin asset.
 
 ### Revision 1, 2026-09-03
 
