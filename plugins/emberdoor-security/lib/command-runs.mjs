@@ -205,6 +205,9 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
 
   read(rest, 0);
   for (const body of codes) code(body);
+  // The permission is judged now. What waits first may start when it is over.
+  const waits = /(?:^|[\s;&|('"/])(?:start-|u)?sleep\s+\S|(?:^|[\s;&|(])(?:at|batch)(?:\s|$)/i.test(rest);
+  const judged = waits ? runs.map((r) => ({ ...r, problem: r.problem ?? 'the command waits before or between its runs, so nobody knows whether it starts inside the hours of the permission: start it when it is due' })) : runs;
   const seen = new Set();
-  return runs.filter((r) => { const k = JSON.stringify(r); return seen.has(k) ? false : seen.add(k); });
+  return judged.filter((r) => { const k = JSON.stringify(r); return seen.has(k) ? false : seen.add(k); });
 }

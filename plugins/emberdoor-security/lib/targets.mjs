@@ -32,6 +32,8 @@ function parseNet(text, ip) {
   const { version, prefix, hostBitsSet } = got.value;
   if (hostBitsSet) return unclear('the address does not begin the block: write one address, or the first address of the block');
   if (prefix === 0) return unclear('it means every address there is');
+  // Two halves are the whole again. No owner of a system signs for more than this, and wider blocks can be written as several.
+  if (prefix < (version === 6 ? 16 : 8)) return unclear(`it is wider than ${version === 6 ? '/16' : '/8'}: write the blocks the owner of the systems really has`);
   if (version === 6 && EMBEDDED.some((m) => truth(ip.cidrOverlaps(m, text)))) return unclear('write the IPv4 address itself');
   return { kind: 'net', net: text, version, one: prefix === (version === 6 ? 128 : 32) };
 }

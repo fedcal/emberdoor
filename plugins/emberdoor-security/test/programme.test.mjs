@@ -137,6 +137,10 @@ test('a rule that met nothing is not a clean answer, and the shipped example see
   const r = await look(other);
   assert.equal(r.code, 2);
   assert.match(r.text, /aws_vpc_security_group_ingress_rule/);
+  const mixed = plan([group('aws_security_group.a', [{ cidr_blocks: ['10.0.0.0/8'], from_port: 22, to_port: 22 }]), { address: 'aws_vpc_security_group_ingress_rule.a', type: 'aws_vpc_security_group_ingress_rule', values: {} }]);
+  const disk = { ...SSH, id: 'disk', resourceType: 'aws_ebs_volume' };
+  assert.equal((await look(mixed, [SSH, disk])).code, 2, 'one rule that met something does not speak for the other');
+  assert.equal((await look(mixed, [SSH, { ...disk, noneExpected: 'This project has no disks.' }])).code, 0);
   const { example } = JSON.parse(fs.readFileSync(new URL('../registers/cloud-policy.json', import.meta.url), 'utf8'));
   const all = await look(plan([group('aws_security_group.a', [{ cidr_blocks: ['0.0.0.0/0'], protocol: '-1', from_port: 0, to_port: 0 }])]), example);
   assert.deepEqual(rulesOf(all), ['everything-open-to-all']);

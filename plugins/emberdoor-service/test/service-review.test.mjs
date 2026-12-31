@@ -146,6 +146,7 @@ test('a cause that came back needs one record that names every incident', async 
 test('a fix that did not hold, a late review, and no incident at all', async () => {
   const fixed = { ...PROBLEM, fixedAt: '2026-12-10T10:00:00Z' };
   assert.equal((await kept([I1, I2], [fixed])).code, 0);
+  assert.deepEqual(rules(await kept([inc('i0', '2026-11-20T10:00:00Z'), I1, I2], [fixed])), ['incident-not-linked'], 'an earlier one of the same cause');
   const back = await kept([I1, I2, I3], [fixed]);
   assert.deepEqual(rules(back), ['fix-did-not-hold']);
   assert.match(back.plain, /SHOP-41.*i3/);

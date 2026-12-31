@@ -46,6 +46,10 @@
     "exceptBecause": {
       "type": "text",
       "about": "Why, and who agreed."
+    },
+    "noneExpected": {
+      "type": "text",
+      "about": "Why this project has no resource of this type. Without it, a rule that met nothing is not measured."
     }
   },
   "rules": [

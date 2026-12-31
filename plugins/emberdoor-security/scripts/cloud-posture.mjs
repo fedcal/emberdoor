@@ -28,12 +28,11 @@ export const run = checkScript({
   const policy = read('cloud-policy');
   const { findings, unmeasured } = wrongIn({ 'cloud-policy': policy });
   const lines = [];
-  let compared = 0;
+  const idle = [];
   for (const row of policy.rows) {
     const read = (row.conditions ?? []).map(readCondition);
     if (!read.length || read.some((c) => c.error)) { unmeasured.push(...read.filter((c) => c.error).map((c) => `cloud-policy ${row.id}: ${c.error}`)); continue; }
     const mine = resources.filter((r) => r.type === row.resourceType);
-    compared += mine.length;
     const judged = mine.map((r) => [r, judgeResource(r, { within: row.within ?? null, conditions: read })]);
     const spared = new Set(row.except ?? []);
     for (const [r, answer] of judged) {
@@ -41,10 +40,11 @@ export const run = checkScript({
       if (answer === 'match' && !spared.has(r.address)) findings.push({ id: r.address, rule: row.id, message: row.conditions.join(' and '), why: row.why });
     }
     const used = judged.filter(([r, a]) => a === 'match' && spared.has(r.address)).length;
+    if (!mine.length && !row.noneExpected) idle.push(`${row.id} met no ${row.resourceType}`);
     lines.push(`${row.id}: ${mine.length} of type ${row.resourceType}${used ? `, ${used} by exception until ${row.exceptUntil}` : ''}${mine.length ? '' : ' - compared with nothing'}`);
   }
   // A type spelled another way, or a service made of another resource, would read as a clean account.
-  if (!compared && !unmeasured.length) unmeasured.push(`no rule met a resource of its type. The file holds: ${[...new Set(resources.map((r) => r.type))].sort().slice(0, 20).join(', ')}`);
+  if (idle.length) unmeasured.push(`${idle.join('; ')}. If none is expected, write why in noneExpected. The file holds: ${[...new Set(resources.map((r) => r.type))].sort().slice(0, 20).join(', ')}`);
   return { lines: [`${resources.length} resources in this ${kind}`, ...lines], findings, unmeasured, extra: { resources: resources.length, kind } };
 });
 

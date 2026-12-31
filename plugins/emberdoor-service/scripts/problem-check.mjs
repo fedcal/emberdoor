@@ -27,7 +27,7 @@ export const run = checkScript({
     for (const p of mine) {
       const after = p.fixedAt ? list.filter((i) => kernel.instant(i.openedAt) > kernel.instant(p.fixedAt)) : [];
       if (after.length) findings.push({ id: p.id, rule: 'fix-did-not-hold', message: `${p.fixTask} was in service at ${p.fixedAt}, and ${after.map((i) => i.id).join(', ')} came after it with the same cause`, why: 'Open the problem again: the cause was another one, or only a part of it.' });
-      const absent = p.fixedAt ? [] : list.filter((i) => !p.incidents.includes(i.id));
+      const absent = list.filter((i) => !p.incidents.includes(i.id) && !after.includes(i));
       if (absent.length) findings.push({ id: p.id, rule: 'incident-not-linked', message: `${absent.map((i) => i.id).join(', ')} have this cause and are not in its list` });
     }
   }

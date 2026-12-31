@@ -30,6 +30,12 @@ test('a program started inside a container, by a wrapper or out of a text is see
   ]) seen(command);
 });
 
+test('a run that waits is refused: the hours of the permission are judged when the command is given', () => {
+  for (const command of ['sleep 90000; nmap 192.0.2.5', 'sleep 5 && nmap 192.0.2.5', '(sleep 1h; nmap 192.0.2.5) &', 'while true; do nmap 192.0.2.5; sleep 60; done', 'sh -c "sleep 90; nmap 192.0.2.5"', '/bin/sleep 9; nmap 192.0.2.5', 'echo "nmap 192.0.2.5" | at 23:00']) refused(command);
+  refused('Start-Sleep 900; nmap 192.0.2.5', { pwsh: true });
+  nothing('sleep 5; docker compose logs responder');
+});
+
 test('a covered run inside a container or a known wrapper is read', () => {
   for (const w of ['docker exec -u root kali', 'docker compose exec tools', 'kubectl exec p --', 'docker run --rm -it example/tools', 'pkexec', 'taskset 1', 'noglob', 'systemd-run --unit scan', 'command']) reads(`${w} nmap 192.0.2.5`);
   reads('docker run --rm --entrypoint=nmap example/tools 192.0.2.5');
