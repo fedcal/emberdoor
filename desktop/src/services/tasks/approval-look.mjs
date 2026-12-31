@@ -13,7 +13,7 @@ import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { branchOf, folderOf, readAnalysis, touchesIn } from '../../core/tasks/analysis.mjs';
 import { isAuthorUnknown, lettingGo, mayApprove, standing, STATED } from '../../core/tasks/may-approve.mjs';
-import { approvalIn, RULES_NAME, taskRulesOf } from '../../core/tasks/rules.mjs';
+import { approvalIn, isClockBehind, RULES_NAME, taskRulesOf } from '../../core/tasks/rules.mjs';
 import { answerOn, lackingFor } from '../../core/tasks/step-of.mjs';
 import { APPROVE } from '../../core/tasks/steps.mjs';
 import { shared } from './shared.mjs';
@@ -44,7 +44,7 @@ export function whyNotYes({ facts, found, right, isHeld, lost = null }) {
   const { last, lapsed, answers } = answerOn(facts);
   const rows = [
     [analysis.blocking > 0, 'open-question'], [analysis.missing.length > 0, 'incomplete'], [analysis.approvable !== true, 'not-certain'], [!right.may, right.reason], [approvals === null, 'approvals-not-read'],
-    [isHeld, 'withdrawal-waits'], [lost !== null, lost], [lackingFor(APPROVE, facts, answers).length > 0, 'facts-not-read'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
+    [isHeld, 'withdrawal-waits'], [lost !== null, lost], [isClockBehind(last, Date.now()), 'clock-behind'], [lackingFor(APPROVE, facts, answers).length > 0, 'facts-not-read'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
   ];
   return rows.find(([is]) => is)?.[1] ?? whyNotAfter(task, found);
 }

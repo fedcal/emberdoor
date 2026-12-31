@@ -103,6 +103,8 @@ const accountProblems = ({ provider, accountId }, at) => (Object.hasOwn(ACCOUNT_
 
 /** How far the clocks of two computers may be apart. */
 const CLOCKS_MS = 5 * 60_000;
+/** A no or a withdrawal dated ahead of this computer: a yes written now would be dated before what it answers. */
+export const isClockBehind = (last, now) => Boolean(last) && last.answer !== 'yes' && Date.parse(last.at) > now + CLOCKS_MS;
 /** `Date` moves the 30th of February to March, so the time has to come back as it was written. */
 function timeProblems(at, now) {
   const read = new Date(at);

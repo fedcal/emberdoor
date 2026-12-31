@@ -6,7 +6,7 @@ import dialogs from './dialog-words.mjs';
  */
 export const OWN_REASONS = Object.freeze([
   'analysis-not-read', 'open-question', 'incomplete', 'not-certain', 'rules-not-read', 'rules-damaged', 'nobody', 'account-not-known', 'send-first', 'not-on-the-list', 'own-work', 'approvals-not-read',
-  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'branch-in-use', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'author-not-read', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive', 'answers-gone', 'analysis-gone',
+  'withdrawal-waits', 'already', 'merged', 'apart', 'not-sent', 'branch-in-use', 'changed', 'task-gone', 'task-not-read', 'task-changed', 'no-author', 'author-not-read', 'no-yes', 'look-first', 'cancelled', 'facts-not-read', 'did-not-arrive', 'answers-gone', 'analysis-gone', 'clock-behind',
 ]);
 
 export default {
@@ -166,6 +166,7 @@ export default {
     'analysisApproval.stop.facts-not-read': 'A part of the task was not read: its text, or how far the work is. Read it again first.',
     'analysisApproval.stop.answers-gone': 'First the answer missing on the platform has to be put back in place.',
     'analysisApproval.stop.analysis-gone': 'The platform has no analysis of this task any more.',
+    'analysisApproval.stop.clock-behind': 'The clock of this computer is more than 5 minutes behind the last answer. Set it right, then look again.',
     'analysisApproval.stop.did-not-arrive': 'It did not arrive on the platform. You can do it again.',
     'error.approval-reason': 'Write why, in 200 characters at most.',
     'error.approval-reason-form': 'The reason has characters that nobody sees, or something that looks like a key. Write it again by hand.',
@@ -334,6 +335,7 @@ export default {
     'analysisApproval.stop.facts-not-read': 'Una parte dell’attività non è stata letta: il suo testo, o a che punto è il lavoro. Prima rileggi.',
     'analysisApproval.stop.answers-gone': 'Prima va rimessa a posto la risposta che manca sulla piattaforma.',
     'analysisApproval.stop.analysis-gone': 'La piattaforma non ha più nessuna analisi di questa attività.',
+    'analysisApproval.stop.clock-behind': 'L’orologio di questo computer è indietro di più di 5 minuti rispetto all’ultima risposta. Regolalo e guarda di nuovo.',
     'analysisApproval.stop.did-not-arrive': 'Non è arrivato sulla piattaforma. Puoi rifarlo.',
     'error.approval-reason': 'Scrivi perché, in 200 caratteri al massimo.',
     'error.approval-reason-form': 'Nel motivo ci sono caratteri che nessuno vede, o qualcosa che sembra una chiave. Riscrivilo a mano.',
