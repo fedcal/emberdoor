@@ -85,3 +85,35 @@ describe('the scan of a product', () => {
   });
   test('a source with none of the states is not a pass', () => assert.equal(run(MAP, { 'a.css': 'a{color:red}' }).code, 2));
 });
+
+describe('a state and its colour on two lines', () => {
+  const wrong = (file, text) => { const r = run(MAP, { [file]: text }); assert.equal(r.code, 1, r.all); return r.all; };
+  for (const [what, file, text] of [
+    ['a condition and its return', 'A.tsx', "export function A({ s }) {\n  if (s === 'paid')\n    return <span className=\"text-danger\" />;\n  return null;\n}\n"],
+    ['a block with another call first', 'a.js', "if (s === 'paid') {\n  log();\n  cls = 'text-danger';\n}\n"],
+    ['a case', 'a.ts', "switch (s) {\n  case 'paid':\n    return 'text-danger';\n}\n"],
+    ['two cases that share one answer', 'a.ts', "switch (s) {\n  case 'paid':\n  case 'other':\n    return 'text-danger';\n}\n"],
+    ['an object for each state', 'a.ts', "const tone = {\n  paid: {\n    label: 'Paid',\n    color: 'danger',\n  },\n};\n"],
+    ['a choice over three lines', 'A.jsx', "const c = s === 'paid'\n  ? 'text-danger'\n  : 'text-muted';\n"],
+    ['a tag of Vue', 'A.vue', "<template>\n  <b v-if=\"s === 'paid'\"\n     class=\"text-danger\">x</b>\n</template>\n"],
+    ['the content of a condition in Angular', 'a.component.html', "<ng-container *ngIf=\"s === 'paid'\">\n  <span class=\"text-danger\">x</span>\n</ng-container>\n@if (s === 'other') {\n  <b>y</b>\n}\n"],
+  ]) test(what, () => assert.match(wrong(file, text), /NOT THE MAP {2}paid: danger at/));
+  test('a colour after the end of the statement, the object or the tag belongs to nobody', () => {
+    for (const [file, text] of [
+      ['a.js', "const first = 'paid';\nconst alarm = 'text-danger';\n"],
+      ['a.js', "const list = [{ value: 'paid' },\n  { tone: 'text-danger' }];\n"],
+      ['a.js', "const n = all.filter((x) => x.s === 'paid')\n  .map(() => 'text-danger');\n"],
+      ['a.html', "<option value=\"paid\">Paid</option>\n<b class=\"text-danger\">x</b>\n"],
+    ]) assert.doesNotMatch(run(MAP, { [file]: text }).all, /paid: danger/, text);
+  });
+  test('a key takes the colour up to its own comma, and a test is not the product', () => {
+    const r = run(MAP, { 'a.js': "const tone = { paid: 'success', other: 'danger', 'not-run': 'neutral' };\n", 'test/a.test.js': "const x = { paid: 'danger' };\n" });
+    assert.equal(r.code, 0, r.all);
+    assert.match(r.all, /Left out: 1 test/);
+  });
+  test('a state that is written and never met beside a colour is said, and the run is not clean', () => {
+    const r = run(MAP, { 'a.js': "const c = { draft: 'neutral' };\nconst x = lookup('paid');\n" });
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /CANNOT TELL {2}paid: written at a\.js:2.*no colour/);
+  });
+});

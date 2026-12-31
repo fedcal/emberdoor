@@ -17,7 +17,7 @@ import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { isMain, parseCssColor } from '../../design-tokens/scripts/check-token-contrast.mjs';
-import { leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
+import { isTest, leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
 import { blank, FUNCTION, HEX, lineCounter } from './extract-colours.mjs';
 import { toHex } from './palette-color.mjs';
 import { STATE_TOKENS } from './palette-output.mjs';
@@ -77,25 +77,54 @@ function fromStyles(text, at, states, own) {
 }
 
 const TOKEN = /var\(\s*(--[\w-]+)|\b(?:text|bg|border|badge|alert|btn|tag|chip|fill|ring|label|status)-((?:[a-z]+-)?[a-z]+(?:-\d{2,3})?)\b|["'](success|positive|warning|warn|danger|error|destructive|critical|info|information|neutral)["']/gi;
-/** A state in quotes or as a key, with the tokens after it on the line, or the one just before when none follows. */
-function fromCode(text, at, states, own) {
-  const uses = [];
-  let offset = 0;
-  for (const line of text.split('\n')) {
-    const places = states.flatMap((state) => [...line.matchAll(new RegExp(`(["'\`])${word(state)}\\1|(?<![\\w.$-])${word(state)}(?=\\s*:(?!:))`, 'gi'))].map((m) => ({ state, from: m.index, to: m.index + m[0].length }))).sort((a, b) => a.from - b.from);
-    if (places.length && line.length < 2000) {
-      const tokens = [...line.matchAll(TOKEN)].map((m) => ({ at: m.index, token: meaningOf(m[1] ?? m[2] ?? m[3], own) })).filter((t) => t.token && !places.some((p) => t.at >= p.from && t.at < p.to));
-      places.forEach((p, i) => {
-        const after = tokens.filter((t) => t.at >= p.to && t.at < (places[i + 1]?.from ?? Infinity));
-        const before = tokens.filter((t) => t.at < p.from && t.at >= (places[i - 1]?.to ?? 0));
-        // In `s === 'draft' ? 'text-danger' : 'text-info'` only the first belongs to the state.
-        const mine = after.length ? (/\?/.test(line.slice(p.to, after[0].at)) ? after.slice(0, 1) : after) : before.slice(-1);
-        for (const t of mine) uses.push({ state: p.state, token: t.token, line: at(offset + p.from) });
-      });
-    }
-    offset += line.length + 1;
+const REACH = { lines: 10, characters: 800 };
+const CONDITION = /(?:v-if|v-else-if|v-show|\*ngIf|\[ngIf\]|\*ngSwitchCase|ngSwitchCase|x-if|x-show)\s*=\s*["'][^"']*$/;
+/** Where the statement, the object or the tag that a state stands in ends: what comes later belongs to another. */
+const keyOf = (text, p) => /^["'`]?\s*:/.test(text.slice(p.to, p.to + 40)) && !/\bcase\s+["'`]?$/.test(text.slice(Math.max(0, p.from - 12), p.from + 1));
+function endOf(text, p) {
+  const isKey = keyOf(text, p);
+  const before = text.slice(Math.max(0, p.from - 200), p.from);
+  const inTag = /<[\w-]+\b[^<>]*$/.test(before.replace(/=>|\{[^{}]*\}/g, ' ')) && /=\s*(["'{][^<>]*)?$/.test(before);
+  const conditional = inTag && CONDITION.test(before);
+  const open = { '{': 0, '(': 0 };
+  let lines = 0;
+  for (let i = p.to; i < Math.min(text.length, p.to + REACH.characters); i += 1) {
+    const c = text[i];
+    if (c === '\n' && (lines += 1) > REACH.lines) return i;
+    if (c === '{' || c === '(') open[c] += 1;
+    if (c === ')') { open['('] -= 1; if (open['('] < 0 && /^\)\s*\./.test(text.slice(i, i + 40))) return i; }
+    if (c === '}') { open['{'] -= 1; if (open['{'] <= 0) return i; }
+    if (c === ';' && open['{'] === 0) return i;
+    if (c === ',' && isKey && open['{'] === 0 && open['('] <= 0) return i;
+    if (inTag && c === '>' && text[i - 1] !== '=' && !conditional) return i;
+    if (conditional && text.startsWith('</', i)) return i;
   }
-  return uses;
+  return Math.min(text.length, p.to + REACH.characters);
+}
+
+/** A state in quotes or as a key, with the tokens after it on the line, or the one just before when none follows, or those further down in the same statement, object or tag. */
+function fromCode(text, at, states, own) {
+  const uses = []; const written = [];
+  const all = states.flatMap((state) => [...text.matchAll(new RegExp(`(["'\`])${word(state)}\\1|(?<![\\w.$-])${word(state)}(?=\\s*:(?!:))`, 'gi'))].map((m) => ({ state, from: m.index, to: m.index + m[0].length }))).sort((a, b) => a.from - b.from);
+  if (!all.length) return { uses, written };
+  const tokens = [...text.matchAll(TOKEN)].map((m) => ({ at: m.index, token: meaningOf(m[1] ?? m[2] ?? m[3], own) })).filter((t) => t.token && !all.some((p) => t.at >= p.from && t.at < p.to));
+  const lineOf = (i) => { const from = text.lastIndexOf('\n', i - 1) + 1; const to = text.indexOf('\n', i); return [from, to < 0 ? text.length : to]; };
+  const mine = all.map((p, i) => {
+    const [start, end] = lineOf(p.from);
+    if (end - start >= 2000) return [];
+    const next = all[i + 1]?.from ?? Infinity;
+    const pick = (list) => (list.length && /\?/.test(text.slice(p.to, list[0].at)) ? list.slice(0, 1) : list); // in `s === 'draft' ? 'text-danger' : 'text-info'` only the first belongs to the state
+    const after = tokens.filter((t) => t.at >= p.to && t.at < Math.min(next, end, keyOf(text, p) ? endOf(text, p) : end));
+    if (after.length) return pick(after);
+    const before = tokens.filter((t) => t.at < p.from && t.at >= Math.max(start, all[i - 1]?.to ?? 0));
+    if (before.length) return before.slice(-1);
+    const stop = Math.min(next, endOf(text, p));
+    return pick(tokens.filter((t) => t.at >= end && t.at < stop)).slice(0, 1);
+  });
+  // `case 'paid': case 'settled': return ...` and `s === 'paid' || s === 'settled'`: the answer of the last is that of all.
+  for (let i = all.length - 2; i >= 0; i -= 1) if (!mine[i].length && /^["'`]?\s*(:\s*(\w+:)?\s*case\s*["'`]?|\|\|[^;{}\n]*)$/.test(text.slice(all[i].to, all[i + 1].from))) mine[i] = mine[i + 1];
+  all.forEach((p, i) => { const line = at(p.from); if (!mine[i].length) written.push({ state: p.state, line }); for (const t of mine[i]) uses.push({ state: p.state, token: t.token, line }); });
+  return { uses, written };
 }
 
 /** Elements that carry a state in a class or an attribute, and whether a person sees anything in them but a colour. */
@@ -112,13 +141,13 @@ export function scan(root, states, { exclude = [] } = {}) {
   const drop = exclude.map(pathMatcher);
   const own = ownTokens(states);
   const names = Object.keys(states);
-  const uses = []; const rules = []; const seen = []; const unread = []; const left = {};
+  const uses = []; const written = []; const rules = []; const seen = []; const unread = []; const left = {};
   const { files, closed } = listFiles(root);
   unread.push(...closed);
   let read = 0;
   for (const file of files.sort()) {
     if (!STYLE.test(file) && !CODE.test(file)) continue;
-    const skip = leftOut(file, { drop });
+    const skip = leftOut(file, { drop }) ?? (isTest(file) ? 'test' : null);
     if (skip) { left[skip] = (left[skip] ?? 0) + 1; continue; }
     let text;
     try {
@@ -134,11 +163,12 @@ export function scan(root, states, { exclude = [] } = {}) {
     for (const [css, from] of styles) { const r = fromStyles(blank(css, { line: !file.endsWith('.css') }), (i) => at(from + i), names, own); put(r.uses, uses); put(r.rules, rules); }
     if (CODE.test(file)) {
       const code = text.replace(/<!--[\s\S]*?-->|<style\b[\s\S]*?<\/style>/gi, (m) => m.replace(/[^\n]/g, ' '));
-      put(fromCode(/\.[cm]?[jt]sx?$/.test(file) ? blank(code, { line: true }) : code, at, names, own), uses);
+      const found = fromCode(/\.[cm]?[jt]sx?$/.test(file) ? blank(code, { line: true }) : code, at, names, own);
+      put(found.uses, uses); put(found.written, written);
       if (MARKUP.test(file)) put(marks(code, at, names), seen);
     }
   }
-  return { read, left, unread, uses, rules, seen, own };
+  return { read, left, unread, uses, written, rules, seen, own };
 }
 
 /** Findings and doubts from a scan. */
@@ -166,6 +196,7 @@ export function judge(states, r) {
     for (const m of marksOf.filter((x) => x.empty)) findings.push(`COLOUR ALONE  ${place(m)}: the mark for ${state} has no text and no picture, and its rule at ${place(rules[0])} changes only a colour  [WCAG 2.2 SC 1.4.1 Use of Color (A)]`);
     if (!marksOf.length) doubts.push(`CANNOT TELL  ${place(rules[0])}: the rule for ${state} changes only a colour, and no markup with that name was found. Look whether its text or icon is there (SC 1.4.1)`);
   }
+  if (uses.length) for (const [state, list] of by(r.written, 'state')) if (!uses.some((u) => u.state === state)) doubts.push(`CANNOT TELL  ${state}: written at ${where(list)}, and no colour was seen beside it. Look where its colour is chosen`);
   return { findings, doubts };
 }
 
