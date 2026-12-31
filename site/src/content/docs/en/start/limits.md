@@ -106,7 +106,7 @@ A stack pack holds the checks for one technology. `emberdoor init` proposes the 
 
 Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
 
-1 of 19 known stacks has a pack. A stack that is not in this table is not recognised at all.
+1 of 20 known stacks has a pack. A stack that is not in this table is not recognised at all.
 
 | Stack | Pack | Plugin | Planned in |
 |---|---|---|---|
@@ -120,6 +120,7 @@ Generated from the `packs/` directories, `data/known-stacks.json` and `data/stac
 | Django | no pack |  | M104 |
 | Elixir | no pack |  | not planned |
 | Go | no pack |  | M47 |
+| Godot | no pack |  | not planned |
 | Java and the JVM | no pack |  | M49 |
 | PHP | no pack |  | M104 |
 | Python | no pack |  | M50 |

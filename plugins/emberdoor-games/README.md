@@ -74,7 +74,7 @@ emberdoor-games has no configuration file of its own. It reads `games.engine`, `
 
 ## Limits
 
-- The run check was tried against a stand-in engine only, never against Godot.
+- The run check was tried with Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 on Linux arm64 only, on small invented projects (2026-12-31). macOS, Windows, other versions and the effect on saved games were not tried.
 - A clean asset check says that each file was declared, not that the declaration is true.
 - No level is played: nothing here shows that a game can be finished.
 
