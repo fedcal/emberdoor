@@ -49,6 +49,7 @@ import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { doctorSecurityCheck, securityCommand } from '../lib/security-view.mjs';
 import { hooksCommand, loadHookRegistry } from '../lib/hook-registry.mjs';
 import { stdinFindings } from '../lib/stdin-limits.mjs';
 import { configCommand, layerReport, doctorLayerChecks } from '../lib/config-show.mjs';
@@ -126,6 +127,7 @@ const commands = {
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
+  security: (args) => { process.exitCode = securityCommand(args, { root: ROOT }); },
   hooks: (args) => { process.exitCode = hooksCommand(args, hooksContext()); },
   config: (args) => { process.exitCode = configCommand(args, { root: ROOT, enabled: enabledPluginNames() }); },
   validateCmd,
@@ -284,6 +286,8 @@ async function doctor() {
   } catch (err) {
     checks.push({ status: 'cnm', label: `configuration layers: could-not-measure — ${err.code || err.message}`, detail: '' });
   }
+
+  checks.push(doctorSecurityCheck(ROOT));
 
   // D66: the stdin limits the project moved. A name that is no hook moves nothing and is a failure.
   if (cfg.hookStdin) {
@@ -1199,6 +1203,9 @@ function help() {
                                 a tracked local file is ignored, 2 a layer file could not be read)
                                 [--origin] adds where each value comes from, its lock and what a personal
                                 layer did to it  [--strict] exits 1 when a key is loosened  [--json]
+  emberdoor security              what Emberdoor blocks, asks and misses, one row per category [--json]
+                                [--table] every category at every level  [--explain <category>]
+                                (exit 0 printed, 1 a mistake in securityLevels, 2 could-not-measure)
   emberdoor hooks list            every hook the enabled plugins register, from one registry: class, state in
                                 this project, the key that switches it off and what a crash does (exit 0
                                 every hook is declared, 1 one is not, 2 could-not-measure) [--json]
