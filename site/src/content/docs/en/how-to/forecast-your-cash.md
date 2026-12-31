@@ -86,6 +86,15 @@ It does not rank anyone. A priority class is accepted only with the page or lett
 It computes what the plan says. It does not know a tax or a renewal you forgot, it does not convert
 currencies, and it does not move late clients by itself: write the day you really expect the money.
 
-When the bank export names another currency than the plan, beside an amount, in a heading, in a column or in any line above the table, the
-answer is `2` and nothing is written. An export that names no currency, or writes only a
-sign that several currencies use, such as `$`, is taken to be in the one of the plan, and every run prints a note that says so.
+When the bank export names another currency than the plan, the answer is `2`, nothing is written, and the message says where the
+mark stands and which key of `bank`, in the plan, settles it:
+
+| Key | What you say with it |
+|---|---|
+| `currencyColumn` | this column holds the currency of each line; only it and the balance are then looked at |
+| `ignoreColumns` | these columns say nothing about the balance: the original currency of a card payment, a reason code |
+| `ignoreOutsideTable` | the rows above and below the table are about something else |
+| `currency` | the statement is in this currency; it has to be the one of the plan |
+
+An export that names no currency, or writes only a sign that several currencies use, such as `$`, is taken to be in the one of the
+plan. Every run prints a note that says so, until you write `currency`.

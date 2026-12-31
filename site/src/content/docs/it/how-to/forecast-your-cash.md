@@ -88,6 +88,15 @@ lettera che la stabilisce.
 Calcola quello che dice il piano. Non conosce una tassa o un rinnovo che hai dimenticato, non converte le
 valute e non sposta da solo i clienti in ritardo: scrivi il giorno in cui ti aspetti davvero i soldi.
 
-Quando l'estratto della banca nomina una valuta diversa da quella del piano, accanto a un importo, in un'intestazione, in una
-colonna o in una riga sopra la tabella, la risposta è `2` e non viene scritto nulla. Un estratto che non nomina una valuta, o scrive solo
-un segno usato da più valute, come `$`, è considerato in quella del piano, e ogni esecuzione stampa una nota che lo dice.
+Quando l'estratto della banca nomina una valuta diversa da quella del piano, la risposta è `2`, non viene scritto nulla e il
+messaggio dice dove si trova e quale chiave di `bank`, nel piano, risolve il dubbio:
+
+| Chiave | Che cosa dici con essa |
+|---|---|
+| `currencyColumn` | questa colonna contiene la valuta di ogni riga; si guardano solo lei e il saldo |
+| `ignoreColumns` | queste colonne non dicono nulla sul saldo: la valuta originale di un pagamento con carta, una causale |
+| `ignoreOutsideTable` | le righe sopra e sotto la tabella parlano d'altro |
+| `currency` | l'estratto è in questa valuta; deve essere quella del piano |
+
+Un estratto che non nomina una valuta, o scrive solo un segno usato da più valute, come `$`, è considerato in quella del piano.
+Ogni esecuzione stampa una nota che lo dice, finché non scrivi `currency`.
