@@ -80,7 +80,7 @@ test('two columns for money in and out, an American day, and a thousands sign', 
 
 test('a statement in another currency than the books is never paired with them, nor called by their currency', () => {
   const lines = (change, head = (l) => l) => (text) => text.split('\n').map((l) => (l.startsWith('Data;') ? head(l) : /^\d\d\//.test(l) ? change(l) : l)).join('\n');
-  const cases = [lines((l) => l.replace(/,(\d\d);/, ',$1 USD;')), lines((l) => l.replace(/;(-?\d)/, ';$$ $1')), lines((l) => `${l};USD`, (l) => `${l};Divisa`)];
+  const cases = [lines((l) => l.replace(/,(\d\d);/, ',$1 USD;')), lines((l) => l.replace(/;(-?\d)/, ';$$ $1')), lines((l) => `${l};USD`, (l) => `${l};Divisa`), (text) => `Saldo finale;USD 6.000,00\n${text}`, (text) => `Conto in dollari USD 0012\n${text}`];
   for (const [i, change] of cases.entries()) {
     const m = month('month-end');
     const before = read(m, 'bank/january.csv');
