@@ -96,6 +96,22 @@ export function textOf(file) {
   try { return fs.statSync(file).size > MAX_BYTES ? null : fs.readFileSync(file, 'utf8'); } catch (err) { return err.code === 'ENOENT' || err.code === 'ENOTDIR' ? '' : null; }
 }
 
+/**
+ * What a settings file says about the gates now, for the record of a change: `{ holds, pluginsOn, pluginsOff }`, with
+ * counts of our plugins. `unread` has no counts: nobody knows them. `managed`: is it a file of the organisation? Only
+ * there does `allowManagedHooksOnly` hold; it stops the hooks of every plugin that the managed settings do not switch on
+ * (code.claude.com/docs/en/settings-reference, read 2026-12-31).
+ */
+export function settingsHold(file, { managed = false } = {}) {
+  const text = file === null ? null : textOf(file);
+  if (text === '') return { holds: 'no-file', pluginsOn: 0, pluginsOff: 0 };
+  const { data, broken } = text === null ? { broken: true } : parsed(text);
+  if (broken) return { holds: 'unread' };
+  const [on, off] = [pluginsOn(data).length, pluginsOff(data).length];
+  const holds = [['all-hooks-off', data?.disableAllHooks], ['managed-hooks-only', managed && data?.allowManagedHooksOnly], ['plugin-off', off]].find(([, yes]) => yes)?.[0] ?? 'nothing-off';
+  return { holds, pluginsOn: on, pluginsOff: off };
+}
+
 /** What the file holds after a Write or an Edit; null when the tool itself will refuse the call. */
 export function afterTool(before, input) {
   if (typeof input.content === 'string') return input.content;

@@ -3,6 +3,8 @@
  *
  *   enabledPluginNames({root, home})   the merged enabledPlugins set, or null when no settings file
  *                                      names one (callers then treat every plugin as enabled).
+ *   unreadSettings({root, home})       [{ name, reason }]: the settings files that are there and could not be
+ *                                      read, so that what enabledPluginNames() answers is not the whole truth.
  *   defaultPluginsDir()                the directory that holds emberdoor-core and its siblings, in
  *                                      both the repository layout (plugins/<name>/) and the cache
  *                                      layout (<marketplace>/<name>/<version>/).
@@ -96,17 +98,31 @@ function presentName(name) {
   try { return pluginNamed(currentProduct(), short); } catch { return name; }
 }
 
+/** The settings files that say which plugins are enabled, the later one winning, by the name a person knows. */
+const settingsOf = (root, home) => [
+  { name: '~/.claude/settings.json', file: path.join(home, '.claude', 'settings.json') },
+  { name: '.claude/settings.json', file: path.join(root, '.claude', 'settings.json') },
+  { name: '.claude/settings.local.json', file: path.join(root, '.claude', 'settings.local.json') },
+];
+
+export function unreadSettings({ root = process.cwd(), home = os.homedir() } = {}) {
+  return settingsOf(root, home).flatMap(({ name, file }) => {
+    let text;
+    try { text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''); } catch (err) {
+      return ['ENOENT', 'ENOTDIR'].includes(err.code) ? [] : [{ name, reason: `${name} cannot be read (${err.code})` }];
+    }
+    if (!text.trim()) return [];
+    try { JSON.parse(text); return []; } catch { return [{ name, reason: `${name} is not valid JSON` }]; }
+  });
+}
+
 /**
  * Claude Code merges `enabledPlugins` across scopes — user, then project, then project-local — and
  * `/plugin install` records enablement in the USER file. Later scopes win, and `false` is a
  * disable, not an absence. Moved here from bin/emberdoor.mjs so the pack loader shares it.
  */
 export function enabledPluginNames({ root = process.cwd(), home = os.homedir() } = {}) {
-  const files = [
-    path.join(home, '.claude', 'settings.json'),
-    path.join(root, '.claude', 'settings.json'),
-    path.join(root, '.claude', 'settings.local.json'),
-  ];
+  const files = settingsOf(root, home).map((f) => f.file);
   const state = {};
   let sawAny = false;
   for (const file of files) {

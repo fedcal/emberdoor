@@ -250,7 +250,7 @@ sia più vicina ai token fatturati. Il nostro tetto di 5.000 si confronta con la
 
 ## Che cosa viene registrato
 
-`.emberdoor/metrics/events.jsonl` riceve una riga JSON per evento ed è in gitignore. I tipi scritti sono `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` e `session_end`.
+`.emberdoor/metrics/events.jsonl` riceve una riga JSON per evento ed è in gitignore. I tipi scritti sono `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `settings_change`, `strike_trace`, `usage` e `session_end`.
 
 `tokenBudgets` in `.emberdoor/config.json` imposta budget solo-avviso per ondata o workflow: `{ "<nome>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` viene rifiutato con un messaggio, perché nessun hook è verificato per fermare un'ondata in corso; una voce con `tokens` non positivo viene ignorata e segnalata da `emberdoor doctor`.
 

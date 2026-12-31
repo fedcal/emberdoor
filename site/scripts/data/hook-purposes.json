@@ -67,6 +67,10 @@
     "en": "Appends one ledger row for each outward or irreversible action; records only, never gates, never prints.",
     "it": "Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa."
   },
+  "settings-change.mjs": {
+    "en": "Records that a settings file of Claude Code changed and whether it now switches the gates off, as a `settings_change` metric. Never blocks and never prints.",
+    "it": "Registra come metrica `settings_change` che un file di impostazioni di Claude Code è cambiato e se ora spegne i gate. Non blocca e non stampa mai."
+  },
   "permission-denied.mjs": {
     "en": "Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks.",
     "it": "Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata a uno strumento (solo la categoria, mai il comando). Non stampa nulla e non blocca mai."

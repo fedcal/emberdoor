@@ -32,12 +32,14 @@ function describe({ name, root }, enabled, checkIntegrity) {
   };
 }
 
-/** `{ plugins }`, or null when the kernel is not there to look with. `pluginsDir` is for a test. */
+/** `{ plugins, unread }`: `unread` says which settings file cannot be read, and then nobody knows what is enabled. Null when the kernel is not there to look with. `pluginsDir` is for a test. */
 export async function readInstalled({ project, pluginsDir } = {}) {
   const kernel = kernelRoot();
   if (!kernel) return null;
   const load = (name) => import(pathToFileURL(path.join(kernel, 'lib', name)).href);
-  const [{ checkIntegrity }, { defaultPluginsDir, enabledPluginNames, pluginRoots }] = await Promise.all([load('integrity.mjs'), load('plugins.mjs')]);
-  const enabled = enabledPluginNames(project ? { root: project } : {});
-  return { plugins: pluginRoots(pluginsDir ?? defaultPluginsDir()).map((p) => describe(p, enabled, checkIntegrity)) };
+  const [{ checkIntegrity }, { defaultPluginsDir, enabledPluginNames, pluginRoots, unreadSettings }] = await Promise.all([load('integrity.mjs'), load('plugins.mjs')]);
+  const where = project ? { root: project } : {};
+  const unread = (unreadSettings?.(where) ?? []).map((f) => f.reason); // an older kernel does not have it
+  const enabled = unread.length ? null : enabledPluginNames(where);
+  return { unread, plugins: pluginRoots(pluginsDir ?? defaultPluginsDir()).map((p) => describe(p, enabled, checkIntegrity)) };
 }

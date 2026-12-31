@@ -244,7 +244,7 @@ nearer to the tokens billed. Our ceiling of 5,000 is compared with our figure, a
 
 ## What is recorded
 
-`.emberdoor/metrics/events.jsonl` gets one JSON line per event, and is gitignored. The kinds written are `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` and `session_end`.
+`.emberdoor/metrics/events.jsonl` gets one JSON line per event, and is gitignored. The kinds written are `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `settings_change`, `strike_trace`, `usage` and `session_end`.
 
 `tokenBudgets` in `.emberdoor/config.json` sets warn-only budgets per wave or workflow: `{ "<name>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` is rejected with a message, because no hook is verified to stop a running wave; an entry with a non-positive `tokens` is ignored and reported by `emberdoor doctor`.
 

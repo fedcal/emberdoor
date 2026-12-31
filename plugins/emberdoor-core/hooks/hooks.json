@@ -271,6 +271,21 @@
         ]
       }
     ],
+    "ConfigChange": [
+      {
+        "matcher": "user_settings|project_settings|local_settings|policy_settings",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/settings-change.mjs"
+            ]
+          }
+        ]
+      }
+    ],
     "PermissionDenied": [
       {
         "hooks": [

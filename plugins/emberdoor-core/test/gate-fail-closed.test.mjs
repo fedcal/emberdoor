@@ -218,7 +218,7 @@ describe('readable Claude payloads behave as before', () => {
 describe('non-gate hooks stay fail-safe on unreadable input', () => {
   const NON_GATES = ['session-start.mjs', 'prompt-context.mjs', 'track-read.mjs', 'validate-contract.mjs',
     'lateral-inject.mjs', 'subagent-firewall.mjs', 'strike-check.mjs', 'stop-verify.mjs', 'precompact-persist.mjs',
-    'session-end.mjs', 'model-switch.mjs'];
+    'session-end.mjs', 'model-switch.mjs', 'settings-change.mjs'];
   for (const hook of NON_GATES) {
     test(`${hook} never blocks on empty, invalid or foreign input`, () => {
       const cwd = root();

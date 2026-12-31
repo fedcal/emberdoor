@@ -39,6 +39,20 @@ test('a changed hook script is shown as drift by its name, and an untouched one 
   assert.ok(!drifted.includes('hooks/a.mjs'));
 });
 
+test('when a settings file is not JSON nobody knows what is enabled, and the file is named', async (t) => {
+  const root = dataFolder(t);
+  const project = dataFolder(t);
+  plugin(root, 'emberdoor-whole');
+  fs.mkdirSync(path.join(project, '.claude'));
+  const settings = path.join(project, '.claude', 'settings.json');
+  const read = async (text) => { fs.writeFileSync(settings, text); return readInstalled({ project, pluginsDir: root }); };
+  const good = await read('{ "enabledPlugins": { "emberdoor-whole@emberdoor": true } }');
+  assert.deepEqual([good.plugins[0].enabled, good.unread], [true, []]);
+  const broken = await read('{ "enabledPlugins": }');
+  assert.equal(broken.plugins[0].enabled, null);
+  assert.deepEqual(broken.unread, ['.claude/settings.json is not valid JSON']);
+});
+
 test('a plugin without a list of its files is not called intact', async (t) => {
   const root = dataFolder(t);
   plugin(root, 'emberdoor-unpinned', { pinned: false });

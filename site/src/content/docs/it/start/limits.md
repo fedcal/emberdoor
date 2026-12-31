@@ -222,6 +222,10 @@ Ogni limite indica dove il comportamento è documentato.
   tutti i nomi che il comando compone da più pezzi o ricava da un testo più lungo**. Segue i valori semplici
   dati nello stesso comando e rifiuta le forme consuete del secondo tipo. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
   quelli più rari; un hard link vale come il file stesso. Vedi [emberdoor-config-write](/it/reference/gates/emberdoor-config-write/).
+- **Il gate dei connettori vede solo gli strumenti MCP.** Per un comando che manda qualcosa all'esterno dalla
+  shell, come `curl -X POST` o `gh workflow run`, non viene chiesta la conferma che una chiamata MCP con lo
+  stesso effetto riceverebbe. Le regole della shell leggono comunque il comando. Vedi
+  [connector](/it/reference/gates/connector/).
 - **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con `Bash|Monitor` e `PowerShell`, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/it/reference/hooks/).
 - **Code Mode.** Con il Code Mode sperimentale di Claude Code, Claude scrive del JavaScript che chiama gli strumenti. La sua documentazione dice che gli hook girano per ognuna di quelle chiamate, quindi i gate le leggono; Emberdoor non lo ha provato, e nessun gate legge il JavaScript stesso. Vedi [Hook](/it/reference/hooks/).
 - **Un Claude Code più vecchio viene segnalato, non corretto.** Emberdoor non può far eseguire una protezione a una versione vecchia. Te lo dice: `emberdoor doctor` stampa `protection INACTIVE on Claude Code <versione>` ed esce con 1, e l'hook session-start nomina la lacuna una volta per sessione. Per impostazione predefinita si limita a dirlo (`runtime.unsupported: "warn"`); nega le chiamate solo con `"block"`. La versione è letta da `AI_AGENT`, una variabile che Claude Code imposta ma non documenta, misurata in un hook solo sulla 2.1.339, e altrimenti da `claude --version`, che è il `claude` nel PATH e può non essere la sessione in esecuzione. Quando nessuna delle due risponde il risultato è could-not-measure, non una lacuna con un nome. Tra la 2.1.332 e la 2.1.336 `emberdoor doctor` esce con 2, perché il comportamento di `ask` in headless è stato misurato solo sulla 2.1.337. Vedi [Compatibilità](/it/reference/compatibility/#il-preflight).
@@ -230,6 +234,10 @@ Ogni limite indica dove il comportamento è documentato.
   spegne tutti i rilevatori. Un segreto in un altro formato passa.
 - **I gate si possono disattivare, per scelta.** `enforcement: off` e `.emberdoor/overrides.json`
   esistono apposta. Un utente che spegne i propri gate è un comportamento documentato.
+- **Lo spegnimento degli hook viene registrato, non impedito.** Quando la modifica la fa Claude,
+  [hooks-off](/it/reference/gates/hooks-off/) ti chiede conferma. Quando un file di impostazioni cambia durante una
+  sessione, chiunque l'abbia cambiato, Emberdoor scrive anche una riga nelle sue metriche. La riga non dice chi ha fatto
+  la modifica, e una modifica fatta senza sessioni aperte non ne lascia. Vedi [Hook](/it/reference/hooks/#configchange).
 - **Se `node` non parte, ogni chiamata sottoposta a gate viene bloccata.** I gate eseguono `node`
   dal tuo `PATH`. Gli [Hook](/it/reference/hooks/) descrivono il ripristino.
 - **È Claude Code a scegliere quale `node` avvia gli hook e il server MCP.** Emberdoor scrive `node`, e

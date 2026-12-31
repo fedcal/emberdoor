@@ -242,3 +242,64 @@ describe('agent-classes.json independentClass', () => {
     assert.match(r.stdout, /independentClass \(blind second opinion, not a gate\): 18 of 121/);
   });
 });
+
+describe('models audit where the plugins are installed from the marketplace (#356)', () => {
+  const VERSION = JSON.parse(fs.readFileSync(path.join(PLUGIN, '.claude-plugin', 'plugin.json'), 'utf8')).version;
+  /** The cache layout, `<marketplace>/<plugin>/<version>/`, with this core and agents of two other plugins. */
+  const cache = tmp();
+  const put = (plugin, version, agents) => {
+    const root = path.join(cache, plugin, version);
+    fs.mkdirSync(path.join(root, '.claude-plugin'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'agents'));
+    fs.writeFileSync(path.join(root, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: plugin, version }));
+    for (const [n, [m, e]] of Object.entries(agents)) fs.writeFileSync(path.join(root, 'agents', `${n}.md`), src(n, m, e));
+  };
+  const core = path.join(cache, 'emberdoor-core', VERSION);
+  fs.cpSync(PLUGIN, core, { recursive: true, filter: (f) => path.basename(f) !== 'test' });
+  put('emberdoor-dev', VERSION, { arch: AGENTS.arch });
+  put('emberdoor-dev', '99.0.0', { newer: ['sonnet', 'low'] });
+  put('emberdoor-ops', VERSION, { verify: ['sonnet', 'low'] });
+  /** The audit in a project with these plugins enabled and, perhaps, an agent of its own. */
+  function audit(enabled, { own = {}, args = [] } = {}) {
+    const root = tmp();
+    fs.mkdirSync(path.join(root, '.claude', 'agents'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: Object.fromEntries(Object.entries(enabled).map(([n, on]) => [`${n}@emberdoor`, on])) }));
+    for (const [n, [m, e]] of Object.entries(own)) fs.writeFileSync(path.join(root, '.claude', 'agents', `${n}.md`), src(n, m, e));
+    const classes = path.join(root, 'classes.json');
+    fs.writeFileSync(classes, JSON.stringify({ classes: classesFile.classes, agents: { ...CLASSES, mine: 'implementation' } }));
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR)_/.test(k)));
+    const r = spawnSync(process.execPath, [path.join(core, 'bin', 'emberdoor.mjs'), 'models', 'audit', '--today', TODAY, '--classes', classes, ...args], {
+      cwd: root, encoding: 'utf8', env: { ...env, HOME: root, USERPROFILE: root, EMBERDOOR_PROJECT_DIR: root }, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return { code: r.status, out: r.stdout + r.stderr };
+  }
+  test('the agents of the enabled plugins are audited, in the release of the running one', () => {
+    const r = audit({ 'emberdoor-dev': true, 'emberdoor-ops': false });
+    assert.match(r.out, /Model audit: 1 agent\(s\)/);
+    assert.doesNotMatch(r.out, /could-not-measure|newer|verify/);
+    assert.equal(r.code, 0, r.out);
+  });
+  test('an agent of an enabled plugin with the wrong model is a finding', () => {
+    const r = audit({ 'emberdoor-dev': true, 'emberdoor-ops': true });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /FAIL verify:/);
+  });
+  test('an enabled plugin that this release does not hold is could-not-measure, not a clean audit', () => {
+    const r = audit({ 'emberdoor-dev': true, 'emberdoor-legal': true });
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /CNM {2}emberdoor-legal: enabled, and not in the release/);
+  });
+  test('the agents of the project are audited beside them', () => {
+    assert.match(audit({ 'emberdoor-dev': true }, { own: { mine: AGENTS.impl } }).out, /Model audit: 2 agent\(s\)/);
+  });
+  test('with none found, it says where it looked and exits 2', () => {
+    const r = audit({ 'emberdoor-ops': false });
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /could-not-measure: no agent files found \(looked in .*the enabled plugins/);
+  });
+  test('--diff compares with git, so it reads the agents of the project only', () => {
+    const r = audit({ 'emberdoor-dev': true }, { args: ['--diff', 'HEAD'] });
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /no agent files found \(looked in plugins\/\*\/agents and \.claude\/agents;/);
+  });
+});

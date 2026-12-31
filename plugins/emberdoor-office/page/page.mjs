@@ -179,7 +179,7 @@ at('look').addEventListener('click', async () => {
   try {
     const found = await (await fetch('installed')).json();
     if (!found) { at('looked').textContent = 'Not measured: emberdoor-core was not found beside this plugin.'; return; }
-    at('looked').textContent = `Plugins found: ${found.plugins.length}. Read at ${new Date().toLocaleTimeString('en-GB')}.`;
+    at('looked').textContent = `Plugins found: ${found.plugins.length}. Read at ${new Date().toLocaleTimeString('en-GB')}.${(found.unread ?? []).map((why) => ` ${why}, so what is enabled was not measured.`).join('')}`;
     at('installed').replaceChildren(element('ul', {}, ...found.plugins.map((p) => {
       const drift = p.hooks.filter((h) => h.state === 'drift');
       const enabled = p.enabled === null ? 'enabled or not: not measured' : p.enabled ? 'enabled' : 'not enabled';

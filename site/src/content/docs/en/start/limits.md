@@ -218,6 +218,9 @@ Each limit below names where the behaviour is documented.
   does not see every name that the command puts together from pieces or takes out of a longer text**. It follows
   plain values given in the same command, and refuses the usual forms of the second kind. Through a symbolic link with another name it refuses the usual ways to write and
   misses the rarer ones; a hard link counts as the file itself. See [emberdoor-config-write](/en/reference/gates/emberdoor-config-write/).
+- **The connector gate sees MCP tools only.** A command that sends something out from the shell, such as
+  `curl -X POST` or `gh workflow run`, is not asked about as an MCP call that does the same would be. The
+  shell rules still read the command. See [connector](/en/reference/gates/connector/).
 - **Skill-injected commands.** Commands a skill injects while it loads run ungated on Claude Code older than 2.1.332. From 2.1.332, `hooks.json` registers `PreSkillShellCommand` with a `Bash` and a `PowerShell` matcher, and `PreToolUse` with `Bash|Monitor` and `PowerShell`, all running `guard-bash.mjs`. A command run through the PowerShell tool is judged by the same nine Bash rules. See [Hooks](/en/reference/hooks/).
 - **Code Mode.** With Claude Code's experimental Code Mode, Claude writes JavaScript that calls the tools. Its documentation says that hooks run for each of those calls, so the gates read them; Emberdoor has not tested it, and no gate reads the JavaScript itself. See [Hooks](/en/reference/hooks/).
 - **An older Claude Code is reported, not fixed.** Emberdoor cannot make an old version run a protection. It tells you: `emberdoor doctor` prints `protection INACTIVE on Claude Code <version>` and exits 1, and the session-start hook names the gap once per session. By default it only tells (`runtime.unsupported: "warn"`); it denies calls only at `"block"`. The version is read from `AI_AGENT`, a variable Claude Code sets but does not document, measured in a hook on 2.1.339 only, and otherwise from `claude --version`, which is the `claude` on PATH and may not be the running session. When neither answers the result is could-not-measure, not a named gap. Between 2.1.332 and 2.1.336 `emberdoor doctor` exits 2, because the headless behaviour of `ask` was measured on 2.1.337 only. See [Compatibility](/en/reference/compatibility/#the-preflight).
@@ -226,6 +229,10 @@ Each limit below names where the behaviour is documented.
   detector off. A secret in another format passes.
 - **Gates can be disabled by design.** `enforcement: off` and `.emberdoor/overrides.json` exist on
   purpose. A user switching off their own gates is documented behaviour.
+- **Switching the hooks off is recorded, not prevented.** When Claude makes the change, [hooks-off](/en/reference/gates/hooks-off/)
+  asks you. When a settings file changes during a session, whoever changed it, Emberdoor also writes a row in its
+  metrics. The row does not say who made the change, and a change made while no session is open leaves none.
+  See [Hooks](/en/reference/hooks/#configchange).
 - **If `node` cannot start, every gated call is blocked.** The gates run `node` from your `PATH`.
   [Hooks](/en/reference/hooks/) describes the recovery.
 - **Claude Code chooses which `node` starts the hooks and the MCP server.** Emberdoor names `node`, and
