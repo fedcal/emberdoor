@@ -99,7 +99,10 @@ test('a new edition gives a second pack with ids of its own, and one signal for 
 test('the scheduled job reads the catalogue, holds no write token, and says so when it fails', () => {
   const text = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'lifecycle-refresh.yml'), 'utf8');
   const job = text.split(/^  standards:$/m)[1].split(/^  standards-say:$/m);
-  assert.match(job[0], /run: node plugins\/emberdoor-standards\/scripts\/edition-watch\.mjs --online/);
+  const minutes = Number(/run: node plugins\/emberdoor-standards\/scripts\/edition-watch\.mjs --online --wait-minutes (\d+)$/m.exec(job[0])?.[1]);
+  assert.ok(minutes >= 61, 'an hour, after which GitHub counts from the start');
+  assert.ok(Number(/timeout-minutes: (\d+)/.exec(job[0])[1]) >= minutes + 20, 'the job outlives its longest wait');
+  assert.match(job[1], /limits the calls.*says nothing about a standard/);
   assert.doesNotMatch(job[0], /write|token/i);
   assert.match(job[1], /needs: standards\n\s+if: failure\(\)/);
 });

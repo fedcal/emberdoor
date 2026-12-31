@@ -4,6 +4,7 @@
 //   node edition-watch.mjs                                    only the days: rows and packs that must be read again
 //   node edition-watch.mjs --online                           ask ISO Open Data and the public repositories too
 //   node edition-watch.mjs --iso <file.jsonl> --tags <dir>    the same from saved answers: <dir>/<row id>.json
+//   node edition-watch.mjs --online --wait-minutes <0-120>    when a service limits the calls, wait that long in all and ask again
 //   options: [--catalogue <file>] [--packs <dir>] [--on YYYY-MM-DD] [--propose <new folder>] [--json]
 //
 // No page of a publisher is opened: the terms of several forbid programs. Those rows are reminders, with a day and an
@@ -13,6 +14,7 @@
 // Exit 0 nothing to do; 1 a row or pack is past its day, or an edition changed; 2 a source could not be read. 2 wins over 1.
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { isDay } from '../lib/catalogue.mjs';
 import { readArgs, report, runCommand } from '../lib/check-command.mjs';
@@ -29,6 +31,9 @@ const MB = 1024 * 1024;
 const ISO_LIMITS = { timeout: 600_000, max: 400 * MB };
 const TAG_LIMITS = { timeout: 60_000, max: MB };
 const MAX_REDIRECTS = 3;
+const MAX_ASKED = 3;
+const MAX_WAIT_MINUTES = 120;
+const MINUTE = 60_000;
 const HEADERS = { 'user-agent': 'standards-edition-watch', 'accept-language': 'en-US,en' };
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -37,7 +42,9 @@ function refused(res) {
   const limits = res.status === 429 || (res.status === 403 && (res.headers.has('retry-after') || res.headers.get('x-ratelimit-remaining') === '0'));
   if (!limits) return new Error(`answered ${res.status}`);
   const reset = /^\d{10}$/.exec(res.headers.get('x-ratelimit-reset') ?? '')?.[0];
-  return Object.assign(new Error(`answered ${res.status}: it limits the calls${reset ? `, until ${new Date(reset * 1000).toISOString().slice(0, 16)}Z` : ''}`), { limited: true });
+  const after = /^\d{1,6}$/.exec(res.headers.get('retry-after') ?? '')?.[0];
+  const until = reset ? `, until ${new Date(reset * 1000).toISOString().slice(0, 16)}Z` : '';
+  return Object.assign(new Error(`answered ${res.status}: it limits the calls${until}: that is a limit of the service and says nothing about the standard`), { limited: true, after, reset });
 }
 
 const inTime = (e) => (e.name === 'TimeoutError' ? new Error('gave no whole answer in time') : e);
@@ -69,6 +76,29 @@ export async function askPublic(url, { timeout, max }) {
     at = to;
   }
   throw new Error('redirects too often');
+}
+
+/** How long a service asks to wait. When it does not say: a minute, then two. */
+function pause({ after, reset }, asked, now) {
+  if (after) return after * 1000;
+  return reset ? Math.max(0, reset * 1000 - now) + 1000 : MINUTE * 2 ** (asked - 1);
+}
+
+/** Asks again when a service limits the calls: three times at most, and within one time for the whole run. A wait that does not fit is not begun. */
+export function patient(ask, minutes, { now = Date.now, wait = sleep } = {}) {
+  let left = minutes * MINUTE;
+  return async (url, limits) => {
+    for (let asked = 1; ; asked += 1) {
+      try { return await ask(url, limits); } catch (e) {
+        const ms = e.limited ? pause(e, asked, now()) : Infinity;
+        if (asked === MAX_ASKED) e.message += `; asked ${asked} times`;
+        if (asked === MAX_ASKED || ms > left) throw e;
+        left -= ms;
+        process.stderr.write(`${new URL(url).host} limits the calls: asking again in ${Math.ceil(ms / 1000)} seconds\n`);
+        await wait(ms);
+      }
+    }
+  };
 }
 
 const reason = (e) => e.cause?.code ?? e.code ?? e.message;
@@ -128,10 +158,13 @@ function propose(dir, newer, packs, { on, source }) {
 }
 
 export async function run(argv, ask = askPublic) {
-  const args = readArgs(argv, { flags: ['--online'], values: ['--catalogue', '--packs', '--on', '--iso', '--tags', '--propose'] });
+  const args = readArgs(argv, { flags: ['--online'], values: ['--catalogue', '--packs', '--on', '--iso', '--tags', '--propose', '--wait-minutes'] });
   if (args.paths.length) args.problems.push(`${args.paths[0]} is not expected`);
   if (args.on !== undefined && !isDay(args.on)) args.problems.push(`--on needs a day as YYYY-MM-DD, not "${args.on}"`);
   if (Boolean(args.iso) !== Boolean(args.tags)) args.problems.push('--iso and --tags go together');
+  const minutes = Number(args['wait-minutes'] ?? 0);
+  if (!Number.isInteger(minutes) || minutes < 0 || minutes > MAX_WAIT_MINUTES) args.problems.push(`--wait-minutes needs a whole number from 0 to ${MAX_WAIT_MINUTES}`);
+  if (args['wait-minutes'] !== undefined && !args.online) args.problems.push('--wait-minutes goes with --online');
   if (args.problems.length) throw new Error(args.problems.join('; '));
   const { value, why } = readJson(args.catalogue ?? CATALOGUE);
   if (why || !Array.isArray(value?.rows) || !value.rows.length) throw new Error(why ?? 'the catalogue holds no row');
@@ -140,7 +173,7 @@ export async function run(argv, ask = askPublic) {
   const on = args.on ?? today();
   const past = expired(value.rows, packs, on, value.sources);
   const asks = Boolean(args.online || args.iso);
-  const read = asks ? await compared(args, value, ask) : { newer: [], findings: [], unmeasured: [] };
+  const read = asks ? await compared(args, value, patient(ask, minutes)) : { newer: [], findings: [], unmeasured: [] };
   const written = args.propose && read.newer.length ? propose(path.resolve(args.propose), read.newer, packs, { on, source: value.sources['iso-open-data'].url }) : [];
   const reminders = value.rows.filter((r) => !asked(r)).map((r) => ({ id: r.id, by: r.expires ?? null, read: value.sources[r.edition?.source]?.url ?? null }));
   const findings = [...past, ...read.findings, ...read.newer.map(({ row, edition }) => `${row.id}: ${edition.reference} was published on ${edition.published}, and the row holds ${row.edition.value}`)];

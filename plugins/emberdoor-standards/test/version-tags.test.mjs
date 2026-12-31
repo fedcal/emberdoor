@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test';
 
 import { compareTags, tagNames } from '../lib/edition-watch.mjs';
 import { wrongIn } from '../lib/standards-catalogue.mjs';
-import { askPublic, compared, run } from '../scripts/edition-watch.mjs';
+import { askPublic, compared, patient, run } from '../scripts/edition-watch.mjs';
 import { folder, PLUGIN, read } from './search.mjs';
 
 const table = read(path.join(PLUGIN, 'data', 'standards-catalogue.json'));
@@ -48,7 +48,7 @@ test('a service that limits the calls is not measured, says until when, and is n
   serve(say(403, '{"message":"API rate limit exceeded"}', { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1798749707' }));
   const r = await watch('owasp-masvs', 'cyclonedx', 'slsa');
   assert.equal(r.unmeasured.length, 3);
-  for (const why of r.unmeasured) assert.match(why, /limits the calls.*2026-12-31T20:41Z/);
+  for (const why of r.unmeasured) assert.match(why, /limits the calls, until 2026-12-31T20:41Z: that is a limit of the service and says nothing about the standard/);
   assert.equal(seen.length, 1);
   serve(say(403, '', { 'retry-after': '60' }));
   assert.match((await watch('owasp-masvs')).unmeasured.join(), /limits the calls/);
@@ -56,6 +56,44 @@ test('a service that limits the calls is not measured, says until when, and is n
   assert.match((await watch('owasp-masvs')).unmeasured.join(), /limits the calls/);
   serve(say(429, '', { 'x-ratelimit-reset': '9'.repeat(30) }));
   assert.match((await watch('owasp-masvs')).unmeasured.join(), /limits the calls/);
+});
+
+test('with time to wait, a service that limits the calls is asked again when it says, three times at most', async () => {
+  const waits = [];
+  const asked = (minutes, now = 0) => { waits.length = 0; return patient(here, minutes, { now: () => now, wait: async (ms) => { waits.push(ms); } })(row('owasp-masvs').edition.tags, LIMITS); };
+  const limit = (headers) => say(403, '', { 'x-ratelimit-remaining': '0', ...headers });
+  const twice = (headers) => (q, s) => (seen.length < 3 ? limit(headers) : say(200, answer('v2.1.0')))(q, s);
+
+  serve(twice({ 'retry-after': '30' }));
+  assert.equal(tagNames(Buffer.concat(await Array.fromAsync((await asked(5)).chunks)).toString()).names[0], 'v2.1.0');
+  assert.deepEqual([waits, seen.length], [[30_000, 30_000], 3]);
+
+  serve(limit({ 'x-ratelimit-reset': '1798749707' }));
+  await assert.rejects(asked(65, 1798749707_000 - 600_000), /limits the calls.*asked 3 times/);
+  assert.deepEqual([waits, seen.length], [[601_000, 601_000], 3]);
+
+  for (const headers of [{}, { 'retry-after': '9'.repeat(40) }, { 'retry-after': 'soon', 'x-ratelimit-reset': '-1' }]) {
+    serve(limit(headers));
+    await assert.rejects(asked(65), /limits the calls/);
+    assert.deepEqual(waits, [60_000, 120_000], 'no time that can be read: a minute, then two');
+  }
+
+  for (const headers of [{ 'retry-after': '3600' }, { 'x-ratelimit-reset': '9999999999' }]) {
+    serve(limit(headers));
+    await assert.rejects(asked(5), /limits the calls/);
+    assert.deepEqual([waits, seen.length], [[], 1], 'longer than the time there is: no wait');
+  }
+  serve(say(500));
+  await assert.rejects(asked(5), /answered 500/);
+  assert.deepEqual([waits, seen.length], [[], 1], 'any other refusal is not a limit');
+});
+
+test('the time to wait is one for the whole run', async () => {
+  const waits = [];
+  const ask = patient(here, 1, { now: () => 0, wait: async (ms) => { waits.push(ms); } });
+  serve(say(429, '', { 'retry-after': '40' }));
+  for (let i = 0; i < 2; i += 1) await assert.rejects(ask(row('owasp-masvs').edition.tags, LIMITS), /limits the calls/);
+  assert.deepEqual(waits, [40_000]);
 });
 
 test('the whole command ends with 0, 1 or 2 by what the service answers', async (t) => {
@@ -66,6 +104,10 @@ test('the whole command ends with 0, 1 or 2 by what the service answers', async 
     serve(f);
     assert.equal(await run(['--online', '--on', '2026-12-31', '--catalogue', file], here), exit);
   }
+  serve((q, s) => (seen.length === 1 ? say(429, '', { 'retry-after': '1' }) : say(200, answer('v2.1.0')))(q, s));
+  assert.equal(await run(['--online', '--wait-minutes', '1', '--on', '2026-12-31', '--catalogue', file], here), 0, 'it waited one second and asked again');
+  for (const minutes of ['-1', 'soon', '999']) await assert.rejects(run(['--online', '--wait-minutes', minutes], here), /--wait-minutes/);
+  await assert.rejects(run(['--wait-minutes', '5'], here), /goes with --online/);
 });
 
 test('an edition of ISO with no day of publication is not measured', async () => {
