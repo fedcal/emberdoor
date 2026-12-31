@@ -32,6 +32,7 @@ import { UNWATCHED } from '../lib/shell-questions.mjs';
 import { isRecordFile, recordStateReason, strangeState } from '../lib/record-states.mjs';
 import { expandHome, hardLinkedSwitchboard, personalLayerHit } from '../lib/config-layers.mjs';
 
+import { applyUserRules } from '../lib/user-rules-gate.mjs';
 import { disciplineAdvice } from '../lib/disciplines.mjs';
 
 failClosedOnCrash('guard-write');
@@ -148,11 +149,21 @@ if (isRecordFile(where.target)) {
   }
 }
 
+// M98: the project's own rules (lib/user-rules-gate.mjs), read before each question below: a person's yes to it must
+// not carry a write that the project blocks. Text taken out is read only from the field the tool uses.
+let own = null;
+const ownRules = () => (own ??= applyUserRules(policy, {
+  tool: tool || 'Write',
+  configuration: isConfiguration(where),
+  read: () => ({ writes: [{ ...where, added: content, replaced: (tool === 'Write' ? [] : [tool === 'Edit' ? ti.old_string : '', ...(editEntries || []).map((e) => e.old_string)]).filter((v) => typeof v === 'string').join('\n') }] }),
+}));
+
 // Emberdoor's switchboard: config.json decides whether every gate is on, overrides.json switches a
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
 if (isConfiguration(where)) {
+  ownRules();
   recordMetric(root, { kind: 'gate_escalated', gate: 'emberdoor-config', file: rel });
   decide('PreToolUse', 'ask', configurationReason(where));
 }
@@ -168,6 +179,7 @@ if (settingsHere({ cwd: sessionCwd })(where.target) === 'file') {
       recordMetric(root, { kind: 'gate_blocked', gate: 'hooks-off', file: rel });
       decide('PreToolUse', 'deny', `Emberdoor gate \`hooks-off\` blocked this write.\n${HOOKS_OFF_WHY[off](rel)}\n${levelNote(at)}`);
     }
+    ownRules();
     recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', file: rel });
     decide('PreToolUse', 'ask', `Emberdoor gate \`hooks-off\`: ${HOOKS_OFF_WHY[off](rel)}\n${UNWATCHED}`);
   }
@@ -180,6 +192,7 @@ if (pathLevel?.decision === 'deny') {
   decide('PreToolUse', 'deny', `${protectedReason({ ...where, hit })}\n${levelNote(pathLevel)}`);
 }
 if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
+  ownRules();
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
 }
@@ -187,7 +200,7 @@ if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
 const goesOn = async (...said) => {
   const { design, debug, failedFixes, smallChange: { files, lines } } = cfg.disciplines;
   const set = { design, debug, failedFixes, small: { files, lines } };
-  const all = [...said, ...await disciplineAdvice({ root: stateRoot, set, scale: cfg.scale, input, ti, file: path.resolve(sessionCwd, file), rel })];
+  const all = [...said, ...ownRules().finish(), ...await disciplineAdvice({ root: stateRoot, set, scale: cfg.scale, input, ti, file: path.resolve(sessionCwd, file), rel })];
   if (all.length) addContext('PreToolUse', all.join('\n'));
   noOpinion();
 };
@@ -218,6 +231,7 @@ if ((unreadLevel || cfg.readBeforeWrite !== false) && sessionDirName(input.sessi
       recordMetric(root, { kind: 'gate_warned', gate: 'read-before-write', file: rel });
       await goesOn(`Emberdoor gate \`read-before-write\`: \`${rel}\` was not read in this session. This Edit replaces only the exact text it names, so it proceeds; read the file first if you are unsure of its content.`);
     }
+    ownRules();
     recordMetric(root, { kind: 'gate_escalated', gate: 'read-before-write', file: rel });
     // A linked ledger folder is never written, so reading the file would not help: say so.
     const [refused] = refusedWrites(stateRoot, [ledgerFile(stateRoot, input.session_id)]);

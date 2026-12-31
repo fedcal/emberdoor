@@ -57,7 +57,7 @@
  * credentials (lib/commit-scan.mjs): one that is found is DENIED as a write of it is, with the file, the line and the kind.
  */
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, emit, recordMetric, idText,
+  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, emit, addContext, recordMetric, idText,
 } from '../lib/emberdoor.mjs';
 import { gateRuntimeBlock, tellOncePerSession } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
@@ -75,6 +75,7 @@ import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
 import { placedCommands } from '../lib/placed-commands.mjs';
 import { BYPASS, BYPASS_WHY, hookBypass } from '../lib/hook-bypass.mjs';
+import { applyUserRules } from '../lib/user-rules-gate.mjs';
 import { RECORD_STATE, isRecordFile, recordStateReason, strangeState } from '../lib/record-states.mjs';
 import { SECRET_READ, SECRET_READ_WHY, secretRead } from '../lib/secret-paths.mjs';
 import { WORKTREE_FILES, WORKTREE_WHY, worktreeLoss } from '../lib/worktree-files.mjs';
@@ -574,20 +575,40 @@ function workQuestions() {
   });
 }
 
+/**
+ * M98: the project's own rules, after every built-in deny and before a question is put (lib/user-rules-gate.mjs says
+ * why). A command that only mentions things is read without its quoted text: a commit message is not a command.
+ */
+let own = null;
+const ownRules = () => applyUserRules(policy, { tool, read: () => {
+  const lists = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect, listed: true }));
+  return {
+    command: mentionOnly && tool !== POWERSHELL ? [maskQuoted(text)] : [...texts, ...texts.map(unescape)],
+    writes: lists.flatMap((l) => l.writes), unchecked: lists.some((l) => l.unchecked),
+  };
+} });
+
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
   const questions = [...levelledQuestions(), ...workQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
-  if (!asked.length) return;
-  if (!fromSkill) decide('PreToolUse', 'ask', asked.join('\n\n'));
-  decide('PreToolUse', 'deny', questions.map((q) =>
-    `Emberdoor gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}${q.wayOut ? `\n\n${q.wayOut}` : ''}`).join('\n\n'));
+  const ask = () => {
+    if (!asked.length) return;
+    if (!fromSkill) decide('PreToolUse', 'ask', asked.join('\n\n'));
+    decide('PreToolUse', 'deny', questions.map((q) =>
+      `Emberdoor gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}${q.wayOut ? `\n\n${q.wayOut}` : ''}`).join('\n\n'));
+  };
+  if (fromSkill) ask(); // nobody can be asked, so this is a deny too
+  own = ownRules();
+  ask();
 }
 const finish = () => {
   escalate();
   // Said once in a session, and only here: a commit was let pass because nothing told which branch it goes to.
   if (work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD)) emit({ systemMessage: NOT_TOLD });
+  const notes = own.finish();
+  if (notes.length) addContext('PreToolUse', notes.join('\n\n'));
   noOpinion();
 };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;

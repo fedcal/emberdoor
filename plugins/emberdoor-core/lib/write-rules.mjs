@@ -76,7 +76,7 @@ export function globMatch(glob, target, foldCase = false) {
  * it exists, otherwise of its nearest existing ancestor with the missing tail re-appended
  * (lib/real-place.mjs). Null when it cannot be resolved or lands outside the project. POSIX separators.
  */
-function realRelative(rootDir, abs, seen) {
+export function realRelative(rootDir, abs, seen = newPlaces()) {
   const root = realRoot(rootDir, seen);
   const real = root === null ? null : realPlace(abs, seen);
   if (real === null) return null;

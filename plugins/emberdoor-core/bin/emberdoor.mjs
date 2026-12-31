@@ -48,7 +48,7 @@ import { overheadCommand } from '../lib/token-overhead.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
-import { gatesCommand } from '../lib/gates-report.mjs';
+import { rulesCommand, gatesWithRulesCommand, doctorRulesChecks } from '../lib/user-rules-cli.mjs';
 import { doctorSecurityCheck, securityCommand } from '../lib/security-view.mjs';
 import { doctorDisciplineCheck } from '../lib/discipline-view.mjs';
 import { hooksCommand, loadHookRegistry } from '../lib/hook-registry.mjs';
@@ -113,7 +113,8 @@ const commands = {
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   eol: (args) => { process.exitCode = eolCommand(args, { root: ROOT }); },
   stacks: async (args) => { process.exitCode = await stacksCommand(args, { root: ROOT }); },
-  gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  gates: (args) => { process.exitCode = gatesWithRulesCommand(args, { root: ROOT }); },
+  rules: (args) => { process.exitCode = rulesCommand(args, { root: ROOT }); },
   register: (args) => { process.exitCode = registerCommand(args, { root: ROOT }); },
   departments: (args) => { process.exitCode = departmentsCommand(args, { root: ROOT }); },
   decisions: (args) => { process.exitCode = decisionsCommand(args, { root: ROOT }); },
@@ -382,7 +383,7 @@ async function doctor() {
       detail.filter(Boolean).join('\n         '));
   }
 
-  checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg));
+  checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg), ...doctorRulesChecks(ROOT));
   // M15: a signal nobody answered (lib/signals.mjs).
   checks.push(signalCheck(ROOT));
 
@@ -1182,11 +1183,16 @@ function help() {
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
+  emberdoor rules check           can the project's own rules (.emberdoor/rules.json) be applied, and does each do what
+                                its examples say? exits 0, 1 or 2; an agent's writes are held to them from the first session
+  emberdoor rules list            the same rules in words, and which are in force; the ones you keep for every project too
+  emberdoor rules example         a valid rules file to start from, on standard output
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
   emberdoor bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
   emberdoor gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  emberdoor gates report --rules  the same, with one row per own rule by its id: these are your words, read them first
   emberdoor gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted

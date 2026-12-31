@@ -533,9 +533,11 @@ function secondFolderOf(created, where) {
  *          `second`: the command would create a state folder beside the one the project has.
  *          `held`: a file that cannot be told, `{ target, name, hit }`, where the command holds a protected name.
  *          `watched`: the writes to a file for which the caller's `watched(file)` says `what` it is, `{ target, rel, contents, what }`.
+ *          `writes`: with `listed`, every write, `{ target, rel, names, added }`, and `unnamed: true` for one whose file is
+ *          known only when the command runs.
  *          `unchecked`: something was too wide or too deep to read; the gate asks.
  */
-export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash', watched = () => null }) {
+export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash', watched = () => null, listed = false }) {
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
   const typed = String(cmd);
@@ -559,7 +561,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
   const values = valuesOf(whole.segments, whole.meta);
   for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
-  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null, watched: [] };
+  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null, watched: [], writes: [] };
   const judged = new Set();
   const known = new Map();
   // A file is looked up on the disk once, however many writes name it. The key is the name as it is spelled.
@@ -581,6 +583,10 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     const named = resolved.flatMap((r) => r.files.map(namesOf));
     const opaque = resolved.some((r) => r.unknown || r.overflow);
     verdict.unchecked ||= resolved.some((r) => r.overflow);
+    if (listed) {
+      const added = group.contents.join('\n');
+      verdict.writes.push(...named.map((n) => ({ ...n, added })), ...(resolved.some((r) => r.unknown) ? [{ target: '', rel: '', names: [], added, unnamed: true }] : []));
+    }
     // The exemptions hold only when every target of the pipeline is provably exempt.
     if (!verdict.secret && group.contents.length && (opaque || !named.every(secretExempt))) {
       const detector = secretIn(policy.cfg, group.contents.join('\n'));

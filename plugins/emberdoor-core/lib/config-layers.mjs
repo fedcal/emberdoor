@@ -42,8 +42,8 @@ import { LOCKS_KEY, getKey, hasKey, withKey, compareStrictness, looser } from '.
 export const STATE_DIR = STATE_DIRS.at(-1);
 export const TEAM_FILE = 'config.json';
 export const LOCAL_FILE = 'config.local.json';
-/** The files beside the team layer that only the team layer has: no personal variant is read. The last holds what a person decided. */
-export const TEAM_ONLY_FILES = Object.freeze(['overrides.json', 'approvals.json', 'decisions.jsonl']);
+/** The files beside the team layer that only the team layer has: no personal variant is read. `decisions.jsonl` holds what a person decided, `rules.json` the project's own rules (lib/user-rules.mjs). */
+export const TEAM_ONLY_FILES = Object.freeze(['overrides.json', 'approvals.json', 'decisions.jsonl', 'rules.json']);
 /** Every file directly inside `.emberdoor/` that decides whether a gate is on or what it lets through. */
 export const SWITCHBOARD_FILE_NAMES = Object.freeze([TEAM_FILE, LOCAL_FILE, ...TEAM_ONLY_FILES]);
 /** Personal layers came after the last change of name, so no release ever read one under an older name. */
@@ -66,6 +66,10 @@ export function managedConfigFile(platform = process.platform) {
   if (platform === 'win32') return 'C:\\Program Files\\Emberdoor\\managed-config.json';
   return '/etc/emberdoor/managed-config.json';
 }
+
+/** The rules a person installed for every project, beside the global file (lib/user-rules.mjs). */
+export const GLOBAL_RULES = 'rules.json';
+export const globalRulesFile = (where) => path.join(path.dirname(globalConfigFile(where)), GLOBAL_RULES);
 
 /** The global file a process with this environment and home directory reads. */
 export function globalConfigFile({ env = process.env, platform = process.platform, home = os.homedir() } = {}) {
@@ -118,6 +122,7 @@ export function gatedLayerFiles({ env = process.env, platform = process.platform
   for (const home of homes) {
     add('global', globalConfigFile({ env, platform, home }));
     add('global', globalConfigFile({ env: {}, platform, home }));
+    for (const e of [env, {}]) add('global', p.join(p.dirname(globalConfigFile({ env: e, platform, home })), GLOBAL_RULES));
   }
   add('managed', managedConfigFile(platform));
   const list = [...files.values()];
