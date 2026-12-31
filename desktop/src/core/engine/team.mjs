@@ -38,6 +38,29 @@ export function nextChanges(changes, { act, agent = null, kind = null }, stamp, 
   return [...rest.filter((one) => !(one.agent === agent && one.change === 'removed')), { agent, change: 'stands-in', kind, specialist: kind === null ? 'not-known' : 'no', ...stamp }];
 }
 
+/**
+ * Whether what was pressed names only what the program of the plugin named: an agent of its catalogue, and code that has no
+ * writer. A press says a choice and never a text, because its words go into a commit and into the history of the task.
+ */
+export function isChoice(proposal, { act, agent, kind }) {
+  const isAgent = proposal.agents.some(({ id }) => id === agent);
+  const isKind = proposal.gaps.some((gap) => gap.kind === kind);
+  if (act === 'stand-in') return isAgent && isKind;
+  if (act === 'no-stand-in') return agent === null && isKind;
+  return kind === null && (['add', 'remove'].includes(act) ? isAgent : agent === null);
+}
+
+/**
+ * The team for the engine, by the answer of the program: everybody's `team`, who of them a person `brought` in, and who is `off`
+ * by a person's change. Null when the program refuses the choice: what it does not take moves nobody.
+ */
+export function membersOf({ proposal, change }, saved) {
+  if (change?.state === 'refused') return null;
+  const team = change ? change.team.map(({ id }) => id) : proposal.team;
+  const brought = changesOf(saved).filter((one) => one.change !== 'removed' && team.includes(one.agent)).map(({ agent }) => agent);
+  return { team, brought: [...new Set(brought)], off: (change?.loses ?? []).map(({ id }) => id) };
+}
+
 /** The team is changed only while the task is assigned. `before` it there is only who writes the analysis. */
 export function stageOf(step, unread = [], run = null) {
   const why = step.why[0];

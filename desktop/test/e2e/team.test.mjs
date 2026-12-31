@@ -48,7 +48,12 @@ const act = (page, name, argument) => page.evaluate(([method, value]) => {
 describe('the team of a task', { skip }, () => {
   let s;
   let repo;
-  const moving = () => s.script("document.getAnimations().filter((one) => one.playState === 'running').length");
+  const running = () => s.script("document.getAnimations().filter((one) => one.playState === 'running').length");
+  /** What still moves after the entrance of a page, which is 420 ms and once. What never ends is still counted after two seconds. */
+  const moving = async () => {
+    for (let left = 20; left > 0 && await running() > 0; left -= 1) await new Promise((resolve) => { setTimeout(resolve, 100); });
+    return running();
+  };
   const focused = () => s.script('document.activeElement?.id ?? null');
   const press = (id) => s.page.locator(`[id="${id}"]`).press('Enter');
   const calls = () => s.app.evaluate(() => globalThis.changes);

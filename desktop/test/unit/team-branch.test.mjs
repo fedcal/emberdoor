@@ -17,7 +17,11 @@ import { taskFrom } from '../tasks/platform.mjs';
 const PROGRAM = fileURLToPath(new URL('../../../plugins/emberdoor-core/scripts/task-team.mjs', import.meta.url));
 const FILE = 'docs/tasks/70/team.json';
 const ADDED = 'emberdoor-legal:privacy-engineer';
+const SECURITY = 'emberdoor-dev:appsec-reviewer';
 const DIGEST = `sha256:${'a'.repeat(64)}`;
+
+/** Git's list of the branches is kept for two seconds (analysis-branch.mjs). */
+const fresh = () => new Promise((resolve) => { setTimeout(resolve, 2100); });
 
 describe('the team file on its branch', { skip: process.platform === 'win32' && 'not tried on Windows' }, () => {
   const made = [];
@@ -44,7 +48,7 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     const githubRead = { abilities: async () => ({ state: 'ok', value: { account: { provider: 'github', accountId: '583231' } } }) };
     const made_ = commands(given, { ask, delivery, githubRead, now: () => new Date('2026-12-25T10:00:00Z') });
     const request = (more) => ({ project: repo.folder, id: task.id, ...more });
-    const read = () => made_['team.read'](request());
+    const read = (more) => made_['team.read'](request(more));
     /** What a page that is drawn now has shown, read without what the test lets happen meanwhile. */
     const shown = async () => { const { meanwhile } = now; now.meanwhile = null; const { seen } = await read(); now.meanwhile = meanwhile; return seen; };
     const change = async (act, more) => made_['team.change'](request({ act, seen: await shown(), ...more }));
@@ -66,7 +70,8 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     const view = await s.read();
     assert.deepEqual(view.refused, [], 'the program of the plugin takes what was written');
     assert.ok(view.rows.some((row) => row.id === ADDED && row.by === 'person'));
-    assert.deepEqual((await teamOf(s.task)).map(({ agent }) => agent), [ADDED]);
+    const { team, brought, off } = await teamOf(s.task);
+    assert.deepEqual([brought, off, team.includes(ADDED), team.includes(SECURITY)], [[ADDED], [], true, true]);
   });
 
   test('a choice is a line in the history of the task, with who made it, and nothing refused is', async () => {
@@ -90,6 +95,52 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     await settled();
     for (const act of ['add', 'remove']) { await s.change(act, { agent: ADDED }); await settled(); }
     assert.deepEqual(seats, [['seat-taken', ADDED], ['seat-freed', ADDED]]);
+  });
+
+  test('the engine takes no choice that the program refuses, and none when the program cannot be asked', async () => {
+    const s = await open();
+    assert.equal(await teamOf(s.task), null, 'nobody chose');
+    assert.deepEqual(s.now.asked, [], 'and for that no program is started');
+    await s.change('add', { agent: ADDED });
+    const by = { provider: 'github', accountId: '9' };
+    s.now.meanwhile = async () => { throw new Error('team-no-program'); };
+    await assert.rejects(teamOf(s.task), /team-no-program/);
+    s.now.meanwhile = null;
+    await s.commit('analysis/70', { [FILE]: JSON.stringify({ schema: 'task-team.v1', task: '70', analysis: DIGEST, changes: [{ agent: SECURITY, change: 'removed', by, at: '2026-12-25T10:30:00Z' }] }) });
+    await fresh();
+    await assert.rejects(teamOf(s.task), /team-not-allowed/);
+    await s.commit('analysis/70', { [FILE]: null });
+    await fresh();
+    const { brought, off, team } = await teamOf(s.task);
+    assert.deepEqual([brought, off, team.includes(SECURITY)], [[], [], true], 'a file that is gone is the team as proposed, asked of the program');
+  });
+
+  test('only names of the catalogue reach a commit or the history: any other text is refused', async () => {
+    const s = await open();
+    const at = s.tip();
+    const text = 'nobody\n\nSigned-off-by: Marta <marta@example.invalid>';
+    for (const [act, more] of [
+      ['remove', { agent: text }], ['add', { agent: text }], ['add', { agent: ADDED, kind: text }], ['remove', { agent: { toString: 1 } }],
+      ['no-stand-in', { kind: text }], ['no-stand-in', { agent: text }], ['reset', { agent: text }], ['confirm', { agent: text }], ['confirm', { kind: text }],
+    ]) assert.deepEqual(await s.change(act, more), { outcome: 'refused', reason: 'not-allowed' }, `${act} ${JSON.stringify(more)}`);
+    assert.deepEqual([s.tip(), s.now.history], [at, []]);
+  });
+
+  test('a page that is read again starts no program when nothing of its team has changed', async () => {
+    const s = await open();
+    const { mark } = await s.read();
+    s.now.asked.length = 0;
+    assert.deepEqual(await s.read({ mark }), { isSame: true });
+    assert.deepEqual(s.now.asked, []);
+    for (const change of [
+      () => { s.now.facts = { ...s.now.facts, run: { phase: 'code', waiting: 0 } }; },
+      async () => { await s.commit('analysis/70', { [FILE]: JSON.stringify({ schema: 'task-team.v1', task: '70', analysis: DIGEST, changes: [] }) }); await fresh(); },
+    ]) {
+      const { mark: before } = await s.read();
+      await change();
+      const next = await s.read({ mark: before });
+      assert.ok(next.rows && next.mark !== before);
+    }
   });
 
   test('the page gets who chose and when', async () => {

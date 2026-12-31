@@ -2,8 +2,8 @@
  * The team of the open task: read from the analysis and from the team file, judged by the program of the plugin, and changed
  * only by what the person presses, and only while the task is assigned. A change is a commit on the branch of the analysis on
  * this computer; sending it is the step of the analysis. `team.read` gives `seen`, the version that is shown, and a press that does
- * not bring that back is refused: nobody agrees to what they were not shown. It also tells the engine what the team file says, so a worker is moved only by a
- * written choice, and it looks at that file again when the choice is a line in the history of the task.
+ * not bring that back is refused: nobody agrees to what they were not shown. It also tells the engine who is in the team, so a worker is moved only by a
+ * written choice that the program takes, and it looks at that file again when the choice is a line in the history of the task.
  */
 import { createTeamFile } from '../../computer/engine/team-file.mjs';
 import { giveTeamReader } from '../../computer/engine/team-of.mjs';
@@ -11,7 +11,7 @@ import { createTeamProgram } from '../../computer/engine/team-program.mjs';
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
 import { createGithubRead } from '../../computer/tasks/github-read.mjs';
 import { CommandError } from '../../core/command-error.mjs';
-import { atOf, changesOf, choiceFile, choiceFor, choicesOf, MOST_CHANGES, nextChanges, stageOf, viewOf } from '../../core/engine/team.mjs';
+import { atOf, changesOf, choiceFile, choiceFor, choicesOf, isChoice, membersOf, MOST_CHANGES, nextChanges, stageOf, viewOf } from '../../core/engine/team.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plainAll } from '../../core/plain.mjs';
 import { touchesIn } from '../../core/tasks/analysis.mjs';
@@ -34,19 +34,29 @@ function createStage({ tasks }) {
 const analysisTeamOf = (ask, folder) => ask(folder, { ask: 'analysis-team', depth: 'full' })
   .then(({ agents }) => plainAll(agents.map(({ id, available }) => ({ id, available }))), () => null);
 
-/** `{ view }` alone when there is nothing to judge, or all that a change needs. */
+/** What the analysis touches, and the program of the plugin asked about a choice for it. */
+function judgeOf(ask, folder, analysis) {
+  const facts = { touches: touchesIn(analysis.text).touches };
+  return { facts, judge: (choice) => ask(folder, { ask: 'proposal', facts, choice }) };
+}
+
+/**
+ * `{ view }` alone when there is nothing to judge, or all that a change needs. `mark` is what the team of a page comes from: whoever
+ * has the same one already gets `{ isSame }`, and no program is started.
+ */
 function createLook({ file, ask, stageFor }) {
-  return async function look({ folder, task }) {
-    const [{ stage, me }, analysisTeam] = [await stageFor(task), await analysisTeamOf(ask, folder)];
-    const shown = { stage, analysisTeam };
-    if (stage === 'before') return { view: { ...shown, state: 'before' } };
-    const { analysis, ...saved } = await file.read(folder, task.key);
-    if (!analysis) return { view: { ...shown, state: 'no-analysis' } };
-    const facts = { touches: touchesIn(analysis.text).touches };
-    const judge = (choice) => ask(folder, { ask: 'proposal', facts, choice });
+  return async function look({ folder, task }, had = null) {
+    const { stage, me } = await stageFor(task);
+    const { analysis = null, ...saved } = stage === 'before' ? {} : await file.read(folder, task.key);
+    const choices = choicesOf(changesOf(saved.saved), { task, me });
+    const mark = JSON.stringify([stage, saved.tip ?? null, analysis?.document ?? null, choices]);
+    if (mark === had) return { view: { isSame: true } };
+    const shown = { stage, mark, analysisTeam: await analysisTeamOf(ask, folder) };
+    if (!analysis) return { view: { ...shown, state: stage === 'before' ? 'before' : 'no-analysis' } };
+    const { facts, judge } = judgeOf(ask, folder, analysis);
     const answer = await judge(choiceFor(saved));
     const seen = { tip: saved.tip, analysis: analysis.document };
-    const view = { ...viewOf({ answer, saved, analysis: analysis.document, ...facts }), choices: choicesOf(changesOf(saved.saved), { task, me }) };
+    const view = { ...viewOf({ answer, saved, analysis: analysis.document, ...facts }), choices };
     return { view: { ...plainAll(view), ...shown, seen }, saved, answer, judge, seen };
   };
 }
@@ -64,6 +74,7 @@ function createAccount({ delivery, githubRead }) {
 /** The choice as it would be saved, or why it cannot be: the program of the plugin has the last word on every name. */
 async function choiceAfter(there, task, what, stamp) {
   const { proposal } = there.answer;
+  if (!isChoice(proposal, what)) return { reason: 'not-allowed' };
   const changes = nextChanges(changesOf(there.saved.saved), what, stamp, { team: proposal.team, reader: proposal.standIn.reader });
   if (changes.length > MOST_CHANGES) return { reason: 'too-many' };
   const choice = choiceFile(task.key, there.seen.analysis, changes);
@@ -106,14 +117,24 @@ function createChange({ look, branch, file, meOf, tasks, project, tell, now }) {
   };
 }
 
-/** What the engine is told: the changes, null when nobody chose, and a failure when nobody can say. */
-function createReader({ project, file }) {
+/**
+ * What the engine is told: the team as the program of the plugin answers it (`membersOf`), or null when nobody chose. It fails
+ * when nobody can say, when the program cannot be asked, and when it refuses the choice. A file that was here and is gone is
+ * asked about too, because who stays is then the team as proposed. Without a file no program starts: every task of a list asks.
+ */
+function createReader({ project, file, ask }) {
+  const chosen = new Set();
   return async (task) => {
     const folder = project.folder();
     if (!folder) throw new CommandError('no-project');
-    const { state, saved } = await file.read(folder, task.key);
-    if (['unreadable', 'no-repository'].includes(state)) throw new CommandError('team-not-read');
-    return state === 'absent' ? null : changesOf(saved);
+    const { analysis, ...saved } = await file.read(folder, task.key);
+    const one = JSON.stringify([folder, task.id]);
+    if (saved.state === 'absent' && !chosen.has(one)) return null;
+    if (!analysis || saved.state === 'unreadable') throw new CommandError('team-not-read');
+    chosen.add(one);
+    const members = membersOf(await judgeOf(ask, folder, analysis).judge(choiceFor(saved)), saved.saved);
+    if (!members) throw new CommandError('team-not-allowed');
+    return members;
   };
 }
 
@@ -125,7 +146,7 @@ export function commands(given, adapters = {}) {
   const look = createLook({ file, ask, stageFor: createStage({ tasks }) });
   const meOf = createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) });
   const change = createChange({ look, branch, file, meOf, tasks, project, tell, now: adapters.now ?? (() => new Date()) });
-  giveTeamReader(createReader({ project, file }));
+  giveTeamReader(createReader({ project, file, ask }));
 
   const about = (act) => async (request) => {
     const folder = project.seen(request);
@@ -136,7 +157,7 @@ export function commands(given, adapters = {}) {
   };
 
   return {
-    'team.read': about(async (one) => (await look(one)).view),
+    'team.read': about(async (one, { mark = null }) => (await look(one, mark)).view),
     'team.change': project.changing(limited(about(change), SELDOM)),
   };
 }

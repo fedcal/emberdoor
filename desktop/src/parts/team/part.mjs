@@ -6,7 +6,8 @@ const LEADS = Object.freeze({ before: 'team.lead.before', after: 'team.lead.afte
 /** Whether the answer is still for the task and the project that are on the page. */
 const isFor = (kit, project, id) => kit.get().project === project && kit.get().team?.id === id;
 
-async function load(kit) {
+/** With `had`, the mark of the team that is on the page, the computer's side answers `isSame` when it is that one still. */
+async function load(kit, had) {
   const { project, task } = kit.get();
   const id = task?.id;
   if (!project || !id) return;
@@ -14,8 +15,9 @@ async function load(kit) {
   // What is on the page stays while it is read again: the keyboard is not thrown off it after a press.
   const view = kit.get().team?.id === id ? kit.get().team.view : null;
   kit.change({ team: { id, view, refused } });
-  const reply = await kit.request('team.read', { project: project.path, id });
-  if (isFor(kit, project, id)) kit.change({ team: { id, refused, view: reply.ok ? reply.data : { state: 'failed', error: reply.error } } });
+  const reply = await kit.request('team.read', { project: project.path, id, mark: had });
+  if (!isFor(kit, project, id) || reply.data?.isSame) return;
+  kit.change({ team: { id, refused, view: reply.ok ? reply.data : { state: 'failed', error: reply.error } } });
 }
 
 async function change(kit, what) {
@@ -29,6 +31,15 @@ async function change(kit, what) {
 }
 
 /**
+ * News of a task can be of anything about it, and says not what. It counts only while this page is shown, because opening the page
+ * reads all; and not while a press is being written, which reads again when it ends.
+ */
+function hear(kit) {
+  const { view, team, working } = kit.get();
+  return view === 'team' && team && !working.includes('team.change') ? load(kit, team.view?.mark) : undefined;
+}
+
+/**
  * The team of a task (screen E-34): who is proposed and why, what is lost when one is taken off, and who a person lets
  * write code that no shipped specialist writes.
  */
@@ -37,8 +48,8 @@ export default definePart({
   heading: (state) => ({ title: ['team.title'], lead: [LEADS[state.team?.view?.stage] ?? 'team.lead'] }),
   commands: ['team.read', 'team.change'],
   perProject: { team: null },
-  onShow: load,
-  onNews: { task: (kit) => (kit.get().team ? load(kit) : undefined) },
+  onShow: (kit) => load(kit),
+  onNews: { task: hear },
   actions: (kit) => ({
     readTeam: () => load(kit),
     changeTeam: (what) => change(kit, what),
