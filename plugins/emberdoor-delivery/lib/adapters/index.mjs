@@ -12,7 +12,7 @@
  * The delivery file says which variable holds the credential, and never where it is sent: the address
  * is a constant of the adapter, and a value without the form of that platform's credential stays here.
  *
- * Three kinds: `forge` answers `check --online`; `facts` gives the history of tasks and releases as the
+ * Four kinds: `forge` answers `check --online`; `facts` gives the history of tasks and releases as the
  * neutral facts of lib/facts.mjs, and reads and writes the check on a commit. It has three parts, each with an adapter
  * chosen by its own provider: `tracker`, `forge` and `ci` (lib/platform-parts.mjs says what each one answers). Together:
  *   readTask(id), readRelease(id)  -> { status: 'ok', facts } | { status: 'not-found' } | { status, reason, facts?, notRead? }
@@ -26,6 +26,7 @@
  *                                     `reviewers`, and whether anybody can go around it (null: not said). lib/review.mjs
  *   runRef(env)                    -> `run/<id>` of the CI run this is, or null
  * Of `facts` only a tracker is shipped, so `reconcile` can write nothing on a real project. test/conformance.test.mjs asks every tracker the same.
+ * `automation` gives the rules with which a tracker moves its items: readRules(). It can only read.
  * `reader` gives what the platform shows now, for `read`: openReader(). It can only read.
  */
 import { createClient } from '../http.mjs';
@@ -36,6 +37,7 @@ import * as githubReader from './github-reader.mjs';
 import * as githubPipeline from './github-pipeline.mjs';
 import { createVersions } from './github-versions.mjs';
 import * as jiraTracker from './jira-tracker.mjs';
+import * as jiraAutomation from './jira-automation.mjs';
 import * as githubWorkflows from './github-workflows.mjs';
 import { createGhSend } from './github-cli.mjs';
 import { joinParts } from '../platform-parts.mjs';
@@ -43,6 +45,7 @@ import { joinParts } from '../platform-parts.mjs';
 export const ADAPTERS = Object.freeze({
   forge: Object.freeze({ github }),
   facts: Object.freeze({ tracker: Object.freeze({ jira: jiraTracker }), forge: Object.freeze({}), ci: Object.freeze({}) }),
+  automation: Object.freeze({ jira: jiraAutomation }),
   reader: Object.freeze({ github: Object.freeze({ ...github, ...githubReader, createSend: createGhSend, sendName: 'gh' }) }),
 });
 
@@ -98,6 +101,7 @@ function openFacts(tenant, ctx) {
 }
 
 export function openAdapter(kind, tenant, ctx) {
+  if (kind === 'automation') return openOne({ module: moduleOf(ADAPTERS.automation, tenant.tracker.provider), connected: tenant.tracker, platform: loadPlatforms().tracker[tenant.tracker.provider].name, missing: 'platform-not-supported', part: 'tracker' }, tenant, ctx);
   if (!tenant.forge) return no('could-not-measure', 'no-code-platform');
   if (kind === 'facts') return openFacts(tenant, ctx);
   const { provider } = tenant.forge;

@@ -37,8 +37,8 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 - Dice quale piano del tuo fornitore offre ciò che manca, con la pagina che lo afferma e il giorno in cui è stata letta.
 - Con `--online` legge da GitHub se un ambiente ha una regola che ferma un job finché una persona non approva. Fa chiamate di sola
   lettura, con il tuo token. Non legge i tuoi workflow: aspetta solo un job che nomina l'ambiente.
-- Dice, per il tracker e la chat, se l'automazione della piattaforma è configurata, mancante o non verificabile, come attivarla e quale permesso
-  serve. In questa versione sono tutte `not-checkable`: devi controllarle tu.
+- Prepara, per il tracker e la chat, [le automazioni che una persona attiva](/it/how-to/check-a-delivery/#le-automazioni-del-tracker-e-della-chat),
+  con il permesso che serve a ognuna. Con `--online` dice se ognuna è `active`, `missing` o `could-not-measure`.
 - Mostra [che cosa mostra GitHub adesso](#che-cosa-mostra-github-adesso) di ticket, modifiche, controlli, rilasci e ambienti. Legge soltanto.
 - Chiede conferma prima che Claude scriva `.emberdoor/delivery.json` con uno strumento per i file o con un comando che nomina il file. Un
   override non elimina la domanda. [Alcuni modi non vengono visti](#hook).
@@ -53,7 +53,7 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 - Non rifiuta una build che non è stata provata. Finché non lo farà, la produzione è protetta solo dalle regole della tua piattaforma del codice.
 - Non dà un database o dei file separati a ogni attività.
 - `--online` e `read` conoscono solo il sito pubblico di GitHub. Con GitLab, Azure DevOps, un tuo server o un'altra pipeline il codice di uscita è 2.
-- Non legge se le automazioni del tracker e della chat sono attive. Le elenca perché tu le guardi.
+- Legge se un'automazione è attiva solo da Jira, solo con il token di un amministratore, e mai che cosa fa la regola. Per tutte le altre serve la parola di una persona.
 - Accetta un solo ambiente di produzione.
 - Il formato del [registro](#il-registro) e della pipeline che mostra può ancora cambiare finché il ciclo è sperimentale. Una versione successiva può chiederti di iniziare un nuovo registro.
 

@@ -111,8 +111,35 @@ vendors' plans offer, each with its page and the day it was read.
 The tracker, the chat, the code platform and their plans are yours. For a part that is missing, the check names the account to
 create and links to the vendor's page. The tracker and the chat are optional.
 
-The platforms' own automations move the items and send the notices; Emberdoor does neither. The lines `automation:tracker` and `automation:chat` say how to set them up and
-which permission that needs. They are `configured`, `missing`, or `not-checkable` when no program could read them. This version can read none, so look at them yourself: the check lists them at the end.
+## The automations of your tracker and your chat
+
+The platforms' own automations move the items and send the notices; Emberdoor does neither. A person switches each one on. The lines
+that begin with `automation:` give what to write there, the permission it needs and, for Jira, how many steps each plan allows.
+
+- **Jira.** One rule for each change of column that an event can cause: its name, its trigger, its condition and the column. The columns
+  are those of `tracker.stateMap`: a new branch moves the item to the first one that means `in-progress`, and a deployment to production
+  to the last one that means `done`. Give the rule exactly that name. The check says for which columns there is no rule: a person moves the item there.
+- **Another tracker.** The vendor's own way, with its page.
+- **Slack and Teams.** The command to write in the channel, with your repository.
+
+Offline they are `not-checkable`. With `--online` each one is:
+
+| State | What it means |
+|---|---|
+| `active` | the rule was seen: Jira has one with that name, switched on, for this project. What the rule does was not read. Or a person said that it worked |
+| `missing` | Jira has no such rule, or it is switched off, or it is for another project; or the file does not say how the channel is connected. Exit code 1 |
+| `could-not-measure` | no program may read it. Exit code 2 |
+
+Jira shows its rules only to an administrator, and at an address with the cloud id of the site. Do not give that right to the reading account
+for this alone. Move a test item, or wait for a test notice, and write what you saw in the settings of the project. The check prints the entry to copy:
+
+```json
+{ "delivery": { "automationsSeen": [
+  { "id": "automation:tracker:branch-created", "for": "Emberdoor: Branch created -> In Progress", "by": "Ada Example", "at": "2026-12-31" }
+] } }
+```
+
+It counts for that rule, word for word. When you rename the column, the check asks again. When Jira itself says that the rule is not there, your entry does not count.
 
 ## For another program
 

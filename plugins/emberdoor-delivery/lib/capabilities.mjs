@@ -7,12 +7,13 @@
  *     remotes   ['owner/name']: the repositories this folder comes from
  *     online    lib/online.mjs, or null
  *     pipelines lib/pipeline-files.mjs, or null
+ *     seen, today  what a person says of an automation, and the day against which it counts: lib/automation-parts.mjs
  *     releasesFrom 'tag', 'branch', or anything else when the project does not say: `delivery.releasesFrom` in config.json
  *
  * capability = {
  *   id, role, label,   `role` and `label` only for what belongs to an environment
  *   state,             configured, partial, absent, skipped, enforced, manual, available,
- *                      not-built, could-not-measure; for an automation also missing, not-checkable
+ *                      not-built, could-not-measure; for an automation also active, missing, not-checkable
  *   finding,           true when `check` must exit 1 because of it
  *   doneBy,            { kind: platform | emberdoor | person | nobody, id, name }
  *   missing,           keys of the delivery file, as dotted paths
@@ -26,6 +27,7 @@
  * needs a decision record first; test/architecture.test.mjs fails until there is one.
  */
 import { approval, needsApproval, releaseRef } from './approvals.mjs';
+import { automationParts } from './automation-parts.mjs';
 import { EMBERDOOR, NOBODY, PERSON, cap, has, platform } from './capability.mjs';
 import { say } from './messages.mjs';
 import { programOf } from './named-files.mjs';
@@ -85,29 +87,6 @@ function chatsOf(t) {
   return (t.chat ?? []).map((chat, i) => {
     const n = vendors.slice(0, i + 1).filter((v) => v === chat.provider).length;
     return { chat, at: `chat.${i}`, id: n === 1 ? chat.provider : `${chat.provider}:${n}` };
-  });
-}
-
-/** The vendor's own automation for this tracker, or its notices for this pair of chat and code platform. */
-function automationData(t, kind, vendor) {
-  if (kind === 'tracker') return vendor.automation ?? null;
-  const sub = vendor.subscribe?.[t.forge?.provider];
-  return sub && t.forge.repository ? { ...sub, what: `in the channel, ${sub.command.replace('{repository}', t.forge.repository)}` } : null;
-}
-
-/**
- * Whether the platform's automation is active: missing or not-checkable. Nothing here says that it is
- * configured, because no adapter reads it yet.
- */
-function automation(t, kind, id, value, platforms) {
-  const noWrite = say(kind === 'tracker' ? 'items-moved-by-platform' : 'notices-sent-by-platform');
-  if (!value) return cap(id, 'missing', NOBODY, { missing: [`${kind}.provider`], notes: [noWrite] });
-  const vendor = platforms[kind][value.provider];
-  const known = automationData(t, kind, vendor);
-  return cap(id, 'not-checkable', platform(value.provider, vendor.name), {
-    notes: [noWrite, ...(known ? [say('automation-setup', { what: known.what, guide: known.guide })] : [])],
-    reason: known ? say('automation-not-read', { what: known.reason }) : say('automation-no-guide'),
-    needs: known ? say('automation-needs', { what: known.needs }) : null,
   });
 }
 
@@ -204,15 +183,14 @@ function roleWithout(t, role) {
 const wordsOf = (t, name) => (t.confirmations?.length
   ? [cap('confirmations', 'could-not-measure', name, { reason: say('review-not-read'), notes: [say('confirmations-need-review')] })] : []);
 
-export function buildCapabilities(t, { platforms, facts, known, files, remotes = [], online = null, pipelines = null, releasesFrom = null }) {
+export function buildCapabilities(t, { platforms, facts, known, files, remotes = [], online = null, pipelines = null, releasesFrom = null, seen = null, today = null }) {
   const name = t.forge ? platform(t.forge.provider, platforms.forge[t.forge.provider].name) : platform('code-platform', 'your code platform');
   const chats = chatsOf(t);
   const empty = REQUIRED_ROLES.filter((role) => !t.environments.some((e) => e.role === role));
   return [
     t.tracker ? connection('tracker', 'tracker', t.tracker, platforms.tracker) : notConnected('tracker', platforms.tracker),
     ...(chats.length ? chats.map((c) => connection(`chat:${c.id}`, c.at, c.chat, platforms.chat)) : [notConnected('chat', platforms.chat)]),
-    automation(t, 'tracker', 'automation:tracker', t.tracker, platforms),
-    ...(chats.length ? chats.map((c) => automation(t, 'chat', `automation:chat:${c.id}`, c.chat, platforms)) : [automation(t, 'chat', 'automation:chat', null, platforms)]),
+    ...automationParts(t, { platforms, facts, chats, online, seen, today }),
     codePlatform(t, { platforms, remotes }),
     ...mainBranch(t, online, name),
     pipeline(t, platforms),

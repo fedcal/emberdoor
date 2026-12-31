@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { run } from '../lib/cli.mjs';
 import { MESSAGES } from '../lib/messages.mjs';
 import { remotesOf } from '../lib/remotes.mjs';
-import { EMBERDOOR, MARKER_TOKEN, PLUGIN, cleanEnv, cleanTemps, emberdoor, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
+import { codeOnly, EMBERDOOR, MARKER_TOKEN, PLUGIN, cleanEnv, cleanTemps, emberdoor, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { recordingServer, fakeTime } from './fixtures/server.mjs';
 import { kernel } from './fixtures/kernel.mjs';
 
@@ -118,7 +118,7 @@ describe('which repository was asked', () => {
   const REPO = '/repos/example/orders';
   const rule = (name) => ({ id: 1, name, can_admins_bypass: false, protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [{ type: 'User', reviewer: { id: name === 'production' ? 1002 : 1001 } }] }] });
   const answers = { [`GET ${REPO}`]: { json: { private: false, full_name: 'example/orders' } }, [`GET ${REPO}/branches/main`]: { json: { name: 'main', protected: true } }, [`GET ${REPO}/environments/acceptance`]: { json: rule('acceptance') }, [`GET ${REPO}/environments/production`]: { json: rule('production') } };
-  async function online({ file = tenant(), remotes = [], routes = answers, token = MARKER_TOKEN } = {}) {
+  async function online({ file = codeOnly(tenant()), remotes = [], routes = answers, token = MARKER_TOKEN } = {}) {
     const server = await recordingServer(routes);
     servers.push(server);
     const time = fakeTime();

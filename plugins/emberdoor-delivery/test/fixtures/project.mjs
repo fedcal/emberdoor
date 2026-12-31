@@ -35,6 +35,9 @@ export function tenant(edit = (t) => t) {
   return edit(t) ?? t;
 }
 
+/** The same project with its code platform alone. Its automations are for a person to look at, so with them no online check is clean by itself. */
+export const codeOnly = (t) => { const { tracker: _, chat: __, ...rest } = t; return rest; };
+
 /** Everything the example names, as empty folders and files. */
 const NAMED = { folders: ['backend', 'frontend'], files: ['ci/e2e.mjs', 'ci/functional.mjs', 'deploy/deploy.mjs', 'deploy/observe.mjs', 'deploy/smoke.mjs', '.emberdoor/runbooks/rollback-orders.md'] };
 

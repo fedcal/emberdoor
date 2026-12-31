@@ -56,7 +56,7 @@ A capability:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | `tracker`, `chat:<provider>` (`chat` when there is none), `automation:tracker`, `automation:chat:<provider>`, `forge`, `ci`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `release-ref:<id>` (only with `--online`, for acceptance and production, when the rule of the platform limits the refs: `configured`, `partial` when it refuses every release of this project, `could-not-measure` when the project does not say whether it releases from a tag or a branch), `confirmations` (only when the file has some; always `could-not-measure` today), `rollback:<id>`, or a part of Emberdoor. For an environment that is not there, `<id>` is its role. A second chat of the same vendor ends in `:2` |
+| `id` | string | `tracker`, `chat:<provider>` (`chat` when there is none), `automation:tracker` or `automation:tracker:<rule>`, one for each rule that is prepared, `automation:chat:<provider>`, `forge`, `ci`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `release-ref:<id>` (only with `--online`, for acceptance and production, when the rule of the platform limits the refs: `configured`, `partial` when it refuses every release of this project, `could-not-measure` when the project does not say whether it releases from a tag or a branch), `confirmations` (only when the file has some; always `could-not-measure` today), `rollback:<id>`, or a part of Emberdoor. For an environment that is not there, `<id>` is its role. A second chat of the same vendor ends in `:2` |
 | `role`, `label` | string, string or null | only on what belongs to an environment. `label` is the project's own name for it: show it when there is one |
 | `state` | string | below |
 | `finding` | boolean | the reason for exit 1 |
@@ -77,7 +77,8 @@ A capability:
 | `skipped` | left out on purpose, with a reason |
 | `enforced` | read from the platform: it holds a job that names this environment, until a person approves |
 | `manual` | not enforced: anyone who can run the workflow can deploy |
-| `missing` | an automation that nothing connects |
+| `active` | an automation that was seen: `notes` says whether its setting was read or a person said that it worked. Only with `--online` |
+| `missing` | an automation that nothing connects, or, with `--online`, a rule that is not there, is switched off or is for another project |
 | `not-checkable` | nothing in this version can read it. It does not change the exit code |
 | `available` | a part of Emberdoor that works today |
 | `not-built` | a part of Emberdoor that this version does not have |
@@ -416,6 +417,23 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `automation-setup` | `what`, `guide` | To set up: &lt;what> (guide: &lt;guide>) |
 | `automation-needs` | `what` | &lt;what> |
 | `automation-not-read` | `what` | &lt;what> |
+| `automation-needs-plan` | `what`, `statement`, `source`, `readOn` | &lt;what>. &lt;statement> (&lt;source>, read &lt;readOn>) |
+| `automation-rule` | `name`, `trigger`, `condition`, `column`, `guide` | To set up: a rule named "&lt;name>", trigger "&lt;trigger>", condition &lt;condition> or null, action: move the item to "&lt;column>" (guide: &lt;guide>) |
+| `automation-by-person` | `columns` | There is no rule for &lt;columns>: no event of the platform says that, so a person moves the item there. |
+| `automation-nothing-prepared` |  | no rule is prepared: tracker.stateMap names no column that means in-progress or done, or the file names no code platform |
+| `automation-say-so` | `entry` | When you saw a test item move, or a test notice arrive, write &lt;entry> in the list `delivery.automationsSeen` of the settings |
+| `automation-seen-by` | `by`, `at` | Seen by a person: &lt;by> says that it worked on &lt;at>, and no program read it. |
+| `automation-word-another` |  | automationsSeen speaks of another rule than this one, word for word, so it does not count. |
+| `automation-word-incomplete` |  | automationsSeen needs `by`, the name of who saw it, and `at`, a day that is not later than today, so it does not count. |
+| `rule-seen` |  | A rule with this name is switched on for this project. What the rule does was not read. |
+| `rule-not-there` |  | The platform has no rule with this name. |
+| `rule-switched-off` |  | The rule is there, and it is switched off. |
+| `rule-elsewhere` |  | A rule with this name is there, and it is not for this project. |
+| `chat-not-connected` |  | The delivery file does not say how this channel is connected, so the vendor's app is not taken as installed. |
+| `rules-need-admin` | `platform` | &lt;platform> shows its rules only to an administrator. Do not give that right to the reading account for this alone |
+| `rules-not-whole` | `platform` | &lt;platform> has more rules than this version reads |
+| `site-without-cloud-id` | `platform`, `address` | &lt;platform> gives its rules only at an address with the cloud id of the site: write tracker.site as &lt;address> |
+| `project-not-found` | `platform` | &lt;platform> has no project with the key in tracker.project, or the credential may not see it |
 | `automation-no-guide` |  | this version has no guide for this pair of platforms: follow the vendor's |
 | `runs-on-your-account` |  | It runs your builds, tests and deployments, on your account. |
 | `stack-not-known` | `stack`, `known` | "&lt;stack>" is not a stack this version knows (&lt;known>). If it is a typing error, correct it. |

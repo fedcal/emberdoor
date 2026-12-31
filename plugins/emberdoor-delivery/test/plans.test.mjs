@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { run } from '../lib/cli.mjs';
-import { PLUGIN, cleanTemps, project, tenant, MARKER_TOKEN } from './fixtures/project.mjs';
+import { PLUGIN, cleanTemps, codeOnly, project, tenant, MARKER_TOKEN } from './fixtures/project.mjs';
 import { recordingServer, fakeTime } from './fixtures/server.mjs';
 import { kernel } from './fixtures/kernel.mjs';
 
@@ -37,7 +37,7 @@ async function online(routes, { file = tenant(), env = { FORGE_READ_TOKEN: MARKE
   const time = fakeTime();
   const out = [];
   const status = await run(['check', '--online', ...args], {
-    root: project(file, { settings }), kernel, env, out: (s) => out.push(s), errOut: (s) => out.push(s),
+    root: project(codeOnly(file), { settings }), kernel, env, out: (s) => out.push(s), errOut: (s) => out.push(s),
     http: { client: { baseUrl: server.url, now: time.now, sleep: time.sleep, random: () => 0 } },
   });
   return { status, text: out.join('\n'), server };
@@ -221,7 +221,7 @@ describe('the plan facts', () => {
   test('every one has a source, a date that is not in the future, and a statement', () => {
     assert.ok(facts.length > 0);
     for (const f of facts) {
-      assert.match(f.source, /^https:\/\/(docs\.github\.com|docs\.gitlab\.com|learn\.microsoft\.com|www\.atlassian\.com|code\.claude\.com)\//, f.id);
+      assert.match(f.source, /^https:\/\/(docs\.github\.com|docs\.gitlab\.com|learn\.microsoft\.com|(www|support)\.atlassian\.com|code\.claude\.com)\//, f.id);
       assert.match(f.readOn, /^\d{4}-\d\d-\d\d$/, f.id);
       assert.ok(Date.parse(f.readOn) <= Date.now(), f.id);
       assert.ok(f.statement.length > 20, f.id);

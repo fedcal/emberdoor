@@ -8,14 +8,15 @@
  *                     whether an environment needs an approval: a report must never look complete without it
  *     environments,  { [id]: { status: 'ok'|'not-found'|'could-not-measure'|'unsupported', reason, approval } }
  *     main,          { status, reason, protected }: whether the default branch is protected
+ *     automation,     what the tracker says of its rules, { status, rules | reason }, or null when this version cannot ask it
  *     reads }         every call that was made: operation, host, path, outcome (never a header)
  *
- * No answer is ever turned into "enforced" or into "not enforced": it stays could-not-measure. Whether
- * the tracker's or the chat's automation is active is not read: that belongs to an adapter of the
- * tracker or of the chat, and there is none yet.
+ * No answer is ever turned into "enforced" or into "not enforced": it stays could-not-measure. The
+ * code platform and the tracker are asked apart: one that says nothing takes nothing away from the other. No chat is asked.
  */
 import { openAdapter } from './adapters/index.mjs';
 import { needsApproval } from './approvals.mjs';
+import { preparedRules } from './automation-rules.mjs';
 import { pipelineOf } from './capabilities.mjs';
 import { loadPlatforms } from './data.mjs';
 import { say } from './messages.mjs';
@@ -28,7 +29,7 @@ function otherPipeline(tenant) {
   return forge && pipeline !== forge.ci ? say('other-pipeline', { pipeline: platforms.ci[pipeline].name, platform: forge.name }) : null;
 }
 
-export async function readOnline(tenant, ctx) {
+async function readForge(tenant, ctx) {
   const targets = tenant.environments.filter(needsApproval);
   const nothing = (status, reason) => ({
     private: null, main: { status, reason, protected: null }, asked: null, notRead: reason, reads: [], environments: Object.fromEntries(targets.map((e) => [e.id, { status, reason, approval: null }])),
@@ -48,4 +49,18 @@ export async function readOnline(tenant, ctx) {
     if (e.forgeEnvironment) environments[e.id] = { approval: null, ...await opened.adapter.readEnvironment(e.forgeEnvironment) };
   }
   return { private: repo.private, main, asked: opened.asked, notRead: null, environments, reads: opened.client.log() };
+}
+
+/** The rules of the tracker, only where this project has rules prepared for it. */
+async function readAutomation(tenant, ctx) {
+  if (!tenant.tracker || !preparedRules(tenant, loadPlatforms().tracker[tenant.tracker.provider]).rules.length) return { answer: null, reads: [] };
+  const opened = openAdapter('automation', tenant, ctx);
+  if (!opened.adapter) return { answer: { status: opened.status, reason: opened.reason }, reads: [] };
+  return { answer: await opened.adapter.readRules(), reads: opened.client.log() };
+}
+
+export async function readOnline(tenant, ctx) {
+  const forge = await readForge(tenant, ctx);
+  const { answer, reads } = await readAutomation(tenant, ctx);
+  return { ...forge, automation: answer, reads: [...forge.reads, ...reads] };
 }

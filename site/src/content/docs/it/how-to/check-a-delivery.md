@@ -111,8 +111,35 @@ aggiunge ciò che offrono i piani dei fornitori, con la pagina e il giorno in cu
 Il tracker, la chat, la piattaforma del codice e i loro piani sono tuoi. Per una parte mancante il controllo indica l'account da creare e la
 pagina del fornitore. Il tracker e la chat sono facoltativi.
 
-Sono le automazioni delle piattaforme a spostare i ticket e a inviare gli avvisi; Emberdoor non fa né l'uno né l'altro. Le righe `automation:tracker` e `automation:chat` dicono come attivarle e
-quale permesso serve. Sono `configured`, `missing`, oppure `not-checkable` quando nessun programma ha potuto leggerle. Questa versione non ne legge alcuna, quindi controllale tu: il controllo le elenca alla fine.
+## Le automazioni del tracker e della chat
+
+Sono le automazioni delle piattaforme a spostare i ticket e a inviare gli avvisi; Emberdoor non fa né l'uno né l'altro. Ognuna la attiva una
+persona. Le righe che iniziano con `automation:` dicono che cosa scrivere, quale permesso serve e, per Jira, quanti passaggi consente ogni piano.
+
+- **Jira.** Una regola per ogni cambio di colonna che un evento può provocare: nome, attivazione, condizione e colonna. Le colonne sono
+  quelle di `tracker.stateMap`: un nuovo branch sposta il ticket nella prima che significa `in-progress`, un rilascio in produzione
+  nell'ultima che significa `done`. Dai alla regola esattamente quel nome. Il controllo dice per quali colonne non c'è una regola: lì il ticket lo sposta una persona.
+- **Un altro tracker.** Il modo previsto dal fornitore, con la sua pagina.
+- **Slack e Teams.** Il comando da scrivere nel canale, con il tuo repository.
+
+Senza rete sono `not-checkable`. Con `--online` ognuna è:
+
+| Stato | Che cosa significa |
+|---|---|
+| `active` | la regola è stata vista: Jira ne ha una con quel nome, attiva, per questo progetto. Che cosa fa la regola non è stato letto. Oppure una persona ha detto che ha funzionato |
+| `missing` | Jira non ha quella regola, oppure è spenta o riguarda un altro progetto; oppure il file non dice come è collegato il canale. Codice di uscita 1 |
+| `could-not-measure` | nessun programma può leggerla. Codice di uscita 2 |
+
+Jira mostra le sue regole solo a un amministratore, e a un indirizzo che contiene il cloud id del sito. Non dare quel diritto all'account di
+lettura solo per questo. Sposta un ticket di prova, o aspetta un avviso di prova, e scrivi che cosa hai visto nelle impostazioni del progetto. Il controllo mostra la voce da copiare:
+
+```json
+{ "delivery": { "automationsSeen": [
+  { "id": "automation:tracker:branch-created", "for": "Emberdoor: Branch created -> In Progress", "by": "Ada Example", "at": "2026-12-31" }
+] } }
+```
+
+Vale per quella regola, parola per parola. Se rinomini la colonna, il controllo lo chiede di nuovo. Se è Jira a dire che la regola non c'è, la tua voce non conta.
 
 ## Per un altro programma
 

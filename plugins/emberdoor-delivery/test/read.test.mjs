@@ -267,7 +267,7 @@ describe('read only', () => {
 
   test('reconcile still reads no real platform: with this reader present, nothing can be written', async () => {
     const { ADAPTERS } = await import('../lib/adapters/index.mjs');
-    assert.deepEqual(Object.values(ADAPTERS.facts).flatMap(Object.keys), []);
+    assert.deepEqual(Object.values(ADAPTERS.facts).flatMap(Object.keys), ['jira']);
     assert.deepEqual(Object.keys(ADAPTERS.reader), ['github']);
   });
 });

@@ -123,6 +123,14 @@
       "statement": "`--max-budget-usd` stops a print-mode run when the estimated spend reaches the amount. The estimate can differ from the bill, and the spend can pass the cap.",
       "source": "https://code.claude.com/docs/en/cli-reference",
       "readOn": "2026-12-24"
+    },
+    {
+      "id": "jira-automation-steps",
+      "provider": "jira",
+      "capability": "automation",
+      "statement": "The steps that automation rules may run in a month depend on the plan: 150 for a whole Jira Free subscription, 400 for each user on Standard, 750 on Premium and 1000 on Enterprise. More are billed by use.",
+      "source": "https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/",
+      "readOn": "2026-12-31"
     }
   ]
 }

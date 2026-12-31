@@ -35,6 +35,14 @@
     },
     { "id": "version.read", "tier": "read", "performedBy": "engine", "timeoutMs": 10000, "writes": null, "what": "the published versions of Emberdoor, from its own public repository" },
     {
+      "id": "automation.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "the names, the state and the scope of the tracker's own rules"
+    },
+    {
       "id": "check.read",
       "tier": "read",
       "performedBy": "engine",

@@ -4,11 +4,11 @@
  * Offline it reads the delivery file, looks whether the files it names are in the project, and reads
  * which repository the folder comes from. With --online it also asks the user's code platform, with
  * read-only calls, for the visibility of the repository and the protection rules of each environment
- * that needs an approval. It writes nothing anywhere.
+ * that needs an approval, and the tracker for its automation rules. It writes nothing anywhere.
  *
  * Exit: 1 when there is a finding, even if something else could not be read; 2 when nothing was
  * found and something could not be measured, which includes an online check that read nothing, whatever
- * the file asks for; 0 when the file is complete. Complete does not mean that
+ * the file asks for, and an automation that no program may read until a person says that they saw it work; 0 when the file is complete. Complete does not mean that
  * it works: nothing was tried. What no version of this command can read (`not-checkable`) leaves the
  * code as it is, and is listed apart: it is for a person to look at, and it would otherwise make 0 impossible.
  */
@@ -57,7 +57,8 @@ export async function check(ctx, { online = false } = {}) {
   const platforms = loadPlatforms();
   const reading = online ? await readOnline(t, ctx) : null;
   const files = { isFile: (p) => isFile(ctx.root, p), isFolder: (p) => isFolder(ctx.root, p) };
-  const capabilities = buildCapabilities(t, { platforms, facts, known: loadKnownValues(), files, remotes: remotesOf(ctx.root, ctx.kernel), online: reading, pipelines: pipelineFiles(ctx.root, t, ctx.kernel), releasesFrom: settingIn(ctx.root, ctx.kernel, 'releasesFrom') });
+  const capabilities = buildCapabilities(t, { platforms, facts, known: loadKnownValues(), files, remotes: remotesOf(ctx.root, ctx.kernel), online: reading, pipelines: pipelineFiles(ctx.root, t, ctx.kernel), releasesFrom: settingIn(ctx.root, ctx.kernel, 'releasesFrom'),
+    seen: settingIn(ctx.root, ctx.kernel, 'automationsSeen'), today: new Date((ctx.now ?? Date.now)()).toISOString().slice(0, 10) });
   return {
     ...base,
     ...verdictOf({ capabilities, notRead: reading?.notRead ?? null }),

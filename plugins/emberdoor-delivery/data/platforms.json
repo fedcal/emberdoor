@@ -15,7 +15,13 @@
       "automation": {
         "what": "Jira's automation flows: the triggers Branch created, Pull request merged and Deployment successful move the item",
         "guide": "https://support.atlassian.com/cloud-automation/docs/jira-automation-triggers/",
-        "needs": "a person who may administer the space, and the source code tool connected to Jira. The steps in a month are limited by the plan",
+        "needs": "a person who may administer the space, and the source code tool connected to Jira",
+        "triggers": [
+          {"id": "branch-created", "trigger": "Branch created", "moves": "work"},
+          {"id": "change-opened", "trigger": "Pull request created", "moves": "review"},
+          {"id": "change-merged", "trigger": "Pull request merged", "condition": "{{pullRequest.destinationBranch}} equals <branch>", "moves": "merged"},
+          {"id": "deployed", "trigger": "Deployment successful", "condition": "{{deployment.environment}} equals <environment>", "moves": "live"}
+        ],
         "reason": "this version does not read whether it is active"
       }
     },

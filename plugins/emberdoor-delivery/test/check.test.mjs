@@ -111,10 +111,13 @@ describe('the automations of tracker and chat: missing or not checkable', () => 
 
   test('nothing reads them, so they are not checkable, with the reason, who may set them up and the guide', () => {
     for (const provider of Object.keys(loadPlatforms().tracker)) {
-      const c = of(build(tenant((t) => { t.tracker.provider = provider; })), 'automation:tracker');
-      assert.deepEqual([c.state, c.finding, c.doneBy.kind], ['not-checkable', false, 'platform'], provider);
-      assert.ok(c.reason.text && c.needs.text, provider);
-      assert.match(said(c), /https:\/\//, provider);
+      const parts = build(tenant((t) => { t.tracker.provider = provider; })).filter((c) => c.id.startsWith('automation:tracker'));
+      assert.ok(parts.length, provider);
+      for (const c of parts) {
+        assert.deepEqual([c.state, c.finding, c.doneBy.kind], ['not-checkable', false, 'platform'], provider);
+        assert.ok(c.reason.text && c.needs.text, provider);
+        assert.match(said(c), /https:\/\//, provider);
+      }
     }
     const chat = of(build(tenant()), 'automation:chat:slack');
     assert.equal(chat.state, 'not-checkable');
@@ -129,7 +132,7 @@ describe('the automations of tracker and chat: missing or not checkable', () => 
 
   test('the report lists what no program checked, in both forms', () => {
     const r = emberdoorJson(project(tenant()), ['check']);
-    assert.deepEqual(r.data.notCheckable, ['automation:tracker', 'automation:chat:slack']);
-    assert.match(emberdoor(project(tenant()), ['check']).out, /Look at these yourself[^\n]*automation:tracker, automation:chat:slack/);
+    assert.deepEqual(r.data.notCheckable, ['automation:tracker:branch-created', 'automation:tracker:deployed', 'automation:chat:slack']);
+    assert.match(emberdoor(project(tenant()), ['check']).out, /Look at these yourself[^\n]*automation:tracker:branch-created, automation:tracker:deployed, automation:chat:slack/);
   });
 });

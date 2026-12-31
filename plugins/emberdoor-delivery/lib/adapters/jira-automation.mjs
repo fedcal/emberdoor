@@ -38,7 +38,7 @@ export function create({ tenant, client }) {
 
   return {
     async readRules() {
-      if (!cloud) return unusable('site-without-cloud-id');
+      if (!cloud) return unusable('site-without-cloud-id', { address: 'https://api.atlassian.com/ex/jira/<cloud id>' });
       const rules = [];
       let query = '?limit=100';
       for (let page = 0; page < PAGES; page += 1) {

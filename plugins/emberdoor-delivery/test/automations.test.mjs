@@ -20,6 +20,8 @@ const SITE = `https://api.atlassian.com/ex/jira/${CLOUD}`;
 const RULES = `/automation/public/jira/${CLOUD}/rest/v1/rule/summary`;
 const PROJECT = `ari:cloud:jira:${CLOUD}:project/10001`;
 const NAMES = ['Emberdoor: Branch created -> In Progress', 'Emberdoor: Deployment successful -> Done'];
+const JIRA_TOKEN = 'a-token-of-the-reader';
+const TEXTS = [NAMES[0], `${NAMES[1]}, when {{deployment.environment}} equals production`];
 const summary = (name, state = 'ENABLED', scope = PROJECT) => ({ uuid: '0192e5ac-0e25-71de-ba7b-d972e6a2049a', name, state, description: 'A rule description', actorAccountId: null, authorAccountId: '5b10ac8d82e05b22cc7d4ef5', created: 1743568964.174, updated: 1743568964.174, labels: [], ruleScopeARIs: [scope] });
 const page = (data, next = null) => ({ json: { data, links: { self: '?limit=100', next, prev: null } } });
 const mine = (edit) => tenant((t) => { t.tracker.site = SITE; delete t.chat; edit?.(t); });
@@ -41,12 +43,12 @@ async function check(routes, { file = mine(), seen, online = true, env = {} } = 
   const said = [];
   for (const more of [['--json'], []]) {
     await run(['check', ...(online ? ['--online'] : []), ...more], {
-      root, kernel, now: time.now, env: { FORGE_READ_TOKEN: MARKER_TOKEN, JIRA_READ_TOKEN: MARKER_TOKEN, JIRA_EMAIL: 'reader@example.org', ...env }, out: (s) => said.push(s), errOut: (s) => said.push(s),
+      root, kernel, now: time.now, env: { FORGE_READ_TOKEN: MARKER_TOKEN, JIRA_READ_TOKEN: JIRA_TOKEN, JIRA_EMAIL: 'reader@example.org', ...env }, out: (s) => said.push(s), errOut: (s) => said.push(s),
       http: { client: { baseUrl: server.url, now: time.now, sleep: time.sleep, random: () => 0 } },
     });
   }
   const data = JSON.parse(said[0]);
-  return { data, text: said[1], server, exit: data.exitCode, parts: data.capabilities.filter((c) => c.id.startsWith('automation:')), cap: (id) => data.capabilities.find((c) => c.id === id) };
+  return { data, text: said[1], server, exit: data.exitCode, parts: data.capabilities.filter((c) => c.id.startsWith('automation:') && c.doneBy.kind !== 'nobody'), cap: (id) => data.capabilities.find((c) => c.id === id) };
 }
 const words = (c) => [c.reason?.text, ...c.notes.map((n) => n.text), c.needs?.text].join(' ');
 
@@ -72,7 +74,7 @@ describe('the rules are prepared for the columns of this project (-068)', () => 
     const r = await check({}, { online: false });
     assert.deepEqual(r.parts.map((c) => [c.id, c.state, c.finding]), [['automation:tracker:branch-created', 'not-checkable', false], ['automation:tracker:deployed', 'not-checkable', false]]);
     for (const part of [...NAMES, 'trigger "Branch created"', '{{deployment.environment}} equals production', 'move the item to "Done"', 'administer the space', '150']) assert.ok(r.text.includes(part), `${part}\n${r.text}`);
-    assert.match(words(r.parts.at(-1)), /no rule for To Do, Blocked/);
+    assert.match(words(r.parts[0]), /no rule for To Do, Blocked/);
     assert.deepEqual(r.server.calls, []);
   });
 });
@@ -113,7 +115,7 @@ describe('what the check says of each rule (-068)', () => {
     }
   });
   test('a person who saw a test item move can say so, for this very rule; a platform that says otherwise wins', async () => {
-    const seen = NAMES.map((name, i) => ({ id: ['automation:tracker:branch-created', 'automation:tracker:deployed'][i], for: name, by: 'A. Person', at: '2026-12-30' }));
+    const seen = TEXTS.map((text, i) => ({ id: ['automation:tracker:branch-created', 'automation:tracker:deployed'][i], for: text, by: 'A. Person', at: '2026-12-30' }));
     const refused = { [`GET ${RULES}?limit=100`]: { status: 403, json: {} } };
     const r = await check(refused, { seen });
     assert.deepEqual([r.exit, ...r.parts.map((c) => c.state)], [0, 'active', 'active'], r.text);

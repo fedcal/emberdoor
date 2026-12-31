@@ -11,6 +11,11 @@
       "type": "string",
       "readBy": ["lib/settings.mjs"],
       "description": "`tag` or `branch`: what your deployments to acceptance and production start from. The pipeline that Emberdoor prints starts from a tag. `emberdoor delivery check --online` compares it with the rule of each environment. Without it, a rule that names no tag is not measured, exit code 2."
+    },
+    "automationsSeen": {
+      "type": "array",
+      "readBy": ["lib/settings.mjs"],
+      "description": "What a person says they saw work, where the platform lets no program read its automation: [{ \"id\", \"for\", \"by\", \"at\" }]. `emberdoor delivery check --online` prints the entry to copy. It counts for that rule word for word, with a name and a day that has come, and never against what the platform itself says."
     }
   }
 }

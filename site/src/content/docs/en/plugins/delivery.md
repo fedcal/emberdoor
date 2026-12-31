@@ -37,8 +37,8 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 - Says which plan of your vendor offers what is missing, with the page that says so and the day it was read.
 - With `--online`, reads from GitHub whether an environment has a rule that holds a job until a person approves. It makes read-only
   calls, with your own token. It does not read your workflows: only a job that names the environment waits.
-- Says, for the tracker and the chat, whether the platform's own automation is configured, missing or not checkable, how to set it up and which
-  permission that needs. In this version every one is `not-checkable`: you have to look at it yourself.
+- Prepares, for the tracker and the chat, [the automations that a person switches on](/en/how-to/check-a-delivery/#the-automations-of-your-tracker-and-your-chat),
+  with the permission each one needs. With `--online` it says whether each is `active`, `missing` or `could-not-measure`.
 - Shows [what GitHub shows now](#what-github-shows-now) of your items, changes, checks, releases and environments. It only reads.
 - Asks you before Claude writes `.emberdoor/delivery.json` with a file tool or with a shell command that names the file. An override
   does not remove the question. [Some ways are not seen](#hooks).
@@ -53,7 +53,7 @@ When a run has both findings and something it could not measure, it exits 1.
 - It does not refuse a build that was not tested. Until it does, only the rules of your code platform protect production.
 - It gives no database or files to each task.
 - `--online` and `read` know GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit code 2.
-- It does not read whether the automations of your tracker and your chat are active. It lists them for you to look at.
+- It reads whether an automation is active only from Jira, only with an administrator's token, and never what the rule does. For every other one it needs the word of a person.
 - It accepts one production environment.
 - The format of [the record](#the-record) and of the pipeline that it prints may still change while the cycle is experimental. A later version may ask you to begin a new record.
 

@@ -53,7 +53,7 @@ describe('no run calls a chat (-051)', () => {
     assert.doesNotMatch(JSON.stringify(calls), /slack|teams|office\.com|webhook/i);
   });
   test('there is no adapter and no operation with which it could', () => {
-    assert.deepEqual(Object.keys(ADAPTERS), ['forge', 'facts', 'reader']);
+    assert.deepEqual(Object.keys(ADAPTERS), ['forge', 'facts', 'automation', 'reader']);
     assert.doesNotMatch(JSON.stringify(loadOperations()), /slack|teams|message|chat/i);
   });
 });
