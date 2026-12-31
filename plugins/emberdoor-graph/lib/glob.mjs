@@ -24,6 +24,8 @@ export function globMatch(pattern, rel) {
   if (pat.endsWith('/')) pat += '**';
   const want = pat.includes('/') ? pat.split('/') : ['**', pat];
   const got = rel.split('/');
+  const last = want.at(-1);
+  if (!/[*?]/.test(last) && last !== got.at(-1)) return false;
   let row = new Array(got.length + 1).fill(false);
   row[0] = true;
   for (const w of want) {

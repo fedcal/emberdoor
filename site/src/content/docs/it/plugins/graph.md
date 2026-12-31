@@ -46,6 +46,9 @@ Il primo numero è la distanza dalla modifica. Gli import vengono seguiti passo 
 nomina un file viene elencato e non seguito. Se la modifica cancella un file, gli import che puntano ancora lì compaiono come
 `target missing`.
 
+I file che dal nome sono test finiscono con `test`, e la prima riga li conta. Un fatto, un runbook, una decisione o un requisito
+che nomina uno dei file, o una cartella in cui si trova, è una riga `constrains` con il codice e il titolo di quel documento.
+
 Lo script del plugin dà le stesse risposte senza il kernel: `node scripts/graph.mjs --help`.
 
 ### Certo e possibile
@@ -65,13 +68,18 @@ per ultimo ciò che sta dietro e non lo conta mai come raggiunto. Su una riga `r
 | Comando | Risposta |
 |---|---|
 | `impact <file>...` | i file che la modifica raggiunge, dal più vicino; `-` legge i nomi dallo standard input |
+| `review-scope <commit>..<commit>` | che cosa aprire per rivedere un intervallo: i file cambiati, ciò che ne dipende direttamente, i loro test, i documenti che li nominano. La prima riga dà la lunghezza di ogni elenco; con `--budget` ogni elenco mostra le prime righe e il resto è contato. Uscita 1: un file cambiato non è nel grafo, perché è stato cancellato, è ignorato o non è stato letto, per esempio per le sue dimensioni |
 | `importers <file>`, `imports <file>` | gli import che entrano in un file o ne escono |
 | `path <a> <b>` | una catena di relazioni, la più corta, da un file a un altro |
 | `neighbours <file>` | che cosa sta a un passo, in entrambe le direzioni; `--depth` va più lontano |
 | `show <file>` | ogni relazione di un file, con i riferimenti di workflow, manifest e documenti |
 | `outline <file>` | i titoli di un file Markdown con le loro righe |
 | `find <testo>` | file, cartelle, pacchetti e titoli per nome |
-| `stats` | i conteggi per tipo, e i file importati da più altri |
+| `stats` | i conteggi per tipo, e i file importati da più altri; `--groups` dà file, relazioni e coesione di ogni gruppo |
+| `report` | cicli di import, file più importati, gruppi con più relazioni verso l'esterno, e documenti che nominano un percorso che non c'è |
+| `report --map` | i gruppi e che cosa porta dall'uno all'altro, entro `--budget` (2000 se non lo indichi) |
+| `export --format <formato>` | il grafo come `graphml`, `dot`, `mermaid` o `svg` sullo standard output |
+| `view` | scrive una pagina da aprire nel browser; serve un grafo salvato |
 | `status` | aggiornato o vecchio, che cosa è rimasto fuori e perché, che cosa ogni estrattore non vede |
 | `build` | salva il grafo; `--check` non scrive nulla ed esce con 1 e il primo percorso diverso |
 
@@ -105,6 +113,78 @@ could not measure: no import of src/worker.ts was found, and 1 place(s) that may
 next: search the text: git -C "/work/shop" grep --untracked -nF -e "worker"
 ```
 
+## I documenti che nominano i tuoi file
+
+I fatti e i runbook della cartella di stato, le decisioni in una cartella di nome `adr` o `decisions` e i requisiti il cui titolo
+o frontespizio comincia con `REQ-` vengono letti per i percorsi che nominano. `show`, `impact` e `review-scope` stampano il
+documento, il suo titolo e la riga; il testo resta dov'è, e non vi viene scritto nulla.
+
+```text title="I documenti di un file"
+docs/adr/0003-api.md:12  constrains  0003 One API (accepted)  [matched, through src/api/]
+docs/adr/0002-store.md:9  constrains  0002 One store (superseded)  [matched]
+packages/a/docs/adr/0001-pay.md:7  constrains  0001 Pay (status not read)  [possible: `src/pay.mjs` could be packages/a/src/pay.mjs or src/pay.mjs]
+```
+
+Dopo il titolo di una decisione c'è lo stato con cui cominciano il suo frontespizio, la riga `Status:` o il titolo `Status`, quando è una
+parola inglese per uno stato (proposed, draft, accepted, approved, rejected, deprecated, superseded, withdrawn, obsolete); altrimenti
+`status not read`, stato non letto. Un fatto con un ultimo giorno mostra `until` o, dopo quel giorno (UTC), `expired`. Un fatto sostituito da
+uno più recente non è segnalato.
+
+Un percorso è `[matched]` quando gli corrisponde un solo file o una sola cartella, a partire dalla cartella del documento o da una di
+quelle sopra. È `[possible]`, con ciò che potrebbe essere, quando ne corrispondono due, quando è solo la fine di un percorso più lungo, quando è un
+nome senza cartella che hanno più file, quando può essere parte di un nome più lungo (`my b.mjs`, `src/a,b.mjs`), e quando è un modello come `src/*.test.mjs` o `docs/<name>.md`. Un modello o un nome che corrisponde a più di 50
+file è contato in una sola nota e non elencato per ogni file. `status` conta le parole senza un file certo, e `report` nomina le prime
+dieci, insieme ai modelli che non corrispondono a nulla. Quando si è trovato solo un documento che forse nomina il file, il codice di uscita è 2.
+
+È provato solo che il percorso viene nominato. Apri il documento prima di basarti su di esso. Una decisione in un formato diverso da
+Markdown non viene letta come decisione: le risposte contano quei file, e una risposta vuota nomina quelli che contengono il percorso.
+
+## Strumenti per il modello
+
+Con il plugin attivo Claude Code avvia un server MCP locale, `graph`, con sette strumenti di sola lettura: `importers`, `imports`,
+`impact`, `path`, `outline`, `find` e `status`. Danno le stesse risposte dei comandi, dal grafo salvato, e non lo costruiscono, non
+salvano nulla e non inviano nulla. Ogni risposta comincia con una riga che dice se il grafo è aggiornato e quale cartella è stata letta:
+
+```text title="Prima riga di una risposta"
+fresh: true  tree: /work/shop
+```
+
+Controlla quella cartella. Una sessione che lavora in un'altra copia del progetto, come un agente nel suo worktree, avrebbe risposte
+sui file sbagliati: lì usa il comando. Un grafo mancante o non aggiornato è un errore, con il comando che lo costruisce.
+
+Nomi, descrizioni e schemi dei sette strumenti sono circa 600 token, stimati a quattro caratteri per token. Di norma Claude Code
+carica all'avvio solo i nomi e le istruzioni di un server, e una definizione
+[quando serve](https://code.claude.com/docs/en/mcp) (letto il 2026-12-31). Con il plugin spento non costano nulla.
+`emberdoor tokens` stampa la cifra dei tuoi plugin. Nessuna sessione con questi strumenti è stata
+confrontata con una senza, quindi del loro effetto sul costo del lavoro reale non si sa nulla.
+
+## Gruppi, mappa ed esportazioni
+
+Un gruppo è la cartella più vicina con il manifest di un pacchetto, altrimenti la cartella di primo livello. I gruppi dipendono solo
+dall'elenco dei file, quindi due costruzioni dello stesso albero danno gli stessi gruppi. La coesione è la quota di relazioni
+di un gruppo che restano al suo interno, e `n/a` dove non ce ne sono.
+
+`mermaid` e `svg` disegnano al massimo 60 nodi. Un grafo più grande, o `--groups`, dà il disegno dei gruppi, e il file lo dice.
+`graphml` e `dot` contengono ogni nodo e ogni relazione con tipo e base. Le esportazioni vengono confrontate con esempi salvati;
+non sono state aperte in Graphviz, in Mermaid o in un editor di grafi. Ogni file nomina che cosa il grafo non ha potuto leggere o seguire; i collegamenti possibili sono contati lì, non disegnati.
+
+## Vederlo nel browser
+
+`emberdoor graph view` scrive `view.html` accanto al grafo salvato e ne stampa il percorso. Apri il file: non servono né un server
+né la rete. La pagina stessa dice al browser di eseguire solo gli script che contiene e di non fare richieste.
+
+- **Il disegno** va da chi usa a ciò che è usato. Una linea tratteggiata è solo possibile.
+- **Gli elenchi** sotto il disegno contengono gli stessi riquadri e le stesse linee come testo, con il file e la riga che provano
+  ciascuna. Ogni voce è un pulsante che apre ciò che la tocca, quindi la pagina si usa anche senza mouse e senza il disegno.
+- **Cartelle e ricerca** arrivano a ogni file.
+
+Una cartella è disegnata solo quando un documento la nomina. Con più di 150 file, pacchetti, documenti e cartelle di questo tipo (`graph.viewNodeLimit`) la pagina si apre sui gruppi e lo dice. Una vista con più
+riquadri disegna i primi, dice quanti ne restano e li elenca tutti. La pagina è stata aperta in Chrome su macOS; altri browser e
+lettori di schermo non sono stati provati.
+
+La pagina contiene i nomi dei tuoi file: git la ignora, e decidi tu a chi darne una copia. Una costruzione non la scrive mai. È
+l'immagine di un momento, quindi ripeti `view` dopo una costruzione, e non mostra nulla di ciò che fanno gli agenti.
+
 ## Salvare il grafo, oppure no
 
 Con `--live` l'albero viene letto, la risposta viene data e nulla viene salvato. Funziona in qualsiasi repository.
@@ -135,6 +215,7 @@ In `.emberdoor/config.json`, sotto `graph`:
 | `aliases` | dal prefisso di un import a una cartella, per esempio `{ "@/": "src/" }`, per JavaScript e TypeScript. Rende certo un import che un tsconfig rende solo possibile |
 | `artifact` | `tracked` (predefinito) oppure `ignored` |
 | `queryBudget`, `queryDepth` | il valore predefinito di `--budget` e `--depth` |
+| `viewNodeLimit` | quanti riquadri contiene un disegno di `view`: 150 |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | i limiti: 1000000 byte per file, 20000 file, 60 secondi. Un progetto può abbassarli, non alzarli |
 
 ## Che cosa non viene mai letto
@@ -165,9 +246,13 @@ Ogni limite è mostrato da un test con quel nome in [`limits.test.mjs`](https://
 | Le classi Java dello stesso package si usano senza import, e quell'uso non è una relazione: una risposta vuota elenca i file del package che nominano la classe. | `Java classes of one package use each other without an import` |
 | Due percorsi diversi solo per maiuscole e minuscole sono due file, e un import con le maiuscole sbagliate viene contato come `similar-name`. Un sistema che non le distingue ne tiene uno solo, quindi il suo grafo è diverso da quello di Linux. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | I fine riga fanno parte del file. Un checkout che li riscrive dà un altro grafo: se il grafo è nel repository, fissali in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
+| Un gruppo segue i pacchetti dichiarati e le cartelle. Un sottosistema che attraversa più cartelle non viene trovato. | `a group follows declared packages and folders, so a subsystem across folders is not one` |
+| Un documento che nomina un percorso può essere superato, o nominarlo solo come esempio. | `a record that names a path is not proof that it rules the path or still holds` |
+| Un test si riconosce dal nome o dalla cartella. Un controllo chiamato in altro modo compare come un file qualsiasi. | `a test is known by its name, not by what it runs` |
 | Fuori da un repository git non si applicano regole di esclusione. | `outside a git repository no ignore rules apply` |
 
-Non affermiamo nulla su quanto spende una sessione con il grafo: nessuna esecuzione con un modello lo ha misurato.
+Nessun risparmio di token è stato misurato. Non affermiamo nulla su quanto spende una sessione con il grafo, perché nessuna
+esecuzione con un modello ha confrontato una sessione che lo usa e una che non lo usa.
 
 Due casi non sono nella tabella: `python -m <modulo>` in uno script di shell, e un import attraverso un
 collegamento con un altro nome, non sono seguiti, e il grafo esce comunque con 0, con un avviso e la ricerca di
@@ -188,7 +273,7 @@ seguito. È un'istruzione data a un agente, non un gate.
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `query-project-graph` | `/emberdoor-graph:query-project-graph impact <file>... \| importers\|imports\|show\|outline <file> \| path <a> <b> \| find <text> \| stats \| status \| build` | `/emberdoor-graph:query-project-graph impact src/orders.ts` |
+| `query-project-graph` | `/emberdoor-graph:query-project-graph impact <file>... \| importers\|imports\|show\|outline <file> \| path <a> <b> \| find <text> \| review-scope <a>..<b> \| report [--map] \| stats \| status \| build` | `/emberdoor-graph:query-project-graph impact src/orders.ts` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|

@@ -75,6 +75,15 @@ describe('emberdoor-workflow assets', () => {
     for (const needed of ['WebSearch', 'WebFetch', 'mcp__plugin_emberdoor-core_emberdoor__blackboard_write']) assert.ok(tools.includes(needed), needed);
   });
 
+  test('the reviewer scopes from the project graph when it answers and by hand when it does not (M108)', () => {
+    const [step] = /^1\. \*\*Scope\.\*\*[\s\S]*?(?=\n2\. )/m.exec(read('agents', 'code-reviewer.md'));
+    const [, command] = /`(emberdoor graph [^`]+)`/.exec(step);
+    assert.equal(command, 'emberdoor graph review-scope <base>..<head> --live --budget 1500');
+    const cli = fs.readFileSync(path.join(PLUGIN, '..', 'emberdoor-graph', 'lib', 'cli.mjs'), 'utf8');
+    for (const word of ["'review-scope':", "'--live':", "'--budget':"]) assert.ok(cli.includes(word), `${word} is still there`);
+    for (const said of ['Exit 0:', 'rows are not listed', 'Exit 1: a changed file is not in the graph, because it was deleted, is ignored or was not read', 'Exit 2, or no such command: scope by hand', 'not proof']) assert.ok(step.replace(/\s+/g, ' ').includes(said), said);
+  });
+
   test('no text claims a mechanism that does not exist', () => {
     const absent = /plan lint|disciplines\.|emberdoor review-package|test-bisect|failed-fix counter|design gate/i;
     for (const [name, text] of everyText()) assert.ok(!absent.test(text), name);

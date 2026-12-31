@@ -6,6 +6,8 @@
 import { tokenize } from './lex.mjs';
 import { redact } from './redact.mjs';
 import { javaImports, pythonImports } from './extract-langs.mjs';
+import { outsideComments } from './comments.mjs';
+import { records } from './records.mjs';
 
 /** `bin/www`, `configure`: the first line says whether it is source, see `readers`. */
 const noEnding = (rel) => !/\.[^/]*$/.test(rel);
@@ -37,13 +39,17 @@ export const EXTRACTORS = Object.freeze([
     blind: 'meaning; links a site generator builds; underlined (setext) headings; imports inside MDX',
   },
   {
+    id: 'records', version: '2', tier: 1, handles: (rel) => /\.(?:md|mdx|markdown)$/i.test(rel),
+    blind: 'whether a record still holds, beyond the status it states and the last day of a fact, or rules the file it names; a fact that a later one replaces; a record that names no path; records kept in a tracker, a wiki or JSON; decisions outside a folder called adr or decisions, or without a number; requirements whose heading or front matter does not start with REQ-',
+  },
+  {
     id: 'yaml', version: '1', tier: 1, handles: (rel) => /\.ya?ml$/i.test(rel),
     blind: 'values assembled at run time; anything that is not the path of an existing file',
   },
 ]);
 
 /** What each extractor runs on the text of a file. `fs` reads nothing. */
-export const RUN = Object.freeze({ 'js-imports': jsImports, 'python-imports': pythonImports, 'java-imports': javaImports, 'json-manifest': jsonManifest, markdown, yaml });
+export const RUN = Object.freeze({ 'js-imports': jsImports, 'python-imports': pythonImports, 'java-imports': javaImports, 'json-manifest': jsonManifest, markdown, records: (...a) => records(...a), yaml });
 
 /** The extractors that read a file, by its name and, when that has no ending, by its first line. */
 export const readers = (rel, text) => EXTRACTORS.filter((x) => x.id !== 'fs' && x.handles(rel) && (!noEnding(rel) || FIRST_LINE[x.id].test((text ?? '').slice(0, 200).split('\n')[0])));
@@ -281,25 +287,6 @@ const fenceOf = (line) => { const m = FENCE.exec(line); return m && { mark: m[1]
 /** A path is not longer than this, and a heading is not read further. */
 const MAX_TARGET = 1000;
 const MAX_HEADING = 4000;
-
-/**
- * The part of a line outside HTML comments, and whether a comment is still open after it. A comment
- * mark inside backticks is text.
- */
-function outsideComments(line, open) {
-  const masked = line.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length));
-  let text = '';
-  let at = 0;
-  let inside = open;
-  while (at < line.length) {
-    const mark = (inside ? line : masked).indexOf(inside ? '-->' : '<!--', at);
-    if (mark === -1) { if (!inside) text += line.slice(at); break; }
-    if (!inside) text += line.slice(at, mark);
-    at = mark + (inside ? 3 : 4);
-    inside = !inside;
-  }
-  return { text, open: inside };
-}
 
 /**
  * Headings with the line range each opens, and every path the text points at. Front matter, HTML

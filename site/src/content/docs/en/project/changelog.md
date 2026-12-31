@@ -92,8 +92,16 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
   release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
   `rollback` field takes a closed list of values. The workflows have not run on GitHub.
-- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python`, with
-  their checks and pipeline templates, and the agent `react-next-engineer`.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python` in
+  `emberdoor-dev`, run by `emberdoor stacks check`, and the agent `react-next-engineer`. Each pack reads files and
+  starts nothing; what cannot be told exits 2. Go reads the `toolchain` line and the report of `govulncheck` with the
+  exit code of its run; Python the build table, the version cap, unpinned requirements, possible unsafe loads and how
+  the package is published; .NET nullable, the NuGet audit settings and the last restore. React and Next.js reads
+  secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is done, image and Server Action settings
+  and a dated list of advisories; a check that reads code by its text is never a pass.
+- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
+  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
+  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 - **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
   `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
   is no decision to read.
@@ -125,6 +133,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   and what followed a gate question is recorded.
 - **Two checks of the validator.** A pricing change needs all five records it owes, and no business check may hold a
   rate, a threshold or a deadline as a literal.
+- **The project graph, second part (M108).** Links from facts, runbooks, decisions and requirements to the paths they
+  constrain, grouping, `emberdoor graph impact`, `graph review-scope` for a reviewer, a local page with a text
+  equivalent, `graph report --map`, and the size of the plugins' MCP tools in `emberdoor tokens`. No saving of tokens
+  has been measured.
 
 ### Changed
 
@@ -253,17 +265,6 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Added
 
-- **Stack packs for Go, Python and .NET** in `emberdoor-dev`, run by `emberdoor stacks check`. Each reads files and
-  starts nothing; what cannot be told exits 2. Go: the `toolchain` line, and the report of `govulncheck` with the exit
-  code of its run (`govulncheck.exit`). Python: the build table, a cap on `requires-python`, unpinned requirements,
-  possible unsafe loads and how the package is published. .NET: nullable, the NuGet audit settings and what the last
-  restore said.
-- **A stack pack for React and Next.js.** Secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is
-  done, image and Server Action settings, and the critical and high advisories listed in
-  `references/react-advisories.json` on the date written there. A check that reads code by its text is never a pass.
-- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
-  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
-  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 - **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
   `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
   (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which

@@ -8,6 +8,7 @@
   ],
   "ownLanguage": [".go", ".rs", ".kt", ".kts", ".scala", ".groovy", ".cs", ".fs", ".vb", ".rb", ".php", ".swift", ".dart", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".m", ".mm", ".ex", ".exs", ".erl", ".clj", ".lua", ".pl", ".r", ".jl", ".hs", ".ml", ".proto", ".tf"],
   "notCode": [".md", ".markdown", ".txt", ".rst", ".adoc", ".json", ".jsonc", ".json5", ".jsonl", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".conf", ".properties", ".xml", ".csv", ".tsv", ".svg", ".lock", ".log", ".map", ".snap", ".patch", ".diff"],
+  "tests": ["**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/test/**", "**/tests/**", "**/e2e/**", "**/test_*.py", "**/*_test.py", "**/*Test.java", "**/*Tests.java", "**/*IT.java"],
   "settings": { "endings": [".json", ".jsonc", ".json5", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".conf", ".properties", ".xml"], "names": ["dockerfile", "containerfile", "makefile", "gnumakefile", "justfile", "procfile", "jenkinsfile", "rakefile", "vagrantfile"] },
   "importedFrom": {
     ".py": [".py", ".pyi", ".pyx", ".ipynb"], ".pyi": [".py", ".pyi", ".pyx", ".ipynb"],

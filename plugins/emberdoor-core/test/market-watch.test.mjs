@@ -6,7 +6,8 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareSnapshots, readList, readPage, takeSnapshot, watch } from '../../../scripts/market-watch.mjs';
+import { compareSnapshots, readList, takeSnapshot, watch } from '../../../scripts/market-watch.mjs';
+import { readPage } from '../../../scripts/lib/read-page.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const LIST = {

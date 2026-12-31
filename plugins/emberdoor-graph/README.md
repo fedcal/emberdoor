@@ -57,7 +57,7 @@ This plugin ships no agents.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-graph:query-project-graph impact <file>... \| importers\|imports\|show\|outline <file> \| path <a> <b> \| find <text> \| stats \| status \| build` | Answer "what depends on this file", "what does this change touch", "what does this file import" and "where is this file or heading" from a graph of the project's files that is checked to be fresh, with the file and line behind every edge. | project tree -> graph.v1 -> lines with path:line |
+| `/emberdoor-graph:query-project-graph impact <file>... \| importers\|imports\|show\|outline <file> \| path <a> <b> \| find <text> \| review-scope <a>..<b> \| report [--map] \| stats \| status \| build` | Answer "what depends on this file", "what does this change touch", "what does this file import" and "where is this file or heading" from a graph of the project's files that is checked to be fresh, with the file and line behind every edge. | project tree -> graph.v1 -> lines with path:line |
 <!-- gen:skills:end -->
 
 ## Hooks

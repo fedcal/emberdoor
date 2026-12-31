@@ -16,7 +16,7 @@ import path from 'node:path';
 import { builtinModules } from 'node:module';
 
 /** Raised when a rule below changes: what an earlier build resolved is then not taken over (lib/incremental.mjs). */
-export const RESOLVER = '4';
+export const RESOLVER = '5';
 
 const BUILTINS = new Set(builtinModules);
 const JS_FIRST = ['.js', '.mjs', '.cjs', '.jsx', '.json', '.ts', '.tsx', '.mts', '.cts', '.d.ts'];
@@ -262,10 +262,10 @@ export function manifests(records) {
   };
 }
 
-/** A path written in a document or a workflow: an existing file, root-relative or relative to it. */
-export function resolveLink(from, target, files) {
+/** A path written in a document or a workflow: an existing file, relative to it or, unless `near`, to the root. */
+export function resolveLink(from, target, files, { near = false } = {}) {
   let t = before(target, /[#?]/).replace(/:\d+(?:-\d+)?$/, '');
   try { t = decodeURIComponent(t); } catch { /* not percent-encoded */ }
   if (!t || /^[A-Za-z][A-Za-z0-9+.-]+:/.test(t) || t.startsWith('/') || t.startsWith('~')) return null;
-  return [join(path.posix.dirname(from), t), join('.', t)].find((p) => p !== null && p !== from && files.has(p)) ?? null;
+  return [join(path.posix.dirname(from), t), ...(near ? [] : [join('.', t)])].find((p) => p !== null && p !== from && files.has(p)) ?? null;
 }

@@ -174,7 +174,7 @@
             "async": true,
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/permission-denied.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/permission-outcome.mjs"
             ]
           }
         ]
@@ -189,7 +189,7 @@
             "async": true,
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/permission-denied.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/permission-outcome.mjs"
             ]
           }
         ]
@@ -307,7 +307,7 @@
             "timeout": 10,
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/permission-denied.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/permission-outcome.mjs"
             ]
           }
         ]

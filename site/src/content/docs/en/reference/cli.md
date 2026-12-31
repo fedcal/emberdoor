@@ -311,7 +311,7 @@ a `finding.v1` with its rule id, fingerprint, layer and source kind.
 Exit 0 says no known pattern was found and nothing met was left unread, not that the tree is safe; 1 is a finding at or above the threshold, 2 could not measure: something was skipped or
 unreadable, nothing to scan was found, or the command could not run, a usage error included. Decision
 files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
-`emberdoor doctor --security` runs the same scanner with the same options. It is a first slice (M96): no tested SARIF schema validation, no run on
+`emberdoor doctor --security` runs the same scanner with the same options. It is a first slice (M96): its SARIF output is checked against the official schema in CI only, no run on
 Windows, and its exit-code box awaits an independent review. See [Scan your agent configuration](/en/how-to/scan-agent-surface/).
 
 ## `emberdoor inventory`
@@ -502,6 +502,7 @@ gate events: 7
 warned: 1
   read-before-write: 1
 auto-mode classifier denied: 1, approved: 0, timeout: 0
+after a question approved: 1, unknown: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Emberdoor gate id. The id is never printed.
 ```
@@ -517,6 +518,7 @@ The output is built from an allow-list; it is not the log with fields removed.
 | `total`, `gate events` | sums of the rows |
 | `warned` | `gate_warned` events: a gate that warned and let the call through, one line per built-in gate id. Not part of `gate events` |
 | `auto-mode classifier` | `gate_decision` events, by their `decision`: `denied`, `approved` or `timeout`. The decision was Claude Code's, not a gate's |
+| `after a question` | what followed a gate's question. `approved`: the call ran. `unknown`: the session ended and no run was seen; it may have been refused, never answered, or be running still. Claude Code tells no hook how a person answered, so no refusal by a person is counted. When a run is reported later, `approved` takes the place of `unknown` |
 | `malformed lines` | lines that are not a JSON object. They are counted and never printed |
 
 **What it never prints.** Those fields (`kind`, `gate`, `decision`) are the only ones the command reads from an event, so
@@ -547,7 +549,8 @@ reach your terminal, because no text from the log is ever echoed.
     "rules": [{ "id": "read-before-write", "warned": 1 }],
     "other": 0
   },
-  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 },
+  "afterQuestion": { "approved": 1, "unknown": 0 }
 }
 ```
 

@@ -89,8 +89,8 @@ test('impact goes on through a possible link, and marks every line after it', ()
   assert.equal(r.code, 0);
   assert.match(r.lines[0], /^1 file\(s\) reached from src\/x\.py, and 2 possibly$/);
   assert.match(r.text, /^1 {2}src\/w\.py:1 {2}imports {2}src\/x\.py {2}\[matched\]$/m);
-  assert.match(r.text, /^1 {2}tests\/t\.py:1 {2}imports {2}src\/x\.py {2}\[possible: .*\]$/m);
-  assert.match(r.text, /^2 {2}tests\/v\.py:1 {2}imports {2}tests\/t\.py {2}\[matched, after a possible link\]$/m);
+  assert.match(r.text, /^1 {2}tests\/t\.py:1 {2}imports {2}src\/x\.py {2}\[possible: .*\] test$/m);
+  assert.match(r.text, /^2 {2}tests\/v\.py:1 {2}imports {2}tests\/t\.py {2}\[matched, after a possible link\] test$/m);
 });
 
 test('possible links stand beside the certain ones, in the text and apart in --json', () => {

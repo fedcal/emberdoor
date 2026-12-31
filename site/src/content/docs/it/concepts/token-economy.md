@@ -162,12 +162,18 @@ I meccanismi qui sopra sono pensati per far risparmiare token; il risparmio non 
 emberdoor tokens --budget
 ```
 
-Misura due cose e confronta ciascuna con un tetto:
+Misura due cose e confronta ciascuna con un tetto, e ne riporta una terza che non ne ha:
 
 | Cifra | Tetto | Misurata il 2026-12-31 | Esito |
 |---|---:|---:|---|
 | **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 35.900 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 30.900** con tutto abilitato; entro il tetto con il solo kernel |
 | **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
+| **Strumenti MCP**: nomi, descrizioni e schemi degli strumenti dei server MCP dei plugin | nessuno | il 2026-12-31 circa 1.500 con `emberdoor-core`, e circa 600 in più con `emberdoor-graph` | riportata |
+
+Per la terza cifra il comando avvia ogni server e gli chiede i suoi strumenti. Di norma Claude Code carica all'avvio di una sessione solo i
+nomi degli strumenti e le istruzioni di un server, e una descrizione
+[quando serve](https://code.claude.com/docs/en/mcp) (letto il 2026-12-31), quindi la cifra non è sommata alla prima. Un plugin spento non
+aggiunge nulla. `emberdoor tokens` stampa la stessa cifra.
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa
@@ -220,7 +226,7 @@ lì il superamento è un avviso, non un errore.
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. Tutte le cifre della prima colonna sono state lette il 2026-12-31.
+quando supera l'1% della finestra di contesto del modello. Gli strumenti MCP non sono in nessuna delle due colonne: hanno una cifra loro. Tutte le cifre della prima colonna sono state lette il 2026-12-31.
 
 ## Che cosa viene registrato
 

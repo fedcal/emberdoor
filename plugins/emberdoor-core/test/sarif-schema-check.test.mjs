@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { problems } from '../../../scripts/lib/draft04.mjs';
-import { checkOutput, SCHEMA_SHA256, SCHEMA_URL } from '../../../scripts/check-sarif-schema.mjs';
+import { checkOutput, SCHEMA_SHA256, SCHEMA_URL, WAITS_MS } from '../../../scripts/check-sarif-schema.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SCHEMA = JSON.stringify({
@@ -16,7 +16,7 @@ const SCHEMA = JSON.stringify({
 });
 const sha256 = createHash('sha256').update(SCHEMA).digest('hex');
 const good = { name: 'good', text: JSON.stringify({ version: '2.1.0', runs: [{ tool: {} }] }) };
-const run = (over = {}) => checkOutput({ files: [good], sha256, read: async () => SCHEMA, ...over });
+const run = (over = {}) => checkOutput({ files: [good], sha256, read: async () => SCHEMA, wait: async () => {}, ...over });
 
 describe('the check', () => {
   test('valid output is 0, output against the schema is 1 and says where', async () => {
@@ -35,6 +35,24 @@ describe('the check', () => {
     }
   });
 
+  test('a site that does not answer is asked three times, with short waits, and then it is not measured', async () => {
+    let asked = 0;
+    const waited = [];
+    const wait = async (ms) => { waited.push(ms); };
+    const after = (n) => async () => { asked += 1; if (asked < n) throw new Error('HTTP 503'); return SCHEMA; };
+    assert.equal((await run({ read: after(3), wait })).code, 0);
+    assert.deepEqual([asked, waited], [3, WAITS_MS]);
+    asked = 0;
+    const gone = await run({ read: after(9), wait });
+    assert.deepEqual([asked, gone.code], [3, 2]);
+    assert.match(gone.lines.join('\n'), /not measured: .* did not answer in 3 tries \(HTTP 503\).*says nothing about the output/);
+    assert.ok(WAITS_MS.reduce((a, b) => a + b, 0) <= 30_000);
+    // Another file at the address is an answer: asking again would not change it.
+    asked = 0;
+    await run({ read: async () => { asked += 1; return `${SCHEMA} `; }, wait });
+    assert.equal(asked, 1);
+  });
+
   test('a keyword that the validator does not know is not measured, never a pass', async () => {
     const other = '{"type":"object","dependencies":{}}';
     const r = await run({ read: async () => other, sha256: createHash('sha256').update(other).digest('hex') });
@@ -44,9 +62,11 @@ describe('the check', () => {
   test('the address names one version, and CI runs the check without letting it pass on failure', () => {
     assert.match(SCHEMA_URL, /^https:\/\/docs\.oasis-open\.org\/.*\/v2\.1\.0\/errata01\/os\//);
     assert.match(SCHEMA_SHA256, /^[0-9a-f]{64}$/);
-    const step = /- name: SARIF output[\s\S]*?(?=\n {6}(?:- |#))/.exec(fs.readFileSync(path.join(REPO, '.github', 'workflows', 'validate.yml'), 'utf8').replace(/\r\n/g, '\n'))[0];
-    assert.match(step, /check-sarif-schema\.mjs/);
-    assert.doesNotMatch(step, /continue-on-error|check-sarif-schema\.mjs.*\|\|/);
+    const steps = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'validate.yml'), 'utf8').replace(/\r\n/g, '\n').split(/\n {6}(?=- )/);
+    const step = steps.filter((s) => s.includes('check-sarif-schema.mjs'));
+    assert.equal(step.length, 1, 'a step of its own');
+    assert.doesNotMatch(step[0], /continue-on-error|\|\||emberdoor\.mjs scan/);
+    assert.match(steps[steps.indexOf(step[0]) - 1], /--format sarif/);
   });
 });
 

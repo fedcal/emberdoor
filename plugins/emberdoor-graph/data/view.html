@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{policy}}">
+<title>Project graph</title>
+<style>
+:root { color-scheme: light dark; --page: #f7f8fa; --panel: #ffffff; --text: #1c2430; --soft: #4b5768; --edge: #7b8798; --line: #c9d0da; --mark: #0b57b7; }
+@media (prefers-color-scheme: dark) { :root { --page: #12161c; --panel: #1b212a; --text: #e8ecf2; --soft: #b3bdca; --edge: #8a96a8; --line: #3a4453; --mark: #8ab8ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+header, main { max-width: 90rem; margin: 0 auto; padding: 1rem; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .5rem; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.2rem; } h3 { font-size: 1rem; margin-top: 1rem; }
+p { margin: 0 0 .5rem; max-width: 75ch; }
+main { display: grid; gap: 1rem; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; min-width: 0; }
+button, input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: .25rem; padding: .3rem .6rem; min-height: 2rem; max-width: 100%; }
+button { cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+button:hover, button[aria-pressed="true"] { border-color: var(--mark); color: var(--mark); }
+button[aria-pressed="true"] { font-weight: 600; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+input { width: 100%; }
+label { display: block; font-weight: 600; margin-bottom: .25rem; }
+ul { list-style: none; margin: .25rem 0; padding: 0; }
+li { padding: .15rem 0; overflow-wrap: anywhere; }
+li ul, details details, details > ul { margin-left: 1rem; }
+header li { list-style: disc; margin-left: 1.2rem; }
+summary { cursor: pointer; padding: .2rem 0; overflow-wrap: anywhere; }
+#limit { border-left: 4px solid var(--mark); padding-left: .75rem; }
+#drawn { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: .25rem; }
+svg { display: block; }
+.box { cursor: pointer; }
+.box rect { fill: var(--panel); stroke: var(--edge); }
+.box text { fill: var(--text); font: 12px ui-monospace, monospace; }
+.box.on rect { stroke: var(--mark); stroke-width: 2.5; }
+.line { fill: none; stroke: var(--edge); }
+.line.possible { stroke-dasharray: 5 4; }
+.line.on { stroke: var(--mark); stroke-width: 2.5; }
+#to path { fill: var(--edge); }
+.kind { color: var(--soft); }
+@media (min-width: 64rem) { main { grid-template-columns: 20rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; } #shown { grid-column: 2; grid-row: 1 / span 3; } }
+</style>
+</head>
+<body>
+<header>
+<h1>Project graph</h1>
+<p>{{counts}}</p>
+{{limit}}<details{{open}}>
+<summary>What this page may not show</summary>
+<ul>
+{{notes}}
+</ul>
+</details>
+<noscript><p>The graph is drawn and listed by a script inside this file, and scripts are off.</p></noscript>
+</header>
+<main data-view="{{view}}">
+<section aria-labelledby="views-title">
+<h2 id="views-title">Views</h2>
+<button type="button" data-key="groups">Groups of files</button>
+<button type="button" data-key="all">Files, packages and records</button>
+</section>
+<section aria-labelledby="search-title">
+<h2 id="search-title">Search</h2>
+<label for="search">Part of a path or a name</label>
+<input id="search" type="search" autocomplete="off" spellcheck="false">
+<p id="found" role="status"></p>
+<ul id="hits"></ul>
+</section>
+<section aria-labelledby="tree-title">
+<h2 id="tree-title">Folders</h2>
+<div id="tree"></div>
+</section>
+<section id="shown" aria-labelledby="title">
+<h2 id="title" tabindex="-1"></h2>
+<p id="left"></p>
+<p>An arrow goes from what uses to what is used. A dashed line is only possible. Everything drawn is also listed below, and each entry opens what touches it.</p>
+<div id="drawn" role="region" aria-label="Drawing, the same as the lists below" tabindex="0">
+<svg id="drawing" aria-hidden="true"><defs><marker id="to" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs><g id="lines"></g><g id="boxes"></g></svg>
+</div>
+<h3 id="entries-title"></h3>
+<ul id="entries" aria-labelledby="entries-title"></ul>
+<h3 id="edges-title"></h3>
+<ul id="edges" aria-labelledby="edges-title"></ul>
+</section>
+</main>
+<div hidden><svg><g class="box"><title></title><rect rx="4"/><text/></g><path class="line" marker-end="url(#to)"/></svg></div>
+<script type="application/json" id="data">{{data}}</script>
+<script id="model">
+/** What each view shows. Touches no page, so a test runs it as it is. */
+const model = ({ nodes, edges, groups, links, possible, folders: named, between, wide, limit }) => {
+  const [KIND, NAME, PATH, LINE] = [0, 1, 2, 3];
+  const textOf = (i) => { const n = nodes[i]; return n[KIND] === 'heading' ? `${n[PATH]} line ${n[LINE]}: ${n[NAME]}` : n[KIND] === 'file' || n[KIND] === 'directory' ? n[PATH] : n[NAME]; };
+  const nodeBox = (i) => ({ key: `node:${i}`, text: textOf(i), kind: nodes[i][KIND] });
+  const groupBox = (i) => ({ key: `group:${i}`, text: groups[i][0], kind: `${groups[i][2].length} files` });
+  const proven = edges.map(([from, to, kind, basis, path, line]) => ({ from, to, kind, text: `${textOf(from)} ${kind} ${textOf(to)} [${basis}], ${path} line ${line}` }));
+  const maybe = possible.map(([from, to, line, why, kind, path]) => ({ from, to, kind, possible: true, text: `${textOf(from)} ${kind} ${textOf(to)} [possible: ${why}], ${path} line ${line}` }));
+  // A name or a pattern of a record that fits too many files to have a line for each.
+  const open = wide.map(([from, text]) => ({ from, possible: true, text: `${textOf(from)} constrains [possible], ${text}` }));
+  const every = [...proven, ...maybe];
+  const inside = new Map(edges.flatMap(([from, to, kind]) => (kind === 'contains' && nodes[from][KIND] === 'directory' ? [[to, from]] : [])));
+
+  const drawn = new Set(named);
+
+  /** `ids` are drawn as far as the limit goes; the lists hold all of them. Lines point at places in `boxes`, or at none. */
+  const show = (title, ids, box, lines) => {
+    const drawn = ids.slice(0, limit);
+    const at = new Map(drawn.map((id, i) => [id, i]));
+    return {
+      title, entries: ids.map(box), boxes: drawn.map(box), lines: lines.map((l) => ({ ...l, from: at.get(l.from), to: at.get(l.to) })),
+      left: ids.length > drawn.length ? `The drawing has ${drawn.length} of ${ids.length} boxes. The lists have all of them.` : '',
+      none: `none was found in what was read${wide.length ? `; ${wide.length} name(s) or pattern(s) of records fit too many files to be listed for each, and stand in the list of all files` : ''}`,
+    };
+  };
+  const among = (ids) => { const set = new Set(ids); return [...every.filter((l) => set.has(l.from) && set.has(l.to)), ...open.filter((l) => set.has(l.from))]; };
+  const view = (key) => {
+    const [what, index] = key.split(':');
+    const i = Number(index);
+    if (what === 'group' && groups[i]) return show(`Group ${groups[i][0]}`, groups[i][2], nodeBox, among(groups[i][2]));
+    if (what === 'node' && nodes[i]) {
+      const above = new Set();
+      for (let at = inside.get(i); at !== undefined; at = inside.get(at)) above.add(at);
+      const lines = [...every.filter((l) => l.from === i || l.to === i || (l.kind === 'constrains' && above.has(l.to))), ...open.filter((l) => l.from === i)];
+      return show(`${textOf(i)}, and what touches it`, [...new Set([i, ...lines.flatMap((l) => (l.to === undefined ? [l.from] : [l.from, l.to]))])], nodeBox, lines);
+    }
+    if (what === 'all') {
+      const ids = nodes.flatMap((n, k) => (n[KIND] === 'heading' || (n[KIND] === 'directory' && !drawn.has(k)) ? [] : [k]));
+      return show('Files, packages and records', ids, nodeBox, among(ids));
+    }
+    return show('Groups of files', groups.map((g, k) => k), groupBox, links.map(([from, to, count, path, line]) => ({ from, to, text: `${groups[from][0]} uses ${groups[to][0]}: ${count} edge(s), the first at ${path} line ${line}` })).concat(between.map(([from, to, name, what, count, path, line]) => ({ from, to: to ?? undefined, possible: !what.endsWith(' name'), text: `${groups[from][0]}: ${count} ${what} ${to === null ? name : groups[to][0]}, the first at ${path} line ${line}` }))));
+  };
+
+  const folders = new Map([['', { folders: new Set(), files: [] }]]);
+  const folderAt = (path) => {
+    if (!folders.has(path)) {
+      folders.set(path, { folders: new Set(), files: [] });
+      folderAt(path.slice(0, Math.max(0, path.lastIndexOf('/')))).folders.add(path);
+    }
+    return folders.get(path);
+  };
+  nodes.forEach((n, i) => { if (n[KIND] === 'file') folderAt(n[PATH].slice(0, Math.max(0, n[PATH].lastIndexOf('/')))).files.push(nodeBox(i)); });
+  const folder = (path) => ({ folders: [...folders.get(path).folders], files: folders.get(path).files });
+
+  const search = (text, most = 50) => {
+    const wanted = text.trim().toLowerCase();
+    const ids = wanted ? nodes.flatMap((n, i) => (`${n[PATH] || ''}\n${n[NAME]}`.toLowerCase().includes(wanted) ? [i] : [])) : [];
+    return { total: ids.length, found: ids.slice(0, most).map(nodeBox) };
+  };
+
+  /** Columns: who uses stands left of what is used. A cycle is cut where the walk meets it. Boxes with no line come last. */
+  const layout = ({ boxes, lines }, { wide = 230, high = 30, across = 70, down = 14, edge = 16 } = {}) => {
+    const out = boxes.map(() => new Set());
+    const touched = new Set();
+    for (const { from, to } of lines) if (from !== undefined && to !== undefined && from !== to) { out[from].add(to); touched.add(from).add(to); }
+    const rank = new Map();
+    const walk = (i) => {
+      if (rank.has(i)) return rank.get(i);
+      rank.set(i, 0);
+      const r = Math.max(0, ...[...out[i]].map((j) => walk(j) + 1));
+      rank.set(i, r);
+      return r;
+    };
+    touched.forEach(walk);
+    const top = Math.max(-1, ...rank.values());
+    const columns = Array.from({ length: top + 1 }, () => []);
+    const alone = [];
+    boxes.forEach((b, i) => (touched.has(i) ? columns[top - rank.get(i)] : alone).push(i));
+    const tall = Math.max(12, ...columns.map((c) => c.length));
+    for (let k = 0; k < alone.length; k += tall) columns.push(alone.slice(k, k + tall));
+    const at = [];
+    columns.forEach((c, x) => c.forEach((i, y) => { at[i] = { x: edge + x * (wide + across), y: edge + y * (high + down) }; }));
+    return { at, wide, high, width: 2 * edge + columns.length * (wide + across) - across, height: 2 * edge + Math.max(1, ...columns.map((c) => c.length)) * (high + down) - down };
+  };
+  return { view, search, folder, layout };
+};
+</script>
+<script id="page">
+const get = (id) => document.getElementById(id);
+const main = document.querySelector('main');
+const graph = model(JSON.parse(get('data').textContent));
+const [boxStamp, lineStamp] = [document.querySelector('[hidden] .box'), document.querySelector('[hidden] .line')];
+const LETTERS = 30;
+const ROWS = 200;
+
+const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const open = (key) => { location.hash = key; };
+const entry = (b) => el('li', {}, el('button', { type: 'button', onclick: () => open(b.key) }, b.text), el('span', { className: 'kind' }, ` ${b.kind}`));
+
+/** Long lists come in parts: a page with every line of a big project would not scroll. */
+function fill(list, rows, make) {
+  list.replaceChildren();
+  const add = (start) => {
+    const items = rows.slice(start, start + ROWS).map(make);
+    list.append(...items);
+    if (rows.length > start + ROWS) {
+      const next = el('li', {}, el('button', { type: 'button', onclick: () => { next.remove(); add(start + ROWS).tabIndex = -1; } }, `Show ${Math.min(ROWS, rows.length - start - ROWS)} more of ${rows.length - start - ROWS}`));
+      list.append(next);
+    }
+    if (start) { items[0].tabIndex = -1; items[0].focus(); }
+    return items[0];
+  };
+  if (rows.length) add(0);
+}
+
+function draw(shown) {
+  const { at, wide, high, width, height } = graph.layout(shown);
+  const svg = get('drawing');
+  for (const [name, value] of Object.entries({ width, height, viewBox: `0 0 ${width} ${height}` })) svg.setAttribute(name, value);
+  const pairs = new Map();
+  for (const l of shown.lines) if (l.from !== undefined && l.to !== undefined && l.from !== l.to) { const k = `${l.from} ${l.to}`; pairs.set(k, { ...l, possible: l.possible && (pairs.get(k)?.possible ?? true) }); }
+  const lines = [...pairs.values()].map((l) => {
+    const path = lineStamp.cloneNode();
+    const [a, b] = [at[l.from], at[l.to]];
+    const [x1, y1, x2, y2] = [a.x + wide, a.y + high / 2, b.x, b.y + high / 2];
+    const bend = x2 > x1 ? (x2 - x1) / 2 : 40;
+    path.setAttribute('d', `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);
+    path.classList.toggle('possible', Boolean(l.possible));
+    return { path, ends: [l.from, l.to] };
+  });
+  const boxes = shown.boxes.map((b, i) => {
+    const box = boxStamp.cloneNode(true);
+    const [title, rect, text] = box.children;
+    const letters = [...b.text];
+    title.textContent = `${b.text} (${b.kind})`;
+    text.textContent = letters.length > LETTERS ? `…${letters.slice(1 - LETTERS).join('')}` : b.text;
+    for (const [name, value] of Object.entries({ x: at[i].x, y: at[i].y, width: wide, height: high })) rect.setAttribute(name, value);
+    text.setAttribute('x', at[i].x + 8);
+    text.setAttribute('y', at[i].y + 20);
+    box.addEventListener('click', () => open(b.key));
+    const light = (on) => () => { box.classList.toggle('on', on); for (const l of lines) if (l.ends.includes(i)) l.path.classList.toggle('on', on); };
+    box.addEventListener('mouseenter', light(true));
+    box.addEventListener('mouseleave', light(false));
+    return box;
+  });
+  get('lines').replaceChildren(...lines.map((l) => l.path));
+  get('boxes').replaceChildren(...boxes);
+}
+
+function show(key, focus) {
+  const shown = graph.view(key);
+  main.dataset.view = key;
+  get('title').textContent = shown.title;
+  get('left').textContent = shown.left;
+  get('entries-title').textContent = `Entries (${shown.entries.length})`;
+  get('edges-title').textContent = shown.lines.length ? `Edges (${shown.lines.length})` : `Edges: ${shown.none}`;
+  fill(get('entries'), shown.entries, entry);
+  fill(get('edges'), shown.lines, (l) => el('li', {}, l.text));
+  draw(shown);
+  get('drawn').scrollTo(0, 0);
+  for (const b of document.querySelectorAll('[data-key]')) b.setAttribute('aria-pressed', String(b.dataset.key === key));
+  if (focus) get('title').focus();
+}
+
+/** A folder is filled when it is opened. */
+function branch(path) {
+  const { folders, files } = graph.folder(path);
+  const list = el('ul');
+  fill(list, files, entry);
+  return [...folders.map((f) => {
+    const d = el('details', {}, el('summary', {}, f.slice(path ? path.length + 1 : 0)));
+    d.addEventListener('toggle', () => { if (d.open && d.children.length === 1) d.append(...branch(f)); });
+    return d;
+  }), list];
+}
+
+const first = main.dataset.view;
+const wanted = () => location.hash.slice(1) || first;
+addEventListener('hashchange', () => show(wanted(), true));
+for (const b of document.querySelectorAll('[data-key]')) b.addEventListener('click', () => open(b.dataset.key));
+get('search').addEventListener('input', (e) => {
+  const { total, found } = graph.search(e.target.value);
+  get('found').textContent = !e.target.value.trim() ? '' : total > found.length ? `${total} found, the first ${found.length} are listed` : `${total} found`;
+  get('hits').replaceChildren(...found.map(entry));
+});
+get('tree').append(...branch(''));
+show(wanted(), false);
+</script>
+</body>
+</html>
