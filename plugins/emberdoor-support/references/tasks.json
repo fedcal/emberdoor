@@ -205,7 +205,7 @@
       "driver": "H",
       "source": "ROADMAP.md, M27 (ISO 10002 as a pointer)",
       "covered": false,
-      "reason": "Not built. The standard was not read, so no step is claimed from it."
+      "reason": "Not here: emberdoor-standards has it, as the register registers/complaints.json and flow F30, which counts the working days to the acknowledgement."
     }
   ]
 }

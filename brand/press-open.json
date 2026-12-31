@@ -1,5 +1,5 @@
 {
-  "note": "Words that call a capability available. Each is allowed once its box of ROADMAP.md is ticked. Patterns are read without regard to case.",
+  "note": "A hint for the reader of brand/press-sentences.json: words that call a capability available while its box of ROADMAP.md is open. They never change the exit code of the check. Patterns are read without regard to case.",
   "capabilities": [
     {"milestone": "M152", "box": "*Script, `spend.test.mjs`.*", "en": ["(?:spending|cost) limits?", "stops? at (?:a|the|your) (?:spending|cost)"], "it": ["limit[ei] di spesa", "si ferma al limite di spesa"]},
     {"milestone": "M153", "box": "*Script, `status.test.mjs`.*", "en": ["records? (?:of )?(?:each|every) (?:task|release)", "one record of (?:each|every)"], "it": ["registr[ao] (?:di )?ogni (?:attività|rilascio)", "un solo registro"]},

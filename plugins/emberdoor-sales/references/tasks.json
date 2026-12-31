@@ -197,7 +197,7 @@
       "driver": "H",
       "source": "ROADMAP.md, M24",
       "covered": false,
-      "reason": "Not built. The checks read an export; what the HubSpot connector may write is not settled (fact-0240)."
+      "reason": "Not built. The checks read an export; what a connector may change in the CRM has not been decided."
     },
     {
       "id": "hand-a-won-deal-to-support",

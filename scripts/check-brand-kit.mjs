@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Every picture, font, sound and clip of the brand kit has a row that says whose it is, and the press texts
- * give a source for each number, quotation and comparison and call nothing available that is still open.
+ * Every picture, font, sound and clip of the brand kit has a row that says whose it is, and every sentence of
+ * the press texts has an entry that says what kind of sentence it is and what it rests on.
  *
  *   node scripts/check-brand-kit.mjs [--root <folder holding brand/>]
  *
@@ -10,7 +10,9 @@
  * `author`, `source`, `licence`, `uses` (what the licence allows; the kit needs "press") and
  * `madeWithModel` ("yes", "no" or "not stated"). The script cannot verify what a row says.
  *
- * The press texts are read by `scripts/lib/press-texts.mjs`, which says what it needs and what it does not see.
+ * The entries of the press texts are in `brand/press-sentences.json`; `scripts/lib/press-texts.mjs` says what each
+ * kind needs. A new or changed sentence has no entry, and that is a problem. The words that look like a number, a
+ * comparison or an open capability are printed as hints for the reader who confirms the kinds, and change nothing.
  *
  * Exit 0: both parts are clean. 1: a file has no row, or one that is incomplete or does not allow the use, or a
  * press text has a problem. 2: no problem was found, and something could not be read. Both lists are printed.
@@ -68,5 +70,5 @@ const press = pressReport(root);
 for (const f of press.findings) console.log(`${f.where}: ${f.message}`);
 for (const u of press.unmeasured) console.log(`not measured: ${u.where}: ${u.message}`);
 for (const n of press.notes) console.log(`note: ${n}`);
-console.log(`press texts: ${press.findings.length} problems, ${press.unmeasured.length} not measured. A source listed is not a claim verified.`);
+console.log(`press texts: ${press.findings.length} problems, ${press.unmeasured.length} not measured. ${press.readers.length ? `${press.readers.join('; ')}. ` : ''}The kinds are their judgement, not this check's.`);
 process.exitCode = found.length + press.findings.length ? 1 : unread.length + press.unmeasured.length ? 2 : 0;

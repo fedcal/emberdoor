@@ -225,7 +225,7 @@
     },
     {
       "id": "keep-a-content-inventory",
-      "title": "List what is published, who owns it and how it was made",
+      "title": "List what is published, how it was made and when it must be read again",
       "driver": "H",
       "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-010",
       "covered": true,
