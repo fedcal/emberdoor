@@ -1,0 +1,96 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "swiftlint",
+      "version": "0.65.1",
+      "image": "ghcr.io/realm/swiftlint@sha256:a757587e2c76f4fe95769c0b8681d9525a4dba2819f4485631caa8beb4a492c8"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "Package.swift": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(name: \"sample\", targets: [.target(name: \"Sample\")])\n",
+        "Sources/Sample/Larger.swift": "func larger(_ first: Int, _ second: Int) -> Int {\n    max(first, second)\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "swiftlint",
+          "args": [
+            "lint",
+            "--no-cache",
+            "--reporter",
+            "xcode"
+          ],
+          "code": 0,
+          "stdout": "",
+          "stderr": "Linting Swift files in current working directory\nLinting 'Package.swift' (1/2)\nLinting 'Larger.swift' (2/2)\nDone linting! Found 0 violations, 0 serious in 2 files.\n"
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "Package.swift": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(name: \"sample\", targets: [.target(name: \"Sample\")])\n",
+        "Sources/Sample/Load.swift": "import Foundation\n\nfunc load(path: String) -> String {\n    let text = try! String(contentsOfFile: path, encoding: .utf8)\n    return text \n}\n"
+      },
+      "runs": [
+        {
+          "tool": "swiftlint",
+          "args": [
+            "lint",
+            "--no-cache",
+            "--reporter",
+            "xcode"
+          ],
+          "code": 2,
+          "stdout": "{project}/Sources/Sample/Load.swift:4:16: error: Force Try Violation: Force tries should be avoided (force_try)\n{project}/Sources/Sample/Load.swift:5:16: warning: Trailing Whitespace Violation: Lines should not have trailing whitespace (trailing_whitespace)\n",
+          "stderr": "Linting Swift files in current working directory\nLinting 'Package.swift' (1/2)\nLinting 'Load.swift' (2/2)\nDone linting! Found 2 violations, 1 serious in 2 files.\n"
+        }
+      ],
+      "exit": 1
+    },
+    "warning": {
+      "files": {
+        "Package.swift": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(name: \"sample\", targets: [.target(name: \"Sample\")])\n",
+        "Sources/Sample/Load.swift": "func load() -> Int {\n    return 1 \n}\n"
+      },
+      "runs": [
+        {
+          "tool": "swiftlint",
+          "args": [
+            "lint",
+            "--no-cache",
+            "--reporter",
+            "xcode"
+          ],
+          "code": 0,
+          "stdout": "{project}/Sources/Sample/Load.swift:2:13: warning: Trailing Whitespace Violation: Lines should not have trailing whitespace (trailing_whitespace)\n",
+          "stderr": "Linting Swift files in current working directory\nLinting 'Package.swift' (1/2)\nLinting 'Load.swift' (2/2)\nDone linting! Found 1 violation, 0 serious in 2 files.\n"
+        }
+      ],
+      "exit": 1
+    },
+    "no-source": {
+      "files": {
+        "Podfile": "platform :ios, '18.0'\n"
+      },
+      "runs": [
+        {
+          "tool": "swiftlint",
+          "args": [
+            "lint",
+            "--no-cache",
+            "--reporter",
+            "xcode"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Linting Swift files in current working directory\nError: No lintable files found at paths: '{project}'\n"
+        }
+      ],
+      "exit": 2
+    }
+  }
+}
