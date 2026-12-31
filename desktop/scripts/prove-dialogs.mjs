@@ -5,7 +5,6 @@
  */
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { DELIVERY_FILE } from '../src/core/delivery-file.mjs';
 
@@ -70,7 +69,7 @@ export async function proveDialogs(s) {
     if (await page.locator('#example').count() === 0) await page.locator('#open-example').click();
     for (const decision of ['approve', 'reject']) {
       await page.locator(`[data-promotion=promo-3] [data-decision=${decision}]`).click();
-      assert.deepEqual(await until(s, words[decision][0]), question(words[decision][0], words.decision(os.userInfo().username), [cancel, words[decision][1]]));
+      assert.deepEqual(await until(s, words[decision][0]), question(words[decision][0], words.decision('Bianca Neri'), [cancel, words[decision][1]]));
       assert.equal(await page.locator('[data-promotion=promo-3]').getAttribute('data-status'), 'waiting', `${language}: "${cancel}" decides nothing`);
     }
   }

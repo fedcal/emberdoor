@@ -5,6 +5,8 @@
  * functions, and nothing else in the app knows where the data comes from:
  *
  *   read()   -> { source, tasks[], promotions[] }        safe to give to the window
+ *                In the example each promotion has `viewer`, the invented person who is looking at it: the account of
+ *                the computer is never part of the example.
  *   decide({ id, revision, decision, person }) -> promotion   given to core/approvals.mjs only
  *
  * Both may take their time. The names of environments, stages and tests are those the team uses, and no
@@ -31,12 +33,15 @@ const PROMOTIONS = [
   { id: 'promo-5', version: '1.7.4', tasks: ['PAY-39'], from: 'acceptance', to: 'production', requestedBy: 'Dario Conti', approvers: ['Bianca Neri'], enforcedBy: 'GitHub', page: 'https://example.com/invented-release', evidence: evidence('passed', 'passed', 'passed') },
 ];
 
+/** Who looks at the example: one of its approvers, never whoever uses this computer. */
+const VIEWER = 'Bianca Neri';
+
 const blockersOf = (promotion) => promotion.evidence.filter((e) => e.result !== 'passed').map((e) => e.kind);
 
 export function createDemoCycle({ now = () => new Date().toISOString() } = {}) {
   let promotions = PROMOTIONS.map((p) => ({ enforcedBy: null, page: null, ...p, revision: 1, status: 'waiting', decidedBy: null, decidedAt: null }));
 
-  const read = () => structuredClone({ source: 'demo', tasks: TASKS, promotions: promotions.map((p) => ({ ...p, blockers: blockersOf(p) })) });
+  const read = () => structuredClone({ source: 'demo', tasks: TASKS, promotions: promotions.map((p) => ({ ...p, viewer: VIEWER, blockers: blockersOf(p) })) });
 
   function decide({ id, revision, decision, person }) {
     const current = promotions.find((p) => p.id === id);

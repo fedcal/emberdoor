@@ -19,7 +19,7 @@ function Decisions({ item, names }) {
     <>
       {blocked && <Message tone="warning">{t('approvals.blocked')}</Message>}
       <Row>{button('approve', blocked)}{button('reject', false)}</Row>
-      <Words quiet>{t('approvals.identity', { person: state.person })}</Words>
+      <Words quiet>{t(item.viewer ? 'approvals.identity.example' : 'approvals.identity', { person: item.viewer ?? state.person })}</Words>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch, PLANTED } from './launch.mjs';
@@ -126,7 +127,10 @@ describe('a project, from opening it to a decision', () => {
     await s.answerDialogs(1);
     await s.page.locator('[data-promotion=promo-3] [data-decision=approve]').click();
     await s.page.locator('[data-promotion=promo-3][data-status=approved]').waitFor();
-    assert.match(await s.page.locator('[data-promotion=promo-3]').innerText(), /Approval noted: .+Not enforced/s);
+    assert.match(await s.page.locator('[data-promotion=promo-3]').innerText(), /Approval noted: Bianca Neri.+Not enforced/s);
+    const account = os.userInfo().username;
+    const seen = [await s.page.locator('main').innerText(), JSON.stringify(await s.asked())].join(' ');
+    assert.ok(!new RegExp(`(?<![\\p{L}\\p{N}])${account}(?![\\p{L}\\p{N}./])`, 'u').test(seen), 'the account of this computer is nowhere in the example');
   });
 
   test('a message from another window is refused, though it shows the same page with the same bridge', async () => {

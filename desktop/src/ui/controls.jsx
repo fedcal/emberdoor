@@ -24,7 +24,7 @@ export function Button({ children, id, onPress, onFocus, onBlur, primary, danger
     ? [styles.footButton, edged && styles.leave, over && !unavailable && styles.footOver]
     : ({ pressed }) => [styles.button, wide && styles.wideButton, styles[kind], over && styles[`${kind}Over`], pressed && styles[`${kind}Down`], idle && styles.idle];
   return (
-    <Pressable role="button" id={id} aria-label={name} aria-expanded={expanded} disabled={disabled} onPress={onPress} onFocus={onFocus} onBlur={onBlur}
+    <Pressable role="button" id={id} aria-label={name} aria-expanded={expanded} disabled={disabled || undefined} onPress={onPress} onFocus={onFocus} onBlur={onBlur}
       onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics(foot ? { unavailable } : { ...meaning, working })} style={look}>
       {working && <View aria-hidden style={styles.busy}><ActivityIndicator size={CONTROL.busy} animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}
       {!foot && <Icon path={icon} role={text} />}

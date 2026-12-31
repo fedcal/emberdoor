@@ -18,7 +18,7 @@ test('asking changes nothing: only the answer of the person does', async () => {
   assert.deepEqual(await s.approvals.request({ id: 'promo-3', decision: 'approve' }), { outcome: 'decided' });
   assert.equal(s.status('promo-3'), 'approved');
   const { decidedBy, decidedAt } = s.cycle.read().promotions[0];
-  assert.deepEqual([decidedBy, decidedAt], ['maria', '2026-12-24T10:00:00.000Z']);
+  assert.deepEqual([decidedBy, decidedAt], ['Bianca Neri', '2026-12-24T10:00:00.000Z']);
 });
 
 test('anything but an explicit yes leaves the promotion waiting', async () => {
@@ -144,4 +144,18 @@ test('only an https page of a platform that holds the release is opened', () => 
   for (const page of ['http://github.com/a', 'javascript:alert(1)', 'file:///etc/passwd', 'https://a:b@github.com', 'nowhere', null]) assert.equal(at(page), null, String(page));
   assert.equal(at('https://github.com/a/b', null), null);
   assert.equal(platformPage(undefined), null);
+});
+
+test('in the example the decision is noted under an invented person, never under the account of the computer', async () => {
+  const cycle = createDemoCycle();
+  const asked = [];
+  const approvals = createApprovals({ ...cycle, person: 'the-account', askPerson: async (q) => { asked.push(q.person); return true; } });
+  assert.equal((await approvals.request({ id: 'promo-3', decision: 'approve' })).outcome, 'decided');
+  const { promotions } = cycle.read();
+  assert.deepEqual([asked, promotions[0].decidedBy, promotions[0].viewer], [['Bianca Neri'], 'Bianca Neri', 'Bianca Neri']);
+  // A cycle that is not the example is decided by whoever uses the computer, whatever it says of a viewer.
+  const real = createDemoCycle();
+  const names = [];
+  await createApprovals({ read: () => ({ ...real.read(), source: 'platform' }), decide: (d) => { names.push(d.person); }, person: 'the-account', askPerson: async () => true }).request({ id: 'promo-3', decision: 'approve' });
+  assert.deepEqual(names, ['the-account']);
 });

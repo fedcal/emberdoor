@@ -50,11 +50,14 @@ export function createApprovals({ read, decide, askPerson, person }) {
     const reason = refusal(before, decision);
     if (reason) return { outcome: 'refused', reason };
     const { cycle, promotion: shown } = before;
-    if ((await askPerson({ promotion: shown, decision, person, demo: cycle.source === 'demo' })) !== true) return { outcome: 'cancelled' };
+    const demo = cycle.source === 'demo';
+    // The example has a person of its own: the account of this computer is not written into invented data.
+    const who = demo ? shown.viewer ?? person : person;
+    if ((await askPerson({ promotion: shown, decision, person: who, demo })) !== true) return { outcome: 'cancelled' };
     const now = await look(id);
     if (!now.cycle) return { outcome: 'refused', reason: 'unreadable' };
     if (now.promotion?.revision !== shown.revision) return { outcome: 'refused', reason: 'changed' };
-    await decide({ id, revision: shown.revision, decision, person });
+    await decide({ id, revision: shown.revision, decision, person: who });
     return { outcome: 'decided' };
   }
 
