@@ -18,10 +18,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { stateBase, stateName } from '../../../lib/state-folders.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { checkAnchors, checkLinks, loadTree, readLinks } from './lib/consistency-checks.mjs';
 import { CouldNotMeasure, detect, readText } from './lib/doc-detect.mjs';
 import { CONVERTERS, TABLES, attempt, headingStyle, lineEnds, lossOf, outsideCode, restyleHeadings } from './lib/doc-convert.mjs';
@@ -92,9 +92,12 @@ function linkedParent(root, rel) {
 
 /** 'no' only when git says so; anything else is a doubt. */
 function ignored(root, rel) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_(DIR|WORK_TREE|CONFIG)/.test(k)));
-  const r = spawnSync('git', ['-C', root, '-c', 'core.fsmonitor=false', 'check-ignore', '-q', '--no-index', '--', rel], { cwd: os.tmpdir(), env, timeout: 20_000, shell: false });
-  return { 0: 'yes', 1: 'no' }[r.status] ?? 'unknown';
+  try {
+    runGitWhole(root, ['check-ignore', '-q', '--no-index', '--', rel], { timeoutMs: 20_000 });
+    return 'yes';
+  } catch (e) {
+    return e.status === 1 ? 'no' : 'unknown';
+  }
 }
 
 /** Why a new name cannot be taken, or null. A link counts as something there, dangling or not. */
