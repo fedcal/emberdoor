@@ -64,11 +64,13 @@ describe('safety functions (REQ-CONS-IND-053)', () => {
     assert.doesNotMatch(await say('The arm stops in 0,2 seconds, performance level d.'), /no human decision/);
   });
   test('levels in words, and a stop time in a control nobody marked or in a document, are found', async () => {
-    const root = project(['robotics'], { ...hazards([one({}, { description: 'The gripper stops within 50 ms, category 3' })]), ...TEST, ...d4, 'docs/design.md': 'We aim at Performance Level d.\n\nIl braccio si ferma in 80 ms. The log is kept for 30 s.\n', 'README.md': 'It is built to safety integrity level 2 and PL e.' });
+    const root = project(['robotics'], { ...hazards([one({}, { description: 'The gripper stops within 50 ms, category 3' })]), ...TEST, ...d4, 'docs/design.md': 'We aim at Performance Level d.\n\nIl braccio si ferma in 80 ms. The log is kept for 30 s. The PL a person assigns. PL e SIL sono di una persona. The API response takes 90 ms. React renders in 9 ms.\n', 'README.md': 'It is built to safety integrity level 2 and PL e.' });
     const { out, code } = await run(root, ['hazards']);
     assert.equal(code, 1);
     for (const re of [/states "50 ms" for a stop and is not marked a safety function/, /category 3: a level/, /docs\/design\.md +Performance Level d: a level/, /docs\/design\.md +80 ms: a time for a stop/, /README\.md +safety integrity level 2: a level/, /README\.md +PL e: a level/]) assert.match(out, re);
-    assert.doesNotMatch(out, /30 s:/);
+    assert.doesNotMatch(out, /30 s:|PL a|docs\/design\.md +PL e|90 ms|9 ms:/);
+    const care = await trace(['healthcare'], { ...hazards([one({ harm: 'a category 3 pressure injury' })]), ...TEST, ...accepted });
+    assert.doesNotMatch(care.out, /category 3/);
   });
   test('no control marked and nobody who said that there is none is an open question', async () => {
     const files = { ...hazards([one()]), ...TEST, ...d4 };

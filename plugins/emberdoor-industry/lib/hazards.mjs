@@ -145,9 +145,9 @@ function targets(ctx, files, all, kernel) {
   const prose = machine ? readAll(ctx, kernel, PROSE).texts.filter((t) => !requirementFiles.has(t.file)) : [];
   const sources = [...files.map((f) => ({ file: f, text: kernel.readInside(ctx.root, path.resolve(ctx.root, f)) ?? '', levelsOnly: true })), ...[...ctx.requirements].map(([id, r]) => ({ file: `${r.file} ${id}`, text: r.body, about: `requirement ${id} states` })), ...prose];
   for (const s of sources) {
-    for (const t of once(levelsIn(s.text))) if (!ctx.decided.has(t.key)) all.findings.push({ file: s.file, id: t.said, text: 'a level with no human decision behind it (decision robotics d3)' });
+    for (const t of once(levelsIn(s.text))) if ((machine || !t.key.startsWith('CAT')) && !ctx.decided.has(t.key)) all.findings.push({ file: s.file, id: t.said, text: 'a level with no human decision behind it (decision robotics d3)' });
     // The controls were read one by one, and a requirement of a safety function was reported with it.
-    if (machine && !s.levelsOnly) for (const v of once(stopTimesIn(s.text))) if (!ctx.decided.has(v.key) && !(s.about && all.findings.some((f) => f.text.startsWith(`${s.about} "${v.said}"`)))) all.findings.push({ file: s.file, id: v.said, text: 'a time for a stop with no human decision behind it (decision robotics d3)' });
+    if (machine && !s.levelsOnly) for (const v of once(stopTimesIn(s.text, !s.about))) if (!ctx.decided.has(v.key) && !(s.about && all.findings.some((f) => f.text.startsWith(`${s.about} "${v.said}"`)))) all.findings.push({ file: s.file, id: v.said, text: 'a time for a stop with no human decision behind it (decision robotics d3)' });
   }
 }
 

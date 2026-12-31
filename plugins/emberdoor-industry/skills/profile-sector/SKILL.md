@@ -1,6 +1,6 @@
 ---
 name: profile-sector
-description: Find which industry packs fit a project from its files and get the open questions answered by a person, with their name, the day and the reason. Use at the start of a project in health care, robotics, food, retail, finance or another regulated field, or when facts are unknown. Not for assessing a law (emberdoor-legal compliance-scan) or listing records (index-evidence).
+description: Find which industry packs fit a project from its files and get the open questions answered by a person, with their name, the day and the reason. Use when a project starts in health care, robotics, food, retail, finance or another regulated field, or when facts are unknown. Not for assessing a law (emberdoor-legal compliance-scan) or listing records (index-evidence).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs industry profile *) Bash(emberdoor.mjs industry packs)
 disallowed-tools: mcp__*
 argument-hint: "[--pack <id>] [--apply]"
