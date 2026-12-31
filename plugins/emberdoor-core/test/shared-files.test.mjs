@@ -32,7 +32,7 @@ describe('the copies in this repository', () => {
   const UNNOTICED = [
     'research/lib/safe-git.mjs', 'research/scripts/win-spawn.mjs',
     'marketing/lib/csv.mjs', 'research/lib/csv.mjs', 'sales/lib/csv.mjs', 'support/lib/csv.mjs',
-    'economics/lib/kernel.mjs', 'tax/lib/kernel.mjs', 'mobile/lib/names.mjs', 'standards/lib/names.mjs',
+    'economics/lib/kernel.mjs', 'economics/lib/kernel-live.mjs', 'tax/lib/kernel-live.mjs', 'mobile/lib/names.mjs', 'standards/lib/names.mjs',
     'mobile/lib/state-folders.mjs', 'standards/lib/state-folders.mjs',
   ].map(p);
 

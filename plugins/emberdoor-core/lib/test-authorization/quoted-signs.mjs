@@ -3,7 +3,8 @@
  * the same in them. Here every such sign that stands between quotes is swapped for a private letter before the reader sees the
  * text, and put back after it: what is still a sign in a word is one the shell acts on.
  *
- *   markQuoted(text, { dqEscapes })   the same text, with the quoted signs swapped
+ *   markQuoted(text, { dqEscapes, pwsh })   the same text, with the quoted signs swapped, and `\'` outside quotes as a plain quote:
+ *                                 in `bash -c 'n'\''m'\''ap …'` it is a quote for the shell inside
  *   markAll(text)                     the same for a text that is quoted as a whole
  *   unmark(word)                      the word as it was written
  *   expands(word, pwsh)               true when the shell may put something else, or several words, in its place
@@ -14,18 +15,24 @@
 export const SUBST = '\ufffe';
 
 const SIGNS = '$`{*?[<';
+const ESCAPED = '\'"';
 const FIRST = 0xe100;
 const QUOTED_GT = '\uffff';
 const swap = (ch) => { const at = SIGNS.indexOf(ch); return at < 0 ? ch : String.fromCharCode(FIRST + at); };
-const MARKED = new RegExp(`[\\u${FIRST.toString(16)}-\\u${(FIRST + SIGNS.length - 1).toString(16)}${QUOTED_GT}]`, 'g');
+const MARKED = new RegExp(`[\\u${FIRST.toString(16)}-\\u${(FIRST + SIGNS.length + ESCAPED.length - 1).toString(16)}${QUOTED_GT}]`, 'g');
 
-export function markQuoted(text, { dqEscapes = false } = {}) {
+export function markQuoted(text, { dqEscapes = false, pwsh = false } = {}) {
   let out = '';
   let quote = null;
   for (let i = 0; i < text.length; i += 1) {
     const ch = text[i];
     if (quote === null) {
-      if (ch === '\\') { out += ch + (text[i + 1] ?? ''); i += 1; continue; }
+      if (ch === '\\') {
+        const at = pwsh ? -1 : ESCAPED.indexOf(text[i + 1] ?? ' ');
+        out += at < 0 ? ch + (text[i + 1] ?? '') : String.fromCharCode(FIRST + SIGNS.length + at);
+        i += 1;
+        continue;
+      }
       if (ch === '$' && text[i + 1] === "'") {
         // The reader decodes this form itself, and what comes out of it stays a sign: it is refused, never guessed.
         let end = i + 2;
@@ -48,6 +55,6 @@ export function markQuoted(text, { dqEscapes = false } = {}) {
 /** Every sign of a text swapped: a heredoc with a quoted end is handed over as it stands. */
 export const markAll = (text) => [...text].map(swap).join('');
 
-export const unmark = (word) => String(word).replace(MARKED, (ch) => (ch === QUOTED_GT ? '>' : SIGNS[ch.charCodeAt(0) - FIRST]));
+export const unmark = (word) => String(word).replace(MARKED, (ch) => (ch === QUOTED_GT ? '>' : (SIGNS + ESCAPED)[ch.charCodeAt(0) - FIRST]));
 
 export const expands = (word, pwsh = false) => /[$`{*?[]/.test(word) || word.includes(SUBST) || (pwsh && word.startsWith('@'));

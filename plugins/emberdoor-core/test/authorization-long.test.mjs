@@ -144,6 +144,17 @@ test('a word is read as the program receives it, by the one reader of the kernel
     assert.ok(mayStart(`${word} 192.0.2.5`, programs), word);
     assert.deepEqual(wholeNames(`${LONG}${word} 192.0.2.5`, programs).names, ['nmap'], word);
   }
+  const inner = (command) => runsIn(command, {}, programs, kernel);
+  // An escaped quote is a quote for the shell inside: the name and the target are read, and a permission for it holds.
+  assert.deepEqual(inner(`bash -c 'n'\\''m'\\''ap '\\''192.0.2.5'\\'''`).map((r) => [r.program, r.targets]), inner('nmap 192.0.2.5').map((r) => [r.program, r.targets]));
+  assert.deepEqual(inner(`bash -c 'echo '\\''nmap 192.0.2.5'\\'''`), []);
+  // And the whole gate says the same, wherever the name stands and however long the command is (N36). A value that another variable may replace is not a name that is written out.
+  const root = authorizedProject({ permissions: null, tests: null });
+  for (const word of ['n"m"ap', 'n${X:-m}ap', '${X:-nmap}', "n$'m'ap", 'n$"m"ap', "$'nm'ap", "n$\\\n'm'ap", String.raw`$'\x6e\x6d\x61\x70'`]) {
+    for (const command of [`${word} 192.0.2.5`, `echo "$(${word} 192.0.2.5)"`, `echo $(${word} 192.0.2.5)`, `echo "a \`${word} 192.0.2.5\` b"`, `sudo ${word} 192.0.2.5`, `bash -c '${word.replaceAll("'", "'\\''")} 192.0.2.5'`]) {
+      for (const text of command.startsWith('echo "') ? [command, `${LONG}${command}`] : [command]) assert.equal(gate(root, text).denied, true, `${text.length} ${command}`);
+    }
+  }
   // A file that the command itself writes is not read by the gate, however its name is written.
   for (const file of ['run.sh', 'r"u"n.sh', String.raw`r\un.sh`, '${F:-run.sh}', String.raw`$'r\x75n.sh'`]) for (const write of [`printf 'nmap 192.0.2.5' > ${file}`, `printf 'nmap 192.0.2.5' | tee ${file}`, `printf 'nmap 192.0.2.5' > a; cp a ${file}`]) {
     assert.equal(runsIn(`${write}; sh run.sh`, {}, programs, kernel).length, 1, `${write}; sh run.sh`);
