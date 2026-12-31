@@ -164,7 +164,7 @@ test('of a task that is in both, no change that was not sent is lost', async (t)
   const { own, both: shared } = await one.former();
   assert.deepEqual([own, shared], [4, 4]);
   assert.deepEqual(await one.bring(old), { outcome: 'brought', count: 1, stays: ['72'] });
-  assert.match(one.dialogs[0].detail, /tasks of its own: 4\.[\s\S]*In both folders: 4\. The one here stays, unless/);
+  assert.match(one.dialogs[0].detail, /tasks of its own: 4\.[\s\S]*In both folders: 4\. The one of this folder stays, unless only the other one/);
   const titles = async (app) => Promise.all([read, mine, both].map(async ({ id }) => { const task = await app.store.read(id); const field = task?.fields.title; return field && (field.mine ?? field.read); }));
   assert.deepEqual(await titles(one), ['Newer', 'Mine', 'New']);
   assert.deepEqual(await titles(start({ memory, folder: old })), [undefined, undefined, 'Old'], 'the one that could not come is where it was');

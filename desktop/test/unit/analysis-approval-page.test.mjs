@@ -261,7 +261,7 @@ describe('after a yes', () => {
   });
 
   test('a byte order mark that came is said in words', async () => {
-    for (const [language, words] of [['en', /The analysis changed after the yes[\s\S]*now begins with a byte order mark/], ['it', /adesso comincia con un segno/]]) {
+    for (const [language, words] of [['en', /The analysis changed after the yes[\s\S]*now begins with a sign that nobody sees, the byte order mark/], ['it', /adesso comincia con un segno/]]) {
       const s = await page(approvalsWorld(), { language });
       await s.press('approve-analysis');
       s.world.save(`\ufeff${s.world.versions[0].text}`);

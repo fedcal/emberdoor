@@ -352,7 +352,7 @@ describe('the screens', { skip: !ON.tasks && 'the screens are built only with th
     assert.doesNotMatch(page, /#PRE/);
   });
   test('beside each one that looks the same there is the button, and what the person said is never called proven', async () => {
-    assert.match(await drawn(await after1({ ...UNKNOWN, result: { ...UNKNOWN.result, historyNotRead: true } })), /Open #81 on GitHub[\s\S]*id="this-81"[\s\S]*Some lines about what was written before cannot be read/);
+    assert.match(await drawn(await after1({ ...UNKNOWN, result: { ...UNKNOWN.result, historyNotRead: true } })), /Open #81 on GitHub[\s\S]*id="this-81"[\s\S]*A part of the history of the writes cannot be read/);
     const said = { ...DONE, answer: 'said', result: { ...DONE.result, outcome: 'done', calls: [{ ...call('issue', DRAFT.title, 'done', { made: '81' }), saidBy: 'person' }] }, placed: { id: 'github:example/orders#81', key: '81' } };
     const one = await open({ 'taskCreate.prepare': ready(), 'taskCreate.send': UNKNOWN, 'taskCreate.itIsThis': said });
     typed(one.session);

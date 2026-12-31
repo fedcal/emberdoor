@@ -85,13 +85,14 @@ export async function stand(faults = {}) {
     assert.ok(url.startsWith(`https://${SITE}/rest/api/3/`), `an address that is not of the site: ${url}`);
     return fetch(url.replace(`https://${SITE}`, `http://127.0.0.1:${port}`), init);
   };
-  const deps = { fetchImpl, readKey: async () => ({ ok: true, value: KEY }), now: () => jira.now + jira.ahead, limits: { callMs: 400, totalMs: 5000 }, env: {} };
+  const deps = { fetchImpl, readKey: async () => ({ ok: true, value: KEY }), now: () => jira.now + jira.ahead, env: {} };
   return { jira, port, deps, writes: () => jira.seen.filter((r) => !r.what.startsWith('GET')).length, run: (input, more) => runTask(input, { ...deps, ...more }), close: () => { server.closeAllConnections(); server.close(); } };
 }
 /** One stand-in for one test, closed whatever happens. */
 export const withJira = (faults, body) => async () => { const s = await stand(faults); try { await body(s); } finally { s.close(); } };
 
 export const reply = (status, body, headers = {}) => (res) => { res.writeHead(status, headers); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
+/** No answer ever comes: whoever uses it gives `run` a short limit. All the others have the limits of the program, so a computer that is busy changes no answer. */
 export const silent = () => {};
 export const cut = (res) => { res.writeHead(200, { 'Content-Length': '500' }); res.write('{"accountId":"5b1'); setTimeout(() => res.destroy(), 20); };
 /** The change is made and the answer is lost. */

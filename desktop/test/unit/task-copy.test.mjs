@@ -113,7 +113,7 @@ test('what the app needs so that nothing is sent twice stays, and so does the hi
   await one.store.save([sent, shared, own]);
   for (const { id } of [sent, shared, own]) await one.history.add(id, { what: 'note' });
   assert.deepEqual(await one.forget(), { outcome: 'deleted', kept: 1 });
-  assert.match(one.dialogs[0].detail, /may still be on their way: 1/);
+  assert.match(one.dialogs[0].detail, /sent whose outcome is not known: 1/);
   assert.deepEqual(await Promise.all([sent, shared, own].map(async ({ id }) => (await one.history.read(id)).state)), ['found', 'found', 'absent']);
   one.at('/work/orders-two');
   assert.equal((await one.store.entries()).tasks.length, 1);

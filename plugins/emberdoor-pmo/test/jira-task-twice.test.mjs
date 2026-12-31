@@ -256,7 +256,7 @@ test('S4: a key that could be a folder elsewhere, or that is of another project,
 
 test('a task is at most 4 MiB: the newest comments that fit are given, and what is missing is named', withJira({}, async ({ jira, run }) => {
   jira.comments = Array.from({ length: 60 }, (x, n) => ({ ...other(n, NOW + n), body: doc(`${n} ${'"'.repeat(80_000)}`) }));
-  const r = await run({ ...base, do: 'read', id: ID }, { limits: { callMs: 5000, totalMs: 20_000 } });
+  const r = await run({ ...base, do: 'read', id: ID });
   assert.deepEqual([r.state, r.reason, r.detail], ['partial', 'too-large', 'comments-too-large']);
   assert.ok(JSON.stringify(r.value).length <= 4 * 1024 * 1024);
   assert.equal(r.value.comments.at(-1).id, '20059');

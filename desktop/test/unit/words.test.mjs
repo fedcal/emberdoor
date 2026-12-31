@@ -6,7 +6,9 @@ import { LANGUAGES, CHOICES } from '../../src/core/preferences.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { languageName, TEXTS, translator } from '../../src/locales/index.mjs';
 import { idsOf, isLeftOut } from '../../src/core/switches.mjs';
+import ENGINE_PARTS from '../../src/parts/engine-parts.mjs';
 import { ON, PARTS, SWITCHED } from '../../src/parts/index.mjs';
+import TASK_PARTS from '../../src/parts/task-parts.mjs';
 
 const { en, it } = TEXTS;
 
@@ -56,8 +58,27 @@ test('the full name of a control has the words that are seen on it', () => {
   }
 });
 
+/** A limit is a value that the person gave, `{limit} USD`. A price would be a number, or a currency that says of what it is. */
 test('no price is written in the app', () => {
-  for (const words of [en, it]) for (const [key, text] of Object.entries(words)) assert.doesNotMatch(text, /[$€£]|\b(USD|EUR)\b/, key);});
+  const price = /[$€£]|\b(USD|EUR)\b/;
+  for (const words of [en, it]) for (const [key, text] of Object.entries(words)) assert.doesNotMatch(text.replaceAll('{limit} USD', ''), price, key);
+});
+
+/** docs/tasks/approved-words.json has what the maintainer approved. The parts are looked at whatever the switches are. */
+test('a sentence that the maintainer approved changes only together with its record', () => {
+  const { approved, words, withdrawn } = JSON.parse(readFileSync(new URL('../../docs/tasks/approved-words.json', import.meta.url), 'utf8'));
+  assert.match(approved, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(Object.keys(words).length > 250);
+  const said = (language) => Object.assign({}, ...[...TASK_PARTS, ...ENGINE_PARTS].map((part) => part.words?.[language]));
+  const now = { en: said('en'), it: said('it') };
+  const changed = Object.entries(words).filter(([key, { en: english, it: italian }]) => now.en[key] !== english || now.it[key] !== italian).map(([key]) => key);
+  assert.deepEqual(changed, [], 'ask the maintainer first, then change docs/tasks/approved-words.json too');
+  for (const { on, keys, decision } of withdrawn) {
+    assert.match(on, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(decision.length > 0);
+    assert.deepEqual(keys.filter((key) => Object.hasOwn(words, key) || Object.hasOwn(now.en, key) || Object.hasOwn(now.it, key)), [], 'a withdrawn sentence is said nowhere');
+  }
+});
 
 test('every language the app offers has its texts and its own name', () => {
   assert.deepEqual(LANGUAGES.map(languageName), ['English', 'Italiano']);
