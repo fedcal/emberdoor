@@ -37,6 +37,27 @@ export function exemptIn(folders) {
   return [...new Set(EXEMPT.flatMap((name) => { const [mine = [], ...others] = listed(name); return mine.filter((one) => others.every((list) => list.includes(one))); }))];
 }
 
+/** An alternative of the whole pattern: what stands before it is then in none of the names that the other one takes. */
+function hasOwnAlternative(pattern) {
+  const plain = pattern.replace(/\\./gs, '_').replace(/\[[^\]]*\]/g, '_');
+  let depth = 0;
+  for (const sign of plain) { if (sign === '(') depth += 1; else if (sign === ')') depth -= 1; else if (sign === '|' && depth <= 0) return true; }
+  return false;
+}
+/** The letters that a pattern begins with and that every name that it takes has. The fewer they are, the more tools it may take. No pattern is run. */
+function lettersOf(pattern) {
+  if (hasOwnAlternative(pattern)) return 0;
+  const [, letters, next] = /^\^?([\w-]*)(.?)/s.exec(pattern);
+  return letters.length - (letters !== '' && '?*{'.includes(next) && next !== '' ? 1 : 0);
+}
+/** One tool, by its whole name. */
+export const isOneTool = (pattern) => /^\^mcp__[\w-]+\$$/.test(pattern);
+/** First the patterns that can hold for the most tools, and last the names of one tool, so that no wide one is only counted. */
+export const widestFirst = (patterns) => [
+  ...patterns.filter((one) => !isOneTool(one)).map((one) => ({ one, letters: lettersOf(one) })).sort((a, b) => a.letters - b.letters).map(({ one }) => one),
+  ...patterns.filter(isOneTool),
+];
+
 /** `folders`: `{ config, overrides }` of each folder with settings, as texts, null for a file that is not there. `today` as `2026-01-31`. */
 export function gatesFrom(folders, today) {
   if (folders.length === 0) return 'none';

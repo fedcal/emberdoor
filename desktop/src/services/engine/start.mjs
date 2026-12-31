@@ -12,8 +12,10 @@
  * The order is copied before anything is looked at, so what the person reads is what starts. The approval is looked at here,
  * so that nobody is asked about a start that cannot be, and again by the port, after the yes.
  */
+import { isOneTool, widestFirst } from '../../core/engine/gates.mjs';
 import { analysisBefore, inTheWayOf, isPlaceOf, needsApproval } from '../../core/engine/order-rules.mjs';
 import { readOrder } from '../../core/engine/events.mjs';
+import { REASONS } from '../../core/engine/starts.mjs';
 import { firstOf } from '../../core/first-of.mjs';
 import { createRecords } from '../records.mjs';
 
@@ -27,11 +29,15 @@ const no = (reason) => Object.freeze({ state: 'no', reason });
 const listIn = ({ value }) => (Array.isArray(value) ? value : []);
 const keyOf = (taskId) => taskId.slice(taskId.lastIndexOf('#') + 1);
 
-/** As many tools as leave room for the other lines: a dialog has 20 at most (main/confirm.mjs, which also cleans what the project wrote). */
+/** The project wrote the pattern: it does not close the quotes that it is shown in, and so says nothing in the words of the app. */
+const quoted = (pattern) => pattern.replace(/[«»‹›“”„‟"]/g, '\'');
+/** As many patterns as leave room for the other lines: a dialog has 20 at most (main/confirm.mjs, which also cleans what the project wrote). */
 const MOST_NAMED = 5;
 function exemptLines(exempt) {
-  const { first, more } = firstOf(exempt, MOST_NAMED);
-  return exempt.length === 0 ? [] : [['confirm.engine.start.exempt'], ...first.map((tool) => ['confirm.engine.start.exempt-tool', { tool }]), ...(more === 0 ? [] : [['confirm.engine.start.exempt-more', { more: String(more) }]])];
+  const all = widestFirst(exempt);
+  const { first, more } = firstOf(all, MOST_NAMED);
+  const others = all.slice(MOST_NAMED).every(isOneTool) ? 'exempt-more' : 'exempt-more-wide';
+  return all.length === 0 ? [] : [['confirm.engine.start.exempt'], ...first.map((one) => ['confirm.engine.start.exempt-tool', { tool: quoted(one) }]), ...(more === 0 ? [] : [[`confirm.engine.start.${others}`, { more: String(more) }]])];
 }
 
 function dialogOf(order, { version, gates, isKnown }, number) {
@@ -91,7 +97,8 @@ export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataSto
   async function before(order) {
     const seen = await look(order);
     if (seen.reason) return seen;
-    if (needsApproval(order.phase) && (order.approval === null || !await approved(order))) return { reason: 'not-approved' };
+    const holds = !needsApproval(order.phase) || (order.approval !== null && await approved(order));
+    if (holds !== true) return { reason: REASONS.includes(holds) ? holds : 'not-approved' };
     if (!await conversations.has(order)) return { reason: 'unknown-run' };
     return { seen, isKnown: (await projects.load(seen.place.main)).value?.explained === true };
   }

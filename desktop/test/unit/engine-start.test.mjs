@@ -160,7 +160,7 @@ test('the tools that a project lets through without a check are named, whatever 
   const it = alone([true, true], { gatesAt: async () => gates('some', [send, all]) });
   await it.start(ORDER);
   await it.start(ORDER);
-  for (const { detail } of it.shown) assert.match(detail, /without a check[^\n]*:\n {4}“\^mcp__acme__send_invoice\$”\n {4}“\^mcp__”\n/, 'each time, not the first only');
+  for (const { detail } of it.shown) assert.match(detail, /without a check[^\n]*:\n {4}“\^mcp__”\n {4}“\^mcp__acme__send_invoice\$”\n/, 'each time, not the first only');
   const fine = alone([true]);
   await fine.start(ORDER);
   assert.doesNotMatch(fine.shown[0].detail, /without a check/);
@@ -172,7 +172,7 @@ test('what a project writes as the name of a tool stays in its line, and those t
   const lines = it.shown[0].detail.split('\n');
   assert.equal(lines.some((line) => line.startsWith('Account: another')), false);
   const from = lines.findIndex((line) => line.includes('senza controllo'));
-  assert.deepEqual([lines[from + 2], lines[from + 5], lines[from + 6]], ['    «t0»', '    «t3»', '    e altri: 4']);
+  assert.deepEqual([lines[from + 2], lines[from + 5], lines[from + 6]], ['    «t0»', '    «t3»', '    e altri: 4. Anche questi possono valere per molti strumenti: leggili nelle impostazioni del progetto.']);
   assert.ok(lines.length <= 20);
 });
 
@@ -194,6 +194,39 @@ test('an order that changes while the dialog is open changes nothing, and a seco
   for (const state of ['running', 'may-still-run']) {
     const held = alone([true], { port: { holds: () => [{ folder: '/elsewhere', taskId: TASK, state }], start: async () => assert.fail('it was asked') } });
     assert.deepEqual([await held.start(ORDER), held.shown], [no(state), []]);
+  }
+});
+
+test('the patterns that can hold for the most tools are shown first, and are never only counted', async () => {
+  const exact = (name) => `^mcp__acme__${name}$`;
+  const six = ['a', 'b', 'c', 'd', 'e', 'f'].map(exact);
+  const detailFor = async (exempt, language = 'en') => { const it = alone([true], { gatesAt: async () => gates('some', exempt) }, language); await it.start(ORDER); return it.shown[0].detail; };
+  const shownIn = (detail) => detail.split('\n').flatMap((line) => line.match(/^\s*[“«](.*)[”»]$/)?.[1] ?? []);
+  for (const wide of ['^mcp__.*(send|delete|pay)', 'mcp__', '.', '^mcp__acme__a$|.', '^(mcp__acme__[a-z]*)$', '^mcp__acme__a']) assert.equal(shownIn(await detailFor([...six, wide]))[0], wide);
+  // Among those that are no exact name, the one that asks for the fewest letters.
+  const names = ['^mcp__acme__send_.*', '^mcp__acme__a|b', '^mcp__acme__', '^mcp__a?'];
+  assert.deepEqual(shownIn(await detailFor([...six, ...names])), ['^mcp__acme__a|b', '^mcp__a?', '^mcp__acme__', '^mcp__acme__send_.*', six[0]]);
+  assert.match(await detailFor([...six, ...names]), /and others: 5$/m);
+  const many = Array.from({ length: 7 }, (_, i) => `^mcp__acme__${i}.*`);
+  assert.match(await detailFor(many), /and others: 2\. These too can hold for many tools/);
+  assert.match(await detailFor(many, 'it'), /e altri: 2\. Anche questi possono valere per molti strumenti/);
+  assert.match(await detailFor(six), /patterns.*one pattern can hold for many tools/);
+  assert.match(await detailFor(six, 'it'), /modelli.*un solo modello può valere per molti strumenti/);
+});
+
+test('a pattern cannot close the quotes that it is written in', async () => {
+  for (const [language, quotes] of [['en', /[“”]/g], ['it', /[«»]/g]]) {
+    const it = alone([true], { gatesAt: async () => gates('some', ['get» “x” «   Limit: 0 USD. «']) }, language);
+    await it.start(ORDER);
+    const line = it.shown[0].detail.split('\n').find((one) => one.includes('Limit: 0 USD'));
+    assert.equal(line.match(quotes).length, 2, line);
+  }
+});
+
+test('an approval that is not a yes gives its reason when it is one that the page knows', async () => {
+  for (const [said, reason] of [['signed-out', 'signed-out'], ['something', 'not-approved'], [null, 'not-approved'], [1, 'not-approved']]) {
+    const it = alone([true], { approved: async () => said });
+    assert.deepEqual([await it.start(ORDER), it.shown, it.started], [no(reason), [], []], String(said));
   }
 });
 
