@@ -1,0 +1,45 @@
+# shellcheck shell=bash
+# Trials 4 to 12 of the Ubuntu guide on the installed app, as a person does them: real clicks, the real folder
+# chooser and the real questions. Read by inside.sh, which sets the display and the functions used here.
+# Claude Code and the plugin are installed with no login. gh has no account: that part needs one.
+# The clicks are by position, for this screen (1280x900), English and the fonts of these images: LOOK AT THE
+# PICTURES. Only what the script can see by itself is said ok or FAIL.
+echo '--- pages: trials 4 to 12'
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nodejs npm gh > /out/pages-tools.log 2>&1 || exit 2
+sudo npm install -g @anthropic-ai/claude-code >> /out/pages-tools.log 2>&1 || exit 2
+timeout 300 claude plugin marketplace add fedcal/emberdoor < /dev/null >> /out/pages-tools.log 2>&1
+timeout 300 claude plugin install emberdoor-core@emberdoor < /dev/null >> /out/pages-tools.log 2>&1 || say FAIL 'the plugin installs with no login'
+k() { xdotool mousemove "$1" "$2" click 1; sleep "${3:-2}"; }
+wheel() { local i; xdotool mousemove 600 500; for ((i = 0; i < $2; i++)); do xdotool click "$1"; done; sleep 2; }
+text() { xdotool type --delay 40 "$1"; }
+running() { pgrep -f '[/]opt/emberdoor/' > /dev/null; }
+rm -r "$HOME/.config/dev.federicocalo.emberdoor"
+git init -q "$HOME/prova-emberdoor"
+emberdoor > /tmp/pages.log 2>&1 & pid=$!
+sleep 10
+k 416 364 4; shot 06-chooser; k 323 122 1; k 1152 837 8; shot 06-project
+check 'the app is still running after the folder chooser' running
+running || { echo 'the pages after this one are not measured'; return 0; }
+k 391 398 45; wheel 5 8; shot 07-checks
+check '7. the checks leave no file in the folder' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
+k 90 514 8; shot 07-plugins
+k 111 422 3; wheel 5 4; k 388 597 8; shot 08-github-check
+k 116 468 4; k 590 553 1; text prova; k 496 783 2; wheel 5 5; k 739 229 1; text fedcal/emberdoor
+wheel 5 40; k 384 734 3; k 460 422 2; k 400 444 3
+text app; xdotool key Tab; text .; xdotool key Tab; text node; sleep 1
+wheel 5 60; k 384 734 4; shot 09-difference
+check '9. showing the difference writes nothing' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
+k 575 644 3; wheel 5 60; k 384 734 4; k 382 644 4; shot 10-question; k 777 566 4; shot 10-written
+k 116 468 3; k 590 428 1; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close; k 483 490 2
+check '10. closing with a change unsaved asks, and going back keeps it open' running
+k 83 376 4; k 402 378 8; shot 11-github
+k 85 284 3; wheel 5 40; k 445 505 5; shot 12-claude
+k 85 694 3; shot 04-about
+k 94 602 3; wheel 4 40; k 638 355 3; shot 05-dark; wmctrl -c ' - Emberdoor'; sleep 3
+# The form still holds the unsaved letter: the question comes again.
+if xdotool search --name 'Close without saving' > /dev/null; then k 794 490 3; fi
+check '5. the window closes' bash -c "! kill -0 $pid 2>/dev/null"
+emberdoor > /tmp/pages.log 2>&1 & pid=$!
+sleep 10; shot 05-reopened
+k 111 334 3; wheel 5 4; k 392 423 3; shot 08-guide
+wmctrl -c ' - Emberdoor'; sleep 3
