@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, shellQuestions } from '../lib/shell-questions.mjs';
+import { placedCommands } from '../lib/placed-commands.mjs';
 import { askHook } from './shell-gate-fixture.mjs';
 
 const TOP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'shell-questions-')));
@@ -72,6 +73,12 @@ describe('the folder of the project', () => {
   });
   test('what is inside it, beside it or moved into it is not', () => {
     for (const c of ['rm -r docs', `rm -r ${HOME_SH}/docs`, 'rm -r ../homes', 'rm -r "$X"', 'rm -r ../other', `mv /tmp/a ${HOME_SH}`, `mv -t ${HOME_SH} /tmp/a`, 'mv docs/a.md .', `cp -r ${HOME_SH} /tmp/x`, `echo rm -r ${HOME_SH}`]) assert.deepEqual(gates(c), [], c);
+  });
+  test('a quoted Windows path keeps its folders, on every system', () => {
+    const args = (c) => placedCommands(c, 'C:/a').at(-1);
+    for (const c of ['rm -r "C:\\a b\\home"', "rm -r 'C:\\a b\\home'", 'D="C:\\a b\\home"; rm -r "$D"']) assert.deepEqual(args(c).args, ['-r', 'C:/a b/home'], c);
+    assert.equal(args('cd "C:\\a b" && rm -r home').cwd, 'C:/a b');
+    assert.deepEqual(args('rm -r /a\\ b').args, ['-r', '/a b'], 'elsewhere a backslash is an escape');
   });
   test('on Windows it is known in each spelling', { skip: process.platform !== 'win32' }, () => {
     const drive = HOME_SH.replace(/^([A-Za-z]):/, (all, letter) => `/${letter.toLowerCase()}`);

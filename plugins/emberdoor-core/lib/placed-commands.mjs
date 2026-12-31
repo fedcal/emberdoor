@@ -21,6 +21,8 @@ const STARTS = new Set(['xargs', 'timeout', 'gtimeout', 'nice', 'stdbuf', 'caffe
 const STARTED = new Set(['git', 'rm', 'mv']);
 const MAX_DEPTH = 3;
 const HOME = /^(?:~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b)(?=[\\/]|$)/i;
+/** `"C:\\x"` in Git Bash: a Windows path, whose backslashes part the folders. Without quotes it names nothing, and is read alike. */
+const DRIVE_PATH = /^[A-Za-z]:\\/;
 const HERE = /^(?:\$PWD\b|\$\{PWD\})(?=[\\/]|$)/;
 
 const OPENS = /(?<!<)<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))/g;
@@ -53,7 +55,7 @@ export function withoutHeredocs(text) {
 /** The word as the program receives it, or null when the text does not say. */
 function received(word, values, state) {
   const text = word.replaceAll(QUOTED_GT, '>').replace(HOME, () => toPosix(os.homedir())).replace(HERE, (all) => state.cwd ?? all);
-  const plain = (t) => (state.pwsh ? toPosix(t) : t.replace(/\\([\s\S])/g, '$1'));
+  const plain = (t) => (state.pwsh || DRIVE_PATH.test(t) ? toPosix(t) : t.replace(/\\([\s\S])/g, '$1'));
   if (!/[$`]/.test(text) && !text.includes(SUBST)) return plain(text);
   if (text.includes(SUBST) || !surelyKnown(text, values)) return null;
   const all = filledIn(text, values);
