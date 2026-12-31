@@ -44,6 +44,20 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   steps of a close, a draft of the statements against the trial balance, and that accounting choices point to a paragraph.
 - **Cross-border facts (M123).** `emberdoor-tax` adds `crossborder-facts-check.mjs`, which lists the open questions about
   each other country.
+- **Outcome eval.** `--execute` now needs `--max-usd-per-run` and `--max-usd-total`, every started session counts against
+  the ceiling, and the harness gives its children an allowlisted environment. Every run record carries `armSpecHash` and
+  `harnessHash`.
+- **Posts and videos (M181, M183).** A video that a model made must say so in the first scene and in the description, in
+  an English or Italian wording from a fixed list. A missing AI label is shown with a sentence quoted from the platform's
+  page and the day it was read. LinkedIn picture limits are dated data.
+- CI makes one real `ffmpeg` run and times the hooks that `bench hooks` measures on every leg; the release attaches the
+  timings. Every built site page is checked for the line that says who created the project.
+
+### Fixed
+
+- The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
+  check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
+  keep 2.
 
 ## [0.3.10] — 2026-12-31
 

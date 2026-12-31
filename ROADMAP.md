@@ -155,30 +155,30 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Stage | Boxes ticked | Share | Note |
 |---|---|---|---|
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
-| Phase 1 · Foundation | 79 of 111 | 71% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
-| **Track V · Market validation** (§5.13) | 25 of 93 | 27% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. By 2026-12-08 the ticked ones were two of M87 and six of M82; the rest were ticked on 2026-12-25 with their evidence beside each box. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
+| Phase 1 · Foundation | 80 of 111 | 72% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
+| **Track V · Market validation** (§5.13) | 30 of 93 | 32% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. By 2026-12-08 the ticked ones were two of M87 and six of M82; the rest were ticked on 2026-12-25 with their evidence beside each box. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
 | **Revision 2e milestones** (§5.14, M92–M110) | 40 of 193 | 21% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
-| **Revision 2g milestones** (§5.15, M111–M134) | 27 of 138 | 20% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
+| **Revision 2g milestones** (§5.15, M111–M134) | 28 of 138 | 20% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 3 of 26 | 12% | added by revision 2j (D100 to D102); three boxes of the inventory of M137 are ticked; when the rest starts is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
-| **Revision 2n milestones** (§5.20, M145–M151) | 18 of 51 | 35% | added by revision 2n (D120, D121); boxes of M145, M147, M148 and M151 are ticked on tests in the tree; when the rest starts is Q180. Revision 2o added 1 box to M148 |
+| **Revision 2n milestones** (§5.20, M145–M151) | 19 of 51 | 37% | added by revision 2n (D120, D121); boxes of M145, M147, M148 and M151 are ticked on tests in the tree; when the rest starts is Q180. Revision 2o added 1 box to M148 |
 | **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 9 of 85 | 11% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
 | **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 16 of 52 | 31% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; the application and the guides are in `main` since 2026-12-25; the pull request that prepares the preview (#405) is open. On 2026-12-25 one box was added to M168 (REQ-DESK-044), and that of ADR-0010 in M165 was ticked |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 4 of 5 | 80% | added by revision 2o (D130); four boxes are ticked, each on its test file |
 | **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 1 of 36 | 3% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; the application is in `main`; the pull request that prepares the preview (#405) is open |
-| **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
-| **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 30 of 47 | 64% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); the ticked boxes are proven by tests in the tree |
+| **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 5 of 14 | 36% | added by revision 2p (D143, D145); work has started on branches |
+| **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 34 of 47 | 72% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); the ticked boxes are proven by tests in the tree |
 | **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 3 of 61 | 5% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; two boxes of M194, the TypeScript agent, and one of M193 are ticked; its routing run and its reading by a person are open |
 | Phase 2 · Business departments | 37 of 80 | 46% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 13 of 40 | 33% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; six boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 1 of 61 | 2% | current work since D39 (revision 2f); M73 is in Phase 1 |
-| Phase 6 · Stabilisation | 0 of 5 | 0% | |
+| Phase 6 · Stabilisation | 1 of 5 | 20% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 316 of 1172 | 27% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax. |
+| **All of §5** | 334 of 1172 | 28% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. |
 
 
 ---
@@ -3059,9 +3059,10 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
 - [x] The same test runs every `outwardTools` name through the M17 `outward-tools.json` matcher and
       fails on any name that would not be gated. Every name that publishes a Play release, changes a
       staged rollout, submits an App Store review or releases a version is listed in `irreversible`.
-- [ ] `emberdoor doctor`, on a fixture MCP configuration with one mapped server, prints that connector
+- [x] `emberdoor doctor`, on a fixture MCP configuration with one mapped server, prints that connector
       as `configured` and the other three as `absent`. With no readable MCP configuration it prints
       `could-not-measure`, not `absent`.
+      **Met:** `node --test plugins/emberdoor-core/test/connectors.test.mjs` (2026-12-31).
 - [x] `node plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)**, which the
       `secret-hygiene` skill calls, exits 1 on a fixture repository that holds a `.p8` file or a JSON
       file with a `private_key` field, 0 on a clean fixture and 2 when the path cannot be read. Every
@@ -5288,7 +5289,8 @@ non-breaking additions to `finding`, `review` and `plan`.
 **Exit criteria:**
 
 - [ ] Every contract has a decision row in an ADR.
-- [ ] `contracts.test.mjs` covers every shipped `v2`.
+- [x] `contracts.test.mjs` covers every shipped `v2`.
+      **Met:** `node --test plugins/emberdoor-core/test/contracts.test.mjs` (2026-12-31).
 
 **Agents:** `solution-architect`, `service-versioning-engineer`, `evidence-grader`.
 
@@ -6039,9 +6041,10 @@ design and is not repeated):
       `armSpec('B1')` names every Emberdoor plugin, enabled, and no plugin that is not Emberdoor's
       (REQ-SP-004, REQ-BENCH-E-013). **Changed by revision 2i (D58):** the box named `emberdoor-core`,
       `emberdoor-dev` and `emberdoor-quality` and no other plugin.
-- [ ] Added by revision 2e: every run record carries an `armSpecHash` and a `harnessHash`, and
+- [x] Added by revision 2e: every run record carries an `armSpecHash` and a `harnessHash`, and
       changing `armSpec('B1')` changes the hash in the dry-run output, so a run under the old B1
       and one under the new are distinguishable (REQ-BENCH-E-018, REQ-ECCP-034).
+      **Met:** `node --test plugins/emberdoor-core/test/outcome-eval.test.mjs`; no paid run was made (2026-12-31).
 - [x] Pilot readiness (D35): M82 is merged to `main`, so B1 is not measured with the shell-write
       bypass open. **Met:** M82 is in release `0.3.0` (`CHANGELOG.md`, "Shell writes are judged by the
       rules a Write or Edit meets (M82)"), and its tests
@@ -6052,14 +6055,17 @@ design and is not repeated):
 - [ ] Pilot readiness (D35): the credential is created for the pilot, its scope, lifetime and
       spend limit are confirmed before the probe run, and it is revoked when the run file is
       complete.
-- [ ] Pilot readiness (D35): an environment allowlist is applied to the grader, `git` and
+- [x] Pilot readiness (D35): an environment allowlist is applied to the grader, `git` and
       `emberdoor init`; only the `claude` processes see the credential variable; `HOME` is a
       throwaway directory and the global git configuration is empty.
-- [ ] Pilot readiness (D35): a spend ceiling per run and a cumulative ceiling are enforced by the
+      **Met:** `node --test plugins/emberdoor-core/test/outcome-eval.test.mjs`; no paid run was made (2026-12-31).
+- [x] Pilot readiness (D35): a spend ceiling per run and a cumulative ceiling are enforced by the
       harness, and it refuses to execute while the plan prints `UNPRICED`.
-- [ ] Pilot readiness (D35): run files are written through a field allowlist, scanned before
+      **Met:** `node --test plugins/emberdoor-core/test/outcome-eval.test.mjs`; no paid run was made (2026-12-31).
+- [x] Pilot readiness (D35): run files are written through a field allowlist, scanned before
       they are written, and `evals/runs/` is gitignored; no credential value or environment value
       appears in one (a test with a planted marker).
+      **Met:** `node --test plugins/emberdoor-core/test/outcome-eval.test.mjs`; no paid run was made (2026-12-31).
 - [ ] Pilot readiness (D35): the run is launched from a clean shell, not from inside a Claude Code
       session, and the probe's plugin list and MCP list are compared with the exact expected set
       for each arm.
@@ -6140,8 +6146,9 @@ is still open, and `scripts/quickstart-timing.mjs` times only the scriptable ste
       checks that both pages show what the gate answers.
 - [ ] Each OS has three recorded runs and a median at or under five minutes, with date, Claude Code
       version and OS; the page states the measured medians.
-- [ ] `node scripts/quickstart-timing.mjs` covers every scriptable step of the new path and runs on
+- [x] `node scripts/quickstart-timing.mjs` covers every scriptable step of the new path and runs on
       the M04 matrix.
+      **Met:** Validate run 52993785056 on main at `9044a059a`, three systems, install commands included (2026-12-31).
 - [ ] M03's open box ("the quickstart page states its measured duration") can be ticked from these
       runs; M03 keeps its own box.
 - [ ] Added by revision 2e: install friction is measured against the competitor set of the
@@ -8753,9 +8760,10 @@ D51: each output of a regulated profession waits for a person.
 - [ ] Added by revision 2l: a message that asks to change a bank account, a payee or a person who may
       sign becomes an entry in the queue of human decisions, with the contact already on file, and
       nothing uses the new details before the answer (REQ-CMP-007).
-- [ ] Added by revision 2l: an unknown key under `finance` fails validation by name, and a
+- [x] Added by revision 2l: an unknown key under `finance` fails validation by name, and a
       reconciliation with no declared tolerance exits 2 (REQ-CONS-FIN-012, until now named here only
       through CC-10; its two `fleet` usage keys have no object since D52).
+      **Met:** `emberdoor doctor` names `finance.tolerence`; `node --test plugins/emberdoor-accounting/test/close.test.mjs` (2026-12-31).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `hooks/guard-professional-claims.mjs` **(new)**, `scripts/claims-lint.mjs` **(new)**, `plugins/emberdoor-growth/hooks/guard-claims.mjs`, `guard-claims.mjs`, `emberdoor doctor` **(new)**, `emberdoor mandate close` **(new)**, `emberdoor mandate stamp` **(new)**, `plugins/emberdoor-core/hooks/guard-deliverable.mjs` **(new)**, `plugins/emberdoor-core/scripts/boundary-lint.mjs` **(new)**, `scripts/dated-values-check.mjs` **(new)**, `emberdoor config` **(new)**, `/emberdoor-assurance:plan-internal-audit` **(new)**, and 6 more in the register's requirements.
@@ -10299,7 +10307,8 @@ through `write-adr`, with a fitness check.
 
 **Exit criteria:**
 
-- [ ] Asked for a pattern with no forces, the chooser gives none and asks for them (REQ-CRAFT-060).
+- [x] Asked for a pattern with no forces, the chooser gives none and asks for them (REQ-CRAFT-060).
+      **Met:** `node --test plugins/emberdoor-dev/test/choose-pattern.test.mjs` (2026-12-31).
 - [x] A catalogue check fails when a family is empty or an entry lacks its force, cost, when not to use it, simpler first step, warning signs or source (REQ-CRAFT-061, -062)
       (`plugins/emberdoor-dev/test/choose-pattern.test.mjs`).
 - [ ] On a fixture in two languages, a repository, an observer and a state machine are listed with `path:line` and marked as a reading (REQ-CRAFT-063).
@@ -11432,7 +11441,8 @@ script of a video, sizes for posts). Italian and English. Every graphic file wai
 **Exit criteria:**
 
 - [ ] *Person.* The logo is chosen (D153, 2026-12-24) and so is the name, which is not public yet (Q197). Before this box is ticked the maintainer has seen the logo at 16 and 32 pixels, in one colour, beside the marks it could be confused with and beside the name. Every graphic file made from it is approved by the maintainer in the page of the plan before it is published, and the date is written.
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/brand-kit.test.mjs` **(new)**.* From the chosen drawing come the light, dark and one-colour variants and the icons of the three systems in each size they ask for; the drawing keeps its hash; a missing size exits 1.
+- [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/brand-kit.test.mjs` **(new)**.* From the chosen drawing come the light, dark and one-colour variants and the icons of the three systems in each size they ask for; the drawing keeps its hash; a missing size exits 1.
+      **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/brand-kit.test.mjs` (2026-12-31).
 - [ ] *Script, the checker of M145.* The mark has at least 3:1 on every background the kit allows, in the light, dark and high-contrast themes. A background that was not measured is not allowed by the kit.
 - [ ] *Script, `node scripts/check-brand-kit.mjs` **(new)**.* Every picture, font, sound and clip has its author, source and licence, and whether a model made it (`yes`, `no`, `not stated`). A file with no row, or with a licence that does not allow the use, exits 1.
 - [ ] *Script, the same command.* A number, a quotation or a comparison in the press texts with no source exits 1, and so does a sentence that calls available what §5.21 or §5.24 still has open.
@@ -11466,11 +11476,15 @@ that the keyboard cannot use; an action that gives no sign of having been receiv
 
 **Exit criteria:**
 
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/check-controls.test.mjs` **(new)**.* Each bad page gives exactly its own kinds of mistake, with the element, and exits 1. The reference page exits 0 with nothing to report.
-- [ ] *Script, the same command.* A label hidden from sight, a name taken from a picture, and a search field beside its button are each judged as the accessibility rules say, on a case that is right and on one that is wrong.
-- [ ] *Script, the same command.* Vague texts are found in English, Italian, Spanish, French, German and Portuguese. A page in a language with no list says that this was not checked and exits 2.
+- [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/check-controls.test.mjs` **(new)**.* Each bad page gives exactly its own kinds of mistake, with the element, and exits 1. The reference page exits 0 with nothing to report.
+      **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/check-controls.test.mjs` (2026-12-31).
+- [x] *Script, the same command.* A label hidden from sight, a name taken from a picture, and a search field beside its button are each judged as the accessibility rules say, on a case that is right and on one that is wrong.
+      **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/check-controls.test.mjs` (2026-12-31).
+- [x] *Script, the same command.* Vague texts are found in English, Italian, Spanish, French, German and Portuguese. A page in a language with no list says that this was not checked and exits 2.
+      **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/check-controls.test.mjs` (2026-12-31).
 - [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/controls-rendered.test.mjs` **(new)**, with a browser the user already has.* The menu is opened, moved through, chosen from and closed with the keyboard; near an edge it stays in view; the focus comes back. Without a browser these checks are listed as not done and the exit is 2.
-- [ ] *Script, the tests of the box above.* After an action the page shows that it was received, that it goes on, and how it ended, and the end is announced to a screen reader.
+- [x] *Script, the tests of the box above.* After an action the page shows that it was received, that it goes on, and how it ended, and the end is announced to a screen reader.
+      **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/controls-rendered.test.mjs`, with a browser (2026-12-31).
 - [ ] *Script, the tests of the first box.* The same mistake is found on pages built with plain HTML, React, Vue, Svelte and Angular.
 - [ ] *Review.* It is used on the site of Emberdoor and on the application (M176); each thing it found is corrected or is an issue, and each false alarm is a new fixture.
 
@@ -11522,11 +11536,13 @@ Every clean post gives a text ready to paste.
 
 - [x] *Script.* A text over the limit of its channel exits 1 with the limit, the length and the date read. The channels that count a link or an emoji in their own way are each proved on such a text. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [x] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
-- [ ] *Script.* A picture that is missing or of the wrong type, size, shape or weight exits 1, and so does one with no alternative text or with its file name in its place. A damaged file exits 2.
+- [x] *Script.* A picture that is missing or of the wrong type, size, shape or weight exits 1, and so does one with no alternative text or with its file name in its place. A damaged file exits 2.
+      **Met:** `node --test plugins/emberdoor-marketing/test/check-post.test.mjs`; a channel with no shape row is named as not checked (2026-12-31).
 - [ ] *Script.* A number, a percentage, a quotation or a rating with no source exits 1, in an English and in an Italian fixture. The rule is the one of M25, and a test fails when a second copy appears.
 - [x] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`; the wording is in `data/disclosure.json` of the same plugin.
 - [x] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
-- [ ] *Script.* A file that does not say whether a model made it exits 2. Where a channel asks for a label and none is planned, it exits 1 and shows the channel's own sentence.
+- [x] *Script.* A file that does not say whether a model made it exits 2. Where a channel asks for a label and none is planned, it exits 1 and shows the channel's own sentence.
+      **Met:** `node --test plugins/emberdoor-marketing/test/check-post.test.mjs` (2026-12-31).
 - [x] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [x] *Script.* The skill has no tool that publishes, and a test proves it. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Person.* The first real post has been prepared with it, and what it got wrong is an issue or a fixture.
@@ -11580,13 +11596,15 @@ reads the subtitles. The program that measures loudness belongs to the user and 
 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-video.test.mjs` **(new)**.
 
-- [ ] *Script.* A length, a size or a shape outside the channel's limit exits 1. A file whose index cannot be read exits 2 with the reason.
+- [x] *Script.* A length, a size or a shape outside the channel's limit exits 1. A file whose index cannot be read exits 2 with the reason.
+      **Met:** `node --test plugins/emberdoor-marketing/test/check-video.test.mjs` (2026-12-31).
 - [x] *Script.* A video with sound and no subtitle file exits 1; subtitles drawn into the picture count only together with a text file. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
 - [x] *Script.* Subtitles that overlap, end before they start, end after the video, are too fast or too long exit 1, each with its number and time. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
 - [x] *Script.* A number that differs between the subtitles and the approved script exits 1; other words that differ are listed. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
 - [x] *Script.* Something shown with no rights row, or a recognisable person or voice with no reference to a consent, exits 1. The output says that the consent itself was not verified. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
 - [ ] *Script.* With a loudness wanted and no program to measure it, the exit is 2 and says what is missing. One real run is made in CI; a run that was skipped is reported as such.
-- [ ] *Script.* Paid content, or content a model made, follows the rules of M181 and says so in the first scene and in the description.
+- [x] *Script.* Paid content, or content a model made, follows the rules of M181 and says so in the first scene and in the description.
+      **Met:** `node --test plugins/emberdoor-marketing/test/check-video.test.mjs` and `check-post.test.mjs`; the accepted wordings are a fixed English and Italian list (2026-12-31).
 - [ ] *Person.* Someone watched the whole video, and wrote what no command can see: flashes, wrong pictures, a voice out of step.
 
 **Owner.** Agents build and review; a person watches.
