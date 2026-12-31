@@ -65,6 +65,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
+  swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
   check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
   keep 2.

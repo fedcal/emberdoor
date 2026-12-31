@@ -2161,6 +2161,11 @@ not ready when a release is cut leaves that release; the release does not wait f
 | after that part | M95, second part: the layers, the locks and `config show --origin` | the first part is released (D34 puts the write gate first) | no layer ships |
 | after M30 | M62 | a pack format in which a control carries `checkedOn` | M62 stays open |
 
+- **What `0.4.0` carries, as cut on 2026-12-31.** The support, sales and marketing checks (M24 to M27, M128 to M130); the tax packs,
+  books checks and cross-border facts (M19 to M23, M122, M123); the spend ceilings, post and video checks and timings (M84, M85,
+  M179, M181, M183); the stack packs and `emberdoor-mobile` (M45, M47 to M54); and issue #419. The lines of the table that are not
+  in this list leave `0.4.0` for a later patch. The nine role agents of the customer departments go to `0.4.1`. A box that is still
+  open stays open, whatever the target in its heading says.
 - **There is no `0.3.11`.** After patch 10 the minor rolls over (§2.4). A fault found in `0.3.10` is corrected in `0.4.0`, and a `0.4.0` asks users to
   update the kernel and the verticals together. That is why `0.3.10` is narrow.
 - **#270 and #269 come forward.** They were planned in M93 and in M97. The rest of those milestones does not move, and a box there is ticked only when its
@@ -3410,7 +3415,7 @@ review).
 
 **Depends on:** M11 and M12. It is on the **critical path** of Phase 2.
 
-#### M19 · Accounting EU · target `0.4.4`
+#### M19 · Accounting EU · target `0.4.0`
 
 **Outcome.** By M19, an EU business can check that its invoice intents carry the EU content set and
 the conditional mentions, and see the dated EU changes coming. This is measured by Art. 226 details
@@ -3448,7 +3453,7 @@ Also in scope: B2G pointers to Directive 2014/55/EU Art. 7 (C-08) and the Late P
 
 **Depends on:** M18.
 
-#### M20 · Accounting Italy · target `0.4.5`
+#### M20 · Accounting Italy · target `0.4.0`
 
 **Outcome.** By M20, an Italian business can pre-check its invoice intents against the national
 layer, and never mistakes "generated" for "issued". This is measured by Italian-specific failure
@@ -3484,7 +3489,7 @@ Not in scope: XML schema validation (§4.7).
 
 **Depends on:** M19 (`parent: eu`). It is on the **critical path**.
 
-#### M21 · Accounting UK · target `0.4.6`
+#### M21 · Accounting UK · target `0.4.0`
 
 **Outcome.** By M21, a UK VAT-registered business can check that its records chain is made of
 digital links, and that its plan tracks the announced e-invoicing roadmap. This is measured by MTD
@@ -3512,7 +3517,7 @@ The check takes a declared tool chain (`records-chain.json`) and flags any manua
 
 **Depends on:** M18. UK tax is not a child of the EU pack.
 
-#### M22 · Accounting US · target `0.4.7`
+#### M22 · Accounting US · target `0.4.0`
 
 **Outcome.** By M22, a US seller can see the federal skeleton (no federal VAT; sales and use tax is
 state-administered) and declare state nexus facts in a template that state packs will later fill.
@@ -3543,7 +3548,7 @@ not one state was researched.
 
 **Depends on:** M18.
 
-#### M23 · Finance and controlling · target `0.4.8`
+#### M23 · Finance and controlling · target `0.4.0`
 
 **Outcome.** By M23, a controller can reconcile the general ledger against the budget, and see
 accruals and cut-off issues, without leaving `emberdoor-economics`. This is measured by the two gaps
@@ -3574,7 +3579,7 @@ COSO and treasury practice are listed as "not yet researched".
 
 **Depends on:** M18, which supplies the journal format.
 
-#### M24 · Sales and CRM · target `0.4.9`
+#### M24 · Sales and CRM · target `0.4.0`
 
 **Outcome.** By M24, a sales lead can lint a sales-pipeline export and hand a won deal to accounting
 and support with nothing lost. This is measured by the pipeline checks in research-03 §3.5c moving
@@ -3615,7 +3620,7 @@ Also in scope:
 
 **Added by revision 2e** (current work since D39, revision 2f; until then it waited for the Track V gate; computes through the M106 metric registry). Its box is in the exit criteria above.
 
-#### M25 · Marketing · target `0.4.10`
+#### M25 · Marketing · target `0.4.0`
 
 **Outcome.** By M25, a marketing team can lint its campaign links and built pages, and prove a
 consent basis for every mailing segment it sends to in the EU. This is measured by the research-03
@@ -3678,7 +3683,7 @@ Also in scope:
 
 **Added by revision 2e** (current work since D39, revision 2f; until then it waited for the Track V gate). Its boxes are in the exit criteria above.
 
-#### M26 · Social media · target `0.5.0`
+#### M26 · Social media · target `0.4.0`
 
 **Outcome.** By M26, a social media manager can lint the content calendar, and nothing is ever
 published without confirmation. This is measured by the calendar checks in research-03 §3.4c moving
@@ -3719,7 +3724,7 @@ from **0 to 5**, with publishing routed through Tier 2 only.
 
 **Added by revision 2e** (current work since D39, revision 2f; until then it waited for the Track V gate). Its box is in the exit criteria above.
 
-#### M27 · Customer support · target `0.5.1`
+#### M27 · Customer support · target `0.4.0`
 
 **Outcome.** By M27, a support lead can compute support-ticket SLA breaches against the real
 business calendar. A help article that states a price or a policy must cite the policy file and
@@ -4477,7 +4482,7 @@ measured by C12–C15 moving from **0 to 4**.
 
 **Depends on:** M44.
 
-#### M49 · JVM beyond Spring · target `0.7.1`
+#### M49 · JVM beyond Spring · target `0.4.0`
 
 **Outcome.** By M49, Kotlin, Quarkus, Micronaut and Jakarta EE projects get version-aware guidance
 and build checks. This is measured by JVM frameworks covered moving from **1 (Spring) to 5**.
@@ -4534,7 +4539,7 @@ a pipeline template and Trusted Publishing. This is measured by research-01 G12'
 
 **Depends on:** M44.
 
-#### M51 · Android · target `0.4.0` or later
+#### M51 · Android · target `0.4.0`
 
 **Outcome.** By M51, an Android team catches target-API, manifest and network-security failures that
 would block Play or ship an insecure build. This is measured by K-A1–K-A10 moving from **0 to 10**.
@@ -4571,7 +4576,7 @@ mobile agent.
 
 **Depends on:** M44 and M10.
 
-#### M52 · iOS · target `0.4.0` or later
+#### M52 · iOS · target `0.4.0`
 
 **Outcome.** By M52, an iOS team catches ATS, export-compliance, privacy-manifest, purpose-string,
 deployment-target and Xcode-floor issues before upload. This is measured by K-I1–K-I6 moving from
@@ -4600,7 +4605,7 @@ build processing and export-compliance state. Without it the K-I checks run at T
 
 **Depends on:** M51.
 
-#### M53 · React Native and Flutter · target `0.4.0` or later
+#### M53 · React Native and Flutter · target `0.4.0`
 
 **Outcome.** By M53, cross-platform mobile teams get the K-R and K-F checks. This is measured by
 K-R1–K-R3 and K-F1–K-F5 moving from **0 to 8**.
@@ -4625,7 +4630,7 @@ K-R1–K-R3 and K-F1–K-F5 moving from **0 to 8**.
 
 **Depends on:** M51.
 
-#### M54 · Store release · target `0.4.0` or later
+#### M54 · Store release · target `0.4.0`
 
 **Outcome.** By M54, a mobile release plan has a kill switch and a hotfix lane instead of a rollback
 runbook, and store metadata fits each store's limits **in the store's own unit**. This is measured
