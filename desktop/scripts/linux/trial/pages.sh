@@ -19,7 +19,8 @@ emberdoor > /tmp/pages.log 2>&1 & pid=$!
 sleep 10
 k 416 364 4; shot 06-chooser; k 323 122 1; k 1152 837 8; shot 06-project
 check 'the app is still running after the folder chooser' running
-running || { echo 'the pages after this one are not measured'; return 0; }
+cp /tmp/pages.log /out/pages.log
+running || { echo 'what the app and GTK wrote:'; tail -30 /tmp/pages.log; echo 'the pages after this one are not measured'; return 0; }
 k 391 398 45; wheel 5 8; shot 07-checks
 check '7. the checks leave no file in the folder' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
 k 90 514 8; shot 07-plugins
@@ -39,7 +40,9 @@ k 94 602 3; wheel 4 40; k 638 355 3; shot 05-dark; wmctrl -c ' - Emberdoor'; sle
 # The form still holds the unsaved letter: the question comes again.
 if xdotool search --name 'Close without saving' > /dev/null; then k 794 490 3; fi
 check '5. the window closes' bash -c "! kill -0 $pid 2>/dev/null"
+cp /tmp/pages.log /out/pages.log
 emberdoor > /tmp/pages.log 2>&1 & pid=$!
 sleep 10; shot 05-reopened
 k 111 334 3; wheel 5 4; k 392 423 3; shot 08-guide
 wmctrl -c ' - Emberdoor'; sleep 3
+cat /tmp/pages.log >> /out/pages.log

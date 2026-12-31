@@ -1,7 +1,8 @@
 name: Desktop app
 
 # Builds and tests the desktop app (desktop/) on the three systems it is meant for.
-# It publishes nothing: no release, no uploaded artefact, no signing identity, no secret.
+# It publishes nothing: no release, no signing identity, no secret. Only the trial started by hand keeps what it
+# saw as an artifact of its run: pictures, logs and the unsigned package it tried.
 # The end-to-end test runs the real `emberdoor doctor`, so a change of the kernel starts it too,
 # and so does a change of the list of versions on the site: a test asks for its two signatures.
 # Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
@@ -85,3 +86,42 @@ jobs:
         run: test "$(uname -m)" = x86_64
       - name: Everything that has to be true on Linux (the same script runs in a container)
         run: desktop/scripts/linux/check.sh
+
+  # Started by hand. The installed .deb on a real x64 processor, used as a person uses it, in a container that
+  # never had it. It is the file built in this run, installed as it is: the trial builds nothing again.
+  trial:
+    name: Install and use the .deb, with pictures (ubuntu-latest)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Build the unsigned .deb, as a dry run of the release does
+        working-directory: desktop
+        env:
+          DEB_MAINTAINER: Dry run <dry-run@example.com>
+        run: |
+          npm ci --ignore-scripts
+          node node_modules/electron/install.js
+          npm run package
+          node scripts/release/deb.mjs
+          for file in out/*.deb; do mv "$file" "${file%.deb}-UNSIGNED.deb"; done
+      # Ubuntu of the runner refuses user namespaces to a program with no AppArmor profile; GTK's image loader
+      # needs one inside the container. On a person's computer the package's own helper is what the app uses.
+      - name: Let the containers make user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: The trial on the file itself
+        run: DEB="$(ls "$GITHUB_WORKSPACE"/desktop/out/*-UNSIGNED.deb)" desktop/scripts/linux/trial/run.sh "$RUNNER_TEMP/trial" 26.04 amd64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: linux-trial-UNSIGNED
+          path: ${{ runner.temp }}/trial
+          if-no-files-found: error

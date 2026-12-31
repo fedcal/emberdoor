@@ -179,7 +179,10 @@ async function start() {
     copyText: (text) => electron.clipboard.writeText(text),
     showFile: (file) => shell.showItemInFolder(file),
     async chooseFolder() {
-      const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });
+      // The system's own window: where it takes the app with it, no code of ours runs, and this is what is known of it.
+      ending?.because('folder-chooser');
+      const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] })
+        .finally(() => ending?.because(''));
       return chosen.canceled ? null : chosen.filePaths[0] ?? null;
     },
   });
