@@ -88,6 +88,16 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
   `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
   is no decision to read.
+- **Runs with nobody present (M136).** A run started from a run sheet refuses a call that is outward, paid, irreversible
+  or part of a regulated profession, whichever tool makes it, and lists it for you. It does not see what a listed program does. You can allow one such action for one run. The
+  run starts only when you accepted its sheet, and stops when the sheet or a file it names changes.
+  `scripts/unattended-run.mjs` starts it and writes its wrap-up, `scripts/run-sheet-lint.mjs` checks the sheet, and
+  `scripts/supervise-run.mjs` of `emberdoor-ops` stops a run that has gone silent. No real `claude -p` was measured. A program under
+  your account can still forge a permission. New page in both languages, "Leave a run unattended".
+- **`askWhenNobodyPresent`, off by default (M136).** Asks before an outward, paid or irreversible shell command when Claude
+  Code does not say that a person is there. In `claude -p` a question is normally a refusal.
+- **What the analyses declined (M135).** The 431 rows that seven comparisons declined are now 350 requirements, or name the
+  one that covers them. The limits page lists the 346 that are not built.
 
 ### Changed
 
@@ -96,6 +106,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
   not read and that the check is ours. For the exact words, use your own copy.
 - **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
+- An agent is asked before it writes to `run-sheets/` in the state folder, or to the folder that holds your permissions (M136).
 
 ### Fixed
 
